@@ -37,3 +37,209 @@ pub const OC2_QUANTUM_DPS: f64 = 1.0;
 
 /// Display quantum q of the OC2 comparison for the TTK median, 0.001 s (`toFixed(3)`, 08 E-8.25).
 pub const OC2_QUANTUM_TTK: f64 = 0.001;
+
+// ---- Enemy side (spec 05; T07) -------------------------------------------------------------------------------------
+// The level curves (05 §6.1), the E-5.4 and E-5.5 base-value factors (`Rules.game_constants`, contract review DC-19),
+// the special-DR tables (05 §15) and the adaptation parameters are bundle data; these are the constants written in
+// the equations of 05 and 03 themselves.
+
+/// Lower clamp of the initial armor: `A0 = clamp(floor(A_raw), 200, 2700)` when B_A > 0 (05 E-5.8, U36).
+pub const ARMOR_MIN: f64 = 200.0;
+
+/// Upper clamp of the initial armor and the end of the square-root branch of DR(A) (05 E-5.8, E-5.9).
+pub const ARMOR_CAP: f64 = 2700.0;
+
+/// DR at the armor cap: `DR(A) = 0.9·sqrt(A/2700)` for 0 ≤ A ≤ 2700 (05 E-5.9, `W:Armor` L33-39).
+pub const ARMOR_DR_AT_CAP: f64 = 0.9;
+
+/// Offset of the high branch `DR(A) = A/(A + 300)` for A > 2700 (05 E-5.9; "exceptional conditions" only).
+pub const ARMOR_DR_HIGH_OFFSET: f64 = 300.0;
+
+/// Highest enemy level of the engine domain: `L0 ≤ L ≤ 9999` (05 §6.5, `W:Enemy_Level_Scaling` L8).
+pub const MAX_ENEMY_LEVEL: u16 = 9999;
+
+/// Largest squad size: n_party ∈ 1..4 (05 E-5.4).
+pub const MAX_PARTY: u8 = 4;
+
+/// Largest squad size under the `icebind` mission modifier: n_party ∈ 1..6 (05 E-5.4, `W:Coaction_Drift` L36).
+pub const MAX_PARTY_ICEBIND: u8 = 6;
+
+/// Overguard base of every Eximus without an `EximusOverguard` value (05 E-5.7, `G:slider` L135).
+pub const EXIMUS_OG_BASE: f64 = 12.0;
+
+/// `bolstered_belligerents`: OG_max = bolstered_og_factor·0.5·HP_max (05 §7.5, E-5.7, `W:Overguard` L65).
+pub const BOLSTERED_OG_OF_HP: f64 = 0.5;
+
+/// Eximus base armor of an Entropic Eximus (05 §4.5 row, E-5.4, `W:Eximus` L92).
+pub const ENTROPIC_BASE_ARMOR: f64 = 50.0;
+
+/// Entropic Eximus `dr_class[non_melee]` (05 §4.5 row, U44.0.1; `W:Eximus` L89-95, L262).
+pub const ENTROPIC_NON_MELEE_DR: f64 = 0.90;
+
+/// Guardian Eximus `dr_class[radial]` and `dr_class_og[radial]` on itself (05 §4.5 row, `W:Eximus` L116-118).
+pub const GUARDIAN_RADIAL_DR: f64 = 0.90;
+
+/// Guardian Eximus aura on an ally target: R_ℓ × (1 − 0.90) on SH and HP (05 E-5.27, `W:Eximus` L116).
+pub const GUARDIAN_AURA_DR: f64 = 0.90;
+
+/// Prosecutor aura ρ^res_t of the physical and primary-element types other than its own element: "−100 %"
+/// (05 E-5.27, `W:Guardsman` L39-42).
+pub const PROSECUTOR_RES_PRIMARY: f64 = 1.0;
+
+/// Prosecutor aura ρ^res_t of the combined elements: "−85 %" (05 E-5.27, `W:Guardsman` L39-42).
+pub const PROSECUTOR_RES_COMBINED: f64 = 0.85;
+
+/// Prosecutor aura ρ^res_e of its own element: "+100 %", φ' ×2 (05 E-5.27, `W:Guardsman` L39-42).
+pub const PROSECUTOR_RES_OWN: f64 = -1.0;
+
+/// Corrosive Projection strip per aura at max rank: Σ_CP 0.18·aura_str (05 E-5.10, U27.2).
+pub const CP_STRIP: f64 = 0.18;
+
+/// Aura strength of an aura worn with Coaction Drift: aura_str = 1.15 (05 E-5.10, E-5.16; 04 E-4.11).
+pub const COACTION_DRIFT_AURA_STR: f64 = 1.15;
+
+/// Shield Disruption strip per aura: SH_max' = SH_max·(1 − min(0.80, Σ 0.18·aura_str)) (05 E-5.16, `W:Shield`
+/// L357-415).
+pub const SHIELD_DISRUPTION_STRIP: f64 = 0.18;
+
+/// Cap of the Shield Disruption term of E-5.16 (05 E-5.16).
+pub const SHIELD_DISRUPTION_CAP: f64 = 0.80;
+
+/// First Corrosive stack: `corr_strip(n) = min(1, c₁ + 0.06·(n − 1))`, c₁ = 0.26 (03 E-3.3).
+pub const CORR_STRIP_FIRST: f64 = 0.26;
+
+/// First Corrosive stack under the Hydroid passive: c₁ = 0.50 (05 E-5.12, `W:Armor` L417, L552-556).
+pub const CORR_STRIP_FIRST_HYDROID: f64 = 0.50;
+
+/// Corrosive strip of every further stack (03 E-3.3, 05 E-5.12).
+pub const CORR_STRIP_PER_STACK: f64 = 0.06;
+
+/// `viral_mult(n)` and `mag_mult(n)` = `2 + 0.25·(n − 1)` for n ≥ 1: the factor of the first stack (03 E-3.3).
+pub const VIR_MAG_FIRST: f64 = 2.0;
+
+/// `viral_mult(n)` and `mag_mult(n)`: the factor added by every further stack (03 E-3.3).
+pub const VIR_MAG_PER_STACK: f64 = 0.25;
+
+/// Overguard Void factor: φ^OG_t = 1.5 for VOI, else 1 (05 E-5.17, 00 E-12, `W:Overguard`).
+pub const OG_VOID_FACTOR: f64 = 1.5;
+
+/// Per-type minimum on armor-reduced health damage: `D_t ← max(1, D_t)` (05 E-5.13, `W:Armor` L41).
+pub const MIN_ARMORED_DAMAGE: f64 = 1.0;
+
+/// Length of the enemy shield gate, 0.1 s (05 E-5.25, `W:Shield` L341).
+pub const SHIELD_GATE_S: f64 = 0.1;
+
+/// Cold cap while `og_present` (03 E-3.2; `W:Overguard` L37, `W:Damage/Cold_Damage` L27).
+pub const OG_COLD_CAP: u8 = 4;
+
+/// Puncture cap of `vip` enemies while `og_present` (03 E-3.2, U36 "intended 3").
+pub const VIP_PUNCTURE_CAP: u8 = 3;
+
+/// Caps of ordinary bosses: Cold 4 (cannot freeze) and Blast 4 (05 §4.4, CD-07; `W:Damage/Cold_Damage` L27, L364,
+/// `W:Damage/Calculation` L643-645).
+pub const BOSS_COLD_BLAST_CAP: u8 = 4;
+
+/// The constant 3 of the smoothstep `s = t²·(3 − 2t)` (05 E-5.2; the inspiration's `3t² − 2t³`, D-045).
+pub const SMOOTHSTEP_3: f32 = 3.0;
+
+/// Compatibility profile, D-045 (00 §5.2): the inspiration rounds every pool to 0.01, then to an integer:
+/// `Math.round(Math.round(x·100)/100)` (min.pretty.js@7bb6 L8105-8124).
+pub const COMPAT_D045_ROUND_TO: f64 = 100.0;
+
+/// One faction group of the inspiration's level curves (compatibility profile, D-044; `correctEnemyLvl`,
+/// min.pretty.js@7bb6 L8047-8099): health `1 + h_c1·Δ^h_e1` / `1 + h_c2·Δ^h_e2`, shield `1 + s_c1·Δ^s_e1` /
+/// `1 + s_c2·Δ^s_e2`, selected by the enemy's faction slug (an empty list is the fallback of every other
+/// faction). Armor and overguard use the same coefficients as the game profile.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CompatCurveRow {
+    /// Faction slugs of the group (`Rules.factions[..].slug`); empty = every other faction.
+    pub factions: &'static [&'static str],
+    /// Health C1, E1, C2, E2.
+    pub health: [f64; 4],
+    /// Shield C1, E1, C2, E2.
+    pub shield: [f64; 4],
+}
+
+/// √5/5 of the inspiration's coefficients `k·√5/5` (`24·√5/5 = 10.7331263`, 05 §20 step 6, D-044).
+const SQRT5_OVER_5: f64 = 0.4472135954999579;
+
+/// The inspiration's curves (D-044, 00 §5.2: "Techrot health 0.015Δ^2.1 / 13.64Δ^0.72, shield 3.4106; Scaldra,
+/// Amalgam, Anarchs on default; Sentient shield f2 2.0; Infested C2 16.0997"), in the order of its `switch`
+/// (min.pretty.js@7bb6 L8063-8099); the last row is its default.
+pub const COMPAT_D044_CURVES: [CompatCurveRow; 7] = [
+    CompatCurveRow {
+        factions: &["infested", "infested_deimos"],
+        health: [0.0225, 2.12, 36.0 * SQRT5_OVER_5, 0.72],
+        shield: [0.02, 1.75, 1.6, 0.75],
+    },
+    CompatCurveRow {
+        factions: &["corpus"],
+        health: [0.015, 2.12, 30.0 * SQRT5_OVER_5, 0.55],
+        shield: [0.02, 1.76, 2.0, 0.76],
+    },
+    CompatCurveRow {
+        factions: &["kuva_grineer", "grineer"],
+        health: [0.015, 2.12, 24.0 * SQRT5_OVER_5, 0.72],
+        shield: [0.02, 1.75, 1.6, 0.75],
+    },
+    CompatCurveRow {
+        factions: &["orokin"],
+        health: [0.015, 2.1, 24.0 * SQRT5_OVER_5, 0.685],
+        shield: [0.02, 1.75, 2.0, 0.75],
+    },
+    CompatCurveRow {
+        factions: &["techrot"],
+        health: [0.015, 2.1, 30.5 * SQRT5_OVER_5, 0.72],
+        shield: [0.02, 1.76, 3.4106, 0.76],
+    },
+    CompatCurveRow {
+        factions: &["sentient", "neutral", "murmur"],
+        health: [0.015, 2.0, 24.0 * SQRT5_OVER_5, 0.5],
+        shield: [0.02, 1.75, 2.0, 0.75],
+    },
+    CompatCurveRow {
+        factions: &[],
+        health: [0.015, 2.0, 24.0 * SQRT5_OVER_5, 0.5],
+        shield: [0.02, 1.75, 1.6, 0.75],
+    },
+];
+
+/// The inspiration's Eximus multipliers (compatibility profile, D-043, 00 §5.2: "default health/shield curves × step
+/// factor on absolute level; armor × up to 1.625"; `enemyEximusHealth`, `enemyEximusShields`, `enemyEximusArmor`,
+/// min.pretty.js@7bb6 L7645-7694): the curves `[C1, E1, C2, E2]` of health, shield and armor in Δ = L − L0, blended
+/// over Δ 70-80 only for 50 < L ≤ 100 and replaced by the high curve above L 100.
+pub const COMPAT_D043_CURVES: [[f64; 4]; 3] = [
+    [0.015, 2.0, 24.0 * SQRT5_OVER_5, 0.5],
+    [0.02, 1.75, 2.0, 0.75],
+    [0.005, 1.75, 0.4, 0.75],
+];
+
+/// The step factor of the inspiration's Eximus health and shields on the absolute level L (D-043): bands
+/// `(upper L, a, b, from)` give `a + b·(L − from)` for L ≤ upper; above the last band the constant `COMPAT_D043_TOP`.
+pub const COMPAT_D043_STEP_HS: [(f64, f64, f64, f64); 5] = [
+    (15.0, 1.0, 0.0, 15.0),
+    (25.0, 1.0, 0.025, 15.0),
+    (35.0, 1.25, 0.125, 25.0),
+    (50.0, 2.5, 2.0 / 15.0, 35.0),
+    (100.0, 4.5, 0.03, 50.0),
+];
+
+/// The step factor of the inspiration's Eximus armor on the absolute level L (D-043), bands as
+/// [`COMPAT_D043_STEP_HS`].
+pub const COMPAT_D043_STEP_ARMOR: [(f64, f64, f64, f64); 4] = [
+    (25.0, 1.0, 0.0, 25.0),
+    (35.0, 1.0, 0.0125, 25.0),
+    (50.0, 1.125, 0.06667, 35.0),
+    (100.0, 1.375, 0.005, 50.0),
+];
+
+/// The step factor above L 100 of health and shields (6) and of armor (1.625) in the inspiration's Eximus model
+/// (D-043).
+pub const COMPAT_D043_TOP: [f64; 2] = [6.0, 1.625];
+
+/// The level band (L ≤ 50: low curve only) below which the inspiration's Eximus multipliers do not blend (D-043).
+pub const COMPAT_D043_NO_BLEND_TO: f64 = 50.0;
+
+/// Compatibility profile, D-039 (00 §5.2): the inspiration multiplies DoT ticks on the shield layer by 3 (`Ob`,
+/// min.pretty.js@7bb6 L10583).
+pub const COMPAT_D039_SHIELD_DOT: f64 = 3.0;

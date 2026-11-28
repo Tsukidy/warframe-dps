@@ -8,9 +8,17 @@ pub mod layers;
 pub mod parts;
 pub mod scaling;
 
-pub use armor::{ArmorStrips, armor_dr, effective_armor};
+pub use armor::{ArmorStrips, armor_dr, corr_strip, effective_armor, flat_factor};
+pub use dr::{
+    EnemyNotes, adapt_res, adaptation_after_instance, adaptation_hit_cap, adaptation_of,
+    adaptation_reset, attenuate, dps_input, dps_multiplier,
+};
 pub use layers::{
-    AdaptationState, InstanceClass, LayeredHit, Pools, RouteOut, TargetStateView,
+    AdaptationState, InstanceClass, LayeredHit, Pools, RouteOut, TargetStateView, debuff_mult,
     instance_on_layer, instance_on_layer_types, route_layered,
 };
-pub use scaling::{ScaledEnemy, ScaledPart, np2_blend, scale_enemy};
+pub use parts::{body_part, faction_default_parts, scaled_part, select_part};
+pub use scaling::{
+    GAME_CONSTANT_KEYS, ScaledEnemy, ScaledPart, eximus_step, level_multiplier, np2_blend,
+    party_factor, scale_enemy, try_scale_enemy,
+};

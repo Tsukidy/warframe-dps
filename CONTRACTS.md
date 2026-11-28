@@ -2761,3 +2761,101 @@ doc comments only, plus one fixture flag; no signature change. `docs/mechanics/`
 | P3-4 | `effect.rs` `ElemOrder::Slot` doc uses the rules.rs wording (01 §4.10.1 position 9 and E-1.8, a Decision, UNVERIFIED; T03b-R2, NEW-CR-3); `data/curated/schema.json` regenerated with `cargo xtask gen-schema`. |
 | P3-5 | `heat_strip_counter` is one stage-registry entry: T15a adds it with the steady adapter (E-8.7), T15b extends that adapter for the window inputs (E-8.6) through a CONTRACTS.md entry: engine.md §14, work-breakdown.md §2.2, T15a and T15b Provides, `stage_registry.rs` module doc. |
 | P3-6 | domain-model.md §16.10 heading names the per-weapon perk rows CDM0c and θ_P instead of a resolved-stat condition (also the `domain_examples.rs` comment); overview.md's effect-encoding example is Pain Points (`AttackPred::Roles`) instead of Prelude of Might. |
+
+---
+
+## 2026-11-28 · T07 · Engine enemy side (05)
+
+Implements `crates/wfd-engine/src/enemy/**` (05 §4-§17: records, faction modifiers, NP-2 scaling, Steel Path, Eximus,
+squad and mission factors, overguard, armor E-15, layers E-12/E-5.24, vulnerabilities, routing ST-9 and E-5.25,
+shield gate CD-08, special DR, T-28) on the frozen types of the contract review. Every change below is additive except
+the `ArmorStrips` `Default` (see there); no model type, generated file, message key or other task's file changed
+except `spec_constants.rs` (T13's file, whose doc asks each implementing task to add its constants there).
+
+### Additions (types and functions of `wfd_engine::enemy`)
+
+| Item | Change |
+|---|---|
+| `ScaledEnemy` | New fields `base_armor` (B_A of E-5.4, the f_flat denominator), `squad_cp` (Σ_CP 0.18·aura_str of T-23 `squad_cp`), `hydroid` (T-23 `armor_hydroid`), `flat_strip_rate` (r_flat, E-5.11), `shield_removed` (E-5.26 start rule), `pt_shield_type`, `notes: EnemyNotes`. Methods `hp_max()`, `target_strips(ctx, own, shields_first)` (merges the scenario's and the target's E-5.10 terms into the build's strips: squad CP, T-07 gated by `ability_debuff_immune` and by D-051, strip immunity, flat-only immunity, Hydroid, Polarize "shields first"), `flat_factor(s_flat)`, `layered_pools(shield_points)`. Doc: `faction` is `Enemy.faction` (banes, head defaults); `phi[SH]`/`phi[HP]` already hold φ'_t of E-5.1 without adaptation (type_res and the Prosecutor auras folded in); `pools[SH]` is SH_max' with the T-23 strips of E-5.16. Every field is filled only by `scale_enemy`. |
+| `ScaledPart` | New fields `no_armor`, `no_faction_mod`, `status_ok`, `wp_bonus_ok` (05 §4.3; `non_body` implies the first two and clears `status_ok`); `part_dr` is 0 with T-28 off. |
+| `ArmorStrips` | New fields `immune` (`armor_strip_immune = all`: A_eff = A0) and `hydroid` (E-5.12), method `sum_add()`. **`Default` is now written by hand with `flat` = 1** ("no strip"); the T02a derive gave `flat` = 0, i.e. an enemy with all its armor stripped. Nothing constructed it yet. |
+| `TargetStateView` | New fields `no_faction_mod`, `no_armor` (the part's flags; the `health` view passes `no_armor = true`: arm = 1 and no minimum of 1, 05 §18), `m_dps` (M_dps of the attack, E-5.22; 1 without). New `Default` (fresh target, direct non-melee hit, V = 1, `ms_att` = 1, `m_dps` = 1) so later constructions can use `..TargetStateView::default()`. |
+| `AdaptationState` | New field `removed: u8` (bit j: ρ_j of `adapted[j]` reset by a Void proc; the Sentient 40 % stays, E-5.23). `dmg_by_type` is kept on every enemy (05 §17 per-type shares). |
+| `LayeredHit::from_types(og, sh, hp, bypass, m_og, gate_factor)` | Builds the routed form from the three `instance_on_layer_types` results. |
+| `try_scale_enemy(ctx, e, setup, toggles) -> Result<ScaledEnemy, EngineError>` | The checked form of `scale_enemy` (the `try_schedule` pattern): `InvalidBuild` with `doc.value_range` for a level outside `L0 ..= 9999` (05 §6.5), a squad size outside 1..4 (1..6 with `icebind`, E-5.4), squad aura counts outside `0 ..= party − 1` or more Coaction Drift wearers than auras, a shield strip outside 0..1, a negative flat strip rate; `doc.key_unknown` (what = `part`) for a T-03 `part(<name>)` the enemy lacks (05 §4.3 "an input error"); `MissingData` for a scaling class, faction, special-DR entry or `Rules.game_constants` key the bundle lacks. `scale_enemy` keeps its frozen signature and documents the precondition (a missing game constant panics). |
+| Scaling helpers | `level_multiplier(curve, q) -> f32` (E-5.2 in binary32, `libm::pow`), `eximus_step(ctx, d)` (k_exi from the `E-5.5.k_exi_*` points), `party_factor(e, n)` (E-5.6, P_5 = P_6 = P_4), `GAME_CONSTANT_KEYS`. |
+| Armor helpers | `corr_strip(n, hydroid)` (03 E-3.3, 05 E-5.12), `flat_factor(b_a, s_flat)` (E-5.11). |
+| Layer helpers | `debuff_mult(n)` (`viral_mult` = `mag_mult`, 03 E-3.3). |
+| `enemy::dr` | `EnemyNotes` (bit set: `ATTENUATION`, `ATTENUATION_UNKNOWN`, `FLAT_DR`, `ADAPTATION`, `NO_HEAD_PART`, `NO_WEAK_POINT`, `PART_UNKNOWN`, `SHIELD_PHASE_SKIPPED`, `SHIELD_IMMUNE`, `ABILITY_DISPEL`, `SQUAD_SCALING_UNMODELLED`, `ADVERSARY`); `attenuate(x, c_att, ms_att)` (E-5.21), `dps_multiplier(rules, en, x_dps)` and `dps_input(w0, phi, beams, rate, ms)` (E-5.22), `adaptation_of`, `adapt_res`, `adaptation_reset`, `adaptation_hit_cap`, `adaptation_after_instance` (E-5.23). |
+| `enemy::parts` | `faction_default_parts(rules, slug)` (05 §4.3 F), `body_part`, `select_part(parts, &HitLocation) -> (Option<usize>, EnemyNotes)`, `scaled_part(p, unique_dr)`. |
+| `spec_constants.rs` | The constants written in 05's and 03's equations (armor clamps and DR, level and party limits, Eximus overguard base 12, the Bolstered 0.5, Entropic armor 50 and DR 0.90, Guardian DR 0.90 and aura 0.90, the Prosecutor ρ values, Corrosive Projection 0.18 and Coaction Drift 1.15, Shield Disruption 0.18 and cap 0.80, the Corrosive c₁ 0.26 / Hydroid 0.50 / 0.06, Viral and Magnetic 2 + 0.25, the OG Void 1.5, the minimum of 1, the gate 0.1 s, the OG Cold 4 and VIP Puncture 3 caps, the boss Cold/Blast 4, the smoothstep 3) and the compatibility constants of D-039, D-043, D-044 and D-045, each with its equation or register row. |
+
+The E-5.4 and E-5.5 factors are read from `Rules.game_constants` under the DC-19 keys; the curves, the faction table,
+the special-DR tables and the adaptation parameters from the bundle.
+
+### Compatibility flags of 05 (one test each: `enemy::scaling::tests::enemy_compat_*`, `enemy::layers::tests::enemy_compat_*`)
+
+Implemented, each a one-line `contains` test with its `// D-nnn` comment, and each test also checks that every other
+flag leaves the stage's output unchanged (testing.md §2.2): D-038 (innate DR squared on ticks, cubed on armored
+health), D-039 (ticks ×3 on shields), D-040 (φ twice on armored-health ticks), D-042 (overguard f1 below Δ 45, f2 from
+it, Δ = L − L0), D-043 (the inspiration's Eximus multipliers on the default curves with the absolute-level step, rounded
+like the inspiration), D-044 (the inspiration's faction curves, keyed by the faction slug of `Enemy.faction`), D-045
+(f64 `f1(1 − s) + f2·s`, `round(round(x·100)/100)`, armor rounded), D-049 (shield overflow discarded), D-051 (T-07 on
+base armor before the clamps, skipped on Steel Path inside them; T-07 leaves Σ_add so Corrosive Projection multiplies),
+D-503 (minimum of 1 whenever A0 > 0, after the innate DR; "before crit" cannot be reproduced because W carries the crit
+factor).
+
+Not in T07's stages (no branch here): D-026 (the Heat strip `heat_strip` is the status stage's input to
+`effective_armor`, T14), D-030 and D-031 (evaluator timing, T15a/T16), D-053 (status-cap semantics, T14), D-504 (a view
+definition: the evaluators' `health`/`armor` views, T15a/T17), D-501, D-502, D-510 (the inspiration's per-enemy data:
+see request T07-R2).
+
+### Decisions (05 leaves them open; provisional, UNVERIFIED where the spec is)
+
+- An Entropic Eximus takes base armor 50 even on a record without armor (05 E-5.4 annotation, §4.5 row); its orb is
+  taken as active, so `ScaledEnemy.flags` gains `ABILITY_DEBUFF_IMMUNE` (05 §13.1) and the L1 gate of M-3 sees it.
+- The Entropic and Guardian Eximus DR rows combine with the record's `dr_class` multiplicatively (E-5.20 "stack
+  multiplicatively").
+- The boss caps COL 4 and BLA 4 (05 §4.4) are applied from `EnemyFlags::BOSS` as `min` with the record's caps (the
+  `special_dr.toml` header calls them "rules, not rows"; a data build that also writes them changes nothing).
+- An attenuation entry with an unknown parameter gives `ScaledEnemy.attenuation = None` and the note
+  `ATTENUATION_UNKNOWN` (05 §15.1).
+- E-5.23 ties: when no eligible type has health damage, the gate still adapts to the lowest-index eligible type (the
+  tie rule read literally).
+- `RouteOut.dealt[HP]` counts the health removed, overkill excluded.
+
+### Requests to the manager (work-breakdown.md §2.4)
+
+- **T07-R1** (game numbers in `spec_constants.rs`): several of the constants above are game values written in 05's
+  equations (Corrosive Projection 0.18, Coaction Drift 1.15, Shield Disruption 0.18 and 0.80, Entropic 50 and 0.90,
+  Guardian 0.90, the Prosecutor ρ, the armor clamps, the Eximus overguard 12, the gate 0.1 s). DC-19 moved the E-5.4
+  and E-5.5 values to `Rules.game_constants`; if the same should hold for these, T03b adds `"E-5.x.*"` rows and T07
+  (or T13) reads them through `gc`. Provisional: spec constants with their E-numbers.
+- **T07-R2** (D-501, D-502, D-510): these Compat rows switch to the inspiration's per-enemy data (`elemRes`,
+  `innateDR`, immunities), which the bundle does not carry and which CLAUDE.md does not allow to be copied as game
+  data. Options: (a) a compat-only table produced by the oracle harness (T36) for oracle runs; (b) no engine branch,
+  the oracle harness avoids those enemies (05 OQ-522 list). Provisional: (b).
+
+### For other tasks
+
+- T06 (`compile_scenario`): call `try_scale_enemy` (it returns `InvalidBuild`/`MissingData`) instead of
+  `scale_enemy`. The 05 §13.1 lowering reads `ScaledEnemy.flags` (Entropic included).
+- T13 (`TargetTerms`): pass the build strips through `ScaledEnemy::target_strips(ctx, own, shields_first)`; f_flat is
+  `ScaledEnemy::flat_factor(s_flat)` with s_flat = qualifying hits × `strip_flat_per_hit` + `flat_strip_rate`·τ; the
+  T-32 weak spot is a `Spot` factor on `parts[0]` (or `parts[1]` for `torso`); put the part's `no_armor`,
+  `no_faction_mod` and `part_dr` into `TargetStateView`; M_dps from `dps_input` and `dps_multiplier` into
+  `TargetStateView.m_dps`; `ms_att` per E-5.21.
+- T14: `debuff_mult` is E-3.3's Viral/Magnetic function; the Heat strip (and D-026) is the heat stage's input to
+  `effective_armor`; caps are `ScaledEnemy.caps` / `caps_og` (the Evensong rule is attack-dependent and stays in the
+  status stage); a Void proc calls `adaptation_reset`.
+- T15a, T15b, T16: the layered pass starts from `ScaledEnemy::layered_pools(shield_points)`, fills
+  `TargetStateView.adapt_res` with `adapt_res(adaptation_of(rules, en), &pools.adaptation)` and `shield_up`, builds
+  `LayeredHit::from_types` and calls `route_layered` (gate on in MC, off in the EV TTK); the `health` view passes
+  `no_armor = true`, the `overguard` view uses `caps_og`; D-504 belongs to the views.
+- T17: report `ScaledEnemy.notes`: `ATTENUATION`, `FLAT_DR`, `ADAPTATION` map to the existing keys
+  `enemy.special_dr.attenuation`, `.flat`, `.adaptation`; the other notes have no message key yet (T01b's area).
+- T09: the enemy stage adapters can build `TargetStateView` with `..TargetStateView::default()` and `ScaledEnemy`
+  through `scale_enemy` on a fixture record.
+- T18: `EximusData.og` defaults to false; every Eximus-capable record outside the 05 §4.1 Archwing/Warden/Prosecutor
+  list needs `og = true` (the fixture has it).
+- Manager / T41: engine.md §6 lists the fields and functions above.

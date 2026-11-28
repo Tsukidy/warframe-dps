@@ -2761,3 +2761,87 @@ doc comments only, plus one fixture flag; no signature change. `docs/mechanics/`
 | P3-4 | `effect.rs` `ElemOrder::Slot` doc uses the rules.rs wording (01 §4.10.1 position 9 and E-1.8, a Decision, UNVERIFIED; T03b-R2, NEW-CR-3); `data/curated/schema.json` regenerated with `cargo xtask gen-schema`. |
 | P3-5 | `heat_strip_counter` is one stage-registry entry: T15a adds it with the steady adapter (E-8.7), T15b extends that adapter for the window inputs (E-8.6) through a CONTRACTS.md entry: engine.md §14, work-breakdown.md §2.2, T15a and T15b Provides, `stage_registry.rs` module doc. |
 | P3-6 | domain-model.md §16.10 heading names the per-weapon perk rows CDM0c and θ_P instead of a resolved-stat condition (also the `domain_examples.rs` comment); overview.md's effect-encoding example is Pain Points (`AttackPred::Roles`) instead of Prelude of Might. |
+
+---
+
+## 2026-11-28 · T08b · Engine melee: tables, timing, combo, plans, schedule
+
+Implements `crates/wfd-engine/src/{compile/melee.rs, resolve/melee.rs, schedule/melee.rs}` (07 §4.2, §5-§9): E-7.0b
+table resolution (`resolve_combo_tables`, `resolve_combo_refs`, `MeleeTablesOwned::tables`), T-30 plans
+(`plan_selection`, `melee_plan`), `melee_resolved`, `melee_schedule` (all ten plans of 07 §8.1 with the hit, heavy and
+combo records of 07 §8.2), the melee event bound, the E-7.37 steady quantities, and the stage-registry entries
+`melee_timing`, `combo_gain`, `heavy_hits`. Affected tasks: T06 (L0 calls), T08a (`event_bound`), T09 (stage vectors),
+T13 (L3, `compose` per strike), T14 (mechanics read the hit records), T15a-T15c, T16 (records, keys), T17 (`Engine`).
+
+### Interface changes (additive unless noted; work-breakdown.md §2.1)
+
+| Where | Change | Reason |
+|---|---|---|
+| `wfd-model` `weapon.rs` (T01a's file) | `MeleeTables` gains `data: Option<&MeleeData>`, `attacks: &[Attack]`, `durations: [Option<ComboDuration>; N_COMBO_TYPES]`, `heavy_swing: Option<ComboDuration>`, `co_ratios: [Option<&[f64]>; N_COMBO_TYPES]`, and the methods `duration`, `co_ratio`; new type `ComboDuration { secs, fallback }` | The E-7.3 and E-7.5 fallbacks are medians over every table of the bundle, E-7.21 needs the equipped stance's 9-D row, and the schedule needs the weapon's 9-C rows and the data of the attacks a plan emits (heavy, 9-C, throws, explosions): the timing and schedule stages see only `MeleeTables`, so the engine resolves these with the combos. `MeleeTables` is not serialized (no TS or schema change) and only the engine constructs it, so no other code breaks |
+| `compile/melee.rs` | `MeleeTablesOwned` gains `weapon`, `durations`, `heavy_swing`, `co_rows` (index into `Rules.melee.stance_co`) and loses `Eq` (f64 fields; nothing compares it with `Eq`); `MeleePlan::new`; `CompiledMelee::plan`; `compile_melee(b, w, stance, toggles, combo) -> Option<CompiledMelee>` (L0's melee part in one call, for T06); `median`, `tau_class`, `stanceless_factor`, `tau_heavy` (E-7.3, E-7.5) | The owned form carries the bundle-wide results into every `tables()` call (computed once at L0) |
+| `compile/melee.rs` | `MeleePlan.light_combo_fixed` doc follows 07 E-7.31/E-7.18: T-10 fixes M_b of the default-row instances only; heavies and the Lifted duration read the count (the doc said "M = V") | Spec wins (work-breakdown.md §2.4) |
+| `resolve/melee.rs` | `MeleeResolved` gains `as_bonus` (ΣAS, for `cycle_loop`'s data fire rate), `wind_up_speed` (1 + ΣWU, E-7.6 charged throws), `p_vol` (`glaive_volatile_chance`); `swing` is T_sw at AS 1.0 (∞ when the tables give none), `combo_dur` 0 = undefined (E-7.12); pure stage functions `snap_base_speed`, `attack_speed`, `wind_up`, `combo_duration`, `combo_mult`, `combo_mult_bonus`, `strike_gain`, `gain_probability`, `expected_gain`, `heavy_efficiency`, `wave_falloff`, `melee_instance_base` (E-7.20/E-7.20b); stage adapters `stage_melee_timing`, `stage_combo_gain`, `stage_heavy_hits` | Only `melee_resolved` constructs `MeleeResolved` |
+| `schedule/melee.rs` | `MeleeSteady { closed_mb, period, schedule }` and `melee_steady(ctx, ra, plan, tables)` (E-7.37: closed form, or the periodic rule with the state key at every heavy execution or loop start, 1000 cycles / 3600 s bound); `melee_event_bound(ra, plan, tables, horizon)`; `melee_schedule_for(b, ctx, cs, ra, horizon)`; `HeavyRec` is also written for heavy slams and glaive detonations, with `h` = 0 | T15a needs the period and keys (TV-07-28); `event_bound` and `Engine::schedule` are other tasks' files (below) |
+| `spec_constants.rs` (T13's; each task adds its constants) | 07 melee section: `MELEE_FR_GRID`, `MELEE_FR_TOL_PE`, `MELEE_FR_TOL_WIKI`, `STANCE_DMG_PERCENT`, `MELEE_AS_FLOOR`, `COMBO_TIER_SIZE`, `COMBO_CAP`, `COMBO_BONUS_CAP`, `COMBO_DUR_FLOOR`, `COMBO_REGEN_RATE`, `HEAVY_EFF_CAP`, `TENNOKAI_CHANCE`, `TENNOKAI_WINDOW`, `WAVE_FALLOFF_DIST`, `DOT_BASE_TICKS` (03 E-3.1, for E-7.13b), `MELEE_KEY_UNIT`, `MELEE_STEADY_MAX_CYCLES`, `MELEE_STEADY_MAX_TIME`, `MELEE_STEADY_TAIL` | I-1 |
+| `stage_registry.rs` (T09's; C-21 rule, ENG-17) | entries `melee_timing`, `combo_gain`, `heavy_hits` | engine.md §14 |
+
+### Wiring left to the merge (files T08b does not own)
+
+- `schedule::event_bound` (`schedule/mod.rs`, T08a): with `plan` and `tables` both `Some`, return
+  `melee::melee_event_bound(ra, plan, tables, horizon)`.
+- `Engine::schedule` / `Engine::try_schedule` (`lib.rs`, T17's file; T08a writes the ranged part): when
+  `ra.melee.is_some()`, `schedule::melee::melee_schedule_for(self.bundle, &StageCtx::new(&self.bundle.rules,
+  cs.profile), cs, ra, horizon)` (`try_schedule` returns its result; `schedule`, whose caller checked the bound,
+  takes the `Ok` value).
+- `Schedule.segments`: `melee_schedule` leaves it empty (T08a's `segment::segments` is `todo!` in this branch); after
+  the merge it should be filled from the shots the same way as the ranged schedule.
+
+### Record semantics for the consumers (T13, T14, T15a-T15c, T16, T17)
+
+- One `ShotRec` per instance, in time order (instances of one time in emission order, 07 §8.4: a strike, then its 9-C
+  or wave instances). `ShotRec.attack` is the instance's own attack: light, aerial and wall strikes the Normal Attack
+  (or the plan attack's `normal`), slide strikes the synthesized slide attack if any, heavy strikes `HeavyDef.attack`,
+  spawned instances their 9-C `attack_idx`, slams, throws and explosions their data attacks. `index` counts per
+  attack. `hit` = `fire` (no flight time: the schedule sees no T-27 distance). `strike_mult` = S_j, H_j or s_j (1 for
+  `as_data` rows and data attacks). `combo` = c̄⁻. `weight` = 1, p_vol for a Volatile explosion, 0 for a slam part.
+- `MeleeHit.m` is the combo multiplier the instance's damage takes (07 §7.4, EC-07-01): M_h on heavy strikes, heavy
+  slams, glaive heavy detonations and `heavy_combo` 9-C instances of a heavy (1 on heavy waves, `heavy_combo` false);
+  1 on every other instance. The Lifted duration (03 §8.9) reads M(c̄⁻) from `ShotRec.combo` with `ra.melee`'s
+  k_tier and M_cap (or `m` on heavies). `m_b` follows E-7.18 (heavy rows at the execution's c⁻, T-10 and the ability
+  combo on the default row). `heavy` = h on the strikes of heavy h and the instances they spawn, 0 elsewhere.
+- `MeleeHit.forced` holds the stance entry's procs (light strikes, heavy strikes, gunblade shots and waves of a
+  `Ranged` entry); data attacks (slams, throws, explosions, `as_data` rows, `data_attack_loop`) carry their
+  `ForcedProcs` in `StatusResolved.forced`, so their `forced` is zero. `s_phys` is in IMP, PUN, SLA order (from
+  `Strike.phys`, which is SLA, IMP, PUN).
+- `gain` = g per gain event (per pellet for a gunblade shot, `gunblade_pellets`); `gain_extra` = the instance's
+  expected points on the c̄ path minus g·(events): p_gain·p_acc, the curse and its Relentless Combination application
+  event. A slam part (`MeleeKind::SlamPart`) has no `MELEE_HIT` flag, no damage, gain or procs.
+- Flags: `MELEE_HIT` on every instance but slam parts; `STEALTH_OK` on every damage instance (07 §7.5, the
+  unsourced kinds UNVERIFIED, OQ-733); `MELEE_CONTACT` on light, slide, aerial, wall, heavy and cycle strikes, slams
+  and heavy slams; `HEAVY` on heavy strikes, heavy slams, detonations and `heavy_bonus` rows; `SLAM` and `RADIAL` on
+  slams and heavy slams, `RADIAL` on explosions; `ANIM_READ` on throws and Volatile explosions; `INPUT_START` on the
+  first instance of each input; `TENNOKAI` on Tennokai heavies and their instances.
+
+### Spec alignment and data gaps (work-breakdown.md §2.4; provisional choices applied)
+
+| # | Item | Choice and request |
+|---|---|---|
+| T08b-1 | 07 §5.2 says the pipeline recomputes τ_class and f_sl (and E-7.5 τ_heavy is a median), but no model field holds them | The engine forms them from the bundle's tables at E-7.0b resolution (the same medians); a median over an empty set leaves the duration `None`, and the event bound reports `EngineError::MissingData` ("combo duration D_K (07 E-7.3)", "heavy swing time T_sw (07 E-7.5)") |
+| T08b-2 | Mini fixture (T03): no stanceless Neutral has a Duration (f_sl), no heavy combo has a Duration (τ_heavy), and `MeleeData.fr_base` holds the unsnapped wiki values (Nikana Prime 1.08, Machete 0.917; E-7.1 gives 65/60, 55/60) | Stanceless light loops and every heavy plan of the fixture weapons stop at `MissingData`; T03 could add one stanceless Neutral and one heavy combo with their wiki Durations and snap `fr_base`. The unit tests build their inputs by hand |
+| T08b-3 | E-7.17 "enabled by any Tennokai mod": no stat says a Tennokai mod is equipped, and mods whose only effect is gated on the `tennokai` hit flag (Master's Edge) carry no Tennokai row | Enabled when `tennokai_chance`, `tennokai_window` or `tennokai_every` is nonzero, p_tk = 0.15·(1 + `tennokai_chance`), n_tk = `tennokai_every` or ceil(1/p_tk). Request: a curation rule (every Tennokai mod carries a Tennokai row) or an `any` stat row; the `tennokai` plan without one runs n_tk = ceil(1/0.15) = 7 inputs and an ordinary heavy |
+| T08b-4 | E-7.14 Power Spike δ_PS has no stat row | `MeleeResolved.power_spike` = 0; the schedule implements the decay. Request: a registry row (`max`, values 20/15/10/5) |
+| T08b-5 | E-7.13b π_i "as `02` computes them" needs the kernel's combo-scaled SC and the Slash-proc mechanics | The schedule uses the plan attack's static `sc·w_SLA + forced_SLA` plus the strike's forced Bleeds (approximation of the EV path; MC tracks the live count) |
+| T08b-6 | E-7.45 pellets per gunblade shot need the shot attack's resolved MS | c̄ uses the data multishot of the shot's attack (T-26 custom multishot not in c̄) |
+| T08b-7 | 9-C rows of light inputs other than gunblades and waves (Nepheri, Verdilac, Tatsu): E-7.13 names no gain | The `Ranged` entry's stance rule once per strike (Decision, UNVERIFIED); one Tennokai event with the input |
+| T08b-8 | Desert Wind slam gain 0 (E-7.13), the Hysteria opening heavy as a slam instance (07 §9.8) | Not modelled: no data field marks them and item names may not appear in code (I-2). Request: a `MeleeData` flag or a 9-C-like row |
+| T08b-9 | `HeavyStrike.spawns` | A strike with `spawns` is a `Ranged` heavy entry: its spawned instance replaces the strike (gunblade heavy shots); heavy-trigger rows that no strike spawns (exalted heavy waves) follow the first strike |
+| T08b-10 | Glaive detonation and Volatile explosion of a throw | The throw's child explosions (`Attack.parent`), the heavy one the detonation; without a parent link, by roles (`CHARGED` for the charged throw). The quick-throw cycle is 1 / FireRate_Throw with no regeneration wait (E-7.36 as written) |
+| T08b-11 | Stage-vector JSON shapes for T09 | `melee_timing`, `combo_gain`, `heavy_hits` as documented on the adapters in `resolve/melee.rs` |
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo xtask spec-sync --check`, `cargo xtask lint-engine`; `cargo test -p wfd-engine melee` runs TV-07-01..-06, -08,
+-09, -11, -13..-17, -19..-21, -23..-28, -31 (TV-07-21 on the fixture's Telos Boltace, an exalted analogue and a
+stanceless table without Neutral; the other rows' weapons are not in the fixture), one test per plan of 07 §8.1 and
+the E-7.0b unique override, stance combo and FromWeapon fallback.

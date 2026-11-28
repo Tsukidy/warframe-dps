@@ -37,3 +37,64 @@ pub const OC2_QUANTUM_DPS: f64 = 1.0;
 
 /// Display quantum q of the OC2 comparison for the TTK median, 0.001 s (`toFixed(3)`, 08 E-8.25).
 pub const OC2_QUANTUM_TTK: f64 = 0.001;
+
+// ---- 07 melee (T08b) ----
+
+/// Base attack speeds are multiples of 1/60: `k = round(60·FR_src)`, FR_w = k/60 within tolerance (07 E-7.1).
+pub const MELEE_FR_GRID: f64 = 60.0;
+
+/// Snap tolerance of E-7.1 for a Public Export `fireRate` (07 E-7.1).
+pub const MELEE_FR_TOL_PE: f64 = 1e-6;
+
+/// Snap tolerance of E-7.1 for a wiki `FireRate` and a zaw sum, which the wiki rounds to 2-3 decimals (07 E-7.1).
+pub const MELEE_FR_TOL_WIKI: f64 = 0.005;
+
+/// Stance hit multipliers are written in percent: `S_j = Dmg[e]/100` (07 §4.1, E-7.20).
+pub const STANCE_DMG_PERCENT: f64 = 100.0;
+
+/// Floor of the melee attack speed: `AS = max(0.05, FR_w·(1 + ΣAS))` (07 E-7.2, after 06 D-603).
+pub const MELEE_AS_FLOOR: f64 = 0.05;
+
+/// Combo counts per multiplier tier by default, k_tier = 20 (07 E-7.10).
+pub const COMBO_TIER_SIZE: f64 = 20.0;
+
+/// Default cap of the combo multiplier, M_cap = 12 (07 E-7.10).
+pub const COMBO_CAP: f64 = 12.0;
+
+/// Default cap of the multiplier the combo-scaled bonuses read, M_bcap = 12 (07 E-7.11; the ability combo's cap of
+/// E-7.44 is the same 12).
+pub const COMBO_BONUS_CAP: f64 = 12.0;
+
+/// Floor of a defined combo duration: `D_cb = max(0.1, D_raw)` (07 E-7.12).
+pub const COMBO_DUR_FLOOR: f64 = 0.1;
+
+/// Initial Combo regeneration rate ρ_IC = 40 points/s (07 E-7.15).
+pub const COMBO_REGEN_RATE: f64 = 40.0;
+
+/// Cap of the heavy attack efficiency: `η = clamp(ΣHAE, 0, 0.9)` (07 E-7.16).
+pub const HEAVY_EFF_CAP: f64 = 0.9;
+
+/// Tennokai window chance per qualifying event before modifiers, 0.15 (07 E-7.17).
+pub const TENNOKAI_CHANCE: f64 = 0.15;
+
+/// Default Tennokai window T_tk = 2 s (07 E-7.17).
+pub const TENNOKAI_WINDOW: f64 = 2.0;
+
+/// Exalted Blade wave falloff distance: `Φ_w = max(0, 1 − d/70)` (07 E-7.43).
+pub const WAVE_FALLOFF_DIST: f64 = 70.0;
+
+/// Base tick count of a DoT proc, `N_s = floor(6·(1 + SD_p) + ε)` (03 E-3.1), read by the Relentless Combination
+/// events of 07 E-7.13b (one event per Slash tick).
+pub const DOT_BASE_TICKS: f64 = 6.0;
+
+/// Rounding unit of the counts in the E-7.37 state key (c̄⁻ and the regeneration deficit rounded to 1e-9).
+pub const MELEE_KEY_UNIT: f64 = 1e-9;
+
+/// E-7.37 periodic rule: stop after 1000 heavies or loops.
+pub const MELEE_STEADY_MAX_CYCLES: u32 = 1000;
+
+/// E-7.37 periodic rule: stop at 3600 s of simulated time.
+pub const MELEE_STEADY_MAX_TIME: f64 = 3600.0;
+
+/// E-7.37 without a period: `dps_burst` = damage landed in the last 60 s of the run / 60.
+pub const MELEE_STEADY_TAIL: f64 = 60.0;

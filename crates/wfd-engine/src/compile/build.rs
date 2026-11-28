@@ -1,27 +1,30 @@
-//! L2: a whole build (engine.md §3): Σ contributions + finalizers (set-piece counts, shard counts, Strength,
-//! `Per::Resolved` terms in stage order with cycle rejection), element order (domain-model.md §13). Locks
-//! (`lock_multishot`, `lock_fire_rate`) are applied at L3. Built by `Engine::compile_build`. Owner: T06.
+//! L2: a whole build (engine.md §3): Σ contributions ([`BuildSum`]) + finalizers ([`finalize`]: set bonuses of the
+//! build's counts, set-piece counts, shard counts, Strength, `Per::Resolved` terms in stage order with cycle
+//! rejection), element order (domain-model.md §13). Locks (`lock_multishot`, `lock_fire_rate`) are applied at L3.
+//! Built by `Engine::compile_build` ([`compile_build`], a wrapper over L1 + [`BuildSum`] + [`finalize`]); the
+//! optimizer adds the picks it compiled once to a [`BuildSum`] and finalizes it (incremental, no lowering). Owner:
+//! T06.
 
 use smallvec::SmallVec;
 use wfd_model::{
     AttackIdx, AttackRoles, Build, Bundle, ConvFrom, DamageType, EffectKey, ElemOrder, ElemSel,
-    EquipmentClass, ItemId, Mechanic, Per, Pick, ResolvedCurve, ResolvedStat, SlotDef, SlotId,
-    StatKey, Weapon, WeaponSlot, WeaponTraits,
+    EquipmentClass, Mechanic, Per, Pick, ResolvedCurve, ResolvedStat, SlotDef, SlotId, StatKey,
+    Weapon, WeaponSlot, WeaponTraits,
 };
 
 use crate::compile::lower::{self, StaticCtx};
 use crate::compile::monotone::ReadQuantity;
-use crate::compile::pick::compile_pick_ctx;
-use crate::compile::scenario::CompiledScenario;
-use crate::compile::{sets, shards, sources};
+use crate::compile::pick::{CompiledItem, compile_pick_ranked};
+use crate::compile::scenario::{CompiledScenario, SetBonus};
+use crate::compile::sources;
 use crate::elements::{ElemOutcome, OrderKey, OrderedElem};
 use crate::error::EngineError;
 use crate::ev::BuildPoint;
 use crate::ev::kernel::MAX_COND_VARS;
 use crate::spec_constants::ARITH_EPS;
 use crate::stats::{
-    Coeff, EffectRef, MechSet, SourceIndex, SparseContrib, StatVec, StaticTerm, fixed_to_f64,
-    to_fixed,
+    Coeff, EffectRef, ElemEntry, ElemStatic, MechSet, SourceIndex, SparseContrib, StatVec,
+    StaticTerm, fixed_to_f64, to_fixed,
 };
 
 /// A build compiled in a scenario (engine.md §3).
@@ -76,167 +79,301 @@ impl CompiledBuild {
     }
 }
 
-/// L2 (engine.md §3): every pick of `build` lowered with the build's static context (set pieces, shard counts),
-/// the scenario's fixed contributions (`cs.fixed[k]`) and the set bonuses summed per build attack, then the
-/// finalizers: the build's Strength under T-33 `derive` (1 + the build's `strength` sources, 04 E-4.10), `Per::SetPiece`
-/// and `Per::ShardCount` terms, and `Per::Resolved` terms in stage order (a term is finalized once no other pending
-/// term feeds the stat it reads; an effect whose slot feeds the stat its own scalar reads, or a ring of such terms, is
-/// a cycle: `EngineError::UnsupportedMechanic`). The element outcome of each attack is 01 §4.11 over the positioned
-/// entries (slot order from `Rules.slot_layouts`, riven lines bottom-up, the attack's innate primaries in the innate
-/// group, E-1.15 `elem_dot` and the `target_weakness` sum from the entry flags). More than `MAX_COND_VARS` active
-/// conditions, and any construct the contributions cannot carry, fail with `EngineError::UnsupportedMechanic`.
+/// Where a compiled part sits in the build (L2 input): its slot, which gives the element position (domain-model.md
+/// §13) and the `SourceIndex` order (ENG-19), and whether it is a riven (element lines bottom-up, E-1.8).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Placement {
+    /// The slot (`None`: a part without a slot position).
+    pub slot: Option<SlotId>,
+    /// The part is a riven.
+    pub riven: bool,
+}
+
+/// One row of the `SourceIndex` before ordering: (`StatKey` index, layout position, effect, value in 10^-9 units).
+pub type SourceRow = (u16, u16, EffectRef, i64);
+
+/// The Σ of a build's contributions per build attack before the finalizers: the input of [`finalize`] (L2,
+/// engine.md §3). [`BuildSum::new`] starts from the scenario's fixed contributions; [`BuildSum::add`] adds one
+/// compiled pick (L1's [`CompiledItem`], the variant of the build's set count) at its slot, in O(size of the item):
+/// constants into the stat vector (`StatVec::add`, `raise_max`), every other part appended with its position. The
+/// optimizer keeps one per search node (clone the parent, add the candidate, finalize); nothing is lowered again.
+/// Addition (CONTRACTS.md T06, review fixes).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BuildSum {
+    /// One sum per build attack (`CompiledScenario::build_attacks` order).
+    pub attacks: SmallVec<[AttackSum; 2]>,
+    /// The ids of the dynamic conditions of the parts, ascending.
+    pub conditions: SmallVec<[u16; 4]>,
+    /// The per-effect constant rows of the parts (`SparseContrib::provenance` with the part's layout position).
+    pub sources: Vec<SourceRow>,
+    /// The first effect of a part that the contributions cannot carry: [`finalize`] fails with it.
+    pub unsupported: Option<EffectKey>,
+}
+
+/// The sum of one build attack's contributions (see [`BuildSum`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct AttackSum {
+    /// Constant entries summed, `max` rows raised.
+    pub sv: StatVec,
+    /// Dynamic terms.
+    pub coeffs: SmallVec<[Coeff; 4]>,
+    /// Mechanic instances.
+    pub mechanics: MechSet,
+    /// Static terms with the layout position of their part.
+    pub statics: Vec<(u16, StaticTerm)>,
+    /// Element entries at their positions (01 §4.10.1).
+    pub elements: Vec<(OrderKey, ElemEntry)>,
+    /// Pending element values at their positions.
+    pub elem_statics: Vec<(OrderKey, ElemStatic)>,
+}
+
+impl BuildSum {
+    /// The sum of the scenario's fixed contributions (`CompiledScenario.fixed`), the root of every build.
+    pub fn new(cs: &CompiledScenario) -> Self {
+        let n = cs.build_attacks().len();
+        let mut s = BuildSum {
+            attacks: (0..n)
+                .map(|_| AttackSum {
+                    sv: StatVec::ZERO,
+                    coeffs: SmallVec::new(),
+                    mechanics: MechSet::default(),
+                    statics: Vec::new(),
+                    elements: Vec::new(),
+                    elem_statics: Vec::new(),
+                })
+                .collect(),
+            conditions: SmallVec::new(),
+            sources: Vec::new(),
+            unsupported: None,
+        };
+        s.add_contribs(&cs.fixed, None, LAYOUT_FIXED, false);
+        s
+    }
+
+    /// Adds one compiled pick at its placement: the contribution of the build's set count (`ctx`;
+    /// [`CompiledItem::at_set_count`]), its unsupported construct remembered for [`finalize`].
+    pub fn add(
+        &mut self,
+        cs: &CompiledScenario,
+        place: Placement,
+        item: &CompiledItem,
+        ctx: &StaticCtx,
+    ) {
+        let n = item.set.and_then(|s| ctx.set_count(s)).unwrap_or(1);
+        let (per_attack, unsupported) = item.at_set_count(n);
+        if self.unsupported.is_none() {
+            self.unsupported = unsupported.cloned();
+        }
+        let key = place.slot.and_then(|s| slot_key(&cs.slot_layout, s));
+        let layout = place
+            .slot
+            .map(|s| layout_pos(&cs.slot_layout, s))
+            .unwrap_or(LAYOUT_SET - 1);
+        self.add_contribs(per_attack, key, layout, place.riven);
+    }
+
+    /// Adds per-attack contributions at one position.
+    pub fn add_contribs(
+        &mut self,
+        per_attack: &[SparseContrib],
+        key: Option<OrderKey>,
+        layout: u16,
+        riven: bool,
+    ) {
+        for (a, c) in self.attacks.iter_mut().zip(per_attack.iter()) {
+            a.sv.add(c);
+            a.sv.raise_max(c);
+            a.coeffs.extend(c.coeffs.iter().cloned());
+            a.mechanics.insts.extend(c.mechanics.iter().cloned());
+            a.statics
+                .extend(c.statics.iter().cloned().map(|t| (layout, t)));
+            // Riven lines bottom-up (E-1.8): the k combining primary lines of the riven, in line order, take the
+            // sub-indices k − 1 … 0.
+            let riven_rows: SmallVec<[u8; 4]> = if riven {
+                let mut v: SmallVec<[u8; 4]> = c
+                    .elements
+                    .iter()
+                    .chain(c.elem_statics.iter().map(|x| &x.entry))
+                    .filter(|e| riven_line(e))
+                    .map(|e| e.line)
+                    .collect();
+                v.sort_unstable();
+                v
+            } else {
+                SmallVec::new()
+            };
+            let sub = |e: &ElemEntry| -> u8 {
+                if !riven || !riven_line(e) {
+                    return 0;
+                }
+                let rank = riven_rows.iter().position(|l| *l == e.line).unwrap_or(0);
+                u8::try_from(riven_rows.len() - 1 - rank).unwrap_or(0)
+            };
+            for e in &c.elements {
+                a.elements
+                    .push((crate::elements::order_key(e, key, sub(e)), *e));
+            }
+            for x in &c.elem_statics {
+                a.elem_statics.push((
+                    crate::elements::order_key(&x.entry, key, sub(&x.entry)),
+                    x.clone(),
+                ));
+            }
+        }
+        for c in per_attack {
+            for &id in &c.conditions {
+                push_sorted(&mut self.conditions, id);
+            }
+            for &(slot, e, v) in &c.provenance {
+                self.sources.push((slot, layout, e, v));
+            }
+        }
+    }
+}
+
+fn riven_line(e: &ElemEntry) -> bool {
+    e.order == ElemOrder::Riven && crate::elements::hcet_index(e.ty).is_some()
+}
+
+fn push_sorted<A: smallvec::Array<Item = u16>>(v: &mut SmallVec<A>, id: u16) {
+    if let Err(i) = v.binary_search(&id) {
+        v.insert(i, id);
+    }
+}
+
+/// L2 (engine.md §3): every pick of `build` compiled at L1 ([`compile_pick_ranked`], the stance at
+/// `Build.stance_rank`), summed at its slot with the scenario's fixed contributions ([`BuildSum`]), then
+/// [`finalize`] with the build's static context ([`StaticCtx::of`]: set counts, shard counts). A thin wrapper: the
+/// optimizer calls [`BuildSum::add`] and [`finalize`] on picks it compiled once.
 pub fn compile_build(
     b: &Bundle,
     cs: &CompiledScenario,
     build: &Build,
 ) -> Result<CompiledBuild, EngineError> {
-    let attacks = cs.build_attacks();
-    let w = &cs.weapon.weapon;
-    let counts = sets::counts(b, build);
-    let ctx = StaticCtx {
-        sets: counts.clone(),
-        shards: shards::shard_counts(b, build),
-        strength: None,
-    };
-    let layout = weapon_layout(b, w);
-    let mut parts: Vec<Part> = Vec::new();
-    let mut unsupported: Vec<(EffectKey, &'static str)> = Vec::new();
-    for (slot, pick) in sources::build_picks(b, w, build) {
-        let set = pick_item(&pick)
-            .and_then(|id| b.items.get(id.idx()))
-            .and_then(|i| i.set);
-        let scale = sets::member_scale(b, set, &counts);
-        let (item, missing) = compile_pick_ctx(b, cs, &pick, Some(&ctx), scale);
-        unsupported.extend(missing);
-        let riven = matches!(pick, Pick::Riven(_));
-        parts.push(Part {
-            key: slot_key(&layout, slot),
-            layout: layout_pos(&layout, slot),
-            riven,
-            c: item.per_attack,
+    let ctx = StaticCtx::of(b, build);
+    let mut sum = BuildSum::new(cs);
+    for (slot, pick) in sources::build_picks(b, &cs.weapon.weapon, build) {
+        let item = compile_pick_ranked(b, cs, &pick, build.stance_rank);
+        let place = Placement {
+            slot: Some(slot),
+            riven: matches!(pick, Pick::Riven(_)),
+        };
+        sum.add(cs, place, &item, &ctx);
+    }
+    finalize(b, cs, &sum, &ctx)
+}
+
+/// The L2 finalizers (engine.md §3) on a build's sum: the set bonuses of the build's counts (`ctx.sets`; lowered at
+/// L0, `CompiledScenario.set_bonuses`, or on demand for a count the allocation did not cover), then the pending
+/// static scalars of stat terms and element values in three passes: (1) set pieces and shard counts; (2) the build's
+/// Strength under T-33 `derive`, 1 + the `strength` slot after pass 1 (04 E-4.10; a pending term on the `strength`
+/// slot or a dynamic term there is a cycle: `EngineError::UnsupportedMechanic`); (3) `Per::Resolved` terms in stage
+/// order (a term is finalized once no other pending term feeds the stat it reads; an effect whose slot feeds the stat
+/// its own scalar reads, or a ring of such terms, is a cycle). A finalized term without variables is a constant of its
+/// slot (`max` rows raised), with variables a [`Coeff`]. The element outcome of each attack is 01 §4.11 over the
+/// positioned entries (the attack's innate primaries in the innate group; E-1.15 `elem_dot` and the
+/// `target_weakness` sum from the entry flags). More than `MAX_COND_VARS` active conditions, and any construct the
+/// contributions cannot carry (`BuildSum::unsupported`), fail with `EngineError::UnsupportedMechanic`.
+pub fn finalize(
+    b: &Bundle,
+    cs: &CompiledScenario,
+    sum: &BuildSum,
+    ctx: &StaticCtx,
+) -> Result<CompiledBuild, EngineError> {
+    if let Some(effect) = &sum.unsupported {
+        return Err(EngineError::UnsupportedMechanic {
+            effect: effect.clone(),
         });
     }
-    {
-        let env = cs.env(b, &attacks);
-        for src in sets::bonus_sources(b, &counts) {
-            let mut c: SmallVec<[SparseContrib; 2]> = SmallVec::new();
-            for raw in lower::lower_source(&env, &src, Some(&ctx)) {
-                let (x, missing) = lower::finish(&raw, cs.tables());
-                unsupported.extend(missing);
-                c.push(x);
-            }
-            parts.push(Part {
-                key: None,
-                layout: LAYOUT_SET,
-                riven: false,
-                c,
+    let attacks = cs.build_attacks();
+    // The set bonuses of the build's counts (lowered at L0; on demand outside the allocation).
+    let mut bonuses: SmallVec<[std::borrow::Cow<'_, SetBonus>; 2]> = SmallVec::new();
+    for &(set, count) in ctx.sets.iter().flatten() {
+        let bonus = match cs
+            .set_bonuses
+            .iter()
+            .find(|x| x.set == set && x.count == count)
+        {
+            Some(x) => std::borrow::Cow::Borrowed(x),
+            None => std::borrow::Cow::Owned(sources::lower_set_bonus(b, cs, set, count)),
+        };
+        if let Some(effect) = &bonus.unsupported {
+            return Err(EngineError::UnsupportedMechanic {
+                effect: effect.clone(),
             });
         }
-    }
-    parts.push(Part {
-        key: None,
-        layout: LAYOUT_FIXED,
-        riven: false,
-        c: cs.fixed.clone(),
-    });
-    if let Some((effect, _)) = unsupported.into_iter().next() {
-        return Err(EngineError::UnsupportedMechanic { effect });
-    }
-
-    let n = attacks.len();
-    let mut sv: SmallVec<[StatVec; 2]> = SmallVec::from_elem(StatVec::ZERO, n);
-    let mut coeffs: SmallVec<[SmallVec<[Coeff; 4]>; 2]> = SmallVec::from_elem(SmallVec::new(), n);
-    let mut mechanics: SmallVec<[MechSet; 2]> = SmallVec::from_elem(MechSet::default(), n);
-    let mut pending: Vec<(usize, StaticTerm)> = Vec::new();
-    let mut conditions: SmallVec<[u16; 4]> = SmallVec::new();
-    let mut sources = SourceIndex::default();
-    for part in &parts {
-        for (k, c) in part.c.iter().enumerate().take(n) {
-            sv[k].add(c);
-            sv[k].raise_max(c);
-            coeffs[k].extend(c.coeffs.iter().cloned());
-            mechanics[k].insts.extend(c.mechanics.iter().cloned());
-            pending.extend(c.statics.iter().cloned().map(|t| (k, t)));
-            for &id in &c.conditions {
-                if let Err(i) = conditions.binary_search(&id) {
-                    conditions.insert(i, id);
-                }
-            }
-            if let Some(src) = c.sources.first() {
-                for &(slot, v) in c.entries.iter().chain(c.max_entries.iter()) {
-                    sources.entries.push((slot, *src, v));
-                    let _ = part.layout;
-                }
-            }
+        if bonus
+            .per_attack
+            .iter()
+            .any(|c| *c != SparseContrib::default())
+        {
+            bonuses.push(bonus);
         }
     }
-    // SourceIndex order contract (ENG-19): slot, then slot-layout position, then effect; fixed sources last.
-    let order_of = |e: &(u16, EffectRef, i64)| -> u16 {
-        parts
-            .iter()
-            .find(|p| p.c.iter().any(|c| c.sources.first() == Some(&e.1)))
-            .map(|p| p.layout)
-            .unwrap_or(LAYOUT_FIXED)
+    let with_bonuses;
+    let sum: &BuildSum = if bonuses.is_empty() {
+        sum
+    } else {
+        let mut s = sum.clone();
+        for x in &bonuses {
+            s.add_contribs(&x.per_attack, None, LAYOUT_SET, false);
+        }
+        with_bonuses = s;
+        &with_bonuses
     };
-    type Keyed = (u16, u16, u16, (u16, EffectRef, i64));
-    let mut keyed: Vec<Keyed> = sources
-        .entries
-        .iter()
-        .map(|e| (e.0, order_of(e), e.1.effect, *e))
-        .collect();
-    keyed.sort_by_key(|x| (x.0, x.1, x.2));
-    keyed.dedup_by_key(|x| x.3);
-    sources.entries = keyed.into_iter().map(|x| x.3).collect();
 
-    // Finalizers.
-    finalize(b, cs, &attacks, &ctx, &mut sv, &mut coeffs, pending)?;
+    let n = attacks.len();
+    let mut sv: SmallVec<[StatVec; 2]> = SmallVec::new();
+    let mut coeffs: SmallVec<[SmallVec<[Coeff; 4]>; 2]> = SmallVec::new();
+    let mut mechanics: SmallVec<[MechSet; 2]> = SmallVec::new();
+    // Element entries finalized here (the sum's own entries are read in place).
+    let mut extra: Vec<Vec<(OrderKey, ElemEntry)>> = vec![Vec::new(); n];
+    let mut pending: Vec<Pending> = Vec::new();
+    for (k, a) in sum.attacks.iter().enumerate().take(n) {
+        sv.push(a.sv);
+        coeffs.push(a.coeffs.clone());
+        mechanics.push(a.mechanics.clone());
+        pending.extend(a.statics.iter().map(|(layout, t)| Pending {
+            k,
+            layout: *layout,
+            what: PendingKind::Term(t.clone()),
+        }));
+        pending.extend(a.elem_statics.iter().map(|(key, x)| Pending {
+            k,
+            layout: LAYOUT_SET,
+            what: PendingKind::Elem(*key, x.clone()),
+        }));
+    }
+    let mut rows: Vec<SourceRow> = sum.sources.clone();
+    let mut out = Finalized {
+        sv: &mut sv,
+        coeffs: &mut coeffs,
+        elements: &mut extra,
+        rows: &mut rows,
+    };
+    finalize_pending(b, cs, &attacks, ctx, &mut out, pending)?;
 
     // Element outcome per attack (01 §4.11, E-1.15).
-    let mut elements: SmallVec<[ElemOutcome; 2]> = SmallVec::new();
+    let mut outcomes: SmallVec<[ElemOutcome; 2]> = SmallVec::new();
     for (k, a) in attacks.iter().enumerate() {
         let mut ordered: Vec<OrderedElem> = Vec::new();
         let mut dot = [0.0; wfd_model::N_DT];
         let mut weakness = 0.0;
-        for part in &parts {
-            let Some(c) = part.c.get(k) else { continue };
-            let rows = c
-                .elements
-                .iter()
-                .filter(|e| {
-                    e.order == ElemOrder::Riven && crate::elements::hcet_index(e.ty).is_some()
-                })
-                .count();
-            let mut row = 0usize;
-            let mut riven_lines: SmallVec<[(u8, usize); 4]> = c
-                .elements
-                .iter()
-                .enumerate()
-                .filter(|(_, e)| {
-                    e.order == ElemOrder::Riven && crate::elements::hcet_index(e.ty).is_some()
-                })
-                .map(|(i, e)| (e.line, i))
-                .collect();
-            riven_lines.sort();
-            for (i, e) in c.elements.iter().enumerate() {
-                let v = fixed_to_f64(e.value);
-                if e.dot_scaling {
-                    dot[e.ty.index()] += v;
-                }
-                if e.weakness {
-                    weakness += v;
-                    continue;
-                }
-                let mut sub = 0u8;
-                if part.riven
-                    && e.order == ElemOrder::Riven
-                    && crate::elements::hcet_index(e.ty).is_some()
-                {
-                    let rank = riven_lines.iter().position(|(_, j)| *j == i).unwrap_or(row);
-                    sub = u8::try_from(rows - 1 - rank).unwrap_or(0);
-                    row += 1;
-                }
-                ordered.push((crate::elements::order_key(e, part.key, sub), e.ty, v));
+        let own = sum
+            .attacks
+            .get(k)
+            .map(|a| a.elements.as_slice())
+            .unwrap_or(&[]);
+        for (key, e) in own.iter().chain(extra[k].iter()) {
+            let v = fixed_to_f64(e.value);
+            if e.dot_scaling {
+                dot[e.ty.index()] += v;
             }
+            if e.weakness {
+                weakness += v;
+                continue;
+            }
+            ordered.push((*key, e.ty, v));
         }
         for p in innate_primaries(cs, *a, &mechanics[k]) {
             if let Some(h) = crate::elements::hcet_index(p) {
@@ -251,12 +388,13 @@ pub fn compile_build(
                 ));
             }
         }
-        let mut out = crate::elements::combine(&ordered);
-        out.elem_dot = dot;
-        out.weakness = weakness;
-        elements.push(out);
+        let mut o = crate::elements::combine(&ordered);
+        o.elem_dot = dot;
+        o.weakness = weakness;
+        outcomes.push(o);
     }
 
+    let conditions = sum.conditions.clone();
     if conditions.len() > MAX_COND_VARS {
         let id = conditions[MAX_COND_VARS];
         let effect = cs
@@ -266,10 +404,17 @@ pub fn compile_build(
             .unwrap_or_else(|| EffectKey("(condition)".into()));
         return Err(EngineError::UnsupportedMechanic { effect });
     }
+    // SourceIndex order contract (ENG-19): slot, then slot-layout position, then effect; fixed sources last. The
+    // index has no attack dimension: a row equal on every build attack is kept once.
+    rows.sort_by_key(|r| (r.0, r.1, r.2.effect, r.2.item));
+    rows.dedup();
+    let sources = SourceIndex {
+        entries: rows.into_iter().map(|r| (r.0, r.2, r.3)).collect(),
+    };
     Ok(CompiledBuild {
         attacks,
         sv,
-        elements,
+        elements: outcomes,
         coeffs,
         mechanics,
         conditions,
@@ -277,34 +422,220 @@ pub fn compile_build(
     })
 }
 
+/// A pending static of the finalizers: a stat term or an element value of build attack `k`.
+struct Pending {
+    k: usize,
+    layout: u16,
+    what: PendingKind,
+}
+
+enum PendingKind {
+    Term(StaticTerm),
+    Elem(OrderKey, ElemStatic),
+}
+
+impl Pending {
+    fn pers(&self) -> SmallVec<[&Per; 2]> {
+        match &self.what {
+            PendingKind::Term(t) => std::iter::once(&t.per).chain(t.more.iter()).collect(),
+            PendingKind::Elem(_, x) => x.per.iter().collect(),
+        }
+    }
+
+    /// The slot the term feeds (`None` for an element value: it feeds the element outcome, which no scalar reads).
+    fn slot(&self) -> Option<u16> {
+        match &self.what {
+            PendingKind::Term(t) => Some(t.slot),
+            PendingKind::Elem(..) => None,
+        }
+    }
+
+    fn source(&self) -> EffectRef {
+        match &self.what {
+            PendingKind::Term(t) => t.source,
+            PendingKind::Elem(_, x) => x.source,
+        }
+    }
+
+    fn reads_strength(&self) -> bool {
+        self.pers().iter().any(|p| matches!(p, Per::Strength))
+    }
+
+    fn reads_resolved(&self) -> bool {
+        self.pers()
+            .iter()
+            .any(|p| matches!(p, Per::Resolved { .. }))
+    }
+}
+
+/// The outputs the finalizers write.
+struct Finalized<'a> {
+    sv: &'a mut SmallVec<[StatVec; 2]>,
+    coeffs: &'a mut SmallVec<[SmallVec<[Coeff; 4]>; 2]>,
+    elements: &'a mut Vec<Vec<(OrderKey, ElemEntry)>>,
+    rows: &'a mut Vec<SourceRow>,
+}
+
+fn finalize_pending(
+    b: &Bundle,
+    cs: &CompiledScenario,
+    attacks: &[AttackIdx],
+    ctx: &StaticCtx,
+    out: &mut Finalized<'_>,
+    pending: Vec<Pending>,
+) -> Result<(), EngineError> {
+    let strength_slot = StatKey::Strength.index() as u16;
+    let unsupported = |p: &Pending| EngineError::UnsupportedMechanic {
+        effect: effect_key(b, cs, p.source()),
+    };
+    // Pass 1: set pieces and shard counts.
+    let (now, mut later): (Vec<Pending>, Vec<Pending>) = pending
+        .into_iter()
+        .partition(|p| !p.reads_strength() && !p.reads_resolved());
+    for p in now {
+        let mut f = 1.0;
+        for per in p.pers() {
+            f *= count_value(b, ctx, &p, per).ok_or_else(|| unsupported(&p))?;
+        }
+        apply(out, &p, f);
+    }
+    // Pass 2: the build's Strength (T-33 `derive`, 04 E-4.10): Str = 1 + Σ strength once that slot is final.
+    for p in &later {
+        if p.slot() == Some(strength_slot) {
+            return Err(unsupported(p));
+        }
+    }
+    let mut strength: SmallVec<[f64; 2]> = SmallVec::new();
+    for (k, v) in out.sv.iter().enumerate() {
+        let dynamic = out.coeffs[k].iter().any(|c| c.slot == strength_slot);
+        if dynamic && let Some(p) = later.iter().find(|p| p.k == k && p.reads_strength()) {
+            return Err(unsupported(p));
+        }
+        strength.push(1.0 + fixed_to_f64(v.raw(StatKey::Strength)));
+    }
+    let (now, rest): (Vec<Pending>, Vec<Pending>) =
+        later.into_iter().partition(|p| !p.reads_resolved());
+    later = rest;
+    for p in now {
+        let mut f = 1.0;
+        for per in p.pers() {
+            f *= match per {
+                Per::Strength => strength[p.k],
+                other => count_value(b, ctx, &p, other).ok_or_else(|| unsupported(&p))?,
+            };
+        }
+        apply(out, &p, f);
+    }
+    // Pass 3: `Per::Resolved` in stage order with cycle rejection.
+    let feeds = |p: &Pending, stat: ResolvedStat| -> bool {
+        let fed = crate::compile::monotone::fed_slots(ReadQuantity::Resolved(stat));
+        p.slot()
+            .is_some_and(|s| fed.iter().any(|x| x.index() == usize::from(s)))
+    };
+    for p in &later {
+        for per in p.pers() {
+            if let Per::Resolved { stat, .. } = per
+                && feeds(p, *stat)
+            {
+                return Err(unsupported(p));
+            }
+        }
+    }
+    while !later.is_empty() {
+        let ready = later.iter().position(|p| {
+            p.pers().iter().all(|per| match per {
+                Per::Resolved { stat, .. } => !later.iter().any(|o| feeds(o, *stat)),
+                _ => true,
+            })
+        });
+        let Some(i) = ready else {
+            return Err(unsupported(&later[0]));
+        };
+        let p = later.remove(i);
+        let mut f = 1.0;
+        for per in p.pers() {
+            f *= match per {
+                Per::Resolved { stat, curve } => {
+                    let x = resolved_stat(cs, attacks, out.sv, p.k, *stat)
+                        .ok_or_else(|| unsupported(&p))?;
+                    match curve {
+                        ResolvedCurve::Step { step } => {
+                            if *step > 0.0 {
+                                (x / step).floor()
+                            } else {
+                                0.0
+                            }
+                        }
+                        ResolvedCurve::Pow { scale, exp } => libm::pow(scale * x, *exp),
+                    }
+                }
+                Per::Strength => strength[p.k],
+                other => count_value(b, ctx, &p, other).ok_or_else(|| unsupported(&p))?,
+            };
+        }
+        apply(out, &p, f);
+    }
+    Ok(())
+}
+
+/// A finalized pending static: an element entry; a constant of its slot (`max` rows raised, the `SourceIndex` row
+/// recorded); or, with variables, a coefficient (on a `max` row a gated override, `stats::Coeff`).
+fn apply(out: &mut Finalized<'_>, p: &Pending, f: f64) {
+    match &p.what {
+        PendingKind::Elem(key, x) => {
+            let v = to_fixed(x.value * f);
+            if v != 0 {
+                out.elements[p.k].push((
+                    *key,
+                    ElemEntry {
+                        value: v,
+                        ..x.entry
+                    },
+                ));
+            }
+        }
+        PendingKind::Term(t) => {
+            let value = t.value * f;
+            if !t.vars.is_empty() {
+                out.coeffs[p.k].push(Coeff {
+                    slot: t.slot,
+                    coef: value,
+                    vars: t.vars.clone(),
+                });
+                return;
+            }
+            let v = to_fixed(value);
+            let slot = usize::from(t.slot);
+            let x = &mut out.sv[p.k].0[slot];
+            if crate::stats::slot_aggregate(slot) == wfd_model::Aggregate::Max {
+                *x = (*x).max(v);
+            } else {
+                *x = x.wrapping_add(v);
+            }
+            out.rows.push((t.slot, p.layout, t.source, v));
+        }
+    }
+}
+
+/// The value of a set-piece or shard-count scalar at L2 (`None` when the context does not know it).
+fn count_value(b: &Bundle, ctx: &StaticCtx, p: &Pending, per: &Per) -> Option<f64> {
+    match per {
+        Per::SetPiece => {
+            let set = b.items.get(p.source().item.idx()).and_then(|i| i.set);
+            match set {
+                Some(s) => ctx.set_count(s).map(f64::from),
+                None => Some(0.0),
+            }
+        }
+        Per::ShardCount(colors) => ctx.shard_count(colors),
+        _ => None,
+    }
+}
+
 /// Layout position of the set bonuses in the `SourceIndex` order (after every slot).
 const LAYOUT_SET: u16 = u16::MAX - 1;
 /// Layout position of the scenario's fixed sources (last, ENG-19).
 const LAYOUT_FIXED: u16 = u16::MAX;
-
-/// One contribution of the build: a pick in a slot, the set bonuses or the scenario's fixed sources.
-struct Part {
-    /// The element position of the slot (`None`: no slot position).
-    key: Option<OrderKey>,
-    /// Position of the slot in the layout (`SourceIndex` order).
-    layout: u16,
-    /// A riven (element lines bottom-up).
-    riven: bool,
-    /// Per build attack.
-    c: SmallVec<[SparseContrib; 2]>,
-}
-
-fn pick_item(p: &Pick) -> Option<ItemId> {
-    match p {
-        Pick::Mod { item, .. }
-        | Pick::Arcane { item, .. }
-        | Pick::FrameMod { item, .. }
-        | Pick::Aura { item, .. }
-        | Pick::Shard { item, .. }
-        | Pick::Stance { item, .. } => Some(*item),
-        _ => None,
-    }
-}
 
 /// The equipment class of 09 E-9.1 whose slot layout the weapon uses.
 fn equipment_class(w: &Weapon) -> EquipmentClass {
@@ -332,8 +663,8 @@ fn equipment_class(w: &Weapon) -> EquipmentClass {
     }
 }
 
-/// The weapon's slot layout (`Rules.slot_layouts`) followed by the warframe's.
-fn weapon_layout(b: &Bundle, w: &Weapon) -> Vec<SlotDef> {
+/// The weapon's slot layout (`Rules.slot_layouts`) followed by the warframe's (`CompiledScenario.slot_layout`).
+pub(crate) fn weapon_layout(b: &Bundle, w: &Weapon) -> Vec<SlotDef> {
     let class = equipment_class(w);
     let mut out: Vec<SlotDef> = b
         .rules
@@ -430,152 +761,11 @@ fn innate_primaries(
     out
 }
 
-/// The L2 finalizers (engine.md §3): static scalars resolved, constants added to the stat vector, terms with
-/// variables turned into coefficients.
-fn finalize(
-    b: &Bundle,
-    cs: &CompiledScenario,
-    attacks: &[AttackIdx],
-    ctx: &StaticCtx,
-    sv: &mut [StatVec],
-    coeffs: &mut [SmallVec<[Coeff; 4]>],
-    pending: Vec<(usize, StaticTerm)>,
-) -> Result<(), EngineError> {
-    let mut later: Vec<(usize, StaticTerm)> = Vec::new();
-    // Pass 1: every term without `Per::Resolved`.
-    for (k, t) in pending {
-        if term_pers(&t).any(|p| matches!(p, Per::Resolved { .. })) {
-            later.push((k, t));
-            continue;
-        }
-        let mut f = t.value;
-        for p in term_pers(&t) {
-            f *= static_value(b, cs, ctx, &sv[k], &t, p)?;
-        }
-        apply(&mut sv[k], &mut coeffs[k], &t, f);
-    }
-    // Pass 2: `Per::Resolved` in stage order with cycle rejection.
-    for (_, t) in &later {
-        for p in term_pers(t) {
-            if let Per::Resolved { stat, .. } = p {
-                let fed = crate::compile::monotone::fed_slots(ReadQuantity::Resolved(*stat));
-                if fed.iter().any(|s| s.index() == usize::from(t.slot)) {
-                    return Err(EngineError::UnsupportedMechanic {
-                        effect: effect_key(b, cs, t.source),
-                    });
-                }
-            }
-        }
-    }
-    while !later.is_empty() {
-        let ready = later.iter().position(|(_, t)| {
-            term_pers(t).all(|p| match p {
-                Per::Resolved { stat, .. } => {
-                    let fed = crate::compile::monotone::fed_slots(ReadQuantity::Resolved(*stat));
-                    !later
-                        .iter()
-                        .any(|(_, o)| fed.iter().any(|s| s.index() == usize::from(o.slot)))
-                }
-                _ => true,
-            })
-        });
-        let Some(i) = ready else {
-            let t = &later[0].1;
-            return Err(EngineError::UnsupportedMechanic {
-                effect: effect_key(b, cs, t.source),
-            });
-        };
-        let (k, t) = later.remove(i);
-        let mut f = t.value;
-        for p in term_pers(&t) {
-            f *= match p {
-                Per::Resolved { stat, curve } => {
-                    let x = resolved_stat(cs, attacks, sv, k, *stat).ok_or_else(|| {
-                        EngineError::UnsupportedMechanic {
-                            effect: effect_key(b, cs, t.source),
-                        }
-                    })?;
-                    match curve {
-                        ResolvedCurve::Step { step } => {
-                            if *step > 0.0 {
-                                (x / step).floor()
-                            } else {
-                                0.0
-                            }
-                        }
-                        ResolvedCurve::Pow { scale, exp } => libm::pow(scale * x, *exp),
-                    }
-                }
-                other => static_value(b, cs, ctx, &sv[k], &t, other)?,
-            };
-        }
-        apply(&mut sv[k], &mut coeffs[k], &t, f);
-    }
-    Ok(())
-}
-
-fn term_pers(t: &StaticTerm) -> impl Iterator<Item = &Per> {
-    std::iter::once(&t.per).chain(t.more.iter())
-}
-
-fn apply(sv: &mut StatVec, coeffs: &mut SmallVec<[Coeff; 4]>, t: &StaticTerm, f: f64) {
-    if t.vars.is_empty() {
-        let c = SparseContrib {
-            entries: SmallVec::from_elem((t.slot, to_fixed(f)), 1),
-            ..SparseContrib::default()
-        };
-        sv.add(&c);
-    } else {
-        coeffs.push(Coeff {
-            slot: t.slot,
-            coef: f,
-            vars: t.vars.clone(),
-        });
-    }
-}
-
-/// The value of a static scalar at L2 (`Per::Resolved` excluded).
-fn static_value(
-    b: &Bundle,
-    cs: &CompiledScenario,
-    ctx: &StaticCtx,
-    sv: &StatVec,
-    t: &StaticTerm,
-    p: &Per,
-) -> Result<f64, EngineError> {
-    Ok(match p {
-        Per::SetPiece => {
-            let set = b.items.get(t.source.item.idx()).and_then(|i| i.set);
-            set.map(|s| f64::from(ctx.set_count(s))).unwrap_or(0.0)
-        }
-        Per::ShardCount(colors) => colors
-            .iter()
-            .map(|c| f64::from(ctx.shards[lower::shard_index(*c)]))
-            .sum(),
-        // T-33 `derive`: 1 + the build's Strength sources (04 §4.4, E-4.10); T-20 under `manual`.
-        Per::Strength => match crate::compile::scenario::self_strength(&cs.toggles) {
-            lower::Strength::Known(s) => s,
-            lower::Strength::Build => 1.0 + fixed_to_f64(sv.raw(StatKey::Strength)),
-        },
-        Per::AbilityDuration => cs.toggles.ability_duration,
-        Per::CompressionEff(_) | Per::Resolved { .. } => {
-            return Err(EngineError::UnsupportedMechanic {
-                effect: effect_key(b, cs, t.source),
-            });
-        }
-        _ => {
-            return Err(EngineError::UnsupportedMechanic {
-                effect: effect_key(b, cs, t.source),
-            });
-        }
-    })
-}
-
 /// A resolved stat read by `Per::Resolved` (L2, the stage order guarantees its sources are final): the modded
-/// magazine of 06 E-6.6 (the attack's own, or the normal form's: the first build attack without the Incarnon-form
-/// role), the modded AoE radius `radius × (1 + ΣRadius)` (06 E-6.20) and B' (01 E-1.4: Σ_t B0_t·m_str + V_tot + X).
-/// `None` for the stats whose stage is later than L2 (CC, CD, SC, multishot, timing stats): those need the resolve
-/// stage (T13) and are rejected by the caller.
+/// magazine of 06 E-6.6 (the attack's own, or the normal form's: the first attack without the Incarnon-form role,
+/// which `CompiledScenario::build_attacks` keeps as a build attack), the modded AoE radius `radius × (1 + ΣRadius)`
+/// (06 E-6.20) and B' (01 E-1.4: Σ_t B0_t·m_str + V_tot + X). `None` for the stats whose stage is later than L2 (CC,
+/// CD, SC, multishot, timing stats): those need the resolve stage (T13) and are rejected by the caller.
 fn resolved_stat(
     cs: &CompiledScenario,
     attacks: &[AttackIdx],
@@ -585,27 +775,16 @@ fn resolved_stat(
 ) -> Option<f64> {
     let w = &cs.weapon.weapon;
     let atk = w.attacks.get(attacks.get(k)?.idx())?;
-    let mag = |m0: f64, v: &StatVec| -> f64 {
-        let pct = fixed_to_f64(v.raw(StatKey::Magazine));
-        let flat = fixed_to_f64(v.raw(StatKey::MagazineFlat));
-        // 06 E-6.6: Mag = max(1, floor(Mag0·(1 + ΣMag) + 0.5 + 1e-9) + Mag+).
-        ((m0 * (1.0 + pct) + 0.5 + ARITH_EPS).floor() + flat).max(1.0)
-    };
     match stat {
-        ResolvedStat::Magazine => {
-            let m0 = atk
-                .magazine_override
-                .or(w.magazine.as_ref().map(|m| m.size))?;
-            Some(mag(m0, &sv[k]))
-        }
+        ResolvedStat::Magazine => Some(magazine(w, atk, &sv[k])?),
         ResolvedStat::MagazineNormalForm => {
-            let m0 = w.magazine.as_ref().map(|m| m.size)?;
-            let normal = attacks.iter().position(|a| {
+            let k_normal = attacks.iter().position(|a| {
                 w.attacks
                     .get(a.idx())
                     .is_some_and(|x| !x.roles.contains(AttackRoles::INCARNON_FORM))
-            });
-            Some(mag(m0, &sv[normal.unwrap_or(k)]))
+            })?;
+            let normal = w.attacks.get(attacks[k_normal].idx())?;
+            magazine(w, normal, &sv[k_normal])
         }
         ResolvedStat::Radius => atk
             .radius
@@ -619,6 +798,29 @@ fn resolved_stat(
         }
         _ => None,
     }
+}
+
+/// 06 E-6.6, the modded magazine of one attack: an Incarnon-form attack has Mag_inc (`Attack.magazine_override`),
+/// bonuses ignored (these rules win over the bow rule); bows (`WeaponTraits::BOW` or class Bow) and Epitaph-style
+/// weapons (`ReloadSpec::None`, 06 §6.4) have Mag = 1, bonuses ignored; otherwise
+/// `max(1, floor(Mag0·(1 + ΣMag) + 0.5 + 1e-9) + Mag+)` with Mag0 the weapon's (assembled) magazine. T08a's
+/// `firing_stats` (06 §5.5) is the stage implementation; this is the same equation for the L2 finalizer, which runs
+/// before L3 (T08a's body is not available yet; one of the two must call the other once it is, CONTRACTS.md T06).
+fn magazine(w: &Weapon, atk: &wfd_model::Attack, sv: &StatVec) -> Option<f64> {
+    if atk.roles.contains(AttackRoles::INCARNON_FORM) {
+        return atk.magazine_override;
+    }
+    let bow = w.traits.contains(WeaponTraits::BOW) || w.class == wfd_model::WeaponClass::Bow;
+    if bow || matches!(w.reload, wfd_model::ReloadSpec::None) {
+        return Some(1.0);
+    }
+    let m0 = atk
+        .magazine_override
+        .or(w.magazine.as_ref().map(|m| m.size))?;
+    let pct = fixed_to_f64(sv.raw(StatKey::Magazine));
+    let flat = fixed_to_f64(sv.raw(StatKey::MagazineFlat));
+    // 06 E-6.6: Mag = max(1, floor(Mag0·(1 + ΣMag) + 0.5 + 1e-9) + Mag+).
+    Some(((m0 * (1.0 + pct) + 0.5 + ARITH_EPS).floor() + flat).max(1.0))
 }
 
 /// The key of an effect for error messages (`<unique name>#<effect id>`; pseudo sources by their kind).

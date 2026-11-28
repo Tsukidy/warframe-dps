@@ -130,6 +130,10 @@ pub enum Factor {
         count: FactorTerm,
         /// Factor of the other terms.
         presence: FactorTerm,
+        /// Set when the other terms have no carrier: the constant part of a multi-stack class (b) value read at
+        /// value(τ⁻) under `simulated` needs 1{stacks > 0}, which no state variable holds (`CondStacks` counts
+        /// stacks); the lowering reports it as unsupported when the effect has such a term.
+        presence_unsupported: Option<&'static str>,
     },
     /// A construct the compiled contributions cannot carry.
     Unsupported(&'static str),
@@ -350,7 +354,9 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                         continue;
                     }
                     match target_var(p) {
-                        Some(v) => {
+                        // A nonlinear use needs the predicate's table entry (the gate of 08 E-8.9 steps 2 and 4a);
+                        // a linear term reads the plain state variable (engine.md §3, CondKind::Target).
+                        Some(v) if d.nonlinear => {
                             let cc = CompiledCondition {
                                 source: d.source,
                                 key: d.key.clone(),
@@ -359,6 +365,7 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                             };
                             t02.vars.push(RawVar::Target(v, Box::new(cc)));
                         }
+                        Some(v) => t02.vars.push(RawVar::Plain(v)),
                         None if ext_trigger => {
                             // Not simulated, under a class (c) trigger: the trigger's uptime covers it (applied once).
                         }
@@ -441,6 +448,7 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
         return Factor::On {
             count: c,
             presence: p,
+            presence_unsupported: None,
         };
     }
     if t02_off || (d.target_count && mode == ConditionMode::None) {
@@ -448,6 +456,7 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
     }
 
     let u = uptime_u.unwrap_or(1.0);
+    let mut presence_unsupported = None;
     let (count, presence) = match (trig_class, d.user) {
         // Class (u): the user's inputs in every mode (04 §4.1); the uptime belongs to a (c) trigger of the buff (its
         // (a) sub-conditions applied theirs above).
@@ -475,9 +484,19 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                         coef: 1.0,
                         vars: SmallVec::from_elem(RawVar::Stacks(Box::new(cc.clone())), 1),
                     };
+                    // The constant part of a stacking value applies while the effect is active (04 §3.2): always
+                    // with `read = after_shot` (Double Tap: the shot's own hits are counted), else while
+                    // stacks > 0. `CondStacks` is that indicator only for a single stack; a multi-stack effect's
+                    // constant part has no carrier (contract review of T06: rejected, not approximated).
+                    let single = sm.as_ref().is_none_or(|s| s.max <= 1);
                     let presence = if read_after {
                         FactorTerm::one()
                     } else {
+                        if !single {
+                            presence_unsupported = Some(
+                                "constant part of a multi-stack class (b) value under simulated (needs 1{stacks > 0})",
+                            );
+                        }
                         count.clone()
                     };
                     (count, presence)
@@ -510,7 +529,11 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
         count.times(f);
         presence.times(f);
     }
-    Factor::On { count, presence }
+    Factor::On {
+        count,
+        presence,
+        presence_unsupported,
+    }
 }
 
 fn switch_cond(d: &DecideIn<'_>, class: ClassSet, on: f64, period: f64) -> CompiledCondition {

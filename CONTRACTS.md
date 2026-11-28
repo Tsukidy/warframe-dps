@@ -2864,3 +2864,83 @@ Documents that differ from the code: engine.md §3 and domain-model.md §18 (T41
 
 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
 `cargo xtask spec-sync --check` and `cargo xtask lint-engine` pass; the acceptance lines above pass with `--`.
+
+## 2026-11-28 · T06 · Review fixes (before acceptance)
+
+Fixes of the independent review of T06 (17 issues: 15 fixed in code and tests, 2 are rulings for the manager,
+requests 6 and 7 below). Every change is additive and in T06's own files (`compile/` except `melee.rs`, `stats.rs`,
+`state.rs`); no T02a signature changed and no other owner's file was edited in this round. Where a statement below
+differs from the first T06 entry, this one wins. Documents that differ from the code: engine.md §3, §7.1 and
+domain-model.md §10, §12.2, §18 (T41 brings them in line).
+
+### Additions to frozen types (T06's files)
+
+| Item | Change | Reason, consumers |
+|---|---|---|
+| `StateVar::{Outcome { crit, status }, InstanceFlag(InstanceFlags), ExtraPellet, HitKinds(u8), Layers(LayerSet)}` | per-instance 0/1 gates of a scope (`state::hit_kind_bit`, `StateVar::is_indicator`, `StateVar::canonical_key`, `StateVarTable::insert`) | domain-model.md §12.2 "`Scope.hit.outcome` gate: gated per instance" and §12.1 `Scope.hit.flags` (Tennokai, §16.13); `pellet = extra_only`, kinds limited to DoT ticks or extra hits, layer-limited scopes on non-vulnerability targets. Resolves request 2 of the first entry. T13, T15a (EV: an outcome gate weights the term by its branch probability, e.g. P(k = 0)·P(no proc), domain-model.md §11.1), T16 (MC: live) read them |
+| `Coeff` on a `max` row (doc of `stats::Coeff`) | a **gated override**: every variable is a 0/1 indicator (`StateVar::is_indicator`, or the `CondStacks` of a single-stack condition) and the row is `max(sv, coef)` while all are 1 | Gotva Prime / Sagek Prime `cc_set` / `sc_set` under `simulated` (§16.13); `max` rows had no dynamic carrier. T13 (crit and status stages), T15a, T16 |
+| `SparseContrib.elem_statics: Vec<ElemStatic>`, `stats::ElemStatic` | element values pending a static scalar (shard count, set count, the build's Strength under T-33 `derive`, resolved stats), finalized by L2 | 04 E-4.10 under `derive` (Fireball Frenzy, Thermal Transfer, Venom Dose, Smite Infusion `+1.00 × Str`) was multiplied by a default 1.0; the Violet shard took a default count at L1 |
+| `SparseContrib.provenance` | per-(slot, effect) constant rows behind `entries` and `max_entries` | `SourceIndex` rows per effect (ENG-19): the merged contributions credited every entry to their first effect |
+| `CompiledItem.{by_set_count: Vec<SetVariant>, unsupported: Option<EffectKey>}`, `pick::SetVariant`, `CompiledItem::at_set_count` | a set member whose contribution depends on N_S beyond `Per::SetPiece` terms (`member_scale`, a value or uptime indexed by `set_piece`, Mecha Empowered's mark uptime) carries one contribution per count (`per_attack` = N_S 1); the first unsupported effect travels with the item | issue 4 (a `Switch` of the wrong count, a silent 1-piece default) and the L2 API below (L2 lowers nothing) |
+| `CompiledScenario.{set_bonuses: Vec<SetBonus>, slot_layout: Vec<SlotDef>}`, `scenario::SetBonus` | set bonuses lowered at L0 for the allocation's counts; the slot layouts of 09 E-9.1 | L2 adds them without lowering (a count outside the allocation is lowered on demand) |
+| `CompiledScenario::build_attacks()` | with an objective whose attacks are all Incarnon-form attacks of a weapon with a magazine, the first normal-form attack is appended last (a reference attack no objective unit names) | `magazine_normal_form` (06 E-6.6, Plated Round) must read the normal form's modded magazine, which the Incarnon-form attack's stat vector does not hold (normal-form-only perks such as Extended Volley). Positions of the objective's attacks are unchanged |
+| `compile::build::{BuildSum, AttackSum, Placement, SourceRow, finalize}` (re-exported from `compile`) | the L2 API on compiled picks: `BuildSum::new(cs)` (fixed sources), `BuildSum::add(cs, placement, &CompiledItem, &StaticCtx)` in O(item), `finalize(b, cs, &sum, &ctx)`; `compile_build` is a wrapper (L1 per pick + add + finalize) | engine.md §3 "L2 incremental in search, 50-250 ns": the finalizers and the element assembly were private and L2 re-lowered every pick. Release, mini bundle, 8-mod Braton Prime: `compile_build` 20 µs (wrapper), clone of a 7-pick sum + `add` + `finalize` 0.64 µs, `finalize` alone 0.30 µs. T32 |
+| `compile::lower::StaticCtx` | fields `sets`, `shards` are `Option` (unknown at L1); `StaticCtx::of(bundle, build)`, `set_only`, `shard_count`; `set_count` returns `Option` | no default count anywhere |
+| `compile::pick::{compile_pick_ranked, pick_sources_ranked, riven_drain, set_dependent}` | stance rank (`Build.stance_rank`, 09 E-9.11, E-9.12: ξ(r) = baseDrain − r) and riven drain (09 E-9.59: d_u, else ξ0 + r with ξ0 = 18 − 8) | `Pick::Stance` carries no rank (L1 takes the maximum; L2 passes the build's) |
+| `compile::sources::{item_legal, lower_set_bonus}`; `allocation_pool` filtered by `item_legal` | 09 legality of the objective pool: weapon mods by E-9.8 (`pe_type_ok`, `type_ok` on the compatibility-tree categories, `tags_ok` with derived `SEMI_AUTO` / `MODULAR_GUN`, X-EXALT lift and `exalt_req`, Cannonade trigger, Synth Charge base magazine), stances by tags, weapon arcanes by family (E-9.30), warframe mods and auras by PE type, warframe arcanes and shards always | ENG-R8 / P3-1 "by 09 legality": melee arcanes and sniper-only mods were allocated on a rifle and their readers downgraded `cc_*` (a rifle objective now keeps `cc_rel` `Inc`) |
+| `compile::sets::member_scale_at` (replaces `member_scale`) | the scale of one count | per-count lowering |
+| `MechSignature.key` (doc) | the compact JSON of the whole mechanic, not "(event, status, exclusive group)" | the code's rule since the first entry; a deviation from domain-model.md §10 for T41 |
+
+### Contract choices (documented in the code)
+
+- **No default for an unknown static scalar.** A stat term keeps it as a `StaticTerm`, an element value as an
+  `ElemStatic`; a value that must be a number at lowering (a `TableBy` index, an uptime) indexed by the set count is
+  lowered per count (set members), indexed by the shard count or by the build's Strength under `derive` it is
+  `UnsupportedMechanic` (no fixture or catalogue row uses either). `Per::SetPiece` of a source outside every set is 0.
+- **Strength under T-33 `derive`** (04 E-4.10): L2 finalizes set pieces and shard counts first, then Str = 1 + the
+  `strength` slot, then the Strength terms (stat terms and element values), then `Per::Resolved`. A pending Strength
+  or resolved term on the `strength` slot, or a dynamic term on that slot next to a Strength term, is
+  `UnsupportedMechanic` (a cycle, or a Strength that is not one number).
+- **Threshold predicates** under `simulated`: a `CondKind::Target` entry only for a nonlinear use (a `dot = "twice"`
+  group, the notion `Switch` uses); a linear term reads the plain state variable (engine.md §3) and takes no position of
+  the per-build `MAX_COND_VARS` budget. Supersedes "a simulated threshold predicate is a coefficient on its `StateVar`
+  plus a `Target` entry".
+- **Multi-stack presence**: the constant part of a class (b) value with more than one stack, read at value(τ⁻) under
+  `simulated`, needs 1{stacks > 0}, which no variable holds: `UnsupportedMechanic` (single stacks and `read =
+  after_shot` are exact). Supersedes "through `CondStacks` (exact for one stack)".
+- **`max` rows**: one effect's constant monomials are summed into one `max_entries` value; a gated value is one
+  monomial on indicators (a gated-override `Coeff`, or a `StaticTerm` that L2 finalizes into one, or into a raised
+  constant without variables); anything else on a `max` row is `UnsupportedMechanic`.
+- **Hit-outcome gates are readers in every mode** (domain-model.md §10): the crit part is monotone only as
+  `at_least(k ≥ 1)`, the proc part only as `some`.
+- **`SourceIndex`**: one row per (slot, effect) of every part (picks at their layout position, set bonuses after
+  the slots, fixed sources last) and of every static finalized into a constant at L2; a row equal on every build
+  attack is kept once (the index has no attack dimension). Element entries hold no `StatKey` slot (combining
+  primaries have none) and are traced through `ElemOutcome`, not here.
+- **06 E-6.6 in the L2 finalizer** (`build::magazine`): Incarnon-form attacks Mag_inc with bonuses ignored, bows
+  (`WeaponTraits::BOW`, class Bow) and Epitaph-style weapons (`ReloadSpec::None`) Mag = 1, else the E-6.6 formula.
+  T08a's `firing_stats` is still `todo!("T08a")`, so this is a second copy until request 9 is settled.
+
+### Requests to the manager (work-breakdown.md §2.4; provisional choice applied)
+
+6. **Ownership of the first entry's edits in other owners' files** (`tests/properties.rs` of T15c, `mc/keys.rs` of
+   T16, `Cargo.toml` of T17; review issue 16): approve them or reassign them in work-breakdown.md §8. Open item for
+   T14: the derived MC ids of mechanic instances (`xh/…`, `dup/…`, `xd/…`, `MechanicMc::mechanic_ids`, engine.md §8.2)
+   are not registered at L0 yet; T14 adds that loop in `compile/sources.rs` step 6.
+7. **Acceptance syntax** (review issue 17; request 5 stands): work-breakdown.md is not T06's file. The commands run are
+   `cargo test -p wfd-engine -- compile elements` and `cargo test -p wfd-engine --test properties -- incremental
+   permutation`; the same fix applies to every two-filter acceptance line.
+8. **Warframe augment legality** (09 E-9.8 "an augment only on that warframe when the frame identity is set"): `Frame`
+   has no compatibility category, so nothing links Excalibur to the `Excalibur` node of Chromatic Blade. Provisional:
+   augments stay in the allocation pool (a superset). Proposed: `Frame.compat_category: Option<u8>` (the category bit
+   of its augments), filled by T18.
+9. **One implementation of 06 E-6.6**: once T08a's `firing_stats` exists, the finalizer's `magazine` and T08a's
+   magazine must be one function (T08a calls T06's or the reverse).
+10. **State of the first entry's requests**: 1 (E-1.14 per-state element outcomes) open; 2 resolved above; 3 partly
+    open (`Cond::Any`, `combo(n)`, `Cond::Attack` on a resolved stat still `UnsupportedMechanic`); 4 open.
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo xtask spec-sync --check` and `cargo xtask lint-engine` pass; `cargo test -p wfd-engine -- compile elements` and
+`cargo test -p wfd-engine --test properties -- incremental permutation` pass.

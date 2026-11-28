@@ -12,27 +12,42 @@
 //!   part of a direct instance, the body part of a radial one, 02 E-2.10; the scaled enemy's parts when the enemy
 //!   side has chosen them, else the T-03 toggle) and minimum distance (T-27, strictly greater, 04 §3.2).
 //!
-//! What varies per instance inside one attack (a hit-outcome gate, instance flags such as `tennokai`, `pellet =
-//! extra_only`, kinds that are only DoT ticks or extra hits) and a layer-limited scope on a target other than a
-//! vulnerability are [`ScopeRes::Unsupported`]: the compiled contributions have no per-instance carrier for them
-//! (CONTRACTS.md T06).
+//! What varies per instance inside one attack is a **per-instance gate**, never assumed and applied in every mode
+//! (domain-model.md §12.1, §12.2 "gated per instance"): [`ScopeRes::Gated`] names the 0/1 state variables the terms
+//! are multiplied by: a hit-outcome gate (`StateVar::Outcome`), instance flags such as `tennokai`
+//! (`StateVar::InstanceFlag`), `pellet = extra_only` (`StateVar::ExtraPellet`), kinds limited to DoT ticks or extra
+//! hits (`StateVar::HitKinds`) and a layer-limited scope on a target other than a vulnerability (`StateVar::Layers`;
+//! the vulnerability rows apply their layer mask themselves). CONTRACTS.md T06 (review fixes).
 
+use smallvec::SmallVec;
 use wfd_model::{
-    Attack, AttackIdx, AttackRoles, BodyPartSel, ExaltedSel, FormSel, HitKind, HitLocation,
-    LayerSet, PelletSel, Scope, WeaponTraits,
+    Attack, AttackIdx, AttackRoles, BodyPartSel, CritOutcome, ExaltedSel, FormSel, HitKind,
+    HitLocation, LayerSet, PelletSel, ProcOutcome, Scope, WeaponTraits,
 };
 
 use crate::compile::lower::Env;
+use crate::state::{StateVar, hit_kind_bit};
 
 /// The result of resolving a scope for one attack.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ScopeRes {
-    /// The effect applies to the attack.
+    /// The effect applies to every instance of the attack.
     Yes,
-    /// It does not.
+    /// It does not apply to the attack.
     No,
-    /// A per-instance part without a carrier (module doc).
-    Unsupported(&'static str),
+    /// It applies to the instances where every listed per-instance indicator is 1 (module doc).
+    Gated(SmallVec<[StateVar; 2]>),
+}
+
+impl ScopeRes {
+    /// The per-instance variables of the result (empty for `Yes`), `None` for `No`.
+    pub fn vars(&self) -> Option<&[StateVar]> {
+        match self {
+            ScopeRes::Yes => Some(&[]),
+            ScopeRes::No => None,
+            ScopeRes::Gated(v) => Some(v),
+        }
+    }
 }
 
 /// Whether `scope` applies to attack `a` (`attack`) of the scenario's weapon. A layer-limited scope is accepted
@@ -72,6 +87,7 @@ pub fn applies_with(
     }
     let h = &scope.hit;
     let radial = attack.roles.contains(AttackRoles::RADIAL);
+    let mut gates: SmallVec<[StateVar; 2]> = SmallVec::new();
     if !h.kinds.is_empty() {
         let own = if radial {
             HitKind::Radial
@@ -79,25 +95,31 @@ pub fn applies_with(
             HitKind::Direct
         };
         if !h.kinds.contains(&own) {
-            return if h
+            // Only DoT ticks or extra hits of the attack (or nothing of it).
+            let mask = h
                 .kinds
                 .iter()
-                .any(|k| matches!(k, HitKind::DotTick | HitKind::ExtraHit))
-            {
-                ScopeRes::Unsupported("hit kinds limited to DoT ticks or extra hits")
-            } else {
-                ScopeRes::No
-            };
+                .filter(|k| matches!(k, HitKind::DotTick | HitKind::ExtraHit))
+                .fold(0u8, |m, k| m | hit_kind_bit(*k));
+            if mask == 0 {
+                return ScopeRes::No;
+            }
+            gates.push(StateVar::HitKinds(mask));
         }
     }
-    if h.outcome.is_some() {
-        return ScopeRes::Unsupported("hit-outcome gate");
+    if let Some(o) = &h.outcome
+        && (o.crit != CritOutcome::Any || o.status != ProcOutcome::Any)
+    {
+        gates.push(StateVar::Outcome {
+            crit: o.crit,
+            status: o.status,
+        });
     }
     if !h.flags.is_empty() {
-        return ScopeRes::Unsupported("instance-flag gate");
+        gates.push(StateVar::InstanceFlag(h.flags));
     }
     if h.pellet == PelletSel::ExtraOnly {
-        return ScopeRes::Unsupported("extra-pellet filter");
+        gates.push(StateVar::ExtraPellet);
     }
     if let Some(d) = h.min_distance {
         // T-27: strictly greater (04 §3.2 "d > 15 m").
@@ -117,9 +139,16 @@ pub fn applies_with(
         }
     }
     if !vuln_target && scope.layers != LayerSet::all() {
-        return ScopeRes::Unsupported("layer-limited scope");
+        if scope.layers.is_empty() {
+            return ScopeRes::No;
+        }
+        gates.push(StateVar::Layers(scope.layers));
     }
-    ScopeRes::Yes
+    if gates.is_empty() {
+        ScopeRes::Yes
+    } else {
+        ScopeRes::Gated(gates)
+    }
 }
 
 /// (headshot, weak point, body) of the evaluated part of an instance of the attack (02 E-2.4, E-2.10): a radial

@@ -6,8 +6,9 @@
 
 use smallvec::SmallVec;
 use wfd_model::{
-    AttackPred, Cond, CounterReset, EffectDef, Mechanic, Monotone, N_STATS, Per, ProcEvent,
-    ResolvedCurve, ResolvedStat, StatKey, StatusType, Target, TargetPred, TierCond, TriggerId,
+    AttackPred, Cond, CounterReset, CritOutcome, EffectDef, Mechanic, Monotone, N_STATS,
+    OutcomeFilter, Per, ProcEvent, ProcOutcome, ResolvedCurve, ResolvedStat, StatKey, StatusType,
+    Target, TargetPred, TierCond, TriggerId,
 };
 
 use crate::compile::pick::CompiledItem;
@@ -238,6 +239,14 @@ pub fn effect_readers(
             _ => {}
         }
     }
+    // Hit-outcome gates (domain-model.md §10: they read the instance's crit tier and procs) in every mode: the gate is
+    // per instance whatever T-02 says (§12.2).
+    let gates = std::iter::once(&eff.scope)
+        .chain(eff.scope_factor.iter().map(|f| &f.when))
+        .filter_map(|sc| sc.hit.outcome.as_ref());
+    for o in gates {
+        outcome_readers(o, &mut push);
+    }
     for p in &eff.per {
         match p {
             Per::Resolved { stat, curve } => {
@@ -275,6 +284,23 @@ pub fn effect_readers(
             Mechanic::ExtraHit(_) | Mechanic::ConvertDamage(_) | Mechanic::SpawnAttack(_) => {}
         },
         _ => {}
+    }
+}
+
+/// The readers of one hit-outcome gate: the crit-tier part is upward-closed only as `at_least(k ≥ 1)`; the proc part
+/// only as `some` (domain-model.md §10 "upward-closed predicate").
+fn outcome_readers(o: &OutcomeFilter, push: &mut impl FnMut(ReadQuantity, bool)) {
+    match o.crit {
+        CritOutcome::Any => {}
+        CritOutcome::AtLeast(k) => push(ReadQuantity::CritTier { crit_damage: false }, k >= 1),
+        CritOutcome::None | CritOutcome::Exactly(_) => {
+            push(ReadQuantity::CritTier { crit_damage: false }, false)
+        }
+    }
+    match o.status {
+        ProcOutcome::Any => {}
+        ProcOutcome::Some => push(ReadQuantity::ProcOutcome, true),
+        ProcOutcome::None => push(ReadQuantity::ProcOutcome, false),
     }
 }
 

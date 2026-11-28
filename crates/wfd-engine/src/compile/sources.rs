@@ -4,17 +4,19 @@
 
 use smallvec::SmallVec;
 use wfd_model::{
-    Build, Bundle, ComboKey, ItemKind, ModSlotType, MultGroupId, MultSlot, Pick, Scenario, SetId,
-    Slot, SlotId, StatusType, Weapon, WeaponClass, WeaponSlot, XhSlot,
+    ArcaneClass, AttackRoles, Build, Bundle, ComboKey, CompatRule, ExaltedLift, Item, ItemKind,
+    ModSlotType, MultGroupId, MultSlot, Pick, Scenario, SetId, Slot, SlotId, StatusType, TagId,
+    Trigger, Weapon, WeaponClass, WeaponSlot, WeaponTraits, XhSlot,
 };
 
 use crate::assemble::AssembledWeapon;
 use crate::compile::conditions::{CompiledCondition, CondKind};
-use crate::compile::lower::{self, Raw, Source};
+use crate::compile::lower::{self, Raw, Source, StaticCtx};
 use crate::compile::monotone::{declared_classes, monotone_classes};
-use crate::compile::pick::{CompiledItem, compile_pick, merge, pick_sources};
+use crate::compile::pick::{CompiledItem, compile_pick, merge, pick_sources, set_dependent};
 use crate::compile::scenario::{
-    CompiledOverrides, CompiledScenario, MechSignature, MechSlotTable, MultSlotTable, build_attacks,
+    CompiledOverrides, CompiledScenario, MechSignature, MechSlotTable, MultSlotTable, SetBonus,
+    build_attacks,
 };
 use crate::enemy::ScaledEnemy;
 use crate::error::EngineError;
@@ -145,9 +147,8 @@ pub fn build_picks(b: &Bundle, w: &Weapon, build: &Build) -> Vec<(SlotId, Pick)>
     out
 }
 
-/// Whether a weapon mod can sit on the weapon by its PE slot type (09 E-9.4 `pe_type_ok`, widened: exalted melee
-/// takes melee mods, exalted ranged primary and secondary mods). A superset of 09 legality: the allocation needs no
-/// more.
+/// 09 E-9.4 `pe_type_ok`: whether a weapon mod's PE slot type fits the weapon (exalted melee takes melee mods,
+/// exalted ranged primary and secondary mods: their slot class, U38.5).
 fn mod_slot_fits(t: Option<ModSlotType>, w: &Weapon) -> bool {
     let Some(t) = t else { return false };
     match w.slot {
@@ -164,16 +165,153 @@ fn mod_slot_fits(t: Option<ModSlotType>, w: &Weapon) -> bool {
     }
 }
 
-/// The allocation pool with an objective (contract review ENG-R8, P3-1): every bundle item that can sit in some
-/// position of the build's search, at every rank 0 ..= R: the weapon's mods (by slot type), stances (melee weapons),
-/// weapon arcanes, the weapon's Incarnon perks, and the frame's mods, auras, arcanes and shards (both Tauforged
-/// states). A superset of 09 legality and of any pool the optimizer builds after L0, so no candidate needs a new id.
+/// The weapon's tags of 09 E-9.5: `CompatibilityTags` plus the derived `SEMI_AUTO` (every trigger of every
+/// normal-form attack is Semi, E-9.6; the Incarnon form counts only while evolution I is available, which L0 does not
+/// know, so it is left out: a superset) and `MODULAR_GUN` (kitguns), by their `Rules.tags` names.
+fn weapon_tags(b: &Bundle, w: &Weapon) -> SmallVec<[TagId; 6]> {
+    let mut out: SmallVec<[TagId; 6]> = w.compat_tags.iter().copied().collect();
+    let tag = |name: &str| b.rules.tags.iter().find(|t| &*t.name == name).map(|t| t.id);
+    let semi = w
+        .attacks
+        .iter()
+        .filter(|a| !a.roles.contains(AttackRoles::INCARNON_FORM))
+        .all(|a| a.fire.trigger == Trigger::Semi);
+    if semi && let Some(t) = tag("SEMI_AUTO") {
+        out.push(t);
+    }
+    if w.traits.contains(WeaponTraits::KITGUN)
+        && let Some(t) = tag("MODULAR_GUN")
+    {
+        out.push(t);
+    }
+    out
+}
+
+/// 09 E-9.8 `compatible(m, W)` for a weapon mod: `pe_type_ok`, `type_ok` (the mod's compatibility-tree nodes meet the
+/// weapon's, or the mod names the weapon), `tags_ok` with the X-EXALT lift and `exalt_req`, the Cannonade trigger
+/// requirement (E-9.6) and the Synth Charge base magazine (E-9.7). A record without tree data on either side passes
+/// `type_ok` (missing data never removes an item from the allocation, which must stay a superset of every pool).
+fn weapon_mod_legal(b: &Bundle, c: &CompatRule, w: &Weapon, tags: &[TagId]) -> bool {
+    if !mod_slot_fits(c.slot_type, w) {
+        return false;
+    }
+    let tree_data = !w.categories.is_empty() && (!c.categories.is_empty() || !c.weapons.is_empty());
+    if tree_data && !c.categories.intersects(w.categories) && !c.weapons.contains(&w.id) {
+        return false;
+    }
+    tags_ok(b, c, w, tags)
+        && c.trigger.is_none_or(|t| {
+            w.attacks
+                .iter()
+                .filter(|a| !a.roles.contains(AttackRoles::INCARNON_FORM))
+                .all(|a| a.fire.trigger == t)
+        })
+        && c.min_base_magazine.is_none_or(|m| {
+            c.magazine_exempt.contains(&w.id) || w.magazine.as_ref().is_some_and(|x| x.size >= m)
+        })
+}
+
+/// 09 E-9.5 `tags_ok`.
+fn tags_ok(b: &Bundle, c: &CompatRule, w: &Weapon, tags: &[TagId]) -> bool {
+    let exalted = w.traits.contains(WeaponTraits::EXALTED);
+    let lifted = exalted
+        && match &c.exalted_lift {
+            ExaltedLift::None => false,
+            ExaltedLift::AllExalted => true,
+            ExaltedLift::Only(list) => list.contains(&w.id),
+        };
+    let power = b
+        .rules
+        .tags
+        .iter()
+        .find(|t| &*t.name == "POWER_WEAPON")
+        .map(|t| t.id);
+    (c.tags.is_empty() || c.tags.iter().any(|t| tags.contains(t)))
+        && !c
+            .forbid_tags
+            .iter()
+            .any(|t| tags.contains(t) && !(lifted && Some(*t) == power))
+        && (!exalted || !c.exalt_req.iter().any(|t| tags.contains(t)))
+}
+
+/// 09 E-9.30: whether a weapon arcane's family fits one of the weapon's arcane slots (primary → Primary, Bow, Shotgun,
+/// Sniper; secondary → Secondary, Pistol, Akimbo; melee → Melee; kitgun and zaw slots; archguns both ranged families;
+/// archmelee, robotic and Necramech weapons none; exalted weapons as their slot class).
+fn arcane_fits(class: ArcaneClass, w: &Weapon) -> bool {
+    let primary = matches!(
+        class,
+        ArcaneClass::Primary | ArcaneClass::Bow | ArcaneClass::Shotgun | ArcaneClass::Sniper
+    );
+    let secondary = matches!(
+        class,
+        ArcaneClass::Secondary | ArcaneClass::Pistol | ArcaneClass::Akimbo
+    );
+    let t = w.traits;
+    if t.contains(WeaponTraits::NECRAMECH) {
+        return false;
+    }
+    match w.slot {
+        WeaponSlot::Primary => {
+            primary || (t.contains(WeaponTraits::KITGUN) && class == ArcaneClass::Kitgun)
+        }
+        WeaponSlot::Secondary => {
+            secondary || (t.contains(WeaponTraits::KITGUN) && class == ArcaneClass::Kitgun)
+        }
+        WeaponSlot::Melee => {
+            class == ArcaneClass::Melee
+                || (t.contains(WeaponTraits::ZAW) && class == ArcaneClass::Zaw)
+        }
+        WeaponSlot::ArchGun => primary || secondary || class == ArcaneClass::ArchGun,
+        WeaponSlot::ArchMelee | WeaponSlot::Companion => false,
+        WeaponSlot::Exalted => match w.class {
+            WeaponClass::ExaltedMelee => class == ArcaneClass::Melee,
+            _ => primary || secondary,
+        },
+    }
+}
+
+/// Whether a bundle item can sit in some position of the build's search on this weapon (09 legality, the allocation
+/// rule of ENG-R8 / P3-1): weapon mods by E-9.8, stances on melee weapons by their tags (E-9.8 stance rule; a stance
+/// record without tags is kept), weapon arcanes by family (E-9.30), warframe mods and auras by PE type (E-9.8
+/// "warframe mods"), warframe arcanes and shards always (the frame positions). A warframe augment would be legal only
+/// on its own frame when the frame is set (E-9.8), but the model has no link from a frame to its augment node
+/// (`Frame` carries no compatibility category): augments stay in the allocation (a superset; CONTRACTS.md T06).
+pub fn item_legal(b: &Bundle, item: &Item, w: &Weapon, tags: &[TagId]) -> bool {
+    match &item.kind {
+        ItemKind::WeaponMod { .. } => weapon_mod_legal(b, &item.compat, w, tags),
+        ItemKind::Stance { .. } => {
+            w.melee.is_some()
+                && (item.compat.tags.is_empty()
+                    || item.compat.tags.iter().any(|t| tags.contains(t)))
+        }
+        ItemKind::WeaponArcane { class } => arcane_fits(*class, w),
+        ItemKind::FrameMod { .. } => item
+            .compat
+            .slot_type
+            .is_none_or(|t| t == ModSlotType::Warframe),
+        ItemKind::Aura => item.compat.slot_type.is_none_or(|t| t == ModSlotType::Aura),
+        ItemKind::FrameArcane | ItemKind::Shard { .. } => true,
+        ItemKind::IncarnonPerk { .. } | ItemKind::Buff { .. } | ItemKind::CustomStat { .. } => {
+            false
+        }
+    }
+}
+
+/// The allocation pool with an objective (contract review ENG-R8, P3-1): every bundle item legal in some position of
+/// the build's search ([`item_legal`], 09 legality), at every rank 0 ..= R: the weapon's mods, stances (melee
+/// weapons), weapon arcanes of the weapon's families, the weapon's Incarnon perks, and the frame's mods, auras,
+/// arcanes and shards (both Tauforged states). A superset of any pool the optimizer builds after L0, so no candidate
+/// needs a new id.
 pub fn allocation_pool(b: &Bundle, w: &Weapon, build: &Build) -> Vec<Pick> {
     let mut out = Vec::new();
+    let tags = weapon_tags(b, w);
     for item in &b.items {
+        if !item_legal(b, item, w, &tags) {
+            continue;
+        }
         let ranks = 0..=item.max_rank;
         match &item.kind {
-            ItemKind::WeaponMod { .. } if mod_slot_fits(item.compat.slot_type, w) => {
+            ItemKind::WeaponMod { .. } => {
                 for rank in ranks {
                     out.push(Pick::Mod {
                         item: item.id,
@@ -182,7 +320,7 @@ pub fn allocation_pool(b: &Bundle, w: &Weapon, build: &Build) -> Vec<Pick> {
                     });
                 }
             }
-            ItemKind::Stance { .. } if w.melee.is_some() => out.push(Pick::Stance {
+            ItemKind::Stance { .. } => out.push(Pick::Stance {
                 item: item.id,
                 combo: ComboKey::new(build.combo.slug()),
             }),
@@ -274,6 +412,36 @@ fn push_unique<T: PartialEq>(v: &mut Vec<T>, x: T) {
     }
 }
 
+/// The set bonus of `set` at count `n`, lowered in the scenario (L0 for the allocation's counts; L2 on demand for a
+/// count outside it, whose conditions may then be missing: `unsupported`).
+pub fn lower_set_bonus(b: &Bundle, cs: &CompiledScenario, set: SetId, n: u8) -> SetBonus {
+    let attacks = cs.build_attacks();
+    let env = cs.env(b, &attacks);
+    let mut per_attack: SmallVec<[SparseContrib; 2]> =
+        attacks.iter().map(|_| SparseContrib::default()).collect();
+    let mut unsupported = None;
+    for mut src in crate::compile::sets::bonus_sources(b, &[(set, n)]) {
+        // The build's own set: its Strength and Duration are the build's (04 E-4.10).
+        src.strength = crate::compile::scenario::self_strength(&cs.toggles);
+        src.duration = cs.toggles.ability_duration;
+        for (k, raw) in lower::lower_source(&env, &src, None).iter().enumerate() {
+            let (c, missing) = lower::finish(raw, cs.tables());
+            if unsupported.is_none() {
+                unsupported = missing.into_iter().next().map(|m| m.0);
+            }
+            if let Some(dst) = per_attack.get_mut(k) {
+                merge(dst, &c);
+            }
+        }
+    }
+    SetBonus {
+        set,
+        count: n,
+        per_attack,
+        unsupported,
+    }
+}
+
 /// L0 (see `compile::scenario::compile_with`).
 pub(crate) fn compile_scenario(
     b: &Bundle,
@@ -362,6 +530,8 @@ pub(crate) fn compile_scenario(
         external,
         eximus: scenario.enemy.eximus,
         fixed_readers: SmallVec::new(),
+        set_bonuses: Vec::new(),
+        slot_layout: crate::compile::build::weapon_layout(b, &w),
     };
 
     let mut fixed_srcs: Vec<Source<'_>> = crate::compile::buffs::buff_sources(b, scenario);
@@ -396,8 +566,24 @@ pub(crate) fn compile_scenario(
             add(&lower::lower_source(&env, s, None));
         }
         for p in &pool {
-            for s in pick_sources(b, &w, p, &cs.toggles) {
-                add(&lower::lower_source(&env, &s, None));
+            // A set member whose contribution depends on its set's count is lowered at every count (its uptimes and
+            // tables are numbers per count, `CompiledItem.by_set_count`), so every variant's ids exist.
+            let member = crate::compile::pick::pick_record(b, p)
+                .filter(|r| set_dependent(b, r))
+                .and_then(|r| r.set);
+            let ctxs: Vec<Option<StaticCtx>> = match member {
+                None => vec![None],
+                Some(set) => {
+                    let n = b.sets.get(set.idx()).map(|d| d.members.len()).unwrap_or(0);
+                    (1..=n)
+                        .map(|k| Some(StaticCtx::set_only(set, u8::try_from(k).unwrap_or(u8::MAX))))
+                        .collect()
+                }
+            };
+            for ctx in &ctxs {
+                for s in pick_sources(b, &w, p, &cs.toggles) {
+                    add(&lower::lower_source(&env, &s, ctx.as_ref()));
+                }
             }
         }
         for (set, n) in &set_counts {
@@ -450,6 +636,11 @@ pub(crate) fn compile_scenario(
     }
     cs.fixed = fixed;
     cs.fixed_readers = fixed_readers;
+    // The set bonuses of the allocation's counts, lowered once (L2 adds them).
+    cs.set_bonuses = set_counts
+        .iter()
+        .map(|&(set, n)| lower_set_bonus(b, &cs, set, n))
+        .collect();
 
     // MC mechanic ids (step 6; engine.md §8.2, 08 E-8.16).
     let mut ids = MechIdTable::new();
@@ -470,18 +661,23 @@ pub(crate) fn compile_scenario(
     let (classes, readers) = monotone_classes(&cs, &compiled);
     cs.slot_class = classes;
     cs.readers = readers;
+    // The state variables of every dynamic term the scenario can hold (the coefficients and the variables of static
+    // terms that become coefficients at L2), in canonical order.
     let mut vars = StateVarTable::default();
-    for c in cs
-        .fixed
-        .iter()
-        .chain(compiled.iter().flat_map(|i| i.per_attack.iter()))
-    {
-        for x in &c.coeffs {
-            for v in &x.vars {
-                if vars.position(*v).is_none() {
-                    vars.vars.push(*v);
-                }
-            }
+    let variants = compiled.iter().flat_map(|i| {
+        i.per_attack
+            .iter()
+            .chain(i.by_set_count.iter().flat_map(|v| v.per_attack.iter()))
+    });
+    let bonuses = cs.set_bonuses.iter().flat_map(|x| x.per_attack.iter());
+    for c in cs.fixed.iter().chain(variants).chain(bonuses) {
+        for v in c
+            .coeffs
+            .iter()
+            .flat_map(|x| x.vars.iter())
+            .chain(c.statics.iter().flat_map(|x| x.vars.iter()))
+        {
+            vars.insert(*v);
         }
     }
     cs.state_vars = vars;

@@ -12,19 +12,26 @@
 //!
 //! | Target | Contribution |
 //! |---|---|
-//! | `stat = k` | constant entry (`max` rows: `max_entries`), dynamic [`Coeff`], or [`StaticTerm`] (L2 finalizer) |
-//! | `stat = "elem_nc.<t>"`, `element = …` | an [`ElemEntry`] (constant); a dynamic non-combining term is a `Coeff` on `elem_nc.<t>` |
+//! | `stat = k` | constant entry, dynamic [`Coeff`], or [`StaticTerm`] (L2 finalizer); on a `max` row one constant (`max_entries`) or one gated value (a gated-override `Coeff`) |
+//! | `stat = "elem_nc.<t>"`, `element = …` | an [`ElemEntry`] (constant) or an `ElemStatic` (L2 finalizer); a dynamic non-combining term is a `Coeff` on `elem_nc.<t>` |
 //! | `stat = "vuln_add"` | one entry per (layer, type) of the `vuln` mask (05 E-5.19) |
 //! | `faction = …` | the `faction` slot when the target's faction takes the bane (01 §4.15, D-008) |
 //! | `mult = "<group>"` | the group's `mult.<n>` slot (domain-model.md §14) |
 //! | `mechanic = …` | a [`MechanicInst`] on its `xh.<k>` / `mech.<n>` slot plus the magnitude |
 //!
-//! Constructs without a carrier in the frozen contributions are reported as unsupported (`Raw::unsupported`): L2
-//! rejects the build with `EngineError::UnsupportedMechanic`, L1 drops the term and marks the item `has_unknown`. They
-//! are the per-instance hit filters (`scope.hit.outcome`, `flags`, `pellet = extra_only`, kinds limited to DoT ticks or
-//! extra hits), a layer-limited scope on a non-vulnerability target, `Cond::Any`, `combo(n)`, `Cond::Attack` on a
-//! resolved stat, and a combining element whose condition stays dynamic (01 E-1.14 needs per-state element outcomes,
-//! which `ElemOutcome` cannot hold; requested in CONTRACTS.md T06).
+//! Per-instance scope parts (hit-outcome gates, instance flags, `pellet = extra_only`, kinds limited to DoT ticks or
+//! extra hits, layer-limited scopes) are 0/1 state variables multiplied into every term (`compile::scope`). Static
+//! scalars the lowering cannot know yet stay pending: [`StaticTerm`]s for stat terms and
+//! [`crate::stats::ElemStatic`]s for element values, finalized at L2; a value that must be a number now (a `TableBy`
+//! value or an uptime) never takes a default: indexed by the set count it is lowered per count (set members,
+//! `CompiledItem.by_set_count`), indexed by the shard count or the build's Strength it is unsupported.
+//!
+//! Constructs without a carrier in the contributions are reported as unsupported (`Raw::unsupported`): L2 rejects the
+//! build with `EngineError::UnsupportedMechanic`, L1 drops the term and marks the item `has_unknown`. They are
+//! `Cond::Any`, `combo(n)`, `Cond::Attack` on a resolved stat, a combining element whose condition stays dynamic (01
+//! E-1.14 needs per-state element outcomes, which `ElemOutcome` cannot hold; requested in CONTRACTS.md T06), a
+//! `max`-row term that is not one gated value, a constant part of a multi-stack class (b) value under `simulated`
+//! (`compile::conditions`), and a `TableBy` value or uptime indexed by an unknown shard count or Strength.
 
 use smallvec::SmallVec;
 use wfd_model::{
@@ -130,25 +137,59 @@ pub struct Env<'a> {
     pub self_strength: Strength,
 }
 
-/// The static context of L2 (finalizers): known set-piece and shard counts and the build's Strength.
-#[derive(Debug, Clone, Default)]
+/// The static context of a build (L2 finalizers; L1 per set count): the set-piece counts, the shard counts and the
+/// build's Strength, each `None` while unknown (L1 without a build).
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct StaticCtx {
-    /// N_S per set (09 E-9.40).
-    pub sets: SmallVec<[(wfd_model::SetId, u8); 4]>,
-    /// Equipped shards per colour (normal and Tauforged alike, 09 §9).
-    pub shards: [u8; 6],
-    /// The build's own Strength (T-33 `derive`); `None` when not known yet.
+    /// N_S per set (09 E-9.40); a set not listed has N_S = 0. `None` = unknown.
+    pub sets: Option<SmallVec<[(wfd_model::SetId, u8); 4]>>,
+    /// Equipped shards per colour ([`shard_index`] order; normal and Tauforged alike, 09 §9). `None` = unknown.
+    pub shards: Option<[u8; 6]>,
+    /// The build's own Strength under T-33 `derive` (1 + the build's `strength` sources, 04 E-4.10). Always `None`
+    /// while lowering: L2's finalizers compute it after the `strength` slot is final.
     pub strength: Option<f64>,
 }
 
 impl StaticCtx {
-    /// The count of a set.
-    pub fn set_count(&self, set: wfd_model::SetId) -> u8 {
-        self.sets
-            .iter()
-            .find(|(s, _)| *s == set)
-            .map(|(_, n)| *n)
-            .unwrap_or(0)
+    /// The static context of a build (L2): its set counts (`wfd_model::sets::set_counts`, 09 E-9.40) and shard
+    /// counts; Strength is left to the finalizers.
+    pub fn of(b: &Bundle, build: &wfd_model::Build) -> Self {
+        StaticCtx {
+            sets: Some(crate::compile::sets::counts(b, build)),
+            shards: Some(crate::compile::shards::shard_counts(b, build)),
+            strength: None,
+        }
+    }
+
+    /// The context of one set at one count (L1 lowering of a set member per count).
+    pub fn set_only(set: wfd_model::SetId, n: u8) -> Self {
+        StaticCtx {
+            sets: Some(SmallVec::from_elem((set, n), 1)),
+            shards: None,
+            strength: None,
+        }
+    }
+
+    /// The count of a set (`None` while unknown).
+    pub fn set_count(&self, set: wfd_model::SetId) -> Option<u8> {
+        let sets = self.sets.as_ref()?;
+        Some(
+            sets.iter()
+                .find(|(s, _)| *s == set)
+                .map(|(_, n)| *n)
+                .unwrap_or(0),
+        )
+    }
+
+    /// The shard count of a colour list (`None` while unknown).
+    pub fn shard_count(&self, colors: &[ShardColor]) -> Option<f64> {
+        let shards = self.shards.as_ref()?;
+        Some(
+            colors
+                .iter()
+                .map(|c| f64::from(shards[shard_index(*c)]))
+                .sum(),
+        )
     }
 }
 
@@ -291,10 +332,10 @@ pub struct RawMech {
 /// The lowered contribution of one source to one attack, before allocation.
 #[derive(Debug, Clone, Default)]
 pub struct Raw {
-    /// Constants on summed rows (model units).
-    pub entries: Vec<(SlotRef, f64)>,
-    /// Constants on `max` rows (model units).
-    pub max_entries: Vec<(u16, f64)>,
+    /// Constants on summed rows (model units) with the effect that produced each.
+    pub entries: Vec<(SlotRef, f64, EffectRef)>,
+    /// Constants on `max` rows (model units) with the effect that produced each.
+    pub max_entries: Vec<(u16, f64, EffectRef)>,
     /// Dynamic terms.
     pub coeffs: Vec<RawCoeff>,
     /// Element entries (positions at L2).
@@ -303,6 +344,8 @@ pub struct Raw {
     pub mechanics: Vec<RawMech>,
     /// Static terms (L2 finalizers).
     pub statics: Vec<RawStatic>,
+    /// Element values pending a static scalar (L2 finalizers).
+    pub elem_statics: Vec<crate::stats::ElemStatic>,
     /// Readers (domain-model.md §10).
     pub readers: SmallVec<[Reader; 1]>,
     /// Effects that produced the contribution.
@@ -330,7 +373,7 @@ impl Raw {
             SlotRef::Xh(m) => xh.push(m.clone()),
             SlotRef::Fixed(_) => {}
         };
-        for (s, _) in &self.entries {
+        for (s, _, _) in &self.entries {
             slot(s);
         }
         for c in &self.coeffs {
@@ -439,18 +482,23 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
         .first()
         .cloned()
         .unwrap_or_else(|| EffectKey("(allocation)".into()));
-    for (s, v) in &raw.entries {
+    for (s, v, e) in &raw.entries {
         match t.slot(s) {
-            Some(i) => add_entry(&mut out.entries, i, to_fixed(*v)),
+            Some(i) => {
+                let x = to_fixed(*v);
+                add_entry(&mut out.entries, i, x);
+                add_provenance(&mut out.provenance, i, *e, x);
+            }
             None => missing.push((lost.clone(), "mechanic slot outside the L0 allocation")),
         }
     }
-    for &(i, v) in &raw.max_entries {
+    for &(i, v, e) in &raw.max_entries {
         let x = to_fixed(v);
         match out.max_entries.iter_mut().find(|(s, _)| *s == i) {
-            Some(e) => e.1 = e.1.max(x),
+            Some(m) => m.1 = m.1.max(x),
             None => out.max_entries.push((i, x)),
         }
+        add_provenance(&mut out.provenance, i, e, x);
     }
     out.max_entries.sort_by_key(|e| e.0);
     'coeffs: for c in &raw.coeffs {
@@ -475,6 +523,7 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
         });
     }
     out.elements.extend(raw.elements.iter().copied());
+    out.elem_statics.extend(raw.elem_statics.iter().cloned());
     for m in &raw.mechanics {
         let slot = match &m.slot {
             None => None,
@@ -525,6 +574,26 @@ pub fn add_entry(entries: &mut SmallVec<[(u16, i64); 6]>, slot: u16, v: i64) {
     match entries.binary_search_by_key(&slot, |e| e.0) {
         Ok(i) => entries[i].1 += v,
         Err(i) => entries.insert(i, (slot, v)),
+    }
+}
+
+/// Adds a per-effect row to `SparseContrib::provenance` (one row per (slot, effect), ascending): sums on summed rows,
+/// the maximum on `max` rows.
+pub fn add_provenance(
+    rows: &mut SmallVec<[(u16, EffectRef, i64); 2]>,
+    slot: u16,
+    e: EffectRef,
+    v: i64,
+) {
+    match rows.binary_search_by_key(&(slot, e), |r| (r.0, r.1)) {
+        Ok(i) => {
+            if crate::stats::slot_aggregate(usize::from(slot)) == wfd_model::Aggregate::Max {
+                rows[i].2 = rows[i].2.max(v);
+            } else {
+                rows[i].2 += v;
+            }
+        }
+        Err(i) => rows.insert(i, (slot, e, v)),
     }
 }
 
@@ -624,23 +693,24 @@ fn lower_effect(
             .unwrap_or(u16::MAX)
             .saturating_add(src.offset),
     };
-    // Static scope per attack (domain-model.md §11.1 `Scope`, 04 §4.3: gates are never assumed).
+    // Static scope per attack (domain-model.md §11.1 `Scope`, 04 §4.3: gates are never assumed); the per-instance
+    // parts are 0/1 gate variables multiplied into every term (domain-model.md §12.2 "gated per instance").
     let mut factor = 1.0;
     let vuln_target = matches!(
         eff.target,
         Target::VulnAdd | Target::Stat(StatKey::VulnAdd(_))
     );
-    match scope::applies_with(env, &eff.scope, cx.attack, a, vuln_target) {
-        ScopeRes::Yes => {}
-        ScopeRes::No => return,
-        ScopeRes::Unsupported(why) => {
-            raw.unsupported.push((cx.key.clone(), why));
-            return;
-        }
-    }
+    let scope_vars: SmallVec<[StateVar; 2]> =
+        match scope::applies_with(env, &eff.scope, cx.attack, a, vuln_target) {
+            ScopeRes::No => return,
+            r => r.vars().map(SmallVec::from_slice).unwrap_or_default(),
+        };
+    let mut gated_factors: SmallVec<[(f64, SmallVec<[StateVar; 2]>); 1]> = SmallVec::new();
     for sf in &eff.scope_factor {
-        if let ScopeRes::Yes = scope::applies(env, &sf.when, cx.attack, a) {
-            factor *= sf.factor;
+        match scope::applies(env, &sf.when, cx.attack, a) {
+            ScopeRes::Yes => factor *= sf.factor,
+            ScopeRes::Gated(v) => gated_factors.push((sf.factor, v)),
+            ScopeRes::No => {}
         }
     }
     // 05 §13.1: an ability source's target-side debuffs do nothing against an ability-debuff-immune enemy.
@@ -668,6 +738,21 @@ fn lower_effect(
     for m in &mut poly {
         m.coef *= factor * src.member_scale;
     }
+    // A scope factor on a per-instance sub-scope: v·(1 + (f − 1)·gate).
+    for (f, v) in &gated_factors {
+        if (*f - 1.0).abs() > 0.0 {
+            let extra: Poly = poly
+                .iter()
+                .cloned()
+                .map(|mut m| {
+                    m.coef *= f - 1.0;
+                    m.vars.extend(v.iter().map(|x| RawVar::Plain(*x)));
+                    m
+                })
+                .collect();
+            poly.extend(extra);
+        }
+    }
     for p in &eff.per {
         match apply_per(cx, poly, p) {
             Ok(q) => poly = q,
@@ -681,7 +766,13 @@ fn lower_effect(
         return;
     }
     // The condition (domain-model.md §12.2 T-02 table; 04 §4.3).
-    let uptime = uptime_of(cx, eff);
+    let uptime = match uptime_of(cx, eff) {
+        Ok(u) => u,
+        Err(why) => {
+            raw.unsupported.push((cx.key.clone(), why));
+            return;
+        }
+    };
     let fin = conditions::decide(&conditions::DecideIn {
         eff,
         key: &cx.key,
@@ -701,18 +792,29 @@ fn lower_effect(
         target_count: matches!(&eff.target, Target::Stat(k) if k.is_target_state_count()),
         uptime,
     });
-    let fac = match fin {
+    let (count, presence, presence_unsupported) = match fin {
         Factor::Off => return,
         Factor::Unsupported(why) => {
             raw.unsupported.push((cx.key.clone(), why));
             return;
         }
-        Factor::On { count, presence } => (count, presence),
+        Factor::On {
+            count,
+            presence,
+            presence_unsupported,
+        } => (count, presence, presence_unsupported),
     };
-    let (count, presence) = fac;
     let mut terms: Poly = SmallVec::new();
     for m in poly {
-        let f: &FactorTerm = if m.stack { &count } else { &presence };
+        let f: &FactorTerm = if m.stack {
+            &count
+        } else {
+            if let Some(why) = presence_unsupported {
+                raw.unsupported.push((cx.key.clone(), why));
+                return;
+            }
+            &presence
+        };
         if f.coef == 0.0 {
             continue;
         }
@@ -724,10 +826,16 @@ fn lower_effect(
     if terms.is_empty() {
         return;
     }
-    // Readers (domain-model.md §10) of the effect as compiled: only a dynamic use reads an outcome.
+    // Readers (domain-model.md §10) of the effect as compiled: only a dynamic use reads an outcome (the per-instance
+    // scope gates read theirs in every mode, `effect_readers`).
     let dynamic = terms.iter().any(|t| !t.vars.is_empty());
     let nonneg = terms.iter().all(|t| t.coef >= 0.0);
     crate::compile::monotone::effect_readers(eff, eref, dynamic, nonneg, &mut raw.readers);
+    if !scope_vars.is_empty() {
+        for t in &mut terms {
+            t.vars.extend(scope_vars.iter().map(|v| RawVar::Plain(*v)));
+        }
+    }
     raw.sources.push(eref);
     raw.keys.push(cx.key.clone());
     emit(cx, eff, eref, line, terms, raw);
@@ -810,25 +918,29 @@ fn mult_group<'a>(env: &Env<'a>, id: &str) -> Option<(usize, &'a wfd_model::Mult
         .find(|(_, g)| &*g.id == id)
 }
 
-/// The default uptime u_e = on/period of an effect (`EffectDef.uptime`, 04 §4.3) with its on-time and period.
-fn uptime_of(cx: &EffCx<'_, '_>, eff: &EffectDef) -> Option<(f64, f64)> {
-    let u = eff.uptime.as_ref()?;
+/// The default uptime u_e = on/period of an effect (`EffectDef.uptime`, 04 §4.3) with its on-time and period
+/// (`Ok(None)` without one). Both must be numbers now: a value indexed by the set count is lowered per count (set
+/// members, `CompiledItem.by_set_count`); one that needs an unknown static scalar is an error, never a default.
+fn uptime_of(cx: &EffCx<'_, '_>, eff: &EffectDef) -> Result<Option<(f64, f64)>, &'static str> {
+    let Some(u) = eff.uptime.as_ref() else {
+        return Ok(None);
+    };
     let on = scalar_value(cx, &u.on)?;
     let period = scalar_value(cx, &u.period)?;
-    Some((on, period))
+    Ok(Some((on, period)))
 }
 
 /// A value expression that must be a plain number now (uptimes).
-fn scalar_value(cx: &EffCx<'_, '_>, v: &ValueExpr) -> Option<f64> {
-    let p = value_poly(cx, v).ok()?;
+fn scalar_value(cx: &EffCx<'_, '_>, v: &ValueExpr) -> Result<f64, &'static str> {
+    let p = value_poly(cx, v)?;
     let mut s = 0.0;
     for m in p {
         if !m.statics.is_empty() || !m.vars.is_empty() || m.stack {
-            return None;
+            return Err("an uptime that is not a number before L2 (a static or dynamic scalar)");
         }
         s += m.coef;
     }
-    Some(s)
+    Ok(s)
 }
 
 /// A parameter of the source (the pick's value, else the item's default).
@@ -884,7 +996,7 @@ fn value_poly(cx: &EffCx<'_, '_>, v: &ValueExpr) -> Result<Poly, &'static str> {
             p
         }
         ValueExpr::TableBy { scalar, values } => {
-            let n = static_count(cx, scalar).ok_or("table indexed by an unknown scalar")?;
+            let n = static_count(cx, scalar)?;
             // Index = count − 1 (09 E-9.40 counts; the Sacrificial `member_scale` convention); 0 pieces = nothing.
             if n < 1.0 {
                 SmallVec::new()
@@ -915,48 +1027,32 @@ fn static_now(cx: &EffCx<'_, '_>, p: &Per) -> Option<f64> {
             Strength::Known(s) => Some(s),
             Strength::Build => cx.ctx.and_then(|c| c.strength),
         },
-        Per::SetPiece | Per::ShardCount(_) => {
-            if let (Some(n), Per::SetPiece) = (src.set_count, p) {
-                return Some(f64::from(n));
-            }
-            let ctx = cx.ctx?;
-            static_count_ctx(src, ctx, p)
-        }
+        // The count of a set bonus being lowered; a source outside every set has no pieces (09 E-9.40); a member
+        // takes its set's count from the context.
+        Per::SetPiece => match (src.set_count, src.record.and_then(|r| r.set)) {
+            (Some(n), _) => Some(f64::from(n)),
+            (None, None) => Some(0.0),
+            (None, Some(set)) => cx.ctx?.set_count(set).map(f64::from),
+        },
+        Per::ShardCount(colors) => cx.ctx?.shard_count(colors),
         _ => None,
     }
 }
 
-fn static_count_ctx(src: &Source<'_>, ctx: &StaticCtx, p: &Per) -> Option<f64> {
-    match p {
-        Per::SetPiece => {
-            let set = src.set_count.map(f64::from);
-            set.or_else(|| {
-                src.record
-                    .and_then(|r| r.set)
-                    .map(|s| f64::from(ctx.set_count(s)))
-            })
-        }
-        Per::ShardCount(colors) => Some(
-            colors
-                .iter()
-                .map(|c| f64::from(ctx.shards[shard_index(*c)]))
-                .sum(),
-        ),
-        _ => None,
+/// A static count that must be a number now (a `TableBy` index). Never a default (contract review of T06): a set
+/// member is lowered once per set count (`CompiledItem.by_set_count`), so its count is known; the shard count and the
+/// build's Strength under T-33 `derive` are known only at L2, where no table can be re-evaluated.
+fn static_count(cx: &EffCx<'_, '_>, p: &Per) -> Result<f64, &'static str> {
+    if let Some(x) = static_now(cx, p) {
+        return Ok(x);
     }
-}
-
-/// A static count for a `TableBy` value: known now, else the count this source alone gives (L1 without context: one
-/// set piece, one shard of its own colour).
-fn static_count(cx: &EffCx<'_, '_>, p: &Per) -> Option<f64> {
-    static_now(cx, p).or(match p {
-        Per::SetPiece => Some(1.0),
-        Per::ShardCount(colors) => Some(match cx.src.record.map(|r| &r.kind) {
-            Some(ItemKind::Shard { color, .. }) if colors.contains(color) => 1.0,
-            _ => 0.0,
-        }),
-        Per::Strength => Some(1.0),
-        _ => None,
+    Err(match p {
+        Per::SetPiece => "a table or uptime indexed by the set count without the count",
+        Per::ShardCount(_) => "a table or uptime indexed by the shard count (known only at L2)",
+        Per::Strength => {
+            "a table or uptime indexed by the build's Strength under T-33 derive (known only at L2)"
+        }
+        _ => "a table or uptime indexed by a scalar that is not a static count",
     })
 }
 
@@ -1067,15 +1163,7 @@ fn emit(
         Target::Stat(k) => {
             let slot = SlotRef::Fixed(k.index() as u16);
             match k.meta().aggregate {
-                wfd_model::Aggregate::Max => {
-                    for t in terms {
-                        if !t.vars.is_empty() || !t.statics.is_empty() {
-                            unsupported(raw, "dynamic or static term on a max row");
-                        } else {
-                            raw.max_entries.push((k.index() as u16, t.coef));
-                        }
-                    }
-                }
+                wfd_model::Aggregate::Max => max_row(cx, k.index() as u16, eref, terms, raw),
                 _ => push_terms(slot, eref, terms, raw),
             }
         }
@@ -1171,6 +1259,48 @@ fn emit(
     }
 }
 
+/// The terms of one effect on a `max` row (domain-model.md §10 aggregate `max`): the effect's value is one number, so
+/// its constant monomials are summed into one `max_entries` value; a gated value (Gotva Prime's `cc_set` 3.0 while its
+/// `on_any_status` stack is up, §16.13) is one monomial whose variables are all 0/1 indicators, kept as a coefficient
+/// or a static term on the row (a gated override, `stats::Coeff`). Anything else (a constant part plus a gated part, a
+/// count variable) has no `max` semantics and is unsupported.
+fn max_row(cx: &EffCx<'_, '_>, slot: u16, eref: EffectRef, terms: Poly, raw: &mut Raw) {
+    let (consts, gated): (Poly, Poly) = terms
+        .into_iter()
+        .partition(|t| t.vars.is_empty() && t.statics.is_empty());
+    if gated.is_empty() {
+        let v: f64 = consts.iter().map(|t| t.coef).sum();
+        raw.max_entries.push((slot, v, eref));
+        return;
+    }
+    let one_gate = consts.is_empty()
+        && gated.len() == 1
+        && gated[0].coef >= 0.0
+        && gated[0].vars.iter().all(indicator);
+    if !one_gate {
+        raw.unsupported.push((
+            cx.key.clone(),
+            "a max-row value that is not one constant or one gated value",
+        ));
+        return;
+    }
+    push_terms(SlotRef::Fixed(slot), eref, gated, raw);
+}
+
+/// Whether a raw variable is a 0/1 indicator (a single-stack condition, a switch, a threshold predicate, a shot mark
+/// or a per-instance gate).
+fn indicator(v: &RawVar) -> bool {
+    match v {
+        RawVar::Plain(s) | RawVar::Target(s, _) => s.is_indicator(),
+        RawVar::Switch(_) => true,
+        RawVar::Stacks(c) => match &c.kind {
+            conditions::CondKind::Stacks(sc) => sc.stacks.as_ref().is_none_or(|m| m.max <= 1),
+            _ => false,
+        },
+        RawVar::Counter(_) => false,
+    }
+}
+
 fn push_terms(slot: SlotRef, eref: EffectRef, terms: Poly, raw: &mut Raw) {
     for t in terms {
         if !t.statics.is_empty() {
@@ -1185,7 +1315,7 @@ fn push_terms(slot: SlotRef, eref: EffectRef, terms: Poly, raw: &mut Raw) {
                 source: eref,
             });
         } else if t.vars.is_empty() {
-            raw.entries.push((slot.clone(), t.coef));
+            raw.entries.push((slot.clone(), t.coef, eref));
         } else {
             raw.coeffs.push(RawCoeff {
                 slot: slot.clone(),
@@ -1214,55 +1344,58 @@ fn element(
     };
     // 04 §4.2 `dot_scaling`, 03 §9.3 default: true, false for `target_weakness` (DC-11).
     let dot_scaling = eff.dot_scaling.unwrap_or(!weakness);
+    let combining = !weakness
+        && crate::elements::hcet_index(ty).is_some()
+        && !matches!(order, ElemOrder::NonCombining);
+    let template = ElemEntry {
+        order,
+        line,
+        ty,
+        weakness,
+        dot_scaling,
+        value: 0,
+    };
     let mut value = 0.0;
-    for mut t in terms {
-        // An element value cannot wait for a finalizer (an `ElemEntry` holds a number): its static scalars take the
-        // count known now, else this source's own (a shard counts itself, 01 §4.10.2).
-        if !t.statics.is_empty() && t.statics.iter().all(|p| !matches!(p, Per::Resolved { .. })) {
-            let mut f = 1.0;
-            for p in &t.statics {
-                f *= static_count(cx, p).unwrap_or(0.0);
-            }
-            t.coef *= f;
-            t.statics.clear();
-        }
-        if !t.vars.is_empty() || !t.statics.is_empty() {
-            let combining = !weakness
-                && crate::elements::hcet_index(ty).is_some()
-                && !matches!(order, ElemOrder::NonCombining);
+    for t in terms {
+        if !t.vars.is_empty() {
+            // A dynamic non-combining value is a coefficient on `elem_nc.<t>` (statics finalized into one at L2); a
+            // dynamic combining value needs per-state element outcomes (01 E-1.14).
             match NcElem::from_damage_type(ty) {
-                Some(nc) if !combining && !weakness && t.statics.is_empty() => {
-                    raw.coeffs.push(RawCoeff {
-                        slot: SlotRef::Fixed(StatKey::ElemNc(nc).index() as u16),
-                        coef: t.coef,
-                        vars: t.vars,
-                    });
+                Some(nc) if !combining && !weakness => {
+                    let slot = SlotRef::Fixed(StatKey::ElemNc(nc).index() as u16);
+                    push_terms(slot, eref, SmallVec::from_elem(t, 1), raw);
                 }
                 _ => raw.unsupported.push((
                     cx.key.clone(),
-                    "element contribution with a dynamic or unresolved static value (01 E-1.14)",
+                    "element contribution with a dynamic value (01 E-1.14)",
                 )),
             }
+        } else if !t.statics.is_empty() {
+            // A value that needs a static scalar of the build (shard count, set count, the build's Strength under
+            // T-33 `derive`): an `ElemEntry` holds a number, so it waits for L2's finalizers (never a default).
+            raw.elem_statics.push(crate::stats::ElemStatic {
+                entry: template,
+                value: t.coef,
+                per: t.statics.iter().cloned().collect(),
+                source: eref,
+            });
         } else {
             value += t.coef;
         }
     }
     if value != 0.0 {
         raw.elements.push(ElemEntry {
-            order,
-            line,
-            ty,
-            weakness,
-            dot_scaling,
             value: to_fixed(value),
+            ..template
         });
     }
-    let _ = eref;
 }
 
-/// The canonical text of a mechanic's signature (domain-model.md §10: one `mech.<n>` slot per distinct (kind, event,
-/// status, exclusive group)): the compact JSON of its parameters, which name exactly those fields and the rest of the
-/// kind's behaviour, so two effects share a slot only when their mechanics are identical.
+/// The signature of a mechanic's `mech.<n>` / `xh.<k>` slot: the kind and the compact JSON of all its parameters, so
+/// two effects share a slot only when their mechanics are identical. domain-model.md §10 words the slot as one per
+/// distinct (kind, event, status, exclusive group); the parameters include those fields and the rest of the kind's
+/// behaviour (chance rules, limits), which a shared magnitude slot must not mix (deviation recorded for T41,
+/// CONTRACTS.md T06; `MechSignature`).
 pub fn signature(m: &Mechanic) -> MechSignature {
     MechSignature {
         kind: m.kind(),
@@ -1298,11 +1431,20 @@ fn mechanic(cx: &EffCx<'_, '_>, m: &Mechanic, eref: EffectRef, terms: Poly, raw:
         // 04 §5.4, §5.12; domain-model.md §12.2: `counter_bonus` is class (b) by its event: the counter at `max`
         // under `all_max` (a constant), 0 under `none`, a coefficient on `Counter(mech)` under `simulated` and for
         // counters without a maximum (04 §4.3 "Effects without a maximum").
-        let applies = p
-            .applies_to
-            .as_deref()
-            .map(|s| matches!(scope::applies(env, s, cx.attack, cx.a), ScopeRes::Yes))
-            .unwrap_or(true);
+        // `applies_to` is a scope: static per attack, per-instance parts as gate variables.
+        let gate: Option<SmallVec<[StateVar; 2]>> = match p.applies_to.as_deref() {
+            None => Some(SmallVec::new()),
+            Some(sc) => scope::applies(env, sc, cx.attack, cx.a)
+                .vars()
+                .map(SmallVec::from_slice),
+        };
+        let applies = gate.is_some();
+        let gate_vars = || {
+            gate.iter()
+                .flatten()
+                .map(|v| RawVar::Plain(*v))
+                .collect::<SmallVec<[RawVar; 2]>>()
+        };
         let stat = SlotRef::Fixed(p.stat.index() as u16);
         let max = p
             .max_rank
@@ -1320,6 +1462,7 @@ fn mechanic(cx: &EffCx<'_, '_>, m: &Mechanic, eref: EffectRef, terms: Poly, raw:
                         .into_iter()
                         .map(|mut t| {
                             t.coef *= max;
+                            t.vars.extend(gate_vars());
                             t
                         })
                         .collect();
@@ -1334,6 +1477,7 @@ fn mechanic(cx: &EffCx<'_, '_>, m: &Mechanic, eref: EffectRef, terms: Poly, raw:
                         .cloned()
                         .map(|mut t| {
                             t.vars.push(RawVar::Counter(sig.clone()));
+                            t.vars.extend(gate_vars());
                             t
                         })
                         .collect();

@@ -3,8 +3,9 @@
 //! `legality::set_counts` also delegates to and that TV-09-09 checks (AD-24; contract review API-6): this module
 //! never counts pieces itself. Owner: T06.
 //!
-//! Set bonuses are lowered at L2 with the build's count N_S known (`Per::SetPiece` = N_S); a set's `member_scale`
-//! (Sacrificial: index = pieces − 1) scales the effects of its member mods.
+//! Set bonuses are lowered at L0 for every count the allocation covers (`CompiledScenario.set_bonuses`; `Per::SetPiece`
+//! = N_S) and added by L2 for the build's counts; a set's `member_scale` (Sacrificial: index = pieces − 1) scales the
+//! effects of its member mods, which L1 lowers once per count (`CompiledItem.by_set_count`).
 
 use wfd_model::{Build, Bundle, ItemId, SetId};
 
@@ -37,14 +38,9 @@ pub fn bonus_sources<'b>(b: &'b Bundle, counts: &[(SetId, u8)]) -> Vec<Source<'b
     out
 }
 
-/// The member scale of a set at a count (`SetDef.member_scale[count − 1]`, Sacrificial), 1 without one.
-pub fn member_scale(b: &Bundle, set: Option<SetId>, counts: &[(SetId, u8)]) -> f64 {
-    let Some(set) = set else { return 1.0 };
-    let n = counts
-        .iter()
-        .find(|(s, _)| *s == set)
-        .map(|(_, n)| *n)
-        .unwrap_or(0);
+/// The member scale of a set at a count (`SetDef.member_scale[count − 1]`, Sacrificial; index = pieces − 1), 1
+/// without one.
+pub fn member_scale_at(b: &Bundle, set: SetId, n: u8) -> f64 {
     b.sets
         .get(set.idx())
         .and_then(|d| d.member_scale.as_ref())

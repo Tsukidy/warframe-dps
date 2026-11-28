@@ -209,9 +209,40 @@ pub struct SparseContrib {
     pub conditions: SmallVec<[u16; 1]>,
     /// The effects that produced the entries (traces).
     pub sources: SmallVec<[EffectRef; 4]>,
+    /// Element contributions whose value needs a static scalar of the build: the shard count (the Violet shard's
+    /// `0.30 + 0.10·N`, 01 §4.10.2), the set count, the build's Strength under T-33 `derive` (Fireball Frenzy, Thermal
+    /// Transfer, Venom Dose, Smite Infusion: `value_e = listed_e·Str_e`, 04 E-4.10). An `ElemEntry` holds a number, so
+    /// L2's finalizers turn each into one (`compile::build::finalize`). Addition (CONTRACTS.md T06, review fixes).
+    pub elem_statics: Vec<ElemStatic>,
+    /// The per-effect constant contributions behind `entries` and `max_entries`: (`StatKey` index, effect, value in
+    /// 10^-9 units), one row per (slot, effect), so the rows of one slot sum to its entry (exact: both are sums of the
+    /// same fixed-point terms). L2 turns them into [`SourceIndex`] rows (ENG-19). Addition (CONTRACTS.md T06, review
+    /// fixes).
+    pub provenance: SmallVec<[(u16, EffectRef, i64); 2]>,
+}
+
+/// A pending element contribution (`SparseContrib::elem_statics`): the entry with its position fields resolved and a
+/// value `value · Π per` that L2 finalizes (engine.md §3 "Finalizers").
+#[derive(Debug, Clone, PartialEq)]
+pub struct ElemStatic {
+    /// The entry (order, line, type, flags); its `value` is 0 until L2 sets it.
+    pub entry: ElemEntry,
+    /// The value per unit of the static scalars (model units).
+    pub value: f64,
+    /// The static scalars (`SetPiece`, `ShardCount`, `Strength`, `Resolved`).
+    pub per: SmallVec<[Per; 2]>,
+    /// The effect it came from.
+    pub source: EffectRef,
 }
 
 /// A dynamic term `coef · Π vars` on one slot (domain-model.md §12.2, §18).
+///
+/// On a row with the `max` aggregate (`cc_set`, `sc_set`, `cc_floor`, …; `stats::slot_aggregate`) a coefficient is a
+/// **gated override**, not an addend: every variable is a 0/1 indicator there ([`StateVar::is_indicator`], or the
+/// `CondStacks` of a single-stack condition), and the row's value is `max(sv, coef)` while every variable is 1, else
+/// the stored value (the Gotva Prime and Sagek Prime passives under `simulated`: `cc_set` 3.0 while the
+/// `on_any_status` stack is up, domain-model.md §16.13). L1 never emits a `max`-row coefficient on a count variable
+/// (it is `EngineError::UnsupportedMechanic`). Addition to the contract (CONTRACTS.md T06, review fixes).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Coeff {
     /// `StatKey` index of the slot.

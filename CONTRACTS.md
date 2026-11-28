@@ -2761,3 +2761,89 @@ doc comments only, plus one fixture flag; no signature change. `docs/mechanics/`
 | P3-4 | `effect.rs` `ElemOrder::Slot` doc uses the rules.rs wording (01 §4.10.1 position 9 and E-1.8, a Decision, UNVERIFIED; T03b-R2, NEW-CR-3); `data/curated/schema.json` regenerated with `cargo xtask gen-schema`. |
 | P3-5 | `heat_strip_counter` is one stage-registry entry: T15a adds it with the steady adapter (E-8.7), T15b extends that adapter for the window inputs (E-8.6) through a CONTRACTS.md entry: engine.md §14, work-breakdown.md §2.2, T15a and T15b Provides, `stage_registry.rs` module doc. |
 | P3-6 | domain-model.md §16.10 heading names the per-weapon perk rows CDM0c and θ_P instead of a resolved-stat condition (also the `domain_examples.rs` comment); overview.md's effect-encoding example is Pain Points (`AttackPred::Roles`) instead of Prelude of Might. |
+
+## 2026-11-28 · T09 · Spec-vector harness and twins
+
+T09 adds the machine twins of every spec test vector (`crates/wfd-engine/tests/spec_vectors/{00..09}.toml`: 323 TV ids
+of 01-09 read from the Markdown plus `TV-00-01`, 1093 cases), the transcription check (`tests/spec_conformance.rs`),
+the execution harness (`tests/spec_vectors.rs`; shared code `tests/spec_vectors/twin.rs`), two scenario files
+(`tests/spec_vectors/scenarios/braton_prime_lancer_l100_sp{,_xata}.json`, the 00 §3.8 build over the mini fixture), the
+stage-registry adapters of the 24 frozen stage functions (`src/stage_registry.rs`) and `cargo xtask spec-vectors
+[--check]` (`xtask/src/spec_vectors.rs`). Every stage function is still a `todo!` body, so every case is `pending` on
+the task that makes it pass (external ones excepted); no non-pending case exists yet.
+
+### Interface changes (additive)
+
+- `crates/wfd-engine/Cargo.toml` (owner T17, ruling C-31): `[dev-dependencies] toml`, `wfd-data` (both workspace
+  dependencies; `wfd-data` does not depend on the engine, so no cycle). `Cargo.lock` gains the two edges, no package.
+- `stage_registry`: the 24 entries of engine.md §14 (`base_vector` … `oracle_compare`), the new function
+  `run_stage(name, input) -> Result<Value, StageError>` (`UnknownStage` for an unregistered name). Adapter conventions
+  (module doc): fields named after the spec symbols, defaults for omitted neutral terms, an unknown field is
+  `BadInput` (a misspelt field would silently take its default), per-type values as `{ "IMP": … }`, status sets as id
+  lists, integers also as `"0x…"`, non-finite numbers as `"inf"`/`"-inf"`/`"nan"` (JSON has none). Stages that need
+  a `StageCtx` read the reserved input field `"$ctx"` = `{ rules, compat }`, which the harness adds (the mini fixture's
+  `rules.json`; every `CompatFlags` name for `profile = "compat"`): the frozen signature `fn(&Value) -> Result<Value,
+  StageError>` has no context parameter.
+- `combine_elements` positions: `slot` 0-7, `at = "exilus"` (8), `"arcane"`/`"incarnon"` (9), `"frame_arcane"` (10),
+  `"innate"` (11, 01 §4.10.1 table), `"non_combining"` (12; the "then" of `OrderKey::class_rank`). T06 aligns the two
+  constants `RANK_INNATE`/`RANK_NON_COMBINING` with its own if they differ.
+- `xtask/src/main.rs`: `mod spec_vectors;` and `run: Some(spec_vectors::run)` (the C-21 two-line edit).
+
+### Twin format (engine.md §14 example refined; for the implementing tasks)
+
+- Fields: `source`, `title`, `kind` (`stage` | `scenario` | `external`), `stage`, `scenario`, `setup` (the inputs in
+  words where no machine form exists yet), `pending`, `executor` (external: task and test), `profile` (`game` |
+  `compat`), `tolerance`, `note`, `input`, `expect`, and `[[vector."…".case]]` entries that override any of them; an
+  external case does not inherit the vector's `pending`.
+- Tolerance `{ rel (default 1e-9), abs (default 0), exact = [keys] }`: a number passes when |a − e| ≤ max(abs,
+  rel·|e|); keys in `exact` and integers compare bit for bit. engine.md §14's `f32_exact = true` is replaced by the
+  explicit `exact` list, because a flag cannot tell which outputs are binary32 values (an f64 result that happens to be
+  an f32 value would be compared bit for bit by accident).
+- Expectations: a key `name[i]` reads element i of an output list and a dotted key a nested field (`reloads[0].start`);
+  arrays compare element by element at equal length. Scenario expectations are probe paths (engine.md §11.2) with
+  numbers. Probe names in the pending scenario cases are proposals for T17's registry; an `@…` suffix
+  (`y@multiplying`, `pool.HP@party4`) names an input variant of the vector's row and stands for a scenario file the
+  implementing task writes, which then replaces it with a real probe and a `scenario` path (a later task edits the twin
+  for this and removes the `pending` lines it satisfies, as it adds its stage-registry entry; §2.2).
+- Transcription check readings (`twin::numbers_in`; testing.md §2.1 says "verbatim after stripping thousands
+  separators"): also `x %` as x/100, `a/b` of two integers as the quotient (q = 58/32), every integer k as k/32 where the
+  text uses the `(/32)` column notation, hexadecimal `0x…`, `∞`, and a leading `-`/`−` as a sign only when it does not
+  follow a letter or digit (`E-2.5` is not −2.5). Expected strings must occur as substrings. Every value is still one
+  the text states; the extra readings only avoid rewriting `58/32` as a decimal the text does not print.
+
+### Pending assignment (engine.md §14 table, with the gaps filled)
+
+The scenario cases follow the table. Stage cases name the owner of the function they call, where that differs from the
+vector's row: `effective_armor`/`armor_dr` cases in 03 → T07; `crit_*`, `part_factor`, `status_chance` cases in 03 and
+07 → T13; `dot_tick` cases in 04 and 07 → T14; `capped_poisson` in 02 and 04 → T15a. Where the table names no task or
+a task that cannot make the case pass:
+
+- TV-02-22 and the Monte Carlo rows of TV-02-25 and TV-02-26 → T16 (they need the MC simulator; the table lists 02
+  under T13, which T16 depends on).
+- TV-04-14 (condition state machine) and TV-04-47 (Laetum under `simulated`): the time walks → T14, the stationary EV
+  forms of E-4.9 → T15a (`ev/cond_stacks.rs`); TV-04-08 (EV of E-4.2, computed as 08 E-8.10) → T15a. The 04 row names
+  no task for them.
+- TV-08-03: EV → T15b, MC reference → T16, E-8.24 → T17; TV-08-05 exact model and E-8.24 → T17.
+- 09 (`executor` T04, `crates/wfd-data/tests/spec_vectors_09.rs`) and TV-07-10, TV-07-12, TV-07-21's heavy hit lists
+  (`executor` T18) are `external`; the harness counts them.
+
+### Requests to the manager (§2.4; provisional choice in effect)
+
+- **R-T09-1 (stage `schedule`).** engine.md §14 lists `schedule` as the stage of the 06 row, but neither among T09's
+  adapters nor among the names a later task registers. `ranged_schedule` takes a `ResolvedAttack`, which only T08a's
+  `firing_stats` produces, so T09 cannot write the adapter. Provisional: T08a registers `schedule` (like T08b's
+  `melee_timing`); the 06 twins name it with inputs in the 06 symbols (`fr0`, `sum_fr`, `mag`, `c`, `r0`, `trigger`,
+  `t_win` …) and outputs `shots[i]`, `reloads[i].start/end`, `count`, `efr`, `t_mag`, `rho`, which T08a may refine.
+- **R-T09-2 (spec vs work-breakdown.md).** T15b's acceptance quotes 00 §3.8 step 10 as "DoT 2,162.23, 34,381.33,
+  23,885.83"; 00 §3.8 prints 2,152.50, 34,371.60 and 23,879.07 (and 00 is the source). The twin follows 00 (the spec
+  wins); the acceptance line needs the 00 values.
+- **R-T09-3 (stale counts).** testing.md §2.1 still says "156 vectors today"; the documents hold 323 + TV-00-01
+  (T41's document).
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo xtask spec-sync --check`, `cargo xtask spec-vectors --check`, `cargo xtask lint-engine` pass;
+`cargo test -p wfd-engine --test spec_conformance` (every id has a twin, every expected value occurs in its vector's
+text), `cargo test -p wfd-engine --test spec_vectors` (no non-pending case fails; 339 stage cases reach their
+registered adapter's stage function; the report lists the pending cases per task) pass.

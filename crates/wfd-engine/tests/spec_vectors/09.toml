@@ -1,0 +1,744 @@
+# Twin of docs/mechanics/09-build-rules.md §19 (engine.md §14). Every vector is `external`: T04's
+# crates/wfd-data/tests/spec_vectors_09.rs executes it through the legality functions of wfd-data
+# (slot_cost/slot_charge, RankCurve::value, set_counts, fuse_valence, shard_cav); the twin exists so the transcription
+# check covers 09. Input fields name the 09 symbols; `legal` and `rule` are the Violation outcome (rule key of 09).
+
+[vector."TV-09-01"]
+source = "09 §19"
+title = "Drain and polarity (E-9.12, E-9.14, E-9.15)."
+kind = "external"
+setup = "| Input | Expected | |---|---| | Serration base 4, r = 10: ξ | 14; matching slot 7; unpolarized 14; mismatch 18 (alternative rule also 18) | | Point Strike base 4, r = 5, Madurai mod in a Naramon slot | ξ = 9; mismatch 11 (alternative 12) | | d = 1, 5, 13, 17 mismatch | 1, 6, 16, 21 (alternative 2, 7, 17, 22) | | d = 0 any slot | 0 | | Sacrificial Steel (UMB) d = 16 in an ANY slot | mismatch 20 | | Serration d = 14 in an ANY slot | 7 | | Blind Justice base −2, r = 3 (b = 5): matching, unpolarized, mismatch | 10, 5, 4 (alternative 4) | | stance r = 0 (b = 2) mismatch | 1 (alternative 2) | | Steel Charge base −4, r = 5 (b = 9) | matching 18, mismatch 7 |"
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+note = "through slot_cost/slot_charge (T04 acceptance)"
+
+[[vector."TV-09-01".case]]
+name = "Serration base 4, r = 10"
+input = { base = 4, rank = 10 }
+expect = { drain = 14, matching = 7, unpolarized = 14, mismatch = 18 }
+
+[[vector."TV-09-01".case]]
+name = "Point Strike base 4, r = 5, Madurai mod in a Naramon slot"
+input = { base = 4, rank = 5 }
+expect = { drain = 9, mismatch = 11 }
+
+[[vector."TV-09-01".case]]
+name = "mismatch of d = 1, 5, 13, 17"
+input = { drain = [1, 5, 13, 17] }
+expect = { mismatch = [1, 6, 16, 21] }
+
+[[vector."TV-09-01".case]]
+name = "d = 0 any slot"
+input = { drain = 0 }
+expect = { cost = 0 }
+
+[[vector."TV-09-01".case]]
+name = "Sacrificial Steel (UMB) d = 16 in an ANY slot"
+input = { drain = 16, slot = "any" }
+expect = { mismatch = 20 }
+
+[[vector."TV-09-01".case]]
+name = "Serration d = 14 in an ANY slot"
+input = { drain = 14, slot = "any" }
+expect = { cost = 7 }
+
+[[vector."TV-09-01".case]]
+name = "Blind Justice base −2, r = 3"
+input = { base = -2, rank = 3 }
+expect = { b = 5, matching = 10, unpolarized = 5, mismatch = 4 }
+
+[[vector."TV-09-01".case]]
+name = "stance r = 0 (b = 2) mismatch"
+input = { b = 2 }
+expect = { mismatch = 1 }
+
+[[vector."TV-09-01".case]]
+name = "Steel Charge base −4, r = 5"
+input = { base = -4, rank = 5 }
+expect = { b = 9, matching = 18, mismatch = 7 }
+
+[vector."TV-09-02"]
+source = "09 §19"
+title = "Capacity and minimum Forma, no innate polarities (E-9.16 to E-9.19)."
+kind = "external"
+setup = "Braton Prime (`Polarities` nil, `ExilusPolarity` Naramon, `MaxRank` 30), Catalyst, rank 30. Mods (ξ, polarity): Serration 14 M, Galvanized Chamber 16 M, Primed Bane of Grineer 14 M, Point Strike 9 M, Vital Sense 9 M, Hellfire 11 N, Infected Clip 11 N, Hunter Munitions 9 M. | Case | Expected | |---|---| | (a) exilus empty | C_cap = 60; unpolarized U = 93; N_forma* = 6, U = 57; best U with 5 Forma 61; `cap.exceeded` false in `any_forma` and `budget(6)`, true in `budget(5)` and `current` | | (b) Vigilante Supplies (N, ξ 9, exilus) in the Naramon exilus slot | exilus cost 5 (matching); N_forma* = 7, U = 58 | | (c) Gun Glide (M, ξ 9, exilus, Type Assault Rifle) in the Naramon exilus slot | kept: 11 (mismatch), which needs 8 general Forma (U = 60); with an exilus Forma: 5 and 7 general Forma; N_forma* = 8, U = 58 (exilus Forma chosen by the smaller U) |"
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-02".case]]
+name = "(a) exilus empty"
+expect = { c_cap = 60, unpolarized = 93, forma_min = 6, u = 57, u_with_5_forma = 61, cap_exceeded = { any_forma = false, "budget(6)" = false, "budget(5)" = true, current = true } }
+
+[[vector."TV-09-02".case]]
+name = "(b) Vigilante Supplies in the Naramon exilus slot"
+expect = { exilus_cost = 5, forma_min = 7, u = 58 }
+
+[[vector."TV-09-02".case]]
+name = "(c) Gun Glide in the Naramon exilus slot"
+expect = { exilus_cost = 11, forma_min = 8, u = 58 }
+
+[vector."TV-09-03"]
+source = "09 §19"
+title = "Capacity with an innate polarity and an infeasible build."
+kind = "external"
+setup = "(a) Lex Prime (`Polarities` [Madurai], `MaxRank` 30), Catalyst, rank 30. Mods: Hornet Strike 14 M, Galvanized Diffusion 14 M, Pistol Gambit 9 M, Primed Target Cracker 14 M, Lethal Torrent 11 M, Primed Heated Charge 16 N, Pistol Elementalist 9 V, Synth Charge 9 M. Expected: unpolarized sum 96; N_forma* = 5, U = 58 (the innate Madurai slot holds a 14-drain Madurai mod; Forma on Primed Heated Charge, two of the remaining 14s, Lethal Torrent and one 9). Same result under the alternative mismatch rule. (b) A non-melee weapon (no stance slot) with C_cap = 60 and eight Madurai mods of drain 16: all-matched U = 64 > 60, no layout exists, `cap.exceeded` true in every mode except `ignore`. (c) The same eight mods on a melee weapon with C_cap = 60 and a maxed stance in a matching stance slot (β = 10): N_forma* = 8, U = 54, feasible."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-03".case]]
+name = "(a) Lex Prime"
+expect = { unpolarized = 96, forma_min = 5, u = 58 }
+
+[[vector."TV-09-03".case]]
+name = "(b) eight Madurai 16s, C_cap 60, no stance slot"
+expect = { u_all_matched = 64, cap_exceeded = true }
+
+[[vector."TV-09-03".case]]
+name = "(c) the same on a melee weapon with a maxed matching stance"
+expect = { beta = 10, forma_min = 8, u = 54 }
+
+[vector."TV-09-04"]
+source = "09 §19"
+title = "Stance capacity and exalted capacity (E-9.3, E-9.3a, E-9.15, E-9.16)."
+kind = "external"
+setup = "(a) Nikana Prime (`StancePolarity` Madurai), Catalyst, rank 30, Blind Justice (M) rank 3 in the stance slot: β = 10, so mods may use U_gen ≤ 70. Same stance in an unpolarized stance slot: β = 5 (65); in a Vazarin slot: β = 4 (64). (b) Exalted Blade: Catalyst forced, rank 30, C_cap = 60. Its stance \"Exalted Blade\" has no PE record and `M:Mods` gives `BaseDrain 0`, `MaxRank 3` (`InternalName …/MeleeTrees/DoomSwordMeleeTree`); E-9.3a alone would give kind stance (`MeleeTree`) but ξ(3) = +3. With X-STANCE: kind stance (passes `slot.kind` in the stance slot), baseDrain −2, rank 3, b = 5, Zenurik in the fixed Zenurik slot → β = 10, so mods may use U_gen ≤ 70. Blind Justice in Exalted Blade's stance slot → illegal (`slot.kind`, stance_fixed)."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-04".case]]
+name = "(a) Nikana Prime, Blind Justice in the Madurai stance slot"
+expect = { beta = 10, u_gen_max = 70 }
+
+[[vector."TV-09-04".case]]
+name = "(a) unpolarized stance slot / Vazarin slot"
+expect = { beta = [5, 4], u_gen_max = [65, 64] }
+
+[[vector."TV-09-04".case]]
+name = "(b) Exalted Blade with X-STANCE"
+expect = { c_cap = 60, base_drain = -2, b = 5, beta = 10, u_gen_max = 70 }
+
+[[vector."TV-09-04".case]]
+name = "(b) Blind Justice in Exalted Blade's stance slot"
+expect = { legal = false, rule = "slot.kind" }
+
+[vector."TV-09-05"]
+source = "09 §19"
+title = "Overlevel (E-9.16)."
+kind = "external"
+setup = "Kuva Hek (`MaxRank` 40): rank 40, Catalyst → C_cap = 80; rank 36 → 72; rank 31 → 62; rank 40 without Catalyst → 40; Forma lower bound for rank 40: 5; for rank 36: 3; for rank 31: ceil(1/2) = 1. Braton Prime rank 40 → `cap.rank` illegal (MaxRank 30)."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-05".case]]
+name = "Kuva Hek"
+expect = { "c_cap@r40" = 80, "c_cap@r36" = 72, "c_cap@r31" = 62, "c_cap@r40_no_catalyst" = 40, "forma_bound@r40" = 5, "forma_bound@r36" = 3, "forma_bound@r31" = 1 }
+
+[[vector."TV-09-05".case]]
+name = "Braton Prime rank 40"
+expect = { legal = false, rule = "cap.rank" }
+
+[vector."TV-09-06"]
+source = "09 §19"
+title = "Rank scaling (E-9.13, E-9.12; X-RANK)."
+kind = "external"
+setup = "| Input | Expected | |---|---| | Galvanized Chamber x_max 0.80, R = 10, r = 7 | 0.5818182 (PE shows 58.2 %); on-kill 0.30 → 0.2181818; with 5 stacks 1.6727273 | | Condition Overload 0.80, R = 5, r = 2 | 0.40 | | Bane of Grineer 0.30 bonus, R = 5, r = 2 | ×1.15 | | Primed Bane of Grineer 0.55, R = 10, r = 4 | ×1.25 | | Flawed Bane of Grineer 0.10, R = 3, r = 0 … 3 | ×1.025, 1.05, 1.075, 1.10 (PE shows 1.03, 1.05, 1.08, 1.1) | | Internal Bleeding (affine) r = 0 … 5 | 0.10, 0.15, 0.20, 0.25, 0.30, 0.35 (not 0.0583 at r = 0) | | Serration 1.65, R = 10, r = 3 | 0.60; drain 7 | | Primary Merciless per stack 0.30, R = 5, r = 2 | 0.15; reload line absent (r < 5) | | Sacrificial Steel Sentient bonus 0.33, R = 10, r = 4 | ×1.15 (PE ×1.15) | | Melee Duplicate (affine), r = 2 | 0.55 | | Melee Doughty (affine), r = 0 | 0.5 per 10 % Puncture status chance | | Critical Precision (affine), r = 0 | 0.025 per headshot | | Double Tap, R = 3, r = 1 | 0.10 per stack, stack cap 40, duration 1 s | | Primary Bulwark, r = 0 | cap 2.50 (rate 0.01 per armor point) | | Melee Careen ×2.50 at R = 5, r = 0 | ×1.25 (b = 1.50·1/6 = 0.25) | | Secondary Fortifier (affine in b), r = 0 | ×3 | | Arcane Crepuscular, R = 5, r = 3 / r = 2 | final crit damage +2.0 and \"+1 Arcane Revive\" present / +1.5 and absent | | drains: Galvanized Chamber r 10; Blind Justice r 0; Steel Charge r 5; Synth Charge r 3 | 16; −2; −9; 9 |"
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+note = "through wfd_model::RankCurve::value (T04 acceptance)"
+
+[[vector."TV-09-06".case]]
+name = "Galvanized Chamber"
+tolerance = { abs = 5.0e-08 }
+input = { x_max = 0.8, max_rank = 10, rank = 7 }
+expect = { value = 0.5818182, on_kill = 0.2181818, five_stacks = 1.6727273 }
+
+[[vector."TV-09-06".case]]
+name = "Condition Overload"
+input = { x_max = 0.8, max_rank = 5, rank = 2 }
+expect = { value = 0.4 }
+
+[[vector."TV-09-06".case]]
+name = "Bane of Grineer"
+input = { x_max = 0.3, max_rank = 5, rank = 2 }
+expect = { factor = 1.15 }
+
+[[vector."TV-09-06".case]]
+name = "Primed Bane of Grineer"
+input = { x_max = 0.55, max_rank = 10, rank = 4 }
+expect = { factor = 1.25 }
+
+[[vector."TV-09-06".case]]
+name = "Flawed Bane of Grineer"
+input = { x_max = 0.1, max_rank = 3, rank = [0, 1, 2, 3] }
+expect = { factor = [1.025, 1.05, 1.075, 1.1] }
+
+[[vector."TV-09-06".case]]
+name = "Internal Bleeding (affine)"
+input = { rank = [0, 1, 2, 3, 4, 5] }
+expect = { value = [0.1, 0.15, 0.2, 0.25, 0.3, 0.35] }
+
+[[vector."TV-09-06".case]]
+name = "Serration r = 3"
+input = { x_max = 1.65, max_rank = 10, rank = 3 }
+expect = { value = 0.6, drain = 7 }
+
+[[vector."TV-09-06".case]]
+name = "Primary Merciless r = 2"
+input = { x_max = 0.3, max_rank = 5, rank = 2 }
+expect = { value = 0.15 }
+
+[[vector."TV-09-06".case]]
+name = "Sacrificial Steel r = 4"
+input = { x_max = 0.33, max_rank = 10, rank = 4 }
+expect = { factor = 1.15 }
+
+[[vector."TV-09-06".case]]
+name = "Melee Duplicate (affine) r = 2"
+expect = { value = 0.55 }
+
+[[vector."TV-09-06".case]]
+name = "Melee Doughty (affine) r = 0"
+expect = { value = 0.5 }
+
+[[vector."TV-09-06".case]]
+name = "Critical Precision (affine) r = 0"
+expect = { value = 0.025 }
+
+[[vector."TV-09-06".case]]
+name = "Double Tap R = 3, r = 1"
+expect = { value = 0.1, stack_cap = 40, duration = 1 }
+
+[[vector."TV-09-06".case]]
+name = "Primary Bulwark r = 0"
+expect = { cap = 2.5, rate = 0.01 }
+
+[[vector."TV-09-06".case]]
+name = "Melee Careen R = 5, r = 0"
+expect = { factor = 1.25, b = 0.25 }
+
+[[vector."TV-09-06".case]]
+name = "Secondary Fortifier r = 0"
+expect = { factor = 3 }
+
+[[vector."TV-09-06".case]]
+name = "Arcane Crepuscular r = 3 / r = 2"
+expect = { value = [2.0, 1.5] }
+
+[[vector."TV-09-06".case]]
+name = "drains"
+input = { items = ["Galvanized Chamber r 10", "Blind Justice r 0", "Steel Charge r 5", "Synth Charge r 3"] }
+expect = { drain = [16, -2, -9, 9] }
+
+[vector."TV-09-07"]
+source = "09 §19"
+title = "Compatibility (E-9.4 to E-9.8, X-EXALT)."
+kind = "external"
+setup = "the rows of the TV-09-07 table"
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-07".case]]
+name = "Serration → Braton Prime"
+expect = { legal = true }
+
+[[vector."TV-09-07".case]]
+name = "Primed Chamber → Braton Prime"
+expect = { legal = false, rule = "compat.type" }
+
+[[vector."TV-09-07".case]]
+name = "Tainted Mag → Paris"
+expect = { legal = false, rule = "compat.type" }
+
+[[vector."TV-09-07".case]]
+name = "Split Flights → Lenz"
+expect = { legal = false, rule = "compat.tags" }
+
+[[vector."TV-09-07".case]]
+name = "Sinister Reach → Braton Prime"
+expect = { legal = false, rule = "compat.tags" }
+
+[[vector."TV-09-07".case]]
+name = "Ruinous Extension → Catchmoon"
+expect = { legal = false, rule = "compat.tags" }
+
+[[vector."TV-09-07".case]]
+name = "Synth Charge → Knell"
+expect = { legal = false, rule = "compat.magazine" }
+
+[[vector."TV-09-07".case]]
+name = "Semi-Rifle Cannonade → Argonak"
+expect = { legal = false, rule = "compat.semi" }
+
+[[vector."TV-09-07".case]]
+name = "Semi-Shotgun Cannonade → Catchmoon (Primary)"
+expect = { legal = false, rule = "compat.tags" }
+
+[[vector."TV-09-07".case]]
+name = "Scattered Justice → Vaykor Hek"
+expect = { legal = false, rule = "compat.tags" }
+
+[[vector."TV-09-07".case]]
+name = "Blind Justice → a Nikana Prime general slot"
+expect = { legal = false, rule = "slot.kind" }
+
+[[vector."TV-09-07".case]]
+name = "Bite → Garuda Talons"
+expect = { legal = false, rule = "compat.type" }
+
+[[vector."TV-09-07".case]]
+name = "Sniper Ammo Mutation → Rubico Prime exilus"
+expect = { legal = true }
+
+[[vector."TV-09-07".case]]
+name = "Blood Rush → Exalted Blade"
+expect = { legal = true }
+
+[[vector."TV-09-07".case]]
+name = "Maiming Strike → Shadow Clones"
+expect = { legal = false, rule = "compat.tags" }
+
+[[vector."TV-09-07".case]]
+name = "Hydraulic Crosshairs → Regulators"
+expect = { legal = false, rule = "compat.tags" }
+
+[[vector."TV-09-07".case]]
+name = "Energizing Shot → Artemis Bow"
+expect = { legal = false, rule = "compat.type" }
+
+[[vector."TV-09-07".case]]
+name = "Harkonar Scope → Neutralizer"
+expect = { legal = true }
+
+[[vector."TV-09-07".case]]
+name = "Galvanized Crosshairs → Regulators"
+expect = { legal = false, rule = "compat.tags" }
+
+[vector."TV-09-08"]
+source = "09 §19"
+title = "Exclusion and duplicates (E-9.10, E-9.9)."
+kind = "external"
+setup = "On one weapon: Serration + Amalgam Serration → illegal (`excl.pair`); Split Chamber + Galvanized Chamber → illegal; Critical Delay + Point Strike → illegal; Heavy Caliber + Serration → legal; Vigilante Armaments + Split Chamber → legal; Electrified Barrel + Primed Electrified Barrel (only the Primed mod lists the other) → illegal; Serration twice → illegal (`dup.mod`); Vigilante Supplies in `exilus` and again in `gen0` → illegal (`dup.mod`); Sniper Ammo Mutation in `exilus` and Primed Sniper Ammo Mutation in `gen3` → illegal (`excl.pair`); two rivens → illegal (`dup.riven`). On a warframe: Arcane Avenger twice → illegal (`dup.arcane`); five identical Tauforged Violet shards with the primary-Electricity bonus → legal."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-08".case]]
+name = "Serration + Amalgam Serration"
+expect = { legal = false, rule = "excl.pair" }
+
+[[vector."TV-09-08".case]]
+name = "Heavy Caliber + Serration"
+expect = { legal = true }
+
+[[vector."TV-09-08".case]]
+name = "Serration twice"
+expect = { legal = false, rule = "dup.mod" }
+
+[[vector."TV-09-08".case]]
+name = "Vigilante Supplies in exilus and gen0"
+expect = { legal = false, rule = "dup.mod" }
+
+[[vector."TV-09-08".case]]
+name = "Sniper Ammo Mutation + Primed Sniper Ammo Mutation"
+expect = { legal = false, rule = "excl.pair" }
+
+[[vector."TV-09-08".case]]
+name = "two rivens"
+expect = { legal = false, rule = "dup.riven" }
+
+[[vector."TV-09-08".case]]
+name = "Arcane Avenger twice"
+expect = { legal = false, rule = "dup.arcane" }
+
+[[vector."TV-09-08".case]]
+name = "five identical Tauforged Violet shards"
+expect = { legal = true }
+
+[vector."TV-09-09"]
+source = "09 §19"
+title = "Set counting (E-9.40, E-9.41)."
+kind = "external"
+setup = "Warframe mods: Vigilante Pursuit, Vigilante Vigor. Primary: Vigilante Armaments, Offense, Fervor, Supplies. Declared robotic-weapon pieces: Vigilante Armaments (companion_kind sentinel). | Evaluated attack on | Expected N_Vigilante | |---|---| | the primary | 6 | | the primary, robotic piece removed | 6 | | the primary, warframe mods removed | 4 | | the melee weapon (primary holstered) | 2 | | the primary, Vigilante Armaments entered twice through a link (illegal duplicate) | 6 (identities counted once) | Gladiator: Might, Vice, Rush on the melee weapon and Aegis, Finesse, Resolve on the warframe → 6 on a melee attack, 3 on a primary attack. Gladiator Rush and Gladiator Might on Exalted Blade, Gladiator Vice on the regular melee weapon, Aegis and Finesse on the warframe: an Exalted Blade attack → 4; a regular melee attack → 3. Sacrificial Steel and Pressure on the melee weapon → 2. Mecha: Mecha Empowered in `aura0` and Mecha Pulse → N_Mecha = 1; plus declared Mecha Recharge and Mecha Overdrive with companion_kind kubrow → 3; the same declared pieces with companion_kind sentinel → illegal (`set.companion`, Kubrow mods on a sentinel)."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+note = "through wfd_model::sets::set_counts (T04 acceptance)"
+
+[[vector."TV-09-09".case]]
+name = "Vigilante"
+input = { attacks = ["primary", "primary without the robotic piece", "primary without the warframe mods", "melee", "primary with a duplicate link"] }
+expect = { n_vigilante = [6, 6, 4, 2, 6] }
+
+[[vector."TV-09-09".case]]
+name = "Gladiator"
+expect = { "n_gladiator@melee" = 6, "n_gladiator@primary" = 3, "n_gladiator@exalted_blade" = 4, "n_gladiator@regular_melee" = 3 }
+
+[[vector."TV-09-09".case]]
+name = "Sacrificial"
+expect = { n_sacrificial = 2 }
+
+[[vector."TV-09-09".case]]
+name = "Mecha"
+expect = { n_mecha = 1, "n_mecha@kubrow" = 3 }
+
+[[vector."TV-09-09".case]]
+name = "Mecha pieces declared on a sentinel"
+expect = { legal = false, rule = "set.companion" }
+
+[vector."TV-09-10"]
+source = "09 §19"
+title = "Riven value ranges (E-9.53 to E-9.56; E-4.18 in binary32)."
+kind = "external"
+setup = "the rows of the TV-09-10 table (E-4.18 in binary32)"
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-10".case]]
+name = "Braton Critical Chance 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [200.467, 245.0152] }
+
+[[vector."TV-09-10".case]]
+name = "Braton Multishot 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [120.285, 147.015] }
+
+[[vector."TV-09-10".case]]
+name = "Braton Damage (negative) 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [-107.8108, -88.2088] }
+
+[[vector."TV-09-10".case]]
+name = "Braton Critical Chance 2+1, 0"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [22.2741, 27.2239] }
+
+[[vector."TV-09-10".case]]
+name = "Braton Weak Point Damage splice 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [300.7125, 367.5375] }
+
+[[vector."TV-09-10".case]]
+name = "Braton Weapon Recoil 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [-147.015, -120.285] }
+
+[[vector."TV-09-10".case]]
+name = "Braton Ammo Efficiency splice 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [-73.5075, -60.1425] }
+
+[[vector."TV-09-10".case]]
+name = "melee Chance to Gain Combo Count 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [56.0528, 68.509] }
+
+[[vector."TV-09-10".case]]
+name = "Catchmoon kitgun Damage 3+0, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [177.876, 217.404] }
+
+[[vector."TV-09-10".case]]
+name = "Catchmoon kitgun Damage 3+0, 5"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [118.584, 144.936] }
+
+[[vector."TV-09-10".case]]
+name = "melee Critical Chance 2+0, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [192.456, 235.224] }
+
+[[vector."TV-09-10".case]]
+name = "melee Melee Damage 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [220.1215, 269.0374] }
+
+[[vector."TV-09-10".case]]
+name = "melee Initial Combo 3+0, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [19.8463, 24.2566] }
+
+[[vector."TV-09-10".case]]
+name = "melee Initial Combo (negative) 2+1, 8"
+tolerance = { abs = 5.0e-05 }
+expect = { range_pct = [-16.0093, -13.0986] }
+
+[[vector."TV-09-10".case]]
+name = "Braton Faction 2+0, 8"
+tolerance = { abs = 5.0e-06 }
+expect = { range_factor = [1.48114, 1.58806] }
+
+[[vector."TV-09-10".case]]
+name = "Braton Faction (negative) 2+1, 8"
+tolerance = { abs = 5.0e-06 }
+expect = { range_factor = [0.70597, 0.75943] }
+
+[[vector."TV-09-10".case]]
+name = "Multishot inputs"
+expect = { "legal@130.0" = true, "legal@147.1" = true, "legal@147.2" = false, "legal@150.0" = false, tolerance_hi = 147.115 }
+
+[[vector."TV-09-10".case]]
+name = "melee Initial Combo −14.0"
+expect = { severity = "illegal_unverified" }
+
+[vector."TV-09-11"]
+source = "09 §19"
+title = "Riven structure (E-9.50 to E-9.55)."
+kind = "external"
+setup = "the rows of the TV-09-11 table"
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-11".case]]
+name = "Rifle riven family Cernos on Mutalist Cernos"
+expect = { legal = false, rule = "riven.binding" }
+
+[[vector."TV-09-11".case]]
+name = "Shotgun riven on Braton"
+expect = { legal = false, rule = "riven.binding" }
+
+[[vector."TV-09-11".case]]
+name = "Rifle riven with 4 positive traits"
+expect = { legal = false, rule = "riven.layout" }
+
+[[vector."TV-09-11".case]]
+name = "Rifle riven with Heat −40 %"
+expect = { legal = false, rule = "riven.trait" }
+
+[[vector."TV-09-11".case]]
+name = "Melee riven with Multishot"
+expect = { legal = false, rule = "riven.trait" }
+
+[[vector."TV-09-11".case]]
+name = "Rifle riven: Viral, Cold, Toxin"
+expect = { legal = true }
+
+[[vector."TV-09-11".case]]
+name = "Rifle riven with Impact + on Braton Prime"
+expect = { legal = true, rule = "riven.physical" }
+
+[vector."TV-09-12"]
+source = "09 §19"
+title = "Valence (E-9.70, E-9.71)."
+kind = "external"
+setup = "Legal v10: 250, 579, 600; illegal: 249, 580, 595, 601. Fusion: (520, 400) → 572; (528, 250) → 600; (527, 527) → 579; (480, 300) → 528; (437, 437) → 480. Repeated self-fusion from a start value until 600: 528 → 1 step, 480 → 2, 437 → 3, 398 → 4, 362 → 5, 330 → 6, 300 → 7, 273 → 8, 250 → 9; 436 → 4; 272 → 9. Kuva Ghoulsaw (`Traits` contains Kuva Lich, `IsLichWeapon` absent) accepts a valence; Braton Prime with a valence → illegal (`valence.weapon`); v10 = 580 → `valence.value`. v10 = 585 on Kuva Hek → `illegal`; on Coda Hema (`Traits` Technocyte Coda) → `illegal_unverified`; 600 on Coda Hema → legal."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+note = "through fuse_valence (T04 acceptance)"
+
+[[vector."TV-09-12".case]]
+name = "legal values"
+input = { v10 = [250, 579, 600] }
+expect = { legal = [true, true, true] }
+
+[[vector."TV-09-12".case]]
+name = "illegal values"
+input = { v10 = [249, 580, 595, 601] }
+expect = { legal = [false, false, false, false] }
+
+[[vector."TV-09-12".case]]
+name = "fusion (520, 400)"
+input = { a10 = 520, b10 = 400 }
+expect = { v10 = 572 }
+
+[[vector."TV-09-12".case]]
+name = "fusion (528, 250)"
+input = { a10 = 528, b10 = 250 }
+expect = { v10 = 600 }
+
+[[vector."TV-09-12".case]]
+name = "fusion (527, 527)"
+input = { a10 = 527, b10 = 527 }
+expect = { v10 = 579 }
+
+[[vector."TV-09-12".case]]
+name = "fusion (480, 300)"
+input = { a10 = 480, b10 = 300 }
+expect = { v10 = 528 }
+
+[[vector."TV-09-12".case]]
+name = "fusion (437, 437)"
+input = { a10 = 437, b10 = 437 }
+expect = { v10 = 480 }
+
+[[vector."TV-09-12".case]]
+name = "self-fusion steps to 600"
+input = { start = [528, 480, 437, 398, 362, 330, 300, 273, 250, 436, 272] }
+expect = { steps = [1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 9] }
+
+[[vector."TV-09-12".case]]
+name = "Braton Prime with a valence"
+expect = { legal = false, rule = "valence.weapon" }
+
+[[vector."TV-09-12".case]]
+name = "v10 585 on Coda Hema"
+expect = { severity = "illegal_unverified" }
+
+[vector."TV-09-13"]
+source = "09 §19"
+title = "Archon shards (E-9.31)."
+kind = "external"
+setup = "(a) Shards: Violet (Tau, Electricity), Violet (Tau, Electricity), Crimson (normal, Ability Strength), Azure (Tau, Health), Amber (normal, casting speed): legal; N_cav = 4. (b) Six shards → illegal (`shard.count`). (c) Azure shard with \"primary status chance\" → illegal (`shard.bonus`). (d) Five Emerald shards with the Corrosion max-stacks bonus → legal (repeats allowed)."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+note = "N_cav through shard_cav"
+
+[[vector."TV-09-13".case]]
+name = "(a) five shards"
+expect = { legal = true, n_cav = 4 }
+
+[[vector."TV-09-13".case]]
+name = "(b) six shards"
+expect = { legal = false, rule = "shard.count" }
+
+[[vector."TV-09-13".case]]
+name = "(c) Azure shard with primary status chance"
+expect = { legal = false, rule = "shard.bonus" }
+
+[[vector."TV-09-13".case]]
+name = "(d) five Emerald shards"
+expect = { legal = true }
+
+[vector."TV-09-14"]
+source = "09 §19"
+title = "Helminth (E-9.32)."
+kind = "external"
+setup = "(a) Self frame Rhino, subsumed Eclipse (self-cast), native Roar self-cast → illegal (`helminth.host`). (b) Self frame Saryn, subsumed Roar and native Toxic Lash, both self-cast → legal (Saryn not a host). (c) Self frame Chroma, subsumed Roar, ally-cast Vex Armor from another Chroma → legal. (d) Two subsumed abilities → illegal (`helminth.count`). (e) Self frame Mesa, subsumed Xata's Whisper replacing Shatter Shield, native Shooting Gallery → legal. (f) Frame identity unset, subsumed Eclipse and a self-cast Roar → legal (only H1 and H5 are checked). (g) Self frame Rhino, subsumed Eclipse, toggle T-13 (Roar) on with T-37 at its default `ally` → legal (the toggle counts as ally-cast); with T-37 = `self` for T-13 → illegal (`helminth.host`, as (a))."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-14".case]]
+name = "(a) Rhino, subsumed Eclipse, native Roar"
+expect = { legal = false, rule = "helminth.host" }
+
+[[vector."TV-09-14".case]]
+name = "(b) Saryn, Roar and Toxic Lash"
+expect = { legal = true }
+
+[[vector."TV-09-14".case]]
+name = "(c) Chroma, Roar, ally-cast Vex Armor"
+expect = { legal = true }
+
+[[vector."TV-09-14".case]]
+name = "(d) two subsumed abilities"
+expect = { legal = false, rule = "helminth.count" }
+
+[[vector."TV-09-14".case]]
+name = "(e) Mesa"
+expect = { legal = true }
+
+[[vector."TV-09-14".case]]
+name = "(f) frame identity unset"
+expect = { legal = true }
+
+[[vector."TV-09-14".case]]
+name = "(g) Rhino, T-13 Roar at T-37 ally"
+expect = { legal = true }
+
+[[vector."TV-09-14".case]]
+name = "(g) Rhino, T-13 Roar at T-37 self"
+expect = { legal = false, rule = "helminth.host" }
+
+[vector."TV-09-15"]
+source = "09 §19"
+title = "Incarnon (E-9.60; import 2.4)."
+kind = "external"
+setup = "Furis with `genesis_installed`: `inc2` = Haven Foray (X = 28), `inc3` = Extended Volley, `inc4` = Elemental Balance (X = 0.28) → legal; T = 4, so `inc5` set → illegal (`incarnon.tier`). Mk1-Furis with the same choices → legal with X = 34 and 0.39. Two perks for `inc2` → illegal (`incarnon.tier`). Any perk on Afuris (Akimbo) → illegal (`incarnon.line`). Furis without `genesis_installed` → the \"Incarnon Form\" attack is not evaluable and perks are illegal (`incarnon.form`). Laetum (native): T = 5, `inc5` allowed. Import: a Furis link with slot 19 = {mId 2, pId 1} and no slot 18 → `genesis_installed` true, `inc2` = the perk, `inc3` … `inc5` none; a Furis link with slots 18-22 empty → `genesis_installed` true (default), every `inc_choice` none."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-15".case]]
+name = "Furis with genesis_installed"
+expect = { legal = true, tiers = 4, x = [28, 0.28] }
+
+[[vector."TV-09-15".case]]
+name = "inc5 set on Furis"
+expect = { legal = false, rule = "incarnon.tier" }
+
+[[vector."TV-09-15".case]]
+name = "Mk1-Furis"
+expect = { x = [34, 0.39] }
+
+[[vector."TV-09-15".case]]
+name = "two perks for inc2"
+expect = { legal = false, rule = "incarnon.tier" }
+
+[[vector."TV-09-15".case]]
+name = "any perk on Afuris"
+expect = { legal = false, rule = "incarnon.line" }
+
+[[vector."TV-09-15".case]]
+name = "Furis without genesis_installed"
+expect = { legal = false, rule = "incarnon.form" }
+
+[[vector."TV-09-15".case]]
+name = "Laetum"
+expect = { tiers = 5 }
+
+[vector."TV-09-16"]
+source = "09 §19"
+title = "Arcane slots (E-9.30, E-9.30a)."
+kind = "external"
+setup = "Archgun (Imperator): `arcane0` Primary Merciless, `arcane1` Secondary Shiver → legal; `arcane0` Secondary Shiver → illegal (`arcane.family`). Braton Prime `arcane1` set → illegal (`slot.count`). Catchmoon (Secondary) kitgun: `arcane0` Secondary Merciless, `arcane1` Pax Charge → legal; `arcane1` Exodia Contagion → illegal (`arcane.family`). Warframe: Arcane Avenger + Arcane Fury → legal; robotic weapon with any arcane → illegal (`slot.count`). Exalted Blade `arcane0` Melee Crescendo → legal; Whipclaw `arcane0` Melee Crescendo → illegal (`arcane.gate`); Garuda Talons `arcane0` Melee Duplicate → legal; Regulators `arcane0` Secondary Merciless → legal; Arquebex with any arcane → illegal (`slot.count`, UNVERIFIED, OQ-906). Primary Merciless rank 6 → illegal (`rank.range`, R = 5); Pax Charge rank 4 → illegal (R = 3)."
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-16".case]]
+name = "Imperator arcane0 Primary Merciless, arcane1 Secondary Shiver"
+expect = { legal = true }
+
+[[vector."TV-09-16".case]]
+name = "Imperator arcane0 Secondary Shiver"
+expect = { legal = false, rule = "arcane.family" }
+
+[[vector."TV-09-16".case]]
+name = "Braton Prime arcane1"
+expect = { legal = false, rule = "slot.count" }
+
+[[vector."TV-09-16".case]]
+name = "Catchmoon (Secondary) arcane1 Exodia Contagion"
+expect = { legal = false, rule = "arcane.family" }
+
+[[vector."TV-09-16".case]]
+name = "Whipclaw arcane0 Melee Crescendo"
+expect = { legal = false, rule = "arcane.gate" }
+
+[[vector."TV-09-16".case]]
+name = "Arquebex with any arcane"
+expect = { legal = false, rule = "slot.count" }
+
+[[vector."TV-09-16".case]]
+name = "Primary Merciless rank 6"
+expect = { legal = false, rule = "rank.range" }
+
+[vector."TV-09-17"]
+source = "09 §19"
+title = "Umbra polarities, current mode and warframe capacity (E-9.14 to E-9.20)."
+kind = "external"
+setup = "the rows of the TV-09-17 table"
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-17".case]]
+name = "(a) Skiajati"
+expect = { umbra_cost = 8, beta = 10, u_no_forma = 81, forma_min = 3, u = 60, "cap_exceeded@current" = true }
+
+[[vector."TV-09-17".case]]
+name = "(b) Vinquibus (Melee): Sacrificial Steel"
+expect = { "cost@any" = 20, "cost@madurai" = 20, unpolarized = 16, "cost@umbra_forma" = 8 }
+
+[[vector."TV-09-17".case]]
+name = "(c) Vinquibus (Primary): Serration"
+expect = { "cost@umbra" = 18, "cost@any" = 7 }
+
+[[vector."TV-09-17".case]]
+name = "(d) Rubico Prime"
+expect = { u = 55, exilus_cost = 4, forma_min = 0 }
+
+[[vector."TV-09-17".case]]
+name = "(e) Jade"
+expect = { beta = 21, general = 83, u = 62, forma_min = 1, u_forma = 51, beta_forma = 32, u_umbra_forma = 54 }
+
+[[vector."TV-09-17".case]]
+name = "(f) Jade, auras swapped"
+expect = { beta = 23, u = 60, forma_min = 0 }
+
+[vector."TV-09-18"]
+source = "09 §19"
+title = "Riven drain defaults (E-9.59, E-9.14)."
+kind = "external"
+setup = "the rows of the TV-09-18 table"
+executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
+
+[[vector."TV-09-18".case]]
+name = "Rifle riven at rank 8, drain 16, Madurai, evaluated at rank 5"
+expect = { base_drain = 8, drain = 13, "cost@madurai" = 7, "cost@naramon" = 16 }
+
+[[vector."TV-09-18".case]]
+name = "imported riven (no drain, no polarity), rank 8"
+expect = { drain = 18, "cost@unpolarized" = 18, "cost@madurai" = 23, "cost@any" = 23 }
+
+[[vector."TV-09-18".case]]
+name = "Braton Prime of TV-09-02 (a) with the imported riven"
+expect = { unpolarized = 102, "u@six_forma" = 66, "u@seven_forma" = 62, cap_exceeded = true }

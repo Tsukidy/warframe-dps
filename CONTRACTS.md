@@ -2761,3 +2761,82 @@ doc comments only, plus one fixture flag; no signature change. `docs/mechanics/`
 | P3-4 | `effect.rs` `ElemOrder::Slot` doc uses the rules.rs wording (01 §4.10.1 position 9 and E-1.8, a Decision, UNVERIFIED; T03b-R2, NEW-CR-3); `data/curated/schema.json` regenerated with `cargo xtask gen-schema`. |
 | P3-5 | `heat_strip_counter` is one stage-registry entry: T15a adds it with the steady adapter (E-8.7), T15b extends that adapter for the window inputs (E-8.6) through a CONTRACTS.md entry: engine.md §14, work-breakdown.md §2.2, T15a and T15b Provides, `stage_registry.rs` module doc. |
 | P3-6 | domain-model.md §16.10 heading names the per-weapon perk rows CDM0c and θ_P instead of a resolved-stat condition (also the `domain_examples.rs` comment); overview.md's effect-encoding example is Pain Points (`AttackPred::Roles`) instead of Prelude of Might. |
+
+## 2026-11-28 · T08a · Engine ranged firing stats and schedule (06)
+
+Implements work-breakdown.md T08a: `resolve::firing::firing_stats`, `schedule::ranged::ranged_schedule`,
+`schedule::segment::segments`, the ranged part of `schedule::event_bound`, `Engine::schedule` and
+`Engine::try_schedule` (the melee branches stay `todo!("T08b …")`, so T08b's merge fills them). Spec 06 §4-§10. Every
+change is additive; no model type, generated file or frontend file changed. Affected tasks: T13 (L3 sets the scenario
+fields and calls the new helpers), T15a-T15c and T16 (they read the schedule and the steady values), T17 (touched rows,
+remaining compat rows), T09 (TV-06 twins), T18/T19 (data gaps below).
+
+### Additions (backward compatible)
+
+| Item | Where | Why |
+|---|---|---|
+| `ScheduleInputs.first_mark: FirstMark` (`Hud`, `Never`, `EveryShot`) | `resolve/firing.rs` | 06 E-6.13's exceptions (Incarnon forms, robotic weapons: never; Epitaph: every shot) are weapon facts the generator cannot see. Nothing outside `firing.rs` constructs `ScheduleInputs`. |
+| `ScheduleInputs.bow: bool` | `resolve/firing.rs` | 06 E-6.26/E-6.29: bows (the 06 §4.3 test, not in Incarnon form) have EFR = 1/(CT + T_rel) and ρ = 1. |
+| `TimingValues`, `TimingBase::eval(&add, form)`, `TimingSums::{plus, positive}`, `ReloadStyleInputs::reload_time(a_left, from_empty, mag, rs)` | `resolve/firing.rs` | 06 E-6.1-E-6.9 at one evaluation point of 06 §5.9 (static sums plus the active buffs); shared by `firing_stats`, the generator and the event bound. |
+| `falloff`, `falloff_progenitor`, `falloff_eff` (06 E-6.20, E-6.21), `flight_time` (E-6.22), `out_of_range` (06 §8.4) | `resolve/firing.rs` | For L3 (T13): Φ_eff into G_F, `ScheduleInputs.flight_time` and `out_of_range` at the T-27 distance. TV-06-11 and TV-06-33 test them. |
+| `schedule::grid(t) -> i64` | `schedule/mod.rs` | The CD-14 / 08 E-8.0a grid, `round_half_even(t·10^6)`. |
+| `SteadyCycle { cycle, means }`, `SteadyMeans { ramp, pellets, first, last, peacemaker }`, `steady_cycle(ctx, attack, roles, f)`, `reload_triggered_cycle(&primary)`, `sniper_combo_mult(count, c_min)`, `peacemaker_mult(b_pm, pm)`; re-exported from `schedule` with `segments` | `schedule/ranged.rs` | 06 §10 (E-6.26-E-6.29, the E-6.28 walk) and the steady means of 06 §10.4 (η_rmp, η_pel, first/last fractions, M_pm); `CycleStats` stays unchanged (T08b builds it). η_snp needs the pellet pmf and stays the EV evaluator's (E-6.16a). |
+| Spec constants of 06 (`FIRE_RATE_FLOOR`, `SEMI_CAP_DEFAULT`, `CHARGE_DIVISOR_FLOOR`, `AMMO_EFF_CAP`, `RELOAD_DIVISOR_FLOOR`, `BATTERY_DELAY_FLOOR`, `BEAM_RAMP_*`, `KOHM_COST_DIVISOR`, `SECONDS_PER_MINUTE`, `SNIPER_COMBO_*`, `STEADY_MAX_MAGAZINES`) | `spec_constants.rs` (T13's file; "each implementing task adds the constants its equations need", with the E-number) | I-1: the numbers are written in 06's equations. The manager may move the game-balance ones (semi cap, AE cap, battery floor) to `Rules.game_constants` instead (a T03b row each). |
+
+### Contract notes for the consumers
+
+- `firing_stats` fills the data-derived inputs and computes `efr`, `t_mag`, `duty` with `steady_cycle` on them; L3
+  (T13) sets the scenario fields (T-12 `sniper.fixed`, T-27 `flight_time`/`out_of_range`, T-38 `sniper.aiming` and the
+  zoom-only links, T-39 `form.switch_counted`, T-40 `reload.timed_reload`, T-42 `gauge_uses_per_min`, `timing_buffs`,
+  and `cost_factor` = 1 − u for an infinite-ammo state with uptime u) and then recomputes `efr`, `t_mag` and `duty`
+  with `steady_cycle`, because those fields change the walked cycle. `firing_stats` reads the `infinite_ammo` row as
+  the uptime (the `any` aggregate gives 1).
+- Schedule conventions: a volley pull emits one record per member with the pull's index, the pull's cost on the lead
+  record and 0 on the others; the reload-triggered instance of 06 §9.5 is a shot record of its own attack at the
+  reload start (flag `LAST`, cost 0); a reload-triggered attack's own `ranged_schedule` is empty and its steady values
+  come from `reload_triggered_cycle(primary)`; its own children are not emitted by the primary's schedule (the
+  evaluator of that unit adds them from the triggered attack's links). `ChildHits.count` is f(a) per parent instance
+  (the parent's instance count is p_i or 1 by `ChildLink.per_projectile`); `times` lists every hit time, also past the
+  horizon; an out-of-range shot (06 §8.4) has no child. `ReloadRec.reloaded_fraction` = (Mag − max(0, a_left))/Mag.
+  `CycleStats` of a gauge-gated attack is all zero (no steady metrics, 08 E-8.14).
+- Compatibility profile: the generator has one flag test per row for D-075, D-076, D-078, D-079 (rate cadence only;
+  the inspiration's Kohm handling is unknown, so the pellet spool is kept), D-601, D-602 and D-608 (TV-06-03, -04, -05,
+  -06, -07, -15, -31 test them). D-066 (sniper multiplier 1.5 with the option off) is an L3 setting of
+  `sniper.fixed` (T13/T17). `firing_stats` touches D-066, D-075 … D-080, D-082, D-083, D-601 … D-603, D-605 … D-608,
+  D-611 by the code path; D-081 (needs t_win), D-084 (only matters with a first/last effect), D-085 (L3) and the data
+  rows D-609/D-610 are left to T17.
+- Stage registry: engine.md §14 names the stage `schedule` for TV-06; no adapter is registered (`stage_registry.rs` is
+  T09's file and the twin input format is T09's). The TV-06 vectors run as unit tests of `schedule::ranged` and
+  `resolve::firing` (acceptance below); T09's 06 twins can point their `pending` at those tests or the manager can
+  ask for an adapter.
+
+### Requests to the manager (work-breakdown.md §2.4; provisional choice applied)
+
+- T08a-R1 (spec gap, 06 E-6.4): the `charge_rate` bucket has no place in E-6.4, which names only ΣFR. Provisional:
+  CT = CT0 / max(0.1, 1 + ΣFR + Σcharge_rate). The only catalogued source, Archgun Ace "+50% Fire/Charge Rate" (04
+  §5.4), would then count twice on a charge weapon if curated on both rows; the curators should put it on one row.
+- T08a-R2 (model gaps, for T18/T19 and a model owner): (a) a data `ReloadDelay = 0` on a non-battery weapon (Vectis
+  Prime, Mag 2) has no field, so E-6.10's "no delay" holds only through Mag = 1 and bows; (b) the Shedu delay exception
+  (`rs_scales_delay`) has no field (always true); (c) attack-level battery fields (Tenet Plinx "Alt-Fire") have no
+  field: an attack with its own `Reload` uses the magazine style with that time (TV-06-21(b) exact at RS = 0); (d) the
+  two reload-triggered attacks of 06 §9.5 share one role, so "Reload From Empty …" is recognised by `"empty"` in the
+  attack key's slug (a role bit or field would be cleaner); (e) the Vadarya Prime lightning-strike exception of E-6.13
+  has no field; (f) Munitions Grit / Plentiful Mayhem (multishot costs ammo, E-6.7) has no stat row, so L3 cannot set
+  the form cost cost0·MS/MS0 (TV-06-38 is tested with `timing.cost0` set by hand); (g) EC-06-84 (Athodai alt-fire with
+  AE := 0 under ammo-efficiency or infinite-ammo buffs) is not modelled; (h) ΠM_fr of E-6.2 has no registry row
+  (`fire_mult` = 1).
+- T08a-R3 (Decisions where 06 §5.9 is silent, UNVERIFIED): a timing buff is on over [start, start + D) on the grid;
+  an infinite duration ("until the magazine ends") ends at the reload start; the cost of a shot and its charge time
+  use the buffs at its cycle start τ; n_load and n_regen use the Mag at reload start; a MAG_BURST in an infinite-ammo
+  state fires the shots a full magazine pays at the unmodified cost; a whole-magazine attack in an infinite-ammo state
+  does not end its magazine.
+- T08a-R4 (acceptance line): `cargo test -p wfd-engine schedule::ranged firing` is rejected by cargo (one test name
+  before `--`); the equivalent `cargo test -p wfd-engine -- schedule::ranged firing` passes (58 tests).
+- T08a-R5 (vectors outside T08a): TV-06-16 (kitgun assembly, 06 §11.1) is `assemble` (T13); TV-06-08(b) and the
+  η_snp of TV-06-08 (E-6.16a pmf) are the EV evaluator's (T15a/T15b); TV-06-11(e) is a multi-target reference only
+  (tested as arithmetic of `falloff`).
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo xtask spec-sync --check`, `cargo xtask lint-engine`, `cargo doc -p wfd-engine --no-deps` (no warning).

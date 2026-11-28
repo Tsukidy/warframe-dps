@@ -1,0 +1,9 @@
+[
+ {
+  "uniqueName": "/Lotus/Types/Sentinels/SentinelWeapons/SentBurstLaserPistol",
+  "name": "Burst Laser",
+  "category": "Primary",
+  "type": "Companion Weapon",
+  "tradable": false
+ }
+]

@@ -1,0 +1,68 @@
+# data/sources.lock.toml — pins the exact inputs of the committed data/generated/ (docs/data/pipeline.md §3.3).
+# Written by `wfd-datagen fetch --update-lock`; `wfd-datagen fetch --from-lock` restores exactly these inputs.
+
+[wiki]
+"Module:Arcane/data" = { revid = 2825196, timestamp = "2026-11-21T02:03:16Z", sha256 = "fe6393df436db1f988c4fccacf3a63b9df42253e3baaa7679932bff5ef3da663" }
+"Module:DamageTypes/data" = { revid = 2824189, timestamp = "2026-11-13T17:59:41Z", sha256 = "6aca680cce7d2729ac6f9e03dbd1207282584f7c6b7ef5a7f96fafdb9fe8007c" }
+"Module:Enemies/data/anarchs" = { revid = 2757862, timestamp = "2026-04-03T20:33:54Z", sha256 = "856db5a1bb68b62f9b549d6cf6660f1f6c76d5e56a74bcc14f5f13d76c15d514" }
+"Module:Enemies/data/corpus" = { revid = 2794561, timestamp = "2026-07-18T17:29:47Z", sha256 = "f71a163c483d6857912f904b9b987c642da3e16ba6c80afe1d4ff231ad4bccaf" }
+"Module:Enemies/data/grineer" = { revid = 2800568, timestamp = "2026-08-19T14:46:16Z", sha256 = "5cb3288d8d9c0158826d7b0079956d6030deb9a5eff976f1527485f9a516c3e7" }
+"Module:Enemies/data/infestation" = { revid = 2807729, timestamp = "2026-09-13T04:26:29Z", sha256 = "cbc05484352073528957efb78585fb69be471d4439ff13f540314bf14686b809" }
+"Module:Enemies/data/narmer" = { revid = 2799973, timestamp = "2026-08-16T21:16:36Z", sha256 = "e4b7c3e65b2ee12e4b00f4a5dd4b20f6f13921f19244f3aa1709cbe037211fc8" }
+"Module:Enemies/data/orokin" = { revid = 2816758, timestamp = "2026-10-08T01:54:49Z", sha256 = "d96dca7eefe7f98c85aefb26a88553a440db15b0f2b5b55a38710dc94e3df04a" }
+"Module:Enemies/data/scaldra" = { revid = 2817147, timestamp = "2026-10-08T22:41:26Z", sha256 = "2e51f40dc11de6843e8b3365e4a5c6306e7e776950b3dcaa37856930f17222c0" }
+"Module:Enemies/data/sentient" = { revid = 2808235, timestamp = "2026-09-16T21:24:54Z", sha256 = "55164247d8b9d4d0d69230d50e2b5a6dece1af6d3a0b54192fc145245bb03451" }
+"Module:Enemies/data/stalker" = { revid = 2731845, timestamp = "2026-02-25T15:20:25Z", sha256 = "4ac89db8e1a484ed705fc1c617d41bf72b7f662b395cb7312fa3d17419da697d" }
+"Module:Enemies/data/techrot" = { revid = 2802587, timestamp = "2026-08-24T22:19:18Z", sha256 = "33bf7d4a96811de571314d9c45d3205bfa3b469b736d6bc05e5d923309b39114" }
+"Module:Enemies/data/themurmur" = { revid = 2731757, timestamp = "2026-02-24T22:10:01Z", sha256 = "985450a9e3e2ece1d1de6ff003ba875c50ac3669eb351b083a9dc770253049f5" }
+"Module:Enemies/data/unaffiliated" = { revid = 2824267, timestamp = "2026-11-14T06:09:02Z", sha256 = "0d8477a880e65e06da27c78a043cd5727f95ff0df92d4d8f1bd38b14e6e284c5" }
+"Module:Enum/data" = { revid = 2824179, timestamp = "2026-11-13T17:29:09Z", sha256 = "ddce946094ca796fa4d7bc3d86f532424a959fb0c06da29c8040167b82625f0a" }
+"Module:Mods/data" = { revid = 2822705, timestamp = "2026-11-01T23:35:48Z", sha256 = "b52b63015dfd3ffa3da00e393fc3e4bfff33c0ae85acc11f05fa382123ca9563" }
+"Module:Mods/itemCompatibility/data" = { revid = 2667481, timestamp = "2025-03-01T22:15:48Z", sha256 = "7fecc60f5722994d7a931a6d9a1958befef5a3fd0f5491db44852075a4f71d1c" }
+"Module:Modular/data" = { revid = 2787806, timestamp = "2026-06-22T05:27:50Z", sha256 = "d8d24a13d7124c1a6c430727e45138f9a03324f5bd5f5fc5dc6e7ce2d6147eb2" }
+"Module:Modular/data/kitgun" = { revid = 2787290, timestamp = "2026-06-20T07:34:51Z", sha256 = "97be3b3510bdce93460ee171460b85483e4015d22d4dabe83883e299fa9b12aa" }
+"Module:Stances/data" = { revid = 2815256, timestamp = "2026-10-02T11:57:23Z", sha256 = "2d49ce6c7078256e527ba990dccdf653476f718f8b220efe3a47d93c638679c9" }
+"Module:Upgrades/data" = { revid = 2238990, timestamp = "2021-10-31T22:22:45Z", sha256 = "07caa6cc19dc79151f0454d9df7f73ecd9049beff5948c0de77d79f1f73816bd" }
+"Module:Warframes/data" = { revid = 2823810, timestamp = "2026-11-10T01:27:04Z", sha256 = "7a61208520deb8d0b21d1435ddfe567f9003fa265fff4c476ac2d7b19748fbb9" }
+"Module:Weapons/data/archwing" = { revid = 2822807, timestamp = "2026-11-02T17:29:59Z", sha256 = "5a7643c946e117977d4cc4a1ce1dc73a5665e3d781ae55132be8cc2e946ff77c" }
+"Module:Weapons/data/companion" = { revid = 2820921, timestamp = "2026-10-22T19:16:14Z", sha256 = "7c27c73434d2e4f44e8a817635b490d3ea5f2722cf7fc29f256353e559ed4448" }
+"Module:Weapons/data/melee" = { revid = 2820919, timestamp = "2026-10-22T19:15:30Z", sha256 = "633f674dc86fb9d511b5760bd9f20721ac8ed97d478aa7f9b9c9ca52326e0edf" }
+"Module:Weapons/data/misc" = { revid = 2797735, timestamp = "2026-08-09T20:26:28Z", sha256 = "980b6cbcafe1ff2001274e0756564f5df953cfe93b1a507a60a918273102f762" }
+"Module:Weapons/data/modular" = { revid = 2821326, timestamp = "2026-10-24T14:30:08Z", sha256 = "00e43434f9f0e2d6b11d44d701714680e9428007327b10be86133bf32f511fcb" }
+"Module:Weapons/data/primary" = { revid = 2824271, timestamp = "2026-11-14T12:42:25Z", sha256 = "4df3199cc9233c20f93c13944126e3ebd47e805bd196e31f05a6495df216e21c" }
+"Module:Weapons/data/secondary" = { revid = 2820918, timestamp = "2026-10-22T19:15:19Z", sha256 = "ae871e3a6f3279551f8cc5cb4f3c20d93e619d7c8f1d18e306b18c50bc2c0e41" }
+
+[pe]
+build_label = "2026.10.28.17.14"
+index_etag = "\"1f0-65ee9b1948115\""
+
+[pe.manifests]
+"ExportManifest.json" = "00_y10Y6QId+-io-dCB3GMEmg"
+"ExportRelicArcane_en.json" = "00_BPSU5+RTY0mdOW9AmkGU5A"
+"ExportSentinels_en.json" = "00_8iGr2T9MTskXt5zeKEVNmQ"
+"ExportUpgrades_en.json" = "00_iIR9VcbRzLg4-0-6Yn7IrA"
+"ExportWarframes_en.json" = "00_AIDVHigS64IrZQVY2GdWfg"
+"ExportWeapons_en.json" = "00_Lp7tYn3OPr4R3amRyHcSaA"
+
+[pe.sha256]
+"ExportManifest.json" = "sha256:55b7a52c2f0709ae6e5b3763250115cafcbbc19e5be667eb84a0dccc22d37d94"
+"ExportRelicArcane_en.json" = "sha256:3475b6fbd4bd636428a822377cce93e8d388490486b99431284457d3d46b0b7d"
+"ExportSentinels_en.json" = "sha256:f4c6fcc19c4b6e1bb4b8faf8ed0faf849bc31a2e4549b3fbef69b59f4a7926a5"
+"ExportUpgrades_en.json" = "sha256:df5c898b3e4b8574b9a2c39170c8a8756ba75d6caec1317d260b9aee49105ad2"
+"ExportWarframes_en.json" = "sha256:67a983f9be0f193a6692d47b2c33b320dc4c337c9ca18678013d37789e008895"
+"ExportWeapons_en.json" = "sha256:c40c2bc40f770d0f9eedb5110c5a2225275509bfec1f77389422fd28018db62b"
+
+[wfcd]
+tag = "v1.1276.51"
+
+[wfcd.files]
+"Arcanes.json" = "sha256:72d67360bdce45b961c94f5b626e809bfdd172a01fd5bc825270438b075e3105"
+"Arch-Gun.json" = "sha256:9287ba7a9e26039d5b316a7edcff7559fc843b8e4effa0af3e45a1d174c70d9c"
+"Arch-Melee.json" = "sha256:8a8443d8e757e3a8260056565ab8741faf60abdd40a5c1af8f1fc09c6eee3196"
+"Melee.json" = "sha256:4cf4838d1ccd107de7c689142c05315a4446beb9d336fcbc4e86bc61cdf20dad"
+"Misc.json" = "sha256:25eaf5e5577ff8a534ca3b073e035662cb2f0cef4759e686320cfe78a9e50489"
+"Mods.json" = "sha256:d68c24172e7ff6a8e18d62225ce82790028437346fcbed669f5e394ca9d6944d"
+"Primary.json" = "sha256:d31b5a542ef06708d4292fda942fe3c6b0b40342e05377da589f12a448e96243"
+"Secondary.json" = "sha256:c5adaa44161e499037a04f850798e597eb7daab07f74846143a2c03b8e209a23"
+"SentinelWeapons.json" = "sha256:08daf216004d390073f1e2b257fcda3cedba22498ef2753d05d2374a36e96229"
+"Warframes.json" = "sha256:36a17e007a751cd10ca0a78c35ac655032f30ba24c14130d044202a24c2762b9"

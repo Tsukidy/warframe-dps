@@ -1,0 +1,18 @@
+[
+ {
+  "uniqueName": "/Lotus/Weapons/Tenno/LongGuns/SapientPrimary/SapientPrimaryWeapon",
+  "name": "Acceltra",
+  "category": "Primary",
+  "type": "Rifle",
+  "imageName": "acceltra.png",
+  "polarities": [
+   "naramon"
+  ],
+  "masteryReq": 8,
+  "tradable": false,
+  "attacks": [],
+  "drops": [],
+  "releaseDate": "2019-10-31",
+  "wikiaUrl": "https://wiki.warframe.com/w/Acceltra"
+ }
+]

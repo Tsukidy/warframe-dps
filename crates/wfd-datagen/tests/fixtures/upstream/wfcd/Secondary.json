@@ -1,0 +1,13 @@
+[
+ {
+  "uniqueName": "/Lotus/Weapons/Tenno/Pistol/AutoPistol",
+  "name": "Furis",
+  "category": "Secondary",
+  "type": "Pistol",
+  "imageName": "furis.png",
+  "polarities": [
+   "naramon"
+  ],
+  "tradable": false
+ }
+]

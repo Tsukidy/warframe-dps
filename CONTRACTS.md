@@ -2761,3 +2761,85 @@ doc comments only, plus one fixture flag; no signature change. `docs/mechanics/`
 | P3-4 | `effect.rs` `ElemOrder::Slot` doc uses the rules.rs wording (01 §4.10.1 position 9 and E-1.8, a Decision, UNVERIFIED; T03b-R2, NEW-CR-3); `data/curated/schema.json` regenerated with `cargo xtask gen-schema`. |
 | P3-5 | `heat_strip_counter` is one stage-registry entry: T15a adds it with the steady adapter (E-8.7), T15b extends that adapter for the window inputs (E-8.6) through a CONTRACTS.md entry: engine.md §14, work-breakdown.md §2.2, T15a and T15b Provides, `stage_registry.rs` module doc. |
 | P3-6 | domain-model.md §16.10 heading names the per-weapon perk rows CDM0c and θ_P instead of a resolved-stat condition (also the `domain_examples.rs` comment); overview.md's effect-encoding example is Pain Points (`AttackPred::Roles`) instead of Prelude of Might. |
+
+## 2026-11-28 · T05 · Data pipeline: sources, fetching, parsing
+
+T05 fills its own files of `wfd-datagen` (`src/{fetch,lua,wiki,pe,wfcd}/**`, `tests/fixtures/upstream/**`) and writes
+`data/sources.lock.toml`. No shared file of T18 changed (no `Cargo.toml`, `lib.rs`, `config.rs`, `error.rs`,
+`progress.rs`, `cli.rs` edit; no new dependency); every frozen signature of T02c is unchanged. The four Lua sandbox
+specs (`lua/mod.rs`) are no longer ignored and pass.
+
+### Additions (T05's files; for T18, T19, T34)
+
+- `fetch::PoliteClient` (`fetch/client.rs`, pipeline.md §3.1): `new()`, `with_options(ClientOptions)`, `get`,
+  `get_if_none_match` (`HttpResponse { status: 200 | 304, etag, last_modified, body }`), `stats() -> ClientStats`.
+  HTTPS to `ALLOWED_HOSTS` only (a redirect is followed only to an allowed host; `http://`, ports and user-info are
+  refused as `HostNotAllowed`); one request at a time; ≥ 1 s per host; retries on 429/503/509 and connection errors
+  (3; `Retry-After` seconds or HTTP date, capped at 60 s; else 2-4-8 s); other statuses fail at once with
+  `DatagenError::Fetch { status: "<code>" }`; a 404 is remembered for the client's life; cancellation is checked before
+  every request and every 50 ms of a wait. Proxy from the environment; TLS roots from `SSL_CERT_FILE` when it names a
+  PEM bundle (a re-terminating proxy publishes its CA there), else the WebPKI roots of ureq.
+- `fetch::SourceCache` (`fetch/cache.rs`, §3.3): `index.json` maps the input URL to `{ file, sha256, etag,
+  last_modified, revid, fetched_at, status }` (§3.3's fields plus `file` and `last_modified`); files are written
+  atomically; wiki revisions are keyed by `https://wiki.warframe.com/w/<Title>?oldid=<revid>`. New cache file
+  `latest.lock.toml`: the newest inputs the cache holds, in the lock format, written by every `LockMode::Latest` fetch
+  and read by a build in that mode (so the in-app refresh's `build()` knows which revisions "newest" means).
+- `fetch::SourcesLock` (`fetch/lock.rs`) with `WikiPin { revid, timestamp, sha256 }`, `PePin { build_label,
+  index_etag, manifests, sha256 }`, `WfcdPin { tag, files }`: `read`, `parse`, `to_toml`, `write`, `merged`, `has`.
+  The written layout is that of §3.3 with two additions so `--from-lock` checks every input by content: each wiki entry
+  pins `sha256` of the module text, and `[pe.sha256]` pins each manifest's SHA-256 beside its content hash
+  (`[pe.manifests]` and `[wfcd.files]` are written as sub-tables, which is the same TOML as §3.3's inline tables; the
+  §3.3 example still parses, tested).
+- `fetch::Upstream` (the four endpoints; `Default` is the real one, tests point it at a local server) and
+  `fetch::stamps(&SourcesLock) -> Vec<SourceStamp>`: the form of `FetchReport::inputs` and `Manifest.sources` that
+  `check_updates` reads: wiki `{ "wiki", title, revid, timestamp }`; Public Export `{ "pe", "index_en.txt.lzma",
+  build_label }` and `{ "pe", manifest, content hash }`; WFCD `{ "wfcd", file, "<tag>@sha256:<hex>" }`.
+- For T18's `build()`: `fetch::read_inputs(cfg) -> SourceInputs { lock, wiki: Vec<WikiSource>, pe, wfcd }` (no
+  network; `Pinned`/`FromLock` read the lock file's inputs, `Latest` the cache's `latest.lock.toml`; each file checked
+  by SHA-256, a missing one is `DatagenError::Offline` naming it) and `SourceInputs::parse(limits, report) ->
+  ParsedSources { wiki: WikiRecords, pe: PeRecords, wfcd: WfcdRecords }`, `SourceInputs::stamps()`.
+- Fields of the records created empty by T02c (their names and paths unchanged): `WikiRecords { modules, weapons,
+  kitgun_combos, enemies, damage_types, stances, modular, mods, mod_sets, default_upgrades, item_compatibility,
+  arcanes, warframes, archwings, necramechs, operators, upgrade_types, enums, ignored }` with `parse`, `from_modules`,
+  `counts`; `PeRecords { build_label, hashes, weapons, railjack_weapons, upgrades, mod_sets, arcanes, relics_skipped,
+  warframes, abilities, sentinels, textures }` with `parse`; `WfcdRecords { tag, files }` with `parse`, `items`. The
+  wire structs (`wiki::{WikiWeapon, WikiAttack, WikiFalloff, ShotType, WikiEnemy, EnemyGeneral, EnemyStats,
+  WikiDamageTypes, WikiHealthType, WikiDamageType, TypePercent, Bypass, WikiStance, WikiCombo, WikiComboAttack,
+  WikiModular, KitgunParts, KitgunChamber, KitgunGrip, KitgunLoader, ZawParts, ZawStrike, ZawGrip, ZawLink, WikiMod,
+  WikiModSet, WikiDefaultUpgrade, WikiArcane, WikiWarframe}`, `pe::{PeWeapon, PeUpgrade, PeUpgradeEntry, PeModSet,
+  PeArcane, PeWarframe, PeAbility, PeSentinel, PeTexture, PeIndex}`, `wfcd::WfcdItem`) keep unknown fields in `rest`;
+  `wiki::de::count_unknown` counts those not in the type's `KNOWN_UNUSED` list into `Report.unknown_fields` (the full
+  cache has none). Upstream shapes the wire structs accept beyond §4.1: Lua lists that arrive as `{}` or as sparse
+  tables (`Procs = { [1] = "", [3] = "" }`), per-hit `Procs` elements that are a name, `""` or a list of names (now
+  `Vec<Vec<_>>`), `AuraPolarity` as a list (Jade), Public Export `description` as a list of lines.
+- Constants added: `wiki::{WIKI_API_URL, WEAPON_MODULES, ENEMY_MODULES, cache_file_name}`, `wfcd::{WFCD_DIST_TAGS_URL,
+  tag_of_version}`, `pe::build_label_of`, `lua::{INFINITY, NEG_INFINITY}`.
+- `fetch` semantics where pipeline.md §2 left a choice: `LockMode::Pinned` (the CLI's `build` without `--offline`)
+  restores the locked inputs the cache lacks, as `--from-lock` does; `--from-lock` keeps inputs already present with
+  the locked SHA-256 (a rerun after an interruption downloads only the rest) and honours `--only`; `Latest` with
+  `offline` checks the cache's `latest.lock.toml` inputs; a `maxlag` API refusal is waited out with the §3.1 back-off.
+  `check_updates` makes exactly 3 requests (wiki revids of the 29 modules, the PE index unconditionally, the npm
+  dist-tags) and with `offline` is `DatagenError::Offline`.
+- `fetch` CLI: progress and `data.log.fetched` lines on stderr, a summary on stdout.
+
+### Requests to the manager (work-breakdown.md §2.4; provisional choice applied)
+
+| # | Finding | Provisional choice |
+|---|---|---|
+| T05-R1 | pipeline.md §3.2 "the live `buildLabel` is read from the index metadata": the index has no build label (`DS:pe` §1.1: 16 `<file>!<hash>` lines; no manifest carries one either); DE's `buildLabel` is in the world state (`api.warframe.com`, not allowed; `DS:pe` §1.7 read it through warframestat.us) | `build_label` = the index's `Last-Modified` in DE's label form `YYYY.MM.DD.HH.MM` UTC (`2026.10.28.17.14` for the index of 2026-10-28 17:14 GMT; the real label is `2026.10.28.09.54`), recorded in the lock and `DataCheck.pe_build_label`. pipeline.md §3.2/§3.3 should say so, or name an allowed source of the real label |
+| T05-R2 | T05 acceptance "counts 911 weapons, 1,984 attacks": `DS:wiki` counted all 8 `Weapons/data` sub-modules; pipeline.md §11 excludes `Weapons/data/railjack` (157 records, 144 `_IgnoreEntry`, 157 attacks) | the `full_cache` test asserts 911 − 157 = 754 weapons and 1,984 − 157 = 1,827 attacks over the 7 modules read (ignored entries included, as `DS:wiki` counts them); the acceptance line should read 754 / 1,827 |
+| T05-R3 | T05 acceptance "132 stances" (`DS:wiki` §2, §8): at the same revision (2815256) `Stances/data` evaluates to 134 entries with a `WeaponType` (106 stances and 28 `StancelessStance` weapon-type tables) plus `__Legend`; 133 distinct `StanceName`s; no reading gives 132 | the test asserts 134 (and 28 shared tables); `DS:wiki` and the acceptance line need the corrected count |
+| T05-R4 | pipeline.md §4.1 "entries with `_IgnoreEntry = true` are skipped": every entry of `Mods/data.Sets` (19) and `Mods/data.DefaultUpgrades` (89) carries the flag, so skipping would drop all mod sets and innate upgrades the join needs | skipped (listed in `WikiRecords::ignored`) in the keyed tables of weapons, kitgun combos, enemies, stances, mods, arcanes and frames; `Sets` and `DefaultUpgrades` kept with `ignore_entry = true`. §4.1 should name the exception |
+| T05-R5 | `data/sources.lock.toml` pins: three modules changed after the spec's wiki baseline (latest revision at or before 2026-11-24, `research/tools/wiki-pins.tsv`): `Mods/data` 2822705 → 2825722 (2026-11-27, +5 mods), `Weapons/data/misc` 2797735 → 2825505 (2026-11-25, +1 weapon), `Enemies/data/grineer` 2800568 → 2825561 (2026-11-26, same text) | the committed lock pins the baseline revisions for the wiki (what `DS:wiki`, the spec citations and the acceptance counts were measured on; the three entries were set from `wiki-pins.tsv` with the SHA-256 of their text, and `fetch --from-lock` into an empty cache verified them); the Public Export and WFCD pins are today's (unchanged since 2026-10-28 and 2026-11-14). A data task that wants the newer wiki revisions runs `fetch --update-lock` and commits the lock with its data |
+| T05-R6 | pipeline.md §3.2 names `GET https://registry.npmjs.org/@wfcd/items` for version discovery: that document is 4.7 MB (2.2 MB abbreviated); `https://registry.npmjs.org/-/package/@wfcd/items/dist-tags` on the same host answers `{"latest":"1.1276.51"}` (22 bytes) | the fetcher and `check_updates` ask the dist-tags endpoint (`wfcd::WFCD_DIST_TAGS_URL`; it also accepts a full document's `dist-tags.latest`); `WFCD_REGISTRY_URL` stays the documented constant. §3.2 could name the dist-tags URL |
+| T05-R7 | work-breakdown.md T05 acceptance `cargo test -p wfd-datagen --lib fetch lua wiki pe wfcd` is not valid cargo syntax (cargo takes one test-name filter before `--`) | run as `cargo test -p wfd-datagen --lib -- fetch lua wiki pe wfcd` (54 tests pass); the acceptance line needs the `--` |
+
+### Checks
+
+`cargo test -p wfd-datagen --lib -- fetch lua wiki pe wfcd` (local mock server: ETag/304, revid, 429 + `Retry-After`,
+503 retry limit, 404 memory, request spacing, cancellation, redirects, `--update-lock`, `--from-lock` by revid, hash and
+tag, `data.lock_input_gone` for each source, SHA-256 mismatch, batch halving at the result-size limit, `maxlag`,
+offline, `check_updates`; sandbox limits; typo aliases; every fixture module converts);
+`cargo run -p wfd-datagen -- fetch --from-lock` into an empty cache (17 downloads, 26 MB, every input matches the lock);
+`cargo test -p wfd-datagen -- --ignored full_cache` on that cache (all 29 modules convert and parse in about 1.4 s, no
+unknown field; counts as above and the `DS:pe`/`DS:wfcd` counts); fmt, clippy, workspace tests, spec-sync.

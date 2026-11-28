@@ -114,39 +114,57 @@ pub fn list_user_bundles(dir: &Path) -> Vec<UserBundle> {
         if path.extension().and_then(|e| e.to_str()) != Some(BUNDLE_EXT) || !path.is_file() {
             continue;
         }
-        let bytes = match std::fs::read(&path) {
-            Ok(b) => b,
-            Err(e) => {
-                tracing::warn!(path = %path.display(), %e, "user bundle unreadable; skipped");
-                continue;
-            }
-        };
-        match wfd_data::read_header(&bytes) {
-            Ok(header) => out.push(UserBundle {
+        match read_file_header(&path) {
+            Ok((header, size)) => out.push(UserBundle {
                 id: bundle_id(&path).into(),
-                size: bytes.len() as u64,
+                size,
                 path,
                 header,
             }),
             Err(e) => {
-                tracing::warn!(path = %path.display(), %e, "user bundle header unreadable; skipped")
+                tracing::warn!(path = %path.display(), error = %format!("{e:#}"), "user bundle skipped")
             }
         }
     }
     newest_first(out)
 }
 
-/// Keeps the bundles of this binary's schema version and orders them newest first: `created_at` (RFC 3339, so the
-/// text order is the time order) descending, then id descending.
+/// Bytes read for a header before the whole file is (pipeline.md §8.2: the header follows a 16-byte prefix and holds
+/// a few short strings, the licences and the counts, far below this).
+pub const HEADER_PREFIX: u64 = 64 * 1024;
+
+/// The header and size of a bundle file: [`wfd_data::read_header`] on the first [`HEADER_PREFIX`] bytes, on the whole
+/// file only when that prefix does not hold the header (a header this large would be unusual, not wrong).
+pub fn read_file_header(path: &Path) -> anyhow::Result<(BundleHeader, u64)> {
+    use std::io::Read;
+    let file = std::fs::File::open(path).context("opening")?;
+    let size = file.metadata().context("reading the file size")?.len();
+    let mut prefix = Vec::new();
+    file.take(HEADER_PREFIX)
+        .read_to_end(&mut prefix)
+        .context("reading")?;
+    match wfd_data::read_header(&prefix) {
+        Ok(h) => Ok((h, size)),
+        Err(e) if size <= HEADER_PREFIX => Err(e).context("reading the header"),
+        Err(_) => {
+            let bytes = std::fs::read(path).context("reading")?;
+            let h = wfd_data::read_header(&bytes).context("reading the header")?;
+            Ok((h, size))
+        }
+    }
+}
+
+/// Keeps the bundles of this binary's schema version and orders them newest first: `created_at` descending as a time
+/// ([`crate::time::parse_rfc3339`]: fractions and offsets compare by the instant they name; a value that does not
+/// parse sorts after every one that does), then id descending.
 pub fn newest_first(mut bundles: Vec<UserBundle>) -> Vec<UserBundle> {
     bundles.retain(|b| b.header.schema_version == BUNDLE_SCHEMA_VERSION);
-    bundles.sort_by(|a, b| {
-        b.header
-            .created_at
-            .cmp(&a.header.created_at)
-            .then_with(|| b.id.cmp(&a.id))
-    });
-    bundles
+    let mut keyed: Vec<_> = bundles
+        .into_iter()
+        .map(|b| (crate::time::parse_rfc3339(&b.header.created_at), b))
+        .collect();
+    keyed.sort_by(|(ta, a), (tb, b)| tb.cmp(ta).then_with(|| b.id.cmp(&a.id)));
+    keyed.into_iter().map(|(_, b)| b).collect()
 }
 
 /// Loads a user bundle file.
@@ -213,6 +231,19 @@ mod tests {
         let e = v[1].entry("wfdata-b");
         assert!(e.active && e.size == 10 && &*e.data_version == "dv-wfdata-b");
         assert!(!v[0].entry("wfdata-b").active);
+        // The instant counts, not the text: fractions, offsets; a value that does not parse goes last.
+        let v = newest_first(vec![
+            bundle("wfdata-e", "not a time", BUNDLE_SCHEMA_VERSION),
+            bundle("wfdata-f", "2026-11-10T00:00:00Z", BUNDLE_SCHEMA_VERSION),
+            bundle("wfdata-g", "2026-11-10T00:00:00.5Z", BUNDLE_SCHEMA_VERSION),
+            bundle(
+                "wfdata-h",
+                "2026-11-10T01:30:00+02:00",
+                BUNDLE_SCHEMA_VERSION,
+            ),
+        ]);
+        let ids: Vec<&str> = v.iter().map(|b| &*b.id).collect();
+        assert_eq!(ids, ["wfdata-g", "wfdata-f", "wfdata-h", "wfdata-e"]);
     }
 
     #[test]

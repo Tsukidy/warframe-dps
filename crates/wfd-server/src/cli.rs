@@ -196,11 +196,14 @@ pub fn serve_config(args: &ServeArgs) -> anyhow::Result<Config> {
 
 fn serve_blocking(args: &ServeArgs) -> anyhow::Result<()> {
     let cfg = serve_config(args)?;
-    tokio::runtime::Builder::new_multi_thread()
+    let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
-        .context("starting the async runtime")?
-        .block_on(crate::serve(cfg))
+        .context("starting the async runtime")?;
+    let res = rt.block_on(crate::serve(cfg));
+    // A blocking task still running (a cancelled calculation between two checks) does not hold the exit up.
+    rt.shutdown_timeout(std::time::Duration::from_secs(1));
+    res
 }
 
 #[cfg(test)]

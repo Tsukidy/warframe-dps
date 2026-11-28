@@ -55,7 +55,8 @@ pub fn router(state: Arc<AppState>) -> axum::Router {
 /// Runs the server (server-api.md §1.2): configuration is the caller's ([`cli`]); logging, data loading (newest user
 /// bundle, else embedded; `--bundle` forces one), [`AppState`], binding with port fallback and single-instance
 /// detection ([`startup::bind`]; another instance → open the browser on it and return), the banner line, the browser,
-/// and serving until Ctrl-C (graceful shutdown: running jobs are cancelled, the log file is flushed).
+/// and serving until Ctrl-C (graceful shutdown: running jobs are cancelled, open responses get [`SHUTDOWN_GRACE`] or
+/// until a second Ctrl-C, the log file is flushed).
 pub async fn serve(cfg: Config) -> anyhow::Result<()> {
     let data_dir = cfg.data_dir();
     let _log = logging::init(&cfg, &data_dir);
@@ -83,10 +84,11 @@ pub async fn serve(cfg: Config) -> anyhow::Result<()> {
         }
         startup::Bound::Listening(listeners) => listeners,
     };
-    let addr = listeners[0]
+    let bound = listeners[0]
         .local_addr()
         .context("reading the bound address")?;
-    state.host.set_port(addr.port());
+    state.host.set_port(bound.port());
+    let addr = startup::browse_addr(bound);
     if let Some(warning) = listen_warning(cfg.listen) {
         eprintln!("{warning}");
     }
@@ -113,17 +115,37 @@ pub async fn serve(cfg: Config) -> anyhow::Result<()> {
         });
     }
     let shutdown_state = state.clone();
+    let (forced_tx, forced_rx) = tokio::sync::oneshot::channel::<&'static str>();
     tokio::spawn(async move {
         shutdown_signal().await;
         tracing::info!("shutting down");
         shutdown_state.jobs.cancel_all();
         let _ = stop_tx.send(true);
+        // Graceful shutdown waits for open responses (an SSE stream, a long calculation); a second Ctrl-C or
+        // SHUTDOWN_GRACE ends it.
+        let reason = tokio::select! {
+            _ = shutdown_signal() => "second Ctrl-C",
+            _ = tokio::time::sleep(SHUTDOWN_GRACE) => "grace period over",
+        };
+        let _ = forced_tx.send(reason);
     });
-    while let Some(res) = servers.join_next().await {
-        res.context("server task")?.context("serving")?;
+    let drain = async {
+        while let Some(res) = servers.join_next().await {
+            res.context("server task")?.context("serving")?;
+        }
+        anyhow::Ok(())
+    };
+    tokio::select! {
+        res = drain => res,
+        Ok(reason) = forced_rx => {
+            tracing::warn!(reason, "open connections dropped at shutdown");
+            Ok(())
+        }
     }
-    Ok(())
 }
+
+/// How long the graceful shutdown of server-api.md §1.2 step 7 waits for open responses before it drops them.
+pub const SHUTDOWN_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// The startup line of server-api.md §1.2 step 5: `warframe-dps <version> — http://127.0.0.1:<port>/ (data
 /// <data_version>)`; without data the parenthesis says `no data loaded`.

@@ -218,6 +218,29 @@ async fn quiet_jobs_send_keep_alive_comments() {
     assert_eq!(c.events().last(), Some(&DataEvent::Cancelled));
 }
 
+/// A job finished without its terminal event (a panicking job marked `failed`, server-api.md §11) still ends every
+/// stream: `Job::finish` closes the log. Late subscribers get the kept events, then the end.
+#[tokio::test]
+async fn finishing_without_a_terminal_event_ends_the_streams() {
+    let fake = Arc::new(Fake {
+        jobs: JobRegistry::new(),
+        keep_alive: Duration::from_secs(15),
+    });
+    let app = app(fake.clone());
+    let job = fake.jobs.refresh.start().unwrap();
+    job.emit(step(1));
+    let mut c = Client::open(&app, &job.id, None).await;
+    assert!(c.read_messages(1).await);
+    job.finish(JobState::Failed, None, None);
+    c.assert_ends().await;
+    assert_eq!(c.events(), [step(1)]);
+    assert_eq!(job.emit(step(2)), None);
+    let mut late = Client::open(&app, &job.id, None).await;
+    assert!(late.read_messages(1).await);
+    late.assert_ends().await;
+    assert_eq!(late.events(), [step(1)]);
+}
+
 /// The ring keeps the last 1,000 events: a client resuming from an evicted id gets the oldest kept ones.
 #[tokio::test]
 async fn ring_buffer_replays_the_last_thousand() {

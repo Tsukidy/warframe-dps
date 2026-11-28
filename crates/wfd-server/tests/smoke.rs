@@ -2,9 +2,10 @@
 //! `warframe-dps --no-browser --port 0`, reads the printed URL (server-api.md §1.2 step 5) and requests `/api/meta`
 //! (`app_id = "warframe-dps"`); a second instance started on the first one's port finds it and exits 0 (§1.2 step 4).
 //!
-//! The server loads the embedded bundle at startup (`GameData::embedded`), which is T04's: both tests are ignored until
-//! T04 is merged. Each run uses a throw-away data directory and configuration directory, so the user's files are never
-//! read or written.
+//! The server loads the embedded bundle at startup (`GameData::embedded`), which is T04's: those two tests are ignored
+//! until T04 is merged. The binary's path up to data loading (command line, configuration, logging, `--bundle`) runs
+//! now: a `--bundle` file that does not load stops the server with exit 1 and the file's name. Each run uses a
+//! throw-away data directory and configuration directory, so the user's files are never read or written.
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
@@ -133,5 +134,36 @@ fn second_instance_finds_the_first_and_exits() {
         stdout.contains("already running") && stdout.contains(&format!("http://{host}/")),
         "{stdout}"
     );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// server-api.md §1.2 step 2: `--bundle FILE` forces one file, and a file that does not load is an error (exit 1,
+/// the file named on stderr), not a fallback to another bundle. Needs no game data.
+#[test]
+fn a_bundle_that_does_not_load_stops_the_server() {
+    let dir = scratch("bad-bundle");
+    let missing = dir.join("wfdata-missing-00000000.bin");
+    let out = command(
+        &dir,
+        &[
+            "--no-browser",
+            "--port",
+            "0",
+            "--bundle",
+            missing.to_str().unwrap(),
+        ],
+    )
+    .stderr(Stdio::piped())
+    .output()
+    .expect("run warframe-dps");
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert!(out.stdout.is_empty(), "no banner: {out:?}");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("warframe-dps: ") && stderr.contains("wfdata-missing-00000000.bin"),
+        "{stderr}"
+    );
+    // Logging was initialised before the data: the log file is in the data directory.
+    assert!(dir.join("data/logs").is_dir(), "{stderr}");
     let _ = std::fs::remove_dir_all(&dir);
 }

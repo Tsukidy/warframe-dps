@@ -4,9 +4,10 @@
 //! JSON (§2), the embedded frontend (or its placeholder) answers every other GET path, and the security checks of
 //! §12.3 run on the real router.
 //!
-//! Every test that builds an [`AppState`] needs a `GameData`, which only T04's loaders create (`from_json_dir` of
-//! `data/fixtures/mini`): those are `#[ignore = "T04 …"]` until T04 is merged. The same middleware and fallbacks are
-//! also tested without data in `tests/security.rs`.
+//! The route table, the 501 routes, the fallbacks and the middleware never read game data: those tests run on the real
+//! router with [`AppState::without_data`] (a handler that reads data would answer 500). The tests of the routes backed
+//! by `wfd-data` need a `GameData`, which only T04's loaders create (`from_json_dir` of `data/fixtures/mini`): those
+//! are `#[ignore = "T04 …"]` until T04 is merged.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -119,16 +120,31 @@ fn fixture_data() -> GameData {
     GameData::from_json_dir(&repo("data/fixtures/mini")).expect("fixture bundle")
 }
 
-fn fixture_state(name: &str) -> Arc<AppState> {
-    let cfg = Config {
+fn test_config(name: &str) -> Config {
+    Config {
         images_fetch: false,
         log_file: false,
         interactive_threads: 2,
         optimizer_threads: 1,
         data_dir: Some(temp_data_dir(name)),
         ..Config::default()
-    };
-    Arc::new(AppState::new(cfg, fixture_data(), BundleIdentity::embedded()).unwrap())
+    }
+}
+
+fn fixture_state(name: &str) -> Arc<AppState> {
+    Arc::new(
+        AppState::new(
+            test_config(name),
+            fixture_data(),
+            BundleIdentity::embedded(),
+        )
+        .unwrap(),
+    )
+}
+
+/// The real router's state without game data (module doc).
+fn bare_state(name: &str) -> Arc<AppState> {
+    Arc::new(AppState::without_data(test_config(name)).unwrap())
 }
 
 struct Reply {
@@ -217,9 +233,8 @@ fn braton_input() -> serde_json::Value {
 }
 
 #[tokio::test]
-#[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn t34_routes_answer_501_until_wired() {
-    let app = router(fixture_state("t34"));
+    let app = router(bare_state("t34"));
     let mut listed = Vec::new();
     for r in ROUTES.iter().filter(|r| r.wired_by == "T34") {
         let body = (r.method == "POST").then_some("{}");
@@ -410,9 +425,8 @@ async fn images_come_from_the_disk_cache_only() {
 }
 
 #[tokio::test]
-#[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn spa_paths_and_unknown_routes() {
-    let app = router(fixture_state("spa"));
+    let app = router(bare_state("spa"));
     for uri in ["/", "/optimizer", "/data", "/about"] {
         let r = send(&app, request("GET", uri, None)).await;
         assert_eq!(r.status, StatusCode::OK, "{uri}");
@@ -461,8 +475,133 @@ fn assert_unknown_route(method: &str, uri: &str, r: &Reply) {
     );
 }
 
-/// server-api.md §12.3 on the real router: 421 for a foreign Host, 403 for a foreign Origin on a non-GET request,
-/// 413 above 1 MB.
+/// server-api.md §12.3 on the real router, on routes that read no data: 421 for a foreign Host, 403 for a foreign
+/// Origin on a non-GET request, 413 above 1 MB (with and without `Content-Length`), 400 for a malformed body, the
+/// key checks that come before any data access, and a handler panic as 500.
+#[tokio::test]
+async fn security_and_request_checks_without_data() {
+    let app = router(bare_state("security-bare"));
+    for host in ["rebind.example:7878", "127.0.0.1:7879", "localhost:5173"] {
+        let mut req = request("GET", "/api/meta", None);
+        req.headers_mut()
+            .insert(header::HOST, host.parse().unwrap());
+        let r = send(&app, req).await;
+        assert_eq!(r.status, StatusCode::MISDIRECTED_REQUEST, "{host}");
+        assert_eq!(r.error().error.key.as_str(), "api.bad_host");
+    }
+    for origin in ["http://evil.example", "http://localhost:5173", "null"] {
+        let mut req = request("POST", "/api/calc", Some("{}"));
+        req.headers_mut()
+            .insert(header::ORIGIN, origin.parse().unwrap());
+        let r = send(&app, req).await;
+        assert_eq!(r.status, StatusCode::FORBIDDEN, "{origin}");
+        assert_eq!(r.error().error.key.as_str(), "api.bad_origin");
+    }
+    for origin in [None, Some("http://127.0.0.1:7878")] {
+        let mut req = request("POST", "/api/calc", Some("{}"));
+        if let Some(o) = origin {
+            req.headers_mut().insert(header::ORIGIN, o.parse().unwrap());
+        }
+        assert_eq!(
+            send(&app, req).await.status,
+            StatusCode::NOT_IMPLEMENTED,
+            "{origin:?}"
+        );
+    }
+
+    let big = format!(
+        "{{\"pad\": \"{}\"}}",
+        "x".repeat(wfd_server::security::BODY_LIMIT)
+    );
+    for with_length in [true, false] {
+        let mut req = request("POST", "/api/candidates", Some(&big));
+        if with_length {
+            req.headers_mut().insert(
+                header::CONTENT_LENGTH,
+                big.len().to_string().parse().unwrap(),
+            );
+        }
+        let r = send(&app, req).await;
+        assert_eq!(
+            r.status,
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "length {with_length}"
+        );
+        assert_eq!(r.content_type(), Some(JSON_CONTENT_TYPE));
+        assert_eq!(r.error().error.key.as_str(), "api.payload_too_large");
+    }
+    // Malformed bodies: 400 api.bad_json with the position (the body is read before the data).
+    for body in [
+        "{",
+        "{\"input\": 1, \"slot\": \"gen0\"}",
+        "{\"slot\": \"gen0\", \"x\": 1}",
+    ] {
+        let r = send(&app, request("POST", "/api/candidates", Some(body))).await;
+        assert_eq!(r.status, StatusCode::BAD_REQUEST, "{body}");
+        let e = r.error();
+        assert_eq!(e.error.key.as_str(), "api.bad_json", "{body}");
+        assert!(e.error.args.contains_key("line") && e.error.args.contains_key("column"));
+    }
+    // Keys that are not StableKeys: 404 with the entity kind for details, 204 for images (T11-3).
+    for (uri, what) in [
+        ("/api/weapons/braton", "weapon"),
+        ("/api/items/x", "item"),
+        ("/api/enemies/-1", "enemy"),
+    ] {
+        let r = send(&app, request("GET", uri, None)).await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND, "{uri}");
+        let e = r.error();
+        assert_eq!(e.error.key.as_str(), "api.not_found");
+        assert_eq!(
+            e.error.args.get("what"),
+            Some(&MsgArg::Str(what.into())),
+            "{uri}"
+        );
+    }
+    let r = send(&app, request("GET", "/api/img/x", None)).await;
+    assert_eq!(r.status, StatusCode::NO_CONTENT);
+    // A handler that panics (here: it reads data this state does not have) answers 500 api.internal.
+    let r = send(&app, request("GET", "/api/meta", None)).await;
+    assert_eq!(r.status, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(r.content_type(), Some(JSON_CONTENT_TYPE));
+    assert_eq!(r.error().error.key.as_str(), "api.internal");
+}
+
+/// The Vite dev server's proxy (server-api.md §10 "Development"; CONTRACTS.md T11-9): a request it forwards with the
+/// target's `Host` and `Origin` (`changeOrigin: true`, `headers: { origin: target }`) passes the checks; one forwarded
+/// with the dev server's own `Host` or `Origin` does not.
+#[tokio::test]
+async fn vite_proxy_requests_need_the_targets_host_and_origin() {
+    let app = router(bare_state("vite"));
+    let proxied = |host: &str, origin: &str| {
+        let mut req = request("POST", "/api/calc", Some("{}"));
+        req.headers_mut()
+            .insert(header::HOST, host.parse().unwrap());
+        req.headers_mut()
+            .insert(header::ORIGIN, origin.parse().unwrap());
+        req
+    };
+    let r = send(&app, proxied("127.0.0.1:7878", "http://127.0.0.1:7878")).await;
+    assert_eq!(
+        r.status,
+        StatusCode::NOT_IMPLEMENTED,
+        "rewritten Host and Origin"
+    );
+    let r = send(&app, proxied("localhost:5173", "http://localhost:5173")).await;
+    assert_eq!(
+        r.status,
+        StatusCode::MISDIRECTED_REQUEST,
+        "changeOrigin: false"
+    );
+    let r = send(&app, proxied("127.0.0.1:7878", "http://localhost:5173")).await;
+    assert_eq!(
+        r.status,
+        StatusCode::FORBIDDEN,
+        "changeOrigin: true, Origin kept"
+    );
+}
+
+/// server-api.md §12.3 on the real router with data: a same-origin POST to a data route answers.
 #[tokio::test]
 #[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn security_checks_on_the_router() {

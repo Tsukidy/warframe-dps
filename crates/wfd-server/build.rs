@@ -13,6 +13,17 @@
 //! Change detection: each input is watched with `cargo:rerun-if-changed`. Cargo reruns a build script on every build
 //! while a watched path does not exist (and the crate is then recompiled every time), so a missing input is watched
 //! through its nearest existing ancestor directory instead: creating it changes that directory and reruns the script.
+//! Cargo scans a watched directory recursively, and no narrower path sees the input appear, so while an input is
+//! missing (CONTRACTS.md, T11 "Embedding"):
+//! - `frontend/dist` missing: `frontend/` is watched, `node_modules/` included (stat'ed on every build), and any write
+//!   under it (`npm ci`, Vite's dependency cache, Playwright's `test-results/`) reruns this script and recompiles
+//!   `wfd-server` once on the next build;
+//! - `data/generated/spec` or `data/spec_tables.toml` missing (feature `refresh`): `data/` is watched, so an edit
+//!   anywhere under `data/` (fixtures, curated data, validation files) recompiles `wfd-server` once (once T04's
+//!   `wfd-data/build.rs` embeds the fixture bundle while `data/generated/` is missing, a fixture edit recompiles this
+//!   crate through `wfd-data` anyway).
+//!
+//! Each consequence ends when its input exists (T12/T39 build `frontend/dist`; T18 writes the spec inputs).
 
 use std::fs;
 use std::io;

@@ -40,9 +40,8 @@ pub async fn status(State(state): State<Arc<AppState>>) -> Response {
 
 /// The `DataStatus` of the active bundle, the user bundles in `<data_dir>/bundles` and the running refresh job.
 pub fn data_status(state: &AppState) -> DataStatus {
-    let data = state.snapshot();
-    let bundle = state.bundle.load();
-    let active = bundle.active(&data);
+    let snapshot = state.active();
+    let active = snapshot.bundle.active(&snapshot.data);
     DataStatus {
         bundles: list_user_bundles(&bundles_dir(&state.data_dir))
             .iter()

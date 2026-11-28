@@ -28,9 +28,9 @@ pub async fn meta(State(state): State<Arc<AppState>>) -> Response {
 
 /// The `Meta` of the active bundle and the configuration.
 pub fn build_meta(state: &AppState) -> Meta {
-    let data = state.snapshot();
-    let bundle = state.bundle.load();
-    let b = data.bundle();
+    let active = state.active();
+    let bundle = &active.bundle;
+    let b = active.data.bundle();
     let m = &b.manifest;
     let threads = |n: usize| u16::try_from(n).unwrap_or(u16::MAX);
     Meta {

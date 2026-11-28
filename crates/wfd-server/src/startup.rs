@@ -33,6 +33,21 @@ pub fn url(addr: SocketAddr) -> String {
     format!("http://{addr}/")
 }
 
+/// The address the banner prints and the browser opens for a bound address (server-api.md §1.2 steps 5, 6): an
+/// unspecified address (`--listen 0.0.0.0`, `--listen ::`) is reached through loopback, `127.0.0.1` (`[::1]` for
+/// `::`, which may be IPv6-only); any other address is itself.
+pub fn browse_addr(addr: SocketAddr) -> SocketAddr {
+    match addr.ip() {
+        IpAddr::V4(ip) if ip.is_unspecified() => {
+            SocketAddr::new(Ipv4Addr::LOCALHOST.into(), addr.port())
+        }
+        IpAddr::V6(ip) if ip.is_unspecified() => {
+            SocketAddr::new(Ipv6Addr::LOCALHOST.into(), addr.port())
+        }
+        _ => addr,
+    }
+}
+
 /// Binds the listeners of server-api.md §1.2 step 4 (module doc).
 pub async fn bind(port: u16, listen: Option<IpAddr>) -> io::Result<Bound> {
     let ip = listen.unwrap_or(IpAddr::V4(Ipv4Addr::LOCALHOST));
@@ -165,6 +180,17 @@ mod tests {
             "HTTP/1.1 501 Not Implemented\r\n\r\n{\"app_id\":\"warframe-dps\"}"
         ));
         assert!(!answers_as_warframe_dps("garbage"));
+    }
+
+    /// `--listen 0.0.0.0` / `::` print and open a loopback URL (§1.2 step 5), other addresses themselves.
+    #[test]
+    fn unspecified_addresses_are_browsed_through_loopback() {
+        let b = |s: &str| browse_addr(s.parse().unwrap()).to_string();
+        assert_eq!(b("0.0.0.0:7878"), "127.0.0.1:7878");
+        assert_eq!(b("[::]:7878"), "[::1]:7878");
+        assert_eq!(b("127.0.0.2:7878"), "127.0.0.2:7878");
+        assert_eq!(b("192.168.1.20:7878"), "192.168.1.20:7878");
+        assert_eq!(b("[::1]:7879"), "[::1]:7879");
     }
 
     /// A second instance finds the first on the port and does not bind (§1.2 step 4).

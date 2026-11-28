@@ -154,6 +154,20 @@ impl<E: JobEvent> EventLog<E> {
         (events, g.closed)
     }
 
+    /// Closes the log without a terminal event ([`Job::finish`]): later events are dropped, and live subscribers are
+    /// woken so their streams end. Idempotent.
+    pub fn close(&self) {
+        {
+            let mut g = lock(&self.inner);
+            if g.closed {
+                return;
+            }
+            g.closed = true;
+        }
+        // Wake the subscribers (the id is unchanged; `watch` notifies on every send).
+        self.newest.send_modify(|_| {});
+    }
+
     /// A receiver of the newest id, for live subscribers ([`crate::sse::stream`]).
     pub fn subscribe(&self) -> watch::Receiver<u64> {
         self.newest.subscribe()
@@ -164,7 +178,7 @@ impl<E: JobEvent> EventLog<E> {
         lock(&self.inner).last_id
     }
 
-    /// The terminal event was pushed.
+    /// The terminal event was pushed, or the log was closed ([`EventLog::close`]).
     pub fn is_closed(&self) -> bool {
         lock(&self.inner).closed
     }
@@ -222,18 +236,22 @@ impl<E: JobEvent, R: Clone> Job<E, R> {
         self.events.push(e)
     }
 
-    /// Ends the job: state, result (the anytime result of a cancelled job) and error. The caller also emits the
-    /// terminal event ([`Job::emit`]); the order does not matter to readers of [`Job::status`]. A second call is
-    /// ignored.
+    /// Ends the job: state, result (the anytime result of a cancelled job) and error, and closes the event log
+    /// ([`EventLog::close`]), so every SSE stream of the job ends (server-api.md §11: a job that panicked is marked
+    /// `failed`, possibly without its terminal event). The caller emits the terminal event ([`Job::emit`]) first:
+    /// events emitted after `finish` are dropped. A second call is ignored.
     pub fn finish(&self, state: JobState, result: Option<R>, error: Option<Message>) {
-        let mut g = lock(&self.record);
-        if g.finished.is_some() {
-            return;
+        {
+            let mut g = lock(&self.record);
+            if g.finished.is_some() {
+                return;
+            }
+            g.state = state;
+            g.result = result;
+            g.error = error;
+            g.finished = Some(Instant::now());
         }
-        g.state = state;
-        g.result = result;
-        g.error = error;
-        g.finished = Some(Instant::now());
+        self.events.close();
     }
 
     /// Requests cancellation (server-api.md §8.3 `DELETE`).
@@ -453,6 +471,8 @@ pub(crate) mod tests {
             "the first finish wins"
         );
         assert!(!a.is_running());
+        assert!(a.events.is_closed(), "finish closes the event log");
+        assert_eq!(a.emit(DataEvent::Cancelled), None, "nothing after finish");
         let b = table.start().unwrap();
         assert_ne!(a.id, b.id);
         std::thread::sleep(Duration::from_millis(60));

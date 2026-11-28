@@ -2771,15 +2771,22 @@ code adds to or differs from server-api.md.
 
 ### `AppState` and its constructor (server-api.md §11; replaces T02d's `AppState { config }`)
 
-- Fields: `data: ArcSwap<GameData>`, `bundle: ArcSwap<BundleIdentity>` (where the active bundle came from: `id`,
-  `source`, `file`; swapped with `data` by `activate`), `interactive` and `optimizer: rayon::ThreadPool`
-  (`interactive_threads` / `optimizer_threads`, AD-15), `jobs: JobRegistry`, `config: Config`, `http: ureq::Agent`
-  (user agent `warframe-dps/<version>`, 120 s global timeout), `host: Arc<HostPolicy>` (the Host check's bound port),
-  `data_dir: PathBuf` (`Config::data_dir()` resolved once). server-api.md §11 lists the first six; `bundle`, `host` and
-  `data_dir` are additions (for T41).
-- `AppState::new(config, data: GameData, bundle: BundleIdentity) -> anyhow::Result<AppState>` (T02d's `new(config)`
-  could not hold data; pool construction can fail). Methods: `snapshot() -> Arc<GameData>` (keep it for the whole
-  request or job), `activate(data, bundle)`, `mc_chunks()` (2 while an optimizer job runs, else
+- Fields: the active bundle, private: `ArcSwapOption<Active>` with `pub struct Active { data: Arc<GameData>, bundle:
+  BundleIdentity }` (`BundleIdentity`: where it came from, `id`, `source`, `file`), so data and identity are swapped
+  and read as one value and a request never reports one bundle's id with another's `data_version`; `interactive` and
+  `optimizer: rayon::ThreadPool` (`interactive_threads` / `optimizer_threads`, AD-15), `jobs: JobRegistry`, `config:
+  Config`, `http: ureq::Agent` (user agent `warframe-dps/<version>`, 120 s global timeout), `host: Arc<HostPolicy>`
+  (the Host check's bound port), `data_dir: PathBuf` (`Config::data_dir()` resolved once). server-api.md §11 lists
+  `data: ArcSwap<GameData>` and the next five; the `Active` pair, `host` and `data_dir` differ or are additions
+  (T11-8, for T41).
+- `AppState::new(config, data: GameData, bundle: BundleIdentity) -> anyhow::Result<AppState>` replaces T02d's
+  `new(config) -> AppState`: a breaking change of a frozen signature (T11-7; `new(config)` could not hold data, and
+  pool construction can fail). `AppState::without_data(config)` (`#[doc(hidden)]`, tests only, never used by
+  `serve`): the same state with no bundle, so the route table, the 501 routes, the fallbacks and the middleware are
+  tested on the real `router` before T04 (a handler that reads data panics there, answered 500 `api.internal`).
+  Methods: `active() -> Arc<Active>` (data and identity together; panics only on a `without_data` state), `snapshot()
+  -> Arc<GameData>` (keep it for the whole request or job), `activate(data, bundle)` (one store), `mc_chunks()` (2
+  while an optimizer job runs, else
   `interactive_threads`; AD-15), `run_interactive(f: FnOnce(&AppState, CancelToken) -> T)` (spawn_blocking + the
   interactive pool installed + `CancelOnDrop`; server-api.md §11, for `/api/calc`, `/api/timeline`, `/api/explain`).
 
@@ -2788,7 +2795,10 @@ code adds to or differs from server-api.md.
 - `jobs`: `trait JobEvent` (implemented for `OptEvent` and `DataEvent`: SSE framing, terminal, progress),
   `EventLog<E>` (ring of `RING_CAPACITY = 1000`, ids from 1, `watch` of the newest id, closed after the terminal
   event, `progress` kept at most every `PROGRESS_INTERVAL = 250 ms`), `Job<E, R> { id, cancel: CancelToken, events:
-  Arc<EventLog<E>> }` with `emit`, `finish(state, result, error)` (first call wins), `request_cancel`, `is_running`,
+  Arc<EventLog<E>> }` with `emit`, `finish(state, result, error)` (first call wins; closes the event log with
+  `EventLog::close`, so every SSE stream of the job ends even when no terminal event was emitted, e.g. a panicking job
+  marked `failed`; events emitted after it are dropped, so T34 emits the terminal event first), `request_cancel`,
+  `is_running`,
   `status() -> JobStatus<R>` (`last_progress` = the newest progress event, also a throttled one),
   `JobTable<E, R>` (`start() -> Result<Arc<Job>, running_id>`: one running job per table; `get`, `running`,
   `cancel_all`; finished jobs pruned after `RETENTION = 1 h`), `JobRegistry { optimizer: JobTable<OptEvent,
@@ -2807,13 +2817,20 @@ code adds to or differs from server-api.md.
   conflict(msg)}`, `ok_json`, `new_error_id` (`e-` + 12 hex).
 - `bundles`: `BundleIdentity`, `UserBundle { id, path, size, header }` with `entry(active_id) -> BundleEntry`,
   `bundles_dir`, `list_user_bundles` (headers through `wfd_data::read_header`; unreadable files logged and skipped;
-  newest first by `created_at`, then id; only `BUNDLE_SCHEMA_VERSION`), `load_file`, `load_startup` (§1.2 step 2),
+  newest first by `created_at` parsed as an RFC 3339 instant (`time::parse_rfc3339`: fractions and offsets; an
+  unparseable value sorts last), then id; only `BUNDLE_SCHEMA_VERSION`), `read_file_header` (the header from the
+  first `HEADER_PREFIX` = 64 KiB of the file, the whole file only when that prefix does not hold it; `read_header`
+  takes a byte slice, so no reader-based variant is needed from T04), `load_file`, `load_startup` (§1.2 step 2),
   `EMBEDDED_ID = "embedded"`. `routes::data::data_status(&AppState) -> DataStatus` for the activate route.
 - `refresh_inputs` (feature `refresh`): `curated()`, `ingested_spec() -> InputTree`, `spec_tables() -> InputFile` for
   `PipelineConfig::in_app`; `spec_tables_missing()`.
 - `routes::img::cache_path(data_dir, textureLocation)` (`<data_dir>/images/<sha256 hex>.png`) for T34's fetcher.
-- `security` (`secure(router, Arc<HostPolicy>)`, `HostPolicy`, `BODY_LIMIT`), `startup` (`bind`, `Bound`,
-  `probe_instance`, `open_browser`, `url`), `logging`, `config` (`Config::load(file, env)`, `ENV_KEYS`,
+- `security` (`secure(router, Arc<HostPolicy>)`: `TraceLayer` spans and response records at `info`, §12.2;
+  `HostPolicy`, which also accepts the `--listen` address itself as a host; `BODY_LIMIT`), `startup` (`bind`, `Bound`,
+  `probe_instance`, `open_browser`, `url`, `browse_addr`: the banner and the browser use `127.0.0.1` for `--listen
+  0.0.0.0` and `[::1]` for `--listen ::`, §1.2 step 5), `crate::SHUTDOWN_GRACE` (5 s: graceful shutdown drops open
+  responses, an SSE stream for instance, after it or on a second Ctrl-C; the runtime then gives blocking tasks 1 s),
+  `logging`, `config` (`Config::load(file, env)`, `ENV_KEYS`,
   `config_file_path`, `Config::data_dir`), `cli::serve_config`, `web` (`WEB`, `static_response`, `is_placeholder`,
   `PLACEHOLDER_MARKER` = `<!-- warframe-dps:placeholder -->`, for T39's `dist-smoke`), `time::now_rfc3339`.
 - `router` wraps every route in `security::secure`; T34 keeps adding routes inside `routes::api()` (the
@@ -2831,8 +2848,13 @@ code adds to or differs from server-api.md.
   directory.
 - Change detection: Cargo reruns a build script on every build while a `rerun-if-changed` path does not exist (checked:
   the crate is then recompiled each time), so a missing input is watched through its nearest existing ancestor
-  (`frontend/`, `data/`); creating it reruns the script. Consequence: while `frontend/dist` is missing, a change under
-  `frontend/` rebuilds `wfd-server`.
+  (`frontend/`, `data/`); creating it reruns the script. Cargo scans a watched directory recursively and no narrower
+  existing path sees the input appear, so, while an input is missing: (a) `frontend/dist` missing: every build stats
+  `frontend/` including `node_modules/`, and any write under `frontend/` (`npm ci`, Vite's dependency cache, the
+  Playwright server target's `--data-dir frontend/test-results/server-data` logs and bundles) recompiles `wfd-server`
+  once on the next build (T11-10 asks T12 to move that data directory out of `frontend/`); (b) `data/generated/spec`
+  or `data/spec_tables.toml` missing (feature `refresh`, until T18): any edit under `data/` (fixtures, curated data,
+  validation files) recompiles `wfd-server` once. Each ends when its input exists.
 
 ### Dependencies (work-breakdown.md §2.1; no new workspace dependency, root `Cargo.toml` unchanged)
 
@@ -2855,18 +2877,30 @@ Provisional choice for each: as implemented.
 | T11-4 | §1.2 step 4: what the second instance prints | `warframe-dps is already running — http://127.0.0.1:<port>/` on stdout, browser opened unless `--no-browser`, exit 0 |
 | T11-5 | §8.2 "`progress` events are throttled to 4 per second" | the job's `EventLog` drops a `progress` event within 250 ms of the last kept one (`JobStatus.last_progress` still shows it); the optimizer's own `PROGRESS_MIN_INTERVAL` (T02d) throttles first |
 | T11-6 | §12.3 "Non-GET requests" | HEAD counts as GET; an `Origin` matches when it equals `http://<Host>` (ASCII case-insensitive); `Origin: null` is foreign |
+| T11-7 | Breaking change of a T02d-frozen signature (work-breakdown.md §2.1: needs the manager's approval before merge): `AppState::new(config) -> AppState` → `AppState::new(config, data, bundle) -> anyhow::Result<AppState>` | as implemented: §11's `AppState` holds the data, which T02d's constructor could not take, and building the pools can fail. No caller outside `wfd-server` exists (T34 has not started). `AppState::without_data(config)` keeps the data-free route tests of T02d running on the real router |
+| T11-8 | server-api.md §11 `pub data: ArcSwap<GameData>` | a private `ArcSwapOption<Active { data, bundle }>` behind `active()` / `snapshot()` / `activate()`: the identity of `Meta.bundle` and `DataStatus.active` is swapped with the data in one store, and `without_data` needs the empty state. Proposed: §11 shows `active: ArcSwap<Active>` |
+| T11-9 | server-api.md §10 "the Vite dev server proxies `/api` to the Rust server" vs §12.3 Host/Origin checks: T12's proxy (`changeOrigin: false`) forwards `Host: localhost:5173`, so every proxied request is 421; with `changeOrigin: true` alone, a POST keeps `Origin: http://localhost:5173` and is 403 | the server stays strict (accepting the dev server's port or origin would let any page served on it through the checks); T12 changes `frontend/vite.config.ts` to `{ target, changeOrigin: true, headers: { origin: target } }` (http-proxy sets the target's `Host` and overrides `Origin`). Test: `tests/routes.rs::vite_proxy_requests_need_the_targets_host_and_origin`. Until T12 changes it, `npm run dev` against the real server fails; `dev:mock` is unaffected. Proposed: one sentence in §10 |
+| T11-10 | Playwright's server target writes `--data-dir frontend/test-results/server-data` (T12), which recompiles `wfd-server` on the next build while `frontend/dist` is missing (Embedding above) | T12 moves the e2e data directory out of `frontend/` (for example the OS temp directory or `target/e2e-server-data`) |
 
 ### Tests that wait for other tasks
 
-`GameData` has no constructor before T04, so every test that builds an `AppState` is `#[ignore = "T04: …"]`:
-`tests/routes.rs` (8: the 15 routes of T34 answer 501, meta, catalogue and details with ETag/304/404, schema and
-candidates with 400 `api.bad_json`, data status, images from the disk cache, SPA and 404 routes, 421/403/413 on the real
-router) and `tests/smoke.rs` (2: `/api/meta` → `app_id`; a second instance finds the first and exits 0).
-`refresh_inputs::tests::refresh_with_placeholders_fails_with_config_error` is `#[ignore = "T18: …"]`. The manager
-removes the T04 ignores in the merge that brings T04 in. Checked before committing with a temporary, uncommitted
-`from_json_dir` / `embedded` (the mini fixture's files, without `extra/`, `by_key` = `None`): both smoke tests, meta,
-the 501 list and the SPA/404 test pass; the others then stop in T04's `todo!` bodies (details, schema, candidates,
-`read_header`, `by_key`). Without data, `tests/security.rs` (421, 403, 413 with and without Content-Length, panic →
-500, placeholder page, 404s), `tests/sse.rs` (replay, `Last-Event-ID`, live events, keep-alive, end after the
-terminal event, ring of 1000) and the unit tests (port fallback, second instance detection with a fake instance,
-config layers, jobs, cancel-on-drop, static caching) run now.
+`GameData` has no constructor before T04. Run now, on the real `router` with `AppState::without_data`
+(`tests/routes.rs`): the route table against §3 and the §8 owners, the 15 routes of T34 answer 501, SPA paths and
+unknown routes (404 JSON, `Allow` on method mismatches), 421/403/413 (with and without `Content-Length`), 400
+`api.bad_json` on `/api/candidates`, non-key detail segments 404 and image keys 204, a panicking handler 500, and the
+Vite proxy's headers (T11-9). Run now on the binary (`tests/smoke.rs`): a `--bundle` file that does not load stops it
+with exit 1 naming the file, after logging is set up. Also `tests/security.rs` (the middleware on a hand-built
+router), `tests/sse.rs` (replay, `Last-Event-ID`, live events, keep-alive, end after the terminal event, end when a job
+finishes without one, ring of 1000) and the unit tests (port fallback, second instance detection with a fake instance,
+config layers, jobs, cancel-on-drop, static caching, Host policy, request logging at `info`, RFC 3339 ordering).
+
+`#[ignore = "T04: …"]` until T04 is merged: `tests/routes.rs` (6: meta, catalogue and details with ETag/304/404,
+schema and candidates, data status, images from the disk cache, a same-origin POST to `/api/candidates` with data) and
+`tests/smoke.rs` (2: the binary prints its URL and `/api/meta` answers `app_id = "warframe-dps"`; a second instance
+finds the first and exits 0). `refresh_inputs::tests::refresh_with_placeholders_fails_with_config_error` is
+`#[ignore = "T18: …"]`. T11's acceptance (`cargo test -p wfd-server --test smoke` → `app_id`; "oneshot tests of every
+implemented route on the fixture bundle") is therefore met only conditionally: T11 counts as accepted once the merge
+that brings T04 in removes these 8 ignores and all of them pass (fixing any that fail in that merge). Checked before
+the first commit with a temporary, uncommitted `from_json_dir` / `embedded` (the mini fixture's files, without
+`extra/`, `by_key` = `None`): both smoke tests and meta passed; details, schema, candidates, data status and images
+then stopped in T04's `todo!` bodies and have never run.

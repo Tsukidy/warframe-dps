@@ -6,6 +6,7 @@ pub mod buffs;
 pub mod build;
 pub mod conditions;
 pub mod custom;
+pub mod lower;
 pub mod melee;
 pub mod monotone;
 pub mod passives;
@@ -15,6 +16,11 @@ pub mod scenario;
 pub mod scope;
 pub mod sets;
 pub mod shards;
+pub mod sources;
+#[cfg(test)]
+pub(crate) mod testkit;
+#[cfg(test)]
+mod tests;
 
 pub use build::CompiledBuild;
 pub use conditions::{CompiledCondition, CondKind, StackCond};

@@ -12,7 +12,7 @@
 //! Owner: T06.
 
 use smallvec::SmallVec;
-use wfd_model::{ElemOrder, ItemId, Mechanic, N_STATS, Per, StatKey};
+use wfd_model::{Aggregate, ElemOrder, ItemId, Mechanic, N_STATS, Per, StatKey};
 
 use crate::state::StateVar;
 
@@ -36,29 +36,95 @@ impl StatVec {
     }
 
     /// Adds a contribution's constant entries [`SparseContrib::entries`] (exact, associative; never a `max` row).
+    ///
+    /// Fixed-point addition in `i64` is exact and order-independent (I-4). An overflow cannot happen with game values
+    /// (|value| < 9.2·10^9 per slot); debug builds check it, release builds wrap, which keeps [`StatVec::sub`] the exact
+    /// inverse even then.
     pub fn add(&mut self, c: &SparseContrib) {
-        let _ = c;
-        todo!("T06")
+        for &(slot, v) in &c.entries {
+            let x = &mut self.0[usize::from(slot)];
+            debug_assert!(x.checked_add(v).is_some(), "StatVec slot {slot} overflows");
+            *x = x.wrapping_add(v);
+        }
     }
 
     /// Removes a contribution's constant entries (the exact inverse of [`StatVec::add`]; `max` rows untouched).
     pub fn sub(&mut self, c: &SparseContrib) {
-        let _ = c;
-        todo!("T06")
+        for &(slot, v) in &c.entries {
+            let x = &mut self.0[usize::from(slot)];
+            debug_assert!(x.checked_sub(v).is_some(), "StatVec slot {slot} overflows");
+            *x = x.wrapping_sub(v);
+        }
     }
 
     /// Raises each `max` row named in [`SparseContrib::max_entries`] to at least the contribution's value
     /// (domain-model.md §10 aggregate `max`; the empty value is 0). Order-independent, not invertible.
     pub fn raise_max(&mut self, c: &SparseContrib) {
-        let _ = c;
-        todo!("T06")
+        for &(slot, v) in &c.max_entries {
+            let x = &mut self.0[usize::from(slot)];
+            *x = (*x).max(v);
+        }
     }
 
     /// The f64 view at L3 with every row's aggregate applied (domain-model.md §10 `aggregate` column; `max` rows as
-    /// stored by [`StatVec::raise_max`]).
+    /// stored by [`StatVec::raise_max`]). Per row aggregate ([`Aggregate`]):
+    ///
+    /// | Aggregate | `StatVecF` value of the slot |
+    /// |---|---|
+    /// | `sum`, `max` | the sum x (the maximum for `max` rows) |
+    /// | `sum, clamp` | the sum x; the consuming stage applies its clamp (06 E-6.7 ammo efficiency ≤ 0.75, 07 heavy efficiency ≤ 0.9), so the bound lives with its equation |
+    /// | `any` | 1 when the raw sum is nonzero, else 0 (locks) |
+    /// | `sum→(1+x)` | the factor 1 + x |
+    /// | `sum→Π(1+x)` | the factor 1 + x of the slot's group (one group per `mult.<n>` slot; the stage multiplies the groups of its stage, domain-model.md §14; a `Spot`-stage slot holds Σ s_σ of its sources, read as `get − 1`) |
+    ///
+    /// Dynamic terms ([`Coeff`]) are added to the sum x before the aggregate by the evaluators (L4).
     pub fn to_f64(&self) -> StatVecF {
-        todo!("T06")
+        let mut out = [0.0; N_STATS];
+        for (i, (o, &raw)) in out.iter_mut().zip(self.0.iter()).enumerate() {
+            let x = fixed_to_f64(raw);
+            *o = match ROW_AGGREGATE[i] {
+                Aggregate::Sum | Aggregate::SumClamp | Aggregate::Max => x,
+                Aggregate::Any => {
+                    if raw != 0 {
+                        1.0
+                    } else {
+                        0.0
+                    }
+                }
+                Aggregate::SumFactor | Aggregate::SumProduct => 1.0 + x,
+            };
+        }
+        StatVecF(out)
     }
+}
+
+/// The aggregate of every slot, in slot order (from `STAT_ROWS`).
+static ROW_AGGREGATE: std::sync::LazyLock<[Aggregate; N_STATS]> = std::sync::LazyLock::new(|| {
+    let mut out = [Aggregate::Sum; N_STATS];
+    for row in wfd_model::STAT_ROWS.iter() {
+        let start = usize::from(row.offset);
+        for a in out.iter_mut().skip(start).take(usize::from(row.slots)) {
+            *a = row.aggregate;
+        }
+    }
+    out
+});
+
+/// The aggregate of a slot by dense index (domain-model.md §10).
+pub fn slot_aggregate(slot: usize) -> Aggregate {
+    ROW_AGGREGATE[slot]
+}
+
+/// A model value (fraction, factor, count) in the 10^-9 fixed-point units of [`StatVec`], rounded to the nearest unit
+/// (domain-model.md §18: Serration 1.65 → 1_650_000_000).
+pub fn to_fixed(x: f64) -> i64 {
+    (x * FIXED_SCALE as f64).round() as i64
+}
+
+/// The model value of a fixed-point quantity (exact for every value [`to_fixed`] produced from a decimal with at most
+/// nine fractional digits, up to the f64 rounding of the division).
+pub fn fixed_to_f64(raw: i64) -> f64 {
+    raw as f64 / FIXED_SCALE as f64
 }
 
 impl Default for StatVec {
@@ -189,7 +255,12 @@ pub struct MechanicInst {
     pub source: EffectRef,
 }
 
-/// A static scalar term resolved by the L2 finalizers (engine.md §3): `value · per` on one slot.
+/// A static scalar term resolved by the L2 finalizers (engine.md §3): `value · per · Π more · Π vars` on one slot.
+///
+/// Without `vars` the finalized term is a constant entry of the slot; with `vars` it becomes a [`Coeff`] whose
+/// coefficient is `value · per · Π more` (Gladiator's `cc_rel` per set piece × (M − 1), Plated Round's
+/// `0.15·sqrt(5·Mag)` × the reloaded fraction). `more` and `vars` are additions (CONTRACTS.md T06): a term can carry
+/// several static scalars and dynamic state variables, which the frozen single `per` could not.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StaticTerm {
     /// `StatKey` index of the slot.
@@ -200,6 +271,10 @@ pub struct StaticTerm {
     pub value: f64,
     /// The effect it came from.
     pub source: EffectRef,
+    /// Further static scalars multiplied in (resolved by the same finalizers). Addition (CONTRACTS.md T06).
+    pub more: SmallVec<[Per; 1]>,
+    /// Dynamic state variables multiplied in: the finalized term is a [`Coeff`] on them. Addition (CONTRACTS.md T06).
+    pub vars: SmallVec<[StateVar; 2]>,
 }
 
 /// The mechanics of a compiled build (engine.md §3 `CompiledBuild.mechanics`).
@@ -245,7 +320,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "T06"]
     fn max_rows_take_the_maximum_and_are_not_summed() {
         // domain-model.md §10: `cc_floor` aggregates by max. Two sources 2.0 and 1.5 give 2.0, not 3.5.
         let floor = StatKey::parse("cc_floor").expect("registry key").index() as u16;
@@ -269,7 +343,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "T06"]
     fn add_then_sub_is_exact() {
         let mut v = StatVec::ZERO;
         let c = SparseContrib {

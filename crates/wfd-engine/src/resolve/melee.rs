@@ -8,8 +8,9 @@ use wfd_model::{DamageVec, FinisherMode, MeleeData, MeleeTables, N_DT, StatKey};
 
 use crate::StageCtx;
 use crate::spec_constants::{
-    ARITH_EPS, COMBO_BONUS_CAP, COMBO_DUR_FLOOR, COMBO_REGEN_RATE, COMBO_TIER_SIZE, HEAVY_EFF_CAP,
-    MELEE_AS_FLOOR, MELEE_FR_GRID, TENNOKAI_CHANCE, TENNOKAI_WINDOW, WAVE_FALLOFF_DIST,
+    COMBO_BONUS_CAP, COMBO_DUR_FLOOR, COMBO_REGEN_RATE, COMBO_TIER_SIZE, HEAVY_EFF_CAP,
+    MELEE_AS_FLOOR, MELEE_FR_GRID, MELEE_ROUND_EPS, TENNOKAI_CHANCE, TENNOKAI_WINDOW,
+    WAVE_FALLOFF_DIST,
 };
 use crate::stage_registry::StageError;
 use crate::stats::StatVecF;
@@ -79,6 +80,13 @@ pub struct MeleeResolved {
     /// p_vol, the Volatile explosion chance per glaive throw (`glaive_volatile_chance`, E-7.36), the expected weight
     /// of a `Throw Bounce Explosion` hit record. Addition (T08b).
     pub p_vol: f64,
+    /// d, the T-27 target distance (m) of the hit times (07 §8.4, E-7.43 waves at 30 m/s, 06 E-6.22 projectiles,
+    /// E-7.36 throws); 0 = point blank, every hit at its fire time. A scenario field: [`melee_resolved`] leaves it 0
+    /// and L3 sets it from T-27, as for `stealth_sdb`. Addition (T08b review fix).
+    pub distance: f64,
+    /// 1 + ΣPS of the attack, the projectile speed factor of 06 E-6.22 (`v_proj = ShotSpeed·(1 + ΣPS)`) for the
+    /// flight times of the projectile instances the schedule emits. Addition (T08b review fix).
+    pub proj_speed: f64,
 }
 
 /// 07 E-7.1: the base attack speed FR_w = k/60 with k = round(60·FR_src) when |FR_src − k/60| ≤ `tol`, else FR_src
@@ -132,10 +140,10 @@ pub fn combo_mult_bonus(c: f64, k_tier: f64, m_cap: f64, m_bcap: f64) -> f64 {
 }
 
 /// 07 E-7.13: the combo points of a stance strike with hit multiplier `s` = Dmg/100, `g = floor(Dmg/100 + 0.5)`
-/// (round half up per strike, `M:Stances` `calcTotalComboGain`; ε guards the representation of Dmg/100).
-/// Addition (T08b).
+/// (round half up per strike, `M:Stances` `calcTotalComboGain`; [`MELEE_ROUND_EPS`] guards the representation of
+/// Dmg/100). Addition (T08b).
 pub fn strike_gain(s: f64) -> f64 {
-    (s + 0.5 + ARITH_EPS).floor().max(0.0)
+    (s + 0.5 + MELEE_ROUND_EPS).floor().max(0.0)
 }
 
 /// 07 E-7.13: the gain-event probability `p_gain = max(0, 1 − x_cur)` of the riven curse. Addition (T08b).
@@ -147,6 +155,12 @@ pub fn gain_probability(x_cur: f64) -> f64 {
 /// Addition (T08b).
 pub fn expected_gain(g: f64, p_acc: f64, p_gain: f64) -> f64 {
     if g > 0.0 { p_gain * (g + p_acc) } else { 0.0 }
+}
+
+/// 07 E-7.17, 07 §8.3: the deterministic Tennokai spacing `n_tk = ceil(1 / p_tk)` (7 at p_tk = 0.15, 5 at 0.225),
+/// at least 1; [`MELEE_ROUND_EPS`] guards the representation of 1/p_tk. Addition (T08b review fix).
+pub fn tennokai_spacing(p_tk: f64) -> u32 {
+    (1.0 / p_tk - MELEE_ROUND_EPS).ceil().max(1.0) as u32
 }
 
 /// 07 E-7.16: `η = clamp(ΣHAE, 0, 0.9)`. Addition (T08b).
@@ -226,7 +240,7 @@ pub fn melee_resolved(
     let tennokai_every = if every_stat >= 1.0 {
         every_stat as u32
     } else if p_tk > 0.0 {
-        (1.0 / p_tk - ARITH_EPS).ceil().max(1.0) as u32
+        tennokai_spacing(p_tk)
     } else {
         0
     };
@@ -263,10 +277,29 @@ pub fn melee_resolved(
         as_bonus,
         wind_up_speed: 1.0 + wu_sum,
         p_vol: sv.get(StatKey::GlaiveVolatileChance).clamp(0.0, 1.0),
+        distance: 0.0,
+        proj_speed: 1.0 + sv.get(StatKey::ProjectileSpeed),
     }
 }
 
 // ---- stage adapters of the spec-vector harness (engine.md §14; registered in `stage_registry.rs`) ----
+
+/// The stage input object; `StageError::BadInput` for any other JSON value or for a key outside `keys` (a misspelt
+/// field is an error, never a silent default).
+fn only<'v>(
+    v: &'v serde_json::Value,
+    keys: &[&str],
+) -> Result<&'v serde_json::Map<String, serde_json::Value>, StageError> {
+    let obj = v
+        .as_object()
+        .ok_or_else(|| StageError::BadInput("the input must be an object".into()))?;
+    if let Some(k) = obj.keys().find(|k| !keys.contains(&k.as_str())) {
+        return Err(StageError::BadInput(
+            format!("unknown field `{k}` (expected one of {})", keys.join(", ")).into(),
+        ));
+    }
+    Ok(obj)
+}
 
 /// A JSON number field of a stage input (`None` when absent or `null`).
 fn num(v: &serde_json::Value, key: &str) -> Result<Option<f64>, StageError> {
@@ -290,11 +323,26 @@ fn out_num(x: f64) -> serde_json::Value {
     }
 }
 
-/// Stage `melee_timing` (07 E-7.1 to E-7.5; CONTRACTS.md T08b). Input fields, each optional: `fr_src` with `tol`
-/// (E-7.1, default the wiki tolerance) or `fr_w`; `as_sum` (ΣAS, default 0); `d_k` and `n_k` (E-7.3), `s_sum`
-/// (Σ S_e of a loop); `wu0` and `wu_sum` (E-7.4); `t_sw` (E-7.5). Output: `fr_w`, `as`, and when their inputs are
-/// given `t_loop`, `dt`, `strikes_per_s`, `s_per_s`, `wu`, `swing` (T_sw / AS).
+/// The input fields of stage `melee_timing` (the key set of T09's `07.toml` twin; CONTRACTS.md T08b).
+const MELEE_TIMING_KEYS: &[&str] = &[
+    "fr_src", "tol", "fr_w", "sum_as", "d_k", "n_k", "sum_s", "wu0", "sum_wu", "t_sw",
+];
+
+/// The input fields of stage `combo_gain` (the key set of T09's `07.toml` twin; CONTRACTS.md T08b).
+const COMBO_GAIN_KEYS: &[&str] = &[
+    "dmg_pct", "p_acc", "x_cur", "c", "k_tier", "m_cap", "m_bcap", "d0", "pct", "flat", "hae",
+];
+
+/// The input fields of stage `heavy_hits` (CONTRACTS.md T08b).
+const HEAVY_HITS_KEYS: &[&str] = &["base", "flat", "b_ref", "mult", "heavy", "a", "m"];
+
+/// Stage `melee_timing` (07 E-7.1 to E-7.5; CONTRACTS.md T08b). Input fields, each optional (any other field is
+/// `StageError::BadInput`): `fr_src` with `tol` (E-7.1, default the wiki tolerance) or `fr_w`; `sum_as` (ΣAS, default
+/// 0); `d_k` and `n_k` (E-7.3), `sum_s` (Σ S_e of a loop); `wu0` and `sum_wu` (ΣWU, E-7.4); `t_sw` (E-7.5). Output:
+/// `fr_w`, `as`, and when their inputs are given `t_loop`, `dt`, `strikes_per_s`, `s_per_s`, `wu`, `swing`
+/// (T_sw / AS).
 pub fn stage_melee_timing(v: &serde_json::Value) -> Result<serde_json::Value, StageError> {
+    only(v, MELEE_TIMING_KEYS)?;
     let fr_w = match (num(v, "fr_src")?, num(v, "fr_w")?) {
         (Some(src), _) => snap_base_speed(
             src,
@@ -307,7 +355,7 @@ pub fn stage_melee_timing(v: &serde_json::Value) -> Result<serde_json::Value, St
             ));
         }
     };
-    let as_ = attack_speed(fr_w, num(v, "as_sum")?.unwrap_or(0.0));
+    let as_ = attack_speed(fr_w, num(v, "sum_as")?.unwrap_or(0.0));
     let mut out = serde_json::Map::new();
     out.insert("fr_w".into(), out_num(fr_w));
     out.insert("as".into(), out_num(as_));
@@ -316,14 +364,14 @@ pub fn stage_melee_timing(v: &serde_json::Value) -> Result<serde_json::Value, St
         out.insert("t_loop".into(), out_num(t_loop));
         out.insert("dt".into(), out_num(t_loop / n));
         out.insert("strikes_per_s".into(), out_num(n / t_loop));
-        if let Some(s) = num(v, "s_sum")? {
+        if let Some(s) = num(v, "sum_s")? {
             out.insert("s_per_s".into(), out_num(s / t_loop));
         }
     }
     if let Some(wu0) = num(v, "wu0")? {
         out.insert(
             "wu".into(),
-            out_num(wind_up(wu0, num(v, "wu_sum")?.unwrap_or(0.0))),
+            out_num(wind_up(wu0, num(v, "sum_wu")?.unwrap_or(0.0))),
         );
     }
     if let Some(t_sw) = num(v, "t_sw")? {
@@ -332,19 +380,15 @@ pub fn stage_melee_timing(v: &serde_json::Value) -> Result<serde_json::Value, St
     Ok(serde_json::Value::Object(out))
 }
 
-/// Stage `combo_gain` (07 E-7.10 to E-7.13, E-7.16; CONTRACTS.md T08b). Input fields, each optional: `dmg` (Dmg %)
-/// or `s` (Dmg/100) with `p_acc` and `x_cur` (default 0) → `g`, `p_gain`, `expected`; `c` with `k_tier`, `m_cap`,
-/// `m_bcap` (defaults 20, 12, 12) → `m`, `m_b`; `d0` (absent or `null` with `pct` present = no base, ∞), `pct`,
-/// `flat` → `d_cb` (`null` = undefined, `"Infinity"` = no expiry); `hae` → `eta`.
+/// Stage `combo_gain` (07 E-7.10 to E-7.13, E-7.16; CONTRACTS.md T08b). Input fields, each optional (any other field
+/// is `StageError::BadInput`): `dmg_pct` (Dmg %) with `p_acc` and `x_cur` (default 0) → `g`, `p_gain`, `expected`;
+/// `c` with `k_tier`, `m_cap`, `m_bcap` (defaults 20, 12, 12) → `m`, `m_b`; `d0` (absent or `null` with `pct` present
+/// = no base, ∞), `pct`, `flat` → `d_cb` (`null` = undefined, `"Infinity"` = no expiry); `hae` → `eta`.
 pub fn stage_combo_gain(v: &serde_json::Value) -> Result<serde_json::Value, StageError> {
+    only(v, COMBO_GAIN_KEYS)?;
     let mut out = serde_json::Map::new();
-    let s = match (num(v, "s")?, num(v, "dmg")?) {
-        (Some(s), _) => Some(s),
-        (None, Some(d)) => Some(d / crate::spec_constants::STANCE_DMG_PERCENT),
-        _ => None,
-    };
-    if let Some(s) = s {
-        let g = strike_gain(s);
+    if let Some(d) = num(v, "dmg_pct")? {
+        let g = strike_gain(d / crate::spec_constants::STANCE_DMG_PERCENT);
         let p_gain = gain_probability(num(v, "x_cur")?.unwrap_or(0.0));
         out.insert("g".into(), out_num(g));
         out.insert("p_gain".into(), out_num(p_gain));
@@ -380,11 +424,12 @@ pub fn stage_combo_gain(v: &serde_json::Value) -> Result<serde_json::Value, Stag
 }
 
 /// Stage `heavy_hits` (07 E-7.20, E-7.20b; CONTRACTS.md T08b): the base of each melee instance of a hit list.
-/// Input: `base` (Bw_t + V_t per type, a map `{ "IMP": 189 }`), `flat` (X_t, same form, default none), `b_ref`,
+/// Input (any other field is `StageError::BadInput`): `base` (Bw_t + V_t per type, a map `{ "IMP": 189 }`), `flat` (X_t, same form, default none), `b_ref`,
 /// `mult` (the list of H_j or S_j), `heavy` (E-7.20b, default true), `a` (A, default 0), `m` (the combo multiplier,
 /// default 1). Output: `hits`, one `{ base_total, b_ref, y, y_m }` per entry, with `y = B'·(1 + A)` (the base scalar
 /// without CO and G_F) and `y_m = y·m`.
 pub fn stage_heavy_hits(v: &serde_json::Value) -> Result<serde_json::Value, StageError> {
+    only(v, HEAVY_HITS_KEYS)?;
     let vec_of = |key: &str| -> Result<DamageVec, StageError> {
         let mut out = [0.0; N_DT];
         if let Some(map) = v.get(key).and_then(|x| x.as_object()) {
@@ -535,21 +580,7 @@ mod tests {
         assert_eq!(expected_gain(0.0, 0.2, 1.0), 0.0);
         // Redeemer Prime shot: 10 pellets × (1 + 0.2).
         assert!(close(10.0 * expected_gain(1.0, 0.2, 1.0), 12.0, 1e-12));
-        // Relentless Combination per event π·p_RC·(1 + p_acc)·p_gain: 7 events of 0.72 = 5.04.
-        let ev = 0.6 * 1.0 * 1.2 * 1.0;
-        assert!(close(ev, 0.72, 1e-12));
-        assert!(close(7.0 * ev, 5.04, 1e-12));
-        assert!(close(7.0 * 0.6 * 0.25 * 1.2, 1.26, 1e-12));
-        assert!(close(
-            0.6 * 0.25 * 1.2 * gain_probability(0.561),
-            0.07902,
-            1e-12
-        ));
-        assert!(close(
-            7.0 * 0.6 * 1.0 * 1.2 * gain_probability(0.561),
-            2.21256,
-            1e-12
-        ));
+        // The Relentless Combination events of the vector run through the generator (schedule::melee TV-07-25).
     }
 
     #[test]
@@ -605,12 +636,14 @@ mod tests {
         assert!(close(y, 3259.5, 1e-12));
         assert!(close(y * 4.0, 13038.0, 1e-12));
         assert_eq!(b_ref, 1200.0);
-        // The inspiration's (B + X)·H·(1 + A)·M = 14,628 (D-702).
-        assert!(close(230.0 * 6.0 * 2.65 * 4.0, 14628.0, 1e-12));
-        // A 300 % light strike: S·(Bw + V + X) (Decision); the OQ-725 alternative S·(Bw + V) + X.
+        // The inspiration's (B + X)·H·(1 + A)·M = 14,628 (D-702) is the light form with H: S·(B + X).
+        let (b, _) = melee_instance_base(&bw, &x, 200.0, 6.0, false);
+        assert!(close(b[0] * 2.65 * 4.0, 14628.0, 1e-12));
+        // A 300 % light strike: S·(Bw + V + X) (Decision); the OQ-725 alternative S·(Bw + V) + X is the heavy form.
         let (b, _) = melee_instance_base(&bw, &x, 200.0, 3.0, false);
         assert!(close(b[0] * 2.65, 1828.5, 1e-12));
-        assert!(close((3.0 * 200.0 + 30.0) * 2.65, 1669.5, 1e-12));
+        let (b, _) = melee_instance_base(&bw, &x, 200.0, 3.0, true);
+        assert!(close(b[0] * 2.65, 1669.5, 1e-12));
     }
 
     #[test]
@@ -626,15 +659,7 @@ mod tests {
         assert!(close(b_ref, 1332.0, 1e-12));
         // Without quantization: 222 × 2.2 × 1.9 × 6 × 7 = 38,974.32 (the page's number).
         assert!(close(total * 2.2 * 1.9 * 7.0, 38974.32, 1e-12));
-        // With E-3 (q = 7, 3, 22, 29 / 32; Σq = 1.90625): 39,102.525 (+0.33 %).
-        let r: [f64; 4] = [48.8 / 222.0, 17.8 / 222.0, 155.4 / 222.0, 0.9];
-        let q: Vec<f64> = r.iter().map(|x| (x * 32.0 + 0.5).floor() / 32.0).collect();
-        assert_eq!(q, [7.0 / 32.0, 3.0 / 32.0, 22.0 / 32.0, 29.0 / 32.0]);
-        let y = b_ref * 2.2;
-        let per: Vec<f64> = q.iter().map(|q| y * q * 7.0).collect();
-        assert!(close(per[0], 4487.175, 1e-9));
-        assert!(close(per[3], 18589.725, 1e-9));
-        assert!(close(per.iter().sum::<f64>(), 39102.525, 1e-9));
+        // With the E-3 quantization (q = 7, 3, 22, 29 / 32): 39,102.525, T13's part of TV-07-17 (composition).
     }
 
     #[test]
@@ -673,11 +698,9 @@ mod tests {
         let m = melee_resolved(&ctx, md, &sv_with(&[(StatKey::TennokaiChance, 0.5)]), &t);
         assert!(close(m.tennokai_chance, 0.225, 1e-12));
         assert_eq!(m.tennokai_every, 5);
-        assert_eq!(
-            (1.0 / TENNOKAI_CHANCE - ARITH_EPS).ceil() as u32,
-            7,
-            "ceil(1 / 0.15)"
-        );
+        assert_eq!(tennokai_spacing(TENNOKAI_CHANCE), 7, "ceil(1 / 0.15)");
+        assert_eq!(tennokai_spacing(0.2), 5, "ceil(1 / 0.2)");
+        assert_eq!(tennokai_spacing(2.0), 1);
         // No Tennokai row: no window.
         let m = melee_resolved(&ctx, md, &sv_with(&[]), &t);
         assert_eq!((m.tennokai_chance, m.tennokai_every), (0.0, 0));
@@ -686,7 +709,7 @@ mod tests {
     #[test]
     fn melee_stage_adapters() {
         let out = stage_melee_timing(&serde_json::json!({
-            "fr_src": 1.08, "as_sum": 1.45, "d_k": 2.6, "n_k": 8, "s_sum": 19.0, "wu0": 1.2, "wu_sum": 0.6,
+            "fr_src": 1.08, "sum_as": 1.45, "d_k": 2.6, "n_k": 8, "sum_s": 19.0, "wu0": 1.2, "sum_wu": 0.6,
             "t_sw": 1.95
         }))
         .expect("timing");
@@ -704,7 +727,7 @@ mod tests {
         assert!(close(out["wu"].as_f64().expect("wu"), 0.75, 1e-12));
         assert!(stage_melee_timing(&serde_json::json!({})).is_err());
         let out = stage_combo_gain(&serde_json::json!({
-            "dmg": 300, "p_acc": 0.2, "x_cur": 0.561, "c": 239, "m_cap": 13, "d0": 5, "pct": -1.0, "hae": 1.2
+            "dmg_pct": 300, "p_acc": 0.2, "x_cur": 0.561, "c": 239, "m_cap": 13, "d0": 5, "pct": -1.0, "hae": 1.2
         }))
         .expect("gain");
         assert_eq!(out["g"].as_f64(), Some(3.0));
@@ -738,5 +761,61 @@ mod tests {
         assert!(
             stage_heavy_hits(&serde_json::json!({ "base": { "XYZ": 1 }, "mult": [1] })).is_err()
         );
+    }
+
+    /// The inputs of T09's twin (`tests/spec_vectors/07.toml`, TV-07-01 and TV-07-11) run through the adapters, and a
+    /// field outside the documented set is an error rather than a silent default (CONTRACTS.md T08b).
+    #[test]
+    fn melee_stage_adapters_take_the_twin_inputs_and_reject_unknown_fields() {
+        for (sum_as, as_, t_loop, sps, s_per_s) in [
+            (0.0, 1.0833333333, 2.4, 3.3333333333, 7.9166666667),
+            (
+                1.45,
+                2.6541666667,
+                0.9795918367,
+                8.1666666667,
+                19.3958333333,
+            ),
+        ] {
+            let out = stage_melee_timing(&serde_json::json!({
+                "fr_src": 1.08, "d_k": 2.6, "n_k": 8, "sum_s": 19.0, "sum_as": sum_as
+            }))
+            .expect("TV-07-01");
+            let get = |k: &str| out[k].as_f64().unwrap_or(f64::NAN);
+            assert!(close(get("fr_w"), 1.0833333333, 1e-10));
+            assert!(close(get("as"), as_, 1e-10));
+            assert!(close(get("t_loop"), t_loop, 1e-10));
+            assert!(close(get("strikes_per_s"), sps, 1e-10));
+            assert!(close(get("s_per_s"), s_per_s, 1e-10));
+        }
+        for (pct, g) in [
+            (40, 0.0),
+            (50, 1.0),
+            (125, 1.0),
+            (150, 2.0),
+            (250, 3.0),
+            (555, 6.0),
+        ] {
+            let out = stage_combo_gain(&serde_json::json!({ "dmg_pct": pct })).expect("TV-07-11");
+            assert_eq!(out["g"].as_f64(), Some(g), "{pct} %");
+        }
+        for bad in [
+            serde_json::json!({ "fr_src": 1.08, "as_sum": 1.45 }),
+            serde_json::json!({ "fr_src": 1.08, "s_sum": 19.0, "d_k": 2.6, "n_k": 8 }),
+        ] {
+            assert!(matches!(
+                stage_melee_timing(&bad),
+                Err(StageError::BadInput(_))
+            ));
+        }
+        assert!(matches!(
+            stage_combo_gain(&serde_json::json!({ "dmg": 40 })),
+            Err(StageError::BadInput(_))
+        ));
+        assert!(matches!(
+            stage_heavy_hits(&serde_json::json!({ "mult": [1.0], "M": 4 })),
+            Err(StageError::BadInput(_))
+        ));
+        assert!(stage_combo_gain(&serde_json::json!([1, 2])).is_err());
     }
 }

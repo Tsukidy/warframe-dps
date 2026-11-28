@@ -159,6 +159,17 @@ impl MeleeTablesOwned {
             co_ratios,
         }
     }
+
+    /// [`MeleeTablesOwned::tables`] over the assembled weapon `w` (`CompiledScenario.weapon.weapon`): its melee data and
+    /// its attacks, so the schedule sees an assembled zaw's synthesized slam attacks and fire rates (07 E-7.42) and an
+    /// `AttackIdx` of the scenario names the assembled attack; `None` without melee data. `melee_schedule_for` uses it.
+    /// Addition (T08b review fix).
+    pub fn tables_for<'x>(&self, b: &'x Bundle, w: &'x Weapon) -> Option<MeleeTables<'x>> {
+        let md = w.melee.as_ref()?;
+        let mut t = self.tables(b, md);
+        t.attacks = w.attacks.as_slice();
+        Some(t)
+    }
 }
 
 /// Melee part of a compiled scenario (engine.md §5).
@@ -925,15 +936,204 @@ mod tests {
         // No stanceless Neutral and no heavy combo has a Duration in the fixture: f_sl and τ_heavy cannot be formed.
         assert_eq!(stanceless_factor(&b), None);
         assert_eq!(tau_heavy(&b), None);
-        // TV-07-15 arithmetic: f_sl = 2.55 / 2.2, D_K = N·τ_class·f_K, τ_heavy = median of six quotients.
-        let f_sl: f64 = 2.55 / 2.2;
-        assert!((f_sl - 1.1590909).abs() < 1e-7);
-        assert!((2.0 * 0.4625 * f_sl - 1.0721591).abs() < 1e-7);
-        assert!((4.0 * 0.45 * f_sl - 2.0863636).abs() < 1e-7);
-        assert!((4.0 * 0.24375 * f_sl - 1.1301136).abs() < 1e-7);
-        assert!((4.0 * 0.54125 * f_sl - 2.5094318).abs() < 1e-7);
-        let tau_h = median(vec![2.2, 1.65, 3.3, 1.0, 2.1, 1.8]).expect("median");
-        assert!((tau_h - 1.95).abs() < 1e-12);
+    }
+
+    /// TV-07-15 through the resolution: a bundle whose stance durations give τ_Nikana = 0.4625 and whose one
+    /// stanceless ratio gives f_sl = 2.55 / 2.2 resolves the stanceless Nikana Neutral (2 strikes) to the vector's
+    /// D_K = 1.0721591 s; six heavy quotients give τ_heavy = 1.95 s.
+    #[test]
+    fn melee_tv_07_15_fallback_durations_through_the_resolution() {
+        let mut b = mini_bundle();
+        // Stance-specific combos of the Nikana stance at 0.4625 s per strike (τ_class of the vector).
+        for c in b.combo_tables[0].combos.iter_mut() {
+            if c.kind.is_stance_specific() && !c.strikes.is_empty() {
+                c.duration = Some(0.4625 * c.strikes.len() as f64);
+            }
+        }
+        assert!((tau_class(&b, MeleeClass::Nikana).expect("tau") - 0.4625).abs() < 1e-15);
+        // One stanceless ratio, on the Tonfa table (3 strikes; Tonfa has no stance: τ_class over every class).
+        let f_sl = 2.55 / 2.2;
+        b.combo_tables[2].combos[0].duration = Some(f_sl * 3.0 * 0.4625);
+        assert!((stanceless_factor(&b).expect("f_sl") - 1.1590909).abs() < 1e-7);
+        let w = nikana(&b).clone();
+        let t = resolve_combo_tables(&b, &w, None);
+        let d = t.duration(ComboType::Neutral).expect("fallback D_K");
+        assert!(d.fallback);
+        assert!((d.secs - 1.0721591).abs() < 1e-7, "{}", d.secs);
+        // τ_heavy: the six quotients 2.2, 1.65, 3.3, 1.0, 2.1, 1.8 on six heavy combos (one per input count).
+        let quotients = [2.2, 1.65, 3.3, 1.0, 2.1, 1.8];
+        for (ti, q) in [1usize, 2, 3, 4, 5, 6].into_iter().zip(quotients) {
+            let c = b.combo_tables[ti]
+                .combos
+                .iter_mut()
+                .find(|c| c.kind == ComboType::Heavy)
+                .expect("heavy combo");
+            c.from_weapon = ti != 3 && c.from_weapon;
+            c.duration = Some(q * f64::from(c.n_inputs.max(1)));
+            c.n_inputs = c.n_inputs.max(1);
+        }
+        assert!((tau_heavy(&b).expect("tau_heavy") - 1.95).abs() < 1e-12);
+    }
+
+    /// E-7.3 data branch: a combo without a Duration takes the Duration of another combo of the same table with an
+    /// identical strike list (not a fallback).
+    #[test]
+    fn melee_e7_3_identical_strike_list_shares_the_duration() {
+        let mut b = mini_bundle();
+        let neutral = b.combo_tables[0].combos[0].strikes.clone();
+        let fwd = &mut b.combo_tables[0].combos[1];
+        assert_eq!(fwd.kind, ComboType::Forward);
+        fwd.duration = None;
+        fwd.strikes = neutral;
+        let w = nikana(&b).clone();
+        let t = resolve_combo_tables(&b, &w, Some(StanceId(0)));
+        assert_eq!(
+            t.duration(ComboType::Forward),
+            Some(ComboDuration {
+                secs: 2.6,
+                fallback: false
+            })
+        );
+        // A different strike list falls back instead (τ_class, flagged).
+        let mut b = mini_bundle();
+        b.combo_tables[0].combos[1].duration = None;
+        let t = resolve_combo_tables(&b, &w, Some(StanceId(0)));
+        assert!(t.duration(ComboType::Forward).is_some_and(|d| d.fallback));
+    }
+
+    /// TV-07-21, Keratinos row: a UniqueToWeapon table with its own Heavy beside an equipped stance: Neutral and Slide
+    /// from the stance (the Slide is defined by the stance), Heavy from the unique table (rule 1), whose r_in is 1.
+    #[test]
+    fn melee_tv_07_21_unique_heavy_beside_the_stance() {
+        let mut b = mini_bundle();
+        let mut u = b.combo_tables[3].clone();
+        u.id = ComboTableId(u16::try_from(b.combo_tables.len()).expect("id"));
+        u.combos.retain(|c| c.kind != ComboType::Slide);
+        let hi = u
+            .combos
+            .iter()
+            .position(|c| c.kind == ComboType::Heavy)
+            .expect("heavy");
+        u.combos[hi].from_weapon = false;
+        b.combo_tables.push(u.clone());
+        let mut w = nikana(&b).clone();
+        w.melee.as_mut().expect("melee").unique = Some(u.id);
+        b.weapons[w.id.idx()] = w.clone();
+        let t = resolve_combo_tables(&b, &w, Some(StanceId(0)));
+        let last = b.combo_tables.len() - 1;
+        assert!(std::ptr::eq(
+            t.combo(ComboType::Neutral).expect("neutral"),
+            &b.combo_tables[0].combos[0]
+        ));
+        assert!(std::ptr::eq(
+            t.combo(ComboType::Slide).expect("slide"),
+            &b.combo_tables[0].combos[4]
+        ));
+        assert!(std::ptr::eq(
+            t.combo(ComboType::Heavy).expect("heavy"),
+            &b.combo_tables[last].combos[hi]
+        ));
+        assert!(t.co_ratios[ComboType::Heavy.index()].is_none());
+        // The unique table's FromWeapon copies do not override: Aerial from the stanceless table.
+        let aerial = t.combo(ComboType::Aerial).expect("aerial");
+        assert!(std::ptr::eq(aerial, &b.combo_tables[1].combos[5]));
+    }
+
+    /// TV-07-21, Desert Wind, Iron Staff and Shadow Claws rows: an exalted weapon on a fixed stance whose table defines
+    /// its own Heavy (rule 1) and has no Wall: the Heavy is the stance's, Wall does not exist (no stanceless table),
+    /// and the stance's FromWeapon combos are accepted.
+    #[test]
+    fn melee_tv_07_21_exalted_stance_heavy_and_missing_wall() {
+        let mut b = mini_bundle();
+        let mut tb = b.combo_tables[0].clone();
+        tb.id = ComboTableId(u16::try_from(b.combo_tables.len()).expect("id"));
+        let sid = StanceId(u16::try_from(b.stances.len()).expect("stance id"));
+        tb.source = ComboSource::Stance(sid);
+        tb.combos.retain(|c| c.kind != ComboType::Wall);
+        let hi = tb
+            .combos
+            .iter()
+            .position(|c| c.kind == ComboType::Heavy)
+            .expect("heavy");
+        tb.combos[hi].from_weapon = false;
+        let ai = tb
+            .combos
+            .iter()
+            .position(|c| c.kind == ComboType::Aerial)
+            .expect("aerial");
+        b.combo_tables.push(tb.clone());
+        let mut st = b.stances[0].clone();
+        st.id = sid;
+        st.table = tb.id;
+        b.stances.push(st);
+        let mut w = nikana(&b).clone();
+        {
+            let md = w.melee.as_mut().expect("melee");
+            md.class = MeleeClass::ExaltedWeapon;
+            md.fixed_stance = Some(sid);
+            md.stanceless = tb.id;
+        }
+        b.weapons[w.id.idx()] = w.clone();
+        // The equipped stance argument is ignored: exalted melee always uses its fixed stance.
+        let t = resolve_combo_tables(&b, &w, Some(StanceId(0)));
+        let last = b.combo_tables.len() - 1;
+        assert!(std::ptr::eq(
+            t.combo(ComboType::Heavy).expect("heavy"),
+            &b.combo_tables[last].combos[hi]
+        ));
+        assert!(t.combo(ComboType::Wall).is_none(), "Wall does not exist");
+        assert!(std::ptr::eq(
+            t.combo(ComboType::Aerial).expect("aerial"),
+            &b.combo_tables[last].combos[ai]
+        ));
+        assert!(std::ptr::eq(
+            t.combo(ComboType::Neutral).expect("neutral"),
+            &b.combo_tables[last].combos[0]
+        ));
+    }
+
+    /// TV-07-21, Diwata row: an exalted weapon without a stance table resolves no combo, and its Normal Attack plan is
+    /// `cycle_loop` (07 §8.1).
+    #[test]
+    fn melee_tv_07_21_exalted_without_a_table() {
+        let mut b = mini_bundle();
+        let mut w = nikana(&b).clone();
+        {
+            let md = w.melee.as_mut().expect("melee");
+            md.class = MeleeClass::ExaltedWeapon;
+            md.fixed_stance = None;
+            // `stanceless` names a stance table, which rule 4 does not accept.
+            md.stanceless = ComboTableId(0);
+        }
+        b.weapons[w.id.idx()] = w.clone();
+        let t = resolve_combo_tables(&b, &w, None);
+        assert!(ComboType::ALL.iter().all(|k| t.combo(*k).is_none()));
+        let cm = compile_melee(&b, &w, None, &Toggles::default(), ComboType::Neutral)
+            .expect("melee weapon");
+        assert_eq!(
+            cm.plan(AttackIdx(0)).map(|p| p.kind),
+            Some(PlanKind::CycleLoop)
+        );
+    }
+
+    /// `tables_for` borrows the attacks of the assembled weapon (an assembled zaw's synthesized attacks), not the
+    /// bundle record's.
+    #[test]
+    fn melee_tables_for_reads_the_assembled_attacks() {
+        let b = mini_bundle();
+        let mut w = nikana(&b).clone();
+        let mut extra = w.attacks[1].clone();
+        extra.key.idx = 9;
+        w.attacks.push(extra);
+        let owned = resolve_combo_refs(&b, &w, Some(StanceId(0)));
+        let md = w.melee.as_ref().expect("melee");
+        assert_eq!(owned.tables(&b, md).attacks.len(), w.attacks.len() - 1);
+        let t = owned.tables_for(&b, &w).expect("melee data");
+        assert_eq!(t.attacks.len(), w.attacks.len());
+        assert!(std::ptr::eq(t.attacks, w.attacks.as_slice()));
+        let mut no_melee = w.clone();
+        no_melee.melee = None;
+        assert!(owned.tables_for(&b, &no_melee).is_none());
     }
 
     #[test]

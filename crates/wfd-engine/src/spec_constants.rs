@@ -83,6 +83,15 @@ pub const TENNOKAI_WINDOW: f64 = 2.0;
 /// Exalted Blade wave falloff distance: `Φ_w = max(0, 1 − d/70)` (07 E-7.43).
 pub const WAVE_FALLOFF_DIST: f64 = 70.0;
 
+/// Exalted Blade wave speed, 30 m/s: a wave's flight time at the T-27 distance d > 0 is d / 30 (07 E-7.43).
+pub const WAVE_SPEED: f64 = 30.0;
+
+/// Representation guard of the two melee roundings, never a time tolerance: E-7.13 `g = floor(Dmg/100 + 0.5)` (a
+/// decimal Dmg/100 such as 2.5 may land an ulp below the half) and the E-7.17 spacing `ceil(1/p_tk)` (1/0.15 must give
+/// 7, 1/0.2 must give 5). The magnitude of 07 E-7.30's ε = 1e-9; kept apart from [`ARITH_EPS`], whose scope is the
+/// DoT tick count and 06's ammo arithmetic.
+pub const MELEE_ROUND_EPS: f64 = 1e-9;
+
 /// Base tick count of a DoT proc, `N_s = floor(6·(1 + SD_p) + ε)` (03 E-3.1), read by the Relentless Combination
 /// events of 07 E-7.13b (one event per Slash tick).
 pub const DOT_BASE_TICKS: f64 = 6.0;

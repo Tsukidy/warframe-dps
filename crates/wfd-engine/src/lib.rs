@@ -201,8 +201,20 @@ impl<'b> Engine<'b> {
     /// has checked the event bound ([`event_bound`]; [`Engine::try_schedule`] does both): a schedule is never
     /// truncated and never panics on an infinite rate.
     pub fn schedule(&self, cs: &CompiledScenario, ra: &ResolvedAttack, horizon: f64) -> Schedule {
-        let _ = (cs, ra, horizon);
-        todo!("T08a, T08b")
+        let ctx = StageCtx::new(&self.bundle.rules, cs.profile);
+        if ra.melee.is_some() {
+            // Melee part (T08b, CONTRACTS.md T08b): the plan of `cs.melee.plans` and the tables of `cs.melee.tables`
+            // over the assembled weapon. The caller checked the bound, which fails exactly where this does, so the
+            // empty melee schedule below is never reached by a checked call.
+            return schedule::melee::melee_schedule_for(self.bundle, &ctx, cs, ra, horizon)
+                .unwrap_or_else(|_| Schedule {
+                    melee: Some(schedule::MeleeTrack::default()),
+                    ..Schedule::default()
+                });
+        }
+        // Ranged part (T08a).
+        let _ = (ctx, horizon);
+        todo!("T08a: the ranged part of Engine::schedule")
     }
 
     /// [`event_bound`] then [`Engine::schedule`]: `EngineError::ScheduleTooLong` when horizon × rate exceeds
@@ -216,8 +228,15 @@ impl<'b> Engine<'b> {
         ra: &ResolvedAttack,
         horizon: f64,
     ) -> Result<Schedule, EngineError> {
-        let _ = (cs, ra, horizon);
-        todo!("T08a, T08b")
+        if ra.melee.is_some() {
+            // Melee part (T08b, CONTRACTS.md T08b): `event_bound`'s melee part with the attack's plan and tables,
+            // then the melee schedule.
+            let ctx = StageCtx::new(&self.bundle.rules, cs.profile);
+            return schedule::melee::melee_schedule_for(self.bundle, &ctx, cs, ra, horizon);
+        }
+        // Ranged part (T08a).
+        let _ = horizon;
+        todo!("T08a: the ranged part of Engine::try_schedule")
     }
 
     /// The evaluation units of `CalcReport.groups`, in that order (08 §9, E-8.23: T-22 combined families and

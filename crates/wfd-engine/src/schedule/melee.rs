@@ -9,50 +9,65 @@
 //! `Ranged` entries and heavy triggers (`MeleeData.triggers`, after their parent, 07 §8.4); slam parts (`Slam`
 //! entries: kind `SlamPart`, weight 0, no damage, gain or procs, 07 §7.1); slams, heavy slams, glaive throws,
 //! Volatile explosions (weight p_vol) and detonations; `cycle` and `data` instances. Records are in time order
-//! (instances of one time in emission order). `MeleeHit.m` is the combo multiplier the instance's damage takes (07
-//! §7.4, EC-07-01): M_h on heavy strikes, heavy slams, glaive heavy detonations and `heavy_combo` 9-C instances of a
-//! heavy, and 1 on every other instance (normal attacks are not multiplied); the Lifted duration of 03 §8.9 reads
-//! M(c̄⁻) of `ShotRec.combo` (or `m` on heavies). `MeleeHit.heavy` is h on the strikes of heavy h and on the
-//! instances it spawns, 0 elsewhere. Data attacks carry their `ForcedProcs` in `StatusResolved.forced`, so their
-//! `MeleeHit.forced` holds only the stance entry's procs (gunblade shots and waves) or nothing.
+//! (instances of one time in emission order). `MeleeHit.m` is M(c̄⁻) of the hit (07 §8.2 "c̄⁻ and M(c̄⁻)"; on the
+//! strikes and instances of a heavy, heavy slams and detonations M_h, the count at the execution, E-7.16, E-7.18; the
+//! count, not T-10, on light-type instances, E-7.31), which the Lifted duration of 03 §8.9 reads. `MeleeHit.m_dmg`
+//! is the combo multiplier the instance's damage takes (07 §7.4, EC-07-01): M_h on heavy strikes, heavy slams, glaive
+//! heavy detonations and `heavy_combo` 9-C instances of a heavy, 1 on every other instance (normal attacks are not
+//! multiplied, 07 §6.2). `MeleeHit.heavy` is h on the strikes of heavy h and on the instances it spawns, 0
+//! elsewhere. Data attacks carry their `ForcedProcs` in `StatusResolved.forced`, so their `MeleeHit.forced` holds
+//! only the stance entry's procs (gunblade shots and waves, of light inputs and of heavies) or nothing (`as_data`
+//! rows, slams, throws, explosions, `cycle` and `data` instances).
+//!
+//! **Hit times.** `hit` = `fire` at the default distance d = 0 (07 §8.4). At the T-27 distance d > 0
+//! (`MeleeResolved.distance`, set at L3) waves fly at 30 m/s (E-7.43), projectile attacks (data `ShotType`
+//! Projectile with a `ShotSpeed`) per 06 E-6.22 with the plan attack's 1 + ΣPS, and thrown glaives per E-7.36. A
+//! light-type instance in flight takes its c̄⁻, M, M_b, gain and Tennokai event at its hit time (E-7.13: the gain
+//! applies after the instance); an instance of a heavy keeps the execution's c̄⁻ (E-7.18) and queues its Relentless
+//! Combination events at its hit time.
 //!
 //! **Combo path.** The expected-path count c̄ (07 §6.9) starts at E-7.31's c(0); every gain enters with its
 //! expectation `p_gain·(g + p_acc·[g > 0])` per gain event (per pellet for gunblade shots, whose pellet count is the
 //! data multishot of the shot's attack: the schedule sees no other attack's resolution, so T-26 custom multishot does
 //! not enter c̄); Relentless Combination events (E-7.13b) at the instance and at each Slash tick (`03` E-3.1: N_SLA
-//! from the plan attack's SD, first tick 1 s after) with `π_i·p_RC·(1 + p_acc)·p_gain`, where π_i is the instance's
-//! expected Slash procs from the plan attack's static terms (`StatusResolved.sc·w_SLA + forced_SLA` plus the
-//! strike's forced Bleeds; combo-scaled status chance and the Slash-proc mechanics of 02 are not folded in, an
-//! approximation of the EV path recorded in CONTRACTS.md T08b); external gains at `combo_gain_ext`. Expiry, Power
-//! Spike steps and the end of a regeneration are applied in time order before a hit at the same grid time (CD-14).
+//! from the plan attack's SD, first tick 1 s after) with `π_i·p_RC·(1 + p_acc)·p_gain`. π_i is queried per instance
+//! (per pellet, times the pellets of a gunblade shot) from a [`SlashProcs`] with the instance's attack, kind, forced
+//! Slash procs and M_b(c̄⁻_i), in the causal order of E-7.13b; [`melee_schedule`] uses [`StaticSlash`], the plan
+//! attack's static `StatusResolved.sc·w_SLA + forced_SLA` plus the instance's forced Bleeds (CONTRACTS.md T08b-5:
+//! 02's own π with combo-scaled SC, Hunter Munitions and Internal Bleeding is the provider L3 passes to
+//! [`melee_schedule_with`]). External gains at `combo_gain_ext`. Expiry, Power Spike steps and the end of a
+//! regeneration are applied in time order before a hit at the same grid time (CD-14); the combo timer does not run
+//! during a heavy wind-up or a charged throw, also for a gain that lands inside it (E-7.14).
 //!
-//! Not modelled here (CONTRACTS.md T08b): flight times at T-27 d > 0 (the schedule sees no distance; hit = fire),
-//! timing buffs inside a phase (AS is constant over the run), Melee Duplicate copies and extra hits (derived by the
-//! mechanics, 04 §6), Desert Wind's zero slam gain and the Hysteria opening heavy (no data field names them), and the
-//! run-length `segments` (T08a's `segment::segments` fills them).
+//! Not modelled here (CONTRACTS.md T08b): timing buffs inside a phase (AS is constant over the run), Melee Duplicate
+//! copies and extra hits (derived by the mechanics, 04 §6), Desert Wind's zero slam gain and the Hysteria opening
+//! heavy (no data field names them), the Valkyr Talons wind-up sum of E-7.4 (T08b-12), and the run-length
+//! `segments` (T08a's `segment::segments`, which the T08a/T08b merge calls in `Gen::finish`, CONTRACTS.md T08b).
 
 use std::collections::HashMap;
 
+use smallvec::SmallVec;
 use wfd_model::{
     Attack, AttackIdx, AttackRoles, Bundle, Combo, ComboType, MeleeClass, MeleeTables,
-    MeleeTriggerRow, MeleeTriggerSource, N_ST, StatusType, StrikeType, ThrowKind, TriggerCount,
-    TriggerScaling,
+    MeleeTriggerRow, MeleeTriggerSource, N_ST, ShotType, StatusType, Strike, StrikeType, ThrowKind,
+    TriggerCount, TriggerScaling, Weapon,
 };
 
 use crate::StageCtx;
-use crate::compile::CompiledScenario;
 use crate::compile::melee::{MeleePlan, PlanKind};
+use crate::compile::{CompiledMelee, CompiledScenario};
 use crate::error::EngineError;
 use crate::resolve::ResolvedAttack;
 use crate::resolve::melee::{
     MeleeResolved, attack_speed, combo_mult, combo_mult_bonus, expected_gain, strike_gain,
+    tennokai_spacing,
 };
 use crate::schedule::{
     CycleStats, MAX_SCHEDULE_EVENTS, MeleeHit, MeleeKind, Schedule, ShotFlags, ShotRec,
 };
 use crate::spec_constants::{
     ARITH_EPS, DOT_BASE_TICKS, MELEE_KEY_UNIT, MELEE_STEADY_MAX_CYCLES, MELEE_STEADY_MAX_TIME,
-    TENNOKAI_CHANCE, TIME_GRID_PER_S,
+    TENNOKAI_CHANCE, TIME_GRID_PER_S, WAVE_SPEED,
 };
 
 /// Heavy and combo records of 07 §8.2.
@@ -152,6 +167,8 @@ struct StateKey {
     deficit: Option<i64>,
     timer: Option<i64>,
     rc: Vec<(i64, i64)>,
+    /// Instances in flight relative to τ (hit time as a grid difference, expected points).
+    fly: Vec<(i64, i64)>,
 }
 
 /// Records of the E-7.37 periodic rule.
@@ -284,6 +301,43 @@ enum Stop {
     Tennokai(u32),
 }
 
+/// π_i of 07 E-7.13b: the expected Slash procs of one melee instance "as `02` computes them" (rolled SC·w_SLA with SC
+/// from M_b(c̄⁻_i) of E-7.18, forced φ_SLA, Hunter Munitions, Internal Bleeding, the target's immunities; the Tau
+/// term and enemy caps at their fresh values, OQ-729). The generator queries it in time order with the M_b it already
+/// holds, so the loop combo → M_b → SC → Slash procs → combo has no cycle (E-7.13b "order"). L3 (T13) implements it
+/// over 02's kernel and passes it to [`melee_schedule_with`] (CONTRACTS.md T08b-5). Addition (T08b review fix).
+pub trait SlashProcs {
+    /// Expected Slash procs of one instance (one pellet) of `attack`, of kind `kind`, whose stance entry forces
+    /// `forced_sla` Slash procs, at the combo-bonus multiplier `m_b` of the instance (E-7.18).
+    fn slash_procs(&self, attack: AttackIdx, kind: MeleeKind, forced_sla: f64, m_b: f64) -> f64;
+}
+
+/// The static [`SlashProcs`] of [`melee_schedule`]: the plan attack's `StatusResolved.sc·w_SLA + forced_SLA` for every
+/// instance plus the instance's forced stance procs (no combo-scaled SC, no Hunter Munitions or Internal Bleeding:
+/// the approximation CONTRACTS.md T08b-5 records). Addition (T08b review fix).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct StaticSlash {
+    /// SC·w_SLA + φ_SLA of the plan attack.
+    pub slash: f64,
+}
+
+impl StaticSlash {
+    /// The static Slash terms of a resolved attack.
+    pub fn of(ra: &ResolvedAttack) -> StaticSlash {
+        let s = StatusType::SLA.index();
+        let st = &ra.status;
+        StaticSlash {
+            slash: st.sc * st.w[s] + st.forced[s],
+        }
+    }
+}
+
+impl SlashProcs for StaticSlash {
+    fn slash_procs(&self, _attack: AttackIdx, _kind: MeleeKind, forced_sla: f64, _m_b: f64) -> f64 {
+        self.slash + forced_sla
+    }
+}
+
 /// What the generator reads of the plan's resolved attack (`ResolvedAttack`): the attack, its melee stats and the
 /// static Slash terms of E-7.13b.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -292,7 +346,8 @@ pub(crate) struct MeleeInputs {
     pub(crate) attack: AttackIdx,
     /// Its melee stats.
     pub(crate) m: MeleeResolved,
-    /// Expected Slash procs of an instance without forced stance procs: SC·w_SLA + φ_SLA of the attack.
+    /// Expected Slash procs of an instance without forced stance procs: SC·w_SLA + φ_SLA of the attack (the
+    /// [`StaticSlash`] used when no [`SlashProcs`] is passed).
     pub(crate) slash: f64,
     /// SD + SD_SLA of the attack (the Slash tick count of 03 E-3.1).
     pub(crate) slash_sd: f64,
@@ -306,10 +361,148 @@ impl MeleeInputs {
         Some(MeleeInputs {
             attack: ra.attack,
             m: ra.melee?,
-            slash: st.sc * st.w[s] + st.forced[s],
+            slash: StaticSlash::of(ra).slash,
             slash_sd: st.sd + st.sd_type[s],
         })
     }
+}
+
+/// A light-type instance in flight at the T-27 distance (06 E-6.22, E-7.36, E-7.43): its record is emitted at the
+/// fire time; its c̄⁻, M, M_b, gain and Relentless Combination events are taken at its hit time.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Fly {
+    /// Hit time.
+    at: f64,
+    /// Index of the record in `Gen.shots`.
+    rec: usize,
+    /// Base points per gain event.
+    g: f64,
+    /// Gain events (pellets).
+    events: f64,
+    /// Forced Slash procs per pellet.
+    forced_sla: f64,
+}
+
+/// T_cyc of `cycle_loop` (07 §8.1): the user's, else 1/AS with E-7.2 on the light attack's data FireRate (FR_w of the
+/// weapon without one).
+fn cycle_t_cyc(light: AttackIdx, m: &MeleeResolved, plan: &MeleePlan, t: &MeleeTables) -> f64 {
+    let fr = t
+        .attacks
+        .get(light.idx())
+        .map(|x| x.fire.rate)
+        .filter(|r| r.is_finite() && *r > 0.0)
+        .or(t.data.map(|d| d.fr_base))
+        .unwrap_or(1.0);
+    plan.t_cyc
+        .unwrap_or_else(|| 1.0 / attack_speed(fr, m.as_bonus))
+}
+
+/// T_cyc of `data_attack_loop` (07 §8.1): the user's, else 1 / FireRate of the attack (1 s without one).
+fn data_t_cyc(attack: AttackIdx, plan: &MeleePlan, t: &MeleeTables) -> f64 {
+    let fr = t
+        .attacks
+        .get(attack.idx())
+        .map(|x| x.fire.rate)
+        .filter(|r| r.is_finite() && *r > 0.0)
+        .unwrap_or(1.0);
+    plan.t_cyc.unwrap_or(1.0 / fr)
+}
+
+/// The 9-C rows of a light strike of combo `combo` (07 §9.5, §9.7, §9.8).
+fn strike_rows<'r>(
+    triggers: &'r [MeleeTriggerRow],
+    combo: ComboType,
+    s: &Strike,
+) -> impl Iterator<Item = &'r MeleeTriggerRow> + 'r {
+    let input = s.input;
+    triggers.iter().filter(move |r| match &r.trigger {
+        MeleeTriggerSource::ComboRanged { combo: c, input: u } => {
+            *c == combo && u.is_none_or(|u| u == input)
+        }
+        MeleeTriggerSource::Slide => combo == ComboType::Slide,
+        MeleeTriggerSource::Heavy { .. } => false,
+    })
+}
+
+/// Instances per strike of a 9-C row (07 §9.7 `count`; a gunblade shot is one record whose pellets the rule of
+/// E-7.45 draws).
+fn row_count(row: &MeleeTriggerRow) -> u32 {
+    match row.count {
+        TriggerCount::Fixed(n) => u32::from(n),
+        TriggerCount::Hits | TriggerCount::Multishot => 1,
+    }
+}
+
+/// The damage instances of one loop of a light combo (the records with weight > 0 that `Gen::emit_strike` writes).
+fn loop_instances(t: &MeleeTables, c: &Combo) -> f64 {
+    let triggers: &[MeleeTriggerRow] = t.data.map_or(&[], |d| d.triggers.as_slice());
+    let mut n = 0.0;
+    for s in &c.strikes {
+        match s.ty {
+            StrikeType::Slam => {}
+            StrikeType::Ranged => {
+                n += strike_rows(triggers, c.kind, s)
+                    .filter(|r| r.attack_idx.is_some())
+                    .map(|r| f64::from(row_count(r)))
+                    .sum::<f64>();
+            }
+            _ => {
+                n += 1.0;
+                if c.kind == ComboType::Slide {
+                    n += triggers
+                        .iter()
+                        .filter(|r| {
+                            matches!(r.trigger, MeleeTriggerSource::Slide)
+                                && r.scaling == TriggerScaling::Wave
+                                && r.attack_idx.is_some()
+                        })
+                        .map(|r| f64::from(row_count(r)))
+                        .sum::<f64>();
+                }
+            }
+        }
+    }
+    n
+}
+
+/// The instances of heavy h (1 or 2): its strikes or spawned attacks and the heavy-trigger rows no strike spawns.
+fn heavy_instances(t: &MeleeTables, h: u8) -> f64 {
+    let Some(hd) = t.heavy else {
+        return 0.0;
+    };
+    let list = if hd.hits[usize::from(h - 1)].is_empty() {
+        &hd.hits[0]
+    } else {
+        &hd.hits[usize::from(h - 1)]
+    };
+    let triggers: &[MeleeTriggerRow] = t.data.map_or(&[], |d| d.triggers.as_slice());
+    let rows: Vec<&MeleeTriggerRow> = triggers
+        .iter()
+        .filter(|r| matches!(r.trigger, MeleeTriggerSource::Heavy { h: hh } if hh.is_none_or(|x| x == h)))
+        .collect();
+    let mut n = 0.0;
+    for s in list.iter() {
+        n += match s.spawns {
+            Some(a) => rows
+                .iter()
+                .find(|r| r.attack_idx == Some(a))
+                .map_or(1.0, |r| f64::from(row_count(r))),
+            None => 1.0,
+        };
+    }
+    if !list.is_empty() {
+        n += rows
+            .iter()
+            .filter(|r| {
+                r.attack_idx.is_some()
+                    && !list
+                        .iter()
+                        .any(|s| s.spawns.is_some() && s.spawns == r.attack_idx)
+            })
+            .map(|r| f64::from(row_count(r)))
+            .sum::<f64>();
+    }
+    n
 }
 
 /// The E-7.30 generator state.
@@ -320,12 +513,18 @@ struct Gen<'a> {
     t: &'a MeleeTables<'a>,
     atk: Attacks,
     horizon: i64,
+    /// π_i of E-7.13b; `None` = [`StaticSlash`] on `inp.slash`.
+    pi: Option<&'a dyn SlashProcs>,
     // combo state (07 §6.1)
     c: f64,
     now: f64,
     timer: Option<f64>,
+    /// The end of a running freeze of the combo timer (heavy wind-up, charged throw; E-7.14).
+    freeze: Option<f64>,
     regen: bool,
     rc: Vec<(f64, f64)>,
+    /// Light-type instances in flight, in hit-time order.
+    fly: Vec<Fly>,
     // Tennokai (E-7.17) and Melee Animosity (07 §7.5)
     tk_count: u32,
     tk_window: Option<f64>,
@@ -355,11 +554,14 @@ impl<'a> Gen<'a> {
             t,
             atk: find_attacks(t.attacks, inp.attack),
             horizon: grid(horizon),
+            pi: None,
             c: c0,
             now: 0.0,
             timer: None,
+            freeze: None,
             regen: false,
             rc: Vec::new(),
+            fly: Vec::new(),
             tk_count: 0,
             tk_window: None,
             inputs_since_heavy: 0,
@@ -470,7 +672,8 @@ impl<'a> Gen<'a> {
         self.now = to;
     }
 
-    /// One gain event of `amount` expected points at `t` (E-7.13, E-7.14: it refreshes the timer).
+    /// One gain event of `amount` expected points at `t` (E-7.13, E-7.14: it refreshes the timer; inside a frozen
+    /// wind-up or charge the timer starts at the end of the freeze, since it does not run before).
     fn gain(&mut self, t: f64, amount: f64) {
         if amount <= 0.0 || !self.duration_defined() {
             return;
@@ -488,7 +691,12 @@ impl<'a> Gen<'a> {
                 m_new,
             });
         }
-        self.timer = self.m.combo_dur.is_finite().then_some(t + self.m.combo_dur);
+        let from = self.freeze.map_or(t, |f| grid_max(t, f));
+        self.timer = self
+            .m
+            .combo_dur
+            .is_finite()
+            .then_some(from + self.m.combo_dur);
     }
 
     /// Timer expiry at `t` (E-7.14): without Power Spike the count above IC drops to IC; with it, by δ_PS while above
@@ -512,22 +720,35 @@ impl<'a> Gen<'a> {
         }
     }
 
-    /// E-7.30 `advance(c̄, τ)`: expiries, Power Spike steps, Relentless Combination events, regeneration and
-    /// external gains in time order up to τ (events at τ's grid time included, expiry first).
+    /// E-7.30 `advance(c̄, τ)`: expiries, Power Spike steps, Relentless Combination events, landings of instances in
+    /// flight, regeneration and external gains in time order up to τ (events at τ's grid time included; at one grid
+    /// time the expiry first, then the Relentless Combination events, then the landings).
     fn advance(&mut self, to: f64) {
         let gt = grid(to);
         loop {
             let te = self.timer.filter(|x| grid(*x) <= gt);
             let tr = self.rc.first().map(|e| e.0).filter(|x| grid(*x) <= gt);
-            match (te, tr) {
-                (Some(x), r) if r.is_none_or(|r| grid(x) <= grid(r)) => {
+            let tf = self.fly.first().map(|f| f.at).filter(|x| grid(*x) <= gt);
+            let next = [te, tr, tf]
+                .iter()
+                .enumerate()
+                .filter_map(|(k, x)| x.map(|x| (grid(x), k)))
+                .min()
+                .map(|(_, k)| k);
+            match (next, te) {
+                (Some(0), Some(x)) => {
                     self.flow(x.max(self.now));
                     self.expire(x);
                 }
-                (_, Some(r)) => {
+                (Some(1), _) => {
                     let (when, amount) = self.rc.remove(0);
-                    self.flow(r.max(self.now));
+                    self.flow(when.max(self.now));
                     self.gain(when, amount);
+                }
+                (Some(2), _) => {
+                    let f = self.fly.remove(0);
+                    self.flow(f.at.max(self.now));
+                    self.land(f);
                 }
                 _ => break,
             }
@@ -535,15 +756,16 @@ impl<'a> Gen<'a> {
         self.flow(to);
     }
 
-    /// Queues the Relentless Combination events of an instance at `t` with π expected Slash procs (E-7.13b).
-    fn queue_rc(&mut self, t: f64, pi: f64) {
+    /// Queues the Relentless Combination events of an instance at `t` with π expected Slash procs (E-7.13b); returns
+    /// the expected points of its application event (0 without one).
+    fn queue_rc(&mut self, t: f64, pi: f64) -> f64 {
         let m = &self.m;
         if m.p_rc <= 0.0 || pi <= 0.0 || !self.duration_defined() {
-            return;
+            return 0.0;
         }
         let per = pi * m.p_rc * (1.0 + m.p_acc) * m.p_gain;
         if per <= 0.0 {
-            return;
+            return 0.0;
         }
         let sd = self.inp.slash_sd;
         let ticks = (DOT_BASE_TICKS * (1.0 + sd) + ARITH_EPS).floor().max(0.0) as u32;
@@ -557,6 +779,7 @@ impl<'a> Gen<'a> {
         for k in 0..ticks {
             self.push_rc(t + 1.0 + f64::from(k), per);
         }
+        per
     }
 
     /// A pending Relentless Combination event, in time order (events of one grid time in insertion order).
@@ -565,9 +788,113 @@ impl<'a> Gen<'a> {
         self.rc.insert(pos, (when, per));
     }
 
-    /// π_i of E-7.13b from the plan attack's static status terms and the strike's forced Slash procs.
-    fn slash_procs(&self, forced: &[f64; N_ST]) -> f64 {
-        self.inp.slash + forced[StatusType::SLA.index()]
+    /// π_i of E-7.13b for one instance (one pellet) of `attack`.
+    fn pi(&self, attack: AttackIdx, kind: MeleeKind, forced_sla: f64, m_b: f64) -> f64 {
+        match self.pi {
+            Some(p) => p.slash_procs(attack, kind, forced_sla, m_b).max(0.0),
+            None => self.inp.slash + forced_sla,
+        }
+    }
+
+    // ---- flight times (07 §8.4) ----
+
+    /// A projectile instance of attack `a` at the T-27 distance (06 E-6.22): d / (ShotSpeed·(1 + ΣPS)) for a
+    /// `Projectile` with a ShotSpeed, else 0 (hitscan, d = 0).
+    fn proj_flight(&self, a: AttackIdx) -> f64 {
+        let d = self.m.distance;
+        if d <= 0.0 {
+            return 0.0;
+        }
+        self.t
+            .attacks
+            .get(a.idx())
+            .filter(|x| x.shot == ShotType::Projectile)
+            .and_then(|x| x.projectile_speed)
+            .map(|v| v * self.m.proj_speed)
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .map_or(0.0, |v| d / v)
+    }
+
+    /// A wave at the T-27 distance: d / 30 m/s (E-7.43; the data ShotSpeed predates U38.5 and is not used).
+    fn wave_flight(&self) -> f64 {
+        let d = self.m.distance;
+        if d > 0.0 { d / WAVE_SPEED } else { 0.0 }
+    }
+
+    /// The flight time of a 9-C instance: waves by E-7.43, other attacks by 06 E-6.22.
+    fn row_flight(&self, a: AttackIdx, row: &MeleeTriggerRow) -> f64 {
+        if row.scaling == TriggerScaling::Wave {
+            self.wave_flight()
+        } else {
+            self.proj_flight(a)
+        }
+    }
+
+    /// A thrown glaive's flight to the target (E-7.36 "r_n + d/v at d > 0"): the throw attack's ShotSpeed with the
+    /// 06 E-6.22 factor 1 + ΣPS; 0 without a ShotSpeed (no flight data, OQ-711).
+    fn throw_flight(&self, a: AttackIdx) -> f64 {
+        let d = self.m.distance;
+        if d <= 0.0 {
+            return 0.0;
+        }
+        self.t
+            .attacks
+            .get(a.idx())
+            .and_then(|x| x.projectile_speed)
+            .map(|v| v * self.m.proj_speed)
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .map_or(0.0, |v| d / v)
+    }
+
+    /// A light-type instance lands at its hit time: c̄⁻, M and M_b of that time on its record, then its gain and its
+    /// Relentless Combination events (E-7.13, E-7.18).
+    fn land(&mut self, f: Fly) {
+        let (c, m, mb) = (self.c, self.mult(self.c), self.mb_default());
+        let Some(rec) = self.shots.get_mut(f.rec) else {
+            return;
+        };
+        rec.combo = c;
+        let attack = rec.attack;
+        let Some(h) = rec.melee.as_mut() else {
+            return;
+        };
+        h.m = m;
+        h.m_b = mb;
+        let kind = h.kind;
+        let pi = f.events * self.pi(attack, kind, f.forced_sla, mb);
+        let (g, extra) = self.apply_gain(f.at, f.g, f.events, pi);
+        if let Some(h) = self.shots[f.rec].melee.as_mut() {
+            h.gain = g;
+            h.gain_extra = extra;
+        }
+    }
+
+    /// The gain of light-type record `n` (base `g` per gain event over `events` events, `forced_sla` forced Slash
+    /// procs per pellet): at once, or at its hit time when it is in flight.
+    fn settle(&mut self, n: usize, g: f64, events: f64, forced_sla: f64) {
+        let at = self.shots[n].hit;
+        if grid(at) > grid(self.now) {
+            let f = Fly {
+                at,
+                rec: n,
+                g,
+                events,
+                forced_sla,
+            };
+            let pos = self.fly.partition_point(|x| grid(x.at) <= grid(at));
+            self.fly.insert(pos, f);
+            return;
+        }
+        let r = &self.shots[n];
+        let (attack, kind, mb) = r.melee.map_or((r.attack, MeleeKind::Light, 1.0), |h| {
+            (r.attack, h.kind, h.m_b)
+        });
+        let pi = events * self.pi(attack, kind, forced_sla, mb);
+        let (g, extra) = self.apply_gain(at, g, events, pi);
+        if let Some(h) = self.shots[n].melee.as_mut() {
+            h.gain = g;
+            h.gain_extra = extra;
+        }
     }
 
     // ---- Tennokai (E-7.17) ----
@@ -585,10 +912,12 @@ impl<'a> Gen<'a> {
         }
     }
 
-    /// Whether a heavy executed at `exec` uses the open window (τ_ex ≤ t_event + T_tk on the grid).
+    /// Whether a heavy executed at `exec` uses the open window (t_event ≤ τ_ex ≤ t_event + T_tk on the grid; a
+    /// window opens at its qualifying event).
     fn in_window(&self, exec: f64) -> bool {
-        self.tk_window
-            .is_some_and(|te| grid(exec) <= grid(te + self.m.tennokai_window))
+        self.tk_window.is_some_and(|te| {
+            grid(te) <= grid(exec) && grid(exec) <= grid(te + self.m.tennokai_window)
+        })
     }
 
     // ---- E-7.37 keys ----
@@ -606,6 +935,11 @@ impl<'a> Gen<'a> {
             .iter()
             .map(|(w, a)| (grid(*w) - grid(tau), key_count(*a)))
             .collect();
+        let fly = self
+            .fly
+            .iter()
+            .map(|f| (grid(f.at) - grid(tau), key_count(f.g * f.events)))
+            .collect();
         let k = StateKey {
             c: key_count(self.c),
             h: self.h,
@@ -614,6 +948,7 @@ impl<'a> Gen<'a> {
             deficit,
             timer,
             rc,
+            fly,
         };
         if let Some(first) = rec.seen.get(&k) {
             rec.period = Some((*first, tau));
@@ -630,6 +965,7 @@ impl<'a> Gen<'a> {
         grid(t) > self.horizon
     }
 
+    /// Writes a record fired at `t` (hit = fire; the caller adds a flight time); returns its index.
     #[allow(clippy::too_many_arguments)]
     fn emit(
         &mut self,
@@ -640,7 +976,7 @@ impl<'a> Gen<'a> {
         strike_mult: f64,
         weight: f64,
         hit: MeleeHit,
-    ) {
+    ) -> usize {
         let a = attack.idx();
         if self.counters.len() <= a {
             self.counters.resize(a + 1, 0);
@@ -671,8 +1007,10 @@ impl<'a> Gen<'a> {
             weight,
             melee: Some(hit),
         });
+        self.shots.len() - 1
     }
 
+    /// A default hit record at the current count: M(c̄⁻) and M_b of the default row, no damage multiplier.
     fn hit(&self, kind: MeleeKind) -> MeleeHit {
         MeleeHit {
             kind,
@@ -682,7 +1020,8 @@ impl<'a> Gen<'a> {
             forced: [0.0; N_ST],
             r_in: 1.0,
             heavy: 0,
-            m: 1.0,
+            m: self.mult(self.c),
+            m_dmg: 1.0,
             m_b: self.mb_default(),
             gain: 0.0,
             gain_extra: 0.0,
@@ -696,9 +1035,9 @@ impl<'a> Gen<'a> {
         u8::try_from(self.inputs_since_heavy.min(10)).unwrap_or(10)
     }
 
-    /// Applies the expected gain of an instance with base points `g` per gain event over `events` events (pellets),
-    /// sets its `gain` and `gain_extra`, and queues its Relentless Combination events.
-    fn apply_gain(&mut self, t: f64, g: f64, events: f64, forced: [f64; N_ST]) -> (f64, f64) {
+    /// Applies the expected gain of an instance with base points `g` per gain event over `events` events (pellets)
+    /// and queues its Relentless Combination events with π = `pi` (all pellets); returns its `gain` and `gain_extra`.
+    fn apply_gain(&mut self, t: f64, g: f64, events: f64, pi: f64) -> (f64, f64) {
         let (p_acc, p_gain) = (self.m.p_acc, self.m.p_gain);
         let e = if self.duration_defined() {
             events * expected_gain(g, p_acc, p_gain)
@@ -706,11 +1045,8 @@ impl<'a> Gen<'a> {
             0.0
         };
         self.gain(t, e);
-        let pi = self.slash_procs(&forced);
-        let before = self.c;
-        self.queue_rc(t, pi);
-        let rc_now = self.c - before;
-        (g, e + rc_now - g * events)
+        let app = self.queue_rc(t, pi);
+        (g, e + app - g * events)
     }
 
     /// The 9-C rows of the weapon matching a trigger.
@@ -719,13 +1055,6 @@ impl<'a> Gen<'a> {
         t.data
             .map(|d| d.triggers.iter().filter(|r| pred(&r.trigger)).collect())
             .unwrap_or_default()
-    }
-
-    fn row_count(row: &MeleeTriggerRow) -> u32 {
-        match row.count {
-            TriggerCount::Fixed(n) => u32::from(n),
-            TriggerCount::Hits | TriggerCount::Multishot => 1,
-        }
     }
 
     fn is_gunblade_row(&self, row: &MeleeTriggerRow) -> bool {
@@ -755,8 +1084,8 @@ impl<'a> Gen<'a> {
         }
     }
 
-    /// Emits the instances of a light-phase strike (07 §7.1, §8.4); returns its Tennokai qualifying events.
-    #[allow(clippy::too_many_arguments)]
+    /// Emits the instances of a light-phase strike (07 §7.1, §8.4); returns the times of its Tennokai qualifying
+    /// events (E-7.17: at the hit time of the instance that strikes the target).
     fn emit_strike(
         &mut self,
         combo: &'a Combo,
@@ -764,7 +1093,7 @@ impl<'a> Gen<'a> {
         t: f64,
         input_t: f64,
         input_start: bool,
-    ) -> u32 {
+    ) -> SmallVec<[f64; 4]> {
         let s = &combo.strikes[e];
         let kind = light_kind(combo.kind);
         let start = if input_start {
@@ -778,10 +1107,11 @@ impl<'a> Gen<'a> {
         } else {
             self.atk.light
         };
+        let mut events = SmallVec::new();
         let Some(light_attack) = light_attack else {
-            return 0;
+            return events;
         };
-        let mut events = 0;
+        let sla = StatusType::SLA.index();
         let base_hit = |g: &Self| {
             let mut h = g.hit(kind);
             h.input = s.input;
@@ -794,22 +1124,15 @@ impl<'a> Gen<'a> {
                 // A slam part: no single-target damage, gain or procs; it keeps its strike slot (07 §7.1, OQ-710).
                 let mut h = base_hit(self);
                 h.kind = MeleeKind::SlamPart;
-                self.emit(light_attack, input_t, t, start, s.mult, 0.0, h);
-                let n = self.shots.len() - 1;
+                let n = self.emit(light_attack, input_t, t, start, s.mult, 0.0, h);
                 self.shots[n].flags = ShotFlags(self.shots[n].flags.0 & !ShotFlags::MELEE_HIT.0);
             }
             StrikeType::Ranged => {
-                let combo_kind = combo.kind;
-                let rows = self.rows(|tr| match tr {
-                    MeleeTriggerSource::ComboRanged { combo, input } => {
-                        *combo == combo_kind && input.is_none_or(|u| u == s.input)
-                    }
-                    MeleeTriggerSource::Slide => combo_kind == ComboType::Slide,
-                    MeleeTriggerSource::Heavy { .. } => false,
-                });
+                let triggers: &'a [MeleeTriggerRow] =
+                    self.t.data.map_or(&[], |d| d.triggers.as_slice());
                 let mut first = true;
                 let mut gained = false;
-                for row in rows {
+                for row in strike_rows(triggers, combo.kind, s) {
                     let Some(a) = row.attack_idx else {
                         continue;
                     };
@@ -819,7 +1142,8 @@ impl<'a> Gen<'a> {
                         TriggerScaling::AsData => 1.0,
                         TriggerScaling::Scaled | TriggerScaling::Wave => s.mult,
                     };
-                    for _ in 0..Self::row_count(row) {
+                    let flight = self.row_flight(a, row);
+                    for _ in 0..row_count(row) {
                         let mut h = base_hit(self);
                         h.kind = MeleeKind::Ranged;
                         h.r_in = self.spawn_r_in(a, row, r_in);
@@ -830,9 +1154,9 @@ impl<'a> Gen<'a> {
                         h.gunblade_pellets = gunblade;
                         let flags = if first { start } else { ShotFlags::default() }
                             .union(ShotFlags::STEALTH_OK);
-                        let forced = h.forced;
-                        self.emit(a, input_t, t, flags, sm, 1.0, h);
-                        let n = self.shots.len() - 1;
+                        let forced_sla = h.forced[sla];
+                        let n = self.emit(a, input_t, t, flags, sm, 1.0, h);
+                        self.shots[n].hit = t + flight;
                         // E-7.13: 1 per pellet for a gunblade shot; the entry's stance gain once per strike else.
                         let (g, events_n) = if gunblade {
                             (1.0, self.data_multishot(a))
@@ -842,17 +1166,13 @@ impl<'a> Gen<'a> {
                             (0.0, 1.0)
                         };
                         gained = true;
-                        let (g, extra) = self.apply_gain(t, g, events_n, forced);
-                        if let Some(mh) = self.shots[n].melee.as_mut() {
-                            mh.gain = g;
-                            mh.gain_extra = extra;
-                        }
+                        self.settle(n, g, events_n, forced_sla);
                         // E-7.17: every gunblade shot and every wave counts; other projectiles count with the input.
                         if gunblade || wave {
-                            events += 1;
+                            events.push(t + flight);
                         } else if !self.input_counted {
                             self.input_counted = true;
-                            events += 1;
+                            events.push(t + flight);
                         }
                         first = false;
                     }
@@ -868,21 +1188,17 @@ impl<'a> Gen<'a> {
                 if kind == MeleeKind::Slide {
                     flags = flags.union(ShotFlags::SLIDE);
                 }
-                let forced = h.forced;
-                self.emit(light_attack, input_t, t, flags, s.mult, 1.0, h);
-                let n = self.shots.len() - 1;
-                let (g, extra) = self.apply_gain(t, strike_gain(s.mult), 1.0, forced);
-                if let Some(mh) = self.shots[n].melee.as_mut() {
-                    mh.gain = g;
-                    mh.gain_extra = extra;
-                }
+                let forced_sla = h.forced[sla];
+                let n = self.emit(light_attack, input_t, t, flags, s.mult, 1.0, h);
+                self.settle(n, strike_gain(s.mult), 1.0, forced_sla);
                 if !self.input_counted {
                     self.input_counted = true;
-                    events += 1;
+                    events.push(t);
                 }
                 // Slide-trigger waves on direct slide strikes (E-7.43: one wave per slide strike, its Dmg).
                 if kind == MeleeKind::Slide {
                     let rows = self.rows(|tr| matches!(tr, MeleeTriggerSource::Slide));
+                    let flight = self.wave_flight();
                     for row in rows
                         .into_iter()
                         .filter(|r| r.scaling == TriggerScaling::Wave)
@@ -890,20 +1206,15 @@ impl<'a> Gen<'a> {
                         let Some(a) = row.attack_idx else {
                             continue;
                         };
-                        for _ in 0..Self::row_count(row) {
+                        for _ in 0..row_count(row) {
                             let mut h = base_hit(self);
                             h.kind = MeleeKind::Ranged;
                             h.r_in = self.spawn_r_in(a, row, r_in);
                             h.s_phys = s_phys_of(&s.phys);
-                            self.emit(a, input_t, t, ShotFlags::STEALTH_OK, s.mult, 1.0, h);
-                            let n = self.shots.len() - 1;
-                            let (g, extra) =
-                                self.apply_gain(t, strike_gain(s.mult), 1.0, [0.0; N_ST]);
-                            if let Some(mh) = self.shots[n].melee.as_mut() {
-                                mh.gain = g;
-                                mh.gain_extra = extra;
-                            }
-                            events += 1;
+                            let n = self.emit(a, input_t, t, ShotFlags::STEALTH_OK, s.mult, 1.0, h);
+                            self.shots[n].hit = t + flight;
+                            self.settle(n, strike_gain(s.mult), 1.0, 0.0);
+                            events.push(t + flight);
                         }
                     }
                 }
@@ -933,7 +1244,8 @@ impl<'a> Gen<'a> {
         let mut phase_events: u32 = 0;
         let mut stop_input: Option<u8> = None;
         let mut input_t = t0;
-        let record_loops = !matches!(self.plan.kind, PlanKind::BuildSpend | PlanKind::Tennokai);
+        // E-7.37: the state key at every loop start of a run without heavies.
+        let record_loops = stop == Stop::Never;
         loop {
             if self.past_horizon(tau) {
                 return None;
@@ -950,12 +1262,23 @@ impl<'a> Gen<'a> {
                 self.input_counted = false;
                 input_t = tau;
             }
-            let ev = self.emit_strike(combo, e, tau, input_t, input_start);
-            for _ in 0..ev {
-                self.tk_event(tau);
+            let evs = self.emit_strike(combo, e, tau, input_t, input_start);
+            for te in evs {
                 phase_events += 1;
-                if matches!(stop, Stop::Tennokai(nt) if phase_events == nt) {
-                    stop_input = Some(s.input);
+                match stop {
+                    Stop::Tennokai(nt) => {
+                        if phase_events == nt {
+                            stop_input = Some(s.input);
+                            // E-7.30 `tennokai`: t_event is the time of the phase's own n_tk-th qualifying event
+                            // (later events of the phase do not move it); the window opens there when a Tennokai
+                            // mod is equipped (E-7.17).
+                            if self.m.tennokai_every > 0 {
+                                self.tk_window = Some(te);
+                                self.tk_count = 0;
+                            }
+                        }
+                    }
+                    _ => self.tk_event(te),
                 }
             }
             let next = tau + dk / (self.m.attack_speed * n as f64);
@@ -970,10 +1293,15 @@ impl<'a> Gen<'a> {
         }
     }
 
-    /// E-7.30 HEAVY STEP at input time `tau_in`; returns τ_next, `None` at the end of the run.
+    /// E-7.30 HEAVY STEP at input time `tau_in`; returns τ_next, `None` at the end of the run (also when the tables
+    /// give no swing time T_sw, E-7.5: the event bound reports that as missing data, and no heavy is timed with it).
     fn heavy(&mut self, tau_in: f64) -> Option<f64> {
         let t: &'a MeleeTables<'a> = self.t;
         let hd = t.heavy?;
+        let swing = self.m.swing / self.m.attack_speed;
+        if !swing.is_finite() {
+            return None;
+        }
         let tk = self.in_window(tau_in + self.m.wind_up_tk);
         let wu = if tk {
             self.m.wind_up_tk
@@ -985,11 +1313,13 @@ impl<'a> Gen<'a> {
             return None;
         }
         self.advance(tau_in);
-        // The timer does not run during the wind-up (E-7.14).
+        // The timer does not run during the wind-up (E-7.14), also for a gain inside it.
         if let Some(x) = self.timer {
             self.timer = Some(x + wu);
         }
+        self.freeze = Some(tau_ex);
         self.advance(tau_ex);
+        self.freeze = None;
         if self.key(tau_ex) {
             return None;
         }
@@ -1003,7 +1333,6 @@ impl<'a> Gen<'a> {
         } else {
             &hd.hits[usize::from(h - 1)]
         };
-        let swing = self.m.swing / self.m.attack_speed;
         let n_h = list.len().max(1) as f64;
         let r_in = t.co_ratio(ComboType::Heavy, h - 1);
         let tk_flag = if tk {
@@ -1015,10 +1344,12 @@ impl<'a> Gen<'a> {
             MeleeTriggerSource::Heavy { h: hh } => hh.is_none_or(|x| x == h),
             _ => false,
         });
+        // Every instance of the heavy: M(c̄⁻) = M_h and M_b at the execution's c⁻ (E-7.16, E-7.18).
         let base = |g: &Self, kind: MeleeKind| {
             let mut x = g.hit(kind);
             x.input = h - 1;
             x.heavy = h;
+            x.m = m_h;
             x.m_b = m_b;
             x.n_anim = n_anim;
             x.r_in = r_in;
@@ -1033,7 +1364,9 @@ impl<'a> Gen<'a> {
                     .any(|s| s.spawns.is_some() && s.spawns == r.attack_idx)
             })
             .collect();
-        let mut rc_after: Vec<(f64, f64)> = Vec::new();
+        // (hit time, π, record) of every instance: its Relentless Combination events follow the spend.
+        let mut rc_after: Vec<(f64, f64, usize)> = Vec::new();
+        let sla = StatusType::SLA.index();
         for (j, hs) in list.iter().enumerate() {
             let tj = tau_ex + j as f64 * swing / n_h;
             let start = if j == 0 {
@@ -1044,44 +1377,50 @@ impl<'a> Gen<'a> {
             if let Some(a) = hs.spawns {
                 // A Ranged heavy entry: its 9-C attack instead of a strike (E-7.40 rule 1, 07 §9.7).
                 let row = heavy_rows.iter().copied().find(|r| r.attack_idx == Some(a));
-                self.emit_heavy_spawn(
+                let spawn = Spawn {
                     a,
                     row,
-                    hs.mult,
-                    &hs.procs,
+                    mult: hs.mult,
+                    procs: &hs.procs,
                     tau_in,
-                    tj,
-                    start.union(tk_flag),
-                    &base,
-                );
+                    t: tj,
+                    flags: start.union(tk_flag),
+                    m_h,
+                };
+                self.emit_heavy_spawn(spawn, &base, &mut rc_after);
             } else {
                 let mut x = base(self, MeleeKind::Heavy);
                 x.strike = u8::try_from(j).unwrap_or(u8::MAX);
                 x.forced = forced_of(&hs.procs);
-                x.m = m_h;
+                x.m_dmg = m_h;
                 let flags = start
                     .union(tk_flag)
                     .union(ShotFlags::HEAVY)
                     .union(ShotFlags::STEALTH_OK)
                     .union(ShotFlags::MELEE_CONTACT);
-                self.emit(hd.attack, tau_in, tj, flags, hs.mult, 1.0, x);
+                let n = self.emit(hd.attack, tau_in, tj, flags, hs.mult, 1.0, x);
                 // The strike's Slash procs apply after the execution's spend (E-7.16 at τ_ex, then the hit).
-                rc_after.push((tj, self.slash_procs(&x.forced)));
+                rc_after.push((
+                    tj,
+                    self.pi(hd.attack, MeleeKind::Heavy, x.forced[sla], m_b),
+                    n,
+                ));
             }
             if j == 0 {
                 // Heavy-trigger rows no strike spawns (exalted heavy waves): after the first strike (07 §8.4).
                 for row in std::mem::take(&mut unspawned) {
                     if let Some(a) = row.attack_idx {
-                        self.emit_heavy_spawn(
+                        let spawn = Spawn {
                             a,
-                            Some(row),
-                            hs.mult,
-                            &[],
+                            row: Some(row),
+                            mult: hs.mult,
+                            procs: &[],
                             tau_in,
-                            tj,
-                            tk_flag,
-                            &base,
-                        );
+                            t: tj,
+                            flags: tk_flag,
+                            m_h,
+                        };
+                        self.emit_heavy_spawn(spawn, &base, &mut rc_after);
                     }
                 }
             }
@@ -1093,8 +1432,11 @@ impl<'a> Gen<'a> {
             self.m.heavy_eff * c_minus
         };
         self.spend(tau_ex, c_plus);
-        for (tj, pi) in rc_after {
-            self.queue_rc(tj, pi);
+        for (tj, pi, n) in rc_after {
+            let app = self.queue_rc(tj, pi);
+            if let Some(x) = self.shots[n].melee.as_mut() {
+                x.gain_extra += app;
+            }
         }
         self.track.heavies.push(super::HeavyRec {
             input: tau_in,
@@ -1124,34 +1466,42 @@ impl<'a> Gen<'a> {
     }
 
     /// A 9-C or wave instance spawned by a heavy (07 §9.7: `heavy_combo` × M_h, `heavy_bonus` the `heavy` flag;
-    /// default `heavy_combo` yes, `heavy_bonus` no).
-    #[allow(clippy::too_many_arguments)]
+    /// default `heavy_combo` yes, `heavy_bonus` no). Its flight time per E-7.43 or 06 E-6.22; its Relentless
+    /// Combination events (π per pellet times the pellets of a gunblade shot) go to `rc` for after the spend.
     fn emit_heavy_spawn(
         &mut self,
-        a: AttackIdx,
-        row: Option<&MeleeTriggerRow>,
-        mult: f64,
-        procs: &[StatusType],
-        tau_in: f64,
-        t: f64,
-        flags: ShotFlags,
+        sp: Spawn<'_>,
         base: &dyn Fn(&Self, MeleeKind) -> MeleeHit,
+        rc: &mut Vec<(f64, f64, usize)>,
     ) {
-        let (count, scaling, heavy_combo, heavy_bonus) = match row {
-            Some(r) => (Self::row_count(r), r.scaling, r.heavy_combo, r.heavy_bonus),
+        let (count, scaling, heavy_combo, heavy_bonus) = match sp.row {
+            Some(r) => (row_count(r), r.scaling, r.heavy_combo, r.heavy_bonus),
             None => (1, TriggerScaling::AsData, true, false),
         };
-        let gunblade = row.is_some_and(|r| self.is_gunblade_row(r));
-        let m_h = self.mult(self.c);
+        let gunblade = sp.row.is_some_and(|r| self.is_gunblade_row(r));
+        let flight = match sp.row {
+            Some(r) => self.row_flight(sp.a, r),
+            None => self.proj_flight(sp.a),
+        };
+        let pellets = if gunblade {
+            self.data_multishot(sp.a)
+        } else {
+            1.0
+        };
+        let sla = StatusType::SLA.index();
         for i in 0..count {
             let mut x = base(self, MeleeKind::Ranged);
-            x.forced = forced_of(procs);
-            x.m = if heavy_combo { m_h } else { 1.0 };
-            x.gunblade_pellets = gunblade;
-            if let Some(r) = row {
-                x.r_in = self.spawn_r_in(a, r, x.r_in);
+            // 07 §7.7: the heavy entry's procs ride on a scaled shot or a wave; an `as_data` row is a data attack,
+            // whose ForcedProcs are in its `StatusResolved.forced` (CONTRACTS.md T08b record semantics).
+            if scaling != TriggerScaling::AsData {
+                x.forced = forced_of(sp.procs);
             }
-            let mut f = flags.union(ShotFlags::STEALTH_OK);
+            x.m_dmg = if heavy_combo { sp.m_h } else { 1.0 };
+            x.gunblade_pellets = gunblade;
+            if let Some(r) = sp.row {
+                x.r_in = self.spawn_r_in(sp.a, r, x.r_in);
+            }
+            let mut f = sp.flags.union(ShotFlags::STEALTH_OK);
             if i > 0 {
                 f = ShotFlags(f.0 & !ShotFlags::INPUT_START.0);
             }
@@ -1160,9 +1510,12 @@ impl<'a> Gen<'a> {
             }
             let sm = match scaling {
                 TriggerScaling::AsData => 1.0,
-                TriggerScaling::Scaled | TriggerScaling::Wave => mult,
+                TriggerScaling::Scaled | TriggerScaling::Wave => sp.mult,
             };
-            self.emit(a, tau_in, t, f, sm, 1.0, x);
+            let n = self.emit(sp.a, sp.tau_in, sp.t, f, sm, 1.0, x);
+            self.shots[n].hit = sp.t + flight;
+            let pi = pellets * self.pi(sp.a, MeleeKind::Ranged, x.forced[sla], x.m_b);
+            rc.push((sp.t + flight, pi, n));
         }
     }
 
@@ -1181,23 +1534,13 @@ impl<'a> Gen<'a> {
         }
     }
 
-    /// `cycle_loop` from `t0`: one 100 % strike every T_cyc = 1/AS on the attack's data fire rate (07 §8.1).
+    /// `cycle_loop` from `t0`: one 100 % strike every T_cyc = 1/AS on the attack's data fire rate (07 §8.1). Not a
+    /// true-melee contact: 07 §7.5 lists `cycle` instances only under `stealth_ok`.
     fn cycle_loop(&mut self, t0: f64) {
         let Some(a) = self.atk.light else {
             return;
         };
-        let fr = self
-            .t
-            .attacks
-            .get(a.idx())
-            .map(|x| x.fire.rate)
-            .filter(|r| r.is_finite() && *r > 0.0)
-            .or(self.t.data.map(|d| d.fr_base))
-            .unwrap_or(1.0);
-        let t_cyc = self
-            .plan
-            .t_cyc
-            .unwrap_or_else(|| 1.0 / attack_speed(fr, self.m.as_bonus));
+        let t_cyc = cycle_t_cyc(a, &self.m, self.plan, self.t);
         if grid(t_cyc) <= 0 {
             return;
         }
@@ -1211,38 +1554,24 @@ impl<'a> Gen<'a> {
                 return;
             }
             self.inputs_since_heavy += 1;
-            let mut x = self.hit(MeleeKind::Cycle);
-            x.gain = 1.0;
-            let flags = ShotFlags::INPUT_START
-                .union(ShotFlags::STEALTH_OK)
-                .union(ShotFlags::MELEE_CONTACT);
-            self.emit(a, tau, tau, flags, 1.0, 1.0, x);
-            let n = self.shots.len() - 1;
-            let (g, extra) = self.apply_gain(tau, strike_gain(1.0), 1.0, [0.0; N_ST]);
-            if let Some(mh) = self.shots[n].melee.as_mut() {
-                mh.gain = g;
-                mh.gain_extra = extra;
-            }
+            let x = self.hit(MeleeKind::Cycle);
+            let flags = ShotFlags::INPUT_START.union(ShotFlags::STEALTH_OK);
+            let n = self.emit(a, tau, tau, flags, 1.0, 1.0, x);
+            self.settle(n, strike_gain(1.0), 1.0, 0.0);
             self.tk_event(tau);
             tau += t_cyc;
         }
     }
 
     /// `data_attack_loop`: one instance of the plan's attack every T_cyc (user, else 1 / data FireRate); no gain,
-    /// no M, no spending, no Tennokai or Animosity (07 §8.1).
+    /// no M, no spending, no Tennokai or Animosity (07 §8.1); a projectile's flight time per 06 E-6.22.
     fn data_loop(&mut self) {
         let a = self.inp.attack;
-        let fr = self
-            .t
-            .attacks
-            .get(a.idx())
-            .map(|x| x.fire.rate)
-            .filter(|r| r.is_finite() && *r > 0.0)
-            .unwrap_or(1.0);
-        let t_cyc = self.plan.t_cyc.unwrap_or(1.0 / fr);
+        let t_cyc = data_t_cyc(a, self.plan, self.t);
         if grid(t_cyc) <= 0 {
             return;
         }
+        let flight = self.proj_flight(a);
         let mut tau = 0.0;
         loop {
             if self.past_horizon(tau) {
@@ -1253,7 +1582,8 @@ impl<'a> Gen<'a> {
                 return;
             }
             let x = self.hit(MeleeKind::Data);
-            self.emit(a, tau, tau, ShotFlags::STEALTH_OK, 1.0, 1.0, x);
+            let n = self.emit(a, tau, tau, ShotFlags::STEALTH_OK, 1.0, 1.0, x);
+            self.shots[n].hit = tau + flight;
             tau += t_cyc;
         }
     }
@@ -1279,19 +1609,15 @@ impl<'a> Gen<'a> {
                 .union(ShotFlags::RADIAL)
                 .union(ShotFlags::STEALTH_OK)
                 .union(ShotFlags::MELEE_CONTACT);
-            self.emit(a, tau, tau, flags, 1.0, 1.0, x);
-            let n = self.shots.len() - 1;
-            let (g, extra) = self.apply_gain(tau, 1.0, 1.0, [0.0; N_ST]);
-            if let Some(mh) = self.shots[n].melee.as_mut() {
-                mh.gain = g;
-                mh.gain_extra = extra;
-            }
+            let n = self.emit(a, tau, tau, flags, 1.0, 1.0, x);
+            self.settle(n, 1.0, 1.0, 0.0);
             tau += self.plan.t_slam;
         }
     }
 
     /// `heavy_slam_loop`: heavy slams at τ_0 = 0, τ_{k+1} = max(τ_k + T_slam, τ_k + max(0, IC − c̄⁺_k)/ρ_IC), each
-    /// spending per E-7.16 with no wind-up (07 E-7.30, E-7.32).
+    /// spending per E-7.16 with no wind-up (07 E-7.30, E-7.32); its Slash procs' Relentless Combination events follow
+    /// the spend (E-7.13b).
     fn heavy_slam_loop(&mut self) {
         let Some(a) = self.atk.heavy_slam.filter(|_| grid(self.plan.t_slam) > 0) else {
             return;
@@ -1308,9 +1634,11 @@ impl<'a> Gen<'a> {
             let tk = self.in_window(tau);
             let c_minus = self.c;
             let m_h = self.mult(c_minus);
+            let m_b = self.mult_bonus(c_minus);
             let mut x = self.hit(MeleeKind::HeavySlam);
             x.m = m_h;
-            x.m_b = self.mult_bonus(c_minus);
+            x.m_dmg = m_h;
+            x.m_b = m_b;
             let mut flags = ShotFlags::INPUT_START
                 .union(ShotFlags::SLAM)
                 .union(ShotFlags::RADIAL)
@@ -1320,13 +1648,17 @@ impl<'a> Gen<'a> {
             if tk {
                 flags = flags.union(ShotFlags::TENNOKAI);
             }
-            self.emit(a, tau, tau, flags, 1.0, 1.0, x);
+            let n = self.emit(a, tau, tau, flags, 1.0, 1.0, x);
             let c_plus = if tk {
                 c_minus
             } else {
                 self.m.heavy_eff_slam * c_minus
             };
             self.spend(tau, c_plus);
+            let app = self.queue_rc(tau, self.pi(a, MeleeKind::HeavySlam, 0.0, m_b));
+            if let Some(x) = self.shots[n].melee.as_mut() {
+                x.gain_extra = app;
+            }
             self.track.heavies.push(super::HeavyRec {
                 input: tau,
                 exec: tau,
@@ -1345,7 +1677,8 @@ impl<'a> Gen<'a> {
         }
     }
 
-    /// `glaive_cycle` (07 E-7.36, E-7.6): charge, release and throw hit, Volatile explosion, heavy detonation.
+    /// `glaive_cycle` (07 E-7.36, E-7.6): charge, release, throw hit at r_n + d/v, Volatile explosion, heavy
+    /// detonation at the throw's hit time.
     fn glaive_cycle(&mut self) {
         let charged = self.plan.throw == ThrowKind::Charged;
         let (throw, det, bounce) = if charged {
@@ -1369,6 +1702,7 @@ impl<'a> Gen<'a> {
         let rate = data
             .map(|a| a.fire.rate)
             .filter(|r| r.is_finite() && *r > 0.0);
+        let flight = self.throw_flight(throw);
         let mut tau = 0.0;
         let mut n: u32 = 0;
         loop {
@@ -1390,46 +1724,54 @@ impl<'a> Gen<'a> {
                 if let Some(x) = self.timer {
                     self.timer = Some(x + ct);
                 }
+                self.freeze = Some(release);
             }
             self.advance(release);
+            self.freeze = None;
             if charged && self.duration_defined() && self.m.combo_dur.is_finite() {
                 // The release refreshes the timer like a heavy execution (no spending).
                 self.timer = Some(release + self.m.combo_dur);
             }
+            // The glaive flies to the target: the Tennokai window timer is paused meanwhile (E-7.17).
+            let hit_t = release + flight;
+            if flight > 0.0
+                && let Some(te) = self.tk_window
+                && grid(te + self.m.tennokai_window) >= grid(release)
+            {
+                self.tk_window = Some(te + flight);
+            }
+            self.advance(hit_t);
             n += 1;
-            // Throw hit: gain 1, n_thr, anim_read (07 §9.4).
+            // Throw hit: gain 1, n_thr, anim_read (07 §9.4); c̄⁻ at its hit time.
             let mut x = self.hit(MeleeKind::Thrown);
             x.n_thr = u8::try_from(n).unwrap_or(u8::MAX);
             let flags = ShotFlags::INPUT_START
                 .union(ShotFlags::STEALTH_OK)
                 .union(ShotFlags::ANIM_READ);
-            self.emit(throw, tau, release, flags, 1.0, 1.0, x);
-            let i = self.shots.len() - 1;
-            let (g, extra) = self.apply_gain(release, 1.0, 1.0, [0.0; N_ST]);
-            if let Some(mh) = self.shots[i].melee.as_mut() {
-                mh.gain = g;
-                mh.gain_extra = extra;
-            }
-            self.tk_event(release);
-            // Volatile explosion after the throw's gain, weight p_vol, no M, no spending (E-7.36).
+            let i = self.emit(throw, tau, release, flags, 1.0, 1.0, x);
+            self.shots[i].hit = hit_t;
+            self.settle(i, 1.0, 1.0, 0.0);
+            self.tk_event(hit_t);
+            // Volatile explosion at the hit time, after the throw's gain, weight p_vol, no M, no spending (E-7.36).
             if let Some(b) = bounce.filter(|_| self.m.p_vol > 0.0) {
                 let x = self.hit(MeleeKind::Explosion);
                 let flags = ShotFlags::RADIAL
                     .union(ShotFlags::STEALTH_OK)
                     .union(ShotFlags::ANIM_READ);
-                self.emit(b, tau, release, flags, 1.0, self.m.p_vol, x);
+                self.emit(b, tau, hit_t, flags, 1.0, self.m.p_vol, x);
             }
             // Heavy detonation: M_h with c⁻ including the throw's gain, then spend (E-7.16; none in a window).
             let mut c_plus = self.c;
             if let Some(d) = det {
-                if self.key(release) {
+                if self.key(hit_t) {
                     return;
                 }
-                let tk = self.in_window(release);
+                let tk = self.in_window(hit_t);
                 let c_minus = self.c;
                 let m_h = self.mult(c_minus);
                 let mut x = self.hit(MeleeKind::Explosion);
                 x.m = m_h;
+                x.m_dmg = m_h;
                 x.m_b = self.mult_bonus(c_minus);
                 let mut flags = ShotFlags::RADIAL
                     .union(ShotFlags::HEAVY)
@@ -1437,16 +1779,16 @@ impl<'a> Gen<'a> {
                 if tk {
                     flags = flags.union(ShotFlags::TENNOKAI);
                 }
-                self.emit(d, tau, release, flags, 1.0, 1.0, x);
+                self.emit(d, tau, hit_t, flags, 1.0, 1.0, x);
                 c_plus = if tk {
                     c_minus
                 } else {
                     self.m.heavy_eff * c_minus
                 };
-                self.spend(release, c_plus);
+                self.spend(hit_t, c_plus);
                 self.track.heavies.push(super::HeavyRec {
                     input: tau,
-                    exec: release,
+                    exec: hit_t,
                     h: 0,
                     tennokai: tk,
                     combo_before: c_minus,
@@ -1463,6 +1805,9 @@ impl<'a> Gen<'a> {
             } else {
                 tau + rate.map_or(f64::INFINITY, |r| 1.0 / r)
             };
+            // At d > 0 the next throw starts no earlier than this throw's detonation (the generator walks one
+            // throw at a time; Decision, UNVERIFIED, OQ-711). At d = 0 hit_t = release ≤ next.
+            let next = grid_max(next, hit_t);
             // A zero cycle never ends (the event bound rejects it); stop rather than loop.
             if !next.is_finite() || grid(next) <= grid(tau) {
                 return;
@@ -1493,23 +1838,24 @@ impl<'a> Gen<'a> {
                 }
             }
             PlanKind::BuildSpend | PlanKind::Tennokai => {
+                if self.t.heavy.is_none() {
+                    // No heavy (07 E-7.40): `build_spend` and `tennokai` keep one uninterrupted light loop (07 §8.1),
+                    // which also records the E-7.37 keys at its loop starts.
+                    self.light_phase(0.0, Stop::Never);
+                    return;
+                }
                 let stop = if self.plan.kind == PlanKind::BuildSpend {
                     Stop::AtMult(self.plan.k)
                 } else {
                     let n = if self.m.tennokai_every > 0 {
                         self.m.tennokai_every
                     } else {
-                        (1.0 / TENNOKAI_CHANCE - ARITH_EPS).ceil() as u32
+                        tennokai_spacing(TENNOKAI_CHANCE)
                     };
                     Stop::Tennokai(n)
                 };
                 let mut t0 = 0.0;
                 while let Some(slot) = self.light_phase(t0, stop) {
-                    if self.t.heavy.is_none() {
-                        // No heavy (07 E-7.40): the light loop continues.
-                        t0 = slot;
-                        continue;
-                    }
                     match self.heavy(slot) {
                         Some(next) => t0 = next,
                         None => break,
@@ -1519,8 +1865,13 @@ impl<'a> Gen<'a> {
         }
     }
 
-    /// The schedule of the run.
+    /// The schedule of the run. Instances still in flight at the end take their state at their hit times. The
+    /// T08a/T08b merge adds `segments` here from T08a's `segment::segments` (a `todo!` on this branch; CONTRACTS.md
+    /// T08b, test `melee_segments_cover_the_shots`).
     fn finish(mut self) -> (Schedule, Option<KeyRecorder>) {
+        if let Some(last) = self.fly.last().map(|f| f.at) {
+            self.advance(last);
+        }
         self.shots.sort_by(|a, b| a.fire.total_cmp(&b.fire));
         self.track.combo.sort_by(|a, b| a.t.total_cmp(&b.t));
         let cycle = self.cycle_stats();
@@ -1536,31 +1887,51 @@ impl<'a> Gen<'a> {
         )
     }
 
-    /// The nominal cycle of the plan (07 E-7.37): T_loop and hits per second of one loop or action.
+    /// The nominal steady cycle of the plan from the generator's own timing rules (07 E-7.37): light-type plans one
+    /// loop of the light combo (`build_spend` and `tennokai` their light part) or one `cycle_loop` / data cycle
+    /// (T_cyc as the generator takes it); `heavy_loop` the two-heavy cycle at the steady count IC (the `full_regen`
+    /// wait included, `heavy_cancel` honoured); `slam_loop` T_slam; `heavy_slam_loop` max(T_slam, regeneration wait at
+    /// IC); `glaive_cycle` one throw cycle at IC. `efr` counts the damage instances (weight > 0, Volatile explosions
+    /// at p_vol). [`melee_steady`] replaces it with the measured period.
     fn cycle_stats(&self) -> CycleStats {
-        let as_ = self.m.attack_speed;
+        let m = &self.m;
+        let as_ = m.attack_speed;
+        let cyc = || {
+            let a = self.atk.light.unwrap_or(self.inp.attack);
+            (cycle_t_cyc(a, m, self.plan, self.t), 1.0)
+        };
+        let regen_wait = |eta: f64| (m.initial_combo * (1.0 - eta)).max(0.0) / m.ic_regen;
         let (t_loop, hits) = match self.plan.kind {
             PlanKind::LightLoop
             | PlanKind::SlideLoop
             | PlanKind::BuildSpend
             | PlanKind::Tennokai => match self.light_combo() {
-                Some((c, d)) => (
-                    d / as_,
-                    c.strikes
-                        .iter()
-                        .filter(|s| s.ty != StrikeType::Slam)
-                        .count() as f64,
-                ),
-                None => (1.0 / as_, 1.0),
+                Some((c, d)) => (d / as_, loop_instances(self.t, c)),
+                None => cyc(),
             },
-            PlanKind::CycleLoop => (self.plan.t_cyc.unwrap_or(1.0 / as_), 1.0),
-            PlanKind::DataAttackLoop => (self.plan.t_cyc.unwrap_or(0.0), 1.0),
-            PlanKind::HeavyLoop => (
-                self.m.wind_up + self.m.swing / as_,
-                self.t.heavy.map_or(0.0, |h| h.hits[0].len() as f64),
+            PlanKind::CycleLoop => cyc(),
+            PlanKind::DataAttackLoop => (data_t_cyc(self.inp.attack, self.plan, self.t), 1.0),
+            PlanKind::HeavyLoop => {
+                let p = match self.plan.heavy_cancel {
+                    Some(t_dmg) => m.wind_up + t_dmg / as_,
+                    None => m.wind_up + m.swing / as_,
+                };
+                let step = if self.plan.policy == wfd_model::HeavyPolicy::FullRegen {
+                    grid_max(p, regen_wait(m.heavy_eff))
+                } else {
+                    p
+                };
+                (
+                    2.0 * step,
+                    heavy_instances(self.t, 1) + heavy_instances(self.t, 2),
+                )
+            }
+            PlanKind::SlamLoop => (self.plan.t_slam, 1.0),
+            PlanKind::HeavySlamLoop => (
+                grid_max(self.plan.t_slam, regen_wait(m.heavy_eff_slam)),
+                1.0,
             ),
-            PlanKind::SlamLoop | PlanKind::HeavySlamLoop => (self.plan.t_slam, 1.0),
-            PlanKind::GlaiveCycle => (0.0, 0.0),
+            PlanKind::GlaiveCycle => self.throw_cycle_stats(),
         };
         CycleStats {
             efr: if t_loop > 0.0 && t_loop.is_finite() {
@@ -1575,17 +1946,83 @@ impl<'a> Gen<'a> {
             t_loop: if t_loop.is_finite() { t_loop } else { 0.0 },
         }
     }
+
+    /// One `glaive_cycle` cycle at the steady count IC (E-7.36): (period, damage instances).
+    fn throw_cycle_stats(&self) -> (f64, f64) {
+        let m = &self.m;
+        let charged = self.plan.throw == ThrowKind::Charged;
+        let (throw, det, bounce) = if charged {
+            (
+                self.atk.throw_charged,
+                self.atk.det_charged,
+                self.atk.bounce_charged,
+            )
+        } else {
+            (
+                self.atk.throw_quick,
+                self.atk.det_quick,
+                self.atk.bounce_quick,
+            )
+        };
+        let Some(throw) = throw else {
+            return (0.0, 0.0);
+        };
+        let data = self.t.attacks.get(throw.idx());
+        let flight = self.throw_flight(throw);
+        let hits = 1.0
+            + if det.is_some() { 1.0 } else { 0.0 }
+            + if bounce.is_some() { m.p_vol } else { 0.0 };
+        let period = if charged {
+            let ct = crate::resolve::melee::wind_up(
+                data.and_then(|a| a.fire.charge_time).unwrap_or(0.0),
+                m.wind_up_speed - 1.0,
+            );
+            let gain = if self.duration_defined() {
+                expected_gain(1.0, m.p_acc, m.p_gain)
+            } else {
+                0.0
+            };
+            let c_plus = if det.is_some() {
+                m.heavy_eff * (m.initial_combo + gain)
+            } else {
+                m.initial_combo + gain
+            };
+            let wait = (m.initial_combo - c_plus).max(0.0) / m.ic_regen;
+            ct + grid_max(wait, flight)
+        } else {
+            let p = data
+                .map(|a| a.fire.rate)
+                .filter(|r| r.is_finite() && *r > 0.0)
+                .map_or(f64::INFINITY, |r| 1.0 / r);
+            grid_max(p, flight)
+        };
+        (period, hits)
+    }
+}
+
+/// The arguments of one heavy-spawned instance ([`Gen::emit_heavy_spawn`]).
+struct Spawn<'s> {
+    a: AttackIdx,
+    row: Option<&'s MeleeTriggerRow>,
+    mult: f64,
+    procs: &'s [StatusType],
+    tau_in: f64,
+    t: f64,
+    flags: ShotFlags,
+    m_h: f64,
 }
 
 /// 07 E-7.30: the schedule of melee attack `ra` under `plan` with the resolved `tables` up to `horizon`. The start
 /// count is E-7.31's c(0) = IC, or max(IC, k_tier·(M_start − 1)) when `plan.m_start` is set (T-09), with IC and
 /// k_tier from `ra.melee` (contract review ENG-14); `plan.light_combo_fixed` (T-10) fixes M_b of the light-type
 /// instances while the count still evolves (E-7.31, E-7.18). Every hit record carries its `ShotRec::melee` fields
-/// (07 §8.2). The caller has checked `event_bound`. T08b.
+/// (07 §8.2). π_i of E-7.13b is [`StaticSlash`]; [`melee_schedule_with`] takes another [`SlashProcs`]. The caller
+/// has checked `event_bound`. T08b.
 ///
 /// A plan attack without melee stats (`ra.melee` is `None`) gives an empty schedule. A light-type plan whose combo
 /// E-7.0b does not give runs as `cycle_loop` (07 §8.1); a heavy plan of a weapon without a heavy attack has no heavy
-/// (07 E-7.40; `build_spend` and `tennokai` keep their light loop).
+/// (07 E-7.40; `build_spend` and `tennokai` keep one uninterrupted light loop); a heavy whose swing time the tables
+/// do not give is not executed (the event bound reports `MissingData`).
 pub fn melee_schedule(
     ctx: &StageCtx,
     ra: &ResolvedAttack,
@@ -1593,9 +2030,22 @@ pub fn melee_schedule(
     tables: &MeleeTables,
     horizon: f64,
 ) -> Schedule {
+    melee_schedule_with(ctx, ra, plan, tables, horizon, &StaticSlash::of(ra))
+}
+
+/// [`melee_schedule`] with the π_i of E-7.13b from `pi` (02's per-instance Slash procs at the instance's M_b; L3
+/// passes it, CONTRACTS.md T08b-5). Addition (T08b review fix).
+pub fn melee_schedule_with(
+    ctx: &StageCtx,
+    ra: &ResolvedAttack,
+    plan: &MeleePlan,
+    tables: &MeleeTables,
+    horizon: f64,
+    pi: &dyn SlashProcs,
+) -> Schedule {
     let _ = ctx;
     match MeleeInputs::of(ra) {
-        Some(inp) => schedule_inputs(inp, plan, tables, horizon),
+        Some(inp) => schedule_with_inputs(inp, plan, tables, horizon, Some(pi)),
         None => Schedule {
             melee: Some(MeleeTrack::default()),
             ..Schedule::default()
@@ -1603,14 +2053,27 @@ pub fn melee_schedule(
     }
 }
 
-/// [`melee_schedule`] on the generator's inputs.
+/// [`melee_schedule`] on the generator's inputs (π_i from `inp.slash`; the unit tests' entry).
+#[cfg(test)]
 pub(crate) fn schedule_inputs(
     inp: MeleeInputs,
     plan: &MeleePlan,
     tables: &MeleeTables,
     horizon: f64,
 ) -> Schedule {
+    schedule_with_inputs(inp, plan, tables, horizon, None)
+}
+
+/// [`melee_schedule_with`] on the generator's inputs.
+pub(crate) fn schedule_with_inputs(
+    inp: MeleeInputs,
+    plan: &MeleePlan,
+    tables: &MeleeTables,
+    horizon: f64,
+    pi: Option<&dyn SlashProcs>,
+) -> Schedule {
     let mut g = Gen::new(inp, plan, tables, horizon);
+    g.pi = pi;
     g.run();
     g.finish().0
 }
@@ -1630,58 +2093,108 @@ pub struct MeleeSteady {
     /// damage of the last 60 s of the run.
     pub period: Option<(f64, f64)>,
     /// The run from the fresh state with the steady stats: up to τ_repeat (records before it), or to the bound;
-    /// one loop for the closed form.
+    /// one loop for the closed form. Its `cycle` is the measured period: `t_loop` = τ_repeat − τ_first and `efr`
+    /// the damage instances in the period (weight-weighted) per second; the nominal cycle without a period.
     pub schedule: Schedule,
 }
 
-/// 07 E-7.37: the closed form or the periodic rule for `plan`. Addition (T08b).
+/// 07 E-7.37: the closed form or the periodic rule for `plan`, π_i of E-7.13b from [`StaticSlash`].
+/// `EngineError::MissingData` when the plan needs a duration E-7.3 or E-7.5 could not form (the checks of
+/// [`melee_event_bound`]), `EngineError::ScheduleTooLong` when the periodic run to its 3600 s bound would exceed the
+/// event bound. Addition (T08b; `Result` since the review fix).
 pub fn melee_steady(
     ctx: &StageCtx,
     ra: &ResolvedAttack,
     plan: &MeleePlan,
     tables: &MeleeTables,
-) -> MeleeSteady {
+) -> Result<MeleeSteady, EngineError> {
+    melee_steady_with(ctx, ra, plan, tables, &StaticSlash::of(ra))
+}
+
+/// [`melee_steady`] with the π_i of E-7.13b from `pi`. Addition (T08b review fix).
+pub fn melee_steady_with(
+    ctx: &StageCtx,
+    ra: &ResolvedAttack,
+    plan: &MeleePlan,
+    tables: &MeleeTables,
+    pi: &dyn SlashProcs,
+) -> Result<MeleeSteady, EngineError> {
     match MeleeInputs::of(ra) {
-        Some(inp) => steady_inputs(inp, plan, tables),
-        None => MeleeSteady {
+        Some(inp) => steady_with_inputs(inp, plan, tables, Some(pi)),
+        None => Ok(MeleeSteady {
             closed_mb: None,
             period: None,
             schedule: melee_schedule(ctx, ra, plan, tables, 0.0),
-        },
+        }),
     }
 }
 
-/// [`melee_steady`] on the generator's inputs.
+/// [`melee_steady`] on the generator's inputs (π_i from `inp.slash`; the unit tests' entry).
+#[cfg(test)]
 pub(crate) fn steady_inputs(
     inp: MeleeInputs,
     plan: &MeleePlan,
     tables: &MeleeTables,
-) -> MeleeSteady {
+) -> Result<MeleeSteady, EngineError> {
+    steady_with_inputs(inp, plan, tables, None)
+}
+
+/// [`melee_steady_with`] on the generator's inputs.
+pub(crate) fn steady_with_inputs(
+    inp: MeleeInputs,
+    plan: &MeleePlan,
+    tables: &MeleeTables,
+    pi: Option<&dyn SlashProcs>,
+) -> Result<MeleeSteady, EngineError> {
+    // The data checks of the event bound (E-7.3 D_K, E-7.5 T_sw); a zero period is too long.
+    event_bound_inputs(inp, plan, tables, 0.0)?;
     if let Some((mb, t_loop)) = closed_form(inp.attack, &inp.m, plan, tables) {
-        let mut one = schedule_inputs(inp, plan, tables, t_loop);
+        let mut one = schedule_with_inputs(inp, plan, tables, t_loop, pi);
         one.shots.retain(|s| grid(s.fire) < grid(t_loop));
-        return MeleeSteady {
+        measured_cycle(&mut one, 0.0, t_loop);
+        return Ok(MeleeSteady {
             closed_mb: Some(mb),
             period: Some((0.0, t_loop)),
             schedule: one,
-        };
+        });
     }
+    event_bound_inputs(inp, plan, tables, MELEE_STEADY_MAX_TIME)?;
     let mut g = Gen::new(inp, plan, tables, MELEE_STEADY_MAX_TIME);
+    g.pi = pi;
     g.keys = Some(KeyRecorder::default());
     g.run();
     let (mut schedule, keys) = g.finish();
     let period = keys.and_then(|k| k.period);
-    if let Some((_, rep)) = period {
+    if let Some((first, rep)) = period {
         schedule.shots.retain(|s| grid(s.fire) < grid(rep));
+        measured_cycle(&mut schedule, first, rep);
     }
-    MeleeSteady {
+    Ok(MeleeSteady {
         closed_mb: None,
         period,
         schedule,
-    }
+    })
 }
 
-/// The E-7.37 closed form of a light-type plan: (steady M_b, T_loop), or `None` for the periodic rule.
+/// `Schedule.cycle` from the period [first, rep): T_loop and the damage instances (weight-weighted) per second.
+fn measured_cycle(s: &mut Schedule, first: f64, rep: f64) {
+    let len = rep - first;
+    if !(len > 0.0 && len.is_finite()) {
+        return;
+    }
+    let (g0, g1) = (grid(first), grid(rep));
+    let hits: f64 = s
+        .shots
+        .iter()
+        .filter(|r| grid(r.fire) >= g0 && grid(r.fire) < g1)
+        .map(|r| r.weight)
+        .sum();
+    s.cycle.t_loop = len;
+    s.cycle.efr = hits / len;
+}
+
+/// The E-7.37 closed form of a light-type plan: (steady M_b, T_loop), or `None` for the periodic rule. A
+/// `build_spend` or `tennokai` plan of a weapon without a heavy is its light loop.
 fn closed_form(
     attack: AttackIdx,
     m: &MeleeResolved,
@@ -1690,8 +2203,11 @@ fn closed_form(
 ) -> Option<(f64, f64)> {
     let as_ = m.attack_speed;
     // (strike times within the loop and their expected gains, T_loop)
+    // `build_spend` and `tennokai` without a heavy are one uninterrupted light loop (07 §8.1, `Gen::run`).
+    let light = matches!(plan.kind, PlanKind::LightLoop | PlanKind::SlideLoop)
+        || (matches!(plan.kind, PlanKind::BuildSpend | PlanKind::Tennokai) && t.heavy.is_none());
     let (gains, t_loop): (Vec<(f64, f64)>, f64) = match plan.kind {
-        PlanKind::LightLoop | PlanKind::SlideLoop => {
+        _ if light => {
             let (Some(c), Some(d)) = (t.combo(plan.combo), t.duration(plan.combo)) else {
                 return closed_cycle(attack, m, plan, t);
             };
@@ -1700,12 +2216,11 @@ fn closed_form(
             }
             let tl = d.secs / as_;
             let dt = tl / c.strikes.len() as f64;
-            let probe_attacks = find_attacks(t.attacks, attack);
             let mut v = Vec::new();
             for (k, s) in c.strikes.iter().enumerate() {
                 let g = match s.ty {
                     StrikeType::Slam => 0.0,
-                    StrikeType::Ranged => ranged_gain(t, c.kind, s, &probe_attacks, m),
+                    StrikeType::Ranged => ranged_gain(t, c.kind, s, m),
                     _ => expected_gain(strike_gain(s.mult), m.p_acc, m.p_gain),
                 };
                 v.push((k as f64 * dt, g));
@@ -1713,15 +2228,7 @@ fn closed_form(
             (v, tl)
         }
         PlanKind::CycleLoop => return closed_cycle(attack, m, plan, t),
-        PlanKind::DataAttackLoop => {
-            let fr = t
-                .attacks
-                .get(attack.idx())
-                .map(|x| x.fire.rate)
-                .filter(|r| r.is_finite() && *r > 0.0)
-                .unwrap_or(1.0);
-            (vec![(0.0, 0.0)], plan.t_cyc.unwrap_or(1.0 / fr))
-        }
+        PlanKind::DataAttackLoop => (vec![(0.0, 0.0)], data_t_cyc(attack, plan, t)),
         _ => return None,
     };
     closed_from(m, plan, &gains, t_loop)
@@ -1734,16 +2241,7 @@ fn closed_cycle(
     t: &MeleeTables,
 ) -> Option<(f64, f64)> {
     let a = find_attacks(t.attacks, attack).light.unwrap_or(attack);
-    let fr = t
-        .attacks
-        .get(a.idx())
-        .map(|x| x.fire.rate)
-        .filter(|r| r.is_finite() && *r > 0.0)
-        .or(t.data.map(|d| d.fr_base))
-        .unwrap_or(1.0);
-    let t_cyc = plan
-        .t_cyc
-        .unwrap_or_else(|| 1.0 / attack_speed(fr, m.as_bonus));
+    let t_cyc = cycle_t_cyc(a, m, plan, t);
     let g = expected_gain(strike_gain(1.0), m.p_acc, m.p_gain);
     closed_from(m, plan, &[(0.0, g)], t_cyc)
 }
@@ -1780,24 +2278,12 @@ fn closed_from(
 }
 
 /// The expected gain of a Ranged strike for the closed form (gunblade pellets, waves and 9-C rows, E-7.13).
-fn ranged_gain(
-    t: &MeleeTables,
-    combo: ComboType,
-    s: &wfd_model::Strike,
-    _atk: &Attacks,
-    m: &MeleeResolved,
-) -> f64 {
+fn ranged_gain(t: &MeleeTables, combo: ComboType, s: &Strike, m: &MeleeResolved) -> f64 {
     let Some(d) = t.data else {
         return 0.0;
     };
     let mut total = 0.0;
-    for row in d.triggers.iter().filter(|r| match &r.trigger {
-        MeleeTriggerSource::ComboRanged { combo: c, input } => {
-            *c == combo && input.is_none_or(|u| u == s.input)
-        }
-        MeleeTriggerSource::Slide => combo == ComboType::Slide,
-        MeleeTriggerSource::Heavy { .. } => false,
-    }) {
+    for row in strike_rows(&d.triggers, combo, s) {
         let Some(a) = row.attack_idx else {
             continue;
         };
@@ -1814,10 +2300,10 @@ fn ranged_gain(
 /// The melee part of `schedule::event_bound` (engine.md §15; contract review ENG-16, ENG-R3): an upper bound of the
 /// instances the schedule of `plan` holds up to `horizon`, from the strikes (and their 9-C and wave instances) per
 /// loop over T_loop, the heavy strikes per heavy over WU + T_sw/AS, or one action per T_slam, T_cyc or glaive cycle;
-/// `EngineError::ScheduleTooLong` beyond [`MAX_SCHEDULE_EVENTS`] or for a zero period; `EngineError::MissingData`
-/// when the plan needs a duration E-7.3 or E-7.5 could not form (`MeleeTables.durations`, `heavy_swing`).
-/// `schedule::event_bound` returns this when its `plan` and `tables` are `Some` (CONTRACTS.md T08b). Addition
-/// (T08b).
+/// `EngineError::ScheduleTooLong` beyond [`MAX_SCHEDULE_EVENTS`], for a zero period, or for a NaN or infinite
+/// horizon (as the ranged part); `EngineError::MissingData` when the plan needs a duration E-7.3 or E-7.5 could not
+/// form (`MeleeTables.durations`, `heavy_swing`). `schedule::event_bound` returns this when its `plan` and `tables`
+/// are `Some` (CONTRACTS.md T08b). Addition (T08b).
 pub fn melee_event_bound(
     ra: &ResolvedAttack,
     plan: &MeleePlan,
@@ -1826,6 +2312,7 @@ pub fn melee_event_bound(
 ) -> Result<u64, EngineError> {
     match MeleeInputs::of(ra) {
         Some(inp) => event_bound_inputs(inp, plan, tables, horizon),
+        None if !horizon.is_finite() => Err(EngineError::ScheduleTooLong { shots: u64::MAX }),
         None => Ok(0),
     }
 }
@@ -1837,13 +2324,16 @@ pub(crate) fn event_bound_inputs(
     tables: &MeleeTables,
     horizon: f64,
 ) -> Result<u64, EngineError> {
+    if !horizon.is_finite() {
+        return Err(EngineError::ScheduleTooLong { shots: u64::MAX });
+    }
     let m = inp.m;
     let t = tables;
     let h = horizon.max(0.0);
     let as_ = m.attack_speed;
     let atk = find_attacks(t.attacks, inp.attack);
     let row_total = |rows: &mut dyn Iterator<Item = &MeleeTriggerRow>| -> f64 {
-        rows.map(|r| f64::from(Gen::row_count(r))).sum::<f64>()
+        rows.map(|r| f64::from(row_count(r))).sum::<f64>()
     };
     let triggers: &[MeleeTriggerRow] = t.data.map_or(&[], |d| d.triggers.as_slice());
     let heavy_per = || -> f64 {
@@ -1877,6 +2367,7 @@ pub(crate) fn event_bound_inputs(
             f64::INFINITY
         }
     };
+    let light_attack = atk.light.unwrap_or(inp.attack);
     let light = || -> Result<f64, EngineError> {
         match t.combo(plan.combo) {
             Some(c) if !c.strikes.is_empty() => {
@@ -1903,19 +2394,7 @@ pub(crate) fn event_bound_inputs(
                 let dt = d.secs / (as_ * n);
                 Ok(cycle(1.0 + spawned / n, dt))
             }
-            _ => {
-                let fr = atk
-                    .light
-                    .and_then(|a| t.attacks.get(a.idx()))
-                    .map(|x| x.fire.rate)
-                    .filter(|r| r.is_finite() && *r > 0.0)
-                    .or(t.data.map(|d| d.fr_base))
-                    .unwrap_or(1.0);
-                Ok(cycle(
-                    1.0,
-                    plan.t_cyc.unwrap_or(1.0 / attack_speed(fr, m.as_bonus)),
-                ))
-            }
+            _ => Ok(cycle(1.0, cycle_t_cyc(light_attack, &m, plan, t))),
         }
     };
     let total = match plan.kind {
@@ -1937,28 +2416,8 @@ pub(crate) fn event_bound_inputs(
                 cycle(heavy_per(), heavy_period()?)
             }
         }
-        PlanKind::CycleLoop => {
-            let fr = atk
-                .light
-                .and_then(|a| t.attacks.get(a.idx()))
-                .map(|x| x.fire.rate)
-                .filter(|r| r.is_finite() && *r > 0.0)
-                .or(t.data.map(|d| d.fr_base))
-                .unwrap_or(1.0);
-            cycle(
-                1.0,
-                plan.t_cyc.unwrap_or(1.0 / attack_speed(fr, m.as_bonus)),
-            )
-        }
-        PlanKind::DataAttackLoop => {
-            let fr = t
-                .attacks
-                .get(inp.attack.idx())
-                .map(|x| x.fire.rate)
-                .filter(|r| r.is_finite() && *r > 0.0)
-                .unwrap_or(1.0);
-            cycle(1.0, plan.t_cyc.unwrap_or(1.0 / fr))
-        }
+        PlanKind::CycleLoop => cycle(1.0, cycle_t_cyc(light_attack, &m, plan, t)),
+        PlanKind::DataAttackLoop => cycle(1.0, data_t_cyc(inp.attack, plan, t)),
         PlanKind::SlamLoop | PlanKind::HeavySlamLoop => cycle(1.0, plan.t_slam),
         PlanKind::GlaiveCycle => {
             let charged = plan.throw == ThrowKind::Charged;
@@ -1994,9 +2453,10 @@ pub(crate) fn event_bound_inputs(
 }
 
 /// The melee part of `Engine::schedule` and `Engine::try_schedule` (engine.md §5; CONTRACTS.md T08b): the plan of
-/// `ra.attack` in `cs.melee.plans`, the tables `cs.melee.tables` over the bundle with the assembled weapon's melee
-/// data, [`melee_event_bound`] then [`melee_schedule`]. `EngineError::MissingData` when the scenario has no melee
-/// part, no melee data or no plan for the attack. Addition (T08b).
+/// `ra.attack` in `cs.melee.plans`, the tables `cs.melee.tables` over the bundle and the assembled weapon
+/// (`MeleeTablesOwned::tables_for`: its melee data and its attacks), [`melee_event_bound`] then [`melee_schedule`].
+/// `EngineError::MissingData` when the scenario has no melee part, the weapon no melee data or the attack no plan.
+/// An attack without melee stats gives the empty melee schedule, as [`melee_schedule`]. Addition (T08b).
 pub fn melee_schedule_for(
     b: &Bundle,
     ctx: &StageCtx,
@@ -2004,23 +2464,43 @@ pub fn melee_schedule_for(
     ra: &ResolvedAttack,
     horizon: f64,
 ) -> Result<Schedule, EngineError> {
+    let _ = ctx;
+    match MeleeInputs::of(ra) {
+        Some(inp) => schedule_for_inputs(
+            b,
+            cs.melee.as_ref(),
+            &cs.weapon.weapon,
+            inp,
+            &StaticSlash::of(ra),
+            horizon,
+        ),
+        None => Ok(Schedule {
+            melee: Some(MeleeTrack::default()),
+            ..Schedule::default()
+        }),
+    }
+}
+
+/// [`melee_schedule_for`] on the scenario's melee part `cm`, the assembled weapon `w` and the generator's inputs.
+pub(crate) fn schedule_for_inputs(
+    b: &Bundle,
+    cm: Option<&CompiledMelee>,
+    w: &Weapon,
+    inp: MeleeInputs,
+    pi: &dyn SlashProcs,
+    horizon: f64,
+) -> Result<Schedule, EngineError> {
     let missing = |what: &str| EngineError::MissingData { what: what.into() };
-    let cm = cs
-        .melee
-        .as_ref()
-        .ok_or_else(|| missing("melee part of the compiled scenario"))?;
-    let md = cs
-        .weapon
-        .weapon
-        .melee
-        .as_ref()
-        .ok_or_else(|| missing("melee data of the weapon"))?;
+    let cm = cm.ok_or_else(|| missing("melee part of the compiled scenario"))?;
     let plan = cm
-        .plan(ra.attack)
+        .plan(inp.attack)
         .ok_or_else(|| missing("melee plan of the attack"))?;
-    let tables = cm.tables.tables(b, md);
-    melee_event_bound(ra, plan, &tables, horizon)?;
-    Ok(melee_schedule(ctx, ra, plan, &tables, horizon))
+    let tables = cm
+        .tables
+        .tables_for(b, w)
+        .ok_or_else(|| missing("melee data of the weapon"))?;
+    event_bound_inputs(inp, plan, &tables, horizon)?;
+    Ok(schedule_with_inputs(inp, plan, &tables, horizon, Some(pi)))
 }
 
 #[cfg(test)]
@@ -2068,7 +2548,14 @@ mod tests {
             as_bonus: 0.0,
             wind_up_speed: 1.0,
             p_vol: 0.0,
+            distance: 0.0,
+            proj_speed: 1.0,
         }
+    }
+
+    /// The E-7.37 quantities of a plan whose durations exist.
+    fn steady(inp: MeleeInputs, p: &MeleePlan, t: &MeleeTables) -> MeleeSteady {
+        steady_inputs(inp, p, t).expect("steady")
     }
 
     fn inputs(a: u8, m: MeleeResolved) -> MeleeInputs {
@@ -2190,8 +2677,13 @@ mod tests {
                 / n as f64;
             let want = if as_sum == 0.0 { 1.003821 } else { 1.466244 };
             assert!(close(cc, want, 1e-6), "{cc}");
-            // Light strikes: no combo multiplier on damage, INPUT_START on the first strike of each input.
-            assert!(lights.iter().all(|r| r.melee.is_some_and(|m| m.m == 1.0)));
+            // Light strikes: no combo multiplier on damage (`m_dmg` 1), `m` = M(c̄⁻) of the count (07 §8.2, the
+            // Lifted duration's argument); INPUT_START on the first strike of each input.
+            assert!(lights.iter().all(|r| {
+                r.melee
+                    .is_some_and(|m| m.m_dmg == 1.0 && m.m == combo_mult(r.combo, 20.0, 12.0))
+            }));
+            assert!(lights.iter().any(|r| r.melee.is_some_and(|m| m.m > 1.0)));
             let starts = lights
                 .iter()
                 .take(8)
@@ -2218,32 +2710,24 @@ mod tests {
         assert_eq!((s.shots[0].strike_mult, h0.s_phys), (3.0, [0.0, 0.0, 1.0]));
         let h2 = s.shots[2].melee.expect("hit");
         assert_eq!((s.shots[2].strike_mult, h2.s_phys), (2.0, [0.0; 3]));
-        // The vector's arithmetic: Nikana Prime IMP 9.9, PUN 9.9, SLA 178.2, A = 1.65, P_SLA = 0.90.
-        for (sm, phys, q_want, w_want, sum) in [
-            (
-                3.0,
-                1.0,
-                [2.0, 2.0, 109.0],
-                [98.38125, 98.38125, 5361.778125],
-                5558.540625,
-            ),
-            (
-                2.0,
-                0.0,
-                [2.0, 2.0, 55.0],
-                [65.5875, 65.5875, 1803.65625],
-                1934.83125,
-            ),
-        ] {
-            let r: [f64; 3] = [0.05, 0.05, 0.9 * 1.9 * (1.0 + phys)];
-            let q: Vec<f64> = r.iter().map(|x| (x * 32.0 + 0.5).floor()).collect();
-            assert_eq!(q, q_want);
-            let y = sm * 198.0 * 2.65;
-            let wt: Vec<f64> = q.iter().map(|q| y * q / 32.0).collect();
-            for (a, b) in wt.iter().zip(w_want.iter()) {
-                assert!(close(*a, *b, 1e-12));
-            }
-            assert!(close(wt.iter().sum::<f64>(), sum, 1e-12));
+        // The base of each strike from its record's S_j (E-7.20: S·(Bw + V + X)); the per-type values of the vector
+        // need the composition with S^phys (01 E-1.9, `resolve::compose`), T13's part of TV-07-08.
+        let mut bw = [0.0; wfd_model::N_DT];
+        bw[..3].copy_from_slice(&[9.9, 9.9, 178.2]);
+        for r in [&s.shots[0], &s.shots[2]] {
+            let (base, b_ref) = crate::resolve::melee::melee_instance_base(
+                &bw,
+                &[0.0; wfd_model::N_DT],
+                198.0,
+                r.strike_mult,
+                false,
+            );
+            assert!(close(
+                base.iter().sum::<f64>(),
+                r.strike_mult * 198.0,
+                1e-12
+            ));
+            assert!(close(b_ref, r.strike_mult * 198.0, 1e-12));
         }
     }
 
@@ -2505,7 +2989,7 @@ mod tests {
             (1.0, AttackIdx(1), MeleeKind::Slam)
         );
         assert!(r.flags.contains(ShotFlags::SLAM) && r.flags.contains(ShotFlags::RADIAL));
-        assert_eq!(r.melee.map(|m| (m.m, m.gain)), Some((1.0, 1.0)));
+        assert_eq!(r.melee.map(|m| (m.m_dmg, m.gain)), Some((1.0, 1.0)));
         assert_eq!(count_after(&s), 3.0);
         // heavy_slam_loop at c⁻ = 220: M_h = 12, spending with η, no wind-up.
         let p = MeleePlan {
@@ -2529,21 +3013,27 @@ mod tests {
         let r = &s.shots[0];
         assert!(r.flags.contains(ShotFlags::HEAVY) && r.flags.contains(ShotFlags::SLAM));
         assert_eq!(
-            r.melee.map(|m| (m.kind, m.m, m.gain)),
-            Some((MeleeKind::HeavySlam, 12.0, 0.0))
+            r.melee.map(|m| (m.kind, m.m, m.m_dmg, m.gain)),
+            Some((MeleeKind::HeavySlam, 12.0, 12.0, 0.0))
         );
-        // The vector's arithmetic (540 Impact slam, 810 Blast heavy slam; PPP 1.65, Killing Blow 1.20 on the heavy
-        // slam, M_slam 3; CC 0.40 with True Steel doubled; Q(2.5) × 1.9).
-        assert!(close(540.0 * 2.65 * 3.0, 4293.0, 1e-12));
-        let y = 810.0 * 3.85;
-        assert!(close(y * 3.0 * 12.0, 112266.0, 1e-12));
-        let q = f64::from((320.0_f32 * 32.0) / 4095.0);
-        let cdm = q * 1.9;
-        let ec = 1.0 + 1.36 * (cdm - 1.0);
-        assert!(close(ec, 6.1015777645, 1e-9));
-        assert!(close(y * 36.0 * ec, 684999.7293, 1e-9));
-        assert!(close((810.0 + 30.0) * 3.85 * 36.0, 116424.0, 1e-12));
-        assert!(close((810.0 + 90.0) * 3.85 * 36.0, 124740.0, 1e-12));
+        // The vector's bases through E-7.20c (stage `heavy_hits`, H = 1 on the data base, the Incarnon flat once):
+        // 540 Impact slam with PPP 1.65 and M_slam 3; 810 Blast heavy slam with Killing Blow (A = 2.85), M_slam 3 and
+        // the record's M_h; X = 30 and 90. Its crit part (CC 1.36, Q(2.5), E[c]) is T13's (TV-07-19 twin).
+        let m_dmg = r.melee.map_or(0.0, |m| m.m_dmg);
+        let y_m = |v: serde_json::Value| -> f64 {
+            crate::resolve::melee::stage_heavy_hits(&v).expect("heavy_hits")["hits"][0]["y_m"]
+                .as_f64()
+                .unwrap_or(f64::NAN)
+        };
+        let slam =
+            serde_json::json!({ "base": { "IMP": 540 }, "mult": [1.0], "a": 1.65, "m": 3.0 });
+        assert!(close(y_m(slam), 4293.0, 1e-12));
+        for (flat, want) in [(0.0, 112266.0), (30.0, 116424.0), (90.0, 124740.0)] {
+            let v = serde_json::json!({
+                "base": { "BLA": 810 }, "flat": { "BLA": flat }, "mult": [1.0], "a": 2.85, "m": 3.0 * m_dmg
+            });
+            assert!(close(y_m(v), want, 1e-12), "X = {flat}");
+        }
     }
 
     /// The glaive with a `Charged Throw Bounce Explosion` attack added (the fixture has none).
@@ -2608,7 +3098,7 @@ mod tests {
         let k: Vec<(MeleeKind, f64, f64)> = s
             .shots
             .iter()
-            .map(|r| (kind(r), r.weight, r.melee.map_or(0.0, |m| m.m)))
+            .map(|r| (kind(r), r.weight, r.melee.map_or(0.0, |m| m.m_dmg)))
             .collect();
         assert_eq!(
             k,
@@ -2792,8 +3282,31 @@ mod tests {
             4.0 * t_loop / 5.0,
             1e-12
         ));
-        // Per-loop damage: 3 × 800 + 2 × 410.75 = 3221.5 HP, 1181.2167 HP/s.
-        let per = 3.0 * 80.0 * 10.0 + 2.0 * 2.0 * 212.0 * 31.0 / 32.0;
+        // Per-loop damage from the records (E-7.20, E-7.45): shots s_j × 80 Blast × the data pellets, strikes
+        // S_j × 212 with the vector's Σq = 31/32 (the composition is T13's): 3 × 800 + 2 × 410.75 = 3221.5 HP.
+        let mut blast = [0.0; wfd_model::N_DT];
+        blast[wfd_model::DamageType::BLA.index()] = 80.0;
+        let mut normal = [0.0; wfd_model::N_DT];
+        normal[..3].copy_from_slice(&[21.2, 42.4, 148.4]);
+        let zero = [0.0; wfd_model::N_DT];
+        let per: f64 = g
+            .shots
+            .iter()
+            .filter(|r| r.weight > 0.0)
+            .map(|r| {
+                let sm = r.strike_mult;
+                if kind(r) == MeleeKind::Ranged {
+                    let (b, _) =
+                        crate::resolve::melee::melee_instance_base(&blast, &zero, 80.0, sm, false);
+                    b.iter().sum::<f64>() * g.data_multishot(r.attack)
+                } else {
+                    let (b, _) = crate::resolve::melee::melee_instance_base(
+                        &normal, &zero, 212.0, sm, false,
+                    );
+                    b.iter().sum::<f64>() * 31.0 / 32.0
+                }
+            })
+            .sum();
         assert!(close(per, 3221.5, 1e-12));
         assert!(close(per / t_loop, 1181.2167, 1e-7));
     }
@@ -2822,14 +3335,21 @@ mod tests {
             );
             assert!(h.gunblade_pellets && r.flags.contains(ShotFlags::HEAVY));
         }
-        // The vector: per pellet Y = 320 × 2.2 = 704, × 12 = 8,448; CC 0.24 × 3.40; Q(2.2) code 282.
-        let q = f64::from((282.0_f32 * 32.0) / 4095.0);
-        assert!(close(q, 2.2036631107, 1e-9));
-        let ec = 1.0 + 0.816 * (q - 1.0);
-        assert!(close(ec, 1.9821890984, 1e-9));
-        assert!(close(8448.0 * ec * 20.0, 334910.6701, 1e-9));
-        let ec = 1.0 + 0.528 * (q - 1.0);
-        assert!(close(3840.0 * ec * 20.0, 125609.0206, 1e-9));
+        // Per pellet (E-7.20c: the data base × s_j) with Killing Blow A = 1.20: Y = 320 × 2.2 = 704, × the record's
+        // M_h = 8,448. The crit part (CC 0.816, Q(2.2), E[c]) is T13's (TV-07-23 twin).
+        let mut blast = [0.0; wfd_model::N_DT];
+        blast[wfd_model::DamageType::BLA.index()] = 80.0;
+        let r = &s.shots[0];
+        let (b, _) = crate::resolve::melee::melee_instance_base(
+            &blast,
+            &[0.0; wfd_model::N_DT],
+            80.0,
+            r.strike_mult,
+            false,
+        );
+        let y = b.iter().sum::<f64>() * 2.2;
+        assert!(close(y, 704.0, 1e-12));
+        assert!(close(y * r.melee.map_or(0.0, |h| h.m_dmg), 8448.0, 1e-12));
     }
 
     #[test]
@@ -2856,10 +3376,7 @@ mod tests {
             .find(|r| kind(r) == MeleeKind::Light && r.fire > heavy.fire)
             .expect("next light strike");
         assert_eq!((next.combo, next.melee.map(|m| m.m_b)), (0.0, Some(1.0)));
-        let cc = |mb: f64, ts: f64| 0.28 * (1.0 + ts + 0.4 * (mb - 1.0));
-        assert!(close(cc(12.0, 2.4), 2.184, 1e-12));
-        assert!(close(cc(1.0, 2.4), 0.952, 1e-12));
-        assert!(close(cc(1.0, 1.2), 0.616, 1e-12));
+        // The vector's crit chances (Blood Rush on M_b 12 and 1) are T13's (TV-07-24 twin).
     }
 
     #[test]
@@ -2900,6 +3417,10 @@ mod tests {
         // The fixture heavy forces one Slash proc: π = 0.6 + 1.
         assert!(close(g.c, 1.6 * 1.2, 1e-12), "{}", g.c);
         assert_eq!(g.rc.len(), 6);
+        // The strike's record carries that application event in `gain_extra` (g = 0 on a heavy).
+        let h = g.shots[0].melee.expect("hit");
+        assert_eq!(h.gain, 0.0);
+        assert!(close(h.gain_extra, 1.6 * 1.2, 1e-12), "{}", h.gain_extra);
     }
 
     #[test]
@@ -2941,7 +3462,7 @@ mod tests {
         let t = resolve_combo_tables(&b, w, Some(StanceId(0)));
         let m = tv05_m(2.0, 0.5);
         let p = heavy_plan(HeavyPolicy::BackToBack);
-        let st = steady_inputs(inputs(3, m), &p, &t);
+        let st = steady(inputs(3, m), &p, &t);
         assert_eq!(st.closed_mb, None);
         let (first, rep) = st.period.expect("period");
         assert!(close(first, 57.0, 1e-9) && close(rep, 60.125, 1e-9));
@@ -2983,10 +3504,7 @@ mod tests {
             v.iter().map(|(k, _)| k.timer).collect()
         };
         assert_eq!(timers, [None, Some(1_687_500), Some(1_687_500)]);
-        // dps_burst with TV-07-03's expected damage per heavy at M = 7.
-        let per = 6237.0 * 7.0 * 6.1015777645;
-        assert!(close(per, 266388.7836, 1e-9));
-        assert!(close(2.0 * per / 3.125, 170488.8215, 1e-9));
+        // dps_burst over this period (2 heavies at M_h 7 in 3.125 s) is T15a's, with TV-07-03's damage (T13).
     }
 
     /// The stanceless Hammer Neutral of TV-07-31 on the fixture's stanceless Nikana table: [400 % Slam],
@@ -3026,7 +3544,7 @@ mod tests {
             ..mr()
         };
         // AS 0.8, D_cb 2.5 (Corrupt Charge): gap_max = T_loop ≥ D_cb, so the periodic rule.
-        let st = steady_inputs(inputs(0, m(0.8, 2.5)), &p, &t);
+        let st = steady(inputs(0, m(0.8, 2.5)), &p, &t);
         assert_eq!(st.closed_mb, None);
         let t_loop = 2.5094318 / 0.8;
         assert!(close(t_loop, 3.1367898, 1e-7));
@@ -3052,13 +3570,10 @@ mod tests {
         assert_eq!(gaining, [3.0]);
         assert_eq!(period.iter().filter(|r| r.weight == 0.0).count(), 3);
         // D_cb 5: the closed form, steady M_b = 12; AS 1.28: T_loop 1.9604936 < 2.5, closed form.
-        assert_eq!(
-            steady_inputs(inputs(0, m(0.8, 5.0)), &p, &t).closed_mb,
-            Some(12.0)
-        );
+        assert_eq!(steady(inputs(0, m(0.8, 5.0)), &p, &t).closed_mb, Some(12.0));
         assert!(close(2.5094318 / 1.28, 1.9604936, 1e-7));
         assert_eq!(
-            steady_inputs(inputs(0, m(1.28, 2.5)), &p, &t).closed_mb,
+            steady(inputs(0, m(1.28, 2.5)), &p, &t).closed_mb,
             Some(12.0)
         );
         // The 74th gain (at 229.770 s) reaches 222.
@@ -3076,7 +3591,7 @@ mod tests {
             ..p
         };
         assert_eq!(
-            steady_inputs(inputs(0, m(0.8, 2.5)), &p10, &t).closed_mb,
+            steady(inputs(0, m(0.8, 2.5)), &p10, &t).closed_mb,
             Some(6.0)
         );
         let none = MeleeResolved {
@@ -3084,7 +3599,7 @@ mod tests {
             initial_combo: 45.0,
             ..m(0.8, 2.5)
         };
-        assert_eq!(steady_inputs(inputs(0, none), &p, &t).closed_mb, Some(3.0));
+        assert_eq!(steady(inputs(0, none), &p, &t).closed_mb, Some(3.0));
     }
 
     #[test]
@@ -3113,7 +3628,10 @@ mod tests {
             1.0,
         );
         let r = &s.shots[0];
-        assert_eq!((r.strike_mult, r.melee.map(|m| m.m)), (6.0, Some(8.0)));
+        assert_eq!(
+            (r.strike_mult, r.melee.map(|m| (m.m, m.m_dmg))),
+            (6.0, Some((8.0, 8.0)))
+        );
         assert!(r.flags.contains(ShotFlags::HEAVY));
         // The vector: Y = 6 × 270 × 3.85 = 6237 per M; 49,896 at M = 8; CC 1.36; E[damage] 304,444.3241.
         let (base, b_ref) = crate::resolve::melee::melee_instance_base(
@@ -3132,11 +3650,8 @@ mod tests {
         assert_eq!(b_ref, 1620.0);
         let y = base.iter().sum::<f64>() * 3.85;
         assert!(close(y, 6237.0, 1e-12));
-        assert!(close(y * 8.0, 49896.0, 1e-12));
-        let q = f64::from((320.0_f32 * 32.0) / 4095.0);
-        let ec = 1.0 + 1.36 * (q * 1.9 - 1.0);
-        assert!(close(y * 8.0 * ec, 304444.3241, 1e-9));
-        assert!(close(y * 12.0 * ec, 456666.4862, 1e-9));
+        // × the record's M_h: 49,896 at M = 8. The crit part (CC 1.36, Q(2.5), E[c]) is T13's (TV-07-03 twin).
+        assert!(close(y * r.melee.map_or(0.0, |h| h.m_dmg), 49896.0, 1e-12));
     }
 
     #[test]
@@ -3193,7 +3708,7 @@ mod tests {
         assert!(s.shots.iter().all(|r| {
             r.attack == AttackIdx(1)
                 && r.melee
-                    .is_some_and(|m| m.kind == MeleeKind::Data && m.gain == 0.0 && m.m == 1.0)
+                    .is_some_and(|m| m.kind == MeleeKind::Data && m.gain == 0.0 && m.m_dmg == 1.0)
         }));
         assert!(s.melee.as_ref().is_some_and(|m| m.combo.is_empty()));
         // A user T_cyc.
@@ -3247,5 +3762,717 @@ mod tests {
         assert!(
             hs >= heavies(&run(3, m, &heavy_plan(HeavyPolicy::BackToBack), &t, 20.0)).len() as u64
         );
+    }
+
+    // ---- review fixes (CONTRACTS.md T08b) ----
+
+    /// The melee part of `Engine::schedule` / `Engine::try_schedule` (`melee_schedule_for`) on a compiled melee part:
+    /// the attack's plan and the tables over the assembled weapon, the event bound, then the schedule.
+    #[test]
+    fn melee_schedule_for_a_compiled_scenario() {
+        let b = mini_bundle();
+        let w = weapon_by_slug(&b, "PrimeNikana");
+        let cm = crate::compile::melee::compile_melee(
+            &b,
+            w,
+            Some(StanceId(0)),
+            &wfd_model::Toggles::default(),
+            ComboType::Neutral,
+        )
+        .expect("melee weapon");
+        let m = nikana_m(1.45);
+        let pi = StaticSlash { slash: 0.0 };
+        let s = schedule_for_inputs(&b, Some(&cm), w, inputs(0, m), &pi, 20.0).expect("light loop");
+        let t = resolve_combo_tables(&b, w, Some(StanceId(0)));
+        let want = run(
+            0,
+            m,
+            &plan(PlanKind::LightLoop, ComboType::Neutral),
+            &t,
+            20.0,
+        );
+        assert_eq!(s.shots, want.shots);
+        assert_eq!(s.shots.len(), 164);
+        // The heavy attack's plan is heavy_loop; the fixture has no T_sw: missing data, never a NaN schedule.
+        let mh = MeleeResolved {
+            swing: f64::INFINITY,
+            ..m
+        };
+        assert!(matches!(
+            schedule_for_inputs(&b, Some(&cm), w, inputs(3, mh), &pi, 20.0),
+            Err(EngineError::MissingData { .. })
+        ));
+        // No melee part, or an attack without a plan.
+        assert!(matches!(
+            schedule_for_inputs(&b, None, w, inputs(0, m), &pi, 20.0),
+            Err(EngineError::MissingData { .. })
+        ));
+        assert!(matches!(
+            schedule_for_inputs(&b, Some(&cm), w, inputs(9, m), &pi, 20.0),
+            Err(EngineError::MissingData { .. })
+        ));
+        // A horizon × rate over the event bound.
+        assert!(matches!(
+            schedule_for_inputs(&b, Some(&cm), w, inputs(0, m), &pi, 1e7),
+            Err(EngineError::ScheduleTooLong { .. })
+        ));
+    }
+
+    /// E-7.30 `tennokai` with inputs that hold two qualifying events (TV-07-09's gunblade loop, n_tk = 3): t_event is
+    /// the phase's own 3rd event, so the extra shot of input 3 does not carry into the next phase.
+    #[test]
+    fn melee_tennokai_window_from_the_phase_event_with_two_events_per_input() {
+        let (b, w) = gunblade_bundle();
+        let t = resolve_combo_tables(&b, &w, None);
+        let as_ = 55.0 / 60.0;
+        let m = MeleeResolved {
+            attack_speed: as_,
+            tennokai_every: 3,
+            ..mr()
+        };
+        let s = run(0, m, &plan(PlanKind::Tennokai, ComboType::Neutral), &t, 9.0);
+        let hs = heavies(&s);
+        let dt = 2.5 / (as_ * 5.0);
+        let swing = 1.95 / as_;
+        // Phase 1: events at 0 (input 1 shot), Δ (input 2), 3Δ (input 3 shot 1); the phase ends after input 3.
+        assert_eq!(hs.len(), 2);
+        assert!(close(hs[0].input, 5.0 * dt, 1e-12));
+        assert!(close(hs[0].exec, 5.0 * dt + 0.5, 1e-12));
+        // Phase 2 starts at τ_next; its 3rd event is input 3's first shot at t0 + 3Δ: 8.582 ≤ 6.99 + 2.
+        let t0 = hs[0].exec + swing;
+        assert!(close(hs[1].input, t0 + 5.0 * dt, 1e-12));
+        assert!(
+            hs.iter()
+                .all(|h| h.tennokai && h.combo_after == h.combo_before),
+            "{hs:?}"
+        );
+    }
+
+    /// E-7.30 `build_spend` and `tennokai` on a weapon without a heavy keep one uninterrupted light loop (07 §8.1): the
+    /// same records as `light_loop`.
+    #[test]
+    fn melee_build_spend_without_a_heavy_keeps_the_light_loop() {
+        let mut b = mini_bundle();
+        b.combo_tables[6].combos[0].duration = Some(2.0);
+        let w = weapon_by_slug(&b, "LightGlaiveWeapon").clone();
+        assert!(w.melee.as_ref().is_some_and(|m| m.heavy.is_none()));
+        let t = resolve_combo_tables(&b, &w, None);
+        let light = run(
+            0,
+            mr(),
+            &plan(PlanKind::LightLoop, ComboType::Neutral),
+            &t,
+            12.0,
+        );
+        let strikes = |s: &Schedule| -> Vec<(i64, u8, u8)> {
+            s.shots
+                .iter()
+                .map(|r| {
+                    let h = r.melee.expect("hit");
+                    (grid(r.fire), h.input, h.strike)
+                })
+                .collect()
+        };
+        for kind in [PlanKind::BuildSpend, PlanKind::Tennokai] {
+            let p = MeleePlan {
+                k: 2.0,
+                ..plan(kind, ComboType::Neutral)
+            };
+            let s = run(0, mr(), &p, &t, 12.0);
+            assert_eq!(strikes(&s), strikes(&light), "{kind:?}");
+            assert!(heavies(&s).is_empty());
+            let inputs: std::collections::BTreeSet<u8> = s
+                .shots
+                .iter()
+                .filter_map(|r| r.melee.map(|h| h.strike))
+                .collect();
+            assert_eq!(inputs.len(), 4, "every strike of the loop");
+        }
+        // Its steady state is the light loop's: the closed form (one gain per strike, gap 0.5 s < D_cb).
+        let p = MeleePlan {
+            k: 2.0,
+            ..plan(PlanKind::BuildSpend, ComboType::Neutral)
+        };
+        let st = steady(inputs(0, mr()), &p, &t);
+        assert_eq!(st.closed_mb, Some(12.0));
+        assert_eq!(st.period, Some((0.0, 2.0)));
+        // With D_cb below the strike gap the periodic rule records the keys at the loop starts.
+        let short = MeleeResolved {
+            combo_dur: 0.25,
+            ..mr()
+        };
+        let st = steady(inputs(0, short), &p, &t);
+        assert_eq!(st.closed_mb, None);
+        assert!(st.period.is_some_and(|(a, b)| close(b - a, 2.0, 1e-12)));
+    }
+
+    /// Without T_sw no heavy is timed: no NaN records, and `melee_steady` reports the missing data.
+    #[test]
+    fn melee_heavy_without_a_swing_time_is_missing_data() {
+        let b = mini_bundle();
+        let w = weapon_by_slug(&b, "PrimeNikana");
+        let t = resolve_combo_tables(&b, w, Some(StanceId(0)));
+        assert!(t.heavy_swing.is_none());
+        let m = MeleeResolved {
+            swing: f64::INFINITY,
+            ..mr()
+        };
+        for p in [
+            heavy_plan(HeavyPolicy::BackToBack),
+            heavy_plan(HeavyPolicy::FullRegen),
+            plan(PlanKind::BuildSpend, ComboType::Neutral),
+        ] {
+            let s = run(3, m, &p, &t, 20.0);
+            assert!(
+                s.shots
+                    .iter()
+                    .all(|r| r.fire.is_finite() && r.hit.is_finite())
+            );
+            assert!(heavies(&s).is_empty());
+            assert!(matches!(
+                steady_inputs(inputs(3, m), &p, &t),
+                Err(EngineError::MissingData { .. })
+            ));
+        }
+        // A light combo without D_K: missing data too.
+        let mut b2 = mini_bundle();
+        // No stance-specific Duration anywhere: τ_class (E-7.3) cannot be formed.
+        for c in b2.combo_tables[0].combos.iter_mut() {
+            if c.kind.is_stance_specific() {
+                c.duration = None;
+            }
+        }
+        let t2 = resolve_combo_tables(&b2, w, Some(StanceId(0)));
+        assert!(matches!(
+            steady_inputs(
+                inputs(0, mr()),
+                &plan(PlanKind::LightLoop, ComboType::Neutral),
+                &t2
+            ),
+            Err(EngineError::MissingData { .. })
+        ));
+    }
+
+    /// E-7.13b: π of a gunblade shot is per pellet times the pellets; a heavy's spawned shots queue their Relentless
+    /// Combination events; a provider receives the instance's attack, kind and M_b.
+    #[test]
+    fn melee_relentless_combination_per_pellet_and_on_heavy_spawns() {
+        let (b, w) = gunblade_bundle();
+        let t = resolve_combo_tables(&b, &w, None);
+        let m = MeleeResolved {
+            attack_speed: 55.0 / 60.0,
+            p_rc: 1.0,
+            ..mr()
+        };
+        let mut inp = inputs(0, m);
+        inp.slash = 0.1;
+        let s = schedule_inputs(inp, &plan(PlanKind::LightLoop, ComboType::Neutral), &t, 0.1);
+        // The first shot: 10 pellets × 1 point, and its application event 10 × 0.1 = 1 point.
+        let shot = &s.shots[0];
+        let h = shot.melee.expect("hit");
+        assert_eq!((h.gain, h.kind), (1.0, MeleeKind::Ranged));
+        assert!(close(h.gain_extra, 1.0, 1e-12), "{}", h.gain_extra);
+        // Heavy 1 of TV-07-23: two spawned shots, each queuing 10 × π after the spend (η = 0 from 220).
+        let mut inp = inputs(3, m);
+        inp.slash = 0.1;
+        let p = MeleePlan {
+            m_start: Some(12.0),
+            ..plan(PlanKind::HeavyLoop, ComboType::Neutral)
+        };
+        let mut g = Gen::new(inp, &p, &t, 10.0);
+        g.heavy(0.0).expect("heavy");
+        let extra: Vec<f64> = g
+            .shots
+            .iter()
+            .map(|r| r.melee.map_or(0.0, |h| h.gain_extra))
+            .collect();
+        assert_eq!(extra.len(), 2);
+        assert!(extra.iter().all(|x| close(*x, 1.0, 1e-12)), "{extra:?}");
+        // A provider: π = 0.01·M_b per pellet; the heavy's shots read M_b(220) = 12.
+        struct ByMb;
+        impl SlashProcs for ByMb {
+            fn slash_procs(&self, a: AttackIdx, kind: MeleeKind, forced: f64, m_b: f64) -> f64 {
+                assert_eq!((a, kind, forced), (AttackIdx(4), MeleeKind::Ranged, 0.0));
+                0.01 * m_b
+            }
+        }
+        let mut g = Gen::new(inputs(3, m), &p, &t, 10.0);
+        g.pi = Some(&ByMb);
+        g.heavy(0.0).expect("heavy");
+        let h = g.shots[0].melee.expect("hit");
+        assert!(close(h.gain_extra, 10.0 * 0.12, 1e-12), "{}", h.gain_extra);
+    }
+
+    /// A Nikana with Exalted-Blade-like waves: Neutral = [300 % blade, 300 % wave] in one input (D 1.0 s), heavy
+    /// waves on every heavy (2, no M_h, the heavy flag), a projectile 9-C row on Forward (ShotSpeed 50).
+    fn wave_bundle() -> (Bundle, Weapon) {
+        let mut b = mini_bundle();
+        let mut w = weapon_by_slug(&b, "PrimeNikana").clone();
+        let mut wave = w.attacks[0].clone();
+        wave.roles = AttackRoles::empty();
+        wave.key.idx = 4;
+        wave.name = NameKey("waves".into());
+        w.attacks.push(wave.clone());
+        let mut proj = wave;
+        proj.key.idx = 5;
+        proj.name = NameKey("projectile".into());
+        proj.shot = ShotType::Projectile;
+        proj.projectile_speed = Some(50.0);
+        w.attacks.push(proj);
+        let strike = |input: u8, mult: f64, ty: StrikeType| Strike {
+            input,
+            entry: 0,
+            mult,
+            ty,
+            phys: [0.0; 3],
+            procs: Default::default(),
+            cc: Default::default(),
+            status_mult: 1.0,
+        };
+        {
+            let c = &mut b.combo_tables[1].combos[0];
+            c.duration = Some(1.0);
+            c.n_inputs = 1;
+            c.strikes = vec![
+                strike(0, 3.0, StrikeType::Plain),
+                strike(0, 3.0, StrikeType::Ranged),
+            ];
+            let f = &mut b.combo_tables[1].combos[1];
+            f.duration = Some(1.0);
+            f.n_inputs = 1;
+            f.strikes = vec![strike(0, 1.0, StrikeType::Ranged)];
+        }
+        let row = |trigger, a: u8, scaling, count| MeleeTriggerRow {
+            weapons: Vec::new(),
+            trigger,
+            attack: "test".into(),
+            attack_idx: Some(AttackIdx(a)),
+            count,
+            scaling,
+            heavy_combo: false,
+            heavy_bonus: true,
+            source: "test".into(),
+        };
+        w.melee.as_mut().expect("melee").triggers = [
+            row(
+                MeleeTriggerSource::ComboRanged {
+                    combo: ComboType::Neutral,
+                    input: None,
+                },
+                4,
+                TriggerScaling::Wave,
+                TriggerCount::Hits,
+            ),
+            row(
+                MeleeTriggerSource::ComboRanged {
+                    combo: ComboType::Forward,
+                    input: None,
+                },
+                5,
+                TriggerScaling::AsData,
+                TriggerCount::Hits,
+            ),
+            row(
+                MeleeTriggerSource::Heavy { h: None },
+                4,
+                TriggerScaling::Wave,
+                TriggerCount::Fixed(2),
+            ),
+        ]
+        .into_iter()
+        .collect();
+        b.weapons[w.id.idx()] = w.clone();
+        (b, w)
+    }
+
+    /// 07 §8.4, E-7.43, 06 E-6.22: hit times at the T-27 distance; a wave in flight takes its c̄⁻ and gain at its hit
+    /// time; heavy waves fly after the execution with the heavy's c̄⁻; a projectile 9-C row flies at ShotSpeed ×
+    /// (1 + ΣPS).
+    #[test]
+    fn melee_flight_times_at_the_t27_distance() {
+        let (b, w) = wave_bundle();
+        let t = resolve_combo_tables(&b, &w, None);
+        let p = plan(PlanKind::LightLoop, ComboType::Neutral);
+        // d = 0: the wave hits at its fire time (0.5 s) with c̄⁻ = 3 (the blade's gain).
+        let s = run(0, mr(), &p, &t, 2.0);
+        let wave = |s: &Schedule, k: usize| -> ShotRec {
+            *s.shots
+                .iter()
+                .filter(|r| r.attack == AttackIdx(4))
+                .nth(k)
+                .expect("wave")
+        };
+        let w0 = wave(&s, 0);
+        assert_eq!((w0.fire, w0.hit, w0.combo), (0.5, 0.5, 3.0));
+        // d = 35 m: flight 35 / 30 = 1.1667 s (TV-07-22); the blade at 1.0 s gains first, so c̄⁻ = 6 at 1.6667 s.
+        let m35 = MeleeResolved {
+            distance: 35.0,
+            ..mr()
+        };
+        let s = run(0, m35, &p, &t, 2.0);
+        let w0 = wave(&s, 0);
+        assert!(close(w0.hit - w0.fire, 1.1666667, 1e-7));
+        assert_eq!(w0.combo, 6.0);
+        assert_eq!(w0.melee.map(|h| h.gain), Some(3.0));
+        // The blade at 1.0 s still sees only the first blade's 3 points (the wave has not landed).
+        let blade1 = s
+            .shots
+            .iter()
+            .find(|r| r.attack == AttackIdx(0) && r.fire == 1.0)
+            .expect("blade");
+        assert_eq!(blade1.combo, 3.0);
+        // The gain of the wave refreshed the timer at its hit time.
+        let gain_at = s
+            .melee
+            .as_ref()
+            .expect("track")
+            .combo
+            .iter()
+            .any(|c| c.kind == ComboChange::Gain && close(c.t, 0.5 + 35.0 / 30.0, 1e-12));
+        assert!(gain_at);
+        // Heavy waves at d = 35: after the execution, M(c̄⁻) = M_h but no damage multiplier (heavy_combo false).
+        let pt = MeleePlan {
+            m_start: Some(12.0),
+            ..plan(PlanKind::HeavyLoop, ComboType::Neutral)
+        };
+        let s = run(3, m35, &pt, &t, 0.6);
+        let hw: Vec<&ShotRec> = s
+            .shots
+            .iter()
+            .filter(|r| r.attack == AttackIdx(4))
+            .collect();
+        assert_eq!(hw.len(), 2);
+        for r in hw {
+            let h = r.melee.expect("hit");
+            assert!(close(r.hit - r.fire, 35.0 / 30.0, 1e-12));
+            assert_eq!((h.m, h.m_dmg, r.combo), (12.0, 1.0, 220.0));
+            assert!(r.flags.contains(ShotFlags::HEAVY));
+        }
+        // A projectile 9-C row: d / (ShotSpeed·(1 + ΣPS)) = 30 / 60 = 0.5 s.
+        let mp = MeleeResolved {
+            distance: 30.0,
+            proj_speed: 1.2,
+            ..mr()
+        };
+        let s = run(
+            0,
+            mp,
+            &plan(PlanKind::LightLoop, ComboType::Forward),
+            &t,
+            0.5,
+        );
+        let r = s
+            .shots
+            .iter()
+            .find(|r| r.attack == AttackIdx(5))
+            .expect("projectile");
+        assert!(close(r.hit - r.fire, 0.5, 1e-12));
+        // A hitscan attack (the waves' data attack is `melee`, the blade itself) never flies.
+        assert!(
+            s.shots
+                .iter()
+                .filter(|r| r.attack == AttackIdx(0))
+                .all(|r| r.hit == r.fire)
+        );
+    }
+
+    /// E-7.36 at d > 0: the throw hits at r_n + d/v, the explosions and the spend at that time, the next charge after
+    /// the detonation.
+    #[test]
+    fn melee_glaive_throw_flight_at_the_t27_distance() {
+        let (b, w) = glaive_bundle();
+        let t = resolve_combo_tables(&b, &w, None);
+        let p = plan(PlanKind::GlaiveCycle, ComboType::Neutral);
+        let m = MeleeResolved {
+            wind_up_speed: 1.6,
+            distance: 10.0,
+            ..mr()
+        };
+        let s = run(2, m, &p, &t, 3.0);
+        let fl = 10.0 / 35.0;
+        let hs = heavies(&s);
+        assert!(close(hs[0].exec, 0.745 + fl, 1e-12));
+        assert!(close(hs[1].exec, 2.0 * (0.745 + fl), 1e-12));
+        let throw = &s.shots[0];
+        assert_eq!(kind(throw), MeleeKind::Thrown);
+        assert!(close(throw.fire, 0.745, 1e-12) && close(throw.hit, 0.745 + fl, 1e-12));
+        let det = s
+            .shots
+            .iter()
+            .find(|r| r.flags.contains(ShotFlags::HEAVY))
+            .expect("detonation");
+        assert!(close(det.fire, 0.745 + fl, 1e-12));
+    }
+
+    /// The quick-throw variant of E-7.36: a release every 1 / FireRate of the `Throw` attack, no charge, no timer
+    /// pause; the fixture's quick throw has no detonation attack.
+    #[test]
+    fn melee_glaive_cycle_quick_throw() {
+        let (b, w) = glaive_bundle();
+        let t = resolve_combo_tables(&b, &w, None);
+        let p = MeleePlan {
+            throw: ThrowKind::Quick,
+            ..plan(PlanKind::GlaiveCycle, ComboType::Neutral)
+        };
+        let rate = w.attacks[1].fire.rate;
+        let s = run(1, mr(), &p, &t, 3.0);
+        let fires: Vec<f64> = s.shots.iter().map(|r| r.fire).collect();
+        assert_eq!(fires.len(), 4);
+        for (k, f) in fires.iter().enumerate() {
+            assert!(close(*f, k as f64 / rate, 1e-12));
+        }
+        assert!(s.shots.iter().all(|r| r.attack == AttackIdx(1)
+            && kind(r) == MeleeKind::Thrown
+            && r.flags.contains(ShotFlags::ANIM_READ)));
+        assert_eq!(count_after(&s), 4.0);
+        assert!(close(s.cycle.t_loop, 1.0 / rate, 1e-12));
+    }
+
+    /// heavy_loop with `heavy_cancel` (07 E-7.30, OQ-701): the next heavy input at τ_ex + t_dmg/AS.
+    #[test]
+    fn melee_heavy_cancel() {
+        let b = mini_bundle();
+        let w = weapon_by_slug(&b, "PrimeNikana");
+        let t = resolve_combo_tables(&b, w, Some(StanceId(0)));
+        let m = tv05_m(0.55, 0.5);
+        let p = MeleePlan {
+            heavy_cancel: Some(0.6),
+            ..heavy_plan(HeavyPolicy::BackToBack)
+        };
+        let hs = heavies(&run(3, m, &p, &t, 5.0));
+        let step = 0.75 + 0.6 / 1.24;
+        for (k, h) in hs.iter().enumerate() {
+            assert!(
+                close(h.exec, 0.75 + k as f64 * step, 1e-9),
+                "{k}: {}",
+                h.exec
+            );
+        }
+        assert_eq!(hs.len(), 4);
+        // The nominal cycle: two heavies of WU + t_dmg/AS.
+        assert!(close(
+            run(3, m, &p, &t, 5.0).cycle.t_loop,
+            2.0 * step,
+            1e-12
+        ));
+    }
+
+    /// TV-07-23 heavy 2: one shot at 400 % with h = 2 after heavy 1's two shots.
+    #[test]
+    fn melee_tv_07_23_gunblade_heavy_two() {
+        let (b, w) = gunblade_bundle();
+        let t = resolve_combo_tables(&b, &w, None);
+        let p = MeleePlan {
+            m_start: Some(12.0),
+            policy: HeavyPolicy::BackToBack,
+            ..plan(PlanKind::HeavyLoop, ComboType::Neutral)
+        };
+        let s = run(3, mr(), &p, &t, 3.0);
+        let h2: Vec<&ShotRec> = s
+            .shots
+            .iter()
+            .filter(|r| r.melee.is_some_and(|h| h.heavy == 2))
+            .collect();
+        assert_eq!(h2.len(), 1);
+        let r = h2[0];
+        assert_eq!((r.attack, r.strike_mult), (AttackIdx(4), 4.0));
+        assert!(close(r.fire, 0.5 + 1.95 + 0.5, 1e-12));
+        // η = 0: heavy 2 executes at c̄⁻ = 0, M_h = 1, as its record says.
+        let h = r.melee.expect("hit");
+        assert_eq!((h.m, h.m_dmg, h.gunblade_pellets), (1.0, 1.0, true));
+        assert_eq!(heavies(&s)[1].h, 2);
+    }
+
+    /// 07 §7.7 and the record semantics: an `as_data` heavy spawn carries no stance procs (its ForcedProcs are its
+    /// StatusResolved's); a scaled shot carries the heavy entry's procs.
+    #[test]
+    fn melee_heavy_spawn_procs_by_scaling() {
+        let (mut b, mut w) = gunblade_bundle();
+        {
+            let md = w.melee.as_mut().expect("melee");
+            if let Some(hd) = md.heavy.as_mut() {
+                for s in hd.hits[0].iter_mut() {
+                    s.procs = [StatusType::SLA].into_iter().collect();
+                }
+            }
+        }
+        b.weapons[w.id.idx()] = w.clone();
+        let p = MeleePlan {
+            m_start: Some(12.0),
+            ..plan(PlanKind::HeavyLoop, ComboType::Neutral)
+        };
+        let t = resolve_combo_tables(&b, &w, None);
+        let s = run(3, mr(), &p, &t, 0.6);
+        let sla = StatusType::SLA.index();
+        assert!(
+            s.shots
+                .iter()
+                .all(|r| r.melee.is_some_and(|h| h.forced[sla] == 1.0))
+        );
+        for r in w.melee.as_mut().expect("melee").triggers.iter_mut() {
+            r.scaling = TriggerScaling::AsData;
+        }
+        b.weapons[w.id.idx()] = w.clone();
+        let t = resolve_combo_tables(&b, &w, None);
+        let s = run(3, mr(), &p, &t, 0.6);
+        assert_eq!(s.shots.len(), 2);
+        assert!(
+            s.shots
+                .iter()
+                .all(|r| r.melee.is_some_and(|h| h.forced == [0.0; N_ST]))
+        );
+    }
+
+    /// E-7.14: a gain inside a heavy wind-up refreshes the frozen timer from the end of the wind-up, so a short D_cb
+    /// does not expire before the execution.
+    #[test]
+    fn melee_gain_during_the_wind_up_keeps_the_timer_frozen() {
+        let b = mini_bundle();
+        let w = weapon_by_slug(&b, "PrimeNikana");
+        let t = resolve_combo_tables(&b, w, Some(StanceId(0)));
+        let m = MeleeResolved {
+            combo_dur: 0.1,
+            wind_up: 0.5,
+            ..mr()
+        };
+        let p = heavy_plan(HeavyPolicy::BackToBack);
+        let p = MeleePlan { m_start: None, ..p };
+        let mut g = Gen::new(inputs(3, m), &p, &t, 10.0);
+        g.push_rc(0.2, 1.0);
+        g.heavy(0.0).expect("heavy");
+        let h = g.track.heavies[0];
+        assert_eq!(
+            h.combo_before, 1.0,
+            "the point gained at 0.2 s survives to 0.5 s"
+        );
+    }
+
+    /// `CycleStats` from the generator's own timing (07 E-7.37): `cycle_loop` and `data_attack_loop` at their
+    /// T_cyc, `heavy_loop` with the `full_regen` wait, `glaive_cycle` with the regeneration wait; `melee_steady`
+    /// measures the period.
+    #[test]
+    fn melee_cycle_stats_follow_the_generator() {
+        let b = mini_bundle();
+        let tb = weapon_by_slug(&b, "AHBoltace");
+        let t = resolve_combo_tables(&b, tb, None);
+        let s = run(
+            0,
+            mr(),
+            &plan(PlanKind::CycleLoop, ComboType::Neutral),
+            &t,
+            3.0,
+        );
+        assert!(close(
+            s.cycle.t_loop,
+            s.shots[1].fire - s.shots[0].fire,
+            1e-12
+        ));
+        assert!(close(s.cycle.t_loop, 1.0 / 1.08, 1e-12));
+        let s = run(
+            1,
+            mr(),
+            &plan(PlanKind::DataAttackLoop, ComboType::Neutral),
+            &t,
+            3.0,
+        );
+        assert!(close(s.cycle.t_loop, 1.0 / 1.08, 1e-12));
+        assert!(close(s.cycle.efr, 1.08, 1e-12));
+        // TV-07-05 ΣAS 0.55, full_regen: a heavy every max(WU + T_sw/AS, (IC − η·IC)/ρ_IC) = 2.322581 s.
+        let w = weapon_by_slug(&b, "PrimeNikana");
+        let tn = resolve_combo_tables(&b, w, Some(StanceId(0)));
+        let s = run(
+            3,
+            tv05_m(0.55, 0.5),
+            &heavy_plan(HeavyPolicy::FullRegen),
+            &tn,
+            10.0,
+        );
+        let hs = heavies(&s);
+        assert!(close(s.cycle.t_loop, 2.0 * (hs[2].exec - hs[1].exec), 1e-9));
+        // TV-07-20 with IC 140: one throw cycle every 0.745 + 3.5 s.
+        let (bg, wg) = glaive_bundle();
+        let tg = resolve_combo_tables(&bg, &wg, None);
+        let m = MeleeResolved {
+            wind_up_speed: 1.6,
+            initial_combo: 140.0,
+            ..mr()
+        };
+        let s = run(
+            2,
+            m,
+            &plan(PlanKind::GlaiveCycle, ComboType::Neutral),
+            &tg,
+            20.0,
+        );
+        let hs = heavies(&s);
+        assert!(close(s.cycle.t_loop, hs[1].exec - hs[0].exec, 1e-9));
+        assert!(close(s.cycle.t_loop, 4.245, 1e-9));
+        // The steady run measures its period (TV-07-28: 3.125 s, 2 heavies of one strike each).
+        let st = steady(
+            inputs(3, tv05_m(2.0, 0.5)),
+            &heavy_plan(HeavyPolicy::BackToBack),
+            &tn,
+        );
+        assert!(close(st.schedule.cycle.t_loop, 3.125, 1e-9));
+        assert!(close(st.schedule.cycle.efr, 2.0 / 3.125, 1e-9));
+    }
+
+    /// `cycle_loop` instances are not true-melee contacts (07 §7.5 lists `cycle` only under `stealth_ok`).
+    #[test]
+    fn melee_cycle_instances_are_not_melee_contacts() {
+        let b = mini_bundle();
+        let t = resolve_combo_tables(&b, weapon_by_slug(&b, "AHBoltace"), None);
+        let s = run(
+            0,
+            mr(),
+            &plan(PlanKind::CycleLoop, ComboType::Neutral),
+            &t,
+            2.0,
+        );
+        assert!(!s.shots.is_empty());
+        assert!(s.shots.iter().all(|r| {
+            r.flags.contains(ShotFlags::STEALTH_OK) && !r.flags.contains(ShotFlags::MELEE_CONTACT)
+        }));
+    }
+
+    /// A NaN or infinite horizon is too long, as in the ranged bound.
+    #[test]
+    fn melee_event_bound_rejects_a_non_finite_horizon() {
+        let b = mini_bundle();
+        let w = weapon_by_slug(&b, "PrimeNikana");
+        let t = resolve_combo_tables(&b, w, Some(StanceId(0)));
+        let p = plan(PlanKind::LightLoop, ComboType::Neutral);
+        for h in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(matches!(
+                event_bound_inputs(inputs(0, nikana_m(0.0)), &p, &t, h),
+                Err(EngineError::ScheduleTooLong { .. })
+            ));
+        }
+        assert_eq!(
+            event_bound_inputs(inputs(0, nikana_m(0.0)), &p, &t, -1.0).ok(),
+            event_bound_inputs(inputs(0, nikana_m(0.0)), &p, &t, 0.0).ok()
+        );
+    }
+
+    /// `Schedule.segments` of a melee schedule: T08a's `segment::segments` is `todo!` on this branch; the T08a/T08b
+    /// merge calls it in `Gen::finish` and removes this `ignore` (CONTRACTS.md T08b).
+    #[test]
+    #[ignore = "T08a: segment::segments is todo!() on this branch; the T08a/T08b merge fills Schedule.segments in Gen::finish (CONTRACTS.md T08b)"]
+    fn melee_segments_cover_the_shots() {
+        let b = mini_bundle();
+        let w = weapon_by_slug(&b, "PrimeNikana");
+        let t = resolve_combo_tables(&b, w, Some(StanceId(0)));
+        let s = run(
+            0,
+            nikana_m(0.0),
+            &plan(PlanKind::LightLoop, ComboType::Neutral),
+            &t,
+            10.0,
+        );
+        let want = crate::schedule::segment::segments(&s.shots);
+        assert!(!s.segments.is_empty());
+        assert_eq!(s.segments.as_slice(), want.as_slice());
+        let covered: u32 = s.segments.iter().map(|x| x.len).sum();
+        assert_eq!(covered as usize, s.shots.len());
     }
 }

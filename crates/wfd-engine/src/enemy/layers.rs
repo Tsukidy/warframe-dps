@@ -35,10 +35,11 @@ pub struct InstanceClass {
     pub ms_att: f64,
 }
 
-/// The target state one instance sees (CD-04: just before the instance), as E-12 reads it.
+/// The target state one instance sees (CD-04: just before the instance), as E-12 reads it. The field set is the
+/// frozen one of T02a; the part flags and M_dps of E-5.24 are [`HitTerms`] (CONTRACTS.md "T07").
 ///
-/// `Default` is a fresh target and a direct non-melee hit: no stacks, no armor, V = 1, no part DR, `ms_att` = 1,
-/// `m_dps` = 1. Addition (T07).
+/// `Default` is a fresh target and a direct non-melee hit: no stacks, no armor, V = 1, no part DR, `ms_att` = 1.
+/// Addition (T07).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TargetStateView {
     /// Live stacks n_s (external stacks included, 03 §6.3).
@@ -56,17 +57,10 @@ pub struct TargetStateView {
     /// `adapt_res[t]` of 05 E-5.23 (layered passes only; 0 in the views, 05 §15.4), entering φ' on SH and HP.
     /// Addition, contract review ENG-9.
     pub adapt_res: DamageVec,
-    /// The live shield is up (SH > 0; layered passes) for the Toxin-nullify rule of 05 E-5.24; false in the views.
-    /// Addition, contract review ENG-9.
+    /// The live shield is up (SH > 0; layered passes) for the Toxin-nullify rule of 05 E-5.24 on the health layer;
+    /// false in the views (the `armor` and `health` views assume the shield gone, 05 §18). On the shield layer the
+    /// shield is up by definition. Addition, contract review ENG-9.
     pub shield_up: bool,
-    /// The part hit has `no_faction_mod` (05 E-5.1: φ' = 1 on SH and HP; every `non_body` part). Addition (T07).
-    pub no_faction_mod: bool,
-    /// The part hit has `no_armor` (05 E-5.18: arm = 1, no minimum of 1; every `non_body` part). The `health` view
-    /// (05 §18: arm = 1, no minimum of 1) passes `true` as well. Addition (T07).
-    pub no_armor: bool,
-    /// M_dps(X_dps) of the instance's attack (05 E-5.22, [`crate::enemy::dr::dps_multiplier`]); 1 without
-    /// DPS-scaled DR. Addition (T07).
-    pub m_dps: f64,
 }
 
 impl Default for TargetStateView {
@@ -85,9 +79,52 @@ impl Default for TargetStateView {
             },
             adapt_res: [0.0; N_DT],
             shield_up: false,
+        }
+    }
+}
+
+/// The terms of E-5.24 for one instance that [`TargetStateView`] does not carry: the part flags of 05 §4.3 and the
+/// DPS-scaled DR M_dps of E-5.22 (an attack term). `Default` is an ordinary part without DPS-scaled DR, what
+/// [`instance_on_layer`] and [`instance_on_layer_types`] use. Addition (T07).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HitTerms {
+    /// The part hit has `no_faction_mod` (05 E-5.1: φ' = 1 on SH and HP; every `non_body` part).
+    pub no_faction_mod: bool,
+    /// The part hit has `no_armor` (05 E-5.18: arm = 1, no minimum of 1; every `non_body` part); the `health` view
+    /// (05 §18: arm = 1, no minimum of 1) sets it too ([`HitTerms::health_view`]).
+    pub no_armor: bool,
+    /// M_dps(X_dps) of the instance's attack (05 E-5.22, [`crate::enemy::dr::dps_multiplier`]); 1 without DPS-scaled
+    /// DR.
+    pub m_dps: f64,
+}
+
+impl Default for HitTerms {
+    fn default() -> Self {
+        HitTerms {
             no_faction_mod: false,
             no_armor: false,
             m_dps: 1.0,
+        }
+    }
+}
+
+impl HitTerms {
+    /// The terms of an instance that hits `en.parts[part]` (0: the T-03 / T-32 part, 1: the body part of radial
+    /// instances, 05 §4.3) of an attack with DPS multiplier `m_dps`.
+    pub fn part(en: &ScaledEnemy, part: usize, m_dps: f64) -> Self {
+        let f = en.ext.part_flags.get(part).copied().unwrap_or_default();
+        HitTerms {
+            no_faction_mod: f.no_faction_mod,
+            no_armor: f.no_armor,
+            m_dps,
+        }
+    }
+
+    /// The same terms in the `health` view (05 §18: arm = 1 and no minimum of 1, "100 % armor stripped").
+    pub fn health_view(self) -> Self {
+        HitTerms {
+            no_armor: true,
+            ..self
         }
     }
 }
@@ -127,8 +164,9 @@ fn armor_reduced(t: DamageType) -> bool {
 }
 
 /// E-12's enemy side of one instance on one layer: Σ_t D_t for the weapon-side vector `w`, after the floor of 1 and
-/// R_ℓ, and attenuation where the enemy has it (never on OG). The weapon-side overguard factor M_OG is a scalar the
-/// caller applies on the OG layer. Exactly the sum of [`instance_on_layer_types`]. T07.
+/// R_ℓ, and attenuation where the enemy has it (never on OG), for an ordinary part without DPS-scaled DR
+/// ([`HitTerms::default`]; [`instance_on_layer_with`] takes the part flags and M_dps). The weapon-side overguard
+/// factor M_OG is a scalar the caller applies on the OG layer. Exactly the sum of [`instance_on_layer_types`]. T07.
 pub fn instance_on_layer(
     ctx: &StageCtx,
     w: &DamageVec,
@@ -136,12 +174,39 @@ pub fn instance_on_layer(
     st: &TargetStateView,
     en: &ScaledEnemy,
 ) -> f64 {
-    instance_on_layer_types(ctx, w, layer, st, en).iter().sum()
+    instance_on_layer_with(ctx, w, layer, st, &HitTerms::default(), en)
+}
+
+/// [`instance_on_layer`] with the part flags and M_dps of `hit`: exactly the sum of
+/// [`instance_on_layer_types_with`]. Addition (T07).
+pub fn instance_on_layer_with(
+    ctx: &StageCtx,
+    w: &DamageVec,
+    layer: Layer,
+    st: &TargetStateView,
+    hit: &HitTerms,
+    en: &ScaledEnemy,
+) -> f64 {
+    instance_on_layer_types_with(ctx, w, layer, st, hit, en)
+        .iter()
+        .sum()
+}
+
+/// [`instance_on_layer_types_with`] for an ordinary part without DPS-scaled DR ([`HitTerms::default`]). Addition,
+/// contract review ENG-9. T07.
+pub fn instance_on_layer_types(
+    ctx: &StageCtx,
+    w: &DamageVec,
+    layer: Layer,
+    st: &TargetStateView,
+    en: &ScaledEnemy,
+) -> DamageVec {
+    instance_on_layer_types_with(ctx, w, layer, st, &HitTerms::default(), en)
 }
 
 /// 05 E-5.24 per type: D^ℓ_t of one instance on one layer (R_ℓ with the class DR of E-5.20 and the Guardian aura of
-/// E-5.27, attenuation E-5.21 attributed to the types in proportion, M_dps E-5.22, the tick rules, `adapt_res`), for
-/// the per-type breakdown of 08 §8.2 and for `LayeredHit.hp_by_type`. Addition, contract review ENG-9. T07.
+/// E-5.27, attenuation E-5.21 attributed to the types in proportion, M_dps E-5.22, the tick rules, `adapt_res`, the
+/// part flags), for the per-type breakdown of 08 §8.2 and for `LayeredHit.hp_by_type`. Addition (T07).
 ///
 /// - OG (E-5.17): `W_t·φ^OG_t·Mag·V_OG,t·R_OG` for every type, `R_OG = (1 − innate_dr[OG])·Π(1 − dr_class_og[c])`.
 /// - SH (E-5.14, E-5.26): `W_t·φ'_t·Mag·V_SH,t·R_SH` for t ∉ B_SH; 0 for every type on a shield weapons cannot
@@ -150,14 +215,20 @@ pub fn instance_on_layer(
 /// - `φ'_t = φ_t·(1 − adapt_res[t])` (E-5.1), 1 on a `no_faction_mod` part; `R_ℓ = (1 − innate_dr[ℓ])·Π(1 −
 ///   dr_class[c])·(1 − status_dr)^status·(1 − part_dr)·(1 − 0.90)^aura` (E-5.20, E-5.27); T-28 off removed the
 ///   unique terms in [`crate::enemy::scale_enemy`] (part DR here).
-/// - Then attenuation per layer (E-5.21) on X = the layer's sum, and M_dps (`st.m_dps`, E-5.22).
-/// - Ticks (E-5.24): Toxin ticks deal 0 while the shield is up on a `toxin_blocked = nullify` target; Slash ticks
-///   arrive as Cinematic (φ = 1, arm = 1). Object targets: φ = 1, no armor, no Viral.
-pub fn instance_on_layer_types(
+/// - Then attenuation per layer (E-5.21) on X = the layer's sum, and M_dps (`hit.m_dps`, E-5.22).
+/// - Ticks (E-5.24): Toxin ticks deal 0 on a `toxin_blocked = nullify` target while the shield is up: always on the
+///   shield layer, on the health layer while `st.shield_up`; Slash ticks arrive as Cinematic (φ = 1, arm = 1). Object
+///   targets: φ = 1, no armor, no Viral.
+///
+/// Register rows touched (engine.md §10, flag or not): D-038 a tick on a layer with innate DR, D-039 a tick on the
+/// shield layer, D-040 a tick on armored health (D-503 is a scenario feature, touched by
+/// [`crate::enemy::scale_enemy`]).
+pub fn instance_on_layer_types_with(
     ctx: &StageCtx,
     w: &DamageVec,
     layer: Layer,
     st: &TargetStateView,
+    hit: &HitTerms,
     en: &ScaledEnemy,
 ) -> DamageVec {
     let compat = ctx.compat;
@@ -166,14 +237,17 @@ pub fn instance_on_layer_types(
     let mut d = [0.0; N_DT];
     let n = |s: StatusType| st.stacks[s.index()];
     let vuln = &st.vuln[li];
+    let innate = en.dr[li];
     // D-038: the inspiration applies the innate DR twice to most ticks (three times on the armor layer).
+    if tick && innate < 1.0 {
+        ctx.trace.touch_row("D-038");
+    }
     let innate_pow = if tick && compat.contains(CompatFlags::D038_INNATE_DR_DOT) {
         2
     } else {
         1
     };
-    let innate = en.dr[li];
-    let nullified_tick = tick && en.flags.contains(EnemyFlags::TOXIN_NULLIFY) && st.shield_up;
+    let nullify = tick && en.flags.contains(EnemyFlags::TOXIN_NULLIFY);
     match layer {
         Layer::OG => {
             let mag = debuff_mult(n(StatusType::MAG));
@@ -183,11 +257,14 @@ pub fn instance_on_layer_types(
                 d[i] = w[i] * en.phi[li][i] * mag * vuln[i] * r;
             }
             // E-5.17: no attenuation, adaptation or status DR on overguard.
-            return d.map(|x| x * st.m_dps);
+            return d.map(|x| x * hit.m_dps);
         }
         Layer::SH => {
             if en.flags.contains(EnemyFlags::SHIELD_WEAPON_IMMUNE) {
                 return d; // E-5.26
+            }
+            if tick {
+                ctx.trace.touch_row("D-039");
             }
             let mag = debuff_mult(n(StatusType::MAG));
             let r = innate.powi(innate_pow) * body_dr(st, en);
@@ -197,14 +274,14 @@ pub fn instance_on_layer_types(
                     continue;
                 }
                 if en.flags.contains(EnemyFlags::SHIELD_DISPLAYED_TYPE)
-                    && en.pt_shield_type != Some(*t)
+                    && en.ext.pt_shield_type != Some(*t)
                 {
                     continue; // E-5.26
                 }
-                if nullified_tick && *t == DamageType::TOX {
-                    continue; // E-5.24
+                if nullify && *t == DamageType::TOX {
+                    continue; // E-5.15, E-5.24: the shield is up on its own layer
                 }
-                d[i] = w[i] * phi_eff(st, en, li, i) * mag * vuln[i] * r;
+                d[i] = w[i] * phi_eff(st, hit, en, li, i) * mag * vuln[i] * r;
                 if tick && compat.contains(CompatFlags::D039_DOT_SHIELDS) {
                     d[i] *= COMPAT_D039_SHIELD_DOT; // D-039
                 }
@@ -216,24 +293,29 @@ pub fn instance_on_layer_types(
             } else {
                 debuff_mult(n(StatusType::VIR))
             };
-            let armored = st.armor_eff > 0.0 && !st.no_armor && !en.is_object;
+            let armored = st.armor_eff > 0.0 && !hit.no_armor && !en.is_object;
             let m_arm = if armored {
                 1.0 - armor_dr(st.armor_eff)
             } else {
                 1.0
             };
+            if tick && armored {
+                ctx.trace.touch_row("D-040");
+            }
             let rest = body_dr(st, en);
-            // D-503: the inspiration floors whenever base armor > 0, after the innate DR.
+            // D-503: the inspiration floors whenever base armor > 0, after the innate DR (row touched by
+            // `scale_enemy`: an armored target with a part that has armor).
+            let floor_base = en.armor0 > 0.0 && !hit.no_armor && !en.is_object;
             let d503 = compat.contains(CompatFlags::D503_MINIMUM_1_PER_TYPE);
-            let floor_base = en.armor0 > 0.0 && !st.no_armor && !en.is_object;
+            let nullified = nullify && st.shield_up;
             for t in DamageType::ALL {
                 let i = t.index();
-                if nullified_tick && *t == DamageType::TOX {
+                if nullified && *t == DamageType::TOX {
                     continue; // E-5.24
                 }
                 let reduced = armor_reduced(*t);
                 let arm_t = if armored && reduced { m_arm } else { 1.0 };
-                let phi = phi_eff(st, en, li, i);
+                let phi = phi_eff(st, hit, en, li, i);
                 let mut x = w[i] * phi * vir * vuln[i] * arm_t;
                 if tick && arm_t < 1.0 && compat.contains(CompatFlags::D040_ARMOR_LAYER_DOT_FACTION)
                 {
@@ -273,13 +355,13 @@ pub fn instance_on_layer_types(
             }
         }
     }
-    d.map(|x| x * st.m_dps)
+    d.map(|x| x * hit.m_dps)
 }
 
 /// φ'_t of 05 E-5.1 on SH or HP: the scaled φ (faction, type resistances, Prosecutor auras) times `1 − adapt_res[t]`,
 /// clamped at 0; 1 on a `no_faction_mod` part.
-fn phi_eff(st: &TargetStateView, en: &ScaledEnemy, li: usize, i: usize) -> f64 {
-    if st.no_faction_mod {
+fn phi_eff(st: &TargetStateView, hit: &HitTerms, en: &ScaledEnemy, li: usize, i: usize) -> f64 {
+    if hit.no_faction_mod {
         1.0
     } else {
         (en.phi[li][i] * (1.0 - st.adapt_res[i])).max(0.0)
@@ -380,7 +462,9 @@ pub struct AdaptationState {
     /// share of the routed damage (05 §17 "Per-type shares").
     pub dmg_by_type: DamageVec,
     /// Bit j: the removable part ρ_j of `adapted[j]` was reset by a Void proc (05 E-5.23; the Sentient 40 % part
-    /// stays). Addition (T07, [`crate::enemy::dr::adaptation_reset`]).
+    /// stays). Addition (T07, [`crate::enemy::dr::adaptation_reset`]); a field added to a frozen struct, so it is in
+    /// the breaking-change request T07-R3 (no literal construction exists: the state is built by `Default` inside
+    /// `Pools`).
     pub removed: u8,
 }
 
@@ -421,6 +505,10 @@ fn grid(t: f64) -> i64 {
 /// the fraction `1 − SH/Z` of its non-bypass health damage on at g(instance) and opens the 0.1 s gate; with SH = 0
 /// the non-bypass part is gated by g' while the gate is open. A Sentient caps the health one instance removes by
 /// band (E-5.23); `dmg_by_type` accumulates every routed h_t; gates crossed adapt (E-5.23).
+///
+/// Register rows touched (engine.md §10, flag or not): D-048 when the shield gate opens or gates an instance (MC,
+/// `gate`), D-049 when a breaking instance overflows the shield (the overguard overflow is discarded in both
+/// programs).
 pub fn route_layered(
     ctx: &StageCtx,
     dmg: &LayeredHit,
@@ -453,10 +541,14 @@ pub fn route_layered(
             0.0
         } else {
             let a_sh = pools.sh / z;
+            if z > pools.sh {
+                ctx.trace.touch_row("D-049");
+            }
             out.dealt[Layer::SH.index()] = pools.sh;
             pools.sh = 0.0;
             out.sh_broken = true;
             if gate {
+                ctx.trace.touch_row("D-048");
                 pools.gate_until = Some(tau + grid(SHIELD_GATE_S));
                 out.gate_started = true;
             }
@@ -469,6 +561,7 @@ pub fn route_layered(
             }
         }
     } else if gate && pools.gate_until.is_some_and(|u| tau < u) {
+        ctx.trace.touch_row("D-048");
         dmg.gate_factor
     } else {
         1.0
@@ -678,12 +771,9 @@ mod tests {
         assert_eq!(d.iter().sum::<f64>(), 1.5);
         let d = instance_on_layer_types(&ctx, &w, Layer::HP, &at(0.0), &en);
         assert_eq!(d.iter().sum::<f64>(), 2.0 + 7.5 + 3.0);
-        let health_view = TargetStateView {
-            no_armor: true,
-            ..at(2700.0)
-        };
+        let health_view = HitTerms::default().health_view();
         assert_eq!(
-            instance_on_layer(&ctx, &w, Layer::HP, &health_view, &en),
+            instance_on_layer_with(&ctx, &w, Layer::HP, &at(2700.0), &health_view, &en),
             12.5
         );
         // A type quantized to 0 gets no floor (EC-05-75).
@@ -872,7 +962,7 @@ mod tests {
         assert!(close(sh.iter().sum::<f64>(), 6.0));
         let hp = instance_on_layer_types(&ctx, &w, Layer::HP, &at(0.0), &en);
         let hit = LayeredHit::from_types(&[0.0; N_DT], &sh, &hp, en.shield_bypass, 1.0, 0.05);
-        let mut pools = en.layered_pools(0.0);
+        let mut pools = en.layered_pools(0.0, 0.0);
         let hp0 = pools.hp;
         route_layered(&ctx, &hit, &mut pools, 0.0, &en, &[], true);
         assert_eq!(pools.hp, hp0);
@@ -888,6 +978,25 @@ mod tests {
         let wt = vec(&[(DamageType::TOX, 100.0)]);
         assert_eq!(instance_on_layer(&ctx, &wt, Layer::SH, &tox_tick, &en), 0.0);
         assert_eq!(instance_on_layer(&ctx, &wt, Layer::HP, &tox_tick, &en), 0.0);
+        // The views (`shield_up` false): on the shield layer the shield is up by definition, so the tick still deals
+        // 0; the `health` and `armor` views assume the shield gone (05 §18): 100·0.02 = 2.
+        let view_tick = TargetStateView {
+            shield_up: false,
+            ..tox_tick
+        };
+        assert_eq!(
+            instance_on_layer(&ctx, &wt, Layer::SH, &view_tick, &en),
+            0.0
+        );
+        assert!(close(
+            instance_on_layer(&ctx, &wt, Layer::HP, &view_tick, &en),
+            2.0
+        ));
+        // A direct Toxin hit is absorbed by the shield like any other type: 100·0.01.
+        assert!(close(
+            instance_on_layer(&ctx, &wt, Layer::SH, &at(0.0), &en),
+            1.0
+        ));
         let mut a = enemy("corpus", "elite_crewman");
         a.flags = EnemyFlags::TOXIN_BLOCKED;
         a.damage_faction = Some(wfd_model::FactionId(5));
@@ -935,12 +1044,15 @@ mod tests {
         let lancer = enemy("grineer", "lancer");
         let en = scaled(&r, &lancer, &setup(&lancer, 1));
         let w = vec(&[(DamageType::IMP, 100.0), (DamageType::HEA, 100.0)]);
-        let st = TargetStateView {
+        let non_body = HitTerms {
             no_faction_mod: true,
             no_armor: true,
-            ..at(1000.0)
+            ..HitTerms::default()
         };
-        assert_eq!(instance_on_layer(&ctx, &w, Layer::HP, &st, &en), 200.0);
+        assert_eq!(
+            instance_on_layer_with(&ctx, &w, Layer::HP, &at(1000.0), &non_body, &en),
+            200.0
+        );
         let w = vec(&[
             (DamageType::IMP, 100.0),
             (DamageType::HEA, 100.0),
@@ -997,13 +1109,13 @@ mod tests {
             140.25
         ));
         let shield = vec(&[(DamageType::COL, 100.0), (DamageType::RAD, 100.0)]);
-        let st = TargetStateView {
+        let non_body = HitTerms {
             no_faction_mod: true,
             no_armor: true,
-            ..at(0.0)
+            ..HitTerms::default()
         };
         assert!(close(
-            instance_on_layer(&ctx, &shield, Layer::HP, &st, &en),
+            instance_on_layer_with(&ctx, &shield, Layer::HP, &at(0.0), &non_body, &en),
             170.0
         ));
     }
@@ -1023,7 +1135,7 @@ mod tests {
             toggle: 0.4,
             ..ArmorStrips::default()
         };
-        let st = en.target_strips(&ctx, &lowered, false);
+        let st = en.target_strips(&ctx, &lowered, 0.0, false);
         assert!(close(st.sum_add(), 0.18));
         assert!(close(effective_armor(500.0, &st, 0.0, 0), 0.82 * 500.0));
         let lancer = enemy("grineer", "lancer");
@@ -1033,7 +1145,10 @@ mod tests {
             aura: 0.18,
             ..ArmorStrips::default()
         };
-        assert!(close(en.target_strips(&ctx, &own, false).sum_add(), 0.78));
+        assert!(close(
+            en.target_strips(&ctx, &own, 0.0, false).sum_add(),
+            0.78
+        ));
     }
 
     /// TV-05-14 and TV-05-37: shield break, fractional overflow, the gate, and an exact break.
@@ -1179,9 +1294,13 @@ mod tests {
         e.damage_faction = Some(wfd_model::FactionId(5));
         e.special_dr = Some((r.special_dr.len() - 1) as u16);
         let en = scaled(&r, &e, &setup(&e, 1));
-        assert!(en.notes.contains(crate::enemy::dr::EnemyNotes::ADAPTATION));
+        assert!(
+            en.ext
+                .notes
+                .contains(crate::enemy::dr::EnemyNotes::ADAPTATION)
+        );
         let cold = vec(&[(DamageType::COL, 5000.0)]);
-        let mut p = en.layered_pools(0.0);
+        let mut p = en.layered_pools(0.0, 0.0);
         p.hp = 76_000.0;
         let st = at(0.0);
         let hit = |p: &Pools| {
@@ -1201,7 +1320,7 @@ mod tests {
         assert!(close(p.hp, 70_700.0));
         assert_eq!(p.health_below, 0);
         // At full health an instance of 40000 removes 25000.
-        let mut p = en.layered_pools(0.0);
+        let mut p = en.layered_pools(0.0, 0.0);
         let big = LayeredHit {
             hp: 40000.0,
             hp_by_type: vec(&[(DamageType::IMP, 40000.0)]),
@@ -1219,7 +1338,7 @@ mod tests {
             ..Toggles::default()
         };
         let en = scale_enemy(&ctx, &e, &setup(&e, 1), &off);
-        let mut p = en.layered_pools(0.0);
+        let mut p = en.layered_pools(0.0, 0.0);
         route_layered(&ctx, &big, &mut p, 0.0, &en, &[], true);
         assert_eq!(p.hp, 60_000.0);
     }
@@ -1231,7 +1350,7 @@ mod tests {
         let ctx = StageCtx::new(&r, CompatFlags::empty());
         let e = custom(100.0, 0.0, 0.0, 1);
         let en = scaled(&r, &e, &setup(&e, 1));
-        let mut p = en.layered_pools(0.0);
+        let mut p = en.layered_pools(0.0, 0.0);
         let hit = LayeredHit {
             hp: 100.0,
             hp_by_type: vec(&[(DamageType::IMP, 100.0)]),
@@ -1241,6 +1360,68 @@ mod tests {
         let out = route_layered(&ctx, &hit, &mut p, 0.0, &en, &[0.5, 0.1], true);
         assert!(out.killed);
         assert_eq!(p.health_below, 0b11);
+        // EC-05-39, 05 §17: a Toxin instance kills with the shield up and leaves the shield untouched.
+        let crew = enemy("corpus", "elite_crewman");
+        let en = scaled(&r, &crew, &setup(&crew, 1));
+        let w = vec(&[(DamageType::TOX, 500.0)]);
+        let sh = instance_on_layer_types(&ctx, &w, Layer::SH, &at(0.0), &en);
+        let hp = instance_on_layer_types(&ctx, &w, Layer::HP, &at(0.0), &en);
+        assert_eq!(sh.iter().sum::<f64>(), 0.0);
+        let hit = LayeredHit::from_types(&[0.0; N_DT], &sh, &hp, en.shield_bypass, 1.0, 0.05);
+        let mut p = Pools {
+            sh: 300.0,
+            hp: 400.0,
+            ..Pools::default()
+        };
+        let out = route_layered(&ctx, &hit, &mut p, 0.0, &en, &[], true);
+        assert!(out.killed && !out.sh_broken && !out.gate_started);
+        assert_eq!(p.sh, 300.0);
+        assert!(p.hp <= 0.0);
+    }
+
+    /// engine.md §10, 08 §11.4: the per-instance rows are recorded when their code path runs, flag or not: D-038 a
+    /// tick on a layer with innate DR, D-039 a tick on the shield, D-040 a tick on armored health, D-048 the shield
+    /// gate (MC), D-049 a breaking instance's shield overflow; a direct hit on unarmored health touches none.
+    #[test]
+    fn enemy_touched_rows_per_instance() {
+        use crate::enemy::scaling::tests::Rows;
+        let r = rules();
+        let mut crew = enemy("corpus", "elite_crewman");
+        crew.innate_dr = [0.0, 0.5, 0.5];
+        let en = scaled(&r, &crew, &setup(&crew, 1));
+        let w = vec(&[(DamageType::HEA, 100.0)]);
+        for f in [CompatFlags::empty(), CompatFlags::INSPIRATION] {
+            let rows = Rows::default();
+            let ctx = StageCtx::traced(&r, f, &rows);
+            instance_on_layer(&ctx, &w, Layer::HP, &at(0.0), &en);
+            assert!(rows.sorted().is_empty());
+            instance_on_layer(&ctx, &w, Layer::SH, &tick_on(0.0, true), &en);
+            instance_on_layer(&ctx, &w, Layer::HP, &tick_on(500.0, false), &en);
+            assert_eq!(rows.sorted(), vec!["D-038", "D-039", "D-040"]);
+            let rows = Rows::default();
+            let ctx = StageCtx::traced(&r, f, &rows);
+            let hit = LayeredHit {
+                sh: 1600.0,
+                hp: 1600.0,
+                hp_by_type: vec(&[(DamageType::IMP, 1600.0)]),
+                gate_factor: 0.05,
+                ..LayeredHit::default()
+            };
+            let mut p = Pools {
+                sh: 1000.0,
+                hp: 5000.0,
+                ..Pools::default()
+            };
+            route_layered(&ctx, &hit, &mut p, 0.0, &en, &[], false);
+            assert_eq!(rows.sorted(), vec!["D-049"], "EV TTK: no gate");
+            let mut p = Pools {
+                sh: 1000.0,
+                hp: 5000.0,
+                ..Pools::default()
+            };
+            route_layered(&ctx, &hit, &mut p, 0.0, &en, &[], true);
+            assert_eq!(rows.sorted(), vec!["D-048", "D-049"]);
+        }
     }
 
     // ---- compatibility flags of 05 read by the per-layer stage and routing ----

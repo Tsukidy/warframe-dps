@@ -11,7 +11,7 @@ use smallvec::SmallVec;
 use wfd_model::{BodyPart, HitLocation, NameKey, PartColumn, Rules};
 
 use crate::enemy::dr::EnemyNotes;
-use crate::enemy::scaling::ScaledPart;
+use crate::enemy::scaling::{PartFlags, ScaledPart};
 
 /// The part names of the 05 §4.3 F faction default and of the `body` rule ("the `general` part named `Body`").
 const BODY: &str = "Body";
@@ -110,7 +110,8 @@ pub fn select_part(parts: &[BodyPart], loc: &HitLocation) -> (Option<usize>, Ene
     }
 }
 
-/// The scaled form of a part (05 §4.3). With T-28 off (`unique_dr` false) `part_dr` is 0 (05 §15.5).
+/// The scaled form of a part (05 §4.3). With T-28 off (`unique_dr` false) `part_dr` is 0 (05 §15.5). The part's
+/// other flags are [`part_flags`] (`ScaledPart` keeps the frozen field set of T02a; CONTRACTS.md "T07").
 pub fn scaled_part(p: &BodyPart, unique_dr: bool) -> ScaledPart {
     ScaledPart {
         multiplier: p.part_mult,
@@ -121,6 +122,13 @@ pub fn scaled_part(p: &BodyPart, unique_dr: bool) -> ScaledPart {
         non_body: p.non_body,
         crit_disabled: p.crit_disabled,
         part_dr: if unique_dr { p.part_dr } else { 0.0 },
+    }
+}
+
+/// The flags of a part that [`ScaledPart`] does not carry (05 §4.3, E-5.24): `no_armor` and `no_faction_mod`
+/// (implied by `non_body`), `status_ok` (cleared by `non_body`), `wp_bonus_ok`. Addition (T07).
+pub fn part_flags(p: &BodyPart) -> PartFlags {
+    PartFlags {
         no_armor: p.no_armor || p.non_body,
         no_faction_mod: p.no_faction_mod || p.non_body,
         status_ok: p.status_ok && !p.non_body,
@@ -251,7 +259,10 @@ mod tests {
         ];
         assert_eq!(body_part(&symbilyst), Some(1));
         let sp = scaled_part(&shield, true);
-        assert!(sp.no_armor && sp.no_faction_mod && !sp.status_ok && !sp.headshot && sp.non_body);
+        assert!(!sp.headshot && sp.non_body);
+        let f = part_flags(&shield);
+        assert!(f.no_armor && f.no_faction_mod && !f.status_ok && f.wp_bonus_ok);
+        assert_eq!(part_flags(&symbilyst[1]), PartFlags::default());
     }
 
     /// 05 §4.3 F: a record without part data gets `{Head, weak_point}` and `{Body}`; T-28 off zeroes part DR.

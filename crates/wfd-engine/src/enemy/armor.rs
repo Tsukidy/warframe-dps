@@ -6,11 +6,12 @@ use crate::spec_constants::{
     CORR_STRIP_PER_STACK,
 };
 
-/// The strips of E-15 other than Heat and Corrosive (05 E-5.10, E-5.11), with the target's strip rules.
+/// The strips of E-15 other than Heat and Corrosive (05 E-5.10, E-5.11). The field set is the frozen one of T02a; the
+/// target's strip rules (`armor_strip_immune`, the Hydroid Corrosive variant) are read from the scaled enemy by
+/// [`crate::enemy::ScaledEnemy::effective_armor`] (CONTRACTS.md "T07").
 ///
-/// `Default` is "no strip": every %-strip 0, `flat` = 1 (f_flat without a flat strip), no immunity, the standard
-/// Corrosive strip. (The T02a skeleton derived `Default`, which gave `flat` = 0, an enemy whose armor is fully
-/// stripped; CONTRACTS.md "T07".)
+/// `Default` is "no strip": every %-strip and the point strips 0, `flat` = 1 (f_flat without a flat strip). (The T02a
+/// skeleton derived `Default`, which gave `flat` = 0, an enemy whose armor is fully stripped; CONTRACTS.md "T07".)
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ArmorStrips {
     /// Σ ability strips·Str (`strip_ability`; dropped against `ability_debuff_immune = all` at lowering, 05 §13.1).
@@ -27,13 +28,6 @@ pub struct ArmorStrips {
     pub flat: f64,
     /// P_pts, point strips (`strip_points`, Polarize 400·Str; 05 E-5.10).
     pub points: f64,
-    /// `armor_strip_immune = all` (05 §9.6): A_eff = A0 whatever the other fields hold; Corrosive procs still apply
-    /// as statuses but strip nothing. Set by [`crate::enemy::ScaledEnemy::target_strips`]. Addition (T07).
-    pub immune: bool,
-    /// The target was damaged by Hydroid (T-23 `armor_hydroid`): the Corrosive strip is 05 E-5.12's
-    /// `min(1, 0.50 + 0.06·(n − 1))` instead of 03 E-3.3's. Set by [`crate::enemy::ScaledEnemy::target_strips`].
-    /// Addition (T07).
-    pub hydroid: bool,
 }
 
 impl Default for ArmorStrips {
@@ -45,8 +39,6 @@ impl Default for ArmorStrips {
             companion: 0.0,
             flat: 1.0,
             points: 0.0,
-            immune: false,
-            hydroid: false,
         }
     }
 }
@@ -83,16 +75,20 @@ pub fn flat_factor(base_armor: f64, s_flat: f64) -> f64 {
 }
 
 /// E-15 / 05 E-5.10: `A_eff = max(0, A0·f_flat·max(0, 1 − Σ_add) − P_pts)·(1 − c_heat)·(1 − c_corr(n_COR))` with
-/// Σ_add = ability + aura + toggle + companion and `heat_strip` = c_heat; A0 on an `armor_strip_immune = all`
-/// target (05 §9.6, `strips.immune`). `c_corr` is [`corr_strip`] with `strips.hydroid` (05 E-5.12). The target's
-/// gates (T-07 and point strips against `ability_debuff_immune = all`, flat-only immunity, the squad's Corrosive
-/// Projections) are applied by [`crate::enemy::ScaledEnemy::target_strips`]. T07.
+/// Σ_add = ability + aura + toggle + companion, `heat_strip` = c_heat and `c_corr` = [`corr_strip`]`(n_cor, false)` of
+/// 03 E-3.3: the bare formula of an ordinary target. The target's rules (A_eff = A0 on an `armor_strip_immune = all`
+/// target, 05 §9.6; the Hydroid variant E-5.12) are [`crate::enemy::ScaledEnemy::effective_armor`]'s; its gates on
+/// the strips (T-07 and point strips against `ability_debuff_immune = all`, flat-only immunity, the squad's Corrosive
+/// Projections) are [`crate::enemy::ScaledEnemy::target_strips`]'s. T07.
 pub fn effective_armor(a0: f64, strips: &ArmorStrips, heat_strip: f64, n_cor: u8) -> f64 {
-    if strips.immune {
-        return a0; // 05 §9.6
-    }
+    effective_armor_with(a0, strips, heat_strip, corr_strip(n_cor, false))
+}
+
+/// E-5.10 with the Corrosive strip given as the fraction `c_corr` (03 E-3.3 `corr_strip`, or 05 E-5.12 for a target
+/// damaged by Hydroid): `max(0, A0·f_flat·max(0, 1 − Σ_add) − P_pts)·(1 − c_heat)·(1 − c_corr)`. Addition (T07).
+pub fn effective_armor_with(a0: f64, strips: &ArmorStrips, heat_strip: f64, c_corr: f64) -> f64 {
     let a_tot = (a0 * strips.flat * (1.0 - strips.sum_add()).max(0.0) - strips.points).max(0.0);
-    a_tot * (1.0 - heat_strip) * (1.0 - corr_strip(n_cor, strips.hydroid))
+    a_tot * (1.0 - heat_strip) * (1.0 - c_corr)
 }
 
 /// The armor damage reduction DR(A) of E-12 (05 E-5.9): `0.9·sqrt(A/2700)` for 0 ≤ A ≤ 2700 and `A/(A + 300)` above
@@ -142,21 +138,29 @@ mod tests {
         assert!(close(1.0 - armor_dr(2700.0), 0.1));
     }
 
-    /// TV-05-10: strip combinations on A0 = 2700 (A_eff, DR, m_arm).
+    /// TV-05-10: strip combinations on A0 = 2700 (A_eff, DR, m_arm). The `armor_strip_immune = all` rows (2700, 0.9,
+    /// 0.1) are a target rule: `enemy::scaling::tests::enemy_target_armor_rules`.
     #[test]
     fn enemy_tv_05_10_strip_combinations() {
+        let none = ArmorStrips::default();
         let cp_terrify = ArmorStrips {
             ability: 0.60,
             aura: 0.18,
-            ..ArmorStrips::default()
+            ..none
         };
-        let hydroid = ArmorStrips {
-            hydroid: true,
-            ..ArmorStrips::default()
+        let cp4 = ArmorStrips {
+            aura: 4.0 * 0.18,
+            ..none
         };
-        let rows: [(ArmorStrips, f64, u8, f64, f64, f64); 7] = [
+        let flat = ArmorStrips {
+            flat: flat_factor(500.0, 30.0 * 6.0),
+            ..none
+        };
+        // (strips, Hydroid, c_heat, n_COR, A_eff, DR, m_arm)
+        let rows: [(ArmorStrips, bool, f64, u8, f64, f64, f64); 7] = [
             (
                 cp_terrify,
+                false,
                 0.0,
                 0,
                 594.0,
@@ -165,6 +169,7 @@ mod tests {
             ),
             (
                 cp_terrify,
+                false,
                 0.0,
                 10,
                 118.8,
@@ -173,6 +178,7 @@ mod tests {
             ),
             (
                 cp_terrify,
+                false,
                 0.5,
                 10,
                 59.4,
@@ -180,10 +186,8 @@ mod tests {
                 0.8665084272322781,
             ),
             (
-                ArmorStrips {
-                    aura: 4.0 * 0.18,
-                    ..ArmorStrips::default()
-                },
+                cp4,
+                false,
                 0.5,
                 10,
                 75.6,
@@ -191,34 +195,25 @@ mod tests {
                 0.8494011952238664,
             ),
             (
-                hydroid,
+                none,
+                true,
                 0.0,
                 1,
                 1350.0,
                 0.6363961030678928,
                 0.36360389693210715,
             ),
-            (hydroid, 0.0, 10, 0.0, 0.0, 1.0),
-            (
-                ArmorStrips {
-                    flat: flat_factor(500.0, 30.0 * 6.0),
-                    ..ArmorStrips::default()
-                },
-                0.0,
-                0,
-                1728.0,
-                0.72,
-                0.28,
-            ),
+            (none, true, 0.0, 10, 0.0, 0.0, 1.0),
+            (flat, false, 0.0, 0, 1728.0, 0.72, 0.28),
         ];
-        for (i, (s, heat, n, a, dr, m)) in rows.iter().enumerate() {
-            let got = effective_armor(2700.0, s, *heat, *n);
+        for (i, (s, hydroid, heat, n, a, dr, m)) in rows.iter().enumerate() {
+            let got = effective_armor_with(2700.0, s, *heat, corr_strip(*n, *hydroid));
             assert!(close(got, *a), "row {i}: A_eff {got} != {a}");
             assert!(close(armor_dr(got), *dr), "row {i}: DR {}", armor_dr(got));
             assert!(close(1.0 - armor_dr(got), *m), "row {i}: m_arm");
-            // `armor_strip_immune = all` with any of the above: 2700, 0.9, 0.1.
-            let imm = ArmorStrips { immune: true, ..*s };
-            assert_eq!(effective_armor(2700.0, &imm, *heat, *n), 2700.0);
+            if !hydroid {
+                assert_eq!(effective_armor(2700.0, s, *heat, *n), got, "row {i}");
+            }
         }
         assert!(close(flat_factor(500.0, 180.0), 0.64));
     }

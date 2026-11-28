@@ -139,79 +139,125 @@ pub const VIP_PUNCTURE_CAP: u8 = 3;
 /// `W:Damage/Calculation` L643-645).
 pub const BOSS_COLD_BLAST_CAP: u8 = 4;
 
-/// The constant 3 of the smoothstep `s = t²·(3 − 2t)` (05 E-5.2; the inspiration's `3t² − 2t³`, D-045).
+/// The constant 3 of the smoothstep `s = t²·(3 − 2t)` (05 E-5.2; the inspiration's written form is
+/// [`COMPAT_TRANS`]).
 pub const SMOOTHSTEP_3: f32 = 3.0;
 
 /// Compatibility profile, D-045 (00 §5.2): the inspiration rounds every pool to 0.01, then to an integer:
 /// `Math.round(Math.round(x·100)/100)` (min.pretty.js@7bb6 L8105-8124).
 pub const COMPAT_D045_ROUND_TO: f64 = 100.0;
 
+/// One level-curve term of the inspiration, in the form and operation order it is written in (compatibility profile,
+/// D-043, D-044; evaluated in f64 with `pow` = `libm::pow` and `Math.sqrt` = `libm::sqrt`, 05 OQ-504).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum CompatTerm {
+    /// `1 + c·Math.pow(Δ, e)`.
+    Pow {
+        /// c.
+        c: f64,
+        /// e.
+        e: f64,
+    },
+    /// `1 + (k·Math.pow(Δ, e)·Math.sqrt(5))/5` (`correctEnemyLvl` health f2 of a faction case, min.pretty.js@7bb6
+    /// L8063-8099).
+    PowSqrt5 {
+        /// k.
+        k: f64,
+        /// e.
+        e: f64,
+    },
+    /// `1 + (k·Math.sqrt(Δ)·Math.sqrt(5))/5` (the default health f2 of `correctEnemyLvl`, min.pretty.js@7bb6 L8061).
+    SqrtSqrt5 {
+        /// k.
+        k: f64,
+    },
+    /// `1 + ((k·Math.sqrt(5))/5)·Math.pow(Δ, e)` (`enemyEximusHealth` f2, min.pretty.js@7bb6 L7664).
+    Sqrt5Pow {
+        /// k.
+        k: f64,
+        /// e.
+        e: f64,
+    },
+}
+
+/// The 5 of the inspiration's `√5/5` coefficients, its radicand and its divisor (`(24·Math.sqrt(5))/5 = 10.7331263`,
+/// 05 §20 step 6, D-043, D-044).
+pub const COMPAT_FIVE: f64 = 5.0;
+
+/// The inspiration's smoothstep `3·Math.pow(t, 2) − 2·Math.pow(t, 3)` (`trans`, min.pretty.js@7bb6 L7619-7624; D-045):
+/// (coefficient, exponent) of its two terms in written order.
+pub const COMPAT_TRANS: [(f64, f64); 2] = [(3.0, 2.0), (2.0, 3.0)];
+
 /// One faction group of the inspiration's level curves (compatibility profile, D-044; `correctEnemyLvl`,
-/// min.pretty.js@7bb6 L8047-8099): health `1 + h_c1·Δ^h_e1` / `1 + h_c2·Δ^h_e2`, shield `1 + s_c1·Δ^s_e1` /
-/// `1 + s_c2·Δ^s_e2`, selected by the enemy's faction slug (an empty list is the fallback of every other
-/// faction). Armor and overguard use the same coefficients as the game profile.
+/// min.pretty.js@7bb6 L8047-8099): health f1 / f2 and shield f1 / f2, selected by the enemy's faction slug (an empty
+/// list is the fallback of every other faction). Armor and overguard use the same coefficients as the game profile.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CompatCurveRow {
     /// Faction slugs of the group (`Rules.factions[..].slug`); empty = every other faction.
     pub factions: &'static [&'static str],
-    /// Health C1, E1, C2, E2.
-    pub health: [f64; 4],
-    /// Shield C1, E1, C2, E2.
-    pub shield: [f64; 4],
+    /// Health f1, f2.
+    pub health: [CompatTerm; 2],
+    /// Shield f1, f2.
+    pub shield: [CompatTerm; 2],
 }
 
-/// √5/5 of the inspiration's coefficients `k·√5/5` (`24·√5/5 = 10.7331263`, 05 §20 step 6, D-044).
-const SQRT5_OVER_5: f64 = 0.4472135954999579;
+const fn pw(c: f64, e: f64) -> CompatTerm {
+    CompatTerm::Pow { c, e }
+}
+
+const fn s5(k: f64, e: f64) -> CompatTerm {
+    CompatTerm::PowSqrt5 { k, e }
+}
 
 /// The inspiration's curves (D-044, 00 §5.2: "Techrot health 0.015Δ^2.1 / 13.64Δ^0.72, shield 3.4106; Scaldra,
 /// Amalgam, Anarchs on default; Sentient shield f2 2.0; Infested C2 16.0997"), in the order of its `switch`
-/// (min.pretty.js@7bb6 L8063-8099); the last row is its default.
+/// (min.pretty.js@7bb6 L8055-8099; the f2 coefficients are written `k·√5/5`, D-044); the last row is its default.
 pub const COMPAT_D044_CURVES: [CompatCurveRow; 7] = [
     CompatCurveRow {
         factions: &["infested", "infested_deimos"],
-        health: [0.0225, 2.12, 36.0 * SQRT5_OVER_5, 0.72],
-        shield: [0.02, 1.75, 1.6, 0.75],
+        health: [pw(0.0225, 2.12), s5(36.0, 0.72)],
+        shield: [pw(0.02, 1.75), pw(1.6, 0.75)],
     },
     CompatCurveRow {
         factions: &["corpus"],
-        health: [0.015, 2.12, 30.0 * SQRT5_OVER_5, 0.55],
-        shield: [0.02, 1.76, 2.0, 0.76],
+        health: [pw(0.015, 2.12), s5(30.0, 0.55)],
+        shield: [pw(0.02, 1.76), pw(2.0, 0.76)],
     },
     CompatCurveRow {
         factions: &["kuva_grineer", "grineer"],
-        health: [0.015, 2.12, 24.0 * SQRT5_OVER_5, 0.72],
-        shield: [0.02, 1.75, 1.6, 0.75],
+        health: [pw(0.015, 2.12), s5(24.0, 0.72)],
+        shield: [pw(0.02, 1.75), pw(1.6, 0.75)],
     },
     CompatCurveRow {
         factions: &["orokin"],
-        health: [0.015, 2.1, 24.0 * SQRT5_OVER_5, 0.685],
-        shield: [0.02, 1.75, 2.0, 0.75],
+        health: [pw(0.015, 2.1), s5(24.0, 0.685)],
+        shield: [pw(0.02, 1.75), pw(2.0, 0.75)],
     },
     CompatCurveRow {
         factions: &["techrot"],
-        health: [0.015, 2.1, 30.5 * SQRT5_OVER_5, 0.72],
-        shield: [0.02, 1.76, 3.4106, 0.76],
+        health: [pw(0.015, 2.1), s5(30.5, 0.72)],
+        shield: [pw(0.02, 1.76), pw(3.4106, 0.76)],
     },
     CompatCurveRow {
         factions: &["sentient", "neutral", "murmur"],
-        health: [0.015, 2.0, 24.0 * SQRT5_OVER_5, 0.5],
-        shield: [0.02, 1.75, 2.0, 0.75],
+        health: [pw(0.015, 2.0), s5(24.0, 0.5)],
+        shield: [pw(0.02, 1.75), pw(2.0, 0.75)],
     },
     CompatCurveRow {
         factions: &[],
-        health: [0.015, 2.0, 24.0 * SQRT5_OVER_5, 0.5],
-        shield: [0.02, 1.75, 1.6, 0.75],
+        health: [pw(0.015, 2.0), CompatTerm::SqrtSqrt5 { k: 24.0 }],
+        shield: [pw(0.02, 1.75), pw(1.6, 0.75)],
     },
 ];
 
 /// The inspiration's Eximus multipliers (compatibility profile, D-043, 00 §5.2: "default health/shield curves × step
 /// factor on absolute level; armor × up to 1.625"; `enemyEximusHealth`, `enemyEximusShields`, `enemyEximusArmor`,
-/// min.pretty.js@7bb6 L7645-7694): the curves `[C1, E1, C2, E2]` of health, shield and armor in Δ = L − L0, blended
-/// over Δ 70-80 only for 50 < L ≤ 100 and replaced by the high curve above L 100.
-pub const COMPAT_D043_CURVES: [[f64; 4]; 3] = [
-    [0.015, 2.0, 24.0 * SQRT5_OVER_5, 0.5],
-    [0.02, 1.75, 2.0, 0.75],
-    [0.005, 1.75, 0.4, 0.75],
+/// min.pretty.js@7bb6 L7645-7694): f1 and f2 of health, shield and armor in Δ = L − L0, blended over Δ 70-80 only for
+/// 50 < L ≤ 100 and replaced by f2 above L 100.
+pub const COMPAT_D043_CURVES: [[CompatTerm; 2]; 3] = [
+    [pw(0.015, 2.0), CompatTerm::Sqrt5Pow { k: 24.0, e: 0.5 }],
+    [pw(0.02, 1.75), pw(2.0, 0.75)],
+    [pw(0.005, 1.75), pw(0.4, 0.75)],
 ];
 
 /// The step factor of the inspiration's Eximus health and shields on the absolute level L (D-043): bands

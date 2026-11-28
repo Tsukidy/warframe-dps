@@ -81,7 +81,7 @@ pub fn attenuate(x: f64, c_att: f64, ms_att: f64) -> f64 {
 
 /// M_dps(X_dps) of 05 E-5.22 for the enemy (Orphix): `SpecialDrDef::dps_multiplier` of its `special_dr` entry, 1 for
 /// an enemy without one or with T-28 off. Every instance of the attack on the enemy is multiplied by it (crit on top);
-/// it enters [`super::instance_on_layer`] through `TargetStateView.m_dps`.
+/// it enters [`super::instance_on_layer_with`] through `HitTerms.m_dps`.
 pub fn dps_multiplier(rules: &Rules, en: &ScaledEnemy, x_dps: f64) -> f64 {
     en.special_dr
         .and_then(|i| rules.special_dr.get(usize::from(i)))

@@ -52,8 +52,9 @@ pub fn import_inspiration(
 /// uses something the inspiration cannot express: a weapon or mod rank below the maximum, polarities, a warframe
 /// identity, warframe slots beyond the site's four mods, one aura, two arcanes and five shards, a riven's rank,
 /// polarity or family, enemy options other than level, Steel Path and Eximus, condition overrides or `simulated`, a
-/// buff without a link key, a custom stat without one, or a toggle the link has no field for set away from its
-/// default. `eval` and `profile` are evaluation settings and are not exported. Fails with [`CodeError::Invalid`]
+/// buff without a link key, a custom stat without one, a toggle the link has no field for set away from its
+/// default, or a value the import would read back as something else (outside the range it clamps to, or a 0 that the
+/// site writes for an untouched input; CONTRACTS.md T10). `eval` and `profile` are evaluation settings and are not exported. Fails with [`CodeError::Invalid`]
 /// (`doc.key_unknown`) when a key of the document is not in `data`. For the supported scenarios, export followed by
 /// import gives the document back (work-breakdown.md T10).
 pub fn export_inspiration(input: &CalcInput, data: &GameData) -> Result<String, CodeError> {

@@ -4,7 +4,7 @@
 
 use super::{export_bundle, import_bundle};
 use crate::error::CodeError;
-use crate::test_support::{mini, renumbered};
+use crate::test_support::{mini, mini_with_curated_riven_traits, renumbered};
 use serde_json::{Value, json};
 use std::path::Path;
 use wfd_model::api::CodeSource;
@@ -510,4 +510,310 @@ fn local_keys_carry_their_unique_names() {
     let url = export_bundle(&doc, &b).unwrap();
     let (again, _, _) = import_bundle(&url, &b).unwrap();
     assert_eq!(again, doc);
+}
+
+fn riven_traits(doc: &CalcInput) -> Vec<(String, f64)> {
+    doc.build
+        .slots
+        .iter()
+        .find_map(|s| match &s.content {
+            SlotContent::Riven(r) => Some(
+                r.traits
+                    .iter()
+                    .map(|t| (t.trait_id.to_string(), t.value))
+                    .collect(),
+            ),
+            _ => None,
+        })
+        .expect("a riven slot")
+}
+
+/// Riven rows of every kind on the full curated trait table (04 §8.2 conversion table): Weapon Recoil keeps its sign
+/// (`±x %` → `±x/100`, although its b is negative), Ammo Efficiency is negated (`v = −x/100`), faction rows are
+/// `y − 1`, raw rows stay raw, and the shared keys `base` / `speed` take the trait of the riven's coefficient column.
+#[test]
+fn riven_rows_convert_by_trait_kind() {
+    let b = mini_with_curated_riven_traits();
+    let import = |v: &Value| {
+        let (doc, _, report) = import_bundle(&lz_link(v), b).unwrap();
+        assert!(report.unmapped.is_empty(), "{:?}", report.unmapped);
+        doc
+    };
+    let mut v = base_link();
+    v["m"] = json!({ "0": "Riven" });
+    v["r"] = json!({
+        "1": { "t": "Weapon Recoil", "p": "recoil", "a": "", "v": "-50" },
+        "2": { "t": "Ammo Efficiency", "p": "ammoEff", "a": "", "v": "30" },
+        "3": { "t": "Damage to Corpus", "p": "Corpus", "a": "SMITE", "v": "1.45" },
+        "4": { "t": "Damage", "p": "base", "a": "", "v": "120.5" }
+    });
+    let doc = import(&v);
+    assert_eq!(
+        riven_traits(&doc),
+        vec![
+            ("recoil".into(), -0.5),
+            ("ammo_efficiency".into(), -0.3),
+            ("damage_to_corpus".into(), 0.45),
+            ("damage".into(), 1.205),
+        ]
+    );
+    let url = export_bundle(&doc, b).unwrap();
+    let (again, _, _) = import_bundle(&url, b).unwrap();
+    assert_eq!(again, doc);
+
+    v["r"] = json!({
+        "1": { "t": "Fire Rate / Attack Speed", "p": "speed", "a": "", "v": "60.2" },
+        "2": { "t": "Punch Through", "p": "punch_through", "a": "", "v": "2.1" },
+        "3": { "t": "Weapon Recoil", "p": "recoil", "a": "", "v": "75" },
+        "4": { "t": "Damage to Grineer", "p": "Grineer", "a": "SMITE", "v": "0.85" }
+    });
+    assert_eq!(
+        riven_traits(&import(&v)),
+        vec![
+            ("fire_rate".into(), 0.602),
+            ("punch_through".into(), 2.1),
+            ("recoil".into(), 0.75),
+            ("damage_to_grineer".into(), -0.15),
+        ]
+    );
+
+    // A melee riven: `base` and `speed` are the melee traits; Range and Combo Duration are raw.
+    let melee = b
+        .weapons
+        .iter()
+        .find(|w| w.riven_class == Some(RivenClass::Melee))
+        .expect("a melee weapon in the fixture");
+    let mut d = CalcInput {
+        v: DOC_VERSION,
+        build: BuildDoc::of_weapon(melee.key),
+        scenario: ScenarioDoc::against(EnemySetup::new(StableKey(9004), 100)),
+        x: Default::default(),
+    };
+    let riven: Riven = serde_json::from_value(json!({
+        "class": "melee",
+        "traits": [
+            { "trait": "melee_damage", "value": 1.653 },
+            { "trait": "attack_speed", "value": 0.551 },
+            { "trait": "range", "value": 1.94 },
+            { "trait": "combo_duration", "value": 8.1 }
+        ]
+    }))
+    .unwrap();
+    d.build.slots.push(SlotEntry {
+        slot: SlotId::Gen(0),
+        content: SlotContent::Riven(riven),
+    });
+    let url = export_bundle(&d, b).unwrap_or_else(|e| panic!("{e:?}"));
+    let (link, _) = super::link::read_link(&url).unwrap();
+    assert_eq!(link["r"]["1"]["p"], "base");
+    assert_eq!(link["r"]["2"]["p"], "speed");
+    assert_eq!(link["r"]["2"]["v"], "55.1");
+    assert_eq!(link["r"]["3"]["v"], "1.94");
+    let (back, _, report) = import_bundle(&url, b).unwrap();
+    assert!(report.unmapped.is_empty(), "{:?}", report.unmapped);
+    assert_eq!(back, d);
+}
+
+/// Every percent trait of the curated table except the two of 04 §8.2 imports as `x/100` with the typed sign.
+#[test]
+fn only_ammo_efficiency_and_combo_gain_are_display_negated() {
+    let b = mini_with_curated_riven_traits();
+    for id in super::table::DISPLAY_NEGATED {
+        assert!(
+            b.rules.riven_traits.iter().any(|d| &*d.id == id),
+            "{id} is a curated trait"
+        );
+    }
+    for def in &b.rules.riven_traits {
+        let v = super::table::riven_value_from_link(def, "10", 10.0);
+        let want = match def.input {
+            RivenUnit::Percent if super::table::DISPLAY_NEGATED.contains(&&*def.id) => -0.1,
+            RivenUnit::Percent => 0.1,
+            RivenUnit::FactionMultiplier => 9.0,
+            RivenUnit::Absolute => 10.0,
+        };
+        assert_eq!(v, want, "{}", def.id);
+        assert_eq!(
+            super::table::riven_value_to_link(def, v),
+            "10",
+            "{}",
+            def.id
+        );
+    }
+}
+
+/// T-24 (00 §6.1): seven elements, 0.25 ..= 0.60; anything else is reported.
+#[test]
+fn progenitor_element_and_value_follow_t24() {
+    let mut v = base_link();
+    v["j"] = json!("viral");
+    v["jv"] = json!(0.5);
+    let (doc, report) = import_value(&v);
+    assert_eq!(doc.build.variant.progenitor, None);
+    let fields: Vec<&str> = report.unmapped.iter().map(|u| &*u.field).collect();
+    assert_eq!(fields, ["j", "jv"]);
+    for (jv, want, warned) in [(0.9, 600, true), (0.1, 250, true), (0.571, 571, false)] {
+        v["j"] = json!("toxin");
+        v["jv"] = json!(jv);
+        let (doc, report) = import_value(&v);
+        assert_eq!(
+            doc.build.variant.progenitor,
+            Some(ProgenitorPick {
+                element: DamageType::TOX,
+                v10: want
+            }),
+            "jv = {jv}"
+        );
+        let range = report.warnings.iter().any(|m| m.key == DocKey::ValueRange);
+        assert_eq!(range, warned, "jv = {jv}");
+    }
+}
+
+/// Link content that has no place in the document is reported, not dropped.
+#[test]
+fn dropped_link_content_is_reported() {
+    let mut v = base_link();
+    // A riven value without a trait key; a perk whose `mId` names another slot; `p.u` while `o.ac` sets T-11.
+    v["m"] = json!({ "0": "Riven", "19": { "mId": 20, "pId": 1 }, "20": { "mId": 20, "pId": 1 } });
+    v["r"] = json!({ "1": { "t": "", "p": "", "a": "", "v": "12" } });
+    v["o"] = json!({ "ac": { "is_set": true, "val": 9 } });
+    v["p"] = json!({ "u": 3 });
+    let (doc, report) = import_value(&v);
+    let fields: Vec<&str> = report.unmapped.iter().map(|u| &*u.field).collect();
+    for f in ["r.1", "m.19", "p.u"] {
+        assert!(fields.contains(&f), "{f} not in {fields:?}");
+    }
+    assert!(!fields.contains(&"m.20"), "{fields:?}");
+    assert!(
+        doc.build
+            .slots
+            .iter()
+            .any(|s| s.slot == SlotId::Inc(3) && s.content == SlotContent::Perk { index: 1 })
+    );
+    assert_eq!(doc.scenario.toggles.ability_combo, Some(9));
+}
+
+/// `x` maps the keys the document references, not the items behind a perk index or a custom stat id (AD-18).
+#[test]
+fn x_holds_only_referenced_keys() {
+    let furis = mini()
+        .weapons
+        .iter()
+        .find(|w| w.key == StableKey(1300))
+        .unwrap();
+    let perk = mini().items[furis.incarnon.as_ref().unwrap().tiers[1][1].idx()].key;
+    let custom = mini()
+        .items
+        .iter()
+        .find(|i| matches!(&i.kind, ItemKind::CustomStat { inspiration_key } if &**inspiration_key == "crit_chance"))
+        .expect("the crit_chance custom stat")
+        .key;
+    let (b, _) = renumbered(&[perk, custom], 3);
+    let mut v = base_link();
+    v["m"] = json!({ "19": { "mId": 19, "pId": 1 } });
+    v["p"] = json!({ "c": 0.5 });
+    let (doc, _, report) = import_bundle(&lz_link(&v), &b).unwrap();
+    assert!(report.unmapped.is_empty(), "{:?}", report.unmapped);
+    assert_eq!(doc.scenario.custom.get("crit_chance"), Some(&0.5));
+    assert!(
+        doc.build
+            .slots
+            .iter()
+            .any(|s| s.content == SlotContent::Perk { index: 1 })
+    );
+    assert!(doc.x.is_empty(), "{:?}", doc.x);
+}
+
+/// Values the import would read back as something else are refused by the export (identity on what it accepts).
+#[test]
+fn export_refuses_values_the_import_reads_differently() {
+    let (doc, _, _) = import_bundle(&furis_url(), mini()).unwrap();
+    type Edit = Box<dyn Fn(&mut CalcInput)>;
+    let cases: Vec<(&str, Edit)> = vec![
+        (
+            "scenario.toggles.co_status_count",
+            Box::new(|d| {
+                d.scenario.toggles.co_status_count = CoStatusCount {
+                    mode: CoCountMode::Manual,
+                    n: None,
+                }
+            }),
+        ),
+        (
+            "scenario.toggles.external_viral",
+            Box::new(|d| d.scenario.toggles.external_viral = Some(0)),
+        ),
+        (
+            "scenario.toggles.armor_strip",
+            Box::new(|d| d.scenario.toggles.armor_strip = 1.0),
+        ),
+        (
+            "scenario.toggles.strength",
+            Box::new(|d| d.scenario.toggles.strength = 12.0),
+        ),
+        (
+            "scenario.buffs.wfd:buff/roar.value",
+            Box::new(|d| {
+                d.scenario.buffs.push(BuffPick {
+                    buff: key_of("wfd:buff/roar"),
+                    params: [(ParamKey::new("value"), ParamValue::Num(0.0))]
+                        .into_iter()
+                        .collect(),
+                    caster: None,
+                })
+            }),
+        ),
+        (
+            "scenario.custom.crit_chance",
+            Box::new(|d| {
+                d.scenario.custom.insert("crit_chance".into(), 0.0);
+            }),
+        ),
+        (
+            "scenario.custom.abilityCombo",
+            Box::new(|d| {
+                d.scenario.custom.insert("abilityCombo".into(), 3.0);
+            }),
+        ),
+        (
+            "build.variant.progenitor",
+            Box::new(|d| {
+                d.build.variant.progenitor = Some(ProgenitorPick {
+                    element: DamageType::VIR,
+                    v10: 600,
+                })
+            }),
+        ),
+        (
+            "build.variant.progenitor",
+            Box::new(|d| {
+                d.build.variant.progenitor = Some(ProgenitorPick {
+                    element: DamageType::TOX,
+                    v10: 100,
+                })
+            }),
+        ),
+        (
+            "build.slots.gen7.riven.zoom",
+            Box::new(|d| {
+                for s in &mut d.build.slots {
+                    if let SlotContent::Riven(r) = &mut s.content {
+                        r.traits[3].value = 0.0;
+                    }
+                }
+            }),
+        ),
+        (
+            "scenario.enemy.level",
+            Box::new(|d| d.scenario.enemy.level = 10_000),
+        ),
+    ];
+    for (feature, edit) in cases {
+        let mut d = doc.clone();
+        edit(&mut d);
+        match export_bundle(&d, mini()) {
+            Err(CodeError::ExportUnsupported { feature: f }) => assert_eq!(&*f, feature),
+            other => panic!("{feature}: {other:?}"),
+        }
+    }
 }

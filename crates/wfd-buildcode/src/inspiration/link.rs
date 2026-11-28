@@ -1,6 +1,6 @@
 //! The text layer of inspiration links: `?p=<data>[&n=1]` in a URL or query string, or the bare `p` value. Reading
-//! follows `getSettingsFromUrl` (min.pretty.js@7bb6 L9786-9792): `n` present → `LZString.decompressFromEncodedURIComponent`,
-//! absent → `atob` (legacy base64), then `JSON.parse`. Writing follows `reCalc` (L9771-9776):
+//! follows `getSettingsFromUrl` (min.pretty.js@7bb6 L9786-9792): `searchParams.get("n")` truthy (present and not
+//! empty) → `LZString.decompressFromEncodedURIComponent`, else `atob` (legacy base64), then `JSON.parse`. Writing follows `reCalc` (L9771-9776):
 //! `LZString.compressToEncodedURIComponent(JSON.stringify(f))`, set as `p` with `n = 1` through `URLSearchParams`.
 
 use crate::error::{CodeError, DecodeStage};
@@ -12,9 +12,17 @@ use wfd_model::api::CodeSource;
 /// The site the exported links point at (the oracle harness opens them, T36).
 pub const SITE: &str = "https://warframe-damage.com/";
 
+/// Longest LZString `p` value the reader decompresses (8 KiB; the user's full Furis link is 900 characters). LZString
+/// output can grow quadratically with the input (a dictionary entry grows by one unit per code), so without a bound
+/// a pasted text of the 1 MB body limit (server-api.md §12.3) could decompress to about 1e11 UTF-16 units; at this bound
+/// the worst case stays near 12 M units. The counterpart of `MAX_INFLATED` of the `wfd1-` decoder.
+pub const MAX_LZ_CHARS: usize = 8 * 1024;
+
 /// Decodes the text of a link into the link object and the encoding it used. A URL or query string with `p=` uses
-/// `n` to choose the decoder, as the site does; a bare value (no `p=`, so no `n` to read) is tried as LZString first,
-/// then as legacy base64. Text that is no link at all is [`CodeError::Unrecognized`]; a link whose `p` does not
+/// `n` to choose the decoder, as the site does (`URLSearchParams.get`: the first `p` and the first `n`; an empty `n` is
+/// falsy, so `n=` means base64); a bare value (no `p=`, so no `n` to read) is tried as LZString first, then as legacy
+/// base64. An LZString value longer than [`MAX_LZ_CHARS`] is not decompressed (`Corrupt { lz }` for a `p=` link; a
+/// bare value goes on to base64). Text that is no link at all is [`CodeError::Unrecognized`]; a link whose `p` does not
 /// decode is [`CodeError::Corrupt`].
 pub fn read_link(text: &str) -> Result<(serde_json::Value, CodeSource), CodeError> {
     let text = text.trim();
@@ -28,7 +36,18 @@ pub fn read_link(text: &str) -> Result<(serde_json::Value, CodeSource), CodeErro
                 .find(|(k, _)| k == "p")
                 .map(|(_, v)| v.as_str())
                 .ok_or(CodeError::Unrecognized)?;
-            if params.iter().any(|(k, _)| k == "n") {
+            let n = params
+                .iter()
+                .find(|(k, _)| k == "n")
+                .map(|(_, v)| v.as_str());
+            if n.is_some_and(|n| !n.is_empty()) {
+                if p.len() > MAX_LZ_CHARS {
+                    return Err(CodeError::Corrupt {
+                        stage: DecodeStage::Lz,
+                        detail: format!("the link data is longer than {MAX_LZ_CHARS} characters")
+                            .into(),
+                    });
+                }
                 let json = lz_decode(p).ok_or_else(|| CodeError::Corrupt {
                     stage: DecodeStage::Lz,
                     detail: "LZString decompression failed".into(),
@@ -79,8 +98,12 @@ fn query_params(text: &str) -> Option<Vec<(String, String)>> {
 }
 
 /// LZString `decompressFromEncodedURIComponent` (which reads a space as `+`, so a `+` that `URLSearchParams` turned
-/// into a space survives). `None` when the data does not decompress to non-empty text.
+/// into a space survives). `None` when the data does not decompress to non-empty text or is longer than
+/// [`MAX_LZ_CHARS`].
 fn lz_decode(p: &str) -> Option<String> {
+    if p.len() > MAX_LZ_CHARS {
+        return None;
+    }
     let wide = lz_str::decompress_from_encoded_uri_component(p)?;
     let s = String::from_utf16(&wide).ok()?;
     (!s.is_empty()).then_some(s)
@@ -190,6 +213,15 @@ mod tests {
         assert_eq!(src, CodeSource::InspirationBase64);
         assert_eq!(v["l"], "1000");
         assert_eq!(read_link(&legacy).unwrap().1, CodeSource::InspirationBase64);
+        // `n=` with an empty value is falsy for `searchParams.get("n")` (L9789): base64.
+        let (_, src) = read_link(&format!("https://warframe-damage.com/?p={legacy}&n=")).unwrap();
+        assert_eq!(src, CodeSource::InspirationBase64);
+        let (_, src) = read_link(&format!("https://warframe-damage.com/?n&p={legacy}")).unwrap();
+        assert_eq!(src, CodeSource::InspirationBase64);
+        // `n=0` is the non-empty string "0", truthy: LZString.
+        let lz = lz_str::compress_to_encoded_uri_component(json);
+        let (_, src) = read_link(&format!("https://warframe-damage.com/?p={lz}&n=0")).unwrap();
+        assert_eq!(src, CodeSource::InspirationLz);
     }
 
     #[test]
@@ -211,6 +243,16 @@ mod tests {
                 ..
             })
         ));
+        // An LZString value beyond the cap is not decompressed (a crafted text could grow quadratically).
+        let long = "A".repeat(MAX_LZ_CHARS + 1);
+        assert!(matches!(
+            read_link(&format!("https://warframe-damage.com/?p={long}&n=1")),
+            Err(CodeError::Corrupt {
+                stage: DecodeStage::Lz,
+                ..
+            })
+        ));
+        assert!(lz_decode(&long).is_none());
         // Valid base64 of something that is not a JSON object.
         assert!(matches!(
             read_link("https://warframe-damage.com/?p=WzFd"),

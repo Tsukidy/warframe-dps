@@ -138,17 +138,21 @@ pub fn dec_add(a: f64, b: f64) -> f64 {
     ((a + b) * m).round() / m
 }
 
-/// A trait whose every coefficient is negative (Ammo Efficiency, Chance to Gain Combo Count): the card shows the
-/// bonus `+x %` of a negative formula value, `v = −x/100` (04 §8.2 conversion table).
-fn negative_b(def: &RivenTraitDef) -> bool {
-    !def.coeff.is_empty() && def.coeff.values().all(|b| *b < 0.0)
+/// The traits whose card shows the bonus `+x %` of a negative formula value, so `v = −x/100`: exactly Ammo Efficiency
+/// and Chance to Gain Combo Count (04 §8.2 conversion table). Keyed by trait id, not by the sign of the coefficients:
+/// Weapon Recoil also has b < 0 (04 §8.3, `riven_traits.toml`) but is typed `±x %` → `±x/100` (04 §8.2), as every
+/// percent row of the site is (`showRiven` applies `v/100` to everything but the raw and faction rows, 04 §8.2).
+pub const DISPLAY_NEGATED: [&str; 2] = ["ammo_efficiency", "chance_to_gain_combo_count"];
+
+fn display_negated(def: &RivenTraitDef) -> bool {
+    DISPLAY_NEGATED.contains(&&*def.id)
 }
 
 /// The model value of a typed riven value `x` (04 §8.2; the site's units, `showRiven` L7296-7308, are the same):
-/// percent `x/100` (`−x/100` for a negative-b trait), faction multiplier `x − 1`, absolute `x`.
+/// percent `x/100` (`−x/100` for the traits of [`DISPLAY_NEGATED`]), faction multiplier `x − 1`, absolute `x`.
 pub fn riven_value_from_link(def: &RivenTraitDef, _typed: &str, x: f64) -> f64 {
     match def.input {
-        RivenUnit::Percent if negative_b(def) => -shift_decimal(x, -2),
+        RivenUnit::Percent if display_negated(def) => -shift_decimal(x, -2),
         RivenUnit::Percent => shift_decimal(x, -2),
         RivenUnit::FactionMultiplier => dec_add(x, -1.0),
         RivenUnit::Absolute => x,
@@ -158,7 +162,7 @@ pub fn riven_value_from_link(def: &RivenTraitDef, _typed: &str, x: f64) -> f64 {
 /// The typed value of a model riven value (inverse of [`riven_value_from_link`]), as the site's input text.
 pub fn riven_value_to_link(def: &RivenTraitDef, v: f64) -> String {
     let x = match def.input {
-        RivenUnit::Percent if negative_b(def) => -shift_decimal(v, 2),
+        RivenUnit::Percent if display_negated(def) => -shift_decimal(v, 2),
         RivenUnit::Percent => shift_decimal(v, 2),
         RivenUnit::FactionMultiplier => dec_add(v, 1.0),
         RivenUnit::Absolute => v,

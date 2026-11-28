@@ -34,8 +34,19 @@ const MAX_INFLATED: usize = 1 << 20;
 ///
 /// [`decode`] returns the canonical form of the input: the input itself when its slots are already in slot order
 /// (09 §2.1), as in every document `GameData::to_doc` makes.
+///
+/// Every number of `input` must be finite. JSON has no NaN or infinity (serde_json writes them as `null`), so a
+/// document holding one gives a code that [`decode`] rejects (`Corrupt { json }`). Documents parsed from JSON cannot
+/// hold one; a caller that builds documents itself (the optimizer's generated rivens, `RankedBuild.code`) must not
+/// produce one, and a debug build asserts it here.
 pub fn encode(input: &CalcInput) -> String {
-    let json = to_sorted_json(&canonical_value(input));
+    let value = canonical_value(input);
+    debug_assert!(
+        serde_json::from_value::<CalcInput>(value.clone())
+            .is_ok_and(|d| d == crate::canonical::canonical_doc(input)),
+        "encode: the document does not survive JSON (a non-finite number?)"
+    );
+    let json = to_sorted_json(&value);
     let deflated = miniz_oxide::deflate::compress_to_vec(json.as_bytes(), DEFLATE_LEVEL);
     format!("{CODE_PREFIX}{}", URL_SAFE_NO_PAD.encode(deflated))
 }

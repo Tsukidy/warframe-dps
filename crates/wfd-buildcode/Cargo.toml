@@ -10,14 +10,14 @@ license.workspace = true
 # T10 (work-breakdown.md): the codec dependencies of overview.md §3.1 (miniz_oxide raw DEFLATE, base64url, lz-str for
 # the inspiration's LZString links), toml + serde for `data/curated/aliases/inspiration.toml` (embedded at compile
 # time), arrayvec for the model's riven trait list. All declared in [workspace.dependencies]
-# (CONTRACTS.md T10). serde_json `float_roundtrip`: a code decodes every f64 to the value encoded (the default parser
-# may be one ulp off), which the AD-18 round trip needs; feature unification turns it on for the workspace build.
+# (CONTRACTS.md T10). serde_json parses floats exactly (`float_roundtrip`, set once in the root
+# [workspace.dependencies] for every crate): a code decodes every f64 to the value encoded, which AD-18 needs.
 
 [dependencies]
 wfd-model = { workspace = true }
 wfd-data = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true, features = ["float_roundtrip"] }
+serde_json = { workspace = true }
 thiserror = { workspace = true }
 miniz_oxide = { workspace = true }
 base64 = { workspace = true }

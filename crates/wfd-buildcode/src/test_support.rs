@@ -187,3 +187,26 @@ pub fn renumbered(pick: &[StableKey], offset: u32) -> (Bundle, BTreeMap<StableKe
     b.stable_keys.iter_mut().for_each(|(k, _)| re(k));
     (b, map)
 }
+
+/// The mini bundle with the full curated riven trait table (`data/curated/rules/riven_traits.toml`, T03b) in place of
+/// the fixture's four traits, so the link rows of every trait kind can be tested: negative coefficients (Recoil, Ammo
+/// Efficiency), faction multipliers, raw units and the keys two traits share (`base`, `speed`).
+pub fn mini_with_curated_riven_traits() -> &'static Bundle {
+    static CELL: OnceLock<Bundle> = OnceLock::new();
+    CELL.get_or_init(|| {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../data/curated/rules/riven_traits.toml");
+        let text = std::fs::read_to_string(&path).unwrap();
+        // The `[[trait]]` rows only (`wfd_model::curated::RivenTraitsFile` needs the model's `curated` feature).
+        #[derive(Deserialize)]
+        struct TraitsFile {
+            #[serde(rename = "trait")]
+            traits: Vec<RivenTraitDef>,
+        }
+        let file: TraitsFile =
+            toml::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let mut b = mini().clone();
+        b.rules.riven_traits = file.traits;
+        b
+    })
+}

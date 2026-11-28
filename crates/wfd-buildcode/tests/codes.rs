@@ -480,12 +480,42 @@ fn document() -> impl Strategy<Value = CalcInput> {
         )
 }
 
+/// The document with every key `f` maps replaced (the key positions of [`local_keys`]), and `x` rebuilt for the new
+/// local keys from `names` (new key → uniqueName).
+fn rekey(
+    d: &CalcInput,
+    f: &dyn Fn(StableKey) -> StableKey,
+    names: &BTreeMap<StableKey, UniqueName>,
+) -> CalcInput {
+    let mut d = d.clone();
+    d.build.weapon = f(d.build.weapon);
+    d.scenario.enemy.enemy = f(d.scenario.enemy.enemy);
+    for s in &mut d.build.slots {
+        match &mut s.content {
+            SlotContent::Item { item, .. } | SlotContent::Shard { item, .. } => *item = f(*item),
+            SlotContent::Subsumed { ability, .. } => *ability = f(*ability),
+            _ => {}
+        }
+    }
+    for b in &mut d.scenario.buffs {
+        b.buff = f(b.buff);
+    }
+    d.x = local_keys(&d)
+        .into_iter()
+        .map(|k| (k, names[&k].clone()))
+        .collect();
+    d
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(256))]
 
-    /// encode → decode is the identity, and the code alone carries every local key's uniqueName: on a second machine
-    /// whose bundle numbers the same uniqueNames differently, each local key of the decoded document maps through `x`
-    /// to that machine's key of the same record (what `GameData::resolve` does, AD-18).
+    /// encode → decode is the identity, and the code alone carries every local key's uniqueName. Machine B numbers
+    /// the same uniqueNames under other local keys: the decoded document, resolved through its own `x` only (what
+    /// `GameData::resolve` does by uniqueName, AD-18), equals the document built directly in B's numbering from the
+    /// original, and that B document round-trips too. This checks the code side of the cross-numbering clause of the
+    /// acceptance; the same flow through a real second bundle (`GameData::from_json_dir` → `resolve` → `to_doc`) is
+    /// `tests/game_data.rs::local_key_codes_resolve_on_another_numbering`, ignored until T04 implements `GameData`.
     #[test]
     fn round_trip_with_local_keys(d in document(), shift in 1u32..1000) {
         let code = encode(&d);
@@ -495,17 +525,55 @@ proptest! {
         prop_assert_eq!(&back, &d);
         prop_assert!(report.warnings.is_empty());
 
-        // Machine B: the same uniqueNames under other local numbers.
-        let b_keys: BTreeMap<&str, StableKey> = d
+        // Machine B: its key table (uniqueName → key), a different local numbering of the same records.
+        let b_table: BTreeMap<UniqueName, StableKey> = d
             .x
             .values()
             .enumerate()
-            .map(|(i, u)| (u.as_str(), StableKey(LOCAL + shift + u32::try_from(i).unwrap() * 7)))
+            .map(|(i, u)| (u.clone(), StableKey(LOCAL + shift + u32::try_from(i).unwrap() * 7)))
             .collect();
+        let b_names: BTreeMap<StableKey, UniqueName> =
+            b_table.iter().map(|(u, k)| (*k, u.clone())).collect();
+        // Resolve the decoded document on B through nothing but its `x`.
+        let mut missing = Vec::new();
+        let via_code = rekey(
+            &back,
+            &|k| {
+                if !k.is_local() {
+                    return k;
+                }
+                match back.x.get(&k).and_then(|u| b_table.get(u)) {
+                    Some(n) => *n,
+                    None => k,
+                }
+            },
+            &b_names,
+        );
         for k in local_keys(&back) {
-            let un = back.x.get(&k).expect("every local key is in x");
-            prop_assert_eq!(un, &d.x[&k]);
-            prop_assert!(b_keys.contains_key(un.as_str()));
+            if !back.x.get(&k).is_some_and(|u| b_table.contains_key(u)) {
+                missing.push(k);
+            }
         }
+        prop_assert!(missing.is_empty(), "local keys without a uniqueName in x: {:?}", missing);
+        // B's document built from the original, independently of the code.
+        let a_names: BTreeMap<StableKey, StableKey> = d
+            .x
+            .iter()
+            .map(|(k, u)| (*k, b_table[u]))
+            .collect();
+        let direct = rekey(&d, &|k| a_names.get(&k).copied().unwrap_or(k), &b_names);
+        prop_assert_eq!(&via_code, &direct);
+        let (b_back, _) = decode(&encode(&direct)).unwrap();
+        prop_assert_eq!(&b_back, &direct);
     }
+}
+
+/// JSON has no NaN or infinity: `encode` documents that it needs finite numbers and asserts it in debug builds.
+#[test]
+#[cfg(debug_assertions)]
+#[should_panic(expected = "non-finite")]
+fn encode_asserts_finite_numbers() {
+    let (_, mut d) = scenario_documents().remove(0);
+    d.scenario.toggles.armor_strip = f64::NAN;
+    let _ = encode(&d);
 }

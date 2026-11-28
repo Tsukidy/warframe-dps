@@ -151,6 +151,10 @@ impl<'a> Exporter<'_, 'a> {
         if *e != plain {
             return Err(unsupported("scenario.enemy"));
         }
+        // The level box takes 1 ..= 9999 (`#setEnemyLvl`, `I:feat` §7); the import clamps to it.
+        if !(1..=9999).contains(&e.level) {
+            return Err(unsupported("scenario.enemy.level"));
+        }
         if !s.conditions.overrides.is_empty() || s.conditions.mode == ConditionMode::Simulated {
             return Err(unsupported("scenario.conditions"));
         }
@@ -174,7 +178,9 @@ impl<'a> Exporter<'_, 'a> {
         top.push(("sp".into(), J::V(json!(u8::from(e.steel_path)))));
         top.push(("ex".into(), J::V(json!(u8::from(e.eximus)))));
         if let Some(p) = &b.variant.progenitor {
+            // Seven elements and 0.25 ..= 0.60 (00 §6.1 T-24; the import maps anything else elsewhere).
             let j = super::import::element_name(p.element)
+                .filter(|_| (250..=600).contains(&p.v10))
                 .ok_or_else(|| unsupported("build.variant.progenitor"))?;
             top.push(("j".into(), J::V(json!(j))));
             top.push(("jv".into(), J::V(json!(f64::from(p.v10) / 1000.0))));
@@ -321,6 +327,10 @@ impl<'a> Exporter<'_, 'a> {
         }
         let mut rows = Vec::new();
         for (i, t) in r.traits.iter().enumerate() {
+            if t.value == 0.0 {
+                // The site writes only rows with a value (L9756); the import skips a 0 row.
+                return Err(unsupported(format!("{field}.riven.{}", t.trait_id)));
+            }
             let def = self
                 .n
                 .b
@@ -364,10 +374,29 @@ impl<'a> Exporter<'_, 'a> {
         if t.heavy.as_ref().is_some_and(|h| *h != Heavy::default()) {
             return Err(unsupported("scenario.toggles.heavy"));
         }
-        if t.co_status_count.mode == CoCountMode::WeaponTypes
-            || (t.co_status_count.mode == CoCountMode::Expected && t.co_status_count.n.is_some())
+        let cs = &t.co_status_count;
+        if cs.mode == CoCountMode::WeaponTypes
+            || (cs.mode == CoCountMode::Expected && cs.n.is_some())
+            || (cs.mode == CoCountMode::Manual && !cs.n.is_some_and(|n| (1..=50).contains(&n)))
         {
             return Err(unsupported("scenario.toggles.co_status_count"));
+        }
+        // Values the import would read back as something else: `o.v.stucks` 0 is the site's untouched input (→ 10),
+        // and every option value outside the range the import clamps to (CONTRACTS.md T10).
+        if t.external_viral.is_some_and(|n| !(1..=10).contains(&n)) {
+            return Err(unsupported("scenario.toggles.external_viral"));
+        }
+        if !(0.0..=0.99).contains(&t.armor_strip) {
+            return Err(unsupported("scenario.toggles.armor_strip"));
+        }
+        if !(0.0..=10.0).contains(&t.strength) {
+            return Err(unsupported("scenario.toggles.strength"));
+        }
+        if t.sniper_combo.is_some_and(|m| !(1.5..=100.0).contains(&m)) {
+            return Err(unsupported("scenario.toggles.sniper_combo"));
+        }
+        if t.ability_combo.is_some_and(|n| !(1..=12).contains(&n)) {
+            return Err(unsupported("scenario.toggles.ability_combo"));
         }
         let d = Toggles::default();
         rest.hit_location = d.hit_location.clone();
@@ -448,6 +477,15 @@ impl<'a> Exporter<'_, 'a> {
                 )));
             }
             let value = if has_value {
+                let default = it
+                    .params
+                    .iter()
+                    .find(|p| p.key.as_str() == "value")
+                    .and_then(|p| match p.default {
+                        ParamValue::Num(x) => Some(x),
+                        _ => None,
+                    })
+                    .unwrap_or(0.0);
                 let v = match pick.params.get(&wfd_model::ParamKey::new("value")) {
                     Some(ParamValue::Num(x)) => *x,
                     Some(_) => {
@@ -456,17 +494,17 @@ impl<'a> Exporter<'_, 'a> {
                             it.unique_name
                         )));
                     }
-                    None => it
-                        .params
-                        .iter()
-                        .find(|p| p.key.as_str() == "value")
-                        .and_then(|p| match p.default {
-                            ParamValue::Num(x) => Some(x),
-                            _ => None,
-                        })
-                        .unwrap_or(0.0),
+                    None => default,
                 };
-                shift_decimal(v, 2)
+                let pct = shift_decimal(v, 2);
+                if pct == 0.0 && default != 0.0 {
+                    // `val = 0` is the site's untouched input: the import reads it as the item's default.
+                    return Err(unsupported(format!(
+                        "scenario.buffs.{}.value",
+                        it.unique_name
+                    )));
+                }
+                pct
             } else {
                 0.0
             };
@@ -503,8 +541,13 @@ impl<'a> Exporter<'_, 'a> {
 
     fn custom(&self) -> Result<J, CodeError> {
         let custom = &self.input.scenario.custom;
-        for k in custom.keys() {
-            if !CUSTOM_KEYS.iter().any(|(_, stat)| **stat == **k) {
+        for (k, v) in custom {
+            // A stat without a link key; a 0 (the popup's empty value, read back as absent); `abilityCombo`, which
+            // the import writes to T-11 (M-18; `GameData::resolve` has already moved it there).
+            if !CUSTOM_KEYS.iter().any(|(_, stat)| **stat == **k)
+                || *v == 0.0
+                || **k == *super::table::ABILITY_COMBO_STAT
+            {
                 return Err(unsupported(format!("scenario.custom.{k}")));
             }
         }

@@ -37,7 +37,7 @@ pub fn import_object(
 struct Importer<'n, 'a> {
     n: &'n Names<'a>,
     report: ImportReport,
-    /// Every StableKey the document uses (for `x`).
+    /// Every StableKey the document references (weapon, enemy, slot items, shards, buffs, modular parts), for `x`.
     used: Vec<StableKey>,
 }
 
@@ -214,8 +214,10 @@ impl Importer<'_, '_> {
         }
     }
 
-    /// `j`, `jv` (T-24): the element in the site's damage-key spelling (`"toxin"`, L12898-12914) and the fraction
-    /// (default 0.6 when `jv` is absent, L6711); our value is in tenths of a percent.
+    /// `j`, `jv` (T-24): one of the seven elements of the site's dropdown (`.pElement`, L7954-7985) and the fraction
+    /// (default 0.6 when `jv` is absent, L6711), clamped to the T-24 range 0.25 ..= 0.60 (00 §6.1; the site's input
+    /// has `min="25" max="60"`) with a `doc.value_range` warning; our value is in tenths of a percent. Legality of the
+    /// value inside the range (09 E-9.70 V3) is the legality check's, not the import's.
     fn progenitor(&mut self, obj: &serde_json::Map<String, Value>, doc: &mut CalcInput) {
         let Some(j) = obj.get("j") else {
             if let Some(jv) = obj.get("jv") {
@@ -225,13 +227,16 @@ impl Importer<'_, '_> {
         };
         let Some(element) = j.as_str().and_then(element_of) else {
             self.unmapped("j", j);
+            if let Some(jv) = obj.get("jv") {
+                self.unmapped("jv", jv);
+            }
             return;
         };
         let frac = match obj.get("jv") {
             Some(jv) => match num(jv) {
                 Some(f) => {
-                    let v10 = (f * 1000.0).round();
-                    self.converted("jv", jv, v10);
+                    let f = self.clamp("jv", f, 0.25, 0.6);
+                    self.converted("jv", jv, (f * 1000.0).round());
                     f
                 }
                 None => {
@@ -244,7 +249,7 @@ impl Importer<'_, '_> {
                 0.6
             }
         };
-        let v10 = (frac * 1000.0).round().clamp(0.0, f64::from(u16::MAX)) as u16;
+        let v10 = (frac * 1000.0).round() as u16;
         doc.build.variant.progenitor = Some(ProgenitorPick { element, v10 });
     }
 
@@ -386,8 +391,13 @@ impl Importer<'_, '_> {
     }
 
     /// `{mId, pId}`: the evolution slot and the perk index of the site's list (L9701-9706, `showIncMod` L7574-7588).
+    /// `mId` must name the slot it is in (the site writes `m[i] = {mId: i, …}`); a perk is referenced by its index, so
+    /// its item key is not a document key (not in `x`).
     fn perk(&mut self, slot: u8, v: &Value, weapon: &Weapon) -> Option<SlotContent> {
         let inc = weapon.incarnon.as_ref()?;
+        if v.get("mId").and_then(num) != Some(f64::from(slot)) {
+            return None;
+        }
         let p_id = v.get("pId").and_then(num)?;
         if p_id < 0.0 || p_id.fract() != 0.0 || p_id > 255.0 {
             return None;
@@ -398,8 +408,7 @@ impl Importer<'_, '_> {
             .perk_index(weapon.unique_name.as_str(), slot, p_id as u8);
         let tier = usize::from(slot - 17); // 19 → evolution II
         let perks = inc.tiers.get(tier - 1)?;
-        let item = self.n.b.items.get(perks.get(usize::from(index))?.idx())?;
-        self.used.push(item.key);
+        self.n.b.items.get(perks.get(usize::from(index))?.idx())?;
         Some(SlotContent::Perk { index })
     }
 
@@ -438,8 +447,13 @@ impl Importer<'_, '_> {
                 self.unmapped(&format!("r.{k}.v"), &typed);
                 continue;
             };
-            if key.is_empty() || x == 0.0 {
+            if x == 0.0 {
                 continue; // an empty row (the site writes only rows with a value, L9756)
+            }
+            if key.is_empty() {
+                // A value without a trait: nothing to map it to.
+                self.unmapped(&format!("r.{k}"), row);
+                continue;
             }
             let defs: Vec<&wfd_model::RivenTraitDef> = self
                 .n
@@ -650,7 +664,9 @@ impl Importer<'_, '_> {
             }
             if *stat == ABILITY_COMBO_STAT {
                 if o.and_then(|o| o.get("ac")).is_some_and(is_set) {
-                    continue; // the toggle wins (M-18)
+                    // The toggle wins (M-18); the dropped value is reported.
+                    self.unmapped(&field, v);
+                    continue;
                 }
                 let r = round_half_away(x);
                 let c = r.clamp(1.0, 12.0);
@@ -664,9 +680,9 @@ impl Importer<'_, '_> {
                 matches!(&i.kind, ItemKind::CustomStat { inspiration_key }
                     if **inspiration_key == **stat || **inspiration_key == *field)
             });
+            // `ScenarioDoc.custom` is keyed by the stat id, so the item's key is not a document key (not in `x`).
             match item {
-                Some(item) => {
-                    self.used.push(item.key);
+                Some(_) => {
                     doc.scenario.custom.insert((*stat).into(), x);
                 }
                 None => self.unmapped(&field, v),
@@ -691,46 +707,33 @@ fn round_half_away(x: f64) -> f64 {
     x.round()
 }
 
-/// The site's damage keys (`currWeapon.attacks[].damage`, min.pretty.js@7bb6 L12898-12914) → our damage types.
+/// The progenitor elements of the site's dropdown in its spelling (`.pElement` `data-type`, min.pretty.js@7bb6
+/// L7954-7985): the seven of 00 §6.1 T-24 and 09 E-9.70 V2 (IMP, HEA, COL, ELE, TOX, MAG, RAD).
+const PROGENITOR_ELEMENTS: [(&str, DamageType); 7] = [
+    ("toxin", DamageType::TOX),
+    ("cold", DamageType::COL),
+    ("heat", DamageType::HEA),
+    ("magnetic", DamageType::MAG),
+    ("electricity", DamageType::ELE),
+    ("radiation", DamageType::RAD),
+    ("impact", DamageType::IMP),
+];
+
+/// The progenitor element of a link `j` (case-insensitive); `None` for any other damage type.
 pub fn element_of(s: &str) -> Option<DamageType> {
-    Some(match s.to_ascii_lowercase().as_str() {
-        "impact" => DamageType::IMP,
-        "puncture" => DamageType::PUN,
-        "slash" => DamageType::SLA,
-        "heat" => DamageType::HEA,
-        "cold" => DamageType::COL,
-        "electricity" => DamageType::ELE,
-        "toxin" => DamageType::TOX,
-        "blast" => DamageType::BLA,
-        "radiation" => DamageType::RAD,
-        "gas" => DamageType::GAS,
-        "magnetic" => DamageType::MAG,
-        "viral" => DamageType::VIR,
-        "corrosive" => DamageType::COR,
-        "void" => DamageType::VOI,
-        _ => return None,
-    })
+    let s = s.to_ascii_lowercase();
+    PROGENITOR_ELEMENTS
+        .iter()
+        .find(|(n, _)| *n == s)
+        .map(|(_, t)| *t)
 }
 
-/// Our damage type in the site's damage-key spelling (inverse of [`element_of`]).
+/// A progenitor element in the site's spelling (inverse of [`element_of`]); `None` for a type T-24 does not offer.
 pub fn element_name(t: DamageType) -> Option<&'static str> {
-    Some(match t {
-        DamageType::IMP => "impact",
-        DamageType::PUN => "puncture",
-        DamageType::SLA => "slash",
-        DamageType::HEA => "heat",
-        DamageType::COL => "cold",
-        DamageType::ELE => "electricity",
-        DamageType::TOX => "toxin",
-        DamageType::BLA => "blast",
-        DamageType::RAD => "radiation",
-        DamageType::GAS => "gas",
-        DamageType::MAG => "magnetic",
-        DamageType::VIR => "viral",
-        DamageType::COR => "corrosive",
-        DamageType::VOI => "void",
-        _ => return None,
-    })
+    PROGENITOR_ELEMENTS
+        .iter()
+        .find(|(_, d)| *d == t)
+        .map(|(n, _)| *n)
 }
 
 /// The coefficient column of a riven class (04 §8.3; 09 E-9.50: Kitgun → Pistol, Zaw → Melee, Companion → the column

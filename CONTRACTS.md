@@ -2761,3 +2761,112 @@ doc comments only, plus one fixture flag; no signature change. `docs/mechanics/`
 | P3-4 | `effect.rs` `ElemOrder::Slot` doc uses the rules.rs wording (01 §4.10.1 position 9 and E-1.8, a Decision, UNVERIFIED; T03b-R2, NEW-CR-3); `data/curated/schema.json` regenerated with `cargo xtask gen-schema`. |
 | P3-5 | `heat_strip_counter` is one stage-registry entry: T15a adds it with the steady adapter (E-8.7), T15b extends that adapter for the window inputs (E-8.6) through a CONTRACTS.md entry: engine.md §14, work-breakdown.md §2.2, T15a and T15b Provides, `stage_registry.rs` module doc. |
 | P3-6 | domain-model.md §16.10 heading names the per-weapon perk rows CDM0c and θ_P instead of a resolved-stat condition (also the `domain_examples.rs` comment); overview.md's effect-encoding example is Pain Points (`AttackPred::Roles`) instead of Prelude of Might. |
+
+## 2026-11-28 · T11 · Server skeleton
+
+T11 implements `crates/wfd-server/**` (work-breakdown.md T11) on the frozen `router` / `serve` signatures of T02d and
+writes the data-status and image handlers in T34's `routes/{data,img}.rs` (T02d-2). No `wfd-model` type, message key,
+generated file or root manifest changed. Items below are the interfaces T34 (and T12, T38, T39) build on and where the
+code adds to or differs from server-api.md.
+
+### `AppState` and its constructor (server-api.md §11; replaces T02d's `AppState { config }`)
+
+- Fields: `data: ArcSwap<GameData>`, `bundle: ArcSwap<BundleIdentity>` (where the active bundle came from: `id`,
+  `source`, `file`; swapped with `data` by `activate`), `interactive` and `optimizer: rayon::ThreadPool`
+  (`interactive_threads` / `optimizer_threads`, AD-15), `jobs: JobRegistry`, `config: Config`, `http: ureq::Agent`
+  (user agent `warframe-dps/<version>`, 120 s global timeout), `host: Arc<HostPolicy>` (the Host check's bound port),
+  `data_dir: PathBuf` (`Config::data_dir()` resolved once). server-api.md §11 lists the first six; `bundle`, `host` and
+  `data_dir` are additions (for T41).
+- `AppState::new(config, data: GameData, bundle: BundleIdentity) -> anyhow::Result<AppState>` (T02d's `new(config)`
+  could not hold data; pool construction can fail). Methods: `snapshot() -> Arc<GameData>` (keep it for the whole
+  request or job), `activate(data, bundle)`, `mc_chunks()` (2 while an optimizer job runs, else
+  `interactive_threads`; AD-15), `run_interactive(f: FnOnce(&AppState, CancelToken) -> T)` (spawn_blocking + the
+  interactive pool installed + `CancelOnDrop`; server-api.md §11, for `/api/calc`, `/api/timeline`, `/api/explain`).
+
+### Modules for T34
+
+- `jobs`: `trait JobEvent` (implemented for `OptEvent` and `DataEvent`: SSE framing, terminal, progress),
+  `EventLog<E>` (ring of `RING_CAPACITY = 1000`, ids from 1, `watch` of the newest id, closed after the terminal
+  event, `progress` kept at most every `PROGRESS_INTERVAL = 250 ms`), `Job<E, R> { id, cancel: CancelToken, events:
+  Arc<EventLog<E>> }` with `emit`, `finish(state, result, error)` (first call wins), `request_cancel`, `is_running`,
+  `status() -> JobStatus<R>` (`last_progress` = the newest progress event, also a throttled one),
+  `JobTable<E, R>` (`start() -> Result<Arc<Job>, running_id>`: one running job per table; `get`, `running`,
+  `cancel_all`; finished jobs pruned after `RETENTION = 1 h`), `JobRegistry { optimizer: JobTable<OptEvent,
+  OptResult> ("opt-xxxxxx"), refresh: JobTable<DataEvent, DataReport> ("refresh-xxxxxx") }`. T34's flow: `start` (409
+  with `ApiError::conflict(OptKey::JobRunning.message().arg("job", id))` on `Err`), run with `job.cancel` as
+  `JobControl.cancel`, stamp `Started` with `wfd_opt::events::stamp_job` (T02d-5) before `emit`, then `emit` the
+  terminal event and `finish`.
+- `sse`: `stream(events: Arc<EventLog<E>>, after: u64) -> Response` (`text/event-stream`; replay after the
+  `Last-Event-ID`, live events, `: keep-alive` every `KEEP_ALIVE = 15 s`, the stream ends after the terminal event, and
+  at once without an event when the client resumes at or after it), `last_event_id(&HeaderMap) -> u64` (absent = 0),
+  `frame(name, id, data)`. The body is `http_body_util::channel::Channel` fed by one task per subscriber.
+- `cancel`: `CancelOnDrop` (`new`, `token`, `disarm`), `spawn_cancellable(f: FnOnce(CancelToken) -> T)` (a panic in
+  `f` is resumed in the handler, so `catch_panic` answers 500).
+- `extract::ApiJson<T>`: JSON bodies; 400 `api.bad_json { line, column }` (0, 0 when the body cannot be read), 413
+  over the limit. `error`: `ApiError::{bad_json, payload_too_large, bad_host, bad_origin, internal, invalid(issues),
+  conflict(msg)}`, `ok_json`, `new_error_id` (`e-` + 12 hex).
+- `bundles`: `BundleIdentity`, `UserBundle { id, path, size, header }` with `entry(active_id) -> BundleEntry`,
+  `bundles_dir`, `list_user_bundles` (headers through `wfd_data::read_header`; unreadable files logged and skipped;
+  newest first by `created_at`, then id; only `BUNDLE_SCHEMA_VERSION`), `load_file`, `load_startup` (§1.2 step 2),
+  `EMBEDDED_ID = "embedded"`. `routes::data::data_status(&AppState) -> DataStatus` for the activate route.
+- `refresh_inputs` (feature `refresh`): `curated()`, `ingested_spec() -> InputTree`, `spec_tables() -> InputFile` for
+  `PipelineConfig::in_app`; `spec_tables_missing()`.
+- `routes::img::cache_path(data_dir, textureLocation)` (`<data_dir>/images/<sha256 hex>.png`) for T34's fetcher.
+- `security` (`secure(router, Arc<HostPolicy>)`, `HostPolicy`, `BODY_LIMIT`), `startup` (`bind`, `Bound`,
+  `probe_instance`, `open_browser`, `url`), `logging`, `config` (`Config::load(file, env)`, `ENV_KEYS`,
+  `config_file_path`, `Config::data_dir`), `cli::serve_config`, `web` (`WEB`, `static_response`, `is_placeholder`,
+  `PLACEHOLDER_MARKER` = `<!-- warframe-dps:placeholder -->`, for T39's `dist-smoke`), `time::now_rfc3339`.
+- `router` wraps every route in `security::secure`; T34 keeps adding routes inside `routes::api()` (the
+  `method_not_allowed_fallback` rule of T02d). `GET /*` now serves the embedded frontend instead of 501.
+- None of T11's routes resolves a document (`GameData::candidates` takes the document itself), so the T02b-3 rule
+  (append `resolve`'s `Ok` warnings to `CalcReport.warnings`) is T34's in `/api/calc` and the build-code routes.
+
+### Embedding (`build.rs`; server-api.md §10, AD-13, T02c-R6, NEW-CR-1)
+
+- `$OUT_DIR/web/`: a copy of `frontend/dist/` when `frontend/dist/index.html` exists, else the placeholder page.
+  `$OUT_DIR/refresh/{curated/, spec/, spec_tables.toml}` with feature `refresh`; the placeholder of a missing
+  `data/spec_tables.toml` is the list without tables `table = []` (it parses with `SpecTablesConfig::read`, so the
+  failure is `ingest_spec_tables`' `DatagenError::Config` naming `data/spec_tables.toml`, as the T02c doc of
+  `PipelineConfig::spec_tables` says; T18 implements that check), a missing `data/generated/spec/` is an empty
+  directory.
+- Change detection: Cargo reruns a build script on every build while a `rerun-if-changed` path does not exist (checked:
+  the crate is then recompiled each time), so a missing input is watched through its nearest existing ancestor
+  (`frontend/`, `data/`); creating it reruns the script. Consequence: while `frontend/dist` is missing, a change under
+  `frontend/` rebuilds `wfd-server`.
+
+### Dependencies (work-breakdown.md §2.1; no new workspace dependency, root `Cargo.toml` unchanged)
+
+`wfd-server` now uses the declared workspace dependencies of overview.md §3.1 (`tower-http`, `include_dir`,
+`mime_guess`, `webbrowser`, `directories`, `tracing`, `tracing-subscriber`, `tracing-appender`) and `arc-swap`,
+`rayon`, `ureq`, `sha2` (image cache names), `toml` (config file), `thiserror`, `wfd-datagen` (optional, feature
+`refresh`, default on), `wfd-engine` with `parallel`. `http-body-util` moved from dev- to normal dependency with its
+feature `channel` (the SSE body; avoids adding `futures` or `tokio-stream`); this crate enables tokio's `io-util`
+(the single-instance probe). `Cargo.lock` gains the transitive packages.
+
+### Choices where server-api.md is silent or differs (requests to the manager, work-breakdown.md §2.4)
+
+Provisional choice for each: as implemented.
+
+| # | Item | Provisional choice |
+|---|---|---|
+| T11-1 | §12.1 "environment (`WFD_*`)" | `WFD_` + key in upper case, `.` → `_` (`WFD_PORT`, `WFD_OPEN_BROWSER`, `WFD_OPTIMIZER_THREADS`, `WFD_INTERACTIVE_THREADS`, `WFD_MC_RUNS_DEFAULT`, `WFD_IMAGES_FETCH`, `WFD_LOG_LEVEL`, `WFD_LOG_FILE`; T12's Playwright names work unchanged). `data_dir` has no variable: `WFD_DATA_DIR` is the build-time input of `wfd-data/build.rs` (T04, pipeline.md §8.2), and a shell that builds with `WFD_DATA_DIR=data/fixtures/mini` would otherwise move the server's data directory there. Proposed: one sentence in §12.1 |
+| T11-2 | §12.3 Host check with `--listen` on a non-loopback address (the LAN address the browser uses is not known in advance; every request would be 421) | also accept an IP-literal host on the bound port (DNS rebinding needs a host name); loopback names always. Proposed: one sentence in §12.3 |
+| T11-3 | §10 `GET /api/img/{key}` for a key that is not an integer, names no record, or has no texture | 204 (unavailable), never 404; the detail routes answer a non-integer key with 404 `api.not_found` (`what` = `weapon` / `item` / `enemy`, `id` = the text) |
+| T11-4 | §1.2 step 4: what the second instance prints | `warframe-dps is already running — http://127.0.0.1:<port>/` on stdout, browser opened unless `--no-browser`, exit 0 |
+| T11-5 | §8.2 "`progress` events are throttled to 4 per second" | the job's `EventLog` drops a `progress` event within 250 ms of the last kept one (`JobStatus.last_progress` still shows it); the optimizer's own `PROGRESS_MIN_INTERVAL` (T02d) throttles first |
+| T11-6 | §12.3 "Non-GET requests" | HEAD counts as GET; an `Origin` matches when it equals `http://<Host>` (ASCII case-insensitive); `Origin: null` is foreign |
+
+### Tests that wait for other tasks
+
+`GameData` has no constructor before T04, so every test that builds an `AppState` is `#[ignore = "T04: …"]`:
+`tests/routes.rs` (8: the 15 routes of T34 answer 501, meta, catalogue and details with ETag/304/404, schema and
+candidates with 400 `api.bad_json`, data status, images from the disk cache, SPA and 404 routes, 421/403/413 on the real
+router) and `tests/smoke.rs` (2: `/api/meta` → `app_id`; a second instance finds the first and exits 0).
+`refresh_inputs::tests::refresh_with_placeholders_fails_with_config_error` is `#[ignore = "T18: …"]`. The manager
+removes the T04 ignores in the merge that brings T04 in. Checked before committing with a temporary, uncommitted
+`from_json_dir` / `embedded` (the mini fixture's files, without `extra/`, `by_key` = `None`): both smoke tests, meta,
+the 501 list and the SPA/404 test pass; the others then stop in T04's `todo!` bodies (details, schema, candidates,
+`read_header`, `by_key`). Without data, `tests/security.rs` (421, 403, 413 with and without Content-Length, panic →
+500, placeholder page, 404s), `tests/sse.rs` (replay, `Last-Event-ID`, live events, keep-alive, end after the
+terminal event, ring of 1000) and the unit tests (port fallback, second instance detection with a fake instance,
+config layers, jobs, cancel-on-drop, static caching) run now.

@@ -9,8 +9,9 @@
 //! warframe-dps data status | check | refresh [--curated DIR] | list | activate <id> | verify
 //! ```
 //!
-//! Owner: T11 (skeleton by T02d: the whole synopsis parses; `serve` runs [`crate::serve`]; the other commands report
-//! the task that implements them: T34 for `calc`, `optimize`, `import` and `data`).
+//! Owner: T11 (skeleton by T02d). The whole synopsis parses; `serve` (also without the word) builds the configuration
+//! ([`serve_config`]: defaults < file < `WFD_*` < CLI) and runs [`crate::serve`]; the other commands report the task
+//! that implements them (T34 for `calc`, `optimize`, `import` and `data`). `--threads N` sets `optimizer_threads`.
 
 use std::net::IpAddr;
 use std::path::PathBuf;
@@ -184,9 +185,17 @@ fn not_yet(command: &str, task: &str) -> anyhow::Result<()> {
     bail!("`warframe-dps {command}` is not implemented yet ({task})")
 }
 
-fn serve_blocking(args: &ServeArgs) -> anyhow::Result<()> {
-    let mut cfg = Config::default();
+/// The configuration of `serve`: defaults, `config.toml`, the `WFD_*` environment, then the CLI options
+/// (server-api.md §12.1).
+pub fn serve_config(args: &ServeArgs) -> anyhow::Result<Config> {
+    let file = crate::config::config_file_path();
+    let mut cfg = Config::load(file.as_deref(), |k| std::env::var(k).ok())?;
     args.apply(&mut cfg);
+    Ok(cfg)
+}
+
+fn serve_blocking(args: &ServeArgs) -> anyhow::Result<()> {
+    let cfg = serve_config(args)?;
     tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()

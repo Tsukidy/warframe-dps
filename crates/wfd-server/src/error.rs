@@ -46,6 +46,75 @@ impl ApiError {
             ApiKey::NotFound.message().arg("what", what).arg("id", id),
         )
     }
+
+    /// 400 `api.bad_json` with the position of the error (line and column, 1-based; 0 when unknown).
+    pub fn bad_json(line: usize, column: usize) -> Self {
+        let n = |v: usize| u32::try_from(v).unwrap_or(u32::MAX);
+        ApiError::new(
+            StatusCode::BAD_REQUEST,
+            ApiKey::BadJson
+                .message()
+                .arg("line", n(line))
+                .arg("column", n(column)),
+        )
+    }
+
+    /// 413 `api.payload_too_large` with the limit in bytes (server-api.md §12.3).
+    pub fn payload_too_large(limit: usize) -> Self {
+        ApiError::new(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            ApiKey::PayloadTooLarge
+                .message()
+                .arg("limit", u32::try_from(limit).unwrap_or(u32::MAX)),
+        )
+    }
+
+    /// 421 `api.bad_host` (the `Host` header is not this server's loopback address, §12.3).
+    pub fn bad_host(host: &str) -> Self {
+        ApiError::new(
+            StatusCode::MISDIRECTED_REQUEST,
+            ApiKey::BadHost.message().arg("host", host),
+        )
+    }
+
+    /// 403 `api.bad_origin` (a non-GET request with a foreign `Origin`, §12.3).
+    pub fn bad_origin(origin: &str) -> Self {
+        ApiError::new(
+            StatusCode::FORBIDDEN,
+            ApiKey::BadOrigin.message().arg("origin", origin),
+        )
+    }
+
+    /// 500 `api.internal` naming the log entry (server-api.md §11).
+    pub fn internal(error_id: &str) -> Self {
+        ApiError::new(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            ApiKey::Internal.message().arg("error_id", error_id),
+        )
+    }
+
+    /// 422 `api.invalid` with the document issues (server-api.md §2).
+    pub fn invalid(issues: Vec<Message>) -> Self {
+        ApiError {
+            status: StatusCode::UNPROCESSABLE_ENTITY,
+            body: ErrorResponse::invalid(issues),
+        }
+    }
+
+    /// 409 with a conflict message (`opt.job_running`, `data.refresh_running`, both with `args.job`).
+    pub fn conflict(error: Message) -> Self {
+        ApiError::new(StatusCode::CONFLICT, error)
+    }
+}
+
+/// A new error id for 500 responses and their log entry (`e-` and 12 hex digits).
+pub fn new_error_id() -> String {
+    format!("e-{:012x}", crate::jobs::random_u64() & 0xffff_ffff_ffff)
+}
+
+/// A 200 JSON response (server-api.md §2 "Format").
+pub fn ok_json<T: Serialize>(value: &T) -> Response {
+    json_response(StatusCode::OK, value)
 }
 
 impl IntoResponse for ApiError {

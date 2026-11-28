@@ -2,64 +2,131 @@
 //! API and the built frontend on localhost, runs optimizer and data-refresh jobs, and opens the browser (CLAUDE.md,
 //! AD-14).
 //!
-//! Skeleton by T02d (work-breakdown.md T02d): [`router`] answers every route of server-api.md §3 with 501
-//! `api.not_implemented` until its task wires it ([`routes::ROUTES`]), and [`serve`] binds a loopback port and serves
-//! the router until Ctrl-C. Ownership after the handover (work-breakdown.md §8): T11 owns the crate (CLI, startup
-//! sequence, `AppState`, pools, jobs, SSE, static embedding, middleware, logging, configuration) except the route
-//! modules `calc`, `timeline`, `explain`, `build`, `optimize`, `data` and `img`, which T34 owns.
+//! T11 (work-breakdown.md T11): the CLI ([`cli`], server-api.md §1.1), the startup sequence of §1.2 ([`serve`]:
+//! [`config`], [`logging`], [`bundles`], [`state`], [`startup`]), [`AppState`] with the pools of AD-15, the job registry
+//! ([`jobs`]) and SSE plumbing ([`sse`]), [`cancel::CancelOnDrop`], the embedded frontend ([`web`]), the embedded
+//! refresh inputs (`refresh_inputs`, feature `refresh`), the middleware of §12.3 ([`security`]) and the routes backed
+//! by `wfd-data` (meta, catalogue, details, schema, candidates, data status, images). The calculation, optimizer,
+//! build-code and data-refresh routes answer 501 `api.not_implemented` until T34 wires them ([`routes::ROUTES`]).
+//! Ownership (work-breakdown.md §8): T11 owns the crate except the route modules `calc`, `timeline`, `explain`,
+//! `build`, `optimize`, `data` and `img`, which T34 owns (T11 wrote the data-status and image handlers; T02d-2).
 
 #![warn(missing_docs)]
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::SocketAddr;
 use std::sync::Arc;
 
 use anyhow::Context;
 
+pub mod bundles;
+pub mod cancel;
 pub mod cli;
 pub mod config;
 pub mod error;
+pub mod extract;
+pub mod jobs;
+pub mod logging;
+#[cfg(feature = "refresh")]
+pub mod refresh_inputs;
 pub mod routes;
+pub mod security;
+pub mod sse;
+pub mod startup;
 pub mod state;
+pub mod time;
 pub mod web;
 
 pub use config::Config;
 pub use state::AppState;
 
-/// The application router: every route of server-api.md §3 (501 until wired) and the fallbacks (`GET /*`; unknown
-/// `/api` paths and method mismatches 404 `api.not_found`, [`web`]). `method_not_allowed_fallback` applies to the
+/// The application router: every route of server-api.md §3 (501 until wired) and the fallbacks (`GET /*` the embedded
+/// frontend; unknown `/api` paths and method mismatches 404 `api.not_found`, [`web`]), inside the middleware of
+/// [`security`] (trace, panic → 500, Host/Origin, 1 MB body limit). `method_not_allowed_fallback` applies to the
 /// routes registered before it, so every route is added in [`routes::api`].
 pub fn router(state: Arc<AppState>) -> axum::Router {
-    routes::api()
+    let host = state.host.clone();
+    let app = routes::api()
         .fallback(web::fallback)
         .method_not_allowed_fallback(web::method_not_allowed)
-        .with_state(state)
+        .with_state(state);
+    security::secure(app, host)
 }
 
-/// Runs the server (server-api.md §1.2): binds `cfg.listen` or `127.0.0.1` on `cfg.port` (0 = OS-assigned), prints
-/// the banner line with the URL, and serves [`router`] until Ctrl-C.
-///
-/// Skeleton: T11 adds the rest of §1.2 (configuration file, logging, data loading, IPv6 loopback, port fallback,
-/// single-instance detection, browser opening, job cancellation on shutdown).
+/// Runs the server (server-api.md §1.2): configuration is the caller's ([`cli`]); logging, data loading (newest user
+/// bundle, else embedded; `--bundle` forces one), [`AppState`], binding with port fallback and single-instance
+/// detection ([`startup::bind`]; another instance → open the browser on it and return), the banner line, the browser,
+/// and serving until Ctrl-C (graceful shutdown: running jobs are cancelled, the log file is flushed).
 pub async fn serve(cfg: Config) -> anyhow::Result<()> {
-    let ip = cfg.listen.unwrap_or(IpAddr::V4(Ipv4Addr::LOCALHOST));
-    let listener = tokio::net::TcpListener::bind(SocketAddr::new(ip, cfg.port))
+    let data_dir = cfg.data_dir();
+    let _log = logging::init(&cfg, &data_dir);
+    let load_cfg = cfg.clone();
+    let (data, bundle) = tokio::task::spawn_blocking(move || bundles::load_startup(&load_cfg))
         .await
-        .with_context(|| format!("binding {ip} port {}", cfg.port))?;
-    let addr = listener.local_addr().context("reading the bound address")?;
+        .context("loading data")??;
+    tracing::info!(
+        bundle = %bundle.id,
+        data_version = %data.bundle().manifest.data_version,
+        "data loaded"
+    );
+    let state = Arc::new(AppState::new(cfg.clone(), data, bundle)?);
+
+    let listeners = match startup::bind(cfg.port, cfg.listen)
+        .await
+        .with_context(|| format!("binding port {}", cfg.port))?
+    {
+        startup::Bound::OtherInstance(url) => {
+            println!("warframe-dps is already running — {url}");
+            if cfg.open_browser {
+                startup::open_browser(url).await;
+            }
+            return Ok(());
+        }
+        startup::Bound::Listening(listeners) => listeners,
+    };
+    let addr = listeners[0]
+        .local_addr()
+        .context("reading the bound address")?;
+    state.host.set_port(addr.port());
     if let Some(warning) = listen_warning(cfg.listen) {
         eprintln!("{warning}");
     }
-    println!("{}", banner(addr, None));
-    let state = Arc::new(AppState::new(cfg));
-    axum::serve(listener, router(state))
-        .with_graceful_shutdown(shutdown_signal())
-        .await
-        .context("serving")?;
+    println!(
+        "{}",
+        banner(addr, Some(&state.snapshot().bundle().manifest.data_version))
+    );
+    if cfg.open_browser {
+        tokio::spawn(startup::open_browser(startup::url(addr)));
+    }
+
+    let (stop_tx, stop_rx) = tokio::sync::watch::channel(false);
+    let app = router(state.clone());
+    let mut servers = tokio::task::JoinSet::new();
+    for listener in listeners {
+        let mut stop = stop_rx.clone();
+        let app = app.clone();
+        servers.spawn(async move {
+            axum::serve(listener, app)
+                .with_graceful_shutdown(async move {
+                    let _ = stop.wait_for(|s| *s).await;
+                })
+                .await
+        });
+    }
+    let shutdown_state = state.clone();
+    tokio::spawn(async move {
+        shutdown_signal().await;
+        tracing::info!("shutting down");
+        shutdown_state.jobs.cancel_all();
+        let _ = stop_tx.send(true);
+    });
+    while let Some(res) = servers.join_next().await {
+        res.context("server task")?.context("serving")?;
+    }
     Ok(())
 }
 
 /// The startup line of server-api.md §1.2 step 5: `warframe-dps <version> — http://127.0.0.1:<port>/ (data
-/// <data_version>)`; without data (skeleton) the parenthesis says `no data loaded`.
+/// <data_version>)`; without data the parenthesis says `no data loaded`.
 pub fn banner(addr: SocketAddr, data_version: Option<&str>) -> String {
     let data = match data_version {
         Some(v) => format!("data {v}"),
@@ -73,7 +140,7 @@ pub fn banner(addr: SocketAddr, data_version: Option<&str>) -> String {
 
 /// The warning of server-api.md §1.2 step 4 for `--listen ADDR` (LAN use is opt-in): printed to stderr when the
 /// address is not a loopback address; `None` for loopback or without `--listen`.
-pub fn listen_warning(listen: Option<IpAddr>) -> Option<String> {
+pub fn listen_warning(listen: Option<std::net::IpAddr>) -> Option<String> {
     let ip = listen.filter(|ip| !ip.is_loopback())?;
     Some(format!(
         "warning: --listen {ip}: the server is reachable from other machines on the network; \

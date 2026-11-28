@@ -359,6 +359,29 @@ fn document_issues() {
         keys_of(&gd.resolve(&doc).unwrap_err()),
         ["doc.slot_content"]
     );
+    // Slot ids built in code with an index past the build's arrays: doc.slot_unknown, no panic.
+    for slot in [
+        SlotId::Gen(8),
+        SlotId::Aura(2),
+        SlotId::Arcane(2),
+        SlotId::FArcane(2),
+        SlotId::Inc(0),
+        SlotId::Inc(1),
+        SlotId::Inc(6),
+        SlotId::Shard(5),
+    ] {
+        let mut doc = braton_doc();
+        let content = match slot {
+            SlotId::Inc(_) => SlotContent::Perk { index: 0 },
+            _ => doc.build.slots[0].content.clone(),
+        };
+        doc.build.slots.push(SlotEntry { slot, content });
+        assert_eq!(
+            keys_of(&gd.resolve(&doc).unwrap_err()),
+            ["doc.slot_unknown"],
+            "{slot:?}"
+        );
+    }
     let mut doc = braton_doc();
     doc.build.stance_combo = Some(ComboKey::new("sideways"));
     assert_eq!(
@@ -492,6 +515,24 @@ fn reference_validator_rejects_broken_bundles() {
         GameData::from_bytes(&encode_bundle(&fx.b)),
         Err(DataError::Invalid(_))
     ));
+    // A shard item whose uniqueName does not name its colour (`wfd:shard/<colour>/<bonus>`): shard.bonus could never
+    // be checked, so the bundle fails to load.
+    let mut fx = Fx::mini();
+    // (`Fx::item` names the copy `wfd:test/item/not_a_shard_path`.)
+    fx.item(
+        "wfd:shard/violet/primary_electricity",
+        "not_a_shard_path",
+        |_, _| {},
+    );
+    match GameData::from_bytes(&encode_bundle(&fx.b)) {
+        Err(DataError::Invalid(p)) => {
+            assert!(
+                p.iter().any(|m| m.contains("wfd:shard/<colour>/<bonus>")),
+                "{p:?}"
+            )
+        }
+        other => panic!("{other:?}"),
+    }
     let mut bytes = encode_bundle(&Fx::mini().b);
     let last = bytes.len() - 1;
     bytes[last] ^= 0xFF;
@@ -554,7 +595,10 @@ fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
 
 #[test]
 fn catalogue_details_and_schema() {
-    let gd = mini();
+    // The fixture's Blind Justice lacks its stance tag (T04-1); with it, Nikana Prime lists one stance.
+    let mut fx = Fx::mini();
+    fx.tag_blind_justice();
+    let gd = fx.gd();
     let b = gd.bundle();
     let c = gd.catalog();
     assert_eq!(c.data_version, b.manifest.data_version);

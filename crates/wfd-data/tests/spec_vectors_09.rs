@@ -343,6 +343,13 @@ fn tv_09_04_stance_and_exalted_capacity() {
     b.stance = Some(StanceId(gd.bundle().stances.len() as u16 - 1));
     let r = min_forma(&gd, &b, CapacityMode::AnyForma);
     assert_eq!((r.capacity, r.used, r.forma), (60, -10, Some(0)));
+    // The same without a stance entry (a build or link that omits the fixed stance): β = 10 in every mode.
+    let mut b0 = b.clone();
+    b0.stance = None;
+    for mode in [CapacityMode::Current, CapacityMode::AnyForma] {
+        let r = min_forma(&gd, &b0, mode);
+        assert_eq!((r.capacity, r.used), (60, -10), "{mode:?}");
+    }
     let c = slot_cost(
         &gd,
         &b,
@@ -576,6 +583,23 @@ fn tv_09_07_compatibility() {
     use WeaponClass as C;
     use WeaponSlot as S;
     let mut fx = Fx::mini();
+    let bj = fx.tag_blind_justice();
+    // A stance without tags (as the fixture's Blind Justice record is): E-9.8, it never fits.
+    let untagged_stance = StanceId(fx.b.stances.len() as u16);
+    let untagged = fx.item(
+        "MeleeTrees/KatanaCmbThreeMeleeTree",
+        "untagged_stance",
+        |it, _| {
+            it.compat.tags = Default::default();
+            it.kind = ItemKind::Stance {
+                stance: untagged_stance,
+            };
+        },
+    );
+    let mut st = fx.b.stances[0].clone();
+    st.id = untagged_stance;
+    st.item = untagged;
+    fx.b.stances.push(st);
     let none = ExaltedLift::None;
     // Weapons.
     let braton = fx.weapon_id("Rifle/BratonPrime");
@@ -1085,13 +1109,25 @@ fn tv_09_07_compatibility() {
     assert_eq!(fit(&gd, kuva_hek, scattered_justice), legal);
     assert_eq!(fit(&gd, vaykor_hek, scattered_justice), is("compat.tags"));
     // Blind Justice: stance slot of Nikana Prime, a general slot, Dragon Nikana's stance slot.
-    let bj = fx.item_id("MeleeTrees/KatanaCmbThreeMeleeTree");
     let stance = Pick::Stance {
         item: bj,
         combo: ComboKey::new("neutral"),
     };
     let nikana = fx.weapon_id("PrimeKatana/PrimeNikana");
     assert!(check_slot(&gd, &build(&gd, nikana), SlotId::Stance, &stance).is_empty());
+    let untagged_pick = Pick::Stance {
+        item: untagged,
+        combo: ComboKey::new("neutral"),
+    };
+    assert_eq!(
+        keys(&check_slot(
+            &gd,
+            &build(&gd, nikana),
+            SlotId::Stance,
+            &untagged_pick
+        )),
+        ["compat.tags"]
+    );
     assert_eq!(
         keys(&check_slot(
             &gd,
@@ -1440,6 +1476,12 @@ fn add_riven_traits(fx: &mut Fx) {
             "heat" => d.template = Some(heat_template.clone()),
             "cold" => d.template = Some(cold_template.clone()),
             "toxin" => d.template = Some(toxin_template.clone()),
+            "impact" => {
+                d.template = Some(EffectDef::new(
+                    Target::Stat(StatKey::Phys(Ips::IMP)),
+                    ValueExpr::Const(0.0),
+                ))
+            }
             "viral" | "corrosive" | "weak_point_damage" | "ammo_efficiency" | "parry_angle" => {
                 d.spliced = true
             }
@@ -2313,6 +2355,20 @@ fn tv_09_14_helminth() {
     assert_eq!(
         helminth_keys(&gd, &b, &[buff(&gd, xata, true), buff(&gd, gallery, true)]),
         ["helminth.replaced"]
+    );
+    // H2 on a host frame with an unrestricted subsumed ability: Rhino, subsumed Nourish replacing Roar while Roar is
+    // self-cast. H3 does not apply (Nourish is not in R), so H2 must report the replaced self-cast buff.
+    let nourish = fx.item_id("wfd:buff/nourish");
+    let b = with(Some(rhino), nourish, Some("Roar"));
+    assert_eq!(
+        helminth_keys(&gd, &b, &[buff(&gd, roar, true)]),
+        ["helminth.replaced"]
+    );
+    // The same with Eclipse (in R): H3 reports it, and H2 does not report the same host buff a second time.
+    let b = with(Some(rhino), eclipse, Some("Roar"));
+    assert_eq!(
+        helminth_keys(&gd, &b, &[buff(&gd, roar, true)]),
+        ["helminth.host"]
     );
     // (f) frame identity unset: only H1 and H5.
     assert!(helminth_keys(&gd, &with(None, eclipse, None), &[buff(&gd, roar, true)]).is_empty());

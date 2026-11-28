@@ -423,18 +423,8 @@ fn frame_rules(gd: &GameData, b: &Build, out: &mut Vec<Violation>) {
 /// `bonus_z ∈ bonuses(colour_z)` (E-9.31): a shard item is one colour and one bonus (`wfd:shard/<colour>/<bonus>`),
 /// so the bonus belongs to the colour exactly when the item's path names the colour of its kind.
 fn shard_bonus_ok(it: &Item, color: ShardColor) -> bool {
-    let slug = match color {
-        ShardColor::Crimson => "crimson",
-        ShardColor::Azure => "azure",
-        ShardColor::Amber => "amber",
-        ShardColor::Violet => "violet",
-        ShardColor::Emerald => "emerald",
-        ShardColor::Topaz => "topaz",
-    };
-    match it.unique_name.as_str().strip_prefix("wfd:shard/") {
-        Some(rest) => rest.split('/').next() == Some(slug),
-        None => true,
-    }
+    // The validator guarantees the name form (`validate::shard_name_color`); a name it cannot read fails the rule.
+    crate::validate::shard_name_color(&it.unique_name) == Some(color)
 }
 
 /// E-9.18 for the weapon and, when `frame_complete`, the warframe.
@@ -595,6 +585,8 @@ fn helminth_rules(gd: &GameData, b: &Build, s: &Scenario, out: &mut Vec<Violatio
             .chain(&base.abilities)
             .find(|a| a.self_buff == Some(h))
     });
+    // The subsumed abilities H3 already reported: H2 does not report the same replaced host buff a second time.
+    let mut host_reported: SmallVec<[ItemId; 2]> = SmallVec::new();
     for sb in &needs {
         if let Some(h) = host
             && restricted(*sb)
@@ -607,6 +599,7 @@ fn helminth_rules(gd: &GameData, b: &Build, s: &Scenario, out: &mut Vec<Violatio
                         .is_some_and(|r| host_ability.is_some_and(|a| !names_ability(gd, a, r)))
             });
             if self_buffs.contains(&h) || replaced_other {
+                host_reported.push(*sb);
                 out.push(
                     v(K::HelminthHost, &[SlotId::Subsumed])
                         .arg("ability", key(*sb))
@@ -625,7 +618,7 @@ fn helminth_rules(gd: &GameData, b: &Build, s: &Scenario, out: &mut Vec<Violatio
             .find(|a| names_ability(gd, a, r))
         && let Some(buff) = a.self_buff
         && self_buffs.contains(&buff)
-        && Some(buff) != host
+        && !(Some(buff) == host && host_reported.contains(&sub.ability))
     {
         out.push(
             v(K::HelminthReplaced, &[SlotId::Subsumed])

@@ -534,6 +534,12 @@ fn resolve_slot(
     let gd = is.gd;
     let items = &gd.bundle().items;
     let slot = entry.slot;
+    // A `SlotId` built in code can carry an index the build's fixed arrays do not have (`gen8`, `aura2`, `inc1` …);
+    // the JSON parser rejects those as `doc.slot_unknown`, and so does resolve (no panic on external input).
+    if !slot.is_valid() {
+        is.err(Message::new(DocKey::SlotUnknown).arg("slot", slot.to_string()));
+        return;
+    }
     let bad_content = |is: &mut Issues<'_>| {
         is.err(
             Message::new(DocKey::SlotContent)

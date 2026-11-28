@@ -510,22 +510,15 @@ pub(crate) fn base_magazine(gd: &GameData, w: &Weapon, b: &Build) -> f64 {
 }
 
 /// 09 E-9.8 for a stance mod: a melee weapon whose tags meet the stance's `CompatibilityTags` (Garuda Talons: any
-/// claw stance). A stance without tags is matched by its compatibility categories (the mini fixture's Blind Justice
-/// carries the `Nikanas` category and no tag); a stance with neither, such as a beast posture, never fits.
+/// claw stance). A stance without tags, such as a beast posture, never fits (X-STANCE has its own rule, E-9.2).
 pub(crate) fn stance_compat(cx: &WeaponCtx<'_>, it: &Item) -> Result<(), CompatFail> {
     if !is_melee(cx.w) {
         return Err(CompatFail::Type);
     }
     let c = &it.compat;
-    if !c.tags.is_empty() {
-        if c.tags.iter().any(|t| cx.has_tag(*t)) {
-            return Ok(());
-        }
-        return Err(CompatFail::Tags(c.tags.first().copied()));
-    }
-    if c.categories.intersects(cx.w.categories) || c.weapons.contains(&cx.w.id) {
+    if c.tags.iter().any(|t| cx.has_tag(*t)) {
         Ok(())
     } else {
-        Err(CompatFail::Tags(None))
+        Err(CompatFail::Tags(c.tags.first().copied()))
     }
 }

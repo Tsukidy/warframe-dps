@@ -1,8 +1,9 @@
 //! Catalogue, detail and schema assembly (server-api.md §5.2-§5.6): the DTOs of `wfd_model::api::catalog` and
 //! `::schema` built from the bundle. Entities are referenced by StableKey; dense ids never leave the server.
 //!
-//! The `effects_text`, `bonus_text` and `scope_text` lists are left empty: rendering effects as messages needs message
-//! keys that no area defines yet (frontend.md §8; the data pages are T35's).
+//! Known-incomplete: the `effects_text`, `bonus_text` and `scope_text` lists are left empty. Rendering effects as
+//! messages needs message keys that no area defines yet (frontend.md §8; the data pages are T35's); CONTRACTS.md T04-R2
+//! asks the manager for the owner of those keys and the follow-up that fills these fields.
 
 use crate::GameData;
 use crate::legality;

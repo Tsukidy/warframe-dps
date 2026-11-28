@@ -5,6 +5,7 @@
 use super::ctx::{WeaponCtx, is_exalted};
 use super::{CapacityModel, PickPolarity, SlotCost};
 use crate::GameData;
+use smallvec::SmallVec;
 use std::collections::BTreeMap;
 use wfd_model::api::{CapacityReport, ItemCapacity, RivenDefault};
 use wfd_model::{Build, CapacityMode, FormaTypes, Item, Pick, Polarity, Riven, Slot, SlotId};
@@ -200,44 +201,48 @@ pub(crate) struct FormaRules {
 }
 
 impl FormaRules {
-    /// The Forma option of a slot for `cost` (E-9.19 "forma"): `None` when no allowed Forma changes the slot.
-    /// General and exilus slots: the mod's polarity (Forma, or Omni Forma giving ANY, counted as regular Forma; Umbra
-    /// Forma for an Umbra mod), else none (Forma) for an Umbra mod without Umbra Forma, an unpolarized mod or a riven
-    /// of unknown polarity. `stance_or_aura`: the slot of a stance or aura mod (Forma to the mod's polarity, Stance or
-    /// Aura Forma giving ANY).
-    fn option(
+    /// The Forma options of a slot for `cost` (E-9.19 "forma" with the Forma types of 09 §6.1 and T-35): every target
+    /// an allowed Forma can give the slot; the DP keeps the cheapest. `special`: the Forma that gives ANY on this
+    /// slot when it is the stance (`STANCE`) or an aura (`AURA`) slot, `None` for a general or exilus slot.
+    /// - Forma: the mod's standard polarity (M, N, V, Z, U, P), or none;
+    /// - Umbra Forma: UMB for an Umbra mod, on an item that allows it, not on the stance or aura slot;
+    /// - ANY: Omni Forma on any slot but the stance slot, Stance or Aura Forma on its own slot; for every mod ANY
+    ///   matches (E-9.14, E-9.15, T04-7: polarized non-Umbra mods and unpolarized mods);
+    /// - a riven of unknown polarity can only be Forma'd to none (E-9.59).
+    fn options(
         &self,
         cost: SlotCost,
-        stance_or_aura: Option<FormaTypes>,
-    ) -> Option<(Option<Polarity>, FormaKind)> {
+        special: Option<FormaTypes>,
+    ) -> SmallVec<[(Option<Polarity>, FormaKind); 3]> {
         let t = self.types;
         let forma = t.contains(FormaTypes::FORMA);
+        let mut v = SmallVec::new();
         match cost.polarity {
             PickPolarity::Polarized(Polarity::Umbra) => {
-                if self.umbra_item && t.contains(FormaTypes::UMBRA) && stance_or_aura.is_none() {
-                    Some((Some(Polarity::Umbra), FormaKind::Umbra))
-                } else if forma {
-                    Some((None, FormaKind::Regular))
-                } else {
-                    None
+                if self.umbra_item && t.contains(FormaTypes::UMBRA) && special.is_none() {
+                    v.push((Some(Polarity::Umbra), FormaKind::Umbra));
                 }
             }
-            PickPolarity::Polarized(p) => {
-                if forma && p != Polarity::Any {
-                    Some((Some(p), FormaKind::Regular))
-                } else if let Some(special) = stance_or_aura {
-                    t.contains(special)
-                        .then_some((Some(Polarity::Any), FormaKind::Regular))
-                } else if t.contains(FormaTypes::OMNI) {
-                    Some((Some(Polarity::Any), FormaKind::Regular))
-                } else {
-                    None
-                }
+            PickPolarity::Polarized(p) if p != Polarity::Any && forma => {
+                v.push((Some(p), FormaKind::Regular));
             }
-            PickPolarity::Unpolarized | PickPolarity::Unknown => {
-                forma.then_some((None, FormaKind::Regular))
+            _ => {}
+        }
+        let any_matches = !matches!(
+            cost.polarity,
+            PickPolarity::Unknown | PickPolarity::Polarized(Polarity::Umbra)
+        );
+        if any_matches {
+            let omni = t.contains(FormaTypes::OMNI) && special != Some(FormaTypes::STANCE);
+            let own = special.is_some_and(|sp| t.contains(sp));
+            if omni || own {
+                v.push((Some(Polarity::Any), FormaKind::Regular));
             }
         }
+        if forma {
+            v.push((None, FormaKind::Regular));
+        }
+        v
     }
 }
 
@@ -264,13 +269,14 @@ fn assign(counts: [u8; N_POL], mods: &[SlotCost], forma: Option<&FormaRules>) ->
                 let mut rest = *state;
                 rest[c] -= 1;
                 let p = pol_of(c);
-                let mut options: Vec<(i32, Option<FormaKind>)> =
-                    vec![(i32::from(slot_charge(*cost, p)), None)];
-                if let Some(rules) = forma
-                    && let Some((target, kind)) = rules.option(*cost, None)
-                    && target != p
-                {
-                    options.push((i32::from(slot_charge(*cost, target)), Some(kind)));
+                let mut options: SmallVec<[(i32, Option<FormaKind>); 4]> = SmallVec::new();
+                options.push((i32::from(slot_charge(*cost, p)), None));
+                if let Some(rules) = forma {
+                    for (target, kind) in rules.options(*cost, None) {
+                        if target != p {
+                            options.push((i32::from(slot_charge(*cost, target)), Some(kind)));
+                        }
+                    }
                 }
                 let entry = next.entry(rest).or_default();
                 for ((reg, umb), u) in front {
@@ -304,15 +310,16 @@ fn fixed_slot(
     special: Option<FormaTypes>,
 ) -> Vec<(i32, (u8, u8))> {
     let mut v = vec![(i32::from(slot_charge(cost, innate)), (0, 0))];
-    if let Some(rules) = forma
-        && let Some((target, kind)) = rules.option(cost, special)
-        && target != innate
-    {
-        let k = match kind {
-            FormaKind::Regular => (1, 0),
-            FormaKind::Umbra => (0, 1),
-        };
-        v.push((i32::from(slot_charge(cost, target)), k));
+    if let Some(rules) = forma {
+        for (target, kind) in rules.options(cost, special) {
+            if target != innate {
+                let k = match kind {
+                    FormaKind::Regular => (1, 0),
+                    FormaKind::Umbra => (0, 1),
+                };
+                v.push((i32::from(slot_charge(cost, target)), k));
+            }
+        }
     }
     v
 }
@@ -470,8 +477,16 @@ pub(crate) fn weapon_problem(gd: &GameData, b: &Build, forma: FormaTypes) -> Opt
         let cur = current_pol(&b.item.polarities, SlotId::Exilus, w.exilus_polarity);
         fixed.push((cost, w.exilus_polarity, cur, None, false));
     }
+    // A stance_fixed weapon always holds its fixed stance (09 E-9.15, E-9.19), whether or not the build names it.
+    let fixed_stance = cx
+        .stance_fixed
+        .then(|| w.melee.as_ref().and_then(|m| m.fixed_stance))
+        .flatten();
     if cx.slot_def(SlotId::Stance).is_some()
-        && let Some(st) = b.stance.and_then(|s| gd.bundle().stances.get(s.idx()))
+        && let Some(st) = b
+            .stance
+            .or(fixed_stance)
+            .and_then(|s| gd.bundle().stances.get(s.idx()))
         && let Some(it) = gd.bundle().items.get(st.item.idx())
     {
         let cost = mod_cost(it, stance_rank(gd, b, it, b.stance_rank));
@@ -685,6 +700,92 @@ mod tests {
         assert_eq!(o.current_used, 93);
         assert_eq!(p.exceeded(&o, CapacityMode::Budget(5)), Some(61));
         assert_eq!(p.exceeded(&o, CapacityMode::Budget(6)), None);
+    }
+
+    fn problem(types: FormaTypes, fixed: Vec<FixedSlot>, cap: i32) -> ItemProblem {
+        ItemProblem {
+            cap,
+            innate: counts([None; 8]),
+            current: counts([None; 8]),
+            fixed,
+            mods: Vec::new(),
+            forma: FormaRules {
+                types,
+                umbra_item: false,
+            },
+        }
+    }
+
+    /// 09 §6.1: Omni Forma gives ANY on any slot but the stance slot, so an unpolarized mod (matching in ANY, E-9.14,
+    /// T04-7) costs ceil(d/2) with one Forma; with Forma alone it can only be Forma'd to none (cost d).
+    #[test]
+    fn unpolarized_mod_omni_forma() {
+        let p = problem(FormaTypes::all(), Vec::new(), 60);
+        assert_eq!(
+            p.solve(&[c(15, None)]).best,
+            Best {
+                used: 15,
+                forma: Some((0, 0))
+            }
+        );
+        // Capacity 10: only the Omni Forma layout (ceil(15/2) = 8) fits.
+        let p = problem(FormaTypes::all(), Vec::new(), 10);
+        assert_eq!(
+            p.solve(&[c(15, None)]).best,
+            Best {
+                used: 8,
+                forma: Some((1, 0))
+            }
+        );
+        let p = problem(FormaTypes::FORMA, Vec::new(), 10);
+        assert_eq!(p.solve(&[c(15, None)]).best.forma, None);
+        // A riven of unknown polarity: none only, even with Omni Forma (E-9.59).
+        let unknown = SlotCost {
+            drain: 15,
+            polarity: PickPolarity::Unknown,
+            default_drain: false,
+        };
+        let p = problem(FormaTypes::all(), Vec::new(), 10);
+        assert_eq!(p.solve(&[unknown]).best.forma, None);
+    }
+
+    /// 09 §6.1: Omni Forma gives ANY on an aura slot when neither Forma nor Aura Forma is allowed; Stance and Aura
+    /// Forma give ANY to an unpolarized stance or aura mod (β = 2b, E-9.15); Omni Forma never reaches the stance slot.
+    #[test]
+    fn special_slot_any() {
+        let v = Some(Polarity::Vazarin);
+        // Madurai aura (b = 7) in a Vazarin aura slot, Omni Forma only: keep gives floor(0.8·7) = 5, ANY gives 14.
+        let aura = (
+            c(-7, Some(Polarity::Madurai)),
+            v,
+            v,
+            Some(FormaTypes::AURA),
+            false,
+        );
+        let p = problem(FormaTypes::OMNI, vec![aura], -10);
+        assert_eq!(
+            p.solve(&[]).best,
+            Best {
+                used: -14,
+                forma: Some((1, 0))
+            }
+        );
+        // Unpolarized aura in a Vazarin slot: Aura Forma → ANY gives 2b.
+        let aura = (c(-7, None), v, v, Some(FormaTypes::AURA), false);
+        let p = problem(FormaTypes::AURA, vec![aura], -10);
+        assert_eq!(p.solve(&[]).best.used, -14);
+        // Unpolarized stance (b = 5) in a Vazarin stance slot: Stance Forma gives 2b; Omni Forma does not apply there.
+        let st = (c(-5, None), v, v, Some(FormaTypes::STANCE), false);
+        let p = problem(FormaTypes::STANCE, vec![st], -10);
+        assert_eq!(p.solve(&[]).best.used, -10);
+        let p = problem(FormaTypes::OMNI, vec![st], -10);
+        assert_eq!(
+            p.solve(&[]).best,
+            Best {
+                used: -4,
+                forma: None
+            }
+        );
     }
 
     /// E-9.59: ξ0 = d_u − r_u, ξ(r) = ξ0 + r (TV-09-18 (a): drain 16 at rank 8 evaluated at rank 5 is 13).

@@ -5,7 +5,7 @@
 
 use crate::error::DataError;
 use std::collections::{BTreeMap, BTreeSet};
-use wfd_model::{Bundle, EffectDef, ItemKind, StableKey, Target, UniqueName};
+use wfd_model::{Bundle, EffectDef, ItemKind, ShardColor, StableKey, Target, UniqueName};
 
 /// Checks `b`; every problem is one entry of [`DataError::Invalid`].
 pub fn validate(b: &Bundle) -> Result<(), DataError> {
@@ -130,6 +130,16 @@ pub fn validate(b: &Bundle) -> Result<(), DataError> {
         {
             err2(format!("{owner}: stance out of range"));
         }
+        // A shard item is one colour and one bonus; the model has no bonus field, so the uniqueName
+        // `wfd:shard/<colour>/<bonus>` (domain-model.md §2) is what ties the bonus to a colour (09 E-9.31, the
+        // `shard.bonus` rule; CONTRACTS.md T04-5). A shard named otherwise could never be checked.
+        if let ItemKind::Shard { .. } = i.kind
+            && shard_name_color(&i.unique_name).is_none()
+        {
+            err2(format!(
+                "{owner}: a shard's uniqueName must be wfd:shard/<colour>/<bonus>"
+            ));
+        }
         effects(&owner, &i.effects, &mut err2);
     }
     for s in &b.sets {
@@ -213,4 +223,23 @@ pub fn validate(b: &Bundle) -> Result<(), DataError> {
     } else {
         Err(DataError::Invalid(p))
     }
+}
+
+/// The colour named by a shard's uniqueName `wfd:shard/<colour>/<bonus>` (domain-model.md §2), `None` when the name
+/// has another form or an unknown colour slug.
+pub(crate) fn shard_name_color(u: &UniqueName) -> Option<ShardColor> {
+    let rest = u.as_str().strip_prefix("wfd:shard/")?;
+    let (slug, bonus) = rest.split_once('/')?;
+    if bonus.is_empty() {
+        return None;
+    }
+    Some(match slug {
+        "crimson" => ShardColor::Crimson,
+        "azure" => ShardColor::Azure,
+        "amber" => ShardColor::Amber,
+        "violet" => ShardColor::Violet,
+        "emerald" => ShardColor::Emerald,
+        "topaz" => ShardColor::Topaz,
+        _ => return None,
+    })
 }

@@ -9,7 +9,7 @@ use wfd_model::api::{TraitRole, ValueRange};
 use wfd_model::message::LegalityKey as K;
 use wfd_model::{
     DamageType, ElemSel, RivenClass, RivenColumn, RivenFormula, RivenSign, RivenTraitDef,
-    RivenUnit, RuleSeverity, SlotId, Target, Violation, Weapon, WeaponClass,
+    RivenUnit, RuleSeverity, SlotId, StatKey, Target, Violation, Weapon, WeaponClass,
 };
 
 /// The coefficient column of a riven class on a weapon (09 E-9.50; 04 §8.3): Kitgun → Pistol, Zaw → Melee, Companion →
@@ -58,6 +58,22 @@ fn element(t: &RivenTraitDef) -> Option<DamageType> {
         Some(Target::Element(ElemSel::Type(d))) => Some(*d),
         _ => None,
     }
+}
+
+/// The physical type a trait adds (its template targets `sum_phys[t]`, 04 §8.1 "Impact, Puncture, Slash"): the traits
+/// E-9.57 checks, read from the data rather than from trait ids.
+fn physical(t: &RivenTraitDef) -> Option<DamageType> {
+    match t.template.as_ref().map(|e| &e.target) {
+        Some(Target::Stat(StatKey::Phys(ips))) => Some(ips.damage_type()),
+        _ => None,
+    }
+}
+
+/// The weapon's default attack for E-9.57: `_TooltipAttackDisplay`, else the first attack. The model has no
+/// default-attack marker; the first attack of `Weapon.attacks` is used, which is the tooltip attack only when the
+/// pipeline orders it first (CONTRACTS.md T04-R1).
+fn default_attack(w: &Weapon) -> Option<&wfd_model::Attack> {
+    w.attacks.first()
 }
 
 /// T5's availability of a trait for a class: the trait's `classes` (empty = every class with a coefficient).
@@ -275,16 +291,10 @@ pub(crate) fn check_riven(
     }
     // E-9.57 (warning): a physical trait on a weapon whose default attack has ≤ 25 % of that type.
     for (i, t) in riven.traits.iter().enumerate() {
-        let ty = match &*t.trait_id {
-            "impact" => DamageType::IMP,
-            "puncture" => DamageType::PUN,
-            "slash" => DamageType::SLA,
-            _ => continue,
-        };
-        if def[i].is_none() {
+        let Some(ty) = def[i].and_then(|(d, _)| physical(d)) else {
             continue;
-        }
-        if let Some(a) = w.attacks.first() {
+        };
+        if let Some(a) = default_attack(w) {
             let total: f64 = a.base.iter().sum();
             let share = if total > 0.0 {
                 a.base[ty.index()] / total

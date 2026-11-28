@@ -2803,25 +2803,35 @@ validator), `tests/spec_vectors_09.rs` (TV-09-01 … TV-09-18, one test each), `
 
 | # | Point | Sources | Provisional choice |
 |---|---|---|---|
-| T04-1 | A stance mod without `CompatibilityTags` | 09 E-9.8 ("matched by tag … a stance without tags never fits"); fixture `KatanaCmbThreeMeleeTree` (Blind Justice) carries the `Nikanas` category and no `NIKANAS_STANCE` tag | a stance with tags is matched by tag only (the spec); one without tags is matched by its compatibility categories, so the fixture's Blind Justice fits Nikana Prime; with neither (a beast posture) it never fits. Request to T03: give Blind Justice its tag; then the fallback is moot |
+| T04-1 | A stance mod without `CompatibilityTags` | 09 E-9.8 ("matched by tag … a stance without tags never fits"); fixture `KatanaCmbThreeMeleeTree` (Blind Justice) carries the `Nikanas` category and no `NIKANAS_STANCE` tag | literal (review fix): a stance is matched by tag only; one without tags never fits, so the fixture's Blind Justice fits no weapon. The tests that need it give it the tag its real record carries (`Fx::tag_blind_justice`); an extension file cannot add a field to an existing record. Request to T03: give the fixture's Blind Justice the `NIKANAS_STANCE` tag |
 | T04-2 | Two perks for one evolution (TV-09-15 "→ incarnon.tier") | 09 E-9.60; `Build.incarnon: [Option<u8>; 4]`; domain-model.md §9.2 (duplicate slot entries are malformed) | a second `inc<t>` entry is `doc.slot_duplicate` (the build cannot hold two perks of one tier); `incarnon.tier` covers t > T(W) and an index past the tier's list |
 | T04-3 | Two subsumed abilities (TV-09-14 (d) "→ helminth.count") | 09 E-9.32 H1; one `FrameLoadout.subsumed` | a second `subsumed` entry keeps the first and adds `helminth.count` (validation never blocks, 09 §1.5) instead of `doc.slot_duplicate`. With the frame identity set, every self-cast buff that is restricted or subsumable and not one of the frame's own abilities needs the Helminth slot too, so two of them are `helminth.count` (09 §10: "T-14 and T-15 together … H1 on any other frame") |
 | T04-4 | Six shards (TV-09-13 (b)) | 09 E-9.31; `SlotId::Shard` is 0..=4, `FrameLoadout.shards` has five places | a document cannot carry a sixth shard (`shard5` does not parse); `check_slot` reports `shard.count` for `SlotId::Shard(i ≥ 5)` |
-| T04-5 | `shard.bonus` (TV-09-13 (c)) | 09 E-9.31; a shard item is one colour and one bonus | the bonus belongs to the colour when the item's path `wfd:shard/<colour>/<bonus>` names the colour of its `ItemKind::Shard.color`; a mismatch is `shard.bonus` (the only way the data can break the rule) |
+| T04-5 | `shard.bonus` (TV-09-13 (c)) | 09 E-9.31; a shard item is one colour and one bonus | the bonus belongs to the colour when the item's path `wfd:shard/<colour>/<bonus>` (domain-model.md §2) names the colour of its `ItemKind::Shard.color`; a mismatch is `shard.bonus` (the only way the data can break the rule). The reference validator rejects a shard item whose uniqueName is not of that form (a known colour slug and a bonus), so the rule never passes unchecked; a mismatch of a well-formed name stays a load-time-legal bundle because TV-09-13 (c) needs it to reach legality. A bonus field on `ItemKind::Shard` would remove the naming dependency (T01a, if wanted) |
 | T04-6 | A riven trait with value 0 (T02b's gap) | 09 E-9.54 (sgn = 0 counts in neither n_pos nor n_neg), E-9.56 (no L) | no violation of its own: role and range absent (the `TraitRange` table); the layout rule sees the remaining traits |
 | T04-7 | An unpolarized mod in an ANY slot | 09 E-9.14 "π_ω = ANY ∧ π_m ∉ {UMB, unknown}" | literal: matching (halved). In a polarized slot it is a mismatch |
-| T04-8 | Forma types in the report | 09 E-9.19 ("by Forma type (Forma, Umbra Forma)"); `CapacityReport` has `forma` and `umbra_forma` | Omni, Stance and Aura Forma count as `forma`; each is used only when it reaches what a Forma would (ANY) and Forma is not allowed, or for ANY on the stance and aura slots |
+| T04-8 | Forma types in the report | 09 E-9.19 ("by Forma type (Forma, Umbra Forma)"); `CapacityReport` has `forma` and `umbra_forma` | Omni, Stance and Aura Forma count as `forma`. The DP offers every target an allowed Forma type reaches (review fix): Forma to the mod's standard polarity or to none; Umbra Forma to UMB for an Umbra mod; ANY through Omni Forma (every slot but the stance slot, aura slots included) or Stance / Aura Forma on their own slot, for every mod ANY matches (polarized non-Umbra and unpolarized mods, T04-7; stance and aura mods β = 2b); a riven of unknown polarity only to none (E-9.59); the minimum is kept |
 | T04-9 | Which U a `cap.exceeded` names | 09 E-9.18; `cap.exceeded [used, capacity]` | `current`: the best assignment of the build's layout; `any_forma`: the smallest U of any layout; `budget(N)`: the smallest U with at most N Forma (TV-09-02 (a): 61). The warframe's violation carries the slot `fgen0` (the weapon's has none), the only field that tells the items apart |
 | T04-10 | Warframe capacity | 09 E-9.16 (warframe MaxRank 30); `FrameLoadout` has no rank | C_cap = 30 · (1 + reactor); innate polarities only with the frame identity (none otherwise) |
 | T04-11 | Exalted and robotic weapons' mod type and arcane family | 09 E-9.4 (`pe_type_ok` per slot), E-9.30 ("as their slot class"); `WeaponSlot::Exalted` / `Companion` do not say primary or secondary | from the weapon class, else its category names (`Pistol`, `Tome`, `Thrown`, `Secondary` → secondary; `Primary`, `Rifle`, `Shotgun`, `Sniper`, `Bow` → primary; melee data → melee); unknown → either side |
 | T04-12 | Declared companion pieces (E-9.41) | 09 E-9.41; the model has no companion-mod kind | a piece of PE type `Companion` fits when its `CompatibilityTags` are empty or one tag name contains the companion kind (`KUBROW`, `SENTINEL` …); a ranged weapon mod (PE `Primary`/`Secondary`) is a robotic-weapon piece and needs `sentinel` or `hound`; anything else (melee weapon mods, warframe mods) never fits |
 | T04-13 | `aura1` without the frame identity | 09 §2.1 "`aura1` only on Jade" | checked only when the frame is known (`Frame.aura_slots`), like the Helminth rules without identity (09 §10 Decision) |
 | T04-14 | Riven family comparison | 09 E-9.51 | `Riven.family` equals `Weapon.riven_family` ignoring ASCII case and surrounding spaces; an absent family is bound to the weapon it sits on |
+| T04-15 | H2 on a host frame (review fix) | 09 E-9.32 H2 holds for every subsumed ability | `helminth.replaced` fires whenever the replaced native ability's self buff is self-cast; only when H3 already reported `helminth.host` for the same subsumed ability and the replaced buff is the host buff is H2 not repeated |
+| T04-16 | A stance_fixed weapon without a stance entry (review fix) | 09 E-9.15, E-9.19 ("whose fixed Zenurik stance always gives 2b") | the capacity problem uses `MeleeData.fixed_stance` when the build has no stance, so Exalted Blade has β = 10 with or without the entry; `Build.stance` itself is not filled |
+| T04-17 | Physical riven traits (E-9.57) | 09 E-9.57; 04 §8.1 (Impact / Puncture / Slash → `sum_phys[t]`) | a trait is physical when its template targets `phys.<t>` (`StatKey::Phys`), not by trait id; the share is read from the weapon's first attack (T04-R1) |
+
+### Requests to the manager (work-breakdown.md §2.4)
+
+| # | Gap | Spec | Provisional choice |
+|---|---|---|---|
+| T04-R1 | E-9.57's default attack | 09 E-9.57 "the weapon's default attack (`_TooltipAttackDisplay`, else the first attack)"; `Weapon.attacks` is "wiki order, then synthesized" and has no default-attack marker | the first attack of `Weapon.attacks`. Either T18 emits the `_TooltipAttackDisplay` attack first (then T04's validator can assert nothing more and the doc comment of `Weapon.attacks` should say so; T01a), or T01a adds an optional `Weapon.default_attack: Option<AttackIdx>` (serde default `None` = first attack) and T04 reads it. Affects the `riven.physical` warning only |
+| T04-R2 | Effect texts of the detail views | server-api.md §5 (`effects_text`, `SetView.bonus_text`, `EffectView.scope_text`: `Message[]`); frontend.md §8 | returned empty: no message area defines keys for rendering an effect, a set bonus or a scope as a `Message`. Needs an open item naming the task that owns those keys (a `message/effect.rs` area; T01b or T19, with T35 rendering them) and the follow-up (T04's successor in `catalog.rs`) that fills the fields; until then server-api.md should mark the three fields as known-incomplete (T41). T35's perk picker and data pages show no effect descriptions meanwhile |
 
 ### Read side (server-api.md §5; for T11, T34, T35)
 
-- `effects_text`, `SetView.bonus_text` and `EffectView.scope_text` are empty: no message area has keys for rendering
-  effects yet (frontend.md §8). `EffectView.condition.class` is read from the effect's `class` flags (`schedule` → `schedule`,
+- `effects_text`, `SetView.bonus_text` and `EffectView.scope_text` are empty, known-incomplete (T04-R2): no message
+  area has keys for rendering effects yet (frontend.md §8). `EffectView.condition.class` is read from the effect's `class` flags (`schedule` → `schedule`,
   then `a`, then `c`/`u` → `c`, else `b`); the full derivation of domain-model.md §12.1 is the engine's (T06).
 - Label keys the frontend catalogue does not have yet (T35 adds them): `plan.<id>.label`/`.help`, `custom.<inspiration
   key>`, `riven.trait.<id>` (when the trait has no label), `param.<key>` and `param.<key>.<value>`. `view.*` and
@@ -2841,12 +2851,13 @@ validator), `tests/spec_vectors_09.rs` (TV-09-01 … TV-09-18, one test each), `
 - T03 (fixture data seen while writing the vectors): Torid's categories lack `Rifle` and `Assault Rifle` (09 §3.1
   launcher chain); Point Strike, Vital Sense and Infected Clip carry `M:Mods` drains (2, 2, 4) where PE gives 4, 4, 6
   (EC-09-73), so the fixture's Braton scenario reports 4 Forma where the PE drains would need more; Glory has no
-  categories, so no mod fits it; Blind Justice lacks its stance tag (T04-1). The vectors build their own records and do
+  categories, so no mod fits it; Blind Justice lacks its stance tag (T04-1: with the literal E-9.8 it now fits no
+  weapon, so the fixture's Nikana scenarios report `compat.tags` until T03 adds the tag). The vectors build their own records and do
   not depend on these.
 - T32/T33: `CapacityModel::report` runs the E-9.19 DP (BTreeMap states, at most 2^9) per call; `check_slot` clones the
   build. Both are fine for pools and leaves of the size optimizer.md §5 expects; T37 measures.
-- T37: `bench_load` on the mini fixture (43 KB encoded): 1.1 ms (`cargo bench -p wfd-data --bench load -- --quick`,
-  2026-11-28, shared 4-core machine); the real bundle is measured once `data/generated/` exists.
+- T37: `bench_load` on the mini fixture (43 KB encoded): 0.76 ms (`cargo bench -p wfd-data --bench load -- --quick`,
+  2026-11-28 after the review fixes, shared 4-core machine); the real bundle is measured once `data/generated/` exists.
 - Spec gap left open: EC-09-56 (the report noting that a never-polarized weapon may need one Forma to unlock Swap
   Polarity) has no field in `CapacityReport`; not reported.
 - T11/T34: `GameData::embedded` decodes on every call; keep the result. `resolve` returns `Err` for the document issues

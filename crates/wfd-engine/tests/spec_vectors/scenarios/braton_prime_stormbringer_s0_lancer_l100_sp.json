@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "build": {
+    "weapon": 1204,
+    "slots": [
+      {
+        "slot": "gen0",
+        "content": {
+          "item": {
+            "item": 3306
+          }
+        }
+      }
+    ]
+  },
+  "scenario": {
+    "enemy": {
+      "enemy": 9001,
+      "level": 100,
+      "steel_path": true
+    }
+  }
+}

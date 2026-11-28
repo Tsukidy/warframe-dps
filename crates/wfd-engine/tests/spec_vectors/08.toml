@@ -15,16 +15,19 @@ tolerance = { rel = 0 }
 
 [[vector."TV-08-01".case]]
 name = "zero"
+tolerance = { rel = 0, exact = ["out"] }
 input = { ctr = [0, 0, 0, 0], key = [0, 0] }
 expect = { out = [1713891541, 3781805453, 3159862348, 2600524760] }
 
 [[vector."TV-08-01".case]]
 name = "all ones"
+tolerance = { rel = 0, exact = ["out"] }
 input = { ctr = ["0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff"], key = ["0xffffffff", "0xffffffff"] }
 expect = { out = [1083123565, 1103641358, 2718681030, 1834242557] }
 
 [[vector."TV-08-01".case]]
 name = "pi digits"
+tolerance = { rel = 0, exact = ["out"] }
 input = { ctr = ["0x243f6a88", "0x85a308d3", "0x13198a2e", "0x03707344"], key = ["0xa4093822", "0x299f31d0"] }
 expect = { out = [3513581065, 2499661035, 1342301216, 605187745] }
 
@@ -39,143 +42,181 @@ tolerance = { rel = 0 }
 
 [[vector."TV-08-02".case]]
 name = "ms_pellets"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "ms_pellets" }
 expect = { id = 4082229905 }
 
 [[vector."TV-08-02".case]]
 name = "crit_roll"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "crit_roll" }
 expect = { id = 2763815065 }
 
 [[vector."TV-08-02".case]]
 name = "crit_vig"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "crit_vig" }
 expect = { id = 791669220 }
 
 [[vector."TV-08-02".case]]
 name = "sc_count"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "sc_count" }
 expect = { id = 3846542107 }
 
 [[vector."TV-08-02".case]]
 name = "sc_type"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "sc_type" }
 expect = { id = 2515212556 }
 
 [[vector."TV-08-02".case]]
 name = "cedo_type"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "cedo_type" }
 expect = { id = 3808736169 }
 
 [[vector."TV-08-02".case]]
 name = "aug_type"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "aug_type" }
 expect = { id = 4166647385 }
 
 [[vector."TV-08-02".case]]
 name = "aug_ele"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "aug_ele" }
 expect = { id = 592398287 }
 
 [[vector."TV-08-02".case]]
 name = "ib"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "ib" }
 expect = { id = 1027109970 }
 
 [[vector."TV-08-02".case]]
 name = "welt"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "welt" }
 expect = { id = 3971314033 }
 
 [[vector."TV-08-02".case]]
 name = "hm"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "hm" }
 expect = { id = 1681584206 }
 
 [[vector."TV-08-02".case]]
 name = "st"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "st" }
 expect = { id = 1263673922 }
 
 [[vector."TV-08-02".case]]
 name = "enc"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "enc" }
 expect = { id = 1703833035 }
 
 [[vector."TV-08-02".case]]
 name = "enc_type"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "enc_type" }
 expect = { id = 1850811540 }
 
 [[vector."TV-08-02".case]]
 name = "deb"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "deb" }
 expect = { id = 3243866176 }
 
 [[vector."TV-08-02".case]]
 name = "deb_type"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "deb_type" }
 expect = { id = 2797865925 }
 
 [[vector."TV-08-02".case]]
 name = "deb_comp"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "deb_comp" }
 expect = { id = 3370143154 }
 
 [[vector."TV-08-02".case]]
 name = "combo_acc"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "combo_acc" }
 expect = { id = 1341126719 }
 
 [[vector."TV-08-02".case]]
 name = "combo_rc"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "combo_rc" }
 expect = { id = 2775644065 }
 
 [[vector."TV-08-02".case]]
 name = "combo_curse"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "combo_curse" }
 expect = { id = 353776076 }
 
 [[vector."TV-08-02".case]]
 name = "glaive_volatile"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "glaive_volatile" }
 expect = { id = 3588648326 }
 
 [[vector."TV-08-02".case]]
 name = "hit_frac"
+tolerance = { rel = 0, exact = ["id"] }
 input = { name = "hit_frac" }
 expect = { id = 887673815 }
 
 [[vector."TV-08-02".case]]
 name = "(a) counter of seed 0, run 3, anchor (1, 5, 2), crit_roll"
+tolerance = { rel = 0, exact = ["out"] }
 stage = "philox"
 input = { ctr = ["0x3", "0xa4bc7899", "0x100005", "0x20000"], key = [0, 0] }
 expect = { out = [2466878318, 2545382618, 4049702259, 2641476971] }
 
 [[vector."TV-08-02".case]]
 name = "(a) tier at CC 1.3"
+tolerance = { rel = 0, exact = ["out"] }
 stage = "draw"
 input = { kind = "floor_bernoulli", u = 0.5926430734280415, x = 1.3 }
 expect = { out = 1 }
 
 [[vector."TV-08-02".case]]
 name = "(b) shot-level draw, seed 0xDEADBEEF12345678"
+tolerance = { rel = 0, exact = ["out"] }
 stage = "philox"
 input = { ctr = ["0x0", "0xf351e291", "0x0", "0xffff0000"], key = ["0x12345678", "0xdeadbeef"] }
 expect = { out = [1554311780, 3805894251, 2694953916, 1026841830] }
 
 [[vector."TV-08-02".case]]
 name = "(b) pellets at MS 1.9"
+tolerance = { rel = 0, exact = ["out"] }
 stage = "draw"
 input = { kind = "floor_bernoulli", u = 0.8861288082231514, x = 1.9 }
 expect = { out = 2 }
 
 [[vector."TV-08-02".case]]
-name = "u from the keyed blocks (McRng)"
-kind = "scenario"
-setup = "McRng::new(seed, run) at the anchors of (a) and (b); u = m·2^−53 of block k >> 1, half k & 1"
-expect = { "mc.u@a_ord0" = 0.5926430734280415, "mc.u@a_ord1" = 0.6150167835743386, "mc.u@b_ord0" = 0.8861288082231514 }
+name = "(a) u, ordinal 0 (McRng)"
+stage = "mc_u"
+input = { seed = 0, run = 3, anchor = [1, 5, 2], name = "crit_roll", ordinal = 0 }
+expect = { u = 0.5926430734280415 }
+
+[[vector."TV-08-02".case]]
+name = "(a) u, ordinal 1 (half 1 of the same block)"
+stage = "mc_u"
+input = { seed = 0, run = 3, anchor = [1, 5, 2], name = "crit_roll", ordinal = 1 }
+expect = { u = 0.6150167835743386 }
+
+[[vector."TV-08-02".case]]
+name = "(b) u of the shot-level draw"
+stage = "mc_u"
+input = { seed = "0xDEADBEEF12345678", run = 0, anchor = [0, 0, "0xFFFF"], name = "ms_pellets", ordinal = 0 }
+expect = { u = 0.8861288082231514 }
 
 [vector."TV-08-03"]
 source = "08 §17"
@@ -186,7 +227,7 @@ pending = "T15b"
 
 [[vector."TV-08-03".case]]
 name = "EV"
-expect = { "attack[normal_attack].view[health].ec" = 2.95, "attack[normal_attack].view[health].dps_window" = 1177.05 }
+expect = { "attack[normal_attack].view[health].e_c" = 2.95, "attack[normal_attack].view[health].dps_window" = 1177.05 }
 
 [[vector."TV-08-03".case]]
 name = "analytic per-run sd"
@@ -197,14 +238,20 @@ expect = { "attack[normal_attack].view[health].mc.sd_analytic" = 59.414202847, "
 [[vector."TV-08-03".case]]
 name = "MC reference (seed 0, 1000 runs)"
 pending = "T16"
-tolerance = { rel = 1.0e-09, abs = 5.0e-09 }
-expect = { "attack[normal_attack].view[health].mc.run[0]" = 1115.0, "attack[normal_attack].view[health].mc.run[1]" = 1125.0, "attack[normal_attack].view[health].mc.run[2]" = 1235.0, "attack[normal_attack].view[health].mc.mean" = 1174.89, "attack[normal_attack].view[health].mc.sd" = 57.968942532, "attack[normal_attack].view[health].mc.median" = 1175.0, "attack[normal_attack].view[health].mc.p5" = 1085.0, "attack[normal_attack].view[health].mc.p95" = 1270.0, "attack[normal_attack].view[health].mc.tier_hist[1]" = 27930, "attack[normal_attack].view[health].mc.tier_hist[2]" = 11916 }
+tolerance = { rel = 1e-09, abs = 5e-09, keys = { "mc.se" = 5e-05 }, exact = ["tier_hist"] }
+expect = { "attack[normal_attack].view[health].mc.run[0]" = 1115.0, "attack[normal_attack].view[health].mc.run[1]" = 1125.0, "attack[normal_attack].view[health].mc.run[2]" = 1235.0, "attack[normal_attack].view[health].mc.mean" = 1174.89, "attack[normal_attack].view[health].mc.sd" = 57.968942532, "attack[normal_attack].view[health].mc.se" = 1.8331, "attack[normal_attack].view[health].mc.median" = 1175.0, "attack[normal_attack].view[health].mc.p5" = 1085.0, "attack[normal_attack].view[health].mc.p95" = 1270.0, "attack[normal_attack].view[health].mc.tier_hist[1]" = 27930, "attack[normal_attack].view[health].mc.tier_hist[2]" = 11916 }
 
 [[vector."TV-08-03".case]]
-name = "E-8.24 (EV vs MC)"
+name = "E-8.24 (EV vs MC): the seed-0 gap"
 pending = "T17"
 tolerance = { abs = 0.005 }
 expect = { "attack[normal_attack].view[health].ev_mc.gap" = 2.16 }
+
+[[vector."TV-08-03".case]]
+name = "E-8.24 (EV vs MC) at the engine's own SE"
+pending = "T17"
+tolerance = { mc = "e824" }
+expect = { "attack[normal_attack].view[health].mc.mean" = 1177.05 }
 
 [vector."TV-08-04"]
 source = "08 §17"
@@ -221,8 +268,20 @@ input = { mu = 9.254705777777776, cap = 5 }
 expect = { mean = 4.929175484660303 }
 
 [[vector."TV-08-04".case]]
-name = "Viral, Corrosive"
-expect = { "attack[normal_attack].view[health].live.e_vir@mu1.5" = 1.957652222708901, "attack[normal_attack].view[health].live.p_ge1@mu1.5" = 0.7768698398515702, "attack[normal_attack].view[health].live.e_vir@mu4.5" = 2.864110608302472, "attack[normal_attack].view[health].live.e_corr_strip@mu7.3" = 0.6224531932124506, "attack[normal_attack].view[health].live.e_arm@mu39.04_a1355" = 0.7148684510001223 }
+name = "Viral, Corrosive [mu1.5]"
+expect = { "attack[normal_attack].view[health].live.e_vir" = 1.957652222708901, "attack[normal_attack].view[health].live.p_ge1" = 0.7768698398515702 }
+
+[[vector."TV-08-04".case]]
+name = "Viral, Corrosive [mu4.5]"
+expect = { "attack[normal_attack].view[health].live.e_vir" = 2.864110608302472 }
+
+[[vector."TV-08-04".case]]
+name = "Viral, Corrosive [mu7.3]"
+expect = { "attack[normal_attack].view[health].live.e_corr_strip" = 0.6224531932124506 }
+
+[[vector."TV-08-04".case]]
+name = "Viral, Corrosive [mu39.04_a1355]"
+expect = { "attack[normal_attack].view[health].live.e_arm" = 0.7148684510001223 }
 
 [vector."TV-08-05"]
 source = "08 §17"
@@ -237,10 +296,16 @@ tolerance = { rel = 1.0e-09, abs = 5.0e-09 }
 expect = { "attack[normal_attack].view[health].e_vir[1]" = 1.5, "attack[normal_attack].view[health].e_vir[2]" = 1.8124999999748, "attack[normal_attack].view[health].e_vir[3]" = 2.0312499791073, "attack[normal_attack].view[health].e_vir[4]" = 2.2031241199431, "attack[normal_attack].view[health].e_vir[5]" = 2.3515515928594, "attack[normal_attack].view[health].landed" = 2265.6183656182, "attack[normal_attack].view[health].dps_window" = 226.56183656 }
 
 [[vector."TV-08-05".case]]
-name = "MC within CI of the exact model"
-pending = "T16"
-tolerance = { abs = 2.0428014961740946 }
+name = "MC within CI of the exact model (2.5758·SE of the engine's run)"
+pending = "T17"
+tolerance = { mc = "ci99" }
 expect = { "attack[normal_attack].view[health].mc.mean" = 226.5625 }
+
+[[vector."TV-08-05".case]]
+name = "E-8.24 (EV vs MC)"
+pending = "T17"
+tolerance = { mc = "e824" }
+expect = { "attack[normal_attack].view[health].mc.mean" = 226.56183656 }
 
 [[vector."TV-08-05".case]]
 name = "exact model (Binomial)"
@@ -261,15 +326,21 @@ tolerance = { rel = 1.0e-09, abs = 5.0e-09 }
 expect = { "attack[normal_attack].view[health].heat.landed" = 1574.19068297, "attack[normal_attack].view[health].dps_window" = 157.419068297 }
 
 [[vector."TV-08-06".case]]
-name = "(a) MC within CI"
-pending = "T16"
-tolerance = { abs = 52.236766755395266 }
-expect = { "attack[normal_attack].view[health].mc.mean@heat_landed" = 1574.190683 }
+name = "(a) MC within CI of the EV Heat landed (2.5758·SE of the engine's run)"
+pending = "T17"
+tolerance = { mc = "ci99" }
+expect = { "attack[normal_attack].view[health].heat.landed.mc.mean" = 1574.190683 }
+
+[[vector."TV-08-06".case]]
+name = "(a) E-8.24 (EV vs MC)"
+pending = "T17"
+tolerance = { mc = "e824" }
+expect = { "attack[normal_attack].view[health].mc.mean" = 157.419068297 }
 
 [[vector."TV-08-06".case]]
 name = "(b) per-event presence probabilities given directly"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].view[health].heat.landed@events" = 1492.343171 }
+expect = { "attack[normal_attack].view[health].heat.landed" = 1492.343171 }
 
 [vector."TV-08-07"]
 source = "08 §17"
@@ -326,7 +397,12 @@ pending = "T15a"
 
 [[vector."TV-08-09".case]]
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
-expect = { "attack[normal_attack].view[health].co.e_n[0]" = 1.2802845361, "attack[normal_attack].view[health].pellet[0].e_damage" = 736.3804759409, "attack[normal_attack].view[health].co.e_n[1]" = 1.5802845361, "attack[normal_attack].view[health].pellet[1].e_damage" = 783.3641292859, "attack[normal_attack].view[health].per_shot" = 1519.7446052267, "attack[normal_attack].view[health].per_shot@ms1.5" = 1128.0625405838 }
+expect = { "attack[normal_attack].view[health].co.e_n[0]" = 1.2802845361, "attack[normal_attack].view[health].pellet[0].e_damage" = 736.3804759409, "attack[normal_attack].view[health].co.e_n[1]" = 1.5802845361, "attack[normal_attack].view[health].pellet[1].e_damage" = 783.3641292859, "attack[normal_attack].view[health].per_shot" = 1519.7446052267 }
+
+[[vector."TV-08-09".case]]
+name = "[ms1.5]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
+expect = { "attack[normal_attack].view[health].per_shot" = 1128.0625405838 }
 
 [vector."TV-08-10"]
 source = "08 §17"
@@ -337,7 +413,12 @@ pending = "T15a"
 
 [[vector."TV-08-10".case]]
 tolerance = { rel = 1.0e-09, abs = 5.0e-10 }
-expect = { "attack[normal_attack].view[health].dot.survival[0]" = 0.85712346, "attack[normal_attack].view[health].dot.survival[1]" = 0.43347012, "attack[normal_attack].view[health].dot.survival[2]" = 0.151203883, "attack[normal_attack].view[health].dot.survival[3]" = 0.042380112, "attack[normal_attack].view[health].dot.survival[4]" = 0.010336051, "attack[normal_attack].view[health].dot.survival[5]" = 0.002291791, "attack[normal_attack].view[health].dot.ticks_per_proc" = 1.4968054175, "attack[normal_attack].view[health].dps_dot[SLA]" = 299.3610835, "attack[normal_attack].view[health].dps_dot[SLA]@uncapped" = 1200 }
+expect = { "attack[normal_attack].view[health].dot.survival[0]" = 0.85712346, "attack[normal_attack].view[health].dot.survival[1]" = 0.43347012, "attack[normal_attack].view[health].dot.survival[2]" = 0.151203883, "attack[normal_attack].view[health].dot.survival[3]" = 0.042380112, "attack[normal_attack].view[health].dot.survival[4]" = 0.010336051, "attack[normal_attack].view[health].dot.survival[5]" = 0.002291791, "attack[normal_attack].view[health].dot.ticks_per_proc" = 1.4968054175, "attack[normal_attack].view[health].dps_dot[SLA]" = 299.3610835 }
+
+[[vector."TV-08-10".case]]
+name = "[uncapped]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-10 }
+expect = { "attack[normal_attack].view[health].dps_dot[SLA]" = 1200 }
 
 [vector."TV-08-11"]
 source = "08 §17"
@@ -347,9 +428,9 @@ setup = ""
 pending = "T15a"
 
 [[vector."TV-08-11".case]]
-scenario = "scenarios/braton_prime_lancer_l100_sp.json"
-tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].view[armor].dps_burst" = 34225.9046006, "attack[normal_attack].view[health].dps_burst" = 47022.2953511, "attack[normal_attack].view[armor].dps_sustained" = 23299.197756, "attack[normal_attack].view[health].dps_sustained" = 32010.416148, "attack[normal_attack].view[armor].arrivals[PUN]" = 153, "attack[normal_attack].view[armor].arrivals[COR]" = 122, "attack[normal_attack].view[armor].live_z[PUN]@burst" = 8.4351193e-05, "attack[normal_attack].view[armor].live_z[PUN]@sustained" = 0.0015718715, "attack[normal_attack].view[armor].live_lambda[PUN]@burst" = 9.2376803434, "attack[normal_attack].view[armor].live_capped_mean[PUN]@burst" = 4.9284356426, "attack[normal_attack].view[armor].live_capped_mean[PUN]@sustained" = 4.5900851421, "attack[normal_attack].view[armor].ec@burst" = 2.8584213224, "attack[normal_attack].view[armor].ec@sustained" = 2.8008835553, "attack[normal_attack].view[armor].e_arm@burst" = 0.7148684509, "attack[normal_attack].view[armor].e_arm@sustained" = 0.7148652335, "attack[normal_attack].view[armor].dps_dot[SLA]@burst" = 2143.3936924, "attack[normal_attack].view[armor].dps_dot[SLA]@sustained" = 1459.1841835, "attack[normal_attack].view[armor].dmg_per_shot" = 2232.9008743, "attack[normal_attack].view[armor].dmg_per_mag" = 167467.5655694 }
+scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
+tolerance = { rel = 1e-09, abs = 5e-07, exact = ["arrivals"] }
+expect = { "attack[normal_attack].view[armor].dps_burst" = 34225.9046006, "attack[normal_attack].view[health].dps_burst" = 47022.2953511, "attack[normal_attack].view[armor].dps_sustained" = 23299.197756, "attack[normal_attack].view[health].dps_sustained" = 32010.416148, "attack[normal_attack].view[armor].arrivals[PUN]" = 153, "attack[normal_attack].view[armor].arrivals[COR]" = 122, "attack[normal_attack].view[armor].live_z_burst[PUN]" = 8.4351193e-05, "attack[normal_attack].view[armor].live_z_sustained[PUN]" = 0.0015718715, "attack[normal_attack].view[armor].live_lambda_burst[PUN]" = 9.2376803434, "attack[normal_attack].view[armor].live_capped_mean_burst[PUN]" = 4.9284356426, "attack[normal_attack].view[armor].live_capped_mean_sustained[PUN]" = 4.5900851421, "attack[normal_attack].view[armor].e_c_burst" = 2.8584213224, "attack[normal_attack].view[armor].e_c_sustained" = 2.8008835553, "attack[normal_attack].view[armor].e_arm_burst" = 0.7148684509, "attack[normal_attack].view[armor].e_arm_sustained" = 0.7148652335, "attack[normal_attack].view[armor].dps_dot_burst[SLA]" = 2143.3936924, "attack[normal_attack].view[armor].dps_dot_sustained[SLA]" = 1459.1841835, "attack[normal_attack].view[armor].dmg_per_shot" = 2232.9008743, "attack[normal_attack].view[armor].dmg_per_mag" = 167467.5655694 }
 
 [vector."TV-08-12"]
 source = "08 §17"
@@ -421,10 +502,12 @@ setup = "t_win = 5, per-hit totals [10, 20, 30, 40, 50, 60, 70]: buckets **18, 3
 pending = "T16"
 
 [[vector."TV-08-14".case]]
+tolerance = { exact = ["buckets"] }
 input = { t_win = 5, hits = [10, 20, 30, 40, 50, 60, 70] }
 expect = { buckets = [18, 36, 56, 76, 94], median = 56 }
 
 [[vector."TV-08-14".case]]
+tolerance = { exact = ["buckets"] }
 input = { t_win = 5, hits = [300, 0, 600] }
 expect = { buckets = [180, 120, 0, 240, 360], median = 180 }
 
@@ -462,10 +545,31 @@ input = { x = [42.0] }
 expect = { mean = 42.0, median = 42.0, p5 = 42.0, p95 = 42.0 }
 
 [[vector."TV-08-15".case]]
-name = "quantities outside `Summary`"
-kind = "scenario"
+name = "x of ten runs: quantities outside `Summary`"
+stage = "mc_stats"
 tolerance = { rel = 1.0e-09, abs = 5.0e-09 }
-expect = { "mc.qnt[0.10]" = 81.0, "mc.qnt[0.90]" = 147.0, "mc.se" = 23.345829987, "ttk.p_kill" = 0.75, "ttk.mean_killed" = 2.75, "mc.median_ci99_rank_lo@r200" = 81, "mc.median_ci99_rank_hi@r200" = 120, "mc.median_ci99_rank_lo@r1000" = 459, "mc.median_ci99_rank_hi@r1000" = 542 }
+input = { x = [100, 120, 90, 300, 110, 105, 95, 130, 0, 115], p = [0.10, 0.90] }
+expect = { se = 23.345829987, qnt = [81.0, 147.0] }
+
+[[vector."TV-08-15".case]]
+name = "TTK runs with two not killed: kill statistics"
+stage = "mc_stats"
+input = { x = [2.0, 2.5, inf, 3.0, 2.25, inf, 2.75, 4.0] }
+expect = { p_kill = 0.75, mean_killed = 2.75 }
+
+[[vector."TV-08-15".case]]
+name = "median CI99 ranks, R = 200"
+tolerance = { exact = ["median_ci99_rank"] }
+stage = "mc_stats"
+input = { r = 200 }
+expect = { median_ci99_rank = [81, 120] }
+
+[[vector."TV-08-15".case]]
+name = "median CI99 ranks, R = 1000"
+tolerance = { exact = ["median_ci99_rank"] }
+stage = "mc_stats"
+input = { r = 1000 }
+expect = { median_ci99_rank = [459, 542] }
 
 [vector."TV-08-16"]
 source = "08 §17"
@@ -547,15 +651,23 @@ pending = "T15b"
 
 [[vector."TV-08-20".case]]
 name = "EV"
-scenario = "scenarios/braton_prime_lancer_l100_sp.json"
+scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
 tolerance = { rel = 1.0e-09, abs = 5.0e-08 }
 expect = { "attack[normal_attack].view[armor].dps_window" = 22443.1508993, "attack[normal_attack].view[health].dps_window" = 31805.8211013, "attack[normal_attack].view[armor].dps_window_direct" = 21239.2716649, "attack[normal_attack].view[health].dps_window_direct" = 30601.9418669, "attack[normal_attack].view[armor].dot.landed[SLA]" = 1203.8792344 }
 
 [[vector."TV-08-20".case]]
-name = "MC within CI"
-scenario = "scenarios/braton_prime_lancer_l100_sp.json"
-pending = "T16"
-tolerance = { abs = 546 }
+name = "E-8.24 (EV vs MC) per view"
+scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
+pending = "T17"
+note = "E-8.24 at the engine's own SE (the scenario runs 1000 MC runs); the text's bound 546 is the armor view's at the reference sd, not a fixed tolerance"
+tolerance = { mc = "e824" }
+expect = { "attack[normal_attack].view[armor].mc.mean" = 22443.1508993, "attack[normal_attack].view[health].mc.mean" = 31805.8211013 }
+
+[[vector."TV-08-20".case]]
+name = "MC within CI of the reference simulation (2.5758·SE of the engine's run, 08 §17 preamble)"
+scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
+pending = "T17"
+tolerance = { mc = "ci99" }
 expect = { "attack[normal_attack].view[armor].mc.mean" = 22455.18, "attack[normal_attack].view[health].mc.mean" = 31812.93 }
 
 [vector."TV-08-21"]
@@ -607,19 +719,22 @@ tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 
 [[vector."TV-08-23".case]]
 name = "run 0"
-expect = { "mc.run[0].u[sc_count,0]" = 0.1318198436, "mc.run[0].u[sc_type,0,0]" = 0.571201075, "mc.run[0].u[sc_type,0,1]" = 0.0533004239, "mc.run[0].u[sc_count,1]" = 0.5338028245, "mc.run[0].u[enc,0]" = 0.5035961784, "mc.run[0].u[enc,1]" = 0.9697036634 }
+expect = { "attack[normal_attack].view[health].mc.run[0].u.sc_count.pellet[0]" = 0.1318198436, "attack[normal_attack].view[health].mc.run[0].u.sc_type.pellet[0].proc[0]" = 0.571201075, "attack[normal_attack].view[health].mc.run[0].u.sc_type.pellet[0].proc[1]" = 0.0533004239, "attack[normal_attack].view[health].mc.run[0].u.sc_count.pellet[1]" = 0.5338028245, "attack[normal_attack].view[health].mc.run[0].u.enc.pellet[0]" = 0.5035961784, "attack[normal_attack].view[health].mc.run[0].u.enc.pellet[1]" = 0.9697036634 }
 
 [[vector."TV-08-23".case]]
 name = "run 4"
-expect = { "mc.run[4].u[enc,1]" = 0.1501950664, "mc.run[4].u[enc_type,1]" = 0.2850568968, "mc.run[4].enc_index" = 3 }
+tolerance = { rel = 1e-09, abs = 5e-11, exact = ["enc_index"] }
+expect = { "attack[normal_attack].view[health].mc.run[4].u.enc.pellet[1]" = 0.1501950664, "attack[normal_attack].view[health].mc.run[4].u.enc_type.pellet[1]" = 0.2850568968, "attack[normal_attack].view[health].mc.run[4].enc_index" = 3 }
 
 [[vector."TV-08-23".case]]
 name = "run 6"
-expect = { "mc.run[6].u[enc,0]" = 0.0428846312, "mc.run[6].u[enc_type,0]" = 0.3523313144, "mc.run[6].enc_index" = 4 }
+tolerance = { rel = 1e-09, abs = 5e-11, exact = ["enc_index"] }
+expect = { "attack[normal_attack].view[health].mc.run[6].u.enc.pellet[0]" = 0.0428846312, "attack[normal_attack].view[health].mc.run[6].u.enc_type.pellet[0]" = 0.3523313144, "attack[normal_attack].view[health].mc.run[6].enc_index" = 4 }
 
 [[vector."TV-08-23".case]]
 name = "runs 0-999"
-expect = { "mc.procs[SLA]" = 1405, "mc.procs[PUN]" = 834, "mc.procs[IMP]" = 567, "mc.procs[ENC]" = 436 }
+tolerance = { rel = 1e-09, abs = 5e-11, exact = ["procs"] }
+expect = { "attack[normal_attack].view[health].mc.procs[SLA]" = 1405, "attack[normal_attack].view[health].mc.procs[PUN]" = 834, "attack[normal_attack].view[health].mc.procs[IMP]" = 567, "attack[normal_attack].view[health].mc.procs.ENC" = 436 }
 
 [vector."TV-08-24"]
 source = "08 §17"
@@ -647,7 +762,7 @@ tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 
 [[vector."TV-08-25".case]]
 name = "(a) Prelude of Might"
-expect = { "attack[normal_attack].view[health].ec" = 2.2666772997 }
+expect = { "attack[normal_attack].view[health].e_c" = 2.2666772997 }
 
 [[vector."TV-08-25".case]]
 name = "(b) Spiteful Defilement"
@@ -661,8 +776,14 @@ setup = "Successful triggers at λ = 0.3 /s, D = 12, m = 5, g = 1: p = 1 − e^{
 pending = "T15a"
 
 [[vector."TV-08-26".case]]
+name = "[l0.3_d12_m5]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
-expect = { "cond.mean@l0.3_d12_m5" = 4.604773216, "cond.mean@l0.1_d10_m3" = 1.2842774175 }
+expect = { "attack[normal_attack].cond.mean" = 4.604773216 }
+
+[[vector."TV-08-26".case]]
+name = "[l0.1_d10_m3]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
+expect = { "attack[normal_attack].cond.mean" = 1.2842774175 }
 
 [vector."TV-08-27"]
 source = "08 §17"
@@ -682,7 +803,11 @@ setup = "One melee hit on a fresh target, health view, neutral, one damage type,
 pending = "T15a"
 
 [[vector."TV-08-28".case]]
-expect = { "attack[melee].view[health].parent.direct" = 160, "attack[melee].view[health].copy.direct" = 144, "attack[melee].view[health].direct" = 304, "attack[melee].view[health].direct@toxic_lash" = 328 }
+expect = { "attack[melee].view[health].parent.direct" = 160, "attack[melee].view[health].copy.direct" = 144, "attack[melee].view[health].direct" = 304 }
+
+[[vector."TV-08-28".case]]
+name = "[toxic_lash]"
+expect = { "attack[melee].view[health].direct" = 328 }
 
 [vector."TV-08-29"]
 source = "08 §17"
@@ -694,15 +819,23 @@ tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 
 [[vector."TV-08-29".case]]
 name = "(a)"
-expect = { "live.lambda" = 2.3294115733, "live.p[1]" = 0.2433825384, "live.p[2]" = 0.2834690508, "live.p[3]" = 0.2201053626, "live.e_vir@cap10" = 2.3515515929, "live.e_n@cap4" = 2.3578089206 }
+expect = { "attack[normal_attack].view[health].live.lambda" = 2.3294115733, "attack[normal_attack].view[health].live.p[1]" = 0.2433825384, "attack[normal_attack].view[health].live.p[2]" = 0.2834690508, "attack[normal_attack].view[health].live.p[3]" = 0.2201053626 }
+
+[[vector."TV-08-29".case]]
+name = "(a) [cap10]"
+expect = { "attack[normal_attack].view[health].live.e_vir" = 2.3515515929 }
+
+[[vector."TV-08-29".case]]
+name = "(a) [cap4]"
+expect = { "attack[normal_attack].view[health].live.e_n" = 2.3578089206 }
 
 [[vector."TV-08-29".case]]
 name = "(b) two certain procs"
-expect = { "live.p[2]" = 0.5488116361, "live.p[3]" = 0.3292869817, "live.p[4]" = 0.1219013822, "live.e_n" = 2.5730897462 }
+expect = { "attack[normal_attack].view[health].live.p[2]" = 0.5488116361, "attack[normal_attack].view[health].live.p[3]" = 0.3292869817, "attack[normal_attack].view[health].live.p[4]" = 0.1219013822, "attack[normal_attack].view[health].live.e_n" = 2.5730897462 }
 
 [[vector."TV-08-29".case]]
 name = "(c) external stacks"
-expect = { "live.p[4]" = 0.6988057881, "live.e_n" = 3.6988057881 }
+expect = { "attack[normal_attack].view[health].live.p[4]" = 0.6988057881, "attack[normal_attack].view[health].live.e_n" = 3.6988057881 }
 
 [vector."TV-08-30"]
 source = "08 §17"
@@ -712,7 +845,7 @@ setup = "Ragdoll entries given directly: event at t = 0 with r = 0.4, event at t
 pending = "T15a"
 
 [[vector."TV-08-30".case]]
-expect = { "attack[normal_attack].view[health].ragdoll.rho@t1" = 0.4, "attack[normal_attack].view[health].ragdoll.rho@t2.9" = 0.7, "attack[normal_attack].view[health].ragdoll.rho@t3" = 0.5, "attack[normal_attack].view[health].ragdoll.rho@t5.5" = 0, "attack[normal_attack].view[health].co.e_n[1]" = 0.36, "attack[normal_attack].view[health].co.e_n[2]" = 0.618, "attack[normal_attack].view[health].pellet[2].direct" = 130.9, "attack[normal_attack].view[health].per_shot" = 348.9, "attack[normal_attack].view[health].event.presence[IMP]" = 0.1464, "attack[normal_attack].view[health].event.eta[IMP]" = 0.18 }
+expect = { "attack[normal_attack].view[health].ragdoll.rho@t(1)" = 0.4, "attack[normal_attack].view[health].ragdoll.rho@t(2.9)" = 0.7, "attack[normal_attack].view[health].ragdoll.rho@t(3)" = 0.5, "attack[normal_attack].view[health].ragdoll.rho@t(5.5)" = 0, "attack[normal_attack].view[health].co.e_n[1]" = 0.36, "attack[normal_attack].view[health].co.e_n[2]" = 0.618, "attack[normal_attack].view[health].pellet[2].direct" = 130.9, "attack[normal_attack].view[health].per_shot" = 348.9, "attack[normal_attack].view[health].event.presence[IMP]" = 0.1464, "attack[normal_attack].view[health].event.eta[IMP]" = 0.18 }
 
 [vector."TV-08-31"]
 source = "08 §17"
@@ -723,7 +856,7 @@ pending = "T15a"
 
 [[vector."TV-08-31".case]]
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
-expect = { "co.e_n_col[2]@cap10" = 1.7999986475, "co.e_n_col[2]@cap4" = 1.7600432783, "co.p_col_ge1[2]" = 0.8524148362, "co.e_ncol_coldcd[2]" = 0.248966074, "live.lambda" = 0.3343447296 }
+expect = { "attack[normal_attack].view[health].co.e_n_col[2]" = 1.7999986475, "attack[normal_attack].view[overguard].co.e_n_col[2]" = 1.7600432783, "attack[normal_attack].view[health].co.p_col_ge1[2]" = 0.8524148362, "attack[normal_attack].view[health].co.e_ncol_coldcd[2]" = 0.248966074, "attack[normal_attack].view[health].live.lambda" = 0.3343447296 }
 
 [vector."TV-08-32"]
 source = "08 §17"
@@ -733,5 +866,15 @@ setup = "Synthetic DUPLEX attack, FR_trig 2 (EFR 4, T_per 0.5), fired without en
 pending = "T15a"
 
 [[vector."TV-08-32".case]]
+name = "[press]"
+tolerance = { rel = 1e-09, abs = 5e-11, exact = ["arrivals"] }
+expect = { "attack[normal_attack].view[health].arrivals" = 22, "attack[normal_attack].view[health].live.lambda" = 5.4870168055, "attack[normal_attack].view[health].e_vir" = 3.11299453 }
+
+[[vector."TV-08-32".case]]
+name = "[release]"
+tolerance = { rel = 1e-09, abs = 5e-11, exact = ["arrivals"] }
+expect = { "attack[normal_attack].view[health].arrivals" = 23, "attack[normal_attack].view[health].live.lambda" = 5.7391780712, "attack[normal_attack].view[health].e_vir" = 3.1720480535 }
+
+[[vector."TV-08-32".case]]
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
-expect = { "attack[normal_attack].view[health].arrivals@press" = 22, "attack[normal_attack].view[health].arrivals@release" = 23, "attack[normal_attack].view[health].live.lambda@press" = 5.4870168055, "attack[normal_attack].view[health].e_vir@press" = 3.11299453, "attack[normal_attack].view[health].live.lambda@release" = 5.7391780712, "attack[normal_attack].view[health].e_vir@release" = 3.1720480535, "attack[normal_attack].view[health].dps_burst" = 1257.0085166978 }
+expect = { "attack[normal_attack].view[health].dps_burst" = 1257.0085166978 }

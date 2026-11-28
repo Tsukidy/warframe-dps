@@ -7,7 +7,7 @@
         "slot": "gen0",
         "content": {
           "item": {
-            "item": 3301
+            "item": 3302
           }
         }
       },
@@ -15,7 +15,7 @@
         "slot": "gen1",
         "content": {
           "item": {
-            "item": 3302
+            "item": 3303
           }
         }
       },
@@ -23,7 +23,7 @@
         "slot": "gen2",
         "content": {
           "item": {
-            "item": 3303
+            "item": 3304
           }
         }
       },
@@ -31,7 +31,7 @@
         "slot": "gen3",
         "content": {
           "item": {
-            "item": 3304
+            "item": 3314
           }
         }
       },
@@ -50,22 +50,6 @@
             "item": 3306
           }
         }
-      },
-      {
-        "slot": "gen6",
-        "content": {
-          "item": {
-            "item": 3307
-          }
-        }
-      },
-      {
-        "slot": "gen7",
-        "content": {
-          "item": {
-            "item": 3308
-          }
-        }
       }
     ]
   },
@@ -74,6 +58,9 @@
       "enemy": 9001,
       "level": 100,
       "steel_path": true
+    },
+    "toggles": {
+      "hit_location": "head"
     }
   }
 }

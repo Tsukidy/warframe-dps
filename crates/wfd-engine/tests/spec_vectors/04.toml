@@ -12,7 +12,16 @@ setup = "B' = B_ref = 100, A = 1.65, b_co = 0.8, n = 3 (C = 2.4), G_F = 1, ρ_co
 pending = "T13"
 
 [[vector."TV-04-01".case]]
-expect = { "attack[normal_attack].y@adding" = 505.0, "attack[normal_attack].y@multiplying" = 901.0, "attack[normal_attack].y@none" = 265.0 }
+name = "[adding]"
+expect = { "attack[normal_attack].Y" = 505.0 }
+
+[[vector."TV-04-01".case]]
+name = "[multiplying]"
+expect = { "attack[normal_attack].Y" = 901.0 }
+
+[[vector."TV-04-01".case]]
+name = "[none]"
+expect = { "attack[normal_attack].Y" = 265.0 }
 
 [vector."TV-04-02"]
 source = "04 §15"
@@ -22,7 +31,12 @@ setup = "As TV-04-01 with Eclipse 2.0 at Str 1 (G_F = 3)"
 pending = "T13"
 
 [[vector."TV-04-02".case]]
-expect = { "attack[normal_attack].y@adding" = 1035.0, "attack[normal_attack].y@multiplying" = 2703.0 }
+name = "[adding]"
+expect = { "attack[normal_attack].Y" = 1035.0 }
+
+[[vector."TV-04-02".case]]
+name = "[multiplying]"
+expect = { "attack[normal_attack].Y" = 2703.0 }
 
 [vector."TV-04-03"]
 source = "04 §15"
@@ -32,7 +46,12 @@ setup = "B_ref = 100, X = 28 (B' = 128), A = 2.2, b_co = 1.2 (Galvanized Shot, 3
 pending = "T13"
 
 [[vector."TV-04-03".case]]
-expect = { "attack[normal_attack].y@adding" = 769.6, "attack[normal_attack].y@multiplying" = 1884.16 }
+name = "[adding]"
+expect = { "attack[normal_attack].Y" = 769.6 }
+
+[[vector."TV-04-03".case]]
+name = "[multiplying]"
+expect = { "attack[normal_attack].Y" = 1884.16 }
 
 [vector."TV-04-04"]
 source = "04 §15"
@@ -43,11 +62,11 @@ pending = "T13"
 
 [[vector."TV-04-04".case]]
 name = "Charged Shot"
-expect = { "attack[charged_shot].y" = 1104.0 }
+expect = { "attack[charged_shot].Y" = 1104.0 }
 
 [[vector."TV-04-04".case]]
 name = "Uncharged Shot"
-expect = { "attack[uncharged_shot].y" = 680.0 }
+expect = { "attack[uncharged_shot].Y" = 680.0 }
 
 [vector."TV-04-05"]
 source = "04 §15"
@@ -57,7 +76,7 @@ setup = "Kuva Zarr child bomb: B' = B_ref = 15, ρ_co = 50/15, A = 1.65, C = 1.6
 pending = "T13"
 
 [[vector."TV-04-05".case]]
-expect = { "attack[child_bomb].y" = 119.75 }
+expect = { "attack[child_bomb].Y" = 119.75 }
 
 [vector."TV-04-06"]
 source = "04 §15"
@@ -67,7 +86,12 @@ setup = "Opticor charged radial: B' = B_ref = 400, ρ_co = 2.5, A = 1.65, C = 1.
 pending = "T13"
 
 [[vector."TV-04-06".case]]
-expect = { "attack[charged_radial].y@direct" = 2660.0, "attack[charged_radial].y@other" = 1060.0 }
+name = "[direct]"
+expect = { "attack[charged_radial].Y" = 2660.0 }
+
+[[vector."TV-04-06".case]]
+name = "[other]"
+expect = { "attack[charged_radial].Y" = 1060.0 }
 
 [vector."TV-04-07"]
 source = "04 §15"
@@ -100,31 +124,36 @@ pending = "T13"
 
 [[vector."TV-04-09".case]]
 name = "weapon side, adding"
+scenario = "scenarios/braton_prime_galvanized_co2_lancer_l100_sp.json"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].y" = 148.75, "attack[normal_attack].hit.w[IMP]" = 14.410156, "attack[normal_attack].hit.w[PUN]" = 79.255859, "attack[normal_attack].hit.w[SLA]" = 136.896484, "attack[normal_attack].hit.w[COR]" = 417.894531, "attack[normal_attack].hit.w_total" = 648.457031, "attack[normal_attack].hit.w_total.k1" = 2853.907862 }
+expect = { "attack[normal_attack].Y" = 148.75, "attack[normal_attack].hit.w[IMP]" = 14.410156, "attack[normal_attack].hit.w[PUN]" = 79.255859, "attack[normal_attack].hit.w[SLA]" = 136.896484, "attack[normal_attack].hit.w[COR]" = 417.894531, "attack[normal_attack].hit.w_total" = 648.457031, "attack[normal_attack].hit.w_total.k1" = 2853.907862 }
 
 [[vector."TV-04-09".case]]
 name = "armored health"
+scenario = "scenarios/braton_prime_galvanized_co2_lancer_l100_sp.json"
 pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 7.833933, "attack[normal_attack].view[armor].hit.k0[PUN]" = 28.724422, "attack[normal_attack].view[armor].hit.k0[SLA]" = 49.61491, "attack[normal_attack].view[armor].hit.k0[COR]" = 227.184063, "attack[normal_attack].view[armor].hit.k0.total" = 313.357328, "attack[normal_attack].view[armor].hit.k1.total" = 1379.109021 }
 
 [[vector."TV-04-09".case]]
 name = "Slash DoT"
+scenario = "scenarios/braton_prime_galvanized_co2_lancer_l100_sp.json"
 pending = "T14"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[armor].dot_seed[SLA].k0" = 230.5625, "attack[normal_attack].view[armor].dot_tick[SLA].k0" = 125.622656, "attack[normal_attack].view[armor].dot_tick[SLA].k1" = 551.029617 }
 
 [[vector."TV-04-09".case]]
 name = "Xata's Whisper 0.26"
+scenario = "scenarios/braton_prime_galvanized_co2_lancer_l100_sp_xata.json"
 pending = "T14"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].xh[xatas_whisper].k0" = 261.328184, "attack[normal_attack].view[armor].xh[xatas_whisper].k0" = 94.712252 }
+expect = { "attack[normal_attack].xh.k0" = 261.328184, "attack[normal_attack].view[armor].xh.k0" = 94.712252 }
 
 [[vector."TV-04-09".case]]
-name = "T-04 on (multiplying)"
+name = "T-04 on (multiplying) [multiplying]"
+scenario = "scenarios/braton_prime_galvanized_co2_multiplying_lancer_l100_sp.json"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].y@multiplying" = 241.15, "attack[normal_attack].hit.w_total@multiplying" = 1051.263281, "attack[normal_attack].view[armor].hit.k0.total@multiplying" = 508.007527 }
+expect = { "attack[normal_attack].Y" = 241.15, "attack[normal_attack].hit.w_total" = 1051.263281, "attack[normal_attack].view[armor].hit.k0.total" = 508.007527 }
 
 [[vector."TV-04-09".case]]
 name = "Slash tick k = 0"
@@ -143,7 +172,20 @@ setup = "B' = B_ref = 200, S_j = 1.5, A = 1.65, b_co = 0.8, n = 4 (C = 3.2)"
 pending = "T13"
 
 [[vector."TV-04-10".case]]
-expect = { "attack[stance_strike].y@r_in0.36" = 1140.6, "attack[stance_strike].y@r_in1" = 1755.0, "attack[stance_strike].y@r_in2.33" = 3031.8, "attack[stance_strike].y@r_in0.40" = 1179.0 }
+name = "[r_in0.36]"
+expect = { "attack[stance_strike].Y" = 1140.6 }
+
+[[vector."TV-04-10".case]]
+name = "[r_in1]"
+expect = { "attack[stance_strike].Y" = 1755.0 }
+
+[[vector."TV-04-10".case]]
+name = "[r_in2.33]"
+expect = { "attack[stance_strike].Y" = 3031.8 }
+
+[[vector."TV-04-10".case]]
+name = "[r_in0.40]"
+expect = { "attack[stance_strike].Y" = 1179.0 }
 
 [vector."TV-04-11"]
 source = "04 §15"
@@ -154,7 +196,19 @@ pending = "T14"
 
 [[vector."TV-04-11".case]]
 name = "Toxic Lash on a gun hit"
-expect = { "attack[normal_attack].xh[toxic_lash]" = 57.0, "attack[normal_attack].dot_tick[TOX]@xh" = 54.15, "attack[normal_attack].dot_tick[TOX]@xh_burning_hate" = 119.13, "attack[normal_attack].dot_ticks[TOX]@saryn" = 7 }
+expect = { "attack[normal_attack].xh.toxic_lash" = 57.0 }
+
+[[vector."TV-04-11".case]]
+name = "Toxic Lash on a gun hit [xh]"
+expect = { "attack[normal_attack].dot_tick[TOX]" = 54.15 }
+
+[[vector."TV-04-11".case]]
+name = "Toxic Lash on a gun hit [xh_burning_hate]"
+expect = { "attack[normal_attack].dot_tick[TOX]" = 119.13 }
+
+[[vector."TV-04-11".case]]
+name = "Toxic Lash on a gun hit [saryn]"
+expect = { "attack[normal_attack].dot_ticks[TOX]" = 7 }
 
 [[vector."TV-04-11".case]]
 name = "forced Toxin tick of the extra hit"
@@ -172,7 +226,11 @@ expect = { tick = 119.13 }
 
 [[vector."TV-04-11".case]]
 name = "Toxic Lash on melee"
-expect = { "attack[melee].xh[toxic_lash]" = 780.0, "attack[melee].dot_tick[TOX]@xh" = 507.0 }
+expect = { "attack[melee].xh.toxic_lash" = 780.0 }
+
+[[vector."TV-04-11".case]]
+name = "Toxic Lash on melee [xh]"
+expect = { "attack[melee].dot_tick[TOX]" = 507.0 }
 
 [[vector."TV-04-11".case]]
 name = "melee Toxic Lash tick"
@@ -183,7 +241,11 @@ expect = { tick = 507.0 }
 
 [[vector."TV-04-11".case]]
 name = "Xata's Whisper, k = 1"
-expect = { "attack[normal_attack].hit.w_total" = 689, "attack[normal_attack].xh[xatas_whisper].k1" = 232.882, "attack[normal_attack].hit.w_total@head" = 1378, "attack[normal_attack].xh[xatas_whisper].k1@head" = 931.528 }
+expect = { "attack[normal_attack].hit.w_total" = 689, "attack[normal_attack].xh.xatas_whisper.k1" = 232.882 }
+
+[[vector."TV-04-11".case]]
+name = "Xata's Whisper, k = 1 [head]"
+expect = { "attack[normal_attack].hit.w_total" = 1378, "attack[normal_attack].xh.xatas_whisper.k1" = 931.528 }
 
 [vector."TV-04-12"]
 source = "04 §15"
@@ -193,11 +255,24 @@ setup = "CDM = 3.0, h = 1. Rank 30: SDB = 7, c_0 = **8**, c_1 = **10**, c_2 = **
 pending = "T13"
 
 [[vector."TV-04-12".case]]
-expect = { "attack[normal_attack].stealth.sdb@rank30" = 7, "attack[normal_attack].stealth.c[0]@rank30" = 8, "attack[normal_attack].stealth.c[1]@rank30" = 10, "attack[normal_attack].stealth.c[2]@rank30" = 12, "attack[normal_attack].stealth.sdb@rank15" = 4, "attack[normal_attack].stealth.c[0]@rank15" = 5, "attack[normal_attack].stealth.c[1]@rank15" = 7, "attack[normal_attack].stealth.sdb@rank0" = 1, "attack[normal_attack].stealth.c[0]@rank0" = 2 }
+name = "[rank30]"
+expect = { "attack[normal_attack].stealth.sdb" = 7, "attack[normal_attack].stealth.c[0]" = 8, "attack[normal_attack].stealth.c[1]" = 10, "attack[normal_attack].stealth.c[2]" = 12 }
 
 [[vector."TV-04-12".case]]
-name = "proposed rank-40 form (OQ-407)"
-expect = { "attack[normal_attack].stealth.sdb_oq407@rank30" = 5.5, "attack[normal_attack].stealth.sdb_oq407@rank40" = 7.0 }
+name = "[rank15]"
+expect = { "attack[normal_attack].stealth.sdb" = 4, "attack[normal_attack].stealth.c[0]" = 5, "attack[normal_attack].stealth.c[1]" = 7 }
+
+[[vector."TV-04-12".case]]
+name = "[rank0]"
+expect = { "attack[normal_attack].stealth.sdb" = 1, "attack[normal_attack].stealth.c[0]" = 2 }
+
+[[vector."TV-04-12".case]]
+name = "proposed rank-40 form (OQ-407) [rank30]"
+expect = { "attack[normal_attack].stealth.sdb_oq407" = 5.5 }
+
+[[vector."TV-04-12".case]]
+name = "proposed rank-40 form (OQ-407) [rank40]"
+expect = { "attack[normal_attack].stealth.sdb_oq407" = 7.0 }
 
 [vector."TV-04-13"]
 source = "04 §15"
@@ -208,8 +283,44 @@ pending = "T06"
 note = "E-4.18 in f32 (riven compilation); the `@` suffixes stand for the riven picks of the vector"
 
 [[vector."TV-04-13".case]]
+name = "[cc_r8_u0]"
 tolerance = { rel = 1.0e-07 }
-expect = { "attack[normal_attack].riven.v@cc_r8_u0" = 2.0046701, "attack[normal_attack].riven.v@cc_r8_u0.5" = 2.2274113, "attack[normal_attack].riven.v@cc_r8_u1" = 2.4501524, "attack[normal_attack].riven.v@cc_r0_u0.5" = 0.24749011, "attack[normal_attack].riven.v@faction_u0.5" = 0.5346, "attack[normal_attack].riven.v@faction_u0" = 0.48114002, "attack[normal_attack].riven.v@faction_u1" = 0.58806, "attack[normal_attack].riven.v@dmg_neg_u0.5" = -0.98009825 }
+expect = { "attack[normal_attack].riven.v" = 2.0046701 }
+
+[[vector."TV-04-13".case]]
+name = "[cc_r8_u0.5]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 2.2274113 }
+
+[[vector."TV-04-13".case]]
+name = "[cc_r8_u1]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 2.4501524 }
+
+[[vector."TV-04-13".case]]
+name = "[cc_r0_u0.5]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 0.24749011 }
+
+[[vector."TV-04-13".case]]
+name = "[faction_u0.5]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 0.5346 }
+
+[[vector."TV-04-13".case]]
+name = "[faction_u0]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 0.48114002 }
+
+[[vector."TV-04-13".case]]
+name = "[faction_u1]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 0.58806 }
+
+[[vector."TV-04-13".case]]
+name = "[dmg_neg_u0.5]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = -0.98009825 }
 
 [vector."TV-04-14"]
 source = "04 §15"
@@ -222,12 +333,17 @@ note = "the time-walk cases are the MC condition state machine (T14's mechanics)
 [[vector."TV-04-14".case]]
 name = "Galvanized Shot, shared_lose_one, D 14 s"
 pending = "T14"
-expect = { "attack[normal_attack].cond.stacks@t0" = 3, "attack[normal_attack].cond.stacks@t14" = 2, "attack[normal_attack].cond.stacks@t28" = 1, "attack[normal_attack].cond.stacks@t42" = 0 }
+expect = { "attack[normal_attack].cond.stacks@t(0)" = 3, "attack[normal_attack].cond.stacks@t(14)" = 2, "attack[normal_attack].cond.stacks@t(28)" = 1, "attack[normal_attack].cond.stacks@t(42)" = 0 }
 
 [[vector."TV-04-14".case]]
 name = "Galvanized Scope, independent 12 s"
 pending = "T14"
-expect = { "attack[normal_attack].cond.stacks@t12.5" = 4, "attack[normal_attack].cc_rel@weak_point" = 2.8 }
+expect = { "attack[normal_attack].cond.stacks@t(12.5)" = 4 }
+
+[[vector."TV-04-14".case]]
+name = "Galvanized Scope, independent 12 s [weak_point]"
+pending = "T14"
+expect = { "attack[normal_attack].cc_rel" = 2.8 }
 
 [[vector."TV-04-14".case]]
 name = "single stack, refresh (Arcane Rage)"
@@ -255,7 +371,15 @@ setup = "R_mod = 4.0 m, rank 5: bonus = 0.8 × 4.0 × 1.00 = **3.20** (with Prim
 pending = "T13"
 
 [[vector."TV-04-15".case]]
-expect = { "attack[normal_attack].compression.bonus" = 3.2, "attack[normal_attack].compression.bonus@firestorm" = 4.608, "attack[normal_attack].y" = 431.15, "attack[normal_attack].y@no_compression" = 134.35 }
+expect = { "attack[normal_attack].compression.bonus" = 3.2, "attack[normal_attack].Y" = 431.15 }
+
+[[vector."TV-04-15".case]]
+name = "[firestorm]"
+expect = { "attack[normal_attack].compression.bonus" = 4.608 }
+
+[[vector."TV-04-15".case]]
+name = "[no_compression]"
+expect = { "attack[normal_attack].Y" = 134.35 }
 
 [vector."TV-04-16"]
 source = "04 §15"
@@ -266,13 +390,39 @@ pending = "T06"
 note = "Per::ReloadedFraction (R-2; work-breakdown.md §2.4)"
 
 [[vector."TV-04-16".case]]
+name = "[mag25]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].plated_round.a@mag25" = 1.677051, "attack[normal_attack].plated_round.a@mag40" = 2.12132, "attack[normal_attack].plated_round.a@mag80_40left" = 1.5, "attack[normal_attack].plated_round.a@mag120_80left" = 1.224745 }
+expect = { "attack[normal_attack].plated_round.a" = 1.677051 }
 
 [[vector."TV-04-16".case]]
-name = "inspiration (D-401)"
+name = "[mag40]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[normal_attack].plated_round.a" = 2.12132 }
+
+[[vector."TV-04-16".case]]
+name = "[mag80_40left]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[normal_attack].plated_round.a" = 1.5 }
+
+[[vector."TV-04-16".case]]
+name = "[mag120_80left]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[normal_attack].plated_round.a" = 1.224745 }
+
+[[vector."TV-04-16".case]]
+name = "inspiration (D-401) [mag40]"
 profile = "compat"
-expect = { "attack[normal_attack].plated_round.a@mag40" = 2.09, "attack[normal_attack].plated_round.a@mag80" = 2.95, "attack[normal_attack].plated_round.a@mag120" = 3.61 }
+expect = { "attack[normal_attack].plated_round.a" = 2.09 }
+
+[[vector."TV-04-16".case]]
+name = "inspiration (D-401) [mag80]"
+profile = "compat"
+expect = { "attack[normal_attack].plated_round.a" = 2.95 }
+
+[[vector."TV-04-16".case]]
+name = "inspiration (D-401) [mag120]"
+profile = "compat"
+expect = { "attack[normal_attack].plated_round.a" = 3.61 }
 
 [vector."TV-04-17"]
 source = "04 §15"
@@ -282,7 +432,15 @@ setup = "Pistol B' = B_ref = 100, Hornet Strike A = 2.2, 10 Cold stacks, Galvani
 pending = "T13"
 
 [[vector."TV-04-17".case]]
-expect = { "attack[normal_attack].co.c" = 9.3, "attack[normal_attack].y@adding" = 1250.0, "attack[normal_attack].y@multiplying" = 3296.0 }
+expect = { "attack[normal_attack].co.c" = 9.3 }
+
+[[vector."TV-04-17".case]]
+name = "[adding]"
+expect = { "attack[normal_attack].Y" = 1250.0 }
+
+[[vector."TV-04-17".case]]
+name = "[multiplying]"
+expect = { "attack[normal_attack].Y" = 3296.0 }
 
 [vector."TV-04-18"]
 source = "04 §15"
@@ -292,17 +450,41 @@ setup = "- Coaction Drift: own Steel Charge on oneself 0.60 × 1.15² = **0.7935
 pending = "T06"
 
 [[vector."TV-04-18".case]]
-name = "Coaction Drift"
-expect = { "attack[normal_attack].aura.steel_charge@self" = 0.7935, "attack[normal_attack].aura.steel_charge@ally" = 0.69, "attack[normal_attack].aura.corrosive_projection" = 0.207 }
+name = "Coaction Drift [self]"
+expect = { "attack[normal_attack].aura.steel_charge" = 0.7935 }
 
 [[vector."TV-04-18".case]]
-name = "Violet Electricity (E-4.12)"
-expect = { "attack[normal_attack].violet_ele@2tau_3crimson" = 2.4, "attack[normal_attack].violet_ele@1tau" = 0.6, "attack[normal_attack].violet_ele@2tau" = 1.5, "attack[normal_attack].violet_ele@5tau" = 6.0, "attack[normal_attack].violet_ele@5normal" = 4.0 }
+name = "Coaction Drift [ally]"
+expect = { "attack[normal_attack].aura.steel_charge" = 0.69 }
+
+[[vector."TV-04-18".case]]
+name = "Coaction Drift"
+expect = { "attack[normal_attack].aura.corrosive_projection" = 0.207 }
+
+[[vector."TV-04-18".case]]
+name = "Violet Electricity (E-4.12) [2tau_3crimson]"
+expect = { "attack[normal_attack].violet_ele" = 2.4 }
+
+[[vector."TV-04-18".case]]
+name = "Violet Electricity (E-4.12) [1tau]"
+expect = { "attack[normal_attack].violet_ele" = 0.6 }
+
+[[vector."TV-04-18".case]]
+name = "Violet Electricity (E-4.12) [2tau]"
+expect = { "attack[normal_attack].violet_ele" = 1.5 }
+
+[[vector."TV-04-18".case]]
+name = "Violet Electricity (E-4.12) [5tau]"
+expect = { "attack[normal_attack].violet_ele" = 6.0 }
+
+[[vector."TV-04-18".case]]
+name = "Violet Electricity (E-4.12) [5normal]"
+expect = { "attack[normal_attack].violet_ele" = 4.0 }
 
 [[vector."TV-04-18".case]]
 name = "two-bucket melee projectile (Exodia Contagion)"
 pending = "T13"
-expect = { "attack[exodia_contagion].y" = 10395.0 }
+expect = { "attack[exodia_contagion].Y" = 10395.0 }
 
 [vector."TV-04-19"]
 source = "04 §15"
@@ -313,7 +495,12 @@ pending = "T14"
 
 [[vector."TV-04-19".case]]
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].hit.w_total" = 480.5, "attack[normal_attack].xh[xatas_whisper]" = 193.6415, "attack[normal_attack].blast.h_det" = 72.075, "attack[normal_attack].xh[xatas_whisper]@blast" = 90.043298 }
+expect = { "attack[normal_attack].hit.w_total" = 480.5, "attack[normal_attack].xh.xatas_whisper" = 193.6415, "attack[normal_attack].blast.h_det" = 72.075 }
+
+[[vector."TV-04-19".case]]
+name = "[blast]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[normal_attack].xh.xatas_whisper" = 90.043298 }
 
 [vector."TV-04-20"]
 source = "04 §15"
@@ -323,8 +510,23 @@ setup = "Rank 3, Intensify (Str 1.3), Hornet Strike A = 2.2, Convulsion E = 0.9,
 pending = "T13"
 
 [[vector."TV-04-20".case]]
+name = "[burst8]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].hit.w_total@burst8" = 782.8, "attack[normal_attack].hit.w_total@burst20" = 1223.125, "attack[normal_attack].g@burst1" = 1.075, "attack[normal_attack].g@shot2" = 1.15 }
+expect = { "attack[normal_attack].hit.w_total" = 782.8 }
+
+[[vector."TV-04-20".case]]
+name = "[burst20]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[normal_attack].hit.w_total" = 1223.125 }
+
+[[vector."TV-04-20".case]]
+name = "[burst1]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[normal_attack].G" = 1.075 }
+
+[[vector."TV-04-20".case]]
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[normal_attack].G@shot(2)" = 1.15 }
 
 [vector."TV-04-21"]
 source = "04 §15"
@@ -382,7 +584,20 @@ setup = "Max health 2480 → **+0.60**; 2479 → **+0.59** (round(59.496) = 59);
 pending = "T06"
 
 [[vector."TV-04-23".case]]
-expect = { "attack[normal_attack].bellicose@hp2480" = 0.6, "attack[normal_attack].bellicose@hp2479" = 0.59, "attack[normal_attack].bellicose@hp2980" = 0.72, "attack[normal_attack].bellicose@hp3500" = 0.72 }
+name = "[hp2480]"
+expect = { "attack[normal_attack].bellicose" = 0.6 }
+
+[[vector."TV-04-23".case]]
+name = "[hp2479]"
+expect = { "attack[normal_attack].bellicose" = 0.59 }
+
+[[vector."TV-04-23".case]]
+name = "[hp2980]"
+expect = { "attack[normal_attack].bellicose" = 0.72 }
+
+[[vector."TV-04-23".case]]
+name = "[hp3500]"
+expect = { "attack[normal_attack].bellicose" = 0.72 }
 
 [vector."TV-04-24"]
 source = "04 §15"
@@ -392,7 +607,20 @@ setup = "300 energy left after each cast, rank 5: one cast **×2.5**; three cast
 pending = "T13"
 
 [[vector."TV-04-24".case]]
-expect = { "attack[normal_attack].surge.factor@1cast" = 2.5, "attack[normal_attack].surge.factor@3casts" = 5.5, "attack[normal_attack].surge.factor@5casts" = 8.0, "attack[normal_attack].surge.factor@rank0_3casts" = 3.0 }
+name = "[1cast]"
+expect = { "attack[normal_attack].surge.factor" = 2.5 }
+
+[[vector."TV-04-24".case]]
+name = "[3casts]"
+expect = { "attack[normal_attack].surge.factor" = 5.5 }
+
+[[vector."TV-04-24".case]]
+name = "[5casts]"
+expect = { "attack[normal_attack].surge.factor" = 8.0 }
+
+[[vector."TV-04-24".case]]
+name = "[rank0_3casts]"
+expect = { "attack[normal_attack].surge.factor" = 3.0 }
 
 [vector."TV-04-25"]
 source = "04 §15"
@@ -402,7 +630,11 @@ setup = "Multishot 3, every pellet hits: shot 1 (H = 3) **×1.4**, shot 2 (H = 6
 pending = "T13"
 
 [[vector."TV-04-25".case]]
-expect = { "attack[normal_attack].double_tap.factor@shot1" = 1.4, "attack[normal_attack].double_tap.factor@shot2" = 2.0, "attack[normal_attack].double_tap.factor@shot3" = 2.6, "attack[normal_attack].double_tap.factor@all_max" = 5.0 }
+expect = { "attack[normal_attack].double_tap.factor@shot(1)" = 1.4, "attack[normal_attack].double_tap.factor@shot(2)" = 2.0, "attack[normal_attack].double_tap.factor@shot(3)" = 2.6 }
+
+[[vector."TV-04-25".case]]
+name = "[all_max]"
+expect = { "attack[normal_attack].double_tap.factor" = 5.0 }
 
 [vector."TV-04-26"]
 source = "04 §15"
@@ -412,7 +644,11 @@ setup = "Single-source melee weapon, B' = 100, A = 1.65, F = 0.30, A_sd = 0, non
 pending = "T14"
 
 [[vector."TV-04-26".case]]
-expect = { "attack[melee].afflictions.mbd" = 344.5, "attack[melee].afflictions.h" = 895.7, "attack[melee].dot_tick[SLA]@afflictions" = 407.5435, "attack[melee].dot_tick[TOX]@afflictions" = 1106.1895, "attack[melee].afflictions.stacks" = 6 }
+expect = { "attack[melee].afflictions.mbd" = 344.5, "attack[melee].afflictions.h" = 895.7, "attack[melee].afflictions.stacks" = 6 }
+
+[[vector."TV-04-26".case]]
+name = "[afflictions]"
+expect = { "attack[melee].dot_tick[SLA]" = 407.5435, "attack[melee].dot_tick[TOX]" = 1106.1895 }
 
 [[vector."TV-04-26".case]]
 name = "new Slash tick"
@@ -436,8 +672,44 @@ setup = "Card ×1.535 Grineer → v = **0.535**; ×0.85 Corpus → **−0.15**; 
 pending = "T06"
 
 [[vector."TV-04-27".case]]
+name = "[grineer_x1.535]"
 tolerance = { rel = 1.0e-07 }
-expect = { "attack[normal_attack].riven.v@grineer_x1.535" = 0.535, "attack[normal_attack].riven.v@corpus_x0.85" = -0.15, "attack[normal_attack].riven.v@cc_150.3" = 1.503, "attack[normal_attack].riven.v@punch_2.7" = 2.7, "attack[normal_attack].riven.v@initial_combo_21" = 21, "attack[normal_attack].riven.v@ammo_eff_33.1" = -0.331, "attack[normal_attack].riven.ammo_bucket@ammo_eff_33.1" = 0.331, "attack[normal_attack].riven.v@corrosive_u0.7" = 1.3899601, "attack[normal_attack].riven.v@faction_neg_u0.5" = -0.26730001 }
+expect = { "attack[normal_attack].riven.v" = 0.535 }
+
+[[vector."TV-04-27".case]]
+name = "[corpus_x0.85]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = -0.15 }
+
+[[vector."TV-04-27".case]]
+name = "[cc_150.3]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 1.503 }
+
+[[vector."TV-04-27".case]]
+name = "[punch_2.7]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 2.7 }
+
+[[vector."TV-04-27".case]]
+name = "[initial_combo_21]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 21 }
+
+[[vector."TV-04-27".case]]
+name = "[ammo_eff_33.1]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = -0.331, "attack[normal_attack].riven.ammo_bucket" = 0.331 }
+
+[[vector."TV-04-27".case]]
+name = "[corrosive_u0.7]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = 1.3899601 }
+
+[[vector."TV-04-27".case]]
+name = "[faction_neg_u0.5]"
+tolerance = { rel = 1.0e-07 }
+expect = { "attack[normal_attack].riven.v" = -0.26730001 }
 
 [vector."TV-04-28"]
 source = "04 §15"
@@ -447,13 +719,40 @@ setup = "Instances per parent `1 + p_dup·P(k = 1)`, p_vig = 0: rank 5, CC 0.6 �
 pending = "T14"
 
 [[vector."TV-04-28".case]]
-name = "instances per parent"
+name = "instances per parent [r5_cc0.6]"
 pending = "T15a"
-expect = { "attack[normal_attack].dup.instances@r5_cc0.6" = 1.6, "attack[normal_attack].dup.instances@r5_cc1.4" = 1.6, "attack[normal_attack].dup.instances@r5_cc2.5" = 1.0, "attack[normal_attack].dup.instances@r0_cc0.6" = 1.15 }
+expect = { "attack[normal_attack].dup.instances" = 1.6 }
+
+[[vector."TV-04-28".case]]
+name = "instances per parent [r5_cc1.4]"
+pending = "T15a"
+expect = { "attack[normal_attack].dup.instances" = 1.6 }
+
+[[vector."TV-04-28".case]]
+name = "instances per parent [r5_cc2.5]"
+pending = "T15a"
+expect = { "attack[normal_attack].dup.instances" = 1.0 }
+
+[[vector."TV-04-28".case]]
+name = "instances per parent [r0_cc0.6]"
+pending = "T15a"
+expect = { "attack[normal_attack].dup.instances" = 1.15 }
 
 [[vector."TV-04-28".case]]
 name = "bug path (OQ-419)"
-expect = { "attack[melee].dup.melee_copies" = 0, "attack[melee].dup.xh_per_parent" = 1.6, "attack[melee].xh[toxic_lash]@parent" = 96.0, "attack[melee].xh[toxic_lash]@duplicate" = 72.0, "attack[melee].xh[toxic_lash]@expected" = 168.0 }
+expect = { "attack[melee].dup.melee_copies" = 0, "attack[melee].dup.xh_per_parent" = 1.6 }
+
+[[vector."TV-04-28".case]]
+name = "bug path (OQ-419) [parent]"
+expect = { "attack[melee].xh.toxic_lash" = 96.0 }
+
+[[vector."TV-04-28".case]]
+name = "bug path (OQ-419) [duplicate]"
+expect = { "attack[melee].xh.toxic_lash" = 72.0 }
+
+[[vector."TV-04-28".case]]
+name = "bug path (OQ-419) [expected]"
+expect = { "attack[melee].xh.toxic_lash" = 168.0 }
 
 [vector."TV-04-29"]
 source = "04 §15"
@@ -463,7 +762,7 @@ setup = "Noctua primary fire, Str 2.0 (B' = 250 × 2 = 500), A = 0, C = 2.4: add
 pending = "T13"
 
 [[vector."TV-04-29".case]]
-expect = { "attack[primary_fire].base_total" = 500, "attack[primary_fire].y" = 980.0 }
+expect = { "attack[primary_fire].base_total" = 500, "attack[primary_fire].Y" = 980.0 }
 
 [vector."TV-04-30"]
 source = "04 §15"
@@ -474,7 +773,7 @@ pending = "T13"
 
 [[vector."TV-04-30".case]]
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[heavy_attack_glaive].y" = 5386.666667 }
+expect = { "attack[heavy_attack_glaive].Y" = 5386.666667 }
 
 [vector."TV-04-31"]
 source = "04 §15"
@@ -484,7 +783,7 @@ setup = "Kuva Bramma \"Cluster Bomb Contact\": B_ref = 49, ρ_co = 187/49 = 3.81
 pending = "T13"
 
 [[vector."TV-04-31".case]]
-expect = { "attack[cluster_bomb_contact].y" = 429.05 }
+expect = { "attack[cluster_bomb_contact].Y" = 429.05 }
 
 [vector."TV-04-32"]
 source = "04 §15"
@@ -495,11 +794,11 @@ pending = "T13"
 
 [[vector."TV-04-32".case]]
 name = "Tysis normal attack"
-expect = { "attack[normal_attack].y" = 235.2, "attack[normal_attack].dot_seed_y" = 156.8 }
+expect = { "attack[normal_attack].Y" = 235.2, "attack[normal_attack].dot_seed_y" = 156.8 }
 
 [[vector."TV-04-32".case]]
 name = "Pox Poison Cloud tick"
-expect = { "attack[poison_cloud].y" = 144.0 }
+expect = { "attack[poison_cloud].Y" = 144.0 }
 
 [vector."TV-04-33"]
 source = "04 §15"
@@ -509,7 +808,7 @@ setup = "B' = B_co = 200, A_m = 1.2, A_w = 1.5, G_F = 1, C = 1.6: `(200 × 2.2 +
 pending = "T13"
 
 [[vector."TV-04-33".case]]
-expect = { "attack[normal_attack].y" = 1900.0 }
+expect = { "attack[normal_attack].Y" = 1900.0 }
 
 [vector."TV-04-34"]
 source = "04 §15"
@@ -519,7 +818,7 @@ setup = "Tenet Agendus \"Energy Disk\": B' = 2880, A = 1.2, C = 1.6. Engine (E-1
 pending = "T13"
 
 [[vector."TV-04-34".case]]
-expect = { "attack[energy_disk].y" = 8363.52 }
+expect = { "attack[energy_disk].Y" = 8363.52 }
 
 [vector."TV-04-35"]
 source = "04 §15"
@@ -539,7 +838,12 @@ setup = "B_ref = 40, X = 70 (B' = 110), Hornet Strike A = 2.2, Galvanized Shot 3
 pending = "T13"
 
 [[vector."TV-04-36".case]]
-expect = { "attack[incarnon_form].y@below50" = 2323.2, "attack[incarnon_form].y@above50" = 1619.2 }
+name = "[below50]"
+expect = { "attack[incarnon_form].Y" = 2323.2 }
+
+[[vector."TV-04-36".case]]
+name = "[above50]"
+expect = { "attack[incarnon_form].Y" = 1619.2 }
 
 [vector."TV-04-37"]
 source = "04 §15"
@@ -549,7 +853,16 @@ setup = "Braton Prime normal attack (B' = 35), Serration A = 1.65, Galvanized Ap
 pending = "T13"
 
 [[vector."TV-04-37".case]]
-expect = { "attack[normal_attack].y_f@all_max" = 275.275, "attack[normal_attack].y_f@none" = 120.575, "attack[normal_attack].y_f@simulated" = 193.375 }
+name = "[all_max]"
+expect = { "attack[normal_attack].y_f" = 275.275 }
+
+[[vector."TV-04-37".case]]
+name = "[none]"
+expect = { "attack[normal_attack].y_f" = 120.575 }
+
+[[vector."TV-04-37".case]]
+name = "[simulated]"
+expect = { "attack[normal_attack].y_f" = 193.375 }
 
 [vector."TV-04-38"]
 source = "04 §15"
@@ -559,7 +872,7 @@ setup = "CC = 0.3, CDM = 2.0, k ≤ 1: `E[c·DA] = 0.7 × (1 + 0.5 × 20) + 0.3 
 pending = "T14"
 
 [[vector."TV-04-38".case]]
-expect = { "attack[normal_attack].view[health].ec_da" = 8.3, "attack[normal_attack].view[health].ec" = 1.3 }
+expect = { "attack[normal_attack].view[health].ec_da" = 8.3, "attack[normal_attack].view[health].e_c" = 1.3 }
 
 [vector."TV-04-39"]
 source = "04 §15"
@@ -579,7 +892,8 @@ setup = "Two beams merged per tick, 100 weapon-side each (H_w = 200), Toxic Lash
 pending = "T14"
 
 [[vector."TV-04-40".case]]
-expect = { "attack[beam].xh[toxic_lash]@beam_tick" = 60.0, "attack[beam].xh.forced[TOX]@beam_tick" = 1 }
+name = "[beam_tick]"
+expect = { "attack[beam].xh.toxic_lash" = 60.0, "attack[beam].xh.forced[TOX]" = 1 }
 
 [vector."TV-04-41"]
 source = "04 §15"
@@ -589,7 +903,11 @@ setup = "Mecha Empowered v = 1.50, uptime u = 0.30: direct factor **1.45**; DoT 
 pending = "T13"
 
 [[vector."TV-04-41".case]]
-expect = { "attack[normal_attack].g@direct" = 1.45, "attack[normal_attack].dot_factor" = 2.575 }
+name = "[direct]"
+expect = { "attack[normal_attack].G" = 1.45 }
+
+[[vector."TV-04-41".case]]
+expect = { "attack[normal_attack].dot_factor" = 2.575 }
 
 [vector."TV-04-42"]
 source = "04 §15"
@@ -609,7 +927,12 @@ setup = "T-27 distance 20 m: G factor **1.40**; 10 m: **1.00** in every T-02 mod
 pending = "T13"
 
 [[vector."TV-04-43".case]]
-expect = { "attack[normal_attack].g@20m" = 1.4, "attack[normal_attack].g@10m" = 1.0 }
+name = "[20m]"
+expect = { "attack[normal_attack].G" = 1.4 }
+
+[[vector."TV-04-43".case]]
+name = "[10m]"
+expect = { "attack[normal_attack].G" = 1.0 }
 
 [vector."TV-04-44"]
 source = "04 §15"
@@ -619,7 +942,12 @@ setup = "Illustrative B_ref = 400, X = 70 (B' = 470), Serration A = 1.65, Galvan
 pending = "T13"
 
 [[vector."TV-04-44".case]]
-expect = { "attack[incarnon_form].y@below50" = 4298.3, "attack[incarnon_form].y@above50" = 3238.3 }
+name = "[below50]"
+expect = { "attack[incarnon_form].Y" = 4298.3 }
+
+[[vector."TV-04-44".case]]
+name = "[above50]"
+expect = { "attack[incarnon_form].Y" = 3238.3 }
 
 [vector."TV-04-45"]
 source = "04 §15"
@@ -629,7 +957,16 @@ setup = "Synthetic buckets below −100 %, B' = B_co = 200, G_F = 1, C = 1.6. (a
 pending = "T13"
 
 [[vector."TV-04-45".case]]
-expect = { "attack[melee_projectile].y@a" = 480.0, "attack[melee_projectile].y@b" = 0.0, "attack[melee_projectile].y@c" = 0.0 }
+name = "[a]"
+expect = { "attack[melee_projectile].Y" = 480.0 }
+
+[[vector."TV-04-45".case]]
+name = "[b]"
+expect = { "attack[melee_projectile].Y" = 0.0 }
+
+[[vector."TV-04-45".case]]
+name = "[c]"
+expect = { "attack[melee_projectile].Y" = 0.0 }
 
 [vector."TV-04-46"]
 source = "04 §15"
@@ -639,7 +976,20 @@ setup = "Str 1, Normal Attack 250, d = 0 (Φ_w = 1), Condition Overload with 2 s
 pending = "T13"
 
 [[vector."TV-04-46".case]]
-expect = { "attack[wave].y@light_wave" = 3150.0, "attack[wave].y@light_wave_35m" = 2775.0, "attack[wave].y@heavy_wave" = 7150.0, "attack[wave].y@heavy_wave_35m" = 3575.0 }
+name = "[light_wave]"
+expect = { "attack[wave].Y" = 3150.0 }
+
+[[vector."TV-04-46".case]]
+name = "[light_wave_35m]"
+expect = { "attack[wave].Y" = 2775.0 }
+
+[[vector."TV-04-46".case]]
+name = "[heavy_wave]"
+expect = { "attack[wave].Y" = 7150.0 }
+
+[[vector."TV-04-46".case]]
+name = "[heavy_wave_35m]"
+expect = { "attack[wave].Y" = 3575.0 }
 
 [vector."TV-04-47"]
 source = "04 §15"
@@ -659,9 +1009,14 @@ tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].cond.mean" = 3.0, "attack[normal_attack].a_add" = 12.0 }
 
 [[vector."TV-04-47".case]]
-name = "all_max and none"
+name = "all_max and none [all_max]"
 pending = "T06"
-expect = { "attack[normal_attack].a_add@all_max" = 12.0, "attack[normal_attack].a_add@none" = 0 }
+expect = { "attack[normal_attack].a_add" = 12.0 }
+
+[[vector."TV-04-47".case]]
+name = "all_max and none [none]"
+pending = "T06"
+expect = { "attack[normal_attack].a_add" = 0 }
 
 [vector."TV-04-48"]
 source = "04 §15"
@@ -671,7 +1026,16 @@ setup = "Illustrative slam instance B' = 200 (the data attack, already 2 ×), Pr
 pending = "T13"
 
 [[vector."TV-04-48".case]]
-expect = { "attack[slam].y@all_max" = 8820.0, "attack[slam].y@simulated_m2" = 4320.0, "attack[slam].y@none" = 1320.0 }
+name = "[all_max]"
+expect = { "attack[slam].Y" = 8820.0 }
+
+[[vector."TV-04-48".case]]
+name = "[simulated_m2]"
+expect = { "attack[slam].Y" = 4320.0 }
+
+[[vector."TV-04-48".case]]
+name = "[none]"
+expect = { "attack[slam].Y" = 1320.0 }
 
 [vector."TV-04-49"]
 source = "04 §15"
@@ -683,11 +1047,11 @@ pending = "T13"
 [[vector."TV-04-49".case]]
 name = "compat profile"
 profile = "compat"
-expect = { "attack[normal_attack].y" = 505.0, "attack[normal_attack].dot_seed_y[SLA]" = 585.0 }
+expect = { "attack[normal_attack].Y" = 505.0, "attack[normal_attack].dot_seed_y[SLA]" = 585.0 }
 
 [[vector."TV-04-49".case]]
-name = "T-05 manual(5)"
-expect = { "attack[normal_attack].y@manual5" = 665.0, "attack[normal_attack].dot_seed_y[SLA]@manual5" = 665.0 }
+name = "T-05 manual(5) [manual5]"
+expect = { "attack[normal_attack].Y" = 665.0, "attack[normal_attack].dot_seed_y[SLA]" = 665.0 }
 
 [[vector."TV-04-49".case]]
 name = "game profile (D-056 off)"

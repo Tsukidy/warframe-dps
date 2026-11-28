@@ -20,16 +20,20 @@ expect = { f = 1212.544921875 }
 
 [[vector."TV-05-01".case]]
 name = "Steel Path"
-tolerance = { rel = 1.0e-12, exact = ["enemy.pool.HP", "enemy.lambda[HP]"] }
-expect = { "enemy.q" = 992, "enemy.f1[HP]" = 29429.3203125, "enemy.f2[HP]" = 1212.5455322265625, "enemy.s_lvl" = 1.0, "enemy.lambda[HP]" = 1212.544921875, "enemy.base[HP]" = 1750, "enemy.pool.HP" = 2121953.5 }
+scenario = "data/fixtures/scenarios/furis_incarnon_corrupted_heavy_gunner_l1000_sp.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP", "enemy.lambda.HP", "q", "enemy.q", "enemy.f1.HP", "enemy.f2.HP", "enemy.s_lvl", "enemy.base.HP"] }
+expect = { "enemy.q" = 992, "enemy.f1.HP" = 29429.3203125, "enemy.f2.HP" = 1212.5455322265625, "enemy.s_lvl" = 1.0, "enemy.lambda.HP" = 1212.544921875, "enemy.base.HP" = 1750, "enemy.pool.HP" = 2121953.5 }
 
 [[vector."TV-05-01".case]]
 name = "normal path"
+scenario = "scenarios/enemy_corrupted_heavy_gunner_l1000.json"
 tolerance = { rel = 0, exact = ["enemy.pool.HP"] }
 expect = { "enemy.pool.HP" = 848781.4375 }
 
 [[vector."TV-05-01".case]]
 name = "inspiration path (compatibility profile)"
+scenario = "data/fixtures/scenarios/furis_incarnon_corrupted_heavy_gunner_l1000_sp.json"
+tolerance = { exact = ["enemy.pool.HP"] }
 profile = "compat"
 expect = { "enemy.pool.HP" = 2121940 }
 
@@ -82,8 +86,8 @@ expect = { factor = 0.22579072596616356 }
 
 [[vector."TV-05-02".case]]
 name = "armor at the cap"
-tolerance = { rel = 0, exact = ["enemy.lambda[ARMOR]", "enemy.armor_raw"] }
-expect = { "enemy.lambda[ARMOR]" = 71.7039794921875, "enemy.armor_raw" = 35851.98828125, "enemy.armor0" = 2700 }
+tolerance = { rel = 0, exact = ["enemy.lambda.ARMOR", "enemy.armor_raw", "armor0", "enemy.armor0"] }
+expect = { "enemy.lambda.ARMOR" = 71.7039794921875, "enemy.armor_raw" = 35851.98828125, "enemy.armor0" = 2700 }
 
 [vector."TV-05-03"]
 source = "05 §24"
@@ -109,9 +113,9 @@ input = { a = 1355 }
 expect = { dr = 0.6375735251718033, factor = 0.3624264748281967 }
 
 [[vector."TV-05-03".case]]
-scenario = "scenarios/braton_prime_lancer_l100_sp.json"
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.q" = 99, "enemy.f1[HP]" = 256.17474365234375, "enemy.f2[HP]" = 294.4855041503906, "enemy.lambda[HP]" = 294.4855041503906, "enemy.pool.HP" = 73621.375, "enemy.lambda[ARMOR]" = 13.554122924804688, "enemy.armor_raw" = 1355.412353515625, "enemy.armor0" = 1355, "enemy.armor_dr" = 0.6375735251718033 }
+scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
+tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.s_lvl", "enemy.f1.HP", "enemy.f2.HP", "enemy.lambda.HP", "enemy.pool.HP", "enemy.lambda.ARMOR", "enemy.armor_raw", "armor0", "enemy.armor0"] }
+expect = { "enemy.q" = 99, "enemy.s_lvl" = 1, "enemy.f1.HP" = 256.17474365234375, "enemy.f2.HP" = 294.4855041503906, "enemy.lambda.HP" = 294.4855041503906, "enemy.pool.HP" = 73621.375, "enemy.lambda.ARMOR" = 13.554122924804688, "enemy.armor_raw" = 1355.412353515625, "enemy.armor0" = 1355, "enemy.armor_dr" = 0.6375735251718033, "enemy.armor_factor" = 0.3624264748281967 }
 
 [vector."TV-05-04"]
 source = "05 §24"
@@ -138,12 +142,12 @@ expect = { f = 191.98114013671875 }
 
 [[vector."TV-05-04".case]]
 name = "(a) q = 72"
-tolerance = { rel = 1.0e-12 }
+tolerance = { rel = 1e-12, exact = ["enemy.s_lvl", "enemy.pool.HP"] }
 expect = { "enemy.s_lvl" = 0.10400000214576721, "enemy.pool.HP" = 14166.6015625 }
 
 [[vector."TV-05-04".case]]
 name = "(b) q = 75"
-tolerance = { rel = 1.0e-12 }
+tolerance = { rel = 1e-12, exact = ["enemy.s_lvl", "enemy.pool.HP"] }
 expect = { "enemy.s_lvl" = 0.5, "enemy.pool.HP" = 19198.11328125 }
 
 [vector."TV-05-05"]
@@ -163,12 +167,14 @@ expect = { f = 9892.466796875 }
 
 [[vector."TV-05-05".case]]
 name = "Eximus, L 58"
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.eximus.k" = 4.5, "enemy.base[HP]" = 1350, "enemy.lambda[HP]" = 60.96632766723633, "enemy.pool.HP" = 82304.5390625, "enemy.armor_raw" = 2850.376953125, "enemy.armor0" = 2700, "enemy.pool.OG" = 118709.6015625 }
+scenario = "data/fixtures/scenarios/rubico_eximus_heavy_gunner_l58_overguard.json"
+tolerance = { rel = 1e-12, exact = ["enemy.base.HP", "enemy.lambda.HP", "enemy.pool.HP", "enemy.armor_raw", "armor0", "enemy.armor0", "enemy.pool.OG"] }
+expect = { "enemy.eximus.k" = 4.5, "enemy.base.HP" = 1350, "enemy.lambda.HP" = 60.96632766723633, "enemy.pool.HP" = 82304.5390625, "enemy.armor_raw" = 2850.376953125, "enemy.armor0" = 2700, "enemy.pool.OG" = 118709.6015625 }
 
 [[vector."TV-05-05".case]]
 name = "non-Eximus"
-tolerance = { rel = 1.0e-12 }
+scenario = "scenarios/enemy_heavy_gunner_l58.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
 expect = { "enemy.pool.HP" = 18289.8984375 }
 
 [vector."TV-05-06"]
@@ -187,8 +193,34 @@ input = { f1 = 7320.521484375, f2 = 8315.9833984375, s = 0.35200002789497375 }
 expect = { f = 7670.92431640625 }
 
 [[vector."TV-05-06".case]]
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.lambda[OG]@q44" = 5623.14404296875, "enemy.pool.OG@q44" = 67477.7265625, "enemy.pool.OG@q45" = 73823.25, "enemy.pool.OG@q46" = 82402.5859375, "enemy.pool.OG@q47" = 92051.09375, "enemy.pool.OG@q50" = 105505.953125 }
+name = "[q44]"
+scenario = "scenarios/enemy_heavy_gunner_eximus_l45.json"
+tolerance = { rel = 1e-12, exact = ["enemy.lambda.OG", "enemy.pool.OG"] }
+expect = { "enemy.lambda.OG" = 5623.14404296875, "enemy.pool.OG" = 67477.7265625 }
+
+[[vector."TV-05-06".case]]
+name = "[q45]"
+scenario = "scenarios/enemy_heavy_gunner_eximus_l46.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
+expect = { "enemy.pool.OG" = 73823.25 }
+
+[[vector."TV-05-06".case]]
+name = "[q46]"
+scenario = "scenarios/enemy_heavy_gunner_eximus_l47.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
+expect = { "enemy.pool.OG" = 82402.5859375 }
+
+[[vector."TV-05-06".case]]
+name = "[q47]"
+scenario = "scenarios/enemy_heavy_gunner_eximus_l48.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
+expect = { "enemy.pool.OG" = 92051.09375 }
+
+[[vector."TV-05-06".case]]
+name = "[q50]"
+scenario = "scenarios/enemy_heavy_gunner_eximus_l51.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
+expect = { "enemy.pool.OG" = 105505.953125 }
 
 [vector."TV-05-07"]
 source = "05 §24"
@@ -215,12 +247,14 @@ expect = { f = 1048576.0 }
 
 [[vector."TV-05-07".case]]
 name = "(a) Corrupted Heavy Gunner Eximus, L 1000, SP"
-tolerance = { rel = 1.0e-12 }
+scenario = "scenarios/enemy_corrupted_heavy_gunner_eximus_l1000_sp.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP", "enemy.pool.OG"] }
 expect = { "enemy.pool.HP" = 7275269.5, "enemy.pool.OG" = 1562112.0 }
 
 [[vector."TV-05-07".case]]
 name = "(b) q_OG = 9998"
-tolerance = { rel = 1.0e-12 }
+scenario = "scenarios/enemy_corrupted_heavy_gunner_eximus_l9999_sp.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 12582912.0 }
 
 [vector."TV-05-08"]
@@ -231,8 +265,9 @@ setup = "Inputs: Elite Crewman: Corpus, health 110, shield 150, L0 1, L 200, SP"
 pending = "T07"
 
 [[vector."TV-05-08".case]]
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.q" = 199, "enemy.lambda[HP]" = 247.6087646484375, "enemy.pool.HP" = 68092.4140625, "enemy.lambda[SH]" = 112.72704315185547, "enemy.pool.SH" = 42272.640625 }
+scenario = "data/fixtures/scenarios/amprex_elite_crewman_l200_sp.json"
+tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.lambda.HP", "enemy.pool.HP", "enemy.lambda.SH", "enemy.pool.SH"] }
+expect = { "enemy.q" = 199, "enemy.lambda.HP" = 247.6087646484375, "enemy.pool.HP" = 68092.4140625, "enemy.lambda.SH" = 112.72704315185547, "enemy.pool.SH" = 42272.640625 }
 
 [[vector."TV-05-08".case]]
 name = "shield blend"
@@ -250,8 +285,8 @@ setup = "Inputs: Juggernaut: Infested health class (C2 16.0998), health 900, arm
 pending = "T07"
 
 [[vector."TV-05-09".case]]
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.q" = 100, "enemy.lambda[HP]" = 444.42535400390625, "enemy.base[HP]" = 6750, "enemy.pool.HP" = 2999871.25, "enemy.armor_raw" = 2729.822265625, "enemy.armor0" = 2700 }
+tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.lambda.HP", "enemy.base.HP", "enemy.pool.HP", "enemy.armor_raw", "armor0", "enemy.armor0"] }
+expect = { "enemy.q" = 100, "enemy.lambda.HP" = 444.42535400390625, "enemy.base.HP" = 6750, "enemy.pool.HP" = 2999871.25, "enemy.armor_raw" = 2729.822265625, "enemy.armor0" = 2700 }
 
 [vector."TV-05-10"]
 source = "05 §24"
@@ -341,9 +376,19 @@ input = { a = 1728 }
 expect = { factor = 0.28 }
 
 [[vector."TV-05-10".case]]
-name = "Hydroid and armor_strip_immune rows"
+name = "Hydroid and armor_strip_immune rows [hydroid_cor1]"
 tolerance = { rel = 1.0e-12 }
-expect = { "enemy.armor_eff@hydroid_cor1" = 1350, "enemy.armor_dr@hydroid_cor1" = 0.6363961030678928, "enemy.armor_eff@hydroid_cor10" = 0, "enemy.armor_dr@hydroid_cor10" = 0, "enemy.armor_eff@strip_immune" = 2700, "enemy.armor_dr@strip_immune" = 0.9 }
+expect = { "enemy.armor_eff" = 1350, "enemy.armor_dr" = 0.6363961030678928 }
+
+[[vector."TV-05-10".case]]
+name = "Hydroid and armor_strip_immune rows [hydroid_cor10]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.armor_eff" = 0, "enemy.armor_dr" = 0 }
+
+[[vector."TV-05-10".case]]
+name = "Hydroid and armor_strip_immune rows [strip_immune]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.armor_eff" = 2700, "enemy.armor_dr" = 0.9 }
 
 [vector."TV-05-11"]
 source = "05 §24"
@@ -420,7 +465,12 @@ pending = "T07"
 
 [[vector."TV-05-13".case]]
 tolerance = { rel = 1.0e-12 }
-expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 761.8223991637983, "attack[normal_attack].view[armor].hit.k0[SLA]" = 253.9407997212661, "attack[normal_attack].view[armor].hit.k0.total" = 812.6105591080516, "attack[normal_attack].view[health].hit.k0.total@vuln_group" = 525, "attack[normal_attack].view[overguard].hit.k0.total@vuln_group" = 200 }
+expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 761.8223991637983, "attack[normal_attack].view[armor].hit.k0[SLA]" = 253.9407997212661, "attack[normal_attack].view[armor].hit.k0.total" = 812.6105591080516 }
+
+[[vector."TV-05-13".case]]
+name = "[vuln_group]"
+tolerance = { rel = 1.0e-12 }
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 525, "attack[normal_attack].view[overguard].hit.k0.total" = 200 }
 
 [vector."TV-05-14"]
 source = "05 §24"
@@ -455,8 +505,12 @@ input = { enemy = { pools = { SH = 1000, HP = 5000 } }, pools = { sh = 1000, hp 
 expect = { pools = { hp = 4200 } }
 
 [[vector."TV-05-14".case]]
-name = "T-32 weak spot and torso_only rows"
-expect = { "attack[normal_attack].view[layered].hp_after@weak_spot" = 4200, "attack[normal_attack].view[layered].hp_after@torso_only_head" = 4770 }
+name = "T-32 weak spot and torso_only rows [weak_spot]"
+expect = { "attack[normal_attack].view[layered].hp_after" = 4200 }
+
+[[vector."TV-05-14".case]]
+name = "T-32 weak spot and torso_only rows [torso_only_head]"
+expect = { "attack[normal_attack].view[layered].hp_after" = 4770 }
 
 [vector."TV-05-15"]
 source = "05 §24"
@@ -472,7 +526,7 @@ expect = { "enemy.attenuation.c" = 123610.35, "enemy.attenuation.att" = 10048.91
 
 [[vector."TV-05-15".case]]
 name = "(b) HP_max from E-5.3"
-tolerance = { rel = 1.0e-12 }
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
 expect = { "enemy.pool.HP" = 2472176.75, "enemy.attenuation.c" = 123608.8375, "enemy.attenuation.att" = 10048.897309417533 }
 
 [vector."TV-05-16"]
@@ -483,8 +537,44 @@ setup = "M_dps(800) = 1; M_dps(1000) = 1; M_dps(2500) = 0.82; M_dps(4000) = **0.
 pending = "T07"
 
 [[vector."TV-05-16".case]]
+name = "[800]"
 tolerance = { rel = 1.0e-12 }
-expect = { "enemy.m_dps@800" = 1, "enemy.m_dps@1000" = 1, "enemy.m_dps@2500" = 0.82, "enemy.m_dps@4000" = 0.7, "enemy.m_dps@5000" = 0.66, "enemy.m_dps@10000" = 0.43, "enemy.m_dps@12000" = 0.3616666666666667, "enemy.m_dps@100000" = 0.061 }
+expect = { "enemy.m_dps" = 1 }
+
+[[vector."TV-05-16".case]]
+name = "[1000]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.m_dps" = 1 }
+
+[[vector."TV-05-16".case]]
+name = "[2500]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.m_dps" = 0.82 }
+
+[[vector."TV-05-16".case]]
+name = "[4000]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.m_dps" = 0.7 }
+
+[[vector."TV-05-16".case]]
+name = "[5000]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.m_dps" = 0.66 }
+
+[[vector."TV-05-16".case]]
+name = "[10000]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.m_dps" = 0.43 }
+
+[[vector."TV-05-16".case]]
+name = "[12000]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.m_dps" = 0.3616666666666667 }
+
+[[vector."TV-05-16".case]]
+name = "[100000]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.m_dps" = 0.061 }
 
 [[vector."TV-05-16".case]]
 name = "an attack with X_dps 4000"
@@ -498,8 +588,29 @@ setup = "Sentient φ_COL = 1.5. After the first adaptation to Cold: φ' = 1.5·(
 pending = "T07"
 
 [[vector."TV-05-17".case]]
+name = "[first]"
 tolerance = { rel = 1.0e-12 }
-expect = { "enemy.adapt.phi[COL]@first" = 0.09, "enemy.adapt.phi[COL]@xata_reset" = 0.9, "enemy.adapt.phi[RAD]@second" = 0.18, "enemy.adapt.phi[SLA]@stalker" = 0.05, "enemy.adapt.cap@full_health" = 25000 }
+expect = { "enemy.adapt.phi[COL]" = 0.09 }
+
+[[vector."TV-05-17".case]]
+name = "[xata_reset]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.adapt.phi[COL]" = 0.9 }
+
+[[vector."TV-05-17".case]]
+name = "[second]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.adapt.phi[RAD]" = 0.18 }
+
+[[vector."TV-05-17".case]]
+name = "[stalker]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.adapt.phi[SLA]" = 0.05 }
+
+[[vector."TV-05-17".case]]
+name = "[full_health]"
+tolerance = { rel = 1e-12, exact = ["cap"] }
+expect = { "enemy.adapt.cap" = 25000 }
 
 [vector."TV-05-18"]
 source = "05 §24"
@@ -509,7 +620,39 @@ setup = "Demolisher-family enemy, health 1000, any class, q = 0 (Λ_H = 1): n_pa
 pending = "T07"
 
 [[vector."TV-05-18".case]]
-expect = { "enemy.pool.HP@party1" = 1000, "enemy.pool.HP@party2" = 1500, "enemy.pool.HP@party3" = 2000, "enemy.pool.HP@party4" = 3000, "enemy.pool.HP@regular_party4" = 1000, "enemy.pool.HP@archon_hunt" = 4000, "enemy.pool.HP@icebind_party6" = 27000 }
+name = "[party1]"
+tolerance = { exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 1000 }
+
+[[vector."TV-05-18".case]]
+name = "[party2]"
+tolerance = { exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 1500 }
+
+[[vector."TV-05-18".case]]
+name = "[party3]"
+tolerance = { exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 2000 }
+
+[[vector."TV-05-18".case]]
+name = "[party4]"
+tolerance = { exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 3000 }
+
+[[vector."TV-05-18".case]]
+name = "[regular_party4]"
+tolerance = { exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 1000 }
+
+[[vector."TV-05-18".case]]
+name = "[archon_hunt]"
+tolerance = { exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 4000 }
+
+[[vector."TV-05-18".case]]
+name = "[icebind_party6]"
+tolerance = { exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 27000 }
 
 [vector."TV-05-19"]
 source = "05 §24"
@@ -520,22 +663,24 @@ pending = "T07"
 
 [[vector."TV-05-19".case]]
 name = "(a) Elite Crewman, L 50, Eximus"
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.eximus.k" = 4.366666666666667, "enemy.base[HP]" = 1102.5833333333335, "enemy.lambda[HP]" = 58.45220947265625, "enemy.lambda[SH]" = 19.87013816833496, "enemy.pool.HP" = 64448.43359375, "enemy.pool.SH" = 13014.9404296875 }
+scenario = "scenarios/enemy_elite_crewman_eximus_l50.json"
+tolerance = { rel = 1e-12, exact = ["enemy.base.HP", "enemy.lambda.HP", "enemy.lambda.SH", "enemy.pool.HP", "enemy.pool.SH"] }
+expect = { "enemy.eximus.k" = 4.366666666666667, "enemy.base.HP" = 1102.5833333333335, "enemy.lambda.HP" = 58.45220947265625, "enemy.lambda.SH" = 19.87013816833496, "enemy.pool.HP" = 64448.43359375, "enemy.pool.SH" = 13014.9404296875 }
 
 [[vector."TV-05-19".case]]
 name = "(a) non-Eximus"
-tolerance = { rel = 1.0e-12 }
+scenario = "scenarios/enemy_elite_crewman_l50.json"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP", "enemy.pool.SH"] }
 expect = { "enemy.pool.HP" = 6429.7431640625, "enemy.pool.SH" = 2980.520751953125 }
 
 [[vector."TV-05-19".case]]
 name = "(b) Charger, L 30, Eximus"
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.eximus.k" = 1.75, "enemy.base[HP]" = 643.125, "enemy.lambda[HP]" = 29.344324111938477, "enemy.pool.HP" = 18872.068359375 }
+tolerance = { rel = 1e-12, exact = ["enemy.base.HP", "enemy.lambda.HP", "enemy.pool.HP"] }
+expect = { "enemy.eximus.k" = 1.75, "enemy.base.HP" = 643.125, "enemy.lambda.HP" = 29.344324111938477, "enemy.pool.HP" = 18872.068359375 }
 
 [[vector."TV-05-19".case]]
 name = "(b) non-Eximus"
-tolerance = { rel = 1.0e-12 }
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
 expect = { "enemy.pool.HP" = 2347.5458984375 }
 
 [vector."TV-05-20"]
@@ -546,8 +691,8 @@ setup = "Inputs: Anarchs (health class Orokin per module, shield key Anarchs 0.0
 pending = "T07"
 
 [[vector."TV-05-20".case]]
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.q" = 169, "enemy.lambda[HP]" = 361.4388427734375, "enemy.lambda[SH]" = 94.74433135986328, "enemy.base[HP]" = 62500, "enemy.base[SH]" = 29375, "enemy.pool.HP" = 22589928.0, "enemy.pool.SH" = 2783114.75, "enemy.lambda[ARMOR]" = 19.74886703491211, "enemy.armor_raw" = 987.443359375, "enemy.armor0" = 987 }
+tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.lambda.HP", "enemy.lambda.SH", "enemy.base.HP", "enemy.base.SH", "enemy.pool.HP", "enemy.pool.SH", "enemy.lambda.ARMOR", "enemy.armor_raw", "armor0", "enemy.armor0"] }
+expect = { "enemy.q" = 169, "enemy.lambda.HP" = 361.4388427734375, "enemy.lambda.SH" = 94.74433135986328, "enemy.base.HP" = 62500, "enemy.base.SH" = 29375, "enemy.pool.HP" = 22589928.0, "enemy.pool.SH" = 2783114.75, "enemy.lambda.ARMOR" = 19.74886703491211, "enemy.armor_raw" = 987.443359375, "enemy.armor0" = 987 }
 
 [vector."TV-05-21"]
 source = "05 §24"
@@ -557,17 +702,31 @@ setup = "Scaldra Flayer (armor 10, L0 1): q = 0 → A_raw 10 → A0 = **200**; q
 pending = "T07"
 
 [[vector."TV-05-21".case]]
-name = "Scaldra Flayer"
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.armor0@q0" = 200, "enemy.armor_raw@q99" = 135.54122924804688, "enemy.armor0@q99" = 200, "enemy.armor_raw@q174" = 201.63372802734375, "enemy.armor0@q174" = 201 }
+name = "Scaldra Flayer [q0]"
+tolerance = { rel = 1e-12, exact = ["armor0", "enemy.armor0"] }
+expect = { "enemy.armor0" = 200 }
+
+[[vector."TV-05-21".case]]
+name = "Scaldra Flayer [q99]"
+tolerance = { rel = 1e-12, exact = ["enemy.armor_raw", "armor0", "enemy.armor0"] }
+expect = { "enemy.armor_raw" = 135.54122924804688, "enemy.armor0" = 200 }
+
+[[vector."TV-05-21".case]]
+name = "Scaldra Flayer [q174]"
+tolerance = { rel = 1e-12, exact = ["enemy.armor_raw", "armor0", "enemy.armor0"] }
+expect = { "enemy.armor_raw" = 201.63372802734375, "enemy.armor0" = 201 }
 
 [[vector."TV-05-21".case]]
 name = "Elite Crewman"
+scenario = "data/fixtures/scenarios/amprex_elite_crewman_l200_sp.json"
+tolerance = { exact = ["armor0", "enemy.armor0"] }
 expect = { "enemy.armor0" = 0 }
 
 [[vector."TV-05-21".case]]
-name = "Lancer at q = 0"
-expect = { "enemy.armor0@q0" = 200 }
+name = "Lancer at q = 0 [q0]"
+scenario = "scenarios/enemy_lancer_l1.json"
+tolerance = { exact = ["armor0", "enemy.armor0"] }
+expect = { "enemy.armor0" = 200 }
 
 [vector."TV-05-22"]
 source = "05 §24"
@@ -577,7 +736,16 @@ setup = "W = PUN 100, IMP 100, VIR 100 (non-crit, `health` view). Corrupted Jack
 pending = "T07"
 
 [[vector."TV-05-22".case]]
-expect = { "attack[normal_attack].view[health].hit.k0.total@corrupted_jackal" = 350, "attack[normal_attack].view[health].hit.k0.total@jordas_golem" = 300, "attack[normal_attack].view[health].hit.k0.total@errant_specter" = 300 }
+name = "[corrupted_jackal]"
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 350 }
+
+[[vector."TV-05-22".case]]
+name = "[jordas_golem]"
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 300 }
+
+[[vector."TV-05-22".case]]
+name = "[errant_specter]"
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 300 }
 
 [vector."TV-05-23"]
 source = "05 §24"
@@ -635,7 +803,11 @@ pending = "T07"
 
 [[vector."TV-05-25".case]]
 name = "(a) Treasurer"
-expect = { "attack[normal_attack].view[shield].hit.k0.total" = 6, "attack[normal_attack].view[layered].hit.hp_bypass" = 0, "attack[normal_attack].view[layered].dot_tick[TOX]@shield_up" = 0 }
+expect = { "attack[normal_attack].view[shield].hit.k0.total" = 6, "attack[normal_attack].view[layered].hit.hp_bypass" = 0 }
+
+[[vector."TV-05-25".case]]
+name = "(a) Treasurer [shield_up]"
+expect = { "attack[normal_attack].view[layered].dot_tick[TOX]" = 0 }
 
 [[vector."TV-05-25".case]]
 name = "(b) toxin_blocked = absorb"
@@ -690,8 +862,12 @@ input = { w = { SLA = 1000 }, layer = "HP", enemy = { innate_dr = { HP = 0.2 }, 
 expect = { total = 400 }
 
 [[vector."TV-05-26".case]]
-name = "Entropic Eximus"
-expect = { "attack[normal_attack].view[health].dot_tick[TOX]@rifle" = 100, "attack[normal_attack].view[health].dot_tick[TOX]@melee" = 1000 }
+name = "Entropic Eximus [rifle]"
+expect = { "attack[normal_attack].view[health].dot_tick[TOX]" = 100 }
+
+[[vector."TV-05-26".case]]
+name = "Entropic Eximus [melee]"
+expect = { "attack[normal_attack].view[health].dot_tick[TOX]" = 1000 }
 
 [vector."TV-05-27"]
 source = "05 §24"
@@ -749,8 +925,19 @@ input = { a = 948.4999999999999 }
 expect = { factor = 0.46656771751233506 }
 
 [[vector."TV-05-27".case]]
-name = "(b) shield strips"
-expect = { "enemy.pool.SH@disruption" = 2000, "enemy.pool.SH@disruption_strip" = 1000, "enemy.pool.SH@strip_immune" = 10000 }
+name = "(b) shield strips [disruption]"
+tolerance = { exact = ["enemy.pool.SH"] }
+expect = { "enemy.pool.SH" = 2000 }
+
+[[vector."TV-05-27".case]]
+name = "(b) shield strips [disruption_strip]"
+tolerance = { exact = ["enemy.pool.SH"] }
+expect = { "enemy.pool.SH" = 1000 }
+
+[[vector."TV-05-27".case]]
+name = "(b) shield strips [strip_immune]"
+tolerance = { exact = ["enemy.pool.SH"] }
+expect = { "enemy.pool.SH" = 10000 }
 
 [vector."TV-05-28"]
 source = "05 §24"
@@ -760,8 +947,54 @@ setup = "Lancer base armor 100: q = 10: Λ_A = 1.2811706066131592; no mission: A
 pending = "T07"
 
 [[vector."TV-05-28".case]]
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.lambda[ARMOR]@q10" = 1.2811706066131592, "enemy.armor0@q10" = 200, "enemy.armor_raw@icebind1" = 512.46826171875, "enemy.armor0@icebind1" = 512, "enemy.armor0@icebind4" = 896, "enemy.armor0@icebind6" = 1153, "enemy.armor0@q99_icebind1" = 2700, "enemy.pool.HP@empowered1" = 2500, "enemy.pool.HP@empowered2" = 3000, "enemy.pool.HP@empowered3" = 3500, "enemy.pool.HP@empowered4" = 4000 }
+name = "[q10]"
+scenario = "scenarios/enemy_lancer_l11.json"
+tolerance = { rel = 1e-12, exact = ["enemy.lambda.ARMOR", "armor0", "enemy.armor0"] }
+expect = { "enemy.lambda.ARMOR" = 1.2811706066131592, "enemy.armor0" = 200 }
+
+[[vector."TV-05-28".case]]
+name = "[icebind1]"
+scenario = "scenarios/enemy_lancer_l11_icebind_party1.json"
+tolerance = { rel = 1e-12, exact = ["enemy.armor_raw", "armor0", "enemy.armor0"] }
+expect = { "enemy.armor_raw" = 512.46826171875, "enemy.armor0" = 512 }
+
+[[vector."TV-05-28".case]]
+name = "[icebind4]"
+scenario = "scenarios/enemy_lancer_l11_icebind_party4.json"
+tolerance = { rel = 1e-12, exact = ["armor0", "enemy.armor0"] }
+expect = { "enemy.armor0" = 896 }
+
+[[vector."TV-05-28".case]]
+name = "[icebind6]"
+scenario = "scenarios/enemy_lancer_l11_icebind_party6.json"
+tolerance = { rel = 1e-12, exact = ["armor0", "enemy.armor0"] }
+expect = { "enemy.armor0" = 1153 }
+
+[[vector."TV-05-28".case]]
+name = "[q99_icebind1]"
+scenario = "scenarios/enemy_lancer_l100_icebind_party1.json"
+tolerance = { rel = 1e-12, exact = ["armor0", "enemy.armor0"] }
+expect = { "enemy.armor0" = 2700 }
+
+[[vector."TV-05-28".case]]
+name = "[empowered1]"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 2500 }
+
+[[vector."TV-05-28".case]]
+name = "[empowered2]"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 3000 }
+
+[[vector."TV-05-28".case]]
+name = "[empowered3]"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 3500 }
+
+[[vector."TV-05-28".case]]
+name = "[empowered4]"
+tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
+expect = { "enemy.pool.HP" = 4000 }
 
 [vector."TV-05-29"]
 source = "05 §24"
@@ -772,7 +1005,12 @@ pending = "T07"
 
 [[vector."TV-05-29".case]]
 tolerance = { rel = 1.0e-12 }
-expect = { "enemy.attenuation.c" = 100000, "enemy.attenuation.att" = 22222.222222222223, "enemy.attenuation.att[IMP]" = 16666.666666666664, "enemy.attenuation.att[HEA]" = 5555.555555555556, "enemy.attenuation.att@tick" = 28571.428571428572, "enemy.attenuation.att[IMP]@tick" = 21428.57142857143, "enemy.attenuation.att[HEA]@tick" = 7142.857142857143 }
+expect = { "enemy.attenuation.c" = 100000, "enemy.attenuation.att" = 22222.222222222223, "enemy.attenuation.att[IMP]" = 16666.666666666664, "enemy.attenuation.att[HEA]" = 5555.555555555556 }
+
+[[vector."TV-05-29".case]]
+name = "[tick]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.attenuation.att" = 28571.428571428572, "enemy.attenuation.att[IMP]" = 21428.57142857143, "enemy.attenuation.att[HEA]" = 7142.857142857143 }
 
 [vector."TV-05-30"]
 source = "05 §24"
@@ -790,8 +1028,16 @@ input = { f1 = 4528003.0, f2 = 8141.794921875, s = 1.0 }
 expect = { f = 8142.0 }
 
 [[vector."TV-05-30".case]]
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.lambda[HP]@q0" = 1.0, "enemy.lambda[HP]@q9998" = 8142.0, "enemy.pool.HP@q9998" = 814200.0 }
+name = "[q0]"
+scenario = "scenarios/enemy_lancer_l1.json"
+tolerance = { rel = 1e-12, exact = ["enemy.lambda.HP"] }
+expect = { "enemy.lambda.HP" = 1.0 }
+
+[[vector."TV-05-30".case]]
+name = "[q9998]"
+scenario = "scenarios/enemy_lancer_l9999.json"
+tolerance = { rel = 1e-12, exact = ["enemy.lambda.HP", "enemy.pool.HP"] }
+expect = { "enemy.lambda.HP" = 8142.0, "enemy.pool.HP" = 814200.0 }
 
 [vector."TV-05-31"]
 source = "05 §24"
@@ -801,7 +1047,41 @@ setup = "HP_max = 100000. HP = 76000 (24 % lost), a Cold instance with D^HP = 50
 pending = "T07"
 
 [[vector."TV-05-31".case]]
-expect = { "attack[normal_attack].view[layered].dealt@first_cold" = 5000, "attack[normal_attack].view[layered].dealt@second_cold" = 300, "attack[normal_attack].adapt.cap@0.75" = 25000, "attack[normal_attack].adapt.cap@0.7499" = 20000, "attack[normal_attack].adapt.cap@0.35" = 20000, "attack[normal_attack].adapt.cap@0.3499" = 15000, "attack[normal_attack].adapt.cap@0.20" = 15000, "attack[normal_attack].view[layered].dealt@full_40000" = 25000 }
+name = "[first_cold]"
+expect = { "attack[normal_attack].view[layered].dealt" = 5000 }
+
+[[vector."TV-05-31".case]]
+name = "[second_cold]"
+expect = { "attack[normal_attack].view[layered].dealt" = 300 }
+
+[[vector."TV-05-31".case]]
+name = "[0.75]"
+tolerance = { exact = ["cap"] }
+expect = { "attack[normal_attack].adapt.cap" = 25000 }
+
+[[vector."TV-05-31".case]]
+name = "[0.7499]"
+tolerance = { exact = ["cap"] }
+expect = { "attack[normal_attack].adapt.cap" = 20000 }
+
+[[vector."TV-05-31".case]]
+name = "[0.35]"
+tolerance = { exact = ["cap"] }
+expect = { "attack[normal_attack].adapt.cap" = 20000 }
+
+[[vector."TV-05-31".case]]
+name = "[0.3499]"
+tolerance = { exact = ["cap"] }
+expect = { "attack[normal_attack].adapt.cap" = 15000 }
+
+[[vector."TV-05-31".case]]
+name = "[0.20]"
+tolerance = { exact = ["cap"] }
+expect = { "attack[normal_attack].adapt.cap" = 15000 }
+
+[[vector."TV-05-31".case]]
+name = "[full_40000]"
+expect = { "attack[normal_attack].view[layered].dealt" = 25000 }
 
 [vector."TV-05-32"]
 source = "05 §24"
@@ -811,7 +1091,36 @@ setup = "Nox (table: Body 1x; Weak Point Helmet 2x, Head 3x): `head` = Helmet (f
 pending = "T07"
 
 [[vector."TV-05-32".case]]
-expect = { "enemy.part.p@nox_head" = 2, "enemy.part.h@nox_head" = 2, "enemy.part.p@nox_part_head" = 3, "enemy.part.p@moa_head" = 1, "enemy.part.p@moa_weak_point" = 3, "enemy.part.k_wp@moa_weak_point" = 1.0, "enemy.part.p@juggernaut_maw" = 10, "enemy.part.h@juggernaut_maw" = 4, "enemy.part.p@isolator_bursa_body" = 0.4, "enemy.view[health].radial_factor@eidolon_k0" = 2, "enemy.view[health].radial_factor@eidolon_k1" = 8 }
+name = "[nox_head]"
+expect = { "enemy.part.p" = 2, "enemy.part.h" = 2 }
+
+[[vector."TV-05-32".case]]
+name = "[nox_part_head]"
+expect = { "enemy.part.p" = 3 }
+
+[[vector."TV-05-32".case]]
+name = "[moa_head]"
+expect = { "enemy.part.p" = 1 }
+
+[[vector."TV-05-32".case]]
+name = "[moa_weak_point]"
+expect = { "enemy.part.p" = 3, "enemy.part.k_wp" = 1.0 }
+
+[[vector."TV-05-32".case]]
+name = "[juggernaut_maw]"
+expect = { "enemy.part.p" = 10, "enemy.part.h" = 4 }
+
+[[vector."TV-05-32".case]]
+name = "[isolator_bursa_body]"
+expect = { "enemy.part.p" = 0.4 }
+
+[[vector."TV-05-32".case]]
+name = "[eidolon_k0]"
+expect = { "attack[normal_attack].view[health].radial_factor" = 2 }
+
+[[vector."TV-05-32".case]]
+name = "[eidolon_k1]"
+expect = { "attack[normal_attack].view[health].radial_factor" = 8 }
 
 [vector."TV-05-33"]
 source = "05 §24"
@@ -902,9 +1211,14 @@ input = { a = 2700.0 }
 expect = { factor = 0.1 }
 
 [[vector."TV-05-33".case]]
-name = "decay tail over time"
+name = "decay tail over time [t_exp+1.5]"
 tolerance = { rel = 1.0e-12 }
-expect = { "enemy.armor_eff@t_exp+1.5" = 1605.4296052536733, "enemy.armor_eff@t_exp+6" = 2700.0 }
+expect = { "enemy.armor_eff" = 1605.4296052536733 }
+
+[[vector."TV-05-33".case]]
+name = "decay tail over time [t_exp+6]"
+tolerance = { rel = 1.0e-12 }
+expect = { "enemy.armor_eff" = 2700.0 }
 
 [vector."TV-05-34"]
 source = "05 §24"
@@ -914,6 +1228,7 @@ setup = "Eximus Heavy Gunner (OG_max > 0), pure Cold weapon applying 10 Cold pro
 pending = "T07"
 
 [[vector."TV-05-34".case]]
+tolerance = { exact = ["cap"] }
 expect = { "attack[normal_attack].view[overguard].cap[COL]" = 4, "attack[normal_attack].view[overguard].cold_cd" = 0.25, "attack[normal_attack].view[health].cap[COL]" = 10 }
 
 [vector."TV-05-35"]
@@ -924,7 +1239,9 @@ setup = "Councilor Vay Hek (`boss`, not listed): VIR cap **10**, COR cap 10, COL
 pending = "T07"
 
 [[vector."TV-05-35".case]]
-expect = { "enemy.cap[VIR]@vay_hek" = 10, "enemy.cap[COL]@vay_hek" = 4, "enemy.cap[BLA]@vay_hek" = 4 }
+name = "[vay_hek]"
+tolerance = { exact = ["cap"] }
+expect = { "enemy.cap[VIR]" = 10, "enemy.cap[COL]" = 4, "enemy.cap[BLA]" = 4 }
 
 [vector."TV-05-36"]
 source = "05 §24"
@@ -934,7 +1251,12 @@ setup = "Beam attack, per-beam non-crit damage after φ 100, merged tick of b = 
 pending = "T07"
 
 [[vector."TV-05-36".case]]
-expect = { "enemy.x_dps@beam" = 2400, "enemy.m_dps@beam" = 0.825, "enemy.x_dps@melee" = 1000, "enemy.m_dps@melee" = 1 }
+name = "[beam]"
+expect = { "enemy.x_dps" = 2400, "enemy.m_dps" = 0.825 }
+
+[[vector."TV-05-36".case]]
+name = "[melee]"
+expect = { "enemy.x_dps" = 1000, "enemy.m_dps" = 1 }
 
 [vector."TV-05-37"]
 source = "05 §24"
@@ -959,7 +1281,12 @@ setup = "Molecular Prime (+1.00, multiplicative) on an Eidolon (`ability_debuff_
 pending = "T07"
 
 [[vector."TV-05-38".case]]
-expect = { "enemy.vuln@eidolon" = 1, "enemy.vuln[HP]@lancer" = 2, "enemy.strip_sum@eidolon" = 0.18, "enemy.strip_sum@lancer" = 0.78 }
+name = "[eidolon]"
+expect = { "enemy.vuln" = 1, "enemy.strip_sum" = 0.18 }
+
+[[vector."TV-05-38".case]]
+name = "[lancer]"
+expect = { "enemy.vuln.HP" = 2, "enemy.strip_sum" = 0.78 }
 
 [vector."TV-05-39"]
 source = "05 §24"
@@ -969,8 +1296,39 @@ setup = "Juggernaut melee hit, health damage after armor 1000: T-28 on **50**, o
 pending = "T07"
 
 [[vector."TV-05-39".case]]
+name = "[juggernaut_melee_t28_on]"
 tolerance = { rel = 1.0e-12 }
-expect = { "attack[normal_attack].view[health].hit.k0.total@juggernaut_melee_t28_on" = 50, "attack[normal_attack].view[health].hit.k0.total@juggernaut_melee_t28_off" = 1000, "attack[normal_attack].view[health].dot_tick[SLA]@archon_t28_on" = 400, "attack[normal_attack].view[health].dot_tick[SLA]@archon_t28_off" = 1000, "attack[normal_attack].attenuation.att@t28_on" = 10048.917301530684, "attack[normal_attack].attenuation.att@t28_off" = 12000, "attack[normal_attack].view[health].hit.k0[HEA]@hyekka" = 20 }
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 50 }
+
+[[vector."TV-05-39".case]]
+name = "[juggernaut_melee_t28_off]"
+tolerance = { rel = 1.0e-12 }
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 1000 }
+
+[[vector."TV-05-39".case]]
+name = "[archon_t28_on]"
+tolerance = { rel = 1.0e-12 }
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 400 }
+
+[[vector."TV-05-39".case]]
+name = "[archon_t28_off]"
+tolerance = { rel = 1.0e-12 }
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 1000 }
+
+[[vector."TV-05-39".case]]
+name = "[t28_on]"
+tolerance = { rel = 1.0e-12 }
+expect = { "attack[normal_attack].attenuation.att" = 10048.917301530684 }
+
+[[vector."TV-05-39".case]]
+name = "[t28_off]"
+tolerance = { rel = 1.0e-12 }
+expect = { "attack[normal_attack].attenuation.att" = 12000 }
+
+[[vector."TV-05-39".case]]
+name = "[hyekka]"
+tolerance = { rel = 1.0e-12 }
+expect = { "attack[normal_attack].view[health].hit.k0[HEA]" = 20 }
 
 [vector."TV-05-40"]
 source = "05 §24"
@@ -980,7 +1338,12 @@ setup = "Eidolon Teralyst (`shield_weapon_immune = all`): every weapon instance 
 pending = "T07"
 
 [[vector."TV-05-40".case]]
-expect = { "attack[normal_attack].view[shield].hit.k0.total@teralyst" = 0, "attack[normal_attack].view[shield].hit.k0.total@profit_taker_none" = 0 }
+name = "[teralyst]"
+expect = { "attack[normal_attack].view[shield].hit.k0.total" = 0 }
+
+[[vector."TV-05-40".case]]
+name = "[profit_taker_none]"
+expect = { "attack[normal_attack].view[shield].hit.k0.total" = 0 }
 
 [vector."TV-05-41"]
 source = "05 §24"
@@ -990,7 +1353,8 @@ setup = "Status immunity ALL: proc weights are empty, no procs, no DoT, no Viral
 pending = "T07"
 
 [[vector."TV-05-41".case]]
-expect = { "enemy.part.p@hemocyte_body" = 1, "enemy.part.h@hemocyte_body" = 2 }
+name = "[hemocyte_body]"
+expect = { "enemy.part.p" = 1, "enemy.part.h" = 2 }
 
 [vector."TV-05-42"]
 source = "05 §24"
@@ -1000,8 +1364,14 @@ setup = "Symbilyst (Sentient: φ_COL = φ_RAD = 1.5; innate_dr[HP] 0.15), A_eff 
 pending = "T07"
 
 [[vector."TV-05-42".case]]
+name = "[body]"
 tolerance = { rel = 1.0e-12 }
-expect = { "attack[normal_attack].view[health].part@body" = 0.55, "attack[normal_attack].view[health].hit.k0.total@body" = 140.25, "attack[normal_attack].view[health].hit.k0.total@shield_part" = 170 }
+expect = { "attack[normal_attack].view[health].part" = 0.55, "attack[normal_attack].view[health].hit.k0.total" = 140.25 }
+
+[[vector."TV-05-42".case]]
+name = "[shield_part]"
+tolerance = { rel = 1.0e-12 }
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 170 }
 
 [vector."TV-05-43"]
 source = "05 §24"
@@ -1011,4 +1381,20 @@ setup = "Grineer target, `health` view (no armor), W = IMP 100, HEA 100, COR 100
 pending = "T07"
 
 [[vector."TV-05-43".case]]
-expect = { "attack[normal_attack].view[health].hit.k0.total" = 600, "attack[normal_attack].view[health].hit.k0.total@heat_aura" = 322.5, "attack[normal_attack].view[health].hit.k0.total@two_heat_auras" = 503.375, "attack[normal_attack].view[health].hit.k0.total@guardian" = 60, "attack[normal_attack].view[health].hit.k0.total@guardian_boss" = 600 }
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 600 }
+
+[[vector."TV-05-43".case]]
+name = "[heat_aura]"
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 322.5 }
+
+[[vector."TV-05-43".case]]
+name = "[two_heat_auras]"
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 503.375 }
+
+[[vector."TV-05-43".case]]
+name = "[guardian]"
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 60 }
+
+[[vector."TV-05-43".case]]
+name = "[guardian_boss]"
+expect = { "attack[normal_attack].view[health].hit.k0.total" = 600 }

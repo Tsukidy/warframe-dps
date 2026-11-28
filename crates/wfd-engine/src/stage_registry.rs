@@ -3,7 +3,8 @@
 //! for every stage function of the frozen skeleton (engine.md §14: `base_vector`, `combine_elements`, `ratios`,
 //! `quantize`, `crit_multiplier`, `crit_tiers`, `crit_chance`, `doughty`, `part_factor`, `status_chance`,
 //! `proc_weights`, `multishot`, `np2_blend`, `effective_armor`, `armor_dr`, `instance_on_layer`, `route_layered`,
-//! `dot_tick`, `philox`, `rng_mech`, `draw`, `capped_poisson`, `summary`, `oracle_compare`).
+//! `dot_tick`, `philox`, `rng_mech`, `draw`, `capped_poisson`, `summary`, `oracle_compare`), plus `mc_u`, the keyed
+//! uniform of the frozen `McRng` (08 E-8.16, TV-08-02; CONTRACTS.md T09).
 //!
 //! Registration rule (contract review ENG-17, the C-21 rule): a stage that has no frozen function when T09 runs is
 //! registered by the task that writes its function, which adds the adapter and its entry here through a CONTRACTS.md
@@ -74,6 +75,7 @@ pub fn stage_registry() -> &'static [(&'static str, StageFn)] {
         ("dot_tick", a_dot_tick),
         ("philox", a_philox),
         ("rng_mech", a_rng_mech),
+        ("mc_u", a_mc_u),
         ("draw", a_draw),
         ("capped_poisson", a_capped_poisson),
         ("summary", a_summary),
@@ -579,11 +581,11 @@ fn a_crit_multiplier(v: &Value) -> R<Value> {
     Ok(json!({ "x": f64::from(m.x), "code": m.code, "q": m.q, "cdm": m.cdm }))
 }
 
-/// `crit_tiers` (02 E-2.7): `{ cc, p_vig, tier_add, cdm, h }` → `{ base, p: [3], p_k: { "<k>": P(k) }, mean,
-/// p_crit }`; with `cdm` (and the head-crit factor `h`, default 1) also the tier factors `c: { "<k>": c_k }` with
-/// `c_k = 1 + k·(h·CDM − 1)` (00 E-6) and `ec` = Σ_k P(k)·c_k (02 E-2.8 with c_0 = 1).
+/// `crit_tiers` (02 E-2.7): `{ cc, p_vig, tier_add }` → `{ base, p: [3], p_k: { "<k>": P(k) }, mean, p_crit }`. The
+/// tier factors c_k and E[c] of 02 E-2.8 are not computed here: they are T13's `crit_factor` stage (no frozen
+/// function exists for E-2.8, so T13 registers it with the function; CONTRACTS.md T09, R-T09-5).
 fn a_crit_tiers(v: &Value) -> R<Value> {
-    only(v, "crit_tiers", &["cc", "p_vig", "tier_add", "cdm", "h"])?;
+    only(v, "crit_tiers", &["cc", "p_vig", "tier_add"])?;
     let d = crate::resolve::crit_tiers(
         num(v, "cc")?,
         num_or(v, "p_vig", 0.0)?,
@@ -600,22 +602,7 @@ fn a_crit_tiers(v: &Value) -> R<Value> {
             p_crit += p;
         }
     }
-    let mut out = json!({ "base": d.base, "p": d.p, "p_k": p_k, "mean": d.mean, "p_crit": p_crit });
-    if v.get("cdm").is_some() {
-        let cdm = num(v, "cdm")?;
-        let h = num_or(v, "h", 1.0)?;
-        let mut c = Map::new();
-        let mut ec = 0.0;
-        for (j, p) in (0u32..).zip(d.p.iter()) {
-            let k = d.base + j;
-            let ck = 1.0 + f64::from(k) * (h * cdm - 1.0); // 00 E-6
-            c.insert(k.to_string(), json!(ck));
-            ec += p * ck;
-        }
-        out["c"] = Value::Object(c);
-        out["ec"] = json!(ec);
-    }
-    Ok(out)
+    Ok(json!({ "base": d.base, "p": d.p, "p_k": p_k, "mean": d.mean, "p_crit": p_crit }))
 }
 
 /// `crit_chance` (02 E-2.4): `{ cc0, cc_base_add, cc_rel, cc_abs, cc_min, m_cc }` → `{ cc }`.
@@ -1069,6 +1056,40 @@ fn a_rng_mech(v: &Value) -> R<Value> {
     Ok(json!({ "id": crate::mc::rng_mech(str_field(v, "name")?) }))
 }
 
+/// `mc_u` (08 E-8.16 draw rule): `{ seed, run, anchor: [a, i, j], name, ordinal }` → `{ u }`, the uniform of draw
+/// number `ordinal` of mechanic `rng_mech(name)` at `anchor` in run `run` of `seed`, through [`crate::mc::McRng`]
+/// (block ordinal >> 1, half ordinal & 1). Integers may be `"0x…"`.
+fn a_mc_u(v: &Value) -> R<Value> {
+    only(v, "mc_u", &["seed", "run", "anchor", "name", "ordinal"])?;
+    let field = |k: &str| as_u64(v.get(k).unwrap_or(&Value::Null), k);
+    let a = v
+        .get("anchor")
+        .and_then(Value::as_array)
+        .filter(|a| a.len() == 3)
+        .ok_or_else(|| bad("anchor: expected [a, i, j]"))?;
+    let word = |i: usize, what: &str| as_u64(&a[i], what);
+    let range = |what: &str| bad(format!("{what}: out of range"));
+    let anchor = crate::mc::events::Anchor {
+        a: u16::try_from(word(0, "anchor a")?).map_err(|_| range("anchor a"))?,
+        i: u32::try_from(word(1, "anchor i")?).map_err(|_| range("anchor i"))?,
+        j: u16::try_from(word(2, "anchor j")?).map_err(|_| range("anchor j"))?,
+    };
+    let run = u32::try_from(field("run")?).map_err(|_| range("run"))?;
+    let ordinal = field("ordinal")?;
+    let mech = crate::mc::keys::MechanicId(crate::mc::rng_mech(str_field(v, "name")?));
+    let mut table = crate::mc::OrdinalTable::new();
+    let mut rng = crate::mc::McRng::new(field("seed")?, run, &mut table);
+    rng.set_anchor(anchor)
+        .map_err(|e| StageError::Rejected(e.to_string().into_boxed_str()))?;
+    let mut u = rng.next_u(mech);
+    for _ in 0..ordinal {
+        u = rng.next_u(mech);
+    }
+    rng.check()
+        .map_err(|e| StageError::Rejected(e.to_string().into_boxed_str()))?;
+    Ok(json!({ "u": u }))
+}
+
 /// `draw` (08 E-8.17): `{ kind: "bernoulli", u, p }` → `{ out: bool }`; `{ kind: "floor_bernoulli", u, x }`,
 /// `{ kind: "categorical", u, w: [..] }`, `{ kind: "uniform_index", u, len }` → `{ out: integer }`.
 fn a_draw(v: &Value) -> R<Value> {
@@ -1176,11 +1197,13 @@ mod tests {
             "capped_poisson",
             "summary",
             "oracle_compare",
+            "mc_u",
         ];
+        // Later tasks append their entries (work-breakdown.md §2.2), so only membership is checked, not the count;
+        // `registry_names_are_unique` keeps the list free of duplicates.
         for name in frozen {
             assert!(lookup(name).is_some(), "{name} is not registered");
         }
-        assert_eq!(stage_registry().len(), frozen.len());
     }
 
     #[test]
@@ -1195,6 +1218,15 @@ mod tests {
             ("philox", json!({ "ctr": [0, 0, 0], "key": [0, 0] })),
             ("quantize", json!({ "r": { "IMP": 0.3 } })),
             ("draw", json!({ "kind": "poisson", "u": 0.5 })),
+            (
+                "mc_u",
+                json!({ "seed": 0, "run": 0, "anchor": [0, 0], "name": "crit_roll", "ordinal": 0 }),
+            ),
+            (
+                "mc_u",
+                json!({ "seed": 0, "run": 0, "anchor": [0, 0, 70000], "name": "crit_roll", "ordinal": 0 }),
+            ),
+            ("crit_tiers", json!({ "cc": 1.2, "cdm": 4.4 })),
             (
                 "combine_elements",
                 json!({ "entries": [ { "type": "HEA", "v": 0.9 } ] }),

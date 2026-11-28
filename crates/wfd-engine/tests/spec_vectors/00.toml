@@ -1,44 +1,50 @@
 # Twin of docs/mechanics/00-overview.md §3.8, the worked example (engine.md §14 calls it TV-00-01; 00 has no TV
-# ids). Probe paths follow engine.md §11.2 (T17 registers them). Values the document rounds for display carry an
-# `abs` tolerance of half their last digit; the rest are 1e-6 relative (engine.md §14 example).
-# Executed by: T07 (steps 1, 5), T08a (step 2), T13 (steps 2-4), T14 (steps 6-7), T15a (steps 5, 8-9), T15b (step 10),
-# T17 (snapshot); each case is pending on the task its step names.
+# ids). The scenario is T03's data/fixtures/scenarios/braton_prime_lancer_l100_sp.json (the §3.8 inputs over the mini
+# fixture); step 7 adds Xata's Whisper (scenarios/braton_prime_lancer_l100_sp_xata.json, T09). Probe names are those
+# of the engine.md §11.2 table where it has one (`.cd_code`, `.cd_q`, `.Y`, `.fr`, `.e_c`, `.stack_mean`, `.xh.k0`);
+# the others are T09's proposals for T17's registry. Tolerances follow the printed precision per key (twin format,
+# `tolerance.keys`): a value the document rounds for display passes within half its last printed digit; a value it
+# states exactly (full precision, an f32 value, an integer) is compared at 1e-9 relative or, in `exact`, bit for bit.
+# Executed by (engine.md §14 table and the acceptance lines of work-breakdown.md): T07 (steps 1, 5 per type), T08a
+# (step 2 firing), T13 (steps 2-4), T14 (steps 6-7), T15a (steps 5, 8-9 and step 10 state A, T15a's acceptance),
+# T15b (step 10 state B), T17 (snapshot); each case is pending on the task its step names.
 
 [vector."TV-00-01"]
 source = "00 §3.8"
 title = "Worked example: Braton Prime vs level-100 Steel Path Lancer, states A and B"
 kind = "scenario"
-scenario = "scenarios/braton_prime_lancer_l100_sp.json"
-tolerance = { rel = 1e-6 }
+scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
+tolerance = { rel = 1e-9 }
 
 [[vector."TV-00-01".case]]
 name = "step 1, enemy"
 pending = "T07"
-tolerance = { rel = 1e-9, abs = 5e-7 }
-expect = { "enemy.pool.HP" = 73621.375, "enemy.armor0" = 1355, "enemy.armor_dr" = 0.637574, "enemy.armor_factor" = 0.362426 }
+tolerance = { rel = 1e-09, exact = ["enemy.pool.HP", "enemy.armor0", "q", "armor0"], keys = { "enemy.f1.HP" = 5e-06, "enemy.f2.HP" = 5e-05, "enemy.armor_dr" = 5e-07, "enemy.armor_factor" = 5e-07 } }
+expect = { "enemy.q" = 99, "enemy.s_lvl" = 1, "enemy.f1.HP" = 256.17474, "enemy.f2.HP" = 294.4855, "enemy.pool.HP" = 73621.375, "enemy.armor0" = 1355, "enemy.armor_dr" = 0.637574, "enemy.armor_factor" = 0.362426 }
 
 [[vector."TV-00-01".case]]
 name = "step 2, weapon stats (crit, multishot, status)"
 pending = "T13"
-tolerance = { rel = 1e-9, exact = ["attack[normal_attack].crit.code", "attack[normal_attack].crit.q"] }
-expect = { "attack[normal_attack].cc" = 0.30, "attack[normal_attack].crit.code" = 256, "attack[normal_attack].crit.q" = 2.000488519668579, "attack[normal_attack].cd" = 4.401074743270875, "attack[normal_attack].ms" = 1.90, "attack[normal_attack].sc" = 0.26 }
+tolerance = { rel = 1e-09, exact = ["attack[normal_attack].cd_code", "attack[normal_attack].cd_q", "cd_code"] }
+expect = { "attack[normal_attack].cc" = 0.30, "attack[normal_attack].cd_code" = 256, "attack[normal_attack].cd_q" = 2.000488519668579, "attack[normal_attack].cd" = 4.401074743270875, "attack[normal_attack].ms" = 1.90, "attack[normal_attack].sc" = 0.26 }
 
 [[vector."TV-00-01".case]]
 name = "step 2, firing (06)"
 pending = "T08a"
-tolerance = { rel = 1e-9, abs = 5e-5 }
-expect = { "attack[normal_attack].fire_rate" = 15.328, "attack[normal_attack].t_mag" = 4.8930, "attack[normal_attack].t_rel" = 2.15, "attack[normal_attack].duty" = 0.694733 }
+tolerance = { rel = 1e-9, keys = { "attack[normal_attack].t_mag" = 5e-5, "attack[normal_attack].duty" = 5e-7 } }
+expect = { "attack[normal_attack].fr" = 15.328, "attack[normal_attack].t_mag" = 4.8930, "attack[normal_attack].t_rel" = 2.15, "attack[normal_attack].duty" = 0.694733 }
 
 [[vector."TV-00-01".case]]
 name = "step 3, composition and quantization"
 pending = "T13"
+tolerance = { rel = 1e-9, exact = ["ratio_q", "ratio_q_sum"] }
 expect = { "attack[normal_attack].ratio[IMP]" = 0.05, "attack[normal_attack].ratio[PUN]" = 0.35, "attack[normal_attack].ratio[SLA]" = 0.60, "attack[normal_attack].ratio[COR]" = 1.80, "attack[normal_attack].ratio_q[IMP]" = 0.0625, "attack[normal_attack].ratio_q[PUN]" = 0.34375, "attack[normal_attack].ratio_q[SLA]" = 0.59375, "attack[normal_attack].ratio_q[COR]" = 1.8125, "attack[normal_attack].ratio_q_sum" = 2.8125 }
 
 [[vector."TV-00-01".case]]
 name = "step 4, scalar and weapon side"
 pending = "T13"
-tolerance = { abs = 5e-7 }
-expect = { "attack[normal_attack].y" = 92.75, "attack[normal_attack].hit.w[IMP]" = 8.985156, "attack[normal_attack].hit.w[PUN]" = 49.418359, "attack[normal_attack].hit.w[SLA]" = 85.358984, "attack[normal_attack].hit.w[COR]" = 260.569531, "attack[normal_attack].hit.w_total" = 404.332031 }
+tolerance = { rel = 1e-9, keys = { "w" = 5e-7, "w_total" = 5e-7 } }
+expect = { "attack[normal_attack].Y" = 92.75, "attack[normal_attack].hit.w[IMP]" = 8.985156, "attack[normal_attack].hit.w[PUN]" = 49.418359, "attack[normal_attack].hit.w[SLA]" = 85.358984, "attack[normal_attack].hit.w[COR]" = 260.569531, "attack[normal_attack].hit.w_total" = 404.332031 }
 
 [[vector."TV-00-01".case]]
 name = "step 5, enemy side on armored health, state A (per type)"
@@ -49,13 +55,13 @@ expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 4.884688, "attack[n
 [[vector."TV-00-01".case]]
 name = "step 5, expected damage per pellet and shot, state A"
 pending = "T15a"
-tolerance = { abs = 5e-5 }
-expect = { "attack[normal_attack].view[armor].ec" = 2.0203224, "attack[normal_attack].view[armor].per_pellet" = 394.7458, "attack[normal_attack].view[armor].per_shot" = 750.0170 }
+tolerance = { rel = 1e-9, keys = { "e_c" = 5e-8, "per_pellet" = 5e-5, "per_shot" = 5e-5 } }
+expect = { "attack[normal_attack].view[armor].e_c" = 2.0203224, "attack[normal_attack].view[armor].per_pellet" = 394.7458, "attack[normal_attack].view[armor].per_shot" = 750.0170 }
 
 [[vector."TV-00-01".case]]
 name = "step 6, Slash DoT from one pellet"
 pending = "T14"
-tolerance = { abs = 5e-7 }
+tolerance = { rel = 1e-9, keys = { "dot_tick[SLA].k0" = 5e-7, "dot_tick[SLA].k1" = 5e-7 } }
 expect = { "attack[normal_attack].view[armor].dot_seed[SLA].k0" = 143.7625, "attack[normal_attack].view[armor].dot_tick[SLA].k0" = 78.533656, "attack[normal_attack].view[armor].dot_tick[SLA].k1" = 343.787408 }
 
 [[vector."TV-00-01".case]]
@@ -63,25 +69,26 @@ name = "step 7, Xata's Whisper 0.26 on the same pellet"
 scenario = "scenarios/braton_prime_lancer_l100_sp_xata.json"
 pending = "T14"
 tolerance = { abs = 5e-7 }
-expect = { "attack[normal_attack].xh[xatas_whisper].k0" = 162.945809, "attack[normal_attack].xh[xatas_whisper].k1" = 717.136683, "attack[normal_attack].view[armor].xh[xatas_whisper].k0" = 59.055875, "attack[normal_attack].view[armor].xh[xatas_whisper].k1" = 259.909320 }
+expect = { "attack[normal_attack].xh.k0" = 162.945809, "attack[normal_attack].xh.k1" = 717.136683, "attack[normal_attack].view[armor].xh.k0" = 59.055875, "attack[normal_attack].view[armor].xh.k1" = 259.909320 }
 
 [[vector."TV-00-01".case]]
 name = "step 8, proc rates"
 pending = "T15a"
-tolerance = { abs = 5e-6 }
+tolerance = { abs = 5e-7, keys = { "pellets_per_s" = { rel = 1e-9 } } }
 expect = { "attack[normal_attack].proc_weight[IMP]" = 0.022222, "attack[normal_attack].proc_weight[PUN]" = 0.122222, "attack[normal_attack].proc_weight[SLA]" = 0.211111, "attack[normal_attack].proc_weight[COR]" = 0.644444, "attack[normal_attack].pellets_per_s" = 29.1232, "attack[normal_attack].view[armor].proc_rate[IMP]" = 0.168267, "attack[normal_attack].view[armor].proc_rate[PUN]" = 0.925471, "attack[normal_attack].view[armor].proc_rate[SLA]" = 1.598540, "attack[normal_attack].view[armor].proc_rate[COR]" = 4.879754, "attack[normal_attack].view[armor].procs_per_shot[COR]" = 0.318356, "attack[normal_attack].view[armor].procs_per_shot[PUN]" = 0.060378 }
 
 [[vector."TV-00-01".case]]
-name = "step 8, live counts seen by a shot (steady mean)"
+name = "step 8, live counts seen by a shot (steady)"
 pending = "T15a"
-tolerance = { abs = 5e-3 }
-expect = { "attack[normal_attack].view[armor].live_mean[COR]@steady" = 38.84, "attack[normal_attack].view[armor].live_mean[PUN]@steady" = 9.24, "attack[normal_attack].view[armor].live_capped_mean[PUN]@steady" = 4.928 }
+note = "live_z is P(N = 0) of the E-8.3 count (TV-08-11 names it), live_p_cap the probability that the count is at its cap; the text's Poisson comparison values (9.729e-5, 0.952548, 4.928377) are not engine outputs"
+tolerance = { abs = 5e-7, keys = { "stack_mean" = 5e-3, "live_z" = 5e-9 } }
+expect = { "attack[normal_attack].view[armor].stack_mean[COR]@steady" = 38.84, "attack[normal_attack].view[armor].stack_mean[PUN]@steady" = 9.24, "attack[normal_attack].view[armor].live_z[PUN]@steady" = 8.435e-5, "attack[normal_attack].view[armor].live_p_cap[PUN]@steady" = 0.952557, "attack[normal_attack].view[armor].live_capped_mean[PUN]@steady" = 4.928436 }
 
 [[vector."TV-00-01".case]]
 name = "step 9, state B (10 COR, 5 PUN at their caps)"
 pending = "T15a"
-tolerance = { abs = 5e-5 }
-expect = { "enemy.armor_eff@stacks(COR=10,PUN=5)" = 271, "attack[normal_attack].view[armor].armor_dr@stacks(COR=10,PUN=5)" = 0.285132, "attack[normal_attack].view[armor].cc@stacks(COR=10,PUN=5)" = 0.55, "attack[normal_attack].view[armor].hit.k0[IMP]@stacks(COR=10,PUN=5)" = 9.634807, "attack[normal_attack].view[armor].hit.k0[PUN]@stacks(COR=10,PUN=5)" = 35.327626, "attack[normal_attack].view[armor].hit.k0[SLA]@stacks(COR=10,PUN=5)" = 61.020445, "attack[normal_attack].view[armor].hit.k0[COR]@stacks(COR=10,PUN=5)" = 279.409406, "attack[normal_attack].view[armor].hit.k0.total@stacks(COR=10,PUN=5)" = 385.392284, "attack[normal_attack].view[armor].ec@stacks(COR=10,PUN=5)" = 2.8705911, "attack[normal_attack].view[armor].per_pellet@stacks(COR=10,PUN=5)" = 1106.3037 }
+tolerance = { rel = 1e-9, keys = { "armor_dr" = 5e-7, "k0" = 5e-7, "hit.k0.total" = 5e-7, "e_c" = 5e-8, "per_pellet" = 5e-5 } }
+expect = { "attack[normal_attack].view[armor].armor_eff@stacks(COR=10,PUN=5)" = 271, "attack[normal_attack].view[armor].armor_dr@stacks(COR=10,PUN=5)" = 0.285132, "attack[normal_attack].view[armor].cc@stacks(COR=10,PUN=5)" = 0.55, "attack[normal_attack].view[armor].hit.k0[IMP]@stacks(COR=10,PUN=5)" = 9.634807, "attack[normal_attack].view[armor].hit.k0[PUN]@stacks(COR=10,PUN=5)" = 35.327626, "attack[normal_attack].view[armor].hit.k0[SLA]@stacks(COR=10,PUN=5)" = 61.020445, "attack[normal_attack].view[armor].hit.k0[COR]@stacks(COR=10,PUN=5)" = 279.409406, "attack[normal_attack].view[armor].hit.k0.total@stacks(COR=10,PUN=5)" = 385.392284, "attack[normal_attack].view[armor].e_c@stacks(COR=10,PUN=5)" = 2.8705911, "attack[normal_attack].view[armor].per_pellet@stacks(COR=10,PUN=5)" = 1106.3037 }
 
 [[vector."TV-00-01".case]]
 name = "step 10, EV DPS, state A"
@@ -92,5 +99,6 @@ expect = { "attack[normal_attack].view[armor].dps_burst" = 11496.26, "attack[nor
 [[vector."TV-00-01".case]]
 name = "step 10, EV DPS, state B (Slash DoT by Little's law)"
 pending = "T15b"
+note = "the crude steady-state TTK 3.08 s of the text is HP / sustained (73,621.375 / 23,879.07), a hand check that no engine output computes (the text: the EV window TTK of 08 is longer), so it is not an expectation"
 tolerance = { abs = 5e-3 }
 expect = { "attack[normal_attack].view[armor].dps_direct_burst@stacks(COR=10,PUN=5)" = 32219.10, "attack[normal_attack].view[armor].dps_dot[SLA]@stacks(COR=10,PUN=5)" = 2152.50, "attack[normal_attack].view[armor].dps_burst@stacks(COR=10,PUN=5)" = 34371.60, "attack[normal_attack].view[armor].dps_sustained@stacks(COR=10,PUN=5)" = 23879.07 }

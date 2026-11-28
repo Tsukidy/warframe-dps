@@ -9,12 +9,14 @@
 //! title = "…"                      # the vector's heading (optional)
 //! kind = "stage"                   # "stage" | "scenario" | "external" (required)
 //! stage = "crit_multiplier"        # stage kind: the registry name (src/stage_registry.rs)
-//! scenario = "scenarios/x.json"    # scenario kind: a CalcInput over data/fixtures/mini, relative to this directory
+//! scenario = "data/fixtures/scenarios/x.json"   # scenario kind: a CalcInput over data/fixtures/mini ([`scenario_path`]:
+//!                                  # `data/…` from the workspace root, anything else from this directory)
 //! setup = "…"                      # the inputs in words, where no machine form exists yet
 //! pending = "T13"                  # the task that makes the vector pass (engine.md §14 table)
 //! executor = "T04: …"              # external kind: the task and test that run it
 //! profile = "compat"               # "game" (default) | "compat" (every CompatFlags bit)
-//! tolerance = { rel = 1e-9, abs = 0.0, exact = ["code", "q"] }
+//! tolerance = { rel = 1e-9, abs = 0.0, exact = ["code", "q"], keys = { per_pellet = 5e-5 }, mc = "e824" }
+//! note = "…"                       # why a stated value is not an expectation, or what a boolean key means
 //! input = { … }                    # stage input of the implicit first case
 //! expect = { … }                   # expected outputs of the implicit first case
 //!
@@ -25,9 +27,16 @@
 //! ```
 //!
 //! Tolerances (`rel` default 1e-9, `abs` default 0): a number passes when |actual − expected| ≤ max(abs,
-//! rel·|expected|); keys named in `exact` (f32 values such as Q, 02 §9) and integers compare exactly. Scenario
-//! expectations are probe paths (engine.md §11.2) with numbers. Each expected number and string must occur in the
-//! Markdown text of its vector (the transcription check of `spec_conformance.rs`).
+//! rel·|expected|); `keys` gives a key its own `abs` (a number) or `{ rel, abs }` (values printed to another
+//! precision); keys named in `exact` compare bit for bit (integers and binary32 values the document states exactly:
+//! Q and codes of 02 §9, the binary32 scaling results of 05 §24); an integral literal outside `exact` is compared by
+//! tolerance like any other number. `mc` compares a Monte Carlo mean probe (`….mc.mean`) with the stated value at the
+//! standard error of the engine's own run: `"ci99"` (2.5758·SE, 08 §17 "MC within CI") or `"e824"` (08 E-8.24, plus
+//! 0.02·|x̄|). A key names a path when it is the path, a prefix or suffix of it at a segment boundary, its last
+//! segment, or that segment without its index. Scenario expectations are probe paths of the frozen grammar of
+//! `src/probe.rs` ([`probe_syntax`]; the selectors `@t(…)` and `@shot(…)` are requested from T17) with numbers. Each
+//! expected number, string and boolean must occur in the Markdown text of its vector (the transcription check of
+//! `spec_conformance.rs`).
 
 #![allow(dead_code)]
 
@@ -84,6 +93,17 @@ pub fn root() -> PathBuf {
 /// The directory of the twin files.
 pub fn twin_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/spec_vectors")
+}
+
+/// The file a `scenario` value names: a path starting with `data/` is relative to the workspace root (the T03 scenarios
+/// of `data/fixtures/scenarios/`), any other path relative to the twin directory (T09's own variants in
+/// `tests/spec_vectors/scenarios/`).
+pub fn scenario_path(s: &str) -> PathBuf {
+    if s.starts_with("data/") {
+        root().join(s)
+    } else {
+        twin_dir().join(s)
+    }
 }
 
 /// The twin file of document `nn`.
@@ -149,6 +169,8 @@ pub struct Case {
     pub input: Value,
     /// Expected outputs.
     pub expect: Value,
+    /// The case's note, else the vector's.
+    pub note: Option<String>,
 }
 
 impl Case {
@@ -270,6 +292,7 @@ pub fn cases(v: &Vector) -> Vec<Case> {
                 .cloned()
                 .unwrap_or(Value::Null),
             expect: c.get("expect").cloned().unwrap_or(Value::Null),
+            note: pick("note"),
         }
     };
     let mut out = Vec::new();
@@ -468,16 +491,187 @@ pub fn doc_vectors(nn: u8) -> DocVectors {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Probe paths
+
+/// The state selectors T09 asks T17 to add to the probe grammar (CONTRACTS.md R-T09-4): an instant on the scenario's
+/// timeline, `@t(<seconds>)`, and the n-th shot or strike of the schedule, `@shot(<n>)`, on attack and view probes
+/// (03 timelines, 04 condition walks, 07 combo counters).
+pub const REQUESTED_SELECTORS: [&str; 2] = ["@t(", "@shot("];
+
+fn is_ident(s: &str) -> bool {
+    let mut c = s.chars();
+    c.next()
+        .is_some_and(|f| f.is_ascii_alphabetic() || f == '_')
+        && c.all(|x| x.is_ascii_alphanumeric() || x == '_')
+}
+
+fn is_status(s: &str) -> bool {
+    s.parse::<wfd_model::StatusType>().is_ok()
+}
+
+fn is_damage_or_status(s: &str) -> bool {
+    s.parse::<wfd_model::DamageType>().is_ok() || is_status(s)
+}
+
+fn is_view(s: &str) -> bool {
+    wfd_model::View::ALL.iter().any(|v| {
+        serde_json::to_value(v)
+            .ok()
+            .and_then(|j| j.as_str().map(str::to_owned))
+            .as_deref()
+            == Some(s)
+    })
+}
+
+/// Checks `text` against the probe grammar of `src/probe.rs` (engine.md §11.2), which is frozen:
+///
+/// ```text
+/// probe   := "enemy." name | "attack[" slug "]." name | "attack[" slug "].view[" view "]." name | "group[" n "]." name
+/// name    := segment ( "." segment )*          segment := ident ( "[" index "]" )?
+/// index   := DamageType | StatusType | integer
+/// state   := "@fresh" | "@steady" | "@stacks(" STATUS "=" n ( "," STATUS "=" n )* ")"   (view probes only)
+/// ```
+///
+/// plus the [`REQUESTED_SELECTORS`] on attack and view probes. `Ok(true)` when the path uses a requested selector.
+pub fn probe_syntax(text: &str) -> Result<bool, String> {
+    let (body, state) = match text.find('@') {
+        Some(i) => (&text[..i], Some(&text[i..])),
+        None => (text, None),
+    };
+    let (scope, name) = if let Some(rest) = body.strip_prefix("enemy.") {
+        ("enemy", rest)
+    } else if let Some(rest) = body.strip_prefix("group[") {
+        let (n, rest) = rest.split_once("].").ok_or("group[n]. expected")?;
+        n.parse::<u8>().map_err(|_| format!("group index {n:?}"))?;
+        ("group", rest)
+    } else if let Some(rest) = body.strip_prefix("attack[") {
+        let (slug, rest) = rest.split_once("].").ok_or("attack[slug]. expected")?;
+        if slug.is_empty()
+            || !slug
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+        {
+            return Err(format!("attack slug {slug:?}"));
+        }
+        match rest.strip_prefix("view[") {
+            Some(v) => {
+                let (view, rest) = v.split_once("].").ok_or("view[v]. expected")?;
+                if !is_view(view) {
+                    return Err(format!("view {view:?}"));
+                }
+                ("view", rest)
+            }
+            None => ("attack", rest),
+        }
+    } else {
+        return Err("a probe starts with enemy., attack[…]. or group[…].".to_owned());
+    };
+    if name.is_empty() {
+        return Err("empty name".to_owned());
+    }
+    for seg in name.split('.') {
+        let (ident, index) = match seg.find('[') {
+            Some(i) => {
+                let idx = seg[i + 1..]
+                    .strip_suffix(']')
+                    .ok_or_else(|| format!("segment {seg:?}"))?;
+                (&seg[..i], Some(idx))
+            }
+            None => (seg, None),
+        };
+        if !is_ident(ident) {
+            return Err(format!("segment {seg:?}"));
+        }
+        if let Some(idx) = index
+            && !is_damage_or_status(idx)
+            && idx.parse::<u32>().is_err()
+        {
+            return Err(format!(
+                "index {idx:?} of {seg:?} is not a DamageType, StatusType or integer"
+            ));
+        }
+    }
+    let Some(state) = state else {
+        return Ok(false);
+    };
+    if let Some(arg) = state.strip_prefix("@t(").and_then(|r| r.strip_suffix(')')) {
+        return match (scope, arg.parse::<f64>()) {
+            ("attack" | "view", Ok(t)) if t >= 0.0 => Ok(true),
+            _ => Err(format!("selector {state:?} on a {scope} probe")),
+        };
+    }
+    if let Some(arg) = state
+        .strip_prefix("@shot(")
+        .and_then(|r| r.strip_suffix(')'))
+    {
+        return match (scope, arg.parse::<u32>()) {
+            ("attack" | "view", Ok(_)) => Ok(true),
+            _ => Err(format!("selector {state:?} on a {scope} probe")),
+        };
+    }
+    if scope != "view" {
+        return Err(format!(
+            "state selector {state:?} on a {scope} probe (view probes only)"
+        ));
+    }
+    match state {
+        "@fresh" | "@steady" => Ok(false),
+        _ => {
+            let list = state
+                .strip_prefix("@stacks(")
+                .and_then(|r| r.strip_suffix(')'))
+                .ok_or_else(|| format!("state selector {state:?}"))?;
+            for kv in list.split(',') {
+                let (st, n) = kv
+                    .split_once('=')
+                    .ok_or_else(|| format!("stacks entry {kv:?}"))?;
+                if !is_status(st) || n.parse::<u8>().is_err() {
+                    return Err(format!("stacks entry {kv:?}"));
+                }
+            }
+            Ok(false)
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Booleans in Markdown
+
+/// Words of the vector text that state a boolean outcome; a boolean expectation passes the transcription check when the
+/// text has a word of its polarity or the case's note names the key.
+pub const TRUE_WORDS: &[&str] = &[
+    "true", "legal", "pass", "passes", "passed", "broken", "breaks", "starts", "started",
+    "exceeded", "exceeds",
+];
+
+/// See [`TRUE_WORDS`].
+pub const FALSE_WORDS: &[&str] = &[
+    "false", "illegal", "fail", "fails", "rejected", "not", "no", "never",
+];
+
+/// `text` has one of `words` as a whole word (ASCII letters on neither side).
+pub fn has_word(text: &str, words: &[&str]) -> bool {
+    let lower = text.to_lowercase();
+    words.iter().any(|w| {
+        lower.match_indices(w).any(|(i, _)| {
+            let before = lower[..i].chars().next_back();
+            let after = lower[i + w.len()..].chars().next();
+            !before.is_some_and(|c| c.is_ascii_alphabetic())
+                && !after.is_some_and(|c| c.is_ascii_alphabetic())
+        })
+    })
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Numbers in Markdown
 
 /// Every number the text states, in every reading the transcription check accepts: the literal (a leading `-`/`−`
 /// is a sign unless it follows a letter or digit), thousands separators removed (`11,496.26`) and each group alone,
-/// `x %` as x/100, `a/b` of two integers as the quotient, every integer k as k/32 (k/16) when the text uses the
-/// `(/32)` (`(/16)`) column notation, hexadecimal `0x…` as its value, `∞` as ±infinity.
+/// `x %` as x/100, `a/b` of two integers as the quotient, k/32 (k/16) for the integers of a clause that ends in the
+/// `(/32)` (`(/16)`) column notation ([`grid_readings`]), hexadecimal `0x…` as its value, `∞` as ±infinity.
 pub fn numbers_in(text: &str) -> Vec<f64> {
     let s: Vec<char> = text.chars().collect();
     let mut out = Vec::new();
-    let mut ints: Vec<f64> = Vec::new();
     if text.contains('∞') {
         out.push(f64::INFINITY);
         out.push(f64::NEG_INFINITY);
@@ -573,9 +767,6 @@ pub fn numbers_in(text: &str) -> Vec<f64> {
         if let Ok(v) = text_num.parse::<f64>() {
             let v = sign * v;
             out.push(v);
-            if frac.is_empty() && exp.is_empty() {
-                ints.push(v);
-            }
             // percent
             let mut k = j;
             while k < s.len() && s[k] == ' ' {
@@ -609,11 +800,44 @@ pub fn numbers_in(text: &str) -> Vec<f64> {
         }
         i = j;
     }
+    out.extend(grid_readings(text));
+    out
+}
+
+/// The `(/32)` (`(/16)`) column notation of 01 §8: `q 6, 6, 29 (/32)` states 6/32, 6/32 and 29/32. Only the integers of
+/// the clause that ends at the marker are read this way (back to the nearest `;`, `:`, `|`, `(` or line break), so an
+/// integer elsewhere in the vector's text never gains a /32 reading.
+pub fn grid_readings(text: &str) -> Vec<f64> {
+    let mut out = Vec::new();
     for (marker, den) in [("(/32)", 32.0), ("(/16)", 16.0)] {
-        if text.contains(marker) {
-            for k in &ints {
-                out.push(k / den);
+        let mut from = 0;
+        while let Some(p) = text[from..].find(marker) {
+            let end = from + p;
+            let start = text[..end]
+                .rfind([';', ':', '|', '(', '\n'])
+                .map_or(0, |i| i + 1);
+            let clause = &text[start..end];
+            let b = clause.as_bytes();
+            let mut i = 0;
+            while i < b.len() {
+                if b[i].is_ascii_digit()
+                    && (i == 0 || !(b[i - 1].is_ascii_digit() || b[i - 1] == b'.'))
+                {
+                    let mut j = i;
+                    while j < b.len() && b[j].is_ascii_digit() {
+                        j += 1;
+                    }
+                    let fractional = j + 1 < b.len() && b[j] == b'.' && b[j + 1].is_ascii_digit();
+                    let neg = i > 0 && (b[i - 1] == b'-' || clause[..i].ends_with('−'));
+                    if !fractional && let Ok(k) = clause[i..j].parse::<f64>() {
+                        out.push(if neg { -k } else { k } / den);
+                    }
+                    i = j;
+                } else {
+                    i += 1;
+                }
             }
+            from = end + marker.len();
         }
     }
     out

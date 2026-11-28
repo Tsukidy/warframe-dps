@@ -9,7 +9,7 @@ title = "Drain and polarity (E-9.12, E-9.14, E-9.15)."
 kind = "external"
 setup = "| Input | Expected | |---|---| | Serration base 4, r = 10: ξ | 14; matching slot 7; unpolarized 14; mismatch 18 (alternative rule also 18) | | Point Strike base 4, r = 5, Madurai mod in a Naramon slot | ξ = 9; mismatch 11 (alternative 12) | | d = 1, 5, 13, 17 mismatch | 1, 6, 16, 21 (alternative 2, 7, 17, 22) | | d = 0 any slot | 0 | | Sacrificial Steel (UMB) d = 16 in an ANY slot | mismatch 20 | | Serration d = 14 in an ANY slot | 7 | | Blind Justice base −2, r = 3 (b = 5): matching, unpolarized, mismatch | 10, 5, 4 (alternative 4) | | stance r = 0 (b = 2) mismatch | 1 (alternative 2) | | Steel Charge base −4, r = 5 (b = 9) | matching 18, mismatch 7 |"
 executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
-note = "through slot_cost/slot_charge (T04 acceptance)"
+note = "through slot_cost/slot_charge (T04 acceptance). The \"alternative\" values of the table (18, 12; 2, 7, 17, 22; 4; 2) are what the rejected rules of E-9.15 give (09 §6.2: `alternative (not used): ceil(1.25·d)` and `floor(0.75·b + 0.5)`); the implementation must not produce them, so they are not expectations"
 
 [[vector."TV-09-01".case]]
 name = "Serration base 4, r = 10"

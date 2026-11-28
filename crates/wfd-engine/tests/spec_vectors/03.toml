@@ -40,7 +40,7 @@ expect = { q = 2.000488519668579, cdm = 4.401074743270875 }
 [[vector."TV-03-01".case]]
 name = "the Slash proc of 00 §3.8 step 6"
 kind = "scenario"
-scenario = "scenarios/braton_prime_lancer_l100_sp.json"
+scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[health].dot_seed[SLA].k0" = 143.7625, "attack[normal_attack].view[health].dot_tick[SLA].k0" = 78.533656, "attack[normal_attack].view[health].dot_tick[SLA].k1" = 343.787408, "attack[normal_attack].view[health].dot_ticks[SLA]" = 6 }
 
@@ -144,15 +144,26 @@ kind = "scenario"
 pending = "T14"
 
 [[vector."TV-03-06".case]]
-name = "a = 0 (compatibility profile, D-025)"
+name = "a = 0 (compatibility profile, D-025) [panthera_first]"
 setup = "Panthera Y 100, F 0.55, E^dot 0.9; Silva & Aegis Prime Y 318, F 0, E^dot 0; A_sd 0, k 0, both procs live; a = 0 (compat)"
 profile = "compat"
-expect = { "attack[normal_attack].view[health].heat_rate@panthera_first" = 696.4925, "attack[normal_attack].view[health].heat_rate@silva_first" = 236.5 }
+expect = { "attack[normal_attack].view[health].heat_rate" = 696.4925 }
 
 [[vector."TV-03-06".case]]
-name = "a = 1"
+name = "a = 0 (compatibility profile, D-025) [silva_first]"
+setup = "Panthera Y 100, F 0.55, E^dot 0.9; Silva & Aegis Prime Y 318, F 0, E^dot 0; A_sd 0, k 0, both procs live; a = 0 (compat)"
+profile = "compat"
+expect = { "attack[normal_attack].view[health].heat_rate" = 236.5 }
+
+[[vector."TV-03-06".case]]
+name = "a = 1 [panthera_first]"
 setup = "as above, a = 1"
-expect = { "attack[normal_attack].view[health].heat_rate@panthera_first" = 697.965, "attack[normal_attack].view[health].heat_rate@silva_first" = 237.0 }
+expect = { "attack[normal_attack].view[health].heat_rate" = 697.965 }
+
+[[vector."TV-03-06".case]]
+name = "a = 1 [silva_first]"
+setup = "as above, a = 1"
+expect = { "attack[normal_attack].view[health].heat_rate" = 237.0 }
 
 [vector."TV-03-07"]
 source = "03 §19"
@@ -244,7 +255,7 @@ expect = { factor = 0.715395 }
 name = "ramp over time, SD = 0"
 setup = "initial armor 500, SD = 0, one Heat episode from t = 0 to t_exp = 6"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].view[armor].armor@t0.5" = 420.448208, "attack[normal_attack].view[armor].armor@t1" = 353.553391, "attack[normal_attack].view[armor].armor@t1.5" = 297.301779, "attack[normal_attack].view[armor].armor@t2" = 250.0, "attack[normal_attack].view[armor].armor@t7.5" = 297.301779, "attack[normal_attack].view[armor].armor@t9" = 353.553391, "attack[normal_attack].view[armor].armor@t10.5" = 420.448208, "attack[normal_attack].view[armor].armor@t12" = 500 }
+expect = { "attack[normal_attack].view[armor].armor@t(0.5)" = 420.448208, "attack[normal_attack].view[armor].armor@t(1)" = 353.553391, "attack[normal_attack].view[armor].armor@t(1.5)" = 297.301779, "attack[normal_attack].view[armor].armor@t(2)" = 250.0, "attack[normal_attack].view[armor].armor@t(7.5)" = 297.301779, "attack[normal_attack].view[armor].armor@t(9)" = 353.553391, "attack[normal_attack].view[armor].armor@t(10.5)" = 420.448208, "attack[normal_attack].view[armor].armor@t(12)" = 500 }
 
 [vector."TV-03-08"]
 source = "03 §19"
@@ -264,7 +275,7 @@ expect = { cdm = 3.8641026 }
 [[vector."TV-03-08".case]]
 name = "Kunai orange crit"
 kind = "stage"
-stage = "crit_tiers"
+stage = "crit_factor"
 pending = "T13"
 tolerance = { abs = 5.0e-08 }
 input = { cc = 2.0, cdm = 3.864102613925934 }
@@ -285,8 +296,17 @@ kind = "stage"
 stage = "crit_tiers"
 pending = "T13"
 tolerance = { abs = 5.0e-08 }
+input = { cc = 1.125 }
+expect = { p_k = { 1 = 0.875, 2 = 0.125 } }
+
+[[vector."TV-03-08".case]]
+name = "Paris Prime CC 1.125, tier factors (E-2.8)"
+kind = "stage"
+stage = "crit_factor"
+pending = "T13"
+tolerance = { abs = 5.0e-08 }
 input = { cc = 1.125, cdm = 2.500488519668579 }
-expect = { p_k = { 1 = 0.875, 2 = 0.125 }, c = { 1 = 2.5004885, 2 = 4.000977 }, ec = 2.6880496 }
+expect = { c = { 1 = 2.5004885, 2 = 4.000977 }, ec = 2.6880496 }
 
 [[vector."TV-03-08".case]]
 name = "Paris Prime, Frozen"
@@ -408,6 +428,7 @@ expect = { "attack[normal_attack].view[health].mag_break.tick" = 180.5, "attack[
 
 [[vector."TV-03-11".case]]
 name = "SD = 1.0"
+tolerance = { exact = ["ticks"] }
 setup = "as above with SD = 1.0"
 expect = { "attack[normal_attack].view[health].mag_break.ticks" = 12, "attack[normal_attack].view[health].mag_break.total" = 2166 }
 
@@ -429,17 +450,17 @@ setup = "Y = 100, F = 0.55, A_sd = 0, k = 0, Part_dot = 1"
 expect = { "attack[normal_attack].view[health].blast.h" = 240.25, "attack[normal_attack].view[health].blast.hit" = 72.075 }
 
 [[vector."TV-03-12".case]]
-name = "ten stacks within one fuse (Decision)"
-expect = { "attack[normal_attack].view[health].blast.host_total@ten_stacks" = 720.75 }
+name = "ten stacks within one fuse (Decision) [ten_stacks]"
+expect = { "attack[normal_attack].view[health].blast.host_total" = 720.75 }
 
 [[vector."TV-03-12".case]]
-name = "ten stacks, Calculation-page reading (D-306)"
+name = "ten stacks, Calculation-page reading (D-306) [ten_stacks]"
 profile = "compat"
-expect = { "attack[normal_attack].view[health].blast.host_total@ten_stacks" = 0 }
+expect = { "attack[normal_attack].view[health].blast.host_total" = 0 }
 
 [[vector."TV-03-12".case]]
-name = "status-capped enemy or boss"
-expect = { "attack[normal_attack].view[health].blast.host_total@capped" = 288.3 }
+name = "status-capped enemy or boss [capped]"
+expect = { "attack[normal_attack].view[health].blast.host_total" = 288.3 }
 
 [[vector."TV-03-12".case]]
 name = "k = 1, CDM = Q(2.0)"
@@ -454,36 +475,43 @@ pending = "T14"
 
 [[vector."TV-03-13".case]]
 name = "SD = -0.5"
+tolerance = { exact = ["ticks"] }
 setup = "status duration SD = -0.5 on every proc"
 expect = { "attack[normal_attack].view[health].status.ticks[SLA]" = 3, "attack[normal_attack].view[health].status.duration[COR]" = 4.0, "attack[normal_attack].view[health].status.duration[BLA]" = 0.75, "attack[normal_attack].view[health].status.heat_up" = 0.25, "attack[normal_attack].view[health].status.heat_down" = 0.75, "attack[normal_attack].view[health].status.frozen" = 1.5, "attack[normal_attack].view[health].status.duration[VIR]" = 3.0, "attack[normal_attack].view[health].status.duration[PUN]" = 5.0 }
 
 [[vector."TV-03-13".case]]
 name = "SD = 0"
+tolerance = { exact = ["ticks"] }
 setup = "status duration SD = 0 on every proc"
 expect = { "attack[normal_attack].view[health].status.ticks[SLA]" = 6, "attack[normal_attack].view[health].status.duration[COR]" = 8.0, "attack[normal_attack].view[health].status.duration[BLA]" = 1.5, "attack[normal_attack].view[health].status.heat_up" = 0.5, "attack[normal_attack].view[health].status.heat_down" = 1.5, "attack[normal_attack].view[health].status.frozen" = 3.0, "attack[normal_attack].view[health].status.duration[VIR]" = 6.0, "attack[normal_attack].view[health].status.duration[PUN]" = 10.0 }
 
 [[vector."TV-03-13".case]]
 name = "SD = 0.55"
+tolerance = { exact = ["ticks"] }
 setup = "status duration SD = 0.55 on every proc"
 expect = { "attack[normal_attack].view[health].status.ticks[SLA]" = 9, "attack[normal_attack].view[health].status.duration[COR]" = 12.4, "attack[normal_attack].view[health].status.duration[BLA]" = 2.325, "attack[normal_attack].view[health].status.heat_up" = 0.775, "attack[normal_attack].view[health].status.heat_down" = 2.325, "attack[normal_attack].view[health].status.frozen" = 4.65, "attack[normal_attack].view[health].status.duration[VIR]" = 9.3, "attack[normal_attack].view[health].status.duration[PUN]" = 15.5 }
 
 [[vector."TV-03-13".case]]
 name = "SD = 1.0"
+tolerance = { exact = ["ticks"] }
 setup = "status duration SD = 1.0 on every proc"
 expect = { "attack[normal_attack].view[health].status.ticks[SLA]" = 12, "attack[normal_attack].view[health].status.duration[COR]" = 16.0, "attack[normal_attack].view[health].status.duration[BLA]" = 3.0, "attack[normal_attack].view[health].status.heat_up" = 1.0, "attack[normal_attack].view[health].status.heat_down" = 3.0, "attack[normal_attack].view[health].status.frozen" = 6.0, "attack[normal_attack].view[health].status.duration[VIR]" = 12.0, "attack[normal_attack].view[health].status.duration[PUN]" = 20.0 }
 
 [[vector."TV-03-13".case]]
 name = "SD = 1.1"
+tolerance = { exact = ["ticks"] }
 setup = "status duration SD = 1.1 on every proc"
 expect = { "attack[normal_attack].view[health].status.ticks[SLA]" = 12, "attack[normal_attack].view[health].status.duration[COR]" = 16.8, "attack[normal_attack].view[health].status.duration[BLA]" = 3.15, "attack[normal_attack].view[health].status.heat_up" = 1.05, "attack[normal_attack].view[health].status.heat_down" = 3.15, "attack[normal_attack].view[health].status.frozen" = 6.3, "attack[normal_attack].view[health].status.duration[VIR]" = 12.6, "attack[normal_attack].view[health].status.duration[PUN]" = 21.0 }
 
 [[vector."TV-03-13".case]]
 name = "SD = -0.9"
+tolerance = { exact = ["ticks"] }
 setup = "status duration SD = -0.9 on every proc"
 expect = { "attack[normal_attack].view[health].status.ticks[SLA]" = 0, "attack[normal_attack].view[health].status.duration[COR]" = 0.8, "attack[normal_attack].view[health].status.duration[BLA]" = 0.15, "attack[normal_attack].view[health].status.heat_up" = 0.05, "attack[normal_attack].view[health].status.heat_down" = 0.15, "attack[normal_attack].view[health].status.frozen" = 0.3, "attack[normal_attack].view[health].status.duration[VIR]" = 0.6, "attack[normal_attack].view[health].status.duration[PUN]" = 1.0 }
 
 [[vector."TV-03-13".case]]
 name = "SD +0.60, +0.95, −0.55 summed left to right (ε)"
+tolerance = { exact = ["ticks"] }
 setup = "three SD sources +0.60, +0.95, −0.55 summed left to right"
 expect = { "attack[normal_attack].view[health].status.ticks[SLA]" = 12, "attack[normal_attack].view[health].status.duration[COR]" = 16.0 }
 
@@ -495,7 +523,17 @@ pending = "T14"
 
 [[vector."TV-03-14".case]]
 setup = "shots A (t 0), B (t 2.0), C (t 8.0) as in the vector; neutral faction, health view, SD 0"
-expect = { "attack[normal_attack].view[health].timeline.tick[SLA]@t2" = 35, "attack[normal_attack].view[health].timeline.total[SLA]" = 350, "attack[normal_attack].view[health].timeline.direct@shot_b" = 100, "attack[normal_attack].view[health].timeline.total[ELE]" = 600, "attack[normal_attack].view[health].timeline.direct@shot_c" = 100, "attack[normal_attack].view[health].timeline.total" = 1250 }
+expect = { "attack[normal_attack].view[health].timeline.tick[SLA]@t(2)" = 35, "attack[normal_attack].view[health].timeline.total[SLA]" = 350, "attack[normal_attack].view[health].timeline.total[ELE]" = 600, "attack[normal_attack].view[health].timeline.total" = 1250 }
+
+[[vector."TV-03-14".case]]
+name = "[shot_b]"
+setup = "shots A (t 0), B (t 2.0), C (t 8.0) as in the vector; neutral faction, health view, SD 0"
+expect = { "attack[normal_attack].view[health].timeline.direct" = 100 }
+
+[[vector."TV-03-14".case]]
+name = "[shot_c]"
+setup = "shots A (t 0), B (t 2.0), C (t 8.0) as in the vector; neutral faction, health view, SD 0"
+expect = { "attack[normal_attack].view[health].timeline.direct" = 100 }
 
 [vector."TV-03-15"]
 source = "03 §19"
@@ -505,7 +543,12 @@ pending = "T14"
 
 [[vector."TV-03-15".case]]
 setup = "cap_SLA = 4; Slash procs at t = 0.0 .. 0.4, weapon-side tick 10 each, SD = 0"
-expect = { "attack[normal_attack].view[health].timeline.total[SLA]" = 240, "attack[normal_attack].view[health].timeline.total[SLA]@uncapped" = 300 }
+expect = { "attack[normal_attack].view[health].timeline.total[SLA]" = 240 }
+
+[[vector."TV-03-15".case]]
+name = "[uncapped]"
+setup = "cap_SLA = 4; Slash procs at t = 0.0 .. 0.4, weapon-side tick 10 each, SD = 0"
+expect = { "attack[normal_attack].view[health].timeline.total[SLA]" = 300 }
 
 [vector."TV-03-16"]
 source = "03 §19"
@@ -515,7 +558,7 @@ pending = "T14"
 
 [[vector."TV-03-16".case]]
 setup = "normal enemy, no overguard, SD = 0; Cold procs at t = 0.0, 0.1, ..., 0.9; probes at the times of the vector"
-expect = { "attack[normal_attack].view[health].cold_cd@t0.85" = 0.5, "attack[normal_attack].view[health].cold_cd@t2" = 1.0, "attack[normal_attack].view[health].cold_cd@t5" = 0.2 }
+expect = { "attack[normal_attack].view[health].cold_cd@t(0.85)" = 0.5, "attack[normal_attack].view[health].cold_cd@t(2)" = 1.0, "attack[normal_attack].view[health].cold_cd@t(5)" = 0.2 }
 
 [vector."TV-03-17"]
 source = "03 §19"
@@ -525,13 +568,13 @@ pending = "T14"
 
 [[vector."TV-03-17".case]]
 setup = "SD 0, a 1; Heat procs at t 0 (S 100, X 0.5) and t 2.5 (S 200, X 0.5)"
-expect = { "attack[normal_attack].view[health].heat_pulse@t1" = 50.5, "attack[normal_attack].view[health].heat_pulse@t3" = 150.5, "attack[normal_attack].view[health].timeline.total[HEA]" = 1004 }
+expect = { "attack[normal_attack].view[health].heat_pulse@t(1)" = 50.5, "attack[normal_attack].view[health].heat_pulse@t(3)" = 150.5, "attack[normal_attack].view[health].timeline.total[HEA]" = 1004 }
 
 [[vector."TV-03-17".case]]
 name = "strip ramp-down on 1000 armor"
 setup = "as above on 1000 initial armor"
 tolerance = { abs = 5.0e-05 }
-expect = { "attack[normal_attack].view[armor].armor@t10" = 594.6036, "attack[normal_attack].view[armor].armor@t11.5" = 707.1068, "attack[normal_attack].view[armor].armor@t13" = 840.8964, "attack[normal_attack].view[armor].armor@t14.5" = 1000 }
+expect = { "attack[normal_attack].view[armor].armor@t(10)" = 594.6036, "attack[normal_attack].view[armor].armor@t(11.5)" = 707.1068, "attack[normal_attack].view[armor].armor@t(13)" = 840.8964, "attack[normal_attack].view[armor].armor@t(14.5)" = 1000 }
 
 [[vector."TV-03-17".case]]
 name = "inspiration (D-027, own timers, a = 0)"
@@ -546,16 +589,18 @@ pending = "T14"
 
 [[vector."TV-03-18".case]]
 name = "(a) Slash at t 0, SD 0"
+tolerance = { exact = ["ticks"] }
 setup = "weapon-side tick 10, neutral target, health view"
 expect = { "attack[normal_attack].view[health].timeline.ticks[SLA]" = 6, "attack[normal_attack].view[health].timeline.total[SLA]" = 60 }
 
 [[vector."TV-03-18".case]]
 name = "(b) Toxin at t 0.3, SD 1.0"
+tolerance = { exact = ["ticks"] }
 expect = { "attack[normal_attack].view[health].timeline.ticks[TOX]" = 12, "attack[normal_attack].view[health].timeline.total[TOX]" = 120 }
 
 [[vector."TV-03-18".case]]
 name = "(c) Viral expiry on the µs grid at a 10/s schedule"
-expect = { "attack[normal_attack].view[health].timeline.stacks[VIR]@shot61" = 0, "attack[normal_attack].view[health].timeline.direct@shot61" = 100 }
+expect = { "attack[normal_attack].view[health].timeline.stacks[VIR]@shot(61)" = 0, "attack[normal_attack].view[health].timeline.direct@shot(61)" = 100 }
 
 [vector."TV-03-19"]
 source = "03 §19"
@@ -566,7 +611,7 @@ pending = "T14"
 [[vector."TV-03-19".case]]
 setup = "A0 = 1000, no other strip, SD = 0; Heat procs at t = 0 and t = 9.5"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].view[armor].armor@t6" = 500.0, "attack[normal_attack].view[armor].armor@t7.5" = 594.603558, "attack[normal_attack].view[armor].armor@t9" = 707.106781, "attack[normal_attack].view[armor].armor@t9.5" = 707.106781, "attack[normal_attack].view[armor].armor@t10" = 594.603558, "attack[normal_attack].view[armor].armor@t10.5" = 500.0 }
+expect = { "attack[normal_attack].view[armor].armor@t(6)" = 500.0, "attack[normal_attack].view[armor].armor@t(7.5)" = 594.603558, "attack[normal_attack].view[armor].armor@t(9)" = 707.106781, "attack[normal_attack].view[armor].armor@t(9.5)" = 707.106781, "attack[normal_attack].view[armor].armor@t(10)" = 594.603558, "attack[normal_attack].view[armor].armor@t(10.5)" = 500.0 }
 
 [[vector."TV-03-19".case]]
 name = "strip at k_h = 4"
@@ -602,7 +647,7 @@ pending = "T14"
 
 [[vector."TV-03-20".case]]
 setup = "a = 1; proc A at t 0 (SD 0, S 100, X 0.5); proc B at t 1.5 (SD 1.0, S 200, X 0.5)"
-expect = { "attack[normal_attack].view[health].heat.t_exp" = 13.5, "attack[normal_attack].view[health].heat_pulse@t1" = 50.5, "attack[normal_attack].view[health].heat_pulse@t2" = 150.5, "attack[normal_attack].view[health].timeline.total[HEA]" = 1856.5, "attack[normal_attack].view[health].heat.down_interval" = 3.0 }
+expect = { "attack[normal_attack].view[health].heat.t_exp" = 13.5, "attack[normal_attack].view[health].heat_pulse@t(1)" = 50.5, "attack[normal_attack].view[health].heat_pulse@t(2)" = 150.5, "attack[normal_attack].view[health].timeline.total[HEA]" = 1856.5, "attack[normal_attack].view[health].heat.down_interval" = 3.0 }
 
 [vector."TV-03-21"]
 source = "03 §19"
@@ -612,7 +657,12 @@ pending = "T14"
 
 [[vector."TV-03-21".case]]
 setup = "cap_HEA = 4, a = 1, SD = 0, X = 0.5; Heat procs at t 0.0 .. 0.8 with S 100 .. 500"
-expect = { "attack[normal_attack].view[health].heat_pulse" = 700.5, "attack[normal_attack].view[health].timeline.total[HEA]" = 4203.0, "attack[normal_attack].view[health].heat_pulse@uncapped" = 750.5, "attack[normal_attack].view[health].timeline.total[HEA]@uncapped" = 4503.0 }
+expect = { "attack[normal_attack].view[health].heat_pulse" = 700.5, "attack[normal_attack].view[health].timeline.total[HEA]" = 4203.0 }
+
+[[vector."TV-03-21".case]]
+name = "[uncapped]"
+setup = "cap_HEA = 4, a = 1, SD = 0, X = 0.5; Heat procs at t 0.0 .. 0.8 with S 100 .. 500"
+expect = { "attack[normal_attack].view[health].heat_pulse" = 750.5, "attack[normal_attack].view[health].timeline.total[HEA]" = 4503.0 }
 
 [vector."TV-03-22"]
 source = "03 §19"
@@ -621,6 +671,7 @@ kind = "scenario"
 pending = "T14"
 
 [[vector."TV-03-22".case]]
+tolerance = { exact = ["ticks"] }
 setup = "normal enemy, SD 0, a 1; eleven Gas procs at t 0.0 .. 1.0, S 40, X 0.5"
 expect = { "attack[normal_attack].view[health].gas_tick" = 20.5, "attack[normal_attack].view[health].timeline.ticks[GAS]" = 62, "attack[normal_attack].view[health].timeline.total[GAS]" = 1271.0 }
 
@@ -657,6 +708,7 @@ expect = { "attack[normal_attack].view[health].blast.host_hit" = 30, "attack[nor
 
 [[vector."TV-03-25".case]]
 name = "(b) SD = −0.9"
+tolerance = { exact = ["ticks"] }
 setup = "SD −0.9 on every proc"
 expect = { "attack[normal_attack].view[health].timeline.ticks[SLA]" = 0 }
 
@@ -679,11 +731,11 @@ pending = "T14"
 [[vector."TV-03-27".case]]
 name = "(a) SD = 0.5"
 setup = "SD 0.5 on every Cold proc; procs at t 0.0 .. 0.9"
-expect = { "attack[normal_attack].view[health].frozen.duration" = 4.5, "attack[normal_attack].view[health].frozen.end" = 5.4, "attack[normal_attack].view[health].frozen.thaw_expiry" = 14.4, "attack[normal_attack].view[health].cold_cd@t2" = 1.0, "attack[normal_attack].view[health].cold_cd@t6" = 0.2 }
+expect = { "attack[normal_attack].view[health].frozen.duration" = 4.5, "attack[normal_attack].view[health].frozen.end" = 5.4, "attack[normal_attack].view[health].frozen.thaw_expiry" = 14.4, "attack[normal_attack].view[health].cold_cd@t(2)" = 1.0, "attack[normal_attack].view[health].cold_cd@t(6)" = 0.2 }
 
 [[vector."TV-03-27".case]]
 name = "(b) no_freeze (Demolisher), SD 0.5"
-expect = { "attack[normal_attack].view[health].cold_cd@t5" = 0.5, "attack[normal_attack].view[health].cold_cd@t9.15" = 0.45 }
+expect = { "attack[normal_attack].view[health].cold_cd@t(5)" = 0.5, "attack[normal_attack].view[health].cold_cd@t(9.15)" = 0.45 }
 
 [vector."TV-03-28"]
 source = "03 §19"
@@ -693,97 +745,115 @@ pending = "T14"
 
 [[vector."TV-03-28".case]]
 name = "normal enemy, COL"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 10 }
 
 [[vector."TV-03-28".case]]
 name = "Acolyte, IMP"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 3 }
 
 [[vector."TV-03-28".case]]
 name = "Acolyte, SLA"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 name = "Kuva Lich, IMP"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 5 }
 
 [[vector."TV-03-28".case]]
 name = "Kuva Lich, RAD"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 name = "Eximus with OG, layered, OG > 0, COL"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 name = "Eximus, health view, COL"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 10 }
 
 [[vector."TV-03-28".case]]
 name = "VIP with OG, layered, PUN"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 3 }
 
 [[vector."TV-03-28".case]]
 name = "normal enemy, PUN, Evensong"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 7 }
 
 [[vector."TV-03-28".case]]
 name = "Eximus with OG, layered, PUN, Evensong"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 5 }
 
 [[vector."TV-03-28".case]]
 name = "Acolyte, PUN, Evensong"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 5 }
 
 [[vector."TV-03-28".case]]
 name = "status-capped, COR, one Emerald"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 6 }
 
 [[vector."TV-03-28".case]]
 name = "status-capped, COR, one Tauforged Emerald"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 7 }
 
 [[vector."TV-03-28".case]]
 name = "normal enemy, COR, two Emerald"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 14 }
 
 [[vector."TV-03-28".case]]
 name = "status-capped, COR, another player's weapon"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 name = "boss, VIR"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 10 }
 
 [[vector."TV-03-28".case]]
 name = "boss, COL"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 name = "boss, BLA"
+tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
 expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 name = "Eximus whose overguard breaks at t = 0.55"
-expect = { "attack[normal_attack].view[layered].cold_cd@t0.95" = 0.45 }
+expect = { "attack[normal_attack].view[layered].cold_cd@t(0.95)" = 0.45 }
 
 [vector."TV-03-29"]
 source = "03 §19"
@@ -841,14 +911,29 @@ kind = "scenario"
 pending = "T14"
 
 [[vector."TV-03-32".case]]
-name = "Mecha, one aura (2.5)"
+name = "Mecha, one aura (2.5) [marked]"
 setup = "Slash, Y 40 on a target marked by Mecha Empowered (2.5)"
-expect = { "attack[normal_attack].view[health].dot_tick[SLA]@marked" = 88.375, "attack[normal_attack].view[health].dot_tick[SLA]@unmarked" = 35.35 }
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 88.375 }
 
 [[vector."TV-03-32".case]]
-name = "Vauban"
+name = "Mecha, one aura (2.5) [unmarked]"
+setup = "Slash, Y 40 on a target marked by Mecha Empowered (2.5)"
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 35.35 }
+
+[[vector."TV-03-32".case]]
+name = "Vauban [incapacitated]"
 setup = "Slash, Y 100, Vauban incapacitation"
-expect = { "attack[normal_attack].view[health].dot_tick[SLA]@incapacitated" = 55.125, "attack[normal_attack].view[health].dot_tick[SLA]@after" = 44.1, "attack[normal_attack].view[health].dot_tick[SLA]@applied_before" = 44.1875 }
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 55.125 }
+
+[[vector."TV-03-32".case]]
+name = "Vauban [after]"
+setup = "Slash, Y 100, Vauban incapacitation"
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 44.1 }
+
+[[vector."TV-03-32".case]]
+name = "Vauban [applied_before]"
+setup = "Slash, Y 100, Vauban incapacitation"
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 44.1875 }
 
 [vector."TV-03-33"]
 source = "03 §19"
@@ -967,9 +1052,14 @@ input = { status = "SLA", seed = 100, m_og = 8 }
 expect = { tick = 282.8 }
 
 [[vector."TV-03-38".case]]
-name = "the same tick on overguard and on health"
+name = "the same tick on overguard and on health [og]"
 setup = "Secondary Fortifier ×8 on the secondary that applied the Slash proc; Eximus target"
-expect = { "attack[normal_attack].view[health].dot_tick[SLA]@og" = 282.8, "attack[normal_attack].view[health].dot_tick[SLA]@hp" = 35.35 }
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 282.8 }
+
+[[vector."TV-03-38".case]]
+name = "the same tick on overguard and on health [hp]"
+setup = "Secondary Fortifier ×8 on the secondary that applied the Slash proc; Eximus target"
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 35.35 }
 
 [vector."TV-03-39"]
 source = "03 §19"
@@ -1018,4 +1108,10 @@ expect = { tick = 169.69128 }
 name = "six ticks each"
 kind = "scenario"
 setup = "inducing instance Y 100, F 0.3, k 0; ordinary Toxin proc plus a Primary Debilitate Toxin proc"
-expect = { "attack[normal_attack].view[health].dot_total[TOX]" = 510.9, "attack[normal_attack].view[health].dot_total[TOX]@debilitate" = 659.1, "attack[normal_attack].view[health].dot_seed[TOX]@debilitate" = 169 }
+expect = { "attack[normal_attack].view[health].dot_total[TOX]" = 510.9 }
+
+[[vector."TV-03-40".case]]
+name = "six ticks each [debilitate]"
+kind = "scenario"
+setup = "inducing instance Y 100, F 0.3, k 0; ordinary Toxin proc plus a Primary Debilitate Toxin proc"
+expect = { "attack[normal_attack].view[health].dot_total[TOX]" = 659.1, "attack[normal_attack].view[health].dot_seed[TOX]" = 169 }

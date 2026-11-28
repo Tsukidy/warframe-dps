@@ -2765,25 +2765,30 @@ doc comments only, plus one fixture flag; no signature change. `docs/mechanics/`
 ## 2026-11-28 · T09 · Spec-vector harness and twins
 
 T09 adds the machine twins of every spec test vector (`crates/wfd-engine/tests/spec_vectors/{00..09}.toml`: 323 TV ids
-of 01-09 read from the Markdown plus `TV-00-01`, 1093 cases), the transcription check (`tests/spec_conformance.rs`),
-the execution harness (`tests/spec_vectors.rs`; shared code `tests/spec_vectors/twin.rs`), two scenario files
-(`tests/spec_vectors/scenarios/braton_prime_lancer_l100_sp{,_xata}.json`, the 00 §3.8 build over the mini fixture), the
-stage-registry adapters of the 24 frozen stage functions (`src/stage_registry.rs`) and `cargo xtask spec-vectors
-[--check]` (`xtask/src/spec_vectors.rs`). Every stage function is still a `todo!` body, so every case is `pending` on
-the task that makes it pass (external ones excepted); no non-pending case exists yet.
+of 01-09 read from the Markdown plus `TV-00-01`, 1368 cases), the transcription check (`tests/spec_conformance.rs`),
+the execution harness (`tests/spec_vectors.rs`; shared code `tests/spec_vectors/twin.rs`), 27 scenario files of its own
+(`tests/spec_vectors/scenarios/`: variants of the 00 §3.8 build and the enemy setups of 05 §24 over the mini fixture)
+beside the four T03 scenarios the twins name in `data/fixtures/scenarios/`, the stage-registry adapters of the 24 frozen
+stage functions plus `mc_u` (`src/stage_registry.rs`) and `cargo xtask spec-vectors [--check]`
+(`xtask/src/spec_vectors.rs`). Every stage function is still a `todo!` body, so every case is `pending` on the task
+that makes it pass (external ones excepted); no non-pending case exists yet.
 
 ### Interface changes (additive)
 
 - `crates/wfd-engine/Cargo.toml` (owner T17, ruling C-31): `[dev-dependencies] toml`, `wfd-data` (both workspace
   dependencies; `wfd-data` does not depend on the engine, so no cycle). `Cargo.lock` gains the two edges, no package.
-- `stage_registry`: the 24 entries of engine.md §14 (`base_vector` … `oracle_compare`), the new function
-  `run_stage(name, input) -> Result<Value, StageError>` (`UnknownStage` for an unregistered name). Adapter conventions
-  (module doc): fields named after the spec symbols, defaults for omitted neutral terms, an unknown field is
+- `stage_registry`: the 24 entries of engine.md §14 (`base_vector` … `oracle_compare`), and `mc_u` (08 E-8.16: `{ seed,
+  run, anchor: [a, i, j], name, ordinal }` → `{ u }` through the frozen `McRng`, TV-08-02's keyed uniforms); the new
+  function `run_stage(name, input) -> Result<Value, StageError>` (`UnknownStage` for an unregistered name). Adapter
+  conventions (module doc): fields named after the spec symbols, defaults for omitted neutral terms, an unknown field is
   `BadInput` (a misspelt field would silently take its default), per-type values as `{ "IMP": … }`, status sets as id
   lists, integers also as `"0x…"`, non-finite numbers as `"inf"`/`"-inf"`/`"nan"` (JSON has none). Stages that need
   a `StageCtx` read the reserved input field `"$ctx"` = `{ rules, compat }`, which the harness adds (the mini fixture's
   `rules.json`; every `CompatFlags` name for `profile = "compat"`): the frozen signature `fn(&Value) -> Result<Value,
-  StageError>` has no context parameter.
+  StageError>` has no context parameter. An adapter only translates JSON and calls engine code: `crit_tiers` returns
+  the tier distribution of 02 E-2.7 and nothing else; the tier factors of E-2.8 are T13's `crit_factor` (R-T09-5).
+  The registry test checks that every frozen name is registered, not the entry count, so a later task's entry needs no
+  edit of T09's tests.
 - `combine_elements` positions: `slot` 0-7, `at = "exilus"` (8), `"arcane"`/`"incarnon"` (9), `"frame_arcane"` (10),
   `"innate"` (11, 01 §4.10.1 table), `"non_combining"` (12; the "then" of `OrderKey::class_rank`). T06 aligns the two
   constants `RANK_INNATE`/`RANK_NON_COMBINING` with its own if they differ.
@@ -2795,35 +2800,55 @@ the task that makes it pass (external ones excepted); no non-pending case exists
   words where no machine form exists yet), `pending`, `executor` (external: task and test), `profile` (`game` |
   `compat`), `tolerance`, `note`, `input`, `expect`, and `[[vector."…".case]]` entries that override any of them; an
   external case does not inherit the vector's `pending`.
-- Tolerance `{ rel (default 1e-9), abs (default 0), exact = [keys] }`: a number passes when |a − e| ≤ max(abs,
-  rel·|e|); keys in `exact` and integers compare bit for bit. engine.md §14's `f32_exact = true` is replaced by the
-  explicit `exact` list, because a flag cannot tell which outputs are binary32 values (an f64 result that happens to be
-  an f32 value would be compared bit for bit by accident).
+- `scenario`: a path starting with `data/` is relative to the workspace root (T03's `data/fixtures/scenarios/…`, never
+  copied), any other path relative to `tests/spec_vectors/` (T09's variants). A scenario file must deserialize into a
+  `CalcInput` and name only stable keys of the mini fixture (`scenario_files_are_calc_inputs_over_the_mini_fixture`;
+  resolution itself is T04's).
+- Tolerance `{ rel (default 1e-9), abs (default 0), exact = [keys], keys = { key = abs | { rel, abs } }, mc }`: a
+  number passes when |a − e| ≤ max(abs, rel·|e|) with the key's own bounds where `keys` names it (a value printed to
+  another precision than its case, e.g. 00 §3.8's 4 and 7 decimals); keys in `exact` compare bit for bit. Only `exact`
+  keys do: an integral literal is compared by tolerance (05 §24 states f64 results to 1e-12 relative, and A_eff =
+  2700·(1 − 0.8) is 539.9999999999999), so the true integer and binary32 outputs are listed in `exact` (codes, Q, q32
+  numerators, counts, tier histograms, the 05 binary32 scaling results). `mc = "ci99"` or `"e824"` compares a Monte
+  Carlo mean probe (`….mc.mean`) with the stated value at the standard error of the engine's own run (`….mc.se`):
+  2.5758·SE (08 §17: "MC within CI" vectors) or 08 E-8.24 (2.5758·SE + 0.02·|x̄|). No MC case carries a fixed bound.
+  engine.md §14's `f32_exact = true` is replaced by the explicit `exact` list, because a flag cannot tell which
+  outputs are binary32 values. A key names a path when it is the path, a prefix or suffix of it at a segment
+  boundary, its last segment, or that segment without its index.
 - Expectations: a key `name[i]` reads element i of an output list and a dotted key a nested field (`reloads[0].start`);
-  arrays compare element by element at equal length. Scenario expectations are probe paths (engine.md §11.2) with
-  numbers. Probe names in the pending scenario cases are proposals for T17's registry; an `@…` suffix
-  (`y@multiplying`, `pool.HP@party4`) names an input variant of the vector's row and stands for a scenario file the
-  implementing task writes, which then replaces it with a real probe and a `scenario` path (a later task edits the twin
-  for this and removes the `pending` lines it satisfies, as it adds its stage-registry entry; §2.2).
+  arrays compare element by element at equal length. Scenario expectations are probe paths with numbers, checked
+  against the frozen grammar of `src/probe.rs` now (`scenario_probe_keys_follow_the_probe_grammar`: index = DamageType,
+  StatusType or integer; state selectors on view probes only), so a name T17's `ProbePath::parse` would reject fails
+  today. Names follow the engine.md §11.2 table where it has one (`.Y`, `.A`, `.G`, `.cd_code`, `.cd_q`, `.e_c`,
+  `.e_k`, `.fr`, `.stack_mean`, `.xh.k0`); the others are proposals for T17's registry. A layer or source is a name
+  segment (`enemy.lambda.HP`, like `enemy.pool.HP`; `xh.toxic_lash.k0` where a scenario has two extra-hit sources),
+  and burst and sustained variants are separate names (`e_c_burst`, `live_z_sustained[PUN]`). An input variant of a
+  vector's row is its own case (one scenario each, its name in brackets: `[q44]`, `[multiplying]`), never a probe
+  suffix.
 - Transcription check readings (`twin::numbers_in`; testing.md §2.1 says "verbatim after stripping thousands
-  separators"): also `x %` as x/100, `a/b` of two integers as the quotient (q = 58/32), every integer k as k/32 where the
-  text uses the `(/32)` column notation, hexadecimal `0x…`, `∞`, and a leading `-`/`−` as a sign only when it does not
-  follow a letter or digit (`E-2.5` is not −2.5). Expected strings must occur as substrings. Every value is still one
-  the text states; the extra readings only avoid rewriting `58/32` as a decimal the text does not print.
+  separators"): also `x %` as x/100, `a/b` of two integers as the quotient (q = 58/32), k/32 for the integers of the
+  clause that ends in the `(/32)` column notation of 01 §8 (`q 6, 6, 29 (/32)`, back to the nearest `;`, `:`, `|`, `(`
+  or line break; an integer elsewhere in the vector gains no /32 reading), hexadecimal `0x…`, `∞`, and a leading
+  `-`/`−` as a sign only when it does not follow a letter or digit (`E-2.5` is not −2.5). Expected strings must occur
+  as substrings; an expected boolean needs a word of its polarity in the text (`true`, `legal`, `passes` …; `false`,
+  `illegal`, `rejected`, `not` …) or a case `note` naming the key. A stated value that is deliberately not an
+  expectation carries a `note` saying why (00 §3.8's crude TTK 3.08 s; 09 TV-09-01's "alternative rule" values,
+  which a rejected rule gives).
 
 ### Pending assignment (engine.md §14 table, with the gaps filled)
 
 The scenario cases follow the table. Stage cases name the owner of the function they call, where that differs from the
 vector's row: `effective_armor`/`armor_dr` cases in 03 → T07; `crit_*`, `part_factor`, `status_chance` cases in 03 and
-07 → T13; `dot_tick` cases in 04 and 07 → T14; `capped_poisson` in 02 and 04 → T15a. Where the table names no task or
-a task that cannot make the case pass:
+07 → T13; `dot_tick` cases in 04 and 07 → T14; `capped_poisson` in 02 and 04 → T15a; `combine_elements` → T06 (its
+function's owner). Where the table names no task or a task that cannot make the case pass:
 
 - TV-02-22 and the Monte Carlo rows of TV-02-25 and TV-02-26 → T16 (they need the MC simulator; the table lists 02
   under T13, which T16 depends on).
 - TV-04-14 (condition state machine) and TV-04-47 (Laetum under `simulated`): the time walks → T14, the stationary EV
   forms of E-4.9 → T15a (`ev/cond_stacks.rs`); TV-04-08 (EV of E-4.2, computed as 08 E-8.10) → T15a. The 04 row names
   no task for them.
-- TV-08-03: EV → T15b, MC reference → T16, E-8.24 → T17; TV-08-05 exact model and E-8.24 → T17.
+- TV-08-03: EV → T15b, MC reference (seed 0) → T16, E-8.24 → T17; TV-08-05 and TV-08-06: EV → T15b, exact model, MC
+  within CI and E-8.24 → T17 (the table's "T17: -03, -05, -06 (EV vs MC, E-8.24)").
 - 09 (`executor` T04, `crates/wfd-data/tests/spec_vectors_09.rs`) and TV-07-10, TV-07-12, TV-07-21's heavy hit lists
   (`executor` T18) are `external`; the harness counts them.
 
@@ -2839,11 +2864,52 @@ a task that cannot make the case pass:
   wins); the acceptance line needs the 00 values.
 - **R-T09-3 (stale counts).** testing.md §2.1 still says "156 vectors today"; the documents hold 323 + TV-00-01
   (T41's document).
+- **R-T09-4 (probe grammar, T17).** The timelines of 03, the condition walks of 04 and the combo counters of 07 read a
+  value at an instant: 63 probe keys use a selector `@t(<seconds>)` (an instant on the scenario's timeline) or
+  `@shot(<n>)` (the n-th shot or strike), on attack and view probes. Request: T17 adds both to `StateSel` and to the
+  grammar of `probe.rs` (a new enum variant each, additive). Until then the grammar test accepts exactly these two as
+  requested extensions (`twin::REQUESTED_SELECTORS`) and nothing else.
+- **R-T09-5 (stage names without a frozen function).** T13 registers `crit_factor` (02 E-2.8: `{ cc, p_vig, tier_add,
+  cdm, h }` → `{ c: { "<k>": c_k }, ec }`, 12 cases of TV-02-01, -02, -03, -05, -13, -14, -18, -19 and TV-03-08), T16 registers `mc_stats` (08
+  E-8.19 quantities outside `Summary`: `{ x, p }` → `{ se, qnt }`, `{ x }` → `{ p_kill, mean_killed }`, `{ r }` →
+  `{ median_ci99_rank }`, TV-08-15), with the C-21 rule of engine.md §14 like `faction` and `heat_strip`; the field
+  names are T09's proposal. Request: add both to the engine.md §14 list of later-registered names and to the T13 and
+  T16 Provides.
+- **R-T09-6 (assignments that differ from the engine.md §14 table).** Provisional, for the acceptance lines:
+  `combine_elements` cases of TV-01-28 and TV-01-38 → T06 (the function's owner; T06's acceptance lists TV-01-01,
+  -07..-11, -19, -21, -23 only); TV-07-08 (both cases, the E-1.9 composition of stance strikes) and TV-07-02's Blood
+  Rush check (crit chance of E-2.4 with M_b) → T13, not T08b (they need T13's resolve, and T08b lands first);
+  TV-08-20's two Monte Carlo cases (E-8.24 per view, MC within CI of the reference) → T17 (the table puts -20 under
+  T15b, which cannot run MC; T17's `ev_vs_mc` corpus includes this fixture scenario); TV-00-01 step 10 state A → T15a
+  (T15a's acceptance quotes 11,496.26 and 7,986.83; the table's "T15b (step 10)" holds for state B).
+- **R-T09-7 (scenario files of the remaining scenario cases).** T09 wrote a scenario for every scenario case the mini
+  fixture expresses (56 cases, 31 files: TV-00-01, TV-01-01, -35(a), TV-02-16, TV-03-01, TV-04-09, TV-05-01, -03, -05
+  … -08, -19(a), -21, -28, -30, TV-06-33, TV-08-11, -20). The other 690 scenario cases (setups in words, `setup`)
+  need items, enemies or modes the mini fixture lacks (most weapons and mods of 01-04 and 07: Hellfire, Cryo Rounds,
+  Kuva Nukor, Jagged Edge …; Charger, Scaldra Flayer, Eidolons), synthetic inputs no item has (`B' = 100, A = 1.65`),
+  or are EV-kernel quantities of a given distribution that have no scenario form (08 TV-08-24 … -31). T09 cannot add
+  fixture records: `extra/T09.json` items fail T03's `manifest_coverage_counts_the_items`, which counts the items
+  with the extensions against T03's `manifest.json`. Request: the task each case is pending on writes its scenario
+  (adding records in `data/fixtures/mini/extra/<task>.json` with the manifest update through T03) or restates the case
+  as a stage case of its own function, when it removes the `pending` line; the manager adds this to their Provides.
+  Fileless scenario cases per task:
+  - T06 (38 cases): TV-04-13, -16, -18, -23, -27, -39, -47
+  - T07 (101 cases): TV-05-02, -04, -09..-11, -13..-23, -25..-29, -31..-36, -38..-43
+  - T08a (24 cases): TV-06-11, -13, -16, -27, -32..-33
+  - T08b (85 cases): TV-07-02..-06, -09, -13..-17, -19..-21, -23..-28, -31
+  - T13 (251 cases): TV-01-02..-22, -24..-39; TV-02-05, -07..-13, -15, -17..-21, -23..-26; TV-04-01..-07, -10, -12, -15, -17..-18, -20, -24..-25, -29..-37, -41..-46, -48..-49; TV-07-02, -08, -22, -29..-30
+  - T14 (110 cases): TV-03-04..-09, -11..-28, -32, -34..-36, -38..-40; TV-04-11, -14, -19, -21, -26, -28, -38, -40; TV-07-18
+  - T15a (39 cases): TV-04-08, -14, -28, -47; TV-07-28; TV-08-04, -09..-10, -17, -19, -24..-26, -28..-32
+  - T15b (10 cases): TV-08-03, -05..-06, -12, -18, -21, -27
+  - T15c (5 cases): TV-08-13, -22
+  - T16 (20 cases): TV-02-22, -25..-26; TV-08-03, -13, -17..-18, -23
+  - T17 (7 cases): TV-08-03, -05..-06
 
 ### Checks
 
 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
 `cargo xtask spec-sync --check`, `cargo xtask spec-vectors --check`, `cargo xtask lint-engine` pass;
 `cargo test -p wfd-engine --test spec_conformance` (every id has a twin, every expected value occurs in its vector's
-text), `cargo test -p wfd-engine --test spec_vectors` (no non-pending case fails; 339 stage cases reach their
-registered adapter's stage function; the report lists the pending cases per task) pass.
+text, every probe key follows the grammar), `cargo test -p wfd-engine --test spec_vectors` (no non-pending case
+fails; the stage cases of registered adapters reach their stage function; the report lists the pending cases per
+task) pass.

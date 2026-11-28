@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "build": {
+    "weapon": 1204,
+    "slots": []
+  },
+  "scenario": {
+    "enemy": {
+      "enemy": 9001,
+      "level": 11,
+      "party": 1,
+      "mission": "icebind"
+    }
+  }
+}

@@ -33,19 +33,25 @@ pending = "T08b"
 
 [[vector."TV-07-02".case]]
 name = "ΣAS 0"
-tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[melee].strikes" = 67, "attack[melee].combo@t20" = 159, "attack[melee].m@t20" = 8, "attack[melee].first_m_ge[2]" = 2.4, "attack[melee].first_m_ge[3]" = 4.8, "attack[melee].first_m_ge[4]" = 7.2, "attack[melee].first_m_ge[8]" = 17.4, "attack[melee].m_time_avg" = 4.55, "attack[melee].m_strike_avg" = 4.462687 }
+tolerance = { rel = 1e-09, abs = 5e-07, exact = ["strikes", "combo", "m"] }
+expect = { "attack[melee].strikes" = 67, "attack[melee].combo@t(20)" = 159, "attack[melee].m@t(20)" = 8, "attack[melee].first_m_ge[2]" = 2.4, "attack[melee].first_m_ge[3]" = 4.8, "attack[melee].first_m_ge[4]" = 7.2, "attack[melee].first_m_ge[8]" = 17.4, "attack[melee].m_time_avg" = 4.55, "attack[melee].m_strike_avg" = 4.462687 }
 
 [[vector."TV-07-02".case]]
 name = "ΣAS 1.45"
-tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[melee].strikes" = 164, "attack[melee].combo@t20" = 389, "attack[melee].m@t20" = 12, "attack[melee].first_m_ge[2]" = 0.979592, "attack[melee].first_m_ge[3]" = 1.959184, "attack[melee].first_m_ge[4]" = 2.938776, "attack[melee].first_m_ge[8]" = 7.102041, "attack[melee].first_m_ge[12]" = 11.265306, "attack[melee].m_time_avg" = 8.644898, "attack[melee].m_strike_avg" = 8.591463 }
+tolerance = { rel = 1e-09, abs = 5e-07, exact = ["strikes", "combo", "m"] }
+expect = { "attack[melee].strikes" = 164, "attack[melee].combo@t(20)" = 389, "attack[melee].m@t(20)" = 12, "attack[melee].first_m_ge[2]" = 0.979592, "attack[melee].first_m_ge[3]" = 1.959184, "attack[melee].first_m_ge[4]" = 2.938776, "attack[melee].first_m_ge[8]" = 7.102041, "attack[melee].first_m_ge[12]" = 11.265306, "attack[melee].m_time_avg" = 8.644898, "attack[melee].m_strike_avg" = 8.591463 }
 
 [[vector."TV-07-02".case]]
-name = "Blood Rush check"
+name = "Blood Rush check [as0]"
 pending = "T13"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[melee].cc_strike_avg@as0" = 1.003821, "attack[melee].cc_strike_avg@as1.45" = 1.466244 }
+expect = { "attack[melee].cc_strike_avg" = 1.003821 }
+
+[[vector."TV-07-02".case]]
+name = "Blood Rush check [as1.45]"
+pending = "T13"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[melee].cc_strike_avg" = 1.466244 }
 
 [vector."TV-07-03"]
 source = "07 §14"
@@ -57,19 +63,44 @@ pending = "T08b"
 [[vector."TV-07-03".case]]
 name = "heavy damage and crit doubling"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[melee].heavy.y" = 6237, "attack[melee].heavy.hit.w_total@m8" = 49896, "attack[melee].heavy.hit.w[IMP]@m8" = 34303.5, "attack[melee].heavy.hit.w[PUN]@m8" = 7796.25, "attack[melee].heavy.hit.w_total@m12" = 74844, "attack[melee].heavy.cc" = 1.36, "attack[melee].heavy.cc@no_doubling" = 0.88 }
+expect = { "attack[melee].heavy.Y" = 6237, "attack[melee].heavy.cc" = 1.36 }
+
+[[vector."TV-07-03".case]]
+name = "heavy damage and crit doubling [m8]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[melee].heavy.hit.w_total" = 49896, "attack[melee].heavy.hit.w[IMP]" = 34303.5, "attack[melee].heavy.hit.w[PUN]" = 7796.25 }
+
+[[vector."TV-07-03".case]]
+name = "heavy damage and crit doubling [m12]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[melee].heavy.hit.w_total" = 74844 }
+
+[[vector."TV-07-03".case]]
+name = "heavy damage and crit doubling [no_doubling]"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+expect = { "attack[melee].heavy.cc" = 0.88 }
 
 [[vector."TV-07-03".case]]
 name = "expected heavy damage"
 tolerance = { abs = 5.0e-05 }
-expect = { "attack[melee].heavy.cd" = 4.751160121, "attack[melee].heavy.ec" = 6.1015777645, "attack[melee].heavy.e_damage@m8" = 304444.3241, "attack[melee].heavy.e_damage@m12" = 456666.4862 }
+expect = { "attack[melee].heavy.cd" = 4.751160121, "attack[melee].heavy.e_c" = 6.1015777645 }
+
+[[vector."TV-07-03".case]]
+name = "expected heavy damage [m8]"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[melee].heavy.e_damage" = 304444.3241 }
+
+[[vector."TV-07-03".case]]
+name = "expected heavy damage [m12]"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[melee].heavy.e_damage" = 456666.4862 }
 
 [[vector."TV-07-03".case]]
 name = "E-4 quantization of CDM0 2.5"
 kind = "stage"
 stage = "crit_multiplier"
 pending = "T13"
-tolerance = { abs = 5.0e-11 }
+tolerance = { abs = 5e-11, exact = ["code"] }
 input = { cdm0 = 2.5, cd_rel = 0.9 }
 expect = { code = 320, q = 2.50061059, cdm = 4.751160121 }
 
@@ -81,7 +112,15 @@ setup = "B_ref = 200 (one type), X = 30, A = 1.65, H = 6, M = 4, no CO: Y_heavy 
 pending = "T08b"
 
 [[vector."TV-07-04".case]]
-expect = { "attack[melee].heavy.y" = 3259.5, "attack[melee].heavy.hit.w_total@m4" = 13038.0, "attack[melee].y@strike300" = 1828.5 }
+expect = { "attack[melee].heavy.Y" = 3259.5 }
+
+[[vector."TV-07-04".case]]
+name = "[m4]"
+expect = { "attack[melee].heavy.hit.w_total" = 13038.0 }
+
+[[vector."TV-07-04".case]]
+name = "[strike300]"
+expect = { "attack[melee].Y" = 1828.5 }
 
 [vector."TV-07-05"]
 source = "07 §14"
@@ -93,22 +132,22 @@ note = "ΣAS 0.55 lists two policies with one result: the full_regen case stands
 
 [[vector."TV-07-05".case]]
 name = "ΣAS 0.55, full_regen"
-tolerance = { abs = 5.0e-07 }
+tolerance = { abs = 5e-07, exact = ["m", "heavy_count"] }
 expect = { "attack[melee].heavies[0].t" = 0.75, "attack[melee].heavies[0].c" = 220, "attack[melee].heavies[0].m" = 12, "attack[melee].heavies[1].t" = 3.072581, "attack[melee].heavies[1].c" = 140, "attack[melee].heavies[1].m" = 8, "attack[melee].heavies[2].t" = 5.395161, "attack[melee].heavies[2].c" = 140, "attack[melee].heavies[2].m" = 8, "attack[melee].heavies[3].t" = 7.717742, "attack[melee].heavies[3].c" = 140, "attack[melee].heavies[3].m" = 8, "attack[melee].heavies[8].t" = 19.330645, "attack[melee].heavies[8].c" = 140, "attack[melee].heavies[8].m" = 8, "attack[melee].heavy_count" = 9, "attack[melee].heavy_m_sum" = 76 }
 
 [[vector."TV-07-05".case]]
 name = "ΣAS 2.0, full_regen"
-tolerance = { abs = 5.0e-07 }
+tolerance = { abs = 5e-07, exact = ["m", "heavy_count"] }
 expect = { "attack[melee].heavies[0].t" = 0.75, "attack[melee].heavies[0].c" = 220, "attack[melee].heavies[0].m" = 12, "attack[melee].heavies[1].t" = 2.3125, "attack[melee].heavies[1].c" = 140, "attack[melee].heavies[1].m" = 8, "attack[melee].heavies[2].t" = 4.0625, "attack[melee].heavies[2].c" = 140, "attack[melee].heavies[2].m" = 8, "attack[melee].heavies[3].t" = 5.8125, "attack[melee].heavies[3].c" = 140, "attack[melee].heavies[3].m" = 8, "attack[melee].heavies[11].t" = 19.8125, "attack[melee].heavies[11].c" = 140, "attack[melee].heavies[11].m" = 8, "attack[melee].heavy_count" = 12, "attack[melee].heavy_m_sum" = 100 }
 
 [[vector."TV-07-05".case]]
 name = "ΣAS 2.0, back_to_back"
-tolerance = { abs = 5.0e-07 }
+tolerance = { abs = 5e-07, exact = ["m", "heavy_count"] }
 expect = { "attack[melee].heavies[0].t" = 0.75, "attack[melee].heavies[0].c" = 220, "attack[melee].heavies[0].m" = 12, "attack[melee].heavies[1].t" = 2.3125, "attack[melee].heavies[1].c" = 140, "attack[melee].heavies[1].m" = 8, "attack[melee].heavies[2].t" = 3.875, "attack[melee].heavies[2].c" = 132.5, "attack[melee].heavies[2].m" = 7, "attack[melee].heavies[3].t" = 5.4375, "attack[melee].heavies[3].c" = 128.75, "attack[melee].heavies[3].m" = 7, "attack[melee].heavies[12].t" = 19.5, "attack[melee].heavies[12].c" = 125.0073242, "attack[melee].heavies[12].m" = 7, "attack[melee].heavy_count" = 13, "attack[melee].heavy_m_sum" = 97 }
 
 [[vector."TV-07-05".case]]
 name = "ΣAS 0.55, η 0.9, back_to_back"
-tolerance = { abs = 5.0e-07 }
+tolerance = { abs = 5e-07, exact = ["m", "heavy_count"] }
 expect = { "attack[melee].heavies[0].t" = 0.75, "attack[melee].heavies[0].c" = 220, "attack[melee].heavies[0].m" = 12, "attack[melee].heavies[1].t" = 3.072581, "attack[melee].heavies[1].c" = 198, "attack[melee].heavies[1].m" = 10, "attack[melee].heavies[2].t" = 5.395161, "attack[melee].heavies[2].c" = 178.2, "attack[melee].heavies[2].m" = 9, "attack[melee].heavies[3].t" = 7.717742, "attack[melee].heavies[3].c" = 160.38, "attack[melee].heavies[3].m" = 9, "attack[melee].heavies[4].t" = 10.040323, "attack[melee].heavies[4].c" = 144.342, "attack[melee].heavies[4].m" = 8, "attack[melee].heavies[5].t" = 12.362903, "attack[melee].heavies[5].c" = 140, "attack[melee].heavies[5].m" = 8, "attack[melee].heavy_count" = 9, "attack[melee].heavy_m_sum" = 80 }
 
 [vector."TV-07-06"]
@@ -119,12 +158,37 @@ setup = "(D0, Σpct, Σflat) → D_cb: (5, 0, 0) → 5; (5, −0.5, 12) → 14.5
 pending = "T08b"
 
 [[vector."TV-07-06".case]]
-name = "D_cb"
-expect = { "attack[melee].combo.duration@5_0_0" = 5, "attack[melee].combo.duration@5_-0.5_12" = 14.5, "attack[melee].combo.duration@5_-1.0_10" = 10, "attack[melee].combo.duration@5_0_28" = 33, "attack[melee].combo.duration@6_0_0" = 6, "attack[melee].combo.duration@5_-1.0_0.05" = 0.1 }
+name = "D_cb [5_0_0]"
+expect = { "attack[melee].combo.duration" = 5 }
+
+[[vector."TV-07-06".case]]
+name = "D_cb [5_-0.5_12]"
+expect = { "attack[melee].combo.duration" = 14.5 }
+
+[[vector."TV-07-06".case]]
+name = "D_cb [5_-1.0_10]"
+expect = { "attack[melee].combo.duration" = 10 }
+
+[[vector."TV-07-06".case]]
+name = "D_cb [5_0_28]"
+expect = { "attack[melee].combo.duration" = 33 }
+
+[[vector."TV-07-06".case]]
+name = "D_cb [6_0_0]"
+expect = { "attack[melee].combo.duration" = 6 }
+
+[[vector."TV-07-06".case]]
+name = "D_cb [5_-1.0_0.05]"
+expect = { "attack[melee].combo.duration" = 0.1 }
 
 [[vector."TV-07-06".case]]
 name = "Power Spike"
-expect = { "attack[melee].combo@t4.99" = 220, "attack[melee].combo@t5" = 215, "attack[melee].combo@t100" = 120, "attack[melee].combo@t219.99" = 5, "attack[melee].combo@t220" = 0, "attack[melee].combo.expiries@t220" = 44, "attack[melee].combo.zero_time@d17" = 748 }
+tolerance = { exact = ["combo"] }
+expect = { "attack[melee].combo@t(4.99)" = 220, "attack[melee].combo@t(5)" = 215, "attack[melee].combo@t(100)" = 120, "attack[melee].combo@t(219.99)" = 5, "attack[melee].combo@t(220)" = 0, "attack[melee].combo.expiries@t(220)" = 44 }
+
+[[vector."TV-07-06".case]]
+name = "Power Spike [d17]"
+expect = { "attack[melee].combo.zero_time" = 748 }
 
 [vector."TV-07-07"]
 source = "07 §14"
@@ -162,13 +226,15 @@ pending = "T08b"
 
 [[vector."TV-07-08".case]]
 name = "Guiding Light 1"
+tolerance = { exact = ["ratio_q32"] }
 pending = "T13"
-expect = { "attack[melee].strike[0].ratio[SLA]" = 3.42, "attack[melee].strike[0].ratio_q32[IMP]" = 2, "attack[melee].strike[0].ratio_q32[PUN]" = 2, "attack[melee].strike[0].ratio_q32[SLA]" = 109, "attack[melee].strike[0].y" = 1574.1, "attack[melee].strike[0].hit.w[IMP]" = 98.38125, "attack[melee].strike[0].hit.w[SLA]" = 5361.778125, "attack[melee].strike[0].hit.w_total" = 5558.540625 }
+expect = { "attack[melee].strike[0].ratio[SLA]" = 3.42, "attack[melee].strike[0].ratio_q32[IMP]" = 2, "attack[melee].strike[0].ratio_q32[PUN]" = 2, "attack[melee].strike[0].ratio_q32[SLA]" = 109, "attack[melee].strike[0].Y" = 1574.1, "attack[melee].strike[0].hit.w[IMP]" = 98.38125, "attack[melee].strike[0].hit.w[SLA]" = 5361.778125, "attack[melee].strike[0].hit.w_total" = 5558.540625 }
 
 [[vector."TV-07-08".case]]
 name = "Guiding Light 3"
+tolerance = { exact = ["ratio_q32"] }
 pending = "T13"
-expect = { "attack[melee].strike[2].ratio[SLA]" = 1.71, "attack[melee].strike[2].ratio_q32[SLA]" = 55, "attack[melee].strike[2].y" = 1049.4, "attack[melee].strike[2].hit.w[IMP]" = 65.5875, "attack[melee].strike[2].hit.w[SLA]" = 1803.65625, "attack[melee].strike[2].hit.w_total" = 1934.83125 }
+expect = { "attack[melee].strike[2].ratio[SLA]" = 1.71, "attack[melee].strike[2].ratio_q32[SLA]" = 55, "attack[melee].strike[2].Y" = 1049.4, "attack[melee].strike[2].hit.w[IMP]" = 65.5875, "attack[melee].strike[2].hit.w[SLA]" = 1803.65625, "attack[melee].strike[2].hit.w_total" = 1934.83125 }
 
 [vector."TV-07-09"]
 source = "07 §14"
@@ -178,7 +244,7 @@ setup = "Redeemer Prime, no stance: stanceless Gunblade Neutral (D = 2.5; inputs
 pending = "T08b"
 
 [[vector."TV-07-09".case]]
-tolerance = { abs = 5.0e-05 }
+tolerance = { abs = 5e-05, exact = ["ratio_q32_sum"] }
 expect = { "attack[melee].t_loop" = 2.7272727, "attack[melee].loop.ranged_damage" = 2400, "attack[melee].loop.melee_damage" = 821.5, "attack[melee].loop.damage" = 3221.5, "attack[melee].loop.dps" = 1181.2167, "attack[melee].loop.combo_gain" = 34, "attack[melee].loop.tennokai_events" = 4, "attack[melee].ratio_q32_sum" = 31 }
 
 [vector."TV-07-10"]
@@ -321,8 +387,8 @@ setup = "TV-07-02 inputs with ΣAS 1.45, Nikana heavy 500 % (Bleed, Knockdown), 
 pending = "T08b"
 
 [[vector."TV-07-13".case]]
-tolerance = { abs = 5.0e-07 }
-expect = { "attack[melee].heavies[0].input" = 11.387755, "attack[melee].heavies[0].t" = 11.887755, "attack[melee].heavies[0].c" = 220, "attack[melee].heavies[0].m" = 12, "attack[melee].heavies[0].n_anim" = 10, "attack[melee].light_restart" = 12.622449, "attack[melee].strikes" = 154, "attack[melee].strike_dmg_sum" = 364, "attack[melee].combo@t20" = 144, "attack[melee].strike_time[92]" = 11.265306 }
+tolerance = { abs = 5e-07, exact = ["m", "n_anim", "strikes", "combo"] }
+expect = { "attack[melee].heavies[0].input" = 11.387755, "attack[melee].heavies[0].t" = 11.887755, "attack[melee].heavies[0].c" = 220, "attack[melee].heavies[0].m" = 12, "attack[melee].heavies[0].n_anim" = 10, "attack[melee].light_restart" = 12.622449, "attack[melee].strikes" = 154, "attack[melee].strike_dmg_sum" = 364, "attack[melee].combo@t(20)" = 144, "attack[melee].strike_time[92]" = 11.265306 }
 
 [vector."TV-07-14"]
 source = "07 §14"
@@ -332,8 +398,8 @@ setup = "TV-07-02 inputs with ΣAS 1.45 (Δ = 0.122449), Discipline's Merit (n_t
 pending = "T08b"
 
 [[vector."TV-07-14".case]]
-tolerance = { abs = 5.0e-07 }
-expect = { "attack[melee].heavies[0].t" = 1.234694, "attack[melee].heavies[0].c" = 13, "attack[melee].heavies[0].m" = 1, "attack[melee].heavies[1].t" = 3.204082, "attack[melee].heavies[1].c" = 26, "attack[melee].heavies[1].m" = 2, "attack[melee].heavies[2].t" = 5.173469, "attack[melee].heavies[2].c" = 39, "attack[melee].heavies[2].m" = 2, "attack[melee].heavies[3].t" = 7.142857, "attack[melee].heavies[3].c" = 52, "attack[melee].heavies[3].m" = 3, "attack[melee].heavies[4].t" = 9.112245, "attack[melee].heavies[4].c" = 65, "attack[melee].heavies[4].m" = 4, "attack[melee].heavies[5].t" = 11.081633, "attack[melee].heavies[5].c" = 78, "attack[melee].heavies[5].m" = 4, "attack[melee].heavies[6].t" = 13.05102, "attack[melee].heavies[6].c" = 91, "attack[melee].heavies[6].m" = 5, "attack[melee].heavies[7].t" = 15.020408, "attack[melee].heavies[7].c" = 104, "attack[melee].heavies[7].m" = 6, "attack[melee].heavies[8].t" = 16.989796, "attack[melee].heavies[8].c" = 117, "attack[melee].heavies[8].m" = 6, "attack[melee].heavies[9].t" = 18.959184, "attack[melee].heavies[9].c" = 130, "attack[melee].heavies[9].m" = 7, "attack[melee].heavies[0].input" = 0.734694, "attack[melee].light_restart" = 1.969388, "attack[melee].light_strikes" = 63, "attack[melee].combo@t20" = 137 }
+tolerance = { abs = 5e-07, exact = ["m", "light_strikes", "combo"] }
+expect = { "attack[melee].heavies[0].t" = 1.234694, "attack[melee].heavies[0].c" = 13, "attack[melee].heavies[0].m" = 1, "attack[melee].heavies[1].t" = 3.204082, "attack[melee].heavies[1].c" = 26, "attack[melee].heavies[1].m" = 2, "attack[melee].heavies[2].t" = 5.173469, "attack[melee].heavies[2].c" = 39, "attack[melee].heavies[2].m" = 2, "attack[melee].heavies[3].t" = 7.142857, "attack[melee].heavies[3].c" = 52, "attack[melee].heavies[3].m" = 3, "attack[melee].heavies[4].t" = 9.112245, "attack[melee].heavies[4].c" = 65, "attack[melee].heavies[4].m" = 4, "attack[melee].heavies[5].t" = 11.081633, "attack[melee].heavies[5].c" = 78, "attack[melee].heavies[5].m" = 4, "attack[melee].heavies[6].t" = 13.05102, "attack[melee].heavies[6].c" = 91, "attack[melee].heavies[6].m" = 5, "attack[melee].heavies[7].t" = 15.020408, "attack[melee].heavies[7].c" = 104, "attack[melee].heavies[7].m" = 6, "attack[melee].heavies[8].t" = 16.989796, "attack[melee].heavies[8].c" = 117, "attack[melee].heavies[8].m" = 6, "attack[melee].heavies[9].t" = 18.959184, "attack[melee].heavies[9].c" = 130, "attack[melee].heavies[9].m" = 7, "attack[melee].heavies[0].input" = 0.734694, "attack[melee].light_restart" = 1.969388, "attack[melee].light_strikes" = 63, "attack[melee].combo@t(20)" = 137 }
 
 [vector."TV-07-15"]
 source = "07 §14"
@@ -344,7 +410,32 @@ pending = "T08b"
 
 [[vector."TV-07-15".case]]
 tolerance = { abs = 5.0e-08 }
-expect = { "attack[melee].fallback.f_sl" = 1.1590909, "attack[melee].d_k@nikana_neutral" = 1.0721591, "attack[melee].d_k@sword_neutral" = 2.0863636, "attack[melee].d_k@polearm" = 1.1301136, "attack[melee].d_k@hammer" = 2.5094318, "attack[melee].d_k@gleaming_talon_block" = 1.7, "attack[melee].fallback.heavy_swing" = 1.95 }
+expect = { "attack[melee].fallback.f_sl" = 1.1590909, "attack[melee].fallback.heavy_swing" = 1.95 }
+
+[[vector."TV-07-15".case]]
+name = "[nikana_neutral]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].d_k" = 1.0721591 }
+
+[[vector."TV-07-15".case]]
+name = "[sword_neutral]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].d_k" = 2.0863636 }
+
+[[vector."TV-07-15".case]]
+name = "[polearm]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].d_k" = 1.1301136 }
+
+[[vector."TV-07-15".case]]
+name = "[hammer]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].d_k" = 2.5094318 }
+
+[[vector."TV-07-15".case]]
+name = "[gleaming_talon_block]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].d_k" = 1.7 }
 
 [vector."TV-07-16"]
 source = "07 §14"
@@ -354,8 +445,29 @@ setup = "Φ_w at d = 0, 2.5, 35, 70, 80 m: 1.0, 0.9642857, 0.5, 0, 0."
 pending = "T08b"
 
 [[vector."TV-07-16".case]]
+name = "[0m]"
 tolerance = { abs = 5.0e-08 }
-expect = { "attack[melee].wave.phi@0m" = 1.0, "attack[melee].wave.phi@2.5m" = 0.9642857, "attack[melee].wave.phi@35m" = 0.5, "attack[melee].wave.phi@70m" = 0, "attack[melee].wave.phi@80m" = 0 }
+expect = { "attack[melee].wave.phi" = 1.0 }
+
+[[vector."TV-07-16".case]]
+name = "[2.5m]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].wave.phi" = 0.9642857 }
+
+[[vector."TV-07-16".case]]
+name = "[35m]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].wave.phi" = 0.5 }
+
+[[vector."TV-07-16".case]]
+name = "[70m]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].wave.phi" = 0 }
+
+[[vector."TV-07-16".case]]
+name = "[80m]"
+tolerance = { abs = 5.0e-08 }
+expect = { "attack[melee].wave.phi" = 0 }
 
 [vector."TV-07-17"]
 source = "07 §14"
@@ -365,8 +477,13 @@ setup = "Paracesis IMP 48.8, PUN 17.8, SLA 155.4 (B = 222), Pressure Point 1.20 
 pending = "T08b"
 
 [[vector."TV-07-17".case]]
+tolerance = { abs = 5e-07, exact = ["ratio_q32"] }
+expect = { "attack[melee].heavy.ratio[IMP]" = 0.2198198, "attack[melee].heavy.ratio_q32[IMP]" = 7, "attack[melee].heavy.ratio_q32[PUN]" = 3, "attack[melee].heavy.ratio_q32[SLA]" = 22, "attack[melee].heavy.ratio_q32[TOX]" = 29, "attack[melee].heavy.ratio_q_sum" = 1.90625 }
+
+[[vector."TV-07-17".case]]
+name = "[m7]"
 tolerance = { abs = 5.0e-07 }
-expect = { "attack[melee].heavy.ratio[IMP]" = 0.2198198, "attack[melee].heavy.ratio_q32[IMP]" = 7, "attack[melee].heavy.ratio_q32[PUN]" = 3, "attack[melee].heavy.ratio_q32[SLA]" = 22, "attack[melee].heavy.ratio_q32[TOX]" = 29, "attack[melee].heavy.ratio_q_sum" = 1.90625, "attack[melee].heavy.hit.w[IMP]@m7" = 4487.175, "attack[melee].heavy.hit.w[PUN]@m7" = 1923.075, "attack[melee].heavy.hit.w[SLA]@m7" = 14102.55, "attack[melee].heavy.hit.w[TOX]@m7" = 18589.725, "attack[melee].heavy.hit.w_total@m7" = 39102.525 }
+expect = { "attack[melee].heavy.hit.w[IMP]" = 4487.175, "attack[melee].heavy.hit.w[PUN]" = 1923.075, "attack[melee].heavy.hit.w[SLA]" = 14102.55, "attack[melee].heavy.hit.w[TOX]" = 18589.725, "attack[melee].heavy.hit.w_total" = 39102.525 }
 
 [vector."TV-07-18"]
 source = "07 §14"
@@ -376,14 +493,15 @@ setup = "B = 200, Pressure Point 1.20, Smite Grineer F = 0.30, H = 6, M = 5, non
 pending = "T14"
 
 [[vector."TV-07-18".case]]
+name = "[m5]"
 tolerance = { abs = 0.005 }
-expect = { "attack[melee].heavy.dot_seed[SLA]@m5" = 17160, "attack[melee].heavy.dot_tick[SLA]@m5" = 7808.255, "attack[melee].heavy.dot_total[SLA]@m5" = 46849.53 }
+expect = { "attack[melee].heavy.dot_seed[SLA]" = 17160, "attack[melee].heavy.dot_tick[SLA]" = 7808.255, "attack[melee].heavy.dot_total[SLA]" = 46849.53 }
 
 [[vector."TV-07-18".case]]
-name = "without the +1 (compat, D-025)"
+name = "without the +1 (compat, D-025) [m5]"
 profile = "compat"
 tolerance = { abs = 0.005 }
-expect = { "attack[melee].heavy.dot_tick[SLA]@m5" = 7807.8, "attack[melee].heavy.dot_total[SLA]@m5" = 46846.8 }
+expect = { "attack[melee].heavy.dot_tick[SLA]" = 7807.8, "attack[melee].heavy.dot_total[SLA]" = 46846.8 }
 
 [[vector."TV-07-18".case]]
 name = "the tick with the +1"
@@ -402,12 +520,22 @@ pending = "T08b"
 
 [[vector."TV-07-19".case]]
 name = "Slam"
-expect = { "attack[slam_attack].y" = 1431, "attack[slam_attack].hit.w_total" = 4293, "attack[slam_attack].combo_gain" = 1 }
+expect = { "attack[slam_attack].Y" = 1431, "attack[slam_attack].hit.w_total" = 4293, "attack[slam_attack].combo_gain" = 1 }
 
 [[vector."TV-07-19".case]]
 name = "heavy slam at c⁻ = 220"
 tolerance = { abs = 5.0e-05 }
-expect = { "attack[heavy_slam_attack].y" = 3118.5, "attack[heavy_slam_attack].hit.w_total@m12" = 112266, "attack[heavy_slam_attack].cc" = 1.36, "attack[heavy_slam_attack].ec" = 6.1015777645, "attack[heavy_slam_attack].e_damage@m12" = 684999.7293, "attack[heavy_slam_attack].combo_gain" = 0, "attack[heavy_slam_attack].hit.w_total@m12_x30" = 116424 }
+expect = { "attack[heavy_slam_attack].Y" = 3118.5, "attack[heavy_slam_attack].cc" = 1.36, "attack[heavy_slam_attack].e_c" = 6.1015777645, "attack[heavy_slam_attack].combo_gain" = 0 }
+
+[[vector."TV-07-19".case]]
+name = "heavy slam at c⁻ = 220 [m12]"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[heavy_slam_attack].hit.w_total" = 112266, "attack[heavy_slam_attack].e_damage" = 684999.7293 }
+
+[[vector."TV-07-19".case]]
+name = "heavy slam at c⁻ = 220 [m12_x30]"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[heavy_slam_attack].hit.w_total" = 116424 }
 
 [vector."TV-07-20"]
 source = "07 §14"
@@ -418,12 +546,12 @@ pending = "T08b"
 
 [[vector."TV-07-20".case]]
 name = "IC 0, η 0"
-tolerance = { abs = 5.0e-07 }
+tolerance = { abs = 5e-07, exact = ["releases_count"] }
 expect = { "attack[melee].glaive.ct" = 0.745, "attack[melee].glaive.releases[0]" = 0.745, "attack[melee].glaive.releases[25]" = 19.37, "attack[melee].glaive.det_combo[0]" = 1, "attack[melee].glaive.det_m[0]" = 1, "attack[melee].glaive.releases_count" = 26 }
 
 [[vector."TV-07-20".case]]
 name = "IC 140, η 0"
-tolerance = { abs = 5.0e-07 }
+tolerance = { abs = 5e-07, exact = ["releases_count"] }
 expect = { "attack[melee].glaive.regen_wait" = 3.5, "attack[melee].glaive.releases[0]" = 0.745, "attack[melee].glaive.releases[1]" = 4.99, "attack[melee].glaive.releases[2]" = 9.235, "attack[melee].glaive.releases[3]" = 13.48, "attack[melee].glaive.releases[4]" = 17.725, "attack[melee].glaive.releases_count" = 5, "attack[melee].glaive.det_combo[0]" = 141, "attack[melee].glaive.det_m[0]" = 8 }
 
 [[vector."TV-07-20".case]]
@@ -439,8 +567,12 @@ pending = "T08b"
 note = "the table names (Four Riders Neutral, Keratinos unique, Tonfa stanceless …) are the `combo_table` probe's value labels; T08b refines the probe"
 
 [[vector."TV-07-21".case]]
-name = "the table each (weapon, stance, combo type) resolves to (E-7.0b)"
-expect = { "attack[melee].combo_table.sigma@keratinos_heavy" = 1, "attack[melee].combo_table.sigma@exalted_blade_heavy" = 1 }
+name = "the table each (weapon, stance, combo type) resolves to (E-7.0b) [keratinos_heavy]"
+expect = { "attack[melee].combo_table.sigma" = 1 }
+
+[[vector."TV-07-21".case]]
+name = "the table each (weapon, stance, combo type) resolves to (E-7.0b) [exalted_blade_heavy]"
+expect = { "attack[melee].combo_table.sigma" = 1 }
 
 [[vector."TV-07-21".case]]
 name = "heavy hit lists of the resolved tables"
@@ -458,15 +590,49 @@ pending = "T13"
 [[vector."TV-07-22".case]]
 name = "Neutral input 1"
 tolerance = { abs = 5.0e-05 }
-expect = { "attack[exalted_blade].blade.hit.w[IMP]" = 117.1875, "attack[exalted_blade].blade.hit.w[SLA]" = 515.625, "attack[exalted_blade].blade.hit.w_total" = 750, "attack[exalted_blade].wave.hit.w_total@0m" = 750, "attack[exalted_blade].wave.hit.w_total@35m" = 375, "attack[exalted_blade].wave.flight@35m" = 1.1667, "attack[exalted_blade].combo_gain" = 6 }
+expect = { "attack[exalted_blade].blade.hit.w[IMP]" = 117.1875, "attack[exalted_blade].blade.hit.w[SLA]" = 515.625, "attack[exalted_blade].blade.hit.w_total" = 750, "attack[exalted_blade].combo_gain" = 6 }
+
+[[vector."TV-07-22".case]]
+name = "Neutral input 1 [0m]"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[exalted_blade].wave.hit.w_total" = 750 }
+
+[[vector."TV-07-22".case]]
+name = "Neutral input 1 [35m]"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[exalted_blade].wave.hit.w_total" = 375, "attack[exalted_blade].wave.flight" = 1.1667 }
+
+[[vector."TV-07-22".case]]
+name = "Heavy 1 at M_h 12 with Killing Blow [m12]"
+expect = { "attack[exalted_blade].heavy.blade" = 33000 }
 
 [[vector."TV-07-22".case]]
 name = "Heavy 1 at M_h 12 with Killing Blow"
-expect = { "attack[exalted_blade].heavy.blade@m12" = 33000, "attack[exalted_blade].heavy.wave" = 2750, "attack[exalted_blade].heavy.total@0m" = 38500, "attack[exalted_blade].heavy.total@35m" = 35750 }
+expect = { "attack[exalted_blade].heavy.wave" = 2750 }
+
+[[vector."TV-07-22".case]]
+name = "Heavy 1 at M_h 12 with Killing Blow [0m]"
+expect = { "attack[exalted_blade].heavy.total" = 38500 }
+
+[[vector."TV-07-22".case]]
+name = "Heavy 1 at M_h 12 with Killing Blow [35m]"
+expect = { "attack[exalted_blade].heavy.total" = 35750 }
 
 [[vector."TV-07-22".case]]
 name = "CO per wave id"
-expect = { "attack[exalted_blade].blade.y_co" = 2286, "attack[exalted_blade].wave.y_co@0m" = 3150, "attack[exalted_blade].wave.y_co@35m" = 2775, "attack[exalted_blade].heavy_wave.y_co@0m" = 7150, "attack[exalted_blade].heavy_wave.y_co@35m" = 3575, "attack[exalted_blade].heavy.blade_co@m12" = 57000, "attack[exalted_blade].heavy.total_co@0m" = 71300 }
+expect = { "attack[exalted_blade].blade.y_co" = 2286 }
+
+[[vector."TV-07-22".case]]
+name = "CO per wave id [0m]"
+expect = { "attack[exalted_blade].wave.y_co" = 3150, "attack[exalted_blade].heavy_wave.y_co" = 7150, "attack[exalted_blade].heavy.total_co" = 71300 }
+
+[[vector."TV-07-22".case]]
+name = "CO per wave id [35m]"
+expect = { "attack[exalted_blade].wave.y_co" = 2775, "attack[exalted_blade].heavy_wave.y_co" = 3575 }
+
+[[vector."TV-07-22".case]]
+name = "CO per wave id [m12]"
+expect = { "attack[exalted_blade].heavy.blade_co" = 57000 }
 
 [vector."TV-07-23"]
 source = "07 §14"
@@ -480,19 +646,24 @@ name = "CDM0 2.2"
 kind = "stage"
 stage = "crit_multiplier"
 pending = "T13"
-tolerance = { abs = 5.0e-11 }
+tolerance = { abs = 5e-11, exact = ["code"] }
 input = { cdm0 = 2.2 }
 expect = { code = 282, q = 2.2036631107 }
 
 [[vector."TV-07-23".case]]
 name = "gunblade heavy shots"
 tolerance = { abs = 5.0e-05 }
-expect = { "attack[ranged_attack].heavy.y_pellet" = 704, "attack[ranged_attack].heavy.hit.w_pellet@m12" = 8448, "attack[ranged_attack].heavy.cc" = 0.816, "attack[ranged_attack].heavy.ec" = 1.9821890984, "attack[ranged_attack].heavy.e_pellet@m12" = 16745.5335, "attack[ranged_attack].heavy[1].e_damage@m12" = 334910.6701, "attack[ranged_attack].heavy[2].e_damage@m12" = 167455.335, "attack[ranged_attack].combo_gain" = 0 }
+expect = { "attack[ranged_attack].heavy.y_pellet" = 704, "attack[ranged_attack].heavy.cc" = 0.816, "attack[ranged_attack].heavy.e_c" = 1.9821890984, "attack[ranged_attack].combo_gain" = 0 }
+
+[[vector."TV-07-23".case]]
+name = "gunblade heavy shots [m12]"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[ranged_attack].heavy.hit.w_pellet" = 8448, "attack[ranged_attack].heavy.e_pellet" = 16745.5335, "attack[ranged_attack].heavy[1].e_damage" = 334910.6701, "attack[ranged_attack].heavy[2].e_damage" = 167455.335 }
 
 [[vector."TV-07-23".case]]
 name = "9-C default (no heavy bonus)"
 tolerance = { abs = 5.0e-05 }
-expect = { "attack[ranged_attack].heavy.hit.w_pellet" = 3840, "attack[ranged_attack].heavy.cc" = 0.528, "attack[ranged_attack].heavy.ec" = 1.6355341225, "attack[ranged_attack].heavy[1].e_damage" = 125609.0206 }
+expect = { "attack[ranged_attack].heavy.hit.w_pellet" = 3840, "attack[ranged_attack].heavy.cc" = 0.528, "attack[ranged_attack].heavy.e_c" = 1.6355341225, "attack[ranged_attack].heavy[1].e_damage" = 125609.0206 }
 
 [vector."TV-07-24"]
 source = "07 §14"
@@ -502,7 +673,12 @@ setup = "Heavy at c⁻ = 220 (M_b 12), η = 0, CC0 0.28, True Steel 1.20 (double
 pending = "T08b"
 
 [[vector."TV-07-24".case]]
-expect = { "attack[melee].heavy.cc@c220" = 2.184, "attack[melee].cc@next_light" = 0.616 }
+name = "[c220]"
+expect = { "attack[melee].heavy.cc" = 2.184 }
+
+[[vector."TV-07-24".case]]
+name = "[next_light]"
+expect = { "attack[melee].cc" = 0.616 }
 
 [[vector."TV-07-24".case]]
 name = "CC of the heavy (Blood Rush read before consumption)"
@@ -528,12 +704,36 @@ setup = "A 300 % strike (g = 3), p_acc = 0.20: expected gain 3.2; with the curse
 pending = "T08b"
 
 [[vector."TV-07-25".case]]
-name = "expected gains"
-expect = { "attack[melee].combo.e_gain@300" = 3.2, "attack[melee].combo.e_gain@300_cur0.561" = 1.4048, "attack[melee].combo.e_gain@300_cur0.685" = 1.008, "attack[melee].combo.e_gain@300_cur1.038" = 0, "attack[melee].combo.e_gain@redeemer_shot" = 12.0 }
+name = "expected gains [300]"
+expect = { "attack[melee].combo.e_gain" = 3.2 }
+
+[[vector."TV-07-25".case]]
+name = "expected gains [300_cur0.561]"
+expect = { "attack[melee].combo.e_gain" = 1.4048 }
+
+[[vector."TV-07-25".case]]
+name = "expected gains [300_cur0.685]"
+expect = { "attack[melee].combo.e_gain" = 1.008 }
+
+[[vector."TV-07-25".case]]
+name = "expected gains [300_cur1.038]"
+expect = { "attack[melee].combo.e_gain" = 0 }
+
+[[vector."TV-07-25".case]]
+name = "expected gains [redeemer_shot]"
+expect = { "attack[melee].combo.e_gain" = 12.0 }
 
 [[vector."TV-07-25".case]]
 name = "Relentless Combination"
-expect = { "attack[melee].combo.rc_event" = 0.72, "attack[melee].combo.rc_total@t6" = 5.04, "attack[melee].combo.rc_event@rank0" = 0.18, "attack[melee].combo.rc_total@rank0" = 1.26, "attack[melee].combo.rc_event@cur0.561" = 0.31608, "attack[melee].combo.rc_total@cur0.561" = 2.21256 }
+expect = { "attack[melee].combo.rc_event" = 0.72, "attack[melee].combo.rc_total@t(6)" = 5.04 }
+
+[[vector."TV-07-25".case]]
+name = "Relentless Combination [rank0]"
+expect = { "attack[melee].combo.rc_event" = 0.18, "attack[melee].combo.rc_total" = 1.26 }
+
+[[vector."TV-07-25".case]]
+name = "Relentless Combination [cur0.561]"
+expect = { "attack[melee].combo.rc_event" = 0.31608, "attack[melee].combo.rc_total" = 2.21256 }
 
 [vector."TV-07-26"]
 source = "07 §14"
@@ -543,16 +743,79 @@ setup = "Default (k_tier 20, M_cap 12): c = 19, 20, 219, 220, 1000 → M = 1, 2,
 pending = "T08b"
 
 [[vector."TV-07-26".case]]
-name = "default"
-expect = { "attack[melee].combo.m@c19" = 1, "attack[melee].combo.m@c20" = 2, "attack[melee].combo.m@c219" = 11, "attack[melee].combo.m@c220" = 12, "attack[melee].combo.m@c1000" = 12 }
+name = "default [c19]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 1 }
 
 [[vector."TV-07-26".case]]
-name = "Venka Prime"
-expect = { "attack[melee].combo.m@c219" = 11, "attack[melee].combo.m@c220" = 12, "attack[melee].combo.m@c239" = 12, "attack[melee].combo.m@c240" = 13, "attack[melee].combo.m@c400" = 13, "attack[melee].combo.mb@c240" = 12 }
+name = "default [c20]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 2 }
 
 [[vector."TV-07-26".case]]
-name = "Dex Nikana"
-expect = { "attack[melee].combo.m@c10" = 1, "attack[melee].combo.m@c11" = 2, "attack[melee].combo.m@c109" = 10, "attack[melee].combo.m@c110" = 11, "attack[melee].combo.m@c300" = 11 }
+name = "default [c219]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 11 }
+
+[[vector."TV-07-26".case]]
+name = "default [c220]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 12 }
+
+[[vector."TV-07-26".case]]
+name = "default [c1000]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 12 }
+
+[[vector."TV-07-26".case]]
+name = "Venka Prime [c219]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 11 }
+
+[[vector."TV-07-26".case]]
+name = "Venka Prime [c220]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 12 }
+
+[[vector."TV-07-26".case]]
+name = "Venka Prime [c239]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 12 }
+
+[[vector."TV-07-26".case]]
+name = "Venka Prime [c240]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 13, "attack[melee].combo.mb" = 12 }
+
+[[vector."TV-07-26".case]]
+name = "Venka Prime [c400]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 13 }
+
+[[vector."TV-07-26".case]]
+name = "Dex Nikana [c10]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 1 }
+
+[[vector."TV-07-26".case]]
+name = "Dex Nikana [c11]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 2 }
+
+[[vector."TV-07-26".case]]
+name = "Dex Nikana [c109]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 10 }
+
+[[vector."TV-07-26".case]]
+name = "Dex Nikana [c110]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 11 }
+
+[[vector."TV-07-26".case]]
+name = "Dex Nikana [c300]"
+tolerance = { exact = ["m"] }
+expect = { "attack[melee].combo.m" = 11 }
 
 [vector."TV-07-27"]
 source = "07 §14"
@@ -563,15 +826,17 @@ pending = "T08b"
 
 [[vector."TV-07-27".case]]
 name = "regeneration across the expiry"
-expect = { "attack[melee].combo@t3" = 90, "attack[melee].combo@t3.25" = 100, "attack[melee].combo@t3.5" = 110, "attack[melee].combo@t6.25" = 220 }
+tolerance = { exact = ["combo"] }
+expect = { "attack[melee].combo@t(3)" = 90, "attack[melee].combo@t(3.25)" = 100, "attack[melee].combo@t(3.5)" = 110, "attack[melee].combo@t(6.25)" = 220 }
 
 [[vector."TV-07-27".case]]
 name = "full_regen"
+tolerance = { exact = ["heavy_count"] }
 expect = { "attack[melee].heavies[0].t" = 0.75, "attack[melee].heavies[1].t" = 6.25, "attack[melee].heavies[2].t" = 11.75, "attack[melee].heavies[3].t" = 17.25, "attack[melee].heavy_count" = 4, "attack[melee].heavy_m_sum" = 48 }
 
 [[vector."TV-07-27".case]]
 name = "back_to_back"
-tolerance = { abs = 5.0e-07 }
+tolerance = { abs = 5e-07, exact = ["m", "heavy_count"] }
 expect = { "attack[melee].heavies[0].t" = 0.75, "attack[melee].heavies[1].c" = 92.903226, "attack[melee].heavies[1].m" = 5, "attack[melee].heavy_interval" = 2.322581, "attack[melee].heavy_count" = 9, "attack[melee].heavy_m_sum" = 52 }
 
 [vector."TV-07-28"]
@@ -583,13 +848,20 @@ pending = "T08b"
 
 [[vector."TV-07-28".case]]
 name = "period and keys"
+tolerance = { exact = ["m"] }
 expect = { "attack[melee].steady.timer_remaining" = 1.6875, "attack[melee].steady.timer_remaining_us" = 1687500, "attack[melee].steady.period" = 3.125, "attack[melee].steady.first_repeat" = 39, "attack[melee].steady.repeat_of" = 37, "attack[melee].heavies[36].t" = 57.0, "attack[melee].heavies[38].t" = 60.125, "attack[melee].heavies[36].m" = 7, "attack[melee].heavies[37].m" = 7 }
 
 [[vector."TV-07-28".case]]
 name = "dps_burst"
 pending = "T15a"
 tolerance = { abs = 5.0e-05 }
-expect = { "attack[melee].view[health].dps_burst" = 170488.8215, "attack[melee].heavy.e_damage@m7" = 266388.7836 }
+expect = { "attack[melee].view[health].dps_burst" = 170488.8215 }
+
+[[vector."TV-07-28".case]]
+name = "dps_burst [m7]"
+pending = "T15a"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[melee].heavy.e_damage" = 266388.7836 }
 
 [vector."TV-07-29"]
 source = "07 §14"
@@ -599,7 +871,16 @@ setup = "Single-type weapon, B_ref = 100, A = 1.65, CO C = 0.80 × 2 statuses = 
 pending = "T13"
 
 [[vector."TV-07-29".case]]
-expect = { "attack[melee].strike.y_co@r0.36" = 645.2, "attack[melee].strike.y_co@r1" = 850.0, "attack[melee].heavy.y_co@stanceless" = 822.5 }
+name = "[r0.36]"
+expect = { "attack[melee].strike.y_co" = 645.2 }
+
+[[vector."TV-07-29".case]]
+name = "[r1]"
+expect = { "attack[melee].strike.y_co" = 850.0 }
+
+[[vector."TV-07-29".case]]
+name = "[stanceless]"
+expect = { "attack[melee].heavy.y_co" = 822.5 }
 
 [vector."TV-07-30"]
 source = "07 §14"
@@ -610,10 +891,12 @@ pending = "T13"
 
 [[vector."TV-07-30".case]]
 name = "Bullet Dance Neutral input 1"
+tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[ranged_attack].base_total" = 86.25, "attack[ranged_attack].ratio[IMP]" = 0.1625, "attack[ranged_attack].ratio[PUN]" = 0.1875, "attack[ranged_attack].ratio[SLA]" = 0.9, "attack[ranged_attack].ratio_q32[IMP]" = 5, "attack[ranged_attack].ratio_q32[PUN]" = 6, "attack[ranged_attack].ratio_q32[SLA]" = 29, "attack[ranged_attack].ratio_q_sum" = 1.25, "attack[ranged_attack].hit.w[IMP]" = 13.4765625, "attack[ranged_attack].hit.w[PUN]" = 16.171875, "attack[ranged_attack].hit.w[SLA]" = 78.1640625, "attack[ranged_attack].hit.w_total" = 107.8125, "attack[ranged_attack].hit.per_shot" = 970.3125 }
 
 [[vector."TV-07-30".case]]
 name = "without the physical bonus"
+tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[ranged_attack].ratio_q32[IMP]" = 4, "attack[ranged_attack].ratio_q32[PUN]" = 5, "attack[ranged_attack].ratio_q32[SLA]" = 23, "attack[ranged_attack].hit.w_total" = 86.25, "attack[ranged_attack].hit.per_shot" = 776.25 }
 
 [vector."TV-07-31"]
@@ -626,7 +909,17 @@ pending = "T08b"
 [[vector."TV-07-31".case]]
 name = "ΣAS 0"
 tolerance = { abs = 5.0e-07 }
-expect = { "attack[melee].t_loop" = 3.1367898, "attack[melee].strike_interval" = 0.7841974, "attack[melee].steady.mb@dcb2.5" = 1, "attack[melee].steady.mb@dcb5" = 12, "attack[melee].combo.gain_time[73]@dcb5" = 229.77 }
+expect = { "attack[melee].t_loop" = 3.1367898, "attack[melee].strike_interval" = 0.7841974 }
+
+[[vector."TV-07-31".case]]
+name = "ΣAS 0 [dcb2.5]"
+tolerance = { abs = 5.0e-07 }
+expect = { "attack[melee].steady.mb" = 1 }
+
+[[vector."TV-07-31".case]]
+name = "ΣAS 0 [dcb5]"
+tolerance = { abs = 5.0e-07 }
+expect = { "attack[melee].steady.mb" = 12, "attack[melee].combo.gain_time[73]" = 229.77 }
 
 [[vector."TV-07-31".case]]
 name = "ΣAS 0.6"

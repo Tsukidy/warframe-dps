@@ -4,7 +4,8 @@
 //! format of `crates/wfd-engine/tests/spec_vectors/twin.rs`). This command copies the blocks of
 //! `docs/mechanics/nn-*.md`, in document order, into the generated region at the end of the twin file
 //! `crates/wfd-engine/tests/spec_vectors/nn.toml`, between the markers [`BEGIN`] and [`END`]; a document without blocks
-//! has no region. Hand-transcribed twins live above the region and are never touched.
+//! has no region. Hand-transcribed twins live outside the region (above it, or below its [`END`] marker) and are never
+//! touched; a twin with only one of the two markers is reported, not rewritten.
 //!
 //! It also checks what can be checked without parsing TOML: every `TV-nn-mm` the document defines (a bold heading
 //! `**TV-nn-mm …` or a table row `| TV-nn-mm |` in its "Test vectors" section; `TV-00-01` for the 00 §3.8 worked
@@ -12,8 +13,8 @@
 //! pending cases per task (`pending = "Txx"` lines). The transcription check proper (expected numbers against the
 //! Markdown) is `cargo test -p wfd-engine --test spec_conformance`.
 //!
-//! Without `--check` the twin files are rewritten where their region differs; with `--check` nothing is written and
-//! a stale region or an id mismatch is an error.
+//! Without `--check` the twin files are rewritten where their region differs (trailing blank lines do not count);
+//! with `--check` nothing is written and a stale region or an id mismatch is an error.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -140,13 +141,24 @@ pub fn testvector_blocks(text: &str) -> Vec<String> {
     out
 }
 
-/// The twin text with its generated region replaced by `blocks` (none: the region is removed).
-pub fn with_region(twin: &str, blocks: &[String]) -> String {
-    let head = match twin.find(BEGIN) {
-        Some(i) => twin[..i].trim_end().to_owned(),
-        None => twin.trim_end().to_owned(),
+/// The twin text with its generated region replaced by `blocks` (none: the region is removed). Text after the region
+/// ([`END`]) is hand-written and kept after it; a [`BEGIN`] without a following [`END`], or an [`END`] without a
+/// [`BEGIN`], is an error, because the extent of the generated text is then unknown.
+pub fn with_region(twin: &str, blocks: &[String]) -> Result<String> {
+    let (head, tail) = match twin.find(BEGIN) {
+        Some(i) => {
+            let after = &twin[i + BEGIN.len()..];
+            let Some(j) = after.find(END) else {
+                bail!("the twin has the BEGIN marker of the generated region but no END marker");
+            };
+            (twin[..i].trim_end(), after[j + END.len()..].trim())
+        }
+        None if twin.contains(END) => {
+            bail!("the twin has the END marker of the generated region but no BEGIN marker")
+        }
+        None => (twin.trim_end(), ""),
     };
-    let mut out = head;
+    let mut out = head.to_owned();
     out.push('\n');
     if !blocks.is_empty() {
         out.push('\n');
@@ -159,7 +171,17 @@ pub fn with_region(twin: &str, blocks: &[String]) -> String {
         out.push_str(END);
         out.push('\n');
     }
-    out
+    if !tail.is_empty() {
+        out.push('\n');
+        out.push_str(tail);
+        out.push('\n');
+    }
+    Ok(out)
+}
+
+/// The twin needs no rewrite: equal up to trailing whitespace (a twin that ends in blank lines is not stale).
+pub fn is_current(twin: &str, want: &str) -> bool {
+    twin.trim_end() == want.trim_end()
 }
 
 /// The `[vector."…"]` ids of a twin text and the `pending = "…"` values.
@@ -191,8 +213,14 @@ pub fn sync(root: &Path, check: bool) -> Result<Outcome> {
             continue;
         };
         let blocks = testvector_blocks(&doc);
-        let want = with_region(&twin, &blocks);
-        if want != twin {
+        let want = match with_region(&twin, &blocks) {
+            Ok(w) => w,
+            Err(e) => {
+                problems.push(format!("{}: {e}", tp.display()));
+                continue;
+            }
+        };
+        if !is_current(&twin, &want) {
             if check {
                 problems.push(format!(
                     "{}: the generated region differs from the testvector blocks of {} (run `cargo xtask spec-vectors`)",
@@ -276,12 +304,57 @@ mod tests {
             vec!["[vector.\"TV-05-99\"]\nsource = \"05 §24\"".to_owned()]
         );
         let twin = "# header\n\n[vector.\"TV-05-01\"]\nsource = \"05 §24\"\n";
-        let once = with_region(twin, &blocks);
+        let once = with_region(twin, &blocks).unwrap();
         assert!(once.contains(BEGIN) && once.contains(END) && once.contains("TV-05-99"));
-        assert_eq!(with_region(&once, &blocks), once, "idempotent");
-        assert_eq!(with_region(&once, &[]), twin, "no blocks, no region");
+        assert_eq!(with_region(&once, &blocks).unwrap(), once, "idempotent");
+        assert_eq!(
+            with_region(&once, &[]).unwrap(),
+            twin,
+            "no blocks, no region"
+        );
         let (ids, _) = twin_ids(&once);
         assert_eq!(ids, vec!["TV-05-01", "TV-05-99"]);
+    }
+
+    #[test]
+    fn hand_written_text_after_the_region_is_kept() {
+        let blocks = vec!["[vector.\"TV-05-99\"]\nsource = \"05 §24\"".to_owned()];
+        let twin = format!(
+            "[vector.\"TV-05-01\"]\n\n{BEGIN}\n[vector.\"TV-05-98\"]\n\n{END}\n\n[vector.\"TV-05-02\"]\nsource = \"05 §24\"\n"
+        );
+        let out = with_region(&twin, &blocks).unwrap();
+        assert!(out.contains("TV-05-99") && !out.contains("TV-05-98"));
+        assert!(
+            out.ends_with("[vector.\"TV-05-02\"]\nsource = \"05 §24\"\n"),
+            "{out}"
+        );
+        assert_eq!(
+            with_region(&out, &blocks).unwrap(),
+            out,
+            "idempotent with a tail"
+        );
+        let removed = with_region(&out, &[]).unwrap();
+        assert!(
+            removed.contains("TV-05-01")
+                && removed.contains("TV-05-02")
+                && !removed.contains(BEGIN)
+        );
+        assert!(
+            with_region(&format!("x\n{BEGIN}\ny\n"), &blocks).is_err(),
+            "BEGIN without END"
+        );
+        assert!(
+            with_region(&format!("x\n{END}\n"), &blocks).is_err(),
+            "END without BEGIN"
+        );
+    }
+
+    #[test]
+    fn trailing_blank_lines_are_not_a_stale_region() {
+        let twin = "[vector.\"TV-05-01\"]\nsource = \"05 §24\"\n\n\n";
+        let want = with_region(twin, &[]).unwrap();
+        assert!(is_current(twin, &want));
+        assert!(!is_current("[vector.\"TV-05-02\"]\n", &want));
     }
 
     #[test]

@@ -91,18 +91,73 @@ fn panic_text(p: &(dyn std::any::Any + Send)) -> String {
 // ---------------------------------------------------------------------------------------------------------------
 // Comparison
 
-/// The tolerance of a case: `rel` (default 1e-9), `abs` (default 0), `exact` (keys compared bit for bit).
+/// The tolerance of a case (twin format, `spec_vectors/twin.rs`): `rel` (default 1e-9) and `abs` (default 0) for
+/// every number, `keys` with a per-key `abs` (a number) or `{ rel, abs }` for values printed to another precision,
+/// `exact` (keys compared bit for bit: integers and binary32 values the document states exactly), and `mc` for Monte
+/// Carlo means, whose bound is the standard error of the engine's own run, never a fixed number ([`mc_pass`]):
+/// `"ci99"` (|e − x̄| ≤ 2.5758·SE, "the MC mean MUST lie within CI of e") or `"e824"` (08 E-8.24, adds 0.02·|x̄|).
 #[derive(Debug, Clone)]
 struct Tolerance {
     rel: f64,
     abs: f64,
     exact: Vec<String>,
+    keys: Vec<(String, f64, f64)>,
+    mc: Option<McTest>,
+}
+
+/// The Monte Carlo comparison of a case (`tolerance.mc`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum McTest {
+    /// |e − x̄| ≤ 2.5758293035489004·SE.
+    Ci99,
+    /// 08 E-8.24: |e − x̄| ≤ 2.5758293035489004·SE + 0.02·|x̄|.
+    E824,
+}
+
+/// `key` names `path`: the whole path, a prefix of it ending at a segment boundary (`q32` names `q32.IMP`), a suffix
+/// starting at one (`hit.k0.total`), its last segment, or that segment without its index (`k0` names `hit.k0[IMP]`).
+/// A state selector (`@…`) is not part of the name.
+fn key_names(key: &str, path: &str) -> bool {
+    let name = path.split('@').next().unwrap_or(path);
+    if key == path || key == name {
+        return true;
+    }
+    if let Some(rest) = name.strip_prefix(key)
+        && (rest.starts_with('.') || rest.starts_with('['))
+    {
+        return true;
+    }
+    if let Some(head) = name.strip_suffix(key)
+        && head.ends_with('.')
+    {
+        return true;
+    }
+    let last = name.rsplit('.').next().unwrap_or(name);
+    let base = last.split('[').next().unwrap_or(last);
+    key == last || key == base
 }
 
 impl Tolerance {
     fn of(v: &Value) -> Tolerance {
+        let rel = v.get("rel").and_then(Value::as_f64).unwrap_or(1e-9);
+        let keys = v
+            .get("keys")
+            .and_then(Value::as_object)
+            .map(|m| {
+                m.iter()
+                    .map(|(k, x)| match x.as_f64() {
+                        Some(abs) => (k.clone(), rel, abs),
+                        None => (
+                            k.clone(),
+                            x.get("rel").and_then(Value::as_f64).unwrap_or(rel),
+                            x.get("abs").and_then(Value::as_f64).unwrap_or(0.0),
+                        ),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         Tolerance {
-            rel: v.get("rel").and_then(Value::as_f64).unwrap_or(1e-9),
+            rel,
             abs: v.get("abs").and_then(Value::as_f64).unwrap_or(0.0),
             exact: v
                 .get("exact")
@@ -113,30 +168,54 @@ impl Tolerance {
                         .collect()
                 })
                 .unwrap_or_default(),
+            keys,
+            mc: match v.get("mc").and_then(Value::as_str) {
+                Some("ci99") => Some(McTest::Ci99),
+                Some("e824") => Some(McTest::E824),
+                _ => None,
+            },
         }
     }
 
     fn is_exact(&self, path: &str) -> bool {
-        let last = path.rsplit('.').next().unwrap_or(path);
-        let base = last.split('[').next().unwrap_or(last);
-        self.exact
+        self.exact.iter().any(|k| key_names(k, path))
+    }
+
+    /// (rel, abs) for `path`: the first `keys` entry naming it, else the case's.
+    fn bounds(&self, path: &str) -> (f64, f64) {
+        self.keys
             .iter()
-            .any(|k| k == path || k == last || k == base)
+            .find(|(k, _, _)| key_names(k, path))
+            .map_or((self.rel, self.abs), |(_, r, a)| (*r, *a))
     }
 }
 
-/// Numbers close enough: integers (both integral JSON numbers) and `exact` keys bit for bit (non-finite values by
-/// identity), otherwise |a − e| ≤ max(abs, rel·|e|).
+/// Numbers close enough: `exact` keys bit for bit, non-finite values by identity, otherwise |a − e| ≤ max(abs,
+/// rel·|e|) with the key's bounds. An integral literal is not exact by itself: 05 §24 states f64 results to 1e-12
+/// relative, and 2700·(1 − 0.8) is 539.9999999999999, not 540.
 fn numbers_match(path: &str, e: &Value, a: f64, tol: &Tolerance) -> bool {
     let ev = twin::as_number(e).expect("a number");
     if !ev.is_finite() || !a.is_finite() {
         return ev.to_bits() == a.to_bits() || (ev.is_nan() && a.is_nan());
     }
-    let integral = e.as_i64().is_some() || e.as_u64().is_some();
-    if tol.is_exact(path) || (integral && tol.abs == 0.0 && tol.rel <= 1e-9) {
+    if tol.is_exact(path) {
         return ev.to_bits() == a.to_bits() || (ev == 0.0 && a == 0.0);
     }
-    (a - ev).abs() <= tol.abs.max(tol.rel * ev.abs())
+    let (rel, abs) = tol.bounds(path);
+    (a - ev).abs() <= abs.max(rel * ev.abs())
+}
+
+/// 08 E-8.24: the two-sided 99 % normal quantile.
+const Z_99: f64 = 2.5758293035489004;
+
+/// `e` (the value the document states) against the engine's Monte Carlo mean `mean` of standard error `se`: within the
+/// 99 % interval (`Ci99`), or 08 E-8.24 (§12, `E824`): |e − x̄| ≤ 2.5758293035489004·SE + 0.02·|x̄|.
+fn mc_pass(test: McTest, e: f64, mean: f64, se: f64) -> bool {
+    let slack = match test {
+        McTest::Ci99 => 0.0,
+        McTest::E824 => 0.02 * mean.abs(),
+    };
+    (e - mean).abs() <= Z_99 * se + slack
 }
 
 /// Splits `a.b[2].c` into the segments `a`, `b`, `[2]`, `c`.
@@ -245,11 +324,10 @@ fn run_case(c: &Case) -> Result<(), String> {
 }
 
 fn run_scenario(c: &Case, tol: &Tolerance) -> Result<(), String> {
-    let file = c
-        .scenario
-        .as_deref()
-        .ok_or("scenario case without a scenario file (its task writes one)")?;
-    let path = twin::twin_dir().join(file);
+    let file = c.scenario.as_deref().ok_or(
+        "scenario case without a scenario file (CONTRACTS.md T09 names the task that writes it)",
+    )?;
+    let path = twin::scenario_path(file);
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut input: wfd_model::CalcInput =
         serde_json::from_str(&text).map_err(|e| format!("{file}: {e}"))?;
@@ -262,20 +340,40 @@ fn run_scenario(c: &Case, tol: &Tolerance) -> Result<(), String> {
         .resolve(&input)
         .map_err(|m| format!("{file} does not resolve: {m:?}"))?;
     let engine = wfd_engine::Engine::new(gd.bundle());
+    let probe = |p: &str| -> Result<f64, String> {
+        let parsed = wfd_engine::ProbePath::parse(p).map_err(|e| e.to_string())?;
+        engine
+            .probe(&resolved.build, &resolved.scenario, &parsed)
+            .map(|v| v.value)
+            .map_err(|e| format!("{p}: {e}"))
+    };
     let mut diffs = Vec::new();
-    for (probe, e) in c.expect.as_object().into_iter().flatten() {
-        let parsed = wfd_engine::ProbePath::parse(probe).map_err(|e| e.to_string())?;
-        match engine.probe(&resolved.build, &resolved.scenario, &parsed) {
-            Ok(v) => {
-                let a = serde_json::json!(v.value);
-                let a = if v.value.is_finite() {
-                    a
-                } else {
-                    Value::String(twin::non_finite_name(v.value).to_owned())
-                };
-                compare(probe, e, &a, tol, &mut diffs);
+    for (key, e) in c.expect.as_object().into_iter().flatten() {
+        if let Some(test) = tol.mc {
+            // `key` is the Monte Carlo mean x̄ of the engine's run, its sibling `se` the standard error; the expected
+            // number is the value the mean must agree with (an EV value for E-8.24, an exact model for a CI check).
+            let ev = twin::as_number(e).ok_or("an mc test expects numbers")?;
+            let se_key = mc_se_key(key)
+                .ok_or_else(|| format!("{key}: an mc test needs a `….mc.mean` probe"))?;
+            match (probe(key), probe(&se_key)) {
+                (Ok(mean), Ok(se)) if mc_pass(test, ev, mean, se) => {}
+                (Ok(mean), Ok(se)) => diffs.push(format!(
+                    "{key}: {test:?} fails: |{ev} − {mean}| with SE {se} (n_runs of the scenario)"
+                )),
+                (Err(err), _) | (_, Err(err)) => diffs.push(err),
             }
-            Err(err) => diffs.push(format!("{probe}: {err}")),
+            continue;
+        }
+        match probe(key) {
+            Ok(v) => {
+                let a = if v.is_finite() {
+                    serde_json::json!(v)
+                } else {
+                    Value::String(twin::non_finite_name(v).to_owned())
+                };
+                compare(key, e, &a, tol, &mut diffs);
+            }
+            Err(err) => diffs.push(err),
         }
     }
     if diffs.is_empty() {
@@ -283,6 +381,16 @@ fn run_scenario(c: &Case, tol: &Tolerance) -> Result<(), String> {
     } else {
         Err(diffs.join("; "))
     }
+}
+
+/// The standard-error probe beside a Monte Carlo mean probe: `….mc.mean` → `….mc.se` (the state selector kept).
+fn mc_se_key(key: &str) -> Option<String> {
+    let (name, state) = match key.find('@') {
+        Some(i) => (&key[..i], &key[i..]),
+        None => (key, ""),
+    };
+    name.strip_suffix(".mc.mean")
+        .map(|stem| format!("{stem}.mc.se{state}"))
 }
 
 fn all_cases() -> Vec<Case> {
@@ -398,18 +506,52 @@ fn registered_adapters_accept_every_case_of_their_stage() {
     assert!(reached > 0);
 }
 
+/// Every scenario file deserializes into a `CalcInput`, and every stable key it names (`weapon`, `item`, `enemy`,
+/// `buff`) is a key of the mini fixture (`data/fixtures/mini/stable_keys.json`): resolution is T04's, so this is the
+/// part of "the file builds over the mini fixture" that can be checked now.
 #[test]
-fn scenario_files_are_calc_inputs() {
+fn scenario_files_are_calc_inputs_over_the_mini_fixture() {
+    let keys: std::collections::BTreeSet<u64> = {
+        let p = twin::root().join("data/fixtures/mini/stable_keys.json");
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        v.as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|e| e.get(0).and_then(Value::as_u64))
+            .collect()
+    };
+    fn walk(v: &Value, keys: &std::collections::BTreeSet<u64>, f: &str, bad: &mut Vec<String>) {
+        match v {
+            Value::Object(m) => {
+                for (k, x) in m {
+                    if matches!(k.as_str(), "weapon" | "item" | "enemy" | "buff")
+                        && let Some(n) = x.as_u64()
+                        && !keys.contains(&n)
+                    {
+                        bad.push(format!("{f}: {k} = {n} is not a key of the mini fixture"));
+                    }
+                    walk(x, keys, f, bad);
+                }
+            }
+            Value::Array(a) => a.iter().for_each(|x| walk(x, keys, f, bad)),
+            _ => {}
+        }
+    }
     let mut seen = std::collections::BTreeSet::new();
+    let mut bad = Vec::new();
     for c in all_cases() {
         if let Some(f) = &c.scenario
             && seen.insert(f.clone())
         {
-            let text = std::fs::read_to_string(twin::twin_dir().join(f)).unwrap();
+            let text = std::fs::read_to_string(twin::scenario_path(f))
+                .unwrap_or_else(|e| panic!("{f}: {e}"));
             let _: wfd_model::CalcInput = serde_json::from_str(&text)
                 .unwrap_or_else(|e| panic!("{f} is not a CalcInput: {e}"));
+            walk(&serde_json::from_str(&text).unwrap(), &keys, f, &mut bad);
         }
     }
+    println!("{} scenario files", seen.len());
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
     assert!(!seen.is_empty());
 }
 
@@ -478,24 +620,28 @@ pending_runners! {
 
 #[test]
 fn compare_applies_relative_absolute_and_exact_tolerances() {
-    let tol = Tolerance::of(&serde_json::json!({ "rel": 1e-9, "exact": ["q"] }));
+    let tol = Tolerance::of(&serde_json::json!({ "rel": 1e-9, "exact": ["q", "q32"] }));
     let mut d = Vec::new();
     compare(
         "",
-        &serde_json::json!({ "cdm": 4.401074743270875, "q": 2.000488519668579, "code": 256 }),
-        &serde_json::json!({ "cdm": 4.401074743270876, "q": 2.000488519668579, "code": 256.0, "x": 1 }),
+        &serde_json::json!({ "cdm": 4.401074743270875, "q": 2.000488519668579, "code": 256, "q32": { "COR": 58 } }),
+        &serde_json::json!({ "cdm": 4.401074743270876, "q": 2.000488519668579, "code": 256.0, "q32": { "COR": 58.0 }, "x": 1 }),
         &tol,
         &mut d,
     );
     assert!(d.is_empty(), "{d:?}");
     compare(
         "",
-        &serde_json::json!({ "q": 2.000488519668579 }),
-        &serde_json::json!({ "q": 2.0004885196685794 }),
+        &serde_json::json!({ "q": 2.000488519668579, "q32": { "COR": 58 } }),
+        &serde_json::json!({ "q": 2.0004885196685794, "q32": { "COR": 58.000000001 } }),
         &tol,
         &mut d,
     );
-    assert_eq!(d.len(), 1, "an exact key differs by one ulp");
+    assert_eq!(
+        d.len(),
+        2,
+        "exact keys (and the leaves under an exact prefix) differ by one ulp: {d:?}"
+    );
     let mut d = Vec::new();
     let tol = Tolerance::of(&serde_json::json!({ "abs": 5e-7 }));
     compare(
@@ -514,6 +660,78 @@ fn compare_applies_relative_absolute_and_exact_tolerances() {
         &mut d,
     );
     assert_eq!(d.len(), 1);
+}
+
+#[test]
+fn an_integral_literal_is_compared_by_tolerance_unless_exact() {
+    // 05 §24: f64 results within 1e-12 relative; A_eff = 2700·(1 − 0.8) is 539.9999999999999 in f64.
+    let a0: f64 = 2700.0;
+    let armor = a0 * (1.0 - 0.8);
+    assert_ne!(armor.to_bits(), 540.0_f64.to_bits());
+    let mut d = Vec::new();
+    let tol = Tolerance::of(&serde_json::json!({ "rel": 1e-12 }));
+    compare(
+        "",
+        &serde_json::json!({ "armor": 540 }),
+        &serde_json::json!({ "armor": armor }),
+        &tol,
+        &mut d,
+    );
+    assert!(d.is_empty(), "{d:?}");
+    let tol = Tolerance::of(&serde_json::json!({ "rel": 1e-12, "exact": ["armor"] }));
+    compare(
+        "",
+        &serde_json::json!({ "armor": 540 }),
+        &serde_json::json!({ "armor": armor }),
+        &tol,
+        &mut d,
+    );
+    assert_eq!(d.len(), 1);
+}
+
+#[test]
+fn per_key_tolerances_follow_the_printed_precision() {
+    let tol = Tolerance::of(&serde_json::json!({
+        "rel": 1e-9, "keys": { "per_pellet": 5e-5, "attack[a].view[armor].e_c": { "abs": 5e-8 } }
+    }));
+    let mut d = Vec::new();
+    compare(
+        "",
+        &serde_json::json!({ "attack[a].view[armor].per_pellet@stacks(COR=10,PUN=5)": 1106.3037, "attack[a].view[armor].e_c": 2.8705911, "attack[a].cc": 0.55 }),
+        &serde_json::json!({ "attack[a].view[armor].per_pellet@stacks(COR=10,PUN=5)": 1106.30372, "attack[a].view[armor].e_c": 2.87059113, "attack[a].cc": 0.55 }),
+        &tol,
+        &mut d,
+    );
+    assert!(d.is_empty(), "{d:?}");
+    compare(
+        "",
+        &serde_json::json!({ "attack[a].view[armor].e_c": 2.8705911, "attack[a].cc": 0.55 }),
+        &serde_json::json!({ "attack[a].view[armor].e_c": 2.8705912, "attack[a].cc": 0.5500001 }),
+        &tol,
+        &mut d,
+    );
+    assert_eq!(d.len(), 2, "{d:?}");
+}
+
+#[test]
+fn mc_tests_apply_the_se_bound_of_the_run() {
+    // 08 §17 TV-08-20: EV 22,443.15 vs an MC mean 22,455.18 with SE 37.44 at 1000 runs: E-8.24 bound ≈ 546.
+    assert!(mc_pass(McTest::E824, 22443.1508993, 22455.18, 37.44));
+    assert!(!mc_pass(McTest::E824, 22443.1508993, 23100.0, 37.44));
+    // 08 §17 TV-08-03: |1177.05 − 1174.89| = 2.16 ≤ 2.5758 × 1.8331 + 0.02 × 1174.89, and within 1.15 SE: ci99 too.
+    assert!(mc_pass(McTest::E824, 1177.05, 1174.89, 1.8331));
+    assert!(mc_pass(McTest::Ci99, 1177.05, 1174.89, 1.8331));
+    assert!(!mc_pass(McTest::Ci99, 1177.05, 1170.0, 1.8331));
+    // The SE term alone: a zero mean leaves 2.5758·SE.
+    assert!(mc_pass(McTest::E824, 2.5, 0.0, 1.0) && !mc_pass(McTest::E824, 2.6, 0.0, 1.0));
+    assert_eq!(
+        mc_se_key("attack[normal_attack].view[armor].mc.mean").as_deref(),
+        Some("attack[normal_attack].view[armor].mc.se")
+    );
+    assert_eq!(
+        mc_se_key("attack[normal_attack].view[armor].dps_window"),
+        None
+    );
 }
 
 #[test]

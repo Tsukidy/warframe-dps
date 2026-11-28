@@ -11,7 +11,7 @@ pub struct FetchArgs {
     /// No network: report what the cache lacks instead of downloading it.
     #[arg(long)]
     pub offline: bool,
-    /// Fetch the newest inputs and write their revids, Public Export build label and WFCD tag to
+    /// Fetch the newest inputs and write their revids, Public Export hashes and index time and WFCD tag to
     /// data/sources.lock.toml.
     #[arg(long, conflicts_with = "offline")]
     pub update_lock: bool,
@@ -57,7 +57,7 @@ pub fn run(common: &CommonArgs, args: &FetchArgs) -> Result<(), DatagenError> {
         cfg.cache_dir.display()
     );
     if let Some(label) = &r.build_label {
-        println!("Public Export build label {label}");
+        println!("Public Export label {label}");
     }
     if let Some(tag) = &r.wfcd_tag {
         println!("WFCD {tag}");

@@ -41,7 +41,8 @@ pub const PE_MANIFESTS: [&str; 6] = [
 /// the contract (CONTRACTS.md T02c); the fields are T05's.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PeRecords {
-    /// The build label of the index the manifests came from (pipeline.md §3.2; see [`build_label_of`]).
+    /// The label of the Public Export the manifests came from ([`crate::fetch::PePin::label`]): DE's `buildLabel`
+    /// when the lock pins one, else the index's stand-in [`index_label`] (`index-20261028T171419Z`; request T05-R1).
     pub build_label: Option<Box<str>>,
     /// Manifest name → content hash of the manifests read.
     pub hashes: BTreeMap<Box<str>, Box<str>>,
@@ -115,6 +116,7 @@ impl PeRecords {
             "ExportManifest.json",
             "Manifest",
         )?;
+        count_unknown(report, &textures);
         r.textures = textures
             .into_iter()
             .map(|t| (t.unique_name, t.texture_location))
@@ -131,12 +133,15 @@ impl PeRecords {
     }
 }
 
-/// The build label recorded for a Public Export index (pipeline.md §3.2 "The live `buildLabel` is read from the index
-/// metadata"): the index has no build label of its own (`DS:pe` §1.1; DE's `buildLabel` is in the world state, whose
-/// host is not on the allow-list), so the label is the index's `Last-Modified` time in DE's label form
-/// `YYYY.MM.DD.HH.MM` (UTC). Provisional, CONTRACTS.md T05 request T05-R1. `None` when the header does not parse.
-pub fn build_label_of(last_modified: &str) -> Option<Box<str>> {
-    crate::fetch::time::http_date_to_label(last_modified).map(Into::into)
+/// The label that stands in for DE's `buildLabel` (pipeline.md §3.2 "The live `buildLabel` is read from the index
+/// metadata"; CONTRACTS.md T05 request T05-R1, provisional): the index has no build label (`DS:pe` §1.1) and DE's
+/// `buildLabel` is in the world state, on no allowed host, so the pipeline cannot know it. What it knows is when the
+/// index changed: its `Last-Modified`, recorded in the lock as `index_last_modified` (RFC 3339). This label is that
+/// time, marked as such so nobody takes it for DE's label: `index-<ISO 8601 basic UTC>` (`index-20261028T171419Z`
+/// for the index of 2026-10-28 17:14:19 GMT, whose live build was `2026.10.28.09.54`); safe in a bundle file name.
+/// `None` when `index_last_modified` is not an RFC 3339 UTC time.
+pub fn index_label(index_last_modified: &str) -> Option<Box<str>> {
+    crate::fetch::time::rfc3339_to_basic(index_last_modified).map(|b| format!("index-{b}").into())
 }
 
 /// Parses a manifest: strict `serde_json`, then a lenient retry with raw control characters removed (older exports
@@ -285,11 +290,12 @@ mod tests {
     }
 
     #[test]
-    fn build_label_is_the_index_time() {
-        assert_eq!(
-            build_label_of("Wed, 28 Oct 2026 17:14:19 GMT").as_deref(),
-            Some("2026.10.28.17.14")
-        );
-        assert_eq!(build_label_of("yesterday"), None);
+    fn the_stand_in_label_is_the_index_time_and_not_a_build_label() {
+        let label = index_label("2026-10-28T17:14:19Z").unwrap();
+        assert_eq!(&*label, "index-20261028T171419Z");
+        // Not in DE's `YYYY.MM.DD.HH.MM` form (pipeline.md §3.3 example `2026.10.28.09.54`).
+        assert!(!label.contains('.'));
+        assert_eq!(index_label("Wed, 28 Oct 2026 17:14:19 GMT"), None);
+        assert_eq!(index_label("yesterday"), None);
     }
 }

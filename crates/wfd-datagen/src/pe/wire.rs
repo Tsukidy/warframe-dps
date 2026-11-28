@@ -117,6 +117,16 @@ impl Wire for PeWeapon {
 pub struct PeLevelStats {
     /// `stats`: display lines (with `<DT_…>` tokens).
     pub stats: Vec<Box<str>>,
+    /// Every other field.
+    #[serde(flatten)]
+    pub rest: Rest,
+}
+
+impl Wire for PeLevelStats {
+    const TYPE: &'static str = "pe:LevelStats";
+    fn rest(&self) -> &Rest {
+        &self.rest
+    }
 }
 
 /// One record of `ExportUpgrades` (mods, incl. rivens with `upgradeEntries`).
@@ -169,6 +179,10 @@ impl Wire for PeUpgrade {
     fn rest(&self) -> &Rest {
         &self.rest
     }
+    fn count_nested(&self, report: &mut Report) {
+        crate::wiki::de::count_unknown(report, &self.level_stats);
+        crate::wiki::de::count_unknown(report, &self.upgrade_entries);
+    }
 }
 
 /// One riven stat of `upgradeEntries`.
@@ -183,6 +197,19 @@ pub struct PeUpgradeEntry {
     pub suffix_tag: Option<Box<str>>,
     /// `upgradeValues`.
     pub upgrade_values: Vec<PeUpgradeValue>,
+    /// Every other field.
+    #[serde(flatten)]
+    pub rest: Rest,
+}
+
+impl Wire for PeUpgradeEntry {
+    const TYPE: &'static str = "pe:UpgradeEntry";
+    fn rest(&self) -> &Rest {
+        &self.rest
+    }
+    fn count_nested(&self, report: &mut Report) {
+        crate::wiki::de::count_unknown(report, &self.upgrade_values);
+    }
 }
 
 /// One value of an upgrade entry.
@@ -194,6 +221,19 @@ pub struct PeUpgradeValue {
     pub value: f64,
     /// `locTag` (display template).
     pub loc_tag: Option<Box<str>>,
+    /// `reverseValueSymbol`: the display shows the value with the opposite sign (2 values upstream, both
+    /// `WeaponMeleeComboPointsOnHitMod` at `-0.01165`, whose riven sign 04 derives from the stat itself).
+    pub reverse_value_symbol: Option<bool>,
+    /// Every other field.
+    #[serde(flatten)]
+    pub rest: Rest,
+}
+
+impl Wire for PeUpgradeValue {
+    const TYPE: &'static str = "pe:UpgradeValue";
+    fn rest(&self) -> &Rest {
+        &self.rest
+    }
 }
 
 /// One record of `ExportModSet`.
@@ -244,6 +284,9 @@ impl Wire for PeArcane {
     const KNOWN_UNUSED: &'static [&'static str] = &["codexSecret", "description"];
     fn rest(&self) -> &Rest {
         &self.rest
+    }
+    fn count_nested(&self, report: &mut Report) {
+        crate::wiki::de::count_unknown(report, &self.level_stats);
     }
 }
 
@@ -364,4 +407,14 @@ pub struct PeTexture {
     pub unique_name: Box<str>,
     /// `textureLocation` (`/Lotus/Interface/Icons/…png!00_…`).
     pub texture_location: Box<str>,
+    /// Every other field.
+    #[serde(flatten)]
+    pub rest: Rest,
+}
+
+impl Wire for PeTexture {
+    const TYPE: &'static str = "pe:Texture";
+    fn rest(&self) -> &Rest {
+        &self.rest
+    }
 }

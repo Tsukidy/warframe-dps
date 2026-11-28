@@ -4,7 +4,8 @@
 use super::cache::{SourceCache, StoreMeta, sha256_hex, strip_sha};
 use super::client::{PoliteClient, sleep_cancellable};
 use super::lock::{PePin, SourcesLock, WfcdPin, WikiPin};
-use crate::pe::{PE_INDEX, PE_MANIFESTS, PeIndex, build_label_of};
+use super::time::http_date_to_rfc3339;
+use crate::pe::{PE_INDEX, PE_MANIFESTS, PeIndex};
 use crate::wfcd::{WFCD_FILES, tag_of_version};
 use crate::wiki::{WIKI_MODULES, cache_file_name};
 use crate::{DatagenError, PipelineStep, Progress, SourceKind, check_cancel};
@@ -336,7 +337,7 @@ pub(crate) fn wiki_latest(
                     WikiPin {
                         revid: r.revid,
                         timestamp: r.timestamp.clone(),
-                        sha256: Some(sha),
+                        sha256: Some(format!("sha256:{}", strip_sha(&sha))),
                     },
                 );
                 ctx.unchanged += 1;
@@ -389,7 +390,7 @@ pub(crate) fn wiki_latest(
             WikiPin {
                 revid: r.revid,
                 timestamp: r.timestamp,
-                sha256: Some(sha),
+                sha256: Some(format!("sha256:{sha}")),
             },
         );
         ctx.tick();
@@ -517,12 +518,12 @@ pub(crate) fn pe_latest(
     }
     let (bytes, etag, last_modified) = fetch_index(ctx)?;
     let index = PeIndex::from_lzma(&bytes)?;
+    // No build label: the index carries none and DE's is on no allowed host (request T05-R1); the index time is
+    // recorded instead and `PePin::label` shows it as such.
     let mut pin = PePin {
-        build_label: last_modified
-            .as_deref()
-            .and_then(build_label_of)
-            .map(String::from),
+        build_label: None,
         index_etag: etag,
+        index_last_modified: last_modified.as_deref().and_then(http_date_to_rfc3339),
         ..Default::default()
     };
     for name in PE_MANIFESTS {

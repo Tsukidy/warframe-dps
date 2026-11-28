@@ -25,7 +25,7 @@ pub use client::{ClientOptions, ClientStats, HttpResponse, PoliteClient};
 pub use lock::{PePin, SourcesLock, WfcdPin, WikiPin};
 pub use sources::Upstream;
 
-use crate::pe::{PE_INDEX, PE_MANIFESTS, PeIndex, PeRecords, build_label_of};
+use crate::pe::{PE_INDEX, PE_MANIFESTS, PeIndex, PeRecords, index_label};
 use crate::wfcd::{WFCD_FILES, WfcdRecords};
 use crate::wiki::{WIKI_MODULES, WikiRecords, WikiSource, cache_file_name};
 use crate::{DatagenError, LockMode, LuaLimits, PipelineConfig, Progress, Report, SourceKind};
@@ -37,6 +37,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use wfd_model::api::DataCheck;
 use wfd_model::{Manifest, SourceStamp};
+
+/// The id of the stamp that carries DE's `buildLabel` when a lock pins one ([`stamps`]).
+pub const PE_BUILD_LABEL: &str = "buildLabel";
 
 /// The User-Agent of every request (pipeline.md §3.1): no personal data, no contact address.
 pub const USER_AGENT: &str = concat!(
@@ -65,7 +68,10 @@ pub fn is_allowed_host(host: &str) -> bool {
 #[non_exhaustive]
 pub struct FetchReport {
     /// Every input in the cache after the fetch with its revision: wiki module title + revid + timestamp, Public
-    /// Export manifest name + content hash, WFCD file name + tag and SHA-256.
+    /// Export manifest name + content hash, WFCD file name + tag and SHA-256 ([`stamps`]). Listed are the sources this
+    /// fetch restored or fetched, and the other sources of the lock only when the cache holds every one of their
+    /// inputs with the pinned SHA-256. The Public Export entries include the index stamp (`ETag`, `Last-Modified`)
+    /// that names the version the manifests belong to, also when the index file itself was not needed.
     pub inputs: Vec<SourceStamp>,
     /// Requests that downloaded a body.
     pub downloaded: u32,
@@ -73,7 +79,9 @@ pub struct FetchReport {
     pub unchanged: u32,
     /// Bytes downloaded.
     pub bytes: u64,
-    /// Public Export `buildLabel` of the index, when the index was read.
+    /// Public Export label, when this fetch read the index ([`PePin::label`]): DE's `buildLabel` when the lock pins
+    /// one, else the stand-in `index-<Last-Modified>` ([`crate::pe::index_label`]), which is the index time and not
+    /// DE's label (the index carries none; request T05-R1). `None` for `--from-lock`, which never reads the index.
     pub build_label: Option<Box<str>>,
     /// The WFCD tag of the fetched files.
     pub wfcd_tag: Option<Box<str>>,
@@ -106,9 +114,13 @@ pub fn fetch_from_lock(
     fetch_from_lock_with(cfg, &client, &Upstream::default(), p, cancel)
 }
 
-/// "Check for updates" (`POST /api/data/check`, pipeline.md §9.2): asks the Public Export index, the wiki revids and
-/// the npm registry (3 requests) whether anything changed since the inputs of `active` (`Manifest.sources`, in the form
-/// of [`FetchReport::inputs`]). Addition to pipeline.md §2 for the server (CONTRACTS.md T02c, request T02c-R3); called
+/// "Check for updates" (`POST /api/data/check`, pipeline.md §9.2): asks the Public Export index (`If-None-Match` with
+/// the `ETag` of the active index stamp; a 304 is "unchanged" and downloads nothing), the wiki revids and the npm
+/// registry (3 requests) whether anything changed since the inputs of `active` (`Manifest.sources`, in the form of
+/// [`FetchReport::inputs`]). `DataCheck.pe_build_label` is [`PePin::label`]'s: DE's label only when the active bundle
+/// pins one and the index is unchanged, else the stand-in `index-<Last-Modified>` (request T05-R1). Each call uses a
+/// new client (its own 404 memory) whose requests share the process-wide per-host spacing of [`PoliteClient::new`],
+/// so repeated checks and a concurrent refresh never ask a host more than once per second. Addition to pipeline.md §2 for the server (CONTRACTS.md T02c, request T02c-R3); called
 /// by T34's route. With [`PipelineConfig::offline`] it is [`DatagenError::Offline`].
 pub fn check_updates(
     cfg: &PipelineConfig,
@@ -233,7 +245,70 @@ pub(crate) fn fetch_from_lock_with(
     let unchanged = c.unchanged;
     cache.save_index()?;
     result?;
-    Ok(report(&lock, client, before, unchanged, false))
+    let held = held_inputs(&lock, &kinds, &cache)?;
+    Ok(report(&held, None, client, before, unchanged, false))
+}
+
+/// The part of `lock` the cache verifiably holds: the sources of `kinds` (just restored or fetched, each input checked)
+/// and every other source whose inputs are all in the cache with the pinned SHA-256.
+fn held_inputs(
+    lock: &SourcesLock,
+    kinds: &[SourceKind],
+    cache: &SourceCache,
+) -> Result<SourcesLock, DatagenError> {
+    let mut keep = kinds.to_vec();
+    for k in SourceKind::ALL {
+        if !kinds.contains(&k) && lock.has(k) && cache_holds(lock, k, cache)? {
+            keep.push(k);
+        }
+    }
+    Ok(SourcesLock::default().merged(lock, &keep))
+}
+
+/// Whether the cache holds every input `lock` pins for `kind`, each with its pinned SHA-256.
+fn cache_holds(
+    lock: &SourcesLock,
+    kind: SourceKind,
+    cache: &SourceCache,
+) -> Result<bool, DatagenError> {
+    let has = |rel: String, sha: Option<&str>| -> Result<bool, DatagenError> {
+        Ok(sha.is_some() && cache.read_verified(&rel, sha)?.is_some())
+    };
+    Ok(match kind {
+        SourceKind::Wiki => {
+            let mut all = !lock.wiki.is_empty();
+            for (title, pin) in &lock.wiki {
+                all = all
+                    && has(
+                        format!("wiki/{}", cache_file_name(title, pin.revid)),
+                        pin.sha256.as_deref(),
+                    )?;
+            }
+            all
+        }
+        SourceKind::Pe => {
+            let Some(pe) = &lock.pe else { return Ok(false) };
+            let mut all = true;
+            for (name, hash) in &pe.manifests {
+                all = all
+                    && has(
+                        format!("pe/{name}!{hash}"),
+                        pe.sha256.get(name).map(String::as_str),
+                    )?;
+            }
+            all
+        }
+        SourceKind::Wfcd => {
+            let Some(w) = &lock.wfcd else {
+                return Ok(false);
+            };
+            let mut all = true;
+            for (file, sha) in &w.files {
+                all = all && has(format!("wfcd/{}/{file}", w.tag), Some(sha))?;
+            }
+            all
+        }
+    })
 }
 
 pub(crate) fn fetch_sources_with(
@@ -277,6 +352,12 @@ pub(crate) fn fetch_sources_with(
     result?;
     let latest = prev.unwrap_or_default().merged(&newer, &kinds);
     latest.write(&cfg.cache_dir.join(LATEST_LOCK_FILE))?;
+    // The index was read (or confirmed by a 304) only by an online fetch of the Public Export.
+    let label = if kinds.contains(&SourceKind::Pe) && !cfg.offline {
+        newer.pe.as_ref().and_then(PePin::label)
+    } else {
+        None
+    };
     let mut lock_written = false;
     if cfg.update_lock {
         let path = lock_path(cfg)?;
@@ -288,11 +369,20 @@ pub(crate) fn fetch_sources_with(
         old.merged(&newer, &kinds).write(path)?;
         lock_written = true;
     }
-    Ok(report(&latest, client, before, unchanged, lock_written))
+    let held = held_inputs(&latest, &kinds, &cache)?;
+    Ok(report(
+        &held,
+        label,
+        client,
+        before,
+        unchanged,
+        lock_written,
+    ))
 }
 
 fn report(
-    lock: &SourcesLock,
+    held: &SourcesLock,
+    build_label: Option<String>,
     client: &PoliteClient,
     before: ClientStats,
     unchanged: u32,
@@ -300,23 +390,20 @@ fn report(
 ) -> FetchReport {
     let after = client.stats();
     FetchReport {
-        inputs: stamps(lock),
+        inputs: stamps(held),
         downloaded: after.downloaded - before.downloaded,
         unchanged,
         bytes: after.bytes - before.bytes,
-        build_label: lock
-            .pe
-            .as_ref()
-            .and_then(|p| p.build_label.as_deref())
-            .map(Into::into),
-        wfcd_tag: lock.wfcd.as_ref().map(|w| w.tag.as_str().into()),
+        build_label: build_label.map(Into::into),
+        wfcd_tag: held.wfcd.as_ref().map(|w| w.tag.as_str().into()),
         lock_written,
     }
 }
 
 /// The source stamps of a lock (`FetchReport::inputs`, `Manifest.sources`): wiki module title + revid + timestamp;
-/// the Public Export index (`index_en.txt.lzma` + build label) and each manifest + content hash; each WFCD file +
-/// `<tag>@sha256:<hex>`.
+/// the Public Export index (`index_en.txt.lzma` + its `ETag`, with its `Last-Modified` as the timestamp; what
+/// [`check_updates`] sends as `If-None-Match`), DE's `buildLabel` (`buildLabel` + the label) only when the lock pins
+/// one, and each manifest + content hash; each WFCD file + `<tag>@sha256:<hex>`.
 pub fn stamps(lock: &SourcesLock) -> Vec<SourceStamp> {
     let stamp =
         |source: SourceKind, id: &str, revision: String, timestamp: Option<&str>| SourceStamp {
@@ -335,8 +422,16 @@ pub fn stamps(lock: &SourcesLock) -> Vec<SourceStamp> {
         ));
     }
     if let Some(pe) = &lock.pe {
-        if let Some(label) = pe.build_label.as_ref().or(pe.index_etag.as_ref()) {
-            out.push(stamp(SourceKind::Pe, PE_INDEX, label.clone(), None));
+        if pe.index_etag.is_some() || pe.index_last_modified.is_some() {
+            out.push(stamp(
+                SourceKind::Pe,
+                PE_INDEX,
+                pe.index_etag.clone().unwrap_or_default(),
+                pe.index_last_modified.as_deref(),
+            ));
+        }
+        if let Some(label) = &pe.build_label {
+            out.push(stamp(SourceKind::Pe, PE_BUILD_LABEL, label.clone(), None));
         }
         for (name, hash) in &pe.manifests {
             out.push(stamp(SourceKind::Pe, name, hash.clone(), None));
@@ -383,16 +478,39 @@ pub(crate) fn check_updates_with(
         .map(|t| Box::from(*t))
         .collect();
 
-    let resp = client.get(&format!("{}{PE_INDEX}", up.pe_base), cancel)?;
-    let index = PeIndex::from_lzma(&resp.body)?;
+    // The index by ETag (pipeline.md §9.2 "asks the PE index (ETag)"): a 304 means the active manifests are current.
     let pe_active = active_of(SourceKind::Pe);
-    let pe_changed = PE_MANIFESTS
+    let index_stamp = active
+        .sources
         .iter()
-        .any(|m| index.get(m).map(|e| &*e.hash) != pe_active.get(m).copied());
-    let pe_build_label = resp
+        .find(|s| &*s.source == SourceKind::Pe.as_str() && &*s.id == PE_INDEX);
+    let active_etag = index_stamp.map(|s| &*s.revision).filter(|e| !e.is_empty());
+    let resp =
+        client.get_if_none_match(&format!("{}{PE_INDEX}", up.pe_base), active_etag, cancel)?;
+    let pe_changed = if resp.status == 304 {
+        false
+    } else {
+        let index = PeIndex::from_lzma(&resp.body)?;
+        PE_MANIFESTS
+            .iter()
+            .any(|m| index.get(m).map(|e| &*e.hash) != pe_active.get(m).copied())
+    };
+    // DE's label when the active bundle pins one and the index is unchanged; else the index time (request T05-R1).
+    let index_time = resp
         .last_modified
         .as_deref()
-        .and_then(build_label_of)
+        .and_then(time::http_date_to_rfc3339)
+        .or_else(|| {
+            (resp.status == 304)
+                .then(|| index_stamp.and_then(|s| s.timestamp.as_deref().map(String::from)))
+                .flatten()
+        });
+    let pinned_label = pe_active
+        .get(PE_BUILD_LABEL)
+        .filter(|_| resp.status == 304)
+        .map(|l| Box::<str>::from(*l));
+    let pe_build_label = pinned_label
+        .or_else(|| index_time.as_deref().and_then(index_label))
         .unwrap_or_default();
 
     let tag = sources::wfcd_latest_tag(client, up, cancel)?;
@@ -514,7 +632,7 @@ impl SourceInputs {
         let wiki = WikiRecords::parse(&self.wiki, limits, report)?;
         let mut pe = PeRecords::parse(&self.pe, report)?;
         if let Some(pin) = &self.lock.pe {
-            pe.build_label = pin.build_label.as_deref().map(Into::into);
+            pe.build_label = pin.label().map(Into::into);
             pe.hashes = pin
                 .manifests
                 .iter()
@@ -680,7 +798,22 @@ pub(crate) mod tests {
                 .count(),
             17
         );
-        assert!(pe.build_label.is_some());
+        // The stand-in label of the index time; DE's label (2026.10.28.09.54) is not known to the pipeline (T05-R1).
+        assert_eq!(pe.build_label.as_deref(), Some("index-20261028T171419Z"));
+        // The nested riven records keep their fields too (`reverseValueSymbol` on 2 values).
+        let values = || {
+            pe.upgrades
+                .iter()
+                .flat_map(|u| &u.upgrade_entries)
+                .flat_map(|e| &e.upgrade_values)
+        };
+        assert_eq!(values().count(), 289);
+        assert_eq!(
+            values()
+                .filter(|v| v.reverse_value_symbol == Some(true))
+                .count(),
+            2
+        );
         let furis = pe
             .weapons
             .iter()
@@ -879,6 +1012,173 @@ pub(crate) mod tests {
         ));
     }
 
+    /// A counter-driven server: the `n`-th request (0-based) gets `answer(n)`.
+    fn scripted(answer: impl Fn(u32) -> MockResponse + Send + Sync + 'static) -> MockServer {
+        let n = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+        MockServer::start(move |_| answer(n.fetch_add(1, Ordering::SeqCst)))
+    }
+
+    /// §3.1 "Retries: only on HTTP 429, 503, 509 and connection errors": a 509, then a connection closed without an
+    /// answer, then the body.
+    #[test]
+    fn retries_on_509_and_on_a_dropped_connection() {
+        let server = scripted(|n| match n {
+            0 => MockResponse::status(509),
+            1 => MockResponse::hang_up(),
+            _ => MockResponse::ok("third time"),
+        });
+        let c = client_for(&server);
+        let r = c.get(&server.url("/x"), &AtomicBool::new(false)).unwrap();
+        assert_eq!(r.body, b"third time");
+        assert_eq!(server.requests().len(), 3);
+        assert_eq!(c.stats().requests, 3);
+    }
+
+    /// §3.1 "honour `Retry-After` up to 60 s": a longer one is waited for the cap only (the cap shortened here).
+    #[test]
+    fn retry_after_is_capped() {
+        let server = scripted(|n| match n {
+            0 => MockResponse::status(429).header("Retry-After", "3600"),
+            _ => MockResponse::ok("ok"),
+        });
+        let opts = ClientOptions {
+            max_retry_after: Duration::from_millis(300),
+            ..fast_options()
+        };
+        let c = PoliteClient::for_test(opts, &[server.host()]);
+        let t = Instant::now();
+        assert_eq!(
+            c.get(&server.url("/x"), &AtomicBool::new(false))
+                .unwrap()
+                .body,
+            b"ok"
+        );
+        let waited = t.elapsed();
+        assert!(
+            waited >= Duration::from_millis(300) && waited < Duration::from_secs(5),
+            "{waited:?}"
+        );
+    }
+
+    /// `Retry-After` as an HTTP date through the client: waited until that time.
+    #[test]
+    fn retry_after_http_date_is_honoured() {
+        let at = time::http_date(std::time::SystemTime::now() + Duration::from_secs(2));
+        let server = scripted(move |n| match n {
+            0 => MockResponse::status(503).header("Retry-After", &at),
+            _ => MockResponse::ok("ok"),
+        });
+        let c = client_for(&server);
+        let t = Instant::now();
+        c.get(&server.url("/x"), &AtomicBool::new(false)).unwrap();
+        // The date has second precision: the wait is between 1 and 2 s.
+        let waited = t.elapsed();
+        assert!(
+            waited >= Duration::from_millis(900) && waited < Duration::from_secs(5),
+            "{waited:?}"
+        );
+    }
+
+    /// §3.1 "read 60 s" is per read: a body that keeps arriving may take longer than the read timeout in total; a
+    /// body that stalls for longer than it fails (after the retries); `max_body_time` bounds the whole body.
+    #[test]
+    fn read_timeout_is_per_read_and_the_body_has_a_total_bound() {
+        let slow = MockServer::start(|_| {
+            MockResponse::ok("0123456789").trickled(2, Duration::from_millis(100))
+        });
+        let opts = ClientOptions {
+            read_timeout: Duration::from_millis(400),
+            ..fast_options()
+        };
+        let c = PoliteClient::for_test(opts.clone(), &[slow.host()]);
+        let t = Instant::now();
+        let r = c.get(&slow.url("/slow"), &AtomicBool::new(false)).unwrap();
+        assert_eq!(r.body, b"0123456789");
+        assert!(
+            t.elapsed() >= Duration::from_millis(400),
+            "{:?}",
+            t.elapsed()
+        );
+        assert_eq!(slow.requests().len(), 1, "no timeout, no retry");
+
+        let stalled =
+            MockServer::start(|_| MockResponse::ok("ab").trickled(1, Duration::from_secs(2)));
+        let opts = ClientOptions {
+            read_timeout: Duration::from_millis(200),
+            max_retries: 1,
+            ..fast_options()
+        };
+        let c = PoliteClient::for_test(opts, &[stalled.host()]);
+        let err = c
+            .get(&stalled.url("/stall"), &AtomicBool::new(false))
+            .unwrap_err();
+        assert!(matches!(&err, DatagenError::Fetch { .. }), "{err}");
+        assert_eq!(
+            stalled.requests().len(),
+            2,
+            "a stalled body is a connection error: retried"
+        );
+
+        let opts = ClientOptions {
+            read_timeout: Duration::from_millis(400),
+            max_body_time: Duration::from_millis(250),
+            max_retries: 0,
+            ..fast_options()
+        };
+        let c = PoliteClient::for_test(opts, &[slow.host()]);
+        assert!(matches!(
+            c.get(&slow.url("/slow"), &AtomicBool::new(false)),
+            Err(DatagenError::Fetch { .. })
+        ));
+    }
+
+    /// §3.1 "one request at a time per host; at most one request per second per host" across threads and clients:
+    /// two threads on one client, and two clients that share the gate (as every `PoliteClient::new` does), are
+    /// spaced; a slow answer holds the host until its body is read.
+    #[test]
+    fn hosts_are_spaced_across_threads_and_clients() {
+        let server = MockServer::start(|_| MockResponse::ok("x"));
+        let opts = ClientOptions {
+            min_interval: Duration::from_millis(300),
+            ..fast_options()
+        };
+        let gate = std::sync::Arc::new(client::HostGate::default());
+        let a = PoliteClient::for_test_with_gate(opts.clone(), &[server.host()], gate.clone());
+        let b = PoliteClient::for_test_with_gate(opts.clone(), &[server.host()], gate);
+        let cancel = AtomicBool::new(false);
+        let gaps = |reqs: Vec<super::mock::MockRequest>| -> Vec<Duration> {
+            let mut at: Vec<Instant> = reqs.iter().map(|r| r.at).collect();
+            at.sort();
+            at.windows(2).map(|w| w[1] - w[0]).collect()
+        };
+        std::thread::scope(|s| {
+            for c in [&a, &a, &b, &b] {
+                let (url, cancel) = (server.url("/t"), &cancel);
+                s.spawn(move || c.get(&url, cancel).unwrap());
+            }
+        });
+        let g = gaps(server.requests());
+        assert_eq!(g.len(), 3);
+        assert!(g.iter().all(|d| *d >= Duration::from_millis(280)), "{g:?}");
+
+        let slow =
+            MockServer::start(|_| MockResponse::ok("abcd").trickled(1, Duration::from_millis(100)));
+        let c = PoliteClient::for_test(fast_options(), &[slow.host()]);
+        std::thread::scope(|s| {
+            for _ in 0..2 {
+                let (c, url, cancel) = (&c, slow.url("/s"), &cancel);
+                s.spawn(move || c.get(&url, cancel).unwrap());
+            }
+        });
+        let g = gaps(slow.requests());
+        assert!(g[0] >= Duration::from_millis(380), "one at a time: {g:?}");
+
+        // Every client of `PoliteClient::new` shares the process's gate.
+        let (p, q) = (PoliteClient::new().unwrap(), PoliteClient::new().unwrap());
+        assert!(p.shares_gate_with(&q));
+        assert!(!a.shares_gate_with(&c));
+    }
+
     /// `fetch` (newest inputs) into an empty cache, `--update-lock`, then a second run that finds everything current:
     /// the wiki is asked for revids only, the index answers 304, manifests and WFCD files come from the cache.
     #[test]
@@ -896,7 +1196,8 @@ pub(crate) mod tests {
             r.downloaded as usize,
             2 + (1 + PE_MANIFESTS.len()) + (1 + WFCD_FILES.len())
         );
-        assert_eq!(r.build_label.as_deref(), Some("2026.10.28.17.14"));
+        // The stand-in label of the index time, not a DE build label (request T05-R1).
+        assert_eq!(r.build_label.as_deref(), Some("index-20261028T171419Z"));
         assert_eq!(r.wfcd_tag.as_deref(), Some("v1.0.0"));
         let lock = SourcesLock::read(cfg.lock_file.as_ref().unwrap()).unwrap();
         assert_eq!(lock.wiki.len(), WIKI_MODULES.len());
@@ -909,6 +1210,11 @@ pub(crate) mod tests {
             lock.pe.as_ref().unwrap().index_etag.as_deref(),
             Some("\"etag-1\"")
         );
+        assert_eq!(
+            lock.pe.as_ref().unwrap().index_last_modified.as_deref(),
+            Some("2026-10-28T17:14:19Z")
+        );
+        assert_eq!(lock.pe.as_ref().unwrap().build_label, None);
         assert_eq!(r.inputs, stamps(&lock));
         // Content addresses verbatim: `+` not re-encoded.
         assert!(
@@ -977,6 +1283,11 @@ pub(crate) mod tests {
         fake.server.clear();
         let r = fetch_from_lock_with(&restore, &client, &up, &NoProgress, &cancel).unwrap();
         assert_eq!(r.unchanged, 0);
+        assert_eq!(r.build_label, None, "--from-lock never reads the index");
+        assert_eq!(
+            r.inputs,
+            stamps(&SourcesLock::read(restore.lock_file.as_ref().unwrap()).unwrap())
+        );
         let api: Vec<_> = fake
             .server
             .requests()
@@ -1014,6 +1325,25 @@ pub(crate) mod tests {
             )
         );
         assert!(fake.server.requests().is_empty());
+
+        // `--only wiki` into another empty cache lists the wiki inputs only: the cache holds nothing else.
+        let mut wiki_only = config(&dir, LockMode::FromLock);
+        wiki_only.cache_dir = dir.join("cache3");
+        wiki_only.only = Some(SourceKind::Wiki);
+        let r = fetch_from_lock_with(&wiki_only, &client, &up, &NoProgress, &cancel).unwrap();
+        assert_eq!(r.inputs.len(), WIKI_MODULES.len());
+        assert!(r.inputs.iter().all(|s| &*s.source == "wiki"));
+        assert_eq!((r.build_label, r.wfcd_tag), (None, None));
+        // `--only wiki` into the full cache still lists the other sources, which the cache holds.
+        let mut full = config(&dir, LockMode::FromLock);
+        full.cache_dir = dir.join("cache2");
+        full.only = Some(SourceKind::Wiki);
+        let r = fetch_from_lock_with(&full, &client, &up, &NoProgress, &cancel).unwrap();
+        assert_eq!(
+            r.inputs.len(),
+            WIKI_MODULES.len() + 1 + PE_MANIFESTS.len() + WFCD_FILES.len()
+        );
+        assert_eq!(r.wfcd_tag.as_deref(), Some("v1.0.0"));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -1099,6 +1429,7 @@ pub(crate) mod tests {
         let cancel = AtomicBool::new(false);
         let r = fetch_sources_with(&cfg, &client, &up, &NoProgress, &cancel).unwrap();
         assert_eq!(r.inputs.len(), WIKI_MODULES.len());
+        assert_eq!(r.build_label, None, "--only wiki reads no index");
         let content_calls = fake
             .server
             .requests()
@@ -1171,15 +1502,28 @@ pub(crate) mod tests {
             coverage: Default::default(),
         };
         fake.server.clear();
+        let before = client.stats();
         let same = check_updates_with(&cfg, &active, &client, &up, &cancel).unwrap();
         assert!(!same.changed, "{same:?}");
         assert!(same.wiki_changed_modules.is_empty());
         assert_eq!(
             (&*same.pe_build_label, &*same.wfcd_latest_tag),
-            ("2026.10.28.17.14", "v1.0.0")
+            ("index-20261028T171419Z", "v1.0.0")
         );
         assert_eq!(fake.server.requests().len(), 3);
         assert!(same.checked_at.ends_with('Z'));
+        // The index is asked by ETag (pipeline.md §9.2) and answers 304: nothing downloaded for it.
+        let index_req = fake
+            .server
+            .requests()
+            .into_iter()
+            .find(|q| q.path() == "/pe/index_en.txt.lzma")
+            .unwrap();
+        assert_eq!(
+            index_req.headers.get("if-none-match").map(String::as_str),
+            Some("\"etag-1\"")
+        );
+        assert_eq!(client.stats().not_modified - before.not_modified, 1);
 
         fake.bump("Module:Weapons/data/melee", "return {}");
         let changed = check_updates_with(&cfg, &active, &client, &up, &cancel).unwrap();
@@ -1199,8 +1543,18 @@ pub(crate) mod tests {
         assert_eq!(&*wfcd_only.wfcd_latest_tag, "v1.0.1");
         assert!(wfcd_only.changed);
         {
+            // A new index (new ETag) that lists the same manifests is no change.
             let mut st = fake2.state.lock().unwrap();
             st.npm_latest = "1.0.0".into();
+            st.index_etag = "\"etag-2\"".into();
+            st.index_last_modified = "Thu, 26 Nov 2026 10:00:00 GMT".into();
+        }
+        let new_index = check_updates_with(&cfg, &active, &client2, &up2, &cancel).unwrap();
+        assert!(!new_index.changed, "{new_index:?}");
+        assert_eq!(&*new_index.pe_build_label, "index-20261126T100000Z");
+        {
+            let mut st = fake2.state.lock().unwrap();
+            st.index_etag = "\"etag-3\"".into();
             st.index_text = st.index_text.replace("00_hash0+x", "00_newhash");
         }
         let pe_only = check_updates_with(&cfg, &active, &client2, &up2, &cancel).unwrap();

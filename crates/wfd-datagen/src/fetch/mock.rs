@@ -7,6 +7,7 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 /// A request the server received.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,6 +16,8 @@ pub(crate) struct MockRequest {
     pub target: String,
     /// Header name (lowercase) → value.
     pub headers: BTreeMap<String, String>,
+    /// When the server read it.
+    pub at: Instant,
 }
 
 impl MockRequest {
@@ -64,6 +67,10 @@ pub(crate) struct MockResponse {
     pub status: u16,
     pub headers: Vec<(String, String)>,
     pub body: Vec<u8>,
+    /// Close the connection without answering (a connection reset as the client sees it).
+    pub hang_up: bool,
+    /// Send the body in pieces of this many bytes with this pause before each.
+    pub trickle: Option<(usize, Duration)>,
 }
 
 impl MockResponse {
@@ -72,6 +79,8 @@ impl MockResponse {
             status: 200,
             headers: Vec::new(),
             body: body.into(),
+            hang_up: false,
+            trickle: None,
         }
     }
     pub fn status(status: u16) -> Self {
@@ -79,7 +88,21 @@ impl MockResponse {
             status,
             headers: Vec::new(),
             body: Vec::new(),
+            hang_up: false,
+            trickle: None,
         }
+    }
+    /// A response that closes the connection without a status line.
+    pub fn hang_up() -> Self {
+        MockResponse {
+            hang_up: true,
+            ..Self::status(500)
+        }
+    }
+    /// The body sent `chunk` bytes at a time, each after `pause`.
+    pub fn trickled(mut self, chunk: usize, pause: Duration) -> Self {
+        self.trickle = Some((chunk.max(1), pause));
+        self
     }
     pub fn header(mut self, k: &str, v: &str) -> Self {
         self.headers.push((k.into(), v.into()));
@@ -114,7 +137,9 @@ impl MockServer {
                         break;
                     }
                     let Ok(stream) = stream else { continue };
-                    serve(stream, &*handler, &requests);
+                    // One thread per connection, so a slow answer does not hold up the next request.
+                    let (handler, requests) = (Arc::clone(&handler), Arc::clone(&requests));
+                    std::thread::spawn(move || serve(stream, &*handler, &requests));
                 }
             })
         };
@@ -178,9 +203,17 @@ fn serve(mut stream: TcpStream, handler: &Handler, requests: &Mutex<Vec<MockRequ
         .filter_map(|l| l.split_once(':'))
         .map(|(k, v)| (k.trim().to_ascii_lowercase(), v.trim().to_owned()))
         .collect();
-    let req = MockRequest { target, headers };
+    let req = MockRequest {
+        target,
+        headers,
+        at: Instant::now(),
+    };
     requests.lock().unwrap().push(req.clone());
     let resp = handler(&req);
+    if resp.hang_up {
+        let _ = stream.shutdown(std::net::Shutdown::Both);
+        return;
+    }
     let mut head = format!(
         "HTTP/1.1 {} X\r\nContent-Length: {}\r\nConnection: close\r\n",
         resp.status,
@@ -191,7 +224,20 @@ fn serve(mut stream: TcpStream, handler: &Handler, requests: &Mutex<Vec<MockRequ
     }
     head.push_str("\r\n");
     let _ = stream.write_all(head.as_bytes());
-    let _ = stream.write_all(&resp.body);
+    match resp.trickle {
+        None => {
+            let _ = stream.write_all(&resp.body);
+        }
+        Some((chunk, pause)) => {
+            for piece in resp.body.chunks(chunk) {
+                let _ = stream.flush();
+                std::thread::sleep(pause);
+                if stream.write_all(piece).is_err() {
+                    return;
+                }
+            }
+        }
+    }
     let _ = stream.flush();
 }
 

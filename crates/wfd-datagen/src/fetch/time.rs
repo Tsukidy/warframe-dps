@@ -76,18 +76,58 @@ pub fn parse_http_date(s: &str) -> Option<SystemTime> {
     Some(UNIX_EPOCH + Duration::from_secs(secs))
 }
 
-/// An HTTP date in DE's build-label form `YYYY.MM.DD.HH.MM` (UTC).
-pub fn http_date_to_label(s: &str) -> Option<String> {
-    let t = parse_http_date(s)?;
-    let r = rfc3339(t);
-    Some(format!(
-        "{}.{}.{}.{}.{}",
-        &r[0..4],
-        &r[5..7],
-        &r[8..10],
-        &r[11..13],
-        &r[14..16]
-    ))
+/// `t` as an IMF-fixdate HTTP date (`Wed, 28 Oct 2026 17:14:19 GMT`).
+pub fn http_date(t: SystemTime) -> String {
+    const DAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let secs = t.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() as i64;
+    let days = secs.div_euclid(86_400);
+    let (y, m, d) = civil_from_days(days);
+    let s = secs.rem_euclid(86_400);
+    format!(
+        "{}, {d:02} {} {y:04} {:02}:{:02}:{:02} GMT",
+        DAYS[days.rem_euclid(7) as usize],
+        MONTHS[m as usize - 1],
+        s / 3600,
+        s % 3600 / 60,
+        s % 60
+    )
+}
+
+/// An HTTP date (`Last-Modified`) as [`rfc3339`].
+pub fn http_date_to_rfc3339(s: &str) -> Option<String> {
+    parse_http_date(s).map(rfc3339)
+}
+
+/// An RFC 3339 UTC timestamp of [`rfc3339`]'s form (`2026-10-28T17:14:19Z`) in ISO 8601 basic form
+/// (`20261028T171419Z`), safe in file names. `None` for any other text.
+pub fn rfc3339_to_basic(s: &str) -> Option<String> {
+    let b = s.as_bytes();
+    let shape = b.len() == 20
+        && b[4] == b'-'
+        && b[7] == b'-'
+        && b[10] == b'T'
+        && b[13] == b':'
+        && b[16] == b':'
+        && b[19] == b'Z';
+    let digits = || {
+        [0..4, 5..7, 8..10, 11..13, 14..16, 17..19]
+            .into_iter()
+            .all(|r| b[r].iter().all(u8::is_ascii_digit))
+    };
+    (shape && digits()).then(|| {
+        format!(
+            "{}{}{}T{}{}{}Z",
+            &s[0..4],
+            &s[5..7],
+            &s[8..10],
+            &s[11..13],
+            &s[14..16],
+            &s[17..19]
+        )
+    })
 }
 
 #[cfg(test)]
@@ -104,9 +144,17 @@ mod tests {
             "2032-02-29T23:59:59Z"
         );
         assert_eq!(
-            http_date_to_label("Sat, 28 Nov 2026 00:05:58 GMT").as_deref(),
-            Some("2026.11.28.00.05")
+            http_date_to_rfc3339("Sat, 28 Nov 2026 00:05:58 GMT").as_deref(),
+            Some("2026-11-28T00:05:58Z")
         );
+        assert_eq!(http_date(t), "Wed, 28 Oct 2026 17:14:19 GMT");
+        assert_eq!(http_date(UNIX_EPOCH), "Thu, 01 Jan 1970 00:00:00 GMT");
+        assert_eq!(
+            rfc3339_to_basic("2026-10-28T17:14:19Z").as_deref(),
+            Some("20261028T171419Z")
+        );
+        assert_eq!(rfc3339_to_basic("2026.10.28.17.14"), None);
+        assert_eq!(rfc3339_to_basic("2026-10-28T17:14:19+01:00"), None);
         for bad in [
             "",
             "Wed, 28 Oct 2026 17:14:19 PST",

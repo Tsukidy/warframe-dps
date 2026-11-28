@@ -3,8 +3,8 @@
 use super::{USER_AGENT, is_allowed_host};
 use crate::{DatagenError, check_cancel};
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
 
 /// The rules of pipeline.md §3.1 as numbers (tests shorten the waits).
@@ -20,8 +20,12 @@ pub struct ClientOptions {
     pub backoff: [Duration; 3],
     /// Connect timeout (§3.1 "connect 10 s").
     pub connect_timeout: Duration,
-    /// Read timeout (§3.1 "read 60 s").
+    /// Read timeout (§3.1 "read 60 s"): the wait for the response headers, and for each read of the body (an idle
+    /// timeout: a large body on a slow link is fine as long as data keeps arriving).
     pub read_timeout: Duration,
+    /// Longest time to receive one whole body (a guard against a body trickled forever; far above what the largest
+    /// input, about 6 MB, needs on a slow link).
+    pub max_body_time: Duration,
     /// Largest body accepted (the biggest input, `Modular/data/kitgun` or `Mods.json`, is under 8 MB).
     pub max_body: u64,
     /// Redirects followed, each to an allowed host only.
@@ -37,6 +41,7 @@ impl Default for ClientOptions {
             backoff: [2, 4, 8].map(Duration::from_secs),
             connect_timeout: Duration::from_secs(10),
             read_timeout: Duration::from_secs(60),
+            max_body_time: Duration::from_secs(15 * 60),
             max_body: 256 << 20,
             max_redirects: 5,
         }
@@ -70,20 +75,111 @@ pub struct ClientStats {
 }
 
 struct State {
-    last: BTreeMap<String, Instant>,
     negative: BTreeSet<String>,
     stats: ClientStats,
 }
 
+/// The turn-taking of pipeline.md §3.1 ("one request at a time per host; at most one request per second per host"),
+/// shared by every [`PoliteClient`] of the process ([`PoliteClient::new`]), so two clients, or two threads using one
+/// client, never ask a host at the same time or within the minimum spacing.
+#[derive(Debug, Default)]
+pub(crate) struct HostGate {
+    hosts: Mutex<BTreeMap<String, Arc<HostSlot>>>,
+}
+
+#[derive(Debug, Default)]
+struct HostSlot {
+    state: Mutex<SlotState>,
+    freed: Condvar,
+}
+
+#[derive(Debug, Default)]
+struct SlotState {
+    /// A request to the host is in flight (from its turn to the end of its body).
+    busy: bool,
+    /// When the last request to the host was sent.
+    last: Option<Instant>,
+}
+
+/// A host's turn: while it lives no other request goes to that host; dropping it frees the host.
+struct Turn {
+    slot: Arc<HostSlot>,
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        let mut st = self.slot.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.busy = false;
+        drop(st);
+        self.slot.freed.notify_one();
+    }
+}
+
+impl HostGate {
+    /// The gate of the process.
+    fn process() -> Arc<HostGate> {
+        static GATE: OnceLock<Arc<HostGate>> = OnceLock::new();
+        Arc::clone(GATE.get_or_init(Default::default))
+    }
+
+    /// Waits until no request to `host` is in flight and `min_interval` has passed since the last one was sent, then
+    /// takes the turn (cancellable every 50 ms).
+    fn turn(
+        &self,
+        host: &str,
+        min_interval: Duration,
+        cancel: &AtomicBool,
+    ) -> Result<Turn, DatagenError> {
+        let slot = Arc::clone(
+            self.hosts
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .entry(host.to_owned())
+                .or_default(),
+        );
+        let mut st = slot.state.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            check_cancel(cancel)?;
+            if !st.busy {
+                let wait = st
+                    .last
+                    .map(|t| min_interval.saturating_sub(t.elapsed()))
+                    .unwrap_or_default();
+                if wait.is_zero() {
+                    break;
+                }
+                // Not busy, but too soon: sleep without holding the lock, then look again.
+                drop(st);
+                sleep_cancellable(wait.min(Duration::from_millis(50)), cancel)?;
+                st = slot.state.lock().unwrap_or_else(|e| e.into_inner());
+                continue;
+            }
+            st = slot
+                .freed
+                .wait_timeout(st, Duration::from_millis(50))
+                .unwrap_or_else(|e| e.into_inner())
+                .0;
+        }
+        st.busy = true;
+        st.last = Some(Instant::now());
+        drop(st);
+        Ok(Turn { slot })
+    }
+}
+
 /// The only way the pipeline reaches the network (pipeline.md §3.1): hosts of [`super::ALLOWED_HOSTS`] only, over
-/// HTTPS; one request at a time (so one per host), at most one per second per host; retries on 429, 503, 509 and
-/// connection errors (at most 3; `Retry-After` up to 60 s, else 2-4-8 s); every other 4xx fails at once, a 404 is
-/// remembered for the run; the User-Agent [`USER_AGENT`]; connect 10 s, read 60 s; cancellation checked before every
-/// request and during every wait. Proxies come from the environment (`HTTPS_PROXY`, `NO_PROXY`); the TLS roots are
+/// HTTPS; one request at a time per host and at most one per second per host, across every client and thread of the
+/// process (the clients of [`PoliteClient::new`] share one per-host gate, so the server's repeated checks and
+/// refreshes are spaced too); retries on 429, 503, 509 and connection errors, including a connection lost while the
+/// body is read (at most 3; `Retry-After` up to 60 s, else 2-4-8 s); every other 4xx fails at once, a 404 is
+/// remembered for the client's life (one client per run: [`super::fetch_sources`] and [`super::check_updates`] make
+/// a new one per call); the User-Agent [`USER_AGENT`]; connect 10 s, read 60 s (headers, and each read of the body);
+/// cancellation checked before every request and during every wait. Proxies come from the environment (`HTTPS_PROXY`, `NO_PROXY`); the TLS roots are
 /// those of `SSL_CERT_FILE` when it names a PEM bundle, else the bundled WebPKI roots.
 pub struct PoliteClient {
     agent: ureq::Agent,
     opts: ClientOptions,
+    gate: Arc<HostGate>,
     /// Extra hosts reachable over plain HTTP: test servers only.
     test_hosts: Vec<String>,
     state: Mutex<State>,
@@ -110,29 +206,46 @@ impl PoliteClient {
         Ok(PoliteClient {
             agent,
             opts,
+            gate: HostGate::process(),
             test_hosts: Vec::new(),
             state: Mutex::new(State {
-                last: BTreeMap::new(),
                 negative: BTreeSet::new(),
                 stats: ClientStats::default(),
             }),
         })
     }
 
-    /// A client for a local test server: `hosts` (`127.0.0.1:port`) are reachable over plain HTTP, no proxy.
+    /// A client for a local test server: `hosts` (`127.0.0.1:port`) are reachable over plain HTTP, no proxy; its own
+    /// gate (tests run in parallel).
     #[cfg(test)]
     pub(crate) fn for_test(opts: ClientOptions, hosts: &[String]) -> PoliteClient {
+        Self::for_test_with_gate(opts, hosts, Arc::default())
+    }
+
+    /// [`Self::for_test`] sharing `gate` with other clients.
+    #[cfg(test)]
+    pub(crate) fn for_test_with_gate(
+        opts: ClientOptions,
+        hosts: &[String],
+        gate: Arc<HostGate>,
+    ) -> PoliteClient {
         let agent = agent(&opts, ureq::tls::TlsConfig::default(), None);
         PoliteClient {
             agent,
             opts,
+            gate,
             test_hosts: hosts.to_vec(),
             state: Mutex::new(State {
-                last: BTreeMap::new(),
                 negative: BTreeSet::new(),
                 stats: ClientStats::default(),
             }),
         }
+    }
+
+    /// Whether `other` takes its turns at the same per-host gate.
+    #[cfg(test)]
+    pub(crate) fn shares_gate_with(&self, other: &PoliteClient) -> bool {
+        Arc::ptr_eq(&self.gate, &other.gate)
     }
 
     /// What the client did so far.
@@ -213,7 +326,7 @@ impl PoliteClient {
         let mut attempt = 0u32;
         loop {
             check_cancel(cancel)?;
-            self.wait_turn(&host, cancel)?;
+            let turn = self.gate.turn(&host, self.opts.min_interval, cancel)?;
             let mut req = self.agent.get(url);
             if let Some(e) = etag {
                 req = req.header("If-None-Match", e);
@@ -232,23 +345,38 @@ impl PoliteClient {
                     match status {
                         200 => {
                             let (etag, last_modified) = (header("etag"), header("last-modified"));
-                            let body = resp
+                            match resp
                                 .body_mut()
                                 .with_config()
                                 .limit(self.opts.max_body)
                                 .read_to_vec()
-                                .map_err(|e| {
-                                    fetch_error(&host, url, &format!("reading the body: {e}"))
-                                })?;
-                            let mut st = self.lock();
-                            st.stats.downloaded += 1;
-                            st.stats.bytes += body.len() as u64;
-                            return Ok(Outcome::Done(HttpResponse {
-                                status,
-                                etag,
-                                last_modified,
-                                body,
-                            }));
+                            {
+                                Ok(body) => {
+                                    let mut st = self.lock();
+                                    st.stats.downloaded += 1;
+                                    st.stats.bytes += body.len() as u64;
+                                    return Ok(Outcome::Done(HttpResponse {
+                                        status,
+                                        etag,
+                                        last_modified,
+                                        body,
+                                    }));
+                                }
+                                // The connection broke or stalled while the body arrived: a connection error.
+                                Err(e)
+                                    if is_connection_error(&e)
+                                        && attempt < self.opts.max_retries =>
+                                {
+                                    self.backoff(attempt)
+                                }
+                                Err(e) => {
+                                    return Err(fetch_error(
+                                        &host,
+                                        url,
+                                        &format!("reading the body: {e}"),
+                                    ));
+                                }
+                            }
                         }
                         304 => {
                             self.lock().stats.not_modified += 1;
@@ -288,6 +416,8 @@ impl PoliteClient {
                 }
                 Err(e) => return Err(fetch_error(&host, url, &e.to_string())),
             };
+            // The host is free while this request waits for its retry.
+            drop(turn);
             attempt += 1;
             sleep_cancellable(retry_wait, cancel)?;
         }
@@ -297,19 +427,6 @@ impl PoliteClient {
     pub(crate) fn backoff(&self, attempt: u32) -> Duration {
         let b = &self.opts.backoff;
         b[(attempt as usize).min(b.len() - 1)]
-    }
-
-    /// Waits until `host` may be asked again (§3.1 "at most one request per second per host") and records the turn.
-    fn wait_turn(&self, host: &str, cancel: &AtomicBool) -> Result<(), DatagenError> {
-        let wait = self
-            .lock()
-            .last
-            .get(host)
-            .map(|t| self.opts.min_interval.saturating_sub(t.elapsed()))
-            .unwrap_or_default();
-        sleep_cancellable(wait, cancel)?;
-        self.lock().last.insert(host.to_owned(), Instant::now());
-        Ok(())
     }
 }
 
@@ -329,7 +446,10 @@ fn agent(
         .user_agent(USER_AGENT)
         .timeout_connect(Some(opts.connect_timeout))
         .timeout_recv_response(Some(opts.read_timeout))
-        .timeout_recv_body(Some(opts.read_timeout))
+        // §3.1 "read 60 s" is per read (an idle timeout), not a budget for the whole body: `timeout_recv_body` is the
+        // total, so it gets the generous `max_body_time` and `timeout_per_read` the 60 s.
+        .timeout_per_read(Some(opts.read_timeout))
+        .timeout_recv_body(Some(opts.max_body_time))
         .tls_config(tls)
         .proxy(proxy)
         .build();

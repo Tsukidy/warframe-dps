@@ -16,12 +16,26 @@
 //! `mw.loadData`). `print` is a no-op. Values the JSON form has no place for (functions, userdata, threads) become
 //! the strings `"<function>"`, `"<userdata>"`, `"<thread>"`, as in the proof of concept; a table that contains itself
 //! is an error.
+//!
+//! Time: the instruction limit counts VM instructions only, so work inside a C library function (a backtracking
+//! `string.find`/`match`/`gsub` pattern) is not bounded by it. Each module therefore also has a wall-clock limit
+//! ([`MAX_EVAL_TIME`]): the instruction hook checks it, and the module runs on its own thread, which is abandoned
+//! when it is still busy at the limit (a C call cannot be interrupted); the module fails with its title, and the
+//! abandoned thread keeps its state, bounded by the memory limit, until the C call returns or the process exits.
 
 use crate::{DatagenError, WikiSource};
 use mlua::{HookTriggers, Lua, LuaOptions, StdLib, Table, Value, VmState};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
+
+/// Longest wall-clock time one module may run (pipeline.md §4.1 "Modules are untrusted code"; the slowest real
+/// module, `Stances/data`, evaluates in well under a second, and the 10^9-instruction limit takes a few seconds).
+pub const MAX_EVAL_TIME: Duration = Duration::from_secs(60);
+
+/// Stack of a sandbox thread (the Lua parser and the conversion recurse; the main thread's 8 MiB is the reference).
+const SANDBOX_STACK: usize = 16 << 20;
 
 /// Sandbox limits (pipeline.md §4.1): modules are untrusted code, and one that trips a limit fails the build with its
 /// title.
@@ -66,6 +80,15 @@ pub fn eval_wiki_modules(
     sources: &[WikiSource],
     limits: &LuaLimits,
 ) -> Result<BTreeMap<Box<str>, serde_json::Value>, DatagenError> {
+    eval_wiki_modules_within(sources, limits, MAX_EVAL_TIME)
+}
+
+/// [`eval_wiki_modules`] with another wall-clock limit per module than [`MAX_EVAL_TIME`].
+pub fn eval_wiki_modules_within(
+    sources: &[WikiSource],
+    limits: &LuaLimits,
+    max_time: Duration,
+) -> Result<BTreeMap<Box<str>, serde_json::Value>, DatagenError> {
     let texts: Arc<BTreeMap<Box<str>, Arc<str>>> = Arc::new(
         sources
             .iter()
@@ -74,13 +97,45 @@ pub fn eval_wiki_modules(
     );
     let mut out = BTreeMap::new();
     for s in sources {
-        let value = eval_one(&s.title, &texts, limits).map_err(|e| DatagenError::Lua {
-            title: s.title.clone(),
-            detail: describe(&e),
+        let value = eval_on_thread(&s.title, &texts, limits, max_time).map_err(|detail| {
+            DatagenError::Lua {
+                title: s.title.clone(),
+                detail,
+            }
         })?;
         out.insert(s.title.clone(), value);
     }
     Ok(out)
+}
+
+/// Evaluates one module on its own thread and waits at most `max_time` (plus a moment for the hook's own error).
+fn eval_on_thread(
+    title: &str,
+    texts: &Arc<BTreeMap<Box<str>, Arc<str>>>,
+    limits: &LuaLimits,
+    max_time: Duration,
+) -> Result<serde_json::Value, String> {
+    let deadline = Instant::now() + max_time;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let (t, texts, limits) = (title.to_owned(), Arc::clone(texts), *limits);
+    std::thread::Builder::new()
+        .name(format!("lua {title}"))
+        .stack_size(SANDBOX_STACK)
+        .spawn(move || {
+            let r = eval_one(&t, &texts, &limits, deadline).map_err(|e| describe(&e));
+            let _ = tx.send(r);
+        })
+        .map_err(|e| format!("cannot start the sandbox thread: {e}"))?;
+    match rx.recv_timeout(max_time + Duration::from_millis(250)) {
+        Ok(r) => r,
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Err(format!(
+            "time limit exceeded: still running after {max_time:?} inside a library call (the instruction limit \
+             does not count it; the evaluation is abandoned)"
+        )),
+        Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+            Err("the sandbox thread stopped without a result".into())
+        }
+    }
 }
 
 /// Why a module failed: the Lua error, or the limit that tripped.
@@ -119,8 +174,9 @@ fn eval_one(
     title: &str,
     texts: &Arc<BTreeMap<Box<str>, Arc<str>>>,
     limits: &LuaLimits,
+    deadline: Instant,
 ) -> Result<serde_json::Value, EvalError> {
-    let lua = sandbox(texts, limits)?;
+    let lua = sandbox(texts, limits, deadline)?;
     let value = load_module(&lua, texts, title)?;
     // The conversion runs no Lua code; lift the limits so a large module's tables do not trip them while being read.
     lua.remove_hook();
@@ -129,7 +185,11 @@ fn eval_one(
 
 /// A Lua 5.1 state with `math`, `string`, `table`, the base library without its loaders, the `mw`/`require` stubs and
 /// the limits.
-fn sandbox(texts: &Arc<BTreeMap<Box<str>, Arc<str>>>, limits: &LuaLimits) -> mlua::Result<Lua> {
+fn sandbox(
+    texts: &Arc<BTreeMap<Box<str>, Arc<str>>>,
+    limits: &LuaLimits,
+    deadline: Instant,
+) -> mlua::Result<Lua> {
     let lua = Lua::new_with(
         StdLib::MATH | StdLib::STRING | StdLib::TABLE,
         LuaOptions::default(),
@@ -176,6 +236,10 @@ fn sandbox(texts: &Arc<BTreeMap<Box<str>, Arc<str>>>, limits: &LuaLimits) -> mlu
                 Err(mlua::Error::runtime(format!(
                     "instruction limit exceeded: more than {max} VM instructions"
                 )))
+            } else if Instant::now() > deadline {
+                Err(mlua::Error::runtime(
+                    "time limit exceeded: the module ran past its wall-clock limit",
+                ))
             } else {
                 Ok(VmState::Continue)
             }
@@ -569,5 +633,45 @@ mod tests {
             assert_eq!(&**title, "Module:Hog");
             assert!(detail.to_lowercase().contains(name), "{code}: {detail}");
         }
+    }
+
+    /// Work inside a C library call has no VM instructions to count: a quadratic `string.find` (each of 30,000 start
+    /// positions scans to the end for a `b` that is not there, about 4.5·10^8 steps in `lstrlib`) passes the
+    /// instruction limit, and the wall-clock limit stops it; a VM loop below the instruction limit is stopped by the
+    /// hook's clock check.
+    #[test]
+    fn the_wall_clock_limit_stops_work_the_instruction_limit_cannot_see() {
+        let max = Duration::from_millis(200);
+        for (code, every) in [
+            ("return { (string.rep('a', 30000)):find('.-b') }", 1_000_000),
+            ("while true do end", 1_000),
+        ] {
+            let limits = LuaLimits {
+                hook_every: every,
+                max_instructions: u64::MAX,
+                ..LuaLimits::default()
+            };
+            let t = Instant::now();
+            let err =
+                eval_wiki_modules_within(&[module("Module:Slow", code)], &limits, max).unwrap_err();
+            let DatagenError::Lua { title, detail } = &err else {
+                panic!("{code}: {err}");
+            };
+            assert_eq!(&**title, "Module:Slow");
+            assert!(detail.contains("time limit"), "{code}: {detail}");
+            assert!(
+                t.elapsed() < Duration::from_secs(2),
+                "{code}: {:?}",
+                t.elapsed()
+            );
+        }
+        // A quick module is unaffected.
+        let out = eval_wiki_modules_within(
+            &[module("Module:Q", "return { 1 }")],
+            &LuaLimits::default(),
+            max,
+        )
+        .unwrap();
+        assert_eq!(out["Module:Q"], json!([1]));
     }
 }

@@ -169,6 +169,16 @@ pub struct WfcdItem {
 pub struct WfcdLevelStats {
     /// `stats`: display lines.
     pub stats: Vec<Box<str>>,
+    /// Every other field.
+    #[serde(flatten)]
+    pub rest: Rest,
+}
+
+impl Wire for WfcdLevelStats {
+    const TYPE: &'static str = "wfcd:LevelStats";
+    fn rest(&self) -> &Rest {
+        &self.rest
+    }
 }
 
 impl Wire for WfcdItem {
@@ -266,6 +276,9 @@ impl Wire for WfcdItem {
     ];
     fn rest(&self) -> &Rest {
         &self.rest
+    }
+    fn count_nested(&self, report: &mut Report) {
+        count_unknown(report, &self.level_stats);
     }
 }
 

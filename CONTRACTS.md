@@ -2761,3 +2761,94 @@ doc comments only, plus one fixture flag; no signature change. `docs/mechanics/`
 | P3-4 | `effect.rs` `ElemOrder::Slot` doc uses the rules.rs wording (01 §4.10.1 position 9 and E-1.8, a Decision, UNVERIFIED; T03b-R2, NEW-CR-3); `data/curated/schema.json` regenerated with `cargo xtask gen-schema`. |
 | P3-5 | `heat_strip_counter` is one stage-registry entry: T15a adds it with the steady adapter (E-8.7), T15b extends that adapter for the window inputs (E-8.6) through a CONTRACTS.md entry: engine.md §14, work-breakdown.md §2.2, T15a and T15b Provides, `stage_registry.rs` module doc. |
 | P3-6 | domain-model.md §16.10 heading names the per-weapon perk rows CDM0c and θ_P instead of a resolved-stat condition (also the `domain_examples.rs` comment); overview.md's effect-encoding example is Pain Points (`AttackPred::Roles`) instead of Prelude of Might. |
+
+---
+
+## 2026-11-28 · T04 · `wfd-data` and legality (09)
+
+T04 implements every body of the T02b skeleton and of the contract review's additions in `crates/wfd-data/**`; no
+public signature changed (`tests/api.rs` pins them unchanged), no model type, message key or generated file changed.
+Every test that was `#[ignore = "T04 …"]` runs. New tests: `tests/legality.rs` (the acceptance cases, the `x`-map
+decode, resolution issues, catalogue, details, schema, search, candidates, the extension-file merge, the reference
+validator), `tests/spec_vectors_09.rs` (TV-09-01 … TV-09-18, one test each), `benches/load.rs` (`bench_load`).
+
+### Crate files and dependencies (work-breakdown.md §2.1)
+
+- `crates/wfd-data/Cargo.toml` (T04's file): dependencies `postcard`, `ruzstd`, `blake3`, `serde_json` (now a normal
+  dependency: the JSON loader and the effect views), build-dependencies `wfd-model`, `serde`, `serde_json`, `smallvec`,
+  `thiserror`, `postcard`, `blake3`, `zstd` (overview.md §3.1 lists serde_json, postcard and zstd; `build.rs` also
+  deserializes, validates and frames the bundle, so it needs the model and the library's own error type), dev-dependency
+  `criterion` and `[[bench]] load` (`harness = false`). Every one is already in `[workspace.dependencies]`; no new
+  workspace dependency. `arc-swap` is not added: it is the server's (it swaps `GameData` snapshots), nothing here
+  uses it. `Cargo.lock` gains the edges (`zstd` 0.14.4, `blake3` 1.8.7, `criterion` 0.8.2 and their trees).
+- `build.rs` includes the library's `src/{error,framing,json_dir,validate}.rs` with `#[path]`, so the embedded bundle and
+  `GameData::from_json_dir` are read, validated and framed by the same code. A relative `WFD_DATA_DIR` is taken from the
+  workspace root (the acceptance's `WFD_DATA_DIR=data/fixtures/mini`), else from the crate directory. Without
+  `WFD_DATA_DIR` and without `data/generated/` it embeds `data/fixtures/mini/` with one `cargo:warning` per build of
+  the crate (ruling T02c-R5) and watches `data/` so that creating `data/generated/` rebuilds the bundle. It also sets
+  `WFD_EMBEDDED_DATA_VERSION` (rustc-env) for whoever wants the embedded version without decoding.
+- `BundleHeader` and `BundleCounts` moved from `codec.rs` to `framing.rs` (re-exported unchanged as
+  `wfd_data::{BundleHeader, BundleCounts}`). File format details the plan leaves open: both prefix integers are
+  little-endian; the header's `schema_version` must equal the prefix's (else `DataError::Corrupt`); trailing bytes after
+  the postcard body are `Corrupt`.
+- `CapacityModel`'s private fields are T04's precomputed context (the skeleton said so).
+
+### Additions to the JSON layout (for T18, pipeline.md §8.1)
+
+- `retired_keys.json` (optional, `[[key, uniqueName], …]` sorted by key) fills `Bundle.retired_keys`; absent = none.
+  pipeline.md §8.1 lists no file for `Bundle.retired_keys` (API-5); T18 emits it when it has retired keys.
+- `names/<locale>.json`: every file of `names/` is a locale (only `en.json` exists).
+
+### Choices where spec 09 or the model leave room (work-breakdown.md §2.4; provisional, for the manager)
+
+| # | Point | Sources | Provisional choice |
+|---|---|---|---|
+| T04-1 | A stance mod without `CompatibilityTags` | 09 E-9.8 ("matched by tag … a stance without tags never fits"); fixture `KatanaCmbThreeMeleeTree` (Blind Justice) carries the `Nikanas` category and no `NIKANAS_STANCE` tag | a stance with tags is matched by tag only (the spec); one without tags is matched by its compatibility categories, so the fixture's Blind Justice fits Nikana Prime; with neither (a beast posture) it never fits. Request to T03: give Blind Justice its tag; then the fallback is moot |
+| T04-2 | Two perks for one evolution (TV-09-15 "→ incarnon.tier") | 09 E-9.60; `Build.incarnon: [Option<u8>; 4]`; domain-model.md §9.2 (duplicate slot entries are malformed) | a second `inc<t>` entry is `doc.slot_duplicate` (the build cannot hold two perks of one tier); `incarnon.tier` covers t > T(W) and an index past the tier's list |
+| T04-3 | Two subsumed abilities (TV-09-14 (d) "→ helminth.count") | 09 E-9.32 H1; one `FrameLoadout.subsumed` | a second `subsumed` entry keeps the first and adds `helminth.count` (validation never blocks, 09 §1.5) instead of `doc.slot_duplicate`. With the frame identity set, every self-cast buff that is restricted or subsumable and not one of the frame's own abilities needs the Helminth slot too, so two of them are `helminth.count` (09 §10: "T-14 and T-15 together … H1 on any other frame") |
+| T04-4 | Six shards (TV-09-13 (b)) | 09 E-9.31; `SlotId::Shard` is 0..=4, `FrameLoadout.shards` has five places | a document cannot carry a sixth shard (`shard5` does not parse); `check_slot` reports `shard.count` for `SlotId::Shard(i ≥ 5)` |
+| T04-5 | `shard.bonus` (TV-09-13 (c)) | 09 E-9.31; a shard item is one colour and one bonus | the bonus belongs to the colour when the item's path `wfd:shard/<colour>/<bonus>` names the colour of its `ItemKind::Shard.color`; a mismatch is `shard.bonus` (the only way the data can break the rule) |
+| T04-6 | A riven trait with value 0 (T02b's gap) | 09 E-9.54 (sgn = 0 counts in neither n_pos nor n_neg), E-9.56 (no L) | no violation of its own: role and range absent (the `TraitRange` table); the layout rule sees the remaining traits |
+| T04-7 | An unpolarized mod in an ANY slot | 09 E-9.14 "π_ω = ANY ∧ π_m ∉ {UMB, unknown}" | literal: matching (halved). In a polarized slot it is a mismatch |
+| T04-8 | Forma types in the report | 09 E-9.19 ("by Forma type (Forma, Umbra Forma)"); `CapacityReport` has `forma` and `umbra_forma` | Omni, Stance and Aura Forma count as `forma`; each is used only when it reaches what a Forma would (ANY) and Forma is not allowed, or for ANY on the stance and aura slots |
+| T04-9 | Which U a `cap.exceeded` names | 09 E-9.18; `cap.exceeded [used, capacity]` | `current`: the best assignment of the build's layout; `any_forma`: the smallest U of any layout; `budget(N)`: the smallest U with at most N Forma (TV-09-02 (a): 61). The warframe's violation carries the slot `fgen0` (the weapon's has none), the only field that tells the items apart |
+| T04-10 | Warframe capacity | 09 E-9.16 (warframe MaxRank 30); `FrameLoadout` has no rank | C_cap = 30 · (1 + reactor); innate polarities only with the frame identity (none otherwise) |
+| T04-11 | Exalted and robotic weapons' mod type and arcane family | 09 E-9.4 (`pe_type_ok` per slot), E-9.30 ("as their slot class"); `WeaponSlot::Exalted` / `Companion` do not say primary or secondary | from the weapon class, else its category names (`Pistol`, `Tome`, `Thrown`, `Secondary` → secondary; `Primary`, `Rifle`, `Shotgun`, `Sniper`, `Bow` → primary; melee data → melee); unknown → either side |
+| T04-12 | Declared companion pieces (E-9.41) | 09 E-9.41; the model has no companion-mod kind | a piece of PE type `Companion` fits when its `CompatibilityTags` are empty or one tag name contains the companion kind (`KUBROW`, `SENTINEL` …); a ranged weapon mod (PE `Primary`/`Secondary`) is a robotic-weapon piece and needs `sentinel` or `hound`; anything else (melee weapon mods, warframe mods) never fits |
+| T04-13 | `aura1` without the frame identity | 09 §2.1 "`aura1` only on Jade" | checked only when the frame is known (`Frame.aura_slots`), like the Helminth rules without identity (09 §10 Decision) |
+| T04-14 | Riven family comparison | 09 E-9.51 | `Riven.family` equals `Weapon.riven_family` ignoring ASCII case and surrounding spaces; an absent family is bound to the weapon it sits on |
+
+### Read side (server-api.md §5; for T11, T34, T35)
+
+- `effects_text`, `SetView.bonus_text` and `EffectView.scope_text` are empty: no message area has keys for rendering
+  effects yet (frontend.md §8). `EffectView.condition.class` is read from the effect's `class` flags (`schedule` → `schedule`,
+  then `a`, then `c`/`u` → `c`, else `b`); the full derivation of domain-model.md §12.1 is the engine's (T06).
+- Label keys the frontend catalogue does not have yet (T35 adds them): `plan.<id>.label`/`.help`, `custom.<inspiration
+  key>`, `riven.trait.<id>` (when the trait has no label), `param.<key>` and `param.<key>.<value>`. `view.*` and
+  `condclass.*` exist.
+- `MeleeView.plans` lists the 07 §8.1 plans whose attack or combo the weapon has; `StanceView.combos` resolves 07 E-7.0b
+  per stance; `ScenarioSchema.slot_layouts` carries the weapon layout plus the warframe's slots for each weapon slot
+  (`exalted` uses the exalted-melee layout).
+- `search`: a `faction` filter keeps enemies only, `item_kinds` and `stat` keep items only; scores 1000 exact, 800
+  prefix, 600 word start, 500 substring, 100-199 in-order fuzzy; ties by key.
+- `candidates`: the items of the slot's kind (weapon general and exilus slots: only mods whose PE type fits the
+  weapon, 09 E-9.4), each through `legality::check_slot` at maximum rank (the `subsumed` slot through `check` with the
+  scenario's buffs); the reason is the first violation that is not a warning. A document that does not resolve gives no
+  candidates. Ordered by score, legal first, name, key.
+
+### For later owners
+
+- T03 (fixture data seen while writing the vectors): Torid's categories lack `Rifle` and `Assault Rifle` (09 §3.1
+  launcher chain); Point Strike, Vital Sense and Infected Clip carry `M:Mods` drains (2, 2, 4) where PE gives 4, 4, 6
+  (EC-09-73), so the fixture's Braton scenario reports 4 Forma where the PE drains would need more; Glory has no
+  categories, so no mod fits it; Blind Justice lacks its stance tag (T04-1). The vectors build their own records and do
+  not depend on these.
+- T32/T33: `CapacityModel::report` runs the E-9.19 DP (BTreeMap states, at most 2^9) per call; `check_slot` clones the
+  build. Both are fine for pools and leaves of the size optimizer.md §5 expects; T37 measures.
+- T37: `bench_load` on the mini fixture (43 KB encoded): 1.1 ms (`cargo bench -p wfd-data --bench load -- --quick`,
+  2026-11-28, shared 4-core machine); the real bundle is measured once `data/generated/` exists.
+- Spec gap left open: EC-09-56 (the report noting that a never-polarized weapon may need one Forma to unlock Swap
+  Polarity) has no field in `CapacityReport`; not reported.
+- T11/T34: `GameData::embedded` decodes on every call; keep the result. `resolve` returns `Err` for the document issues
+  of `message/doc.rs` it cannot drop (unknown weapon or enemy, malformed slots, parameters, custom ids, attack
+  duplicates) and drops the rest with a warning.

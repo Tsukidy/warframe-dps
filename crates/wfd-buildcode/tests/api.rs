@@ -1,7 +1,7 @@
 //! The public API of `wfd-buildcode` as work-breakdown.md T02b fixes it, and the parts the skeleton already implements
 //! (the i18n form of the errors). `signatures_of_work_breakdown_t02b` pins every signature: a change fails to compile
 //! here and needs a CONTRACTS.md entry (work-breakdown.md §2.1). Behaviour tests of the T10 bodies live in
-//! `tests/codes.rs` (ignored until T10).
+//! `tests/codes.rs`, `tests/game_data.rs` and the crate's unit tests (`src/inspiration/tests.rs`).
 
 use wfd_buildcode::{
     CODE_PREFIX, CodeError, CodeSource, DecodeReport, DecodeStage, ImportReport, decode, encode,

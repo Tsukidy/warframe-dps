@@ -1,0 +1,162 @@
+# Inspiration link import: warframe-damage.com names → our uniqueNames (work-breakdown.md T10; pipeline.md §1, §6.1;
+# spec 09 §2.4). Owner T10; read by `wfd-buildcode` (embedded at compile time), not by the data build.
+#
+# The inspiration is never a data source (CLAUDE.md): this file holds only its *names* (the strings its share links
+# carry in `w`, `e`, `m.<slot>`, `z.*`, `k.*`) and the uniqueName of our record each one means. A name needs an entry
+# here only when the default lookup does not find the right record. The importer looks a name up in this order:
+#
+#   1. this file (the table of the link field),
+#   2. items only: the item's `inspiration_name` (curated item header, domain-model.md §6),
+#   3. the English name of the record (`Bundle.names["en"]`), exact, then ignoring case and repeated spaces; among
+#      several records with that name, the one of the slot's item kind, then the one with the highest max rank, then
+#      the smallest StableKey.
+#
+# A uniqueName that the loaded bundle does not have is skipped (the next step runs), so entries for records that only
+# the real bundle has are harmless on the fixture bundle.
+#
+# Tables:
+#   [weapons]   `w`: weapon name → weapon uniqueName (kitgun chambers and zaw strikes are weapon records)
+#   [enemies]   `e`: enemy name → enemy uniqueName (`wfd:enemy/<faction>/<slug>`, domain-model.md §2)
+#   [items]     `m.0` … `m.17`, `m.28`, `m.29`: mod, arcane, stance or aura name → item uniqueName
+#   [parts]     `z.g`, `z.l`, `k.g`, `k.l`: kitgun or zaw part name → part uniqueName
+#   [[shard]]   `m.23` … `m.27`: the inspiration lists every Archon shard bonus twice, plain and tauforged, under
+#               different names (min.pretty.js@7bb6 L5266-5427); `tauforged = true` marks the tauforged name. A plain
+#               name may also come from the shard item's `inspiration_name`.
+#   [[incarnon]] `m.19` … `m.22` `{mId, pId}`: the inspiration's perk index `p_id` of evolution slot `slot` (19 = our
+#               `inc2` … 22 = `inc5`) on weapon `weapon`, when it is not our perk index (`IncarnonDef.tiers[t − 1]`).
+#               Without an entry the index is kept: both list the perks in the order of the weapon's wiki page
+#               (Furis: data/fixtures/mini, samples/weapon-Furis.json of research/external).
+schema = 1
+sources = [
+  "docs/mechanics/09-build-rules.md §2.4 (slot map, Incarnon {mId, pId}, riven rows)",
+  "research/findings/inspiration-feature-inventory.md §15 (link key map), §5.1 (slot map)",
+  "research/findings/inspiration-update-2026-11-27.md §3.3 (reCalc serialisation, min.pretty.js@7bb6 L9676-9785)",
+  "min.pretty.js@7bb6 L5266-5427 (shard names of the link)",
+  "wiki:Module:Mods/data@2026-11-01T23:35:48Z (InternalName of the canonical record of a name, [items])",
+  "pe:ExportUpgrades (records sharing a name, [items])",
+]
+
+[weapons]
+
+[enemies]
+
+[items]
+# Names the Public Export gives several records (the Beginner, Intermediate, Expert and Flawed variants share the
+# name of the canonical mod): the canonical one is the `InternalName` of the name's entry in Module:Mods/data
+# (wiki:Module:Mods/data@2026-11-01T23:35:48Z); each is one of the PE ExportUpgrades records of that name.
+"Ammo Drum" = "/Lotus/Upgrades/Mods/Rifle/WeaponAmmoMaxMod"
+"Ammo Stock" = "/Lotus/Upgrades/Mods/Shotgun/WeaponClipMaxMod"
+"Bane of Grineer" = "/Lotus/Upgrades/Mods/Rifle/WeaponFactionDamageGrineer"
+"Barrel Diffusion" = "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsMod"
+"Berserker Fury" = "/Lotus/Upgrades/Mods/Melee/WeaponCritFireRateBonusMod"
+"Blunderbuss" = "/Lotus/Upgrades/Mods/Shotgun/WeaponCritChanceMod"
+"Charged Chamber" = "/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod"
+"Charged Shell" = "/Lotus/Upgrades/Mods/Shotgun/WeaponElectricityDamageMod"
+"Chilling Grasp" = "/Lotus/Upgrades/Mods/Shotgun/WeaponFreezeDamageMod"
+"Cleanse Corpus" = "/Lotus/Upgrades/Mods/Shotgun/WeaponShotgunFactionDamageCorpus"
+"Cleanse Grineer" = "/Lotus/Upgrades/Mods/Shotgun/WeaponShotgunFactionDamageGrineer"
+"Cleanse Infested" = "/Lotus/Upgrades/Mods/Shotgun/WeaponShotgunFactionDamageInfested"
+"Concussion Rounds" = "/Lotus/Upgrades/Mods/Pistol/WeaponImpactDamageMod"
+"Contagious Spread" = "/Lotus/Upgrades/Mods/Shotgun/WeaponToxinDamageMod"
+"Convulsion" = "/Lotus/Upgrades/Mods/Pistol/WeaponElectricityDamageMod"
+"Cryo Rounds" = "/Lotus/Upgrades/Mods/Rifle/WeaponFreezeDamageMod"
+"Deep Freeze" = "/Lotus/Upgrades/Mods/Pistol/WeaponFreezeDamageMod"
+"Disruptor" = "/Lotus/Upgrades/Mods/Shotgun/WeaponImpactDamageMod"
+"Eagle Eye" = "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod"
+"Expel Grineer" = "/Lotus/Upgrades/Mods/Pistol/WeaponPistolFactionDamageGrineer"
+"Expel Infested" = "/Lotus/Upgrades/Mods/Pistol/WeaponPistolFactionDamageInfested"
+"Fast Hands" = "/Lotus/Upgrades/Mods/Rifle/WeaponReloadSpeedMod"
+"Fever Strike" = "/Lotus/Upgrades/Mods/Melee/WeaponToxinDamageMod"
+"Finishing Touch" = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeFinisherDamageMod"
+"Flechette" = "/Lotus/Upgrades/Mods/Shotgun/WeaponArmorPiercingDamageMod"
+"Fury" = "/Lotus/Upgrades/Mods/Melee/WeaponFireRateMod"
+"Gunslinger" = "/Lotus/Upgrades/Mods/Pistol/WeaponFireRateMod"
+"Hawk Eye" = "/Lotus/Upgrades/Mods/Pistol/WeaponPistolZoomFovMod"
+"Heated Charge" = "/Lotus/Upgrades/Mods/Pistol/WeaponFireDamageMod"
+"Heavy Trauma" = "/Lotus/Upgrades/Mods/Melee/WeaponImpactDamageMod"
+"Hell's Chamber" = "/Lotus/Upgrades/Mods/Shotgun/WeaponFireIterationsMod"
+"Hellfire" = "/Lotus/Upgrades/Mods/Rifle/WeaponFireDamageMod"
+"Hornet Strike" = "/Lotus/Upgrades/Mods/Pistol/WeaponDamageAmountMod"
+"Incendiary Coat" = "/Lotus/Upgrades/Mods/Shotgun/WeaponFireDamageMod"
+"Infected Clip" = "/Lotus/Upgrades/Mods/Rifle/WeaponToxinDamageMod"
+"Jagged Edge" = "/Lotus/Upgrades/Mods/Melee/WeaponSlashDamageMod"
+"Magazine Warp" = "/Lotus/Upgrades/Mods/Rifle/WeaponClipMaxMod"
+"Melee Prowess" = "/Lotus/Upgrades/Mods/Melee/WeaponStunChanceMod"
+"Metal Auger" = "/Lotus/Upgrades/Mods/Rifle/WeaponPunctureDepthMod"
+"Molten Impact" = "/Lotus/Upgrades/Mods/Melee/WeaponFireDamageMod"
+"No Return" = "/Lotus/Upgrades/Mods/Pistol/WeaponArmorPiercingDamageMod"
+"North Wind" = "/Lotus/Upgrades/Mods/Melee/WeaponFreezeDamageMod"
+"Organ Shatter" = "/Lotus/Upgrades/Mods/Melee/WeaponCritDamageMod"
+"Parry" = "/Lotus/Upgrades/Mods/Warframe/AvatarParryMeleeMod"
+"Pathogen Rounds" = "/Lotus/Upgrades/Mods/Pistol/WeaponToxinDamageMod"
+"Piercing Hit" = "/Lotus/Upgrades/Mods/Rifle/WeaponArmorPiercingDamageMod"
+"Pistol Ammo Mutation" = "/Lotus/Upgrades/Mods/Pistol/WeaponPistolConvertAmmoMod"
+"Pistol Gambit" = "/Lotus/Upgrades/Mods/Pistol/WeaponCritChanceMod"
+"Point Blank" = "/Lotus/Upgrades/Mods/Shotgun/WeaponDamageAmountMod"
+"Point Strike" = "/Lotus/Upgrades/Mods/Rifle/WeaponCritChanceMod"
+"Power Throw" = "/Lotus/Upgrades/Mods/Melee/WeaponGlaivePowerthrowMod"
+"Pressure Point" = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeDamageMod"
+"Quickdraw" = "/Lotus/Upgrades/Mods/Pistol/WeaponReloadSpeedMod"
+"Ravage" = "/Lotus/Upgrades/Mods/Shotgun/WeaponCritDamageMod"
+"Razor Shot" = "/Lotus/Upgrades/Mods/Pistol/WeaponSlashDamageMod"
+"Reach" = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod"
+"Reflex Coil" = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeChargeRateMod"
+"Rifle Ammo Mutation" = "/Lotus/Upgrades/Mods/Rifle/WeaponRifleConvertAmmoMod"
+"Rifle Aptitude" = "/Lotus/Upgrades/Mods/Rifle/WeaponStunChanceMod"
+"Rupture" = "/Lotus/Upgrades/Mods/Rifle/WeaponImpactDamageMod"
+"Sawtooth Clip" = "/Lotus/Upgrades/Mods/Rifle/WeaponSlashDamageMod"
+"Seeker" = "/Lotus/Upgrades/Mods/Pistol/WeaponPunctureDepthMod"
+"Seeking Force" = "/Lotus/Upgrades/Mods/Shotgun/WeaponPunctureDepthMod"
+"Serration" = "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountMod"
+"Shell Compression" = "/Lotus/Upgrades/Mods/Shotgun/WeaponAmmoMaxMod"
+"Shocking Touch" = "/Lotus/Upgrades/Mods/Melee/WeaponElectricityDamageMod"
+"Shotgun Barrage" = "/Lotus/Upgrades/Mods/Shotgun/WeaponFireRateMod"
+"Shotgun Savvy" = "/Lotus/Upgrades/Mods/Shotgun/WeaponStunChanceMod"
+"Shredder" = "/Lotus/Upgrades/Mods/Shotgun/WeaponSlashDamageMod"
+"Slip Magazine" = "/Lotus/Upgrades/Mods/Pistol/WeaponClipMaxMod"
+"Smite Corpus" = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeFactionDamageCorpus"
+"Smite Grineer" = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeFactionDamageGrineer"
+"Sniper Ammo Mutation" = "/Lotus/Upgrades/Mods/Rifle/WeaponSnipersConvertAmmoMod"
+"Speed Trigger" = "/Lotus/Upgrades/Mods/Rifle/WeaponFireRateMod"
+"Split Chamber" = "/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsMod"
+"Stabilizer" = "/Lotus/Upgrades/Mods/Rifle/WeaponRecoilReductionMod"
+"Steady Hands" = "/Lotus/Upgrades/Mods/Pistol/WeaponRecoilReductionMod"
+"Stormbringer" = "/Lotus/Upgrades/Mods/Rifle/WeaponElectricityDamageMod"
+"Sundering Strike" = "/Lotus/Upgrades/Mods/Melee/WeaponArmorPiercingDamageMod"
+"Sure Shot" = "/Lotus/Upgrades/Mods/Pistol/WeaponStunChanceMod"
+"Tactical Pump" = "/Lotus/Upgrades/Mods/Shotgun/WeaponReloadSpeedMod"
+"Target Cracker" = "/Lotus/Upgrades/Mods/Pistol/WeaponCritDamageMod"
+"Trick Mag" = "/Lotus/Upgrades/Mods/Pistol/WeaponAmmoMaxMod"
+"True Steel" = "/Lotus/Upgrades/Mods/Melee/WeaponCritChanceMod"
+"Vital Sense" = "/Lotus/Upgrades/Mods/Rifle/WeaponCritDamageMod"
+"Whirlwind" = "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveSpeedMod"
+
+[parts]
+
+# Archon shards of the mini fixture (data/fixtures/mini/items/shard.json; the plain Violet name is the item's
+# `inspiration_name`). The uniqueNames are the fixture's `wfd:shard/<colour>/<bonus>`; T18/T29 rename these entries if
+# the real bundle names its shards differently.
+[[shard]]
+name = "+45% Primary Electricity Damage"
+unique_name = "wfd:shard/violet/primary_electricity"
+tauforged = true
+
+[[shard]]
+name = "Incr. max stacks of Corrosion +2"
+unique_name = "wfd:shard/emerald/corrosive_stack"
+tauforged = false
+
+[[shard]]
+name = "Incr. max stacks of Corrosion +3"
+unique_name = "wfd:shard/emerald/corrosive_stack"
+tauforged = true
+
+[[shard]]
+name = "Toxin Status +30% more damage"
+unique_name = "wfd:shard/emerald/toxin_status_damage"
+tauforged = false
+
+[[shard]]
+name = "Toxin Status +45% more damage"
+unique_name = "wfd:shard/emerald/toxin_status_damage"
+tauforged = true

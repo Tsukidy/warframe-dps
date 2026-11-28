@@ -1,0 +1,304 @@
+{
+  "items": [
+    {
+      "auto_patched": false,
+      "base_drain": 4,
+      "compat": {
+        "categories": [
+          5
+        ],
+        "exalt_req": [],
+        "exalted_lift": "none",
+        "forbid_tags": [],
+        "magazine_exempt": [],
+        "min_base_magazine": null,
+        "slot_type": "secondary",
+        "tags": [],
+        "trigger": null,
+        "weapons": []
+      },
+      "effect_tier": null,
+      "effects": [],
+      "id": 129,
+      "image": null,
+      "incompat": [],
+      "inspiration_name": "Creeping Bullseye",
+      "key": 3950,
+      "kind": {
+        "weapon_mod": {
+          "augment_of": null,
+          "exilus": false
+        }
+      },
+      "max_rank": 5,
+      "name": "/Lotus/Upgrades/Mods/Pistol/DualStat/CorruptedCritChanceFireRatePistol",
+      "params": [],
+      "polarity": "naramon",
+      "rarity": "rare",
+      "set": null,
+      "sources": [
+        "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Creeping Bullseye",
+        "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Pistol/DualStat/CorruptedCritChanceFireRatePistol"
+      ],
+      "status": "unmodelled",
+      "unique_name": "/Lotus/Upgrades/Mods/Pistol/DualStat/CorruptedCritChanceFireRatePistol",
+      "upstream_text": "+200% Critical Chance, -20% Fire Rate"
+    },
+    {
+      "auto_patched": false,
+      "base_drain": 6,
+      "compat": {
+        "categories": [
+          5
+        ],
+        "exalt_req": [],
+        "exalted_lift": "none",
+        "forbid_tags": [],
+        "magazine_exempt": [],
+        "min_base_magazine": null,
+        "slot_type": "secondary",
+        "tags": [],
+        "trigger": null,
+        "weapons": []
+      },
+      "effect_tier": null,
+      "effects": [],
+      "id": 130,
+      "image": null,
+      "incompat": [],
+      "inspiration_name": "Lethal Torrent",
+      "key": 3951,
+      "kind": {
+        "weapon_mod": {
+          "augment_of": null,
+          "exilus": false
+        }
+      },
+      "max_rank": 5,
+      "name": "/Lotus/Upgrades/Mods/Pistol/DualStat/GrinderMod",
+      "params": [],
+      "polarity": "madurai",
+      "rarity": "rare",
+      "set": null,
+      "sources": [
+        "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Lethal Torrent",
+        "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Pistol/DualStat/GrinderMod"
+      ],
+      "status": "unmodelled",
+      "unique_name": "/Lotus/Upgrades/Mods/Pistol/DualStat/GrinderMod",
+      "upstream_text": "+60% Fire Rate, +60% Multishot"
+    },
+    {
+      "auto_patched": false,
+      "base_drain": 4,
+      "compat": {
+        "categories": [
+          5
+        ],
+        "exalt_req": [],
+        "exalted_lift": "none",
+        "forbid_tags": [],
+        "magazine_exempt": [],
+        "min_base_magazine": null,
+        "slot_type": "secondary",
+        "tags": [],
+        "trigger": null,
+        "weapons": []
+      },
+      "effect_tier": null,
+      "effects": [],
+      "id": 131,
+      "image": null,
+      "incompat": [],
+      "inspiration_name": "Primed Target Cracker",
+      "key": 3952,
+      "kind": {
+        "weapon_mod": {
+          "augment_of": null,
+          "exilus": false
+        }
+      },
+      "max_rank": 10,
+      "name": "/Lotus/Upgrades/Mods/Pistol/Expert/PrimedWeaponCritDamageMod",
+      "params": [],
+      "polarity": "madurai",
+      "rarity": "legendary",
+      "set": null,
+      "sources": [
+        "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primed Target Cracker",
+        "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Pistol/Expert/PrimedWeaponCritDamageMod"
+      ],
+      "status": "unmodelled",
+      "unique_name": "/Lotus/Upgrades/Mods/Pistol/Expert/PrimedWeaponCritDamageMod",
+      "upstream_text": "+110% Critical Damage"
+    },
+    {
+      "auto_patched": false,
+      "base_drain": 6,
+      "compat": {
+        "categories": [
+          5
+        ],
+        "exalt_req": [],
+        "exalted_lift": "none",
+        "forbid_tags": [],
+        "magazine_exempt": [],
+        "min_base_magazine": null,
+        "slot_type": "secondary",
+        "tags": [],
+        "trigger": null,
+        "weapons": []
+      },
+      "effect_tier": null,
+      "effects": [],
+      "id": 132,
+      "image": null,
+      "incompat": [],
+      "inspiration_name": "Primed Heated Charge",
+      "key": 3953,
+      "kind": {
+        "weapon_mod": {
+          "augment_of": null,
+          "exilus": false
+        }
+      },
+      "max_rank": 10,
+      "name": "/Lotus/Upgrades/Mods/Pistol/Expert/WeaponFireDamageModExpert",
+      "params": [],
+      "polarity": "naramon",
+      "rarity": "legendary",
+      "set": null,
+      "sources": [
+        "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primed Heated Charge",
+        "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Pistol/Expert/WeaponFireDamageModExpert"
+      ],
+      "status": "unmodelled",
+      "unique_name": "/Lotus/Upgrades/Mods/Pistol/Expert/WeaponFireDamageModExpert",
+      "upstream_text": "+165% Heat"
+    },
+    {
+      "auto_patched": false,
+      "base_drain": 4,
+      "compat": {
+        "categories": [
+          5
+        ],
+        "exalt_req": [],
+        "exalted_lift": "none",
+        "forbid_tags": [],
+        "magazine_exempt": [],
+        "min_base_magazine": null,
+        "slot_type": "secondary",
+        "tags": [],
+        "trigger": null,
+        "weapons": []
+      },
+      "effect_tier": null,
+      "effects": [],
+      "id": 133,
+      "image": null,
+      "incompat": [],
+      "inspiration_name": "Pistol Elementalist",
+      "key": 3954,
+      "kind": {
+        "weapon_mod": {
+          "augment_of": null,
+          "exilus": false
+        }
+      },
+      "max_rank": 5,
+      "name": "/Lotus/Upgrades/Mods/Pistol/PistolStatusDamageDuoMod",
+      "params": [],
+      "polarity": "vazarin",
+      "rarity": "uncommon",
+      "set": null,
+      "sources": [
+        "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Pistol Elementalist",
+        "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Pistol/PistolStatusDamageDuoMod"
+      ],
+      "status": "unmodelled",
+      "unique_name": "/Lotus/Upgrades/Mods/Pistol/PistolStatusDamageDuoMod",
+      "upstream_text": "+90% Status Damage, +60% Reload Speed"
+    },
+    {
+      "auto_patched": false,
+      "base_drain": 4,
+      "compat": {
+        "categories": [
+          5
+        ],
+        "exalt_req": [],
+        "exalted_lift": "none",
+        "forbid_tags": [],
+        "magazine_exempt": [],
+        "min_base_magazine": null,
+        "slot_type": "secondary",
+        "tags": [],
+        "trigger": null,
+        "weapons": []
+      },
+      "effect_tier": null,
+      "effects": [],
+      "id": 134,
+      "image": null,
+      "incompat": [
+        17
+      ],
+      "inspiration_name": "Galvanized Diffusion",
+      "key": 3955,
+      "kind": {
+        "weapon_mod": {
+          "augment_of": null,
+          "exilus": false
+        }
+      },
+      "max_rank": 10,
+      "name": "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod",
+      "params": [],
+      "polarity": "madurai",
+      "rarity": "rare",
+      "set": null,
+      "sources": [
+        "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Galvanized Diffusion",
+        "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod"
+      ],
+      "status": "unmodelled",
+      "unique_name": "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod",
+      "upstream_text": "+110% Multishot, On Kill: +30% Multishot for 20s. Stacks up to 4x."
+    }
+  ],
+  "names": {
+    "/Lotus/Upgrades/Mods/Pistol/DualStat/CorruptedCritChanceFireRatePistol": "Creeping Bullseye",
+    "/Lotus/Upgrades/Mods/Pistol/DualStat/GrinderMod": "Lethal Torrent",
+    "/Lotus/Upgrades/Mods/Pistol/Expert/PrimedWeaponCritDamageMod": "Primed Target Cracker",
+    "/Lotus/Upgrades/Mods/Pistol/Expert/WeaponFireDamageModExpert": "Primed Heated Charge",
+    "/Lotus/Upgrades/Mods/Pistol/PistolStatusDamageDuoMod": "Pistol Elementalist",
+    "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod": "Galvanized Diffusion"
+  },
+  "stable_keys": [
+    [
+      3950,
+      "/Lotus/Upgrades/Mods/Pistol/DualStat/CorruptedCritChanceFireRatePistol"
+    ],
+    [
+      3951,
+      "/Lotus/Upgrades/Mods/Pistol/DualStat/GrinderMod"
+    ],
+    [
+      3952,
+      "/Lotus/Upgrades/Mods/Pistol/Expert/PrimedWeaponCritDamageMod"
+    ],
+    [
+      3953,
+      "/Lotus/Upgrades/Mods/Pistol/Expert/WeaponFireDamageModExpert"
+    ],
+    [
+      3954,
+      "/Lotus/Upgrades/Mods/Pistol/PistolStatusDamageDuoMod"
+    ],
+    [
+      3955,
+      "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod"
+    ]
+  ]
+}

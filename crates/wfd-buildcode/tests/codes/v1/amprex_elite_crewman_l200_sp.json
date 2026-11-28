@@ -1,0 +1,119 @@
+{
+  "v": 1,
+  "build": {
+    "weapon": 1208,
+    "variant": {},
+    "slots": [
+      {
+        "slot": "gen0",
+        "content": {
+          "item": {
+            "item": 3301
+          }
+        }
+      },
+      {
+        "slot": "gen1",
+        "content": {
+          "item": {
+            "item": 3302
+          }
+        }
+      },
+      {
+        "slot": "gen2",
+        "content": {
+          "item": {
+            "item": 3303
+          }
+        }
+      },
+      {
+        "slot": "gen3",
+        "content": {
+          "item": {
+            "item": 3304
+          }
+        }
+      },
+      {
+        "slot": "gen4",
+        "content": {
+          "item": {
+            "item": 3305
+          }
+        }
+      },
+      {
+        "slot": "gen5",
+        "content": {
+          "item": {
+            "item": 3319
+          }
+        }
+      }
+    ]
+  },
+  "scenario": {
+    "enemy": {
+      "enemy": 9005,
+      "level": 200,
+      "steel_path": true,
+      "eximus": false,
+      "party": 1
+    },
+    "toggles": {
+      "hit_location": "body",
+      "co_multiplicative": false,
+      "co_status_count": {
+        "mode": "expected"
+      },
+      "external_viral": null,
+      "armor_strip": 0.0,
+      "stealth": null,
+      "heavy": null,
+      "light_combo": null,
+      "ability_combo": null,
+      "sniper_combo": null,
+      "strength": 1.0,
+      "wp_cc_multiplicative": false,
+      "combine_groups": null,
+      "distance_m": 0.0,
+      "unique_dr": true,
+      "capacity": "any_forma",
+      "forma_types": [
+        "forma",
+        "umbra",
+        "omni",
+        "stance",
+        "aura"
+      ],
+      "melee_plan": "auto",
+      "melee_plans": [],
+      "zoom_level": null,
+      "aiming": true,
+      "exalted_rank": 3,
+      "strength_mode": "manual",
+      "ability_duration": 1.0,
+      "finisher": null,
+      "incarnon_switch": false,
+      "timed_reload": false,
+      "pellet_hit": [],
+      "gauge_uses_per_min": 0.0,
+      "external_statuses": {}
+    },
+    "buffs": [],
+    "custom": {},
+    "conditions": {
+      "mode": "all_max",
+      "overrides": {}
+    },
+    "eval": {
+      "window_s": 20.0,
+      "ttk_horizon_s": 60.0,
+      "mc_runs": 1000,
+      "seed": 0,
+      "series_bin_s": 1.0
+    }
+  }
+}

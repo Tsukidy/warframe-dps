@@ -255,3 +255,24 @@ link Jai: stats from `wiki:Module:Modular/data@2026-06-22T05:27:50Z` (`KitgunSec
   module entries).
 - `game_constants`: `data/curated/rules/game_constants.toml` (`05` E-5.4: Steel Path ×2.5 and the mission modifiers;
   E-5.5: the Eximus base increase; contract review DC-19).
+
+## Extension records
+
+### `extra/T10.json` (T10, inspiration link import)
+
+The pistol mods of `research/test-cases/user-example-furis.json` that the base fixture lacks, so the link imports with
+no unmapped entry (work-breakdown.md T10 acceptance). Identity only: uniqueName, polarity, rarity, base drain, max rank
+and Pistol compatibility from `Module:Mods/data` (`InternalName`, `Polarity`, `Rarity`, `BaseDrain`, `MaxRank`,
+`Type`) and `pe:ExportUpgrades` (`polarity`, `rarity`, `baseDrain`, `fusionLimit`, `compatName`), which agree. Their
+effects are not encoded (`unmodelled`, no effect lines; `upstream_text` is the PE max-rank text), so no engine test
+depends on them. Galvanized Diffusion lists Barrel Diffusion (3351) as incompatible (`Incompatible` of its module
+entry); the base record of Barrel Diffusion is not changed.
+
+| Key | uniqueName | Name | Status | Sources |
+|---|---|---|---|---|
+| 3950 | `/Lotus/Upgrades/Mods/Pistol/DualStat/CorruptedCritChanceFireRatePistol` | Creeping Bullseye | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Creeping Bullseye; pe:ExportUpgrades |
+| 3951 | `/Lotus/Upgrades/Mods/Pistol/DualStat/GrinderMod` | Lethal Torrent | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Lethal Torrent; pe:ExportUpgrades |
+| 3952 | `/Lotus/Upgrades/Mods/Pistol/Expert/PrimedWeaponCritDamageMod` | Primed Target Cracker | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primed Target Cracker; pe:ExportUpgrades |
+| 3953 | `/Lotus/Upgrades/Mods/Pistol/Expert/WeaponFireDamageModExpert` | Primed Heated Charge | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primed Heated Charge; pe:ExportUpgrades |
+| 3954 | `/Lotus/Upgrades/Mods/Pistol/PistolStatusDamageDuoMod` | Pistol Elementalist | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Pistol Elementalist; pe:ExportUpgrades |
+| 3955 | `/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod` | Galvanized Diffusion | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Galvanized Diffusion; pe:ExportUpgrades |

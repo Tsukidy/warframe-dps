@@ -41,11 +41,17 @@ use crate::spec_constants::{
 /// Records (06 §6.1): shots in time order, with the reload-triggered instances (06 §9.5) as shot records of their own
 /// attack at each reload start (flag `last`, no cost); reloads with the reloaded fraction (Mag − max(0, a_left))/Mag;
 /// child hits per parent shot and link, `count` = f(a) per parent instance and every hit time (delayed explosions and
-/// lingering ticks, also past the horizon: the evaluators test them against t_win); sniper decay times before each
-/// shot (none when the counter is not built, T-38 aiming off, or fixed by T-12); `cycle` from [`steady_cycle`]. A
-/// shot of an out-of-range attack (06 §8.4) spends ammo and has no child. A reload-triggered attack is scheduled by
-/// its primary attack (`ScheduleInputs::on_reload`), so its own schedule is empty ([`reload_triggered_cycle`] gives
-/// its steady values from the primary's).
+/// lingering ticks, also past the horizon: the evaluators test them against t_win), for the shots of the firing
+/// attack (or volley members) and for the reload-triggered instances ("their children follow 9.2-9.3"); sniper decay
+/// times before each shot (none when the counter is not built, T-38 aiming off, or fixed by T-12); `cycle` from
+/// [`steady_cycle`]. A shot of an out-of-range attack (06 §8.4) spends ammo and has no child (the reload-triggered
+/// instances are projectiles, which have no range limit, so theirs are kept).
+///
+/// Attacks scheduled by another attack have an empty schedule (no records): a reload-triggered attack is scheduled
+/// by its primary attack (`ScheduleInputs::on_reload`; [`reload_triggered_cycle`] gives its steady values from the
+/// primary's), and a volley member other than the lead by the lead (06 E-6.14b "one schedule for the group"; its
+/// `cycle` is the group's per-member rate). An evaluation unit holds the lead, and a member reported on its own
+/// (CD-12) is the share of the lead's records whose `attack` is that member.
 pub fn ranged_schedule(ctx: &StageCtx, ra: &ResolvedAttack, horizon: f64) -> Schedule {
     schedule_firing(ctx, ra.attack, ra.roles, &ra.firing, horizon)
 }
@@ -62,6 +68,10 @@ pub(crate) fn schedule_firing(
     if roles.contains(AttackRoles::RELOAD_TRIGGERED) {
         return out;
     }
+    if !scheduled_by_itself(attack, &f.sched) {
+        out.cycle = steady_cycle(ctx, attack, roles, f).cycle;
+        return out;
+    }
     let h = grid(horizon);
     if f.gauge_gated {
         out.shots = gauge_shots(attack, f, h);
@@ -72,7 +82,7 @@ pub(crate) fn schedule_firing(
         out.shots = sink.shots;
         out.reloads = sink.reloads;
     }
-    out.children = child_hits(&out.shots, attack, &f.sched);
+    out.children = child_hits(&out.shots, &f.sched);
     out.sniper_decay = sniper_decays(&out.shots, attack, &f.sched);
     out.segments = SmallVec::from_vec(segments(&out.shots));
     out.cycle = steady_cycle(ctx, attack, roles, f).cycle;
@@ -151,15 +161,24 @@ pub fn steady_cycle(
         };
     }
     if s.cost_factor <= 0.0 {
-        // Infinite-ammo state: no magazine end, ρ = 1 (E-6.29).
+        // Infinite-ammo state: no magazine end, ρ = 1 (E-6.29). The walk fires a MAG_BURST as bursts of the shots a
+        // full magazine pays (Decision, CONTRACTS.md "T08a" R3), so BC is that count, not N_mag = ∞; with no magazine
+        // end a bow has no nock reload (E-6.11 with c = 0), so its EFR is its class rate, the walk's cadence
+        // (CONTRACTS.md "T08a" R6), except under D-075, whose walk spaces shots by CT + T_rel.
         means.first = if s.first_mark == FirstMark::EveryShot {
             1.0
         } else {
             0.0
         };
+        let n_burst = f64::from(full_magazine_burst(
+            tv.magazine,
+            s.timing.cost0 * (1.0 - tv.ammo_eff),
+        ));
+        let nock =
+            s.bow && class == Class::Charge && ctx.compat.contains(CompatFlags::D075_BOW_CYCLE);
         return SteadyCycle {
             cycle: CycleStats {
-                efr: class_efr(class, s, f, &tv, f64::INFINITY),
+                efr: class_efr(class, s, f, &tv, n_burst, nock),
                 shots_per_mag: f64::INFINITY,
                 duty: 1.0,
                 t_mag: f64::INFINITY,
@@ -184,7 +203,7 @@ pub fn steady_cycle(
         means.pellets = mean(st.pellet_sum, st.pulls);
         means.last = mean(f64::from(st.last), st.pulls);
         means.first = 0.0;
-        let efr = class_efr(class, s, f, &tv, n);
+        let efr = class_efr(class, s, f, &tv, n, true);
         let t_form = n / efr;
         let (duty, t_rel) = if form.switch_counted {
             let sw = 2.0 * form.t_sw;
@@ -228,7 +247,7 @@ pub fn steady_cycle(
     means.pellets = mean(tot.pellet_sum, tot.pulls);
     means.first = mean(f64::from(tot.first), tot.pulls);
     means.last = mean(f64::from(tot.last), tot.pulls);
-    let efr = class_efr(class, s, f, &tv, n);
+    let efr = class_efr(class, s, f, &tv, n, true);
     // E-6.29; bows carry the reload in EFR (ρ = 1).
     let duty = if s.bow { 1.0 } else { n / (efr * t_cyc) };
     SteadyCycle {
@@ -287,20 +306,22 @@ pub fn peacemaker_mult(b_pm: u32, pm: &PeacemakerInputs) -> f64 {
 /// reload-triggered instances and sniper decays up to `horizon`), from the fastest timing any set of the attack's
 /// 06 §5.9 buffs can reach, valid in the game and the compatibility profile. The within-magazine spacing must be
 /// positive (an infinite rate with no charge, burst delay or other spacing is too long); a magazine burst or an
-/// Incarnon form is also bounded by its magazine.
+/// Incarnon form is also bounded by its magazine. An attack scheduled by another one (a reload-triggered attack, a
+/// volley member other than the lead) holds no events.
 pub(crate) fn ranged_event_bound(ra: &ResolvedAttack, horizon: f64) -> Result<u64, EngineError> {
-    firing_event_bound(ra.roles, &ra.firing, horizon)
+    firing_event_bound(ra.attack, ra.roles, &ra.firing, horizon)
 }
 
-/// [`ranged_event_bound`] on the roles and the firing stats of the attack.
+/// [`ranged_event_bound`] on the attack, its roles and its firing stats.
 pub(crate) fn firing_event_bound(
+    attack: AttackIdx,
     roles: AttackRoles,
     f: &FiringResolved,
     horizon: f64,
 ) -> Result<u64, EngineError> {
     let s = &f.sched;
     let too_long = |n: f64| EngineError::ScheduleTooLong { shots: saturate(n) };
-    if roles.contains(AttackRoles::RELOAD_TRIGGERED) {
+    if roles.contains(AttackRoles::RELOAD_TRIGGERED) || !scheduled_by_itself(attack, s) {
         return Ok(0);
     }
     if horizon.is_nan() || horizon.is_infinite() {
@@ -323,7 +344,7 @@ pub(crate) fn firing_event_bound(
     // Magazine-limited bound: shots per magazine × magazines (each reload takes at least `t_rel_min`).
     let keep = (1.0 - tv.ammo_eff) * s.cost_factor;
     let c_min = if roles.contains(AttackRoles::WHOLE_MAGAZINE) {
-        tv.magazine
+        tv.magazine * s.cost_factor
     } else if let Some(v) = &s.volley {
         v.cost_per_pull * keep
     } else if s.kohm_max_pellets > 0 {
@@ -368,7 +389,17 @@ pub(crate) fn firing_event_bound(
                 let bc = f64::from(f.burst_count.max(1));
                 per_time(inv(tv.fire_rate) + (bc - 1.0) * tv.burst_delay, bc)
             }
-            Class::MagBurst => per_time(tv.burst_delay, 1.0).min(by_mag),
+            Class::MagBurst => {
+                // In an infinite-ammo state each burst is at most the shots a full magazine pays, and bursts are at
+                // least 1/FR apart (no magazine end bounds them).
+                let bursts = if s.cost_factor <= 0.0 {
+                    let n = full_magazine_burst(tv.magazine, s.timing.cost0 * (1.0 - tv.ammo_eff));
+                    per_time(inv(tv.fire_rate), f64::from(n))
+                } else {
+                    f64::INFINITY
+                };
+                per_time(tv.burst_delay, 1.0).min(by_mag).min(bursts)
+            }
             // D-075 / D-076 space charge shots by CT + T_rel instead of CT + 1/FR: the smaller spacing bounds both.
             Class::Charge => {
                 let compat_gap = if t_rel_min > 0.0 {
@@ -382,21 +413,24 @@ pub(crate) fn firing_event_bound(
         if form { by_time.min(by_mag) } else { by_time }
     };
     let members = s.volley.map_or(1.0, |v| f64::from(v.members.max(1)));
-    // Child records and hit times per pull (06 E-6.24, E-6.25; grandchildren per instance of their parent link).
+    // Child records and hit times per pull (06 E-6.24, E-6.25; grandchildren per instance of their parent link). The
+    // links of the reload-triggered attacks count per pull too: there is at most one reload, hence one triggered
+    // instance, per pull.
     let mut link_times = [0.0f64; MAX_CHILD_LINKS];
     let mut per_pull_children = 0.0;
-    if !s.out_of_range {
-        let n = usize::from(s.n_children).min(MAX_CHILD_LINKS);
-        for (i, l) in s.children[..n].iter().enumerate() {
-            let base = l.parent.map_or(1.0, |p| {
-                link_times.get(usize::from(p)).copied().unwrap_or(0.0)
-            });
-            let t = base
-                * l.lingering
-                    .map_or(1.0, |li| f64::from(lingering_ticks(&li)));
-            link_times[i] = t;
-            per_pull_children += 1.0 + t;
+    let n = usize::from(s.n_children).min(MAX_CHILD_LINKS);
+    for (i, l) in s.children[..n].iter().enumerate() {
+        if s.out_of_range && !is_triggered_root(l.root, s) {
+            continue;
         }
+        let base = l.parent.map_or(1.0, |p| {
+            link_times.get(usize::from(p)).copied().unwrap_or(0.0)
+        });
+        let t = base
+            * l.lingering
+                .map_or(1.0, |li| f64::from(lingering_ticks(&li)));
+        link_times[i] = t;
+        per_pull_children += 1.0 + t;
     }
     let decays = match s.sniper {
         Some(sn) if sn.reset > 0.0 => (h + s.flight_time) / sn.reset + 1.0,
@@ -439,6 +473,32 @@ fn can_fire(a: f64, c: f64) -> bool {
     c <= 0.0 || (a > ARITH_EPS && (a - ARITH_EPS).ceil() >= c - ARITH_EPS)
 }
 
+/// The shots a magazine of `a` rounds pays at cost `c`, E-6.8 applied repeatedly (06 E-6.11 BC_cur of a MAG_BURST),
+/// at least 1; 1 for an infinite magazine or a zero cost.
+fn full_magazine_burst(a: f64, c: f64) -> u32 {
+    if c <= 0.0 || !a.is_finite() {
+        return 1;
+    }
+    let mut n = 0u32;
+    let mut x = a;
+    while can_fire(x, c) && n < u32::MAX {
+        x -= c;
+        n += 1;
+    }
+    n.max(1)
+}
+
+/// Whether `attack` holds its own schedule: every firing attack except a volley member other than the lead (06
+/// E-6.14b, scheduled by the lead). Reload-triggered attacks are tested by their role.
+fn scheduled_by_itself(attack: AttackIdx, s: &ScheduleInputs) -> bool {
+    s.volley.is_none_or(|v| v.lead == attack)
+}
+
+/// Whether `root` is one of the reload-triggered attacks this schedule fires (06 §9.5).
+fn is_triggered_root(root: AttackIdx, s: &ScheduleInputs) -> bool {
+    s.on_reload.from_empty == Some(root) || s.on_reload.partial == Some(root)
+}
+
 /// 06 E-6.25: m = 0 .. ceil(D_e·FR_child) − 1 (the 1e-9 guard keeps a product such as 2.0000000000000004 at 2).
 fn lingering_ticks(l: &LingerInputs) -> u32 {
     let n = (l.duration * l.rate - ARITH_EPS).ceil();
@@ -475,15 +535,18 @@ fn class_of(compat: CompatFlags, trigger: Trigger) -> Class {
     }
 }
 
-/// 06 E-6.26: EFR of the class (`n_mag` = N_mag for MAG_BURST, whose BC is the magazine).
+/// 06 E-6.26: EFR of the class (`n_mag` = the BC of a MAG_BURST: N_mag, or in an infinite-ammo state the shots a
+/// full magazine pays). `nock`: a bow's cycle holds its nock reload, EFR = 1/(CT + T_rel) (false in an infinite-ammo
+/// state, whose walk has no reload; CONTRACTS.md "T08a" R6).
 fn class_efr(
     class: Class,
     s: &ScheduleInputs,
     f: &FiringResolved,
     tv: &TimingValues,
     n_mag: f64,
+    nock: bool,
 ) -> f64 {
-    if s.bow {
+    if s.bow && nock {
         return 1.0 / (tv.charge_time + f.reload_time);
     }
     if s.peacemaker.is_some() {
@@ -696,14 +759,17 @@ impl<'a> Walk<'a> {
         }
     }
 
-    /// The cost of a shot fired with timing `tv` at spool index `k` (06 E-6.7, E-6.18, E-6.14b, 6.4).
+    /// The cost of a shot fired with timing `tv` at spool index `k` (06 E-6.7, E-6.18, E-6.14b, 6.4). A whole-magazine
+    /// shot costs the magazine it starts from (c = a = Mag) times the expected cost factor of 06 §5.9: with an
+    /// infinite-ammo uptime 0 < u < 1, Mag·(1 − u), so the magazine ends by E-6.8 after about 1/(1 − u) shots
+    /// (Decision, UNVERIFIED; CONTRACTS.md "T08a" R3).
     fn cost(&self, tv: &TimingValues, k: u32) -> f64 {
         let cf = self.s.cost_factor;
         if self.s.t_ret.is_some() || cf <= 0.0 {
             return 0.0;
         }
         if self.whole_mag {
-            return self.a;
+            return self.mag * cf;
         }
         let keep = (1.0 - tv.ammo_eff) * cf;
         if self.s.kohm_max_pellets > 0 {
@@ -728,21 +794,11 @@ impl<'a> Walk<'a> {
     /// 06 E-6.11: BC_cur of a magazine burst, the shots the magazine can pay now (E-6.8 repeatedly). In an
     /// infinite-ammo state the burst is the shots a full magazine pays at the unmodified cost (Decision).
     fn affordable(&self, c: f64, tv: &TimingValues) -> u32 {
-        let (a, c) = if c > 0.0 {
-            (self.a, c)
+        if c > 0.0 {
+            full_magazine_burst(self.a, c)
         } else {
-            (self.mag, self.s.timing.cost0 * (1.0 - tv.ammo_eff))
-        };
-        if c <= 0.0 || !a.is_finite() {
-            return 1;
+            full_magazine_burst(self.mag, self.s.timing.cost0 * (1.0 - tv.ammo_eff))
         }
-        let mut n = 0u32;
-        let mut x = a;
-        while can_fire(x, c) && n < u32::MAX {
-            x -= c;
-            n += 1;
-        }
-        n.max(1)
     }
 
     /// The rate after a shot fired at `s` (06 E-6.11): FR_trig, the between-burst rate FR, the spool rate r_k
@@ -1005,7 +1061,8 @@ impl<'a> Walk<'a> {
             let (tau_n, j_n) = self.next_cycle(s, r, &tv_s);
             let tv_n = self.timing_at(tau_n);
             let c_n = self.cost(&tv_n, self.k);
-            if !self.whole_mag && can_fire(self.a, c_n) {
+            // A whole-magazine shot with c = Mag leaves a = 0, so E-6.8 ends its magazine after one shot.
+            if can_fire(self.a, c_n) {
                 self.tau = tau_n;
                 self.j = j_n;
                 continue;
@@ -1207,7 +1264,8 @@ fn gauge_shots(attack: AttackIdx, f: &FiringResolved, h: i64) -> Vec<ShotRec> {
         out.push(ShotRec {
             attack,
             index: m,
-            cycle_start: if m == 0 { 0.0 } else { s },
+            // The charge start s_m − CT of a charge attack, the fire time otherwise (06 §6.1).
+            cycle_start: s - s0,
             fire: s,
             hit: s + f.sched.flight_time,
             mag: 1,
@@ -1236,37 +1294,27 @@ fn gauge_shots(attack: AttackIdx, f: &FiringResolved, h: i64) -> Vec<ShotRec> {
     out
 }
 
-/// The volley member a shot record belongs to (0 outside a volley); `None` for the records of other attacks (the
-/// reload-triggered instances).
-fn member_of(rec: AttackIdx, attack: AttackIdx, s: &ScheduleInputs) -> Option<u8> {
-    match &s.volley {
-        Some(v) => v.attacks[..usize::from(v.members).min(MAX_VOLLEY_MEMBERS)]
-            .iter()
-            .position(|a| *a == rec)
-            .and_then(|p| u8::try_from(p).ok()),
-        None => (rec == attack).then_some(0),
-    }
-}
-
-/// 06 E-6.24, §9.3, E-6.25: the child hits of every shot of the firing attack (or its volley members): one record per
-/// parent shot and link, `count` = f(a) per parent instance, hit times h_parent + delay, or the lingering ticks
-/// h_spawn + m/FR_child; a grandchild takes every time of its parent link.
-fn child_hits(shots: &[ShotRec], attack: AttackIdx, s: &ScheduleInputs) -> Vec<ChildHits> {
+/// 06 E-6.24, §9.3, E-6.25, §9.5: the child hits of every shot record (the firing attack's, its volley members' and
+/// the reload-triggered instances'): one record per parent shot and link of that record's attack (`ChildLink::root`),
+/// `count` = f(a) per parent instance, hit times h_parent + delay, or the lingering ticks h_spawn + m/FR_child; a
+/// grandchild takes every time of its parent link. The gates are the links' (inherited through the chain). An
+/// out-of-range firing attack (06 §8.4) has no child; the reload-triggered instances, projectiles, keep theirs.
+fn child_hits(shots: &[ShotRec], s: &ScheduleInputs) -> Vec<ChildHits> {
     let n = usize::from(s.n_children).min(MAX_CHILD_LINKS);
-    if n == 0 || s.out_of_range {
+    if n == 0 {
         return Vec::new();
     }
     let links = &s.children[..n];
     let mut out = Vec::with_capacity(shots.len() * n);
     let mut link_times: SmallVec<[SmallVec<[f64; 4]>; MAX_CHILD_LINKS]> = SmallVec::new();
     for (pi, rec) in shots.iter().enumerate() {
-        let Some(member) = member_of(rec.attack, attack, s) else {
+        if s.out_of_range && !is_triggered_root(rec.attack, s) {
             continue;
-        };
+        }
         link_times.clear();
         for link in links {
             let base: SmallVec<[f64; 4]> = match link.parent {
-                None if link.member == member => SmallVec::from_slice(&[rec.hit]),
+                None if link.root == rec.attack => SmallVec::from_slice(&[rec.hit]),
                 None => SmallVec::new(),
                 Some(p) => link_times.get(usize::from(p)).cloned().unwrap_or_default(),
             };
@@ -1288,6 +1336,7 @@ fn child_hits(shots: &[ShotRec], attack: AttackIdx, s: &ScheduleInputs) -> Vec<C
                     attack: link.attack,
                     count: link.split,
                     headshot_gate: link.needs_head,
+                    stun_gate: link.needs_stun,
                     times: times.clone(),
                 });
             }
@@ -1326,7 +1375,7 @@ fn sniper_decays(shots: &[ShotRec], attack: AttackIdx, s: &ScheduleInputs) -> Ve
 mod tests {
     use wfd_model::{
         AttackGroup, Battery, Burst, CompatFlags, KohmSpec, PeacemakerSpec, ReloadSpec, ShotType,
-        Spool, StatKey, Trigger, Weapon,
+        Spool, StatKey, Trigger, Weapon, WeaponTraits,
     };
 
     use super::*;
@@ -1993,6 +2042,76 @@ mod tests {
     }
 
     #[test]
+    fn mag_burst_in_an_infinite_ammo_state() {
+        // Pandero "Alt-Fire" with an infinite-ammo source on from t = 0 (Arcane Pistoleer under `all_max`): the walk
+        // fires bursts of the 8 shots a full magazine pays (CONTRACTS.md "T08a" R3), and the steady EFR uses that BC:
+        // 8 / (1/4.17 + 7 × 0.1) = 8.512376, finite (N_mag = ∞ would give ∞/∞).
+        let mut w = rifle(Trigger::MagBurst, 4.17, 8.0, 1.0);
+        w.attacks[0].fire.burst = Some(Burst {
+            count: 1,
+            delay: 0.1,
+        });
+        w.attacks[0].fire.burst_reload_delay = Some(0.24);
+        let inf = sv(&[(StatKey::InfiniteAmmo, 1.0)]);
+        let f = firing(&w, 0, &inf);
+        close(f.efr, 8.512376);
+        assert!(f.t_mag.is_infinite());
+        close(f.duty, 1.0);
+        let s = sched(&f, 2.0);
+        assert!(s.reloads.is_empty());
+        times(
+            &fires(&s),
+            &[0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.7 + 1.0 / 4.17],
+        );
+        assert_eq!((s.shots[7].burst_pos, s.shots[8].burst_pos), (7, 0));
+        close(s.cycle.efr, 8.512376);
+        // Instant bursts (BD 0): EFR 8·FR, and the event bound stays finite (bursts are at least 1/FR apart).
+        w.attacks[0].fire.burst = Some(Burst {
+            count: 1,
+            delay: 0.0,
+        });
+        let f = firing(&w, 0, &inf);
+        close(f.efr, 8.0 * 4.17);
+        let s = sched(&f, 20.0);
+        assert_eq!(s.shots.len(), 84 * 8);
+        let bound = firing_event_bound(AttackIdx(0), AttackRoles::NORMAL, &f, 20.0).unwrap();
+        assert!(bound >= s.shots.len() as u64, "{bound}");
+    }
+
+    #[test]
+    fn bow_nock_cycle_marked_infinite_and_infinite_ammo_state() {
+        // An exalted bow marked infinite keeps its nock (06 §11.3 "Mag 1 nock cycle kept", E-6.26): CT 0.5 + T_rel
+        // 0.65, every shot ends its Mag-1 magazine (`first` and `last`), as an ordinary bow (TV-06-04).
+        let mut w = fixture(BOW);
+        w.traits |= WeaponTraits::INFINITE_AMMO;
+        w.magazine.as_mut().unwrap().size = 0.0;
+        let f = firing(&w, 1, &sv(&[]));
+        let s = sched_at(&w, 1, &f, 5.0);
+        times(&fires(&s), &[0.5, 1.65, 2.8, 3.95]);
+        first_reloads(&s, &[(0.5, 1.15), (1.65, 2.3)]);
+        assert!(
+            s.shots
+                .iter()
+                .all(|r| r.flags.contains(ShotFlags::FIRST.union(ShotFlags::LAST)))
+        );
+        close(s.cycle.efr, 1.0 / 1.15);
+        close(s.cycle.duty, 1.0);
+        // An ordinary bow in an infinite-ammo state (c = 0): no magazine end, so no nock (E-6.11); the steady EFR is
+        // the walk's cadence 1/(CT + 1/FR) (CONTRACTS.md "T08a" R6), under D-075 the compat walk's 1/(CT + T_rel).
+        let b = fixture(BOW);
+        let f = firing(&b, 1, &sv(&[(StatKey::InfiniteAmmo, 1.0)]));
+        let s = sched_at(&b, 1, &f, 5.0);
+        times(&fires(&s), &[0.5, 2.0, 3.5, 5.0]);
+        assert!(s.reloads.is_empty());
+        close(f.efr, 1.0 / 1.5);
+        close(s.cycle.efr, 1.0 / (s.shots[1].fire - s.shots[0].fire));
+        let compat = CompatFlags::D075_BOW_CYCLE;
+        let s = schedule_firing(&ctx(compat), AttackIdx(1), b.attacks[1].roles, &f, 5.0);
+        times(&fires(&s), &[0.5, 1.65, 2.8, 3.95]);
+        close(s.cycle.efr, 1.0 / 1.15);
+    }
+
+    #[test]
     fn tv_06_18_instant_burst() {
         let mut w = rifle(Trigger::Burst, 1.83, 90.0, 4.0);
         w.attacks[0].fire.burst = Some(Burst {
@@ -2093,6 +2212,21 @@ mod tests {
         let st = steady_with(CompatFlags::empty(), &f, roles);
         close(st.cycle.t_mag + st.cycle.t_rel, 2.55188);
         close(st.cycle.shots_per_mag, 1.0);
+        // An infinite-ammo uptime u = 0.5 (06 §5.9 expected cost c·(1 − u)): c = Mag·(1 − u) = 40, so the magazine
+        // ends by E-6.8 after two shots (Decision, CONTRACTS.md "T08a" R3).
+        let f = firing(&w, 0, &sv(&[(StatKey::InfiniteAmmo, 0.5)]));
+        close(f.ammo_cost, 40.0);
+        let s = sched_with(CompatFlags::empty(), &f, roles, 20.0);
+        times(&fires(&s), &[0.0, 1.0 / 1.33, 2.0 / 1.33 + 1.8]);
+        first_reloads(&s, &[(2.0 / 1.33, 2.0 / 1.33 + 1.8)]);
+        assert!(s.reloads[0].from_empty);
+        assert!(s.shots.iter().all(|r| !r.flags.contains(ShotFlags::LAST)));
+        close(
+            steady_with(CompatFlags::empty(), &f, roles)
+                .cycle
+                .shots_per_mag,
+            2.0,
+        );
         // (b) Tenet Plinx "Alt-Fire": CHARGE CT0 0.8, FR0 1, Mag 10, T_rel 2.5.
         let mut p = rifle(Trigger::Charge, 1.0, 10.0, 1.0);
         p.attacks[0].fire.charge_time = Some(0.8);
@@ -2289,6 +2423,55 @@ mod tests {
         close(rec(3).times[0], 1.2 + 0.5);
         close(rec(4).times[0], 1.2 + 0.5 + 0.25);
         assert!(s.children.iter().all(|c| c.parent == 0));
+        assert!(s.children.iter().all(|c| !c.headshot_gate && !c.stun_gate));
+    }
+
+    #[test]
+    fn tv_06_27_zymos_child_hits_carry_both_gates() {
+        // Zymos per projectile: "Headshot Explosion" 1 at h + 1.1, 6 "Homing Spore Contact", 6 "Homing Spore
+        // Explosion" (1 per contact). Every record carries the headshot gate and the stun gate (inherited through the
+        // chain), so a consumer reading ChildHits alone gets 0 / 0 on a body hit and 1 / 0 on an overguarded target
+        // (the gates are applied by the evaluators, T15a and T16).
+        let mut w = fixture(BOW_CHILDREN);
+        w.attacks.truncate(1);
+        let child = fixture(BOW_CHILDREN).attacks[1].clone();
+        let mut hx = child.clone();
+        hx.key.idx = 1;
+        hx.roles = AttackRoles::RADIAL
+            | AttackRoles::CHILD
+            | AttackRoles::HEADSHOT_ONLY
+            | AttackRoles::STUN_GATED;
+        hx.explosion_delay = Some(1.1);
+        let mut contact = child.clone();
+        contact.key.idx = 2;
+        contact.shot = ShotType::Projectile;
+        contact.parent = Some(AttackIdx(1));
+        contact.multishot = 6.0;
+        let mut spore = child;
+        spore.key.idx = 3;
+        spore.parent = Some(AttackIdx(2));
+        spore.multishot = 6.0;
+        w.attacks.extend([hx, contact, spore]);
+        let s = sched(&firing(&w, 0, &sv(&[])), 2.0);
+        assert_eq!(s.shots.len(), 1);
+        let got: Vec<(AttackIdx, f64, bool, bool)> = s
+            .children
+            .iter()
+            .map(|c| (c.attack, c.count, c.headshot_gate, c.stun_gate))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                (AttackIdx(1), 1.0, true, true),
+                (AttackIdx(2), 6.0, true, true),
+                (AttackIdx(3), 1.0, true, true)
+            ]
+        );
+        assert!(
+            s.children
+                .iter()
+                .all(|c| (c.times[0] - (1.2 + 1.1)).abs() < 1e-9)
+        );
     }
 
     #[test]
@@ -2386,7 +2569,7 @@ mod tests {
         // The steady magazine is magazine 2 (buffed from its reload start).
         let st = steady(&sim);
         close(st.cycle.t_mag, 74.0 / 16.765 + 1.0 / 16.765 - 0.0);
-        assert!(firing_event_bound(AttackRoles::NORMAL, &sim, 20.0).unwrap() >= 207);
+        assert!(firing_event_bound(AttackIdx(0), AttackRoles::NORMAL, &sim, 20.0).unwrap() >= 207);
     }
 
     #[test]
@@ -2550,6 +2733,21 @@ mod tests {
         }
         close(s.cycle.shots_per_mag, 6.0);
         close(s.cycle.efr, 1.5);
+        // Only the lead is scheduled (06 E-6.14b "one schedule for the group"): a member's own schedule is empty and
+        // holds no events, its cycle is the group's per-member rate; its own report is its share of the lead's.
+        let f1 = firing(&w, 1, &sv(&[]));
+        let s1 = sched_at(&w, 1, &f1, 20.0);
+        assert!(s1.shots.is_empty() && s1.reloads.is_empty() && s1.children.is_empty());
+        close(s1.cycle.efr, 1.5);
+        close(s1.cycle.shots_per_mag, 6.0);
+        assert_eq!(
+            firing_event_bound(AttackIdx(1), w.attacks[1].roles, &f1, 20.0).unwrap(),
+            0
+        );
+        assert_eq!(
+            s.shots.iter().filter(|r| r.attack == AttackIdx(1)).count(),
+            23
+        );
     }
 
     #[test]
@@ -2584,7 +2782,17 @@ mod tests {
         let s = sched(&f, 20.0);
         times(&fires(&s), &[0.0, 10.0, 20.0]);
         assert_eq!(s.shots.len(), 3);
-        assert!(firing_event_bound(AttackRoles::GAUGE_GATED, &f, 20.0).unwrap() >= 3);
+        // A charge-class gauge attack (Higasa "Charged Shot"): uses at CT + m·60/u, each cycle start its charge start.
+        let mut c = w.clone();
+        c.attacks[0].fire.trigger = Trigger::Charge;
+        c.attacks[0].fire.charge_time = Some(1.2);
+        let mut fc = firing(&c, 0, &sv(&[]));
+        fc.gauge_uses_per_min = 6.0;
+        let sc = sched(&fc, 20.0);
+        times(&fires(&sc), &[1.2, 11.2]);
+        let starts: Vec<f64> = sc.shots.iter().map(|r| r.cycle_start).collect();
+        times(&starts, &[0.0, 10.0]);
+        assert!(firing_event_bound(AttackIdx(0), AttackRoles::GAUGE_GATED, &f, 20.0).unwrap() >= 3);
     }
 
     #[test]
@@ -2600,42 +2808,80 @@ mod tests {
     #[test]
     fn reload_triggered_instances() {
         // Catabolyst-like: one instance at each reload start, from empty under continuous fire; `last` set; the
-        // attack's own schedule is empty and its steady values come from the primary's (06 §9.5).
+        // attack's own schedule is empty and its steady values come from the primary's (06 §9.5). "Reload From Empty"
+        // carries the role RELOAD_FROM_EMPTY; each grenade has a radial child (attacks 3 and 4), which the primary's
+        // schedule emits ("their children follow 9.2-9.3").
         let mut w = rifle(Trigger::Semi, 2.0, 4.0, 1.0);
-        for (i, slug) in [
-            (1u8, "reload_from_empty_grenade"),
-            (2, "partial_reload_grenade"),
+        for (i, roles) in [
+            (
+                1u8,
+                AttackRoles::RELOAD_TRIGGERED | AttackRoles::RELOAD_FROM_EMPTY,
+            ),
+            (2, AttackRoles::RELOAD_TRIGGERED),
         ] {
             let mut a = w.attacks[0].clone();
             a.key.idx = i;
-            a.key.slug = slug.into();
-            a.roles = AttackRoles::RELOAD_TRIGGERED;
+            a.roles = roles;
+            a.shot = ShotType::Projectile;
             w.attacks.push(a);
         }
+        for (i, parent, delay) in [(3u8, 1u8, 0.0), (4, 2, 0.5)] {
+            let mut c = w.attacks[0].clone();
+            c.key.idx = i;
+            c.roles = AttackRoles::RADIAL | AttackRoles::CHILD;
+            c.shot = ShotType::Aoe;
+            c.parent = Some(AttackIdx(parent));
+            c.explosion_delay = Some(delay);
+            w.attacks.push(c);
+        }
         let f = firing(&w, 0, &sv(&[]));
+        assert_eq!(f.sched.on_reload.from_empty, Some(AttackIdx(1)));
+        assert_eq!(f.sched.on_reload.partial, Some(AttackIdx(2)));
         let s = sched(&f, 10.0);
-        let trig: Vec<&ShotRec> = s
+        let trig: Vec<(usize, &ShotRec)> = s
             .shots
             .iter()
-            .filter(|r| r.attack == AttackIdx(1))
+            .enumerate()
+            .filter(|(_, r)| r.attack == AttackIdx(1))
             .collect();
         assert_eq!(trig.len(), s.reloads.len());
-        for (t, r) in trig.iter().zip(&s.reloads) {
+        for ((_, t), r) in trig.iter().zip(&s.reloads) {
             close(t.fire, r.start);
             assert!(t.flags.contains(ShotFlags::LAST));
         }
-        assert_eq!(trig[1].index, 1);
+        assert_eq!(trig[1].1.index, 1);
         assert!(s.shots.windows(2).all(|p| p[0].fire <= p[1].fire));
+        // One explosion per grenade, at the grenade's hit time; the primary (no link of its own) has none.
+        assert_eq!(s.children.len(), trig.len());
+        for ((pi, t), c) in trig.iter().zip(&s.children) {
+            assert_eq!(c.parent as usize, *pi);
+            assert_eq!(c.attack, AttackIdx(3));
+            close(c.count, 1.0);
+            assert_eq!(c.times.len(), 1);
+            close(c.times[0], t.hit);
+        }
+        let events = s.shots.len()
+            + s.reloads.len()
+            + s.children.iter().map(|c| 1 + c.times.len()).sum::<usize>();
         assert!(
-            s.children
-                .iter()
-                .all(|c| s.shots[c.parent as usize].attack == AttackIdx(0))
+            firing_event_bound(AttackIdx(0), AttackRoles::NORMAL, &f, 10.0).unwrap()
+                >= events as u64
         );
-        // Partial reloads (cost 3 from Mag 4: one round left) fire the partial attack.
+        // An out-of-range primary (06 §8.4) keeps the grenades' children: projectiles have no range limit.
+        let mut oor = f;
+        oor.sched.out_of_range = true;
+        assert_eq!(sched(&oor, 10.0).children.len(), trig.len());
+        // Partial reloads (cost 3 from Mag 4: one round left) fire the partial attack and its delayed child.
         w.attacks[0].ammo_cost = 3.0;
         let s = sched(&firing(&w, 0, &sv(&[])), 10.0);
         assert!(s.shots.iter().any(|r| r.attack == AttackIdx(2)));
         assert!(!s.shots.iter().any(|r| r.attack == AttackIdx(1)));
+        assert!(!s.children.is_empty());
+        for c in &s.children {
+            let parent = &s.shots[c.parent as usize];
+            assert_eq!((parent.attack, c.attack), (AttackIdx(2), AttackIdx(4)));
+            close(c.times[0], parent.hit + 0.5);
+        }
         let rt = firing(&w, 1, &sv(&[]));
         let own = sched_with(
             CompatFlags::empty(),
@@ -2648,7 +2894,7 @@ mod tests {
         close(c.efr, 1.0 / (2.0 + 1.0));
         close(c.duty, 1.0);
         assert_eq!(
-            firing_event_bound(AttackRoles::RELOAD_TRIGGERED, &rt, 10.0).unwrap(),
+            firing_event_bound(AttackIdx(1), AttackRoles::RELOAD_TRIGGERED, &rt, 10.0).unwrap(),
             0
         );
     }
@@ -2744,7 +2990,7 @@ mod tests {
                 + s.reloads.len()
                 + s.sniper_decay.len()
                 + s.children.iter().map(|c| 1 + c.times.len()).sum::<usize>();
-            let bound = firing_event_bound(w.attacks[i].roles, &f, h).unwrap();
+            let bound = firing_event_bound(AttackIdx(i as u8), w.attacks[i].roles, &f, h).unwrap();
             assert!(bound >= events as u64, "{bound} < {events}");
         }
         // The compatibility profile's charge spacing CT + T_rel (D-076) stays inside the bound.
@@ -2758,31 +3004,39 @@ mod tests {
             60.0,
         );
         assert!(
-            firing_event_bound(AttackRoles::NORMAL, &f, 60.0).unwrap()
+            firing_event_bound(AttackIdx(0), AttackRoles::NORMAL, &f, 60.0).unwrap()
                 >= (s.shots.len() + s.reloads.len()) as u64
         );
         // An infinite rate with no charge or burst spacing is too long; so are an infinite horizon and 10^7 events.
         let inf = firing(&rifle(Trigger::Auto, f64::INFINITY, 30.0, 1.0), 0, &sv(&[]));
         assert!(matches!(
-            firing_event_bound(AttackRoles::NORMAL, &inf, 20.0),
+            firing_event_bound(AttackIdx(0), AttackRoles::NORMAL, &inf, 20.0),
             Err(EngineError::ScheduleTooLong { .. })
         ));
         let ok = firing(&fixture(RIFLE), 0, &sv(&[]));
-        assert!(firing_event_bound(AttackRoles::NORMAL, &ok, f64::INFINITY).is_err());
+        assert!(firing_event_bound(AttackIdx(0), AttackRoles::NORMAL, &ok, f64::INFINITY).is_err());
         assert!(matches!(
-            firing_event_bound(AttackRoles::NORMAL, &ok, 1e7),
+            firing_event_bound(AttackIdx(0), AttackRoles::NORMAL, &ok, 1e7),
             Err(EngineError::ScheduleTooLong { shots }) if shots > MAX_SCHEDULE_EVENTS
         ));
         // Lanka's infinite rate is spaced by its charge: bounded.
         let mut l = rifle(Trigger::Charge, f64::INFINITY, 10.0, 2.0);
         l.attacks[0].fire.charge_time = Some(1.0);
-        assert!(firing_event_bound(AttackRoles::NORMAL, &firing(&l, 0, &sv(&[])), 60.0).is_ok());
+        assert!(
+            firing_event_bound(
+                AttackIdx(0),
+                AttackRoles::NORMAL,
+                &firing(&l, 0, &sv(&[])),
+                60.0
+            )
+            .is_ok()
+        );
         // An infinite-rate Incarnon form is bounded by its form magazine.
         let mut fw = fixture(PISTOL_FORM);
         fw.attacks[1].fire.rate = f64::INFINITY;
         fw.attacks[1].fire.trigger = Trigger::Auto;
         let f = firing(&fw, 1, &sv(&[]));
-        assert!(firing_event_bound(fw.attacks[1].roles, &f, 60.0).is_ok());
+        assert!(firing_event_bound(AttackIdx(1), fw.attacks[1].roles, &f, 60.0).is_ok());
         assert_eq!(sched_at(&fw, 1, &f, 60.0).shots.len(), 280);
     }
 

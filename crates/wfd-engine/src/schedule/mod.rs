@@ -44,7 +44,8 @@ pub fn grid(t: f64) -> i64 {
 ///
 /// Ranged part (T08a): shots per pull from the fastest timing any set of the attack's 06 §5.9 buffs reaches (1/FR_trig,
 /// a burst period, CT + 1/FR, T_ret, the T-42 gauge spacing; a magazine burst and an Incarnon form are also bounded by
-/// their magazine), times the volley members plus each child link's records and hit times, plus a reload, a
+/// their magazine), times the volley members plus each child link's records and hit times (the links of the
+/// reload-triggered attacks included; a volley member other than the lead holds no events), plus a reload, a
 /// reload-triggered instance and the sniper decays; a reload-triggered attack itself holds no events (its primary
 /// schedules it). A NaN or infinite horizon is too long.
 pub fn event_bound(
@@ -265,7 +266,8 @@ pub struct ReloadRec {
     pub reloaded_fraction: f64,
 }
 
-/// Child hits of one parent shot for one child attack (06 §9.2-§9.4, E-6.23-E-6.25).
+/// Child hits of one parent shot for one child attack (06 §9.2-§9.5, E-6.23-E-6.25). The parent shot is a shot of
+/// the firing attack, of a volley member or a reload-triggered instance (06 §9.5).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChildHits {
     /// Index of the parent shot in `Schedule.shots`.
@@ -274,8 +276,13 @@ pub struct ChildHits {
     pub attack: AttackIdx,
     /// n_child per parent instance (E-6.24), before the T-41 fraction.
     pub count: f64,
-    /// Headshot-only children (exist only for parent instances that hit a headshot part).
+    /// Headshot-only children (exist only for parent instances that hit a headshot part), inherited through the
+    /// chain: the gate tests the part the parent shot's instance hit (Zymos spores, 06 §9.2).
     pub headshot_gate: bool,
+    /// The children also need a stunnable target (06 E-6.24: 05 `cc_immune` false and no overguard; Zymos "Headshot
+    /// Explosion" and its spores), inherited through the chain like `headshot_gate`. Addition of T08a (CONTRACTS.md
+    /// "T08a").
+    pub stun_gate: bool,
     /// Hit times (delayed explosions, lingering ticks).
     pub times: SmallVec<[f64; 4]>,
 }

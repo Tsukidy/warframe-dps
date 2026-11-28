@@ -106,9 +106,13 @@ pub struct ScheduleInputs {
     /// Returning projectile (06 §6.4, role `RETURNING`): retrieval time T_ret, s_{i+1} = s_i + T_ret, no cost, no
     /// charge, no 1/FR lead; `None` otherwise.
     pub t_ret: Option<f64>,
-    /// Volley group (06 E-6.14b); `None` outside a group.
+    /// Volley group (06 E-6.14b); `None` outside a group. Every member carries the group's inputs (its steady
+    /// values are the group's, "per member the same rate", E-6.26), but only the lead is scheduled: the lead's
+    /// schedule holds the records of every member, and a non-lead member's own `ranged_schedule` is empty, as a
+    /// reload-triggered attack's is (CONTRACTS.md "T08a").
     pub volley: Option<VolleyInputs>,
-    /// Reload-triggered attacks fired at each reload start of this attack's schedule (06 §9.5).
+    /// Reload-triggered attacks fired at each reload start of this attack's schedule (06 §9.5); their child links
+    /// are in `children` (root = the triggered attack), so this schedule emits their children too.
     pub on_reload: ReloadTriggered,
     /// Beam ramp start s_rmp (06 E-6.15; 0.2 default, per-weapon values); the ramp time is
     /// [`FiringResolved::ramp_time`].
@@ -128,8 +132,10 @@ pub struct ScheduleInputs {
     /// A hitscan or beam attack beyond its `Range` at the T-27 distance (06 §8.4): still scheduled and spending ammo,
     /// no damage instance. L3, T-27.
     pub out_of_range: bool,
-    /// Child links (06 E-6.23-E-6.25), `children[..n_children]`, every link after its parent link. Zoom-only
-    /// children whose zoom level is not active (T-38) are left out at L3.
+    /// Child links (06 E-6.23-E-6.25), `children[..n_children]`, every link after its parent link: the links of the
+    /// firing attack (or of every volley member) and of the reload-triggered attacks of `on_reload` (06 §9.5).
+    /// Zoom-only children whose zoom level is not active (T-38) are left out at L3 with
+    /// [`ScheduleInputs::retain_children`].
     pub children: [ChildLink; MAX_CHILD_LINKS],
     /// Number of live entries of `children`.
     pub n_children: u8,
@@ -355,15 +361,21 @@ pub struct ChildLink {
     /// With `parent = None` in a volley group: the index into `VolleyInputs::attacks` of the member whose instances
     /// the link hangs off; 0 otherwise. Addition, contract review ENG-20.
     pub member: u8,
+    /// The firing-level attack at the root of the link's chain: with `parent = None` the attack whose shot records
+    /// the link hangs off (the firing attack, a volley member, or a reload-triggered attack of
+    /// `ScheduleInputs::on_reload`, 06 §9.5). Addition of T08a (CONTRACTS.md "T08a").
+    pub root: AttackIdx,
     /// n_inst of a firing parent per shot (06 E-6.24): `true` = one per parent projectile (ShotType Projectile, p_i),
     /// `false` = one per shot (Hit-Scan or HELD). A grandchild hangs off every instance of its parent link.
     pub per_projectile: bool,
     /// f(a): the child's data multishot when it is the first split of its chain, else 1 (06 E-6.24).
     pub split: f64,
-    /// child_needs_head (hand table, role `HEADSHOT_ONLY`): exists only for parent instances that hit a part with the
-    /// headshot flag (06 §9.2; with T-41 only for parent instances that hit).
+    /// child_needs_head (hand table, role `HEADSHOT_ONLY`), inherited through the chain: exists only for firing
+    /// instances that hit a part with the headshot flag (06 §9.2: Zymos "Headshot Explosion" and, through it, its
+    /// spores; with T-41 only for instances that hit). The gate tests the root instance's part.
     pub needs_head: bool,
-    /// The child also needs a stunnable target (Zymos: 05 `cc_immune` false and `og_present` false, 06 §9.2).
+    /// The child also needs a stunnable target (role `STUN_GATED`, inherited through the chain: Zymos "Headshot
+    /// Explosion" and its spores; 05 `cc_immune` false and `og_present` false, 06 §9.2).
     pub needs_stun: bool,
     /// h_child − h_parent: data `ExplosionDelay` or `EmbedDelay` (s, 06 §9.3; 0 default).
     pub delay: f64,
@@ -523,6 +535,34 @@ impl ReloadStyleInputs {
     }
 }
 
+impl ScheduleInputs {
+    /// Keeps the child links for which `keep` holds and drops the others with every link below them, renumbering
+    /// the `parent` indices (every link stays after its parent link). L3 uses it for the zoom-only children whose
+    /// zoom level is not active (06 §9.1, T-38; TV-06-32). Addition of T08a (CONTRACTS.md "T08a").
+    pub fn retain_children(&mut self, keep: impl Fn(&ChildLink) -> bool) {
+        let n = usize::from(self.n_children).min(MAX_CHILD_LINKS);
+        let mut new_index: [Option<u8>; MAX_CHILD_LINKS] = [None; MAX_CHILD_LINKS];
+        let mut out = [ChildLink::default(); MAX_CHILD_LINKS];
+        let mut m = 0usize;
+        for i in 0..n {
+            let mut link = self.children[i];
+            let parent_kept = match link.parent {
+                None => Some(None),
+                Some(p) => new_index.get(usize::from(p)).copied().flatten().map(Some),
+            };
+            let (Some(parent), true) = (parent_kept, keep(&link)) else {
+                continue;
+            };
+            link.parent = parent;
+            out[m] = link;
+            new_index[i] = u8::try_from(m).ok();
+            m += 1;
+        }
+        self.children = out;
+        self.n_children = u8::try_from(m).unwrap_or(u8::MAX);
+    }
+}
+
 /// 06 §5: firing stats of `atk` on the assembled weapon with the stat vector `sv`, with the data-derived
 /// [`ScheduleInputs`] (the scenario-derived fields and `timing_buffs` are set at L3). T08a.
 ///
@@ -531,6 +571,17 @@ impl ReloadStyleInputs {
 /// function after it has set the scenario fields (T-39 form switch, T-40 timed reload, the timing buffs, the cost
 /// factor of an uptime u), because they change the walked cycle. Rows of the 00 §5 register whose code path this
 /// attack takes are recorded with `TraceSink::touch_row`.
+///
+/// `sv` carries the bucket sums as L1 lowered them: ΣFR (`StatKey::FireRate`) already holds the bow weighting of
+/// E-6.1 (w_src = 2 for the sources whose card says "(x2 for Bows)", a `ScopeFactor` of the effect, applied by the
+/// lowering, T06) and the active zoom level's change, so `firing_stats` applies no bow factor itself (TV-06-04 feeds
+/// the weighted sum).
+///
+/// A bow keeps its Mag-1 nock cycle when the weapon is marked infinite (06 §11.3: Artemis Bow "infinite energy …
+/// Mag 1 nock cycle kept"; E-6.26 "exalted bows … the nock is part of the cycle"): Mag 1, the weapon's reload
+/// style, and cost0 = 1 per arrow, because an exalted bow's data `AmmoCost` is its energy cost and energy is out of
+/// scope (06 §11.3; overview 1.3). The marking then makes no infinite-ammo state (Decision, UNVERIFIED;
+/// CONTRACTS.md "T08a" R3).
 ///
 /// What the model cannot express (CONTRACTS.md "T08a", gaps for the data pipeline): the Shedu delay exception
 /// (`rs_scales_delay` is always true), a data `ReloadDelay = 0` on a non-battery weapon with a magazine above 1
@@ -580,13 +631,15 @@ pub fn firing_stats(
     let locked = sv.get(StatKey::LockFireRate) != 0.0;
 
     // Infinite and no-reload weapons (06 E-6.7, §6.4, §11.3): no magazine, data Magazine = 0 (after assembly) or
-    // marked infinite; Epitaph-style weapons have a displayed magazine and no reload.
-    let infinite_weapon = melee
-        || weapon.traits.contains(WeaponTraits::INFINITE_AMMO)
+    // marked infinite; Epitaph-style weapons have a displayed magazine and no reload. A bow marked infinite keeps its
+    // Mag-1 nock cycle (06 §11.3, E-6.26; see the function doc).
+    let marked_infinite = weapon.traits.contains(WeaponTraits::INFINITE_AMMO)
         || weapon
             .magazine
             .as_ref()
             .is_none_or(|m| m.infinite || m.size <= 0.0);
+    let nock_bow = bow && !melee && marked_infinite;
+    let infinite_weapon = melee || (marked_infinite && !nock_bow);
     let no_reload_list = !form && !infinite_weapon && matches!(weapon.reload, ReloadSpec::None);
 
     // E-6.6 and E-6.14: the magazine and whether its bonuses apply.
@@ -627,7 +680,8 @@ pub fn firing_stats(
         bd0,
         mag0,
         mag_fixed,
-        cost0: atk.ammo_cost,
+        // An exalted bow's data AmmoCost is energy (06 §11.3): one arrow of its Mag-1 nock magazine per shot.
+        cost0: if nock_bow { 1.0 } else { atk.ammo_cost },
         sums,
     };
     let tv = timing.eval(&TimingSums::default(), form);
@@ -663,8 +717,10 @@ pub fn firing_stats(
         t_sw: normal_form_reload(weapon, &timing),
         switch_counted: false,
     });
-    // 06 §6.4: the retrieval time of a speargun throw scales with reload speed; other returning projectiles (the
-    // Cedo glaive) keep their time.
+    // 06 §6.4: T_ret is the attack-level `Reload`: the data value of a speargun throw (scaled by reload speed), the
+    // hand-table 5 s of the Cedo glaive (written into `reload_override` by the pipeline, 06 §4.3; not scaled). A
+    // returning attack without one is a data error the data build reports; the fallbacks (the weapon's reload time,
+    // else 1/FR) only keep the schedule finite (Decision, UNVERIFIED; CONTRACTS.md "T08a").
     let t_ret = returning.then(|| {
         let base = atk.reload_override.unwrap_or_else(|| match weapon.reload {
             ReloadSpec::Standard { time } => time,
@@ -703,11 +759,16 @@ pub fn firing_stats(
             aiming: true,
         })
     });
-    let roots: SmallVec<[AttackIdx; MAX_VOLLEY_MEMBERS]> = match &volley {
+    // The roots of the child links: the firing attack (or every volley member) and the reload-triggered attacks this
+    // schedule fires (06 §9.5: "their children follow 9.2-9.3").
+    let mut roots: SmallVec<[AttackIdx; MAX_VOLLEY_MEMBERS]> = match &volley {
         Some(v) => v.attacks[..v.members as usize].iter().copied().collect(),
         None => std::iter::once(idx).collect(),
     };
-    let (children, n_children) = child_links(weapon, &roots);
+    let n_members = roots.len();
+    roots.extend(on_reload.from_empty);
+    roots.extend(on_reload.partial);
+    let (children, n_children) = child_links(weapon, &roots, n_members);
     // 06 E-6.13 exceptions.
     let first_mark = if no_reload_list {
         FirstMark::EveryShot
@@ -743,12 +804,13 @@ pub fn firing_stats(
         bow,
     };
 
-    // Static per-shot cost (06 E-6.7; Kohm at full spool, E-6.18; a volley pull, E-6.14b; whole magazine, 6.4).
+    // Static per-shot cost (06 E-6.7; Kohm at full spool, E-6.18; a volley pull, E-6.14b; whole magazine, 6.4, with
+    // the expected cost of an infinite-ammo uptime, 5.9).
     let keep = (1.0 - tv.ammo_eff) * cost_factor;
     let ammo_cost = if returning || gauge {
         0.0
     } else if whole_mag {
-        tv.magazine
+        tv.magazine * cost_factor
     } else if let Some(k) = kohm {
         (f64::from(k.max_pellets) / KOHM_COST_DIVISOR).max(1.0) * keep
     } else if let Some(v) = &volley {
@@ -843,8 +905,11 @@ pub fn flight_time(shot: ShotType, speed: Option<f64>, ps: f64, d: f64) -> f64 {
 }
 
 /// 06 §8.4: a hitscan or beam attack (`Hit-Scan`, HELD) beyond its `Range` at distance d deals no damage; the shot
-/// is still scheduled and spends ammo. A `Range` on a `Projectile` attack is ignored (EC-06-82). `range` includes the
-/// beam-length bonuses of 04. Addition of T08a: L3 sets `ScheduleInputs::out_of_range` from it (T-27).
+/// is still scheduled and spends ammo. A `Range` on a `Projectile` attack is ignored (EC-06-82). `range` is the
+/// attack's `Attack.range` with the beam-length bonuses of 04; `None` means no limit. The hitscan default of 06 §8.4
+/// (`M:Weapons.lua` L360-363: a `Hit-Scan` attack without `Range` has 300 m) is a data default, so the pipeline
+/// writes it into `Attack.range` (T18; CONTRACTS.md "T08a"), as it writes the other module defaults (06 §4.1).
+/// Addition of T08a: L3 sets `ScheduleInputs::out_of_range` from it (T-27).
 pub fn out_of_range(shot: ShotType, trigger: Trigger, range: Option<f64>, d: f64) -> bool {
     let limited = matches!(shot, ShotType::HitScan | ShotType::Beam) || trigger == Trigger::Held;
     limited && shot != ShotType::Projectile && range.is_some_and(|r| d > r)
@@ -970,9 +1035,8 @@ fn volley_inputs(weapon: &Weapon, idx: AttackIdx) -> Option<VolleyInputs> {
     })
 }
 
-/// 06 §9.5: the reload-triggered attacks fired at the reloads of the weapon's primary attack (role `NORMAL`).
-/// "Reload From Empty …" and "Partial Reload …" are told apart by the attack key's slug (the model has one role for
-/// both; CONTRACTS.md "T08a").
+/// 06 §9.5: the reload-triggered attacks fired at the reloads of the weapon's primary attack (role `NORMAL`): the one
+/// with role `RELOAD_FROM_EMPTY` at a reload from empty, the other at a partial reload.
 fn reload_triggered(weapon: &Weapon, atk: &Attack) -> ReloadTriggered {
     let mut out = ReloadTriggered::default();
     let primary = atk.roles.contains(AttackRoles::NORMAL)
@@ -986,7 +1050,7 @@ fn reload_triggered(weapon: &Weapon, atk: &Attack) -> ReloadTriggered {
             continue;
         }
         let Ok(i) = u8::try_from(i) else { continue };
-        if a.key.slug.contains("empty") {
+        if a.roles.contains(AttackRoles::RELOAD_FROM_EMPTY) {
             out.from_empty = Some(AttackIdx(i));
         } else {
             out.partial = Some(AttackIdx(i));
@@ -995,24 +1059,60 @@ fn reload_triggered(weapon: &Weapon, atk: &Attack) -> ReloadTriggered {
     out
 }
 
-/// 06 E-6.23-E-6.25: the child links hanging off the firing attacks `roots` (one per volley member, member index =
-/// position), breadth first so that every link comes after its parent link.
-fn child_links(weapon: &Weapon, roots: &[AttackIdx]) -> ([ChildLink; MAX_CHILD_LINKS], u8) {
+/// One entry of the breadth-first walk of [`child_links`].
+struct LinkWalk {
+    /// The parent attack.
+    attack: usize,
+    /// Its link (`None` for a root).
+    link: Option<u8>,
+    /// Volley member of the chain.
+    member: u8,
+    /// The root attack of the chain.
+    root: AttackIdx,
+    /// A link of the chain has applied its data multishot (06 E-6.24).
+    split_done: bool,
+    /// Headshot gate of the chain so far (06 §9.2: inherited by the children of a gated child).
+    needs_head: bool,
+    /// Stun gate of the chain so far (`AttackRoles::STUN_GATED`, inherited the same way).
+    needs_stun: bool,
+}
+
+/// 06 E-6.23-E-6.25: the child links hanging off the firing-level attacks `roots` (the first `n_members` are the
+/// firing attack or the volley members, member index = position; the rest are reload-triggered attacks, 06 §9.5),
+/// breadth first so that every link comes after its parent link. The headshot and stun gates of a link are those of
+/// its child or of any link above it (06 §9.2; `AttackRoles::STUN_GATED`: "its own children inherit the gate").
+fn child_links(
+    weapon: &Weapon,
+    roots: &[AttackIdx],
+    n_members: usize,
+) -> ([ChildLink; MAX_CHILD_LINKS], u8) {
     let mut links = [ChildLink::default(); MAX_CHILD_LINKS];
     let mut n = 0usize;
     let mut seen = vec![false; weapon.attacks.len()];
-    // (attack, its link, volley member, a link of the chain has applied its data multishot)
-    let mut queue: std::collections::VecDeque<(usize, Option<u8>, u8, bool)> = roots
+    let mut queue: std::collections::VecDeque<LinkWalk> = roots
         .iter()
         .enumerate()
-        .map(|(m, r)| (r.idx(), None, u8::try_from(m).unwrap_or(u8::MAX), false))
+        .map(|(m, r)| LinkWalk {
+            attack: r.idx(),
+            link: None,
+            member: if m < n_members {
+                u8::try_from(m).unwrap_or(u8::MAX)
+            } else {
+                0
+            },
+            root: *r,
+            split_done: false,
+            needs_head: false,
+            needs_stun: false,
+        })
         .collect();
     for r in roots {
         if let Some(s) = seen.get_mut(r.idx()) {
             *s = true;
         }
     }
-    while let Some((p, plink, member, split_done)) = queue.pop_front() {
+    while let Some(w) = queue.pop_front() {
+        let (p, plink, member, split_done) = (w.attack, w.link, w.member, w.split_done);
         for (ci, c) in weapon.attacks.iter().enumerate() {
             if c.parent.map(AttackIdx::idx) != Some(p) || seen[ci] {
                 continue;
@@ -1032,21 +1132,32 @@ fn child_links(weapon: &Weapon, roots: &[AttackIdx]) -> ([ChildLink; MAX_CHILD_L
             let per_projectile = plink.is_none()
                 && matches!(parent.shot, ShotType::Projectile | ShotType::Thrown)
                 && parent.fire.trigger != Trigger::Held;
+            let needs_head = w.needs_head || c.roles.contains(AttackRoles::HEADSHOT_ONLY);
+            let needs_stun = w.needs_stun || c.roles.contains(AttackRoles::STUN_GATED);
             links[n] = ChildLink {
                 attack: AttackIdx(u8::try_from(ci).unwrap_or(u8::MAX)),
                 parent: plink,
                 member,
+                root: w.root,
                 per_projectile,
                 split,
-                needs_head: c.roles.contains(AttackRoles::HEADSHOT_ONLY),
-                needs_stun: c.roles.contains(AttackRoles::STUN_GATED),
+                needs_head,
+                needs_stun,
                 delay: c.explosion_delay.or(c.embed_delay).unwrap_or(0.0),
                 lingering: c.lingering.as_ref().map(|l| LingerInputs {
                     duration: l.effect_duration,
                     rate: if l.tick_rate > 0.0 { l.tick_rate } else { 1.0 },
                 }),
             };
-            queue.push_back((ci, Some(n as u8), member, split_done || split > 1.0));
+            queue.push_back(LinkWalk {
+                attack: ci,
+                link: Some(n as u8),
+                member,
+                root: w.root,
+                split_done: split_done || split > 1.0,
+                needs_head,
+                needs_stun,
+            });
             n += 1;
         }
     }
@@ -1070,7 +1181,12 @@ fn touch_rows(ctx: &StageCtx, f: &FiringResolved, roles: AttackRoles, weapon: &W
     touch(f.fire_rate > t.semi_cap, "D-077");
     touch(f.trigger == Trigger::Held, "D-078");
     touch(s.spool.is_some(), "D-079");
-    touch(burst && t.bd0 > 0.0 && t.sums.fire != 0.0, "D-080");
+    // D-080: the inspiration's BD/(1 + speed)·(1 + speed_mult) equals E-6.5 for ΣFR ≥ 0 without multiplicative
+    // factors; it differs only for a negative ΣFR or ΠM_fr ≠ 1.
+    touch(
+        burst && t.bd0 > 0.0 && (t.sums.fire < 0.0 || (t.fire_mult - 1.0).abs() > ARITH_EPS),
+        "D-080",
+    );
     touch(
         matches!(
             s.reload.style,
@@ -1683,24 +1799,40 @@ mod tests {
         assert_eq!(links.len(), 3);
         for (m, l) in links.iter().enumerate() {
             assert_eq!(l.member as usize, m);
+            assert_eq!(l.root, AttackIdx(m as u8));
             assert_eq!(l.attack, AttackIdx(3 + m as u8));
             assert!(l.parent.is_none());
         }
-        // Reload-triggered attacks of the primary (06 §9.5): from empty / partial by the attack key.
+        // Reload-triggered attacks of the primary (06 §9.5): "Reload From Empty" by its role RELOAD_FROM_EMPTY, the
+        // other at partial reloads, whatever the attack keys say; their child links hang off them (root).
         let mut r = fixture(RIFLE);
-        for (i, slug) in [
-            (1u8, "reload_from_empty_grenade"),
-            (2, "partial_reload_grenade"),
+        for (i, slug, roles) in [
+            (1u8, "partial_grenade", AttackRoles::RELOAD_TRIGGERED),
+            (
+                2,
+                "grenade",
+                AttackRoles::RELOAD_TRIGGERED | AttackRoles::RELOAD_FROM_EMPTY,
+            ),
         ] {
             let mut a = r.attacks[0].clone();
             a.key.idx = i;
             a.key.slug = slug.into();
-            a.roles = AttackRoles::RELOAD_TRIGGERED;
+            a.roles = roles;
             r.attacks.push(a);
         }
+        let mut c = fixture(BOW_CHILDREN).attacks[1].clone();
+        c.key.idx = 3;
+        c.parent = Some(AttackIdx(2));
+        r.attacks.push(c);
         let f = firing(&r, 0, &sv(&[]));
-        assert_eq!(f.sched.on_reload.from_empty, Some(AttackIdx(1)));
-        assert_eq!(f.sched.on_reload.partial, Some(AttackIdx(2)));
+        assert_eq!(f.sched.on_reload.from_empty, Some(AttackIdx(2)));
+        assert_eq!(f.sched.on_reload.partial, Some(AttackIdx(1)));
+        assert_eq!(f.sched.n_children, 1);
+        let l = f.sched.children[0];
+        assert_eq!(
+            (l.attack, l.root, l.parent),
+            (AttackIdx(3), AttackIdx(2), None)
+        );
         let f = firing(&r, 1, &sv(&[]));
         assert_eq!(f.sched.on_reload, ReloadTriggered::default());
     }
@@ -1774,5 +1906,147 @@ mod tests {
             "{:?}",
             rows.0.lock().unwrap()
         );
+        // D-080: a positive ΣFR shortens BD alike in both profiles; only a negative one differs (E-6.5).
+        let mut b = fixture(RIFLE);
+        b.attacks[0].fire.trigger = Trigger::Burst;
+        b.attacks[0].fire.burst = Some(Burst {
+            count: 3,
+            delay: 0.061,
+        });
+        for (fire, touched) in [(0.6, false), (-0.2, true)] {
+            rows.0.lock().unwrap().clear();
+            let _ = firing_stats(
+                &ctx,
+                &b.attacks[0],
+                &assembled(&b),
+                &sv(&[(StatKey::FireRate, fire)]),
+            );
+            assert_eq!(rows.0.lock().unwrap().contains(&"D-080"), touched, "{fire}");
+        }
+    }
+
+    #[test]
+    fn infinite_bow_keeps_its_nock_cycle() {
+        // 06 §11.3 (Artemis Bow: "Mag 1 nock cycle kept"), E-6.26 (exalted bows: EFR = 1/(CT + T_rel)). A bow marked
+        // infinite (trait or Magazine 0) keeps Mag 1, its reload and one arrow per shot; its data AmmoCost is energy.
+        let mut w = fixture(BOW);
+        let plain = firing(&w, 1, &sv(&[]));
+        w.traits |= WeaponTraits::INFINITE_AMMO;
+        w.magazine.as_mut().unwrap().infinite = true;
+        w.magazine.as_mut().unwrap().size = 0.0;
+        w.attacks[1].ammo_cost = 15.0;
+        let f = firing(&w, 1, &sv(&[]));
+        assert!(f.sched.bow);
+        close(f.magazine, 1.0);
+        close(f.reload_time, 0.65);
+        close(f.sched.timing.cost0, 1.0);
+        close(f.ammo_cost, 1.0);
+        close(f.sched.cost_factor, 1.0);
+        close(f.efr, 1.0 / (0.5 + 0.65));
+        close(f.efr, plain.efr);
+        close(f.duty, 1.0);
+        // A non-bow weapon marked infinite stays an infinite-ammo state.
+        close(
+            firing(&fixture(EXALTED), 0, &sv(&[])).sched.cost_factor,
+            0.0,
+        );
+    }
+
+    #[test]
+    fn tv_06_27_zymos_gates_through_the_chain() {
+        // Zymos: "Headshot Explosion" (HEADSHOT_ONLY, STUN_GATED, ExplosionDelay 1.1) → 6 "Homing Spore Contact"
+        // (first split) → "Homing Spore Explosion" 1 per contact. The spores inherit both gates (06 §9.2, AttackRoles
+        // STUN_GATED "its own children inherit the gate"), so T-03 = body gives 0 of each and an overguarded target
+        // 1 explosion and 0 spores when the evaluators apply the gates (T15a, T16).
+        let mut w = fixture(BOW_CHILDREN);
+        w.attacks.truncate(1);
+        let mut hx = fixture(BOW_CHILDREN).attacks[1].clone();
+        hx.key.idx = 1;
+        hx.roles = AttackRoles::RADIAL
+            | AttackRoles::CHILD
+            | AttackRoles::HEADSHOT_ONLY
+            | AttackRoles::STUN_GATED
+            | AttackRoles::RADIAL_PARENT_PART;
+        hx.explosion_delay = Some(1.1);
+        let mut contact = fixture(BOW_CHILDREN).attacks[1].clone();
+        contact.key.idx = 2;
+        contact.roles = AttackRoles::CHILD;
+        contact.shot = ShotType::Projectile;
+        contact.parent = Some(AttackIdx(1));
+        contact.multishot = 6.0;
+        let mut spore = fixture(BOW_CHILDREN).attacks[1].clone();
+        spore.key.idx = 3;
+        spore.parent = Some(AttackIdx(2));
+        spore.multishot = 6.0;
+        w.attacks.extend([hx, contact, spore]);
+        let f = firing(&w, 0, &sv(&[]));
+        let links = &f.sched.children[..usize::from(f.sched.n_children)];
+        assert_eq!(links.len(), 3);
+        let want = [
+            (1u8, None, 1.0, 1.1),
+            (2, Some(0u8), 6.0, 0.0),
+            (3, Some(1), 1.0, 0.0),
+        ];
+        for (l, (a, parent, split, delay)) in links.iter().zip(want) {
+            assert_eq!(
+                (l.attack, l.parent, l.root),
+                (AttackIdx(a), parent, AttackIdx(0))
+            );
+            close(l.split, split);
+            close(l.delay, delay);
+            assert!(l.needs_head && l.needs_stun, "{l:?}");
+        }
+        // A headshot-only child without the stun gate (Vectis "Incarnon Form Headshot AoE") passes no stun gate on.
+        let mut v = w.clone();
+        v.attacks[1].roles = AttackRoles::RADIAL | AttackRoles::CHILD | AttackRoles::HEADSHOT_ONLY;
+        let f = firing(&v, 0, &sv(&[]));
+        assert!(
+            f.sched.children[..3]
+                .iter()
+                .all(|l| l.needs_head && !l.needs_stun)
+        );
+    }
+
+    #[test]
+    fn tv_06_32_zoom_only_child_and_retain_children() {
+        // Komorex "3.5x Zoom Radial Attack": one per projectile at the 3.5× zoom; at 2× zoom (or `none`) L3 leaves it
+        // out with `retain_children`, which also drops the links below it and renumbers the parents (06 §9.1, T-38).
+        let mut w = fixture(BOW_CHILDREN);
+        w.attacks[1].roles = AttackRoles::RADIAL | AttackRoles::CHILD | AttackRoles::ZOOM_ONLY;
+        // A grandchild below the bubble (link 1), to see the renumbering.
+        let mut below = fixture(BOW_CHILDREN).attacks[1].clone();
+        below.key.idx = 3;
+        below.parent = Some(AttackIdx(2));
+        w.attacks.push(below);
+        let f = firing(&w, 0, &sv(&[]));
+        let kept = |s: &ScheduleInputs| -> Vec<(AttackIdx, Option<u8>)> {
+            s.children[..usize::from(s.n_children)]
+                .iter()
+                .map(|l| (l.attack, l.parent))
+                .collect()
+        };
+        assert_eq!(
+            kept(&f.sched),
+            [
+                (AttackIdx(1), None),
+                (AttackIdx(2), None),
+                (AttackIdx(3), Some(1))
+            ]
+        );
+        let zoom = f.sched.children[0];
+        assert!(zoom.per_projectile);
+        close(zoom.split, 1.0);
+        let zoom_only = |l: &ChildLink| {
+            w.attacks[l.attack.idx()]
+                .roles
+                .contains(AttackRoles::ZOOM_ONLY)
+        };
+        let mut s = f.sched;
+        s.retain_children(|l| !zoom_only(l));
+        assert_eq!(kept(&s), [(AttackIdx(2), None), (AttackIdx(3), Some(0))]);
+        // Dropping a link drops the links below it.
+        let mut s = f.sched;
+        s.retain_children(|l| l.attack != AttackIdx(2));
+        assert_eq!(kept(&s), [(AttackIdx(1), None)]);
     }
 }

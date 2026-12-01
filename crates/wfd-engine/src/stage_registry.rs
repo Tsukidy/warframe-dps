@@ -20,7 +20,12 @@ pub type StageFn = fn(&serde_json::Value) -> Result<serde_json::Value, StageErro
 /// Every stage the vectors may name: `&'static [(&'static str, fn(&serde_json::Value) -> Result<serde_json::Value,
 /// StageError>)]` (work-breakdown.md T02a; [`StageFn`] is that function type). Empty until T09 fills it.
 pub fn stage_registry() -> &'static [(&'static str, StageFn)] {
-    &[]
+    &[
+        // T08b (07 §14; CONTRACTS.md "T08b · Engine melee").
+        ("melee_timing", crate::resolve::melee::stage_melee_timing),
+        ("combo_gain", crate::resolve::melee::stage_combo_gain),
+        ("heavy_hits", crate::resolve::melee::stage_heavy_hits),
+    ]
 }
 
 /// The adapter registered under `name`.

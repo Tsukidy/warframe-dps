@@ -48,6 +48,9 @@ pub fn grid(t: f64) -> i64 {
 /// reload-triggered attacks included; a volley member other than the lead holds no events), plus a reload, a
 /// reload-triggered instance and the sniper decays; a reload-triggered attack itself holds no events (its primary
 /// schedules it). A NaN or infinite horizon is too long.
+///
+/// Melee part (T08b): [`melee::melee_event_bound`] when `plan` and `tables` are both `Some`; a melee attack without
+/// them is `EngineError::MissingData`.
 pub fn event_bound(
     ra: &ResolvedAttack,
     plan: Option<&MeleePlan>,
@@ -55,8 +58,13 @@ pub fn event_bound(
     horizon: f64,
 ) -> Result<u64, EngineError> {
     if plan.is_some() || ra.melee.is_some() {
-        let _ = tables;
-        todo!("T08b: the melee part of event_bound (07 E-7.30)")
+        // Melee part (T08b, CONTRACTS.md T08b): 07 E-7.30 strikes per loop over T_loop.
+        return match (plan, tables) {
+            (Some(p), Some(t)) => melee::melee_event_bound(ra, p, t, horizon),
+            _ => Err(EngineError::MissingData {
+                what: "melee plan and combo tables of the attack (07 §8.1, E-7.0b)".into(),
+            }),
+        };
     }
     ranged::ranged_event_bound(ra, horizon)
 }
@@ -228,8 +236,14 @@ pub struct MeleeHit {
     pub r_in: f64,
     /// Heavy index h ∈ {1, 2}; 0 when not a heavy strike.
     pub heavy: u8,
-    /// M(c̄⁻), the combo multiplier the hit uses (07 E-7.10; M_h for heavies, E-7.16; T-10 per E-7.31).
+    /// M(c̄⁻), the combo multiplier of the hit's count (07 E-7.10, §8.2; M_h for the instances of a heavy, heavy slams
+    /// and glaive detonations, E-7.16; light-type instances read the count even with T-10, E-7.31), which the Lifted
+    /// duration reads (03 §8.9). It is not the damage factor of a normal attack (07 §6.2): that is `m_dmg`.
     pub m: f64,
+    /// The combo multiplier the instance's damage takes (07 §7.4, EC-07-01): M_h on heavy strikes, heavy slams,
+    /// glaive heavy detonations and `heavy_combo` 9-C instances of a heavy; 1 on every other instance. The ability
+    /// combo M_ab of E-7.44 is not in it (`MeleeResolved.m_ab`). Addition (T08b review fix, CONTRACTS.md T08b).
+    pub m_dmg: f64,
     /// M_b(c̄⁻), the combo multiplier of the combo-scaled bonuses (07 E-7.11, E-7.18).
     pub m_b: f64,
     /// g, the base combo gain of the instance (07 E-7.13); MC tracks the live count with `combo_acc` and `combo_rc`

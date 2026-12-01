@@ -212,9 +212,14 @@ impl<'b> Engine<'b> {
     pub fn schedule(&self, cs: &CompiledScenario, ra: &ResolvedAttack, horizon: f64) -> Schedule {
         let ctx = StageCtx::new(&self.bundle.rules, cs.profile);
         if ra.melee.is_some() {
-            // Melee part (T08b): `melee_schedule` with the attack's plan of `cs.melee.plans` and the tables of
-            // `cs.melee.tables`.
-            todo!("T08b: the melee part of Engine::schedule")
+            // Melee part (T08b, CONTRACTS.md T08b): the plan of `cs.melee.plans` and the tables of `cs.melee.tables`
+            // over the assembled weapon. The caller checked the bound, which fails exactly where this does, so the
+            // empty melee schedule below is never reached by a checked call.
+            return schedule::melee::melee_schedule_for(self.bundle, &ctx, cs, ra, horizon)
+                .unwrap_or_else(|_| Schedule {
+                    melee: Some(schedule::MeleeTrack::default()),
+                    ..Schedule::default()
+                });
         }
         // Ranged part (T08a).
         ranged_schedule(&ctx, ra, horizon)
@@ -232,9 +237,10 @@ impl<'b> Engine<'b> {
         horizon: f64,
     ) -> Result<Schedule, EngineError> {
         if ra.melee.is_some() {
-            // Melee part (T08b): `event_bound(ra, Some(plan), Some(&tables), horizon)` with the plan and tables of
-            // `cs.melee`, then the melee schedule.
-            todo!("T08b: the melee part of Engine::try_schedule")
+            // Melee part (T08b, CONTRACTS.md T08b): `event_bound`'s melee part with the attack's plan and tables,
+            // then the melee schedule.
+            let ctx = StageCtx::new(&self.bundle.rules, cs.profile);
+            return schedule::melee::melee_schedule_for(self.bundle, &ctx, cs, ra, horizon);
         }
         // Ranged part (T08a).
         event_bound(ra, None, None, horizon)?;

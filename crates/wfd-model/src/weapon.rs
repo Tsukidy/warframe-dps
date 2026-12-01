@@ -913,6 +913,11 @@ pub struct Stance {
 }
 
 /// Resolved per scenario by the engine (E-7.0b): for each ComboType the table that supplies it.
+///
+/// The fields after `specials` are additions of T08b (CONTRACTS.md "T08b · Engine melee"): the engine resolves them
+/// with the combos from the whole bundle (the E-7.3 and E-7.5 fallbacks are medians over every table, E-7.21 needs
+/// the equipped stance's 9-D row), so the timing and schedule stages, which see no bundle, read them here. Only the
+/// engine constructs this type.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MeleeTables<'b> {
     /// Indexed by [`ComboType::index`].
@@ -920,12 +925,53 @@ pub struct MeleeTables<'b> {
     pub heavy: Option<&'b HeavyDef>,
     pub rules: &'b MeleeRules,
     pub specials: &'b ComboSpecials,
+    /// The weapon's melee data (class, 9-C rows `triggers`); `None` for a weapon without melee data.
+    pub data: Option<&'b MeleeData>,
+    /// The weapon's attacks, indexed by `AttackIdx` (the bundle record): the attacks a plan emits besides its own
+    /// (heavy, 9-C, glaive throws and explosions) and their data timing (07 E-7.6, §8.1). Empty when unknown.
+    pub attacks: &'b [Attack],
+    /// D_K at attack speed 1.0 of each resolved combo (07 E-7.3: its `Duration`, the `Duration` of a combo of the
+    /// same table with an identical strike list, or the fallback `N_K·τ_class·f_K`), indexed by
+    /// [`ComboType::index`]; `None` where `combos` has no combo or no value can be formed. The Heavy entry holds only
+    /// a data duration (the heavy swing time is `heavy_swing`).
+    pub durations: [Option<ComboDuration>; N_COMBO_TYPES],
+    /// T_sw, the swing time of one heavy at attack speed 1.0 (07 E-7.5: `MeleeData.heavy_swing`, else the Heavy
+    /// combo's `Duration` / its number of heavy attacks, else the fallback τ_heavy); `None` when none can be formed.
+    pub heavy_swing: Option<ComboDuration>,
+    /// The table 9-D cell (07 E-7.21) of each combo type: one value for every input or one per input; `None` = r_in
+    /// 1.0 (blank cell, stanceless stance-specific and weapon-unique combos, slams).
+    pub co_ratios: [Option<&'b [f64]>; N_COMBO_TYPES],
+}
+
+/// A combo duration or heavy swing time at attack speed 1.0 as the engine resolved it (07 E-7.3, E-7.5; addition,
+/// CONTRACTS.md T08b).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ComboDuration {
+    /// Seconds at attack speed 1.0.
+    pub secs: f64,
+    /// The value is a fallback (E-7.3 `N_K·τ_class·f_K`, E-7.5 τ_heavy), which the result flags (07 §5.2).
+    pub fallback: bool,
 }
 
 impl<'b> MeleeTables<'b> {
     /// The resolved combo of a combo type, `None` when the weapon has none of that type.
     pub fn combo(&self, kind: ComboType) -> Option<&'b Combo> {
         self.combos[kind.index()]
+    }
+
+    /// D_K at attack speed 1.0 of a combo type (07 E-7.3), `None` when the weapon has none.
+    pub fn duration(&self, kind: ComboType) -> Option<ComboDuration> {
+        self.durations[kind.index()]
+    }
+
+    /// r_in of input `input` of a combo type (07 E-7.21): the 9-D cell's value for every input, or its value for
+    /// this input; 1.0 for a blank cell and for an input beyond a per-input cell.
+    pub fn co_ratio(&self, kind: ComboType, input: u8) -> f64 {
+        match self.co_ratios[kind.index()] {
+            Some([v]) => *v,
+            Some(cell) => cell.get(usize::from(input)).copied().unwrap_or(1.0),
+            None => 1.0,
+        }
     }
 }
 

@@ -285,7 +285,8 @@ pub fn melee_resolved(
 // ---- stage adapters of the spec-vector harness (engine.md §14; registered in `stage_registry.rs`) ----
 
 /// The stage input object; `StageError::BadInput` for any other JSON value or for a key outside `keys` (a misspelt
-/// field is an error, never a silent default).
+/// field is an error, never a silent default). Keys starting with `$` are the harness's reserved fields (`"$ctx"`,
+/// `stage_registry.rs` module doc) and are skipped, as T09's adapters do.
 fn only<'v>(
     v: &'v serde_json::Value,
     keys: &[&str],
@@ -293,7 +294,10 @@ fn only<'v>(
     let obj = v
         .as_object()
         .ok_or_else(|| StageError::BadInput("the input must be an object".into()))?;
-    if let Some(k) = obj.keys().find(|k| !keys.contains(&k.as_str())) {
+    if let Some(k) = obj
+        .keys()
+        .find(|k| !k.starts_with('$') && !keys.contains(&k.as_str()))
+    {
         return Err(StageError::BadInput(
             format!("unknown field `{k}` (expected one of {})", keys.join(", ")).into(),
         ));

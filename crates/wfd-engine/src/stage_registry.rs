@@ -41,7 +41,9 @@ use wfd_model::{
 use crate::StageCtx;
 use crate::assemble::{AssembledWeapon, ProgenitorBonus};
 use crate::elements::{ElemOutcome, OrderKey, OrderedElem};
-use crate::enemy::{ArmorStrips, InstanceClass, LayeredHit, Pools, ScaledEnemy, TargetStateView};
+use crate::enemy::{
+    ArmorStrips, InstanceClass, LayeredHit, Pools, ScaledEnemy, ScaledEnemyExt, TargetStateView,
+};
 use crate::resolve::BaseVector;
 use crate::resolve::composition::{ConvResolved, ConvTo, TargetWeakness};
 use crate::stats::StatVecF;
@@ -838,6 +840,7 @@ fn scaled_enemy(v: Option<&Value>) -> R<ScaledEnemy> {
         parts: Default::default(),
         is_object: false,
         shield_regen_possible: false,
+        ext: ScaledEnemyExt::default(),
     })
 }
 

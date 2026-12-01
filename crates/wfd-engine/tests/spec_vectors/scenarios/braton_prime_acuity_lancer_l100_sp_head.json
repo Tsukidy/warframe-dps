@@ -1,0 +1,66 @@
+{
+  "v": 1,
+  "build": {
+    "weapon": 1204,
+    "slots": [
+      {
+        "slot": "gen0",
+        "content": {
+          "item": {
+            "item": 3302
+          }
+        }
+      },
+      {
+        "slot": "gen1",
+        "content": {
+          "item": {
+            "item": 3303
+          }
+        }
+      },
+      {
+        "slot": "gen2",
+        "content": {
+          "item": {
+            "item": 3304
+          }
+        }
+      },
+      {
+        "slot": "gen3",
+        "content": {
+          "item": {
+            "item": 3314
+          }
+        }
+      },
+      {
+        "slot": "gen4",
+        "content": {
+          "item": {
+            "item": 3305
+          }
+        }
+      },
+      {
+        "slot": "gen5",
+        "content": {
+          "item": {
+            "item": 3306
+          }
+        }
+      }
+    ]
+  },
+  "scenario": {
+    "enemy": {
+      "enemy": 9001,
+      "level": 100,
+      "steel_path": true
+    },
+    "toggles": {
+      "hit_location": "head"
+    }
+  }
+}

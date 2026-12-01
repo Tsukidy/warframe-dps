@@ -1,0 +1,1205 @@
+# Twin of docs/mechanics/02-crit-status-multishot.md §9 (engine.md §14). Tolerances (02 §9): integers and f32 values
+# (code, Q, x32) bit for bit (`exact`), f64 within 1e-9 relative; values printed with fewer digits carry an `abs` of half
+# their last digit. Stage cases call the T09 adapters of src/stage_registry.rs; scenario cases name probes of the
+# EV quantities of 02 §4.7 (`proc.*`, `enc.*`, `view[...].*`) and wait for scenario files over data/fixtures/mini.
+# Executed by T13 (engine.md §14); the Monte Carlo cross-checks (TV-02-22, the MC rows of TV-02-25 and TV-02-26) need
+# T16's simulator.
+
+[vector."TV-02-01"]
+source = "02 §9"
+title = "Crit multiplier quantization (E-2.5)"
+kind = "stage"
+stage = "crit_multiplier"
+pending = "T13"
+tolerance = { rel = 1.0e-09, exact = ["code", "q", "x"] }
+
+[[vector."TV-02-01".case]]
+name = "2.0, 1.2, 0, 1"
+input = { cdm0 = 2.0, cd_rel = 1.2 }
+expect = { code = 256, q = 2.000488519668579, cdm = 4.401074743270875 }
+
+[[vector."TV-02-01".case]]
+name = "1.6 + 0.4 (f32 sum = 2.0)"
+input = { cdm0 = 1.6, cdm0_plus = [0.4], cd_rel = 1.2 }
+expect = { code = 256, q = 2.000488519668579, cdm = 4.401074743270875 }
+
+[[vector."TV-02-01".case]]
+name = "2.3 (Kohm)"
+input = { cdm0 = 2.3 }
+expect = { code = 294, q = 2.297435998916626, cdm = 2.297435998916626 }
+
+[[vector."TV-02-01".case]]
+name = "1.5"
+input = { cdm0 = 1.5 }
+expect = { code = 192, q = 1.5003663301467896, cdm = 1.5003663301467896 }
+
+[[vector."TV-02-01".case]]
+name = "1.6"
+input = { cdm0 = 1.6 }
+expect = { code = 205, q = 1.6019536256790161, cdm = 1.6019536256790161 }
+
+[[vector."TV-02-01".case]]
+name = "40.0 (clamped)"
+input = { cdm0 = 40.0 }
+expect = { code = 4095, q = 32.0, cdm = 32.0 }
+
+[[vector."TV-02-01".case]]
+name = "0.0"
+input = { cdm0 = 0.0 }
+expect = { code = 0, q = 0.0, cdm = 0.0 }
+
+[[vector."TV-02-01".case]]
+name = "1.5, ΣCD_abs 3.0 (Crepuscular)"
+input = { cdm0 = 1.5, cd_abs = 3.0 }
+expect = { code = 192, q = 1.5003663301467896, cdm = 4.5003663301467896 }
+
+[[vector."TV-02-01".case]]
+name = "Crepuscular tier factors c_1 … c_3"
+stage = "crit_factor"
+input = { cc = 3.0, cdm = 4.5003663301467896 }
+expect = { c = { 1 = 4.5003663301467896, 2 = 8.000732660293579, 3 = 11.501098990440369 } }
+
+[[vector."TV-02-01".case]]
+name = "M_cdf 2 (Electric Shield)"
+input = { cdm0 = 2.0, cd_rel = 1.2, m_cdf = 2.0 }
+expect = { code = 256, q = 2.000488519668579, cdm = 8.80214948654175 }
+
+[[vector."TV-02-01".case]]
+name = "1.9"
+input = { cdm0 = 1.9 }
+expect = { code = 243, q = 1.898901104927063, cdm = 1.898901104927063 }
+
+[[vector."TV-02-01".case]]
+name = "3.0"
+input = { cdm0 = 3.0 }
+expect = { code = 384, q = 3.000732660293579, cdm = 3.000732660293579 }
+
+[[vector."TV-02-01".case]]
+name = "3.4"
+input = { cdm0 = 3.4 }
+expect = { code = 435, q = 3.3992674350738525, cdm = 3.3992674350738525 }
+
+[[vector."TV-02-01".case]]
+name = "2.0 + 3.0 (Furis Prelude)"
+input = { cdm0 = 2.0, cdm0_plus = [3.0] }
+expect = { code = 640, q = 5.001221179962158, cdm = 5.001221179962158 }
+
+[[vector."TV-02-01".case]]
+name = "Spiteful Defilement in ΣCD_abs"
+input = { cdm0 = 2.0, cd_rel = 1.2, cd_abs = 1.0 }
+expect = { code = 256, q = 2.000488519668579, cdm = 5.401074743270875 }
+
+[[vector."TV-02-01".case]]
+name = "Spiteful Defilement in ΣCD_rel instead"
+input = { cdm0 = 2.0, cd_rel = 2.2 }
+expect = { code = 256, cdm = 6.401563262939454 }
+
+[vector."TV-02-02"]
+source = "02 §9"
+title = "Crit tiers above 100 % (E-2.4, E-2.6 to E-2.8)"
+kind = "stage"
+pending = "T13"
+
+[[vector."TV-02-02".case]]
+stage = "crit_chance"
+input = { cc0 = 0.3, cc_rel = 1.5, cc_abs = 0.45 }
+expect = { cc = 1.2 }
+
+[[vector."TV-02-02".case]]
+stage = "crit_tiers"
+input = { cc = 1.2 }
+expect = { p_k = { 1 = 0.8, 2 = 0.19999999999999996 }, mean = 1.2 }
+
+[[vector."TV-02-02".case]]
+name = "tier factors (E-2.8)"
+stage = "crit_factor"
+input = { cc = 1.2, cdm = 4.401074743270875 }
+expect = { c = { 1 = 4.401074743270875, 2 = 7.802149486541749 }, ec = 5.08128969192505 }
+
+[[vector."TV-02-02".case]]
+name = "second input CC0 0.12"
+stage = "crit_chance"
+input = { cc0 = 0.12, cc_rel = 1.5, cc_abs = 0.45 }
+expect = { cc = 0.75 }
+
+[vector."TV-02-03"]
+source = "02 §9"
+title = "Vigilante and the Smeeta floor (E-2.7)"
+kind = "stage"
+stage = "crit_tiers"
+pending = "T13"
+
+[[vector."TV-02-03".case]]
+name = "CC 1.5"
+input = { cc = 1.5, p_vig = 0.3 }
+expect = { p_k = { 1 = 0.35, 2 = 0.5, 3 = 0.15 }, mean = 1.8 }
+
+[[vector."TV-02-03".case]]
+name = "CC 0.4"
+input = { cc = 0.4, p_vig = 0.3 }
+expect = { p_k = { 0 = 0.6, 1 = 0.28, 2 = 0.12 }, mean = 0.52 }
+
+[[vector."TV-02-03".case]]
+name = "CC 0.4, tier factors (E-2.8)"
+stage = "crit_factor"
+input = { cc = 0.4, p_vig = 0.3, cdm = 3.0 }
+expect = { ec = 2.04 }
+
+[[vector."TV-02-03".case]]
+name = "0.75 raised by CC_min 2.0"
+stage = "crit_chance"
+input = { cc0 = 0.75, cc_min = 2.0 }
+expect = { cc = 2.0 }
+
+[[vector."TV-02-03".case]]
+name = "CC 2.0 (after the floor)"
+input = { cc = 2.0, p_vig = 0.3 }
+expect = { p_k = { 2 = 0.7, 3 = 0.3 }, mean = 2.3 }
+
+[[vector."TV-02-03".case]]
+name = "2.3 with CC_min 2.0 (unchanged)"
+stage = "crit_chance"
+input = { cc0 = 2.3, cc_min = 2.0 }
+expect = { cc = 2.3 }
+
+[[vector."TV-02-03".case]]
+name = "CC 2.3, p_vig 0"
+input = { cc = 2.3 }
+expect = { p_k = { 2 = 0.7, 3 = 0.3 }, mean = 2.3 }
+
+[vector."TV-02-04"]
+source = "02 §9"
+title = "Critical Promotion part (E-2.6)"
+kind = "stage"
+stage = "crit_tiers"
+pending = "T13"
+
+[[vector."TV-02-04".case]]
+name = "π_p = 1"
+input = { cc = 0.3, tier_add = 1 }
+expect = { p_k = { 1 = 0.7, 2 = 0.3 }, mean = 1.3, p_crit = 1 }
+
+[[vector."TV-02-04".case]]
+name = "with Vigilante 0.3"
+input = { cc = 0.3, p_vig = 0.3, tier_add = 1 }
+expect = { p_k = { 1 = 0.7, 2 = 0.21, 3 = 0.09 }, mean = 1.39 }
+
+[vector."TV-02-05"]
+source = "02 §9"
+title = "Body part (E-2.10) and head-crit"
+kind = "stage"
+stage = "part_factor"
+pending = "T13"
+note = "part_factor rows: the caller rules of E-2.10 (M_hsu, ΣBP, `non_body`, 1×-headshot attacks, radial parts) are the scenario case; k_wp = 1.5 on headshot parts"
+
+[[vector."TV-02-05".case]]
+name = "head weak point"
+input = { p = 3, k_wp = 1.5, wp = 4.25, hs = 0.7 }
+expect = { part = 15.9375 }
+
+[[vector."TV-02-05".case]]
+name = "non-head weak point"
+input = { p = 3, wp = 4.25 }
+expect = { part = 7.25 }
+
+[[vector."TV-02-05".case]]
+name = "Sonar on a 1× limb"
+input = { p = 1, wp = 4.25, m_son = 5 }
+expect = { part = 26.25 }
+
+[[vector."TV-02-05".case]]
+name = "Sonar on the head"
+input = { p = 3, k_wp = 1.5, wp = 4.25, m_son = 5 }
+expect = { part = 46.875 }
+
+[[vector."TV-02-05".case]]
+name = "Acuity + Deadhead head"
+input = { p = 3, k_wp = 1.5, wp = 3.5, hs = 0.3 }
+expect = { part = 10.725 }
+
+[[vector."TV-02-05".case]]
+name = "Meticulous Aim head"
+input = { p = 3, k_wp = 1.5, hs = 2.35 }
+expect = { part = 10.05 }
+
+[[vector."TV-02-05".case]]
+name = "Acuity + Cascadia Accuracy, Grineer head"
+input = { p = 3, k_wp = 1.5, wp = 3.5 }
+expect = { part = 8.25 }
+
+[[vector."TV-02-05".case]]
+name = "Sonar node on a Grineer head"
+input = { p = 3, k_wp = 1.5, wp = 3.5, m_son = 5 }
+expect = { part = 41.25 }
+
+[[vector."TV-02-05".case]]
+name = "Sonar and Detect Vulnerability on one 1× limb (M_son = 5 × 2.75)"
+input = { p = 1, wp = 4.25, m_son = 13.75 }
+expect = { part = 72.1875 }
+
+[[vector."TV-02-05".case]]
+name = "Sonar, 2 nodes on one limb (M_son = 5²)"
+input = { p = 1, wp = 4.25, m_son = 25 }
+expect = { part = 131.25 }
+
+[[vector."TV-02-05".case]]
+name = "Amprex head"
+input = { p = 3, k_wp = 1.5 }
+expect = { part = 3 }
+
+[[vector."TV-02-05".case]]
+name = "radial with a torso Sonar spot"
+input = { p = 1, m_son = 5 }
+expect = { part = 5 }
+
+[[vector."TV-02-05".case]]
+name = "non-head weak point, wp_bonus_ok = false"
+input = { p = 1.5 }
+expect = { part = 1.5 }
+
+[[vector."TV-02-05".case]]
+name = "non-head weak point, wp_bonus_ok = true"
+input = { p = 1.5, wp = 3.5 }
+expect = { part = 5.0 }
+
+[[vector."TV-02-05".case]]
+name = "head-crit h = 2"
+stage = "crit_factor"
+input = { cc = 1.2, cdm = 4.401074743270875, h = 2 }
+expect = { c = { 1 = 8.80214948654175 }, ec = 10.362579383850099 }
+
+[[vector."TV-02-05".case]]
+name = "Ropalolyst head (h·CDM < 1)"
+stage = "crit_factor"
+input = { cc = 1.0, cdm = 4.401074743270875, h = 0.2 }
+expect = { c = { 1 = 0.8802149486541749 } }
+
+[[vector."TV-02-05".case]]
+name = "non_body weak point CC (ΣCC_WP kept)"
+stage = "crit_chance"
+input = { cc0 = 0.12, cc_rel = 5.0 }
+expect = { cc = 0.72 }
+
+[[vector."TV-02-05".case]]
+name = "caller rules of E-2.10 (one scenario per row) [head_1x_weapon]"
+kind = "scenario"
+setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
+expect = { "attack[normal_attack].view[health].part" = 1.3 }
+
+[[vector."TV-02-05".case]]
+name = "caller rules of E-2.10 (one scenario per row) [cernos_prime_head]"
+kind = "scenario"
+setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
+expect = { "attack[normal_attack].view[health].part" = 5.85 }
+
+[[vector."TV-02-05".case]]
+name = "caller rules of E-2.10 (one scenario per row) [meticulous_body]"
+kind = "scenario"
+setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
+expect = { "attack[normal_attack].view[health].part" = 0.55 }
+
+[[vector."TV-02-05".case]]
+name = "caller rules of E-2.10 (one scenario per row) [sonar_limb_1x_attack]"
+kind = "scenario"
+setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
+expect = { "attack[normal_attack].view[health].part" = 5 }
+
+[[vector."TV-02-05".case]]
+name = "caller rules of E-2.10 (one scenario per row) [symbilyst_body]"
+kind = "scenario"
+setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
+expect = { "attack[normal_attack].view[health].part" = 0.55 }
+
+[[vector."TV-02-05".case]]
+name = "caller rules of E-2.10 (one scenario per row) [zymos_head_radial]"
+kind = "scenario"
+setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
+expect = { "attack[normal_attack].view[health].part_crit" = 13.784615993499756, "attack[normal_attack].view[health].part_ec" = 3.5392307996749874 }
+
+[[vector."TV-02-05".case]]
+name = "caller rules of E-2.10 (one scenario per row) [juggernaut_maw]"
+kind = "scenario"
+setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
+expect = { "attack[normal_attack].view[health].part_crit" = 80.01954078674316 }
+
+[[vector."TV-02-05".case]]
+name = "caller rules of E-2.10 (one scenario per row) [acuity_head]"
+kind = "scenario"
+setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
+expect = { "attack[normal_attack].view[health].hit_factor" = 72.61773326396943 }
+
+[vector."TV-02-06"]
+source = "02 §9"
+title = "Crit chance assembly (E-2.4)"
+kind = "stage"
+stage = "crit_chance"
+pending = "T13"
+note = "ΣCC_abs and ΣCC_rel are the row's terms summed: Covenant adds v_cov on the body and 4·v_cov on weak points, ΣCC_WP/ΣCC_HS/ΣCC_SL join ΣCC_rel on the instances they apply to"
+
+[[vector."TV-02-06".case]]
+name = "Covenant body"
+input = { cc0 = 0.1, cc_rel = 1.5, cc_abs = 0.95 }
+expect = { cc = 1.2 }
+
+[[vector."TV-02-06".case]]
+name = "Covenant weak point"
+input = { cc0 = 0.1, cc_rel = 1.5, cc_abs = 2.45 }
+expect = { cc = 2.7 }
+
+[[vector."TV-02-06".case]]
+name = "Acuity weak point"
+input = { cc0 = 0.12, cc_rel = 5.0 }
+expect = { cc = 0.72 }
+
+[[vector."TV-02-06".case]]
+name = "Acuity body"
+input = { cc0 = 0.12, cc_rel = 1.5 }
+expect = { cc = 0.3 }
+
+[[vector."TV-02-06".case]]
+name = "Puncture 5 stacks"
+input = { cc0 = 0.3, cc_rel = 1.5, cc_abs = 0.25 }
+expect = { cc = 1.0 }
+
+[[vector."TV-02-06".case]]
+name = "Puncture 5 stacks, radial"
+input = { cc0 = 0.3, cc_rel = 1.5 }
+expect = { cc = 0.75 }
+
+[[vector."TV-02-06".case]]
+name = "Lanka max zoom"
+input = { cc0 = 0.25, cc_rel = 1.5, cc_abs = 0.5 }
+expect = { cc = 1.125 }
+
+[[vector."TV-02-06".case]]
+name = "melee combo M = 12"
+input = { cc0 = 0.25, cc_rel = 8.9, cc_abs = 0.45 }
+expect = { cc = 2.925 }
+
+[[vector."TV-02-06".case]]
+name = "Piercing Navigator"
+input = { cc0 = 0.1, cc_rel = 1.5, cc_abs = 2.5 }
+expect = { cc = 2.75 }
+
+[[vector."TV-02-06".case]]
+name = "negative absolute entry"
+input = { cc0 = 0.05, cc_abs = -0.1 }
+expect = { cc = -0.05 }
+
+[[vector."TV-02-06".case]]
+name = "AX-52 aimed, head"
+input = { cc0 = 0.26, cc_rel = 5.5 }
+expect = { cc = 1.69 }
+
+[[vector."TV-02-06".case]]
+name = "AX-52 aimed, body"
+input = { cc0 = 0.26, cc_rel = 1.5 }
+expect = { cc = 0.65 }
+
+[[vector."TV-02-06".case]]
+name = "Maiming Strike, slide"
+input = { cc0 = 0.25, cc_rel = 1.5 }
+expect = { cc = 0.625 }
+
+[[vector."TV-02-06".case]]
+name = "Maiming Strike, other"
+input = { cc0 = 0.25 }
+expect = { cc = 0.25 }
+
+[[vector."TV-02-06".case]]
+name = "Phenmor Survivor's Edge"
+input = { cc0 = 0.2, cc_rel = 1.5, cc_abs = 0.1 }
+expect = { cc = 0.6 }
+
+[[vector."TV-02-06".case]]
+name = "floor and custom multiplier"
+input = { cc0 = 0.5, cc_rel = 1.0, m_cc = 1.5, cc_min = 2.0 }
+expect = { cc = 2.0 }
+
+[[vector."TV-02-06".case]]
+name = "floor and custom multiplier, M_cc 2.5"
+input = { cc0 = 0.5, cc_rel = 1.0, m_cc = 2.5, cc_min = 2.0 }
+expect = { cc = 2.5 }
+
+[[vector."TV-02-06".case]]
+name = "negative CC: no crit (CC_r 0)"
+stage = "crit_tiers"
+input = { cc = -0.05 }
+expect = { p_k = { 0 = 1 } }
+
+[vector."TV-02-07"]
+source = "02 §9"
+title = "Status chance (E-2.11)"
+kind = "stage"
+stage = "status_chance"
+pending = "T13"
+note = "M_sc = M_sc,w·M_sc,t (Tau: 1 + 0.1·n_TAU)"
+
+[[vector."TV-02-07".case]]
+name = "Tau 5 stacks"
+input = { sc0 = 2.1, m_sc = 1.5 }
+expect = { sc = 3.15 }
+
+[[vector."TV-02-07".case]]
+name = "Tau 10 stacks"
+input = { sc0 = 2.1, m_sc = 2.0 }
+expect = { sc = 4.2 }
+
+[[vector."TV-02-07".case]]
+name = "Weeping Wounds"
+input = { sc0 = 0.2, sc_rel = 1.8 }
+expect = { sc = 0.56 }
+
+[[vector."TV-02-07".case]]
+name = "Kohm full spool"
+input = { sc0 = 0.0625, sc_rel = 1.7 }
+expect = { sc = 0.16875 }
+
+[[vector."TV-02-07".case]]
+name = "Kohm full spool multishot"
+stage = "multishot"
+input = { ms0 = 12, sum_ms = 1.2 }
+expect = { ms = 26.4 }
+
+[[vector."TV-02-07".case]]
+name = "Incarnon base addition"
+input = { sc0 = 0.12, sc_base_add = 0.28, sc_rel = 0.9 }
+expect = { sc = 0.76 }
+
+[[vector."TV-02-07".case]]
+name = "Phenmor Survivor's Edge"
+input = { sc0 = 0.3, sc_rel = 0.9, sc_abs = 0.1 }
+expect = { sc = 0.67 }
+
+[[vector."TV-02-07".case]]
+name = "Kohm intermediate spool"
+input = { sc0 = 0.1875, sc_rel = 1.7 }
+expect = { sc = 0.50625 }
+
+[[vector."TV-02-07".case]]
+name = "Mandonel field: SC_w"
+input = { sc0 = 0.2, sc_rel = 1.0, m_sc = 2 }
+expect = { sc = 0.8 }
+
+[[vector."TV-02-07".case]]
+name = "Mandonel field and Tau"
+input = { sc0 = 0.2, sc_rel = 1.0, m_sc = 3 }
+expect = { sc = 1.2 }
+
+[[vector."TV-02-07".case]]
+name = "Kohm E[procs per shot]"
+kind = "scenario"
+setup = "Kohm full spool: SC 0.16875 per pellet, MS 26.4"
+expect = { "attack[normal_attack].view[health].procs_per_shot" = 4.455 }
+
+[vector."TV-02-08"]
+source = "02 §9"
+title = "Proc counts and types (E-2.12, E-2.13, E-2.18)"
+kind = "stage"
+pending = "T13"
+
+[[vector."TV-02-08".case]]
+name = "weights from 00 §3.8"
+stage = "proc_weights"
+tolerance = { abs = 5.0e-07 }
+input = { q = { IMP = 0.0625, PUN = 0.34375, SLA = 0.59375, COR = 1.8125 } }
+expect = { w = { IMP = 0.022222, PUN = 0.122222, SLA = 0.211111, COR = 0.644444 } }
+
+[[vector."TV-02-08".case]]
+name = "SC 2.5"
+kind = "scenario"
+setup = "one instance with the weights above and SC 2.5"
+tolerance = { abs = 5.0e-07 }
+expect = { "attack[normal_attack].proc.p_n[2]" = 0.5, "attack[normal_attack].proc.p_n[3]" = 0.5, "attack[normal_attack].proc.e_n[IMP]" = 0.055556, "attack[normal_attack].proc.e_n[PUN]" = 0.305556, "attack[normal_attack].proc.e_n[SLA]" = 0.527778, "attack[normal_attack].proc.e_n[COR]" = 1.611111, "attack[normal_attack].proc.any[IMP]" = 0.054573388, "attack[normal_attack].proc.any[PUN]" = 0.276591907, "attack[normal_attack].proc.any[SLA]" = 0.443346365, "attack[normal_attack].proc.any[COR]" = 0.914315501 }
+
+[[vector."TV-02-08".case]]
+name = "SC 0.26"
+kind = "scenario"
+setup = "one instance with the weights above and SC 0.26"
+tolerance = { abs = 5.0e-07 }
+expect = { "attack[normal_attack].proc.p_n[0]" = 0.74, "attack[normal_attack].proc.p_n[1]" = 0.26, "attack[normal_attack].proc.e_n[IMP]" = 0.005778, "attack[normal_attack].proc.e_n[PUN]" = 0.031778, "attack[normal_attack].proc.e_n[SLA]" = 0.054889, "attack[normal_attack].proc.e_n[COR]" = 0.167556 }
+
+[[vector."TV-02-08".case]]
+name = "True damage does not dilute weights"
+stage = "proc_weights"
+tolerance = { abs = 5.0e-07 }
+input = { q = { IMP = 0.5, SLA = 0.25, TRU = 0.25 } }
+expect = { w = { IMP = 0.666667, SLA = 0.333333 } }
+
+[[vector."TV-02-08".case]]
+name = "Evensong direct hit"
+kind = "scenario"
+setup = "SC 0.5, w_PUN 0.2, 7 forced PUN"
+expect = { "attack[normal_attack].proc.e_n[PUN]" = 7.1, "attack[normal_attack].proc.any[PUN]" = 1 }
+
+[vector."TV-02-09"]
+source = "02 §9"
+title = "Immunity and ragdoll (E-2.13)"
+kind = "stage"
+pending = "T13"
+
+[[vector."TV-02-09".case]]
+name = "no immunity"
+stage = "proc_weights"
+tolerance = { abs = 5.0e-07 }
+input = { q = { IMP = 20, PUN = 5, SLA = 10, HEA = 25, COR = 50 } }
+expect = { w = { IMP = 0.181818, PUN = 0.045455, SLA = 0.090909, HEA = 0.227273, COR = 0.454545 } }
+
+[[vector."TV-02-09".case]]
+name = "Corrosive-immune target"
+stage = "proc_weights"
+tolerance = { abs = 5.0e-07 }
+input = { q = { IMP = 20, PUN = 5, SLA = 10, HEA = 25, COR = 50 }, immune = ["COR"] }
+expect = { w = { IMP = 0.333333, PUN = 0.083333, SLA = 0.166667, HEA = 0.416667 } }
+
+[[vector."TV-02-09".case]]
+name = "ragdolled target, SC 1.0 [ragdolled]"
+kind = "scenario"
+setup = "damage 20 IMP, 5 PUN, 10 SLA, 25 HEA, 50 COR on a ragdolled target, SC 1.0"
+tolerance = { abs = 5.0e-07 }
+expect = { "attack[normal_attack].proc.delivered" = 0.818182, "attack[normal_attack].proc.p_impact_roll" = 0.181818 }
+
+[vector."TV-02-10"]
+source = "02 §9"
+title = "Hunter Munitions and Internal Bleeding (E-2.15, E-2.16)"
+kind = "scenario"
+setup = "per-pellet EV inputs of the bullets of TV-02-10 (Hunter Munitions, Internal Bleeding, Seeking Talons, Magnetic Welt, beam)"
+pending = "T13"
+tolerance = { abs = 5.0e-05 }
+
+[[vector."TV-02-10".case]]
+name = "wiki check, crit and Impact certain [fast]"
+tolerance = { abs = 0.0005 }
+expect = { "attack[normal_attack].proc.p_slash" = 0.545 }
+
+[[vector."TV-02-10".case]]
+name = "wiki check, crit and Impact certain [slow]"
+tolerance = { abs = 0.0005 }
+expect = { "attack[normal_attack].proc.p_slash" = 0.79 }
+
+[[vector."TV-02-10".case]]
+name = "EV per pellet, FR ≥ 2.5"
+expect = { "attack[normal_attack].proc.pi_ib" = 0.12, "attack[normal_attack].proc.x_sla" = 0.1857, "attack[normal_attack].proc.cx_sla" = 0.5151 }
+
+[[vector."TV-02-10".case]]
+name = "the same with FR 2.0 [fr2]"
+expect = { "attack[normal_attack].proc.x_sla" = 0.2214 }
+
+[[vector."TV-02-10".case]]
+name = "Hunter Munitions alone"
+tolerance = { abs = 0.005 }
+expect = { "attack[normal_attack].proc.hm" = 0.15 }
+
+[[vector."TV-02-10".case]]
+name = "Hunter Munitions alone, compatibility profile (D-016)"
+profile = "compat"
+tolerance = { abs = 0.0005 }
+expect = { "attack[normal_attack].proc.hm" = 0.075 }
+
+[[vector."TV-02-10".case]]
+name = "SC 1.5"
+tolerance = { abs = 0.0005 }
+expect = { "attack[normal_attack].proc.gamma_09" = 0.855, "attack[normal_attack].proc.gamma_05" = 0.375, "attack[normal_attack].proc.pi_ib" = 0.48 }
+
+[[vector."TV-02-10".case]]
+name = "Seeking Talons and Magnetic Welt"
+expect = { "attack[normal_attack].proc.x_st" = 0.5916, "attack[normal_attack].proc.cx_st" = 1.0788, "attack[normal_attack].proc.pi_w" = 0.12, "attack[normal_attack].proc.x_w" = 0.042, "attack[normal_attack].proc.any[SLA]" = 0.8028 }
+
+[[vector."TV-02-10".case]]
+name = "Seeking Talons at Str 2.0 [str2]"
+expect = { "attack[normal_attack].proc.x_st" = 0.7888, "attack[normal_attack].proc.any[SLA]" = 1 }
+
+[[vector."TV-02-10".case]]
+name = "beam MS 2.5 [b2]"
+tolerance = { abs = 5.0e-06 }
+expect = { "attack[normal_attack].proc.pi_ib" = 0.24, "attack[normal_attack].proc.x_sla" = 0.2214, "attack[normal_attack].proc.cx_sla" = 0.5802 }
+
+[[vector."TV-02-10".case]]
+name = "beam MS 2.5 [b3]"
+tolerance = { abs = 5.0e-06 }
+expect = { "attack[normal_attack].proc.pi_ib" = 0.36, "attack[normal_attack].proc.x_sla" = 0.2571, "attack[normal_attack].proc.cx_sla" = 0.6453 }
+
+[[vector."TV-02-10".case]]
+name = "beam MS 2.5"
+tolerance = { abs = 5.0e-06 }
+expect = { "attack[normal_attack].proc.x_sla" = 0.23925, "attack[normal_attack].proc.bcx_sla" = 1.54815 }
+
+[vector."TV-02-11"]
+source = "02 §9"
+title = "Multishot and beams (E-2.1 to E-2.3)"
+kind = "stage"
+stage = "multishot"
+pending = "T13"
+
+[[vector."TV-02-11".case]]
+name = "Lex"
+input = { ms0 = 1, sum_ms = 1.8 }
+expect = { ms = 2.8 }
+
+[[vector."TV-02-11".case]]
+name = "Hek + Hell's Chamber"
+input = { ms0 = 7, sum_ms = 1.2 }
+expect = { ms = 15.4 }
+
+[[vector."TV-02-11".case]]
+name = "riven curse"
+input = { ms0 = 1, sum_ms = -0.6 }
+expect = { ms = 1 }
+
+[[vector."TV-02-11".case]]
+name = "riven curse with Split Chamber"
+input = { ms0 = 1, sum_ms = 0.3 }
+expect = { ms = 1.3 }
+
+[[vector."TV-02-11".case]]
+name = "Acuity"
+input = { ms0 = 1, sum_ms = 0.9, locked = true }
+expect = { ms = 1 }
+
+[[vector."TV-02-11".case]]
+name = "base addition"
+input = { ms0 = 1, ms_base_add = 0.25, sum_ms = 1.2 }
+expect = { ms = 2.75 }
+
+[[vector."TV-02-11".case]]
+name = "riven curse on innate multishot"
+input = { ms0 = 2, sum_ms = -0.6 }
+expect = { ms = 1 }
+
+[[vector."TV-02-11".case]]
+name = "base addition under Acuity"
+input = { ms0 = 1, ms_base_add = 0.25, sum_ms = 1.2, locked = true }
+expect = { ms = 1 }
+
+[[vector."TV-02-11".case]]
+name = "Torid Final Fusillade, last shot"
+input = { ms0 = 1, ms_base_add = 3, sum_ms = 0.9 }
+expect = { ms = 7.6 }
+
+[[vector."TV-02-11".case]]
+name = "Torid Final Fusillade, other shots"
+input = { ms0 = 1, sum_ms = 0.9 }
+expect = { ms = 1.9 }
+
+[[vector."TV-02-11".case]]
+name = "Torid Plentiful Mayhem"
+input = { ms0 = 1, sum_ms = 1.44 }
+expect = { ms = 2.44 }
+
+[[vector."TV-02-11".case]]
+name = "Lex pellet distribution"
+kind = "scenario"
+setup = "Lex, MS 2.8"
+expect = { "attack[normal_attack].pellets.p[2]" = 0.2, "attack[normal_attack].pellets.p[3]" = 0.8, "attack[normal_attack].pellets.e_sq" = 8.0 }
+
+[[vector."TV-02-11".case]]
+name = "Hek pellet distribution"
+kind = "scenario"
+setup = "Hek + Hell's Chamber, MS 15.4"
+expect = { "attack[normal_attack].pellets.p[15]" = 0.6, "attack[normal_attack].pellets.p[16]" = 0.4 }
+
+[[vector."TV-02-11".case]]
+name = "speargun throw"
+kind = "scenario"
+setup = "MS0 1, ΣMS 0.9, ms_applies false"
+expect = { "attack[normal_attack].ms" = 1 }
+
+[[vector."TV-02-11".case]]
+name = "launcher child (Tonkor + Split Chamber)"
+kind = "scenario"
+setup = "MS0 1, ΣMS 0.9; child Grenade Explosion"
+expect = { "attack[normal_attack].children_per_shot" = 1.9 }
+
+[[vector."TV-02-11".case]]
+name = "hitscan explosion child"
+kind = "scenario"
+setup = "parent MS 1.9; child K_c 1"
+expect = { "attack[normal_attack].children_per_shot" = 1 }
+
+[[vector."TV-02-11".case]]
+name = "multishot-generated pellets"
+kind = "scenario"
+setup = "MS 1.9"
+expect = { "attack[normal_attack].pellets.extra" = 0.9 }
+
+[[vector."TV-02-11".case]]
+name = "Amprex beam"
+kind = "scenario"
+setup = "MS 2.5, SC 0.4"
+expect = { "attack[normal_attack].beam.e_b" = 2.5, "attack[normal_attack].beam.e_b_sq" = 6.5, "attack[normal_attack].beam.procs_per_tick" = 1.0, "attack[normal_attack].beam.b_procs" = 2.6 }
+
+[[vector."TV-02-11".case]]
+name = "Amprex beam [b2]"
+kind = "scenario"
+setup = "MS 2.5, SC 0.4"
+expect = { "attack[normal_attack].beam.sc_tick" = 0.8 }
+
+[[vector."TV-02-11".case]]
+name = "Amprex beam [b3]"
+kind = "scenario"
+setup = "MS 2.5, SC 0.4"
+expect = { "attack[normal_attack].beam.sc_tick" = 1.2 }
+
+[vector."TV-02-12"]
+source = "02 §9"
+title = "Secondary Encumber (E-2.17)"
+kind = "scenario"
+setup = "Secondary Encumber c_enc 0.24 on the instances of the cases (no forced procs unless stated)"
+pending = "T13"
+tolerance = { abs = 5.0e-10 }
+
+[[vector."TV-02-12".case]]
+name = "MS 1.9, SC 0.5"
+expect = { "attack[normal_attack].enc.a" = 0.12, "attack[normal_attack].enc.p" = 0.21504, "attack[normal_attack].enc.per_type" = 0.0165415385 }
+
+[[vector."TV-02-12".case]]
+name = "integer-pellet check (wiki formula, 2 pellets) [pellets2]"
+expect = { "attack[normal_attack].enc.p" = 0.2256 }
+
+[[vector."TV-02-12".case]]
+name = "MS 1, SC 2.0"
+expect = { "attack[normal_attack].enc.p" = 0.24 }
+
+[[vector."TV-02-12".case]]
+name = "MS 7, SC 0.107"
+expect = { "attack[normal_attack].enc.p" = 0.166489026 }
+
+[[vector."TV-02-12".case]]
+name = "ragdolled target"
+expect = { "attack[normal_attack].enc.pi_any" = 0.3, "attack[normal_attack].enc.p" = 0.072 }
+
+[[vector."TV-02-12".case]]
+name = "ragdolled target [not_ragdolled]"
+expect = { "attack[normal_attack].enc.p" = 0.12 }
+
+[[vector."TV-02-12".case]]
+name = "every type immune"
+expect = { "attack[normal_attack].enc.pi_any" = 0, "attack[normal_attack].enc.p" = 0 }
+
+[[vector."TV-02-12".case]]
+name = "forced proc only"
+expect = { "attack[normal_attack].enc.pi_any" = 1, "attack[normal_attack].enc.p" = 0.24 }
+
+[[vector."TV-02-12".case]]
+name = "launcher, zero-delay explosion"
+expect = { "attack[normal_attack].enc.p" = 0.18336, "attack[normal_attack].enc.e_pellet" = 0.12, "attack[normal_attack].enc.e_explosion" = 0.06336 }
+
+[[vector."TV-02-12".case]]
+name = "launcher, delayed explosion"
+expect = { "attack[normal_attack].enc.per_shot" = 0.192 }
+
+[[vector."TV-02-12".case]]
+name = "MS 1.9 launcher, zero-delay explosions"
+expect = { "attack[normal_attack].enc.p" = 0.31812519936 }
+
+[vector."TV-02-13"]
+source = "02 §9"
+title = "Target-state averaging of crit (E-2.9, CD-13)"
+kind = "stage"
+stage = "crit_tiers"
+pending = "T13"
+tolerance = { rel = 1.0e-09 }
+
+[[vector."TV-02-13".case]]
+name = "evaluated at E[n] (the wrong form)"
+input = { cc = 0.9988756003857825, p_vig = 0.3 }
+expect = { mean = 1.2985382805015173 }
+
+[[vector."TV-02-13".case]]
+name = "evaluated at E[n] (the wrong form), tier factors (E-2.8)"
+stage = "crit_factor"
+input = { cc = 0.9988756003857825, p_vig = 0.3, cdm = 2.000488519668579 }
+expect = { ec = 2.2991726419919454 }
+
+[[vector."TV-02-13".case]]
+name = "target-state average over n = min(N, 5), N ~ Poisson(2)"
+kind = "scenario"
+setup = "CC 0.9 + 0.05·n, n = min(N, 5), N ~ Poisson(2); p_vig 0.3; CDM0 2.0 quantized, no mods, h 1"
+expect = { "attack[normal_attack].view[health].e_k" = 1.290755483391586, "attack[normal_attack].view[health].e_c" = 2.291386042832549, "attack[normal_attack].view[health].e_n_pun" = 1.97751200771565 }
+
+[[vector."TV-02-13".case]]
+name = "E[n] = E[min(N, 5)]"
+stage = "capped_poisson"
+pending = "T15a"
+input = { mu = 2, cap = 5 }
+expect = { mean = 1.97751200771565 }
+
+[vector."TV-02-14"]
+source = "02 §9"
+title = "Cold placement and Melee Doughty (E-2.5, E-2.5a)"
+kind = "stage"
+pending = "T13"
+
+[[vector."TV-02-14".case]]
+name = "Kunai, 9 Cold stacks"
+stage = "crit_multiplier"
+tolerance = { rel = 1.0e-09, exact = ["code", "q", "x"] }
+input = { cdm0 = 1.6, cd_rel = 1.1, cd_abs = 0.5 }
+expect = { code = 205, q = 1.6019536256790161, cdm = 3.864102613925934 }
+
+[[vector."TV-02-14".case]]
+name = "Kunai tier 2"
+stage = "crit_factor"
+input = { cc = 2.0, cdm = 3.864102613925934 }
+expect = { c = { 2 = 6.728205227851868 } }
+
+[[vector."TV-02-14".case]]
+name = "Paris with cold_cd 0.5"
+stage = "crit_multiplier"
+tolerance = { rel = 1.0e-09, exact = ["code", "q", "x"] }
+input = { cdm0 = 2.0, cd_abs = 0.5 }
+expect = { cdm = 2.500488519668579 }
+
+[[vector."TV-02-14".case]]
+name = "Paris tier 2"
+stage = "crit_factor"
+input = { cc = 2.0, cdm = 2.500488519668579 }
+expect = { c = { 2 = 4.000977039337158 } }
+
+[[vector."TV-02-14".case]]
+name = "Paris radial (Cold excluded)"
+stage = "crit_multiplier"
+tolerance = { rel = 1.0e-09, exact = ["code", "q", "x"] }
+input = { cdm0 = 2.0 }
+expect = { cdm = 2.000488519668579 }
+
+[[vector."TV-02-14".case]]
+name = "Melee Doughty"
+stage = "doughty"
+input = { r_pun_share = 0.8369565217391305, sc_w = 1.16, b_r = 1 }
+expect = { doughty = 9.7 }
+
+[[vector."TV-02-14".case]]
+name = "Doughty cap"
+stage = "doughty"
+input = { r_pun_share = 1.0, sc_w = 6.0, b_r = 1 }
+expect = { doughty = 50 }
+
+[[vector."TV-02-14".case]]
+name = "SC_w of the Doughty case"
+stage = "status_chance"
+input = { sc0 = 0.2, sc_rel = 4.8 }
+expect = { sc = 1.16 }
+
+[vector."TV-02-15"]
+source = "02 §9"
+title = "Conditional base crit multiplier (E-2.5, D-201)"
+kind = "stage"
+stage = "crit_multiplier"
+pending = "T13"
+tolerance = { rel = 1.0e-09, exact = ["code", "q", "x"] }
+
+[[vector."TV-02-15".case]]
+name = "instance CC 0.45 (Prelude on)"
+input = { cdm0 = 2.0, cdm0c = 3.4 }
+expect = { x = 5.400000095367432, code = 691, q = 5.399755954742432 }
+
+[[vector."TV-02-15".case]]
+name = "instance CC 0.55 or exactly 0.50 (Prelude off)"
+input = { cdm0 = 2.0 }
+expect = { code = 256, q = 2.000488519668579 }
+
+[[vector."TV-02-15".case]]
+name = "Furis Incarnon, CC 0.39"
+input = { cdm0 = 2.0, cdm0c = 3.0 }
+expect = { x = 5.0, code = 640, q = 5.001221179962158 }
+
+[[vector."TV-02-15".case]]
+name = "the condition CC_i > θ_P per instance [cc0.45]"
+kind = "scenario"
+setup = "CDM0 2.0, Prelude of Might X 3.4, threshold 0.5"
+expect = { "attack[normal_attack].view[health].crit_q" = 5.399755954742432 }
+
+[[vector."TV-02-15".case]]
+name = "the condition CC_i > θ_P per instance [cc0.50]"
+kind = "scenario"
+setup = "CDM0 2.0, Prelude of Might X 3.4, threshold 0.5"
+expect = { "attack[normal_attack].view[health].crit_q" = 2.000488519668579 }
+
+[[vector."TV-02-15".case]]
+name = "the condition CC_i > θ_P per instance [cc0.55]"
+kind = "scenario"
+setup = "CDM0 2.0, Prelude of Might X 3.4, threshold 0.5"
+expect = { "attack[normal_attack].view[health].crit_q" = 2.000488519668579 }
+
+[vector."TV-02-16"]
+source = "02 §9"
+title = "Worked example of section 5"
+kind = "scenario"
+setup = "02 §5 worked example (Braton Prime, 00 §3.8 build, Acuity variant)"
+pending = "T13"
+tolerance = { abs = 5.0e-10 }
+
+[[vector."TV-02-16".case]]
+name = "[body]"
+scenario = "scenarios/braton_prime_acuity_lancer_l100_sp_body.json"
+expect = { "attack[normal_attack].view[health].e_c" = 2.020322423 }
+
+[[vector."TV-02-16".case]]
+name = "[head]"
+scenario = "scenarios/braton_prime_acuity_lancer_l100_sp_head.json"
+expect = { "attack[normal_attack].view[health].e_c" = 6.61754763, "attack[normal_attack].view[health].part_ec" = 54.59476795 }
+
+[[vector."TV-02-16".case]]
+name = "[body_no_acuity]"
+scenario = "scenarios/braton_prime_no_acuity_lancer_l100_sp_body.json"
+expect = { "attack[normal_attack].view[health].per_shot_e_c" = 3.838612604 }
+
+[vector."TV-02-17"]
+source = "02 §9"
+title = "Stealth c_0 in the EV forms (E-2.8)"
+kind = "scenario"
+setup = "melee stealth hit, SDB 7 (rank 30), CC 0.3, CDM 4.401074743270875, h 1"
+pending = "T13"
+
+[[vector."TV-02-17".case]]
+expect = { "attack[normal_attack].view[health].e_c" = 9.020322422981263, "attack[normal_attack].view[health].c1" = 3.420322422981263 }
+
+[vector."TV-02-18"]
+source = "02 §9"
+title = "Prelude of Might through the target-state average (E-2.9)"
+kind = "scenario"
+setup = "Braton Incarnon, θ_P 0.50, X 3.4, CDM0 2.0, no mods, h 1, p_vig 0; CC 0.40 + 0.05·n, n = min(N, 5), N ~ Poisson(2)"
+pending = "T13"
+
+[[vector."TV-02-18".case]]
+expect = { "attack[normal_attack].view[health].e_c" = 2.097172378388273, "attack[normal_attack].view[health].e_k" = 0.49887560038578255 }
+
+[[vector."TV-02-18".case]]
+name = "[mean_state]"
+expect = { "attack[normal_attack].view[health].e_c" = 3.1949308934730523 }
+
+[[vector."TV-02-18".case]]
+name = "CC 0.45: Prelude on"
+kind = "stage"
+stage = "crit_multiplier"
+tolerance = { rel = 1.0e-09, exact = ["code", "q", "x"] }
+input = { cdm0 = 2.0, cdm0c = 3.4 }
+expect = { q = 5.399755954742432 }
+
+[[vector."TV-02-18".case]]
+name = "evaluated at E[n] (CC 0.4989 < 0.5, Prelude on)"
+kind = "stage"
+stage = "crit_factor"
+input = { cc = 0.49887560038578255, cdm = 5.399755954742432 }
+expect = { ec = 3.1949308934730523 }
+
+[vector."TV-02-19"]
+source = "02 §9"
+title = "Tier-dependent multiplier (E-2.19)"
+kind = "scenario"
+setup = "Devouring Attrition g(0) = 11, g(k ≥ 1) = 1; CC 0.3, CDM 4.401074743270875, h 1"
+pending = "T13"
+
+[[vector."TV-02-19".case]]
+expect = { "attack[normal_attack].view[health].c1" = 1.3203224229812627, "attack[normal_attack].view[health].ecg" = 9.020322422981263 }
+
+[[vector."TV-02-19".case]]
+name = "E[c]"
+kind = "stage"
+stage = "crit_factor"
+input = { cc = 0.3, cdm = 4.401074743270875 }
+expect = { ec = 2.020322422981263 }
+
+[vector."TV-02-20"]
+source = "02 §9"
+title = "Archon Continuity, Archon Vitality, Primary Debilitate (E-2.17a, E-2.17b)"
+kind = "scenario"
+setup = "rows of the TV-02-20 table"
+pending = "T13"
+
+[[vector."TV-02-20".case]]
+name = "Continuity, exalted weapon"
+expect = { "attack[normal_attack].proc.any[TOX]" = 0.15, "attack[normal_attack].proc.extra[COR]" = 0.15, "attack[normal_attack].proc.any[COR]" = 0.1, "attack[normal_attack].proc.any_after[COR]" = 0.25 }
+
+[[vector."TV-02-20".case]]
+name = "the same at SC 1.5"
+expect = { "attack[normal_attack].proc.any[TOX]" = 0.405, "attack[normal_attack].proc.any_after[COR]" = 0.625 }
+
+[[vector."TV-02-20".case]]
+name = "Continuity on a non-exalted weapon"
+expect = { "attack[normal_attack].proc.extra[COR]" = 0 }
+
+[[vector."TV-02-20".case]]
+name = "Vitality, exalted weapon, 3 HEA procs"
+expect = { "attack[normal_attack].proc.extra[HEA]" = 1 }
+
+[[vector."TV-02-20".case]]
+name = "Debilitate, 10 COR stacks"
+tolerance = { abs = 5.0e-07 }
+expect = { "attack[normal_attack].proc.any[COR]" = 0.167556, "attack[normal_attack].proc.extra[ELE]" = 0.083778, "attack[normal_attack].proc.extra[TOX]" = 0.083778 }
+
+[[vector."TV-02-20".case]]
+name = "Debilitate, 9 COR stacks"
+expect = { "attack[normal_attack].proc.extra[ELE]" = 0 }
+
+[vector."TV-02-21"]
+source = "02 §9"
+title = "Any-proc probability with Encumber (E-2.18)"
+kind = "scenario"
+setup = "per-pellet inputs of TV-02-10 with w_MAG 0.2, target marked (p_ST 0.75), p_W 0.35, Secondary Encumber c_enc 0.24, MS 1"
+pending = "T13"
+tolerance = { abs = 5.0e-11 }
+
+[[vector."TV-02-21".case]]
+expect = { "attack[normal_attack].enc.eps[SLA]" = 0.0184615385, "attack[normal_attack].enc.e" = 0.072, "attack[normal_attack].proc.q0[SLA]" = 0.928, "attack[normal_attack].proc.qnd" = 0.7, "attack[normal_attack].proc.any[SLA]" = 0.8036944615, "attack[normal_attack].proc.any[MAG]" = 0.1056553846, "attack[normal_attack].proc.e_n[SLA]" = 0.8128384615 }
+
+[[vector."TV-02-21".case]]
+name = "correlation check, c_enc 1.0"
+expect = { "attack[normal_attack].proc.any[SLA]" = 0.0895384615 }
+
+[[vector."TV-02-21".case]]
+name = "correlation check, ragdolled [ragdolled]"
+expect = { "attack[normal_attack].proc.qnd" = 0.778, "attack[normal_attack].proc.any[SLA]" = 0.0835384615 }
+
+[vector."TV-02-22"]
+source = "02 §9"
+title = "Monte Carlo cross-check of the EV forms of section 4.7"
+kind = "scenario"
+setup = "single instances (MS 1, non-beam) with the inputs of TV-02-21 (first bullet), the beam case of TV-02-10 and the correlation case of TV-02-21"
+pending = "T16"
+tolerance = { abs = 0.002 }
+note = "MC evaluator vs the EV values within 4 standard errors (N ≥ 10⁶ instances: abs 2e-3 covers 4 SE of every quantity here); needs T16's simulator, so pending T16 although engine.md §14 lists 02 under T13"
+
+[[vector."TV-02-22".case]]
+name = "first bullet of TV-02-21"
+expect = { "attack[normal_attack].mc.x_sla" = 0.1857, "attack[normal_attack].mc.cx_sla" = 0.5151, "attack[normal_attack].mc.x_st" = 0.5916, "attack[normal_attack].mc.cx_st" = 1.0788, "attack[normal_attack].mc.x_w" = 0.042, "attack[normal_attack].mc.any[SLA]" = 0.8036944615, "attack[normal_attack].mc.any[MAG]" = 0.1056553846, "attack[normal_attack].mc.e_n[SLA]" = 0.8128384615, "attack[normal_attack].mc.enc.p" = 0.072 }
+
+[[vector."TV-02-22".case]]
+name = "ragdolled target"
+expect = { "attack[normal_attack].mc.any[SLA]" = 0.8033884615, "attack[normal_attack].mc.enc.p" = 0.0432 }
+
+[[vector."TV-02-22".case]]
+name = "beam case of TV-02-10"
+tolerance = { abs = 0.005 }
+expect = { "attack[normal_attack].mc.x_sla" = 0.23925, "attack[normal_attack].mc.bcx_sla" = 1.54815 }
+
+[[vector."TV-02-22".case]]
+name = "correlation case"
+expect = { "attack[normal_attack].mc.any[SLA]" = 0.0895384615 }
+
+[[vector."TV-02-22".case]]
+name = "correlation case, ragdolled"
+expect = { "attack[normal_attack].mc.any[SLA]" = 0.0835384615 }
+
+[vector."TV-02-23"]
+source = "02 §9"
+title = "Compatibility emulation of D-014, D-015, D-206"
+kind = "scenario"
+setup = "headshot crit, unquantized CM' 2.0, no weak-point bonus (Part_A 3 under D-211), h 2, k 1, Arcane Crepuscular abs 3.0"
+pending = "T13"
+profile = "compat"
+
+[[vector."TV-02-23".case]]
+name = "Part_B 1, x 0, no Cold"
+expect = { "attack[normal_attack].view[health].compat_crit_factor" = 30.0 }
+
+[[vector."TV-02-23".case]]
+name = "Part_B 1, game profile"
+profile = "game"
+expect = { "attack[normal_attack].view[health].part_crit" = 30.002931118011475 }
+
+[[vector."TV-02-23".case]]
+name = "Deadhead Part_B 1.3, 5 Cold stacks"
+expect = { "attack[normal_attack].view[health].compat_crit_factor" = 39.325 }
+
+[[vector."TV-02-23".case]]
+name = "with custom p.i x 0.5"
+expect = { "attack[normal_attack].view[health].compat_crit_factor" = 58.825 }
+
+[[vector."TV-02-23".case]]
+name = "non-crit (k = 0)"
+expect = { "attack[normal_attack].view[health].compat_crit_factor" = 3.9 }
+
+[[vector."TV-02-23".case]]
+name = "body crit, k 2"
+expect = { "attack[normal_attack].view[health].compat_crit_factor" = 9.0 }
+
+[[vector."TV-02-23".case]]
+name = "body crit, k 2, game profile"
+profile = "game"
+expect = { "attack[normal_attack].view[health].part_crit" = 9.000977039337158 }
+
+[[vector."TV-02-23".case]]
+name = "game profile CDM Q + 3"
+kind = "stage"
+stage = "crit_multiplier"
+tolerance = { rel = 1.0e-09, exact = ["code", "q", "x"] }
+input = { cdm0 = 2.0, cd_abs = 3.0 }
+expect = { cdm = 5.000488519668579 }
+
+[vector."TV-02-24"]
+source = "02 §9"
+title = "Crit-disabled part and object target (E-2.6, E-2.13; Decision OQ-233)"
+kind = "scenario"
+pending = "T13"
+
+[[vector."TV-02-24".case]]
+name = "Scaldra TI-92 turret (crit_disabled part)"
+setup = "P 0.667, crit_disabled; CC 1.2, CDM 4.401074743270875; SC 0.3, w_IMP 0.4, w_SLA 0.1, p_HM 0.3, p_IB 0.35"
+expect = { "attack[normal_attack].view[health].e_k" = 0, "attack[normal_attack].view[health].e_c" = 1, "attack[normal_attack].view[health].c1" = 0, "attack[normal_attack].view[health].part_ec" = 0.667, "attack[normal_attack].proc.x_sla" = 0.042 }
+
+[[vector."TV-02-24".case]]
+name = "on a part that can crit, P_c = 1"
+setup = "the same inputs on a part that can crit"
+tolerance = { abs = 5.0e-05 }
+expect = { "attack[normal_attack].proc.x_sla" = 0.3294 }
+
+[[vector."TV-02-24".case]]
+name = "object target (is_object)"
+setup = "same inputs plus one forced IMP and Secondary Encumber on an object target"
+expect = { "attack[normal_attack].view[health].e_c" = 1, "attack[normal_attack].proc.e_n[IMP]" = 0, "attack[normal_attack].proc.any[IMP]" = 0, "attack[normal_attack].proc.pi_any" = 0, "attack[normal_attack].enc.p" = 0, "attack[normal_attack].proc.x_sla" = 0 }
+
+[vector."TV-02-25"]
+source = "02 §9"
+title = "Ragdoll state in EV (E-2.13a)"
+kind = "scenario"
+setup = "MS 2.0, SC 0.5 per pellet, w_IMP 0.4, no forced procs, c_enc 0.24, ρ_RAG = 0.5 at the event"
+pending = "T13"
+
+[[vector."TV-02-25".case]]
+name = "[rag0]"
+expect = { "attack[normal_attack].enc.a" = 0.12, "attack[normal_attack].enc.p" = 0.2256, "attack[normal_attack].proc.any[IMP]" = 0.2, "attack[normal_attack].proc.shot_any[IMP]" = 0.36 }
+
+[[vector."TV-02-25".case]]
+name = "[rag1]"
+expect = { "attack[normal_attack].enc.a" = 0.072, "attack[normal_attack].enc.p" = 0.138816, "attack[normal_attack].proc.any[IMP]" = 0 }
+
+[[vector."TV-02-25".case]]
+expect = { "attack[normal_attack].enc.p" = 0.182208, "attack[normal_attack].proc.shot_any[IMP]" = 0.18, "attack[normal_attack].proc.e_n[IMP]" = 0.1 }
+
+[[vector."TV-02-25".case]]
+name = "Monte Carlo, one RAG draw per shot"
+pending = "T16"
+tolerance = { abs = 0.001 }
+expect = { "attack[normal_attack].mc.enc.p" = 0.182208, "attack[normal_attack].mc.shot_any[IMP]" = 0.18 }
+
+[vector."TV-02-26"]
+source = "02 §9"
+title = "Random-type and chance forced procs (E-2.20)"
+kind = "scenario"
+setup = "one instance (MS 1, non-beam, not ragdolled, nothing immune), SC 0.5, p_HM 0, no Seeking Talons"
+pending = "T13"
+tolerance = { abs = 5.0e-11 }
+
+[[vector."TV-02-26".case]]
+name = "Amanata Pressure, no Internal Bleeding"
+expect = { "attack[normal_attack].proc.e_n[SLA]" = 0.2269230769, "attack[normal_attack].proc.any[SLA]" = 0.2153846154 }
+
+[[vector."TV-02-26".case]]
+name = "with Internal Bleeding"
+expect = { "attack[normal_attack].proc.x_ib" = 0.0525, "attack[normal_attack].proc.any[SLA]" = 0.2678846154, "attack[normal_attack].proc.e_n[SLA]" = 0.2794230769 }
+
+[[vector."TV-02-26".case]]
+name = "Prototype Shock Coils, no Encumber"
+expect = { "attack[normal_attack].proc.e_n[ELE]" = 0.35, "attack[normal_attack].proc.any[ELE]" = 0.32 }
+
+[[vector."TV-02-26".case]]
+name = "with Secondary Encumber"
+expect = { "attack[normal_attack].enc.pi_any" = 0.6, "attack[normal_attack].enc.p" = 0.144, "attack[normal_attack].proc.any[ELE]" = 0.3251692308, "attack[normal_attack].proc.e_n[ELE]" = 0.3610769231 }
+
+[[vector."TV-02-26".case]]
+name = "Monte Carlo cross-check"
+pending = "T16"
+tolerance = { abs = 0.002 }
+expect = { "attack[normal_attack].mc.x_ib" = 0.0525, "attack[normal_attack].mc.any[SLA]" = 0.2678846154, "attack[normal_attack].mc.e_n[SLA]" = 0.2794230769, "attack[normal_attack].mc.any[ELE]" = 0.3251692308, "attack[normal_attack].mc.e_n[ELE]" = 0.3610769231, "attack[normal_attack].mc.enc.p" = 0.144 }

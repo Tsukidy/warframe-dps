@@ -1,0 +1,911 @@
+# Twin of docs/mechanics/06-ranged-firing-model.md §16 (engine.md §14). Tolerances (06 §16): times 1e-6 s, ratios
+# 1e-9 relative; values printed with six decimals are within 1e-6 (`abs`). Stage `schedule` (engine.md §14 row 06) is
+# registered by T08a, which writes `ranged_schedule` and `firing_stats` (no frozen function takes these inputs): the
+# inputs are the 06 symbols (fr0, sum_fr, mag, c, r0, rs, ct0, bd0, bc, trigger, t_win …) and the expectations name the
+# schedule (`shots[i]` fire times, `reloads[i].start/end`, `count` = shots with ŝ ≤ t̂_win, `efr`, `t_mag`, `rho`).
+# T08a may refine the field names through its CONTRACTS.md entry. A key `name[i]` reads element i of an output list.
+
+[vector."TV-06-01"]
+source = "06 §16"
+title = "Auto (Braton Prime, Speed Trigger)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-01".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 9.58, sum_fr = 0.6, mag = 75, c = 1, r0 = 2.15, rs = 0, t_win = 20 }
+expect = { fr = 15.328, "shots[74]" = 4.827766, "shots[75]" = 7.043006, "reloads[0].start" = 4.893006, "reloads[0].end" = 7.043006, "reloads[1].start" = 11.936013, "reloads[1].end" = 14.086013, "reloads[2].start" = 18.979019, "reloads[2].end" = 21.129019, last_shot = 18.913779, count = 225, efr = 15.328, t_mag = 4.893006, rho = 0.694733 }
+
+[vector."TV-06-02"]
+source = "06 §16"
+title = "Burst (Burston, Speed Trigger; partial burst)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-02".case]]
+name = "(a) Mag 45"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "burst", fr0 = 5, bd0 = 0.061, bc = 3, sum_fr = 0.6, r0 = 2.0, mag = 45, t_win = 20 }
+expect = { fr = 8, bd = 0.038125, efr = 14.906832, "shots[0]" = 0, "shots[1]" = 0.038125, "shots[2]" = 0.07625, "shots[3]" = 0.20125, "shots[4]" = 0.239375, "shots[5]" = 0.2775, "shots[6]" = 0.4025, "reloads[0].start" = 3.01875, "reloads[0].end" = 5.01875, "reloads[1].start" = 8.0375, "reloads[1].end" = 10.0375, "reloads[2].start" = 13.05625, "reloads[2].end" = 15.05625, "reloads[3].start" = 18.075, "reloads[3].end" = 20.075, count = 180, t_mag = 3.01875, rho = 0.601494 }
+
+[[vector."TV-06-02".case]]
+name = "(a) unmodded EFR"
+input = { trigger = "burst", fr0 = 5, bd0 = 0.061, bc = 3, r0 = 2.0, mag = 45, t_win = 20 }
+expect = { efr = 9.31677 }
+
+[[vector."TV-06-02".case]]
+name = "(b) Magazine Warp"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "burst", fr0 = 5, bd0 = 0.061, bc = 3, sum_fr = 0.6, r0 = 2.0, mag = 45, sum_mag = 0.3, t_win = 20 }
+expect = { mag = 59, "shots[54]" = 3.6225, "shots[55]" = 3.660625, "shots[56]" = 3.69875, "shots[57]" = 3.82375, "shots[58]" = 3.861875, "reloads[0].start" = 3.986875, "reloads[0].end" = 5.986875, "reloads[1].start" = 9.97375, "reloads[1].end" = 11.97375, "reloads[2].start" = 15.960625, "reloads[2].end" = 17.960625, count = 208, t_mag = 3.986875, rho = 0.661099 }
+
+[vector."TV-06-03"]
+source = "06 §16"
+title = "Charge (Opticor)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-03".case]]
+name = "(a) unmodded"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", fr0 = 1, ct0 = 2, mag = 5, r0 = 2, t_win = 20 }
+expect = { "shots[0]" = 2, "shots[1]" = 5, "shots[2]" = 8, "shots[3]" = 11, "shots[4]" = 14, "shots[5]" = 19, "reloads[0].start" = 15, "reloads[0].end" = 17, count = 6 }
+
+[[vector."TV-06-03".case]]
+name = "(b) ΣFR 0.60"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", fr0 = 1, ct0 = 2, mag = 5, r0 = 2, sum_fr = 0.6, t_win = 20 }
+expect = { ct = 1.25, fr = 1.6, efr = 0.533333, "shots[0]" = 1.25, "shots[1]" = 3.125, "shots[2]" = 5.0, "shots[3]" = 6.875, "shots[4]" = 8.75, "shots[5]" = 12.625, "shots[6]" = 14.5, "shots[7]" = 16.375, "shots[8]" = 18.25, "reloads[0].start" = 9.375, "reloads[0].end" = 11.375, count = 9, rho = 0.824176 }
+
+[[vector."TV-06-03".case]]
+name = "compat (D-076), unmodded"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+profile = "compat"
+input = { trigger = "charge", fr0 = 1, ct0 = 2, mag = 5, r0 = 2, t_win = 20 }
+expect = { "shots[0]" = 2, "shots[1]" = 6, "shots[2]" = 10, "shots[3]" = 14, "shots[4]" = 18, count = 5 }
+
+[[vector."TV-06-03".case]]
+name = "compat (D-076), modded"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+profile = "compat"
+input = { trigger = "charge", fr0 = 1, ct0 = 2, mag = 5, r0 = 2, sum_fr = 0.6, t_win = 20 }
+expect = { "shots[0]" = 1.25, "shots[1]" = 4.5, "shots[2]" = 7.75, "shots[3]" = 11.0, "shots[4]" = 14.25, "shots[5]" = 19.5, count = 6 }
+
+[vector."TV-06-04"]
+source = "06 §16"
+title = "Bow (Paris, Speed Trigger ×2)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-04".case]]
+name = "Speed Trigger ×2"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", class = "bow", ct0 = 0.5, r0 = 0.65, mag = 1, fr_sources = [{ v = 0.6, w = 2 }], t_win = 20 }
+expect = { ct = 0.227273, cycle = 0.877273, efr = 1.139896, "shots[0]" = 0.227273, "shots[1]" = 1.104545, "shots[2]" = 1.981818, count = 23, rho = 1 }
+
+[[vector."TV-06-04".case]]
+name = "with Arcane Acceleration"
+input = { trigger = "charge", class = "bow", ct0 = 0.5, r0 = 0.65, mag = 1, fr_sources = [{ v = 0.6, w = 2 }, { v = 0.9, w = 1 }], t_win = 20 }
+expect = { ct = 0.16129 }
+
+[[vector."TV-06-04".case]]
+name = "compat (D-075)"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+profile = "compat"
+input = { trigger = "charge", class = "bow", ct0 = 0.5, r0 = 0.65, mag = 1, fr_sources = [{ v = 0.6, w = 2 }], t_win = 20 }
+expect = { "shots[0]" = 0.227273, "shots[1]" = 1.754545, "shots[2]" = 3.281818, "shots[3]" = 4.809091, count = 13 }
+
+[vector."TV-06-05"]
+source = "06 §16"
+title = "Vectis (no reload delay; ammo debt; first-shot flags)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-05".case]]
+name = "(a) AE 0"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 1.5, mag = 1, r0 = 1.0, reload_delay = 0, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 1, "shots[2]" = 2, "shots[3]" = 3, count = 21, rho = 0.666667 }
+
+[[vector."TV-06-05".case]]
+name = "(a) compat (D-602)"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+profile = "compat"
+input = { trigger = "semi", fr0 = 1.5, mag = 1, r0 = 1.0, reload_delay = 0, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 1.666667, "shots[2]" = 3.333333, "shots[3]" = 5.0, count = 13 }
+
+[[vector."TV-06-05".case]]
+name = "(b) AE 0.25"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 1.5, mag = 1, r0 = 1.0, reload_delay = 0, ae = 0.25, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0.666667, "shots[2]" = 1.666667, "shots[3]" = 2.666667, "shots[4]" = 3.666667, "shots[5]" = 4.333333, "ammo_after[0]" = 0.25, "ammo_after[1]" = -0.5, "ammo_after[2]" = -0.25, "ammo_after[3]" = 0.0, "ammo_after[4]" = 0.25, "ammo_after[5]" = -0.5, "first[0]" = false, "first[1]" = true, "first[2]" = true, "first[3]" = true, "first[4]" = false, "first[5]" = true, "last[0]" = false, "last[1]" = true, "last[2]" = true, "last[3]" = true, "last[4]" = false, "last[5]" = true, "reload_starts[0]" = 0.666667, "reload_starts[1]" = 1.666667, "reload_starts[2]" = 2.666667, "reload_starts[3]" = 4.333333, "reload_starts[4]" = 5.333333, "reload_starts[5]" = 6.333333, count = 23 }
+
+[vector."TV-06-06"]
+source = "06 §16"
+title = "Spool (Gorgon)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-06".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 12.5, spool_start = 0.2, spool_step = 0.10667, mag = 90, r0 = 4.2, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0.4, "shots[2]" = 0.660867, "shots[3]" = 0.854412, "shots[4]" = 1.008255, "shots[5]" = 1.135912, "shots[6]" = 1.245, "shots[7]" = 1.340236, "shots[8]" = 1.424741, "shots[9]" = 1.504741, "reloads[0].start" = 7.984741, "reloads[0].end" = 12.184741, count = 178, efr = 12.5, rho = 0.590903 }
+
+[vector."TV-06-07"]
+source = "06 §16"
+title = "Beam ramp (Amprex)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-07".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "held", fr0 = 12, mag = 100, c = 0.5, r0 = 2.6, ramp_start = 0.2, t_win = 20 }
+expect = { "ramp[0]" = 0.2, "ramp[1]" = 0.311111, "ramp[2]" = 0.422222, "ramp[3]" = 0.533333, "ramp[4]" = 0.644444, "ramp[5]" = 0.755556, "ramp[6]" = 0.866667, "ramp[7]" = 0.977778, "ramp[8]" = 1, "ramp[9]" = 1, "reloads[0].start" = 16.666667, "reloads[0].end" = 19.266667, "ramp[200]" = 0.28, "ramp[201]" = 0.391111, "ramp[202]" = 0.502222, "ramp[203]" = 0.613333, "ramp[204]" = 0.724444, "ramp[205]" = 0.835556, "ramp[206]" = 0.946667, "ramp[207]" = 1, "ramp[208]" = 1, ramp_mean_mag1 = 0.983556, eta_rmp = 0.986467, count = 209, ramp_sum = 203.004444, rho = 0.865052 }
+
+[vector."TV-06-08"]
+source = "06 §16"
+title = "Sniper combo (Rubico)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-08".case]]
+name = "(a) MS 1"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count", "sniper_counter"] }
+input = { trigger = "semi", fr0 = 2.67, mag = 5, r0 = 2.4, sniper_min = 1, sniper_decay = 2.0, t_win = 20, ms = 1 }
+expect = { "shots[0]" = 0, "shots[1]" = 0.374532, "shots[2]" = 0.749064, "shots[3]" = 1.123596, "shots[4]" = 1.498127, "shots[5]" = 4.272659, "shots[6]" = 4.647191, "shots[7]" = 5.021723, "shots[8]" = 5.396255, "shots[9]" = 5.770787, "shots[10]" = 8.545318, "shots[11]" = 8.91985, count = 25, "sniper_counter[0]" = 1, "sniper_counter[1]" = 2, "sniper_counter[2]" = 3, "sniper_counter[3]" = 4, "sniper_counter[4]" = 5, "sniper_counter[5]" = 5, "sniper_counter[6]" = 6, "sniper_counter[7]" = 7, "sniper_counter[8]" = 8, "sniper_counter[9]" = 9, "sniper_counter[10]" = 9, "sniper_counter[11]" = 10, "m_snp[0]" = 1.5, "m_snp[1]" = 1.5, "m_snp[2]" = 2.0, "m_snp[3]" = 2.0, "m_snp[4]" = 2.0, "m_snp[5]" = 2.0, "m_snp[6]" = 2.0, "m_snp[7]" = 2.0, "m_snp[8]" = 2.0, "m_snp[9]" = 2.5, "m_snp[10]" = 2.5, "m_snp[11]" = 2.5 }
+
+[[vector."TV-06-08".case]]
+name = "(b) MS 1.9 (EV, exact pmf)"
+input = { trigger = "semi", fr0 = 2.67, mag = 5, r0 = 2.4, sniper_min = 1, sniper_decay = 2.0, t_win = 20, ms = 1.9 }
+expect = { "sniper_counter_mean[0]" = 1.9, "sniper_counter_mean[1]" = 3.8, "sniper_counter_mean[2]" = 5.7, "sniper_counter_mean[3]" = 7.6, "sniper_counter_mean[4]" = 9.5, "sniper_counter_mean[5]" = 10.4, "sniper_counter_mean[6]" = 12.3, "m_snp_mean[0]" = 1.5, "m_snp_mean[1]" = 1.995, "m_snp_mean[2]" = 2.0, "m_snp_mean[3]" = 2.0, "m_snp_mean[4]" = 2.45927, "m_snp_mean[5]" = 2.492075, "m_snp_mean[6]" = 2.499912, "m_snp_mean[7]" = 2.5, "m_snp_mean[8]" = 2.5, "m_snp_mean[9]" = 2.5, "m_snp_mean[10]" = 2.5, "m_snp_mean[11]" = 2.5, "m_snp_pellet_weighted[0]" = 1.5, "m_snp_pellet_weighted[1]" = 1.997368, "m_snp_pellet_weighted[2]" = 2.0, "m_snp_pellet_weighted[3]" = 2.0, "m_snp_pellet_weighted[4]" = 2.466176, "m_snp_pellet_weighted[5]" = 2.493802, eta_snp = 2.605233 }
+
+[[vector."TV-06-08".case]]
+name = "(c) Lanka (C_min 2), MS 1.9"
+input = { trigger = "semi", fr0 = 2.67, mag = 5, r0 = 2.4, sniper_min = 2, sniper_decay = 2.0, t_win = 20, ms = 1.9 }
+expect = { "m_snp_mean[0]" = 1.45 }
+
+[vector."TV-06-09"]
+source = "06 §16"
+title = "Kohmak (spooling pellets, cost > 1)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-09".case]]
+name = "Kohmak"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["mag_shots", "pellets"] }
+input = { trigger = "auto", fr0 = 5, spool_start = 0.2, spool_step = 0.32, kohm_max_pellets = 5, mag = 40, r0 = 2.0, t_win = 20 }
+expect = { mag_shots = 25, mag_left = 0.666667, "pellets[0]" = 1, "pellets[1]" = 2, "pellets[2]" = 3, "pellets[3]" = 4, "pellets[4]" = 5, "pellets[5]" = 5, "shots[0]" = 0, "shots[1]" = 1.0, "shots[2]" = 1.384615, "shots[3]" = 1.622711, "shots[4]" = 1.822711, "shots[5]" = 2.022711, "reloads[0].start" = 6.022711, "reloads[0].end" = 8.022711 }
+
+[[vector."TV-06-09".case]]
+name = "Kohm"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["mag_shots", "mag_spent"] }
+input = { trigger = "auto", fr0 = 3.67, spool_start = 0.199809, spool_step = 0.200048, kohm_max_pellets = 12, mag = 245, t_win = 20 }
+expect = { mag_shots = 66, mag_spent = 243 }
+
+[vector."TV-06-10"]
+source = "06 §16"
+title = "Battery (Flux Rifle)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-10".case]]
+name = "Mag 50, RS 0.30"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 12, c = 0.5, mag = 50, reload_delay = 1, reload_rate = 40, rs = 0.3, t_win = 20 }
+expect = { recharge_delay = 0.769231, t_rel = 2.019231, "reloads[0].start" = 8.333333, "reloads[0].end" = 10.352564, count = 200, rho = 0.804954 }
+
+[[vector."TV-06-10".case]]
+name = "Mag 80, RS 0"
+input = { trigger = "auto", fr0 = 12, c = 0.5, mag = 80, reload_delay = 1, reload_rate = 40, t_win = 20 }
+expect = { t_rel = 3.0, rho = 0.816327 }
+
+[vector."TV-06-11"]
+source = "06 §16"
+title = "Falloff."
+kind = "scenario"
+setup = "(a) B0 100 (all one type), falloff 10-30 m, r_f 0.8, v 0.6 (V = 60), X 20, d 20: Φ = 0.6, Φ_v = 0.5, Φ_eff = 0.611111. (b) Catchmoon secondary chamber falloff 8-16 m, r_f 0.9375, d 12: Φ = 0.53125. (c) Rubico 400-600 m, r_f 0.5, d 500: Φ = 0.75. (d) Same as (a) with ΣPS 0.5 (ranges 15-45 m), d 20: Φ = 0.866667. (e) Multi-target reference only: Tonkor explosion 650, radius 7 m, r_f 0.7, d_aoe 3.5: 422.5; at the edge 195 (`F:weapon` §10.2)."
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-11".case]]
+name = "(a)"
+expect = { "attack[normal_attack].falloff.phi" = 0.6, "attack[normal_attack].falloff.phi_v" = 0.5, "attack[normal_attack].falloff.phi_eff" = 0.611111 }
+
+[[vector."TV-06-11".case]]
+name = "(b) Catchmoon secondary chamber"
+expect = { "attack[normal_attack].falloff.phi" = 0.53125 }
+
+[[vector."TV-06-11".case]]
+name = "(c) Rubico"
+expect = { "attack[normal_attack].falloff.phi" = 0.75 }
+
+[[vector."TV-06-11".case]]
+name = "(d) ΣPS 0.5"
+expect = { "attack[normal_attack].falloff.phi" = 0.866667 }
+
+[vector."TV-06-12"]
+source = "06 §16"
+title = "Window boundary and slow fire (D-081)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-12".case]]
+name = "t_win 20"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 0.3, mag = 5, r0 = 1, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 3.333333, "shots[2]" = 6.666667, "shots[3]" = 10.0, "shots[4]" = 13.333333, "shots[5]" = 17.666667, "reloads[0].start" = 16.666667, "reloads[0].end" = 17.666667, count = 6 }
+
+[[vector."TV-06-12".case]]
+name = "t_win 1"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 0.3, mag = 5, r0 = 1, t_win = 1 }
+expect = { count = 1 }
+
+[[vector."TV-06-12".case]]
+name = "inspiration (D-081)"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+profile = "compat"
+input = { trigger = "semi", fr0 = 0.3, mag = 5, r0 = 1, t_win = 20 }
+expect = { count = 5 }
+
+[vector."TV-06-13"]
+source = "06 §16"
+title = "Modded stats."
+kind = "scenario"
+setup = "(a) SEMI FR0 8.0, ΣFR 0.6: FR 12.8, FR_trig 10. (b) FR0 1.0, ΣFR −0.99: FR 0.05. (c) CT0 1.0, ΣFR −0.95: CT 10.0. (d) Burston ΣFR −0.20: FR 4.0, BD 0.061. (e) Cannonade on FR0 4.17 with ΣFR 0.6: FR 4.17. (f) Magazine: 45 × 1.3 → 59; 2 × 1.2 → 2 (ceil would give 3, OQ-601); 2 × 0.4 → 1; 1 × 0.4 → 1 (minimum); 35 × 1.3 + 25 flat → 71 (78 if the flat were added before the percent, OQ-602)."
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-13".case]]
+name = "(a) SEMI FR0 8.0, ΣFR 0.6"
+expect = { "attack[normal_attack].firing.fr" = 12.8, "attack[normal_attack].firing.fr_trig" = 10 }
+
+[[vector."TV-06-13".case]]
+name = "(b) ΣFR −0.99"
+expect = { "attack[normal_attack].firing.fr" = 0.05 }
+
+[[vector."TV-06-13".case]]
+name = "(c) CT0 1.0, ΣFR −0.95"
+expect = { "attack[normal_attack].firing.ct" = 10.0 }
+
+[[vector."TV-06-13".case]]
+name = "(d) Burston ΣFR −0.20"
+expect = { "attack[normal_attack].firing.fr" = 4.0, "attack[normal_attack].firing.bd" = 0.061 }
+
+[[vector."TV-06-13".case]]
+name = "(e) Cannonade"
+expect = { "attack[normal_attack].firing.fr" = 4.17 }
+
+[[vector."TV-06-13".case]]
+name = "(f) magazine [45x1.3]"
+expect = { "attack[normal_attack].firing.mag" = 59 }
+
+[[vector."TV-06-13".case]]
+name = "(f) magazine [2x1.2]"
+expect = { "attack[normal_attack].firing.mag" = 2 }
+
+[[vector."TV-06-13".case]]
+name = "(f) magazine [2x0.4]"
+expect = { "attack[normal_attack].firing.mag" = 1 }
+
+[[vector."TV-06-13".case]]
+name = "(f) magazine [1x0.4]"
+expect = { "attack[normal_attack].firing.mag" = 1 }
+
+[[vector."TV-06-13".case]]
+name = "(f) magazine [35x1.3+25]"
+expect = { "attack[normal_attack].firing.mag" = 71 }
+
+[vector."TV-06-14"]
+source = "06 §16"
+title = "Peacemaker."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-14".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 14.8, peacemaker = true, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0.27027, "shots[2]" = 0.489706, "shots[3]" = 0.680071, "shots[4]" = 0.850813, "shots[5]" = 1.007104, "shots[32]" = 3.52365, count = 276, "m_pm[0]" = 1.075, "m_pm[1]" = 1.075, "m_pm[2]" = 1.15, "m_pm[3]" = 1.15, "m_pm[38]" = 2.5 }
+
+[vector."TV-06-15"]
+source = "06 §16"
+title = "Incarnon form."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-15".case]]
+name = "Lex Incarnon Form"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 0.67, form_mag = 20, t_win = 20 }
+expect = { count = 14, "shots[19]" = 28.358209 }
+
+[[vector."TV-06-15".case]]
+name = "Lex Incarnon Form, t_win 60"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 0.67, form_mag = 20, t_win = 60 }
+expect = { count = 20 }
+
+[[vector."TV-06-15".case]]
+name = "Furis Incarnon Form"
+input = { trigger = "held", fr0 = 12, form_mag = 280, c = 1, t_win = 60 }
+expect = { last_shot = 23.25 }
+
+[vector."TV-06-16"]
+source = "06 §16"
+title = "Kitgun assembly."
+kind = "scenario"
+setup = "Secondary Catchmoon + Gibber + Arcroid: base Heat 119, Impact 41; FR0 3.17; CC0 0.24; CDM0 2.0; SC0 0.24; Mag0 9 (tier Med); R0 1.5; trigger Semi-Auto; falloff 8-16 m to 6.25 %. Primary Tombfinger + Splat + Tremor: Impact 69, Radiation 47, FR0 2.13, CT0 1.4, CC0 0.38, CDM0 2.3, SC0 0.16, Mag0 23, R0 1.7, trigger Charge (the pre-expanded record lacks CT0, EC-06-57)."
+pending = "T08a"
+note = "kitgun assembly is T13's `assemble` (06 §9.9 data); the firing values are T08a's"
+
+[[vector."TV-06-16".case]]
+name = "secondary Catchmoon + Gibber + Arcroid"
+tolerance = { rel = 1e-09 }
+expect = { "attack[secondary].base[HEA]" = 119, "attack[secondary].base[IMP]" = 41, "attack[secondary].firing.fr0" = 3.17, "attack[secondary].cc" = 0.24, "attack[secondary].cd" = 2.0, "attack[secondary].sc" = 0.24, "attack[secondary].firing.mag" = 9, "attack[secondary].firing.t_rel" = 1.5 }
+
+[[vector."TV-06-16".case]]
+name = "primary Tombfinger + Splat + Tremor"
+tolerance = { rel = 1e-09 }
+expect = { "attack[primary].base[IMP]" = 69, "attack[primary].base[RAD]" = 47, "attack[primary].firing.fr0" = 2.13, "attack[primary].firing.ct0" = 1.4, "attack[primary].cc" = 0.38, "attack[primary].cd" = 2.3, "attack[primary].sc" = 0.16, "attack[primary].firing.mag" = 23, "attack[primary].firing.t_rel" = 1.7 }
+
+[vector."TV-06-17"]
+source = "06 §16"
+title = "Mag Burst (Pandero alt-fire; Tenet Detron)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-17".case]]
+name = "Pandero Alt-Fire"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "burst", fr0 = 4.17, bd0 = 0.1, bc = 8, burst_reload_delay = 0.24, mag = 8, r0 = 1.0, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0.1, "shots[7]" = 0.7, "shots[8]" = 1.94, "reloads[0].start" = 0.94, "reloads[0].end" = 1.94, "reloads[1].start" = 2.88, "reloads[1].end" = 3.88, count = 87, efr = 8.512376, t_cyc = 1.94, rho = 0.484437 }
+
+[[vector."TV-06-17".case]]
+name = "Tenet Detron Burst Shot"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "burst", fr0 = 2, bd0 = 0.12, bc = 6, mag = 6, r0 = 1.05, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[5]" = 0.6, "reloads[0].start" = 1.1, "reloads[0].end" = 2.15, "reloads[1].start" = 3.25, "reloads[1].end" = 4.3, count = 60 }
+
+[vector."TV-06-18"]
+source = "06 §16"
+title = "Instant burst (Sepulcrum \"Primary-Fire\")."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-18".case]]
+name = "20 s window"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "burst", fr0 = 1.83, bc = 2, bd0 = 0, mag = 90, r0 = 4.0, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0, "shots[2]" = 0.546448, "shots[3]" = 0.546448, "shots[4]" = 1.092896, "ammo_after[0]" = 89, "ammo_after[1]" = 88, "ammo_after[2]" = 87, count = 74 }
+
+[[vector."TV-06-18".case]]
+name = "end of the magazine (t_win 30)"
+input = { trigger = "burst", fr0 = 1.83, bc = 2, bd0 = 0, mag = 90, r0 = 4.0, t_win = 30 }
+expect = { "shots[88]" = 24.043716, "reloads[0].start" = 24.590164, "reloads[0].end" = 28.590164 }
+
+[vector."TV-06-19"]
+source = "06 §16"
+title = "Per-shell reload (Strun)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-19".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 2.5, mag0 = 6, sum_mag = 0.6, reload = "per_shell", t_start = 0.75, t_shell = 0.5, rs = 0.3, t_win = 20 }
+expect = { mag = 10, t_rel = 4.423077, "reloads[0].start" = 4.0, "reloads[0].end" = 8.423077, "reloads[1].start" = 12.423077, "reloads[1].end" = 16.846154, count = 28 }
+
+[vector."TV-06-20"]
+source = "06 §16"
+title = "Battery: empty, non-empty, debt (Basmu \"Auto\")."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-20".case]]
+name = "(a) from empty, RS 0"
+input = { trigger = "auto", fr0 = 12, mag = 21, reload_delay_empty = 2, reload_delay = 0.2, reload_rate = 42, t_win = 20 }
+expect = { t_rel = 2.5 }
+
+[[vector."TV-06-20".case]]
+name = "(a) from empty, RS 0.30"
+input = { trigger = "auto", fr0 = 12, mag = 21, reload_delay_empty = 2, reload_delay = 0.2, reload_rate = 42, t_win = 20, rs = 0.3 }
+expect = { t_rel = 2.038462 }
+
+[[vector."TV-06-20".case]]
+name = "(b) cost 2, RS 0.30"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["mag_shots", "count"] }
+input = { trigger = "auto", fr0 = 12, mag = 21, reload_delay_empty = 2, reload_delay = 0.2, reload_rate = 42, t_win = 20, c = 2, rs = 0.3 }
+expect = { mag_shots = 10, recharge_delay = 0.2, t_rel = 0.67619, "reloads[0].start" = 0.833333, "reloads[0].end" = 1.509524, "reloads[1].start" = 2.342857, "reloads[1].end" = 3.019048, count = 135 }
+
+[[vector."TV-06-20".case]]
+name = "(c) AE 0.35"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["mag_shots", "count"] }
+input = { trigger = "auto", fr0 = 12, mag = 21, reload_delay_empty = 2, reload_delay = 0.2, reload_rate = 42, t_win = 20, ae = 0.35 }
+expect = { mag_shots = 33, mag_left = -0.45, t_rel = 2.510714, "reloads[0].start" = 2.75, "reloads[0].end" = 5.260714, "reloads[1].start" = 8.010714, "reloads[1].end" = 10.521429, "reloads[2].start" = 13.271429, "reloads[2].end" = 15.782143, count = 132 }
+
+[vector."TV-06-21"]
+source = "06 §16"
+title = "Whole-magazine attacks."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-21".case]]
+name = "(a) Tenet Tetra Grenade Impact"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 1.33, mag = 80, c = 80, attack_reload = 1.8, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 2.55188, "shots[2]" = 5.103759, "shots[3]" = 7.655639, "shots[4]" = 10.207519, "shots[5]" = 12.759398, "shots[6]" = 15.311278, "shots[7]" = 17.863158, "reloads[0].start" = 0.75188, "reloads[0].end" = 2.55188, count = 8, t_cyc = 2.55188 }
+
+[[vector."TV-06-21".case]]
+name = "(b) Tenet Plinx Alt-Fire"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", ct0 = 0.8, fr0 = 1, mag = 10, c = 10, reload_delay = 2, reload_rate = 20, t_win = 20 }
+expect = { t_rel = 2.5, "shots[0]" = 0.8, "shots[1]" = 5.1, "shots[2]" = 9.4, "shots[3]" = 13.7, "shots[4]" = 18.0, "reloads[0].start" = 1.8, "reloads[0].end" = 4.3, count = 5, t_cyc = 4.3 }
+
+[vector."TV-06-22"]
+source = "06 §16"
+title = "Lanka \"Charged Shot\"."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-22".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", ct0 = 1.0, fr0 = "inf", mag = 10, r0 = 2.0, t_win = 20 }
+expect = { "shots[0]" = 1, "shots[1]" = 2, "shots[9]" = 10, "shots[10]" = 13, "shots[11]" = 14, "shots[17]" = 20, "reloads[0].start" = 10.0, "reloads[0].end" = 12.0, count = 18, efr = 1, t_cyc = 12, rho = 0.833333 }
+
+[vector."TV-06-23"]
+source = "06 §16"
+title = "Epitaph (no reload)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-23".case]]
+name = "Charged Shot"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", ct0 = 0.36, fr0 = 1.5, no_reload = true, t_win = 20 }
+expect = { "shots[0]" = 0.36, "shots[1]" = 1.386667, "shots[2]" = 2.413333, last_shot = 19.866667, count = 20, efr = 0.974026, rho = 1 }
+
+[[vector."TV-06-23".case]]
+name = "Uncharged Direct Hit"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 1.5, no_reload = true, t_win = 20 }
+expect = { count = 31 }
+
+[vector."TV-06-24"]
+source = "06 §16"
+title = "Infinite ammo from the fresh state."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-24".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 1.08, mag = 6, c = 0, t_win = 20 }
+expect = { last_shot = 19.444444, count = 22, "first[0]" = false, "first[1]" = false }
+
+[vector."TV-06-25"]
+source = "06 §16"
+title = "Child delay at the window edge (Lenz)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-25".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count", "child_count"] }
+input = { trigger = "charge", class = "bow", ct0 = 1.2, r0 = 0.6, mag = 1, reload_delay = 0, t_win = 20, children = [{ name = "Initial Blast", delay = 0 }, { name = "Bubble Collapse", delay = 1.3 }] }
+expect = { last_shot = 19.2, count = 11, "child_count[0]" = 11, "child_count[1]" = 10 }
+
+[vector."TV-06-26"]
+source = "06 §16"
+title = "Lingering effects."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-26".case]]
+name = "(a) Torid Grenade Impact + Poison Cloud"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count", "linger_ticks", "linger_ticks_in_window"] }
+input = { trigger = "semi", fr0 = 1.5, mag = 5, r0 = 1.7, t_win = 20, lingering = { duration = 10, fire_rate = 1 } }
+expect = { "shots[0]" = 0, "shots[1]" = 0.666667, "shots[2]" = 1.333333, "shots[3]" = 2.0, "shots[4]" = 2.666667, "shots[5]" = 5.033333, "shots[6]" = 5.7, count = 20, linger_ticks = 200, linger_ticks_in_window = 165 }
+
+[[vector."TV-06-26".case]]
+name = "(b) Kuva Ogris + Nightwatch Napalm"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count", "linger_ticks_in_window", "linger_ticks_pending"] }
+input = { trigger = "semi", fr0 = 1.5, mag = 3, r0 = 2.1, t_win = 20, lingering = { duration = 6, fire_rate = 1 } }
+expect = { "shots[0]" = 0, "shots[1]" = 0.666667, "shots[2]" = 1.333333, "shots[3]" = 4.1, "shots[4]" = 4.766667, count = 15, linger_ticks_in_window = 82, linger_ticks_pending = 8 }
+
+[vector."TV-06-27"]
+source = "06 §16"
+title = "Child counts (E-6.24)."
+kind = "scenario"
+setup = "Kuva Bramma, per arrow: \"Radial Attack\" 1, \"Cluster Bomb Contact\" 3, \"Cluster Bomb Explosion\" 3 (a per-link reading of the data Multishot would give 9); with E[p] = MS = 1.6: 1.6, 4.8, 4.8 per shot. Phantasma \"Plasma Bomb Impact\" → 5 \"Cluster Bombs Impact\" → 5 \"Cluster Bombs Explosion\". Kulstar rocket → 3 → 3. Zarr cannonball → 6 contacts → 6 explosions (the explosion has no parent field; E-6.23 rule 3 links it to the contact). Opticor \"Charged Shot AoE\": 1 per shot whatever MS. Zymos with T-03 = body: 0 \"Headshot Explosion\", 0 spores; T-03 = head on a stunnable target: 1 explosion at h + 1.1, 6 spore contacts, 6 spore explosions per projectile; on an overguarded target: 1 explosion, 0 spores."
+pending = "T08a"
+
+[[vector."TV-06-27".case]]
+name = "Kuva Bramma"
+expect = { "attack[normal_attack].children_per_arrow.radial_attack" = 1, "attack[normal_attack].children_per_arrow.cluster_bomb_contact" = 3, "attack[normal_attack].children_per_arrow.cluster_bomb_explosion" = 3, "attack[normal_attack].children_per_shot.radial_attack" = 1.6, "attack[normal_attack].children_per_shot.cluster_bomb_contact" = 4.8, "attack[normal_attack].children_per_shot.cluster_bomb_explosion" = 4.8 }
+
+[[vector."TV-06-27".case]]
+name = "Opticor"
+expect = { "attack[normal_attack].children_per_shot.charged_shot_aoe" = 1 }
+
+[[vector."TV-06-27".case]]
+name = "Zymos [body]"
+expect = { "attack[normal_attack].children_per_shot.headshot_explosion" = 0 }
+
+[[vector."TV-06-27".case]]
+name = "Zymos [head]"
+expect = { "attack[normal_attack].children_per_shot.headshot_explosion" = 1, "attack[normal_attack].children_per_projectile.spore_contact" = 6 }
+
+[vector."TV-06-28"]
+source = "06 §16"
+title = "Beam ramp across a short reload."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-28".case]]
+name = "T_rel 0.5"
+input = { trigger = "held", fr0 = 12, mag = 20, c = 0.5, ramp_start = 0.2, t_rel = 0.5, t_win = 20 }
+expect = { "ramp[0]" = 0.2, "ramp[1]" = 0.311111, "ramp[7]" = 0.977778, "ramp[8]" = 1, "reloads[0].start" = 3.333333, "reloads[0].end" = 3.833333, "ramp[40]" = 1 }
+
+[[vector."TV-06-28".case]]
+name = "T_rel 1.3"
+input = { trigger = "held", fr0 = 12, mag = 20, c = 0.5, ramp_start = 0.2, t_rel = 1.3, t_win = 20 }
+expect = { "reloads[0].start" = 3.333333, "reloads[0].end" = 4.633333, "ramp[40]" = 0.8, "ramp[41]" = 0.911111 }
+
+[vector."TV-06-29"]
+source = "06 §16"
+title = "Sniper combo decay over a long reload."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-29".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["sniper_counter"] }
+input = { trigger = "semi", fr0 = 2.67, mag = 5, r0 = 2.4, sniper_min = 1, sniper_decay = 2.0, t_win = 20, ms = 1, rs = -0.4 }
+expect = { t_rel = 4.0, "shots[0]" = 0, "shots[1]" = 0.374532, "shots[2]" = 0.749064, "shots[3]" = 1.123596, "shots[4]" = 1.498127, "shots[5]" = 5.872659, "shots[6]" = 6.247191, "sniper_counter[0]" = 1, "sniper_counter[1]" = 2, "sniper_counter[2]" = 3, "sniper_counter[3]" = 4, "sniper_counter[4]" = 5, "sniper_counter[5]" = 4, "sniper_counter[6]" = 5, "sniper_counter[7]" = 6, "m_snp[0]" = 1.5, "m_snp[1]" = 1.5, "m_snp[2]" = 2.0, "m_snp[3]" = 2.0, "m_snp[4]" = 2.0, "m_snp[5]" = 2.0, "m_snp[6]" = 2.0 }
+
+[[vector."TV-06-29".case]]
+name = "T-12 = 3.0"
+input = { trigger = "semi", fr0 = 2.67, mag = 5, r0 = 2.4, sniper_min = 1, sniper_decay = 2.0, t_win = 20, ms = 1, rs = -0.4, sniper_override = 3.0 }
+expect = { "m_snp[0]" = 3.0, "m_snp[5]" = 3.0 }
+
+[vector."TV-06-30"]
+source = "06 §16"
+title = "Kohm shot times."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-30".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["pellets"] }
+input = { trigger = "auto", fr0 = 3.67, spool_start = 0.199809, spool_step = 0.200048, kohm_max_pellets = 12, mag = 245, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 1.363698, "shots[2]" = 2.045141, "shots[3]" = 2.499346, "shots[4]" = 2.839966, "shots[5]" = 3.112445, "shots[6]" = 3.384925, "shots[7]" = 3.657404, "shots[8]" = 3.929884, "shots[9]" = 4.202363, "shots[10]" = 4.474843, "shots[11]" = 4.747322, "shots[12]" = 5.019802, interval_full = 0.27248, "pellets[0]" = 1, "pellets[1]" = 2, "pellets[11]" = 12, "pellets[12]" = 12, "costs[0]" = 1, "costs[1]" = 1, "costs[2]" = 1, "costs[3]" = 1.333333, "costs[4]" = 1.666667, "costs[5]" = 2, "costs[6]" = 2.333333, "costs[7]" = 2.666667, "costs[8]" = 3, "costs[9]" = 3.333333, "costs[10]" = 3.666667, "costs[11]" = 4, "costs[12]" = 4 }
+
+[vector."TV-06-31"]
+source = "06 §16"
+title = "Duplex (Tigris Prime, both readings)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-31".case]]
+name = "engine (DUPLEX)"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "duplex", fr0 = 2, mag = 2, r0 = 1.8, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0, "shots[2]" = 2.3, "shots[3]" = 2.3, "reloads[0].start" = 0.5, "reloads[0].end" = 2.3, count = 18, efr = 4, t_cyc = 2.3, rho = 0.217391, sustained_shots_per_s = 0.869565 }
+
+[[vector."TV-06-31".case]]
+name = "compat (per-shot FR)"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+profile = "compat"
+input = { trigger = "duplex", fr0 = 2, mag = 2, r0 = 1.8, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0.5, "shots[2]" = 2.8, "shots[3]" = 3.3, "reloads[0].start" = 1.0, "reloads[0].end" = 2.8, count = 15, efr = 2, t_cyc = 2.8, rho = 0.357143, sustained_shots_per_s = 0.714286 }
+
+[[vector."TV-06-31".case]]
+name = "odd magazine (Mag 3)"
+input = { trigger = "duplex", fr0 = 2, mag = 3, r0 = 1.0, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0, "shots[2]" = 0.5, "shots[3]" = 2.0, "shots[4]" = 2.0, "shots[5]" = 2.5, "reloads[0].start" = 1.0, "reloads[0].end" = 2.0, t_cyc = 2.0 }
+
+[vector."TV-06-32"]
+source = "06 §16"
+title = "Semi cap override and zoom fire rate (Komorex)."
+kind = "scenario"
+setup = "FR0 5, ΣFR 1.0: FR 10, FR_trig = min(10, 8) = 8. At the 3.5× zoom level (zoom source −0.75): ΣFR 0.25, FR 6.25, FR_trig 6.25; \"3.5x Zoom Radial Attack\" 1 per projectile; at 2× zoom (or `none`): 0."
+pending = "T08a"
+
+[[vector."TV-06-32".case]]
+name = "no zoom"
+expect = { "attack[normal_attack].firing.fr" = 10, "attack[normal_attack].firing.fr_trig" = 8 }
+
+[[vector."TV-06-32".case]]
+name = "3.5× zoom"
+expect = { "attack[normal_attack].firing.fr" = 6.25, "attack[normal_attack].firing.fr_trig" = 6.25, "attack[normal_attack].children_per_shot.zoom_radial_attack" = 1 }
+
+[vector."TV-06-33"]
+source = "06 §16"
+title = "Flight time and range."
+kind = "scenario"
+setup = "Kuva Ogris rocket `ShotSpeed` 60 at d = 30 m: h = s + 0.5; with ΣPS 0.5: h = s + 0.333333. Braton Prime (hitscan, default range 300 m) at d = 350 m: shots scheduled and ammo spent, no damage. Rubico (`Range` 1000) at d = 500 m: damage with Φ = 0.75 (TV-06-11(c))."
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-33".case]]
+name = "Kuva Ogris rocket at 30 m"
+expect = { "attack[normal_attack].flight_time" = 0.5 }
+
+[[vector."TV-06-33".case]]
+name = "Kuva Ogris rocket at 30 m [ps0.5]"
+expect = { "attack[normal_attack].flight_time" = 0.333333 }
+
+[[vector."TV-06-33".case]]
+name = "Rubico at 500 m"
+scenario = "scenarios/rubico_d500_lancer_l100_sp.json"
+expect = { "attack[normal_attack].falloff.phi" = 0.75 }
+
+[vector."TV-06-34"]
+source = "06 §16"
+title = "Spring-Loaded Chamber (+0.75 fire rate for 9 s on reload) on Braton Prime."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-34".case]]
+name = "none"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 9.58, mag = 75, r0 = 2.15, t_win = 20, timing_buffs = [{ on = "reload", fr = 0.75, duration = 9 }], conditions = "none" }
+expect = { "reloads[0].start" = 7.82881, "reloads[0].end" = 9.97881, "reloads[1].start" = 17.80762, "reloads[1].end" = 19.95762, count = 151 }
+
+[[vector."TV-06-34".case]]
+name = "all_max"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 9.58, mag = 75, r0 = 2.15, t_win = 20, timing_buffs = [{ on = "reload", fr = 0.75, duration = 9 }], conditions = "all_max" }
+expect = { fr = 16.765, "reloads[0].start" = 4.473606, "reloads[0].end" = 6.623606, "reloads[1].start" = 11.097211, "reloads[1].end" = 13.247211, "reloads[2].start" = 17.720817, "reloads[2].end" = 19.870817, count = 228 }
+
+[[vector."TV-06-34".case]]
+name = "simulated"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 9.58, mag = 75, r0 = 2.15, t_win = 20, timing_buffs = [{ on = "reload", fr = 0.75, duration = 9 }], conditions = "simulated" }
+expect = { "shots[74]" = 7.724426, "shots[149]" = 14.392768, "reloads[0].start" = 7.82881, "reloads[0].end" = 9.97881, "reloads[1].start" = 14.452416, "reloads[1].end" = 16.602416, count = 207 }
+
+[vector."TV-06-35"]
+source = "06 §16"
+title = "Onos Incarnon form charge attack."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-35".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", ct0 = 0, fr0 = 0.25, form_mag = 350, c = 50, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 4, "shots[2]" = 8, "shots[3]" = 12, "shots[4]" = 16, "shots[5]" = 20, "shots[6]" = 24, count = 6 }
+
+[[vector."TV-06-35".case]]
+name = "t_win 60"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", ct0 = 0, fr0 = 0.25, form_mag = 350, c = 50, t_win = 60 }
+expect = { count = 7 }
+
+[vector."TV-06-36"]
+source = "06 §16"
+title = "Bow Incarnon form (Paris \"Incarnon Form Charged Shot\")."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-36".case]]
+input = { trigger = "charge", class = "bow", ct0 = 0.8, fr0 = 1, form_mag = 20, c = 1, t_win = 40 }
+expect = { "shots[0]" = 0.8, "shots[1]" = 2.6, "shots[2]" = 4.4, "shots[19]" = 35.0 }
+
+[[vector."TV-06-36".case]]
+name = "t_win 20"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "charge", class = "bow", ct0 = 0.8, fr0 = 1, form_mag = 20, c = 1, t_win = 20 }
+expect = { count = 11 }
+
+[vector."TV-06-37"]
+source = "06 §16"
+title = "Speargun throw (Ferrox \"Spear Throw\")."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-37".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", returning = true, t_ret = 2.0, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 2, "shots[2]" = 4, count = 11 }
+
+[vector."TV-06-38"]
+source = "06 §16"
+title = "Munitions Grit."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-38".case]]
+name = "Incarnon Form"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["mag_shots"] }
+input = { trigger = "auto", fr0 = 5.67, form_mag = 200, ms = 1.2, munitions_grit = true, t_win = 40 }
+expect = { c = 1.2, mag_shots = 166, mag_left = 0.8, "shots[165]" = 29.100529 }
+
+[[vector."TV-06-38".case]]
+name = "Incarnon Form, 20 s"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 5.67, form_mag = 200, ms = 1.2, munitions_grit = true, t_win = 20 }
+expect = { count = 114 }
+
+[[vector."TV-06-38".case]]
+name = "normal form"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["mag_shots"] }
+input = { trigger = "auto", fr0 = 9.58, mag = 75, r0 = 2.15, ms = 1.2, munitions_grit = true, t_win = 20 }
+expect = { c = 1, mag_shots = 75 }
+
+[vector."TV-06-39"]
+source = "06 §16"
+title = "Dex Pixia (battery)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-39".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 5.83, mag = 60, reload_delay = 0.25, reload_rate = 50, t_win = 20 }
+expect = { t_rel = 1.45, "reloads[0].start" = 10.291595, "reloads[0].end" = 11.741595, count = 109, rho = 0.876507 }
+
+[vector."TV-06-40"]
+source = "06 §16"
+title = "Cestra spool (override)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-40".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "auto", fr0 = 8.33, spool_start = 0.6, spool_step = 0.08, mag = 60, r0 = 2.0, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0.20008, "shots[2]" = 0.376621, "shots[3]" = 0.534579, "shots[4]" = 0.677493, "shots[5]" = 0.80798, "shots[6]" = 0.928028, "shots[7]" = 1.048076, "reloads[0].start" = 7.410621, "reloads[0].end" = 9.410621, "reloads[1].start" = 16.821243, "reloads[1].end" = 18.821243, count = 129 }
+
+[vector."TV-06-41"]
+source = "06 §16"
+title = "Arbucep volley."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-41".case]]
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count", "rockets"] }
+input = { trigger = "semi", volley = true, fr0 = 1.5, mag = 36, c = 6, reload_delay = 1, reload_rate = 50, t_win = 20 }
+expect = { t_rel = 1.72, "shots[0]" = 0, "shots[1]" = 0.666667, "shots[5]" = 3.333333, "reloads[0].start" = 4.0, "reloads[0].end" = 5.72, count = 23, rockets = 138 }
+
+[vector."TV-06-42"]
+source = "06 §16"
+title = "Kuva Hek alt-fire (cost 4)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-42".case]]
+name = "Mag 4"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 1.17, r0 = 1.9, mag = 4, c = 4, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 2.754701, "shots[2]" = 5.509402, count = 8 }
+
+[[vector."TV-06-42".case]]
+name = "Mag 8"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", fr0 = 1.17, r0 = 1.9, mag = 8, c = 4, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 0.854701, "shots[2]" = 3.609402, "shots[3]" = 4.464103, "reloads[0].start" = 1.709402, "reloads[0].end" = 3.609402, count = 12 }
+
+[vector."TV-06-43"]
+source = "06 §16"
+title = "Gauge-gated attack (Trumna \"Grenade Impact\")."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-43".case]]
+name = "fresh full gauge"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count", "child_count"] }
+input = { trigger = "semi", gauge = true, t_win = 20 }
+expect = { "shots[0]" = 0, count = 1, "child_count[0]" = 1 }
+
+[[vector."TV-06-43".case]]
+name = "T-42 u = 6 uses per minute"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["count"] }
+input = { trigger = "semi", gauge = true, uses_per_min = 6, t_win = 20 }
+expect = { "shots[0]" = 0, "shots[1]" = 10, "shots[2]" = 20, count = 3 }
+
+[vector."TV-06-44"]
+source = "06 §16"
+title = "Time grid (E-6.11, overview CD-14)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 0, abs = 1.0e-06 }
+
+[[vector."TV-06-44".case]]
+name = "AUTO FR 10, Mag 1000, t_win 6"
+tolerance = { rel = 0, abs = 1e-06, exact = ["count", "shots_us"] }
+input = { trigger = "auto", fr0 = 10, mag = 1000, t_win = 6 }
+expect = { count = 61, "shots_us[60]" = 6000000 }
+
+[[vector."TV-06-44".case]]
+name = "Rubico gap on the grid"
+tolerance = { rel = 0, abs = 1e-06, exact = ["gap_us"] }
+input = { trigger = "semi", fr0 = 2.67, mag = 5, r0 = 2.4, sniper_min = 1, sniper_decay = 2.0, t_win = 20, ms = 1 }
+expect = { "gap_us[5]" = 2774532 }
+
+[vector."TV-06-45"]
+source = "06 §16"
+title = "Kohm family sustained (E-6.18, 10.2-10.4)."
+kind = "stage"
+stage = "schedule"
+pending = "T08a"
+tolerance = { rel = 1.0e-09, abs = 1.0e-06 }
+
+[[vector."TV-06-45".case]]
+name = "Kohmak"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["mag_shots"] }
+input = { trigger = "auto", fr0 = 5, spool_start = 0.2, spool_step = 0.32, kohm_max_pellets = 5, mag = 40, r0 = 2.0, t_win = 20 }
+expect = { mag_shots = 25, pellet_mean = 4.6, eta_pel = 0.92, t_cyc = 8.022711, rho = 0.623231, sustained_pellets_per_s = 14.334307 }
+
+[[vector."TV-06-45".case]]
+name = "Kohm"
+tolerance = { rel = 1e-09, abs = 1e-06, exact = ["mag_shots", "mag_pellets"] }
+input = { trigger = "auto", fr0 = 3.67, spool_start = 0.199809, spool_step = 0.200048, kohm_max_pellets = 12, mag = 245, t_win = 20 }
+expect = { mag_shots = 66, mag_pellets = 726, pellet_mean = 11, eta_pel = 0.916667 }

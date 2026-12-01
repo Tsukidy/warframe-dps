@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "build": {
+    "weapon": 1204,
+    "slots": []
+  },
+  "scenario": {
+    "enemy": {
+      "enemy": 9001,
+      "level": 9999
+    }
+  }
+}

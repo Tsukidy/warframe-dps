@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "build": {
+    "weapon": 1210,
+    "slots": []
+  },
+  "scenario": {
+    "enemy": {
+      "enemy": 9001,
+      "level": 100,
+      "steel_path": true
+    },
+    "toggles": {
+      "distance_m": 500.0
+    }
+  }
+}

@@ -2155,6 +2155,8 @@ dependencies = [
  "rayon",
  "serde_json",
  "smallvec",
+ "toml",
+ "wfd-data",
  "wfd-model",
 ]
 

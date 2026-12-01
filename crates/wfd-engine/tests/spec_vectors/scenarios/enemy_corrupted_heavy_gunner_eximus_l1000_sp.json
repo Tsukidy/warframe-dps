@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "build": {
+    "weapon": 1204,
+    "slots": []
+  },
+  "scenario": {
+    "enemy": {
+      "enemy": 9004,
+      "level": 1000,
+      "steel_path": true,
+      "eximus": true
+    }
+  }
+}

@@ -17,6 +17,7 @@ mod gen_schema;
 mod gen_ts;
 mod lint_engine;
 mod spec_sync;
+mod spec_vectors;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -66,7 +67,7 @@ pub static COMMANDS: &[XtaskCommand] = &[
         owner: "T09",
         module: "xtask/src/spec_vectors.rs",
         about: "extract the spec's testvector blocks into the twin files [--check]",
-        run: None,
+        run: Some(spec_vectors::run),
     },
     XtaskCommand {
         name: "lint-engine",

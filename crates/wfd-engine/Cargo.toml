@@ -29,6 +29,10 @@ rayon = { workspace = true, optional = true }
 # testing.md §2.3 property tests (`tests/properties.rs`); added by T06 for its `incremental` and `permutation`
 # properties (CONTRACTS.md T06, the C-31 rule).
 proptest = { workspace = true }
+# T09 (CONTRACTS.md "T09 · Spec-vector harness"): the twin files are TOML (tests/spec_vectors/*.toml); scenario
+# vectors load the mini fixture through wfd-data (`GameData::from_json_dir`, `resolve`).
+toml = { workspace = true }
+wfd-data = { workspace = true }
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -18,7 +18,7 @@ use proptest::test_runner::{Config, RngSeed};
 use smallvec::SmallVec;
 use wfd_engine::assemble::AssembledWeapon;
 use wfd_engine::compile::scenario::compile_with;
-use wfd_engine::enemy::ScaledEnemy;
+use wfd_engine::enemy::{ScaledEnemy, ScaledEnemyExt};
 use wfd_engine::{CompiledBuild, CompiledScenario, Engine, StatVec};
 use wfd_model::{
     Build, Bundle, ComboType, ConditionMode, ConditionPolicy, DrClass, EnemyInstance, EvalSettings,
@@ -176,6 +176,7 @@ fn enemy(b: &Bundle, s: &Scenario) -> ScaledEnemy {
         parts: SmallVec::new(),
         is_object: false,
         shield_regen_possible: false,
+        ext: ScaledEnemyExt::default(),
     }
 }
 

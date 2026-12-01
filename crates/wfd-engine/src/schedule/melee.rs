@@ -1865,9 +1865,9 @@ impl<'a> Gen<'a> {
         }
     }
 
-    /// The schedule of the run. Instances still in flight at the end take their state at their hit times. The
-    /// T08a/T08b merge adds `segments` here from T08a's `segment::segments` (a `todo!` on this branch; CONTRACTS.md
-    /// T08b, test `melee_segments_cover_the_shots`).
+    /// The schedule of the run. Instances still in flight at the end take their state at their hit times;
+    /// `segments` is T08a's `segment::segments` over the sorted shots (CONTRACTS.md T08b, test
+    /// `melee_segments_cover_the_shots`).
     fn finish(mut self) -> (Schedule, Option<KeyRecorder>) {
         if let Some(last) = self.fly.last().map(|f| f.at) {
             self.advance(last);
@@ -1876,8 +1876,10 @@ impl<'a> Gen<'a> {
         self.track.combo.sort_by(|a, b| a.t.total_cmp(&b.t));
         let cycle = self.cycle_stats();
         let keys = self.keys.take();
+        let segments = SmallVec::from_vec(crate::schedule::segment::segments(&self.shots));
         (
             Schedule {
+                segments,
                 shots: self.shots,
                 melee: Some(self.track),
                 cycle,
@@ -4454,10 +4456,9 @@ mod tests {
         );
     }
 
-    /// `Schedule.segments` of a melee schedule: T08a's `segment::segments` is `todo!` on this branch; the T08a/T08b
-    /// merge calls it in `Gen::finish` and removes this `ignore` (CONTRACTS.md T08b).
+    /// `Schedule.segments` of a melee schedule: `Gen::finish` fills it with T08a's `segment::segments`
+    /// (CONTRACTS.md T08b).
     #[test]
-    #[ignore = "T08a: segment::segments is todo!() on this branch; the T08a/T08b merge fills Schedule.segments in Gen::finish (CONTRACTS.md T08b)"]
     fn melee_segments_cover_the_shots() {
         let b = mini_bundle();
         let w = weapon_by_slug(&b, "PrimeNikana");

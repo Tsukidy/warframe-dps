@@ -14,7 +14,7 @@ use wfd_model::{
 
 use crate::assemble::AssembledWeapon;
 use crate::compile::scenario::{CompiledScenario, compile_with};
-use crate::enemy::ScaledEnemy;
+use crate::enemy::{ScaledEnemy, ScaledEnemyExt};
 use crate::ev::ObjectiveSpec;
 
 fn dir() -> PathBuf {
@@ -229,6 +229,7 @@ pub fn stub_enemy(b: &Bundle, s: &Scenario) -> ScaledEnemy {
         parts: SmallVec::new(),
         is_object: false,
         shield_regen_possible: false,
+        ext: ScaledEnemyExt::default(),
     }
 }
 

@@ -6,7 +6,8 @@ Owner: T03 (work-breakdown.md §8). A later task that needs more fixture records
 | Path | Content |
 |---|---|
 | `mini/` | hand-written bundle in the `data/generated/` JSON layout (pipeline.md §8.1); `WFD_DATA_DIR=data/fixtures/mini` points `wfd-data` at it, and without `WFD_DATA_DIR` and without `data/generated/` `wfd-data/build.rs` embeds it with a `cargo:warning` (AD-11; contract review T02c-R5) |
-| `mini/SOURCES.md` | the citation of every record (wiki module + revision, Public Export, spec section) |
+| `mini/SOURCES.md` | the citation of every record of the base files (wiki module + revision, Public Export, spec section) |
+| `mini/extra/<task>.json`, `mini/extra/<task>.SOURCES.md` | a later task's extension records and their citations (a pair; see "Extension files") |
 | `mini/COVERAGE.md` | every row of domain-model.md §17 and the records that encode it |
 | `scenarios/*.json` | `CalcInput` documents on the mini bundle (global stable keys) |
 | `scenarios/real/*.json` | `CalcInput` documents whose keys are session-local and carried by uniqueName in `x` (AD-18), so they decode on the real bundle (CLI and smoke checks of the shipped binary use these, contract review API-18; optimizer request fixtures live with their crate, `crates/wfd-opt/tests/fixtures/`, T33) |
@@ -41,6 +42,11 @@ starts with `fixture-`, so `xtask dist` (T39) refuses to package a fixture bundl
 ### Extension files (`extra/<task>.json`)
 
 A later task that needs more fixture data adds `mini/extra/<task-id>.json` and never edits the base files
+(work-breakdown.md §2.2). Every extension file comes as a pair: `extra/<task>.json` plus `extra/<task>.SOURCES.md`,
+which cites each of its records in the form of `mini/SOURCES.md` (a backticked uniqueName per weapon, item, enemy,
+frame and set). `every_record_cites_a_source` reads `mini/SOURCES.md` and the `SOURCES.md` of every extension file,
+and fails when one is missing (wave-1 follow-up, R-T09-7 / T10-4); `mini/SOURCES.md` "Extension records" lists the
+pairs. A task that removes a `pending` scenario case and needs records for it writes its scenario file and its pair
 (work-breakdown.md §2.2). The loader reads `extra/*.json` in file-name order after the base files and applies each
 file in this order (the same rule for T04's `wfd-data` loader and T18's emitter; CONTRACTS.md "T03 fix"):
 
@@ -164,7 +170,7 @@ where `[]` would now mean "every attack its own unit"; and the T-13 Roar buff ca
 | Script | Purpose |
 |---|---|
 | `fixture_io.py` | loads the bundle with symbolic cross references, saves it re-sorted, renumbered and in the readable layout above, and recomputes `manifest.coverage` |
-| `coverage.py` | computes `manifest.coverage` from the item files; `--write` stores it, otherwise it checks it |
+| `coverage.py` | computes `manifest.coverage` from the base item files (the loader adds the extension items); `--write` stores it, otherwise it checks it |
 | `lua_table.py`, `stance_e70.py` | Module:Stances/data entries → `ComboTable` (07 E-7.0, `addSharedCombos`) |
 | `check_combo_tables.py` | audit: recomputes every table of `combo_tables.json` and its combo names from the cached Module:Stances/data revision of `manifest.json` and reports any difference (needs `research/external`, CLAUDE.md; `--external DIR` or `WFD_EXTERNAL`) |
 | `history/review_fixes_2026_11_27.py` | the data edits of the first T03 fix run, applied to the fixture of e3a0049 (reproduces d0b7dd0's JSON; needs `research/external` for the Machete and Glaive tables) |
@@ -172,9 +178,10 @@ where `[]` would now mean "every attack its own unit"; and the T-13 Roar buff ca
 | `history/contract_review_2026_11_27.py` | the data edits of the whole-contract review, pass 1 (CONTRACTS.md "Contract review fixes (data)"): Melee Doughty, Theorem Demulcent, Melee Animosity, Crepuscular, Piercing Navigator, Toxic Lash, `ability_source`, heatInheritFaction, frames Rhino and Saryn, and `rules.json` rows copied from the curated rule tables; needs `data/curated/rules/` |
 | `history/contract_review_pass3_2026_11_27.py` | the data edits of the whole-contract review, pass 3 (CONTRACTS.md "Contract review fixes (pass 3)"): Electric Shield `dot_scaling = false`, custom p.k as the `sc_vuln` group `custom_sc_vuln`, the Mandonel field buff, Prelude of Might as `cd_base_cond` / `cd_base_cond_thr`, the Braton perk Critical Parallel, abilityCombo's T-11 range; needs `data/curated/rules/` |
 | `history/contract_review_pass3_tail_2026_11_27.py` | the data edit of the whole-contract review, pass 3 tail (CONTRACTS.md "Contract review fixes (pass 3 tail)"): the Mandonel field's Radiation line `dot_scaling = false` (P3-3) and `data_version` |
+| `history/wave1_followup_2026_12_01.py` | the data edits of the wave-1 follow-up (CONTRACTS.md "Wave-1 follow-up fixes (docs and data)"): Blind Justice's `NIKANAS_STANCE` tag (T04-1), Nourish's Viral line `dot_scaling = false` (open-items.md §4b) and `data_version` |
 
 The `history/` scripts are records of one-time edits (each restores or expects a specific base); new fixture data goes
 into `mini/extra/<task>.json` (above). The original T03 run's generator was not kept; its records are audited by
 `tests/fixtures.rs` and, for the combo tables, by `check_combo_tables.py`. `SOURCES.md`, `COVERAGE.md` and this file
 are edited by hand. `manifest.json` `spec_rev` names the `docs/mechanics` commit the records follow (fc67d67, the
-contract-review spec round); `data_version` is bumped whenever the content changes (`fixture-mini.5`).
+contract-review spec round); `data_version` is bumped whenever the content changes (`fixture-mini.6`).

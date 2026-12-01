@@ -2,7 +2,9 @@
 //
 // Two targets, chosen by WFD_E2E_TARGET:
 // - "server": the real binary, `warframe-dps --no-browser --port 0` (server-api.md §1.1) with image fetching off and
-//   a throw-away data directory; the port the server prints at startup (§1.2 step 5) is captured into WFD_PORT.
+//   a throw-away data directory outside frontend/ (`<repo>/target/e2e-server-data`: wfd-server's build script watches
+//   frontend/ while frontend/dist is missing, so writes there would rebuild it; T11-10); the port the server prints
+//   at startup (§1.2 step 5) is captured into WFD_PORT.
 //   Binary: WFD_BIN (default ../target/release/warframe-dps); bundle: WFD_E2E_BUNDLE (passed as --bundle) when set.
 // - "mock" (default until the server exists, T11): the Vite dev server in mock mode, MSW answering /api from the
 //   mini fixture in the browser, on a per-checkout port (see MOCK_PORT).
@@ -47,7 +49,7 @@ const serverBin = process.env.WFD_BIN ?? resolve(here, "../target/release/warfra
 const serverArgs = [
   "--no-browser",
   "--port 0",
-  `--data-dir ${resolve(here, "test-results/server-data")}`,
+  `--data-dir ${resolve(here, "../target/e2e-server-data")}`,
   ...(process.env.WFD_E2E_BUNDLE ? [`--bundle ${process.env.WFD_E2E_BUNDLE}`] : []),
 ].join(" ");
 

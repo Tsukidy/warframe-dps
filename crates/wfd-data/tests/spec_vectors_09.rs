@@ -583,8 +583,9 @@ fn tv_09_07_compatibility() {
     use WeaponClass as C;
     use WeaponSlot as S;
     let mut fx = Fx::mini();
-    let bj = fx.tag_blind_justice();
-    // A stance without tags (as the fixture's Blind Justice record is): E-9.8, it never fits.
+    // The fixture's Blind Justice carries its NIKANAS_STANCE tag (wave-1 follow-up, T04-1).
+    let bj = fx.item_id("MeleeTrees/KatanaCmbThreeMeleeTree");
+    // A stance without tags (as the fixture's Blind Justice record was before fixture-mini.6): E-9.8, it never fits.
     let untagged_stance = StanceId(fx.b.stances.len() as u16);
     let untagged = fx.item(
         "MeleeTrees/KatanaCmbThreeMeleeTree",

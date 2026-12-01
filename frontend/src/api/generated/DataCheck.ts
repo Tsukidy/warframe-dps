@@ -9,7 +9,8 @@ export type DataCheck = {
  */
 changed: boolean, 
 /**
- * Public Export build label.
+ * Public Export build label: DE's label when the lock pins one, else `index-<Last-Modified, ISO 8601 basic>` of
+ * the index (`PePin::label`; ruling on T05-R1).
  */
 pe_build_label: string, 
 /**

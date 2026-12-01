@@ -594,9 +594,8 @@ fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
 
 #[test]
 fn catalogue_details_and_schema() {
-    // The fixture's Blind Justice lacks its stance tag (T04-1); with it, Nikana Prime lists one stance.
-    let mut fx = Fx::mini();
-    fx.tag_blind_justice();
+    // The fixture's Blind Justice carries its stance tag (T04-1, fixture-mini.6), so Nikana Prime lists one stance.
+    let fx = Fx::mini();
     let gd = fx.gd();
     let b = gd.bundle();
     let c = gd.catalog();

@@ -551,7 +551,10 @@ max(IC, k_tier·(M_start − 1)) with T-09, from `ra.melee` (E-7.31; ENG-14).
 
 ## 6. Enemy side
 
-`enemy::scaling::scale_enemy(ctx, e, setup, toggles)` computes pools with the f32 blend of NP-2 (`np2_blend`, 05 §6.3),
+`enemy::scaling::try_scale_enemy(ctx, e, setup, toggles) -> Result<ScaledEnemy, EngineError>` is the checked entry
+point that `Engine::compile_scenario` uses: an invalid level, squad size, aura count, strip or part choice is
+`InvalidBuild` and a bundle gap `MissingData` (CONTRACTS.md T07 entry; T07-R5); `scale_enemy` keeps its frozen
+signature and panics on those. Both compute pools with the f32 blend of NP-2 (`np2_blend`, 05 §6.3),
 Steel Path, Eximus, party and overguard rules (05 §7-§8), the caps with `og_present` false and true (03 E-3.2), and
 applies T-28 (05 §15.5) and the T-03 / T-32 part choice (05 §4.3) from the toggles (ENG-9, ENG-10);
 `enemy::armor::effective_armor(a0, strips, heat_strip, n_cor)` and `armor_dr(a)` compute A_eff and DR(A) (E-15, 05
@@ -594,6 +597,14 @@ pub struct RouteOut { pub dealt: [f64; Layer::N], pub discarded: f64, pub gate_s
 pub struct ArmorStrips { pub ability: f64, pub aura: f64, pub toggle: f64, pub companion: f64, pub flat: f64,
                          pub points: f64 }
 ```
+
+T07's additions (CONTRACTS.md T07 entry; T07-R3, T07-R5): `ScaledEnemy.ext: ScaledEnemyExt` carries the enemy-side
+terms the frozen fields lack (B_A of E-5.4 and the other terms of 05 E-5.10-E-5.12, E-5.26, §4.3, §15; T-23);
+`ScaledEnemy::{hp_max, shield_at_start, target_strips, effective_armor, flat_factor, layered_pools}` combine them;
+`HitTerms` (the part flags of 05 §4.3 and M_dps of E-5.22 for one instance) is the extra argument of
+`instance_on_layer_with` and `instance_on_layer_types_with`, whose plain forms pass `HitTerms::default()`;
+`effective_armor_with` takes the Corrosive strip as a fraction (03 E-3.3, 05 E-5.12); `AdaptationState.removed`
+marks (bit j) the adaptation parts a Void proc reset (05 E-5.23).
 
 The weapon-side overguard factor M_OG is `ResolvedAttack.m_og`, a scalar the caller applies on the OG layer
 (`instance_on_layer` leaves it out). `LayeredHit.hp_by_type` is D^HP_t per type, from which routing forms h_t for the
@@ -1003,6 +1014,12 @@ trace records every register row a scenario exercised (`touched_rows`), whether 
 harness uses it to decide oracle-safety automatically: in the game profile no touched rows; in the compat profile
 no touched rows whose Toggle column is `—` (testing.md §5).
 
+Inert rows (ruling on T07-R2, option (b)): D-501, D-502 and D-510 stay in `CompatFlags::INSPIRATION` but switch
+nothing, because the inspiration behaviour they describe rests on per-enemy data only the inspiration has, and the
+inspiration is not a data source (CLAUDE.md). Their test is T07's `enemy_compat_inert_rows_pending_t07_r2`
+(`enemy/scaling.rs`), the exception to one targeted fixture per flag (testing.md §2.2). An oracle-only table that
+would make them live (option (a)) is T36's to decide.
+
 ---
 
 ## 11. Traces, probes, Explain
@@ -1034,6 +1051,7 @@ index     := DamageType | StatusType | integer
 | `.proc_rate[COR]`, `.stack_mean[PUN]`, `.distinct_mean` | spec 00 §4.2 |
 | `.view[armor].hit.k0[IMP]`, `.view[armor].hit.k0.total`, `.view[armor].per_pellet`, `.view[armor].dps_burst`, `.dps_sustained`, `.dps_window`, `.dot_tick[SLA].k0`, `.xh.k0`, `.ttk` | E-12..E-14, spec 00 §4.1 |
 | state selectors: `@fresh` (default), `@steady`, `@stacks(COR=10,PUN=5)` appended to a view probe | spec 00 §3.8 states A and B |
+| instant selectors: `@t(<s>)` (an instant on the scenario's timeline, seconds) and `@shot(<n>)` (the n-th shot or strike), on attack and view probes (`StateSel::At(f64)`, `StateSel::Shot(u32)`; T17, R-T09-4) | the timelines of 03, the condition walks of 04, the combo counters of 07 |
 
 An unknown probe is a test failure, so a topic document can force the engine to expose an intermediate value by
 naming it in a vector; the probe registry (`probe.rs`) lists every supported path with its symbol.
@@ -1132,15 +1150,15 @@ id list from the documents, never from a fixed number.
 
 | Document | Vectors | Test kind | Executed by (work-breakdown.md acceptance) |
 |---|---|---|---|
-| 00 §3.8 worked example | TV-00-01 (steps 1-10, states A and B) | scenario | T07 (step 1, 5), T08a (step 2), T13 (steps 2-4), T14 (steps 6-7), T15a (steps 5, 8-9), T15b (step 10), T17 (snapshot) |
-| 01 §8 | TV-01-01..TV-01-39 (composition, quantization, element order, faction, weakness map, DoT hand-off) | stage (`base_vector`, `combine_elements`, `ratios`, `quantize`, `faction`) and scenario | T13 (all), T06 (element vectors) |
-| 02 §9 | TV-02-01..TV-02-26 (crit quantization, tiers, Vigilante, Doughty, body part, status, procs, multishot) | stage (`crit_multiplier`, `crit_tiers`, `crit_chance`, `doughty`, `part_factor`, `status_chance`, `proc_weights`, `multishot`) | T13 |
+| 00 §3.8 worked example | TV-00-01 (steps 1-10, states A and B) | scenario | T07 (step 1, 5), T08a (step 2), T13 (steps 2-4), T14 (steps 6-7), T15a (steps 5, 8-9; step 10 state A, R-T09-6), T15b (step 10 state B), T17 (snapshot) |
+| 01 §8 | TV-01-01..TV-01-39 (composition, quantization, element order, faction, weakness map, DoT hand-off) | stage (`base_vector`, `combine_elements`, `ratios`, `quantize`, `faction`) and scenario | T13 (all but T06's), T06 (the `combine_elements` element vectors, the cases of TV-01-28 and TV-01-38 included; one that still fails after the wave-1 follow-up moves to T13, R-T09-6) |
+| 02 §9 | TV-02-01..TV-02-26 (crit quantization, tiers, Vigilante, Doughty, body part, status, procs, multishot) | stage (`crit_multiplier`, `crit_tiers`, `crit_chance`, `crit_factor`, `doughty`, `part_factor`, `status_chance`, `proc_weights`, `multishot`) | T13 |
 | 03 §19 | TV-03-01..TV-03-40 (durations, caps, DoT ticks, Heat, Blast, Gas, Magnetic break, distinct count) | stage (`dot_tick`, `heat_strip`, …) and scenario | T14 |
 | 04 §15 | TV-04-01..TV-04-49 (CO behaviours, G/G_F, condition state machine, extra hits, rivens, sets, custom stats) | stage and scenario | T14 (extra-hit and mechanic vectors), T06 (lowering, rivens, sets, custom stats), T13 (CO behaviours, G/G_F) |
 | 05 §24 | TV-05-01..TV-05-43 (scaling f32, armor, layers, DR, routing) | stage (`np2_blend`, `effective_armor`, `armor_dr`, `instance_on_layer`, `route_layered`) | T07 |
-| 06 §16 | TV-06-01..TV-06-45 (schedules, ramp, spool, sniper combo, duty) | stage (`schedule`) | T08a |
-| 07 §14 | TV-07-01..TV-07-31 (attack speed and loop timing, combo ramp, heavy damage and loops, combo duration, zaw assembly, stance strikes, gunblades, table resolution, gain rounding, stance normalisation, build and spend, Tennokai, fallbacks, waves, slams, glaive cycle, Blood Rush before consumption, expected gains, tiers, expiry during regeneration, steady states, stance CO ratio) | stage (`melee_timing`, `combo_gain`, `heavy_hits`, `zaw_assemble`) and scenario (`melee_schedule` with a `MeleePlan`) | T08b: -01..-06, -08, -09, -11, -13..-17, -19..-21 (-21: the table used), -23..-28 (-28: period and keys), -31; T13: -07, -22 (with T08b's tables and waves), -29, -30; T14: -18 (with T08b's heavy); T15a: -28's dps_burst; T18 (`wfd-datagen`, `crates/wfd-datagen/tests/spec_vectors_07.rs`): -10, -12 and -21's heavy hit lists, because the pipeline computes them |
-| 08 §17 | TV-08-01..TV-08-32 (Philox, keyed draws and FNV-1a ids, crit-only EV vs MC, capped Poisson, window walk, Heat pool and strip counter, correlated CO count, DoT survival, steady metrics, window edge, TTK, parity buckets, statistics, oracle comparison, arrival-time steady mode, tick at expiry, two-time CO terms, realistic window, Corrosive and Heat, TTK extrapolation, status draws and Encumber keying, survival in one event, coupled crit factor, shared_lose_all, partial series bin, Melee Duplicate EV, live-count distribution, ragdoll mixing, n_COL,j, DUPLEX steady arrival) | stage (`philox`, `rng_mech`, `draw`, `capped_poisson`, `heat_strip_counter`, `summary`, `parity_buckets`, `oracle_compare`) and scenario | T15a: -04, -08..-11, -17, -19, -24..-26, -28..-32; T15b: -03 (EV: `dps_window` by the window walk), -05..-07, -12, -18 (EV: landed and pending ticks of the window), -20, -21, -27; T15c: -13 (EV), -22; T16: -01..-03, -13 (MC), -14..-16, -18 (MC), -23; T17: -03, -05, -06 (EV vs MC, E-8.24) |
+| 06 §16 | TV-06-01..TV-06-45 (schedules, ramp, spool, sniper combo, duty) | stage (`schedule`) and scenario | T08a, except (T08a-R5, R-T09-6): T13 TV-06-16 (kitgun assembly, 06 §11.1) and TV-06-32's 0 at 2× zoom (L3's zoom selection); T15a and T15b TV-06-08(b) and the η_snp of TV-06-08 (E-6.16a pmf); T15a and T16 the TV-06-27 Zymos outcomes (gates applied by the evaluators); TV-06-21(b) beyond RS = 0 and TV-06-38's form cost wait for the model fields and rows of T08a-R2 (c) and (f) (T18, T19) |
+| 07 §14 | TV-07-01..TV-07-31 (attack speed and loop timing, combo ramp, heavy damage and loops, combo duration, zaw assembly, stance strikes, gunblades, table resolution, gain rounding, stance normalisation, build and spend, Tennokai, fallbacks, waves, slams, glaive cycle, Blood Rush before consumption, expected gains, tiers, expiry during regeneration, steady states, stance CO ratio) | stage (`melee_timing`, `combo_gain`, `heavy_hits`, `zaw_assemble`) and scenario (`melee_schedule` with a `MeleePlan`) | T08b: -01..-06 (-02 without its Blood Rush check), -09, -11, -13..-17, -19..-21 (-21: the table used), -23..-28 (-28: period and keys), -31; T13: -02's Blood Rush check (E-2.4 with M_b), -07, -08 (E-1.9 composition of stance strikes), -22 (with T08b's tables and waves), -29, -30 (R-T09-6); T14: -18 (with T08b's heavy); T15a: -28's dps_burst; T18 (`wfd-datagen`, `crates/wfd-datagen/tests/spec_vectors_07.rs`): -10, -12 and -21's heavy hit lists, because the pipeline computes them |
+| 08 §17 | TV-08-01..TV-08-32 (Philox, keyed draws and FNV-1a ids, crit-only EV vs MC, capped Poisson, window walk, Heat pool and strip counter, correlated CO count, DoT survival, steady metrics, window edge, TTK, parity buckets, statistics, oracle comparison, arrival-time steady mode, tick at expiry, two-time CO terms, realistic window, Corrosive and Heat, TTK extrapolation, status draws and Encumber keying, survival in one event, coupled crit factor, shared_lose_all, partial series bin, Melee Duplicate EV, live-count distribution, ragdoll mixing, n_COL,j, DUPLEX steady arrival) | stage (`philox`, `rng_mech`, `draw`, `capped_poisson`, `heat_strip_counter`, `summary`, `parity_buckets`, `oracle_compare`) and scenario | T15a: -04, -08..-11, -17, -19, -24..-26, -28..-32; T15b: -03 (EV: `dps_window` by the window walk), -05..-07, -12, -18 (EV: landed and pending ticks of the window), -20, -21, -27; T15c: -13 (EV), -22; T16: -01..-03, -13 (MC), -14..-16 (-15: `mc_stats`), -18 (MC), -23; T17: -03, -05, -06 and -20's two MC cases (EV vs MC, E-8.24; R-T09-6) |
 | 09 §19 | TV-09-01..TV-09-18 (drain, polarity, capacity, Forma, rivens, valence, set counting) | executed by `wfd-data` (`crates/wfd-data/tests/spec_vectors_09.rs`, legality functions; `wfd_model::sets::set_counts` for TV-09-09, `RankCurve::value` for TV-09-06) | T04; twins in `crates/wfd-engine/tests/spec_vectors/09.toml` so the transcription check covers them |
 
 **Stage names and the registry** (`stage_registry.rs`, T09; contract review ENG-17). A stage vector names a registry
@@ -1149,15 +1167,22 @@ entry, not a Rust path. Entries whose function exists in the frozen skeleton (`b
 `proc_weights`, `multishot`, `np2_blend`, `effective_armor`, `armor_dr`, `instance_on_layer`, `route_layered`,
 `dot_tick`, `philox`, `rng_mech`, `draw`, `capped_poisson`, `summary`, `oracle_compare`) are T09's adapters. The other
 names are registered by the task that writes the function behind them, through a CONTRACTS.md entry that adds the
-adapter and its registry row (the C-21 rule): `faction` and `zaw_assemble` T13, `melee_timing`, `combo_gain` and
+adapter and its registry row (the C-21 rule): `faction`, `zaw_assemble` and `crit_factor` T13 (02 E-2.8: `{ cc, p_vig,
+tier_add, cdm, h }` → `{ c: { "<k>": c_k }, ec }`, the field names of T09's twins; R-T09-5), `schedule` T08a (06, the functions of
+`schedule/ranged.rs`; registered by the wave-1 follow-up fix, which makes a TV-06 case the adapter cannot
+express `external`, naming the T08a unit test; R-T09-1), `melee_timing`, `combo_gain` and
 `heavy_hits` T08b, `heat_strip` T14 (03 E-3.8: the strip as a function of the step counter k_h, TV-03-07, -19,
 -20), `heat_strip_counter` T15a (08 E-8.7, steady, TV-08-08) and T15b (08 E-8.6, window, TV-08-07, -21),
-`parity_buckets` T16. The two Heat names are distinct stages (contract review ENG-17, pass 3). `heat_strip_counter` has
-one registry entry: T15a adds it with the steady adapter (E-8.7), and T15b extends that adapter for the window inputs
+`parity_buckets` and `mc_stats` T16 (08 E-8.19 quantities outside `Summary`: `{ x, p }` → `{ se, qnt }`, `{ x }` →
+`{ p_kill, mean_killed }`, `{ r }` → `{ median_ci99_rank }`, TV-08-15; R-T09-5). The two Heat names are distinct stages (contract review ENG-17, pass 3).
+`heat_strip_counter` has one registry entry: T15a adds it with the steady adapter (E-8.7), and T15b extends that adapter for the window inputs
 (E-8.6) through a CONTRACTS.md entry instead of adding a second entry (`registry_names_are_unique`; contract review
 P3-5). Until then T09 marks
 the vectors `pending = "Txx"` with that task. This table and the acceptance lines of work-breakdown.md T07-T18 make
-one assignment; T09's `pending` values follow it.
+one assignment; T09's `pending` values follow it, and the task that removes a marker edits T09's twin (R-T09-6). No
+case stays pending on a finished task: a case that needs records the mini fixture lacks gets its scenario file and an
+extension pair from the task that removes the marker, or becomes a stage case of its own function
+(work-breakdown.md §2.2; R-T09-7; CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1").
 
 Compatibility-profile values stated by a document (01 §8 "Compatibility-profile values") are twin entries with
 `profile = "compat"`. Mechanics without a numeric vector get ordinary `#[test]`s named after the rule

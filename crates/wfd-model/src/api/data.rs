@@ -69,7 +69,8 @@ pub struct BundleEntry {
 pub struct DataCheck {
     /// Something changed upstream since the active bundle.
     pub changed: bool,
-    /// Public Export build label.
+    /// Public Export build label: DE's label when the lock pins one, else `index-<Last-Modified, ISO 8601 basic>` of
+    /// the index (`PePin::label`; ruling on T05-R1).
     pub pe_build_label: Box<str>,
     /// Wiki modules with a newer revision.
     pub wiki_changed_modules: Vec<Box<str>>,

@@ -4046,3 +4046,96 @@ recommended ruling each; key `vectors`: the engine spec-vector audit).
    Tennokai enable Decision, the 07 Desert Wind / Hysteria slam gap) go to a spec round.
 4b. Deferred items are recorded in `docs/project/open-items.md` and in the named wave-2/3 task sections of
    work-breakdown.md ("Carried from wave 1"), so the implementing agent sees them.
+
+---
+
+## 2026-12-01 · Wave-1 follow-up fixes (docs and data)
+
+Applies the docs-and-data part of "2026-12-01 · Manager · Rulings on wave 1" (input:
+`docs/project/inputs/wave1-followup-review.json`). One line per request id; every item was checked against the tree at
+98df83f first. No frozen interface changed: two doc comments of `wfd-model` (`Weapon.attacks`,
+`DataCheck.pe_build_label`; the TypeScript of `DataCheck` regenerated), one test helper removed, one fixture test
+extended. `docs/mechanics/` not touched (the spec round's).
+
+- T06 req 5/7, T08a-R4, T05-R7: work-breakdown.md acceptance lines with two or more test-name filters use
+  `cargo test -p <crate> [--test x|--lib] -- <f1> <f2> …` (T05 L574, T06 L608 and L613, T08a L651, T13, T14, T15a,
+  T15b, T15c (two lines), T19, T32); comment columns kept.
+- R-T09-2: T15b's acceptance quotes 00 §3.8 step 10 state B (2,152.50, 34,371.60, 23,879.07; 00-overview.md L740-741).
+- T07-R1, T08a-R7, T08b A-2: the formula-constant rule in domain-model.md §7 and overview.md I-1 (a number inside a
+  numbered equation stays in `spec_constants.rs` with its equation id; `Rules.game_constants` only for spec-named data
+  symbols, the DC-19 E-5.4/E-5.5 rows; a DE change edits the spec equation first); work-breakdown.md §2.2 and §8 list
+  `crates/wfd-engine/src/spec_constants.rs` as a shared file (owner T13; each engine task appends its own
+  `// ---- <doc> (<task>) ----` section through its CONTRACTS.md entry).
+- R-T09-7 / T10-4: `every_record_cites_a_source` (`crates/wfd-model/tests/fixtures.rs`) also reads
+  `data/fixtures/mini/extra/<task>.SOURCES.md` for every `extra/<task>.json` (a missing one fails), and its
+  inspiration check covers `extra/`; T10's "Extension records" section moved from `mini/SOURCES.md` to
+  `mini/extra/T10.SOURCES.md` (`mini/SOURCES.md` now lists the pairs); the pair rule and the scenario-case rule
+  (a task removing a `pending` scenario case writes its scenario and pair, or restates the case as a stage case) are in
+  `data/fixtures/README.md` "Extension files", work-breakdown.md §2.2 and §8 and engine.md §14. R-T09-7's blocker was
+  indeed T10-4: the manifest coverage already counts extension items (`apply_extra`).
+- R-T09-7 (found while applying it): `data/fixtures/tools/coverage.py` also counted `extra/*.json` items, so
+  `fixture_io.save()` would have stored T10's six items in `manifest.coverage` and the loader would have counted them
+  twice (`manifest_coverage_counts_the_items`); it now counts the base item files only, as README rule 5 says.
+- T04-1 / T08b-2 (Blind Justice): the fixture stance `KatanaCmbThreeMeleeTree` has `compat.tags` [NIKANAS_STANCE]
+  (`Module:Mods/data` `CompatibilityTags`; 09 E-9.8), through
+  `data/fixtures/tools/history/wave1_followup_2026_12_01.py`, `data_version` fixture-mini.6; T04's workaround
+  `Fx::tag_blind_justice` is removed (`crates/wfd-data/tests/support/mod.rs`; its two callers in `legality.rs` and
+  `spec_vectors_09.rs` use the fixture record; the untagged stance case of TV-09-07 still builds its own untagged
+  copy). The `data_version` bump changes the six `"fixture-mini.5"` literals of `crates/wfd-server/tests/routes.rs`
+  (T11's file; `meta_names_the_app_and_the_bundle`, `catalogue_and_details_are_cached_by_data_version`,
+  `data_status_lists_the_active_bundle`) to `"fixture-mini.6"`; no assertion is weakened.
+- T08b-2 (rest), not applied, deferred in open-items.md §7: the `fr_base` snap (Nikana Prime 1.08 → 65/60, Machete
+  0.917 → 55/60) would change T08b's unit tests in `schedule/melee.rs` that assert 1/1.08 on the fixture value (engine
+  area; T13 with its approved edits of T08b's files); PE drains differ on 7 mods, not the 3 named (also Barrel
+  Diffusion, Split Chamber, Rupture, Rifle Aptitude; EC-09-73) and move the Braton scenario's Forma count, and Torid
+  needs a new `Assault Rifle` category row: a fixture fix run with a scenario check; the wiki Durations cannot be added
+  as written, because the cached `Module:Stances/data` has no Duration for any fixture stanceless Neutral or heavy
+  combo (the task that needs one adds a table through its extension pair).
+- open-items.md §4b (Nourish): the Viral line of `wfd:buff/nourish` has `dot_scaling = false` (03 §9.3 names it), same
+  history script; open-items.md §4b updated (T25's real data still owes it).
+- T08b-13: not applied. `StanceCoRow.stance_id` does not exist yet; the ruling makes T18 add the model field and
+  reader, after which the fixture and T03c's tables fill it (carried to T18, open-items.md §7).
+- T08a-R5, R-T09-6: engine.md §14 table (00, 01, 02, 06, 07, 08 rows) and work-breakdown.md Provides and acceptance
+  of T13 (TV-06-16, TV-06-32's zoom selection, TV-07-08, TV-07-02's Blood Rush check), T15a (step 10 state A,
+  TV-06-08(b) and η_snp, TV-06-27 outcomes), T15b (TV-06-08(b) with T15a), T16 (TV-06-27 outcomes in MC), T17
+  (TV-08-20's MC cases); TV-06-21(b) and TV-06-38 wait for T08a-R2 (c), (f) (T18, T19); TV-01-28/-38 stay T06's
+  unless still failing after the follow-up (then T13). engine.md §14 also says the marker's remover edits T09's twin.
+- R-T09-5: `crit_factor` (T13, 02 E-2.8) and `mc_stats` (T16, 08 E-8.19) with T09's field names in the engine.md §14
+  stage list, the 02 row's stage list, and the T13 and T16 Provides; engine.md §14 also names `schedule` (T08a's
+  function, registered by the engine follow-up fix, R-T09-1).
+- T08b-5: T13's Provides name the 02 `SlashProcs` provider (`melee_schedule_with` / `melee_steady_with`,
+  `StaticSlash` fallback).
+- R-T09-4: engine.md §11.2 lists `@t(<s>)` and `@shot(<n>)` (`StateSel::At`, `StateSel::Shot`, T17); T17's Provides
+  name them and the removal of `twin::REQUESTED_SELECTORS`.
+- T07-R2: engine.md §10 and testing.md §2.2 document D-501, D-502, D-510 as inert compat rows (per-enemy data only the
+  inspiration has), tested by `enemy_compat_inert_rows_pending_t07_r2`, the exception to one targeted fixture per
+  flag; option (a) carried to T36. 00 §4.6 and 05 are the spec round's.
+- T07-R5: engine.md §6 names `try_scale_enemy` as `compile_scenario`'s entry point and T07's additions
+  (`ScaledEnemyExt`, the `ScaledEnemy` methods, `HitTerms` with the `_with` functions, `effective_armor_with`,
+  `AdaptationState.removed`). The code change is the engine follow-up fix's.
+- T04-R1: `Weapon.attacks` doc (weapon.rs) reads default attack first (`_TooltipAttackDisplay`, 09 E-9.57), then wiki
+  order, then synthesized; pipeline.md §5.3 has the "Attack order" row; carried to T18.
+- T04-R2: server-api.md §5 marks `effects_text`, `SetView.bonus_text`, `EffectView.scope_text` known-incomplete
+  (T19 designs `message/effect.rs` and the renderer, T35 fills `catalog.rs`).
+- T05-R1: pipeline.md §3.2, the §3.3 lock example and §9.2 say the label is `PePin::label()` (DE's pinned label, else
+  `index-<Last-Modified basic>`); the doc of `DataCheck.pe_build_label` (`wfd-model` `api/data.rs`, T01b's area) says
+  the same and `frontend/src/api/generated/DataCheck.ts` is regenerated (`cargo xtask gen-ts`; doc comment only).
+- T05-R4: pipeline.md §4.1 names the `_IgnoreEntry` exception (`Mods/data.Sets`, `Mods/data.DefaultUpgrades` kept
+  with `ignore_entry = true`); carried to T18.
+- T11-9: `frontend/vite.config.ts` proxies `/api` with `changeOrigin: true` and `headers: { origin }` set to the
+  target's origin; server-api.md §10 says so. Checked against `tests/routes.rs`
+  `vite_proxy_requests_need_the_targets_host_and_origin` (target Host and Origin → passes; otherwise 421 / 403).
+- T11-10: `frontend/playwright.config.ts` passes `--data-dir <repo>/target/e2e-server-data` (outside `frontend/`, under
+  the gitignored `target/`).
+- 4b of the rulings: "Carried from wave 1" lines in work-breakdown.md T13, T14, T15a, T15b, T16, T17, T18, T19, T20-T29
+  (T29), T30, T31, T32, T34, T35, T36, T40 and T41, and open-items.md §7 lists every deferred request with its owner
+  (including the scenario cases still pending on finished wave-1 tasks: manager to reassign, else T17).
+- Not applied here (the ruling assigns them to others): the engine items (R-T09-1 adapter, the `vuln` default, the
+  `pending` markers, T06 req 9, T07-R5 code) are the engine fixer's; every `docs/mechanics/` item is the spec round's;
+  the documentation items with `before_wave2 = false` (R-T09-3, T05-R2/R3, T05-R6/R8/R9, T11-1 … -8, T11-7's §11) are
+  carried to T41 (work-breakdown.md T41, open-items.md §7).
+
+Checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo xtask spec-sync --check`, `gen-ts --check`, `gen-schema --check`, `doc-check` (4 earlier warnings, unchanged),
+`lint-engine`, `cargo xtask spec-vectors --check`; `npm --prefix frontend ci`, `run lint`, `run typecheck`,
+`test -- --run` (103 tests).

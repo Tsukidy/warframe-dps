@@ -1,0 +1,17 @@
+[
+ {
+  "uniqueName": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill",
+  "name": "Primary Merciless",
+  "category": "Arcanes",
+  "type": "Arcane",
+  "rarity": "Rare",
+  "levelStats": [
+   {
+    "stats": [
+     "On Kill:\r\n+5% <DT_FIRE_COLOR>Damage for 4s."
+    ]
+   }
+  ],
+  "tradable": true
+ }
+]

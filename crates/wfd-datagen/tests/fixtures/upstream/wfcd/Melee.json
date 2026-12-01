@@ -1,0 +1,11 @@
+[
+ {
+  "uniqueName": "/Lotus/Weapons/Tenno/Melee/Swords/PrimeKatana/PrimeNikana",
+  "name": "Nikana Prime",
+  "category": "Melee",
+  "type": "Melee",
+  "imageName": "nikana-prime.png",
+  "isPrime": true,
+  "tradable": false
+ }
+]

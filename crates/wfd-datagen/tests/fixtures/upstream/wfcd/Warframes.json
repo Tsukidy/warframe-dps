@@ -1,0 +1,21 @@
+[
+ {
+  "uniqueName": "/Lotus/Powersuits/Rhino/Rhino",
+  "name": "Rhino",
+  "category": "Warframes",
+  "type": "Warframe",
+  "abilities": [
+   {
+    "uniqueName": "/Lotus/Powersuits/Rhino/RhinoCharge",
+    "name": "Rhino Charge",
+    "description": "x"
+   }
+  ],
+  "polarities": [
+   "vazarin",
+   "vazarin"
+  ],
+  "tradable": false,
+  "exalted": []
+ }
+]

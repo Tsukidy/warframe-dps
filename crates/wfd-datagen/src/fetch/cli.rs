@@ -1,7 +1,9 @@
 //! `wfd-datagen fetch` (pipeline.md §2, §3). Owner: T05.
 
 use crate::cli::CommonArgs;
-use crate::{DatagenError, LockMode, PipelineConfig, SourceKind};
+use crate::{DatagenError, LockMode, PipelineConfig, PipelineStep, Progress, SourceKind};
+use std::sync::atomic::AtomicBool;
+use wfd_model::message::Message;
 
 /// `wfd-datagen fetch [--offline] [--update-lock] [--only wiki|pe|wfcd]` and `wfd-datagen fetch --from-lock`.
 #[derive(clap::Args, Debug, Clone, Default, PartialEq, Eq)]
@@ -9,7 +11,7 @@ pub struct FetchArgs {
     /// No network: report what the cache lacks instead of downloading it.
     #[arg(long)]
     pub offline: bool,
-    /// Fetch the newest inputs and write their revids, Public Export build label and WFCD tag to
+    /// Fetch the newest inputs and write their revids, Public Export hashes and index time and WFCD tag to
     /// data/sources.lock.toml.
     #[arg(long, conflicts_with = "offline")]
     pub update_lock: bool,
@@ -43,8 +45,45 @@ impl FetchArgs {
 /// Runs `wfd-datagen fetch`: [`crate::fetch()`] with [`FetchArgs::config`], progress on stderr, a summary of the
 /// [`crate::FetchReport`] on stdout.
 pub fn run(common: &CommonArgs, args: &FetchArgs) -> Result<(), DatagenError> {
-    let _ = (common, args);
-    todo!("T05: wfd-datagen fetch")
+    let cfg = args.config(common);
+    let cancel = AtomicBool::new(false);
+    let r = crate::fetch(&cfg, &StderrProgress, &cancel)?;
+    println!(
+        "{} input(s): {} downloaded ({} bytes), {} already in the cache ({})",
+        r.inputs.len(),
+        r.downloaded,
+        r.bytes,
+        r.unchanged,
+        cfg.cache_dir.display()
+    );
+    if let Some(label) = &r.build_label {
+        println!("Public Export label {label}");
+    }
+    if let Some(tag) = &r.wfcd_tag {
+        println!("WFCD {tag}");
+    }
+    if r.lock_written
+        && let Some(lock) = &cfg.lock_file
+    {
+        println!("wrote {}", lock.display());
+    }
+    Ok(())
+}
+
+/// Progress of the CLI on stderr: the `data.log.*` messages, and every tenth input.
+struct StderrProgress;
+
+impl Progress for StderrProgress {
+    fn step(&self, step: PipelineStep, done: u32, total: u32) {
+        if done.is_multiple_of(10) || done == total {
+            eprintln!("{step:?} {done}/{total}");
+        }
+    }
+
+    fn message(&self, m: Message) {
+        let args: Vec<String> = m.args.iter().map(|(k, v)| format!("{k}={v:?}")).collect();
+        eprintln!("{} {}", m.key.as_str(), args.join(" "));
+    }
 }
 
 #[cfg(test)]

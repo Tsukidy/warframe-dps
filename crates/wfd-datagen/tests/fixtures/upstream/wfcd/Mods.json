@@ -1,0 +1,27 @@
+[
+ {
+  "uniqueName": "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountMod",
+  "name": "Serration",
+  "polarity": "madurai",
+  "rarity": "Uncommon",
+  "baseDrain": 4,
+  "fusionLimit": 10,
+  "compatName": "Rifle",
+  "type": "Primary Mod",
+  "levelStats": [
+   {
+    "stats": [
+     "+15% Damage"
+    ]
+   },
+   {
+    "stats": [
+     "+165% Damage"
+    ]
+   }
+  ],
+  "category": "Mods",
+  "tradable": true,
+  "transmutable": true
+ }
+]

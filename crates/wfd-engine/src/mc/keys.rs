@@ -42,8 +42,10 @@ pub struct MechanicId(pub u32);
 
 /// 08 E-8.16: `rng_mech(name)` = FNV-1a 32-bit of the UTF-8 bytes of `name`. T16.
 pub fn rng_mech(name: &str) -> u32 {
-    let _ = name;
-    todo!("T16")
+    // Implemented by T06 for the L0 registration (CONTRACTS.md T06): FNV-1a over the UTF-8 bytes.
+    name.bytes().fold(FNV_OFFSET, |h, b| {
+        (h ^ u32::from(b)).wrapping_mul(FNV_PRIME)
+    })
 }
 
 /// Every mechanic id a scenario can use (`CompiledScenario.mech_ids`), checked distinct at L0.
@@ -62,8 +64,19 @@ impl MechIdTable {
     /// hash; registering the same string again returns the same id. A second, different string with the same hash is
     /// `EngineError::MechanicIdCollision { a, b }` naming both strings (engine.md §8.2, 08 E-8.17). T16.
     pub fn insert(&mut self, name: &str) -> Result<MechanicId, EngineError> {
-        let _ = name;
-        todo!("T16")
+        // Implemented by T06 for the L0 registration (CONTRACTS.md T06).
+        let id = MechanicId(rng_mech(name));
+        if let Some((_, other)) = self.ids.iter().find(|(i, _)| *i == id) {
+            if &**other == name {
+                return Ok(id);
+            }
+            return Err(EngineError::MechanicIdCollision {
+                a: other.clone(),
+                b: name.into(),
+            });
+        }
+        self.ids.push((id, name.into()));
+        Ok(id)
     }
 
     /// The id of a registered string.
@@ -97,7 +110,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "T16"]
     fn tv_08_02_fnv_ids() {
         assert_eq!(rng_mech(""), 0x811C9DC5);
         assert_eq!(rng_mech("a"), 0xE40C292C);
@@ -139,7 +151,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "T16"]
     fn colliding_strings_are_an_error_naming_both() {
         // FNV-1a 32 collides on "costarring" and "liquid" (both 0x5e4daa9d): the check needs the strings.
         assert_eq!(rng_mech("costarring"), rng_mech("liquid"));

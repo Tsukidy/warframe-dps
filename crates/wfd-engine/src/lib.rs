@@ -149,15 +149,25 @@ impl<'b> Engine<'b> {
         scenario: &Scenario,
         objective: Option<&ObjectiveSpec>,
     ) -> Result<CompiledScenario, EngineError> {
-        let _ = (build, scenario, objective);
-        todo!("T06")
+        let b = self.bundle;
+        let weapon = assemble::assemble(b, build, &scenario.toggles)?;
+        let e =
+            b.enemies
+                .get(scenario.enemy.enemy.idx())
+                .ok_or_else(|| EngineError::MissingData {
+                    what: "enemy".into(),
+                })?;
+        let ctx = StageCtx::new(&b.rules, scenario.profile.flags());
+        let enemy = enemy::scale_enemy(&ctx, e, &scenario.enemy, &scenario.toggles);
+        let mut cs = compile::scenario::compile_with(b, build, scenario, objective, weapon, enemy)?;
+        compile::scenario::compile_melee(b, &mut cs, build);
+        Ok(cs)
     }
 
     /// L1: one candidate (mod, arcane, riven, perk, shard, stance, set bonus) in a scenario (domain-model.md §18).
     /// T06.
     pub fn compile_pick(&self, cs: &CompiledScenario, pick: &Pick) -> CompiledItem {
-        let _ = (cs, pick);
-        todo!("T06")
+        compile::pick::compile_pick(self.bundle, cs, pick)
     }
 
     /// L2: a whole build: Σ contributions + finalizers (sets, shards, resolved scalars, element order). T06.
@@ -166,8 +176,7 @@ impl<'b> Engine<'b> {
         cs: &CompiledScenario,
         build: &Build,
     ) -> Result<CompiledBuild, EngineError> {
-        let _ = (cs, build);
-        todo!("T06")
+        compile::build::compile_build(self.bundle, cs, build)
     }
 
     /// L3: one attack (ST-1..ST-7) plus firing stats (engine.md §4), with every dynamic gate at its mean

@@ -2,8 +2,7 @@
 //! `warframe-dps --no-browser --port 0`, reads the printed URL (server-api.md §1.2 step 5) and requests `/api/meta`
 //! (`app_id = "warframe-dps"`); a second instance started on the first one's port finds it and exits 0 (§1.2 step 4).
 //!
-//! The server loads the embedded bundle at startup (`GameData::embedded`), which is T04's: those two tests are ignored
-//! until T04 is merged. The binary's path up to data loading (command line, configuration, logging, `--bundle`) runs
+//! The server loads the embedded bundle at startup (`GameData::embedded`, T04). The binary's path up to data loading (command line, configuration, logging, `--bundle`) runs
 //! now: a `--bundle` file that does not load stops the server with exit 1 and the file's name. Each run uses a
 //! throw-away data directory and configuration directory, so the user's files are never read or written.
 
@@ -102,7 +101,6 @@ fn get(host: &str, path: &str) -> (u16, String) {
 }
 
 #[test]
-#[ignore = "T04: the server loads the embedded bundle (GameData::embedded) at startup"]
 fn binary_prints_its_url_and_answers() {
     let dir = scratch("meta");
     let (_server, host) = start(&dir);
@@ -120,7 +118,6 @@ fn binary_prints_its_url_and_answers() {
 }
 
 #[test]
-#[ignore = "T04: the server loads the embedded bundle (GameData::embedded) at startup"]
 fn second_instance_finds_the_first_and_exits() {
     let dir = scratch("second");
     let (_server, host) = start(&dir);

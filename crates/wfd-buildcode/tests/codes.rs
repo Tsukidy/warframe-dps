@@ -515,7 +515,7 @@ proptest! {
     /// `GameData::resolve` does by uniqueName, AD-18), equals the document built directly in B's numbering from the
     /// original, and that B document round-trips too. This checks the code side of the cross-numbering clause of the
     /// acceptance; the same flow through a real second bundle (`GameData::from_json_dir` → `resolve` → `to_doc`) is
-    /// `tests/game_data.rs::local_key_codes_resolve_on_another_numbering`, ignored until T04 implements `GameData`.
+    /// `tests/game_data.rs::local_key_codes_resolve_on_another_numbering`.
     #[test]
     fn round_trip_with_local_keys(d in document(), shift in 1u32..1000) {
         let code = encode(&d);

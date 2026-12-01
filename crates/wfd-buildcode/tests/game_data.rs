@@ -1,7 +1,6 @@
 //! The public link and code API through `GameData` (work-breakdown.md T10 acceptance), on the mini fixture bundle.
 //! The mapping itself is tested in the crate on a bundle loaded by the test loader (`src/inspiration/tests.rs`); these
-//! tests run the same checks through `GameData::from_json_dir`, `resolve` and `to_doc`, which T04 implements, and are
-//! ignored until then.
+//! tests run the same checks through `GameData::from_json_dir`, `resolve` and `to_doc`, which T04 implements.
 
 use std::path::Path;
 use wfd_buildcode::{CodeSource, decode, encode, export_inspiration, import_inspiration};
@@ -22,7 +21,6 @@ fn furis_url() -> String {
 /// `research/test-cases/user-example-furis.json` imports with zero unmapped entries, resolves, and export → import
 /// gives the document back.
 #[test]
-#[ignore = "T04: GameData::from_json_dir, resolve"]
 fn furis_link_imports_resolves_and_exports() {
     let gd = mini();
     let (doc, src, report) = import_inspiration(&furis_url(), &gd).unwrap();
@@ -40,7 +38,6 @@ fn furis_link_imports_resolves_and_exports() {
 /// uniqueName in `x`) decodes, resolves by uniqueName on the mini bundle, and its `to_doc` form encodes to a code that
 /// decodes to the same document (AD-18; contract review API-21).
 #[test]
-#[ignore = "T04: GameData::from_json_dir, resolve, to_doc"]
 fn local_key_codes_resolve_on_another_numbering() {
     let gd = mini();
     let p = Path::new(env!("CARGO_MANIFEST_DIR"))

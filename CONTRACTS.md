@@ -3249,8 +3249,6 @@ T18/T19 (data conventions and gaps below).
 
 ---
 
----
-
 ## 2026-11-28 · T08b · Engine melee: tables, timing, combo, plans, schedule
 
 Implements `crates/wfd-engine/src/{compile/melee.rs, resolve/melee.rs, schedule/melee.rs}` (07 §4.2, §5-§9): E-7.0b
@@ -3371,8 +3369,6 @@ records (a unique table with its own Heavy beside the stance, an exalted fixed s
 an exalted weapon without a table, the Telos Boltace, a stanceless table without Neutral); the damage numbers of
 TV-07-03, -08, -17, -19, -23, -24 that need crit, composition or G members are T13's (their twins), the dps_burst of
 TV-07-28 T15a's.
-
----
 
 ---
 

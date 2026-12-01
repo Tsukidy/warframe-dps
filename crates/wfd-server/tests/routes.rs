@@ -6,8 +6,7 @@
 //!
 //! The route table, the 501 routes, the fallbacks and the middleware never read game data: those tests run on the real
 //! router with [`AppState::without_data`] (a handler that reads data would answer 500). The tests of the routes backed
-//! by `wfd-data` need a `GameData`, which only T04's loaders create (`from_json_dir` of `data/fixtures/mini`): those
-//! are `#[ignore = "T04 …"]` until T04 is merged.
+//! by `wfd-data` need a `GameData`, which T04's loaders create (`from_json_dir` of `data/fixtures/mini`).
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -256,7 +255,6 @@ async fn t34_routes_answer_501_until_wired() {
 }
 
 #[tokio::test]
-#[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn meta_names_the_app_and_the_bundle() {
     let app = router(fixture_state("meta"));
     let reply = send(&app, request("GET", "/api/meta", None)).await;
@@ -279,7 +277,6 @@ async fn meta_names_the_app_and_the_bundle() {
 }
 
 #[tokio::test]
-#[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn catalogue_and_details_are_cached_by_data_version() {
     let app = router(fixture_state("catalog"));
     let reply = send(&app, request("GET", "/api/catalog", None)).await;
@@ -337,7 +334,6 @@ async fn catalogue_and_details_are_cached_by_data_version() {
 }
 
 #[tokio::test]
-#[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn schema_and_candidates() {
     let app = router(fixture_state("schema"));
     let r = send(&app, request("GET", "/api/schema", None)).await;
@@ -366,7 +362,6 @@ async fn schema_and_candidates() {
 }
 
 #[tokio::test]
-#[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn data_status_lists_the_active_bundle() {
     let state = fixture_state("status");
     let app = router(state.clone());
@@ -393,7 +388,6 @@ async fn data_status_lists_the_active_bundle() {
 }
 
 #[tokio::test]
-#[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn images_come_from_the_disk_cache_only() {
     let state = fixture_state("img");
     let app = router(state.clone());
@@ -603,7 +597,6 @@ async fn vite_proxy_requests_need_the_targets_host_and_origin() {
 
 /// server-api.md §12.3 on the real router with data: a same-origin POST to a data route answers.
 #[tokio::test]
-#[ignore = "T04: GameData::from_json_dir of the fixture bundle"]
 async fn security_checks_on_the_router() {
     let app = router(fixture_state("security"));
     let mut req = request("GET", "/api/meta", None);

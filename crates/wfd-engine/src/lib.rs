@@ -210,8 +210,14 @@ impl<'b> Engine<'b> {
     /// has checked the event bound ([`event_bound`]; [`Engine::try_schedule`] does both): a schedule is never
     /// truncated and never panics on an infinite rate.
     pub fn schedule(&self, cs: &CompiledScenario, ra: &ResolvedAttack, horizon: f64) -> Schedule {
-        let _ = (cs, ra, horizon);
-        todo!("T08a, T08b")
+        let ctx = StageCtx::new(&self.bundle.rules, cs.profile);
+        if ra.melee.is_some() {
+            // Melee part (T08b): `melee_schedule` with the attack's plan of `cs.melee.plans` and the tables of
+            // `cs.melee.tables`.
+            todo!("T08b: the melee part of Engine::schedule")
+        }
+        // Ranged part (T08a).
+        ranged_schedule(&ctx, ra, horizon)
     }
 
     /// [`event_bound`] then [`Engine::schedule`]: `EngineError::ScheduleTooLong` when horizon × rate exceeds
@@ -225,8 +231,14 @@ impl<'b> Engine<'b> {
         ra: &ResolvedAttack,
         horizon: f64,
     ) -> Result<Schedule, EngineError> {
-        let _ = (cs, ra, horizon);
-        todo!("T08a, T08b")
+        if ra.melee.is_some() {
+            // Melee part (T08b): `event_bound(ra, Some(plan), Some(&tables), horizon)` with the plan and tables of
+            // `cs.melee`, then the melee schedule.
+            todo!("T08b: the melee part of Engine::try_schedule")
+        }
+        // Ranged part (T08a).
+        event_bound(ra, None, None, horizon)?;
+        Ok(self.schedule(cs, ra, horizon))
     }
 
     /// The evaluation units of `CalcReport.groups`, in that order (08 §9, E-8.23: T-22 combined families and

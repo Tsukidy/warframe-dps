@@ -745,7 +745,8 @@
           "radial_parent_part",
           "torso_only",
           "dot_detonate",
-          "stun_gated"
+          "stun_gated",
+          "reload_from_empty"
         ]
       },
       "uniqueItems": true

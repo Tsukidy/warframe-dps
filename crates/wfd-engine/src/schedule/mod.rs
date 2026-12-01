@@ -7,8 +7,11 @@ pub mod ranged;
 pub mod segment;
 
 pub use melee::{ComboRec, HeavyRec, MeleeTrack, melee_schedule};
-pub use ranged::ranged_schedule;
-pub use segment::Segment;
+pub use ranged::{
+    SteadyCycle, SteadyMeans, peacemaker_mult, ranged_schedule, reload_triggered_cycle,
+    sniper_combo_mult, steady_cycle,
+};
+pub use segment::{Segment, segments};
 
 use smallvec::SmallVec;
 use wfd_model::{AttackIdx, MeleeTables, N_ST};
@@ -16,9 +19,17 @@ use wfd_model::{AttackIdx, MeleeTables, N_ST};
 use crate::compile::MeleePlan;
 use crate::error::EngineError;
 use crate::resolve::ResolvedAttack;
+use crate::spec_constants::TIME_GRID_PER_S;
 
 /// The largest schedule: `EngineError::ScheduleTooLong` beyond 10^7 events (horizon × rate, engine.md §15).
 pub const MAX_SCHEDULE_EVENTS: u64 = 10_000_000;
+
+/// The time grid of 06 E-6.11 and 08 E-8.0a (CD-14): x̂ = round_half_even(x·10^6), integer µs. Every time test of the
+/// schedule compares grid values; the records keep the f64 times. Saturates at `i64::MIN`/`i64::MAX` (∞), NaN gives 0.
+/// Addition of T08a.
+pub fn grid(t: f64) -> i64 {
+    (t * TIME_GRID_PER_S).round_ties_even() as i64
+}
 
 /// engine.md §15: the number of events the schedule of `ra` up to `horizon` can hold, an upper bound from the
 /// resolved rates (06 E-6.11: shots × (1 + children); 07 E-7.30: strikes per loop over T_loop), or
@@ -30,14 +41,24 @@ pub const MAX_SCHEDULE_EVENTS: u64 = 10_000_000;
 /// [`melee_schedule`]): the strikes of a loop and their timing come from the tables and `ra.melee`, which carries no
 /// loop time. A ranged attack passes `None` for both. `tables` is an addition of contract review ENG-R3 (pass 3;
 /// nothing called the function before). Addition, contract review ENG-16. T08a (ranged), T08b (melee).
+///
+/// Ranged part (T08a): shots per pull from the fastest timing any set of the attack's 06 §5.9 buffs reaches (1/FR_trig,
+/// a burst period, CT + 1/FR, T_ret, the T-42 gauge spacing; a magazine burst and an Incarnon form are also bounded by
+/// their magazine), times the volley members plus each child link's records and hit times (the links of the
+/// reload-triggered attacks included; a volley member other than the lead holds no events), plus a reload, a
+/// reload-triggered instance and the sniper decays; a reload-triggered attack itself holds no events (its primary
+/// schedules it). A NaN or infinite horizon is too long.
 pub fn event_bound(
     ra: &ResolvedAttack,
     plan: Option<&MeleePlan>,
     tables: Option<&MeleeTables>,
     horizon: f64,
 ) -> Result<u64, EngineError> {
-    let _ = (ra, plan, tables, horizon);
-    todo!("T08a, T08b")
+    if plan.is_some() || ra.melee.is_some() {
+        let _ = tables;
+        todo!("T08b: the melee part of event_bound (07 E-7.30)")
+    }
+    ranged::ranged_event_bound(ra, horizon)
 }
 
 /// The schedule of one firing attack (with its children) or one melee plan up to the horizon (engine.md §5).
@@ -245,7 +266,8 @@ pub struct ReloadRec {
     pub reloaded_fraction: f64,
 }
 
-/// Child hits of one parent shot for one child attack (06 §9.2-§9.4, E-6.23-E-6.25).
+/// Child hits of one parent shot for one child attack (06 §9.2-§9.5, E-6.23-E-6.25). The parent shot is a shot of
+/// the firing attack, of a volley member or a reload-triggered instance (06 §9.5).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChildHits {
     /// Index of the parent shot in `Schedule.shots`.
@@ -254,8 +276,13 @@ pub struct ChildHits {
     pub attack: AttackIdx,
     /// n_child per parent instance (E-6.24), before the T-41 fraction.
     pub count: f64,
-    /// Headshot-only children (exist only for parent instances that hit a headshot part).
+    /// Headshot-only children (exist only for parent instances that hit a headshot part), inherited through the
+    /// chain: the gate tests the part the parent shot's instance hit (Zymos spores, 06 §9.2).
     pub headshot_gate: bool,
+    /// The children also need a stunnable target (06 E-6.24: 05 `cc_immune` false and no overguard; Zymos "Headshot
+    /// Explosion" and its spores), inherited through the chain like `headshot_gate`. Addition of T08a (CONTRACTS.md
+    /// "T08a").
+    pub stun_gate: bool,
     /// Hit times (delayed explosions, lingering ticks).
     pub times: SmallVec<[f64; 4]>,
 }

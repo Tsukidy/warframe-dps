@@ -289,3 +289,55 @@ pub const COMPAT_D043_NO_BLEND_TO: f64 = 50.0;
 /// Compatibility profile, D-039 (00 §5.2): the inspiration multiplies DoT ticks on the shield layer by 3 (`Ob`,
 /// min.pretty.js@7bb6 L10583).
 pub const COMPAT_D039_SHIELD_DOT: f64 = 3.0;
+
+// ---- 06 ranged firing model (T08a) --------------------------------------------------------------------------------
+
+/// Fire-rate floor: `FR = max(0.05, FR0·(1 + ΣFR)·ΠM_fr)` (06 E-6.2; `W:Fire_Rate` L334).
+pub const FIRE_RATE_FLOOR: f64 = 0.05;
+
+/// Default semi-auto cap FR_cap of SEMI (incl. Active) and DUPLEX attacks without a per-weapon override (06 E-6.3;
+/// `W:Fire_Rate` L8; value UNVERIFIED, OQ-012).
+pub const SEMI_CAP_DEFAULT: f64 = 10.0;
+
+/// Floor of the charge-time divisor: `CT = CT0 / max(0.1, 1 + ΣFR)`, the 10 × CT0 ceiling (06 E-6.4;
+/// `W:Fire_Rate` L21-29).
+pub const CHARGE_DIVISOR_FLOOR: f64 = 0.1;
+
+/// Ammo-efficiency cap: `AE = min(0.75, ΣAE)` (06 E-6.7; `W:Ammo` L222, Hotfix 44.1.3).
+pub const AMMO_EFF_CAP: f64 = 0.75;
+
+/// Guard of the reload divisor: `1 + RS` clamped to ≥ 0.05 (06 E-6.9, a Decision).
+pub const RELOAD_DIVISOR_FLOOR: f64 = 0.05;
+
+/// Battery recharge-delay floor: `δ_rech' = max(min(δ0, 0.5), δ0 / (1 + RS))` (06 E-6.9; `W:Reload` L54).
+pub const BATTERY_DELAY_FLOOR: f64 = 0.5;
+
+/// Beam ramp start s_rmp when the attack carries no `Held` record (06 E-6.15, "0.2 default";
+/// `W:Continuous_Weapon` L19-20).
+pub const BEAM_RAMP_START_DEFAULT: f64 = 0.2;
+
+/// Beam ramp time: L rises at `(1 − s_rmp)/0.6` per second of hitting, when the attack carries no `Held` record
+/// (06 E-6.15; `W:Continuous_Weapon` L19-20).
+pub const BEAM_RAMP_TIME_DEFAULT: f64 = 0.6;
+
+/// Idle time before the beam ramp decays: `L − (1 − s_rmp)·max(0, g − 0.8)/2.0` (06 E-6.15).
+pub const BEAM_RAMP_DECAY_DELAY: f64 = 0.8;
+
+/// Decay time of the beam ramp after the idle delay: `L − (1 − s_rmp)·max(0, g − 0.8)/2.0` (06 E-6.15).
+pub const BEAM_RAMP_DECAY_TIME: f64 = 2.0;
+
+/// Kohm-family cost divisor: `c_k = max(1, n_k / 3)·(1 − AE)` (06 E-6.18; UNVERIFIED, OQ-604).
+pub const KOHM_COST_DIVISOR: f64 = 3.0;
+
+/// Seconds per minute of the T-42 gauge-use spacing `s_m = s_0 + m·60/u` (06 E-6.14a).
+pub const SECONDS_PER_MINUTE: f64 = 60.0;
+
+/// Sniper-combo multiplier at the first milestone: `M_snp = 1.5 + 0.5·m*` (06 E-6.16; `W:Sniper_Rifle` L14-41).
+pub const SNIPER_COMBO_BASE: f64 = 1.5;
+
+/// Sniper-combo milestone factor: `m* = max{ m ≥ 0 : C_min·3^m ≤ c }` (06 E-6.16, integer arithmetic).
+pub const SNIPER_COMBO_MILESTONE: u64 = 3;
+
+/// Largest number of magazines the steady walk of 06 E-6.28 simulates before it averages over what it has ("until
+/// the post-reload ammo repeats within 1e-9 or 10,000 magazines have been simulated").
+pub const STEADY_MAX_MAGAZINES: u32 = 10_000;

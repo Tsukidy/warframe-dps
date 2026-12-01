@@ -482,6 +482,9 @@ bitflags::bitflags! {
     /// fixes (model-records)", M-9): a `HEADSHOT_ONLY` child that also needs a stunnable target (06 E-6.24: 05
     /// `cc_immune` false and no overguard; Zymos "Headshot Explosion", `W:Zymos` L33); its own children inherit the
     /// gate through the chain. `HEADSHOT_ONLY` alone (Vectis "Incarnon Form Headshot AoE") has no stun gate.
+    /// `RELOAD_FROM_EMPTY` is an addition of T08a (CONTRACTS.md "T08a"): the `RELOAD_TRIGGERED` attack fired at a
+    /// reload from empty (06 §9.5, Catabolyst "Reload From Empty …"); a `RELOAD_TRIGGERED` attack without it is the
+    /// one fired at a partial reload ("Partial Reload …"). The pipeline derives it from the attack name.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
     pub struct AttackRoles: u32 {
         const NORMAL = 1 << 0;
@@ -513,6 +516,7 @@ bitflags::bitflags! {
         const TORSO_ONLY = 1 << 26;
         const DOT_DETONATE = 1 << 27;
         const STUN_GATED = 1 << 28;
+        const RELOAD_FROM_EMPTY = 1 << 29;
     }
 }
 flags_serde!(AttackRoles, u32, Lower);

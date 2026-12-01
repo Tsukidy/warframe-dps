@@ -1371,6 +1371,750 @@ fn sniper_decays(shots: &[ShotRec], attack: AttackIdx, s: &ScheduleInputs) -> Ve
     out
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Stage adapter `schedule` (06 §16; R-T09-1)
+
+/// The input fields of stage `schedule` ([`stage_schedule`]); any other field is `StageError::BadInput`.
+const SCHEDULE_KEYS: &[&str] = &[
+    "trigger",
+    "class",
+    "fr0",
+    "fr0_single",
+    "ct0",
+    "bd0",
+    "bc",
+    "semi_cap",
+    "lock_fire_rate",
+    "mag",
+    "mag0",
+    "c",
+    "sum_fr",
+    "fr_sources",
+    "sum_mag",
+    "mag_flat",
+    "rs",
+    "ae",
+    "r0",
+    "reload",
+    "t_start",
+    "t_shell",
+    "reload_delay",
+    "reload_delay_empty",
+    "reload_rate",
+    "attack_reload",
+    "no_reload",
+    "burst_reload_delay",
+    "ramp_start",
+    "ramp_time",
+    "spool_start",
+    "spool_step",
+    "spool_shots",
+    "kohm_max_pellets",
+    "peacemaker",
+    "sniper_min",
+    "sniper_decay",
+    "sniper_override",
+    "ms",
+    "ms0",
+    "form_mag",
+    "munitions_grit",
+    "returning",
+    "t_ret",
+    "whole_magazine",
+    "volley",
+    "members",
+    "gauge",
+    "uses_per_min",
+    "children",
+    "lingering",
+    "timing_buffs",
+    "conditions",
+    "shot_speed",
+    "distance",
+    "sum_ps",
+    "t_win",
+];
+
+/// Stage `schedule` (06 §16, the TV-06 vectors; R-T09-1, ruling "2026-12-01 · Manager · Rulings on wave 1";
+/// CONTRACTS.md "Wave-1 follow-up fixes (engine)"). It fills [`FiringResolved`] and its [`ScheduleInputs`] from the
+/// 06 symbols of one attack the way [`crate::resolve::firing::firing_stats`] fills them from the data (06 §5), then
+/// runs the generator of [`ranged_schedule`] (06 E-6.11) and [`steady_cycle`] (06 §10) in the case's compatibility profile (`$ctx`).
+///
+/// Input (every field but `trigger` optional; `inf` accepted for numbers):
+/// - firing data: `trigger` (a `Trigger` name: `auto`, `semi`, `burst`, `mag_burst`, `charge`, `held`, `duplex`,
+///   `active`, `auto_burst`, `auto_spool`; a spool cadence makes it SPOOL, E-6.17), `class = "bow"` (06 §4.3), `fr0`
+///   (FR0; absent = ∞: no rate limit, for bows whose nock bounds the cycle, returning throws and gauge uses), `ct0`,
+///   `bd0`, `bc`, `semi_cap` (FR_cap override, E-6.3), `lock_fire_rate` (the Cannonade lock of E-6.1);
+/// - magazine and cost: `mag` (alias `mag0`: Mag0; absent = no magazine, an infinite weapon of 06 §11.3), `c` (cost0,
+///   default 1; `c = 0` is an infinite-ammo state, E-6.7), `form_mag` (Mag_inc: an Incarnon form attack, E-6.14),
+///   `munitions_grit` with `ms` and `ms0` (E-6.7: the form cost cost0·MS/MS0), `no_reload` (Epitaph, 06 §6.4),
+///   `whole_magazine` (06 §6.4), `returning` with `t_ret` (06 §6.4, T_ret after its reload-speed scaling), `volley`
+///   with `members` (06 E-6.14b; `c` = the cost per pull), `gauge` with `uses_per_min` (E-6.14a, T-42);
+/// - bucket sums: `sum_fr` and `fr_sources` (`[{ v, w }]`: ΣFR = Σ w·v, the bow weighting of E-6.1), `sum_mag`,
+///   `mag_flat` (Mag+), `rs`, `ae`;
+/// - reload (E-6.9, E-6.10): `r0` (magazine style; default 0 for a case that states no reload), `reload =
+///   "per_shell"` with `t_start`, `t_shell`, the battery fields `reload_delay`, `reload_delay_empty`, `reload_rate`
+///   (`reload_delay = 0` without a rate: δ_rel = 0 by data), `attack_reload` (attack-level `Reload`),
+///   `burst_reload_delay` (MAG_BURST lead);
+/// - variants: `ramp_start`, `ramp_time` (HELD, E-6.15), `spool_start` (or `fr0_single`: s_sp = FR0(single)/FR0,
+///   E-6.18), `spool_step` (or the fallback from `spool_shots`, E-6.17), `kohm_max_pellets` (E-6.18), `peacemaker = {
+///   ramp_start, ramp_time, burst, step, max_bursts }` (E-6.19), `sniper_min`, `sniper_decay` (D_snp) and
+///   `sniper_override` (T-12) of E-6.16, `children = [{ name, delay }]` and `lingering = { duration, fire_rate }`
+///   (child links of the firing attack, E-6.23-E-6.25), `timing_buffs = [{ on, duration, fr, charge_rate, sum_mag,
+///   mag_flat, rs, ae }]` (`on`: `reload`, `reload_from_empty`, `first_shot`, `last_shot`; 06 §5.9) under
+///   `conditions` (`simulated`, the default: buffs of the walk; `all_max`: in the static sums; `none`: off),
+///   `shot_speed`, `distance`, `sum_ps` (flight time, E-6.22);
+/// - `t_win`: the window. The schedule is generated to 2·t_win, so `shots[i]` can name shots after the window
+///   (TV-06-15, -35); counts and sums are over ŝ ≤ t̂_win (E-6.11 grid).
+///
+/// Output: `fr`, `fr_trig`, `ct`, `bd`, `mag` (06 §5 at the static sums), `efr`, `t_mag`, `t_rel`, `rho`, `t_cyc` (=
+/// T_mag + T_rel), `sustained_shots_per_s` (N_mag / T_cyc), `eta_rmp`, `eta_pel`, `sustained_pellets_per_s`
+/// (η_pel·P_max·N_mag / T_cyc), `interval_full` (1/FR_trig) from the steady walk (06 §10; omitted when the rate is
+/// unbounded), `recharge_delay` (δ_rech' of the first reload, battery), `flight_time`; with `t_win` the schedule:
+/// `shots[i]` (fire times of the firing attack; a volley's pulls), `shots_us[i]` and `gap_us[i]` (grid values and
+/// their differences), `count`, `last_shot`, `rockets` (every volley member's records in the window), `reloads[i] = {
+/// start, end }`, `reload_starts[i]`, `ammo_after[i]`, `first[i]`, `last[i]` (E-6.13), `costs[i]`, `pellets[i]`,
+/// `ramp[i]`, `c` (the cost charged for shot 0), `mag_shots`, `mag_left`, `mag_spent`, `mag_pellets`, `pellet_mean`
+/// (magazine 1), `ramp_mean_mag1`, `ramp_sum` (window), `m_pm[i]` (E-6.19), `sniper_counter[i]` and `m_snp[i]`
+/// (E-6.16 at MS 1; the pmf means of E-6.16a are the EV evaluator's), `child_count[i]` (instances of child link i in
+/// the window), `linger_ticks`, `linger_ticks_in_window`, `linger_ticks_pending` (E-6.25, shots in the window). A case
+/// whose schedule is unbounded (engine.md §15) is `StageError::Rejected`.
+pub fn stage_schedule(
+    v: &serde_json::Value,
+) -> Result<serde_json::Value, crate::stage_registry::StageError> {
+    use crate::resolve::firing::{
+        ChildLink, FormInputs, ReloadInputs, ReloadTriggered, SniperInputs, SpoolInputs,
+        TimingBase, TimingBuff, VolleyInputs, flight_time,
+    };
+    use crate::spec_constants::{
+        BEAM_RAMP_START_DEFAULT, BEAM_RAMP_TIME_DEFAULT, SEMI_CAP_DEFAULT,
+    };
+    use crate::stage_registry::{
+        R, StageError, as_num, as_u64, bad, bool_or, ctx_parts, num, num_or, num_out, only,
+        str_field,
+    };
+    use serde_json::{Map, Value, json};
+    use wfd_model::ShotType;
+
+    fn opt(v: &Value, k: &str) -> R<Option<f64>> {
+        match v.get(k) {
+            None | Some(Value::Null) => Ok(None),
+            Some(x) => as_num(x, k).map(Some),
+        }
+    }
+    fn small<T: TryFrom<u64>>(v: &Value, k: &str) -> R<Option<T>> {
+        match v.get(k) {
+            None | Some(Value::Null) => Ok(None),
+            Some(x) => T::try_from(as_u64(x, k)?)
+                .map(Some)
+                .map_err(|_| bad(format!("{k}: out of range"))),
+        }
+    }
+    fn list<'v>(v: &'v Value, k: &str) -> R<&'v [Value]> {
+        match v.get(k) {
+            None | Some(Value::Null) => Ok(&[]),
+            Some(Value::Array(a)) => Ok(a),
+            Some(_) => Err(bad(format!("{k}: expected a list"))),
+        }
+    }
+    fn nums(xs: impl IntoIterator<Item = f64>) -> Value {
+        Value::Array(xs.into_iter().map(num_out).collect())
+    }
+
+    only(v, "schedule", SCHEDULE_KEYS)?;
+    let (rules, compat) = ctx_parts(v)?;
+    let ctx = StageCtx::new(&rules, compat);
+    let raw: Trigger = serde_json::from_value(Value::String(str_field(v, "trigger")?.to_owned()))
+        .map_err(|e| bad(format!("trigger: {e}")))?;
+    let bow_class = match v.get("class") {
+        None | Some(Value::Null) => false,
+        Some(Value::String(s)) if s == "bow" => true,
+        Some(x) => return Err(bad(format!("class: only \"bow\" (06 §4.3), not {x}"))),
+    };
+
+    // Ammo class, as `AmmoClass` of firing.rs (06 §4.3, E-6.6, E-6.7, §6.4, §11.3, E-6.14).
+    let form_mag = opt(v, "form_mag")?;
+    let form = form_mag.is_some();
+    let bow = bow_class && !form;
+    let no_reload_list = !form && bool_or(v, "no_reload", false)?;
+    let mag_in = match (opt(v, "mag")?, opt(v, "mag0")?) {
+        (Some(_), Some(_)) => return Err(bad("`mag` and `mag0` are one field (Mag0)")),
+        (a, b) => a.or(b),
+    };
+    let infinite_weapon = !form && !bow && !no_reload_list && mag_in.is_none();
+    let (mag0, mag_fixed) = match (form_mag, mag_in) {
+        (Some(m), _) => (m, true),
+        _ if infinite_weapon => (f64::INFINITY, true),
+        _ if bow || no_reload_list => (1.0, true),
+        (None, m) => (m.unwrap_or(f64::INFINITY), false),
+    };
+    let returning = bool_or(v, "returning", false)?;
+    let gauge = bool_or(v, "gauge", false)?;
+    let whole_mag = bool_or(v, "whole_magazine", false)?;
+
+    // Cost (E-6.7): `c = 0` is an infinite-ammo state (cost factor 0); forms take none (E-6.14). Munitions Grit: the
+    // Incarnon form costs cost0·MS/MS0 per shot, the normal form keeps cost0 (E-6.7, EC-06-52).
+    let c_in = num_or(v, "c", 1.0)?;
+    let infinite_state = c_in == 0.0 && !form;
+    let mut cost0 = if infinite_state { 1.0 } else { c_in };
+    if form && bool_or(v, "munitions_grit", false)? {
+        cost0 *= num_or(v, "ms", 1.0)? / num_or(v, "ms0", 1.0)?;
+    }
+    let cost_factor = if infinite_weapon || no_reload_list || infinite_state {
+        0.0
+    } else {
+        1.0
+    };
+
+    // Bucket sums (E-6.1: ΣFR = Σ w_src·v_src) and the 06 §5.9 timing buffs.
+    let mut fire = num_or(v, "sum_fr", 0.0)?;
+    for s in list(v, "fr_sources")? {
+        only(s, "fr_sources[]", &["v", "w"])?;
+        fire += num(s, "v")? * num_or(s, "w", 1.0)?;
+    }
+    let mut sums = TimingSums {
+        fire,
+        charge: 0.0,
+        magazine: num_or(v, "sum_mag", 0.0)?,
+        magazine_flat: num_or(v, "mag_flat", 0.0)?,
+        reload: num_or(v, "rs", 0.0)?,
+        ammo_eff: num_or(v, "ae", 0.0)?,
+    };
+    let mode = match v.get("conditions") {
+        None | Some(Value::Null) => "simulated",
+        Some(Value::String(s)) => s.as_str(),
+        Some(_) => return Err(bad("conditions: simulated, all_max or none")),
+    };
+    let mut timing_buffs = [TimingBuff::default(); MAX_TIMING_BUFFS];
+    let mut n_timing_buffs = 0usize;
+    for b in list(v, "timing_buffs")? {
+        only(
+            b,
+            "timing_buffs[]",
+            &[
+                "on",
+                "duration",
+                "fr",
+                "charge_rate",
+                "sum_mag",
+                "mag_flat",
+                "rs",
+                "ae",
+            ],
+        )?;
+        let trigger = match str_field(b, "on")? {
+            "reload" => TimingTrigger::Reload,
+            "reload_from_empty" => TimingTrigger::ReloadFromEmpty,
+            "first_shot" => TimingTrigger::FirstShot,
+            "last_shot" => TimingTrigger::LastShot,
+            o => return Err(bad(format!("timing_buffs[].on: unknown event {o:?}"))),
+        };
+        let add = TimingSums {
+            fire: num_or(b, "fr", 0.0)?,
+            charge: num_or(b, "charge_rate", 0.0)?,
+            magazine: num_or(b, "sum_mag", 0.0)?,
+            magazine_flat: num_or(b, "mag_flat", 0.0)?,
+            reload: num_or(b, "rs", 0.0)?,
+            ammo_eff: num_or(b, "ae", 0.0)?,
+        };
+        match mode {
+            "simulated" => {
+                let slot = timing_buffs
+                    .get_mut(n_timing_buffs)
+                    .ok_or_else(|| bad("timing_buffs: more than MAX_TIMING_BUFFS"))?;
+                *slot = TimingBuff {
+                    trigger,
+                    duration: num(b, "duration")?,
+                    add,
+                };
+                n_timing_buffs += 1;
+            }
+            "all_max" => sums = sums.plus(&add),
+            "none" => {}
+            o => return Err(bad(format!("conditions: unknown mode {o:?}"))),
+        }
+    }
+
+    // Trigger class and spool (06 §4.2, E-6.17, E-6.18; forms neither spool nor take a spooling trigger).
+    let fr0 = opt(v, "fr0")?.unwrap_or(f64::INFINITY);
+    let kohm_max_pellets: u8 = small(v, "kohm_max_pellets")?.unwrap_or(0);
+    let spool_start = match (opt(v, "spool_start")?, opt(v, "fr0_single")?) {
+        (Some(_), Some(_)) => return Err(bad("`spool_start` or `fr0_single`, not both")),
+        (Some(s), None) => Some(s),
+        (None, Some(x)) => Some(x / fr0),
+        (None, None) => None,
+    };
+    let spool_shots: Option<u16> = small(v, "spool_shots")?;
+    let spool = match spool_start {
+        Some(start) if !form => {
+            let step = match (opt(v, "spool_step")?, spool_shots) {
+                (Some(d), _) => d,
+                (None, Some(n)) if n > 1 => (1.0 - start) / (f64::from(n) - 1.0),
+                _ => return Err(bad("a spool needs `spool_step` or `spool_shots` > 1")),
+            };
+            Some(SpoolInputs { start, step })
+        }
+        _ => None,
+    };
+    if kohm_max_pellets > 0 && spool.is_none() {
+        return Err(bad("`kohm_max_pellets` needs the spool cadence (E-6.18)"));
+    }
+    let trigger = match raw {
+        Trigger::Active => Trigger::Semi,
+        Trigger::AutoBurst => Trigger::Burst,
+        Trigger::AutoSpool if spool.is_none() => Trigger::Auto,
+        _ if spool.is_some() => Trigger::AutoSpool,
+        t => t,
+    };
+    let semi_cap = match trigger {
+        Trigger::Semi | Trigger::Duplex => num_or(v, "semi_cap", SEMI_CAP_DEFAULT)?,
+        _ => f64::INFINITY,
+    };
+    let burst_count: u16 = small(v, "bc")?.unwrap_or(1).max(1);
+    let timing = TimingBase {
+        fr0,
+        fire_mult: 1.0,
+        semi_cap,
+        fire_locked: bool_or(v, "lock_fire_rate", false)?,
+        ct0: num_or(v, "ct0", 0.0)?,
+        charge_fixed: false,
+        bd0: num_or(v, "bd0", 0.0)?,
+        mag0,
+        mag_fixed,
+        cost0,
+        sums,
+    };
+
+    // Reload (E-6.9, E-6.10).
+    let r0 = num_or(v, "r0", 0.0)?;
+    let reload_delay = opt(v, "reload_delay")?;
+    let reload_rate = opt(v, "reload_rate")?;
+    let style = if form || infinite_weapon || no_reload_list || returning || gauge {
+        ReloadStyleInputs::None
+    } else if let Some(r) = opt(v, "attack_reload")? {
+        ReloadStyleInputs::Magazine { r0: r }
+    } else if let Some(rate) = reload_rate {
+        // `ReloadDelayEmpty` falls back to `ReloadDelay` and back (06 E-6.9).
+        let d = reload_delay.unwrap_or(0.0);
+        let de = num_or(v, "reload_delay_empty", 0.0)?;
+        ReloadStyleInputs::Regenerate {
+            delay: if d > 0.0 { d } else { de },
+            delay_empty: if de > 0.0 { de } else { d },
+            rate,
+            rs_scales_delay: true,
+        }
+    } else {
+        match v.get("reload").and_then(Value::as_str) {
+            None | Some("magazine") => ReloadStyleInputs::Magazine { r0 },
+            Some("per_shell") => ReloadStyleInputs::ByRound {
+                t_se: num_or(v, "t_start", 0.0)?,
+                t_sh: num(v, "t_shell")?,
+            },
+            Some(o) => return Err(bad(format!("reload: magazine or per_shell, not {o:?}"))),
+        }
+    };
+    let reload = ReloadInputs {
+        style,
+        no_lead: bow || (reload_rate.is_none() && reload_delay == Some(0.0)),
+        burst_reload_delay: if trigger == Trigger::MagBurst {
+            opt(v, "burst_reload_delay")?
+        } else {
+            None
+        },
+        timed_reload: false,
+    };
+    let form_in = form.then(|| FormInputs {
+        mag: mag0,
+        // T_sw: the normal form's reload from empty (E-6.9).
+        t_sw: ReloadStyleInputs::Magazine { r0 }.reload_time(
+            0.0,
+            true,
+            mag_in.unwrap_or(f64::INFINITY),
+            sums.reload,
+        ),
+        switch_counted: false,
+    });
+    let t_ret = if returning {
+        Some(num(v, "t_ret")?)
+    } else {
+        None
+    };
+    let volley = if bool_or(v, "volley", false)? {
+        let n: u8 = small(v, "members")?.ok_or_else(|| bad("a volley needs `members`"))?;
+        if n == 0 || usize::from(n) > MAX_VOLLEY_MEMBERS {
+            return Err(bad("members: 1 ..= MAX_VOLLEY_MEMBERS"));
+        }
+        let mut attacks = [AttackIdx::default(); MAX_VOLLEY_MEMBERS];
+        for (i, a) in attacks.iter_mut().enumerate().take(usize::from(n)) {
+            *a = AttackIdx(i as u8);
+        }
+        Some(VolleyInputs {
+            lead: AttackIdx(0),
+            members: n,
+            attacks,
+            cost_per_pull: c_in,
+        })
+    } else {
+        None
+    };
+    let held = trigger == Trigger::Held;
+    let (ramp_start, ramp_time) = if held {
+        (
+            num_or(v, "ramp_start", BEAM_RAMP_START_DEFAULT)?,
+            num_or(v, "ramp_time", BEAM_RAMP_TIME_DEFAULT)?,
+        )
+    } else {
+        (1.0, 0.0)
+    };
+    let peacemaker = match v.get("peacemaker") {
+        None | Some(Value::Null) => None,
+        Some(p) => {
+            only(
+                p,
+                "peacemaker",
+                &["ramp_start", "ramp_time", "burst", "step", "max_bursts"],
+            )?;
+            Some(PeacemakerInputs {
+                ramp_start: num(p, "ramp_start")?,
+                ramp_time: num(p, "ramp_time")?,
+                burst: small(p, "burst")?.ok_or_else(|| bad("peacemaker.burst"))?,
+                step: num(p, "step")?,
+                max_bursts: small(p, "max_bursts")?.ok_or_else(|| bad("peacemaker.max_bursts"))?,
+            })
+        }
+    };
+    let sniper = match small::<u32>(v, "sniper_min")? {
+        Some(min) => Some(SniperInputs {
+            min,
+            reset: num(v, "sniper_decay")?,
+            fixed: opt(v, "sniper_override")?,
+            aiming: true,
+        }),
+        None => None,
+    };
+    let flight = match opt(v, "shot_speed")? {
+        Some(speed) => flight_time(
+            ShotType::Projectile,
+            Some(speed),
+            num_or(v, "sum_ps", 0.0)?,
+            num_or(v, "distance", 0.0)?,
+        ),
+        None => 0.0,
+    };
+
+    // Child links of the firing attack (E-6.23-E-6.25): attacks after the firing attack (or the volley members).
+    let n_members = volley.map_or(1usize, |g| usize::from(g.members));
+    let mut children = [ChildLink::default(); MAX_CHILD_LINKS];
+    let mut n_children = 0usize;
+    let mut linger_link = None;
+    let mut add_link = |delay: f64, lingering: Option<LingerInputs>| -> R<usize> {
+        let i = n_children;
+        let slot = children
+            .get_mut(i)
+            .ok_or_else(|| bad("more than MAX_CHILD_LINKS child links"))?;
+        *slot = ChildLink {
+            attack: AttackIdx(u8::try_from(n_members + i).map_err(|_| bad("too many attacks"))?),
+            parent: None,
+            member: 0,
+            root: AttackIdx(0),
+            per_projectile: true,
+            split: 1.0,
+            needs_head: false,
+            needs_stun: false,
+            delay,
+            lingering,
+        };
+        n_children += 1;
+        Ok(i)
+    };
+    for c in list(v, "children")? {
+        only(c, "children[]", &["name", "delay"])?;
+        add_link(num_or(c, "delay", 0.0)?, None)?;
+    }
+    if let Some(l) = v.get("lingering").filter(|l| !l.is_null()) {
+        only(l, "lingering", &["duration", "fire_rate"])?;
+        let rate = num_or(l, "fire_rate", 0.0)?;
+        linger_link = Some(add_link(
+            0.0,
+            Some(LingerInputs {
+                duration: num(l, "duration")?,
+                // FR_child: 1 when it is 0 or absent (E-6.25).
+                rate: if rate > 0.0 { rate } else { 1.0 },
+            }),
+        )?);
+    }
+
+    let sched = ScheduleInputs {
+        timing,
+        timing_buffs,
+        n_timing_buffs: n_timing_buffs as u8,
+        cost_factor,
+        reload,
+        form: form_in,
+        t_ret,
+        volley,
+        on_reload: ReloadTriggered::default(),
+        ramp_start,
+        spool,
+        kohm_max_pellets,
+        peacemaker,
+        sniper,
+        flight_time: flight,
+        out_of_range: false,
+        children,
+        n_children: n_children as u8,
+        first_mark: if no_reload_list {
+            FirstMark::EveryShot
+        } else if form {
+            FirstMark::Never
+        } else {
+            FirstMark::Hud
+        },
+        bow,
+    };
+    let tv = timing.eval(&TimingSums::default(), form);
+    // The static per-shot cost, as `firing_stats` sets it (E-6.7, E-6.18, E-6.14b, 06 §6.4).
+    let keep = (1.0 - tv.ammo_eff) * cost_factor;
+    let ammo_cost = if returning || gauge {
+        0.0
+    } else if whole_mag {
+        tv.magazine * cost_factor
+    } else if kohm_max_pellets > 0 {
+        (f64::from(kohm_max_pellets) / KOHM_COST_DIVISOR).max(1.0) * keep
+    } else if let Some(g) = &volley {
+        g.cost_per_pull * keep
+    } else {
+        cost0 * keep
+    };
+    let mut roles = if form {
+        AttackRoles::INCARNON_FORM
+    } else {
+        AttackRoles::NORMAL
+    };
+    for (on, role) in [
+        (whole_mag, AttackRoles::WHOLE_MAGAZINE),
+        (returning, AttackRoles::RETURNING),
+        (gauge, AttackRoles::GAUGE_GATED),
+    ] {
+        if on {
+            roles |= role;
+        }
+    }
+    let mut f = FiringResolved {
+        trigger,
+        fire_rate: tv.fire_rate,
+        fire_rate_trig: tv.fire_rate_trig,
+        efr: 0.0,
+        charge_time: tv.charge_time,
+        burst_count,
+        burst_delay: tv.burst_delay,
+        magazine: tv.magazine,
+        ammo_cost,
+        ammo_eff: tv.ammo_eff,
+        reload_time: style.reload_time(0.0, true, tv.magazine, tv.reload_speed),
+        t_mag: 0.0,
+        duty: 0.0,
+        ramp_time,
+        spool_shots: spool_shots.map_or(0, u32::from),
+        gauge_gated: gauge,
+        gauge_uses_per_min: num_or(v, "uses_per_min", 0.0)?,
+        sched,
+    };
+    let attack = AttackIdx(0);
+
+    let mut out = Map::new();
+    macro_rules! put {
+        ($k:expr, $x:expr $(,)?) => {
+            out.insert($k.to_owned(), $x)
+        };
+    }
+    put!("fr", num_out(tv.fire_rate));
+    put!("fr_trig", num_out(tv.fire_rate_trig));
+    put!("ct", num_out(tv.charge_time));
+    put!("bd", num_out(tv.burst_delay));
+    put!("mag", num_out(tv.magazine));
+    if f.sched.flight_time > 0.0 || v.get("shot_speed").is_some() {
+        put!("flight_time", num_out(f.sched.flight_time));
+    }
+    // The steady walk and the schedule need a bounded schedule (engine.md §15; an unbounded rate is rejected).
+    let bounded = firing_event_bound(attack, roles, &f, 1.0).is_ok();
+    if bounded {
+        let st = steady_cycle(&ctx, attack, roles, &f);
+        f.efr = st.cycle.efr;
+        f.t_mag = st.cycle.t_mag;
+        f.duty = st.cycle.duty;
+        let t_cyc = st.cycle.t_mag + st.cycle.t_rel;
+        put!("efr", num_out(st.cycle.efr));
+        put!("t_mag", num_out(st.cycle.t_mag));
+        put!("t_rel", num_out(st.cycle.t_rel));
+        put!("rho", num_out(st.cycle.duty));
+        put!("t_cyc", num_out(t_cyc));
+        put!(
+            "sustained_shots_per_s",
+            num_out(st.cycle.shots_per_mag / t_cyc),
+        );
+        put!("eta_rmp", num_out(st.means.ramp));
+        put!("eta_pel", num_out(st.means.pellets));
+        put!(
+            "sustained_pellets_per_s",
+            num_out(
+                st.means.pellets * f64::from(kohm_max_pellets.max(1)) * st.cycle.shots_per_mag
+                    / t_cyc,
+            ),
+        );
+        put!("interval_full", num_out(inv(tv.fire_rate_trig)));
+    }
+    let Some(t_win) = opt(v, "t_win")? else {
+        return Ok(Value::Object(out));
+    };
+    let horizon = 2.0 * t_win;
+    firing_event_bound(attack, roles, &f, horizon)
+        .map_err(|e| StageError::Rejected(format!("{e:?}").into_boxed_str()))?;
+    let s = schedule_firing(&ctx, attack, roles, &f, horizon);
+    let win = grid(t_win);
+    let in_win = |t: f64| grid(t) <= win;
+    let lead: Vec<&ShotRec> = s.shots.iter().filter(|r| r.attack == attack).collect();
+    let counted: Vec<&ShotRec> = lead.iter().copied().filter(|r| in_win(r.fire)).collect();
+    put!("shots", nums(lead.iter().map(|r| r.fire)));
+    put!(
+        "shots_us",
+        Value::Array(lead.iter().map(|r| json!(grid(r.fire))).collect()),
+    );
+    let mut prev = 0i64;
+    let mut gaps = Vec::with_capacity(lead.len());
+    for r in &lead {
+        gaps.push(json!(grid(r.fire) - prev));
+        prev = grid(r.fire);
+    }
+    put!("gap_us", Value::Array(gaps));
+    put!("count", json!(counted.len()));
+    if let Some(r) = counted.last() {
+        put!("last_shot", num_out(r.fire));
+    }
+    if volley.is_some() {
+        put!(
+            "rockets",
+            json!(s.shots.iter().filter(|r| in_win(r.fire)).count()),
+        );
+    }
+    put!(
+        "reloads",
+        Value::Array(
+            s.reloads
+                .iter()
+                .map(|r| json!({ "start": num_out(r.start), "end": num_out(r.end) }))
+                .collect(),
+        ),
+    );
+    put!("reload_starts", nums(s.reloads.iter().map(|r| r.start)));
+    if let ReloadStyleInputs::Regenerate { .. } = style {
+        let from_empty = s.reloads.first().is_none_or(|r| r.from_empty);
+        // δ_rech' alone: a reload that regenerates nothing (a_left = Mag).
+        put!(
+            "recharge_delay",
+            num_out(style.reload_time(tv.magazine, from_empty, tv.magazine, tv.reload_speed)),
+        );
+    }
+    put!("ammo_after", nums(lead.iter().map(|r| r.ammo_after)));
+    put!(
+        "first",
+        Value::Array(
+            lead.iter()
+                .map(|r| json!(r.flags.contains(ShotFlags::FIRST)))
+                .collect(),
+        ),
+    );
+    put!(
+        "last",
+        Value::Array(
+            lead.iter()
+                .map(|r| json!(r.flags.contains(ShotFlags::LAST)))
+                .collect(),
+        ),
+    );
+    put!("costs", nums(lead.iter().map(|r| r.cost)));
+    put!("pellets", nums(lead.iter().map(|r| r.pellets)));
+    put!("ramp", nums(lead.iter().map(|r| r.ramp)));
+    if let Some(r) = lead.first() {
+        put!("c", num_out(r.cost));
+    }
+    let mag1: Vec<&ShotRec> = lead.iter().copied().filter(|r| r.mag == 1).collect();
+    if let (Some(a), Some(b)) = (mag1.first(), mag1.last()) {
+        let pellets: f64 = mag1.iter().map(|r| r.pellets).sum();
+        let n = mag1.len() as f64;
+        put!("mag_shots", json!(mag1.len()));
+        put!("mag_left", num_out(b.ammo_after));
+        put!("mag_spent", num_out(a.ammo_before - b.ammo_after));
+        put!("mag_pellets", num_out(pellets));
+        put!("pellet_mean", num_out(pellets / n));
+        put!(
+            "ramp_mean_mag1",
+            num_out(mag1.iter().map(|r| r.ramp).sum::<f64>() / n),
+        );
+    }
+    put!("ramp_sum", num_out(counted.iter().map(|r| r.ramp).sum()));
+    if let Some(pm) = &f.sched.peacemaker {
+        put!(
+            "m_pm",
+            nums(lead.iter().map(|r| peacemaker_mult(r.peacemaker_burst, pm))),
+        );
+    }
+    // E-6.16 at MS 1 (one hit per shot): −1 per decay time ≤ ĥ_i, then +1.
+    if let Some(sn) = &f.sched.sniper
+        && (num_or(v, "ms", 1.0)? - 1.0).abs() <= ARITH_EPS
+    {
+        let mut c: u64 = 0;
+        let mut d = 0usize;
+        let mut counter = Vec::with_capacity(lead.len());
+        for r in &lead {
+            while d < s.sniper_decay.len() && grid(s.sniper_decay[d]) <= grid(r.hit) {
+                c = c.saturating_sub(1);
+                d += 1;
+            }
+            c += 1;
+            counter.push(c);
+        }
+        put!(
+            "m_snp",
+            nums(
+                counter
+                    .iter()
+                    .map(|&n| sn.fixed.unwrap_or_else(|| sniper_combo_mult(n, sn.min))),
+            ),
+        );
+        put!(
+            "sniper_counter",
+            Value::Array(counter.iter().map(|&n| json!(n)).collect()),
+        );
+    }
+    if n_children > 0 {
+        let link_hits = |i: usize| {
+            let a = f.sched.children[i].attack;
+            s.children.iter().filter(move |h| h.attack == a)
+        };
+        put!(
+            "child_count",
+            nums((0..n_children).map(|i| {
+                link_hits(i)
+                    .map(|h| h.count * h.times.iter().filter(|t| in_win(**t)).count() as f64)
+                    .sum::<f64>()
+            })),
+        );
+        if let Some(i) = linger_link {
+            let mut spawned = 0usize;
+            let mut landed = 0usize;
+            for h in link_hits(i).filter(|h| in_win(s.shots[h.parent as usize].fire)) {
+                spawned += h.times.len();
+                landed += h.times.iter().filter(|t| in_win(**t)).count();
+            }
+            put!("linger_ticks", json!(spawned));
+            put!("linger_ticks_in_window", json!(landed));
+            put!("linger_ticks_pending", json!(spawned - landed));
+        }
+    }
+    Ok(Value::Object(out))
+}
+
 #[cfg(test)]
 mod tests {
     use wfd_model::{
@@ -3038,6 +3782,55 @@ mod tests {
         let f = firing(&fw, 1, &sv(&[]));
         assert!(firing_event_bound(AttackIdx(1), fw.attacks[1].roles, &f, 60.0).is_ok());
         assert_eq!(sched_at(&fw, 1, &f, 60.0).shots.len(), 280);
+    }
+
+    /// The `schedule` stage adapter (R-T09-1) fills `FiringResolved` from the 06 symbols as `firing_stats` fills it
+    /// from the data: on the fixture rifle (TV-06-01 inputs) and the fixture beam (TV-06-07) both give the same
+    /// schedule and steady values, bit for bit.
+    #[test]
+    fn stage_schedule_translates_like_firing_stats() {
+        let rules = serde_json::to_value(crate::test_support::mini_rules()).unwrap();
+        let run = |mut input: serde_json::Value| {
+            input["$ctx"] = serde_json::json!({ "rules": rules, "compat": [] });
+            stage_schedule(&input).unwrap()
+        };
+        let bits = |v: &serde_json::Value| -> Vec<u64> {
+            v.as_array()
+                .unwrap()
+                .iter()
+                .map(|x| x.as_f64().unwrap().to_bits())
+                .collect()
+        };
+        let cases = [
+            (
+                serde_json::json!({ "trigger": "auto", "fr0": 9.58, "sum_fr": 0.6, "mag": 75, "r0": 2.15, "t_win": 20 }),
+                firing(&fixture(RIFLE), 0, &sv(&[(StatKey::FireRate, 0.60)])),
+            ),
+            (
+                serde_json::json!({ "trigger": "held", "fr0": 12, "mag": 100, "c": 0.5, "r0": 2.6, "t_win": 20 }),
+                firing(&fixture(BEAM), 0, &sv(&[])),
+            ),
+        ];
+        for (input, f) in cases {
+            let out = run(input);
+            let s = sched(&f, 40.0);
+            assert_eq!(
+                bits(&out["shots"]),
+                fires(&s).iter().map(|t| t.to_bits()).collect::<Vec<_>>()
+            );
+            assert_eq!(
+                bits(&out["ramp"]),
+                s.shots.iter().map(|r| r.ramp.to_bits()).collect::<Vec<_>>()
+            );
+            for (k, x) in [
+                ("efr", f.efr),
+                ("t_mag", f.t_mag),
+                ("rho", f.duty),
+                ("mag", f.magazine),
+            ] {
+                assert_eq!(out[k].as_f64().map(f64::to_bits), Some(x.to_bits()), "{k}");
+            }
+        }
     }
 
     #[test]

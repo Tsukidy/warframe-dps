@@ -13,7 +13,8 @@
 //! of the step counter k_h), `heat_strip_counter` (T15a: 08 E-8.7 steady; T15b: 08 E-8.6 window) and
 //! `parity_buckets` (T16). `heat_strip_counter` is one entry (`registry_names_are_unique`): T15a adds it with the
 //! steady adapter, and T15b extends that adapter for the window inputs through a CONTRACTS.md entry (contract review
-//! P3-5).
+//! P3-5). `schedule` (06 §16, T08a's `schedule::ranged::stage_schedule`) was registered by the wave-1 follow-up fixes
+//! (R-T09-1, ruling "2026-12-01 · Manager · Rulings on wave 1"); the JSON helpers below are `pub(crate)` for it.
 //!
 //! # Adapter conventions
 //!
@@ -86,6 +87,8 @@ pub fn stage_registry() -> &'static [(&'static str, StageFn)] {
         ("melee_timing", crate::resolve::melee::stage_melee_timing),
         ("combo_gain", crate::resolve::melee::stage_combo_gain),
         ("heavy_hits", crate::resolve::melee::stage_heavy_hits),
+        // T08a (06 §16; R-T09-1, CONTRACTS.md "Wave-1 follow-up fixes (engine)").
+        ("schedule", crate::schedule::ranged::stage_schedule),
     ]
 }
 
@@ -131,9 +134,9 @@ impl std::error::Error for StageError {}
 // ---------------------------------------------------------------------------------------------------------------
 // JSON helpers
 
-type R<T> = Result<T, StageError>;
+pub(crate) type R<T> = Result<T, StageError>;
 
-fn bad(msg: impl Into<String>) -> StageError {
+pub(crate) fn bad(msg: impl Into<String>) -> StageError {
     StageError::BadInput(msg.into().into_boxed_str())
 }
 
@@ -143,7 +146,7 @@ fn obj<'v>(v: &'v Value, what: &str) -> R<&'v Map<String, Value>> {
 }
 
 /// Rejects fields the adapter does not know; `$`-prefixed fields are the harness's.
-fn only(v: &Value, what: &str, known: &[&str]) -> R<()> {
+pub(crate) fn only(v: &Value, what: &str, known: &[&str]) -> R<()> {
     for k in obj(v, what)?.keys() {
         if !k.starts_with('$') && !known.contains(&k.as_str()) {
             return Err(bad(format!(
@@ -163,7 +166,7 @@ fn parse_int_str(s: &str) -> Option<u64> {
 }
 
 /// A JSON number, an integer string (`"0x…"`), or a non-finite number written `"inf"`, `"-inf"`, `"nan"`.
-fn as_num(v: &Value, what: &str) -> R<f64> {
+pub(crate) fn as_num(v: &Value, what: &str) -> R<f64> {
     match v {
         Value::Number(n) => n
             .as_f64()
@@ -178,7 +181,7 @@ fn as_num(v: &Value, what: &str) -> R<f64> {
     }
 }
 
-fn as_u64(v: &Value, what: &str) -> R<u64> {
+pub(crate) fn as_u64(v: &Value, what: &str) -> R<u64> {
     match v {
         Value::Number(n) => n
             .as_u64()
@@ -190,21 +193,21 @@ fn as_u64(v: &Value, what: &str) -> R<u64> {
     }
 }
 
-fn num(v: &Value, k: &str) -> R<f64> {
+pub(crate) fn num(v: &Value, k: &str) -> R<f64> {
     match v.get(k) {
         Some(x) => as_num(x, k),
         None => Err(bad(format!("missing field {k:?}"))),
     }
 }
 
-fn num_or(v: &Value, k: &str, d: f64) -> R<f64> {
+pub(crate) fn num_or(v: &Value, k: &str, d: f64) -> R<f64> {
     match v.get(k) {
         Some(Value::Null) | None => Ok(d),
         Some(x) => as_num(x, k),
     }
 }
 
-fn bool_or(v: &Value, k: &str, d: bool) -> R<bool> {
+pub(crate) fn bool_or(v: &Value, k: &str, d: bool) -> R<bool> {
     match v.get(k) {
         Some(Value::Null) | None => Ok(d),
         Some(Value::Bool(b)) => Ok(*b),
@@ -219,7 +222,7 @@ fn u8_or(v: &Value, k: &str, d: u8) -> R<u8> {
     }
 }
 
-fn str_field<'v>(v: &'v Value, k: &str) -> R<&'v str> {
+pub(crate) fn str_field<'v>(v: &'v Value, k: &str) -> R<&'v str> {
     v.get(k)
         .and_then(Value::as_str)
         .ok_or_else(|| bad(format!("missing string field {k:?}")))
@@ -289,7 +292,7 @@ fn status_set(v: &Value, k: &str) -> R<StatusSet> {
 
 /// A number output: non-finite values as the strings `"inf"`, `"-inf"`, `"nan"` (JSON has no infinity; the twins
 /// write them `inf`, which the harness reads the same way).
-fn num_out(x: f64) -> Value {
+pub(crate) fn num_out(x: f64) -> Value {
     if x.is_finite() {
         json!(x)
     } else if x.is_nan() {
@@ -318,7 +321,7 @@ fn dvec_out(d: &DamageVec) -> Value {
 }
 
 /// The `$ctx` field the harness adds: the rules table and the compatibility flags.
-fn ctx_parts(v: &Value) -> R<(Rules, CompatFlags)> {
+pub(crate) fn ctx_parts(v: &Value) -> R<(Rules, CompatFlags)> {
     let c = v
         .get("$ctx")
         .ok_or_else(|| bad("missing \"$ctx\" (the harness adds the rules and compat flags)"))?;
@@ -845,9 +848,10 @@ fn scaled_enemy(v: Option<&Value>) -> R<ScaledEnemy> {
 }
 
 /// `instance_on_layer` (05 E-5.24, 00 E-12): `{ w: { type: W_t }, layer: "OG" | "SH" | "HP", enemy: <see
-/// scaled_enemy>, state: { stacks: { status: n }, armor_eff, vuln: { type: V } (on `layer`), status_instance,
-/// part_dr, radial, melee: true | false | null, tick, ms_att (default 1), adapt_res: { type }, shield_up } }` →
-/// `{ total, types: { type: D_t } }` (`instance_on_layer` and `instance_on_layer_types`).
+/// scaled_enemy>, state: { stacks: { status: n }, armor_eff, vuln: { type: V } (on `layer`; an absent field or type is
+/// the neutral factor 1 of 05 E-5.19, as in `TargetStateView::default`), status_instance, part_dr, radial, melee: true
+/// | false | null, tick, ms_att (default 1), adapt_res: { type }, shield_up } }` → `{ total, types: { type: D_t } }`
+/// (`instance_on_layer` and `instance_on_layer_types`).
 fn a_instance_on_layer(v: &Value) -> R<Value> {
     only(v, "instance_on_layer", &["w", "layer", "enemy", "state"])?;
     let (rules, compat) = ctx_parts(v)?;
@@ -881,8 +885,10 @@ fn a_instance_on_layer(v: &Value) -> R<Value> {
                 u8::try_from(as_u64(n, k)?).map_err(|_| bad("stacks: out of range"))?;
         }
     }
-    let mut vuln = [[0.0; N_DT]; Layer::N];
-    vuln[l.index()] = dvec(s, "vuln")?;
+    // 05 E-5.19: V_ℓ,t is a factor, 1 without a vulnerability (the adapter convention "an omitted field takes the spec
+    // default"; follow-up review of wave 1, harness defect of TV-05-11, -12, -26).
+    let mut vuln = [[1.0; N_DT]; Layer::N];
+    vuln[l.index()] = dvec_from(s.get("vuln"), "vuln", 1.0)?;
     let melee = match s.get("melee") {
         None | Some(Value::Null) => None,
         Some(Value::Bool(b)) => Some(*b),

@@ -6,7 +6,7 @@
 # `tolerance.keys`): a value the document rounds for display passes within half its last printed digit; a value it
 # states exactly (full precision, an f32 value, an integer) is compared at 1e-9 relative or, in `exact`, bit for bit.
 # Executed by (engine.md §14 table and the acceptance lines of work-breakdown.md): T07 (steps 1, 5 per type), T08a
-# (step 2 firing), T13 (steps 2-4), T14 (steps 6-7), T15a (steps 5, 8-9 and step 10 state A, T15a's acceptance),
+# (step 2 firing; its numbers through L3 and the probe: pending on T13, wave-1 follow-up fixes), T13 (steps 2-4), T14 (steps 6-7), T15a (steps 5, 8-9 and step 10 state A, T15a's acceptance),
 # T15b (step 10 state B), T17 (snapshot); each case is pending on the task its step names.
 
 [vector."TV-00-01"]
@@ -30,7 +30,7 @@ expect = { "attack[normal_attack].cc" = 0.30, "attack[normal_attack].cd_code" = 
 
 [[vector."TV-00-01".case]]
 name = "step 2, firing (06)"
-pending = "T08a"
+pending = "T13"
 tolerance = { rel = 1e-9, keys = { "attack[normal_attack].t_mag" = 5e-5, "attack[normal_attack].duty" = 5e-7 } }
 expect = { "attack[normal_attack].fr" = 15.328, "attack[normal_attack].t_mag" = 4.8930, "attack[normal_attack].t_rel" = 2.15, "attack[normal_attack].duty" = 0.694733 }
 

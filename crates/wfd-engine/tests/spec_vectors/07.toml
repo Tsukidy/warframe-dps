@@ -10,7 +10,6 @@ title = "Attack speed and loop timing (E-7.1 to E-7.3)."
 kind = "stage"
 stage = "melee_timing"
 setup = "Nikana Prime FR_src 1.08 → FR_w = 65/60 = 1.0833333333; Guiding Light D_K = 2.6, N_K = 8, ΣS = 19.0. | ΣAS | AS | T_loop | strikes/s | ΣS per s | |---|---|---|---|---| | 0 | 1.0833333333 | 2.4000000000 | 3.3333333333 | 7.9166666667 | | 1.45 | 2.6541666667 | 0.9795918367 | 8.1666666667 | 19.3958333333 | Without snapping (FR 1.08): 2.4074074 s and 0.9826152 s (`F:melee` §1.3 values)."
-pending = "T08b"
 
 [[vector."TV-07-01".case]]
 name = "ΣAS 0"
@@ -280,7 +279,6 @@ title = "Combo gain rounding (E-7.13)."
 kind = "stage"
 stage = "combo_gain"
 setup = "Dmg % → g: 40 → 0, 50 → 1, 100 → 1, 125 → 1, 150 → 2, 166 → 2, 180 → 2, 185 → 2, 215 → 2, 220 → 2, 225 → 2, 250 → 3, 450 → 5, 555 → 6."
-pending = "T08b"
 
 [[vector."TV-07-11".case]]
 name = "40 %"

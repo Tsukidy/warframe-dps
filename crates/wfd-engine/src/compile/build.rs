@@ -21,7 +21,6 @@ use crate::elements::{ElemOutcome, OrderKey, OrderedElem};
 use crate::error::EngineError;
 use crate::ev::BuildPoint;
 use crate::ev::kernel::MAX_COND_VARS;
-use crate::spec_constants::ARITH_EPS;
 use crate::stats::{
     Coeff, EffectRef, ElemEntry, ElemStatic, MechSet, SourceIndex, SparseContrib, StatVec,
     StaticTerm, fixed_to_f64, to_fixed,
@@ -800,27 +799,16 @@ fn resolved_stat(
     }
 }
 
-/// 06 E-6.6, the modded magazine of one attack: an Incarnon-form attack has Mag_inc (`Attack.magazine_override`),
-/// bonuses ignored (these rules win over the bow rule); bows (`WeaponTraits::BOW` or class Bow) and Epitaph-style
-/// weapons (`ReloadSpec::None`, 06 §6.4) have Mag = 1, bonuses ignored; otherwise
-/// `max(1, floor(Mag0·(1 + ΣMag) + 0.5 + 1e-9) + Mag+)` with Mag0 the weapon's (assembled) magazine. T08a's
-/// `firing_stats` (06 §5.5) is the stage implementation; this is the same equation for the L2 finalizer, which runs
-/// before L3 (T08a's body is not available yet; one of the two must call the other once it is, CONTRACTS.md T06).
-fn magazine(w: &Weapon, atk: &wfd_model::Attack, sv: &StatVec) -> Option<f64> {
-    if atk.roles.contains(AttackRoles::INCARNON_FORM) {
-        return atk.magazine_override;
-    }
-    let bow = w.traits.contains(WeaponTraits::BOW) || w.class == wfd_model::WeaponClass::Bow;
-    if bow || matches!(w.reload, wfd_model::ReloadSpec::None) {
-        return Some(1.0);
-    }
-    let m0 = atk
-        .magazine_override
-        .or(w.magazine.as_ref().map(|m| m.size))?;
+/// 06 E-6.6, the modded magazine of one attack for the L2 finalizer: T08a's [`crate::resolve::firing::modded_magazine`],
+/// the one E-6.6 function of the engine (T06 request 9, ruling "2026-12-01 · Manager · Rulings on wave 1"; firing.rs
+/// semantics: Mag_inc on Incarnon form attacks with the fallback of 06 E-6.14, 1 on bows and Epitaph-style weapons,
+/// otherwise the equation on the weapon's assembled magazine; `Attack.magazine_override` is read on form attacks only).
+/// `None` for a weapon without a magazine (melee, infinite ammo: Mag = ∞), whose reader the caller rejects.
+pub(crate) fn magazine(w: &Weapon, atk: &wfd_model::Attack, sv: &StatVec) -> Option<f64> {
     let pct = fixed_to_f64(sv.raw(StatKey::Magazine));
     let flat = fixed_to_f64(sv.raw(StatKey::MagazineFlat));
-    // 06 E-6.6: Mag = max(1, floor(Mag0·(1 + ΣMag) + 0.5 + 1e-9) + Mag+).
-    Some(((m0 * (1.0 + pct) + 0.5 + ARITH_EPS).floor() + flat).max(1.0))
+    let mag = crate::resolve::firing::modded_magazine(w, atk, pct, flat);
+    mag.is_finite().then_some(mag)
 }
 
 /// The key of an effect for error messages (`<unique name>#<effect id>`; pseudo sources by their kind).

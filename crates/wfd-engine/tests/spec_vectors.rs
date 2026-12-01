@@ -7,7 +7,8 @@
 //!   `expect` (a key `name[i]` reads element i of a list, a dotted key a nested field);
 //! - **scenario**: the CalcInput file `scenario` over `data/fixtures/mini/` is resolved by `wfd-data` and each key of
 //!   `expect` is a probe path (engine.md §11.2) read with `Engine::probe`;
-//! - **external**: run by another crate's harness (09 by T04, TV-07-10/-12 by T18); counted, not run here.
+//! - **external**: run by another crate's harness (09 by T04, TV-07-10/-12 by T18) or by the unit test it names (the
+//!   TV-06 cases the `schedule` adapter cannot express, by T08a's tests); counted, not run here.
 //!
 //! A case with `pending = "Txx"` waits for that task (engine.md §14 assignment). [`non_pending_vectors_pass`] runs
 //! every other case and prints the pending count per task (`cargo test -p wfd-engine --test spec_vectors --

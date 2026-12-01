@@ -169,13 +169,11 @@ expect = { "attack[normal_attack].view[health].heat_rate" = 237.0 }
 source = "03 §19"
 title = "Heat strip ramp (E-3.8)."
 kind = "scenario"
-pending = "T14"
 
 [[vector."TV-03-07".case]]
 name = "armor at k_h = 1 (A0 500)"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 500, heat_strip = 0.1591035847462855 }
 expect = { armor = 420.448208 }
@@ -184,7 +182,6 @@ expect = { armor = 420.448208 }
 name = "armor at k_h = 2 (A0 500)"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 500, heat_strip = 0.2928932188134524 }
 expect = { armor = 353.553391 }
@@ -193,7 +190,6 @@ expect = { armor = 353.553391 }
 name = "armor at k_h = 3 (A0 500)"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 500, heat_strip = 0.4053964424986395 }
 expect = { armor = 297.301779 }
@@ -202,13 +198,13 @@ expect = { armor = 297.301779 }
 name = "armor at k_h = 4 (A0 500)"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 500, heat_strip = 0.5 }
 expect = { armor = 250.0 }
 
 [[vector."TV-03-07".case]]
 name = "strip at k_h = 4"
+pending = "T14"
 kind = "stage"
 stage = "heat_strip"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
@@ -219,7 +215,6 @@ expect = { strip = 0.5 }
 name = "full Heat with 10 Corrosive on 1000 armor"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 1000, heat_strip = 0.5, n_cor = 10 }
 expect = { armor = 100.0 }
@@ -228,7 +223,6 @@ expect = { armor = 100.0 }
 name = "capped armor 2700, full Heat"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 2700, heat_strip = 0.5 }
 expect = { armor = 1350, dr = 0.636396 }
@@ -237,7 +231,6 @@ expect = { armor = 1350, dr = 0.636396 }
 name = "capped armor 2700, full Heat + 10 Corrosive"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 2700, heat_strip = 0.5, n_cor = 10 }
 expect = { armor = 270, dr = 0.284605 }
@@ -246,13 +239,13 @@ expect = { armor = 270, dr = 0.284605 }
 name = "damage multiplier at 270"
 kind = "stage"
 stage = "armor_dr"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a = 270 }
 expect = { factor = 0.715395 }
 
 [[vector."TV-03-07".case]]
 name = "ramp over time, SD = 0"
+pending = "T14"
 setup = "initial armor 500, SD = 0, one Heat episode from t = 0 to t_exp = 6"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[armor].armor@t(0.5)" = 420.448208, "attack[normal_attack].view[armor].armor@t(1)" = 353.553391, "attack[normal_attack].view[armor].armor@t(1.5)" = 297.301779, "attack[normal_attack].view[armor].armor@t(2)" = 250.0, "attack[normal_attack].view[armor].armor@t(7.5)" = 297.301779, "attack[normal_attack].view[armor].armor@t(9)" = 353.553391, "attack[normal_attack].view[armor].armor@t(10.5)" = 420.448208, "attack[normal_attack].view[armor].armor@t(12)" = 500 }
@@ -606,15 +599,16 @@ expect = { "attack[normal_attack].view[health].timeline.stacks[VIR]@shot(61)" = 
 source = "03 §19"
 title = "Heat strip ramp-down without live Heat, and re-ignition (E-3.8, §8)."
 kind = "scenario"
-pending = "T14"
 
 [[vector."TV-03-19".case]]
+pending = "T14"
 setup = "A0 = 1000, no other strip, SD = 0; Heat procs at t = 0 and t = 9.5"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[armor].armor@t(6)" = 500.0, "attack[normal_attack].view[armor].armor@t(7.5)" = 594.603558, "attack[normal_attack].view[armor].armor@t(9)" = 707.106781, "attack[normal_attack].view[armor].armor@t(9.5)" = 707.106781, "attack[normal_attack].view[armor].armor@t(10)" = 594.603558, "attack[normal_attack].view[armor].armor@t(10.5)" = 500.0 }
 
 [[vector."TV-03-19".case]]
 name = "strip at k_h = 4"
+pending = "T14"
 kind = "stage"
 stage = "heat_strip"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
@@ -625,7 +619,6 @@ expect = { strip = 0.5 }
 name = "armor at k_h = 3 (A0 1000)"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 1000, heat_strip = 0.4053964424986395 }
 expect = { armor = 594.603558 }
@@ -634,7 +627,6 @@ expect = { armor = 594.603558 }
 name = "armor at k_h = 2 (A0 1000)"
 kind = "stage"
 stage = "effective_armor"
-pending = "T07"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { a0 = 1000, heat_strip = 0.2928932188134524 }
 expect = { armor = 707.106781 }

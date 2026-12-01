@@ -477,12 +477,8 @@ impl TimingBase {
         } else {
             self.bd0 / (1.0 + fire.max(0.0))
         };
-        // E-6.6: nearest rounding (1e-9 guard), percent before flat, minimum 1; fixed magazines ignore bonuses.
-        let magazine = if self.mag_fixed || !self.mag0.is_finite() {
-            self.mag0
-        } else {
-            ((self.mag0 * (1.0 + s.magazine) + 0.5 + ARITH_EPS).floor() + s.magazine_flat).max(1.0)
-        };
+        // E-6.6 (the one implementation, shared with `modded_magazine`, T06 request 9).
+        let magazine = magazine_equation(self.mag0, self.mag_fixed, s.magazine, s.magazine_flat);
         // E-6.7: AE = min(0.75, ΣAE), no lower bound; 0 in an Incarnon form.
         let ammo_eff = if form {
             0.0
@@ -599,14 +595,18 @@ pub fn firing_stats(
     let idx = attack_index(weapon, atk);
     let roles = atk.roles;
     let fire = &atk.fire;
-    let form = roles.contains(AttackRoles::INCARNON_FORM);
-    // 06 §4.3 bow test; the Incarnon form rules win over the bow rules (06 §6.6).
-    let bow =
-        !form && (weapon.class == WeaponClass::Bow || weapon.traits.contains(WeaponTraits::BOW));
+    // 06 §4.3 bow test, E-6.6, E-6.7, §6.4, §11.3, E-6.14 ([`AmmoClass`], shared with [`modded_magazine`]).
+    let ammo = AmmoClass::of(weapon, atk);
+    let AmmoClass {
+        form,
+        bow,
+        nock_bow,
+        infinite_weapon,
+        no_reload_list,
+    } = ammo;
     let gauge = roles.contains(AttackRoles::GAUGE_GATED) || fire.gauge.is_some();
     let returning = roles.contains(AttackRoles::RETURNING);
     let whole_mag = roles.contains(AttackRoles::WHOLE_MAGAZINE);
-    let melee = fire.trigger == Trigger::Melee;
 
     // 06 §4.2, §6.6, §7.3, §7.4: forms neither spool nor take a spooling trigger.
     let kohm = if form { None } else { fire.kohm.as_ref() };
@@ -630,31 +630,8 @@ pub fn firing_stats(
     };
     let locked = sv.get(StatKey::LockFireRate) != 0.0;
 
-    // Infinite and no-reload weapons (06 E-6.7, §6.4, §11.3): no magazine, data Magazine = 0 (after assembly) or
-    // marked infinite; Epitaph-style weapons have a displayed magazine and no reload. A bow marked infinite keeps its
-    // Mag-1 nock cycle (06 §11.3, E-6.26; see the function doc).
-    let marked_infinite = weapon.traits.contains(WeaponTraits::INFINITE_AMMO)
-        || weapon
-            .magazine
-            .as_ref()
-            .is_none_or(|m| m.infinite || m.size <= 0.0);
-    let nock_bow = bow && !melee && marked_infinite;
-    let infinite_weapon = melee || (marked_infinite && !nock_bow);
-    let no_reload_list = !form && !infinite_weapon && matches!(weapon.reload, ReloadSpec::None);
-
     // E-6.6 and E-6.14: the magazine and whether its bonuses apply.
-    let (mag0, mag_fixed) = if form {
-        (form_magazine(weapon, atk), true)
-    } else if infinite_weapon {
-        (f64::INFINITY, true)
-    } else if bow || no_reload_list {
-        (1.0, true)
-    } else {
-        (
-            weapon.magazine.as_ref().map_or(f64::INFINITY, |m| m.size),
-            false,
-        )
-    };
+    let (mag0, mag_fixed) = ammo.magazine_base(weapon, atk);
 
     let semi_cap = match trigger {
         Trigger::Semi | Trigger::Duplex => fire.semi_cap.unwrap_or(SEMI_CAP_DEFAULT),
@@ -944,6 +921,92 @@ fn spool_inputs(
             .map(|n| (1.0 - start) / (f64::from(n) - 1.0))
     })?;
     Some(SpoolInputs { start, step })
+}
+
+/// The ammo class facts of an attack (06 §4.3 bow test, E-6.6, E-6.7, §6.4, §11.3, E-6.14) that decide its magazine,
+/// its cost and its reload: one definition for [`firing_stats`] and [`modded_magazine`] (T06 request 9, CONTRACTS.md
+/// "Wave-1 follow-up fixes (engine)").
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct AmmoClass {
+    /// An Incarnon form attack (06 E-6.14; its rules win over the bow rules, 06 §6.6).
+    form: bool,
+    /// The 06 §4.3 bow test (Class `Bow` or `WeaponTraits::BOW`), not in Incarnon form.
+    bow: bool,
+    /// A bow marked infinite: keeps its Mag-1 nock cycle (06 §11.3, E-6.26; see [`firing_stats`]).
+    nock_bow: bool,
+    /// No magazine: melee, data Magazine = 0 (after assembly) or marked infinite (06 E-6.7, §11.3).
+    infinite_weapon: bool,
+    /// Epitaph-style weapons: a displayed magazine and no reload (06 §6.4).
+    no_reload_list: bool,
+}
+
+impl AmmoClass {
+    fn of(weapon: &Weapon, atk: &Attack) -> AmmoClass {
+        let form = atk.roles.contains(AttackRoles::INCARNON_FORM);
+        let bow = !form
+            && (weapon.class == WeaponClass::Bow || weapon.traits.contains(WeaponTraits::BOW));
+        let melee = atk.fire.trigger == Trigger::Melee;
+        let marked_infinite = weapon.traits.contains(WeaponTraits::INFINITE_AMMO)
+            || weapon
+                .magazine
+                .as_ref()
+                .is_none_or(|m| m.infinite || m.size <= 0.0);
+        let nock_bow = bow && !melee && marked_infinite;
+        let infinite_weapon = melee || (marked_infinite && !nock_bow);
+        let no_reload_list = !form && !infinite_weapon && matches!(weapon.reload, ReloadSpec::None);
+        AmmoClass {
+            form,
+            bow,
+            nock_bow,
+            infinite_weapon,
+            no_reload_list,
+        }
+    }
+
+    /// 06 E-6.6 and E-6.14: Mag0 and whether the magazine bonuses are ignored. An Incarnon form attack has Mag_inc
+    /// ([`form_magazine`]); a weapon without a magazine ∞; bows and Epitaph 1; every other attack the weapon's
+    /// (assembled) magazine with the bonuses (`Attack.magazine_override` is the Incarnon form charges, weapon.rs, and
+    /// is read on form attacks only).
+    fn magazine_base(&self, weapon: &Weapon, atk: &Attack) -> (f64, bool) {
+        if self.form {
+            (form_magazine(weapon, atk), true)
+        } else if self.infinite_weapon {
+            (f64::INFINITY, true)
+        } else if self.bow || self.no_reload_list {
+            (1.0, true)
+        } else {
+            (
+                weapon.magazine.as_ref().map_or(f64::INFINITY, |m| m.size),
+                false,
+            )
+        }
+    }
+}
+
+/// 06 E-6.6 on the magazine data: `Mag = max(1, floor(Mag0·(1 + ΣMag) + 0.5 + 1e-9) + Mag+)` (nearest rounding with
+/// the 1e-9 guard, percent before flat, minimum 1), or Mag0 itself when the bonuses are ignored (`fixed`: bows,
+/// Epitaph, Incarnon forms) or Mag0 is not finite (no magazine). The equation behind [`modded_magazine`] and
+/// [`TimingBase::eval`] (T06 request 9).
+fn magazine_equation(mag0: f64, fixed: bool, pct: f64, flat: f64) -> f64 {
+    if fixed || !mag0.is_finite() {
+        mag0
+    } else {
+        ((mag0 * (1.0 + pct) + 0.5 + ARITH_EPS).floor() + flat).max(1.0)
+    }
+}
+
+/// 06 E-6.6 with E-6.14: the modded magazine of attack `atk` of the (assembled) weapon `weapon` at the magazine sums
+/// ΣMag `pct` and Mag+ `flat`, `f64::INFINITY` for a weapon without a magazine. The one E-6.6 function of the engine
+/// (T06 request 9, ruling "2026-12-01 · Manager · Rulings on wave 1"): `compile/build.rs` (the L2 `Per::Resolved`
+/// magazine) calls it, and [`firing_stats`] and [`TimingBase::eval`] apply the same base (the private `AmmoClass`:
+/// Mag_inc on Incarnon form attacks with the fallback of E-6.14, ∞ without a magazine, 1 on bows and Epitaph, else the
+/// weapon's magazine; `Attack.magazine_override` is read on form attacks only) and the same equation (the private
+/// `magazine_equation`). `TimingBase::eval` re-evaluates the equation at every point of 06 §5.9 from the base that
+/// `firing_stats` stored, because the `Copy` schedule inputs hold no weapon. Pure. Addition (CONTRACTS.md "Wave-1
+/// follow-up fixes (engine)").
+pub fn modded_magazine(weapon: &Weapon, atk: &Attack, pct: f64, flat: f64) -> f64 {
+    let (mag0, fixed) = AmmoClass::of(weapon, atk).magazine_base(weapon, atk);
+    magazine_equation(mag0, fixed, pct, flat)
 }
 
 /// 06 E-6.14: Mag_inc of a form attack: its own `IncarnonCharges`, else a sibling form attack's, else the weapon
@@ -1427,6 +1490,49 @@ mod tests {
         let f = firing(&w, 0, &sv(&[(StatKey::FireRate, 0.25)]));
         close(f.fire_rate, 6.25);
         close(f.fire_rate_trig, 6.25);
+    }
+
+    /// T06 request 9 (ruling "2026-12-01 · Manager · Rulings on wave 1"): the L2 magazine of `compile/build.rs` and the
+    /// schedule's (`firing_stats` through `TimingBase::eval`) are one E-6.6 function with firing.rs semantics, on the
+    /// fixture Incarnon weapon (Furis: Mag 35; "Incarnon Form" Mag_inc 280). A second form attack without its own
+    /// charges takes its sibling's (06 E-6.14), and a `magazine_override` on the normal attack is not read: the two
+    /// points where the former copy in build.rs differed.
+    #[test]
+    fn modded_magazine_is_one_function_for_l2_and_the_schedule() {
+        use crate::stats::{StatVec, to_fixed};
+        let w = fixture(PISTOL_FORM);
+        let mut w2 = w.clone();
+        let mut extra = w.attacks[1].clone();
+        extra.key.idx = 2;
+        extra.magazine_override = None;
+        w2.attacks.push(extra);
+        w2.attacks[0].magazine_override = Some(99.0);
+        for weapon in [&w, &w2] {
+            for (pct, flat) in [(0.0, 0.0), (0.3, 0.0), (-0.6, 0.0), (0.3, 25.0)] {
+                let mut l2_sv = StatVec::ZERO;
+                l2_sv.0[StatKey::Magazine.index()] = to_fixed(pct);
+                l2_sv.0[StatKey::MagazineFlat.index()] = to_fixed(flat);
+                let stage_sv = sv(&[(StatKey::Magazine, pct), (StatKey::MagazineFlat, flat)]);
+                for (i, atk) in weapon.attacks.iter().enumerate() {
+                    // Bit for bit: the same function on the same sums.
+                    let sched = firing(weapon, i, &stage_sv).magazine.to_bits();
+                    assert_eq!(
+                        modded_magazine(weapon, atk, pct, flat).to_bits(),
+                        sched,
+                        "attack {i}"
+                    );
+                    assert_eq!(
+                        crate::compile::build::magazine(weapon, atk, &l2_sv).map(f64::to_bits),
+                        Some(sched),
+                        "attack {i}"
+                    );
+                }
+            }
+        }
+        // E-6.6: 35 × 1.3 = 45.5 → 46, + 25 → 71 (the override 99 is not read); the forms keep Mag_inc 280.
+        close(modded_magazine(&w2, &w2.attacks[0], 0.3, 25.0), 71.0);
+        close(modded_magazine(&w2, &w2.attacks[1], 0.3, 25.0), 280.0);
+        close(modded_magazine(&w2, &w2.attacks[2], 0.3, 25.0), 280.0);
     }
 
     #[test]

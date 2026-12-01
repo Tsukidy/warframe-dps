@@ -8,7 +8,6 @@ source = "05 §24"
 title = "Corrupted Heavy Gunner health, L 1000, Steel Path (normal and inspiration paths)."
 kind = "scenario"
 setup = "Inputs: Orokin health class (0.015, 2.10, 10.7332, 0.685); health 700; L0 8; L 1000; steel_path; not Eximus; n = 1"
-pending = "T07"
 
 [[vector."TV-05-01".case]]
 name = "blend at q = 992 (s_lvl 1)"
@@ -20,18 +19,21 @@ expect = { f = 1212.544921875 }
 
 [[vector."TV-05-01".case]]
 name = "Steel Path"
+pending = "T07"
 scenario = "data/fixtures/scenarios/furis_incarnon_corrupted_heavy_gunner_l1000_sp.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.HP", "enemy.lambda.HP", "q", "enemy.q", "enemy.f1.HP", "enemy.f2.HP", "enemy.s_lvl", "enemy.base.HP"] }
 expect = { "enemy.q" = 992, "enemy.f1.HP" = 29429.3203125, "enemy.f2.HP" = 1212.5455322265625, "enemy.s_lvl" = 1.0, "enemy.lambda.HP" = 1212.544921875, "enemy.base.HP" = 1750, "enemy.pool.HP" = 2121953.5 }
 
 [[vector."TV-05-01".case]]
 name = "normal path"
+pending = "T07"
 scenario = "scenarios/enemy_corrupted_heavy_gunner_l1000.json"
 tolerance = { rel = 0, exact = ["enemy.pool.HP"] }
 expect = { "enemy.pool.HP" = 848781.4375 }
 
 [[vector."TV-05-01".case]]
 name = "inspiration path (compatibility profile)"
+pending = "T07"
 scenario = "data/fixtures/scenarios/furis_incarnon_corrupted_heavy_gunner_l1000_sp.json"
 tolerance = { exact = ["enemy.pool.HP"] }
 profile = "compat"
@@ -42,7 +44,6 @@ source = "05 §24"
 title = "Armor at the cap, Corrosive strip."
 kind = "scenario"
 setup = "Inputs: armor 500, q = 992 (same enemy)"
-pending = "T07"
 
 [[vector."TV-05-02".case]]
 name = "DR at A0 2700"
@@ -86,6 +87,7 @@ expect = { factor = 0.22579072596616356 }
 
 [[vector."TV-05-02".case]]
 name = "armor at the cap"
+pending = "T07"
 tolerance = { rel = 0, exact = ["enemy.lambda.ARMOR", "enemy.armor_raw", "armor0", "enemy.armor0"] }
 expect = { "enemy.lambda.ARMOR" = 71.7039794921875, "enemy.armor_raw" = 35851.98828125, "enemy.armor0" = 2700 }
 
@@ -94,7 +96,6 @@ source = "05 §24"
 title = "Lancer, L 100, Steel Path (overview 3.8 cross-check)."
 kind = "scenario"
 setup = "Inputs: Grineer health class; health 100; armor 100; L0 1; L 100; SP"
-pending = "T07"
 
 [[vector."TV-05-03".case]]
 name = "health blend at q = 99"
@@ -113,6 +114,7 @@ input = { a = 1355 }
 expect = { dr = 0.6375735251718033, factor = 0.3624264748281967 }
 
 [[vector."TV-05-03".case]]
+pending = "T07"
 scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
 tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.s_lvl", "enemy.f1.HP", "enemy.f2.HP", "enemy.lambda.HP", "enemy.pool.HP", "enemy.lambda.ARMOR", "enemy.armor_raw", "armor0", "enemy.armor0"] }
 expect = { "enemy.q" = 99, "enemy.s_lvl" = 1, "enemy.f1.HP" = 256.17474365234375, "enemy.f2.HP" = 294.4855041503906, "enemy.lambda.HP" = 294.4855041503906, "enemy.pool.HP" = 73621.375, "enemy.lambda.ARMOR" = 13.554122924804688, "enemy.armor_raw" = 1355.412353515625, "enemy.armor0" = 1355, "enemy.armor_dr" = 0.6375735251718033, "enemy.armor_factor" = 0.3624264748281967 }
@@ -122,7 +124,6 @@ source = "05 §24"
 title = "Smoothstep inside the transition."
 kind = "scenario"
 setup = "Inputs: Grineer health class, health 100, L0 1, not SP. (a) q = 72: t_lvl = 0.2, s_lvl = 0.10400000214576721, f1 = 130.9080047607422, f2 = 234.35047912597656, Λ_H = 141.666015625, HP_max = **14166.6015625** (f64 reference 14166.608180127823). (b) q = 75: s_lvl = 0.5, f1 = 142.6514129638672, f2 = 241.31085205078125, Λ_H = 191.98114013671875, HP_max = **19198.11328125** (f64 19198.115515315218)."
-pending = "T07"
 
 [[vector."TV-05-04".case]]
 name = "(a) q = 72"
@@ -142,11 +143,13 @@ expect = { f = 191.98114013671875 }
 
 [[vector."TV-05-04".case]]
 name = "(a) q = 72"
+pending = "T07"
 tolerance = { rel = 1e-12, exact = ["enemy.s_lvl", "enemy.pool.HP"] }
 expect = { "enemy.s_lvl" = 0.10400000214576721, "enemy.pool.HP" = 14166.6015625 }
 
 [[vector."TV-05-04".case]]
 name = "(b) q = 75"
+pending = "T07"
 tolerance = { rel = 1e-12, exact = ["enemy.s_lvl", "enemy.pool.HP"] }
 expect = { "enemy.s_lvl" = 0.5, "enemy.pool.HP" = 19198.11328125 }
 
@@ -155,7 +158,6 @@ source = "05 §24"
 title = "Eximus Heavy Gunner, L 58, normal path."
 kind = "scenario"
 setup = "Inputs: Grineer; health 300 (EximusHealth 300); armor 500; no shield; L0 8; L 58; Eximus"
-pending = "T07"
 
 [[vector."TV-05-05".case]]
 name = "overguard blend, q_OG = 57"
@@ -167,12 +169,14 @@ expect = { f = 9892.466796875 }
 
 [[vector."TV-05-05".case]]
 name = "Eximus, L 58"
+pending = "T07"
 scenario = "data/fixtures/scenarios/rubico_eximus_heavy_gunner_l58_overguard.json"
 tolerance = { rel = 1e-12, exact = ["enemy.base.HP", "enemy.lambda.HP", "enemy.pool.HP", "enemy.armor_raw", "armor0", "enemy.armor0", "enemy.pool.OG"] }
 expect = { "enemy.eximus.k" = 4.5, "enemy.base.HP" = 1350, "enemy.lambda.HP" = 60.96632766723633, "enemy.pool.HP" = 82304.5390625, "enemy.armor_raw" = 2850.376953125, "enemy.armor0" = 2700, "enemy.pool.OG" = 118709.6015625 }
 
 [[vector."TV-05-05".case]]
 name = "non-Eximus"
+pending = "T07"
 scenario = "scenarios/enemy_heavy_gunner_l58.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
 expect = { "enemy.pool.HP" = 18289.8984375 }
@@ -182,7 +186,6 @@ source = "05 §24"
 title = "Overguard smoothstep."
 kind = "scenario"
 setup = "Inputs: Eximus, B_OG = 12. (a) q_OG = 44: s_lvl = 0, Λ_OG = 5623.14404296875, OG = 67477.7265625. (b) q_OG = 45: s_lvl = 0, Λ_OG = 6151.9375, OG = **73823.25** (inspiration at Δ = 45 uses f2: 95,962). (c) q_OG = 46: s_lvl = 0.10400000214576721, Λ_OG = 6866.88232421875, OG = 82402.5859375. (d) q_OG = 47: s_lvl = 0.35200002789497375, f1 = 7320.521484375, f2 = 8315.9833984375, Λ_OG = 7670.92431640625, OG = **92051.09375**. (e) q_OG = 50: OG = 105505.953125."
-pending = "T07"
 
 [[vector."TV-05-06".case]]
 name = "(d) q_OG = 47"
@@ -194,30 +197,35 @@ expect = { f = 7670.92431640625 }
 
 [[vector."TV-05-06".case]]
 name = "[q44]"
+pending = "T07"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l45.json"
 tolerance = { rel = 1e-12, exact = ["enemy.lambda.OG", "enemy.pool.OG"] }
 expect = { "enemy.lambda.OG" = 5623.14404296875, "enemy.pool.OG" = 67477.7265625 }
 
 [[vector."TV-05-06".case]]
 name = "[q45]"
+pending = "T07"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l46.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 73823.25 }
 
 [[vector."TV-05-06".case]]
 name = "[q46]"
+pending = "T07"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l47.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 82402.5859375 }
 
 [[vector."TV-05-06".case]]
 name = "[q47]"
+pending = "T07"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l48.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 92051.09375 }
 
 [[vector."TV-05-06".case]]
 name = "[q50]"
+pending = "T07"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l51.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 105505.953125 }
@@ -227,7 +235,6 @@ source = "05 §24"
 title = "Binary32 at extreme levels."
 kind = "scenario"
 setup = "(a) Corrupted Heavy Gunner Eximus, L 1000, SP: d_exi = 992, k_exi = 6, c_exi = 0.25, B_H = max(770, 0.25·1600·6) = 2400, ×2.5 = 6000, HP_max = **7275269.5**. q_OG = 999: f1 = 1494008960.0, f2 = 130192.375, Λ_OG = 130176.0, OG_max = **1562112.0** (f64 reference 1562308.7647733688); q = 992 instead: 1552896.0. (b) q_OG = 9998: f1 = 14988003508224.0, f2 = 1034893.125, Λ_OG = 1048576.0, OG = **12582912.0** (f64 12418719.9375, +1.3 %)."
-pending = "T07"
 
 [[vector."TV-05-07".case]]
 name = "(a) q_OG = 999"
@@ -247,12 +254,14 @@ expect = { f = 1048576.0 }
 
 [[vector."TV-05-07".case]]
 name = "(a) Corrupted Heavy Gunner Eximus, L 1000, SP"
+pending = "T07"
 scenario = "scenarios/enemy_corrupted_heavy_gunner_eximus_l1000_sp.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.HP", "enemy.pool.OG"] }
 expect = { "enemy.pool.HP" = 7275269.5, "enemy.pool.OG" = 1562112.0 }
 
 [[vector."TV-05-07".case]]
 name = "(b) q_OG = 9998"
+pending = "T07"
 scenario = "scenarios/enemy_corrupted_heavy_gunner_eximus_l9999_sp.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 12582912.0 }
@@ -262,9 +271,9 @@ source = "05 §24"
 title = "Shielded Corpus unit, L 200, Steel Path."
 kind = "scenario"
 setup = "Inputs: Elite Crewman: Corpus, health 110, shield 150, L0 1, L 200, SP"
-pending = "T07"
 
 [[vector."TV-05-08".case]]
+pending = "T07"
 scenario = "data/fixtures/scenarios/amprex_elite_crewman_l200_sp.json"
 tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.lambda.HP", "enemy.pool.HP", "enemy.lambda.SH", "enemy.pool.SH"] }
 expect = { "enemy.q" = 199, "enemy.lambda.HP" = 247.6087646484375, "enemy.pool.HP" = 68092.4140625, "enemy.lambda.SH" = 112.72704315185547, "enemy.pool.SH" = 42272.640625 }
@@ -293,7 +302,6 @@ source = "05 §24"
 title = "Strip combinations on A0 = 2700."
 kind = "scenario"
 setup = "the rows of the TV-05-10 table (A0 = 2700)"
-pending = "T07"
 
 [[vector."TV-05-10".case]]
 name = "Corrosive Projection + Terrify"
@@ -377,16 +385,19 @@ expect = { factor = 0.28 }
 
 [[vector."TV-05-10".case]]
 name = "Hydroid and armor_strip_immune rows [hydroid_cor1]"
+pending = "T07"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 1350, "enemy.armor_dr" = 0.6363961030678928 }
 
 [[vector."TV-05-10".case]]
 name = "Hydroid and armor_strip_immune rows [hydroid_cor10]"
+pending = "T07"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 0, "enemy.armor_dr" = 0 }
 
 [[vector."TV-05-10".case]]
 name = "Hydroid and armor_strip_immune rows [strip_immune]"
+pending = "T07"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 2700, "enemy.armor_dr" = 0.9 }
 
@@ -395,7 +406,6 @@ source = "05 §24"
 title = "Faction modifiers and overguard."
 kind = "scenario"
 setup = "(a) Kuva Grineer health, no armor, W = HEA 100, COR 100, IMP 100 (non-crit, no V, Vir = 1): D^HP = 50 + 150 + 150 = **350**. (b) Same instance on overguard: 100 + 100 + 100 = **300**; with a VOI 100 component instead of HEA: 150 + 100 + 100 = 350. (c) Corpus shield, W = PUN 800, IMP 400, TOX 200, Mag 0: D^SH = 1200 + 400 = **1600**; TOX goes to health: 200."
-pending = "T07"
 
 [[vector."TV-05-11".case]]
 name = "(a) Kuva Grineer health, no armor"
@@ -423,6 +433,7 @@ expect = { total = 350 }
 
 [[vector."TV-05-11".case]]
 name = "(c) Corpus shield"
+pending = "T07"
 expect = { "attack[normal_attack].view[shield].hit.k0.total" = 1600, "attack[normal_attack].view[layered].hit.hp_bypass" = 200 }
 
 [vector."TV-05-12"]
@@ -430,7 +441,6 @@ source = "05 §24"
 title = "Per-type minimum of 1."
 kind = "scenario"
 setup = "Inputs: Orokin target, A_eff = 2700 (m_arm 0.1), W = IMP 2, PUN 5, SLA 3 (non-crit), no V, Vir = 1, no DR. Before the floor: 0.2, 0.75, 0.3; after: **1, 1, 1** (Σ = 3). With innate_dr[HP] = 0.5: **0.5** each (no floor after non-armor DR). With A_eff = 0: 2, 7.5, 3 (no armor, no floor). On the `health` view: 2, 7.5, 3."
-pending = "T07"
 
 [[vector."TV-05-12".case]]
 name = "A_eff 2700: the floor of 1"
@@ -477,7 +487,6 @@ source = "05 §24"
 title = "Shield break, overflow and gate (MC layered pass)."
 kind = "scenario"
 setup = "Inputs: Corpus target, SH = 1000 remaining, HP = 5000, no armor, no stacks, no V, instance W = IMP 400, PUN 800, TOX 200 (body hit, direct, not slam)"
-pending = "T07"
 note = "LayeredHit: `sh` = Σ D^SH of the types not in B_SH (IMP 400 + PUN 1200), `hp_bypass` = TOX 200, `hp` = every type against HP (1600 + 200)"
 
 [[vector."TV-05-14".case]]
@@ -506,10 +515,12 @@ expect = { pools = { hp = 4200 } }
 
 [[vector."TV-05-14".case]]
 name = "T-32 weak spot and torso_only rows [weak_spot]"
+pending = "T07"
 expect = { "attack[normal_attack].view[layered].hp_after" = 4200 }
 
 [[vector."TV-05-14".case]]
 name = "T-32 weak spot and torso_only rows [torso_only_head]"
+pending = "T07"
 expect = { "attack[normal_attack].view[layered].hp_after" = 4770 }
 
 [vector."TV-05-15"]
@@ -752,14 +763,15 @@ source = "05 §24"
 title = "Type resistance."
 kind = "scenario"
 setup = "(a) Hyekka (Grineer, type_res[HEA] = 0.8), `health` view, W = HEA 100, IMP 100: 100·1·0.2 + 100·1.5 = **170** (the HEA part is 19.999999999999996 in f64). (b) Demolisher Juggernaut (Infested, type_res[TOX] = type_res[VIR] = 1), A_eff = 200 (m_arm = 0.7550510257216821), W = TOX 100, HEA 100: D_TOX = 0 (φ' = 0; no minimum of 1 because D = 0); D_HEA = 150·m_arm = 113.25765385825233; after innate_dr[HP] = 0.2: **90.60612308660187** (T-28 on)."
-pending = "T07"
 
 [[vector."TV-05-23".case]]
 name = "(a) Hyekka"
+pending = "T07"
 expect = { "attack[normal_attack].view[health].hit.k0.total" = 170 }
 
 [[vector."TV-05-23".case]]
 name = "(b) Demolisher Juggernaut"
+pending = "T07"
 tolerance = { rel = 1.0e-12 }
 expect = { "attack[normal_attack].view[armor].hit.k0[HEA]" = 113.25765385825233, "attack[normal_attack].view[armor].hit.k0.total" = 90.60612308660187 }
 
@@ -776,7 +788,6 @@ source = "05 §24"
 title = "Overguard break, ticks on overguard."
 kind = "scenario"
 setup = "Eximus with OG = 1000 remaining, SH 0, HP 5000. Direct body instance W = IMP 800, TOX 400, VOI 200 (no Magnetic, no V): D^OG = 800 + 400 + 300 = 1500 → OG = 0, \"OG broken\", overflow 500 discarded, HP stays **5000**. Before the break, a Slash tick of 100 and a Toxin tick of 100 each remove 100 from OG (Toxin does not bypass overguard)."
-pending = "T07"
 
 [[vector."TV-05-24".case]]
 name = "overguard break"
@@ -818,7 +829,6 @@ source = "05 §24"
 title = "Class and status DR (T-28 on)."
 kind = "scenario"
 setup = "Juggernaut (innate_dr[HP] 0.9, dr_class[radial_or_melee] 0.5), health damage after armor 1000 per instance: melee hit **50**; radial hit **50**; rifle hit **100**; a Slash tick from a melee hit (inherits melee) ×0.05; from a rifle hit ×0.1. Archon (innate 0.2, status_dr 0.5): direct 1000 → **800**, Slash tick 1000 → **400**. Entropic Eximus (T-23 kind Entropic): a Toxin tick of 1000 from a rifle → 100; from a melee hit → 1000. With T-28 off every value above is 1000 (TV-05-39)."
-pending = "T07"
 note = "health damage after armor is the instance W with no armor and φ = 1"
 
 [[vector."TV-05-26".case]]
@@ -863,10 +873,12 @@ expect = { total = 400 }
 
 [[vector."TV-05-26".case]]
 name = "Entropic Eximus [rifle]"
+pending = "T07"
 expect = { "attack[normal_attack].view[health].dot_tick[TOX]" = 100 }
 
 [[vector."TV-05-26".case]]
 name = "Entropic Eximus [melee]"
+pending = "T07"
 expect = { "attack[normal_attack].view[health].dot_tick[TOX]" = 1000 }
 
 [vector."TV-05-27"]
@@ -874,7 +886,6 @@ source = "05 §24"
 title = "Point strips, shield strips, flat strip on an unclamped enemy."
 kind = "scenario"
 setup = "(a) A0 = 2700, no shields, one Polarize (Str 1): A_tot = **2300**, m_arm = 0.16933761370819245; with Terrify (0.60): 2700·0.4 − 400 = **680**, m_arm = 0.5483364083745514. On a shielded target Polarize removes 400 shield points instead. (b) SH_max = 10000, four Shield Disruptions each worn with Coaction Drift: Σ = 4·0.18·1.15 = 0.828 → capped 0.80 → SH_max' = **2000**; plus one ability shield strip s = 0.5 (Str 1): **1000**. Eidolon or Profit-Taker (`shield_strip_immune`): 10000. (c) Lancer base armor 100, q = 99, A0 = 1355; 5 rank-5 Shattering Impact hits (s_flat = 30): f_flat = 0.7, A_eff = **948.5** (f64 948.4999999999999), m_arm = 0.46656771751233506."
-pending = "T07"
 
 [[vector."TV-05-27".case]]
 name = "(a) one Polarize (P_pts 400)"
@@ -926,16 +937,19 @@ expect = { factor = 0.46656771751233506 }
 
 [[vector."TV-05-27".case]]
 name = "(b) shield strips [disruption]"
+pending = "T07"
 tolerance = { exact = ["enemy.pool.SH"] }
 expect = { "enemy.pool.SH" = 2000 }
 
 [[vector."TV-05-27".case]]
 name = "(b) shield strips [disruption_strip]"
+pending = "T07"
 tolerance = { exact = ["enemy.pool.SH"] }
 expect = { "enemy.pool.SH" = 1000 }
 
 [[vector."TV-05-27".case]]
 name = "(b) shield strips [strip_immune]"
+pending = "T07"
 tolerance = { exact = ["enemy.pool.SH"] }
 expect = { "enemy.pool.SH" = 10000 }
 
@@ -1017,7 +1031,6 @@ source = "05 §24"
 title = "Level domain."
 kind = "scenario"
 setup = "q = 0 (L = L0): f1 = f2 = 1, Λ = **1.0** for every stat, HP_max = health. L < L0: the scenario is rejected. Lancer (health 100, L0 1) at L 9999, not SP: q = 9998, f1 = 4528003.0, f2 = 8141.794921875, s_lvl = 1, Λ_H = **8142.0** (the binary32 blend rounds f2 − f1), HP_max = **814200.0**."
-pending = "T07"
 
 [[vector."TV-05-30".case]]
 name = "Lancer at L 9999 (q 9998)"
@@ -1029,12 +1042,14 @@ expect = { f = 8142.0 }
 
 [[vector."TV-05-30".case]]
 name = "[q0]"
+pending = "T07"
 scenario = "scenarios/enemy_lancer_l1.json"
 tolerance = { rel = 1e-12, exact = ["enemy.lambda.HP"] }
 expect = { "enemy.lambda.HP" = 1.0 }
 
 [[vector."TV-05-30".case]]
 name = "[q9998]"
+pending = "T07"
 scenario = "scenarios/enemy_lancer_l9999.json"
 tolerance = { rel = 1e-12, exact = ["enemy.lambda.HP", "enemy.pool.HP"] }
 expect = { "enemy.lambda.HP" = 8142.0, "enemy.pool.HP" = 814200.0 }
@@ -1127,7 +1142,6 @@ source = "05 §24"
 title = "Heat strip decay tail (03 E-3.8, SD = 0)."
 kind = "scenario"
 setup = "A0 = 2700; the Heat episode ends at t_exp with k_h = 4. A_eff at t_exp + 0, 1.5, 3, 4.5, 6 s (a step at time t applies to instances at t): **1350.0, 1605.4296052536733, 1909.1883092036785, 2270.420321185029, 2700.0**; m_arm = 0.36360389693210715, 0.3060051285664267, 0.24319322627165685, 0.1746963611157959, 0.1. No Heat stack is live during this tail; the draft's \"0 without live Heat\" would have given 2700 (m_arm 0.1) at once."
-pending = "T07"
 note = "the down-steps of 03 E-3.8: at t_exp + 1.5·j the step counter k_h = 4 − j"
 
 [[vector."TV-05-33".case]]
@@ -1212,11 +1226,13 @@ expect = { factor = 0.1 }
 
 [[vector."TV-05-33".case]]
 name = "decay tail over time [t_exp+1.5]"
+pending = "T07"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 1605.4296052536733 }
 
 [[vector."TV-05-33".case]]
 name = "decay tail over time [t_exp+6]"
+pending = "T07"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 2700.0 }
 
@@ -1263,7 +1279,6 @@ source = "05 §24"
 title = "Exact shield break."
 kind = "scenario"
 setup = "Corpus target, SH = 1600 remaining, instance IMP 400, PUN 800 (D^SH = 400 + 1200 = 1600 = SH): a break, a_sh = 1, overflow 0, SH = 0, gate open until τ + 0.1, \"SH broken\" emitted (Magnetic break proc if n_MAG > 0)."
-pending = "T07"
 
 [[vector."TV-05-37".case]]
 name = "exact shield break"

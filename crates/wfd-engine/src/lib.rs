@@ -150,7 +150,6 @@ impl<'b> Engine<'b> {
         objective: Option<&ObjectiveSpec>,
     ) -> Result<CompiledScenario, EngineError> {
         let b = self.bundle;
-        let weapon = assemble::assemble(b, build, &scenario.toggles)?;
         let e =
             b.enemies
                 .get(scenario.enemy.enemy.idx())
@@ -158,7 +157,12 @@ impl<'b> Engine<'b> {
                     what: "enemy".into(),
                 })?;
         let ctx = StageCtx::new(&b.rules, scenario.profile.flags());
-        let enemy = enemy::scale_enemy(&ctx, e, &scenario.enemy, &scenario.toggles);
+        // The checked entry point (T07-R5, CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"): an invalid enemy
+        // setup (05 §6.5 level range, E-5.4 squad size, §4.1 and §7.3 Eximus, E-5.27) is `InvalidBuild` and a bundle
+        // gap `MissingData`, not the panic of `scale_enemy`. The enemy is scaled before the weapon is assembled: the two
+        // are independent, and this order reports an invalid enemy setup without T13's `assemble`.
+        let enemy = enemy::try_scale_enemy(&ctx, e, &scenario.enemy, &scenario.toggles)?;
+        let weapon = assemble::assemble(b, build, &scenario.toggles)?;
         let mut cs = compile::scenario::compile_with(b, build, scenario, objective, weapon, enemy)?;
         compile::scenario::compile_melee(b, &mut cs, build);
         Ok(cs)
@@ -477,6 +481,34 @@ mod tests {
         assert_traits::<Engine<'static>>();
         assert_traits::<StageCtx<'static>>();
         assert_traits::<EvalCtx<'static>>();
+    }
+
+    /// T07-R5: `compile_scenario` validates the enemy setup through `try_scale_enemy`, so a level above 9999 (05 §6.5)
+    /// or a squad of 5 without Icebind (05 E-5.4) is `InvalidBuild`, not a panic.
+    #[test]
+    fn compile_scenario_rejects_an_invalid_enemy_setup() {
+        use crate::compile::testkit::{build, mini, scenario, weapon};
+        let b = mini();
+        let e = Engine::new(&b);
+        let bd = build(weapon(&b, "Rifle/BratonPrime"));
+        let lancer = |f: fn(&mut Scenario)| {
+            let mut s = scenario(&b, "grineer/lancer", wfd_model::ConditionMode::AllMax);
+            f(&mut s);
+            s
+        };
+        for s in [
+            lancer(|s| s.enemy.level = 10_000),
+            lancer(|s| s.enemy.party = 5),
+        ] {
+            let got = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                e.compile_scenario(&bd, &s, None).err()
+            }));
+            assert!(
+                matches!(got, Ok(Some(EngineError::InvalidBuild(_)))),
+                "{:?}",
+                got.map(|r| r.map(|e| e.message()))
+            );
+        }
     }
 
     #[test]

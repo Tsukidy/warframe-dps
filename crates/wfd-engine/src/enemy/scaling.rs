@@ -1155,7 +1155,8 @@ pub fn scale_enemy(
 /// resistances, D-055 Steel Path flat bonuses, D-502 innate DR in the record's data, D-503 an armored target (A0 > 0)
 /// with a hit or body part that has armor (the `armor` view floors on it), D-506 strip immunity on an armored enemy,
 /// D-507 a mission modifier, D-508 shield-weapon or ability-debuff immunity. D-501 and D-510 need the inspiration's
-/// per-enemy lists (request T07-R2) and are not detected; the per-instance rows D-038, D-039, D-040 are
+/// per-enemy lists and are not detected (T07-R2, ruled option (b): inert; an oracle-only table is T36's option (a));
+/// the per-instance rows D-038, D-039, D-040 are
 /// [`crate::enemy::instance_on_layer_types_with`]'s, D-048 and D-049 [`crate::enemy::route_layered`]'s.
 #[allow(clippy::float_cmp)] // φ = 1 is an exact data value (05 §5.1)
 fn touch_rows(
@@ -2253,10 +2254,11 @@ pub(crate) mod tests {
     }
 
     /// The Compat rows of 05 §22 whose inspiration behaviour is per-enemy data the bundle does not carry (D-501
-    /// Corpus crewmen resistances, D-502 innate DR values, D-510 partial status immunities; request T07-R2,
-    /// provisional option (b)) and D-504 (a view definition, owned by the evaluators' `health` and `armor` views):
-    /// their flags change nothing in T07's stages. This pins the provisional ruling; under option (a) these become
-    /// targeted tests where only that row's output changes (testing.md §2.2).
+    /// Corpus crewmen resistances, D-502 innate DR values, D-510 partial status immunities; request T07-R2, ruled
+    /// option (b) on 2026-12-01: they stay in `CompatFlags::INSPIRATION` and are inert, option (a) is T36's) and D-504
+    /// (a view definition, owned by the evaluators' `health` and `armor` views): their flags change nothing in T07's
+    /// stages. This is their test (T17's compat suite keeps it); under option (a) they would become targeted tests where
+    /// only that row's output changes (testing.md §2.2).
     #[test]
     fn enemy_compat_inert_rows_pending_t07_r2() {
         let r = rules();

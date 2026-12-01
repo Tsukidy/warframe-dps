@@ -600,7 +600,16 @@ fn stable_keys_and_names_are_complete() {
 #[test]
 fn every_record_cites_a_source() {
     let b = load_mini();
-    let sources_md = std::fs::read_to_string(fixtures().join("mini/SOURCES.md")).unwrap();
+    // The base citations plus those of the extension files: each `extra/<task>.json` cites its records in
+    // `extra/<task>.SOURCES.md` (README.md "Extension files"; wave-1 follow-up R-T09-7 / T10-4).
+    let mut sources_md = std::fs::read_to_string(fixtures().join("mini/SOURCES.md")).unwrap();
+    for p in json_files(&fixtures().join("mini/extra")) {
+        let md = p.with_extension("SOURCES.md");
+        let text = std::fs::read_to_string(&md)
+            .unwrap_or_else(|e| panic!("{}: {e} (pair rule of README.md)", md.display()));
+        sources_md.push('\n');
+        sources_md.push_str(&text);
+    }
     for w in &b.weapons {
         assert!(!w.provenance.sources.is_empty(), "{}", w.unique_name);
         assert!(
@@ -632,9 +641,11 @@ fn every_record_cites_a_source() {
     for g in &b.rules.mult_groups {
         assert!(!g.sources.is_empty(), "{}", g.id);
     }
-    // No record is taken from the inspiration bundle (CLAUDE.md): no citation names it.
-    let all = std::fs::read_dir(fixtures().join("mini"))
-        .unwrap()
+    // No record is taken from the inspiration bundle (CLAUDE.md): no citation names it, in the base files or the
+    // extension files.
+    let all = ["mini", "mini/extra"]
+        .iter()
+        .flat_map(|d| std::fs::read_dir(fixtures().join(d)).unwrap())
         .map(|e| e.unwrap().path())
         .filter(|p| p.is_file())
         .map(|p| std::fs::read_to_string(p).unwrap())

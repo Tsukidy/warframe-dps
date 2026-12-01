@@ -84,19 +84,6 @@ impl Fx {
             .id
     }
 
-    /// Gives the mini fixture's Blind Justice (`KatanaCmbThreeMeleeTree`) the `NIKANAS_STANCE` tag its real record
-    /// carries. The fixture record lacks it (CONTRACTS.md T04-1, request to T03), and 09 E-9.8 matches stances by tag
-    /// only, so without it Blind Justice fits no weapon. An extension file cannot add a field to an existing record.
-    pub fn tag_blind_justice(&mut self) -> ItemId {
-        let tag = self.tag("NIKANAS_STANCE");
-        let bj = self.item_id("MeleeTrees/KatanaCmbThreeMeleeTree");
-        let tags = &mut self.b.items[bj.idx()].compat.tags;
-        if !tags.contains(&tag) {
-            tags.push(tag);
-        }
-        bj
-    }
-
     /// A tag by name, added to `Rules.tags` when missing.
     pub fn tag(&mut self, name: &str) -> TagId {
         if let Some(t) = self.b.rules.tags.iter().find(|t| &*t.name == name) {

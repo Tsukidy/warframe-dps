@@ -495,8 +495,14 @@ pub struct ToggleDescriptor { pub id: ToggleId /* "T-13" */, pub group: ToggleGr
 pub struct ToggleId(pub Box<str>);
 ```
 
-`spec_constants.rs` in `wfd-engine` holds only formula constants that the spec defines inside formulas (1/32 grid,
-4095/32, 2700, 0.9, 300, smoothstep shape); everything with a game value is in `Rules` (I-1).
+`spec_constants.rs` in `wfd-engine` holds the formula constants (I-1): a number written inside a numbered equation of
+the topic documents 00-09 is a formula constant, kept there with its equation id (1/32 grid, 4095/32, 2700, 0.9, 300,
+smoothstep shape, and game numbers the spec writes into an equation, such as the 0.80 cap of 05 E-5.16 or the 0.75
+cap of 06 E-6.7). A value is in `Rules.game_constants` only where the spec names it as a data symbol (the E-5.4 and
+E-5.5 rows of contract review DC-19). When DE changes such a number (Hotfix 44.1.3 for the 06 E-6.7 cap), the spec
+equation changes first and the code follows. Each engine task appends its own section to `spec_constants.rs`
+(work-breakdown.md §2.2). Ruling on T07-R1, T08a-R7 and T08b A-2 (CONTRACTS.md "2026-12-01 · Manager · Rulings on
+wave 1").
 
 ---
 

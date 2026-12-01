@@ -110,7 +110,13 @@ Only a file's owner (section 8) edits it. To avoid conflicts on shared collectio
   by the area's task; frontend strings live in `frontend/src/i18n/en/<feature>.json`, one file per feature folder,
   merged at build time.
 - Fixture data: `data/fixtures/mini/` is owned by T03; a later task that needs more fixture entries adds a new file
-  `data/fixtures/mini/extra/<task-id>.json` (the loader merges `extra/*.json`).
+  `data/fixtures/mini/extra/<task-id>.json` (the loader merges `extra/*.json`). Extension files come in pairs:
+  `extra/<task>.json` plus `extra/<task>.SOURCES.md`, which cites each of its records the way `mini/SOURCES.md`
+  does; `every_record_cites_a_source` reads both (`data/fixtures/README.md` "Extension files"; ruling on R-T09-7 and
+  T10-4, CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"). A task that removes the `pending` marker of a
+  scenario spec vector (`crates/wfd-engine/tests/spec_vectors/*.toml`) writes the vector's scenario file under
+  `data/fixtures/scenarios/` and the records it needs as its own pair, or restates the case as a stage case of its
+  own function (R-T09-7).
 - Server routes: one module per route group (`crates/wfd-server/src/routes/<group>.rs`).
 - xtask: `xtask/src/main.rs` (T01c) registers every subcommand of overview §3 from the start; each subcommand is its
   own module owned by the task named in section 8 (a stub prints the owning task until then). The owning task of a
@@ -123,6 +129,9 @@ Only a file's owner (section 8) edits it. To avoid conflicts on shared collectio
   `crates/wfd-engine/src/instance.rs` (T14; changed by T15a and T16; ENG-R5), `crates/wfd-datagen/
   {Cargo.toml, src/{lib,config,error,progress,cli}.rs, tests/cli.rs, tests/fixtures/{input_tree,curated_binary,
   curated_bad_toml}/**}` (T18; changed by T05 and T19), `crates/wfd-opt/Cargo.toml` (T32; changed by T33).
+  `crates/wfd-engine/src/spec_constants.rs` (T13): the formula constants of overview.md I-1 (domain-model.md §7);
+  every engine task appends its own section, headed `// ---- <doc> (<task>) ----`, with each constant's equation id,
+  and records it in its CONTRACTS.md entry (ruling on T07-R1, T08a-R7, T08b A-2).
   `crates/wfd-engine/src/stage_registry.rs` (T09): T09 registers the stage functions that exist when it runs; a task
   that writes a stage function later (T08b, T13, T14, T15a, T15b, T16: the stage names of engine.md §14, where
   `heat_strip` (03 E-3.8) is T14's and `heat_strip_counter` (08 E-8.6, E-8.7) T15a's and T15b's) adds its own
@@ -571,7 +580,7 @@ LZMA index and manifest parsing (incl. `ExportWarframes`, `ExportManifest`), WFC
 **Acceptance**:
 
 ```text
-cargo test -p wfd-datagen --lib fetch lua wiki pe wfcd     # local HTTP mock (ETag, revid, 429 + Retry-After, 404, cancel,
+cargo test -p wfd-datagen --lib -- fetch lua wiki pe wfcd  # local HTTP mock (ETag, revid, 429 + Retry-After, 404, cancel,
                                                            # --from-lock by revid and hash; check_updates against the
                                                            # mock); sandbox limits; typo aliases; every fixture module
                                                            # converts
@@ -605,12 +614,12 @@ passive compilation; mech and mult slot allocation; MC mechanic id registration 
 **Acceptance**:
 
 ```text
-cargo test -p wfd-engine compile elements               # every example of domain-model.md §16 and §18 compiles to the
+cargo test -p wfd-engine -- compile elements            # every example of domain-model.md §16 and §18 compiles to the
                                                         # stated contributions in all three T-02 modes (Galvanized
                                                         # Aptitude under simulated: constant 0.80, no CondStacks);
                                                         # TV-01-01, -07..-11, -19, -21, -23 element vectors pass;
                                                         # monotone_classes downgrades each reader kind of domain-model §10
-cargo test -p wfd-engine --test properties incremental permutation
+cargo test -p wfd-engine --test properties -- incremental permutation
 ```
 
 ### T07 Engine enemy side (05)
@@ -648,8 +657,8 @@ for ranged attacks (`MAX_SCHEDULE_EVENTS`, an infinite rate included) and `Engin
 **Acceptance**:
 
 ```text
-cargo test -p wfd-engine schedule::ranged firing   # all TV-06-* vectors; spec 00 §3.8 step 2 (FR 15.328, T_mag 4.8930,
-                                                   # duty 0.694733); unit tests per trigger class and reload style
+cargo test -p wfd-engine -- schedule::ranged firing # all TV-06-* vectors; spec 00 §3.8 step 2 (FR 15.328, T_mag 4.8930,
+                                                    # duty 0.694733); unit tests per trigger class and reload style
 ```
 
 ### T08b Engine melee: tables, timing, combo, plans, schedule (07)
@@ -798,13 +807,33 @@ functions of T02a (`base_vector`, `ratios`, `quantize`, `base_scalar`, `crit_mul
 (D-005), exalted Strength (`AssembledWeapon.m_str` per attack, model 2/3 terms in A; N-3), Phoenix Talons (D-007),
 compat flags of 01 and 02; `Engine::resolve_point` with `GateAssign` (ENG-8), `compose` (per-strike and per-layer
 recomposition, ENG-4), `doughty` (02 E-2.5a, C-37), `crit_multiplier_terms` with the Prelude rows `cd_base_cond` and
-`cd_base_cond_thr` (ENG-R7), `ScalarY::at_split` (ENG-6); the stage-registry entries of `faction` and
-`zaw_assemble`.
+`cd_base_cond_thr` (ENG-R7), `ScalarY::at_split` (ENG-6); the stage-registry entries of `faction`,
+`zaw_assemble` and `crit_factor` (02 E-2.8, with the field names of T09's twins: `{ cc, p_vig, tier_add, cdm, h }` →
+`{ c: { "<k>": c_k }, ec }`; R-T09-5); the 02 `SlashProcs` provider of the melee schedule: L3 resolves every attack of
+the weapon and calls `melee_schedule_with` / `melee_steady_with` with the status kernel's π_i per instance, per pellet
+and with M_b, `StaticSlash` staying the fallback (T08b-5); the vector parts moved to T13 by R-T09-6 and T08a-R5
+(TV-06-16 kitgun assembly, TV-06-32's zoom selection at L3, TV-07-08 and TV-07-02's Blood Rush check).
+
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): T06
+req 1, `ElemOutcome.gated: SmallVec<[(u16, OrderedElem); 1]>` written by T06's lowering, replacing the L2
+`UnsupportedMechanic` of `compile/lower.rs` for dynamic element values (E-1.14), and the one `ElemOutcome` literal of
+`stage_registry.rs` fixed with `..Default::default()`; T06 req 3, `StateVar::ComboAtLeast(u8)` and `Cond::Attack` on a
+resolved stat (CONTRACTS.md edits of T06's `state.rs` and `lower.rs`); T06 req 4, each Spot source's L_σ and ν_σ
+(`EffectDef.spot`) as an additive field of `CompiledScenario` (E-2.10); T06 req 9, one
+`resolve::firing::modded_magazine(weapon, atk, pct, flat)` used by `TimingBase::eval` and `compile/build.rs::magazine`
+with firing.rs semantics (06 E-6.6) and a test on the fixture Incarnon weapon, unless the engine follow-up fix already
+landed it; T07-R4, the registry rows `strip_ability_sf` and `shield_strip_aura` (E-5.16, cap 0.80) fed by L3 to
+`target_strips` and `layered_pools`; T07-R5, `compile_scenario` calls `try_scale_enemy`, unless the engine follow-up fix
+already did; T08b-4, `melee_resolved` reads the `combo_decay` row (07 E-7.14) in place of 0 once T19 adds it; T08b-2,
+the fixture's `fr_base` snapped by E-7.1 (Nikana Prime 65/60, Machete 55/60) through a fixture history script, with
+T08b's unit tests that assert 1/1.08 on the fixture value; the `combine_elements` cases of TV-01-28 and TV-01-38 still
+pending after the follow-up (R-T09-6); the `spec_constants.rs` section rule (§2.2).
 
 **Acceptance**:
 
 ```text
-cargo test -p wfd-engine resolve assemble     # all TV-01-* and TV-02-* vectors, TV-07-07, -22, -29, -30;
+cargo test -p wfd-engine -- resolve assemble  # all TV-01-* and TV-02-* vectors, TV-07-07, -08, -22, -29, -30,
+                                              # TV-07-02's Blood Rush check, TV-06-16, TV-06-32's zoom selection;
                                               # spec 00 §3.8 steps 2-4
                                               # (CC 0.30, CDM 4.4010749, MS 1.90, q values, Y 92.75, Σ H_w 404.332031)
 cargo test -p wfd-engine --test properties quantization
@@ -826,10 +855,14 @@ contract of `crates/wfd-engine/src/instance.rs` (`Instance`, `InstanceOutcome`, 
 emitting mechanic rolls a derived instance's procs, ENG-R4), which T15a and T16 change through CONTRACTS.md entries;
 the stage-registry entry of `heat_strip` (03 E-3.8).
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): T06
+req 6, the `MechanicMc::mechanic_ids` registration loop in `compile/sources.rs` step 6 (T06's edits of `mc/keys.rs` and
+`tests/properties.rs` were approved after the fact; T16, T15c and T17 keep their ownership).
+
 **Acceptance**:
 
 ```text
-cargo test -p wfd-engine status mechanics     # all TV-03-* vectors, TV-07-18; spec 00 §3.8 steps 6-7 (Slash tick
+cargo test -p wfd-engine -- status mechanics  # all TV-03-* vectors, TV-07-18; spec 00 §3.8 steps 6-7 (Slash tick
                                               # 78.533656, Xata 162.945809 / 59.055875); TV-04-* extra-hit and
                                               # mechanic vectors;
                                               # 04-catalogue unit tests for the R-2 constructs
@@ -850,15 +883,21 @@ condition stacks, `hit_infight` and `hit_fresh` with credited DoT, `Score` order
 `EvalCtx` (with the attack's `Coeff` terms and the build's condition ids, ENG-1, ENG-2) and the `InstanceOutcome` of
 the instance contract (`instance.rs`, T14's); the `Workspace` warning and error channel (`warn`, `fail`, `check`,
 `take_warnings`; ENG-16); the one stage-registry entry of `heat_strip_counter`, with its steady adapter (E-8.7;
-T15b extends it, P3-5).
+T15b extends it, P3-5); the vector parts moved to T15a by R-T09-6 and T08a-R5: spec 00 §3.8 step 10 state A,
+TV-06-08(b) and the η_snp of TV-06-08 (06 E-6.16a pmf, with T15b), the TV-06-27 Zymos outcomes (0/0 on a body hit,
+1/0 on an overguarded target; with T16).
+
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): the
+vector moves above; the schedules T15a reads follow the 06 §5.9 Decisions of T08a-R3 (spec round).
 
 **Acceptance**:
 
 ```text
-cargo test -p wfd-engine ev::kernel ev::steady ev::hit   # TV-08-04, -08, -09, -10, -11, -17, -19, -24, -25, -26,
-                                                         # -28, -29, -30, -31, -32, TV-07-28's dps_burst;
-                                                         # spec 00 §3.8 steps 5, 8-9 (394.7458, 750.0170, 11,496.26,
-                                                         # 7,986.83, state B 1106.3037)
+cargo test -p wfd-engine -- ev::kernel ev::steady ev::hit # TV-08-04, -08, -09, -10, -11, -17, -19, -24, -25, -26,
+                                                          # -28, -29, -30, -31, -32, TV-07-28's dps_burst;
+                                                          # TV-06-08(b), TV-06-27's outcomes;
+                                                          # spec 00 §3.8 steps 5, 8-9 and step 10 state A (394.7458,
+                                                          # 750.0170, 11,496.26, 7,986.83, state B 1106.3037)
 cargo bench -p wfd-engine --bench steady -- --quick      # engine.md §13 Steady target within 2×
 ```
 
@@ -873,14 +912,18 @@ cargo bench -p wfd-engine --bench steady -- --quick      # engine.md §13 Steady
 counter and pool, window condition stacks, groups and T-22 units, series, stacks and uptime curves, crit-tier
 distribution, per-shot and per-magazine outputs, pending DoT, `Engine::ev` (errors through `Workspace::fail`,
 ENG-16); the window inputs (E-8.6) of the `heat_strip_counter` adapter: T15b extends T15a's entry through a
-CONTRACTS.md entry and adds no second one (registry names are unique, P3-5).
+CONTRACTS.md entry and adds no second one (registry names are unique, P3-5); with T15a, TV-06-08(b) and the η_snp of
+TV-06-08 where the window walk reads them (R-T09-6, T08a-R5).
+
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+R-T09-2, the acceptance quotes 00 §3.8 step 10 state B (2,152.50, 34,371.60, 23,879.07); state A is T15a's (R-T09-6).
 
 **Acceptance**:
 
 ```text
-cargo test -p wfd-engine ev::window ev::heat ev::group   # TV-08-03 (EV part), -05, -06, -07, -12, -18 (EV part), -20,
-                                                         # -21, -27; spec 00 §3.8 step 10
-                                                         # (DoT 2,162.23, 34,381.33, 23,885.83)
+cargo test -p wfd-engine -- ev::window ev::heat ev::group # TV-08-03 (EV part), -05, -06, -07, -12, -18 (EV part), -20,
+                                                          # -21, -27; spec 00 §3.8 step 10, state B
+                                                          # (DoT 2,152.50, 34,371.60, 23,879.07)
 cargo bench -p wfd-engine --bench window -- --quick
 ```
 
@@ -900,8 +943,8 @@ ENG-16), the property tests of testing.md §2.3 and the reader fixtures.
 **Acceptance**:
 
 ```text
-cargo test -p wfd-engine ev::ttk ev::bound         # TV-08-13 EV part, TV-08-22; E-8.26 ordering across bands
-cargo test -p wfd-engine --test properties monotone bound fast_error
+cargo test -p wfd-engine -- ev::ttk ev::bound      # TV-08-13 EV part, TV-08-22; E-8.26 ordering across bands
+cargo test -p wfd-engine --test properties -- monotone bound fast_error
 cargo test -p wfd-engine --test monotone_readers   # every reader fixture of testing.md §2.3
 cargo bench -p wfd-engine --bench bound -- --quick # engine.md §13 targets within 2×
 ```
@@ -918,14 +961,20 @@ hashed with FNV-1a, ordinals per (run, anchor, mechanic), range errors), event l
 state, pass V (four views), pass L, pass L0 (parity and A0 > 0 only), summaries (E-8.19 incl. median CI99), TTK
 distribution, parity outputs, timeline with reload records and Heat episode boundaries, `oracle_compare`,
 `Engine::mc`, `Engine::timeline` with `TimelineReq { seed, run, limit }` (the seed replays the MC run of that seed,
-API-1, C-32); `McSink` with derived `hits`, `ProcApply` procs and `g_mult` (ENG-1); the stage-registry entry of
-`parity_buckets`.
+API-1, C-32); `McSink` with derived `hits`, `ProcApply` procs and `g_mult` (ENG-1); the stage-registry entries of
+`parity_buckets` and `mc_stats` (08 E-8.19 quantities outside `Summary`, with the field names of T09's twins: `{ x, p }`
+→ `{ se, qnt }`, `{ x }` → `{ p_kill, mean_killed }`, `{ r }` → `{ median_ci99_rank }`, TV-08-15; R-T09-5); with
+T15a, the TV-06-27 Zymos outcomes in MC (T08a-R5).
+
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+R-T09-5 (`mc_stats`) and the TV-06-27 outcomes above.
 
 **Acceptance**:
 
 ```text
 cargo test -p wfd-engine mc                    # TV-08-01 (Philox known answers), TV-08-02 (keyed draws, FNV-1a ids),
-                                               # TV-08-14, -15, -16, -23; TV-08-03, -13 and -18 MC parts; thread
+                                               # TV-08-14, -15 (mc_stats), -16, -23; TV-08-03, -13 and -18 MC parts;
+                                               # TV-06-27's outcomes in MC; thread
                                                # determinism (1 vs 8); L0 TTK on an armored fixture; parity outputs on
                                                # fixtures
 cargo bench -p wfd-engine --bench mc -- --quick     # ≥ 5 M events/s/core within 2×
@@ -945,7 +994,20 @@ order, which `TimelineRequest { group: n }` names; API-1, C-32); `CalcReport` as
 §9; weapon and enemy panels; condition views; touched register rows; warnings incl. the deviation flag with gap
 classes, the EV warnings drained from `Workspace::take_warnings`, and `rule.unverified { row = "02 E-2.5" }` for a
 build with more than one active CDM0+ entry (counted in `CompiledBuild.sources`; ENG-R1); compat flag wiring for every
-remaining `Compat` row; the probe registry of engine.md §11.2; coverage suite; EV-vs-MC suite.
+remaining `Compat` row; the probe registry of engine.md §11.2 with the state selectors `@t(<s>)` and `@shot(<n>)`
+(`StateSel::At(f64)` seconds and `StateSel::Shot(u32)`, on attack and view probes; R-T09-4; T09's
+`twin::REQUESTED_SELECTORS` allowance is removed when they land); coverage suite; EV-vs-MC suite, incl. TV-08-20's two
+Monte Carlo cases (R-T09-6).
+
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+R-T09-4 (the selectors above); T07-R2, D-501, D-502 and D-510 stay in `CompatFlags::INSPIRATION` and are inert
+(per-enemy data only the inspiration has): the compat suite keeps T07's `enemy_compat_inert_rows_pending_t07_r2` as
+their test, the exception to one targeted fixture per flag (testing.md §2.2); T07-R5, `compile_scenario` calls
+`try_scale_enemy`, unless the engine follow-up fix or T13 already did; the 05 §22 party-factor D-row once the spec round
+adds it (implement or list it); T08b-12, a report note on exalted talons if 07 E-7.4 decides Valkyr Talons' ΣWU is not
+modelled; the scenario cases still pending on the finished wave-1 tasks T06, T07, T08a and T08b (R-T09-7's lists) fall
+under "no pending entry left for T06-T17" unless the manager reassigns them; each is written as a scenario with its
+fixture pair or restated as a stage case (§2.2).
 
 **Acceptance**:
 
@@ -953,7 +1015,8 @@ remaining `Compat` row; the probe registry of engine.md §11.2; coverage suite; 
 cargo test -p wfd-engine                       # whole crate: spec vectors 00-08 with no pending entry left for
                                                # T06-T17; compat flags one by one; coverage matrix rows; insta snapshot
                                                # of CalcReport for the §3.8 scenario
-cargo test -p wfd-engine --test ev_vs_mc       # E-8.24 on TV-08-03, -05, -06 and the fixture corpus; gap classes asserted
+cargo test -p wfd-engine --test ev_vs_mc       # E-8.24 on TV-08-03, -05, -06, TV-08-20's MC cases and the fixture
+                                               # corpus; gap classes asserted
 cargo xtask lint-engine
 ```
 
@@ -984,6 +1047,23 @@ status summary, faction modifiers, scaling coefficients; DC-19) with `spec-table
 into `Rules.game_constants` (DC-19), canonical JSON emit, `REPORT.md`/`report.json`, licences, `build`, `check`,
 `diff`, `report` commands; the first committed `data/generated/` (effects empty except tier 2, items `unmodelled`).
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+T04-R1, each weapon's attacks are emitted with the `_TooltipAttackDisplay` attack first, then wiki order, then
+synthesized (no model change; 09 E-9.57); T05-R1, bundles are named and labelled with `PePin::label()` (DE's label when
+pinned, else `index-<Last-Modified basic>`); T05-R4, the join keeps `Mods/data.Sets` and `Mods/data.DefaultUpgrades`
+(every entry carries `_IgnoreEntry`) with `ignore_entry = true`; T04-5 and T10-3, the synthetic shard uniqueName
+`wfd:shard/<colour>/<bonus>` for all 18 bonuses (domain-model.md §2) and the `[[shard]]` rows of
+`data/curated/aliases/inspiration.toml` through a CONTRACTS.md edit of T10's file; T10-2, the enemy slug function of
+domain-model.md §2 (T29 adds the `[enemies]` aliases); T08a-R2 (a), (b), (c), (e), additive model fields with serde
+defaults and a one-line reader each in `resolve/firing.rs` through CONTRACTS.md: `FireSpec.reload_delay` (or
+`reload_delay_zero`), `rs_scales_delay`, attack-level battery fields, the Vadarya exception flag (they unblock
+TV-06-21(b) beyond RS = 0); T08b-1, no fields for τ_class, f_sl or τ_heavy (the engine computes them at E-7.0b, 07
+§5.2); T08b-8, with T03c, a `MeleeData` flag (or a 9-C-like row) for Desert Wind's slam gain of 0 and Hysteria's opening
+heavy as a slam (the engine reader is approved in T08b's files); T08b-13, `StanceCoRow.stance_id: Option<StanceId>`
+(serde default) filled by the pipeline and by T03c for the fixture, read by `compile/melee.rs` `stance_co_row` before
+the name fallback, with the one literal of `crates/wfd-model/tests/documents.rs` fixed; T06 req 8,
+`Frame.compat_category` only if T32 adopts it.
+
 **Acceptance** (independent of curation progress):
 
 ```text
@@ -1013,10 +1093,20 @@ N-1, P3-2)
 with passing and failing fixtures, coverage files with ratcheting minimums,
 `curate todo|scaffold|rebind|render`, and `cargo xtask effect-smoke` (testing.md §3).
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+T08b-3, a curation rule and validator: every Tennokai mod (an effect gated on the `tennokai` flag) carries a
+`tennokai_*` row (`tennokai_chance += 0` allowed); T08b-4, the registry row `combo_decay` (Max, δ_PS 20/15/10/5, 07
+E-7.14; T13 reads it); T08a-R2 (f) and (h), the registry rows `multishot_ammo` (Munitions Grit; unblocks TV-06-38's form
+cost) and `fire_mult` (ΠM_fr, replacing `fire_mult: 1.0` in `resolve/firing.rs`); T08a-R1, a validator that makes a
+"Fire/Charge Rate" line (Archgun Ace) author one row only (06 E-6.4, spec round); T04-R2, the effect message area
+`message/effect.rs` (CONTRACTS.md edit of T01b's area) and a `wfd-model` render function from an effect to `Message[]`
+beside the English renderer (T35 fills the catalogue fields); T06 req 3, `Cond::Any` once effect-smoke reports a curated
+item that uses it.
+
 **Acceptance** (independent of curation progress: coverage minimums are 0 until a batch raises its own):
 
 ```text
-cargo test -p wfd-datagen effects curated validate render    # each validator has a failing and a passing fixture
+cargo test -p wfd-datagen -- effects curated validate render # each validator has a failing and a passing fixture
 cargo run -p wfd-datagen -- check                             # exit 0 on the committed data
 cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
                                                               # tier 1 maps ≥ 65 % of weapon mods with zero unmapped-
@@ -1051,6 +1141,10 @@ either sets `verified` with sources (or `draft` for R-2 constructs) or justifies
 | T28 | `incarnon/melee/` | Incarnon families of melee weapons (incl. Phenmor-style `count_within` perks as `draft`) |
 | T29 | `overrides/enemies/`, `overrides/progenitor.toml`, `aliases/enemies.toml`, `weapon_mod/{archgun,companion,augment}/`, `overrides/weapons/{archgun,archmelee,companion,exalted}/` | enemy overrides (05 §4.5), progenitor elements, arch-gun, companion and augment mods; the hand tables of arch-guns, arch-melee, companion weapons and exalted weapons, the latter with their `exalted` Strength model of 01 Table 4.3-A (N-1, N-9) |
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): T29,
+the `[enemies]` aliases of `data/curated/aliases/inspiration.toml` for the site names that differ from the wiki slug
+(T10-2; through a CONTRACTS.md edit of T10's file, or T18 adds them).
+
 **Acceptance (each)**:
 
 ```text
@@ -1069,6 +1163,11 @@ cargo xtask effect-smoke --dir <each owned directory>     # every item of the ba
 DnD and keyboard, mod picker with candidates, stance, combo and melee plan, arcanes, Incarnon track, polarity editor and
 capacity bar, riven editor, frame panel with frame picker, shards, Helminth), share and import dialogs (bare code copy,
 import report).
+
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+T11-9 and T11-10 are fixed (wave-1 follow-up): `npm run dev` proxies `/api` to the real server with the target's Host
+and Origin (`frontend/vite.config.ts`), and the Playwright server target keeps its data directory in
+`target/e2e-server-data`; live-API work uses them.
 
 **Acceptance**:
 
@@ -1089,6 +1188,9 @@ auto or fixed); results pane (headline cards with MC strip, layer tabs, attack c
 L0-based TTK, charts with table views, weapon stats panel, hit timeline dialog with Heat episodes, Explain drawer,
 assumptions, warnings and violations, baseline bar).
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): as
+T30, the dev proxy (T11-9) and the e2e data directory (T11-10) are fixed.
+
 **Acceptance**: as T30 with its parity specs (`PAR-02`, `PAR-04`, `PAR-17` … `PAR-29`), plus `e2e/a11y.spec.ts` for
 its pages.
 
@@ -1108,14 +1210,19 @@ threshold and keep-set rule, `certify`, capacity and polarity pruning that calls
 functions (`slot_cost`, `SlotCost::min_charge`, `CapacityModel`; no capacity DP of its own, AD-24, API-13)),
 deterministic batches with barrier thresholds and per-item budgets, f64 memo cache, canonical keys, `solve_main`.
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): T06
+req 8, the pool stays a superset (T04's legality rejects a wrong-frame augment through `frame_mod_compat`); T32 decides
+whether `Frame.compat_category` is worth adding, if pool size measurably matters (then T18 fills it and T04 switches
+from English-name matching to the bit, 09 E-9.8); `CapacityModel::report` cost per call (T04's note, measured by T37).
+
 **Acceptance**:
 
 ```text
-cargo test -p wfd-opt bnb composition dominance capacity batch   # brute-force exactness on 100 random small problems
-                                                                 # (certify: same argmax, no ε assumption); keep-set rule
-                                                                 # with perturbed WindowFast; reader-coupled branching on
-                                                                 # the monotone_readers fixtures; TTK keys across bands;
-                                                                 # node_budget results identical for 1, 2 and 8 threads
+cargo test -p wfd-opt -- bnb composition dominance capacity batch # brute-force exactness on 100 random small problems
+                                                                  # (certify: same argmax, no ε assumption); keep-set rule
+                                                                  # with perturbed WindowFast; reader-coupled branching on
+                                                                  # the monotone_readers fixtures; TTK keys across bands;
+                                                                  # node_budget results identical for 1, 2 and 8 threads
 cargo bench -p wfd-opt -- --quick                                # rifle fixture proven optimal; nodes/s reported
 ```
 
@@ -1159,6 +1266,11 @@ optimizer (422 through `wfd_opt::validate`; the request passed to `wfd_opt` unch
 embedded inputs, local keys, activation, rollback, check through `fetch::check_updates`; a validation failure ends with
 `failed` and its report, API-23); image proxy by key with disk cache; CLI `calc`, `optimize`, `import`, `data *`.
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+EC-09-56 (a never-polarized weapon may need one Forma to unlock Swap Polarity) has no `CapacityReport` field yet (T34
+with T35); T10-1, optional: an import whose `w` or `e` has no mapping could fall back to the scenario's default enemy
+with a warning instead of `import.unmapped`.
+
 **Acceptance**:
 
 ```text
@@ -1181,6 +1293,11 @@ request's `input.x`, API-17) and defaults, run
 panel with SSE progress and resume, proof display incl. the ε assumption, log, results with Apply, Compare and
 BuildDiff); data page (status, check, refresh with progress and report, activate, rollback); about page.
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+T04-R2, fill `effects_text` (weapon detail: Incarnon perks and zoom levels), `SetView.bonus_text` and
+`EffectView.scope_text` in `crates/wfd-data/src/catalog.rs` (CONTRACTS.md edit of T04's file) with T19's renderer; until
+then server-api.md §5 marks them known-incomplete; EC-09-56 with T34.
+
 **Acceptance**: lint, typecheck, unit tests; `npx --prefix frontend playwright test e2e/parity/PAR-34 … e2e/parity/PAR-39
 e2e/data.spec.ts` against the real binary with a node budget; axe clean.
 
@@ -1193,6 +1310,11 @@ Runs in the main checkout, where the gitignored inspiration copy `research/exter
 08 §11.2, DOM readers, `WFOpt.runFull` recording), scenario corpus generation, `cargo xtask oracle-record`, ≥ 30
 recorded oracle-safe scenarios with R ≥ 200 runs and WFOpt results for the oracle weapon set, in the format read by
 T17's `golden_oracle.rs` (E-8.25 through `oracle_compare`).
+
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+T07-R2 option (a), an oracle-only table of the per-enemy data behind D-501, D-502 and D-510, generated by the harness
+and never bundled (CLAUDE.md: the inspiration is not a data source); until then the three rows are inert (engine.md
+§10).
 
 **Acceptance**:
 
@@ -1256,6 +1378,9 @@ cargo xtask dist && cargo xtask dist-smoke
 (our bug, inspiration difference already in the register, new register row proposed to the manager, open question);
 "beats WFOpt" on the oracle weapon set with the inspiration-compatible preset; `cargo xtask oracle-audit [--check]`.
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
+T08a-R2 (g), the known gap of 06 EC-06-84 (UNVERIFIED); T08b-12, revisit Valkyr Talons' ΣWU (07 E-7.4).
+
 **Acceptance**:
 
 ```text
@@ -1270,6 +1395,11 @@ cargo xtask oracle-audit --check     # fails when a failing comparison or a WFOp
 
 **Provides**: these documents updated to match what was built (CONTRACTS.md entries folded in), statuses moved to
 `cross-checked` after review, research proposals marked `superseded`.
+
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): the
+documentation items of the review not needed before wave 2: R-T09-3 (testing.md §2.1 vector count), T05-R2 and T05-R3
+(work-breakdown.md T05 counts; `DS:wiki` in research/findings), T05-R6, T05-R8, T05-R9 (pipeline.md §3.2, §3.3, §4.1),
+T11-1 … T11-8 (server-api.md §1.2, §8.2, §10, §11, §12.1, §12.3; T11-7's `AppState::new` in §11).
 
 **Acceptance**: `cargo xtask doc-check` exits 0 (every path, type, command and task id named in the documents exists).
 
@@ -1298,7 +1428,7 @@ cargo xtask oracle-audit --check     # fails when a failing comparison or a WFOp
 | `crates/wfd-engine/src/schedule/{mod,ranged,segment}.rs`, `resolve/firing.rs` | T08a |
 | `crates/wfd-engine/src/{compile/melee.rs,resolve/melee.rs,schedule/melee.rs}` | T08b |
 | `crates/wfd-engine/src/stage_registry.rs`, `tests/{spec_vectors.rs,spec_conformance.rs,spec_vectors/**}` | T09 (later stage functions' tasks add their registry entries through CONTRACTS.md, §2.2; ENG-17) |
-| `crates/wfd-engine/src/{resolve/ (rest),assemble.rs,spec_constants.rs}` | T13 |
+| `crates/wfd-engine/src/{resolve/ (rest),assemble.rs,spec_constants.rs}` | T13 (`spec_constants.rs` is shared: each engine task appends its own section through CONTRACTS.md, §2.2) |
 | `crates/wfd-engine/src/{status/,mechanics/,instance.rs}`, `tests/mechanics.rs` | T14 (`instance.rs` changed by T15a and T16 through CONTRACTS.md, §2.2; ENG-R5) |
 | `crates/wfd-engine/src/ev/{mod,kernel,poisson,joint,gates,distinct,dot,steady,cond_stacks,hit,score}.rs` | T15a |
 | `crates/wfd-engine/src/ev/{window_exact,heat,group,series}.rs` | T15b |
@@ -1310,7 +1440,7 @@ cargo xtask oracle-audit --check     # fails when a failing comparison or a WFOp
 | `crates/wfd-buildcode/**`, `data/curated/aliases/inspiration.toml` | T10 |
 | `crates/wfd-server/**` except `src/routes/{calc,timeline,explain,build,optimize,data,img}.rs` | T11 |
 | `crates/wfd-server/src/routes/{calc,timeline,explain,build,optimize,data,img}.rs` | T34 (T11 writes the data-status and image handlers in `routes/{data,img}.rs` before T34 starts; T02d-2) |
-| `data/fixtures/**` (later tasks add `data/fixtures/mini/extra/<task>.json`), `crates/wfd-model/tests/fixtures.rs` | T03 |
+| `data/fixtures/**` (later tasks add the pair `data/fixtures/mini/extra/<task>.json` and `<task>.SOURCES.md`, and their scenario files, §2.2), `crates/wfd-model/tests/fixtures.rs` | T03 |
 | `data/curated/rules/{mult_groups,slot_layout,riven_traits,riven_formula,body_parts,special_dr,toggles,factions,categories,helminth,frames,game_constants}.toml`, `crates/wfd-model/tests/rules_tables.rs` | T03b |
 | `data/curated/rules/melee/**`, `crates/wfd-model/tests/melee_tables.rs` | T03c |
 | `data/curated/rules/attack_roles.toml`, `data/curated/overrides/{attacks,co_names}/**` | T18 |

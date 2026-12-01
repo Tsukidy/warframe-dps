@@ -4,9 +4,11 @@
 
 Without `--write` it prints the computed map and exits 1 when manifest.json differs; with `--write` it stores it.
 `tests/fixtures.rs` (`manifest_coverage_counts_the_items`) checks the same equality. Kind slugs are
-`ItemKind::slug()` (item.rs); extension files (`extra/*.json`) are counted too (README.md "Extension files" rule 5).
+`ItemKind::slug()` (item.rs). Only the base item files count: the loader adds the items of the extension files
+(`extra/*.json`) to the coverage when it merges them (README.md "Extension files" rule 5; `apply_extra` in
+`tests/fixtures.rs`), so counting them here too would count them twice (wave-1 follow-up, 2026-12-01).
 """
-import glob, json, os, sys
+import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ITEM_FILES = ['weapon_mod', 'weapon_arcane', 'frame_mod', 'aura', 'frame_arcane', 'shard', 'stance', 'incarnon',
@@ -23,9 +25,6 @@ def compute(root):
     for f in ITEM_FILES:
         with open(os.path.join(root, 'items', f + '.json'), encoding='utf-8') as fh:
             items += json.load(fh)
-    for p in sorted(glob.glob(os.path.join(root, 'extra', '*.json'))):
-        with open(p, encoding='utf-8') as fh:
-            items += json.load(fh).get('items', [])
     cov = {}
     for x in items:
         k = cov.setdefault(kind_slug(x['kind']), {})

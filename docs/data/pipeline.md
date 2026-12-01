@@ -108,8 +108,11 @@ Each module is stored as `wiki/<Module_Name>@<revid>.lua`.
 **Public Export** (`DS:pe` §1.1): conditional GET of `https://content.warframe.com/PublicExport/index_en.txt.lzma`
 (ETag). Decompress the legacy LZMA-alone file with `lzma-rs`, split on CRLF, and fetch each needed manifest with the
 index line verbatim (no `\r`, no re-encoding of `+`): `https://content.warframe.com/PublicExport/Manifest/<line>`.
-Manifest URLs are content-addressed: cached forever by hash. The live `buildLabel` is read from the index metadata
-and recorded.
+Manifest URLs are content-addressed: cached forever by hash. The index carries no build label (`DS:pe` §1.1), so the
+lock records the index's `ETag` and `Last-Modified`; wherever a label is shown (`FetchReport.build_label`,
+`DataCheck.pe_build_label`, the bundle name of §9.2) it is `PePin::label()`: DE's label when the lock pins one by
+hand, else `index-<Last-Modified, ISO 8601 basic>` (`index-20261028T171419Z`), which reads as an index time and is
+never presented as DE's label (ruling on T05-R1).
 
 **WFCD** (`DS:wfcd` §1): raw files at the pinned tag,
 `https://raw.githubusercontent.com/WFCD/warframe-items/<tag>/data/json/<Category>.json` (Primary, Secondary, Melee,
@@ -137,7 +140,7 @@ item's `ExportManifest` entry (verified on 2026-11-23: the Braton icon returns 2
 [wiki]
 "Module:Weapons/data/primary" = { revid = 123456, timestamp = "2026-11-14T08:12:00Z" }
 [pe]
-build_label = "2026.10.28.09.54"
+build_label = "2026.10.28.09.54"      # only when DE's label is pinned by hand (T05-R1)
 index_etag = "…"
 manifests = { "ExportWeapons_en.json" = "…hash…", "ExportUpgrades_en.json" = "…" }
 [wfcd]
@@ -175,7 +178,8 @@ Port of the proof of concept in `research/external/cache/poc/lua2json/` (`DS:wik
   `f64::INFINITY` (written as the string `"Infinity"` in JSON output); integers stay integers.
 - Typed wire structs (`wfd-datagen/src/wiki/*.rs`) use `#[serde(default)]` and `#[serde(alias)]` for the known typos
   (`Hitscan`, `Ammocost`, `ForcedProc`, `EximusSHield`, `IsSlilent`; `DS:wiki` §11). Entries with
-  `_IgnoreEntry = true` are skipped. Unknown fields are kept in a `rest: BTreeMap` and counted in the report, so a new
+  `_IgnoreEntry = true` are skipped, except in `Mods/data.Sets` and `Mods/data.DefaultUpgrades`, where every entry
+  carries the flag: those are kept with `ignore_entry = true`, and the join must not drop them (ruling on T05-R4). Unknown fields are kept in a `rest: BTreeMap` and counted in the report, so a new
   upstream field is noticed.
 
 ### 4.2 Public Export and WFCD
@@ -266,6 +270,7 @@ JSON is stale against the Markdown, so the embedded form cannot drift from the s
 | Attack key | `AttackKey { slug: slugify(AttackName), idx }`; duplicate slugs get `_2`, `_3` |
 | Attack roles | from `AttackName`, `ShotType`, `AttackParentIndex`, Incarnon markers and melee fields, by the rule table `data/curated/rules/attack_roles.toml` (regex on attack names → roles); roles no rule can derive come from `overrides/attacks/` (`AttackRecord.roles`), e.g. `stun_gated` on Zymos "Headshot Explosion" (06 E-6.24; contract review M-9) |
 | Parent links and groups | `AttackParentIndex` with the override table `data/curated/overrides/attacks/*.toml` (`AttackOverrideFile`: the 02 §4.10 attack records and the groups) for the inconsistent cases (`DS:wiki` §11; 06 §9.1); `comb` groups for T-22 from children of one parent plus `overrides` |
+| Attack order | `Weapon.attacks` lists the default attack first (the wiki entry's `_TooltipAttackDisplay`, 09 E-9.57, which `wfd-data` reads as "the first attack"), then the other attacks in wiki order, then the synthesized heavy and slide attacks (ruling on T04-R1; no model change) |
 | Trigger | normalisation of the 33 wiki strings (06 §4.2) and per-attack overrides |
 | Hand tables of 06 §4.3 | spool cadence, Kohm family, beam ramp start, per-shell reload, semi-cap overrides, bow doubling (`bow`, mapped onto `WeaponTraits::BOW`), fixed charge time, no-reload weapons, exalted ammo mode, reload-triggered attacks, whole-magazine attacks, sniper combo exclusions, weapon and attack passives: `data/curated/overrides/weapons/<slot>/<slug>.toml` (`WeaponOverrideFile`), where `<slot>` is the name of the bundle weapon file the weapon lands in (`primary`, `secondary`, `melee`, `archgun`, `archmelee`, `exalted`, `companion`, `modular`; §8.1; contract review N-9) |
 | Exalted Strength and zoom gates | hand-authored, no data source states them (01 §4.3, 06 §9.1): `WeaponOverrideFile.exalted` → `Weapon.exalted` (model and per-rank values of 01 Table 4.3-A, every `Class = "Exalted Weapon"` entry, under `overrides/weapons/exalted/`), `AttackFireOverride.exalted_s` → `Attack.exalted_s` (an attack's own model-1 table: Noctua's active attack), `AttackRecord.zoom_level` (`overrides/attacks/`) → `Weapon.zoom[n].enables` and the role `zoom_only` (Komorex "3.5x Zoom Radial Attack" at its 3.5× level, EC-06-13); each value cites the Table 4.3-A or 06 §9.1 row in the file's `sources`, and T19 checks them against those rows where it can (manager ruling N-1, path (a)) |
@@ -503,7 +508,7 @@ Review `REPORT.md` (new items `unmodelled`, stale and auto-patched entries, conf
 | Refresh | `POST /api/data/refresh` runs `fetch` + `build` in a background job with SSE progress: about 60 wiki modules in 2 batched calls, ≤ 17 PE manifests, WFCD files for the newest tag (found through `registry.npmjs.org`); about 25 MB; 1-2 minutes at the polite rate. Inputs embedded in the binary (feature `refresh`, through the server's `build.rs` into `OUT_DIR`): `data/curated/`, the table list `data/spec_tables.toml` and the ingested spec tables `data/generated/spec/*.json` (`SpecSource::Ingested`; an empty placeholder while `data/spec_tables.toml` or `data/generated/spec/` is missing, before T18 writes them, so a refresh then fails with `DatagenError::Config` naming the missing file or spec tables; rulings T02c-R6, NEW-CR-1); the binary never reads `docs/`. No `data/validation/` is embedded: the checks run without allow-lists and coverage minimums, which guard curation, not user refreshes (`PipelineConfig::in_app`). A refresh stopped by validation ends with `failed` carrying its report (server-api.md §9; API-23). The CLI flag `--curated <dir>` lets a user point at a newer checkout |
 | Keys | uniqueNames of the embedded bundle's live and retired key lists keep their global keys; new uniqueNames get session-local keys ≥ 2^31 (§5.3), stored in the user bundle; share codes and persisted lists that contain a local key carry its uniqueName (AD-18), so they decode on any machine and after any upgrade (by uniqueName; an unknown uniqueName is reported as `DocIssue::ItemUnknown`) |
 | Report | field diffs against the active bundle, new items (`unmodelled` until curated), stale and auto-patched curated entries, conflicts |
-| Activate | writes `<data_dir>/bundles/wfdata-<build_label>-<hash8>.bin` and swaps the server's `ArcSwap<GameData>`; in-flight requests and optimizer jobs finish on the old snapshot |
+| Activate | writes `<data_dir>/bundles/wfdata-<build_label>-<hash8>.bin` (`<build_label>` is `PePin::label()`, §3.2) and swaps the server's `ArcSwap<GameData>`; in-flight requests and optimizer jobs finish on the old snapshot |
 | Rollback | the previous bundles stay; "Activate" on an older entry, or the embedded bundle, switches back |
 | Startup | the newest user bundle whose `schema_version` equals the binary's is loaded (headers read with `wfd_data::read_header`, no body decoded); otherwise the embedded one |
 

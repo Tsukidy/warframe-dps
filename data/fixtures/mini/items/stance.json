@@ -12,7 +12,9 @@
       "magazine_exempt": [],
       "min_base_magazine": null,
       "slot_type": "stance",
-      "tags": [],
+      "tags": [
+        5
+      ],
       "trigger": null,
       "weapons": []
     },
@@ -37,7 +39,8 @@
     "sources": [
       "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Blind Justice",
       "07 §4.1",
-      "wiki:Module:Stances/data#Blind Justice"
+      "wiki:Module:Stances/data#Blind Justice",
+      "wiki:Module:Mods/data#Blind Justice CompatibilityTags (09 E-9.8)"
     ],
     "status": "no_damage_effect",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbThreeMeleeTree",

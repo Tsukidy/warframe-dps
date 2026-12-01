@@ -56,7 +56,9 @@ pub struct Weapon {
     pub magazine: Option<MagazineSpec>,
     /// Reload model (06 §5.7).
     pub reload: ReloadSpec,
-    /// Attacks in wiki order, then synthesized heavy and slide attacks.
+    /// Attacks: the default attack first (the wiki entry's `_TooltipAttackDisplay`, 09 E-9.57, which T04 reads as
+    /// "the first attack"), then wiki order, then synthesized heavy and slide attacks (ruling on T04-R1; the pipeline
+    /// emits this order, pipeline.md §5).
     #[cfg_attr(feature = "ts", ts(as = "Vec<Attack>"))]
     pub attacks: SmallVec<[Attack; 3]>,
     /// "Combine attack effects" groups (T-22, CD-12), parent+child sums and volley groups (06 E-6.14b).

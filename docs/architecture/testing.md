@@ -68,7 +68,11 @@ Engine.md §14 defines the twin files, the transcription check and the execution
 - Mechanics: each kind of domain-model.md §11.2 evaluated in EV and MC on a minimal scenario; EV equals the MC mean
   within tolerance.
 - Compat: for each `CompatFlags` flag, a targeted fixture where only that register row's output changes; the test
-  asserts that switching any other flag does not change it.
+  asserts that switching any other flag does not change it. Exception: the inert rows D-501, D-502 and D-510 stay in
+  the compatibility profile but switch nothing (their inspiration behaviour rests on per-enemy data only the
+  inspiration has; engine.md §10); their test is `enemy_compat_inert_rows_pending_t07_r2`
+  (`crates/wfd-engine/src/enemy/scaling.rs`), which asserts that they change no output (ruling on T07-R2; an
+  oracle-only table that would make them live is T36's option (a)).
 
 ### 2.3 Properties (proptest)
 

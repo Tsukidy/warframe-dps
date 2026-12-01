@@ -246,6 +246,12 @@ missing fields and fills defaults (`#[serde(default)]`), so old share codes keep
 
 ## 5. Catalogue and schema routes
 
+Known-incomplete (ruling on T04-R2): the rendered effect texts `WeaponDetail` `effects_text` (Incarnon perks and zoom
+levels), `ItemDetail.set.bonus_text` (`SetView.bonus_text`) and `EffectView.scope_text` are empty lists until T35 fills
+them in `crates/wfd-data/src/catalog.rs` with the effect message area and renderer that T19 designs
+(`message/effect.rs`, an effect → `Message[]` function in `wfd-model`); the UI shows the structured `effects` until
+then.
+
 ### 5.1 `GET /api/meta`
 
 ```ts
@@ -738,7 +744,10 @@ SSE stream uses the same framing as §8.2 (`event:` = `step`, `log`, `report`, `
   script, which writes an empty placeholder for `data/spec_tables.toml` and for `data/generated/spec/` while they do
   not exist (before T18 writes them); a refresh then fails with `DatagenError::Config` naming the missing file or spec
   tables (T02c-R6 and NEW-CR-1 of the contract review), and the build never fails for their absence.
-- Development: the Vite dev server proxies `/api` to the Rust server (`frontend/vite.config.ts`).
+- Development: the Vite dev server proxies `/api` to the Rust server (`frontend/vite.config.ts`) with the target's
+  `Host` and `Origin` (`changeOrigin: true`, `headers: { origin: <target> }`), since the server answers the dev
+  server's own host with 421 and its origin with 403 (§12.3; `tests/routes.rs`
+  `vite_proxy_requests_need_the_targets_host_and_origin`; T11-9).
 
 ---
 

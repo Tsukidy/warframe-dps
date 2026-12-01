@@ -111,7 +111,7 @@ effect lowering, not equipping (contract review DC-23 (c)).
 | 3451 | `wfd:shard/emerald/corrosive_stack` | +1 Max Corrosion Stacks | verified | W:Emerald_Archon_Shard; 03 §4.1 (COR cap 10 + β_COR); domain-model.md §16.13 |
 | 3452 | `wfd:shard/emerald/toxin_status_damage` | +30% Toxin Status Damage | verified | W:Emerald_Archon_Shard; 03 §9.4 |
 | 3450 | `wfd:shard/violet/primary_electricity` | +30% Primary Electricity Damage | verified | W:Violet_Archon_Shard; domain-model.md §16.9; D-006; OQ-024 |
-| 3370 | `/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbThreeMeleeTree` | Blind Justice | no_damage_effect | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Blind Justice; 07 §4.1; wiki:Module:Stances/data#Blind Justice |
+| 3370 | `/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbThreeMeleeTree` | Blind Justice | no_damage_effect | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Blind Justice (incl. `CompatibilityTags` NIKANAS_STANCE, 09 E-9.8; wave-1 follow-up T04-1); 07 §4.1; wiki:Module:Stances/data#Blind Justice |
 | 3515 | `wfd:perk/braton/survivors_edge` | Survivor's Edge | verified | W:Braton_Incarnon_Genesis L128-135 (rev 2824593); 02 §4.2 CC0+ (Incarnon base crit chance); 02 §4.6 SC0+ |
 | 3516 | `wfd:perk/braton/critical_parallel` | Critical Parallel | verified | W:Braton_Incarnon_Genesis L107-115 (rev 2824593); 02 §4.2 CC0+; 02 §4.3 CDM0+ (E-2.5); contract review pass 3 (the fixture's CDM0+ user since Prelude of Might is `cd_base_cond`) |
 | 3507 | `wfd:perk/furis/elemental_balance` | Elemental Balance | verified | W:Furis_Incarnon_Genesis; research/external/cache/wiki-modules/Furis_Incarnon_Genesis.wiki rev 2814461; 02 §4.6 SC0+ (Incarnon base status chance per projectile); 09 EC-09-52 |
@@ -135,7 +135,7 @@ effect lowering, not equipping (contract review DC-23 (c)).
 | 3608 | `wfd:buff/magus_accelerant` | Magus Accelerant | verified | wiki:Module:Arcane/data@2026-11-21T02:03:16Z#Magus Accelerant; 04 §5.5; 04 §5.7 (add group, HEA, HP); domain-model.md §16.13; CONTRACTS.md ruling C-4 (2026-11-27) |
 | 3613 | `wfd:buff/mecha_empowered` | Mecha Empowered | verified | W:Mecha_Empowered; 04 §3.2; D-041; domain-model.md §16.13 |
 | 3607 | `wfd:buff/molecular_prime` | Molecular Prime | verified | W:Molecular_Prime; 04 §5.5 (+1.00 fixed, OG SH HP); TV-05-13 |
-| 3604 | `wfd:buff/nourish` | Nourish | verified | W:Nourish; T-17; 01 §4.10.3 |
+| 3604 | `wfd:buff/nourish` | Nourish | verified | W:Nourish; T-17; 01 §4.10.3; 03 §9.3 (Viral line `dot_scaling = false`, wave-1 follow-up) |
 | 3606 | `wfd:buff/phoenix_talons` | Phoenix Talons | verified | W:Phoenix_Talons; 01 §4.9; D-007; T-19 |
 | 3611 | `wfd:buff/piercing_navigator` | Piercing Navigator | verified | W:Piercing_Navigator L3, L27-29; 04 §5.3 (user count, default 0); domain-model.md §16.13 |
 | 3600 | `wfd:buff/roar` | Roar | verified | W:Roar; F:buffs §1.1; T-13; domain-model.md §16.7 |
@@ -258,21 +258,8 @@ link Jai: stats from `wiki:Module:Modular/data@2026-06-22T05:27:50Z` (`KitgunSec
 
 ## Extension records
 
-### `extra/T10.json` (T10, inspiration link import)
+Each extension file `extra/<task>.json` cites its records in its own `extra/<task>.SOURCES.md` (the pair rule of
+`data/fixtures/README.md` "Extension files"; wave-1 follow-up, R-T09-7 / T10-4). The test `every_record_cites_a_source`
+reads this file and every `extra/*.SOURCES.md`.
 
-The pistol mods of `research/test-cases/user-example-furis.json` that the base fixture lacks, so the link imports with
-no unmapped entry (work-breakdown.md T10 acceptance). Identity only: uniqueName, polarity, rarity, base drain, max rank
-and Pistol compatibility from `Module:Mods/data` (`InternalName`, `Polarity`, `Rarity`, `BaseDrain`, `MaxRank`,
-`Type`) and `pe:ExportUpgrades` (`polarity`, `rarity`, `baseDrain`, `fusionLimit`, `compatName`), which agree. Their
-effects are not encoded (`unmodelled`, no effect lines; `upstream_text` is the PE max-rank text), so no engine test
-depends on them. Galvanized Diffusion lists Barrel Diffusion (3351) as incompatible (`Incompatible` of its module
-entry); the base record of Barrel Diffusion is not changed.
-
-| Key | uniqueName | Name | Status | Sources |
-|---|---|---|---|---|
-| 3950 | `/Lotus/Upgrades/Mods/Pistol/DualStat/CorruptedCritChanceFireRatePistol` | Creeping Bullseye | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Creeping Bullseye; pe:ExportUpgrades |
-| 3951 | `/Lotus/Upgrades/Mods/Pistol/DualStat/GrinderMod` | Lethal Torrent | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Lethal Torrent; pe:ExportUpgrades |
-| 3952 | `/Lotus/Upgrades/Mods/Pistol/Expert/PrimedWeaponCritDamageMod` | Primed Target Cracker | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primed Target Cracker; pe:ExportUpgrades |
-| 3953 | `/Lotus/Upgrades/Mods/Pistol/Expert/WeaponFireDamageModExpert` | Primed Heated Charge | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primed Heated Charge; pe:ExportUpgrades |
-| 3954 | `/Lotus/Upgrades/Mods/Pistol/PistolStatusDamageDuoMod` | Pistol Elementalist | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Pistol Elementalist; pe:ExportUpgrades |
-| 3955 | `/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod` | Galvanized Diffusion | unmodelled | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Galvanized Diffusion; pe:ExportUpgrades |
+- `extra/T10.json`: `extra/T10.SOURCES.md` (T10, inspiration link import).

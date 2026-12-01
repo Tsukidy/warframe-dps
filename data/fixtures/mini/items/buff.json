@@ -522,6 +522,7 @@
     "effect_tier": "curated",
     "effects": [
       {
+        "dot_scaling": false,
         "element": "VIR",
         "order": "non_combining",
         "value": {
@@ -561,7 +562,8 @@
     "sources": [
       "W:Nourish",
       "T-17",
-      "01 §4.10.3"
+      "01 §4.10.3",
+      "03 §9.3 (Nourish outside E^dot)"
     ],
     "status": "verified",
     "unique_name": "wfd:buff/nourish",

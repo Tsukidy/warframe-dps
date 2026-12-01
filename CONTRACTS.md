@@ -4012,3 +4012,37 @@ that brings T04 in removes these 8 ignores and all of them pass (fixing any that
 the first commit with a temporary, uncommitted `from_json_dir` / `embedded` (the mini fixture's files, without
 `extra/`, `by_key` = `None`): both smoke tests and meta passed; details, schema, candidates, data status and images
 then stopped in T04's `todo!` bodies and have never run.
+
+## 2026-12-01 · Manager · Rulings on wave 1
+
+Input: `docs/project/inputs/wave1-followup-review.json` (key `requests`: 52 verified requests of T04 … T11 with a
+recommended ruling each; key `vectors`: the engine spec-vector audit).
+
+1. Recorded approvals already applied at the wave-1 merge: T07-R3 (`ScaledEnemy.ext`, `AdaptationState.removed`),
+   T08b A-1 (`MeleeTables` fields, `MeleeTablesOwned` without `Eq`), T08b A-3 (`Gen::finish` fills
+   `Schedule.segments`), and T11-7 (`AppState::new`, breaking; nothing outside wfd-server calls it).
+2. Every other request is ruled as the review recommends (accept / accept with change / defer to the named task /
+   spec question), with these confirmations:
+   - Game constants (T07-R1, T08a-R7, T08b A-2): numbers written inside a numbered spec equation stay in
+     `crates/wfd-engine/src/spec_constants.rs` with their equation id; only spec-named data symbols go to
+     `Rules.game_constants`. `spec_constants.rs` is a shared file (owner T13); each engine task appends its own
+     section through its CONTRACTS.md entry.
+   - T06 request 9: one `resolve::firing::modded_magazine` used by both callers, with firing.rs semantics.
+   - T07-R2: option (b) now: D-501, D-502, D-510 stay in the compatibility profile and are documented as inert;
+     option (a) (an oracle-only table) is deferred to T36.
+   - R-T09-1: the `schedule` stage adapter is registered now (T08a's code, one stage_registry.rs entry); a TV-06 case it
+     cannot express becomes `external`, naming the T08a unit test. No case may stay pending on a finished task.
+   - R-T09-7 / T10-4: extension records cite their sources in `data/fixtures/mini/extra/<task>.SOURCES.md`;
+     `every_record_cites_a_source` reads those files.
+   - T04-R1: the pipeline emits the `_TooltipAttackDisplay` attack first (T18); no model change.
+   - T04-R2: `effects_text`, `SetView.bonus_text`, `EffectView.scope_text` are marked known-incomplete; T19 designs the
+     effect message area and renderer, T35 fills the fields.
+3. The vector audit found no disagreement between wave-1 engine code and the spec. The 11 failing T07 cases are a
+   harness defect (an absent `vuln` defaults to 0 instead of the neutral 1, `stage_registry.rs` `a_instance_on_layer`);
+   the 78 T08a cases need the `schedule` adapter; 139 passing cases lose their `pending` markers (pushing a vector's
+   marker down to its failing cases first, as the audit describes).
+4. Spec questions (05 §22 party-factor rounding D-row, 06 E-6.4 charge-rate, 06 E-6.26 bow EFR, 07 E-7.4 Valkyr
+   Talons ΣWU) and the spec-side parts of accepted items (05 D-501/D-502/D-510 "inert", 06 EC-06-84 known gap, 07 E-7.17
+   Tennokai enable Decision, the 07 Desert Wind / Hysteria slam gap) go to a spec round.
+4b. Deferred items are recorded in `docs/project/open-items.md` and in the named wave-2/3 task sections of
+   work-breakdown.md ("Carried from wave 1"), so the implementing agent sees them.

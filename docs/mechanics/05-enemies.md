@@ -408,8 +408,9 @@ L731 sends "individual status effects" to the damage-type pages; their "Sources 
 checked for every type with one): Heat on Railgun, Vapos Railgun, Taro Railgun, Shockwave, Fusion, Vapos Fusion and
 Anti MOAs and the Fire Prosecutor; Impact on Remech Osprey and Scyto Raknoid; Viral, Impact and Magnetic on Kyta
 Raknoid; six types each on Corrupted Drone and Orbital Strike Drone; Slash on Tomb Guardian; Toxin on Techrot Babau;
-ALL on Lephantis, Orphix and Wolf of Saturn Six. They are not applied (D-510, Compat). The inspiration's
-Aurax Atloc Raknoid immunity (Viral, Corrosive, Magnetic) equals its module `ProcResists` and is applied.
+ALL on Lephantis, Orphix and Wolf of Saturn Six. They are not applied, also not in the compatibility profile (D-510
+is inert). The inspiration's Aurax Atloc Raknoid immunity (Viral, Corrosive, Magnetic) equals its module `ProcResists`
+and is applied.
 
 Per-enemy caps are data; the replacement rule, the extension to DoT instances and the `og_present` condition are
 `03`'s (CD-07, `03` E-3.2). Rows are keyed by `id` (4.1):
@@ -435,9 +436,10 @@ Emerald Archon Shard raises the Corrosive cap of capped enemies (4 → 6 or 7; `
 ### 4.5 Special damage-reduction data (hand-authored)
 
 The wiki modules have no DR field (`DS:wiki` §6), so this table is the data; every row is stored as an `id` list
-(4.1). Values are from wiki pages; rows that only the inspiration supports are listed in D-502 and are not used. The
-data build SHOULD also scan the unit cells of `W:Enemy_Body_Parts` for "Damage Reduction" and "Resistance" and the
-enemy pages' infobox parameters `protoshield` and `procresistance`, and report every hit that has no row here.
+(4.1). Values are from wiki pages; rows that only the inspiration supports are listed in D-502 and are not used, also
+not in the compatibility profile (D-502 is inert). The data build SHOULD also scan the unit cells of
+`W:Enemy_Body_Parts` for "Damage Reduction" and "Resistance" and the enemy pages' infobox parameters `protoshield`
+and `procresistance`, and report every hit that has no row here.
 
 | Enemy (`id` list) | Field | Value | Source (update) |
 |---|---|---|---|
@@ -675,7 +677,7 @@ Icebind L198-204 ("4.0 / 5.0 / 6.0 / 7.0 / 8.0 / 9.0x"). Party size: the gadget 
 Icebind admits six players ("up to four players, six for The Icebind", `W:Coaction_Drift` L36); Archon Hunt and
 Archimedea squads are four players (the Archon Hunt bonus stacks "to a maximum of 300 %", `W:Archon_Hunt` L57). The
 party multiplier position is a Decision (multiplicative, so the order only changes binary32 rounding by at most 1 ulp;
-UNVERIFIED).
+UNVERIFIED). The inspiration multiplies its rounded health instead (D-514).
 
 ### 7.2 Steel Path
 
@@ -1608,8 +1610,8 @@ New rows (range D-501 ... D-599):
 
 | ID | Topic | Inspiration behaviour | Game behaviour (source) | Decision | Toggle |
 |---|---|---|---|---|---|
-| D-501 | Corpus "crewmans-rangers" resistances | `elemRes` 0.75 to Cold, Blast, Magnetic, Viral on 19 Corpus units, applied to damage and DoT (`I:enemy` §6; `JS L9110-9119`, L10889-10893) | no wiki source found (`I:model` open question 2) | not applied; `type_res` only from wiki pages (UNVERIFIED, OQ-528) | Compat |
-| D-502 | Innate DR values | `innateDR` data on 32 enemies, e.g. Acolytes 0.625, Hemocyte 0.7, Lephantis 0.6, Demolishers 0.2 (Corpus ones shield 0.5), Profit-Taker shield 0.5; none on Juggernauts, Thralls, Skittergirl, Sentient drones, Scaldra Screamer (`I:enemy` §10) | Acolytes, Hemocyte, Lephantis use attenuation, not flat DR; Demolishers lost attenuation in U40.0.2 and have no documented flat DR except Demolisher Juggernaut and Bursa 20 % (`W:Damage_Reduction` L426-500; `W:Juggernaut` L38; `W:Bursa` L30); Juggernauts 90 %, Sentient drones, Scaldra Screamer per 4.5 | table 4.5 (wiki values only); Amalgam Machinist shield 0.5 agrees | Compat |
+| D-501 | Corpus "crewmans-rangers" resistances | `elemRes` 0.75 to Cold, Blast, Magnetic, Viral on 19 Corpus units, applied to damage and DoT (`I:enemy` §6; `JS L9110-9119`, L10889-10893) | no wiki source found (`I:model` open question 2) | not applied; `type_res` only from wiki pages (UNVERIFIED, OQ-528); inert: per-enemy data only the inspiration has (the flag is part of the compatibility profile and switches nothing; scenarios on these 19 units are not oracle-safe) | Compat |
+| D-502 | Innate DR values | `innateDR` data on 32 enemies, e.g. Acolytes 0.625, Hemocyte 0.7, Lephantis 0.6, Demolishers 0.2 (Corpus ones shield 0.5), Profit-Taker shield 0.5; none on Juggernauts, Thralls, Skittergirl, Sentient drones, Scaldra Screamer (`I:enemy` §10) | Acolytes, Hemocyte, Lephantis use attenuation, not flat DR; Demolishers lost attenuation in U40.0.2 and have no documented flat DR except Demolisher Juggernaut and Bursa 20 % (`W:Damage_Reduction` L426-500; `W:Juggernaut` L38; `W:Bursa` L30); Juggernauts 90 %, Sentient drones, Scaldra Screamer per 4.5 | table 4.5 (wiki values only); Amalgam Machinist shield 0.5 agrees; inert: per-enemy data only the inspiration has (the flag switches nothing; scenarios on these 32 enemies are not oracle-safe, OQ-522) | Compat |
 | D-503 | Minimum of 1 per type | floor on the per-type armor-layer value after `(1 − innateDR.armor)`, before crit and per-hit multipliers, whenever base armor > 0 (`JS L9801-9817`) | floor after armor only; non-armor DR has no floor (`W:Armor` L41) | E-5.13: after the multiplicative HP terms, before R_HP, only when A_eff > 0 (UNVERIFIED position, OQ-517) | Compat |
 | D-504 | Health and armor panels on shielded targets | with a Toxin attack the `health` and `armor` maps hold only Toxin (`JS L9265-9283`; `I:queue` QM16) | not a game rule (a view definition) | views of section 18 use every type | Compat |
 | D-505 | Base level data | `b_lvl` on 36 of 498 enemies, default 1 (`I:enemy` §1.1) | `BaseLevel` on 1013 of 1019 module entries (`DS:wiki` §6) | module data; oracle tests use enemies whose base levels agree | — |
@@ -1617,10 +1619,11 @@ New rows (range D-501 ... D-599):
 | D-507 | Archon Hunt and other mission health multipliers | not modelled | ×(2 + 0.5·n_party) on health and shields in Archon Hunts; Archimedea and Icebind multipliers (`W:Archon_Hunt` L57; `G:slider`) | optional mission field (7.5), default none | — |
 | D-508 | Hemocyte, Eidolon and Profit-Taker special defences | Hemocyte `immun.status = all`; no shield immunity to weapons; no ability-debuff immunity | Hemocyte immune to all statuses, outer skin invulnerable (`W:Hemocyte` L19, L89); Eidolon shields only take Operator Void damage (`W:Eidolon_Teralyst` L121), Profit-Taker shield only its displayed type (`W:Profit-Taker_Orb` L59-66); Eidolons and Archons ignore Warframe-ability debuffs (`W:Eidolon_Teralyst` L91; `W:Archon_Hunt` L117) | 4.4, E-5.26, 13.1 | — |
 | D-509 | Juggernaut maw and belly flags | not modelled (headshot option uses the generic head) | body-part table: bodyshots with 4× critical headshot bonus (`W:Enemy_Body_Parts` L670-679); `W:Juggernaut` L32-33: "weakpoints" (wiki-internal conflict) | table flags; UNVERIFIED | — |
-| D-510 | Partial status immunities without a wiki source | Heat on Railgun, Shockwave, Fusion and Anti MOAs and Fire Prosecutor; Impact on Remech Osprey, Scyto Raknoid; Viral/Impact/Magnetic on Kyta Raknoid; six types on Corrupted and Orbital Strike Drones; Slash on Tomb Guardian; Toxin on Techrot Babau; all on Lephantis, Orphix, Wolf of Saturn Six (`enemies-min.json` `immun.status`) | no per-type page or module record lists them (4.4) | not applied; renormalised proc weights differ on these enemies | Compat |
+| D-510 | Partial status immunities without a wiki source | Heat on Railgun, Shockwave, Fusion and Anti MOAs and Fire Prosecutor; Impact on Remech Osprey, Scyto Raknoid; Viral/Impact/Magnetic on Kyta Raknoid; six types on Corrupted and Orbital Strike Drones; Slash on Tomb Guardian; Toxin on Techrot Babau; all on Lephantis, Orphix, Wolf of Saturn Six (`enemies-min.json` `immun.status`) | no per-type page or module record lists them (4.4) | not applied; renormalised proc weights differ on these enemies; inert: per-enemy data only the inspiration has (the flag switches nothing; scenarios on these enemies are not oracle-safe) | Compat |
 | D-511 | Eidolon status immunity | all (`immun.status = all`) | `W:Status_Effect` L838-850: full immunity; `W:Eidolon_Teralyst` L81: "immune to all Status Effects, except for Void and Tau" (wiki-internal conflict) | ALL; UNVERIFIED (OQ-534) | — |
 | D-512 | Aurax Atloc Raknoid DR | innateDR 0.8 | 80 % (`W:Aurax_Atloc_Raknoid` L13, `W:Damage_Reduction` L301) vs 70 % (`W:Enemy_Body_Parts` L541) (wiki-internal conflict) | 0.80 (per-enemy and per-mechanic page against a summary table, 00 §1.4) | — |
 | D-513 | Adaptation reset by Xaku's Void | adaptation not modelled (unique DR off) | Xata's Whisper resets (`W:Sentient` L311, `W:Xata's_Whisper` L18) vs "with the exception of Xaku's abilities" (`W:Damage/Void_Damage` L17) (wiki-internal conflict) | resets on its Void proc; UNVERIFIED (OQ-536) | — |
+| D-514 | Squad-size factor and rounding | health `Math.round(Math.round(B·Λ·100)/100)·P` (B its base health), on its Eximus path `Math.round(B·enemyEximusHealth(L))·P`: the party factor P = `healthPartyMult` {1: 1, 2: 1.5, 3: 2, 4: 3} multiplies the rounded health; only on records with `showPartyCount` (18 Demolisher and Demolyst units), party input 1-4 (min.pretty.js@7bb6 L5453, L7752-7756, L8050, L8112-8114) | health multiplier of the Demolisher family (`W:Demolisher` L7: +50/+100/+200 %); its position relative to the level scaling is not documented (7.1) | E-5.6 unchanged (P_party inside B_H, before E-5.3). Compat: P_party multiplies the health pool after E-5.3 instead of B_H, after the integer rounding of D-045 (of D-043 when `eximus` is set) where that flag is on; the two orders differ by up to (P_party + 1)/2 HP (B·Λ = 100.5, P_party = 3: 303 against 302); touched when P_party ≠ 1 | Compat |
 
 Features the inspiration lacks entirely and that are off by default here (no register row needed; oracle scenarios
 leave them off): flat base-armor strips, Polarize points, Hydroid passive, squad Corrosive Projection copies, external
@@ -2032,3 +2035,17 @@ L336, L493-494 and `W:Focus/Unairu` L67-68; applied:
   that term now gates per entry (`a_j = 0` for `ability_source` true when `ability_debuff_immune = all`) instead of
   zeroing the whole term, which would have contradicted the ungated focus entry; the formula is unchanged and gives
   the same numbers for every Warframe-ability entry. Existing field only: no new field, flag or input.
+
+Spec round on the wave-1 follow-up review (2026-12-01; manager rulings "Rulings on wave 1" items 2 and 4), two checker
+issues, checked against min.pretty.js@7bb6 L5453, L7752-7756, L8050, L8112-8114, `enemies-min.json` (18 records with
+`showPartyCount`, 32 with `innateDR`, 19 Corpus units with the 0.75 `elemRes`) and the cached `W:Demolisher` L7;
+both applied:
+
+- T07 observation on §22: NEW register row D-514 (Toggle `Compat`). The inspiration multiplies the Demolisher-family
+  squad factor into its health after its two roundings; E-5.4 puts P_party into B_H before E-5.3. D-045 does not
+  reproduce it (it rounds B·Λ, and in the engine's order B already contains P_party), and a `— (Compat path of
+  D-045)` cell would make the row unswitched and oracle-unsafe (00 §4.6 item 1, `08` §11.4), so the order is its own
+  Compat row. The example in the row (303 against 302) and the bound (P_party + 1)/2 were checked with `python3`.
+  7.1 points to it. E-5.6 and every test vector are unchanged.
+- T07-R2 (option (b)): D-501, D-502 and D-510 stay `Compat` and are marked inert in their Decision cells, 4.4 and 4.5,
+  matching 00 §4.6 item 1. No id, toggle or input changed.

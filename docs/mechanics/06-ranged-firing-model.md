@@ -89,6 +89,7 @@ T_mag, `t_reload` T_rel, `duty` ρ, `distance` d, `falloff(d)` Φ(d), `sniper_co
 |---|---|---|---|
 | `fire_rate_base` | FR0 | 1/s | data `FireRate` of the attack (∞ for `math.huge`) |
 | `fire_sum` | ΣFR | bonus | fire-rate bucket after the bow weighting (E-6.1) |
+| `charge_sum` | ΣCR | bonus | charge-rate bucket (E-6.4) |
 | `fire_mult` | ΠM_fr | factor | product of the static multiplicative fire-rate factors from the `04` catalogue; it excludes the Peacemaker fire-rate ramp (applied only by E-6.19) and the spool curve (E-6.17) |
 | `fire_rate_trig` | FR_trig | 1/s | fire rate after the semi-auto cap (E-6.3) |
 | `fire_semi_cap` | FR_cap | 1/s | semi-auto cap, 10 unless overridden |
@@ -311,14 +312,24 @@ engine models no accessibility option (the cap applies either way).
 ### 5.3 Charge time
 
 ```text
-E-6.4  CT = CT0 / max(0.1, 1 + ΣFR)        (ceiling 10 · CT0; lock gives CT = CT0)
+E-6.4  CT = CT0 / max(0.1, 1 + ΣFR + ΣCR)        (ceiling 10 · CT0; lock gives CT = CT0)
+       ΣCR = charge-rate bucket: lines "+X % Charge Rate" (weight 1, no bow doubling)
        fixed-CT exceptions (Phantasma "not affected by mods"): CT = CT0
 ```
 
 Source: `W:Fire_Rate` L21-29 (charge time = base / (1 + bonus); "cannot go above 10 times the base charge time (achieved
 by having at least −90 % fire rate bonus)"), Phantasma `W:Fire_Rate` charge-time list. Bows use the bow-weighted ΣFR
 of E-6.1 (`F:weapon` §1.5 worked example: Paris 0.5 s with Speed Trigger → 0.5 / 2.2 = 0.227 s). ΠM_fr does not
-enter CT (Decision: no source; the only multiplicative factors catalogued act on automatic weapons).
+enter CT (Decision: no source; the only multiplicative factors catalogued act on automatic weapons). Charge rate: `04`
+§5.1 sends "charge rate" lines to this document (Shell Rush "+50% Charge Rate", `Module:Mods/data` L24328; "Charge
+Rate Bonus is calculated as: Charge Time / (1 + Charge Rate Bonus)", `W:Shell_Rush` L25, fetched 2026-12-01, not in
+the cache); that ΣCR adds to ΣFR in the denominator is a Decision (UNVERIFIED; `W:Fire_Rate` L26-27 gives the form
+only for fire-rate mods). The inspiration reads Shell Rush as the battery recharge rate instead (`reloadRate: 0.5`,
+`min.pretty.js@7bb6` L2585-2589); the wiki mod page and the PE `levelStats` ("+50% Charge Rate") are followed. Archgun
+Ace "+50% Fire/Charge Rate" (`04` §5.3) is one bonus: it enters ΣFR only, which already reaches CT, never also ΣCR
+(Decision, UNVERIFIED: its data lists both WEAPON_FIRE_RATE and WEAPON_CHARGE_RATE, `Module:Mods/data` L2197; the
+inspiration also counts it once in CT, `speed: 0.5, charge_time: 0.5` at `min.pretty.js@7bb6` L2595 with CT =
+CT0 / (1 + Σcharge_time) at L8976-8984).
 
 ### 5.4 Burst delay
 
@@ -355,8 +366,9 @@ L22. The 1e-9 guards f64 products such as 45 × 1.3 = 58.49999… (Decision).
 E-6.7  AE = min(0.75, ΣAE)                    (no lower bound; Incarnon form: AE = 0)
        c  = cost0 · (1 − AE)                  (per shot; per tick for beams)
        infinite-ammo state active: c = 0. Infinite states: exalted weapons marked infinite in 11.3 (data
-         Magazine = 0, after kitgun assembly for kitgun chambers, 11.1); Epitaph (6.4); an infinite-ammo buff that
-         is on (5.9); data AmmoCost = 0 only as resolved by the table below
+         Magazine = 0, after kitgun assembly for kitgun chambers, 11.1), except exalted bows, which keep their nock
+         cycle (5.9); Epitaph (6.4); an infinite-ammo buff that is on (5.9); data AmmoCost = 0 only as resolved by
+         the table below
        Munitions Grit / Plentiful Mayhem (multishot costs ammo): normal form c unchanged (the extra rounds come from
          the reserve, unlimited here, EC-06-35); Incarnon form c = cost0 · MS / MS0 (expected value; UNVERIFIED)
 E-6.8  can_fire(a, c) = (c = 0)  or  (a > 1e-9  and  ceil(a − 1e-9) ≥ c − 1e-9)
@@ -488,7 +500,12 @@ random draws. Rule (Decision):
     otherwise);
   - a duration triggered "on reload" starts at reload start (Spring-Loaded Chamber, Pressurized Magazine, Repeater
     Clip: +75 / +90 / +105 % fire rate for 9 s "on reload", `F:mods` §6.2 table);
-  - Mag uses the buffs active at reload end (refill) and at t = 0.
+  - Mag uses the buffs active at reload end (refill) and at t = 0; n_load and n_regen of E-6.9 use the Mag in force
+    at reload start (the buffs of the T_rel point above);
+  - the cost c of a shot, like its charge time, uses the buffs active at its cycle start τ;
+  - a buff of duration D started at `start` is active at t when grid(start) ≤ grid(t) < grid(start + D) (E-6.11
+    grid); a buff that lasts "until the magazine ends" (infinite catalogued duration) ends at the reload start (it is
+    not active for that reload's T_rel).
   These evaluation points are Decisions (UNVERIFIED; no source states them).
 - Aiming is a player state, not an event: it is T-38 (overview 6.1, adopted from OQ-619 (c), (d)), aiming on by
   default (the same assumption as the sniper combo, 7.2, and as `04`'s default zoom level). With aiming off,
@@ -506,6 +523,18 @@ random draws. Rule (Decision):
 
   This keeps the schedule identical in both evaluators. Overview 6.2 adopted this rule for timing-stat effects
   (OQ-621 closed): its class (b) row sends random triggers of timing stats to the class (c) uptime input u_e.
+- Infinite-ammo states and special attacks (Decisions, UNVERIFIED):
+  - MAG_BURST in an infinite-ammo state: each burst is the shots a full magazine pays at the cost without the state
+    (E-6.8 from a = Mag at c = cost0·(1 − AE)); the next burst starts 1/FR after the last shot of a burst (E-6.11),
+    and E-6.26 uses that BC (N_mag = ∞ would give ∞/∞);
+  - a whole-magazine attack (6.4) in an infinite-ammo state with u = 1 never ends its magazine; with 0 < u < 1 a shot
+    costs the expected Mag·(1 − u) (c = a = Mag at the magazine start), and its magazine ends by E-6.8 (after
+    1/(1 − u) shots when that is an integer);
+  - an exalted bow (11.3) is not an infinite-ammo state even when its data say Magazine = 0 or infinite: it keeps
+    Mag = 1, cost0 = 1 per arrow and its nock reload (its data AmmoCost is energy, out of scope, overview 1.3);
+  - a speargun throw (6.4) without an attack-level Reload (a data error the build reports) uses the weapon's reload
+    time as T_ret, else 1/FR, only to keep its schedule finite; the Cedo glaive, which has no attack-level Reload in
+    the data, always uses its hand-authored 5 s (E-6.12, 4.3), which is not a data error.
 
 TV-06-34 shows Spring-Loaded Chamber in the three T-02 modes.
 
@@ -536,8 +565,9 @@ E-6.11 Schedule generator (times in s, accumulated in f64 as written; every time
          k = 0 (spool/Kohm index), j = 0 (position inside the current burst or Duplex sequence), mag_no = 1
   timing stats (FR_trig, CT, BD, T_rel, Mag, c) are re-evaluated from the active buffs at the points of 5.9
   loop:
-    c   = cost of the next shot (E-6.7; Kohm: E-6.18; whole-magazine attack: c = a, 6.4)
-    if class MAG_BURST and j = 0: BC_cur = number of shots the magazine can pay now (E-6.8 applied repeatedly)
+    c   = cost of the next shot (E-6.7; Kohm: E-6.18; whole-magazine attack: c = a, 6.4; in an infinite-ammo state 5.9)
+    if class MAG_BURST and j = 0: BC_cur = number of shots the magazine can pay now (E-6.8 applied repeatedly;
+          in an infinite-ammo state 5.9)
     s   = τ + CT                      if class CHARGE (CT = 0 when absent)
         = τ                           otherwise
     if ŝ > Ĥ: stop
@@ -549,7 +579,8 @@ E-6.11 Schedule generator (times in s, accumulated in f64 as written; every time
         s + BD                        if class BURST/MAG_BURST and j + 1 < BC_cur   (j := j + 1)
         s                             if class DUPLEX and j = 0 (release shot, gap 0)  (j := 1)
         s + 1/r                       otherwise (j := 0); 1/r = 0 when r = ∞
-    if can_fire(a, cost of the next shot) (E-6.8) and the attack is not whole-magazine:  τ := τ'; continue
+    if can_fire(a, cost of the next shot) (E-6.8) and the attack is not whole-magazine (a whole-magazine attack in an
+          infinite-ammo state: by E-6.8 alone, 5.9):  τ := τ'; continue
     -- magazine end (τ' is discarded: the lead never uses BD, E-6.10)
     mark the shot `last`; j := 0
     if the attack is an Incarnon form (6.6): stop
@@ -608,7 +639,7 @@ E-6.12 per-class timing (cycle start τ, fire time s)
        a magazine that is not a multiple of BC ends with a partial burst of the remaining shots; its reload lead is
        1/FR (E-6.10)
        MAG_BURST: one burst per magazine (BC_cur = the shots the magazine can pay), then the lead BurstReloadDelay
-       if the attack has it, else 1/FR
+       if the attack has it, else 1/FR; in an infinite-ammo state: 5.9
   CHARGE (incl. Auto-Charge, Charged Auto, bows, Lanka):
        s_i = τ_i + CT ;  τ_{i+1} = s_i + 1/FR      (Lanka: FR = ∞, so τ_{i+1} = s_i)
        every shot pays its charge, including the first shot after a reload
@@ -618,11 +649,13 @@ E-6.12 per-class timing (cycle start τ, fire time s)
        Mag − 1 after each shot, as on the other Mag-1 weapons) and none carries `last` (UNVERIFIED, OQ-614)
   Whole-magazine attacks (hand list only, 4.3: Tenet Tetra "Grenade Impact", Tenet Plinx "Alt-Fire"):
        c = a (the shot spends the whole current magazine), one shot per magazine, then reload with lead 1/FR
-       (E-6.10) and the attack's own T_rel (attack-level Reload or battery fields first, 4.1)
+       (E-6.10) and the attack's own T_rel (attack-level Reload or battery fields first, 4.1); in an infinite-ammo
+       state: 5.9
   Returning projectiles (hand list, 4.3: speargun throws, Cedo glaive):
        no cost from the gun magazine; one projectile in flight; s_{i+1} = s_i + T_ret, with no 1/FR lead and no
        charge; T_ret = data attack Reload / (1 + RS) for speargun throws (Ferrox, Tenet Ferrox 2.0; Javlok, Scourge,
-       Scourge Prime 0.6; Afentis, Afentis Prime 1.8), 5 s for the Cedo glaive (not scaled by RS)
+       Scourge Prime 0.6; Afentis, Afentis Prime 1.8; a throw without an attack-level Reload: 5.9), 5 s for
+       the Cedo glaive (not scaled by RS)
   Reload-triggered attacks: see 9.5; gauge-gated attacks: 6.7; volley groups: 6.8
 ```
 
@@ -1167,10 +1200,15 @@ or weak-point triggers, no sniper-combo count, ΣBP and spots as for any radial 
 E-6.26 EFR = FR_trig                                   AUTO, SEMI, HELD; SPOOL at full rate (Kohm family: E-6.18
                                                         at full spool)
            = 2 · FR_trig                                DUPLEX (two shots per sequence, 4.2)
-           = BC / (1/FR + (BC − 1) · BD)                BURST (MAG_BURST: BC = N_mag, `W:Damage/Calculation` L499)
+           = BC / (1/FR + (BC − 1) · BD)                BURST (MAG_BURST: BC = N_mag, `W:Damage/Calculation` L499;
+                                                        in an infinite-ammo state the BC of 5.9)
            = 1 / (CT + 1/FR)                            CHARGE (Lanka: 1/CT); Incarnon bow forms (6.6)
-           = 1 / (CT + T_rel)                           bows (4.3 bow test) and exalted bows (11.3), not in Incarnon
-                                                        form: the nock is part of the cycle
+           = 1 / (CT + T_rel)                           bows (4.3 bow test) with finite ammo and exalted bows (11.3),
+                                                        not in Incarnon form: the nock is part of the cycle; a bow in
+                                                        an infinite-ammo state (c = 0, 5.9) has no magazine end and so
+                                                        no nock reload: E-6.11 applies and EFR = 1 / (CT + 1/FR), as
+                                                        the CHARGE row (Decision, UNVERIFIED; under D-075 the
+                                                        compatibility walk keeps CT + T_rel per shot)
            = 1 / T_ret                                  returning projectiles (6.4)
            = FR_trig of the group (volleys per second)  volley groups (6.8); per member the same rate
            = 1 / T_cyc(primary attack)                  reload-triggered attacks (9.5)
@@ -1357,7 +1395,7 @@ scope" rows name the owner or the reason.
 | EC-06-04 | Cannonade locks FR, CT, BD and spool curve to base, ignoring negative bonuses (zoom penalty, Critical Delay, Vile Precision); applies to every attack incl. Latron/Vectis Incarnon forms. | `W:Fire_Rate` L329-331; `W:Semi-Rifle_Cannonade` |
 | EC-06-05 | FR floor 0.05/s; CT ceiling 10 × CT0. | `W:Fire_Rate` L29, L334 |
 | EC-06-06 | Lanka: FR = ∞ in data, so no delay between charged shots (EFR = 1/CT), δ_rel = 0. | `W:Fire_Rate` L52; `DS:wiki` §3 |
-| EC-06-07 | Bows: Mag 1 fixed, cycle `CT + T_rel`, no reload delay, rifle reload mods apply. | `W:Bow` L10-12; `W:Reload` L13, L109 |
+| EC-06-07 | Bows: Mag 1 fixed, cycle `CT + T_rel` with finite ammo (in an infinite-ammo state there is no nock: `CT + 1/FR`, E-6.26; Decision, UNVERIFIED, OQ-613), no reload delay, rifle reload mods apply. | `W:Bow` L10-12; `W:Reload` L13, L109; E-6.26 |
 | EC-06-08 | Epitaph: no reload (draws from reserve); scheduled as an infinite-ammo state (c = 0) with displayed Mag 1; `first` on every shot, no `last`; EFR UNVERIFIED. | `W:Damage/Calculation` L546; 6.4 |
 | EC-06-09 | Vectis, Vectis Prime, Exergis (data `ReloadDelay = 0`) and every Mag-1 weapon (Tonkor, Knell, Vulcax): no reload delay. | `W:Reload` L13; `W:Fire_Rate` L17; OQ-015 |
 | EC-06-10 | Sniper combo counts every projectile of a shot that hits; AoE and DoT do not count; a shot that misses entirely (T-41) removes 1; not built when T-38 aiming is off. | `W:Sniper_Rifle` L37-41 |
@@ -1434,7 +1472,7 @@ scope" rows name the owner or the reason.
 | EC-06-81 | The 1/FR reload lead can be skipped by a timed reload press on non-battery weapons; the engine pays it unless T-40 is on (E-6.10). | `W:Reload` L6 |
 | EC-06-82 | `Range` on `Projectile` attacks is ignored: the field mixes travel limits (Arca Plasmor 30 m, Ballistica Incarnon Form 80 m) with radii (Castanas "Mid-Flight Detonation" 3.6 m) (Decision, UNVERIFIED, OQ-618). | data (`D:<weapon>`, 48 attacks checked) |
 | EC-06-83 | Peacemaker always targets the torso: T-03 does not apply (`02`). | `W:Peacemaker` L84 |
-| EC-06-84 | Athodai alt-fire "will not function under the effects of any ammo efficiency or infinite ammo buff": with such a source active the alt-fire is evaluated with AE := 0 and no infinite state, and the build is flagged (Decision, UNVERIFIED). | `W:Athodai` L49 |
+| EC-06-84 | Athodai alt-fire "will not function under the effects of any ammo efficiency or infinite ammo buff": with such a source active the alt-fire is evaluated with AE := 0 and no infinite state, and the build is flagged (Decision, UNVERIFIED). Known gap: no data field or hand table of 4.3 marks this restriction yet (the 4.2 override row of the alt-fire sets only its trigger), so until one exists the engine applies AE and infinite-ammo states to it like any attack and raises no flag (UNVERIFIED). | `W:Athodai` L49 |
 | EC-06-85 | Kuva Hek alt-fire costs 4 rounds and cannot fire with fewer than 4 (ordinary cost-4 attack, not whole-magazine); with ammo efficiency it fires while `ceil(a) ≥ c` (E-6.8; TV-06-42). | `W:Kuva_Hek` L10, L36-46 |
 | EC-06-86 | Zymos headshots: stun 1.1 s, 953 Toxin explosion with headshot and headcrit bonuses, 6 homing spores; spores never spawn on targets that cannot be stunned; children gated by T-03 = head (9.2, 9.6). | `W:Zymos` L13, L33-34 |
 | EC-06-87 | Cedo alt-fire glaive: no ammo, one glaive (set) in flight, return ≈ 5 s (returning projectile, 6.4; UNVERIFIED value). | `W:Cedo` L48-49, L67 |
@@ -1499,7 +1537,7 @@ Overview questions owned here, restated with the evidence that would settle them
 | OQ-610 | One explosion per launcher projectile; cluster child counts and multishot | one per projectile; data count applied once per chain, unmodded (E-6.24) | Ogris with Split Chamber-type mods on one target: number of explosion damage numbers per shot |
 | OQ-611 | Lingering effects: first tick time, tick rate, stacking of overlapping clouds on one target; tick rate of children with `FireRate` 0 (Tysis, Coda Tysis) | first tick immediate, data FireRate, independent; 1 tick/s | Torid poison cloud ticks on a dummy with 1 vs 3 overlapping clouds |
 | OQ-612 | Incarnon form: Primed Chamber on form shots; switch time when the form ends | none; not counted | Vectis Incarnon form with Primed Chamber: first form shot damage |
-| OQ-613 | Bow ×2: crossbows, Artemis Bow, abilities (Wisp, Gauss, Harrow); bows with ammo efficiency (several shots per nock?); uncharged bow cycle = reload | Class Bow plus the hand bow list (Artemis Bow, Artemis Bow Prime); ammo debt rule applies (E-6.8, 6.4); yes | Zhuge Prime and Artemis Bow charge time with Speed Trigger; Paris with an ammo-efficiency buff |
+| OQ-613 | Bow ×2: crossbows, Artemis Bow, abilities (Wisp, Gauss, Harrow); bows with ammo efficiency (several shots per nock?); uncharged bow cycle = reload; does a bow in an infinite-ammo state nock | Class Bow plus the hand bow list (Artemis Bow, Artemis Bow Prime); ammo debt rule applies (E-6.8, 6.4); yes; no nock, shots CT + 1/FR apart (E-6.26) | Zhuge Prime and Artemis Bow charge time with Speed Trigger; Paris with an ammo-efficiency buff; Paris shot interval while an infinite-ammo state is on |
 | OQ-614 | Epitaph EFR and first/last flags; Lizzie ammo | `1/(CT + 1/FR)` charged, FR uncharged; `first` on every shot, no `last`; Lizzie infinite | Epitaph shot cadence; Lizzie sustained firing over 40 s |
 | OQ-615 | Peacemaker fire-rate ramp shape and burst pairing | linear in time; 2 shots per burst | shot timestamps over the first 4 s of Peacemaker |
 | OQ-616 | Beam ramp on the AoE child of a held attack; ramp on HELD attacks with `ShotType` Projectile (Onos form) | applies; applies | Glaxion Vandal or Ignis Wraith first-tick radial damage |
@@ -1797,3 +1835,31 @@ Follow-up round (2026-11-24), applying what the other documents' revisions asked
 - Uncatalogued conditional lines (`04` §5.3): adopted for this document's buckets (section 5 lead).
 - Overview toggles adopted from OQ-619 and OQ-623 (T-38 to T-42) are wired into 5.8, 5.9, 6.6, 6.7, 7.2 and E-6.24;
   OQ-619 to OQ-623 are closed.
+
+Wave-1 follow-up round (2026-12-01; manager rulings on wave 1, items 2 and 4; CONTRACTS T08a-R1, R2 (g), R3, R6). Four
+checker issues, each verified against the documents, the cached sources and the T08a schedule code; all applied,
+none rejected:
+
+- E-6.4 (T08a-R1): the charge-rate bucket ΣCR (new symbol `charge_sum`) joins ΣFR in the denominator (Decision,
+  UNVERIFIED). Added beyond the issue: `W:Shell_Rush` L25 (fetched, not cached) confirms that a charge-rate bonus
+  divides the charge time; the inspiration reads Shell Rush as a battery recharge rate (recorded in the Source
+  paragraph, no register row); the inspiration also counts Archgun Ace once in CT, which supports the "one bonus"
+  Decision.
+- E-6.26 bow row (T08a-R6): finite-ammo bows keep the nock cycle; a bow in an infinite-ammo state follows E-6.11,
+  EFR = 1/(CT + 1/FR) (Decision, UNVERIFIED); OQ-613 now asks the question.
+- 5.9 (T08a-R3): the schedule generator's evaluation points and the infinite-ammo cases of MAG_BURST, whole-magazine
+  attacks, exalted bows and returning projectiles are written as Decisions; E-6.7 excepts exalted bows. The new
+  bullet stands after the uptime paragraph, not before it, so that paragraph stays with the random-trigger rule; E-6.11
+  (the whole-magazine end test, which would otherwise end every magazine after one shot in an infinite-ammo state),
+  E-6.12 and E-6.26 point to it.
+- EC-06-84 (T08a-R2 (g)): the Athodai alt-fire restriction is a known gap until a data field or hand table marks it;
+  the proposed "no hand table of 4.3 marks this attack" was narrowed to "this restriction", because the 4.2 trigger
+  override table does list the attack (trigger only).
+
+Wave-1 follow-up, second checker round (2026-12-01). Two issues, verified against the documents and the cached
+`Weapons_data_primary.lua` (Cedo "Alt-Fire Glaive", L2588-2605, has no `Reload`) and `W:Cedo` L67; both applied:
+
+- 5.9 and E-6.12: the "no attack-level Reload" fallback now names speargun throws only; the Cedo glaive's missing
+  attack-level `Reload` is expected and it always uses the hand-authored 5 s (4.3), so the build reports no data error.
+- EC-06-07: the bow cycle `CT + T_rel` is limited to finite ammo; an infinite-ammo state has no nock (`CT + 1/FR`,
+  E-6.26, OQ-613), matching the bow row changed in the previous round.

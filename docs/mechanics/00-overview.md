@@ -892,7 +892,12 @@ owns the procedure):
 1. **Compatibility profile.** An internal configuration `compat = inspiration` switches every register row marked
    `Compat` in section 5 to the inspiration's behaviour. Golden tests compare `queue_dps_parity` (median over seeded
    runs, `Math.random` seeded per `I:oracle`) with the inspiration's averaged output. Such tests are valid only on
-   scenarios where no register row marked `—` applies.
+   scenarios where no register row marked `—` applies. Three `05` rows are inert: D-501, D-502 and D-510 are marked
+   `Compat`, but the inspiration's behaviour there rests on per-enemy data only the inspiration has (`elemRes`,
+   `innateDR` and `immun.status` of its enemy list `enemies-min.json`, `I:enemy` §1.1, §6, §10), which our game data
+   does not carry because the inspiration is never a data source (section 1.4 item 6). Their flags are part of the
+   profile and switch nothing; as for a `—` row, a scenario whose enemy has such data in the inspiration's enemy list
+   is not valid for the profile (`05` §22).
 2. **Game profile.** With the normal (game) profile, oracle comparisons are valid only on scenarios where no
    register row applies at all (both programs agree by construction); `08` lists the oracle-safe scenario rules.
 
@@ -1346,3 +1351,13 @@ Spec round on the whole-contract review (2026-11-27, pass 1), second checker iss
   00. Sources "Set Critical Chance ignores all other modifiers" (`W:Crystallize` L24, `W:Gotva_Prime` L15) and "Set
   status chance ignores all other modifiers" (`W:Sagek_Prime` L11) join the §3.2 source list. No id, toggle or input
   changes; `cc_set` and `sc_set` are existing `02` symbols.
+
+Spec round on the wave-1 follow-up review (2026-12-01), one checker issue, applied:
+
+- T07-R2 (manager ruling "Rulings on wave 1" item 2, option (b)): §4.6 item 1 now says that the `05` rows D-501,
+  D-502 and D-510 are `Compat` but inert. The inspiration's behaviour there needs its own per-enemy data (`elemRes`,
+  `innateDR`, `immun.status` of `enemies-min.json`, `I:enemy` §1.1, §6), which the inspiration may not supply
+  (section 1.4 item 6); their flags stay in the profile, switch nothing, and scenarios whose enemy has such data are
+  excluded as for a `—` row. The checker's "which the bundle does not carry" became "which our game data does not
+  carry", because "bundle" in this document names the inspiration's `min.js` (section 0.2). No id, toggle or input
+  changes.

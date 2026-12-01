@@ -174,7 +174,10 @@ Engine use (Decision):
 
 A scenario holds one **weapon item** (the weapon of the evaluated attack; for an exalted weapon, the exalted weapon
 itself), one **warframe item**, and an optional user-declared list of set mods on the companion and its robotic weapon
-(section 11). Slot identifiers are stable; numbers are the serialization order.
+(section 11). Slot identifiers are stable; numbers are the serialization order. A build holds at most one entry per
+slot id: a document with a second entry for a slot, or with a slot id outside this table (`shard5`, `inc6`), is no
+build (a document error; a repeated slot is `doc.slot_duplicate`), except a second `subsumed` entry, which E-9.32 H1
+reports (Decision).
 
 | Item | Slot ids | Content |
 |---|---|---|
@@ -215,6 +218,10 @@ E-9.1  Equipment class of a weapon record W                                  key
            robotic    if W.Slot ∈ {Robotic, Hound}
            beast      if W.Slot = Beast                                     (out of scope, overview 1.3)
            primary | secondary | melee   if W.Slot = Primary | Secondary | Melee
+  side of an exalted or robotic weapon (E-9.4 pe_type_ok, E-9.30 "as their slot class"): W.Slot when it is Primary,
+           Secondary or Melee; else W.Class (the rows of the 3.1 table); else its compatibility nodes (Pistol, Tome,
+           Thrown, Secondary → secondary; Primary, Rifle, Shotgun, Sniper, Bow → primary; a melee record → melee);
+           none of them: either ranged side is accepted (Decision, UNVERIFIED)
 ```
 
 Sources: `DS:wiki` §3 (fields, module list); slot values counted in `M:Weapons` (archwing: `Archgun` 20, `Archgun
@@ -237,6 +244,7 @@ E-9.2  Slot counts                                                           key
   warframe: 8 general, 1 exilus, 1 aura (2 for Jade), 2 arcanes, 5 shards, ≤ 1 subsumed ability
                                                                             (W:Mod L143; W:Arcane_Enhancement L22;
                                                                               W:Archon_Shard L181; W:Helminth L251)
+  aura1 (Jade): checked only when the frame identity is set; unset, aura1 is accepted (as section 10; Decision)
   A build is illegal if it fills a slot that does not exist for its item.
 ```
 
@@ -308,7 +316,10 @@ have `baseDrain −2` and max rank 3 in PE (`W:Stance` L710: bonus 5 when maxed)
 ### 2.4 Import of inspiration build links
 
 The inspiration's 30-slot panel (`I:model` §1.2, `JS L5449-5452`, link key `m.<slot>`, `JS L9690-9698`) maps as
-follows. The import never rejects a link; it validates after mapping.
+follows. The import never rejects a link whose weapon (`w`) and enemy (`e`) map: every other field without a mapping
+is reported (`import.unmapped`) and skipped, and the build is validated after mapping. A link whose `w` or `e` has no
+mapping cannot form a build document and is rejected as invalid, with an `import.unmapped` message for that field
+(Decision).
 
 | Inspiration slot | Our slot |
 |---|---|
@@ -725,7 +736,7 @@ E-9.15 Capacity added by a stance (weapon) or aura (warframe) slot holding mod m
   alternative (not used): floor(0.75·b + 0.5)    differs for b = 1, 2, 6
   β = Σ β_ω over the stance slot (weapon) or the aura slots (warframe)
   exalted melee: the X-STANCE stance (b = 5 at its fixed rank 3, Zenurik) in its fixed Zenurik slot gives
-                 β = 2·5 = 10 (since U38.5)
+                 β = 2·5 = 10 (since U38.5), also when the build lists no stance (the stance is fixed; Decision)
 ```
 
 Sources: `W:Aura` L20 ("80 % of listed drain, rounded down (… 5 generates 4, 9 generates 7)"); `W:Polarity` L22
@@ -741,6 +752,9 @@ E-9.16 Item capacity                                                       key: 
   C_cap = capacity_override                                      if the user entered one
   C_cap = rank · (1 + supercharged)                              otherwise
     rank ∈ [0, MaxRank]; MaxRank = W.MaxRank (30 or 40), warframe 30; default rank = MaxRank
+    warframe: rank is not a build field, so C_cap = 30 · (1 + reactor); its innate polarities are known only
+    with the frame identity (unset: every warframe slot innately unpolarized; the build's own polarities still give
+    the current layout) (Decision)
     supercharged = Orokin Catalyst (weapons, incl. archguns, archmelee, robotic weapons) or Orokin Reactor (warframe);
                    exalted weapons: always true
   overlevel: MaxRank = 40 for the 55 records with M:Weapons.MaxRank = 40 (Kuva, Tenet, Coda weapons, Paracesis,
@@ -768,6 +782,9 @@ E-9.18 Capacity rule                                                   key: cap.
     budget(N)  N_forma* ≤ N
   warframe: checked only when frame_complete = true (part of T-35; the tool models only the damage-relevant frame
             mods; Decision)
+  reported: cap.exceeded carries [U, C_cap] with U the smallest capacity used over the layouts the mode admits
+            (current: the build's polarities, positions free; any_forma: every layout; budget(N): layouts with at
+            most N Forma); the warframe's violation names slot fgen0, the weapon's no slot (Decision)
 ```
 
 `any_forma` is the default because it is the game's own limit: on a weapon without a stance slot, even with every slot
@@ -791,9 +808,11 @@ E-9.19 Minimum Forma                                                        (rep
     keep:  the slot keeps its innate polarity p, cost c = E-9.14(d_i, π_i, p), 0 Forma
     forma: the slot gets the mod's polarity, cost ceil(d_i/2), 1 Forma (0 if p already matches);
            if π_i = UMB and Umbra Forma is not allowed on the item (6.1), or π_i = unknown (a riven without a given
-           polarity): the slot gets none instead, cost d_i, 1 Forma
+           polarity): the slot gets none instead, cost d_i, 1 Forma; a mod without polarity: the slot gets ANY (an
+           Omni Forma, where T-35 allows it), which E-9.14 also halves, cost ceil(d_i/2), 1 Forma
   The exilus and stance slots have the same two options (stance: β = 2b with forma; Stance Forma only for ANY;
-  no option for a stance_fixed weapon, whose fixed Zenurik stance always gives 2b).
+  no option for a stance_fixed weapon, whose fixed Zenurik stance always gives 2b, also when the build lists no
+  stance).
   Warframe (E-9.20): the fexilus polarity joins the multiset, so I has 9 entries and the exilus mod is assigned to
   one of them like a general mod; the aura slots keep their polarities and have the keep/forma options (Aura Forma
   only for ANY).
@@ -803,8 +822,8 @@ E-9.19 Minimum Forma                                                        (rep
   Algorithm (exact): dynamic programming over the mods with state = remaining count of innate general slots per
   polarity value (at most 2^8 states, 2^9 for the warframe) and value = min U per Forma count; then the 2 × 2 exilus
   and stance options (weapon) or the aura options (warframe).
-  Report: N_forma* by Forma type (Forma, Umbra Forma); for an overlevelled weapon at rank > 30 also the lower bound
-  ceil((rank − 30)/2) on Forma applied (E-9.16).
+  Report: N_forma* by Forma type: Umbra Forma, and Forma for every other type (Omni, Stance and Aura Forma count as
+  Forma); for an overlevelled weapon at rank > 30 also the lower bound ceil((rank − 30)/2) on Forma applied (E-9.16).
 E-9.20 Slot positions                                                       (Decision)
   General-slot polarities are treated as a multiset: once a weapon has been polarized it can rearrange its
   polarities with Swap Polarity for free (W:Polarity L36-37); the data lists innate polarities without positions
@@ -893,7 +912,8 @@ document; until `04` catalogues it as an external buff (OQ-925) a user enters it
 
 ```text
 E-9.31 Archon shards                                                                          severity: illegal
-  key shard.count: at most 5 shards on the warframe
+  key shard.count: at most 5 shards on the warframe (a build has the slots shard0 … shard4 only, 2.1: a sixth
+                shard is a document error; shard.count is reported when a sixth shard slot is checked on its own)
   key shard.bonus: each shard z: colour_z ∈ {Crimson, Amber, Azure, Topaz, Violet, Emerald}, tau_z ∈ {false, true},
                 bonus_z ∈ bonuses(colour_z)                                   (exactly one bonus per shard)
   duplicates: allowed (same colour and same bonus on several shards)
@@ -932,7 +952,8 @@ on any other frame); with the frame identity unset only H1 and H5 are checked (b
 
 ```text
 E-9.32 Subsumed abilities                                                   severity: illegal
-  H1 key helminth.count: at most one subsumed (Helminth-infused) ability on the warframe item   (W:Helminth L251)
+  H1 key helminth.count: at most one subsumed (Helminth-infused) ability on the warframe item   (W:Helminth L251);
+     a build document with a second `subsumed` entry keeps the first and reports helminth.count (1.5 rule 1)
   H2 key helminth.replaced: the subsumed ability replaces one of the frame's four abilities; the replaced native
      ability cannot be a self-cast buff (the user names the replaced ability)
   H3 key helminth.host: if subsumed ∈ R = {Eclipse, Roar, Xata's Whisper} and frame ∈ dom(Host), the replaced
@@ -940,6 +961,8 @@ E-9.32 Subsumed abilities                                                   seve
        Host = {Chroma: Vex Armor, Cyte-09: Resupply, Mirage: Eclipse, Octavia: Amp, Oraxia: Silken Stride,
                Rhino: Roar, Temple: Ripper's Wail, Uriel: Demonium, Xaku: Xata's Whisper}
      so the self-cast native buff Host(frame) and the subsumed buff are mutually exclusive   (W:Helminth L259-276)
+  H2 and H3 together: when H3 reports helminth.host and the replaced ability is Host(frame), H2 is not reported
+     again for it; otherwise H2 is reported whenever the replaced native ability is a self-cast buff (Decision)
   H4 abilities and frames not listed are unrestricted (Shooting Gallery with Vex Armor is legal) (W:Helminth L278)
   H5 a self-cast subsumed buff uses its Helminth value (04 §5.6)
   H6 Prime and Umbra variants are the same frame for Host (W:Helminth L251 "including those on Prime or Umbra")
@@ -967,10 +990,30 @@ E-9.40 Set count                                                            (no 
 E-9.41 Declared companion pieces                                            key: set.companion  severity: illegal
   a declared piece must be a set mod a companion or robotic weapon can equip; melee robotic weapons (Deconstructor,
   Deconstructor Prime, Akaten, Batoten, Lacerten) cannot equip set mods; Hunter companion mods cannot go on sentinels
-  (checked against companion_kind; with companion_kind = none no companion or robotic-weapon piece may be declared;
-  a robotic-weapon piece needs companion_kind ∈ {sentinel, hound}, the companions with weapons of M:Weapons slot
-  Robotic or Hound) (Decision for the companion_kind input)
+  (checked against companion_kind; with companion_kind = none no companion or robotic-weapon piece may be declared)
+  test (Decision for the companion_kind input): a declared set mod m fits companion_kind k when
+    companion piece:      norm_type(m.Type) ∈ cnodes(k)   (the companion and beast-claw trees, W:Mod/Compatibility
+                          L203-253; these mods carry no companion CompatibilityTags in M:Mods or PE)
+    robotic-weapon piece: slot_type(m) ∈ {PRIMARY, SECONDARY} (E-9.4) ∧ k ∈ {sentinel, moa}, the companions that use
+                          robotic weapons (W:Weapons L49; W:Set_Mods L220); a hound's weapons (Akaten, Batoten,
+                          Lacerten) are melee
+    any other piece (melee weapon mods, warframe mods) never fits
+  cnodes(k) = {Companion} ∪
+    kubrow      Beast, Kubrow, Helminth Charger, Claws, Kubrow Claws, Helminth Claws   (a Helminth Charger is entered
+                as kubrow: the input has no value of its own for it)
+    predasite   Beast, Kubrow, Predasite, Claws, Kubrow Claws, Predasite Claws
+    kavat       Beast, Kavat, Claws, Kavat Claws
+    vulpaphyla  Beast, Kavat, Vulpaphyla, Claws, Kavat Claws, Vulpaphyla Claws
+    sentinel    Robotic, Sentinel;   moa: Robotic, MOA;   hound: Robotic, Hound
 ```
+
+The test gives, for the companion set pieces of `M:Mods` (counted for this review): Synth Deconstruct and Synth Fiber
+(`Type` Companion) fit every companion; Hunter Command, Hunter Recovery (Beast) and Hunter Synergy (Claws, a
+beast-claw mod) fit kubrow, predasite, kavat and vulpaphyla, never a sentinel (`W:Set_Mods` L224), MOA or hound; Mecha
+Recharge (Kubrow) and Mecha Overdrive (Kubrow Claws) fit kubrow and predasite; Tek Assault and Tek Enhance (Kavat) fit
+kavat and vulpaphyla; Strain Eruption and Strain Fever (Helminth Charger) fit kubrow. PE files several of them under
+`type` MELEE (Hunter Synergy, Mecha Overdrive, Strain Fever: beast-claw mods), so the companion test reads `Type`, not
+the PE slot type.
 
 Sources: `W:Set_Mods` L5-9 (bonus depends on the number of mods equipped, not on fusion), L217-224 (robotic weapons
 count; duplicate set mods on the warframe's weapon and the robotic weapon count once; melee robotic weapons cannot
@@ -1003,6 +1046,8 @@ E-9.50 Riven class of a weapon
                  Melee, Glaive → Melee); others → their own column
 E-9.51 Binding                                                              key: riven.binding  severity: illegal
   riv.class = riv_class(W) ≠ none  ∧  riv.family = riv_family(W)
+  riv.family is compared ignoring ASCII case and leading or trailing spaces; a riven without a family (an
+  inspiration link, 2.4) is bound to the weapon it sits on (Decision)
   riv_family(W) = X-FAMILY(W.Name)  if listed
                 = W.Family          if present                              (M:Weapons.Family)
                 = W.Name            otherwise                               (Decision; EC-09-72)
@@ -1045,6 +1090,9 @@ E-9.54 Roles and layout                                                     key:
                                     Ammo Efficiency and Chance to Gain Combo Count, so a beneficial value of the first
                                     two has sgn = +1)
   n_pos = #{sgn_i = +1}, n_neg = #{sgn_i = −1};   require n_pos ∈ {2, 3} ∧ n_neg ∈ {0, 1}  (2 to 4 traits)
+  a trait with v_i = 0 (sgn_i = 0) has no role: after T1 and T2 it takes no further part (it counts in neither
+  n_pos nor n_neg, and T3 to T6 and the range check E-9.56 skip it), so it is no violation by itself; the layout
+  rule applies to the other traits (Decision)
 E-9.55 Trait rules                                              key: riven.trait    severity: illegal unless stated
   T1 trait ids are distinct
   T2 every trait has a coefficient for the riven's column (04 §8.3; "–" = cannot roll)
@@ -1146,6 +1194,8 @@ E-9.60 Incarnon availability and choices                                        
   evolution I: the Incarnon form (no choice); available iff line(W) defined ∧ (native ∨ genesis_installed)
   key incarnon.tier: evolution t = 2..T(W): inc_choice[t] ∈ perks(W, t) ∪ {none} (default none);
                     |inc_choice[t]| ≤ 1; no choice for t > T(W)
+                    (a build holds one entry per slot inc2 … inc5, 2.1: a second perk for one evolution is a
+                    document error, `doc.slot_duplicate`, not `incarnon.tier`)
   key incarnon.form: a perk choice requires evolution I to be available
   value(perk, W) = the perk's value in W's variant column (Furis X = 28, Mk1-Furis X = 34)
   the Incarnon-form attacks of the data (M:Weapons attacks named "Incarnon …") are evaluable only when evolution I
@@ -1397,7 +1447,7 @@ Munitions 9 M.
 
 | Case | Expected |
 |---|---|
-| (a) exilus empty | C_cap = 60; unpolarized U = 93; N_forma* = 6, U = 57; best U with 5 Forma 61; `cap.exceeded` false in `any_forma` and `budget(6)`, true in `budget(5)` and `current` |
+| (a) exilus empty | C_cap = 60; unpolarized U = 93; N_forma* = 6, U = 57; best U with 5 Forma 61; `cap.exceeded` false in `any_forma` and `budget(6)`, true in `budget(5)` and `current`, reported as [61, 60] and [93, 60] (E-9.18) |
 | (b) Vigilante Supplies (N, ξ 9, exilus) in the Naramon exilus slot | exilus cost 5 (matching); N_forma* = 7, U = 58 |
 | (c) Gun Glide (M, ξ 9, exilus, Type Assault Rifle) in the Naramon exilus slot | kept: 11 (mismatch), which needs 8 general Forma (U = 60); with an exilus Forma: 5 and 7 general Forma; N_forma* = 8, U = 58 (exilus Forma chosen by the smaller U) |
 
@@ -1498,7 +1548,11 @@ on a primary attack. Gladiator Rush and Gladiator Might on Exalted Blade, Gladia
 Aegis and Finesse on the warframe: an Exalted Blade attack → 4; a regular melee attack → 3. Sacrificial Steel and
 Pressure on the melee weapon → 2. Mecha: Mecha Empowered in `aura0` and Mecha Pulse → N_Mecha = 1; plus declared
 Mecha Recharge and Mecha Overdrive with companion_kind kubrow → 3; the same declared pieces with companion_kind
-sentinel → illegal (`set.companion`, Kubrow mods on a sentinel).
+sentinel → illegal (`set.companion`, Kubrow mods on a sentinel); with companion_kind predasite → 3, legal (the Kubrow
+class node covers the Predasite). Declared Vigilante Armaments with companion_kind moa → legal; with hound → illegal
+(`set.companion`: a hound's weapons are melee); declared Tek Assault with companion_kind vulpaphyla → legal; declared
+Hunter Command with companion_kind sentinel → illegal (`set.companion`); declared Gladiator Might (a melee weapon mod)
+with any companion_kind → illegal (`set.companion`).
 
 **TV-09-10 Riven value ranges (E-9.53 to E-9.56; E-4.18 in binary32).**
 
@@ -1552,6 +1606,8 @@ Initial Combo −13.1 — −16.0).
 | Rifle riven with Parry Angle | illegal | `riven.trait` T2 (no Rifle coefficient; T5 also fails) |
 | Rifle riven: Viral (splice) +, Cold +, Toxin + | legal | |
 | Rifle riven with Impact + on Braton Prime (IMP 1.75 of 35 = 5 %) | legal with warning | `riven.physical` |
+| Rifle riven, family Braton, on Braton Prime: Critical Chance +, Multishot +, Damage 0 | legal (the zero trait has no role and no range; layout 2+0) | |
+| Rifle riven with family " braton " on Braton Prime; a Rifle riven without a family on Braton Prime | legal / legal (family compared ignoring case and surrounding spaces; no family: bound to its weapon) | |
 
 **TV-09-12 Valence (E-9.70, E-9.71).** Legal v10: 250, 579, 600; illegal: 249, 580, 595, 601. Fusion: (520, 400) →
 572; (528, 250) → 600; (527, 527) → 579; (480, 300) → 528; (437, 437) → 480. Repeated self-fusion from a start value
@@ -1562,8 +1618,9 @@ Technocyte Coda) → `illegal_unverified`; 600 on Coda Hema → legal.
 
 **TV-09-13 Archon shards (E-9.31).** (a) Shards: Violet (Tau, Electricity), Violet (Tau, Electricity), Crimson
 (normal, Ability Strength), Azure (Tau, Health), Amber (normal, casting speed): legal; N_cav = 4. (b) Six shards →
-illegal (`shard.count`). (c) Azure shard with "primary status chance" → illegal (`shard.bonus`). (d) Five Emerald
-shards with the Corrosion max-stacks bonus → legal (repeats allowed).
+not a build (document error); checking a sixth shard slot → illegal (`shard.count`). (c) Azure shard with "primary
+status chance" → illegal (`shard.bonus`). (d) Five Emerald shards with the Corrosion max-stacks bonus → legal (repeats
+allowed).
 
 **TV-09-14 Helminth (E-9.32).** (a) Self frame Rhino, subsumed Eclipse (self-cast), native Roar self-cast → illegal
 (`helminth.host`). (b) Self frame Saryn, subsumed Roar and native Toxic Lash, both self-cast → legal (Saryn not a
@@ -1575,7 +1632,8 @@ toggle counts as ally-cast); with T-37 = `self` for T-13 → illegal (`helminth.
 
 **TV-09-15 Incarnon (E-9.60; import 2.4).** Furis with `genesis_installed`: `inc2` = Haven Foray (X = 28), `inc3` =
 Extended Volley, `inc4` = Elemental Balance (X = 0.28) → legal; T = 4, so `inc5` set → illegal (`incarnon.tier`).
-Mk1-Furis with the same choices → legal with X = 34 and 0.39. Two perks for `inc2` → illegal (`incarnon.tier`). Any
+Mk1-Furis with the same choices → legal with X = 34 and 0.39. Two perks for `inc2` → not a build (document error
+`doc.slot_duplicate`); an `inc2` perk index past the tier's perk list → illegal (`incarnon.tier`). Any
 perk on Afuris (Akimbo) → illegal (`incarnon.line`). Furis without `genesis_installed` → the "Incarnon Form" attack is
 not evaluable and perks are illegal (`incarnon.form`). Laetum (native): T = 5, `inc5` allowed. Import: a Furis link
 with slot 19 = {mId 2, pId 1} and no slot 18 → `genesis_installed` true, `inc2` = the perk, `inc3` … `inc5` none; a
@@ -1653,3 +1711,30 @@ Follow-up round (2026-11-24), T-37 narrowed by the overview:
   toggle rows) and 10, D-910, OQ-915 and OQ-926 (closed) follow; `04` §4.4 already matches. TV-09-14 (g) concerns
   T-13 only and is unchanged. The issue's sentence "T-14 and T-15 together are always illegal" was narrowed to "when
   the frame identity is set", since section 10 checks only H1 and H5 without it (TV-09-14 (f)).
+
+Spec round on the wave-1 follow-up review (2026-12-01; manager rulings "Rulings on wave 1" items 2 and 4: the T04
+provisional choices and T10-1 are recorded here as Decisions):
+
+- T04-2, -3, -4: applied (E-9.60, TV-09-15; E-9.31, TV-09-13 (b); E-9.32 H1). Section 2.1 now states the rule the
+  three notes point to: one entry per slot id, a repeated slot is `doc.slot_duplicate`, a second `subsumed` entry is
+  H1's.
+- T04-8, -9, -10, -16: applied (E-9.16, E-9.18, E-9.19; E-9.15 got the same "also when the build lists no stance" as
+  E-9.19). E-9.19 also states the forma option of a mod without polarity (ANY by an Omni Forma, which E-9.14 halves),
+  the one DP option of T04-8 its text left open; T04-7 is E-9.14's literal reading and needed no change. TV-09-02 (a)
+  gains the U that `cap.exceeded` reports in `budget(5)` and `current` (61 and 93, brute force in `python3`).
+- T04-11: applied, but E-9.1 starts from `W.Slot`, which the wiki records of exalted weapons carry (Primary,
+  Secondary, Melee); the class and compatibility-node steps are the fallback for records whose slot names no side.
+  T04-13: applied (E-9.2).
+- T04-12: the proposed test was rejected as worded, because it contradicts the data: the companion set pieces
+  carry no `CompatibilityTags` in `M:Mods` or PE (so Mecha Recharge would fit a sentinel, against TV-09-09), and
+  Mecha Overdrive, Hunter Synergy and Strain Fever have PE type MELEE (so they would never fit). E-9.41 now tests
+  `M:Mods.Type` against the companion and beast-claw trees of `W:Mod/Compatibility` L203-253. Its robotic-weapon
+  clause was wrong too: hound weapons are melee and cannot hold set mods (`W:Set_Mods` L222), while MOAs use robotic
+  weapons (`W:Weapons` L49, `W:Set_Mods` L220), so the clause is now {sentinel, moa}, not {sentinel, hound}.
+  TV-09-09 gains the cases.
+- T04-6, -14: applied (E-9.54, E-9.51). The zero-trait line names the checks explicitly: T1 and T2 still apply, and
+  T3 to T6 and the range skip the trait. TV-09-11 gains two rows.
+- T04-15: applied (E-9.32, after H3).
+- T04-17 needed no change: E-9.57 says which traits are physical and on which attack, and finding them by effect
+  template is an implementation choice. The default attack is T04-R1's pipeline rule.
+- T10-1: applied (section 2.4).

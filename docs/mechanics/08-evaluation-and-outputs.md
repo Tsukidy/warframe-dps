@@ -861,7 +861,10 @@ E-8.14 Steady metrics per view v
                     host hit of A-9); ELE and GAS add their group "+1" at the steady group-presence probability
        H_burst[v] = (EV Heat landed in [0, t_win] on the uninterrupted schedule) / t_win, with every other state at
                     the steady state and per-shot Heat values at the steady state (overview 4.2 "Heat window mean")
-       uninterrupted schedule: 06 E-6.11 with Mag = ∞ (no reload), from t = 0; melee: the 07 schedule
+       uninterrupted schedule: 06 E-6.11 with Mag = ∞ (no reload), from t = 0, except for a bow with finite ammo
+       and an exalted bow, not in Incarnon form (06 E-6.26 bow row): their nock is part of the steady period
+       (T_per = 1/EFR, E-8.13), so their uninterrupted schedule is their real schedule 06 E-6.11 (Mag = 1, the nock
+       reload after each magazine); melee: the 07 schedule
   dps_sustained[v] = ρ·D_per[v]/T_per + Σ_s λ_s·L_s[v] + H_sust[v]   with λ_s at r_per = ρ/T_per and the arrival
                      state thinned by ρ (cycle-average rate, overview 4.1; E-8.13), D_per and L_s at that steady
                      state, the 06 sustained means (per-magazine spool-up, the Kohm pellet mean η_pel, the
@@ -869,7 +872,8 @@ E-8.14 Steady metrics per view v
                      overview 4.2),
        H_sust[v]  = (EV Heat landed in [0, t_win] on the real schedule 06 E-6.11) / t_win
   attacks without reload (melee, infinite-ammo states while active, an Incarnon form within one activation, ρ = 1,
-     06 E-6.29): dps_sustained = dps_burst by construction
+     06 E-6.29): dps_sustained = dps_burst by construction; likewise a bow with finite ammo and an exalted bow, not in
+     Incarnon form (ρ = 1, and their uninterrupted schedule is their real schedule)
   gauge-gated attacks (06 6.7, E-6.26: no EFR): no steady metrics; dps_burst, dps_sustained, dmg_per_shot,
      dmg_per_mag and hit_infight are reported as "not available"
   child unit (T-22 off): T_per, ρ of the parent's firing attack; D_per holds only the child's own instances, so a group
@@ -1402,6 +1406,12 @@ Inspiration TTK behaviours that belong to `—` rows are therefore not switched 
 the Armor-row TTK on shielded targets (D-052; the former D-806). The averaging statistic (D-088) needs no switch: parity
 outputs report the median over runs in every profile (8.8).
 
+The `05` rows D-501, D-502 and D-510 are `Compat` but inert (overview 4.6 item 1). The inspiration's behaviour there
+rests on per-enemy data that only its own enemy list carries (`elemRes`, `innateDR` and `immun.status` of
+`research/external/inspiration/samples/enemies-min.json`) and our game data does not, so their flags switch nothing. A
+scenario whose enemy has any of these three fields in that list is not oracle-safe in either profile. The harness
+(11.2) decides this from that list, because no code path of ours can record these rows in the trace.
+
 ### 11.2 Oracle harness
 
 The inspiration runs offline in headless Chromium (`I:oracle`). Procedure:
@@ -1447,7 +1457,9 @@ E-8.25 Oracle comparisons (compat profile unless stated)
      TTK with runs not killed (+∞): both medians +∞: pass; exactly one +∞: fail; otherwise the rule above, an interval
         end at +∞ stays +∞ (the widening uses the finite median)
   OC3 game profile: OC2 with our game-profile MC, only on scenarios that touch no register row
-  validity: OC1, OC2 only when no touched row has Toggle "—"; OC3 only when no row is touched
+  validity: OC1, OC2 only when no touched row has Toggle "—"; OC3 only when no row is touched; none of OC1 to OC3 when
+     the scenario's enemy has `elemRes`, `innateDR` or `immun.status` data in the inspiration's enemy list (the inert
+     rows D-501, D-502, D-510 of 11.1)
 ```
 
 The 1 % widening absorbs float noise in the comparison of statistics; the display quantum covers the page's integer
@@ -1509,8 +1521,10 @@ Rows of the topic documents (`D-n01` ...) follow the same rule; each owner names
 | per-bullet outputs only without flat-per-status sources (Cascadia Empowered) and the other D-801 sources | D-801 |
 | TTK compared only when both programs kill within t_win | D-804 |
 | only `queue_dps_parity` and the per-bullet outputs compared, never `dps_window` | D-086, D-087 |
+| an enemy without `elemRes`, `innateDR` or `immun.status` data in the inspiration's enemy list (the three rows are inert, 11.1, so they are unsafe in both profiles) | D-501, D-502, D-510 |
 
-The trace, not this table, decides validity.
+The trace, not this table, decides validity. The exception is the inert rows D-501, D-502 and D-510 (11.1), which the
+harness decides from the inspiration's enemy list.
 
 ---
 
@@ -2117,3 +2131,20 @@ Whole-contract review tail, second pass (2026-11-27), one checker issue; checked
   `a_j = 0` for each `ability_source` entry when `ability_debuff_immune = all`; Unairu Caustic Strike enters with
   Str_j = 1 and is never gated, so EV matches the MC path against an Entropic Eximus or an Eidolon. No id, input,
   field, flag, toggle or test vector changed.
+
+Spec round on the wave-1 follow-up review (2026-12-01), two checker issues; both checked and applied, none rejected:
+
+- T07-R2 (manager ruling "Rulings on wave 1" item 2, option (b)): 08 now takes over the inert ruling of overview 4.6
+  item 1 and `05` D-501, D-502, D-510. 11.1 says that these `Compat` rows switch nothing and that a scenario whose
+  enemy has `elemRes`, `innateDR` or `immun.status` data in the inspiration's enemy list is not oracle-safe in either
+  profile (22, 32 and 52 records of `enemies-min.json`, 86 distinct enemies, counted with python3); E-8.25's validity
+  line excludes OC1 to OC3 for such scenarios; 11.4 names the exception to "the trace decides" (no code path of ours
+  can record these rows). The 11.1 text is a new paragraph after the `—`-row paragraph rather than inside it, so that
+  paragraph's "therefore" still follows the sentence it refers to. The 11.4 static guide gained the matching row
+  (D-501, D-502, D-510; unsafe in both profiles, as the D-419 to D-424 row). No register row, toggle, flag or id
+  changed.
+- T08a-R6 follow-up (`06` E-6.26 bow row, E-6.29): the uninterrupted schedule of E-8.14 (used by H_burst and the ARM
+  mean of permanent flat strips in E-8.13) kept Mag = ∞ for every ranged attack, which for a bow with finite ammo or
+  an exalted bow drops the nock and fires every CT + 1/FR, denser than its steady period T_per = 1/EFR = CT + T_rel.
+  Their uninterrupted schedule is now their real E-6.11 schedule with the nock; E-8.14 also states that dps_sustained
+  = dps_burst for them (ρ = 1 and one schedule). No id or test vector changed (no TV-08 vector uses a bow).

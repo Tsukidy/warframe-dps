@@ -92,7 +92,7 @@ projectile attacks (`Multishot` 6 to 18). Custom multishot (T-26 `p.q`) therefor
 | Zaw parts (`Module:Modular/data` `Zaw.Strike/Grip/Link`) | – | data pipeline | section 9.9 |
 | Equipped stance mod and selected stance combo | – | build (`09` legality) | default combo: Neutral |
 | Base vector parts Bw_t, V_t, X_t, B', B_ref of each attack | `base_weapon[t]`, `progenitor[t]`, `incarnon_flat[t]` | `01` | X: Incarnon flat |
-| Bucket sums: attack speed ΣAS, wind-up speed ΣWU (Valkyr Talons: also those of the regular melee weapon, E-7.4), combo duration (percent Σpct and flat Σflat), Initial Combo, heavy attack efficiency ΣHAE, additional combo count chance p_acc, Relentless Combination chance p_RC, riven "Chance to Gain Combo Count" curse x_cur, Slam Damage ΣSlam, Tennokai chance modifiers, Volatile Rebound / Volatile Quick Return explosion chance p_vol | – | `04` (values, condition class T-02) | timing stats follow `06` 5.9 |
+| Bucket sums: attack speed ΣAS, wind-up speed ΣWU (Valkyr Talons: their own only; the regular melee weapon's bonuses are not modelled, E-7.4), combo duration (percent Σpct and flat Σflat), Initial Combo, heavy attack efficiency ΣHAE, additional combo count chance p_acc, Relentless Combination chance p_RC, riven "Chance to Gain Combo Count" curse x_cur, Slam Damage ΣSlam, Tennokai chance modifiers and the window T_tk and spacing n_tk entries (E-7.17), Volatile Rebound / Volatile Quick Return explosion chance p_vol | – | `04` (values, condition class T-02) | timing stats follow `06` 5.9 |
 | External combo gain rates: Tandem Bond, Recompense, Storm of Ukko, Opening Slam, Vexoric Tauron Strike (`W:Melee_Combo` §Other Sources of Combo Count) | – | `04` (values); class (c) user rate, default 0 | added to c̄ as a constant rate (6.9) |
 | Expected Slash procs π_i of a melee instance i, given M_b(c̄⁻) (rolled, forced, Hunter Munitions, Internal Bleeding) | π_i | `02` | Relentless Combination only (E-7.13b) |
 | Slash tick count N_SLA and first-tick delay δ_SLA | – | `03` (E-13) | Relentless Combination only |
@@ -311,7 +311,7 @@ loop that restarts at its first input (Decision).
 | 9-C melee attack triggers | which input, strike or heavy spawns which data attack, count, scaling, flags | section 9.7 |
 | 9-D stance CO ratios r_in | `W:Condition_Overload_(Mechanic)` §Stances, 63 rows | section 7.6 |
 | 9-E finisher class multipliers | `W:Finisher` §All Finishers Multiplier Comparison | section 9.11 |
-| combo specials | k_tier, M_cap, M_bcap, D0_cb overrides, innate Initial Combo | section 6 |
+| combo specials | k_tier, M_cap, M_bcap, D0_cb overrides, innate Initial Combo; slam-gain override (Desert Wind family: 0, E-7.13) and the heavy Slam entries that are instances (Hysteria heavy 1, 9.8) | section 6, 9.8 |
 
 ### 4.5 Durations and fallbacks
 
@@ -382,8 +382,10 @@ attack speed does not affect animation speed"; finisher mode only, 9.11).
 Current τ_class values (s per strike at AS 1.0; this session, from the cached module): Assault Saw 0.82875, Dagger
 0.355, Claws 0.348571, Dual Daggers 0.30875, Fist 0.340833, Glaive 0.425, Hammer 0.54125, Machete 0.570833, Nikana
 0.4625, Polearm 0.24375, Rapier 0.428571, Sparring 0.335833, Staff 0.5125, Sword 0.45, Tonfa 0.257323, Warfan
-0.275538; global median 0.40 over 250 combos. The pipeline recomputes them and f_sl from the module (they change when
-the wiki adds data). Fallback durations are marked in the result so the UI can flag them.
+0.275538; global median 0.40 over 250 combos. The engine computes τ_class, f_sl and τ_heavy (E-7.5) from the bundle's
+combo tables when it resolves a weapon's tables (E-7.0b), with the medians of E-7.3 and E-7.5; the data carry no field
+for them, and they change when the wiki adds data. A median over an empty set leaves the duration undefined, and a plan
+that needs it reports missing data. Fallback durations are marked in the result so the UI can flag them.
 
 The factor f_sl exists because stanceless loops are slower per strike than stance loops: for the 11 classes whose
 stanceless Neutral has a Duration, Duration / (N · τ_class) is 0.877 (Blade and Whip), 1.000 (Dual Nikanas), 1.031
@@ -407,7 +409,10 @@ the evaluation point of `06` 5.9 for the interval after a shot.
 E-7.4  WU = WU0 / (1 + ΣWU)                    ΣWU additive (Killing Blow 0.60, Amalgam Organ Shatter 0.60, Melee
                                                Elementalist 0.60, Swift Momentum aura 0.30, Kullervo passive 1.00,
                                                riven splice; values in 04)
-       Valkyr Talons:   ΣWU = ΣWU_talons + ΣWU_regular   (wind-up bonuses of the regular melee weapon add)
+       Valkyr Talons:   ΣWU = ΣWU_talons; the regular melee weapon's wind-up bonuses, which add in game
+                        (W:Hysteria lines 40-41), are not modelled: the single-weapon scope (6.9) carries no
+                        second weapon (Decision, UNVERIFIED; the talons' wind-up is too long when the regular melee
+                        weapon carries wind-up bonuses)
        Tennokai heavy:  WU_tk = WU0 / (1 + s_tk)          ΣWU excluded; s_tk = 0 by default (UNVERIFIED, OQ-708)
        heavy slams: no wind-up
 E-7.5  swing time of one heavy h:   T_sw / AS
@@ -425,7 +430,7 @@ this flash increases its Wind Up Speed") and line 723 ("The Wind Up Speed of Ten
 Up Speed bonuses from other sources"): WU_tk therefore ignores ΣWU; the Tennokai bonus s_tk has no published value, and
 s_tk = 0 makes WU_tk = WU0 an upper bound on the wind-up time. Hysteria: wind-up mods on the regular melee weapon also
 apply to Valkyr Talons and stack with those on the talons (`W:Hysteria` lines 40-41: "This stacks with Wind Up Speed
-mods on Valkyr Talons itself").
+mods on Valkyr Talons itself"). Not modelled (single-weapon scope, 6.9; Decision, UNVERIFIED).
 
 T_sw fallback: the six heavy combos with `Duration` give per-heavy quotients 2.2 (Dual Nikanas), 1.65 (Dual Swords), 3.3
 (Edun, one attack), 1.0 (Hysteria), 2.1 (Sampotes), 1.8 (Syam); median 1.95. The Stance page defines Duration as a
@@ -492,6 +497,10 @@ E-7.13 Gain of one damage instance i on the single target (applied after the ins
   gunblade shot (one Ranged stance strike):     g = 1 per pellet that hits                 (Decision, UNVERIFIED)
   Rauta pellet:                                  g = 2 per pellet, at most 28 per shot
   Exalted Blade or Desert Wind light wave:       g of its Ranged entry by the stance rule   (Decision, UNVERIFIED)
+  other 9-C instance of a light or slide input (Nepheri Fireballs, Verdilac Energy Wave, Tatsu Soul Swarm; not a
+  gunblade shot or a wave):                      g of its Ranged entry by the stance rule, once per strike: on the
+                                                 strike's first spawned instance, 0 on the others
+                                                                                             (Decision, UNVERIFIED)
   thrown glaive or thrown-hammer direct hit:     g = 1                                      (Decision, UNVERIFIED)
   normal slam (radial, per enemy):               g = 1;  Desert Wind normal slam: g = 0     (W:Serene_Storm line 41)
   heavy attack hit, heavy slam, glaive explosion (heavy or Volatile), heavy projectile, heavy gunblade shot,
@@ -648,7 +657,11 @@ consecutive Heavy Attacks not resetting the Melee Combo multiplier", `W:Melee` l
 ### 6.7 Tennokai
 
 ```text
-E-7.17 Enabled by any Tennokai mod on the weapon.
+E-7.17 Enabled by any Tennokai mod on the weapon. Detection (Decision): enabled when the weapon's Tennokai chance
+       modifiers sum to a value above 0, or an equipped effect sets T_tk or n_tk. Every Tennokai mod's line
+       "Enables Tennokai." is the window entry T_tk = 2 s (the default, so it changes nothing else; Opportunity's
+       Reach sets 4 s and the larger value wins); a mod with no other effect (Mentor's Legacy) or only Tennokai-gated
+       bonuses (Master's Edge, Truth's Flame, Condition's Perfection) thus still enables it
        Qualifying event: one per input that strikes the target (multi-strike inputs count once; every gunblade shot
        counts; Exalted Blade and Serene Storm waves count; heavy attacks do not; a heavy slide (second heavy started
        while sliding) does)
@@ -671,7 +684,9 @@ random"; Dreamer's Wrath ×1.5 → 22.5 %; Opportunity's Reach 4.0 s). The windo
 flight (`W:Melee` patch U37 line 1027). `ceil(1/p)` replaces the geometric waiting time by a fixed spacing so the
 schedule stays deterministic (Decision; the MC evaluator uses the same spacing, so its Tennokai heavies are not random;
 OQ-709). Opportunity's Reach (T_tk = 4 s) matters only through the window check: a plan whose heavy executes more than
-2 s after the opening event needs it.
+2 s after the opening event needs it. Every Tennokai mod's description begins "Enables Tennokai." (`Module:Mods/data`,
+`research/external/cache/wiki-modules/raw/Mods_data.lua`: Condition's Perfection, Discipline's Merit, Dreamer's
+Wrath, Master's Edge, Mentor's Legacy, Opportunity's Reach, Truth's Flame; Mentor's Legacy has no other line).
 
 ### 6.8 Combo-scaled bonuses
 
@@ -698,14 +713,15 @@ pre-consumption reading matches the inspiration's heavy path (`JS L8218-8224`), 
 ### 6.9 Expected path and the Monte Carlo count
 
 The schedule (section 8) stores the **expected-path** count c̄: every random gain enters with its expectation
-(`p_gain·(g + p_acc)` per gaining instance, per pellet for gunblade pellets; `π_i·p_RC·(1 + p_acc)·p_gain`
-per Relentless Combination event of E-7.13b; external sources at their rate). Plan decisions that depend on the count
-(the heavy trigger of `build_spend`, regeneration waits) use c̄, so the schedule is deterministic (overview 4.1). The
-EV evaluator uses M(c̄) and M_b(c̄) (mean-field; the gap to the exact expectation over the Poisson-binomial count is a
-documented EV approximation class for `08`). The MC evaluator tracks the live (integer, 6.1) count c along the same
-schedule with its own draws (mechanic ids `combo_acc`, `combo_rc`, `combo_curse`) and uses M(c) and M_b(c) of the
-live count for damage and bonuses; the hit times do not change, so an MC run can spend a heavy at a lower or higher
-live count than the expected path assumed.
+(`p_gain·(g + p_acc)` per gaining instance, per pellet for gunblade pellets, counted as the data Multishot of the shot's
+Ranged Attack (other multishot, such as T-26 custom multishot, changes the damage pellets of `02` E-10 and the MC draws,
+not c̄; Decision); `π_i·p_RC·(1 + p_acc)·p_gain` per Relentless Combination event of E-7.13b; external sources at their
+rate). Plan decisions that depend on the count (the heavy trigger of `build_spend`, regeneration waits) use c̄, so the
+schedule is deterministic (overview 4.1). The EV evaluator uses M(c̄) and M_b(c̄) (mean-field; the gap to the exact
+expectation over the Poisson-binomial count is a documented EV approximation class for `08`). The MC evaluator tracks
+the live (integer, 6.1) count c along the same schedule with its own draws (mechanic ids `combo_acc`, `combo_rc`,
+`combo_curse`) and uses M(c) and M_b(c) of the live count for damage and bonuses; the hit times do not change, so an MC
+run can spend a heavy at a lower or higher live count than the expected path assumed.
 
 The combo record (8.2) also lists every **tier increase** of the expected path (time, old and new M), including the
 increases during Initial Combo regeneration after a heavy, for effects keyed to them (Tonkkatt: +4 % Heat per
@@ -1026,6 +1042,19 @@ Melee Duplicate copies (`04` E-4.15), Exalted Blade waves and mapped projectile 
 time, after the parent, in emission order (CD-04 ordering). Projectile flight time is 0 at the default distance d = 0
 (`06` E-6.22 applies at d > 0).
 
+Heavy instances (Decision): a Ranged heavy entry that spawns a 9-C attack or a gunblade shot is replaced by the
+instances it spawns, at its strike time (it is not also a strike of its own); heavy rows that no entry spawns (the two
+Exalted Blade heavy waves of E-7.43) are emitted after the heavy's first strike, at its time.
+
+At d > 0 (T-27; Decisions, UNVERIFIED, OQ-711): spawned projectiles other than waves (E-7.43: d / 30 m/s) fly per `06`
+E-6.22 with the plan attack's 1 + ΣPS, and thrown glaives with the throw attack's ShotSpeed and the same factor
+(E-7.36 d/v; flight 0 without a ShotSpeed); a light-type instance in flight takes c̄⁻, M, M_b, its gain, its Tennokai
+event and its Relentless Combination events at its hit time (the gain still applies after the instance, E-7.13); an
+instance of a heavy keeps the execution's c̄⁻ (E-7.18) and queues its Relentless Combination events at its hit time; a
+qualifying wave or projectile counts for Tennokai at its hit time, and a window is usable from the time of the event
+that opened it (t_event ≤ τ_ex, E-7.17); in `glaive_cycle` the next throw starts no earlier than the previous throw's
+detonation (one glaive at a time; at d = 0 nothing changes).
+
 ### 8.5 Start state, T-09 and T-10
 
 ```text
@@ -1229,9 +1258,13 @@ E-7.36 glaive_cycle (charged throw, default):  cycle n starts at τ_n
          heavy detonation at the throw hit time, after the throw's gain and the Volatile explosion: M_h = M(c⁻) with c⁻
            including the throw's gain, then spend (E-7.16); a Tennokai detonation spends nothing (6.7)
          τ_{n+1} = r_n + max(0, IC − c̄⁺_n)/ρ_IC            (regeneration wait, no charge-time credit)
-       quick-throw variant: release at τ_n, cycle 1 / FireRate_Throw; no timer pause
+       quick-throw variant: release at τ_n, cycle 1 / FireRate_Throw; no timer pause; no regeneration wait
        ordering at one time: throw hit (damage, gain) → Volatile explosion → detonation (CD-04 order per instance)
 ```
+
+Explosions of a throw (Decision): a throw's explosions are its child attacks (`06` 9.1 parent links); the heavy one
+(`… Recall Explosion`) is the detonation, the other (`… Bounce Explosion`) the Volatile explosion. Without a parent link
+they are matched by kind: the `Charged Throw …` explosions to the charged throw, the others to the quick throw.
 
 Sources: `W:Glaive` lines 12-25, 57-58 (heavy attack in flight explodes, "counted as a Heavy Attack and consumes the
 combo meter. It benefits from heavy attack mods and the combo multiplier"; "headshot multiplier of 1x"), patch U30.5
@@ -1256,7 +1289,8 @@ own throw attacks (`F:melee` §12). Worked numbers: TV-07-20.
 
 ```text
 E-7.45 A Ranged stance strike of a gunblade fires one shot of the weapon's "Ranged Attack":
-         pellets = floor(MS) + Bernoulli(frac(MS)) (02 E-10; MS from the attack's Multishot), each pellet one instance
+         pellets = floor(MS) + Bernoulli(frac(MS)) (02 E-10; MS from the attack's Multishot), each pellet one instance;
+           the expected path c̄ counts the data Multishot (6.9)
          base per pellet = E-1 base of Ranged Attack × s_j,  s_j = Dmg_j / 100         (Decision, UNVERIFIED)
          falloff Φ(d) of the Ranged Attack (06 E-6.20), hitscan
          pellets are sequential for the CO count (04 2.3)
@@ -1413,10 +1447,19 @@ and Slash, not the Blast of the `Heavy Slam Attack` data), × M_h, × M_slam, fl
 CO behaviour `none` (as every slam, `04` D2), forced Lifted, g = 0, spends (Decision, UNVERIFIED, OQ-736). The second
 heavy is 5 strikes of 300 % with Slash procs on strikes 1 and 3. Slide: 6 strikes (`W:Hysteria` line 44). Valkyr Rage
 passive gains per hit (`04`). Iron Staff gains +0.5 m range per tier (no damage effect). Serene Storm's 400 % heavy Slam
-entry has no such statement and stays excluded (E-7.43). Diwata has no heavies (`W:Melee` line 563) and no stance table:
-`cycle_loop` (8.1). Shattered Lash, Whipclaw, Landslide Fists and Shadow Clones use E-7.44 and `cycle_loop` and have no
-heavies, no blocking, no Tennokai (`W:Melee` line 730). Garuda Talons are a normal claw weapon (no Strength scaling, any
-Claw stance).
+entry has no such statement and stays excluded (E-7.43).
+
+**Data gap (Desert Wind slam gain, Hysteria opening heavy).** No data field marks the Desert Wind normal slam (g = 0,
+E-7.13, E-7.43) or the Hysteria Slam entry that is a heavy slam-type instance (above), and the engine does not test
+weapon names. Both rules need a hand-authored mark in the combo specials of 4.4. Until the bundle carries it, the Desert
+Wind normal slam gains g = 1 like every normal slam, and the Hysteria entry is excluded like every heavy Slam entry
+(E-7.40 rule 1; 7.1: no damage, no gain, no procs), so the first Hysteria heavy deals no damage, though it still
+spends (E-7.16). This is a known data gap: the engine departs from the rules above (`W:Serene_Storm` line 41,
+`W:Hysteria` line 73) until the mark exists.
+
+Diwata has no heavies (`W:Melee` line 563) and no stance table: `cycle_loop` (8.1). Shattered Lash, Whipclaw,
+Landslide Fists and Shadow Clones use E-7.44 and `cycle_loop` and have no heavies, no blocking, no Tennokai (`W:Melee`
+line 730). Garuda Talons are a normal claw weapon (no Strength scaling, any Claw stance).
 
 ### 9.9 Zaw assembly
 
@@ -1556,7 +1599,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-48 | Exalted melee base damage scales with Ability Strength; weapon rank affects only capacity; Garuda Talons do not scale. | `F:melee` §13; `01` E-1.1 |
 | EC-07-49 | Exalted weapons keep their own combo counter (`W:Body_Count` line 30; that line's statement that Body Count does not affect them is outdated) and, since U38.5, can equip the Melee Combo Counter mods (Blood Rush, Body Count, Gladiator Rush, Weeping Wounds and others); Melee Crescendo stacks only while a channeled exalted weapon is active; the Xoris + exalted combo reset was removed in U38.5; Blood Rush and Weeping Wounds on Garuda Talons were fixed in U29.5. | `W:Exalted_Weapon` lines 220, 251-274, 283; `W:Body_Count` line 30; `W:Blood_Rush` line 87; `W:Weeping_Wounds` line 65 |
 | EC-07-50 | Exalted Blade waves: separate instances with their own rolls, linear falloff to 0 at 70 m, −20 % per enemy (multi-target), add combo and Tennokai; heavy waves: 2 per heavy, weak-point capable, no combo multiplier, heavy-attack mods apply; normal slam radial: no crit, no combo multiplier (still gains combo, unlike Desert Wind); Swordsmanship passive +10 % damage and attack speed (`04`); applies to Exalted Prime Blade and Exalted Umbra Blade (same data Family); Exalted Blade family light waves CO adding at 2.0 without r_in, heavy waves multiplying (`04` rows 188-189, measured on Exalted Umbra Blade, `04` OQ-444). | `W:Exalted_Blade` lines 17-48; `W:Exalted_Weapon` lines 161, 291; `W:Condition_Overload_(Mechanic)` lines 760-762; E-7.43 |
-| EC-07-51 | Hysteria: the first heavy is a slam (Seismic Wave applies), slide does 6 hits, wind-up mods on the regular melee weapon also apply. | `W:Hysteria` lines 40-44, 73 |
+| EC-07-51 | Hysteria: the first heavy is a slam (Seismic Wave applies; data gap until marked, 9.8), slide does 6 hits, wind-up mods on the regular melee weapon also apply (not modelled, E-7.4). | `W:Hysteria` lines 40-44, 73 |
 | EC-07-52 | Weapon-unique projectile attacks (table 9-C) carry their own data; Incarnon-form, conditional or multi-target ones (Ceramic Dagger, Okina, Hate, Innodem, Destreza Incarnon, Ack & Brunt, Vinquibus, Korumm slam, Telos Boltace Stormpath, Vitrica glass, Zenistar disc aura, Orvius hover) are not triggered by default plans; selected directly they use `data_attack_loop`; unmapped stance `Ranged` entries deal no damage. | 8.1, 9.7; OQ-727 |
 | EC-07-53 | Ability-combo exalted weapons (Shadow Clones, Landslide Fists, Shattered Lash, Whipclaw): ×M_ab (1:1, up to 12×) from recasts within 5 s; no heavies; Blood Rush, Weeping Wounds, Body Count, Power Spike work on that counter. | `W:Exalted_Weapon` lines 352-358; E-7.44; D-701 |
 | EC-07-54 | Desert Wind: "melee and wave damage can be increased by the combo counter" (one page) is not applied to light attacks (Decision). | `W:Desert_Wind` line 24; OQ-718 |
@@ -1651,7 +1694,7 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-708 | Tennokai wind-up: its own bonus s_tk (`W:Melee` line 722) and the exclusion of other wind-up bonuses (line 723) | WU_tk = WU0/(1 + s_tk), s_tk = 0 | frame timing of Tennokai heavies with and without Killing Blow on one weapon (equal times confirm the exclusion; the ratio to WU0 gives s_tk) |
 | OQ-709 | Deterministic Tennokai spacing ceil(1/p) instead of a geometric wait | ceil(1/p) | none needed for game truth; compare EV with a stochastic-window MC variant |
 | OQ-710 | Do Slam-typed stance entries hit the struck target (stanceless Hammer Neutral)? Do they award combo and apply their forced procs (the module's `calcTotalComboGain` and `calcTotalSlashProcMulti` count them)? Is the Serene Storm 400 % heavy Slam entry a slam instance like Hysteria's? | no damage, no gain, no procs; Serene Storm entry excluded | stanceless Hammer neutral damage numbers on a single target; combo count after one loop (3 vs 14); Bleed procs from Bullet Dance Neutral input 1 at 0 % weapon status chance (forced procs only) |
-| OQ-711 | Glaive cycle (flight, detonation, catch); does the charge pause the combo timer and the release refresh it; one hit and one Volatile explosion per throw on a single target; throw gain before the detonation; slam and heavy slam loop period | data ChargeTime / FireRate; yes; yes; one each; gain first; T_slam 1.0 s | timed glaive throw-detonate loops with the combo bar visible; Volatile explosion count per throw on a lone target; slam loop timing at minimum height |
+| OQ-711 | Glaive cycle (flight, detonation, catch); does the charge pause the combo timer and the release refresh it; one hit and one Volatile explosion per throw on a single target; throw gain before the detonation; slam and heavy slam loop period; flight times at d > 0 (8.4) | data ChargeTime / FireRate; yes; yes; one each; gain first; T_slam 1.0 s; 8.4 Decisions | timed glaive throw-detonate loops with the combo bar visible; Volatile explosion count per throw on a lone target; slam loop timing at minimum height |
 | OQ-712 | Heavy crit doubling on heavy slams | doubled | heavy slam crit rate with True Steel at a CC between 0.5 and 1 |
 | OQ-713 | Exact internal base attack speed (k/60 or its f32 neighbour) | k/60 in f64 | none needed (< 1e-6) |
 | OQ-714 | Meaning of stance `StatusMultiplier` | ignored | status rates on the Tranquil Cleave neutral 3rd input vs the 2nd |
@@ -1988,3 +2031,25 @@ Whole-contract review, spec-text round (2026-11-27):
 - T03c-1: 7.6 no longer says the shared columns are "filled only on the first row"; the first row is authoritative and
   the two later fills (Four Riders, Blind Justice: Slide 100 %) equal it, so E-7.21 is unchanged.
 - T03c-2: the Bayonet line of table 9-A is marked as stance data only, not a 9-A row; E-7.40 rule 2 gives σ_h = 1.
+
+Wave-1 follow-up round (2026-12-01; manager rulings on wave 1, items 2 and 4; CONTRACTS T08b-1, -3, -6, -7, -8, -9,
+-10, -12, -14). Eight checker issues, each verified against the documents, the cached sources and the T08b schedule
+code; all applied, none rejected:
+
+- E-7.4, §2, 5.3 sources, EC-07-51 (T08b-12): the regular melee weapon's wind-up bonuses on Valkyr Talons are not
+  modelled (single-weapon scope, 6.9; Decision, UNVERIFIED); `W:Hysteria` lines 40-41 stay the recorded game rule.
+- E-7.17 (T08b-3): the enable test is a Decision (Tennokai chance sum above 0, or a T_tk or n_tk entry); every
+  Tennokai mod's "Enables Tennokai." line (all seven in `Mods_data.lua`) is the default window entry T_tk = 2 s, so a
+  mod with no stat of its own (Mentor's Legacy) still enables it; §2 lists the T_tk and n_tk entries.
+- 9.8, 4.4, EC-07-51 (T08b-8): the Desert Wind slam gain and the Hysteria opening heavy are a documented data gap
+  until the combo specials carry a mark. Changed from the issue: the unmarked Hysteria entry is described as excluded
+  by E-7.40 rule 1 (heavy hit lists have no slam parts), with the same result (no damage; the heavy still spends).
+- 5.2 (T08b-1): the engine computes τ_class, f_sl and τ_heavy from the bundle's combo tables; an empty median is
+  missing data.
+- 6.9, E-7.45 (T08b-6): c̄ counts gunblade pellets from the data Multishot (Decision).
+- E-7.13 (T08b-7): other 9-C instances of light and slide inputs gain by their entry's stance rule once per strike.
+- 8.4, OQ-711 (T08b-9, T08b-14): spawned heavy instances replace their entry's strike, unspawned heavy rows follow the
+  first strike; the flight-time Decisions at d > 0. Added beyond the issue: waves fly at 30 m/s (E-7.43), not by
+  `06` E-6.22, and thrown glaives use the throw attack's ShotSpeed.
+- E-7.36, 9.4 (T08b-10): no regeneration wait in the quick-throw cycle; a throw's explosions by parent link, else by
+  kind.

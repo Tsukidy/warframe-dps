@@ -1194,7 +1194,7 @@ this document; this table fixes the bucket of each stat line so the importer can
 | "+X % Weak Point Damage" (Acuity, Seek) | `sum_wp_dmg` | `02` |
 | "+X % Weak Point Critical Chance" | CC_rel on weak-point hits | `02` |
 | headshot multiplier lines (Deadhead "+30 % to Headshot Multiplier", Target Acquired) | `sum_hs_mult` | `02` |
-| "+X % Fire Rate (x2 for Bows)", "+X % Attack Speed", reload, magazine, ammo efficiency, charge rate | FR, AS, RL, magazine, AE | `06`, `07` |
+| "+X % Fire Rate (x2 for Bows)", "+X % Attack Speed", reload, magazine, ammo efficiency, charge rate | FR, AS, RL, magazine, AE, CR (`06` ΣCR, `charge_sum`, E-6.4) | `06`, `07` |
 | "+X % Finisher Damage" | finisher factor | §7 |
 | "+X % Slam Attack Damage" | Slam Damage factor in G | `07` |
 | "+X % Direct Damage per Status" | C (§2) | here |
@@ -1301,7 +1301,7 @@ the source does not state is a Decision (UNVERIFIED, OQ-443). Timing stats follo
 | Prototype Shock Coils (EFV-8 Mars) | E[ELE] +0.90 (unconditional line, data); each shot also has an independent 0.20 chance of one extra Electricity proc | – ; the extra proc is rolled by `02` (independent of the proc weights) | "shots have a 20% base chance to apply extra Electric status independent of modded damage types" |
 | Hemorrhage (pistol), Magnetic Welt (shotgun) | as Internal Bleeding: an Impact proc triggers a Slash / Magnetic proc | (b) | `02` E-2.15 |
 | Photon Overcharge (Glaxion), Dizzying Rounds (Bronco) | CD_rel +0.90 / SC_rel +2.00: unconditional data lines (the energy-orb and stun lines have no damage effect) | – | descriptions "+90% Critical Damage", "+200% Status Chance"; the inspiration makes both conditional (JS L2465, L1204; D-420, D-421) |
-| Archgun Ace (archgun) | FR and charge rate +0.50, RL +1.00 for 9 s | (c) on headshot kill; timing stats | "On Headshot Kill: +50% Fire/Charge Rate +100% Reload Speed for 9s"; inspiration `WITH_COND` (JS L2583) |
+| Archgun Ace (archgun) | FR +0.50, RL +1.00 for 9 s; the "Fire/Charge Rate" line is one bonus: it reaches the charge time through ΣFR (`06` E-6.4) and is not also a charge-rate (ΣCR) source, although its data lists both WEAPON_FIRE_RATE and WEAPON_CHARGE_RATE (`Module:Mods/data` L2197; `06` Decision, UNVERIFIED) | (c) on headshot kill; timing stats | "On Headshot Kill: +50% Fire/Charge Rate +100% Reload Speed for 9s"; inspiration `WITH_COND` (JS L2583) |
 | Combat Reload (Tigris) | RL +1.20 for 3 s | (b) when 5 pellets of one shot are headshots (hs_i = 1, §4.1); timing stat | "If 5 pellets are headshots, increase reload speed by +120% for 3s"; inspiration `WITH_COND reloadTime: 1.2` (JS L1228) |
 | Precision Strike (Tonkor) | RL +1.50 for 5 s | (b) on a direct grenade hit; timing stat | "Hitting an enemy directly with the grenade increases Reload Speed by 150% for 5s"; inspiration `WITH_COND reloadTime: 1.5` (JS L1222) |
 | Sudden Justice (Sybaris) | FR +0.30 for 2 s | (b) `hits_within(2, 0.2)`; timing stat | "On 2 Hits within 0.2s: +30% Fire Rate for 2s" |
@@ -2770,3 +2770,11 @@ EC-05-82, and applied:
 
 - §4.2 `ability_source`: the list of gated places names Polarize's armor points P_pts (E-5.10) and shield points
   (E-5.16), matching the row's §5.13 Polarize mark.
+
+Wave-1 follow-up, spec items (2026-12-01; after `06` E-6.4 gained the charge-rate bucket ΣCR, T08a-R1). Two issues,
+checked against `06` §3 (`charge_sum`) and E-6.4 with its Source paragraph, `Module:Mods/data` L2183, L2197 and
+L24328, and `min.pretty.js@7bb6` L2595 and L8976-8984, and applied:
+
+- §5.3 Archgun Ace: the "Fire/Charge Rate" line is one bonus, FR +0.50 only; it reaches CT through ΣFR and is not
+  also a ΣCR source (`06` Decision, UNVERIFIED), so a charged archgun gets CT0 / 1.5, not CT0 / 2.0.
+- §5.1: "charge rate" lines route to `06`'s bucket ΣCR (`charge_sum`, E-6.4).

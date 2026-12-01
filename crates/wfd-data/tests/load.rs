@@ -1,7 +1,6 @@
 //! Loading game data (pipeline.md §8.2, §8.3; testing.md §4 "Bundle"): the JSON → bundle → `GameData` round trip on
-//! the mini fixture, the index lookups, and the checks of the file format. Every test needs a T04 body and is ignored
-//! until T04 implements it (work-breakdown.md T02b, T04); T04 removes the `#[ignore]`s and adds the legality cases,
-//! the `x`-map decode and the TV-09 vectors of its acceptance.
+//! the mini fixture, the index lookups, the checks of the file format, and document resolution. The legality cases are
+//! in `tests/legality.rs`, the TV-09 vectors in `tests/spec_vectors_09.rs`.
 
 use std::path::{Path, PathBuf};
 use wfd_data::{DataError, Entity, GameData, decode_bundle, encode_bundle, read_header};
@@ -17,7 +16,6 @@ fn mini_data() -> GameData {
 
 /// JSON → bundle bytes → bundle and `GameData` give back the same bundle (testing.md §4 "Bundle").
 #[test]
-#[ignore = "T04: from_json_dir, encode_bundle, decode_bundle, read_header, from_bytes"]
 fn mini_fixture_round_trips_through_the_bundle_format() {
     let gd = mini_data();
     let b = gd.bundle();
@@ -45,7 +43,6 @@ fn mini_fixture_round_trips_through_the_bundle_format() {
 
 /// Every stable key and uniqueName of the bundle finds its record, and the record carries that key and name.
 #[test]
-#[ignore = "T04: by_key, by_unique_name, is_retired"]
 fn every_stable_key_is_indexed() {
     let gd = mini_data();
     for (key, unique_name) in &gd.bundle().stable_keys {
@@ -76,7 +73,6 @@ fn every_stable_key_is_indexed() {
 
 /// A file without the magic, and a bundle of another schema version, are rejected (pipeline.md §8.2, §9.2 "Startup").
 #[test]
-#[ignore = "T04: decode_bundle, read_header"]
 fn foreign_files_are_rejected() {
     assert!(matches!(
         decode_bundle(b"PK\x03\x04 not a bundle at all"),
@@ -109,7 +105,6 @@ fn foreign_files_are_rejected() {
 /// The embedded bundle loads (build.rs: `WFD_DATA_DIR`, else `data/generated/`, else the mini fixture with a
 /// `cargo:warning`; overview.md AD-11, ruling T02c-R5).
 #[test]
-#[ignore = "T04: build.rs embedding and GameData::embedded"]
 fn embedded_bundle_loads() {
     let gd = GameData::embedded().unwrap();
     assert_eq!(gd.bundle().manifest.schema_version, BUNDLE_SCHEMA_VERSION);
@@ -119,7 +114,6 @@ fn embedded_bundle_loads() {
 /// Every scenario fixture resolves on the mini bundle, and `to_doc` gives the document back in canonical form
 /// (domain-model.md §9.2; violations never block, 09 §1.5).
 #[test]
-#[ignore = "T04: resolve, to_doc"]
 fn scenario_fixtures_resolve_and_convert_back() {
     let gd = mini_data();
     let dir = mini().join("../scenarios");

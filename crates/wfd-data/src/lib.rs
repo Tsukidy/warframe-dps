@@ -8,15 +8,20 @@
 //! - [`legality`]: spec 09, implemented once (AD-24); validation never blocks evaluation (09 §1.5).
 //!
 //! Depends on `wfd-model` only (overview.md §3.1). The public API was fixed by T02b (work-breakdown.md T02b) and is
-//! implemented by T04; every body T04 owns is `todo!("T04 …")`, and the tests that need one are `#[ignore = "T04 …"]`.
-//! A change to these signatures is a `CONTRACTS.md` entry (work-breakdown.md §2.1).
+//! implemented by T04. A change to these signatures is a `CONTRACTS.md` entry (work-breakdown.md §2.1).
 
 #![warn(missing_docs)]
 
+mod catalog;
 mod codec;
 mod error;
+mod framing;
 mod game_data;
+mod json_dir;
 pub mod legality;
+mod resolve;
+mod search;
+mod validate;
 
 pub use codec::{BundleCounts, BundleHeader, decode_bundle, encode_bundle, read_header};
 pub use error::DataError;

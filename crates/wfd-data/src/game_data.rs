@@ -3,6 +3,7 @@
 //! candidates of `/api/candidates` (§5.7), and document resolution in both directions (domain-model.md §9.2, AD-18).
 
 use crate::error::DataError;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::Path;
 use wfd_model::api::{
@@ -14,14 +15,76 @@ use wfd_model::{
     StableKey, UniqueName, Weapon,
 };
 
+/// The bundle `build.rs` embeds (pipeline.md §8.2).
+static EMBEDDED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/bundle.bin"));
+
+/// Where a StableKey or uniqueName points (an index into the bundle list of its kind).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum EntityRef {
+    Weapon(u32),
+    Item(u32),
+    Enemy(u32),
+    Frame(u16),
+    /// `ModularTables.grips` (kitgun and zaw grips).
+    Grip(u16),
+    /// `ModularTables.loaders`.
+    Loader(u16),
+    /// `ModularTables.links`.
+    Link(u16),
+}
+
+/// The lookup tables of a [`GameData`] (pipeline.md §8.3).
+#[derive(Default)]
+struct Indexes {
+    by_key: HashMap<StableKey, EntityRef>,
+    by_name: HashMap<Box<str>, EntityRef>,
+    retired: HashSet<StableKey>,
+}
+
+impl Indexes {
+    fn build(b: &Bundle) -> Indexes {
+        let mut ix = Indexes::default();
+        let mut add = |key: StableKey, name: &UniqueName, r: EntityRef| {
+            // The first record wins: a kitgun chamber and a zaw strike share their weapon record's key, and the
+            // weapons are indexed first.
+            ix.by_key.entry(key).or_insert(r);
+            ix.by_name.entry(name.0.clone()).or_insert(r);
+        };
+        for (i, w) in b.weapons.iter().enumerate() {
+            add(w.key, &w.unique_name, EntityRef::Weapon(i as u32));
+        }
+        for (i, it) in b.items.iter().enumerate() {
+            add(it.key, &it.unique_name, EntityRef::Item(i as u32));
+        }
+        for (i, e) in b.enemies.iter().enumerate() {
+            add(e.key, &e.unique_name, EntityRef::Enemy(i as u32));
+        }
+        for (i, f) in b.frames.iter().enumerate() {
+            add(f.key, &f.unique_name, EntityRef::Frame(i as u16));
+        }
+        for (i, p) in b.modular.grips.iter().enumerate() {
+            add(p.key, &p.unique_name, EntityRef::Grip(i as u16));
+        }
+        for (i, p) in b.modular.loaders.iter().enumerate() {
+            add(p.key, &p.unique_name, EntityRef::Loader(i as u16));
+        }
+        for (i, p) in b.modular.links.iter().enumerate() {
+            add(p.key, &p.unique_name, EntityRef::Link(i as u16));
+        }
+        ix.retired = b.retired_keys.iter().map(|(k, _)| *k).collect();
+        ix
+    }
+}
+
 /// One loaded bundle and its indexes (pipeline.md §8.3).
 ///
 /// Created once per bundle: at startup from the embedded bundle ([`GameData::embedded`]) or the newest user bundle
 /// ([`GameData::from_bytes`]); in tests from a JSON directory ([`GameData::from_json_dir`]). Immutable afterwards; the
-/// server swaps whole snapshots (`ArcSwap<GameData>`, pipeline.md §9.2 "Activate"). T04 adds the indexes: by
+/// server swaps whole snapshots (`ArcSwap<GameData>`, pipeline.md §9.2 "Activate"). Indexes: by
 /// StableKey (the session-local keys ≥ `LOCAL_KEY_BASE` of a user bundle included, AD-18) and by uniqueName.
 pub struct GameData {
     bundle: Bundle,
+    idx: Indexes,
 }
 
 impl GameData {
@@ -29,25 +92,30 @@ impl GameData {
     /// else `data/fixtures/mini/`, validates it and embeds `OUT_DIR/bundle.bin` (pipeline.md §8.2; work-breakdown.md
     /// T04). The fixture fallback emits a `cargo:warning` naming the missing `data/generated/`, so a binary built
     /// without the real data says so at build time; `xtask dist` (T39) refuses to package a fixture bundle (overview.md
-    /// AD-11, ruling T02c-R5 of the contract review). Implemented by T04.
+    /// AD-11, ruling T02c-R5 of the contract review).
     pub fn embedded() -> Result<GameData, DataError> {
-        todo!("T04: decode the bundle build.rs embeds (pipeline.md §8.2)")
+        GameData::from_bytes(EMBEDDED)
     }
 
     /// A bundle file of the pipeline.md §8.2 format ([`crate::decode_bundle`]), with its indexes. Used for user bundles
-    /// (`<data_dir>/bundles/*.bin`, pipeline.md §9.2). Implemented by T04.
+    /// (`<data_dir>/bundles/*.bin`, pipeline.md §9.2).
     pub fn from_bytes(bytes: &[u8]) -> Result<GameData, DataError> {
-        let _ = bytes;
-        todo!("T04: decode_bundle + indexes")
+        GameData::from_bundle(crate::decode_bundle(bytes)?)
     }
 
     /// A directory in the canonical JSON layout of pipeline.md §8.1 (`data/generated/`, `data/fixtures/mini/`): the
     /// per-kind files in the order that defines the dense ids, then `extra/*.json` merged in file-name order
     /// (work-breakdown.md §2.2; `data/fixtures/README.md`), checked by the reference validator. Tests and fixtures.
-    /// Implemented by T04.
+    ///
     pub fn from_json_dir(dir: &Path) -> Result<GameData, DataError> {
-        let _ = dir;
-        todo!("T04: read the pipeline.md §8.1 layout, merge extra/*.json, validate, index")
+        GameData::from_bundle(crate::json_dir::load_json_dir(dir)?)
+    }
+
+    /// Validates a bundle (the reference validator of pipeline.md §8.2) and builds its indexes.
+    fn from_bundle(bundle: Bundle) -> Result<GameData, DataError> {
+        crate::validate::validate(&bundle)?;
+        let idx = Indexes::build(&bundle);
+        Ok(GameData { bundle, idx })
     }
 
     /// The loaded bundle.
@@ -57,51 +125,45 @@ impl GameData {
 
     /// The weapon, item, enemy, frame or modular part with this key (global or session-local, domain-model.md §2).
     /// A kitgun chamber and a zaw strike share the key of their weapon record (`data/fixtures/README.md`) and are
-    /// found as that [`Entity::Weapon`]. Implemented by T04.
+    /// found as that [`Entity::Weapon`].
     pub fn by_key(&self, k: StableKey) -> Option<Entity<'_>> {
-        let _ = k;
-        todo!("T04: StableKey index")
+        self.idx.by_key.get(&k).map(|r| self.entity(*r))
     }
 
     /// The entity with this uniqueName (DE path or `wfd:` name, domain-model.md §2); how the `x` map of a document
-    /// resolves session-local keys (AD-18). Implemented by T04.
+    /// resolves session-local keys (AD-18).
     pub fn by_unique_name(&self, n: &str) -> Option<Entity<'_>> {
-        let _ = n;
-        todo!("T04: uniqueName index")
+        self.idx.by_name.get(n).map(|r| self.entity(*r))
     }
 
     /// Localized substring and fuzzy search over names, filtered by entity kind, item kind, faction and stat
     /// (pipeline.md §8.3; frontend.md parity rows 1, 14, 17). Hits ordered by relevance, ties by key (AD-19).
-    /// Implemented by T04.
+    ///
     pub fn search(&self, q: &SearchQuery) -> Vec<SearchHit> {
-        let _ = q;
-        todo!("T04: search (pipeline.md §8.3)")
+        crate::search::search(self, q)
     }
 
     /// `GET /api/catalog` (server-api.md §5.2): every weapon, item, enemy and frame summary (AD-26), factions, sets,
-    /// names. Implemented by T04.
+    /// names.
     pub fn catalog(&self) -> Catalog {
-        todo!("T04: catalogue assembly (server-api.md §5.2)")
+        crate::catalog::catalog(self)
     }
 
-    /// `GET /api/weapons/{key}` (server-api.md §5.3); `None` when the key names no weapon. Implemented by T04.
+    /// `GET /api/weapons/{key}` (server-api.md §5.3); `None` when the key names no weapon.
     pub fn weapon_detail(&self, k: StableKey) -> Option<WeaponDetail> {
-        let _ = k;
-        todo!("T04: weapon detail (server-api.md §5.3)")
+        crate::catalog::weapon_detail(self, k)
     }
 
-    /// `GET /api/items/{key}` (server-api.md §5.4); `None` when the key names no item. Implemented by T04.
+    /// `GET /api/items/{key}` (server-api.md §5.4); `None` when the key names no item.
     pub fn item_detail(&self, k: StableKey) -> Option<ItemDetail> {
-        let _ = k;
-        todo!("T04: item detail (server-api.md §5.4)")
+        crate::catalog::item_detail(self, k)
     }
 
     /// `GET /api/enemies/{key}` (server-api.md §5.5); `None` when the key names no enemy. Carries the enemy's 05 §4.1
     /// scenario defaults (`spawn_level`, `defaults`, `overguard_context`; `None` when the record has none), which the
-    /// target pane applies when the user picks the enemy (contract review M-7). Implemented by T04.
+    /// target pane applies when the user picks the enemy (contract review M-7).
     pub fn enemy_detail(&self, k: StableKey) -> Option<EnemyDetail> {
-        let _ = k;
-        todo!("T04: enemy detail (server-api.md §5.5)")
+        crate::catalog::enemy_detail(self, k)
     }
 
     /// `GET /api/schema` (server-api.md §5.6, AD-17): toggles from `Rules.toggles`, buffs, melee plans, custom stats,
@@ -109,15 +171,15 @@ impl GameData {
     /// `abilityCombo` (`p.u`) carries `CustomStatSchema.toggle` = T-11: it is an alias of `toggles.ability_combo`
     /// (contract review M-18). `RivenTraitSchema.range` stays absent: a legal range depends on the weapon, rank and
     /// layout, and travels per riven in `CalcReport.riven` ([`crate::legality::riven_range`]; contract review
-    /// API-14). Implemented by T04.
+    /// API-14).
     pub fn schema(&self) -> ScenarioSchema {
-        todo!("T04: scenario schema (server-api.md §5.6)")
+        crate::catalog::schema(self)
     }
 
     /// `POST /api/candidates` (server-api.md §5.7): every item of the slot's kind for the document's weapon or frame,
     /// legal or blocked with the reason of [`crate::legality`] (the same rules the decoder and the optimizer use),
     /// filtered by `query` (localized substring and fuzzy) or `stat` (a stat key), ordered by relevance.
-    /// Implemented by T04.
+    ///
     pub fn candidates(
         &self,
         input: &CalcInput,
@@ -125,8 +187,7 @@ impl GameData {
         query: Option<&str>,
         stat: Option<&str>,
     ) -> Vec<Candidate> {
-        let _ = (input, slot, query, stat);
-        todo!("T04: candidates (server-api.md §5.7, spec 09)")
+        crate::search::candidates(self, input, slot, query, stat)
     }
 
     /// Resolves a document into dense ids (domain-model.md §9.2). The `x` map is applied first: a session-local key
@@ -145,20 +206,18 @@ impl GameData {
     /// (server-api.md §6.1). The plan's `Result<Resolved, Vec<Message>>` has no channel for them; they travel beside
     /// [`Resolved`], so the model type stays as domain-model.md §9.2 fixes it (CONTRACTS.md T02b, request T02b-3).
     /// The server appends them to `CalcReport.warnings` in document order, after the engine's (T11, T34).
-    /// Implemented by T04.
+    ///
     pub fn resolve(&self, input: &CalcInput) -> Result<(Resolved, Vec<Message>), Vec<Message>> {
-        let _ = input;
-        todo!("T04: document resolution (domain-model.md §9.2, AD-18)")
+        crate::resolve::resolve(self, input)
     }
 
     /// The document form of a resolved build and scenario (domain-model.md §9.1): StableKeys, defaults omitted where
     /// the document omits them, and an `x` entry with the uniqueName of every session-local key used (AD-18). The
     /// inverse of [`GameData::resolve`] up to canonical form. Every encoder input goes through it:
     /// `wfd_buildcode::encode` needs the `x` entries and cannot look them up (server-api.md §7; contract review
-    /// API-21). Implemented by T04.
+    /// API-21).
     pub fn to_doc(&self, b: &Build, s: &Scenario) -> CalcInput {
-        let _ = (b, s);
-        todo!("T04: resolved form to document form (AD-18)")
+        crate::resolve::to_doc(self, b, s)
     }
 
     /// Whether `k` is a retired global key: its uniqueName left the data (`Bundle.retired_keys`, pipeline.md §5.3). A
@@ -166,13 +225,50 @@ impl GameData {
     /// live ([`GameData::by_key`]) nor retired is `doc.key_unknown` (server-api.md §6.1). Addition of the contract
     /// review (API-5).
     pub fn is_retired(&self, k: StableKey) -> bool {
-        self.bundle.retired_keys.iter().any(|(key, _)| *key == k)
+        self.idx.retired.contains(&k)
     }
 
     /// The Public Export `textureLocation` of the weapon, item, frame or modular part with this key, which
     /// `GET /api/img/{key}` serves (server-api.md §10); `None` for enemies, unknown keys and records without one.
     pub fn image_path(&self, k: StableKey) -> Option<&str> {
         self.by_key(k)?.image()
+    }
+
+    pub(crate) fn entity(&self, r: EntityRef) -> Entity<'_> {
+        let b = &self.bundle;
+        match r {
+            EntityRef::Weapon(i) => Entity::Weapon(&b.weapons[i as usize]),
+            EntityRef::Item(i) => Entity::Item(&b.items[i as usize]),
+            EntityRef::Enemy(i) => Entity::Enemy(&b.enemies[i as usize]),
+            EntityRef::Frame(i) => Entity::Frame(&b.frames[i as usize]),
+            EntityRef::Grip(i) => Entity::Part(i, &b.modular.grips[i as usize]),
+            EntityRef::Loader(i) => Entity::Part(i, &b.modular.loaders[i as usize]),
+            EntityRef::Link(i) => Entity::Part(i, &b.modular.links[i as usize]),
+        }
+    }
+
+    /// Where `k` points, without building the [`Entity`].
+    pub(crate) fn entity_ref(&self, k: StableKey) -> Option<EntityRef> {
+        self.idx.by_key.get(&k).copied()
+    }
+
+    /// Where the uniqueName `n` points.
+    pub(crate) fn entity_ref_by_name(&self, n: &str) -> Option<EntityRef> {
+        self.idx.by_name.get(n).copied()
+    }
+
+    /// The English display name of a name key; the key itself when the table has none.
+    pub(crate) fn name(&self, key: &NameKey) -> Box<str> {
+        self.name_in("en", key)
+    }
+
+    /// The name in `locale` (English fallback, then the key itself).
+    pub(crate) fn name_in(&self, locale: &str, key: &NameKey) -> Box<str> {
+        self.bundle
+            .names
+            .get(locale, key)
+            .map(Into::into)
+            .unwrap_or_else(|| key.0.clone())
     }
 }
 

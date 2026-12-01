@@ -20,16 +20,26 @@
 //! shard count N_cav ([`shard_cav`], E-9.31) and set counting ([`set_counts`], E-9.40, through
 //! `wfd_model::sets`). Per-rank values (E-9.13) are `wfd_model::RankCurve::value`.
 //!
-//! Skeleton of T02b, extended by the contract review; every body is implemented by T04, except the delegations
-//! ([`min_forma`], [`set_counts`]).
+//! The public API was fixed by T02b and extended by the contract review; T04 implements it. The rules live in
+//! `rules.rs` (the per-slot and per-build checks), `capacity.rs` (E-9.12-E-9.20), `riven.rs` (§12) and `ctx.rs` (the
+//! weapon facts of §2-§3 the rules read).
 
 use crate::GameData;
 use smallvec::SmallVec;
 use wfd_model::api::{CapacityReport, ValueRange};
+use wfd_model::message::LegalityKey;
 use wfd_model::{
-    Build, CapacityMode, FormaTypes, Pick, Polarity, Riven, RivenClass, RivenTraitDef, Scenario,
-    SetId, SlotId, Violation, WeaponId,
+    Build, CapacityMode, FormaTypes, MsgArg, Pick, Polarity, Riven, RivenClass, RivenTraitDef,
+    RuleSeverity, Scenario, SetId, SlotId, Violation, WeaponId,
 };
+
+mod capacity;
+mod ctx;
+mod riven;
+mod rules;
+
+pub(crate) use ctx::{category_names, equipment_class, layout};
+pub(crate) use rules::canonical;
 
 /// Role of a riven trait in its layout (09 E-9.54): the API type itself, so `CalcReport.riven` (server-api.md §6.1)
 /// carries [`TraitRange`]s unchanged (contract review API-14).
@@ -45,10 +55,10 @@ pub type FormaReport = CapacityReport;
 /// ranks, capacity under the scenario's T-35 mode and Forma types (`toggles.capacity`, `toggles.forma_types`; the
 /// warframe only when `frame_complete`, E-9.18), exilus, arcanes, shards, Helminth (the caster of each buff, E-9.32),
 /// set counting with the companion kind (E-9.41), rivens, Incarnon and valence. Violations in canonical order (slot
-/// order, then rule key) so results are deterministic (AD-19). Implemented by T04.
+/// order, then rule key; violations without a slot last) so results are deterministic (AD-19). The weapon's
+/// `cap.exceeded` has no slot; the warframe's names `fgen0` (CONTRACTS.md T04-9).
 pub fn check(gd: &GameData, b: &Build, s: &Scenario) -> Vec<Violation> {
-    let _ = (gd, b, s);
-    todo!("T04: spec 09 rules (§2-§14)")
+    rules::check(gd, b, Some(s), rules::Scope::Build)
 }
 
 /// The rules that putting `pick` into `slot` of `b` would break, the rest of the build as it is (the content `b`
@@ -74,10 +84,9 @@ pub fn check(gd: &GameData, b: &Build, s: &Scenario) -> Vec<Violation> {
 /// rules (§10, E-9.32) run in [`check`] only; `KitgunParts`, `ZawParts` and `Progenitor` fill `Build.variant`, which no
 /// `SlotId` names, so their rules (T-25 parts, valence §14, E-9.70) also run in [`check`] on a build that holds them.
 /// A pairing outside the table, these included, is reported as `slot.kind` (E-9.3), so a caller error never reads
-/// as legal. Implemented by T04.
+/// as legal.
 pub fn check_slot(gd: &GameData, b: &Build, slot: SlotId, pick: &Pick) -> Vec<Violation> {
-    let _ = (gd, b, slot, pick);
-    todo!("T04: per-slot legality (spec 09)")
+    rules::check_slot(gd, b, slot, pick)
 }
 
 /// Capacity and minimum Forma of the weapon (and of a complete warframe) under capacity mode `mode` with every Forma
@@ -98,15 +107,14 @@ pub fn min_forma(gd: &GameData, b: &Build, mode: CapacityMode) -> FormaReport {
 /// optimizer (server-api.md §8.1). Addition of T02b (CONTRACTS.md): the T-35 Forma types change N_forma*, and the
 /// signature of work-breakdown.md T02b has no place for them. It is [`CapacityModel`] over the build's own general
 /// slots: `CapacityModel::new(gd, b, mode, forma).report(<the slot_cost of each filled gen slot>)`, so the optimizer's
-/// leaf check and the calculator's report are one computation (AD-24). Implemented by T04.
+/// leaf check and the calculator's report are one computation (AD-24).
 pub fn min_forma_with(
     gd: &GameData,
     b: &Build,
     mode: CapacityMode,
     forma: FormaTypes,
 ) -> FormaReport {
-    let _ = (gd, b, mode, forma);
-    todo!("T04: capacity and minimum Forma (09 E-9.14-E-9.20)")
+    CapacityModel::new(gd, b, mode, forma).report(&capacity::weapon_mains(gd, b))
 }
 
 /// Pieces of each set that count (09 E-9.40: the active weapon's set mods, the warframe's, and the declared companion
@@ -122,10 +130,20 @@ pub fn set_counts(gd: &GameData, b: &Build) -> SmallVec<[(SetId, u8); 4]> {
 /// E-9.54, value range E-9.56 from 04 E-4.18 in binary32), one entry per trait in the riven's order. Used by the
 /// `riven.range` rule and by the riven editor's range hint, which the server fills into `CalcReport.riven` for every
 /// riven of the build (`RivenTraitRange` = a [`TraitRange`] plus the riven's slot; contract review API-14).
-/// Implemented by T04.
+///
 pub fn riven_range(gd: &GameData, weapon: WeaponId, riven: &Riven) -> Vec<TraitRange> {
-    let _ = (gd, weapon, riven);
-    todo!("T04: riven value ranges (09 E-9.54-E-9.56)")
+    match gd.bundle().weapons.get(weapon.idx()) {
+        Some(w) => riven::check_riven(gd, w, riven, None).0,
+        None => riven
+            .traits
+            .iter()
+            .map(|t| TraitRange {
+                trait_id: t.trait_id.clone(),
+                role: None,
+                range: None,
+            })
+            .collect(),
+    }
 }
 
 /// The legal range of one riven trait (09 E-9.56) and the role it plays in the layout (E-9.54).
@@ -158,10 +176,9 @@ pub struct TraitRange {
 /// The riven class of a weapon, `riv_class(W)` of 09 E-9.50: `None` for exalted weapons, archmelee, beast claws and
 /// Garuda Talons (no rivens); `Kitgun` / `Zaw` for modular weapons, `Archgun`, `Companion` (robotic weapons), else
 /// by slot and class (`Shotgun`, `Rifle`, `Pistol`, `Melee`). A generated riven carries it as `Riven.class`
-/// (optimizer.md §6.2 step 6). Addition of the contract review (API-12). Implemented by T04.
+/// (optimizer.md §6.2 step 6). Addition of the contract review (API-12).
 pub fn riven_class(gd: &GameData, weapon: WeaponId) -> Option<RivenClass> {
-    let _ = (gd, weapon);
-    todo!("T04: riven class (09 E-9.50)")
+    gd.bundle().weapons.get(weapon.idx())?.riven_class
 }
 
 /// The traits a riven on `weapon` can roll, in `Rules.riven_traits` order: those with a coefficient for the class's
@@ -170,10 +187,12 @@ pub fn riven_class(gd: &GameData, weapon: WeaponId) -> Option<RivenClass> {
 /// (`RivenTraitDef.vintage_companion`: legal when present, but generation MUST NOT produce them, §12.3). Empty when
 /// [`riven_class`] is `None`. The optimizer's riven mode (optimizer.md §6.2 step 6) enumerates these; signs (T3, T4)
 /// and the layout (E-9.54) are the generator's choices, checked by [`riven_range`]. Addition of the contract review
-/// (API-12). Implemented by T04.
+/// (API-12).
 pub fn riven_traits_for(gd: &GameData, weapon: WeaponId) -> Vec<&RivenTraitDef> {
-    let _ = (gd, weapon);
-    todo!("T04: riven traits per class (09 E-9.55 T2, T5; §12.3)")
+    match gd.bundle().weapons.get(weapon.idx()) {
+        Some(w) => riven::traits_for(gd, w),
+        None => Vec::new(),
+    }
 }
 
 /// Polarity of a pick for the capacity rules (09 E-9.14, E-9.19): a polarity, no polarity, or the `unknown` polarity
@@ -206,9 +225,9 @@ impl SlotCost {
     /// A lower bound of what this pick charges in any general or exilus slot, under any slot polarity and any Forma
     /// option of E-9.19 (E-9.14: a matching slot halves the drain, rounded up; an `unknown` polarity matches
     /// nothing). The optimizer's per-candidate drain bound (`MainCandidate.drain` and the suffix minimum-drain table,
-    /// optimizer.md §5.2). Implemented by T04.
+    /// optimizer.md §5.2).
     pub fn min_charge(&self) -> i16 {
-        todo!("T04: lower bound of 09 E-9.14 over slot polarities and Forma")
+        capacity::min_charge(self)
     }
 }
 
@@ -216,20 +235,18 @@ impl SlotCost {
 /// X-STANCE fixed rank for an exalted stance): `None` when the slot charges no capacity (arcane, Incarnon, shard and
 /// subsumed slots) or the pick does not go into the slot (the table of [`check_slot`]). Nothing else is checked
 /// ([`check_slot`] does that). Used by the optimizer's capacity pruning and by [`CapacityModel`]; TV-09-01 and
-/// TV-09-06 test ξ through it. Addition of the contract review (API-13, API-16). Implemented by T04.
+/// TV-09-06 test ξ through it. Addition of the contract review (API-13, API-16).
 pub fn slot_cost(gd: &GameData, b: &Build, slot: SlotId, pick: &Pick) -> Option<SlotCost> {
-    let _ = (gd, b, slot, pick);
-    todo!("T04: drain at rank (09 E-9.12, E-9.59)")
+    capacity::slot_cost(gd, b, slot, pick)
 }
 
 /// The capacity one slot of polarity `slot_polarity` (`None` = unpolarized) charges for a pick with `cost`: c_ω of 09
 /// E-9.14 (≥ 0) for a general or exilus mod (`cost.drain` ≥ 0), or −β_ω of E-9.15 (≤ 0) for a stance or aura mod
 /// (`cost.drain` < 0), each slot rounded on its own, so U of E-9.17 is the sum over the slots. The Decision rules of
 /// 09 §6.2 and §6.3 apply (mismatch `floor(1.25·d + 0.5)` and `floor(0.8·b)`; UMB and ANY per OQ-903). TV-09-01 is
-/// its vector. Addition of the contract review (API-13, API-16). Implemented by T04.
+/// its vector. Addition of the contract review (API-13, API-16).
 pub fn slot_charge(cost: SlotCost, slot_polarity: Option<Polarity>) -> i16 {
-    let _ = (cost, slot_polarity);
-    todo!("T04: capacity per slot (09 E-9.14, E-9.15)")
+    capacity::slot_charge(cost, slot_polarity)
 }
 
 /// The minimum-Forma computation of 09 E-9.16-E-9.19 over a fixed context, for many fillings of the 8 general slots:
@@ -240,48 +257,105 @@ pub fn slot_charge(cost: SlotCost, slot_polarity: Option<Polarity>) -> i16 {
 /// build's own general slots, so both give the same report for the same build.
 #[derive(Debug, Clone)]
 pub struct CapacityModel<'a> {
-    // Private: T04 replaces them with the precomputed context (innate multiset, exilus and stance options, C_cap, the
-    // warframe's report).
     gd: &'a GameData,
     context: &'a Build,
     mode: CapacityMode,
-    forma: FormaTypes,
+    /// The weapon's problem without its general slots (`None` for a build whose weapon id is out of range).
+    weapon: Option<capacity::ItemProblem>,
+    /// The warframe's report when `frame_complete` (independent of the weapon's general slots).
+    frame: Option<wfd_model::api::ItemCapacity>,
+    forma_applied_min: Option<u8>,
 }
 
 impl<'a> CapacityModel<'a> {
     /// The model of `context` under capacity mode `mode` and the allowed Forma types `forma` (T-35; the optimizer
     /// passes `constraints.capacity.mode` and `CapacityRule::effective`, server-api.md §8.1). The general slots of
-    /// `context` are ignored. Implemented by T04.
+    /// `context` are ignored.
     pub fn new(
         gd: &'a GameData,
         context: &'a Build,
         mode: CapacityMode,
         forma: FormaTypes,
     ) -> CapacityModel<'a> {
-        let _ = (gd, context, mode, forma);
-        todo!("T04: capacity context (09 E-9.15-E-9.19)")
+        CapacityModel::build(gd, context, mode, forma)
     }
 
     /// The report of the context with `mains` in the general slots: each entry is a general slot and the
     /// [`slot_cost`] of its pick, at most 8 entries. Positions are free (E-9.20), so the slot ids matter only for
-    /// `riven_defaults`. Equal to [`min_forma_with`] of the completed build. Implemented by T04.
+    /// `riven_defaults`. Equal to [`min_forma_with`] of the completed build.
     pub fn report(&self, mains: &[(SlotId, SlotCost)]) -> FormaReport {
-        let _ = (self.gd, self.context, self.mode, self.forma, mains);
-        todo!("T04: minimum Forma (09 E-9.19)")
+        self.report_of(mains)
     }
 }
 
 /// Valence fusion of 09 E-9.71 (the UI's helper, integer tenths): `fuse(a10, b10) = 600 if f ≥ 580 else f` with
 /// `f = min(600, floor(11·max(a10, b10)/10))`. TV-09-12's fusion rows are its vector. Addition of the contract review
-/// (API-16). Implemented by T04.
+/// (API-16).
 pub fn fuse_valence(a10: u16, b10: u16) -> u16 {
-    let _ = (a10, b10);
-    todo!("T04: valence fusion (09 E-9.71)")
+    let f = (11 * u32::from(a10.max(b10)) / 10).min(600) as u16;
+    if f >= 580 { 600 } else { f }
 }
 
 /// N_cav of 09 E-9.31: the warframe's Crimson, Azure and Violet shards, whatever bonus each carries (the input of 04
-/// E-4.12; TV-09-13). Addition of the contract review (API-16). Implemented by T04.
+/// E-4.12; TV-09-13). Addition of the contract review (API-16).
 pub fn shard_cav(gd: &GameData, b: &Build) -> u8 {
-    let _ = (gd, b);
-    todo!("T04: shard count N_cav (09 E-9.31)")
+    use wfd_model::{ItemKind, ShardColor};
+    let n = b
+        .frame
+        .shards
+        .iter()
+        .flatten()
+        .filter(|s| {
+            matches!(
+                gd.bundle().items.get(s.item.idx()).map(|it| &it.kind),
+                Some(ItemKind::Shard {
+                    color: ShardColor::Crimson | ShardColor::Azure | ShardColor::Violet,
+                    ..
+                })
+            )
+        })
+        .count();
+    n as u8
 }
+
+/// A violation under construction (09 §1.5: key, severity, slots, arguments).
+pub(crate) struct ViolationBuilder(Violation);
+
+/// A violation of `key` (severity `illegal`) on `slots`.
+pub(crate) fn v(key: LegalityKey, slots: &[SlotId]) -> ViolationBuilder {
+    ViolationBuilder(Violation {
+        key: key.into(),
+        severity: RuleSeverity::Illegal,
+        slots: slots.iter().copied().collect(),
+        args: Default::default(),
+    })
+}
+
+impl ViolationBuilder {
+    pub(crate) fn severity(mut self, s: RuleSeverity) -> Self {
+        self.0.severity = s;
+        self
+    }
+    pub(crate) fn arg(mut self, name: &str, value: impl Into<MsgArg>) -> Self {
+        self.0.args.insert(name.into(), value.into());
+        self
+    }
+    pub(crate) fn done(self) -> Violation {
+        self.0
+    }
+}
+
+/// 09 E-9.8 for a stance item on the build's weapon (the weapon detail's list of compatible stances).
+pub(crate) fn stance_fits(gd: &GameData, b: &Build, it: &wfd_model::Item) -> Result<(), ()> {
+    let cx = WeaponCtxRef::new(gd, b).ok_or(())?;
+    ctx::stance_compat(&cx, it).map_err(|_| ())
+}
+
+/// The mod slot types (PE `type`) a general mod of the build's weapon may have (09 E-9.4 `pe_type_ok`).
+pub(crate) fn weapon_mod_types(gd: &GameData, b: &Build) -> SmallVec<[wfd_model::ModSlotType; 3]> {
+    WeaponCtxRef::new(gd, b)
+        .map(|cx| cx.mod_slot_types())
+        .unwrap_or_default()
+}
+
+use ctx::WeaponCtx as WeaponCtxRef;

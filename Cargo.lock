@@ -966,6 +966,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "lz-str"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "39f3d72d77227090eed75ea331285a53726e78374a1f357ff5757702c23c70cc"
+
+[[package]]
 name = "lzma-rs"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2089,8 +2095,15 @@ dependencies = [
 name = "wfd-buildcode"
 version = "0.1.0"
 dependencies = [
+ "arrayvec",
+ "base64",
+ "lz-str",
+ "miniz_oxide",
+ "proptest",
+ "serde",
  "serde_json",
  "thiserror",
+ "toml",
  "wfd-data",
  "wfd-model",
 ]

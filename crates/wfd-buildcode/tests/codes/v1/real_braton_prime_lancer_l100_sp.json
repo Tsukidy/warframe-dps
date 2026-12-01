@@ -1,0 +1,147 @@
+{
+  "v": 1,
+  "build": {
+    "weapon": 2147483648,
+    "variant": {},
+    "slots": [
+      {
+        "slot": "gen0",
+        "content": {
+          "item": {
+            "item": 2147483649
+          }
+        }
+      },
+      {
+        "slot": "gen1",
+        "content": {
+          "item": {
+            "item": 2147483650
+          }
+        }
+      },
+      {
+        "slot": "gen2",
+        "content": {
+          "item": {
+            "item": 2147483651
+          }
+        }
+      },
+      {
+        "slot": "gen3",
+        "content": {
+          "item": {
+            "item": 2147483652
+          }
+        }
+      },
+      {
+        "slot": "gen4",
+        "content": {
+          "item": {
+            "item": 2147483653
+          }
+        }
+      },
+      {
+        "slot": "gen5",
+        "content": {
+          "item": {
+            "item": 2147483654
+          }
+        }
+      },
+      {
+        "slot": "gen6",
+        "content": {
+          "item": {
+            "item": 2147483655
+          }
+        }
+      },
+      {
+        "slot": "gen7",
+        "content": {
+          "item": {
+            "item": 2147483656
+          }
+        }
+      }
+    ]
+  },
+  "scenario": {
+    "enemy": {
+      "enemy": 2147483657,
+      "level": 100,
+      "steel_path": true,
+      "eximus": false,
+      "party": 1
+    },
+    "toggles": {
+      "hit_location": "body",
+      "co_multiplicative": false,
+      "co_status_count": {
+        "mode": "expected"
+      },
+      "external_viral": null,
+      "armor_strip": 0.0,
+      "stealth": null,
+      "heavy": null,
+      "light_combo": null,
+      "ability_combo": null,
+      "sniper_combo": null,
+      "strength": 1.0,
+      "wp_cc_multiplicative": false,
+      "combine_groups": null,
+      "distance_m": 0.0,
+      "unique_dr": true,
+      "capacity": "any_forma",
+      "forma_types": [
+        "forma",
+        "umbra",
+        "omni",
+        "stance",
+        "aura"
+      ],
+      "melee_plan": "auto",
+      "melee_plans": [],
+      "zoom_level": null,
+      "aiming": true,
+      "exalted_rank": 3,
+      "strength_mode": "manual",
+      "ability_duration": 1.0,
+      "finisher": null,
+      "incarnon_switch": false,
+      "timed_reload": false,
+      "pellet_hit": [],
+      "gauge_uses_per_min": 0.0,
+      "external_statuses": {}
+    },
+    "buffs": [],
+    "custom": {},
+    "conditions": {
+      "mode": "all_max",
+      "overrides": {}
+    },
+    "eval": {
+      "window_s": 20.0,
+      "ttk_horizon_s": 60.0,
+      "mc_runs": 1000,
+      "seed": 0,
+      "series_bin_s": 1.0
+    }
+  },
+  "x": {
+    "2147483648": "/Lotus/Weapons/Tenno/Rifle/BratonPrime",
+    "2147483649": "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountMod",
+    "2147483650": "/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsMod",
+    "2147483651": "/Lotus/Upgrades/Mods/Rifle/WeaponCritChanceMod",
+    "2147483652": "/Lotus/Upgrades/Mods/Rifle/WeaponCritDamageMod",
+    "2147483653": "/Lotus/Upgrades/Mods/Rifle/WeaponToxinDamageMod",
+    "2147483654": "/Lotus/Upgrades/Mods/Rifle/WeaponElectricityDamageMod",
+    "2147483655": "/Lotus/Upgrades/Mods/Rifle/Expert/PrimedWeaponFactionDamageGrineer",
+    "2147483656": "/Lotus/Upgrades/Mods/Rifle/WeaponFireRateMod",
+    "2147483657": "wfd:enemy/grineer/lancer"
+  }
+}

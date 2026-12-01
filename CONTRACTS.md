@@ -3475,3 +3475,119 @@ validator), `tests/spec_vectors_09.rs` (TV-09-01 … TV-09-18, one test each), `
 - T11/T34: `GameData::embedded` decodes on every call; keep the result. `resolve` returns `Err` for the document issues
   of `message/doc.rs` it cannot drop (unknown weapon or enemy, malformed slots, parameters, custom ids, attack
   duplicates) and drops the rest with a warning.
+
+---
+
+## 2026-11-28 · T10 · Build codes and inspiration links
+
+Implements the `wfd-buildcode` bodies of the frozen T02b API (signatures unchanged: `encode`, `decode`, `migrate`,
+`import_inspiration -> (CalcInput, CodeSource, ImportReport)` of T02b-4, `export_inspiration`), the alias file
+`data/curated/aliases/inspiration.toml`, and a fixture extension. No `wfd-model` type changed. Affects T34 (routes
+`/api/build/*`), T36 (export), T04 (the ignored tests of `tests/game_data.rs`), T18/T29 (alias data).
+
+### Dependencies (work-breakdown.md §2.1)
+
+- `crates/wfd-buildcode/Cargo.toml`: `miniz_oxide`, `base64`, `lz-str` (the planned codec set of overview.md §3.1),
+  plus `toml` and `serde` (the embedded alias file), `arrayvec` (`Riven.traits`); dev `proptest`. All were already in
+  `[workspace.dependencies]`; `Cargo.lock` gains `lz-str` 0.2.1.
+- Root `Cargo.toml` (T01a's file; review fix): `[workspace.dependencies] serde_json` gains the feature
+  `float_roundtrip`, for every crate. Decoding must give back exactly the f64 that was encoded (AD-18 round trip), and
+  with the feature set in one crate only, Cargo feature unification would turn it on only in builds whose package
+  graph links `wfd-buildcode` (`-p wfd-opt`, `-p wfd-server`, `--workspace`), so `cargo test -p wfd-engine` and the
+  server binary could parse the same bundle or document JSON to different f64 values (the default parser misreads
+  about 10 % of shortest-text values by one ulp; AD-19 wants identical numbers across configurations). Parsing floats
+  is exact everywhere now, about 2× slower on floats. Backward compatible; no crate manifest changed but
+  `wfd-buildcode`'s (which drops its own feature line). Affects every crate that parses JSON (T04, T09, T11, T18).
+
+### Behaviour the API docs now state (for T34, T36, the frontend)
+
+- Code format (AD-18): canonical JSON = slots sorted by `SlotId` (09 §2.1 order, stable), every object member whose
+  removal deserializes back to the same `CalcInput` dropped (bottom-up, so all-default objects such as `toggles`,
+  `eval`, `variant` disappear), keys sorted, compact; raw DEFLATE level 9; base64url without padding. `decode`
+  returns the canonical form of the encoded document (equal to it when its slots were in slot order). Input forms:
+  bare code, `?b=` / `/?b=` / full URL (other parameters and `#…` ignored), surrounding whitespace, trailing `=`.
+  The inflated size is capped at 1 MiB (`Corrupt { stage: deflate }` above it). `migrate`: `v = 0` and a non-object
+  are `Corrupt { json }`, `v > DOC_VERSION` is `VersionUnsupported`; the result carries `v = DOC_VERSION`; no version
+  step exists yet. Sample codes of v1 (the eight scenario fixtures) are in `crates/wfd-buildcode/tests/codes/v1/`
+  (`<name>.code` → `<name>.json`), kept forever; `WFD_WRITE_CODES=1 cargo test -p wfd-buildcode --test codes` wrote
+  them and must not be rerun for v1.
+- `encode` needs finite numbers: JSON has no NaN or infinity (serde_json writes `null`), so such a document would give
+  a code that `decode` rejects (`Corrupt { json }`). Documents parsed from JSON cannot hold one; T33 must not put one
+  into a generated riven (`RankedBuild.code`). A debug build asserts it in `encode`; the signature stays infallible.
+- Inspiration import: a URL or query with `p=` uses `n` to choose LZString or base64 as the site does
+  (`searchParams.get("n")` truthy, min.pretty.js@7bb6 L9786-9792: a non-empty `n`, so `n=` is base64 and `n=0` is
+  LZString; the first `p` and `n` count); a bare value is tried as LZString, then base64 (`atob`, Latin-1). An LZString
+  value longer than 8 KiB (`MAX_LZ_CHARS`; a full real link is under 1 KiB) is not decompressed: LZString output grows
+  quadratically with the input, so a 1 MB body could otherwise expand to about 1e11 UTF-16 units (`Corrupt { lz }`
+  for a `p=` link; a bare value then goes on to base64). Text that is no link → `Unrecognized`; a `p=` link that does not
+  decode → `Corrupt { lz | base64 | json }`. **A link whose weapon (`w`) or enemy (`e`) has no mapping is
+  `CodeError::Invalid` with the `import.unmapped` messages of `w` / `e`** (a document needs both; every other
+  unmapped field only goes into the report). Each unmapped field is in `report.unmapped` and also an
+  `import.unmapped` message in `report.warnings`. Unit conversions (riven `v`, `jv`, `o.*.val` percentages) are
+  `import.converted`; inspiration defaults (`o.v.stucks = 0` → 10, a set buff with `val = 0` → the buff item's
+  default value, `o.ms.val = 0` → 1, the heavy start combo 12 that the link does not carry, an empty `l` → the
+  enemy's spawn or base level, a missing `jv` → 0.6) are `import.default_applied`; clamps are `doc.value_range`
+  warnings (`l` 1-9999, `jv` 0.25-0.60 (00 §6.1 T-24; the site's input `min="25" max="60"`, L7954-7985), `o.v.stucks`
+  1-10, `o.d.val` 0-0.99, `o.ms.val` 1-50, `o.t` 0-10, `o.sc.val` 1.5-100, `o.ac.val` 1-12, and `custom.abilityCombo`
+  per N-8). `j` takes the seven elements of T-24 (toxin, cold, heat, magnetic, electricity, radiation, impact; 09
+  E-9.70 V2); any other `j` is unmapped with its `jv`. Also reported as `import.unmapped`: a riven row with a value
+  but no key `p` (`r.<n>`), a perk whose `mId` is not its slot number (`m.<i>`), and `p.u` when `o.ac` is set.
+- Mapping choices (09 §2.4 otherwise): `o.hs` → T-03 `head` / `body`; `o.m` → T-02 `all_max` / `none`; buffs `o.r z x
+  l n j g` → the buff item whose `ItemKind::Buff.inspiration_key` is the link key, in the order `reCalc` writes
+  them, with `value = val/100` omitted when it equals the item's default (canonical form); custom stats `p.<k>` → the
+  custom stat id of the fixed `I:feat` §9 table (`ScenarioDoc.custom` key = `ItemKind::CustomStat.inspiration_key`,
+  e.g. `"base"`, `"abilityCombo"`), 0 = absent; `p.u` → T-11 per M-18/N-8, ignored when `o.ac` is set. Riven rows:
+  the trait with that `inspiration_key`; for a key two traits share (`base`, `speed`) the one with a coefficient in
+  the riven's column; value by the trait's `input` (percent `x/100`, `−x/100` for exactly Ammo Efficiency and Chance
+  to Gain Combo Count, keyed by trait id as 04 §8.2 lists them (Weapon Recoil has b < 0 but is `±x %` → `±x/100`),
+  faction `x − 1`, absolute `x`), computed on the decimal text so `111.4` gives exactly `1.114`; tested on the full
+  curated `riven_traits.toml` table (`test_support::mini_with_curated_riven_traits`). Slot 18 and
+  perks: `genesis_installed` stays `None` (09 §2.1: installed by default on an Incarnon weapon; never false);
+  `{mId, pId}` → `inc<mId−17>` `Perk { index }` with `index = pId` unless `[[incarnon]]` remaps it. `x` is filled from
+  the bundle's key table for every session-local key the document references (weapon, enemy, slot items, shards,
+  buffs, modular parts; not the items behind a perk index or a custom stat id), so the result is already
+  `GameData::to_doc`-shaped.
+- Export (`https://warframe-damage.com/?p=…&n=1`, members in `reCalc` order, all 30 slots and every `o` / `p` key):
+  `ExportUnsupported { feature }` names the document field (`build.weapon_item.rank`, `build.slots.fgen5`,
+  `scenario.enemy`, `scenario.toggles.<field>`, `scenario.buffs.<uniqueName>`, `scenario.custom.<id>` …). Values the
+  import would read back as something else are refused too, so export → import is the identity on every document the
+  export accepts: a level outside 1-9999, a progenitor outside T-24 (element, or `v10` outside 250-600), a riven trait
+  of value 0, `co_status_count` `manual` without `n` in 1-50, `external_viral` outside 1-10 (0 reads back as 10),
+  `armor_strip` outside 0-0.99, `strength` outside 0-10, `sniper_combo` outside 1.5-100, `ability_combo` outside
+  1-12, a buff value 0 where the item's default is not 0 (`scenario.buffs.<uniqueName>.value`), a custom stat of value
+  0, and `custom.abilityCombo` (the import writes it to T-11). `eval` and
+  `profile` are not link content and are not checked (the oracle harness sets them itself). A key the bundle lacks is
+  `Invalid([doc.key_unknown])`. Riven rows carry the site's label `t` and tag `a` (`element`, `phys`, `SMITE`) from its
+  riven catalogue (min.pretty.js@7bb6 L14709-14752), because `showRiven` applies values by tag.
+- Both directions work on `GameData::bundle()` only (no `resolve` / `to_doc` call), so they are tested now on a test
+  loader of the mini fixture (`src/test_support.rs`); `tests/game_data.rs` repeats them through
+  `GameData::from_json_dir` / `resolve` / `to_doc`, `#[ignore = "T04 …"]` until T04 lands.
+
+### `data/curated/aliases/inspiration.toml` (format; owner T10, read only by `wfd-buildcode`, embedded)
+
+`schema = 1`, `sources`, tables `[weapons]`, `[enemies]`, `[items]`, `[parts]` (inspiration name → uniqueName),
+`[[shard]] { name, unique_name, tauforged }`, `[[incarnon]] { weapon, slot 19-22, p_id, index }`. Lookup order: alias
+table, then the item's `inspiration_name`, then the English name (exact, then case- and space-insensitive), ties by
+slot item kind, highest max rank, smallest key. Content now: the 86 inspiration mod names that the Public Export gives
+several records (canonical = the `InternalName` of the Module:Mods/data entry), and the shard names of the three
+fixture shards. A uniqueName the loaded bundle lacks is skipped.
+
+### Fixture extension (work-breakdown.md §2.2) and an edit outside the Owns line
+
+- `data/fixtures/mini/extra/T10.json`: the six pistol mods of the user's Furis link the base fixture lacks (Creeping
+  Bullseye, Lethal Torrent, Primed Target Cracker, Primed Heated Charge, Pistol Elementalist, Galvanized Diffusion;
+  keys 3950-3955, dense ids 129-134 after the 129 base items; identity from Module:Mods/data and PE, `unmodelled`
+  with no effect lines). An extension file written later sorts after `T10.json` only if its name does; ids follow file
+  order.
+- `data/fixtures/mini/SOURCES.md` (T03's file): a new section "Extension records" with one row per record, because
+  `fixtures::every_record_cites_a_source` requires every uniqueName there. Additive; no base row changed. Not
+  covered by the §2.2 extension mechanism: request T10-4 below.
+
+### Requests to the manager (work-breakdown.md §2.4; provisional choice applied)
+
+| # | Question | Provisional choice |
+|---|---|---|
+| T10-1 | 09 §2.4 says the import never rejects a link; a link with an unknown weapon or enemy cannot become a document | `Invalid` with `import.unmapped` for `w` / `e` (above). Alternative: a placeholder enemy with a warning |
+| T10-2 | 81 of the 498 enemy names of the site (`samples/enemies-min.json`) differ from the wiki names (`Executioner/Garesh`, `Supressor`, `Carrier (Enemy)` …); our enemy uniqueNames are `wfd:enemy/<sub-module>/<slug>` with a slug rule T18 fixes | no `[enemies]` entries yet; T18 (or T29 with `aliases/enemies.toml`) adds them once the slug rule exists. Weapon names were not checked (the site's weapon list is not in `research/external`) |
+| T10-3 | The real bundle's Archon shard uniqueNames are not decided (the fixture uses `wfd:shard/<colour>/<bonus>`); the site names 18 shard bonuses (plain and tauforged, min.pretty.js@7bb6 L5266-5427) | `[[shard]]` rows only for the fixture's three shards; the owner of the shard items adds the rest |
+| T10-4 | Work-breakdown §2.2 lets a later task add fixture records only as `data/fixtures/mini/extra/<task>.json`, but T03's `fixtures::every_record_cites_a_source` requires every uniqueName of the merged bundle in `mini/SOURCES.md`, so no extension file can pass without an edit of T03's file (reviewer finding on T10) | the additive "Extension records" section of `mini/SOURCES.md` stays (reverting it fails `cargo test --workspace`). Proposal for T03: the test also reads `mini/extra/<task>.SOURCES.md`, and T10's section moves there. Needs the manager's ruling |

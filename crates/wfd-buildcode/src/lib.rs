@@ -8,14 +8,16 @@
 //! document issues are `doc.*` messages (`wfd_model::message::DocIssue`, ruling C-18), import problems `import.*`
 //! messages (overview.md I-8). Depends on `wfd-model` and `wfd-data` (overview.md §3.1).
 //!
-//! The public API was fixed by T02b (work-breakdown.md T02b) and is implemented by T10; every body T10 owns is
-//! `todo!("T10 …")`, and the tests that need one are `#[ignore = "T10 …"]`. A change to these signatures is a
-//! `CONTRACTS.md` entry (work-breakdown.md §2.1).
+//! The public API was fixed by T02b (work-breakdown.md T02b) and implemented by T10. A change to these signatures is
+//! a `CONTRACTS.md` entry (work-breakdown.md §2.1).
 
 #![warn(missing_docs)]
 
+mod canonical;
 mod error;
 mod inspiration;
+#[cfg(test)]
+mod test_support;
 mod wfd1;
 
 pub use error::{CodeError, DecodeStage};

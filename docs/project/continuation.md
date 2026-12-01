@@ -152,7 +152,9 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    run wf_e36d3e27-fac), `W1-engine-b` (T08a, T08b; xhigh, wf_2dd7f5d0-511), `W1-data` (T04, T10; wf_17a27754-023),
    `W1-pipeline-vectors` (T05, T09; wf_c02d0632-2c6), `W1-server` (T11; wf_2aa33795-b53). After all five, one
    `merge_only` run in the order T06, T07, T08a, T08b, T04, T10, T05, T09, T11. All nine finished implement, review and
-   fix (2026-12-01; branches wip/<id>); the merge run `W1-merge` (wf_366d33c3-531) started 2026-12-01. Next: triage the
+   fix (2026-12-01; branches wip/<id>); the merge run `W1-merge` (wf_366d33c3-531) merged them 2026-12-01 (9fbf677, Definition of done green). A read-only
+   follow-up review (`tools/orchestration/wave-followup-review.js`, run wf_f76d9753-db7) triages the requests and audits
+   the engine spec vectors (pending markers that now pass; T08a's 104 vectors that do not run). Next: rule on the
    ~50 wave-1 requests to the manager (CONTRACTS.md sections T04 … T11: T04-R1/R2, T05-R1 … R9, T06 requests 1-9,
    T07-R1 … R5, T08a-R1 … R7, T08b A-2, T08b-5/12/13, R-T09-4 … 6, T10-1 … 4, T11-1 … 10) and rule on them before
    wave 2. The user declined to answer Q-U1 on 2026-12-01 when asked mid-wave; ask again before T18 commits

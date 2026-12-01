@@ -555,24 +555,23 @@ fn json_dir_merges_extension_files() {
     item.key = StableKey(3990);
     item.unique_name = UniqueName::new("wfd:test/extra_item");
     item.name = NameKey::new("wfd:test/extra_item");
+    // Named to sort after every task's `extra/<task>.json` of the fixture (T10.json …): its item's id continues the
+    // sequence of everything loaded before it.
+    let file = dir.join("extra/zz_T04_test.json");
     let extra = serde_json::json!({
         "items": [item],
         "names": { "wfd:test/extra_item": "Extra Item" },
         "stable_keys": [[3990, "wfd:test/extra_item"]],
         "rules": { "game_constants": { "T04.test": 1.5 } },
     });
-    std::fs::write(
-        dir.join("extra/T04.json"),
-        serde_json::to_string_pretty(&extra).unwrap(),
-    )
-    .unwrap();
+    std::fs::write(&file, serde_json::to_string_pretty(&extra).unwrap()).unwrap();
     let gd = GameData::from_json_dir(&dir).unwrap();
     assert_eq!(gd.bundle().items.len(), base.bundle().items.len() + 1);
     assert_eq!(gd.bundle().rules.game_constants["T04.test"], 1.5);
     assert!(gd.by_unique_name("wfd:test/extra_item").is_some());
     // An extension never overrides a value.
     let clash = serde_json::json!({ "rules": { "riven_formula": { "disposition": 1.5 } } });
-    std::fs::write(dir.join("extra/T04.json"), clash.to_string()).unwrap();
+    std::fs::write(&file, clash.to_string()).unwrap();
     assert!(matches!(
         GameData::from_json_dir(&dir),
         Err(DataError::Json { .. })

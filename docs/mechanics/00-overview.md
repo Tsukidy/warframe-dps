@@ -404,7 +404,7 @@ E-1  Base vector (ST-1)
      B'_t = B0_t·m_str + V_t + X_t            m_str = Str·R_r for model-1 exalted weapons, else 1 (01 E-1.1)
      V_t  = v·Σ B0  if t = e_v, else 0         B' = Σ_t B'_t ;  B_ref = Σ_t (B0_t·m_str + V_t)
      melee strikes: S_j (light kinds) or H_j (synthesized heavies) multiply the base inside ST-1 (07 E-7.20, E-7.20b;
-     H_j does not multiply X_t)
+     H_j does not multiply X_t; S_j does not multiply its stance-exempt part X⁰_t, 07 E-7.20)
 E-2  Composition (ST-2)
      r_t = (B'_t / B')·(1 + P_t)·(1 + S^phys_t)          t ∈ IPS
      r_t = B'_t / B' + E_t                               t elemental (innate value of t joins; combined elements per 01;
@@ -507,8 +507,9 @@ E-11 Base scalar
   per-instance counts n_j and n_COL,j is `08` E-8.10, the single owner, under the decisions of section 4.2.
 - Melee stance inputs carry a per-input CO effectiveness ratio r_in (`F:addmul` §1.10); `07` owns the data (E-7.21),
   `04` the formula (E-4.6). S (S_j, or H_j on heavies) is part of the ST-1 base (`07` E-7.20, E-7.20b):
-  `B'_j = S_j·B'` (heavies `H_j·(B' − X) + X`), `B_ref,j = S_j·B_ref` (heavies `H_j·B_ref`). The formula is E-11 with
-  `B' := B'_j` and `B_ref := B_ref,j`, the `adding` CO term multiplied by r_in:
+  `B'_j = S_j·(B' − X⁰) + X⁰`, where X⁰ is the stance-exempt part of the Incarnon flat (`07` E-7.20: the Ack & Brunt
+  Evolution II perks, 0 for every other flat) (heavies `H_j·(B' − X) + X`), `B_ref,j = S_j·B_ref` (heavies
+  `H_j·B_ref`). The formula is E-11 with `B' := B'_j` and `B_ref := B_ref,j`, the `adding` CO term multiplied by r_in:
   `Y_j = B'_j·max(0, 1 + A)·G_F + r_in·κ·B_co,j·C`, `B_co,j = ρ_co·B_ref,j` (`co_ref = fixed` rows: `B_co^abs`), so S
   is applied once to each term (light strike, X = 0, not fixed: `B'·S_j·max(0, 1 + A)·G_F + r_in·κ·S_j·ρ_co·B_ref·C`);
   `multiplying` and `none` take no r_in. Whether r_in applies per hit or per input is UNVERIFIED (`04` OQ-401).
@@ -754,9 +755,10 @@ TTK of `08` is longer.
   (`06` ranged, `07` melee), which lists shot times, reload intervals, charge delays, burst spacing, spool, beam ramp
   and melee hit multipliers. The schedule never depends on random draws.
 - **Fresh state.** Every window starts with: no statuses on the target (except external statuses of T-06 and
-  T-43), full magazine (or Incarnon charge magazine), combo counter at Initial Combo, sniper combo 0, beam ramp at its
-  start value, spool at its start, conditional buffs per T-02, Galvanized and arcane stacks per T-02, gauge-gated
-  attacks with a full kill gauge (`06` §6.7).
+  T-43), full magazine (or Incarnon charge magazine), combo counter at Initial Combo, a melee weapon in its Incarnon
+  form from t = 0 when T-44 evaluates on (`07` §9.10), sniper combo 0, beam ramp at its start value, spool at its
+  start, conditional buffs per T-02, Galvanized and arcane stacks per T-02, gauge-gated attacks with a full kill gauge
+  (`06` §6.7).
 - **Layer views.** For the four views `health`, `armor`, `shield`, `overguard`, every damage instance is evaluated
   with that view's layer rules (E-12, E-13) against a target that never depletes. `health` ignores armor ("100 %
   armor stripped", the inspiration's Health panel). The status state is the same in every view, except `og_present`,
@@ -1049,7 +1051,7 @@ changes the engine exactly as defined. Values are fractions unless stated (the U
 | T-15 | Xata's Whisper (`o.x`) | off / value, default 0.26 | extra hit E-14 with `p_xh = value` |
 | T-16 | Toxic Lash (`o.l`) | off / value, default 0.30 | extra hit E-14, `p_xh = value` (×2 for melee), forced Toxin proc; implies Saryn is the frame, so Saryn's passive adds +0.25 SD to every proc of the build (D-037) |
 | T-17 | Nourish (`o.n`) | off / value, default 0.45 | `sum_elem[VIR] += value`, non-combining |
-| T-18 | Flat crit chance ("~Kullervo, Harrow", `o.j`) | off / value, default 0.50; mode `flat` (default) or `covenant` (ours) | `flat`: `sum_cc_abs += value`; `covenant`: the value is Covenant's v_cov, entering ΣCC_abs as `min(v_cov, 0.50)` on non-weak-point hits and `min(4·v_cov, 2.00)` on weak-point hits (`02` E-2.4; `04` OQ-421) |
+| T-18 | Flat crit chance ("~Kullervo, Harrow", `o.j`) | off / value, default 0.50 | `sum_cc_abs += value` on every instance (the inspiration adds `o.j` as a flat sum, `min.pretty.js@7bb6` L8203, L8274). Harrow's Covenant (×4 on weak points, caps 0.50 / 2.00) is not a T-18 mode: it is the catalogue buff Covenant (`04` §5.6, class (u)), applied by `02` E-2.4 as `cov_i` (`04` OQ-421) |
 | T-19 | Phoenix Talons ("Madurai", `o.g`) | off / on | Phoenix Talons per D-007 |
 | T-20 | Ability strength (`o.t`) | 0-10, 1.0 | `strength` (Str) for exalted weapons and Strength-scaled weapon effects |
 | T-21 | Weak-point crit chance multiplicative (`o.w`, hidden) | off / on | on: weak-point crit chance multiplies `(1 + WP CC)` instead of adding (D-023); kept for link import |
@@ -1075,6 +1077,7 @@ changes the engine exactly as defined. Values are fractions unless stated (the U
 | T-41 | Pellet hit fraction (ours) | 0..1 per attack, default 1 | fraction of the instances of a shot (shotgun pellets, AoE children) that hit the target (`06` OQ-619 (b), `08` OQ-808); the value is a user input, no spread data exists |
 | T-42 | Gauge uses per minute (ours) | ≥ 0, default 0 | class (c) usage rate of gauge-gated attacks: further uses scheduled without magazine cost after the first use from the full gauge (`06` §6.7, OQ-623) |
 | T-43 | External statuses (ours; generalises T-06) | per status type s: off (default) / N_s stacks, 1..cap_s (COL 1..9) | the target holds N_s stacks of s from another source for the whole window, with no damage and no expiry. They count as present for n ("Bonus damage from status procs may originate from any source, including ... Warframe abilities, companions, other players, or the environment", `W:Galvanized_Shot` L48); they enter every stack-dependent function (Vir, Mag, c_corr, cold_cd, punc_cc, tau_sc, n_COL for Secondary Shiver and Shattering Frost; HEA: strip step k_h = 4 for the window, the episode's inherit source external per T-26); own stacks use the cap_s − N_s free slots (replacement acts among own stacks only, as T-06); external stacks fire none of the build's on-proc triggers. The per-status rules are Decisions (UNVERIFIED); `08`'s `n_ext` and `03`'s stack state read them |
+| T-44 | Melee Incarnon form (ours) | `auto` (default) / `on` / `off`. `auto` is on under T-02 `all_max` and `simulated` and off under `none`, because the weapon's own heavy at combo tier 6× or higher enters the form (`W:Melee_Combo` L241), a class (b) event of 6.2 whose activation is not simulated (`07` OQ-720). `on` is legal only for a melee weapon whose evolution I is available (`09` E-9.60, key `incarnon.form`); on every other weapon T-44 evaluates as off whatever its value (an `on` there is also reported as an `incarnon.form` violation; validation never blocks evaluation, `09` §1.5) | on (T-44 evaluates on and the weapon's evolution I is available: form_on(W) of `07` E-7.46): the weapon is in its Incarnon form for the whole window (`07` §9.10). Every effect scoped to the Incarnon form, including the evolution-I form bonuses (Genesis +100 % Melee Damage, native +40 Attack Speed, `W:Melee_Combo` L245-249; Ruvox −35 % attack speed, `W:Ruvox` L53), is in scope for every attack of the weapon (the effect's own attack filter, such as Furax's heavy slams, still applies); no effect scoped to the normal form applies; the form-only attacks are evaluable. off (every other case): normal-form effects apply to every attack, Incarnon-form effects to none, and form-only attacks are not evaluable. Conditions inside a form effect keep their own T-02 class. Ranged Incarnon forms are separate attacks (`06` §6.6) and ignore T-44 |
 
 ### 6.2 Conditions toggle T-02
 
@@ -1158,9 +1161,9 @@ arcanes, shards, focus, auras, set bonuses and rivens; `09` decides which of the
 | `04-conditional-bonuses-and-buffs.md` | CO family (sources, catalogue per attack with behaviour, ratio and exclusions, `G_F` membership, timing, sequential-pellet counting rule (which earlier instances count, E-4.2), stance ratio formula, CO in DoT seeds); `G` membership and the default rule; condition model (classes of T-02, triggers, stacks, durations, decay); Galvanized and other conditional mods; weapon and warframe arcanes; ability buffs and Helminth values (Strength at the caster); target vulnerabilities and debuff abilities (catalogue; stage math in `05`); auras and Coaction Drift; archon shards; focus; companion and squad buffs; extra hits (E-14) incl. Melee Duplicate; stealth and finishers; riven stat to bucket mapping and the riven value formula; set bonus effects; custom stats (6.3) | legality of builds (`09`), enemy-side formula (`05`), EV expectation of the CO counts (`08`) |
 | `05-enemies.md` | enemy data model (incl. status immunities and per-enemy status caps as data); faction damage-type table and overrides; level scaling (NP-2), Steel Path (incl. flat bonuses), Eximus, overguard scaling, party scaling; armor (DR, clamp, floor, E-15 strip combination incl. ability strips, Corrosive Projection, flat base-armor strips, Hydroid); per-type minimum 1; shields (Toxin bypass and exceptions, gate, recharge for TTK); overguard (modifiers, caps, Fortifier); health (Viral stage); vulnerability stage; innate DR; unique DR (attenuation, flat DR, adaptation, Orphix) and T-28; layer order and overflow (CD-08); body-part data and head-crit capability supplied to `02` | status values (`03`), TTK procedure (`08`) |
 | `06-ranged-firing-model.md` | the ranged schedule generator used by both evaluators; fire rate (bow ×2, semi-auto cap, Cannonade lock, floor); burst; charge (incl. partial charges); beams (ticks, ammo, ramp); spool (incl. Kohm pellets); shotguns; AoE and falloff (Φ(d), progenitor falloff, Incarnon-flat exception, radial headshot rule); parent and child attacks; magazine, ammo cost, efficiency, infinite ammo; reload (standard, per shell, battery, magazine-1, Vectis, Epitaph); first/last-shot schedule; sniper combo (count, multiplier, decay); kitgun assembly; arch-guns; exalted ranged weapons; companion weapons; Incarnon form (magazine, switch time); duty ρ per class | crit/status math (`02`), CO ratios of child projectiles (`04`) |
-| `07-melee.md` | the melee schedule generator; attack speed; stance combos (durations, hit multipliers, physical bonuses, forced procs, CO ratio data) and stanceless defaults; combo counter (gain, tiers, caps, duration, decay, Initial Combo, regeneration); heavy attacks (damage, heavy and combo multipliers, Incarnon-flat exception, crit doubling, HAE, wind-up, Tennokai); slams and heavy slams; slide attacks; glaives; gunblades; whips; zaw assembly; exalted melee and ability combo (T-11); melee-only multipliers in `G` | arcane values (`04`), stealth formula (`04`) |
+| `07-melee.md` | the melee schedule generator; attack speed; stance combos (durations, hit multipliers, physical bonuses, forced procs, CO ratio data) and stanceless defaults; combo counter (gain, tiers, caps, duration, decay, Initial Combo, regeneration); heavy attacks (damage, heavy and combo multipliers, Incarnon-flat exception, crit doubling, HAE, wind-up, Tennokai); the melee Incarnon form (T-44 state and form scope); slams and heavy slams; slide attacks; glaives; gunblades; whips; zaw assembly; exalted melee and ability combo (T-11); melee-only multipliers in `G` | arcane values (`04`), stealth formula (`04`) |
 | `08-evaluation-and-outputs.md` | EV algorithm (section 4.2 in full: stack-count model (E-8.3), independence, window walk, Heat window mean, Little's law); the EV expectation of the sequential-pellet counts n_j and n_COL,j (E-8.10, sole owner; the counting rule is `04` E-4.2); MC simulator (event set and order, RNG choice and keying, two passes); layer views; TTK (layered, horizon, extrapolation, EV approximation); every output of section 4.5 with exact formulas; attack groups and "combine attack effects"; compatibility profile and the oracle procedure (tolerances, oracle-safe scenarios); EV-versus-MC tolerance; optimizer metric definitions (DPS variants, TTK, max hit), not the search | game mechanics (all other documents) |
-| `09-build-rules.md` | slot layout per equipment class; mod compatibility (type tree, tags); incompatibility groups; duplicate rules; capacity, drain, polarity, Forma, Catalyst, overlevelled weapons, aura and stance capacity; exilus; arcane slots (weapon, warframe, arch-gun pair, kitgun and zaw extra slots; duplicates); archon shard slots; Helminth damage-buff restriction; set-bonus counting (active weapon since U38.5); riven legality (classes, trait counts and signs, elements limit, splices, one per weapon, disposition 1.2, value ranges for validation); Incarnon tiers (one perk per tier, variant values); valence fusion range; mod rank scaling | effect values (`04`), bucket math (owners above) |
+| `09-build-rules.md` | slot layout per equipment class; mod compatibility (type tree, tags, Conclave exclusivity); incompatibility groups; duplicate rules; capacity, drain, polarity, Forma, Catalyst, overlevelled weapons, aura and stance capacity; exilus; arcane slots (weapon, warframe, arch-gun pair, kitgun and zaw extra slots; duplicates); archon shard slots; Helminth damage-buff restriction; set-bonus counting (active weapon since U38.5); riven legality (classes, trait counts and signs, elements limit, splices, one per weapon, disposition 1.2, value ranges for validation); Incarnon tiers (one perk per tier, variant values); valence fusion range; mod rank scaling | effect values (`04`), bucket math (owners above) |
 
 ### 7.2 Ownership of cross-cutting items
 
@@ -1188,6 +1191,7 @@ arcanes, shards, focus, auras, set bonuses and rivens; `09` decides which of the
 | External statuses (T-06, T-43) | `03` (stack state) | `04` (CO count, n_COL), `08` (`n_ext`) |
 | Sequential-pellet CO counts n_j, n_COL,j | rule (which earlier instances of the shot count): `04` (E-4.2; instance order `03` §7.1 P4a, count definition and cap `03` E-3.12); EV expectation: `08` (E-8.10), sole owner (per-instance proc probabilities from `02` E-2.18) | `04` (C, E-4.1), `03` (DoT seeds take the inducing instance's n_j) |
 | Elemental DoT membership (`dot_elem`: which elemental sources raise their element's DoT) | rule: `03` (§9.3); per-source `dot_scaling` flags (the rule applied): `04` for the sources it catalogues, `01` for the others (§4.10.5, Table 4.10-B); the sum `elem_dot_sum`: `01` (E-1.15) | `03` (E^dot_s in E-13), E-14 (extra-hit DoT) |
+| Melee Incarnon form state (T-44) and form scope | `07` (§9.10, E-7.46) | `09` (legality, E-9.60), `04` (form-scoped effects, §5.12) |
 
 ---
 
@@ -1376,3 +1380,23 @@ Spec round on the wave-1 tail (2026-12-02), one checker issue, applied:
 
 - 2026-12-02 (manager, wave-1 spec tail recheck): §4.1 `dps_burst` keeps a finite-ammo or exalted bow's nock (06 E-6.26, 08 E-8.14); D-075's Decision cell names exalted bows (06 5.9, 11.3). Applied verbatim from the recheck's fix text; no id, toggle or input changed.
 - T18 spec round (2026-12-02; CONTRACTS T18-R15, ruling 4 of "2026-12-02 · Manager · Rulings on T18"), recheck item, applied: §3.3 (E-11 bullet) and D-059 (Game column) now say that a hitscan explosion's CO comes from the hitscan damage except on the Braton, Burston and Zylok Incarnon radials (`04` §2.14 rows 11, 14, 148). `04` lists those as `self` rows at ρ_co = 1 without the Incarnon flat (`04` §2.14 "Incarnon radial rows", TV-04-50): the page's Zylok Prime row gives 700, the radial's own base, where the hitscan parent is 500. The default D4 for uncatalogued hitscan explosions (parent base) is unchanged. No id, toggle or input changes.
+
+Spec round A (2026-12-02), three checker issues, all applied:
+
+- T28-R1: T-44 (melee Incarnon form: `auto` on under `all_max` and `simulated`, off under `none`; `on` legal per `09`
+  E-9.60) added to §6.1, with the §4.1 fresh state, the `07` scope in §7.1 and a §7.2 row; `07` §9.10 states the form
+  scope (E-7.46) and `09` E-9.60 its legality. Form bonuses per `W:Melee_Combo` L241-249 and `W:Ruvox` L53.
+- T25-R3: T-18 mode `covenant` removed; Covenant is the `04` §5.6 buff only (class (u), `cov_i` of `02` E-2.4). The
+  inspiration's `o.j` is a flat sum (`min.pretty.js@7bb6` L8203, L8274).
+- T28-R8a: §3.3 and E-1 follow `07` E-7.20's X⁰ (Ack & Brunt Evolution II flats not stance-multiplied,
+  `W:Ack_&_Brunt_Incarnon_Genesis` L112); for X⁰ = 0 every formula and example is unchanged. No test vector added
+  (T-44 and T-18 pin no new number; the X⁰ number belongs to `07`).
+
+Spec round A, tail recheck (2026-12-02), two checker issues, both applied:
+
+- T-44 (§6.1): the Values column now says that on a weapon without an available evolution I T-44 evaluates as off
+  whatever its value (an `on` there is an `incarnon.form` violation that never blocks evaluation, `09` §1.5), as `07`
+  §9.10, E-7.46 (form_on(W)), `09` E-9.60 and TV-07-32 (Genesis weapon without `genesis_installed`, `on` gives the
+  normal-form 1,590.0) already did; the effect column's "on" case is form_on(W) and "off" is every other case.
+- §7.1 row `09`: mod compatibility names Conclave exclusivity (`09` E-9.7a, `compat.conclave`), as `09` §1.1 does.
+  No id, toggle value, input or test-vector changes.

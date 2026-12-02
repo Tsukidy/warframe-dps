@@ -47,12 +47,12 @@ Contents:
 
 ### 1.1 Scope (overview section 7.1, row `09`)
 
-Owns: slot layout per equipment class; mod compatibility (type tree, tags); incompatibility groups; duplicate rules;
-capacity, drain, polarity, Forma, Catalyst, overlevelled weapons, aura and stance capacity; exilus; arcane slots
-(weapon, warframe, arch-gun pair, kitgun and zaw extra slots; duplicates); archon shard slots; Helminth damage-buff
-restriction; set-bonus counting (active weapon since U38.5); riven legality (classes, trait counts and signs, element
-limit, splices, one per weapon, disposition 1.2, value ranges for validation); Incarnon tiers (one perk per tier,
-variant values); valence fusion range; mod rank scaling.
+Owns: slot layout per equipment class; mod compatibility (type tree, tags, Conclave exclusivity); incompatibility
+groups; duplicate rules; capacity, drain, polarity, Forma, Catalyst, overlevelled weapons, aura and stance capacity;
+exilus; arcane slots (weapon, warframe, arch-gun pair, kitgun and zaw extra slots; duplicates); archon shard slots;
+Helminth damage-buff restriction; set-bonus counting (active weapon since U38.5); riven legality (classes, trait
+counts and signs, element limit, splices, one per weapon, disposition 1.2, value ranges for validation); Incarnon
+tiers (one perk per tier, variant values); valence fusion range; mod rank scaling.
 
 Not: effect values and condition models (`04`), bucket arithmetic (the bucket owners of overview section 3.1a), the
 element combination order (`01`, which consumes the slot indices of section 2.1), kitgun and zaw stat assembly (`06`,
@@ -79,7 +79,7 @@ Line numbers `L<n>` after a `W:` key refer to the cached raw wikitext file.
 | Input | Symbol | Data field (source) | Notes |
 |---|---|---|---|
 | Weapon record | W | `M:Weapons`: `Name`, `Slot`, `Class`, `Family`, `Traits`, `CompatibilityTags`, `Trigger` (weapon and per attack), `Magazine`, `MaxRank`, `Polarities`, `ExilusPolarity`, `StancePolarity`, `Attacks[]`, `InternalName`; module of origin (`primary`, `secondary`, `melee`, `archwing`, `companion`, `modular`) | `DS:wiki` §3; join key to PE is `InternalName` |
-| Mod record | m | identity `uniqueName`, `polarity`, `baseDrain`, `fusionLimit`, `type`, `isUtility`, `modSet`, `levelStats` from `PE:Upgrades`; `Type`, `CompatibilityTags`, `IncompatibilityTags`, `Incompatible`, `Set` from `M:Mods` (joined on `InternalName`). Where both sources carry a field, PE wins (EC-09-73). A mod with no PE record uses the fallback of section 2.3 (E-9.3a); the hand-authored override tables X-STANCE (section 2.3) and X-EXALT (section 3.2) win over both | `DS:pe` §1.3, `DS:wiki` §4 |
+| Mod record | m | identity `uniqueName`, `polarity`, `baseDrain`, `fusionLimit`, `type`, `isUtility`, `modSet`, `levelStats` from `PE:Upgrades`; `Type`, `CompatibilityTags`, `IncompatibilityTags`, `Incompatible`, `Set` from `M:Mods` (joined on `InternalName`). Where both sources carry a field, PE wins (EC-09-73). A mod with no PE record uses the fallback of section 2.3 (E-9.3a); the hand-authored override tables X-STANCE (section 2.3) and X-EXALT (section 3.2) win over both; `pvp_only` from the mod's wiki page (the {{PvPItem}} template, E-9.7a), read for the records with `Conclave = true` | `DS:pe` §1.3, `DS:wiki` §4 |
 | Kitgun base magazine | `Mag0` | `06` E-6.30 (`M:Modular` chamber `Magazine[loader tier]`) | E-9.7 (the chamber record's `Magazine = 0` is a placeholder) |
 | Set table | `NumUpgradesInSet` | `M:Mods.Sets`; PE `ExportModSet` | `DS:wiki` §4, `DS:pe` §1.3 |
 | Arcane record | a | `M:Arcane`: `Type`, `MaxRank`, `InternalName`; per-rank text `PE:Arcane` `levelStats` | `DS:wiki` §5 |
@@ -91,7 +91,7 @@ Line numbers `L<n>` after a `W:` key refer to the cached raw wikitext file.
 | Listed base damage per type of the weapon's default attack | `base_listed[t]` (B0_t) | `M:Weapons` `Attacks[]` (`01`) | physical share of E-9.57 |
 | Caster of each buff (self or ally) | `buff_str` caster | `04` §4.4 (catalogue field `caster`); for the toggle T-13 (Roar) the caster is T-37 (`self` / `ally`, default `ally`); T-14 … T-16 (Eclipse, Xata's Whisper, Toxic Lash) are always self-cast (section 10) | Helminth rule E-9.32 |
 | Companion kind | `companion_kind` | user input: `sentinel`, `kubrow`, `kavat`, `predasite`, `vulpaphyla`, `moa`, `hound`, `none` (default `none`) | E-9.41 |
-| Toggles | – | T-02; T-13 with its caster T-37; T-14 … T-16 (self-cast); T-24; T-26; T-35 capacity mode (with `frame_complete`); T-36 lower mod ranks in the optimizer | overview section 6.1 (adopted from OQ-915) |
+| Toggles | – | T-02; T-13 with its caster T-37; T-14 … T-16 (self-cast); T-24; T-26; T-35 capacity mode (with `frame_complete`); T-36 lower mod ranks in the optimizer; T-44 melee Incarnon form (E-9.60) | overview section 6.1 (adopted from OQ-915) |
 
 ### 1.4 Outputs and symbols added
 
@@ -151,7 +151,7 @@ Engine use (Decision):
    | Group | Keys | Can be disabled |
    |---|---|---|
    | slots | `slot.count`, `slot.kind` | no |
-   | compatibility | `compat`, `compat.type`, `compat.tags`, `compat.semi`, `compat.magazine`, `arcane.family`, `arcane.gate` | no |
+   | compatibility | `compat`, `compat.type`, `compat.tags`, `compat.semi`, `compat.magazine`, `compat.conclave`, `arcane.family`, `arcane.gate` | no |
    | exclusion and duplicates | `excl.pair`, `dup.mod`, `dup.arcane`, `dup.riven` | no |
    | ranks | `rank.range` | no (lower ranks are offered to the optimizer only under T-36) |
    | capacity | `cap.rank`, `cap.exceeded` | yes: mode `ignore` of `cap_mode` (E-9.18, toggle T-35) |
@@ -160,8 +160,8 @@ Engine use (Decision):
    | Incarnon, valence | `incarnon.*`, `valence.*` | no |
 
    Rules of severity `warning` (`riven.physical`, `valence.unset`) are never constraints.
-3. Items the user supplies (a riven, a valence value, locked slots) are never rewritten by the optimizer. If they
-   violate a rule, the optimizer still runs and its report repeats the violation.
+3. Items the user supplies (a riven, a valence value, locked slots, toggle values such as T-44) are never rewritten
+   by the optimizer. If they violate a rule, the optimizer still runs and its report repeats the violation.
 4. A rule whose input field is missing in the data is evaluated as stated for the missing value and the data-build
    report lists the weapon or mod (`docs/data/`). Fields with a stated fallback (E-9.3a mod records without PE, the
    `Family` fallback of E-9.51, the slot polarity strings of section 6.1) use that fallback instead.
@@ -512,10 +512,39 @@ placeholder `Magazine = 0`, which would forbid Synth Charge on every secondary k
 magazine instead (EC-09-69): Catchmoon with the Zip loader (tier Lowest, 5 rounds) fails, with Arcroid (Med, 9) it
 passes (`M:Modular` KitgunSecondary; TV-09-07).
 
+One requirement is in no description text and no data field: Conclave exclusivity, which only the mod's wiki page
+states.
+
+```text
+E-9.7a Conclave-exclusive mods                                              key: compat.conclave severity: illegal
+  pvp_only(m) ⇔ the wiki page of m (W:<M:Mods.Link>) transcludes {{PvPItem}}
+  legal(m on any item) ⇔ ¬pvp_only(m)
+  the data build reads the page of every M:Mods record with Conclave = true; a page it cannot read gives
+  pvp_only = false and a report line (section 1.5 rule 4)
+```
+
+Sources: Template:PvPItem, the banner of every Conclave-exclusive item page: "This item's acquisition and usage is
+limited to player versus player missions" (fetched 2026-12-02); `W:Stance` L540-541 (the Conclave-exclusive stances
+"are exclusive to Conclave and cannot be used in PvE"); `W:Mod` L390 and `W:Conclave_Mods` L5 (fetched 2026-12-02):
+"Some of them can also be used in PvE". Neither `M:Mods` `Conclave = true` nor the `/PvPMods/` InternalName path
+decides it: Double Tap, Eject Magazine, Tactical Reload, Skull Shots and Spring-Loaded Broadhead carry both, and their
+pages call them usable in PvE (`W:Double_Tap` L1 "a PvE and Conclave … Augment"; the other four "usable in both PvE
+and Conclave" or "a PvE and Conclave … mod", fetched 2026-12-02); WFCD `Mods.json` has no PvP field. Of the 155
+`M:Mods` records with `Conclave = true` (records with quoted and unquoted Lua keys), 115 pages carry the marker and 40
+do not (measured over the live pages, 2026-12-02). Every `M:Mods` record with a `/PvPMods/` path has `Conclave = true`,
+and the 152 mods listed on `W:Conclave_Mods` all belong to these 155 records, which hold every marked page found. No
+source shows that a marked mod can be equipped outside Conclave. Marked mods include Kill Switch, Emergent
+Aftermath, Secondary Wind, Gorgon Frenzy, Lie In Wait, Soaring Strike (L1 of each cached page), Measured Burst, Triple
+Tap, Final Tap, Sudden Justice, Impaler Munitions, Meteor Munitions, Razor Munitions, Draining Gloom, Comet Rounds,
+Hydraulic Gauge, Loose Hatch, Maximum Capacity, Precision Munition and the Conclave stances. `04` keeps the effect
+rows of the catalogued ones so that imported links evaluate (section 1.5 rule 1); the optimizer never places them
+(EC-09-81, D-913).
+
 ```text
 E-9.8  Mod compatibility                                                    key: compat           severity: illegal
-  compatible(m, W) = type_ok(m, W) ∧ tags_ok(m, W) ∧ (m ≠ Synth Charge ∨ synth_ok(W))
+  compatible(m, W) = type_ok(m, W) ∧ tags_ok(m, W) ∧ (m ≠ Synth Charge ∨ synth_ok(W)) ∧ ¬pvp_only(m)
                      (the Cannonade rule E-9.6 acts through the derived SEMI_AUTO tag inside tags_ok)
+                     (E-9.7a applies to every item, warframe mods and stances included)
   stance mods: cls(W) = melee ∧ kind(m) = stance ∧ m.CompatibilityTags ∩ tags(W) ≠ ∅  (type_ok not required;
                a stance without tags, such as a beast posture, never fits; Garuda Talons accept any claw stance,
                W:Exalted_Weapon L95)
@@ -646,7 +675,7 @@ read from `PE:Upgrades` and `PE:Arcane` for this review.
 | Wild Frenzy (Grakata) | alt-fire fire rate; ammo refund | table 2.00, 2.22, 2.50, 2.85, 3.33, 4.00; refund `0.25 + 0.15·r` | |
 | Truth's Flame | Tennokai damage | table 0.30, 0.40, 0.60, 1.20 | |
 | Double Tap (Latron) | per-stack bonus; duration; stack cap | `0.05·(r + 1)`; `0.5·(r + 1)` s; table 80, 40, 26, 20 | |
-| Gorgon Frenzy (Gorgon) | fire rate; duration | proportional; table 0.75, 2, 2, 3 s | |
+| Gorgon Frenzy (Gorgon; Conclave-exclusive, E-9.7a, kept for imported links) | fire rate; duration | proportional; table 0.75, 2, 2, 3 s | |
 | Spring-Loaded Broadhead (Daikyu) | distance threshold | `45 − 6·r` m | 45 … 15 m |
 | Melee Duplicate | chance per base crit | `0.25 + 0.15·r` | 25 … 100 % |
 | Melee Doughty | crit multiplier per 10 % Puncture status | `0.5 + 0.1·r` | |
@@ -1196,10 +1225,13 @@ E-9.60 Incarnon availability and choices                                        
                     |inc_choice[t]| ≤ 1; no choice for t > T(W)
                     (a build holds one entry per slot inc2 … inc5, 2.1: a second perk for one evolution is a
                     document error, `doc.slot_duplicate`, not `incarnon.tier`)
-  key incarnon.form: a perk choice requires evolution I to be available
+  key incarnon.form: a perk choice requires evolution I to be available; T-44 (melee Incarnon form) set to `on`
+                    requires a melee W whose evolution I is available (`auto` never violates it; on any other
+                    weapon T-44 evaluates as off whatever its value, 07 §9.10, E-7.46)
   value(perk, W) = the perk's value in W's variant column (Furis X = 28, Mk1-Furis X = 34)
-  the Incarnon-form attacks of the data (M:Weapons attacks named "Incarnon …") are evaluable only when evolution I
-  is available
+  the Incarnon-form attacks of the data (M:Weapons attacks named "Incarnon …") and, on melee weapons, the form-only
+  attacks of 07 E-7.46 are evaluable only when evolution I is available; on a melee weapon, moreover, only while
+  T-44 evaluates on (form_on(W), 07 E-7.46)
 ```
 
 Sources: `W:Incarnon` L11 (all sub-types such as Prime, Wraith, Vandal accept the Genesis; Akimbo and Dual weapons do
@@ -1211,7 +1243,10 @@ Volley, Executioner's Fortune; EVO4 Headcracker, Prelude of Might, Elemental Bal
 `I:model` §2.3 (the inspiration stores tiers 18-22 with 18 = form). Perk effects, their attack filters and conditions
 are `04` §5.12; the perk table is hand-authored because no data source has it (`DS:wiki` §3, `DS:wfcd` §2.5, `DS:pe`
 §1.6). The WFCD `Incarnon` tag marks only 8 weapons and must not be used to detect Incarnon capability (`DS:wfcd`
-§2.5).
+§2.5). The melee form state T-44 (overview section 6.1), its default and the form scope are `07`'s (§9.10, E-7.46);
+this document owns only its legality. The melee form-only attacks (the spectral projectiles of Ack & Brunt, Ceramic
+Dagger, Okina and Hate, the Innodem dagger projectile) carry no "Incarnon" name in the data, so the name test alone
+would leave them evaluable without the Genesis or the form (`07` E-7.46 lists them).
 
 ---
 
@@ -1357,6 +1392,7 @@ melee weapon: the primary is holstered, N_Vigilante = 2.
 | EC-09-78 | Swap Polarity: the warframe exilus slot is swappable (an Umbra polarity "can be swapped to" the exilus and aura slots); the aura no-swap rule (U15.1) is older than that note and is kept (UNVERIFIED); weapon exilus and stance slots are not swapped (no source). | E-9.20; `W:Umbra_Forma` L68; `W:Aura` L352; OQ-911 |
 | EC-09-79 | Cannonade on a Genesis weapon without its Genesis (Torid, Vasto, Dual Toxocyst): judged without the Incarnon form, so legal (UNVERIFIED); with the Genesis, illegal. | E-9.6; OQ-923 |
 | EC-09-80 | Arquebex and Ironbride have `Class = 'Exalted Weapon'` but no `POWER_WEAPON` tag; `exalted(W)` also tests `Class`, so they take no rivens and count as exalted for Catalyst. | E-9.1; `W:Exalted_Weapon` L68-70; `W:Riven_Mods` L1526 |
+| EC-09-81 | Conclave-exclusive mods (pages with {{PvPItem}}) are illegal on every item; `Conclave = true` alone is not (Double Tap, Eject Magazine, Tactical Reload). | E-9.7a |
 
 ---
 
@@ -1381,6 +1417,7 @@ this document's range `D-901` … (the overview's `D-n01` form for document 09).
 | D-910 | Helminth restriction (09) | buffs are free toggles; Roar, Eclipse and Xata's Whisper can all be enabled at once (`I:feat` §8) | self-cast combinations restricted (`W:Helminth` L251, L259-278) | E-9.32 only for buffs marked self-cast; T-14 … T-16 are always self-cast, T-13 is ally-cast by default (T-37) | — |
 | D-911 | Synth Charge equip rule (06, 09) | equippable on any secondary (tag `secondary`, `JS L2171-2176`); effect applied only when modded shots per magazine `H` exceed 6 (`JS L12480-12481`, `L12519-12521`) | equip needs base magazine ≥ 6 (Kulstar bug); effect still works when the magazine is lowered later (`W:Synth_Charge` L27-29, L41) | E-9.7; effect rule `06` EC-06-48 | — |
 | D-912 | Exalted-weapon mod gating (09) | only ten mods carry `uncomptag` `POWER_WEAPON` (`JS L790-L4954`, for example Laser Sight, Split Flights, Harkonar Scope; `I:model` §1.1), so Blood Rush, Weeping Wounds, Gladiator Rush and the other U38.5 mods are not excluded from exalted weapons, while Harkonar Scope is hidden on every weapon whose `compTags` hold `POWER_WEAPON` (Neutralizer too if its record carries the tag; the weapon data are not in the bundle); no aim, slide or finisher requirement is read | `M:Mods` `POWER_WEAPON` tags as amended by U38.5 and U38.6 (X-EXALT), with `NO_AIM` and `NO_SLIDE` requirements (`W:Exalted_Weapon` L156, L253-276, L299) | E-9.5 with X-EXALT | — |
+| D-913 | Conclave-exclusive mods (09) | offers Emergent Aftermath as a sniper mod (`min.pretty.js@7bb6` L1293-1297: on kill, `WITH_COND` reload and charge time 0.5); no other {{PvPItem}} mod is in its data | Conclave-exclusive (`W:Emergent_Aftermath` L1 {{PvPItem}}; Template:PvPItem "usage is limited to player versus player missions") | E-9.7a reports `compat.conclave`; an imported link keeps the mod and evaluates its effect (section 1.5 rule 1); the optimizer never places it | — |
 
 The riven faction-trait list (`D-408`), the riven Weak Point traits (`D-010`, `D-011`) and the incarnon perk attack
 filter (`I:model` Q22) are owned by `04`.
@@ -1738,3 +1775,20 @@ provisional choices and T10-1 are recorded here as Decisions):
 - T04-17 needed no change: E-9.57 says which traits are physical and on which attack, and finding them by effect
   template is an implementation choice. The default attack is T04-R1's pipeline rule.
 - T10-1: applied (section 2.4).
+
+Spec round A (2026-12-02), two checker issues, both applied (manager directions 1 and 2 of the round):
+
+- T28-R1 (melee Incarnon form): E-9.60's `incarnon.form` now covers T-44 (`on` needs a melee weapon whose evolution I
+  is available; `auto` never violates it; elsewhere T-44 evaluates as off, matching `07` §9.10 and the overview's
+  T-44 row), and its form-attack line adds the melee form-only attacks of `07` E-7.46, which carry no "Incarnon"
+  name in the data and are evaluable only while the form is on. Section 1.3 lists T-44; section 1.5 rule 3 now names
+  toggle values among the user inputs the optimizer never rewrites, so an illegal T-44 `on` is reported rather than
+  making every build of the run infeasible.
+- T21-R3 (Conclave-exclusive mods): option (a), the legality rule E-9.7a (`compat.conclave`) keyed on the
+  {{PvPItem}} page marker; no source shows a marked mod equipped outside Conclave. The checker's counts (142 records,
+  107 marked) missed the 13 `M:Mods` records with unquoted Lua keys (`Rumbled = {`, Thundermiter, Recover …);
+  recounted over all 155 `Conclave = true` records: 115 marked, 40 not (live pages, 2026-12-02). Beyond the issue:
+  section 1.1 names Conclave exclusivity, the X-RANK row of Gorgon Frenzy notes that it is kept for imported links,
+  and D-913 says that Emergent Aftermath is the only marked mod in the inspiration's data (checked by name over the
+  115). The X-RANK question for Kill Switch and Emergent Aftermath (T20-R16) is moot while they are illegal. No test
+  vector: neither rule pins a number.

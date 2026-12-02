@@ -134,9 +134,10 @@ const results = A.merge_only ? A.tasks.map((t) => ({ task: t.id, branch: `wip/${
   async (r, t) => {
     if (!r) return null
     const serious = r.issues.filter((i) => i.severity !== 'minor' || r.issues.length <= 12)
-    if (!serious.length) return { task: t.id, ...r.impl, issueCount: 0 }
+    if (!serious.length) return { ...r.impl, task: t.id, issueCount: 0 }
     const fixed = await agent(FIX(t, r.issues), { label: `fix:${t.id}`, phase: 'Fix', effort: t.effort, schema: IMPL_SCHEMA })
-    return { task: t.id, ...(fixed || r.impl), issueCount: r.issues.length, reviewOverall: r.reviewOverall }
+    // task: t.id goes last: an agent's own `task` field (often a title) must not replace the id the merge step matches on
+    return { ...(fixed || r.impl), task: t.id, issueCount: r.issues.length, reviewOverall: r.reviewOverall }
   },
 )
 

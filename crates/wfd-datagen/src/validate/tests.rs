@@ -174,10 +174,81 @@ fn validate_rank_scaling() {
     );
 }
 
-/// Ranges and units: a negative duration (DC-21: ≥ 0, 0 = no expiry) and a chance above 1.
+/// 09 §5.3: Primary Acuity's display truncates 350·8/11 = 254.5 to 254; within one display unit the linear curve
+/// passes, a table 4 units off at rank 7 fails.
+#[test]
+fn validate_rank_scaling_display_unit() {
+    pair(
+        "rank_scaling_display",
+        "data.check.rank_scaling",
+        true,
+        checks::check_rank_scaling,
+    );
+}
+
+/// Ranges and units: a negative duration (DC-21: ≥ 0, 0 = no expiry).
 #[test]
 fn validate_ranges() {
     pair("ranges", "data.check.ranges", true, checks::check_ranges);
+}
+
+/// Ranges and units: a chance above 1 inside `when = { all = [...] }` and in `stacks.gain_on` (not only a top-level
+/// trigger). The TOML reader already rejects such a chance (`trigger chance must be in [0, 1]`), so the failing case
+/// is the passing file changed in memory, as a file built by a tool (`curate scaffold`) could be.
+#[test]
+fn validate_ranges_nested_chance() {
+    let rules = rules();
+    let weapons: BTreeMap<&str, &str> = BTreeMap::new();
+    let item = joined("ranges_nested_chance");
+    let run = |f: &CuratedItemFile| {
+        let path = PathBuf::from("ranges_nested_chance/x.toml");
+        let cx = ItemCtx {
+            path: &path,
+            file: f,
+            item: Some(&item),
+            rules: &rules,
+            weapons: &weapons,
+            set_exists: false,
+        };
+        let mut r = Report::default();
+        checks::check_ranges(&cx, &mut r);
+        keys(&r, true).iter().any(|k| k == "data.check.ranges")
+    };
+    let pass = load("ranges_nested_chance", "pass");
+    assert!(!run(&pass));
+    let set_chance = |c: &mut wfd_model::Cond| {
+        if let wfd_model::Cond::All(v) = c
+            && let Some(wfd_model::Cond::Trigger { chance, .. }) = v.first_mut()
+        {
+            *chance = 60.0;
+        }
+    };
+    let mut fail = pass.clone();
+    set_chance(&mut fail.effects[0].when);
+    assert!(run(&fail));
+    let mut fail = pass.clone();
+    let mut gain = pass.effects[0].when.clone();
+    set_chance(&mut gain);
+    fail.effects[0].when = wfd_model::Cond::Always;
+    fail.effects[0].stacks.as_mut().unwrap().gain_on = Some(gain);
+    assert!(run(&fail));
+}
+
+/// A `verified` file without `upstream` cannot bypass Binding and Unbound numbers (pipeline.md §7: errors).
+#[test]
+fn validate_binding_without_upstream() {
+    pair(
+        "binding_no_upstream",
+        "data.check.binding",
+        true,
+        checks::check_binding,
+    );
+    pair(
+        "binding_no_upstream",
+        "data.check.unbound_numbers",
+        true,
+        checks::check_unbound_numbers,
+    );
 }
 
 /// T08b-3 (07 E-7.17): Mentor's Legacy carries T_tk = 2 s; a `tennokai_chance` of 0 is no substitute.
@@ -191,11 +262,29 @@ fn validate_tennokai_window() {
     );
 }
 
+/// T08b-3 (07 E-7.17): Opportunity's Reach names a 4 s window; 2 s (the default) is not enough.
+#[test]
+fn validate_tennokai_named_window() {
+    pair(
+        "tennokai_named_window",
+        "data.check.applicability",
+        true,
+        checks::check_tennokai,
+    );
+}
+
 /// T08a-R1 (06 E-6.4): Archgun Ace's "Fire/Charge Rate" line is one `fire_rate` row, never also `charge_rate`.
 #[test]
 fn validate_fire_charge_rate() {
     pair(
         "fire_charge_rate",
+        "data.check.applicability",
+        true,
+        checks::check_fire_charge_rate,
+    );
+    // An unbound (constant) `charge_rate` row beside the line fails as well.
+    pair(
+        "fire_charge_rate_const",
         "data.check.applicability",
         true,
         checks::check_fire_charge_rate,
@@ -300,6 +389,33 @@ fn validate_coverage_minimums() {
     }
 }
 
+/// Priority names the catalogue lacks are reported (a warning), never skipped silently.
+#[test]
+fn validate_priority_names_resolve() {
+    let mut j = Joined::default();
+    j.items.push(bare_item("Serration"));
+    for (names, warned) in [
+        (vec!["Serration"], false),
+        (vec!["Serration", "Emergence Savior"], true),
+    ] {
+        let v = ValidationConfig {
+            priority: Some(PriorityFile {
+                parity: names.iter().map(|n| (*n).into()).collect(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let mut r = Report::default();
+        coverage::check_coverage(&j, &v, &mut r);
+        let w = r
+            .warnings
+            .iter()
+            .any(|m| m.key.as_str() == "data.check.references");
+        assert_eq!(w, warned, "{:?}", r.warnings);
+        assert!(r.errors.is_empty());
+    }
+}
+
 fn mini() -> wfd_model::Bundle {
     wfd_data::GameData::from_json_dir(&repo().join("data/fixtures/mini"))
         .expect("mini fixture")
@@ -344,21 +460,64 @@ fn validate_applicability() {
     );
 }
 
-/// Rule invariants: a weapon without attacks is an error; the mini fixture passes.
+/// Rule invariants: a weapon without attacks, an attack without a fire model and a melee weapon without a Neutral
+/// combo (07 E-7.0b) are errors; the mini fixture and the committed bundle pass.
 #[test]
 fn validate_rule_invariants() {
-    let mut b = mini();
-    let mut r = Report::default();
-    bundle::check_rule_invariants(&b, &mut r);
-    assert!(r.errors.is_empty(), "{:?}", r.errors);
-    b.weapons[0].attacks.clear();
-    let mut r = Report::default();
-    bundle::check_rule_invariants(&b, &mut r);
-    assert!(
+    let fails = |b: &wfd_model::Bundle| {
+        let mut r = Report::default();
+        bundle::check_rule_invariants(b, &mut r);
         keys(&r, true)
             .iter()
             .any(|k| k == "data.check.rule_invariants")
-    );
+    };
+    let b = mini();
+    let mut r = Report::default();
+    bundle::check_rule_invariants(&b, &mut r);
+    assert!(r.errors.is_empty(), "{:?}", r.errors);
+    let g = generated();
+    let mut r = Report::default();
+    bundle::check_rule_invariants(&g, &mut r);
+    assert!(r.errors.is_empty(), "{:?}", r.errors);
+    // No attack.
+    let mut x = b.clone();
+    x.weapons[0].attacks.clear();
+    assert!(fails(&x));
+    // No fire model: a top-level attack of a whole weapon with neither a rate nor a charge time.
+    let mut x = b.clone();
+    let w = x
+        .weapons
+        .iter_mut()
+        .find(|w| w.modular.is_none() && !w.attacks.is_empty())
+        .expect("a weapon");
+    let a = w
+        .attacks
+        .iter_mut()
+        .find(|a| a.parent.is_none())
+        .expect("a top-level attack");
+    a.fire.rate = 0.0;
+    a.fire.charge_time = None;
+    assert!(fails(&x));
+    // A melee weapon whose stanceless table lost its Neutral combo (no unique table, not exempt by E-7.0b).
+    let mut x = b.clone();
+    let (wi, table) = x
+        .weapons
+        .iter()
+        .enumerate()
+        .find_map(|(i, w)| {
+            let m = w.melee.as_ref()?;
+            (m.unique.is_none()
+                && m.class != wfd_model::MeleeClass::Bayonet
+                && !w.traits.contains(wfd_model::WeaponTraits::EXALTED))
+            .then_some((i, m.stanceless))
+        })
+        .expect("a stanceless melee weapon");
+    assert_eq!(bundle::resolves_neutral(&x, &x.weapons[wi]), Some(true));
+    for t in x.combo_tables.iter_mut().filter(|t| t.id == table) {
+        t.combos.retain(|c| c.kind != wfd_model::ComboType::Neutral);
+    }
+    assert_eq!(bundle::resolves_neutral(&x, &x.weapons[wi]), Some(false));
+    assert!(fails(&x));
 }
 
 /// Spec anchors (00 §3.8): the committed bundle carries the worked example's inputs; Serration without its effect
@@ -422,6 +581,100 @@ fn validate_exalted_gate() {
         assert!(
             keys(&r, false).iter().any(|k| k == "data.check.coverage"),
             "missing entries are counted"
+        );
+    }
+}
+
+/// Exalted gate, per attack (N-1): Noctua's active attack has its own model-1 table 2000 / 2250 / 2500 / 2750 in
+/// 01 Table 4.3-A; an `[[attack]] exalted_s` equal to it passes, another table fails.
+#[test]
+fn validate_exalted_attack_table() {
+    let b = generated();
+    let md =
+        std::fs::read_to_string(repo().join("docs/mechanics/01-damage-composition.md")).unwrap();
+    let rows = parse_table_4_3_a(&md);
+    let noctua = rows
+        .iter()
+        .find(|r| r.weapons.iter().any(|w| w == "Noctua"))
+        .expect("Noctua row");
+    assert_eq!(noctua.values, [175.0, 200.0, 225.0, 250.0]);
+    assert_eq!(noctua.attack_values, [vec![2000.0, 2250.0, 2500.0, 2750.0]]);
+    let claws = rows
+        .iter()
+        .find(|r| r.weapons.iter().any(|w| w == "Shadow Claws"))
+        .expect("Shadow Claws row");
+    assert!(
+        claws.attack_values.is_empty(),
+        "the UNVERIFIED infobox row is no attack table"
+    );
+    let w = b
+        .weapons
+        .iter()
+        .find(|w| b.names.get("en", &w.name) == Some("Noctua"))
+        .expect("Noctua");
+    for (which, s) in [
+        ("pass", [2000.0, 2250.0, 2500.0, 2750.0]),
+        ("fail", [2000.0, 2250.0, 2500.0, 2700.0]),
+    ] {
+        let text = format!(
+            "schema = 1\nsources = [\"01 Table 4.3-A\"]\nid = \"{}\"\n\n[[attack]]\nname = \"Active\"\nexalted_s = {:?}\n",
+            w.unique_name, s
+        );
+        let o: wfd_model::curated::WeaponOverrideFile =
+            wfd_model::curated::parse_toml(Path::new("x.toml"), &text).unwrap();
+        let v = ValidationConfig {
+            weapon_overrides: vec![(PathBuf::from("overrides/weapons/exalted/noctua.toml"), o)],
+            exalted_rows: rows.clone(),
+            ..Default::default()
+        };
+        let mut r = Report::default();
+        bundle::check_exalted_and_zoom(&b, &v, &mut r);
+        assert_eq!(!r.errors.is_empty(), which == "fail", "{:?}", r.errors);
+    }
+}
+
+/// Exalted coverage below T29's stated minimum is an error (P3-2); a zoom level the weapon does not have is an error
+/// (06 §9.1).
+#[test]
+fn validate_exalted_minimum_and_zoom_level() {
+    let b = generated();
+    let cov: CoverageFile = wfd_model::curated::parse_toml(
+        Path::new("T29.toml"),
+        "schema = 1\ntask = \"T29\"\n[min_modelled]\nexalted = 1000\n",
+    )
+    .unwrap();
+    let v = ValidationConfig {
+        coverage: vec![(PathBuf::from("coverage/T29.toml"), cov)],
+        ..Default::default()
+    };
+    let mut r = Report::default();
+    bundle::check_exalted_and_zoom(&b, &v, &mut r);
+    assert!(keys(&r, true).iter().any(|k| k == "data.check.coverage"));
+    let w = b
+        .weapons
+        .iter()
+        .find(|w| !w.zoom.is_empty())
+        .expect("a weapon with zoom levels");
+    for (z, bad) in [(0usize, false), (w.zoom.len(), true)] {
+        let text = format!(
+            "schema = 1\nsources = [\"06 §9.1\"]\nweapon = \"{}\"\n\n[[attack]]\nname = \"x\"\nzoom_level = {z}\n",
+            w.unique_name
+        );
+        let o: wfd_model::curated::AttackOverrideFile =
+            wfd_model::curated::parse_toml(Path::new("x.toml"), &text).unwrap();
+        let v = ValidationConfig {
+            attack_overrides: vec![(PathBuf::from("overrides/attacks/x.toml"), o)],
+            ..Default::default()
+        };
+        let mut r = Report::default();
+        bundle::check_exalted_and_zoom(&b, &v, &mut r);
+        assert_eq!(
+            keys(&r, true)
+                .iter()
+                .any(|k| k == "data.check.rule_invariants"),
+            bad,
+            "{:?}",
+            r.errors
         );
     }
 }

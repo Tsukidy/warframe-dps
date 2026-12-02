@@ -200,7 +200,16 @@ pub fn import_tier1(it: &mut JoinedItem, sl: &StatLines) -> Tier1Outcome {
     let Some((f, texts)) = best_texts(it) else {
         return Tier1Outcome::Skipped;
     };
-    let set_member = it.wiki_mod.as_ref().is_some_and(|m| m.set.is_some());
+    // A set member's damage effect may be its set bonus, so a text without own damage effects stays `unmodelled`.
+    // The syndicate augments' "+1 'Truth'" … "+1 'Entropy'" line counts the same way: its meaning is unsourced
+    // (UNVERIFIED; the wiki gives these mods no `set`), so an item whose other lines have no damage effect (Winds of
+    // Purity) is not marked `no_damage_effect` on its strength (rules/stat_lines.toml `syndicate_piece`).
+    let syndicate_piece = texts.last().is_some_and(|t| {
+        text::normalise_lines(t)
+            .iter()
+            .any(|l| sl.rule_of(l).is_some_and(|r| &*r.id == "syndicate_piece"))
+    });
+    let set_member = it.wiki_mod.as_ref().is_some_and(|m| m.set.is_some()) || syndicate_piece;
     // A level-stat list of another length than the ranks is read at its maximum rank only.
     let r = max_rank(it);
     let texts = if texts.len() == usize::from(r) + 1 {
@@ -302,5 +311,28 @@ pub(crate) mod tests {
         stance.unique_name =
             UniqueName::new("/Lotus/Weapons/Tenno/Melee/MeleeTrees/X/DervishMeleeTree");
         assert_eq!(import_tier1(&mut stance, &sl), Tier1Outcome::Skipped);
+    }
+
+    /// "+Nm Beam Range" changes damage at distance (04 §5.1 beam length, 06 §8.4) and has no registry row: the item
+    /// stays `unmodelled`, never `no_damage_effect`. The syndicate "+1 'X'" line (UNVERIFIED) keeps an item whose other
+    /// lines lack a damage effect `unmodelled` (Winds of Purity); with a damage line it is imported (Gilded Truth).
+    #[test]
+    fn effects_beam_range_and_syndicate_line_stay_unmodelled() {
+        let sl = stat_lines::tests::committed();
+        for (name, text) in [
+            ("Sinister Reach", "+12m Beam Range"),
+            ("Winds of Purity", "+20% Life Steal\n+1 'Purity'"),
+            ("Sequence Burn", "+20m Beam Range\n+1 'Sequence'"),
+        ] {
+            let mut it = item(name, text, &[]);
+            assert!(
+                matches!(import_tier1(&mut it, &sl), Tier1Outcome::NotImported(..)),
+                "{name}"
+            );
+            assert_eq!(it.status, EffectStatus::Unmodelled, "{name}");
+        }
+        let mut it = item("Gilded Truth", "+80% Fire Rate\n+1 'Truth'", &[]);
+        assert_eq!(import_tier1(&mut it, &sl), Tier1Outcome::Imported);
+        assert_eq!(it.status, EffectStatus::Auto);
     }
 }

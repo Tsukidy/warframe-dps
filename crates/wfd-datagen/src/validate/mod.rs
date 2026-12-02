@@ -37,6 +37,11 @@ pub struct ExaltedRow {
     pub model: u8,
     /// The first four values of the row (ranks 0-3).
     pub values: Vec<f64>,
+    /// Further four-value series of the row's value cell, for the attacks that have their own table (Noctua's
+    /// active attack 2000 / 2250 / 2500 / 2750, Glory's alternate fire, Balefire's charged shot): the values an
+    /// `AttackFireOverride.exalted_s` may take besides `values` (contract review N-1). Series inside a remark marked
+    /// UNVERIFIED (Shadow Claws' infobox row) are not listed.
+    pub attack_values: Vec<Vec<f64>>,
 }
 
 /// Thresholds and allow-lists of `data/validation/`: `base.toml` (T18: cross-source allow-lists, join thresholds) and
@@ -168,10 +173,38 @@ pub fn parse_table_4_3_a(md: &str) -> Vec<ExaltedRow> {
         out.push(ExaltedRow {
             weapons: names,
             model,
+            attack_values: four_value_series(v)
+                .into_iter()
+                .filter(|s| *s != values)
+                .collect(),
             values,
         });
     }
     out
+}
+
+/// Every `a / b / c / d` series of numbers in a Table 4.3-A value cell, in order, outside parenthesised remarks that
+/// say UNVERIFIED.
+fn four_value_series(cell: &str) -> Vec<Vec<f64>> {
+    let mut text = String::with_capacity(cell.len());
+    let mut rest = cell;
+    while let Some(open) = rest.find('(') {
+        text.push_str(&rest[..open]);
+        let close = rest[open..].find(')').map_or(rest.len(), |c| open + c + 1);
+        let remark = &rest[open..close];
+        if !remark.contains("UNVERIFIED") {
+            text.push_str(remark);
+        }
+        rest = &rest[close..];
+    }
+    text.push_str(rest);
+    let re = regex::Regex::new(
+        r"(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)",
+    )
+    .expect("static pattern");
+    re.captures_iter(&text)
+        .map(|c| (1..=4).filter_map(|i| c[i].parse().ok()).collect())
+        .collect()
 }
 
 /// Runs every check of pipeline.md §7 that reads the curated files and the catalogue on `j`: errors and warnings go

@@ -4,7 +4,7 @@
 //! domain-model.md §18 and §12.2, which knows the enemy; contract review M-3, DC-16): a buff
 //! whose `ItemKind::Buff.ability_source` is true contributes no target-side debuff against an enemy with
 //! `EnemyFlags::ABILITY_DEBUFF_IMMUNE` (Eidolons, Archons in Archon Hunts, Entropic Eximus): its `vuln_add` effects,
-//! its `mult` groups of stage `target_vuln` and its armor strips (`strip_ability`, `strip_points`) are dropped; its
+//! its `mult` groups of stage `target_vuln` and its armor strips (`strip_ability`, `strip_ability_sf`, `strip_points`) are dropped; its
 //! other effects stay. Mods, arcanes, auras, focus and companions are never gated (`strip_aura`, `strip_companion`).
 //! Owner: T06.
 

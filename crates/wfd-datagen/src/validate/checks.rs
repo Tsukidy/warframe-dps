@@ -303,10 +303,36 @@ pub fn check_squad_auras(cx: &ItemCtx<'_>, report: &mut Report) {
     }
 }
 
+/// `true` when an effect carries a number the upstream text could state: a constant or ranked value, a trigger
+/// chance, a stack count or duration.
+fn has_numbers(e: &EffectDef) -> bool {
+    matches!(
+        e.value,
+        ValueExpr::Const(_) | ValueExpr::Ranked { .. } | ValueExpr::Linear { .. }
+    ) || matches!(e.when, Cond::Trigger { .. })
+        || e.stacks.is_some()
+}
+
 /// Binding (domain-model.md §15.2): every `bind` names a number token of the upstream text and equals it after
-/// conversion. Error for `verified`, warning for `draft`.
+/// conversion. Error for `verified`, warning for `draft`. A file without `upstream` whose effects bind numbers, or
+/// whose catalogue item has an upstream text while its effects carry numbers, cannot be checked: the same message
+/// ("run `curate rebind`"), so leaving `upstream` out never bypasses the check (pipeline.md §7).
 pub fn check_binding(cx: &ItemCtx<'_>, report: &mut Report) {
-    let Some(up) = &cx.file.upstream else { return };
+    let Some(up) = &cx.file.upstream else {
+        let f = cx.file;
+        let bound = f.effects.iter().any(|e| !bindings(e).is_empty());
+        let catalogue = cx.item.is_some() && f.effects.iter().any(has_numbers);
+        if bound || catalogue {
+            cx.strict(
+                report,
+                DataKey::CheckBinding
+                    .message()
+                    .arg("effect", f.id.to_string())
+                    .arg("token", "no `upstream` text (run `curate rebind`)"),
+            );
+        }
+        return;
+    };
     let toks = number_tokens(&up.text);
     for (i, e) in cx.file.effects.iter().enumerate() {
         for (what, b, v) in bindings(e) {
@@ -334,8 +360,11 @@ pub fn check_binding(cx: &ItemCtx<'_>, report: &mut Report) {
 pub fn check_unbound_numbers(cx: &ItemCtx<'_>, report: &mut Report) {
     let f = cx.file;
     let Some(up) = &f.upstream else {
-        if f.status == EffectStatus::Verified && !f.effects.is_empty() {
-            report.warning(
+        // A catalogue item has an upstream text whose numbers must be accounted for: without `upstream` they cannot
+        // be (error for `verified`). A `wfd:` item (buff, custom stat) has no upstream text.
+        if cx.item.is_some() && f.effects.iter().any(has_numbers) {
+            cx.strict(
+                report,
                 DataKey::CheckUnboundNumbers
                     .message()
                     .arg("item", f.id.to_string())
@@ -382,7 +411,7 @@ pub fn check_unbound_numbers(cx: &ItemCtx<'_>, report: &mut Report) {
 }
 
 /// Rank scaling: for every rank of WFCD `levelStats`, the bound value at that rank (09 E-9.13), rendered by the
-/// canonical English renderer, matches the rank text's number within the 1-decimal rounding (`DS:wfcd` §3.4). Ranks
+/// canonical English renderer, matches the rank text's number within one display unit (09 §5.3, `DS:wfcd` §3.4). Ranks
 /// whose text has another number structure (rank-gated lines) are skipped. Error for `verified`.
 pub fn check_rank_scaling(cx: &ItemCtx<'_>, report: &mut Report) {
     let Some(it) = cx.item else { return };
@@ -440,7 +469,7 @@ pub fn check_rank_scaling(cx: &ItemCtx<'_>, report: &mut Report) {
 }
 
 /// Ranges and units: finite values of plausible size, stacks ≥ 1 and gain ≥ 1, durations ≥ 0 (0 = no expiry, DC-21),
-/// chances in [0, 1], the Tauforged factor 1.5.
+/// chances in [0, 1] (of `when` and `stacks.gain_on`, inside `all` / `any` too), the Tauforged factor 1.5.
 pub fn check_ranges(cx: &ItemCtx<'_>, report: &mut Report) {
     let f = cx.file;
     let msg = |what: String, v: f64| {
@@ -474,10 +503,18 @@ pub fn check_ranges(cx: &ItemCtx<'_>, report: &mut Report) {
                 report.error(msg(format!("{name}.value"), v));
             }
         }
-        if let Cond::Trigger { chance, .. } = &e.when
-            && !(0.0..=1.0).contains(chance)
-        {
-            report.error(msg(format!("{name}.chance"), *chance));
+        let mut conds: Vec<(&str, &Cond)> = vec![("when", &e.when)];
+        if let Some(g) = e.stacks.as_ref().and_then(|s| s.gain_on.as_ref()) {
+            conds.push(("stacks.gain_on", g));
+        }
+        while let Some((at, c)) = conds.pop() {
+            match c {
+                Cond::Trigger { chance, .. } if !(0.0..=1.0).contains(chance) => {
+                    report.error(msg(format!("{name}.{at}.chance"), *chance));
+                }
+                Cond::All(v) | Cond::Any(v) => conds.extend(v.iter().map(|x| (at, x))),
+                _ => {}
+            }
         }
         if let Some(s) = &e.stacks {
             if s.max < 1 && !s.unbounded {
@@ -495,7 +532,8 @@ pub fn check_ranges(cx: &ItemCtx<'_>, report: &mut Report) {
 
 /// The Tennokai rule (07 E-7.17 as decided by the spec round of 2026-12-01; T08b-3): every Tennokai mod (an effect
 /// gated on the `tennokai` flag, or a text that says "Enables Tennokai") carries a window entry `tennokai_window` of
-/// at least 2 s (Opportunity's Reach 4 s), so a mod without a stat of its own (Mentor's Legacy) still enables it; a
+/// at least 2 s, and at least the window its text names ("Increases opportunity window to 4.0s": Opportunity's Reach
+/// 4 s, the larger value wins), so a mod without a stat of its own (Mentor's Legacy) still enables it; a
 /// `tennokai_chance` entry of 0 is no substitute.
 pub fn check_tennokai(cx: &ItemCtx<'_>, report: &mut Report) {
     let f = cx.file;
@@ -515,9 +553,15 @@ pub fn check_tennokai(cx: &ItemCtx<'_>, report: &mut Report) {
     if !gated && !text.contains("enables tennokai") {
         return;
     }
+    // The window the text names ("Increases opportunity window to 4.0s", Opportunity's Reach), else the 2 s default.
+    let named = regex::Regex::new(r"opportunity window to (\d+(?:\.\d+)?)\s*s")
+        .expect("static pattern")
+        .captures(&text)
+        .and_then(|c| c[1].parse::<f64>().ok());
+    let need = named.unwrap_or(2.0).max(2.0);
     let window = f.effects.iter().any(|e| {
         e.target == Target::Stat(StatKey::TennokaiWindow)
-            && crate::render::max_value(&e.value).is_some_and(|v| v >= 2.0)
+            && crate::render::max_value(&e.value).is_some_and(|v| v >= need - 1e-9)
     });
     if !window {
         report.error(
@@ -526,14 +570,18 @@ pub fn check_tennokai(cx: &ItemCtx<'_>, report: &mut Report) {
                 .arg("effect", f.id.to_string())
                 .arg(
                     "stat",
-                    "tennokai_window ≥ 2 s (07 E-7.17: every Tennokai mod carries T_tk)",
+                    format!(
+                        "tennokai_window ≥ {need} s (07 E-7.17: every Tennokai mod carries T_tk; Opportunity's \
+                         Reach the window its text names)"
+                    ),
                 ),
         );
     }
 }
 
 /// The "Fire/Charge Rate" rule (06 E-6.4 Decision, spec round; T08a-R1): the line is one bonus through ΣFR, so the
-/// number of such a line is bound by exactly one effect, on `fire_rate`, never also by a `charge_rate` row.
+/// number of such a line is bound by exactly one effect, on `fire_rate`, and the file has no `charge_rate` row at all
+/// (bound or a constant).
 pub fn check_fire_charge_rate(cx: &ItemCtx<'_>, report: &mut Report) {
     let f = cx.file;
     let Some(up) = &f.upstream else { return };
@@ -549,6 +597,24 @@ pub fn check_fire_charge_rate(cx: &ItemCtx<'_>, report: &mut Report) {
             }
         }
         offset += line.len() + 1;
+    }
+    if !ks.is_empty()
+        && let Some((i, e)) = f
+            .effects
+            .iter()
+            .enumerate()
+            .find(|(_, e)| e.target == Target::Stat(StatKey::ChargeRate))
+    {
+        // Bound or not: the line is one bonus through ΣFR, so no `charge_rate` row may stand beside it.
+        report.error(
+            DataKey::CheckApplicability
+                .message()
+                .arg("effect", cx.effect_name(e, i))
+                .arg(
+                    "stat",
+                    "no charge_rate row for a \"Fire/Charge Rate\" line (06 E-6.4)",
+                ),
+        );
     }
     for k in ks {
         let rows: Vec<&EffectDef> = f

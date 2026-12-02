@@ -764,6 +764,41 @@ fn compile_buff_ability_gate_05_13_1() {
 }
 
 #[test]
+fn compile_buff_ability_gate_drops_shields_first_strip() {
+    // 05 E-5.16: "each ability term s_j is 0 when … ability_debuff_immune = all (13.1)": a shields-first ability strip
+    // (`strip_ability_sf`, Pillage 0.25) of an ability-source buff is dropped like `strip_ability` (CONTRACTS.md
+    // "T19", review fixes). The mini fixture has no Pillage record: Molecular Prime (ability source) carries it here.
+    let mut b = mini();
+    let mp = id(&b, "wfd:buff/molecular_prime");
+    let mut e = wfd_model::EffectDef::new(
+        wfd_model::Target::Stat(StatKey::StripAbilitySf),
+        wfd_model::ValueExpr::Const(0.25),
+    );
+    e.id = "sf".into();
+    b.items[mp.0 as usize].effects.push(e);
+    let w = weapon(&b, BRATON);
+    let mut s = scenario(&b, enemy_suffix(&b), ConditionMode::AllMax);
+    buff(&mut s, mp, None, Caster::SelfCast);
+    let mut en = super::testkit::stub_enemy(&b, &s);
+    let l0 = |en| {
+        crate::compile::scenario::compile_with(
+            &b,
+            &build(w),
+            &s,
+            None,
+            super::testkit::stub_weapon(&b, &build(w)),
+            en,
+        )
+        .expect("L0")
+    };
+    let open = l0(en.clone());
+    assert!(entry(&open.fixed[0], "strip_ability_sf") > 0);
+    en.flags |= wfd_model::EnemyFlags::ABILITY_DEBUFF_IMMUNE;
+    let gated = l0(en);
+    assert_eq!(entry(&gated.fixed[0], "strip_ability_sf"), 0);
+}
+
+#[test]
 fn compile_magus_accelerant_vuln_add_user_count() {
     // vuln_add 0.65 per application, user count default 1, HEA on HP only (05 §13 default mask).
     let b = mini();

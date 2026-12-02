@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use wfd_model::curated::{CuratedItemFile, CuratedTree};
 use wfd_model::message::DataKey;
 use wfd_model::{
-    Binding, Cond, CounterReset, EffectDef, EffectStatus, EffectTier, Mechanic, Per, ResolvedCurve,
-    ResolvedStat, Scope, TriggerId, UniqueName, ValueExpr,
+    Binding, Cond, CounterReset, EffectDef, EffectStatus, EffectTier, Mechanic, Per, RankCurve,
+    ResolvedCurve, ResolvedStat, Scope, TriggerId, UniqueName, ValueExpr,
 };
 
 /// A joined item with no upstream records (tests and fixtures).
@@ -148,8 +148,42 @@ pub fn bindings(e: &EffectDef) -> Vec<(&'static str, &Binding, f64)> {
 
 /// Rewrites the bound values of `effects` from `new_text` (pipeline.md §7 auto-patching): every bound number takes
 /// the value of its token in the new text, converted and with the sign of the old value. Returns the changes
-/// `(field, old, new)`.
-pub fn auto_patch(effects: &mut [EffectDef], new_text: &str) -> Vec<(String, f64, f64)> {
+/// `(field, old, new)`, or `Err` with the fields that cannot be patched from the text alone, leaving `effects`
+/// unchanged: a bound value whose rank curve is a `table` (an X-RANK series, 09 §5.3) whose maximum changed, since
+/// `RankCurve::value` reads the table at every rank and ignores `max`, and the new per-rank values are not in the one
+/// text (the item stays `stale` without patching, for a curator to re-curate).
+pub fn auto_patch(
+    effects: &mut [EffectDef],
+    new_text: &str,
+) -> Result<Vec<(String, f64, f64)>, Vec<String>> {
+    let mut trial = effects.to_vec();
+    let changes = auto_patch_values(&mut trial, new_text);
+    let unpatchable: Vec<String> = changes
+        .iter()
+        .filter(|(field, _, _)| {
+            field.strip_suffix(".value").is_some_and(|id| {
+                trial.iter().any(|e| {
+                    &*e.id == id
+                        && matches!(
+                            &e.value,
+                            ValueExpr::Ranked {
+                                rank: RankCurve::Table(_),
+                                ..
+                            }
+                        )
+                })
+            })
+        })
+        .map(|(field, _, _)| field.clone())
+        .collect();
+    if !unpatchable.is_empty() {
+        return Err(unpatchable);
+    }
+    effects.clone_from_slice(&trial);
+    Ok(changes)
+}
+
+fn auto_patch_values(effects: &mut [EffectDef], new_text: &str) -> Vec<(String, f64, f64)> {
     let toks = number_tokens(new_text);
     let new_of = |b: &Binding, old: f64| -> Option<f64> {
         let t = BindingToken::parse(&b.0)?;
@@ -262,22 +296,43 @@ pub fn apply_file(it: &mut JoinedItem, f: &CuratedItemFile, report: &mut Report)
                 .message()
                 .arg("item", it.unique_name.as_str()),
         );
-        report.stale.push(it.unique_name.clone());
-        status = EffectStatus::Stale;
-        if same_structure {
-            for (field, old, new) in auto_patch(&mut effects, &cur) {
-                report.warning(
-                    DataKey::AutoPatched
-                        .message()
-                        .arg("item", it.unique_name.as_str())
-                        .arg("field", field)
-                        .arg("old", old)
-                        .arg("new", new),
-                );
+        // domain-model.md §15.3: `stale` is a reviewed entry whose upstream text changed. An `unmodelled` or
+        // `no_damage_effect` file keeps its status (and stays out of the optimizer pool, I-6); the fingerprint
+        // warning above tells the curator to look again.
+        if matches!(status, EffectStatus::Verified | EffectStatus::Draft) {
+            report.stale.push(it.unique_name.clone());
+            status = EffectStatus::Stale;
+            if same_structure {
+                match auto_patch(&mut effects, &cur) {
+                    Ok(changes) => {
+                        for (field, old, new) in changes {
+                            report.warning(
+                                DataKey::AutoPatched
+                                    .message()
+                                    .arg("item", it.unique_name.as_str())
+                                    .arg("field", field)
+                                    .arg("old", old)
+                                    .arg("new", new),
+                            );
+                        }
+                        patched = true;
+                        report.auto_patched.push(it.unique_name.clone());
+                        text = Some(cur.into());
+                    }
+                    Err(fields) => report.warning(
+                        DataKey::Correction
+                            .message()
+                            .arg("what", it.unique_name.as_str())
+                            .arg(
+                                "detail",
+                                format!(
+                                    "not auto-patched: {} bound to a per-rank table (X-RANK, 09 §5.3); re-curate",
+                                    fields.join(", ")
+                                ),
+                            ),
+                    ),
+                }
             }
-            patched = true;
-            report.auto_patched.push(it.unique_name.clone());
-            text = Some(cur.into());
         }
     }
     if status == EffectStatus::Verified {
@@ -405,6 +460,53 @@ mod tests {
             text: "".into(),
             sha256: None,
         };
+    }
+
+    /// A drifted value with a per-rank table (X-RANK) is not patched: `RankCurve::value` reads the table at every
+    /// rank, so patching `max` alone would change nothing the engine reads. The item is `stale`, not `auto_patched`,
+    /// and every number keeps its curated value.
+    #[test]
+    fn curated_table_curve_is_stale_without_patching() {
+        let eff = "[[effect]]\nstat = \"base_dmg\"\nvalue = { max = 0.60, bind = \"n1%\", rank = { table = [0.10, 0.20, 0.60] } }\n";
+        let f = file("+60% Damage", None, eff);
+        let mut it = ga_item("+70% Damage");
+        let mut r = Report::default();
+        apply_file(&mut it, &f, &mut r);
+        assert_eq!(it.status, EffectStatus::Stale);
+        assert!(!it.auto_patched);
+        assert!(r.auto_patched.is_empty());
+        assert!(
+            matches!(&it.effects[0].value, ValueExpr::Ranked { max, rank: RankCurve::Table(t), .. }
+                if (max - 0.60).abs() < 1e-12 && t == &[0.10, 0.20, 0.60])
+        );
+        assert!(
+            r.warnings
+                .iter()
+                .any(|m| m.key.as_str() == "data.correction")
+        );
+        assert_eq!(it.upstream_text.as_deref(), Some("+60% Damage"));
+    }
+
+    /// domain-model.md §15.3: only reviewed entries become `stale`. An `unmodelled` or `no_damage_effect` file whose
+    /// upstream text changed keeps its status (I-6: never in the optimizer pool) and still reports the fingerprint.
+    #[test]
+    fn curated_unreviewed_status_is_kept_on_drift() {
+        for status in [EffectStatus::Unmodelled, EffectStatus::NoDamageEffect] {
+            let mut f = file(OLD, None, "");
+            f.status = status;
+            let mut it = ga_item(&OLD.replace("+40%", "+45%"));
+            let mut r = Report::default();
+            apply_file(&mut it, &f, &mut r);
+            assert_eq!(it.status, status);
+            assert!(!it.status.in_optimizer_pool());
+            assert!(!it.auto_patched);
+            assert!(r.stale.is_empty());
+            assert!(
+                r.warnings
+                    .iter()
+                    .any(|m| m.key.as_str() == "data.check.fingerprint")
+            );
+        }
     }
 
     /// Overview R-2: a verified item with `count_within` is capped at draft (pipeline.md §6.2).

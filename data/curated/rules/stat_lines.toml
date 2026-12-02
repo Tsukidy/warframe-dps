@@ -12,7 +12,7 @@
 # without `template` maps a line that has no damage effect (silently excluded, 04 §5.3). A `[[suffix]]` is cut from the
 # end of a line before the rules run and adds its scope factor to the effect ("(x2 for Bows)", "(x2 for Heavy
 # Attacks)"). An item is imported (`status = "auto"`, tier 1) only when every line of its text maps; its values are
-# the WFCD rank values (linear curve when they follow 09 E-9.13 within the 1-decimal rounding, else a table).
+# the WFCD rank values (linear curve when they follow 09 E-9.13 within one display unit, 09 §5.3, else a table).
 schema = 1
 sources = ["04 §5.1", "04 §5.3", "pipeline.md §6.2", "domain-model.md §16.6 (riven trait templates)"]
 notes = "Templates follow the riven trait templates of rules/riven_traits.toml (04 §8.1) where both exist."
@@ -441,12 +441,10 @@ unit = "absolute"
 template = { stat = "display.range" }
 source = "04 §5.1 (melee range: no damage effect)"
 
-[[line]]
-id = "beam_range"
-pattern = '^(?P<v>[+-][\d.]+)m Beam Range$'
-unit = "absolute"
-template = { stat = "display.range" }
-source = "04 §5.1 (beam length: no damage effect)"
+# "+Nm Beam Range" has no rule on purpose: beam length is a 04 §5.1 row beside ΣPS and ΣRadius (owner 06 §8.4: a
+# hitscan attack deals no damage beyond its beam length; "Beam-length bonuses (Sinister Reach) extend HELD ranges"),
+# so it changes damage at distance and is no `display` stat. Until the registry has a beam-length row, items with the
+# line (Sinister Reach, Ruinous Extension, Sequence Burn) stay `unmodelled`.
 
 [[line]]
 id = "compat_semi_auto"
@@ -599,10 +597,10 @@ unit = "absolute"
 source = "04 §5.3 (no damage effect, excluded silently)"
 
 [[line]]
-id = "set_piece"
+id = "syndicate_piece"
 pattern = "^\\+1 '\\w+'$"
 unit = "absolute"
-source = "04 §5.3 (no damage effect, excluded silently)"
+source = "UNVERIFIED: the syndicate augments' \"+1 'Truth'\" … \"+1 'Entropy'\" line; no 04 row states its effect. The importer treats an item with the line like a set member (effects/mod.rs): imported only when another line has a damage effect, else `unmodelled`"
 
 [[line]]
 id = "glaive_bounce"

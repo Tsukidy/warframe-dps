@@ -6,8 +6,8 @@ use crate::Report;
 use crate::render::max_value;
 use wfd_model::message::DataKey;
 use wfd_model::{
-    AttackRoles, Bundle, DamageType, EffectDef, ExaltedScaling, FactionSel, ItemKind, ModSlotType,
-    StatKey, Target, WeaponSlot, WeaponTraits,
+    AttackRoles, Bundle, ComboType, DamageType, EffectDef, ExaltedScaling, FactionSel, ItemKind,
+    ModSlotType, StatKey, Target, WeaponSlot, WeaponTraits,
 };
 
 /// The inputs of spec 00 §3.8 (the worked example): the mods at maximum rank with exactly these effect values.
@@ -134,8 +134,38 @@ pub fn check_applicability(b: &Bundle, report: &mut Report) {
     }
 }
 
-/// Rule invariants: status caps > 0, every weapon has an attack, every attack a damage type and a fire model, every
-/// faction 18 modifiers (05 §5.1; `DamageVec` holds every type, so the count is structural).
+/// Whether melee weapon `w` resolves a combo table for Neutral by 07 E-7.0b without a player-chosen stance: the
+/// weapon-unique table U (without `FromWeapon`), the fixed stance of exalted melee (`FromWeapon` accepted), else the
+/// stanceless table of its class. `None` for a weapon without melee data.
+pub fn resolves_neutral(b: &Bundle, w: &wfd_model::Weapon) -> Option<bool> {
+    let m = w.melee.as_ref()?;
+    let table = |id: wfd_model::ComboTableId, from_weapon_ok: bool| {
+        b.combo_tables.iter().find(|t| t.id == id).is_some_and(|t| {
+            t.combos
+                .iter()
+                .any(|c| c.kind == ComboType::Neutral && (from_weapon_ok || !c.from_weapon))
+        })
+    };
+    let exalted = w.traits.contains(WeaponTraits::EXALTED);
+    let stance = m
+        .fixed_stance
+        .and_then(|s| b.stances.iter().find(|x| x.id == s))
+        .map(|s| s.table);
+    Some(
+        m.unique.is_some_and(|u| table(u, false))
+            || stance.is_some_and(|t| table(t, exalted))
+            || table(m.stanceless, false),
+    )
+}
+
+/// Rule invariants: status caps > 0, every weapon has an attack, every attack a damage type (a warning, T19-R7) and a
+/// fire model, every melee weapon resolves a combo table for Neutral (07 E-7.0b), every faction 18 modifiers (05 §5.1;
+/// `DamageVec` holds every type, so the count is structural).
+///
+/// Fire model: a listed rate (> 0, `Infinity` for Lanka) or a charge time; a child attack fires with its parent
+/// (06 E-6.23) and a modular part takes its rate from the assembled weapon (06 §11), so those may list 0; a NaN rate
+/// is always an error. Neutral: 07 E-7.0b names the weapons for which "combo K does not exist" (Bayonet Neutral,
+/// every combo of Diwata and of the pseudo-exalted weapons); those are exempt, every other melee weapon is an error.
 pub fn check_rule_invariants(b: &Bundle, report: &mut Report) {
     let msg = |w: String| DataKey::CheckRuleInvariants.message().arg("what", w);
     for s in &b.rules.status {
@@ -153,6 +183,34 @@ pub fn check_rule_invariants(b: &Bundle, report: &mut Report) {
                 report.warning(msg(format!(
                     "{}/{} has no damage type",
                     w.unique_name, a.key.slug
+                )));
+            }
+            let f = &a.fire;
+            let listed = f.rate > 0.0 || f.charge_time.is_some_and(|c| c > 0.0);
+            let inherited = a.parent.is_some() || w.modular.is_some();
+            if f.rate.is_nan() || !(listed || inherited) {
+                report.error(msg(format!(
+                    "{}/{} has no fire model (rate {})",
+                    w.unique_name, a.key.slug, f.rate
+                )));
+            }
+        }
+        if resolves_neutral(b, w) == Some(false) {
+            let m = w.melee.as_ref().map(|m| m.class);
+            let exempt = m == Some(wfd_model::MeleeClass::Bayonet)
+                || w.traits.contains(WeaponTraits::PSEUDO_EXALTED)
+                || (w.traits.contains(WeaponTraits::EXALTED)
+                    && w.melee.as_ref().is_some_and(|m| {
+                        // "Diwata's Razorwing … [has] no D:Stances table": no stance, or a table without combos.
+                        m.fixed_stance
+                            .and_then(|s| b.stances.iter().find(|x| x.id == s))
+                            .and_then(|s| b.combo_tables.iter().find(|t| t.id == s.table))
+                            .is_none_or(|t| t.combos.is_empty())
+                    }));
+            if !exempt {
+                report.error(msg(format!(
+                    "{} resolves no combo table for Neutral (07 E-7.0b)",
+                    w.unique_name
                 )));
             }
         }
@@ -218,13 +276,16 @@ pub fn check_spec_anchors(b: &Bundle, report: &mut Report) {
 }
 
 /// Exalted and zoom gates (pipeline.md §7, contract review N-1, P3-2): each `exalted` override that cites 01 Table
-/// 4.3-A equals the row naming the weapon (model and per-rank values); every exalted weapon without an `exalted`
-/// entry is counted against T29's `min_modelled.exalted` (a warning, an error only below that minimum); a zoom-level
-/// attack names a level the weapon has.
+/// 4.3-A equals the row naming the weapon (model and per-rank values), and each `[[attack]]` `exalted_s` of such a
+/// file equals one series of that row (the weapon's own, or an attack's: Noctua's active attack) on a model-1 row;
+/// every exalted weapon without an `exalted` entry is counted against T29's `min_modelled.exalted` (a warning, an
+/// error only below that minimum); a zoom-level attack names a level the weapon has.
 pub fn check_exalted_and_zoom(b: &Bundle, v: &ValidationConfig, report: &mut Report) {
     let en = |k: &wfd_model::NameKey| b.names.get("en", k).unwrap_or_default().to_owned();
+    let close = |a: &[f64], b: &[f64]| {
+        a.len() == b.len() && a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-9)
+    };
     for (path, o) in &v.weapon_overrides {
-        let Some(ex) = &o.exalted else { continue };
         let cites = o.sources.iter().any(|s| s.contains("4.3-A"));
         let Some(w) = b.weapons.iter().find(|w| w.unique_name == o.id) else {
             continue;
@@ -236,19 +297,31 @@ pub fn check_exalted_and_zoom(b: &Bundle, v: &ValidationConfig, report: &mut Rep
         if !cites {
             continue;
         }
+        for a in &o.attacks {
+            let Some(s) = &a.exalted_s else { continue };
+            let ok = row.model == 1
+                && std::iter::once(&row.values)
+                    .chain(&row.attack_values)
+                    .any(|r| close(s, r));
+            if !ok {
+                report.error(DataKey::CheckRuleInvariants.message().arg(
+                    "what",
+                    format!(
+                        "{}: `exalted_s` of {name} \"{}\" disagrees with 01 Table 4.3-A",
+                        path.display(),
+                        a.name
+                    ),
+                ));
+            }
+        }
+        let Some(ex) = &o.exalted else { continue };
         let (model, vals): (u8, Vec<f64>) = match ex {
             ExaltedScaling::BaseXStr { s } => (1, s.to_vec()),
             ExaltedScaling::MultInA { m } => (2, m.to_vec()),
             ExaltedScaling::Peacemaker { p } => (3, p.to_vec()),
             ExaltedScaling::None | ExaltedScaling::OutOfScope => (0, Vec::new()),
         };
-        let same = model == row.model
-            && (row.values.is_empty()
-                || (vals.len() == row.values.len()
-                    && vals
-                        .iter()
-                        .zip(&row.values)
-                        .all(|(a, b)| (a - b).abs() < 1e-9)));
+        let same = model == row.model && (row.values.is_empty() || close(&vals, &row.values));
         if !same {
             report.error(DataKey::CheckRuleInvariants.message().arg(
                 "what",

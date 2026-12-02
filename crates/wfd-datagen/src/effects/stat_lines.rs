@@ -4,6 +4,7 @@
 
 use super::text::{BindConv, BindingToken, is_header, normalise_lines, number_tokens};
 use crate::DatagenError;
+use crate::render::display_unit;
 use regex::Regex;
 use wfd_model::curated::{StatLineUnit, StatLinesFile};
 use wfd_model::{
@@ -130,6 +131,14 @@ impl StatLines {
             });
         }
         Ok(StatLines { rules, suffixes })
+    }
+
+    /// The rule a normalised line maps to (`None` for a header or an unmapped line).
+    pub fn rule_of(&self, line: &str) -> Option<&LineRule> {
+        match self.map_line(line) {
+            LineMap::Effect { rule, .. } | LineMap::NoEffect { rule } => self.rules.get(rule),
+            LineMap::Header | LineMap::Unmapped => None,
+        }
     }
 
     /// Maps one normalised line.
@@ -293,9 +302,10 @@ impl StatLines {
 }
 
 /// The per-rank curve of the line at `li` (rule `rule`, maximum value `max`): `Linear` when every rank's written
-/// value equals `max·(r + 1)/(R + 1)` within the display rounding (`DS:wfcd` §3.4: 1 decimal; ±0.5 for a value written
-/// without decimals, ±0.05 with one), else the table of the written values (a rank without the line gives 0: a
-/// rank-gated line).
+/// value equals `max·(r + 1)/(R + 1)` within one display unit of the written number (09 §5.3: series that only look
+/// irregular because DE rounds or truncates the display follow the E-9.13 default, "within one display unit"; ±1 for a
+/// value written without decimals, ±0.1 with one: Primary Acuity's 254 for 254.5, Critical Delay's 16.6 for 16.67),
+/// else the table of the written values, an X-RANK series (a rank without the line gives 0: a rank-gated line).
 fn rank_curve(
     max: f64,
     rule: usize,
@@ -328,7 +338,7 @@ fn rank_curve(
                 .unwrap_or((0.0, 1)),
         };
         let expect = RankCurve::Linear.value(max, r as u8, max_rank);
-        let tol = 0.5 * 10f64.powi(-i32::from(dec));
+        let tol = display_unit(dec);
         if (written_of(unit, expect) - written_of(unit, v)).abs() > tol + 1e-9 {
             linear = false;
         }
@@ -469,6 +479,67 @@ pub(crate) mod tests {
             &imp.effects[0].value,
             ValueExpr::Ranked {
                 rank: RankCurve::Linear,
+                ..
+            }
+        ));
+    }
+
+    /// 09 §5.3: a proportional series that only looks irregular because DE rounds or truncates the display follows
+    /// the E-9.13 default ("within one display unit"). WFCD `levelStats` of Primary Acuity (254 for 350·8/11 = 254.5),
+    /// Critical Delay (−16.6 % for −16.67 %) and Amalgam Serration (71 for 155·5/11 = 70.45).
+    #[test]
+    fn effects_display_rounding_stays_linear() {
+        let sl = committed();
+        let linear = |e: &EffectDef| {
+            matches!(
+                &e.value,
+                ValueExpr::Ranked {
+                    rank: RankCurve::Linear,
+                    ..
+                }
+            )
+        };
+        let acuity: Vec<String> = [32, 64, 95, 127, 159, 191, 223, 254, 286, 318, 350]
+            .iter()
+            .map(|n| {
+                format!(
+                    "+{n}% Weak Point Damage\r\n+{n}% Weak Point Critical Chance. Multishot cannot be modified."
+                )
+            })
+            .collect();
+        let imp = sl.import(&acuity, 10, false).unwrap();
+        assert_eq!(imp.effects.len(), 3);
+        for e in &imp.effects[..2] {
+            assert!(linear(e), "{e:?}");
+        }
+        let delay: Vec<String> = [
+            ("33.3", "3.3"),
+            ("66.7", "6.7"),
+            ("100", "10"),
+            ("133.3", "13.3"),
+            ("166.7", "16.6"),
+            ("200", "20"),
+        ]
+        .iter()
+        .map(|(c, f)| format!("+{c}% Critical Chance\r\n-{f}% Fire Rate (x2 for Bows)"))
+        .collect();
+        let imp = sl.import(&delay, 5, false).unwrap();
+        assert_eq!(imp.effects.len(), 2);
+        assert!(imp.effects.iter().all(linear), "{:?}", imp.effects);
+        let amalgam: Vec<String> = [14, 28, 42, 56, 71, 85, 99, 113, 127, 141, 155]
+            .iter()
+            .map(|n| format!("+{n}% Damage"))
+            .collect();
+        let imp = sl.import(&amalgam, 10, false).unwrap();
+        assert!(linear(&imp.effects[0]));
+        // More than one display unit off at one rank: an X-RANK table (Acuity's 254 written as 252).
+        let mut off = acuity.clone();
+        off[7] = off[7].replace("254", "252");
+        let imp = sl.import(&off, 10, false).unwrap();
+        assert!(matches!(
+            &imp.effects[0].value,
+            ValueExpr::Ranked {
+                rank: RankCurve::Table(_),
                 ..
             }
         ));

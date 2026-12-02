@@ -2640,17 +2640,7 @@
         "stat": "display.ammo_max",
         "value": {
           "bind": "n1%",
-          "max": 1.0,
-          "rank": {
-            "table": [
-              0.16699999999999998,
-              0.33299999999999996,
-              0.5,
-              0.667,
-              0.8340000000000001,
-              1.0
-            ]
-          }
+          "max": 1.0
         }
       }
     ],
@@ -2963,17 +2953,7 @@
         "stat": "base_dmg",
         "value": {
           "bind": "n1%",
-          "max": 1.0,
-          "rank": {
-            "table": [
-              0.16699999999999998,
-              0.33299999999999996,
-              0.5,
-              0.6659999999999999,
-              0.833,
-              1.0
-            ]
-          }
+          "max": 1.0
         }
       }
     ],
@@ -4037,17 +4017,7 @@
         "stat": "cd_rel",
         "value": {
           "bind": "n1%",
-          "max": 0.85,
-          "rank": {
-            "table": [
-              0.14,
-              0.28,
-              0.42,
-              0.56,
-              0.71,
-              0.85
-            ]
-          }
+          "max": 0.85
         }
       },
       {
@@ -4212,17 +4182,7 @@
         "stat": "multishot",
         "value": {
           "bind": "n1%",
-          "max": 1.1,
-          "rank": {
-            "table": [
-              0.18,
-              0.37,
-              0.55,
-              0.73,
-              0.91,
-              1.1
-            ]
-          }
+          "max": 1.1
         }
       }
     ],
@@ -4423,22 +4383,7 @@
         "stat": "base_dmg",
         "value": {
           "bind": "n1%",
-          "max": 1.55,
-          "rank": {
-            "table": [
-              0.14,
-              0.28,
-              0.42,
-              0.56,
-              0.71,
-              0.85,
-              0.99,
-              1.13,
-              1.27,
-              1.41,
-              1.55
-            ]
-          }
+          "max": 1.55
         }
       }
     ],
@@ -4500,17 +4445,7 @@
         "stat": "fire_rate",
         "value": {
           "bind": "n1%",
-          "max": 0.85,
-          "rank": {
-            "table": [
-              0.14,
-              0.28,
-              0.42,
-              0.56,
-              0.71,
-              0.85
-            ]
-          }
+          "max": 0.85
         }
       }
     ],
@@ -14302,17 +14237,8 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": "stat_line",
-    "effects": [
-      {
-        "id": "e0",
-        "stat": "display.range",
-        "value": {
-          "bind": "n1",
-          "max": 8.0
-        }
-      }
-    ],
+    "effect_tier": null,
+    "effects": [],
     "id": 265,
     "image": "/Lotus/Interface/Cards/Images/Pistol/WeaponBeamDistancePistolMod.jpg!00_0ypfzjkraelheG9AWSK3YA",
     "incompat": [],
@@ -14330,12 +14256,8 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [
-      "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
-    ],
-    "status": "no_damage_effect",
+    "sources": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod",
     "upstream_text": "+8m Beam Range"
   },
@@ -16164,22 +16086,7 @@
         "stat": "wp_dmg",
         "value": {
           "bind": "n1%",
-          "max": 3.5,
-          "rank": {
-            "table": [
-              0.32,
-              0.64,
-              0.95,
-              1.27,
-              1.59,
-              1.91,
-              2.23,
-              2.54,
-              2.86,
-              3.18,
-              3.5
-            ]
-          }
+          "max": 3.5
         }
       },
       {
@@ -16221,22 +16128,7 @@
         "stat": "cc_rel",
         "value": {
           "bind": "n2%",
-          "max": 3.5,
-          "rank": {
-            "table": [
-              0.32,
-              0.64,
-              0.95,
-              1.27,
-              1.59,
-              1.91,
-              2.23,
-              2.54,
-              2.86,
-              3.18,
-              3.5
-            ]
-          }
+          "max": 3.5
         }
       },
       {
@@ -17078,17 +16970,7 @@
         "stat": "reload_speed",
         "value": {
           "bind": "n1%",
-          "max": 0.5,
-          "rank": {
-            "table": [
-              0.083,
-              0.16699999999999998,
-              0.25,
-              0.33399999999999996,
-              0.41700000000000004,
-              0.5
-            ]
-          }
+          "max": 0.5
         }
       },
       {
@@ -21948,17 +21830,7 @@
         "stat": "fire_rate",
         "value": {
           "bind": "n2%",
-          "max": -0.2,
-          "rank": {
-            "table": [
-              -0.033,
-              -0.067,
-              -0.1,
-              -0.133,
-              -0.166,
-              -0.2
-            ]
-          }
+          "max": -0.2
         }
       }
     ],
@@ -25645,17 +25517,8 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": "stat_line",
-    "effects": [
-      {
-        "id": "e0",
-        "stat": "display.range",
-        "value": {
-          "bind": "n1",
-          "max": 12.0
-        }
-      }
-    ],
+    "effect_tier": null,
+    "effects": [],
     "id": 478,
     "image": "/Lotus/Interface/Cards/Images/Rifle/WeaponBeamDistanceRifleMod.jpg!00_jOiDxGoPP97WmeeSgKD9hQ",
     "incompat": [],
@@ -25673,12 +25536,8 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [
-      "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
-    ],
-    "status": "no_damage_effect",
+    "sources": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod",
     "upstream_text": "+12m Beam Range"
   },
@@ -27807,22 +27666,7 @@
         "stat": "wp_dmg",
         "value": {
           "bind": "n1%",
-          "max": 3.5,
-          "rank": {
-            "table": [
-              0.32,
-              0.64,
-              0.95,
-              1.27,
-              1.59,
-              1.91,
-              2.23,
-              2.54,
-              2.86,
-              3.18,
-              3.5
-            ]
-          }
+          "max": 3.5
         }
       },
       {
@@ -27864,22 +27708,7 @@
         "stat": "cc_rel",
         "value": {
           "bind": "n2%",
-          "max": 3.5,
-          "rank": {
-            "table": [
-              0.32,
-              0.64,
-              0.95,
-              1.27,
-              1.59,
-              1.91,
-              2.23,
-              2.54,
-              2.86,
-              3.18,
-              3.5
-            ]
-          }
+          "max": 3.5
         }
       },
       {
@@ -32616,17 +32445,7 @@
         "stat": "fire_rate",
         "value": {
           "bind": "n2%",
-          "max": -0.2,
-          "rank": {
-            "table": [
-              -0.033,
-              -0.067,
-              -0.1,
-              -0.133,
-              -0.166,
-              -0.2
-            ]
-          }
+          "max": -0.2
         }
       }
     ],
@@ -36625,7 +36444,7 @@
         275
       ]
     },
-    "effect_tier": "stat_line",
+    "effect_tier": null,
     "effects": [],
     "id": 679,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Furis.jpg!00_NU3FulSSq-iNCPRc1pwm1Q",
@@ -36644,14 +36463,10 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [
-      "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
-    ],
-    "status": "no_damage_effect",
+    "sources": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/FurisMod",
-    "upstream_text": "+20% Life Steal\n+1 'Purity'"
+    "upstream_text": "+20% Life Steal\r\n+1 'Purity'"
   },
   {
     "auto_patched": false,
@@ -37363,17 +37178,8 @@
         204
       ]
     },
-    "effect_tier": "stat_line",
-    "effects": [
-      {
-        "id": "e0",
-        "stat": "display.range",
-        "value": {
-          "bind": "n1",
-          "max": 20.0
-        }
-      }
-    ],
+    "effect_tier": null,
+    "effects": [],
     "id": 694,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Spectra.jpg!00_DBA4ePMc8qUehQB1-EmGeQ",
     "incompat": [],
@@ -37391,14 +37197,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [
-      "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
-    ],
-    "status": "no_damage_effect",
+    "sources": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/SpectraMod",
-    "upstream_text": "+20m Beam Range\n+1 'Sequence'"
+    "upstream_text": "+20m Beam Range\r\n+1 'Sequence'"
   },
   {
     "auto_patched": false,

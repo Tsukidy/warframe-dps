@@ -218,15 +218,23 @@ pub fn render_effect(e: &EffectDef, rank: u8, max_rank: u8) -> Option<String> {
 }
 
 /// `true` when the written number `w` (as the upstream text prints it, unsigned) equals the model value `v` within
-/// the 1-decimal rounding of WFCD (`DS:wfcd` §3.4): |written(v)| and |w| differ by at most 0.05 (plus float slack).
+/// one display unit of WFCD's 1-decimal display (`DS:wfcd` §3.4; 09 §5.3 "within one display unit", which covers DE's
+/// rounding and truncation): |written(v)| and |w| differ by at most 0.1 (plus float slack).
 pub fn matches_written(v: f64, form: Written, w: f64) -> bool {
     matches_written_dec(v, form, w, 1)
 }
 
-/// [`matches_written`] for a number written with `decimals` decimals (±0.5 for an integer, ±0.05 for one decimal).
+/// [`matches_written`] for a number written with `decimals` decimals: within one display unit (09 §5.3), ±1 for an
+/// integer, ±0.1 for one decimal.
 pub fn matches_written_dec(v: f64, form: Written, w: f64, decimals: u8) -> bool {
-    let tol = 0.5 * 10f64.powi(-i32::from(decimals));
+    let tol = display_unit(decimals);
     (written(v, form).abs() - w.abs()).abs() <= tol + 1e-9
+}
+
+/// One display unit of a number written with `decimals` decimals (`10^-decimals`): the tolerance of 09 §5.3 for a
+/// proportional series against its displayed rank values.
+pub fn display_unit(decimals: u8) -> f64 {
+    10f64.powi(-i32::from(decimals))
 }
 
 /// The value expression's maximum-rank number, if any.

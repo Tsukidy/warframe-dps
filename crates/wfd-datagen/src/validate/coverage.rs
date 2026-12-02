@@ -33,6 +33,7 @@ fn one() -> u32 {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CoverageFile {
+    /// File format version (1).
     #[serde(default = "one")]
     pub schema: u32,
     /// The curation task (`"T20"`).
@@ -46,6 +47,7 @@ pub struct CoverageFile {
     /// Items that cannot be encoded yet, with the reason (an R-2 construct): left out of the targets' missing lists.
     #[serde(default)]
     pub allow_unmodelled: Vec<AllowUnmodelled>,
+    /// Free-text remarks of the batch (not read by the checks).
     #[serde(default)]
     pub notes: Box<str>,
 }
@@ -54,7 +56,9 @@ pub struct CoverageFile {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AllowUnmodelled {
+    /// The item (uniqueName, or the `wfd:` id of a non-catalogue item).
     pub id: UniqueName,
+    /// Why it cannot be encoded yet (the R-2 construct, the missing engine feature).
     pub reason: Box<str>,
 }
 
@@ -62,10 +66,13 @@ pub struct AllowUnmodelled {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PriorityFile {
+    /// File format version (1).
     #[serde(default = "one")]
     pub schema: u32,
+    /// Where the lists come from (the inspiration bundle's lines, spec sections).
     #[serde(default)]
     pub sources: Vec<Box<str>>,
+    /// Free-text remarks (not read by the checks).
     #[serde(default)]
     pub notes: Box<str>,
     /// English names of the items of the inspiration's parity set (first in `curate todo`; the `parity_set` target).
@@ -138,6 +145,23 @@ pub fn check_coverage(j: &Joined, v: &ValidationConfig, report: &mut Report) {
             target: "parity_set".into(),
             ..Default::default()
         };
+        let mut unresolved: Vec<&str> = Vec::new();
+        for name in p.parity.iter().chain(&p.meta) {
+            if !j.items.iter().any(|i| *i.name == **name) {
+                unresolved.push(name);
+            }
+        }
+        if !unresolved.is_empty() {
+            report.warning(
+                DataKey::CheckReferences
+                    .message()
+                    .arg("file", "priority.toml")
+                    .arg(
+                        "id",
+                        format!("not in the catalogue: {}", unresolved.join(", ")),
+                    ),
+            );
+        }
         for name in &p.parity {
             let Some(it) = j.items.iter().find(|i| *i.name == **name) else {
                 continue;

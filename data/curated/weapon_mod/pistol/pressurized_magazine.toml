@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Reload:\n+15% Fire Rate when Aiming for 2s
+#   rank 1: On Reload:\n+30% Fire Rate when Aiming for 3s
+#   rank 2: On Reload:\n+45% Fire Rate when Aiming for 5s
+#   rank 3: On Reload:\n+60% Fire Rate when Aiming for 6s
+#   rank 4: On Reload:\n+75% Fire Rate when Aiming for 8s
+#   rank 5: On Reload:\n+90% Fire Rate when Aiming for 9s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/Event/FireRateWhileAimingPistolMod"
+name = "Pressurized Magazine"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Pressurized_Magazine", "04 §5.3", "04 §4.3", "06 §5.9", "domain-model.md §12.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Reload:\\n+90% Fire Rate when Aiming for 9s", sha256 = "6d05bc1a9c76d091bf3734c70d9f7a437f0e03dd09b6fed6634e7e966fc51ddb" }
+notes = """While aiming, for 9 s (at rank 5; the duration scales with rank, 9·(r + 1)/6 s, 09 E-9.13 default: the wiki stats table gives 1.5, 3, 4.5, 6, 7.5, 9 s, the card shows 2, 3, 5, 6, 8, 9 s, rounded) after the gain event (on_reload): the buff is gained on the event and used only while aiming (stacks.gain_on, domain-model.md §12.1; "while aiming" is a condition, true under all_max, a user uptime under simulated, 04 §4.3). Re-triggering refreshes the timer. 04 §5.3 row "Spring-Loaded Chamber / Pressurized Magazine / Repeater Clip" gives FR +0.90 while aiming, (b) on reload, 9 s. Wiki stats table and WFCD levelStats agree at every rank. Same encoding as the rifle and shotgun members of the family (T20). Timing stat: the on-reload event is deterministic and drives the schedule (04 §4.3, 06 §5.9). The bonus starts at the end of the reload animation (W:Pressurized_Magazine L30)."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 0.90, bind = "n1%" }
+when = { trigger = "while_aiming" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n2", duration_rank = "linear", refresh = "refresh", gain_on = { trigger = "on_reload" } }

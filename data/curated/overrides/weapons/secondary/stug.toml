@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Stug (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 Incarnon form magazine without data, §6.6 E-6.14 (Stug: Mag_inc 120)",
+  "W:Stug_Incarnon_Genesis L22-24 (\"each charge producing 4 rounds to a maximum of 120\")",
+]
+notes = """Incarnon form magazine Mag_inc = 120: the form attack "Incarnon Form Blob Embed" has no data IncarnonCharges (06 §6.6, checked over the cached weapons), so without this row it would use the weapon magazine, ammo efficiency and reloads. The form magazine is not affected by mods or ammo efficiency (W:Stug_Incarnon_Genesis L23-24; 06 E-6.14). Its children follow the parent."""
+id = "/Lotus/Weapons/Grineer/Pistols/GrineerCrossbow/GrineerGooGun"
+
+[[attack]]
+name = "Incarnon Form Blob Embed"
+magazine_override = 120.0

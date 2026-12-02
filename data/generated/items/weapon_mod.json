@@ -12947,8 +12947,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_weak_point_hit"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.35
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 238,
     "image": "/Lotus/Interface/Cards/Images/Pistol/CritChanceWhileAiming.jpg!00_uZDWXhEs7e0wt8+-IkRtpA",
     "incompat": [
@@ -12968,10 +13000,16 @@
     "polarity": "madurai",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Hydraulic_Crosshairs",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolMod",
-    "upstream_text": "On Weak Point Hit:\r\n+135% Critical Chance when Aiming for 9s"
+    "upstream_text": "On Weak Point Hit:\\n+135% Critical Chance when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -12992,8 +13030,74 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "hit",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_weak_point_hit"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      },
+      {
+        "id": "kill",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n4",
+          "bind_max": "n5",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_weak_point_kill"
+          },
+          "max": 5,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "independent",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n3%",
+          "max": 0.4
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 239,
     "image": "/Lotus/Interface/Cards/Images/Pistol/Galvanized/CritChanceWhileAimingPistolSPMod.jpg!00_va+CuSX97xGgi1ywP5snBA",
     "incompat": [
@@ -13013,10 +13117,18 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Galvanized_Crosshairs",
+      "W:Galvanized_Mods",
+      "04 §5.2",
+      "04 §4.2",
+      "domain-model.md §12.1",
+      "domain-model.md §16.13 (Galvanized Scope)",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolSPMod",
-    "upstream_text": "On Weak Point Hit:\r\n+120% Critical Chance when Aiming for 12s\r\nOn Weak Point Kill:\r\n+40% Critical Chance when Aiming for 12s. Stacks up to 5x."
+    "upstream_text": "On Weak Point Hit:\\n+120% Critical Chance when Aiming for 12s\\nOn Weak Point Kill:\\n+40% Critical Chance when Aiming for 12s. Stacks up to 5x."
   },
   {
     "auto_patched": false,
@@ -13039,8 +13151,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_kill"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.75
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 240,
     "image": "/Lotus/Interface/Cards/Images/Pistol/CritDamageWhileAiming.jpg!00_527IP-9smE8izKKbxpw9UQ",
     "incompat": [],
@@ -13058,10 +13202,16 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Sharpened_Bullets",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/Event/CritDamageWhileAimingPistolMod",
-    "upstream_text": "On Kill:\r\n+75% Critical Damage when Aiming for 9s"
+    "upstream_text": "On Kill:\\n+75% Critical Damage when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -13082,8 +13232,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_reload"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n1%",
+          "max": 0.9
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 241,
     "image": "/Lotus/Interface/Cards/Images/Pistol/FireRateWhileAiming.jpg!00_9vcdNqA7qTBHKdNmiqAAqw",
     "incompat": [],
@@ -13101,10 +13283,17 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Pressurized_Magazine",
+      "04 §5.3",
+      "04 §4.3",
+      "06 §5.9",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/Event/FireRateWhileAimingPistolMod",
-    "upstream_text": "On Reload:\r\n+90% Fire Rate when Aiming for 9s"
+    "upstream_text": "On Reload:\\n+90% Fire Rate when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -13337,8 +13526,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_ability_cast"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.9
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 247,
     "image": "/Lotus/Interface/Cards/Images/Pistol/StatusChanceWhileAiming.jpg!00_QyBKKUJLNmloLHhb1Mrw3Q",
     "incompat": [],
@@ -13356,10 +13577,16 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Embedded_Catalyzer",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/Event/StatusProcWhileAimingPistolMod",
-    "upstream_text": "On Ability Cast:\r\n+90% Status Chance when Aiming for 9s"
+    "upstream_text": "On Ability Cast:\\n+90% Status Chance when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -14063,7 +14290,7 @@
       "trigger": "semi",
       "weapons": []
     },
-    "effect_tier": "stat_line",
+    "effect_tier": "curated",
     "effects": [
       {
         "id": "e0",
@@ -14080,6 +14307,11 @@
           "bind": "n2",
           "max": 1.5
         }
+      },
+      {
+        "id": "e2",
+        "stat": "lock_fire_rate",
+        "value": 1.0
       }
     ],
     "id": 260,
@@ -14100,13 +14332,16 @@
     "rarity": "uncommon",
     "set": null,
     "sources": [
+      "W:Semi-Pistol_Cannonade",
       "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
+      "domain-model.md §16.13 (Semi-Rifle Cannonade)",
+      "06 E-6.1 (lock)",
+      "wiki.Description (Module:Mods/data)",
+      "DS:wfcd levelStats"
     ],
-    "status": "auto",
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/PistolSemiAutoFantasyMod",
-    "upstream_text": "+300% Damage\n+1.5 Punch Through"
+    "upstream_text": "Only compatible with Semi-Auto Trigger. Fire Rate cannot be modified.\r\n+300% Damage\r\n+1.5 Punch Through"
   },
   {
     "auto_patched": false,
@@ -14346,7 +14581,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 265,
     "image": "/Lotus/Interface/Cards/Images/Pistol/WeaponBeamDistancePistolMod.jpg!00_0ypfzjkraelheG9AWSK3YA",
@@ -14365,7 +14600,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Ruinous_Extension",
+      "04 §5.1",
+      "06 §8.4",
+      "CONTRACTS.md T19 review fixes (no beam_range rule)",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod",
     "upstream_text": "+8m Beam Range"
@@ -14387,8 +14628,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "proc_on_event",
+        "params": {
+          "chance_if": [
+            {
+              "factor": 2.0,
+              "fire_rate_below": 2.5
+            }
+          ],
+          "count": 1,
+          "exclusive_group": "forced_slash",
+          "on": "proc",
+          "on_status": "IMP",
+          "proc": "SLA"
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.35,
+          "rank": {
+            "table": [
+              0.1,
+              0.15,
+              0.2,
+              0.25,
+              0.3,
+              0.35
+            ]
+          }
+        }
+      }
+    ],
     "id": 266,
     "image": "/Lotus/Interface/Cards/Images/Pistol/WeaponBleedOnImpactPistolMod.jpg!00_pamc9M6JCEcldgYOb+wfbg",
     "incompat": [],
@@ -14406,8 +14679,16 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Hemorrhage",
+      "04 §5.3",
+      "02 §4.7.3",
+      "02 E-2.15",
+      "domain-model.md §16.5",
+      "DS:wfcd levelStats",
+      "DS:pe levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/WeaponBleedOnImpactPistolMod",
     "upstream_text": " <DT_IMPACT_COLOR>Impact Status Effects have 35% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)"
   },
@@ -14990,8 +15271,49 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "multishot",
+        "value": {
+          "bind": "n1%",
+          "max": 1.1
+        }
+      },
+      {
+        "id": "stack",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 4,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n2%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 277,
     "image": "/Lotus/Interface/Cards/Images/Pistol/Galvanized/WeaponFireIterationsSPMod.jpg!00_ch5S-ecZzyn1Tr-O2jTO-A",
     "incompat": [
@@ -15013,10 +15335,16 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Galvanized_Diffusion",
+      "W:Galvanized_Mods",
+      "04 §5.2",
+      "04 §4.2",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod",
-    "upstream_text": "+110% Multishot\r\nOn Kill:\r\n+30% Multishot for 20s. Stacks up to 4x."
+    "upstream_text": "+110% Multishot\nOn Kill:\\n+30% Multishot for 20s. Stacks up to 4x."
   },
   {
     "auto_patched": false,
@@ -16031,8 +16359,49 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.8
+        }
+      },
+      {
+        "id": "co",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 14.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 3,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "co_per_status",
+        "value": {
+          "bind": "n2%",
+          "max": 0.4
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 296,
     "image": "/Lotus/Interface/Cards/Images/Pistol/Galvanized/WeaponStatusChanceSPMod.jpg!00_pbRUMiExbXRZM0RQDfHa0w",
     "incompat": [
@@ -16053,10 +16422,18 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Galvanized_Shot",
+      "W:Galvanized_Mods",
+      "04 §5.2",
+      "04 §4.2",
+      "04 §2",
+      "domain-model.md §16.2",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/WeaponStatusChanceSPMod",
-    "upstream_text": "+80% Status Chance\r\nOn Kill:\r\n+40% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x."
+    "upstream_text": "+80% Status Chance\nOn Kill:\\n+40% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x."
   },
   {
     "auto_patched": false,
@@ -16850,7 +17227,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 312,
     "image": "/Lotus/Interface/Cards/Images/PvP/Pistol/DamageBiasImpactPistolMod.jpg!00_O0RqawJQ6ZkXGJPGhg9tBg",
@@ -16872,7 +17249,14 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Meteor_Munitions",
+      "01 §4.4",
+      "01 EC-01-40",
+      "00 §1.3",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasImpactPistolMod",
     "upstream_text": "20% of Damage converted into <DT_IMPACT_COLOR>Impact"
@@ -16894,7 +17278,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 313,
     "image": "/Lotus/Interface/Cards/Images/PvP/Pistol/DamageBiasPuncturePistolMod.jpg!00_GVFDUVj6TMlwbnpXdNka7g",
@@ -16916,7 +17300,14 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Impaler_Munitions",
+      "01 §4.4",
+      "01 EC-01-40",
+      "00 §1.3",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasPuncturePistolMod",
     "upstream_text": "20% of Damage converted into <DT_PUNCTURE_COLOR>Puncture"
@@ -16938,7 +17329,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 314,
     "image": "/Lotus/Interface/Cards/Images/PvP/Pistol/DamageBiasSlashPistolMod.jpg!00_PzH1wGMkOFOQ-krlAT64ow",
@@ -16960,7 +17351,14 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Razor_Munitions",
+      "01 §4.4",
+      "01 EC-01-40",
+      "00 §1.3",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasSlashPistolMod",
     "upstream_text": "20% of Damage converted into <DT_SLASH_COLOR>Slash"
@@ -17137,8 +17535,38 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 4.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n1%",
+          "max": 0.5
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 318,
     "image": "/Lotus/Interface/Cards/Images/PvP/Pistol/HealthRegenonKill.jpg!00_dmx8U7B0-PdhRedMKsgEQA",
     "incompat": [],
@@ -17156,10 +17584,16 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Wind",
+      "04 §5.3",
+      "04 §4.3",
+      "06 §5.9",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Pistol/HealthRegenonKillPistolMod",
-    "upstream_text": "On Kill:\r\n+50% Reload Speed for 4s"
+    "upstream_text": "On Kill:\\n+50% Reload Speed for 4s"
   },
   {
     "auto_patched": false,
@@ -20795,7 +21229,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 384,
     "image": "/Lotus/Interface/Cards/Images/OmegaMod.png!00_ruOfTkt9sdkVr+7q0FwRig",
@@ -20819,8 +21253,12 @@
     "polarity": "any",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Riven_Mods",
+      "04 §8",
+      "DS:wiki Module:Mods/data"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Randomized/LotusPistolRandomModRare",
     "upstream_text": "You will need to prove yourself before I reveal the beauty within this work."
   },
@@ -31806,8 +32244,60 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "synth_charge",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [
+              "incarnon_form",
+              "beam",
+              "whole_magazine"
+            ],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 2.0
+        },
+        "when": {
+          "shot": {
+            "last_of_magazine": {
+              "min_base_magazine": 6
+            }
+          }
+        }
+      }
+    ],
     "id": 572,
     "image": "/Lotus/Interface/Cards/Images/Sets/Synth/PystolSynthChargeMod.jpg!00_+l2lzu-DmmFxFT0T4KOUtA",
     "incompat": [],
@@ -31825,8 +32315,18 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 15,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Synth_Charge",
+      "04 §3.2",
+      "04 §5.3",
+      "04 EC-04-75",
+      "06 §6.5 E-6.13",
+      "09 E-9.7",
+      "domain-model.md §16.13 (Synth Charge)",
+      "rules/mult_groups.toml synth_charge",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/PistolSynthChargeMod",
     "upstream_text": "+200% Bonus Damage on final shot. Requires Magazine 6 or higher."
   },

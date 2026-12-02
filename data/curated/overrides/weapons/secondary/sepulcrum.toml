@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Sepulcrum (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 gauge-gated attacks, §5.6 AmmoCost = 0 table, §6.7 E-6.14a, D-611",
+  "W:Sepulcrum L14-18 (\"Does not use ammo\", \"Requires 5 primary fire kills to charge a gauge\")",
+]
+notes = """The alt-fire "Lock-On Mode" is gauge-gated (06 §5.6 table: data AmmoCost = 0 resolved by the hand table): no magazine cost, one full gauge in the fresh state, further uses only from T-42 (06 §6.7). The entire gauge is consumed per use (W:Sepulcrum L18). It is not a whole-magazine attack: the U33 Synth Charge note ("uses the entire magazine in one shot") is superseded by the current weapon page (06 §5.6, D-611). Its radial child follows the parent."""
+id = "/Lotus/Weapons/Thanotech/ThanoPistol/ThanotechPistol"
+
+[[attack]]
+name = "Lock-On Mode"
+gauge = { charges = 1 }

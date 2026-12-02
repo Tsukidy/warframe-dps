@@ -1,0 +1,35 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Weak Point Hit:\n+10.9% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+3.6% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 1: On Weak Point Hit:\n+21.8% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+7.3% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 2: On Weak Point Hit:\n+32.7% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+10.9% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 3: On Weak Point Hit:\n+43.6% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+14.5% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 4: On Weak Point Hit:\n+54.5% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+18.2% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 5: On Weak Point Hit:\n+65.5% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+21.8% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 6: On Weak Point Hit:\n+76.4% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+25.5% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 7: On Weak Point Hit:\n+87.3% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+29.1% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 8: On Weak Point Hit:\n+98.2% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+32.7% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 9: On Weak Point Hit:\n+109.1% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+36.4% Critical Chance when Aiming for 12s. Stacks up to 5x.
+#   rank 10: On Weak Point Hit:\n+120% Critical Chance when Aiming for 12s\nOn Weak Point Kill:\n+40% Critical Chance when Aiming for 12s. Stacks up to 5x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolSPMod"
+name = "Galvanized Crosshairs"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Galvanized_Crosshairs", "W:Galvanized_Mods", "04 §5.2", "04 §4.2", "domain-model.md §12.1", "domain-model.md §16.13 (Galvanized Scope)", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Weak Point Hit:\\n+120% Critical Chance when Aiming for 12s\\nOn Weak Point Kill:\\n+40% Critical Chance when Aiming for 12s. Stacks up to 5x.", sha256 = "f7fa28a86cc081192d1f08350b731cb6abab5d3b1e84462f3722521122e9d95c" }
+notes = """Wiki stats table and WFCD levelStats agree at every rank (+120 % while aiming on weak-point hit, 12 s; +40 % per stack on weak-point kill, 5 stacks, 12 s at rank 10; 04 §5.2 row "Galvanized Crosshairs (pistol) | as Scope | +0.40 × 5 | 12 s, independent"; the wiki's rank-4 value 54.5 % against Galvanized Scope's 54.6 % is display rounding of the same linear curve). Since U44 the triggers are weak-point hits and kills ("Converted the following triggers from On Headshot to On Weakpoint", W:Galvanized_Crosshairs L48-52). Each stack has its own 12 s timer (W:Galvanized_Crosshairs L41; W:Galvanized_Mods L36; 04 §4.2 independent). Both parts apply only while aiming (gain_on is the event, when the activity condition, domain-model.md §12.1). Same encoding as Galvanized Scope (T20)."""
+
+[[effect]]
+id = "hit"
+stat = "cc_rel"
+value = { max = 1.20, bind = "n1%" }
+when = { trigger = "while_aiming" }
+stacks = { max = 1, duration = 12.0, bind_duration = "n2", refresh = "refresh", gain_on = { trigger = "on_weak_point_hit" } }
+
+[[effect]]
+id = "kill"
+stat = "cc_rel"
+value = { max = 0.40, bind = "n3%" }
+per = ["stack"]
+when = { trigger = "while_aiming" }
+stacks = { max = 5, bind_max = "n5", duration = 12.0, bind_duration = "n4", stack_timer = "independent", gain_on = { trigger = "on_weak_point_kill" } }

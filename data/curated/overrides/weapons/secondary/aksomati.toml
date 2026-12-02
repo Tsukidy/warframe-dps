@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Aksomati (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 spool cadence, §7.3 table and E-6.17 (F:weapon §6 table)",
+  "W:Aksomati L13-14 (6 shots, starts at 25 %, +15 % per shot)",
+]
+notes = """Auto-Spool cadence: S_sp = 6 shots, start s_sp = 0.25, step Δ_sp = 0.15 (06 §7.3 table; 0.25 + 5·0.15 = 1.0; r_k = FR·min(1, s_sp + k·Δ_sp), reset at reload, Decision UNVERIFIED, D-079, OQ-603). The weapon's one data attack is "Fully Spooled"."""
+id = "/Lotus/Weapons/Tenno/Pistols/SomaSidearm/AkimboSomaPistols"
+
+[[attack]]
+name = "Fully Spooled"
+spool = { shots = 6, start_frac = 0.25, step = 0.15 }

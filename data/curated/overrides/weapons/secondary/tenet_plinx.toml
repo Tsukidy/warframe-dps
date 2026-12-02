@@ -1,0 +1,13 @@
+# Hand table of 06 §4.3 for Tenet Plinx (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 whole-magazine attacks, §6.4 E-6.12 (Tenet Plinx \"Alt-Fire\")",
+  "W:Synth_Charge L58-60 (U32.3: \"the entire magazine being dispelled in one shot\")",
+  "W:Tenet_Plinx L4, L10-12, L39",
+]
+notes = """The alt-fire spends the whole current magazine (06 §6.4; detection by hand list only, Decision): one shot per magazine, then the recharge with lead 1/FR and the attack's own battery fields (attack-level Reload 2.5 and battery delay 2.0 s from data; "Reload delay of 2 seconds after using the alternate fire", W:Tenet_Plinx L12). Its AoE child follows the parent shot. The page says the alt-fire fires only from a full magazine (L39), consistent with the fresh-state schedule. Last-shot flag never set on whole-magazine attacks (06 E-6.13; Synth Charge excluded, W:Tenet_Plinx L13)."""
+id = "/Lotus/Weapons/Corpus/BoardExec/Secondary/CrpBEPlinx/CrpBEPlinxWeapon"
+
+[[attack]]
+name = "Alt-Fire"
+roles = ["whole_magazine"]

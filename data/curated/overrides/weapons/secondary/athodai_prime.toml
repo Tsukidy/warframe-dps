@@ -1,0 +1,8 @@
+# Hand table of 06 §4.3 for Athodai Prime (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.2 trigger overrides (Athodai, Athodai Prime \"Alt-Fire\"), §4.3, §6.4 E-6.12, §5.4 E-6.5",
+  "W:Athodai_Prime L12 (\"ejecting all remaining ammunition in the magazine in a quick burst\")",
+]
+notes = """06 §4.2 row: "Alt-Fire" (data Burst without BurstCount, so BC = 1) is MAG_BURST with BD0 = 1/FR0 = 1/12 s and no BurstReloadDelay (BD0 a Decision, UNVERIFIED, OQ-606). Not authored: AttackFireOverride has a trigger field but no burst-delay field, and a MAG_BURST trigger without data BurstDelay gives BD0 = 0 (wfd-engine resolve/firing.rs: bd0 from FireSpec.burst, else 0), i.e. the whole magazine in one instant, which is further from the game than the data reading. The data reading (BURST, BC = 1 at FR0 = 12) already gives the 06 shot times s_{m+1} = s_m + 1/FR0 with the 1/FR lead after the last shot (E-6.12) and differs from the 06 row only under negative ΣFR (E-6.5 leaves BD0 unscaled; 1/FR slows). Request T21-R2: an AttackFireOverride burst-delay field (or BurstCount/BurstDelay override), then this file sets trigger = "mag_burst" and BD0 = 1/12 s."""
+id = "/Lotus/Weapons/Tenno/Pistols/PrimeAthodai/PrimeAthodaiPistolWeapon"

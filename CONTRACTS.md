@@ -6073,3 +6073,63 @@ run (418 items, 1,220 mechanic ids distinct, at most 3 `mech.<n>` signatures) (T
 0 (320 warnings), `build --offline` identical to `data/generated`, `effect-smoke <all 64 T20 slugs>` 37 items evaluated,
 49 effects probed, 6 not probed (weapon-panel stat), at most 3 `mech.<n>` signatures; the literal `report --coverage`
 and `effect-smoke --dir` still fail (T20-R2, T20-R3).
+
+---
+
+## 2026-12-02 · T21 · Curation batch: secondary weapon mods, secondary and modular hand tables
+
+T21 writes data only: `data/curated/weapon_mod/pistol/` (16 files; `weapon_mod/secondary/` has no item: no catalogue
+mod has the wiki Type `Secondary`), `data/curated/overrides/weapons/secondary/` (15 files; `overrides/weapons/modular/`
+has none, see below), `data/validation/coverage/T21.toml` (`min_modelled.weapon_mod = 12`; 13 fails `check`) and the
+regenerated `data/generated/`. Order of work: `data/curated/priority.toml` (the 10 parity items first). No frozen
+interface changed; no code changed.
+
+### What the data hold
+
+- Weapon mods (each file cites its wiki page, the 04 row and WFCD; notes give the decisions): 11 `verified`
+  (Galvanized Shot, Galvanized Diffusion, Galvanized Crosshairs; the aiming family Hydraulic Crosshairs, Sharpened
+  Bullets, Embedded Catalyzer, Pressurized Magazine with `duration_rank = "linear"` (T20-R17); Hemorrhage
+  (`proc_on_event`, forced-Slash group); Synth Charge (`mult = "synth_charge"`, last shot, base magazine ≥ 6, the scope
+  of domain-model.md §16.13); Secondary Wind (T21-R3); Semi-Pistol Cannonade re-curated from tier 1 for its fire-rate
+  lock, the T20-R1 case), 1 `no_damage_effect` (the veiled Pistol Riven Mod, as T20's Shotgun Riven Mod), 4
+  `unmodelled` (Ruinous Extension: no beam-length registry row, T20-R7, `allow_unmodelled`; Impaler, Meteor and Razor
+  Munitions: Conclave-only physical conversion, 00 §1.3, 01 §4.4, as T20's Comet Rounds). Remaining: none of the
+  secondary mods the tier-1 import left `unmodelled` is without a file; weapon augments are T29's.
+- Tier-1 review (ruling 5 on T19): the 103 tier-1 secondary mods that are not augments compared with the pinned wiki
+  descriptions: max-rank numbers identical for all 103; wording differs for 5, of which only Semi-Pistol Cannonade
+  changes the effect (fixed above). Flawed Sure Shot (wiki Type `{Pistol}`, wiki-only, T22-R10) stays tier 1.
+- Secondary hand tables of 06 §4.3: spool cadences of Aksomati, Cestra (attack trigger override to SPOOL, D-609) and
+  Secura Dual Cestra; Kohmak and Twin Kohmak (`kohm` + `spool`, 06 E-6.18, the page steps 0.32 and 0.08); Embolist ramp
+  start 0.3 (T21-R6); Epitaph, Epitaph Prime `reload = "none"`; Tenet Plinx "Alt-Fire" `whole_magazine`; Sepulcrum
+  "Lock-On Mode" gauge (D-611); Stug "Incarnon Form Blob Embed" form magazine 120; Catabolyst and Coda Catabolyst: the
+  reload-triggered roles restated and the role `normal` on the data attack "Primary", without which the engine
+  (`resolve/firing.rs` `reload_triggered`, keyed on the NORMAL primary) never schedules the reload grenade (T21-R5).
+  Athodai and Athodai Prime have a file without an override (T21-R2). Not authored: Aksomati Prime (T21-R4); Arca
+  Scisco and Knell (the data already give SniperComboReset without SniperComboMin: no multiplier); Zymos
+  `radial_parent_part` (T18's `overrides/attacks/zymos.toml`).
+- Modular (`overrides/weapons/modular/`): no 06 §4.3 row names a kitgun chamber or zaw part (06 §11.1 assembles from
+  `Module:Modular/data`; D-604 and OQ-617 are open questions, not table rows). The Catabolyst family of the task row is
+  two standalone secondaries (`weapons/secondary.json`), not kitgun chambers; their rows are above.
+
+### Requests and findings for the manager (provisional choices in the files; nothing edited outside T21's directories)
+
+| # | Point | State |
+|---|---|---|
+| T21-R1 | "Secondary Enervate" (task row) is a weapon arcane (`Module:Arcane_data` rev 2825196 L2282), not a mod; like T22-R1 a `weapon_mod/` file cannot carry it | T23's `weapon_arcane/` |
+| T21-R2 | 06 §4.2: Athodai, Athodai Prime "Alt-Fire" is MAG_BURST with BD0 = 1/FR0. `AttackFireOverride` has `trigger` but no burst-delay field; a MAG_BURST trigger without data `BurstDelay` gets BD0 = 0 (`wfd-engine/src/resolve/firing.rs` `bd0` from `FireSpec.burst`, else 0), i.e. the whole magazine in one instant. The data reading (BURST, BC = 1 at FR0 12) gives the 06 shot times and differs only under negative ΣFR (E-6.5) | not authored (file with notes only); request T01a/T18: an `AttackFireOverride.burst_delay` (or burst) field read by `derive::weapons`, then T21 sets `trigger = "mag_burst"` and 1/12 s |
+| T21-R3 | Conclave-exclusive mods in PvE builds: `W:Secondary_Wind` L3, `W:Kill_Switch` L3 say "Conclave-exclusive" (`Module:Mods/data` `Conclave = true`), 00 §1.3 puts Conclave out of scope, yet 04 §5.3 catalogues Secondary Wind, Kill Switch and Emergent Aftermath. T20 `verified` Kill Switch and Emergent Aftermath ("usable in PvE", which the pages contradict); T22 set its Conclave mods `no_damage_effect` | Secondary Wind encoded from the 04 row (`verified`), like T20's two. Ruling needed: either legality (09, T04/T18) excludes `Conclave = true` items from PvE builds, or the batches mark them `no_damage_effect` uniformly |
+| T21-R4 | 06 §7.3 row Aksomati Prime: data Spool 11, start fraction "–", step "fallback", "no page values"; `Spool.start_frac` is required, so no file can be written; the bundle schedules it as AUTO at the full rate (T18-R13) | not authored; request: 06 §7.3 states s_sp (e.g. Aksomati's 0.25 with the fallback step) or confirms the full-rate reading |
+| T21-R5 | Catabolyst, Coda Catabolyst: (a) the reload-triggered attacks inherit the weapon's Held trigger, so `derive::weapons` gives them the role `beam` and a `Held` ramp (`crates/wfd-datagen/src/derive/weapons.rs`, `if held { roles \|= AttackRoles::BEAM }`, before the override is applied); 06 §7.1 says they "are not HELD and get no ramp", and Synth Charge's `none_of = ["beam"]` scope drops them although `W:Synth_Charge` L35 and 04 §3.2 say the grenade benefits; a trigger override cannot clear the role or the ramp. (b) The NORMAL role comes only from the name rule `^Normal (Attack\|Shot)$` (`rules/attack_roles.toml`), so 36 of the 148 secondaries had no NORMAL attack (34 after this batch) (Catabolyst "Primary", Kohmak "Fully Spooled", Sepulcrum "Primary-Fire" …); the engine reads NORMAL only for the reload-triggered wiring, so (b) matters for the Catabolyst family only, which T21's files fix | (a) T18: a `reload_triggered` attack gets no `beam` role and no `held` spec (or the override's trigger clears them); (b) informational |
+| T21-R6 | Embolist ramp start: 06 §7.1 0.3 (U22.14, `W:Continuous_Weapon` L129-130); the current `W:Embolist` L11 says "ramps up from 45%", without a later patch note | 0.3 authored (the spec wins, work-breakdown.md §2.4); request: 06 §7.1 confirms 0.3 or adopts 0.45 |
+| T21-R7 | 06 §6.4: "The data build MUST report every attack with cost0 ≥ Mag0 > 1 that is not in the [whole-magazine] list" and Azima "Turret Expiry" (cost 75 = Mag) is "not scheduled, flagged unsupported"; `REPORT.md` has neither line and the attack is an ordinary firing attack in `weapons/secondary.json`; no override field marks an attack unsupported | request T18: the report line and an unsupported/not-scheduled marker (also wanted for Kohm-family feeder attacks, T20-R14: Kohmak and Twin Kohmak "Single Pellet") |
+
+The known tool gaps of T19b apply: `wfd-datagen report --coverage` does not exist (`check` enforces the minimum).
+
+### Acceptance
+
+`cargo run -p wfd-datagen -- check` (exit 0, 324 warnings: the 4 added are unbound numbers of the `unmodelled`
+files); `build --offline` into `data/generated` and `--out target/gen`, `diff -r` identical; coverage minimum 12
+enforced by `check` (13 fails); `cargo xtask effect-smoke --dir weapon_mod/pistol --dir overrides/weapons/secondary`:
+16 ids, 11 items evaluated, 15 effects probed in and out of scope, 1 not probed (weapon-panel stat), no problem
+(`overrides/…` holds no item ids); the full `cargo xtask effect-smoke`: 426 items evaluated, 529 effects, 1,244 mechanic
+ids distinct, no problem.

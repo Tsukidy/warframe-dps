@@ -1,0 +1,10 @@
+# Hand table of 06 §4.3 for Epitaph (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 no-reload weapons, §6.4 E-6.12 (Epitaph), §5.5, E-6.13",
+  "W:Damage/Calculation L546",
+  "W:Epitaph L26 (\"No magazine; does not need to reload\"), L52",
+]
+notes = """No-reload weapon (06 §4.3 hand list): scheduled as an infinite-ammo state without reload (c = 0); Mag = 1 is only the displayed value; every shot carries the first-shot flag and none the last-shot flag (06 §6.4, E-6.13; EFR UNVERIFIED, OQ-614). The data Reload (0.6 s) has no purpose (W:Epitaph L52)."""
+id = "/Lotus/Weapons/Tenno/Pistols/TnWraitheSidearm/TnWraitheSidearmWeapon"
+reload = "none"

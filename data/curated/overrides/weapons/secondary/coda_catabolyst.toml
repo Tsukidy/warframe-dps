@@ -1,0 +1,22 @@
+# Hand table of 06 §4.3 for Coda Catabolyst (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 reload-triggered attacks, §9.5 (D-605), E-6.13",
+  "domain-model.md §3 NORMAL",
+  "rules/attack_roles.toml (Partial Reload, Reload From Empty)",
+  "W:Coda_Catabolyst L15-24 (three grenades: data Multishot 3)",
+]
+notes = """Reload-triggered attacks (06 §9.5): "Partial Reload Impact" and "Reload From Empty Impact" fire one instance at each reload start of the primary attack's schedule, the from-empty one when the reload is from empty (under continuous fire every reload); their explosions are children (9.2-9.3). T18's rules/attack_roles.toml already gives both the roles reload_triggered (and reload_from_empty) by name; this row restates them as the 06 §4.3 hand list and adds the role `normal` to the data attack "Primary": the engine wires reload-triggered attacks to the weapon's primary attack, the one with role NORMAL (wfd-engine resolve/firing.rs reload_triggered), and the name rule `^Normal (Attack|Shot)$` does not match "Primary", so without it no reload grenade is ever scheduled. The grenade attacks inherit the weapon's Held trigger in the data and so get the role `beam` and a damage ramp, which 06 §7.1 excludes ("Reload-triggered attacks (9.5) are not HELD and get no ramp") and which drops them from Synth Charge's scope although W:Synth_Charge L35 says the grenade benefits: request T21-R5 (derive: a reload-triggered attack is not HELD); a trigger override here would not remove the role or the ramp (derive::weapons sets both before the override)."""
+id = "/Lotus/Weapons/Infested/InfestedLich/Pistols/CodaCatabolyst"
+
+[[attack]]
+name = "Primary"
+roles = ["normal"]
+
+[[attack]]
+name = "Partial Reload Impact"
+roles = ["reload_triggered"]
+
+[[attack]]
+name = "Reload From Empty Impact"
+roles = ["reload_triggered", "reload_from_empty"]

@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: 5% of Damage converted into <DT_PUNCTURE_COLOR>Puncture
+#   rank 1: 10% of Damage converted into <DT_PUNCTURE_COLOR>Puncture
+#   rank 2: 15% of Damage converted into <DT_PUNCTURE_COLOR>Puncture
+#   rank 3: 20% of Damage converted into <DT_PUNCTURE_COLOR>Puncture
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasPuncturePistolMod"
+name = "Impaler Munitions"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Impaler_Munitions", "01 §4.4", "01 EC-01-40", "00 §1.3", "D-009", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "20% of Damage converted into <DT_PUNCTURE_COLOR>Puncture", sha256 = "e07b1b06ec387d8b3ed4c65426f4927d64ec42f511eb2a1e83690206b8399ebe" }
+notes = """Conclave-exclusive pistol mod converting 20 % of the damage into Puncture (W:Impaler_Munitions L1-3; Module:Mods/data Conclave = true, path /PvPMods/). Conclave is out of scope (00 §1.3), and 01 §4.4 and EC-01-40 put physical-to-physical conversion mods out of scope (no in-scope PvE conversion mod; the generic convert_damage rule is D-009, UNVERIFIED). Left unmodelled, as T20's Comet Rounds, until the spec brings Conclave conversion into scope."""

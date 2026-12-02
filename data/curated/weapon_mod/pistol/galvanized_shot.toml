@@ -1,0 +1,32 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7.3% Status Chance / On Kill:\n+3.6% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 1: +14.5% Status Chance / On Kill:\n+7.3% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 2: +21.8% Status Chance / On Kill:\n+10.9% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 3: +29.1% Status Chance / On Kill:\n+14.5% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 4: +36.4% Status Chance / On Kill:\n+18.2% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 5: +43.6% Status Chance / On Kill:\n+21.8% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 6: +50.9% Status Chance / On Kill:\n+25.5% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 7: +58.2% Status Chance / On Kill:\n+29.1% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 8: +65.5% Status Chance / On Kill:\n+32.7% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 9: +72.7% Status Chance / On Kill:\n+36.4% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+#   rank 10: +80% Status Chance / On Kill:\n+40% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/WeaponStatusChanceSPMod"
+name = "Galvanized Shot"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Galvanized_Shot", "W:Galvanized_Mods", "04 §5.2", "04 §4.2", "04 §2", "domain-model.md §16.2", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+80% Status Chance\nOn Kill:\\n+40% Direct Damage per Status Type affecting the target for 14s. Stacks up to 3x.", sha256 = "ccd1e28c77f7cfa5d85cc6cc81e08e03fe9c9ed757ea74fa7f81a9086d47ddfd" }
+notes = """Wiki stats table and WFCD levelStats agree at every rank (+80 % status chance; +40 % per status type per stack, 3 stacks, 14 s at rank 10; 04 §5.2 row "Galvanized Shot (pistol)"). Stacks: on kill with this weapon (status kills count), 14 s, up to 3; when the buff times out one stack is lost and the timer resets (W:Galvanized_Mods L35: "only one stack is lost"; 04 §4.2 shared_lose_one). The bonus is the CO family (C, 04 §2): the per-attack CO behaviour (04 §2.4, §2.14) decides whether it adds or multiplies, and AoE attacks get none ("direct hit damage (not area-of-effect)", W:Galvanized_Shot L3). Same encoding as Galvanized Aptitude and Galvanized Savvy (T20)."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.80, bind = "n1%" }
+
+[[effect]]
+id = "co"
+stat = "co_per_status"
+value = { max = 0.40, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 3, bind_max = "n4", duration = 14.0, bind_duration = "n3", stack_timer = "shared_lose_one" }

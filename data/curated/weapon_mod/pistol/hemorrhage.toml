@@ -1,0 +1,30 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0:  <DT_IMPACT_COLOR>Impact Status Effects have 10% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 1:  <DT_IMPACT_COLOR>Impact Status Effects have 15% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 2:  <DT_IMPACT_COLOR>Impact Status Effects have 20% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 3:  <DT_IMPACT_COLOR>Impact Status Effects have 25% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 4:  <DT_IMPACT_COLOR>Impact Status Effects have 30% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 5:  <DT_IMPACT_COLOR>Impact Status Effects have 35% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/WeaponBleedOnImpactPistolMod"
+name = "Hemorrhage"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Hemorrhage", "04 §5.3", "02 §4.7.3", "02 E-2.15", "domain-model.md §16.5", "DS:wfcd levelStats", "DS:pe levelStats"]
+upstream = { field = "wfcd.levelStats", text = " <DT_IMPACT_COLOR>Impact Status Effects have 35% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)", sha256 = "ee65c82efda8137799326f41ea5b7c591f88ac264ecc2fbbbdf6e8465b70555c" }
+ignore_numbers = [
+  { token = "n2", reason = "x2 factor: params.chance_if.factor" },
+  { token = "n3", reason = "fire-rate threshold: params.chance_if.fire_rate_below" },
+]
+notes = """The pistol member of the Internal Bleeding family (04 §5.3 row "Hemorrhage (pistol), Magnetic Welt (shotgun)": as Internal Bleeding; 02 E-2.15 "IB / Hemorrhage"): an Impact proc forces one Slash proc with chance 0.35, doubled (0.70) on attacks whose fire rate is strictly below 2.5 (chance_if; W:Hemorrhage L3, L33 "exactly 2.5 ... will not receive the 2x bonus"); at most one per instance and not alongside another Slash source (W:Hemorrhage L28-30), the forced-Slash exclusive group shared with Hunter Munitions (02 E-2.16). Rank values 10 / 15 / 20 / 25 / 30 / 35 % (wiki stats table, WFCD and Public Export levelStats agree: affine, not proportional, so a table). The item has no Module:Mods/data record (no wiki Description; the WFCD text is the upstream)."""
+
+[[effect]]
+mechanic = "proc_on_event"
+value = { max = 0.35, rank = { table = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35] }, bind = "n1%" }
+
+[effect.params]
+on = "proc"
+on_status = "IMP"
+proc = "SLA"
+chance_if = [{ fire_rate_below = 2.5, factor = 2.0 }]
+exclusive_group = "forced_slash"

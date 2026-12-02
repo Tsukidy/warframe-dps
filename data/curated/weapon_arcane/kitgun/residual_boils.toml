@@ -1,0 +1,14 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/BurningCystOnKill"
+name = "Residual Boils"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Kitgun Kill:\r\n20% chance to spawn volatile hives for 12s that explode when enemies approach for 80 <DT_FIRE_COLOR>Heat Damage in 10m. Standing in the area applies <DT_FIRE_COLOR>Heat Damage type to Theorem Arcanes.", sha256 = "dae79fdb72ef5bc8cd05f5295f9f3aa8ce414ba0be8c0bb0b62fde482ae08810" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+]
+notes = """A hive zone that damages approaching enemies; the zone feeds the Theorem arcanes (Theorem Demulcent's user input): no weapon damage (04 §5.4)."""

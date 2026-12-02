@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/InvisibilityOnFinisher"
+name = "Arcane Trickery"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "On Finisher Kill:\r\n15% chance to become invisible for 30s", sha256 = "0c51cbe2bf6eded5dcfa62b89e47535fa4449398c33fe61bddf3434b9528062b" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Invisibility on finisher kills (it enables `while_invisible` effects such as Arcane Crepuscular, which carry their own condition): no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

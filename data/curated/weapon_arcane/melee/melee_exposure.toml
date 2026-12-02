@@ -1,0 +1,20 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CorrosiveMeleePerAbilityCast"
+name = "Melee Exposure"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Melee_Exposure L6-61", "04 §5.4 (Melee Exposure row)", "01 §4.10.3, EC-01-29 (non-combining)", "04 §4.2 (`shared_lose_all`, UNVERIFIED, OQ-427)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Ability Cast: Gain 60% Corrosive Damage on Melee strikes for 25s. Stacks up to 240%.", sha256 = "4ae6c091836269f70cb5456770981d80d17c9129cbc65cf4d7c532fb5c5d75ce" }
+ignore_numbers = [
+  { token = "n3", reason = "cap +240 %: stacks.max 4 (= 2.40 / 0.60) with the per-rank table" },
+]
+notes = """Corrosive +0.60 per stack on melee strikes, a non-combining secondary element (01 EC-01-29, Table 4.10-B: added to its own type after combination), on ability cast (class (c)), 25 s shared timer (`shared_lose_all`, UNVERIFIED, 04 §4.2), total capped at +2.40 at every rank (page table: 10 % … 60 % per cast, limit 240 %). The stack cap is 2.40 / value: 24 / 12 / 8 / 6 / 4.8 / 4 (`max_rank` table with whole stacks; at rank 4 the fifth cast would reach 2.40 by clamping, reading (a) of T20-R15, but the stack model has no value cap, so 4 stacks = 2.00: UNVERIFIED). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+element = "COR"
+order = "non_combining"
+value = { max = 0.60, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 4, max_rank = { table = [24.0, 12.0, 8.0, 6.0, 4.0, 4.0] }, duration = 25.0, bind_duration = "n2", stack_timer = "shared_lose_all" }
+note = "cap 2.40 at every rank; rank 4 whole stacks give 2.00 (UNVERIFIED, T20-R15 reading (b))"

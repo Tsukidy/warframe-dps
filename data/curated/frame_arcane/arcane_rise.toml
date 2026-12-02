@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/LongGunDamageOnReload"
+name = "Arcane Rise"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Rise L4-31", "04 §5.5 (Arcane Rise row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Reload:\r\n60% chance for +150% Damage to Primary Weapons for 24s", sha256 = "dd04f33819049d6f71fa5d0532d541bf4d4ce30068782c2716e47c2eddf02938" }
+notes = """A +1.50 primary-weapon damage, additive with base-damage mods (W:Arcane_Rise L26), for 24 s, 60 % chance on reload (class (b)); primaries and exalted primaries, not arch-guns. Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.5, bind = "n2%" }
+when = { trigger = "on_reload", chance = 0.6, bind_chance = "n1%" }
+stacks = { max = 1, duration = 24.0, bind_duration = "n3" }
+scope = { weapon = { categories = ["Primary"], slots = ["primary", "exalted"] } }

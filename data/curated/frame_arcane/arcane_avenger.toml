@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Defensive/CritChanceOnDamage"
+name = "Arcane Avenger"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Avenger L6-52", "04 §5.5 (Arcane Avenger row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Damaged:\r\n21% chance for +45% Critical Chance for 12s", sha256 = "1e4383a27238447a6f2f97157f24df9374758f165e4e201f49756b8449c60aa4" }
+notes = """CC_abs +0.45 (absolute, 02 E-2.4; W:Arcane_Avenger "25 % × 2.2 + 60 % + 45 % = 160 %") for 12 s, 21 % chance when damaged (class (c)); all weapons (04 §5.5) of the Warframe: the weapon slots without `companion` (Decision, UNVERIFIED, as T24-R3). Encoding of domain-model.md §16.12. Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "cc_abs"
+value = { max = 0.45, bind = "n2%" }
+when = { trigger = "on_damaged", chance = 0.21, bind_chance = "n1%" }
+stacks = { max = 1, duration = 12.0, bind_duration = "n3" }
+scope = { weapon = { slots = ["primary", "secondary", "melee", "exalted", "arch_gun", "arch_melee"] } }

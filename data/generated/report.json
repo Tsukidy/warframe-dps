@@ -2786,7 +2786,9 @@
       "no_damage_effect": 19
     },
     "frame_arcane": {
-      "unmodelled": 64
+      "draft": 24,
+      "no_damage_effect": 34,
+      "unmodelled": 6
     },
     "frame_mod": {
       "draft": 32,
@@ -2805,39 +2807,54 @@
       "verified": 63
     },
     "weapon_arcane": {
-      "unmodelled": 62
+      "draft": 39,
+      "no_damage_effect": 18,
+      "unmodelled": 5
     },
     "weapon_mod": {
-      "auto": 397,
+      "auto": 396,
       "draft": 4,
-      "no_damage_effect": 98,
-      "unmodelled": 137,
-      "verified": 65
+      "no_damage_effect": 107,
+      "unmodelled": 113,
+      "verified": 81
     }
   },
   "errors": [],
   "new_items": [],
+  "set_bonuses": {
+    "/Lotus/Upgrades/Mods/Sets/Amar/AmarSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Ashen/AshenSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Boreal/BorealSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod": "verified",
+    "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Nira/NiraSetMod": "verified",
+    "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod": "draft",
+    "/Lotus/Upgrades/Mods/Sets/Spider/SpiderSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Strain/StrainSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Synth/SynthSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Tek/TekSetMod": "no_damage_effect",
+    "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod": "draft",
+    "/Lotus/Upgrades/Mods/Sets/Vigilante/VigilanteSetMod": "verified"
+  },
   "stale": [],
   "targets": [
     {
       "missing": [
         "/Lotus/Upgrades/Mods/Nightwave/NightwaveTnJetTurbinePistolAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponStatusChanceSPMod",
         "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveStalkerScytheAugmentMod",
         "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/RipkasNightwatchMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveOcucorAugmentMod",
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonTripleTapRifleMod",
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod",
         "/Lotus/Upgrades/Mods/Nightwave/MagnusNightwaveMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolSPMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnHarpoonGunArbitrationMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/SomaCritChanceOnHitMod",
         "/Lotus/Upgrades/Mods/Bows/Event/Nightwave/NightwaveStalkerBowAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritDamageWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveCatabolystAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/FireRateWhileAimingPistolMod",
         "/Lotus/Upgrades/Mods/DualSource/Rifle/DaikyuKatanaMod",
         "/Lotus/Upgrades/Mods/Rifle/GrenadeLauncherProjectileMod",
         "/Lotus/Upgrades/Mods/Syndicate/SupraMod",
@@ -2848,7 +2865,6 @@
         "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnGrenadeLauncherArbitrationMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveTigrisAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveAkjagaraAugmentMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveZylokAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/ParisHealOnStatusMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
@@ -2859,12 +2875,9 @@
         "/Lotus/Upgrades/Mods/PvPMods/Pistol/ViperUnlimitedAmmo",
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/GrakataUnlimitedAmmo",
         "/Lotus/Upgrades/Mods/Rifle/WeaponAmmoMaxMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/StatusProcWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponBleedOnImpactPistolMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeRangeIncModExpert",
         "/Lotus/Upgrades/Mods/Syndicate/MeleeRangeOnProcMod",
-        "/Lotus/Upgrades/Mods/Nightwave/NightwaveLasSilencedPistolAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponPunctureDepthMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponPunctureDepthMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponPunctureDepthMod",
@@ -2875,12 +2888,10 @@
         "/Lotus/Upgrades/Mods/Rifle/WeaponSnipersConvertAmmoMod",
         "/Lotus/Upgrades/Mods/Rifle/Expert/WeaponSnipersConvertAmmoModExpert",
         "/Lotus/Upgrades/Mods/Rifle/EnergyOnHeadshotRifle",
-        "/Lotus/Upgrades/Mods/Sets/Synth/PistolSynthChargeMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponRecoilReductionModExpert",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponNoiseReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponNoiseReductionMod",
         "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/WeaponNoiseReductionMod",
@@ -2907,93 +2918,22 @@
         "/Lotus/Upgrades/Mods/Melee/MoveSpeedOnChannelKillMod",
         "/Lotus/Weapons/Tenno/Melee/MeleeTrees/NinjaStormMeleeTree",
         "/Lotus/Animations/FlightSuit/TestMeleeAttacks/FairyMeleeTree",
-        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnOvershieldCritChance",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnHeatProc",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnMeleeKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnNoMelee",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/ExtraProcOnProc",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryExtraDamagePerFreezeStack",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryCritOnHit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CritDamageForPunctureStatus",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnNoMelee",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnMeleeKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryCritDmgAndMultishotOnColdProc",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SplitStatusProcsOnStackedStatusHit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/DamageForBonusArmour",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MultishotForMaxEnergy",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/StatusAndAmmoEfficiencyOnWeakpointHit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamagePerAmmoOnReload",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongbowDamageOnHeadshot",
-        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/PrimaryOnAbilityReloadSpeed",
         "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryJamEnemyWeaponsOnMagneticProc",
         "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryEnergyRegenOnImpactProc",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ShotgunMultishotAndReloadSpeedOnCloseKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryHeadshotCritMultOnHeadshot",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeDamageForActiveShields",
         "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeProcsSpread",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/FreezeEnemiesOnRoll",
         "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PullEnemiesOnMeleeKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ReplayLightCritHits",
         "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AmmoEfficiencyOnSliding",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MultishotForCombo",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/OverguardSteal",
         "/Lotus/Upgrades/CosmeticEnhancers/Offensive/RadialDamageOnMaxRadiationStackHit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/BonusDamageNextShotForCurEnergy",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryCritChancePerBuff",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryReloadSpeedAndMultishotOnElectricProc",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PermaComboOnFinisher",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CorrosiveMeleePerAbilityCast",
         "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/AlacrityField",
         "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/TenaciousPartner",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AmmoEfficiencyOnPistolHeadshot",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/LongGunDamageOnReload",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongGunDamageOnHeadshot",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/PistolDamageOnReload",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeSpeedOnHit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongGunSpeedOnCrit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcanePistolSpeedOnCrit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcaneShotgunSpeedOnCrit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcaneSniperSpeedOnCrit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Defensive/CritChanceOnDamage",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcanePistolDamageOnHeadshot",
-        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnStatusProcBonusDamage",
-        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnRollCritChanceOnHeadshot",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryColdOnPuncture",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/GolemArcaneBonusDamageOnWallLatch",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/AbilityStrengthAndCritDamageWhenInvisible",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AbilityHeatProcsGiveCritChance",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcaneMeleeDamageOnCrit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeDmgOnRifleKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDmgOnMeleeKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HeavyAttackDamageAndShieldOnShieldBreak",
         "wfd:shard/violet/electricity_ability_damage"
       ],
-      "modelled": 430,
+      "modelled": 495,
       "target": "parity_set",
       "total": 584
     },
     {
       "missing": [
-        "/Lotus/Upgrades/CosmeticEnhancers/Defensive/CritChanceOnDamage",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcaneMeleeDamageOnCrit",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcanePistolDamageOnHeadshot",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongGunDamageOnHeadshot",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeDmgOnRifleKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryCritDmgAndMultishotOnColdProc",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnMeleeKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnNoMelee",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDmgOnMeleeKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryCritChancePerBuff",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnHeatProc",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnMeleeKill",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnNoMelee",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryExtraDamagePerFreezeStack",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryReloadSpeedAndMultishotOnElectricProc",
-        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ShotgunMultishotAndReloadSpeedOnCloseKill",
         "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/CriticalChanceOnHeadshot",
         "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/IncreasedCriticalDamageOnCriticalStrike",
         "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/IncreasedDamageOnStatusProc",
@@ -3001,14 +2941,9 @@
         "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToHeatDamage",
         "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToPunctureDamage",
         "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToViralDamage",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/GolemArcaneBonusDamageOnWallLatch",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/LongGunDamageOnReload",
-        "/Lotus/Upgrades/CosmeticEnhancers/Utility/PistolDamageOnReload",
-        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/OperatorOnOperatorAbilityIncreaseDamage",
-        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnOvershieldCritChance",
-        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnRollCritChanceOnHeadshot"
+        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/OperatorOnOperatorAbilityIncreaseDamage"
       ],
-      "modelled": 0,
+      "modelled": 23,
       "target": "damage_arcanes",
       "total": 31
     }
@@ -3021,8 +2956,8 @@
       "stat_line": 0
     },
     "frame_arcane": {
-      "curated": 0,
-      "none": 64,
+      "curated": 64,
+      "none": 0,
       "spec_table": 0,
       "stat_line": 0
     },
@@ -3045,16 +2980,16 @@
       "stat_line": 0
     },
     "weapon_arcane": {
-      "curated": 0,
-      "none": 62,
+      "curated": 62,
+      "none": 0,
       "spec_table": 0,
       "stat_line": 0
     },
     "weapon_mod": {
-      "curated": 132,
-      "none": 97,
+      "curated": 165,
+      "none": 65,
       "spec_table": 0,
-      "stat_line": 472
+      "stat_line": 471
     }
   },
   "unknown_fields": {},
@@ -5762,6 +5697,38 @@
     },
     {
       "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasPuncturePistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasImpactPistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasSlashPistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod",
+        "number": "n1 = 8"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "item": "/Lotus/Upgrades/Mods/Rifle/WeaponGrenadeStickyMod",
         "number": "n1 = 100"
       },
@@ -5876,6 +5843,62 @@
       "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasSlashRifleMod",
         "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Pistol/ThrowingExplosionChanceMod",
+        "number": "n1 = 80"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n1 = 100"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n2 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n3 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/JahuAuraMod",
+        "number": "n1 = 5"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+        "number": "n1 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+        "number": "n2 = 15"
       },
       "key": "data.check.unbound_numbers",
       "severity": "warning"

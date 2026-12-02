@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/StatusTriggerRadialDamage"
+name = "Exodia Force"
+kind = "weapon_arcane"
+status = "unmodelled"
+sources = ["W:Exodia_Force L5-33 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Exodia Force row)", "04 EC-04-89", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Status Effect:\r\n50% chance to deal 200% Weapon Damage to enemies within 6m.", sha256 = "6a8a20ffe3c8eaa092be4b7f3eb26e2408af835c879e5d024939db28525f9619" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (see notes)" },
+  { token = "n2", reason = "not encoded (see notes)" },
+  { token = "n3", reason = "not encoded (see notes)" },
+]
+notes = """200 % weapon damage to enemies within 6 m on status, chance 0.50 (04 §5.4): multi-target, and whether the struck target also takes it is UNVERIFIED (04 §5.4, EC-04-89). No construct deals a fraction of the hit as an extra instance on the struck target without that answer (allow-listed in T23.toml)."""

@@ -1,0 +1,22 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Tek/TekSetMod"
+name = "Tek Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["W:Tek_Set L14-39", "04 §9 (Tek row)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Mark a 3m zone every 60s that inflicts 50 Damage/s to enemies.\nMark a 6m zone every 45s that inflicts 100 Damage/s to enemies.\nMark a 9m zone every 30s that inflicts 150 Damage/s to enemies.\nMark a 12m zone every 15s that inflicts 200 Damage/s to enemies.", sha256 = "16313f512ea66e6404fb19388e10c2e4041ff314784e24a71575a8ac760f6a7e" }
+ignore_numbers = [
+  { token = "n1", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n2", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n3", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n4", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n5", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n6", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n7", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n8", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n9", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n10", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n11", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+  { token = "n12", reason = "zone radius, period and damage per second: not weapon damage (04 §9)" },
+]
+notes = """Marks a 3 / 6 / 9 / 12 m zone every 60 / 45 / 30 / 15 s that deals 50 … 200 damage per second to enemies. The set's weapon-damage use is Tek Collateral's +1.00 CD inside the zone (04 §9), a class (c) `in_zone` effect of that frame mod (frame_mod/tek_collateral.toml, T24); the zone's own damage per second is not weapon damage and 04 §9 catalogues none (like Jugulus's tendrils)."""

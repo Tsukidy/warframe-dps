@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/ToxicBloodOnKill"
+name = "Residual Viremia"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Kitgun Kill:\r\n20% chance to create pool of toxic blood for 12s, dealing 40 <DT_POISON_COLOR>Toxin Damage/s. Standing in the area applies the <DT_POISON_COLOR>Toxin Damage to Theorem Arcanes.", sha256 = "7b9b50786a8dbaec911cf3a0727b76fa8acf55f8a5d08a87cdcccba6641fe3ba" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """A Toxin pool zone; the zone feeds the Theorem arcanes: no weapon damage (04 §5.4)."""

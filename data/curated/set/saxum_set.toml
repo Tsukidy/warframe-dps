@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod"
+name = "Saxum Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (Augur, Hunter, Carnis, Jugulus, Saxum, Umbral: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Lifted enemies explode on death, dealing 10% Enemy Max Health as <DT_IMPACT_COLOR>Impact Damage in a 4m radius.\r\nCooldown: 6s\nLifted enemies explode on death, dealing 20% Enemy Max Health as <DT_IMPACT_COLOR>Impact Damage in a 8m radius.\r\nCooldown: 6s\nLifted enemies explode on death, dealing 30% Enemy Max Health as <DT_IMPACT_COLOR>Impact Damage in a 12m radius.\r\nCooldown: 6s", sha256 = "9fe649ab3465dffa0af60ebbba295e65d8cf6fda092c3bd77ea83af29f23c665" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+  { token = "n5", reason = "no weapon-damage effect" },
+  { token = "n6", reason = "no weapon-damage effect" },
+  { token = "n7", reason = "no weapon-damage effect" },
+  { token = "n8", reason = "no weapon-damage effect" },
+  { token = "n9", reason = "no weapon-damage effect" },
+]
+notes = """Lifted enemies explode on death (other enemies): no weapon-damage set effect (04 §9)."""

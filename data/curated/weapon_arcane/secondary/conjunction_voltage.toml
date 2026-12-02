@@ -1,0 +1,25 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryReloadSpeedAndMultishotOnElectricProc"
+name = "Conjunction Voltage"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Conjunction_Voltage L4-51 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Conjunction Voltage row)", "04 §4.2 (`shared_lose_all`, UNVERIFIED for this arcane; OQ-427)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On <DT_ELECTRICITY_COLOR>Electricity Status Effect:\r\n+1.5% Reload Speed and +3% Multishot for 12s. Stacks up to 40x.", sha256 = "e3c02971d25b86a12e0f30827eeb7f08c7e34c576c186a1667ecc7562fac3223" }
+notes = """MS +0.03 and reload speed +0.015 per stack, 40 stacks at every rank (W:Conjunction_Voltage §Note), 12 s. Linear in rank. Timer kind `shared_lose_all` by analogy with the other status-triggered arcanes (04 §4.2, UNVERIFIED, OQ-427). Electricity procs from other sources also stack it (§Note): external, the same gap as Primary Frostbite (request T23-R4). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "ms"
+stat = "multishot"
+value = { max = 0.03, bind = "n2%" }
+per = ["stack"]
+when = { trigger = { on_status = "ELE" } }
+stacks = { max = 40, bind_max = "n4", duration = 12.0, bind_duration = "n3", stack_timer = "shared_lose_all" }
+note = "stack timer kind UNVERIFIED (04 §4.2, OQ-427)"
+
+[[effect]]
+id = "reload"
+stat = "reload_speed"
+value = { max = 0.015, bind = "n1%" }
+per = ["stack"]
+when = { trigger = { on_status = "ELE" } }
+stacks = { max = 40, bind_max = "n4", duration = 12.0, bind_duration = "n3", stack_timer = "shared_lose_all" }

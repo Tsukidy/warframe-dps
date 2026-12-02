@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcanePistolSpeedOnCrit"
+name = "Arcane Velocity"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Velocity L6-42", "04 §5.5 (Arcane Velocity row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Critical Hit:\r\n90% chance for +120% Fire Rate to Pistols for 9s", sha256 = "26adc3c9395f399128d014c19533baa734ad383b4d7ab8509b7ea3a0ff72b017" }
+notes = """Fire rate +1.20 to pistols for 9 s, 90 % chance on a critical hit (class (b)). Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 1.2, bind = "n2%" }
+when = { trigger = "on_crit", chance = 0.9, bind_chance = "n1%" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n3" }
+scope = { weapon = { categories = ["Pistol"], slots = ["secondary", "exalted"] } }

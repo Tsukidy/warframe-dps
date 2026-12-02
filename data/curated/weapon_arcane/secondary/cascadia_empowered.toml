@@ -1,0 +1,17 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnStatusProcBonusDamage"
+name = "Cascadia Empowered"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Cascadia_Empowered L4-44 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Cascadia Empowered row, UNVERIFIED)", "domain-model.md §11.2 (flat_damage_on_proc)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Status Effect:\r\nDeals +750 Damage matching the Damage Type of the Status Effect", sha256 = "9a27440ff85119be4db54f79c4f75e917b22820720f2ea5f0857beb9416f8d9b" }
+notes = """+750 flat damage of the status's type per status proc (250 + 100·rank, page table: a rank table), no crit; scaled by faction, type modifier, Viral or Magnetic (04 §5.4, UNVERIFIED: the inspiration's model). Mechanic `flat_damage_on_proc` over the 13 damaging status types of the Encumber list (Void and Tau procs UNVERIFIED, left out). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mechanic = "flat_damage_on_proc"
+value = { max = 750.0, rank = { table = [250.0, 350.0, 450.0, 550.0, 650.0, 750.0] }, bind = "n1" }
+note = "scaling of the flat damage UNVERIFIED (04 §5.4)"
+
+[effect.params]
+statuses = ["IMP", "PUN", "SLA", "HEA", "COL", "ELE", "TOX", "BLA", "RAD", "GAS", "MAG", "VIR", "COR"]
+scaling = "none"

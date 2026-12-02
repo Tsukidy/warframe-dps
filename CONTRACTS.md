@@ -6862,3 +6862,81 @@ exist (exit 2; item 8). `cargo xtask effect-smoke --dir shard`, `--dir aura`, `-
 0 items evaluated (10, 20 and 34 not probed): **not met** (T24-R13). DoD list of work-breakdown.md §2.3: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace` and `cargo xtask spec-sync --check` pass. Coverage: `frame_mod = 330` fails `check` with
 `data.check.coverage`.
+
+---
+
+## 2026-12-02 · T23 · Curation batch: weapon and warframe arcanes, set bonuses
+
+T23 writes data only: `data/curated/weapon_arcane/<class>/` (62 files, every catalogue weapon arcane; `<class>` is the
+bundle `ArcaneClass`: primary, secondary, melee, bow, shotgun, kitgun, zaw), `data/curated/frame_arcane/` (64 files,
+every warframe arcane), `data/curated/set/` (19 files, every mod set), `data/validation/coverage/T23.toml`
+(`weapon_arcane = 57`, `frame_arcane = 58`, `set = 19`) and the regenerated `data/generated/`. Order of work:
+`data/curated/priority.toml` (the parity arcanes first), then the rest of each kind. No interface or code changed.
+Secondary Cryogenic is `unmodelled` for T23-R2 and T23-R7. Every number cites a wiki page (cached raw pages, `research/external/cache/wiki/`, 26 pages fetched on 2026-12-02 with
+`?action=raw`), WFCD `levelStats`, `Module:Arcane/data`, the Public Export `ExportModSet` or a spec row; every file's
+`notes` gives its decisions. The arcane files bind the wiki `Description` (max-rank text); the set files bind the PE
+`stats` (`pe.levelStats`, every piece count). Checked as if `verified` (a copy of the tree with every `draft` flipped):
+no binding, unbound-number or rank-scaling error.
+
+### Items and statuses
+
+| Directory | verified | draft | no_damage_effect | unmodelled (reason in `notes`, `allow_unmodelled`) |
+|---|---|---|---|---|
+| `weapon_arcane/` (62) | 0 | 39 | 18 | 5 (Primary Compression, Secondary Cryogenic, Exodia Contagion, Exodia Epidemic, Exodia Force) |
+| `frame_arcane/` (64) | 0 | 24 | 34 | 6 (Theorem Demulcent, Theorem Contagion, Theorem Infection, Arcane Truculence, Arcane Concentration, Molt Efficiency) |
+| `set/` (19) | 3 (Vigilante, Gladiator, Nira) | 2 (Sacrificial, Umbral) | 14 | 0 |
+
+- Weapon arcanes (04 §5.4): Merciless, Dexterity, Deadhead (A per stack, `shared_lose_one` per 04 §4.2; the rank-5
+  reload and headshot lines as rank tables), Frostbite and Blight (`on_status`, 40 stacks, `shared_lose_all`),
+  Conjunction Voltage, Primary Crux (`shared_lose_all` sourced by `W:Primary_Crux` §Notes), Bulwark (A per armor point,
+  `armor_level` user count 500), Overcharge (the cap under `energy_level`), Plated Round (domain-model.md §16.13), Debilitate
+  (`proc_after_ticks`), Fractalized Reset, Longbow Sharpshot (G_F group, bows, `consume_on = next_shot`), Shotgun
+  Vendetta (shotguns), Secondary Surge (G group, 0.005 per energy point with the summed energy left as the user count,
+  TV-04-24), Outburst (per consumed combo on `on_holster`), Kinship (`ally_buffs`, unbounded), Enervate (`counter_bonus`,
+  E-4.21), Encumber (`proc_on_event`), Shiver (`co_per_cold_stack`); Cryogenic (`proc_on_event`) encoded but commented out and `unmodelled` (T23-R2, T23-R7), Fortifier (group `fortifier`), Cascadia
+  Flare / Accuracy / Overcharge / Empowered (`flat_damage_on_proc`), Melee Animosity and Melee Duplicate (T22-R1: weapon
+  arcanes, encodings of domain-model.md §16.13), Doughty (`doughty_rank`), Assimilation (heavies), Careen (group
+  `careen`), Exposure (non-combining Corrosive, 01 EC-01-29), Retaliation (`shield_level` steps), Afflictions
+  (`stack_present_statuses`), Crescendo (initial combo, unbounded user count, 07 E-7.15), Exodia Triumph and Valor
+  (`combo_acc`, 07 E-7.13). Weapon arcanes carry no slot scope (the arcane slot, 09 E-9.30, limits them; exalted weapons
+  and arch-guns carry them), except where 04 or the text names a type (Longbow Sharpshot: Bow; Shotgun Vendetta: Shotgun).
+- Warframe arcanes (04 §5.5): the chance-on-event buffs (Avenger, Fury, Strike, Blade and Primary Charger, Rage, Rise,
+  Awakening, Precision, Velocity, Tempo, Momentum, Acceleration, Pistoleer) scoped by category and slot as T24 did
+  (companion weapons excluded, T24-R3), Arachne (guns plus `base_dmg_universal` for melee projectiles, 04 §3.4), Hot
+  Shot, Crepuscular (CD_abs by rank 1/1/2/2/3/3, Strength), and the Strength sources Molt Augmented, Molt Vigor,
+  Bellicose, Power Ramp, Impetus, Ice Storm, Camisado.
+- Sets (04 §9, 09 §11): Vigilante `tier_raise` and Gladiator `cc_rel` (domain-model.md §16.13), Nira's `mult = "slam"`
+  1.50 per piece on slams (U39, PE; the wiki set record still says +100 %); Sacrificial `member_scale = [1.0, 1.25]`,
+  Umbral `[1.0, 1.25, 1.75]` (T24-R7); Mecha `noncounting = [Mecha Empowered]` (09 E-9.40, T24-R5). The other sets have
+  no weapon-damage bonus (04 §9).
+- `draft` for every arcane with effects: the committed effect-smoke cannot equip arcanes (T24-R13 precedent, T23-R1).
+
+### Requests and findings for the manager (provisional choices in the files; nothing edited outside T23's directories)
+
+| # | Point | State |
+|---|---|---|
+| T23-R1 | `cargo xtask effect-smoke` (T19/T19b's `xtask/src/effect_smoke.rs`) cannot equip arcanes ("item kind the smoke cannot equip yet": 50 weapon-arcane and 26 warframe-arcane effects not probed) | every arcane with effects is `draft`. A local, uncommitted equip path (weapon arcane in `Build.arcanes[0]`, `[1]` for kitgun and zaw arcanes; warframe arcane in `frame.arcanes[0]`; reference weapons of the class) evaluated 64 items: every effect reached its stat in scope and nothing outside it, except (a) Melee Animosity and Secondary Enervate (`counter_bonus`, the T22-R4 probe defect; Animosity moved `cc_rel` by +4.20 on heavies only), (b) Exodia Triumph and Valor ("L0: missing data: variant.zaw": the smoke has no assembled zaw), (c) Primary Compression, Theorem Demulcent and Theorem Contagion, which L2 rejected (now `unmodelled`, T23-R6, T23-R10). Request T19b (or a follow-up): an arcane equip path, then T23's items go to `verified` after a green run |
+| T23-R2 | With every encoded weapon arcane, every `effect-smoke` run reported 35 problems "17 mechanic signatures (N_MECH 16)" (all 35 exalted weapons), and the smoke unit tests on the committed data (`smoke_serration_passes_and_conditions_are_forced`, `smoke_probes_banes_on_their_faction`, `smoke_evaluates_a_placed_item_of_each_kind`) failed | Secondary Cryogenic set to `unmodelled` with its encoding commented out (it is also wrong below rank 5, T23-R7), which brings the superset to 16 and the tests back to green. Cause: the smoke puts every weapon arcane into the pool of every weapon ("any") and gives exalted weapons the union of all mod slots; with the arcane families of 09 E-9.30 (an exalted weapon takes the arcanes of its slot class) Valkyr Talons' pool is 12 (5 of the 8 weapon-arcane mechanic signatures are primary or secondary). Request T19b: key weapon arcanes by `ArcaneClass` per 09 E-9.30; then Cryogenic can return (after T23-R7). Any further weapon-arcane mechanic will hit the same limit |
+| T23-R3 | Devouring Attrition and Overwhelming Attrition (named in the T23 row) are Incarnon perks of Phenmor and Laetum (04 §3.2, §5.12; domain-model.md §16.13), not arcanes: no catalogue arcane exists | not authored (no file in T23's directories can carry them); for T26 (`incarnon/primary/phenmor`) and T27 (`incarnon/secondary/laetum`) with the domain-model.md §16.13 encodings |
+| T23-R4 | Primary Frostbite, Conjunction Voltage, Cascadia Flare: procs from any source stack them (04 §5.4: external Cold procs "enter as a class (c) proc-rate input") | encoded on the weapon's own `on_status` procs only; request a construct for an external proc rate (or a T-06-like input) |
+| T23-R5 | Primary Overcharge below its cap (0.35·E_max) and Arcane Bellicose's rounding (TV-04-23: 2,480 health → +0.60) need the Warframe's maximum energy and health | Overcharge encodes the cap (UNVERIFIED below 1,000 energy); Bellicose counts whole 250-health steps (+0.54 at 2,480); request frame-stat inputs |
+| T23-R6 | Primary Compression: the domain-model.md §16.13 encoding (`mult = "primary_compression"` with `Per::Resolved` on `radius` and `Per::CompressionEff`) makes L2 reject the build (`UnsupportedMechanic`); the ammo-efficiency line and the ×0.2 radius have no construct | `unmodelled`, encoding kept commented out in the file; request the engine owner (L2 finalizer for this term) |
+| T23-R7 | Per-rank rules missing: `Cond::Trigger.chance` (Arcane Pistoleer 10 … 60 %) and `proc_on_event.count` (Secondary Cryogenic 1/1/2/2/3/3) | encoded at rank 5; lower ranks overstate (notes); request rank curves for both fields |
+| T23-R8 | Exodia Contagion and Exodia Epidemic add 07 attacks (04 §2.14 row 155, §3.4 M3) that no bundle zaw carries; 04 §5.4 also groups Epidemic with utility arcanes (both recorded) | `unmodelled`; request the 07 attack data for zaws (and a zaw reference build for the smoke) |
+| T23-R9 | Arcane Truculence (max Viral stacks on enemies) and Theorem Infection (companion damage) have damage effects but no 04 §5.5 row (04 §5.3 excludes uncatalogued lines) | `unmodelled`; request 04 rows |
+| T23-R10 | Theorem Demulcent (four element parameters) and Theorem Contagion (`vuln_add` typed by a parameter) need item parameters in the bundle (T22-R3, T19b) and R-T13-6 | `unmodelled` (L2 rejects them today), encodings kept commented out |
+| T23-R11 | No trigger ids for "operator ability", "status from an ability", "enemy frozen", "summon attack" | `on_ability_cast` stands for them in Molt Vigor, Arcane Hot Shot, Impetus, Ice Storm, Camisado (class (c) either way; Decision, UNVERIFIED); request trigger ids or a ruling |
+| T23-R12 | T20-R12 / T24-R15: the Aero set has no weapon-damage bonus (04 §9; PE: an aim-glide pulse and sleep), so Aero Periphery's `display.zoom` keeps it in the pool for nothing; the Vigilante members' display effects are right (Vigilante has a damage bonus) | request T20's owner: Aero Periphery `no_damage_effect`. Sacrificial: `member_scale` scales the members' "x1.32 Damage to Sentients" bonus part (×1.40), the game shows ×1.65 (`W:Sacrificial_Steel` L40; OQ-415): a gap of the member items |
+| T23-R13 | Spec and architecture differences followed per work-breakdown.md §2.4 | Deadhead timer: 04 §4.2 `shared_lose_one` over domain-model.md §16.4 `shared_lose_all` (UNVERIFIED there); Secondary Shiver: no `slots = ["secondary"]` scope (domain-model.md §16.13), so exalted secondaries keep it (the T22-R12 reasoning); Primary Crux `shared_lose_all` from `W:Primary_Crux` §Notes (04 §4.2 marks it UNVERIFIED) |
+| T23-R14 | Effect-smoke (local run of T23-R1) shows Secondary Enervate under `all_max` as a constant +0.10 CC_abs (one count); 04 §4.3 / E-4.21 say `all_max` is the same as `simulated` for it | engine owner to check the `counter_bonus` lowering under `all_max` |
+
+Remaining in the batch's scope: none without a file; the 10 `unmodelled` items above, each with its reason.
+
+### Acceptance
+
+`cargo run -p wfd-datagen -- check`: exit 0, 333 warnings (none from T23's files); a minimum of 59 for
+`weapon_arcane` fails with `data.check.coverage`. `build --offline` into `data/generated/` and `--out target/gen2`,
+`diff -r`: identical. `report --coverage`: does not exist (T19b; `check` enforces the file). `cargo xtask effect-smoke
+--dir set`: 3 set bonuses evaluated; Vigilante and Nira pass, Gladiator's 13 "no change" lines are the T22-R4 defect
+(`combo_tier_above_one`); `--dir weapon_arcane`, `--dir frame_arcane`: 0 evaluated (T23-R1); no N_MECH line (at most
+16 signatures, T23-R2). Licence: AD-11 interim rule unchanged.

@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongbowDamageOnHeadshot"
+name = "Longbow Sharpshot"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Longbow_Sharpshot L4-36", "04 §3.1 (Longbow Sharpshot, G_F)", "04 §5.4 (Longbow Sharpshot row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Weak Point Hit: Gain +300% damage on your next shot.", sha256 = "873a901463b49ac6e2bdde52fab19c40dec128e5ee1a472da2a121797b93745a" }
+notes = """G_F factor 1 + 3.00 on the next shot after a weak-point hit (04 §3.1: its own final factor, omitted by the adding CO term); bows only (04 §5.4, 09 E-9.30 "Bow arcanes … their effects are limited to that weapon type", OQ-914): scope category Bow. Linear in rank (50 % at rank 0). Used up by the next shot (`consume_on = "next_shot"`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mult = "longbow_sharpshot"
+value = { max = 3.00, bind = "n1%" }
+when = { trigger = "on_weak_point_hit" }
+stacks = { max = 1, consume_on = "next_shot" }
+scope = { weapon = { categories = ["Bow"] } }

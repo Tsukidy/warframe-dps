@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Defensive/FireProcResist"
+name = "Arcane Ice"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "+102% chance to resist a <DT_FIRE_COLOR>Heat Status effect.", sha256 = "cb96b49f8eb2ec1f09206773761bffb5a4fd07b28c549474a1861b2e339d1d18" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Heat status resistance: no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

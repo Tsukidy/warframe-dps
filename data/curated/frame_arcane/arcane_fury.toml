@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcaneMeleeDamageOnCrit"
+name = "Arcane Fury"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Fury L6-41", "04 §5.5 (Arcane Fury row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Critical Hit:\r\n60% chance for +180% Melee Damage to Melee Weapons for 18s", sha256 = "88deb9fb69ae880285784d8dbc0682a2046aba7cc6b7b97024689209b4e8b2a7" }
+notes = """A +1.80 to melee weapons (exalted melee included, category Melee) for 18 s, 60 % chance on a critical hit (class (b)). Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.8, bind = "n2%" }
+when = { trigger = "on_crit", chance = 0.6, bind_chance = "n1%" }
+stacks = { max = 1, duration = 18.0, bind_duration = "n3" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

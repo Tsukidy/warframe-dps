@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Zariman/WarframeOnOperatorAbilityPowerStrength"
+name = "Molt Vigor"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Molt_Vigor L3-36 (raw wikitext fetched 2026-12-02)", "04 §5.5 (Molt Vigor row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Operator Ability:\r\n45% Ability Strength on next Warframe Ability Cast", sha256 = "f8c9a21191bcb00494980857c57bd41a483968119600fd2bf2bf06347a391952" }
+notes = """Strength +0.45 on the next Warframe ability cast after an operator ability (class (c)); 15 / 21 / 27 / 33 / 39 / 45 % by rank (WFCD): a rank table. No trigger id names the operator ability; `on_ability_cast` with one use (`consume_on`) stands for "the next cast" (Decision, UNVERIFIED). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.45, rank = { table = [0.15, 0.21, 0.27, 0.33, 0.39, 0.45] }, bind = "n1%" }
+when = { trigger = "on_ability_cast" }
+stacks = { max = 1 }
+note = "applies to the next ability cast after an operator ability (Decision, UNVERIFIED)"

@@ -1,0 +1,22 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Vigilante/VigilanteSetMod"
+name = "Vigilante Set"
+kind = "set"
+status = "verified"
+sources = ["W:Vigilante_Set L16-41", "04 §9 (Vigilante row)", "02 E-6 (tier raise p_vig)", "09 E-9.40 (set count)", "domain-model.md §16.13", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "5% chance to enhance Critical Hits from Primary Weapons.\n10% chance to enhance Critical Hits from Primary Weapons.\n15% chance to enhance Critical Hits from Primary Weapons.\n20% chance to enhance Critical Hits from Primary Weapons.\n25% chance to enhance Critical Hits from Primary Weapons.\n30% chance to enhance Critical Hits from Primary Weapons.", sha256 = "e302311183cf4543cab772d3fd365d193d133cbea524766d35667913571facdf" }
+ignore_numbers = [
+  { token = "n2", reason = "the bonus at 2-6 pieces: 0.05 per set_piece" },
+  { token = "n3", reason = "the bonus at 2-6 pieces: 0.05 per set_piece" },
+  { token = "n4", reason = "the bonus at 2-6 pieces: 0.05 per set_piece" },
+  { token = "n5", reason = "the bonus at 2-6 pieces: 0.05 per set_piece" },
+  { token = "n6", reason = "the bonus at 2-6 pieces: 0.05 per set_piece" },
+]
+notes = """Crit tier raise chance p_vig = 0.05·N on critical hits of primary weapons (04 §9; PE stats 5 … 30 % for N = 1 … 6). `tier_raise` per `set_piece`, scope primaries and exalted primaries (category Primary): the set's own text names primary weapons. N counts distinct pieces on the Warframe, the active weapon and the companion (09 E-9.40). Members without an own damage line (Vigilante Offense, Supplies, Pursuit, Vigor) stay in the optimizer pool as counting pieces (T20-R12, T24)."""
+
+[[effect]]
+id = "bonus"
+stat = "tier_raise"
+value = { max = 0.05, rank = "fixed", bind = "n1%" }
+per = ["set_piece"]
+scope = { weapon = { categories = ["Primary"], slots = ["primary", "exalted"] } }

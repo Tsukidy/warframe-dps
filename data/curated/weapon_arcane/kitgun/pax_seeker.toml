@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SeekerProjOnHeadshotKill"
+name = "Pax Seeker"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Headshot Kill:\r\n4 projectiles burst from the target and seek the heads of nearby enemies.", sha256 = "eef518de50ec51ad8e923962cfaa054bbb572016221ec8aa41d88fad8624a756" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Seeking projectiles to other enemies on a headshot kill (multi-target): no weapon damage (04 §5.4)."""

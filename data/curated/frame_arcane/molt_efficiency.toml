@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Zariman/WarframeOnShieldUptimePowerDuration"
+name = "Molt Efficiency"
+kind = "frame_arcane"
+status = "unmodelled"
+sources = ["W:Molt_Efficiency L4-41", "04 §4.4, E-4.10 (Dur_e: manual T-33 input)", "T24-R2"]
+upstream = { field = "wiki.Description", text = "While Shields are Active: Gain 6% Ability Duration per second, up to a maximum of 36%   ", sha256 = "286476c4953df9d44e7976d7a83d1924096635487d8dcab31ac898decdacfe72" }
+ignore_numbers = [
+  { token = "n1", reason = "Ability Duration: no stat-registry row (T24-R2)" },
+  { token = "n2", reason = "Ability Duration: no stat-registry row (T24-R2)" },
+]
+notes = """Ability Duration +6 % per second while shields are up, up to +36 %: Ability Duration has no stat-registry row (T24-R2). Allow-listed in T23.toml."""

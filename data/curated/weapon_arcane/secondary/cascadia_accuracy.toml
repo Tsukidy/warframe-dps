@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnRollCritChanceOnHeadshot"
+name = "Cascadia Accuracy"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Cascadia_Accuracy L3-30 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Cascadia Accuracy row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Roll:\r\n+300% Critical Chance on Weak Point Hits for 4s", sha256 = "2ba0a46445863bf10c9205f27f1eb0f65c53b5f767db9045e563b32e84da36e4" }
+notes = """CC_rel +3.00 on weak-point hits for 4 s after a roll (class (c) `on_roll`; gate T-03 weak point). Linear in rank (50 % at rank 0). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 3.00, bind = "n1%" }
+when = { trigger = "on_roll" }
+stacks = { max = 1, duration = 4.0, bind_duration = "n2" }
+scope = { hit = { body_part = ["weak_point"] } }

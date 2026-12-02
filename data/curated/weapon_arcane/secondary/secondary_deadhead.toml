@@ -1,0 +1,25 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnNoMelee"
+name = "Secondary Deadhead"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Secondary_Deadhead L6-37", "04 §5.4 (Secondary / Primary Deadhead row)", "04 §4.2 (`shared_lose_one`: W:Secondary_Deadhead §Notes \"one stack is lost and the buff duration resets\")", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Weak Point Kill:\r\n+120% Damage for 24s. Stacks up to 3x.\r\n+30% to Headshot Multiplier\r\n-50% Weapon Recoil", sha256 = "a893a1a0768474be6c90068d1fb4cc631a8a36c1d19eff464805186bed359a83" }
+ignore_numbers = [
+  { token = "n5", reason = "weapon recoil -50 %: no damage effect" },
+]
+notes = """A (base damage, additive with Serration: W:Secondary_Deadhead §Notes) +1.2 per stack, up to 3 stacks, on weak point kill, 24 s; when the timer runs out one stack is lost and the timer restarts (`shared_lose_one`, W:Secondary_Deadhead §Notes "one stack is lost and the buff duration resets"). Per-stack value linear in rank (W:Secondary_Deadhead §Effect table: 20 % at rank 0 … 120 % at rank 5); the stack count is the same at every rank. No slot scope: the arcane sits on the weapon it affects, and its slot rules (09 E-9.30) already limit the weapons (an exalted primary or an arch-gun can carry it, W:Secondary_Deadhead §Notes); 04 §5.4 names no narrower class. Headshot multiplier +0.30 (ΣHS, additive with Target Acquired) at rank 5 only (page table, WFCD): a rank table; it applies on headshots only (02 E-2.10 reads ΣHS on head hits). Domain-model.md §16.4 shows the timer as `shared_lose_all` with an UNVERIFIED note; 04 §4.2 now sources `shared_lose_one` (the spec wins, work-breakdown.md §2.4). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "dmg"
+stat = "base_dmg"
+value = { max = 1.2, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_weak_point_kill" }
+stacks = { max = 3, bind_max = "n3", duration = 24.0, bind_duration = "n2", stack_timer = "shared_lose_one" }
+
+[[effect]]
+id = "hs"
+stat = "hs_mult"
+value = { max = 0.30, rank = { table = [0.0, 0.0, 0.0, 0.0, 0.0, 0.30] }, bind = "n4%" }
+note = "ΣHS, additive with Target Acquired (W:Primary_Deadhead §Notes; 04 §5.4); rank 5 only"

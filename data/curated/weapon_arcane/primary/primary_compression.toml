@@ -1,0 +1,31 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/ConvergeRadialAttackOnAim"
+name = "Primary Compression"
+kind = "weapon_arcane"
+status = "unmodelled"
+sources = ["W:Primary_Compression L5-455", "04 §3.1 (Primary Compression)", "TV-04-15", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On aim: x0.2 explosion radius, +100% damage and +5.5% ammo efficiency for every 1m radius lost.", sha256 = "8d7f23de3aec12fd1b97d6465f06a93d9e0e91a924ca207d562337b9056fa1d0" }
+ignore_numbers = [
+  { token = "n1", reason = "radius ×0.2 while aiming: the radius lost (0.8·R_mod) is in the value; the falloff change is not encoded (request T23-R6)" },
+  { token = "n2", reason = "dpm +100 % per metre lost at rank 5: the value is 0.8·dpm per metre of R_mod (04 §3.1)" },
+  { token = "n3", reason = "ammo efficiency +5.5 % per metre lost: not encoded (request T23-R6)" },
+  { token = "n4", reason = "per 1 m: the per-metre unit of dpm" },
+]
+notes = """**Status `unmodelled` (blocker):** with this encoding the engine rejects the whole build at L2 (`EngineError::UnsupportedMechanic`, a `mult` term with `Per::Resolved` on `radius` and `Per::CompressionEff`; `cargo xtask effect-smoke` with a local arcane equip path, run 2026-12-02, not committed), so the item stays out of the optimizer pool (I-6) and the encoding is kept commented out below until the blocker is lifted (request T23-R6). While aiming the AoE radius is ×0.2 and each metre lost adds dpm = 0.50 + 0.10·rank (1.00 at rank 5) damage (W:Primary_Compression table). The radius lost is 0.8·R_mod (04 §3.1), so the encoded value is 0.8·dpm per metre of modded radius: 0.40 … 0.80. Attacks marked "Multiplies" take it as their own G_F factor (`mult = "primary_compression"` with `compression_eff = "multiplies"`), attacks marked "Adds" put it into A (`base_dmg` with `compression_eff = "adds"`), "Doesn't Work" attacks get nothing (eff_a = 0); the per-attack effectiveness is data (04 §3.1). The ammo-efficiency line (+5.5 % per metre lost, granted whatever the damage mode, page §Notes) and the radius reduction itself (×0.2: falloff of the AoE) are not encoded: ammo efficiency is a weapon stat while the metres lost are per attack, and the reduced radius changes only the AoE falloff, not the single-target hit at the centre (known gap, request T23-R6). `Per::Resolved` on `radius` with a power curve is an R-2 construct beyond the Plated Round form (pipeline.md §6.2): never `verified` before then."""
+
+# Encoding kept for when the blocker in `notes` is lifted (status `unmodelled` until then):
+# [[effect]]
+# id = "mult"
+# mult = "primary_compression"
+# value = { max = 0.80, rank = { table = [0.40, 0.48, 0.56, 0.64, 0.72, 0.80] } }
+# per = [{ resolved = { stat = "radius", curve = { pow = { scale = 1.0, exp = 1.0 } } } }, { compression_eff = "multiplies" }]
+# when = { trigger = "while_aiming" }
+# note = "0.8·dpm per metre of R_mod (04 §3.1); attacks marked Multiplies"
+#
+# [[effect]]
+# id = "adds"
+# stat = "base_dmg"
+# value = { max = 0.80, rank = { table = [0.40, 0.48, 0.56, 0.64, 0.72, 0.80] } }
+# per = [{ resolved = { stat = "radius", curve = { pow = { scale = 1.0, exp = 1.0 } } } }, { compression_eff = "adds" }]
+# when = { trigger = "while_aiming" }
+# note = "attacks marked Adds put the same value into A (04 §3.1)"

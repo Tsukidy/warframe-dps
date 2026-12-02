@@ -1,0 +1,25 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/GolemArcaneBonusDamageOnWallLatch"
+name = "Arcane Arachne"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Arachne L6-78", "04 §5.5 (Arcane Arachne row)", "04 §3.4 (melee projectiles: base_dmg_universal)", "04 §4.2 (`no_refresh_while_active`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Wall Latch:\r\n+150% Damage to Primary and Secondary weapons for 30s", sha256 = "c45b64ec6ba770b390d2a51dd340a93afe01eb464d535a34ece2d883bf243625" }
+notes = """A +1.50 to primary and secondary weapons (exalted ones included: categories Primary and Pistol) for 30 s after a wall latch (class (c)), not refreshed while active. Melee projectiles (glaive throws and explosions, …) take it in their A_w bucket (`base_dmg_universal`, 04 §3.4); normal melee does not (04 §5.5). Linear in rank. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "guns"
+stat = "base_dmg"
+value = { max = 1.50, bind = "n1%" }
+when = { trigger = "on_wall_latch" }
+stacks = { max = 1, duration = 30.0, bind_duration = "n2", refresh = "no_refresh_while_active" }
+scope = { weapon = { categories = ["Primary", "Pistol"], slots = ["primary", "secondary", "exalted"] } }
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { max = 1.50, bind = "n1%" }
+when = { trigger = "on_wall_latch" }
+stacks = { max = 1, duration = 30.0, bind_duration = "n2", refresh = "no_refresh_while_active" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal"

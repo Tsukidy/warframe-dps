@@ -1,0 +1,18 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnHeatProc"
+name = "Cascadia Flare"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Cascadia_Flare L4-59", "04 §5.4 (Cascadia Flare row)", "04 §4.2 (`shared_lose_all`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On <DT_FIRE_COLOR>Heat Status Effect:\r\n+12% Damage for 10s. Stacks up to 480%.", sha256 = "72593092e51adc648f22c3f0fad1517cb26c6564337fa7ad2b8cff72a34a00e0" }
+ignore_numbers = [
+  { token = "n3", reason = "cap +480 %: stacks.max 40 (= 4.80 / 0.12; 40 stacks at every rank)" },
+]
+notes = """A +0.12 per stack, up to +4.80 (40 stacks at every rank: 2 % / 80 % at rank 0), "additive with base damage mods" (W:Cascadia_Flare L54), on Heat status, 10 s, all stacks lost on expiry (`shared_lose_all`, L55; 04 §4.2). Linear in rank. Heat procs from any source stack it (04 §5.4): external procs are the gap of Primary Frostbite (request T23-R4). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.12, bind = "n1%" }
+per = ["stack"]
+when = { trigger = { on_status = "HEA" } }
+stacks = { max = 40, duration = 10.0, bind_duration = "n2", stack_timer = "shared_lose_all" }

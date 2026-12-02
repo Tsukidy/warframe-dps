@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GroundSlamPull"
+name = "Exodia Hunt"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Exodia Triumph, Valor, Brave, Hunt, Might, Epidemic: combo count, energy, utility)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Ground Slam:\r\n50% chance to pull enemies within 12m into melee range.", sha256 = "572b9a25f57089f0593f86d0aa0d60a010abda4b370313238ecb4d9a426b2cda" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Pulls enemies on a ground slam: no weapon-damage effect (04 §5.4)."""

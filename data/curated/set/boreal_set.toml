@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Boreal/BorealSetMod"
+name = "Boreal Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (not listed: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Reduces damage by +20% when Airborne.\nReduces damage by +40% when Airborne.\nReduces damage by +60% when Airborne.", sha256 = "b77806ebe2cf84c43bfc858cdab191ac6b2bf4f5c7e412279137530b48c12659" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Damage reduction while airborne: no weapon-damage set effect (04 §9)."""

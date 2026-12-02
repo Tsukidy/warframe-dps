@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AbilityStrengthOnSummonAttack"
+name = "Arcane Camisado"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Camisado L3-87 (raw wikitext fetched 2026-12-02)", "04 §5.5 (Camisado row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Attacks from summoned minions increase Ability Strength by 6% up to 60% on the next Ability Cast. Summons gain 20% Movement Speed.", sha256 = "ae0740395275421e3d981afcf4ea673bfe6a77e0455cfd0c7325fb206888d9c5" }
+ignore_numbers = [
+  { token = "n2", reason = "cap +60 %: stacks.max 10 (= 0.60 / 0.06; 10 steps at every rank)" },
+  { token = "n3", reason = "summon movement speed: no damage effect" },
+]
+notes = """Strength +0.06 per summon attack, up to +0.60, on the next ability cast (W:Arcane_Camisado; 04 §5.5 "up to +0.60"); 10 steps at every rank (1 % / 10 % at rank 0): linear value, constant count. Class (c): the attack count is the user count; `on_ability_cast` marks the cast that uses it (Decision, UNVERIFIED). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.06, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 10 }

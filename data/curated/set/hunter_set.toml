@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod"
+name = "Hunter Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (Augur, Hunter, Carnis, Jugulus, Saxum, Umbral: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "+25% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+50% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+75% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+100% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+125% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+150% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.", sha256 = "55c603047367f015f933eba010db66efcbe852404db60f5bdafb4e1e38e9d35c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+  { token = "n5", reason = "no weapon-damage effect" },
+  { token = "n6", reason = "no weapon-damage effect" },
+]
+notes = """Companion damage on Slash-affected enemies (the beast companion's own attacks, 04 §9 "Hunter: companion only"): no weapon-damage set effect (04 §9)."""

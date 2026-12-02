@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnMeleeKill"
+name = "Primary Dexterity"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Dexterity L6-33", "04 §5.4 (Primary / Secondary Dexterity row)", "04 §4.2 (`shared_lose_one`: W:Primary_Dexterity §Notes \"one stack is lost and the buff duration resets\")", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Melee Kill:\r\n+60% Damage for 20s. Stacks up to 6x.\r\n+7.5s Combo Duration", sha256 = "a94e4069729863977841fdbb3d99832cb0627e28a16463e106ad112ab036946d" }
+ignore_numbers = [
+  { token = "n4", reason = "combo duration +7.5 s (rank 5) of the melee weapon: a cross-weapon effect, the arcane sits on the gun (not modelled, as T22's Combo Fury / Mark of the Beast)" },
+]
+notes = """A (base damage, additive with Serration: W:Primary_Dexterity §Notes) +0.6 per stack, up to 6 stacks, on melee kill, 20 s; when the timer runs out one stack is lost and the timer restarts (`shared_lose_one`, W:Primary_Dexterity §Notes "one stack is lost and the buff duration resets"). Per-stack value linear in rank (W:Primary_Dexterity §Effect table: 10 % at rank 0 … 60 % at rank 5); the stack count is the same at every rank. No slot scope: the arcane sits on the weapon it affects, and its slot rules (09 E-9.30) already limit the weapons (an exalted primary or an arch-gun can carry it, W:Primary_Dexterity §Notes); 04 §5.4 names no narrower class. The rank-5 line "+7.5s Combo Duration" acts on the melee weapon's combo counter, not on the weapon carrying the arcane: ignored (cross-weapon; the evaluated weapon is the gun). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "dmg"
+stat = "base_dmg"
+value = { max = 0.6, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_melee_kill" }
+stacks = { max = 6, bind_max = "n3", duration = 20.0, bind_duration = "n2", stack_timer = "shared_lose_one" }

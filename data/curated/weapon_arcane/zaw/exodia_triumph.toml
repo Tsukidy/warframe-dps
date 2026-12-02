@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/StatusChannelingDamage"
+name = "Exodia Triumph"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Exodia_Triumph L4-25 (raw wikitext fetched 2026-12-02)", "07 E-7.13, EC-07-06 (additional combo count chance)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "+50% Additional Combo Count Chance", sha256 = "fc4a6feb8b1f7d16fd3a75c992b0e8ba9b7571bede2b0f348f82850c99e1dfae" }
+notes = """Additional combo count chance +0.50 (p_acc, 07 E-7.13; additive, EC-07-06), linear in rank (12.5 % at rank 0, max rank 3). 04 §5.4 groups it as "combo count"; the combo count changes the combo multiplier and so the damage (07). Zaw arcane slot (09 E-9.30). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "combo_acc"
+value = { max = 0.50, bind = "n1%" }

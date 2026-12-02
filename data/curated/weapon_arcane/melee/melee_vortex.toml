@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PullEnemiesOnMeleeKill"
+name = "Melee Vortex"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["W:Melee_Vortex L4-41 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Melee Influence, Vortex, Fortification, Crescendo row)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Kill an enemy affected by <DT_MAGNETIC_COLOR>Magnetic Status for a 45% chance to pull in enemies within 18m radius", sha256 = "01596bad93efc0fff41a5ff5e64f6a2da75a4b874711a56ef44f2645384c1ce7" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Pulls enemies on a Magnetic kill: crowd control, no weapon-damage effect (04 §5.4)."""

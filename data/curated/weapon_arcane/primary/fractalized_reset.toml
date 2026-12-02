@@ -1,0 +1,14 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Zariman/PrimaryOnAbilityReloadSpeed"
+name = "Fractalized Reset"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Fractalized_Reset L3-31 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Fractalized Reset row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Ability Cast:\r\n+240% Reload Speed for 5s", sha256 = "bb961d53adb07ef76d9194fecff0ccf5b9faea1a001c9156e260d275d7ec777b" }
+notes = """Reload speed +2.40 for 5 s on ability cast (class (c)); linear in rank (40 % at rank 0, page table). A timing stat (04 §4.3). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 2.40, bind = "n1%" }
+when = { trigger = "on_ability_cast" }
+stacks = { max = 1, duration = 5.0, bind_duration = "n2" }

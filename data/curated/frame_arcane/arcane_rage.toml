@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongGunDamageOnHeadshot"
+name = "Arcane Rage"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Rage L6-40", "04 §5.5 (Arcane Rage row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Headshot:\r\n15% chance for +180% Damage to Primary Weapons for 24s", sha256 = "bd142a9a57a4b4e5db844623bea3091566e08459480b7ef20aa277b68ccd52f6" }
+notes = """A +1.80 primary-weapon damage for 24 s, 15 % chance on a headshot (class (b)); primaries and exalted primaries, not arch-guns (04 §5.4). Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.8, bind = "n2%" }
+when = { trigger = "on_headshot", chance = 0.15, bind_chance = "n1%" }
+stacks = { max = 1, duration = 24.0, bind_duration = "n3" }
+scope = { weapon = { categories = ["Primary"], slots = ["primary", "exalted"] } }

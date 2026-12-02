@@ -81,7 +81,58 @@
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod"
   },
   {
-    "bonus": [],
+    "bonus": [
+      {
+        "id": "bonus",
+        "per": [
+          "set_piece",
+          "combo_tier_above_one"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.1,
+          "rank": "fixed"
+        }
+      }
+    ],
     "id": 6,
     "member_scale": null,
     "members": [
@@ -136,11 +187,66 @@
       1179
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod",
-    "noncounting": [],
+    "noncounting": [
+      1179
+    ],
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod"
   },
   {
-    "bonus": [],
+    "bonus": [
+      {
+        "id": "bonus",
+        "mult": "slam",
+        "per": [
+          "set_piece"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [
+              "slam",
+              "heavy_slam"
+            ],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 1.5,
+          "rank": "fixed"
+        }
+      }
+    ],
     "id": 10,
     "member_scale": null,
     "members": [
@@ -168,7 +274,10 @@
   {
     "bonus": [],
     "id": 12,
-    "member_scale": null,
+    "member_scale": [
+      1.0,
+      1.25
+    ],
     "members": [
       565,
       566
@@ -235,7 +344,11 @@
   {
     "bonus": [],
     "id": 17,
-    "member_scale": null,
+    "member_scale": [
+      1.0,
+      1.25,
+      1.75
+    ],
     "members": [
       1039,
       1040,
@@ -246,7 +359,57 @@
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod"
   },
   {
-    "bonus": [],
+    "bonus": [
+      {
+        "id": "bonus",
+        "per": [
+          "set_piece"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Primary"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "tier_raise",
+        "value": {
+          "bind": "n1%",
+          "max": 0.05,
+          "rank": "fixed"
+        }
+      }
+    ],
     "id": 18,
     "member_scale": null,
     "members": [

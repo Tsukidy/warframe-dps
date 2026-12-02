@@ -1,0 +1,29 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/OrbsOnResidualContact"
+name = "Theorem Contagion"
+kind = "frame_arcane"
+status = "unmodelled"
+sources = ["W:Theorem_Contagion L6-40 (raw wikitext fetched 2026-12-02)", "04 §5.5 (Theorem Contagion row)", "W:Damage_Vulnerability §Notes", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Standing in a zone created by a Residual Arcane creates a globe that orbits the player every 2s. The globes will strike the nearest enemy within 15m dealing 150 damage increasing their vulnerability to the globe's damage type by 200% for 6s. Globes will persist for 30s upon leaving the zone.", sha256 = "de294d836f5f46c6ed4b3135082fb14e688dd5b2f8921037f13a5f6d778da761" }
+ignore_numbers = [
+  { token = "n1", reason = "globe period 2 s: part of the class (c) uptime" },
+  { token = "n2", reason = "globe range 15 m" },
+  { token = "n3", reason = "globe damage 150: not weapon damage" },
+  { token = "n4", reason = "bound by the commented-out encoding (status unmodelled; see notes)" },
+  { token = "n5", reason = "bound by the commented-out encoding (status unmodelled; see notes)" },
+  { token = "n6", reason = "globes persist 30 s after leaving the zone: part of the uptime" },
+]
+notes = """**Status `unmodelled` (blocker):** with this encoding the engine rejects the whole build at L2 (`EngineError::UnsupportedMechanic`, `vuln_add` with `vuln.types` from an item parameter: item parameters do not reach the bundle, T22-R3, and R-T13-6; `cargo xtask effect-smoke` with a local arcane equip path, run 2026-12-02, not committed), so the item stays out of the optimizer pool (I-6) and the encoding is kept commented out below until the blocker is lifted (request T23-R10). Globes from a Residual zone strike a nearby enemy and raise its vulnerability to the globe's damage type by +2.00 for 6 s (V additive group, 04 §5.5; `vuln_add` with `vuln.types` the item parameter `element`, domain-model.md §16.13). Per rank 25 / 50 / 75 / 100 / 150 / 200 % (WFCD): a rank table. Class (c) `in_zone`. The globe's own 150 damage is not weapon damage (ignored). Item parameters do not reach the bundle yet (T22-R3): never `verified` before then."""
+# [[param]]
+# key = "element"
+# kind = "choice"
+# default = "HEA"
+# choices = [{ value = "HEA" }, { value = "COL" }, { value = "ELE" }, { value = "TOX" }]
+
+# Encoding kept for when the blocker in `notes` is lifted (status `unmodelled` until then):
+# [[effect]]
+# stat = "vuln_add"
+# value = { max = 2.00, rank = { table = [0.25, 0.50, 0.75, 1.00, 1.50, 2.00] }, bind = "n4%" }
+# vuln = { types = { param = "element" } }
+# when = { trigger = "in_zone" }
+# stacks = { max = 1, duration = 6.0, bind_duration = "n5" }

@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryEnergyRegenOnImpactProc"
+name = "Primary Exhilarate"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["W:Primary_Exhilarate", "04 §5.4 (Primary Exhilarate, Primary Obstruct, Akimbo Slip Shot: no damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Weapon <DT_IMPACT_COLOR>Impact Status Effect:\r\n+1.2 Energy Regen/s for 10s. Stacks up to 3x.", sha256 = "4ac9f6ee81ffb10f154f17af71893af5811d54501c810baf861454c391e1654a" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Energy regeneration on Impact procs: no weapon-damage effect (04 §5.4)."""

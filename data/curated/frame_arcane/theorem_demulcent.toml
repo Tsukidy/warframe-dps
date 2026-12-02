@@ -1,0 +1,77 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/WeaponDamageOnResidualContact"
+name = "Theorem Demulcent"
+kind = "frame_arcane"
+status = "unmodelled"
+sources = ["W:Theorem_Demulcent L6-40", "04 §5.5 (Theorem Demulcent row)", "01 §4.10.1, E-1.8, TV-01-38 (position 10, warframe_arcane)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Standing in a zone created by a Residual Arcane increases weapon damage by 12%/s stacking up to 15x. Effect persists for 20s upon leaving the zone.", sha256 = "784992350df43cb3690d0fbc3e0a5e23089e732c5f01dc7bca7671b5d91c4a4b" }
+ignore_numbers = [
+  { token = "n1", reason = "+12 % per second in the zone: the user enters the reached bonus (04 §5.5)" },
+  { token = "n2", reason = "15 stacks: the cap 1.80 of the parameter range" },
+  { token = "n3", reason = "20 s after leaving the zone: part of the class (c) uptime" },
+]
+notes = """**Status `unmodelled` (blocker):** with this encoding the engine rejects the whole build at L2 (`EngineError::UnsupportedMechanic`, a combining `warframe_arcane` element whose value is an item parameter: item parameters do not reach the bundle, T22-R3; `cargo xtask effect-smoke` with a local arcane equip path, run 2026-12-02, not committed), so the item stays out of the optimizer pool (I-6) and the encoding is kept commented out below until the blocker is lifted (request T23-R10). A combining primary element of the paired Residual zone's type (Residual Boils HEA, Malodor COL, Shock ELE, Viremia TOX), +0.12 per second in the zone up to 15 stacks (+1.80), 20 s after leaving; each element keeps its own stacks (04 §5.5). The user input is the reached bonus per element, v_HEA, v_COL, v_ELE, v_TOX in [0, 0.30·(r + 1)], default 0 (04 §5.5 Decision), and it replaces the class (c) stack value; `order = "warframe_arcane"` (01 §4.10.1 position 10). Four item parameters, one per element. Item parameters do not reach the bundle yet (T22-R3, T19b), so the effects read no value until then: never `verified` before then. Weapons only, not abilities (32.0.12 fix). Weapons of the Warframe (no companion slot, Decision as T24-R3)."""
+# [[param]]
+# key = "v_hea"
+# kind = "number"
+# min = 0.0
+# max = 1.8
+# step = 0.12
+# default = 0.0
+# 
+# [[param]]
+# key = "v_col"
+# kind = "number"
+# min = 0.0
+# max = 1.8
+# step = 0.12
+# default = 0.0
+# 
+# [[param]]
+# key = "v_ele"
+# kind = "number"
+# min = 0.0
+# max = 1.8
+# step = 0.12
+# default = 0.0
+# 
+# [[param]]
+# key = "v_tox"
+# kind = "number"
+# min = 0.0
+# max = 1.8
+# step = 0.12
+# default = 0.0
+
+# Encoding kept for when the blocker in `notes` is lifted (status `unmodelled` until then):
+# [[effect]]
+# id = "hea"
+# element = "HEA"
+# order = "warframe_arcane"
+# value = { param = "v_hea" }
+# when = { trigger = "in_zone" }
+# scope = { weapon = { slots = ["primary", "secondary", "melee", "exalted", "arch_gun", "arch_melee"] } }
+#
+# [[effect]]
+# id = "col"
+# element = "COL"
+# order = "warframe_arcane"
+# value = { param = "v_col" }
+# when = { trigger = "in_zone" }
+# scope = { weapon = { slots = ["primary", "secondary", "melee", "exalted", "arch_gun", "arch_melee"] } }
+#
+# [[effect]]
+# id = "ele"
+# element = "ELE"
+# order = "warframe_arcane"
+# value = { param = "v_ele" }
+# when = { trigger = "in_zone" }
+# scope = { weapon = { slots = ["primary", "secondary", "melee", "exalted", "arch_gun", "arch_melee"] } }
+#
+# [[effect]]
+# id = "tox"
+# element = "TOX"
+# order = "warframe_arcane"
+# value = { param = "v_tox" }
+# when = { trigger = "in_zone" }
+# scope = { weapon = { slots = ["primary", "secondary", "melee", "exalted", "arch_gun", "arch_melee"] } }

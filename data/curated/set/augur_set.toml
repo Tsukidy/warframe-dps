@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod"
+name = "Augur Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (Augur, Hunter, Carnis, Jugulus, Saxum, Umbral: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "40% Energy spent on abilities is converted to Shields.\n80% Energy spent on abilities is converted to Shields.\n120% Energy spent on abilities is converted to Shields.\n160% Energy spent on abilities is converted to Shields.\n200% Energy spent on abilities is converted to Shields.\n240% Energy spent on abilities is converted to Shields.", sha256 = "aba57a3b263fb45cef20ec2d8600c058534ead89836b2cac3e2db98d844a3100" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+  { token = "n5", reason = "no weapon-damage effect" },
+  { token = "n6", reason = "no weapon-damage effect" },
+]
+notes = """Energy spent converted to shields: no weapon-damage set effect (04 §9)."""

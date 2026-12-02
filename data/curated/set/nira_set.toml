@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Nira/NiraSetMod"
+name = "Nira Set"
+kind = "set"
+status = "verified"
+sources = ["W:Nira%27s_Set L13-30", "04 §9 (Nira's row), §3.2 (Slam Damage factor)", "09 E-9.40", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Increase damage from Slam Attacks by +150%.\nIncrease damage from Slam Attacks by +300%.\nIncrease damage from Slam Attacks by +450%.", sha256 = "94481021efd3291e589748b4ed2104db8b2fb8acb32588df7a4cd7a64d491bdd" }
+ignore_numbers = [
+  { token = "n2", reason = "the bonus at 2-3 pieces: 1.50 per set_piece" },
+  { token = "n3", reason = "the bonus at 2-3 pieces: 1.50 per set_piece" },
+]
+notes = """Slam damage +1.50·N (U39; was 1.00: the wiki set record still says +100 %, the PE stats give 150 / 300 / 450 % for N = 1 … 3; 04 §9 follows U39). The Slam Damage factor of G (`mult = "slam"`, 04 §3.2: 1 + Σ with Seismic Wave and the riven splice), per `set_piece`, on slam and heavy-slam attacks of melee and exalted melee weapons."""
+
+[[effect]]
+id = "bonus"
+mult = "slam"
+value = { max = 1.50, rank = "fixed", bind = "n1%" }
+per = ["set_piece"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] }, attacks = { any_of = ["slam", "heavy_slam"] } }

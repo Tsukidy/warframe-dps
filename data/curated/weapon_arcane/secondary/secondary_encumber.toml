@@ -1,0 +1,17 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/ExtraProcOnProc"
+name = "Secondary Encumber"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Secondary_Encumber L6-55 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Secondary Encumber row)", "02 §4.7.5, E-2.17, E-2.18", "D-021", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Status Effect: +24% chance to trigger a second random Status Effect.", sha256 = "1bd08111a61e9c79ff137094277b4131a9028ef27ee6b84eb3825b91d7c16f46" }
+notes = """On a delivered status (any type), a 24 % chance (4 % per rank, linear) of one extra random status, uniform over the 13 types of W:Secondary_Encumber §Notes, at most one per proc event (`limit = "per_event"`; §Notes "only apply a max of 1 additional status effect per instant"). Encoding of domain-model.md §16.13. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mechanic = "proc_on_event"
+value = { max = 0.24, bind = "n1%" }
+
+[effect.params]
+on = "proc"
+proc = { random = ["IMP", "PUN", "SLA", "HEA", "COL", "ELE", "TOX", "BLA", "RAD", "GAS", "MAG", "VIR", "COR"] }
+limit = "per_event"

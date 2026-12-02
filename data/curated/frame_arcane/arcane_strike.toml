@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeSpeedOnHit"
+name = "Arcane Strike"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Strike L6-43", "04 §5.5 (Arcane Strike row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Hit:\r\n15% chance for +60% Attack Speed to Melee Weapons for 18s", sha256 = "a00e4ddcf96930c375c88fcbfeff7e2cbf030c39f930c5987d313f396c0fbe84" }
+notes = """Attack speed +0.60 to melee weapons (also exalted melee, 04 §5.5) for 18 s, 15 % chance on hit (class (b)). Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "attack_speed"
+value = { max = 0.6, bind = "n2%" }
+when = { trigger = "on_hit", chance = 0.15, bind_chance = "n1%" }
+stacks = { max = 1, duration = 18.0, bind_duration = "n3" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

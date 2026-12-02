@@ -1,0 +1,14 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Synth/SynthSetMod"
+name = "Synth Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (not listed: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Holstering Primary and Secondary Weapons reload 5% of Magazine/s.\nHolstering Primary and Secondary Weapons reload 10% of Magazine/s.\nHolstering Primary and Secondary Weapons reload 15% of Magazine/s.\nHolstering Primary and Secondary Weapons reload 20% of Magazine/s.", sha256 = "506952c46c0fe5d9999cba8666477ee8faa731a45e6ce3ee91468629b3f8c0e3" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+]
+notes = """Reload while holstered (04 §9: none): no weapon-damage set effect (04 §9)."""

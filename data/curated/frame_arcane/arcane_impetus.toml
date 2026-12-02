@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/AbilityStatusProcsGiveAbilityStrengthAndEfficiency"
+name = "Arcane Impetus"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Impetus L4-54 (raw wikitext fetched 2026-12-02)", "04 §5.5 (Impetus row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Unique Status Effects from Abilities grant +6% Ability Strength and +3% Ability Efficiency for 20s.", sha256 = "e047ebab16a26695a35e2b85b628318092fdba820a9543cb58165690d2aa46a4" }
+ignore_numbers = [
+  { token = "n2", reason = "ability efficiency: no damage effect" },
+]
+notes = """Strength +0.06 (and efficiency +0.03, no damage effect) per unique status type inflicted by abilities, 20 s, all stacks lost on expiry (W:Arcane_Impetus L46); the realistic maximum is 14 stacks (L47). Class (c): `on_ability_cast` stands for "a status from an ability" (Decision, UNVERIFIED). Linear in rank (1 % at rank 0). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.06, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 14, duration = 20.0, bind_duration = "n3", stack_timer = "shared_lose_all" }
+note = "max 14 unique statuses (W:Arcane_Impetus L47)"

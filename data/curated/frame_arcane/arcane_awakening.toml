@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/PistolDamageOnReload"
+name = "Arcane Awakening"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Awakening L6-43", "04 §5.5 (Arcane Awakening row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Reload:\r\n60% chance for +150% Damage to Pistols for 24s", sha256 = "4b7923697af3357bc0d1df03b34a615d90649bc53fa8441ce46eacb005469e28" }
+notes = """A +1.50 pistol damage for 24 s, 60 % chance on reload (class (b)); secondaries and exalted secondaries (category Pistol), not arch-guns. Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.5, bind = "n2%" }
+when = { trigger = "on_reload", chance = 0.6, bind_chance = "n1%" }
+stacks = { max = 1, duration = 24.0, bind_duration = "n3" }
+scope = { weapon = { categories = ["Pistol"], slots = ["secondary", "exalted"] } }

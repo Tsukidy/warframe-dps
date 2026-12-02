@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Defensive/ShieldMaxForAbilityStrength"
+name = "Arcane Expertise"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "100% of Ability Strength modifiers are also applied to Max Shields.", sha256 = "bdfc5bc1cb5efe5bc10b54610a9e21f990a68964b59f91c7fb8af9c6808434af" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Shields from Strength modifiers: no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

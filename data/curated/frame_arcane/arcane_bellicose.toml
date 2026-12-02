@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AbilityStrengthForMaxHealth"
+name = "Arcane Bellicose"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Bellicose L3-45", "04 §5.5 (Arcane Bellicose row)", "TV-04-23", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Gain 6% Ability Strength for every 250 Max Health up to 72%.", sha256 = "ca39480133fb5f4d9e431225e39b8305a4e0b2e6a3bbd795ea29d543d859896e" }
+ignore_numbers = [
+  { token = "n2", reason = "per 250 maximum health: the step of the user count" },
+  { token = "n3", reason = "cap +72 %: stacks.max 12 (12·(r + 1) % at every rank)" },
+]
+notes = """Strength 0.01·min(72, round(6·MaxHealth/250)) at rank 5 ((r + 1) % per 250 maximum health, capped at 12·(r + 1) %; 04 §5.5). Unconditional given the health input (04 §5.5): no trigger, the number of 250-health steps is the user count (default 12, the cap at every rank), so the value is 0.06 per whole step. The game rounds the percent (TV-04-23: 2,480 health gives +0.60, 9 whole steps +0.54); a whole-step count cannot express that rounding (Decision, UNVERIFIED; request T23-R5 for a health input). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.06, bind = "n1%" }
+per = ["stack"]
+stacks = { max = 12 }
+note = "m_e = 250-health steps (cap 12 at every rank); the game rounds the percent (TV-04-23)"

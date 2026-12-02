@@ -1,0 +1,28 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ShotgunMultishotAndReloadSpeedOnCloseKill"
+name = "Shotgun Vendetta"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Shotgun_Vendetta L4-30", "04 §5.4 (Shotgun Vendetta row)", "09 E-9.30 (Shotgun arcanes limited to shotguns, OQ-914)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On shotgun kill within 5m of target:\r\n+180% Multishot and +75% Reload Speed for 15s.", sha256 = "789dff8bb22d5dff43dbd9ef2c7e34290df07b559a9d1007349d1d9c26d14962" }
+ignore_numbers = [
+  { token = "n1", reason = "kill within 5 m: part of the class (c) on-kill uptime" },
+]
+notes = """MS +1.80 and reload speed +0.75 for 15 s on a shotgun kill within 5 m (class (c) on kill; the 5 m distance is part of the user uptime). Additivity with mods UNVERIFIED (04 §5.4). Linear in rank (30 % / 12.5 % at rank 0). Shotguns only (scope category Shotgun; OQ-914). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "ms"
+stat = "multishot"
+value = { max = 1.80, bind = "n2%" }
+when = { trigger = "on_kill" }
+stacks = { max = 1, duration = 15.0, bind_duration = "n4" }
+scope = { weapon = { categories = ["Shotgun"] } }
+note = "additivity with multishot mods UNVERIFIED (04 §5.4)"
+
+[[effect]]
+id = "reload"
+stat = "reload_speed"
+value = { max = 0.75, bind = "n3%" }
+when = { trigger = "on_kill" }
+stacks = { max = 1, duration = 15.0, bind_duration = "n4" }
+scope = { weapon = { categories = ["Shotgun"] } }

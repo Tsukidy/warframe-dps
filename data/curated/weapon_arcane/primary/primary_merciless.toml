@@ -1,0 +1,21 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill"
+name = "Primary Merciless"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Merciless L6-39", "04 §5.4 (Primary / Secondary Merciless row)", "04 §4.2 (`shared_lose_one`: W:Primary_Merciless §Notes \"When the buff times out, one stack is lost\")", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Kill:\r\n+30% Damage for 4s. Stacks up to 12x.\r\n+30% Reload Speed", sha256 = "d4d91f80275a58579fbf195490110021eb4609ba3422f6d2e275bd4732c83d62" }
+notes = """A (base damage, additive with Serration: W:Primary_Merciless §Notes) +0.3 per stack, up to 12 stacks, on kill, 4 s; when the timer runs out one stack is lost and the timer restarts (`shared_lose_one`, W:Primary_Merciless §Notes "When the buff times out, one stack is lost"). Per-stack value linear in rank (W:Primary_Merciless §Effect table: 5 % at rank 0 … 30 % at rank 5); the stack count is the same at every rank. No slot scope: the arcane sits on the weapon it affects, and its slot rules (09 E-9.30) already limit the weapons (an exalted primary or an arch-gun can carry it, W:Primary_Merciless §Notes); 04 §5.4 names no narrower class. Reload speed +0.30 at rank 5 only (the page table has "-" for ranks 0-4; WFCD rank texts carry the line at rank 5 only): a rank table. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "dmg"
+stat = "base_dmg"
+value = { max = 0.3, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 12, bind_max = "n3", duration = 4.0, bind_duration = "n2", stack_timer = "shared_lose_one" }
+
+[[effect]]
+id = "reload"
+stat = "reload_speed"
+value = { max = 0.30, rank = { table = [0.0, 0.0, 0.0, 0.0, 0.0, 0.30] }, bind = "n4%" }

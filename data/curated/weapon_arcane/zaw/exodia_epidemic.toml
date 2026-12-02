@@ -1,0 +1,8 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeArcaneShockwaveOnJump"
+name = "Exodia Epidemic"
+kind = "weapon_arcane"
+status = "unmodelled"
+sources = ["04 §3.4 (M3: Exodia Epidemic projectile, a 07 attack, single_bucket)", "04 §5.4 (Exodia … Epidemic: \"combo count, energy, utility\")", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "After a Bullet Jump or Double Jump:\r\nSlam emits a shockwave forwards that suspends enemies in the air for a short period", sha256 = "e726d16c68c3cdb330b77add766a1d5191d14a297d0e2eddf601918fd0142c3b" }
+notes = """The slam shockwave suspends enemies; 04 §3.4 lists an "Exodia Epidemic projectile (07 attack)" with `single_bucket` damage while 04 §5.4 groups Epidemic with utility arcanes (both recorded; work-breakdown.md §2.4). Like Exodia Contagion, no bundle zaw carries the attack: allow-listed in T23.toml, request T23-R8."""

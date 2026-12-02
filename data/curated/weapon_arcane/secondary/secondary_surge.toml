@@ -1,0 +1,20 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/BonusDamageNextShotForCurEnergy"
+name = "Secondary Surge"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Secondary_Surge L4-42", "04 §3.2 (Secondary Surge, G)", "TV-04-24", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Ability Cast: Next shot gains a Damage Multiplier for every 200 current Energy, up to x8.", sha256 = "32abe2ac6d4a92dda26526d2a1acc833f942b90f13853c783aee06acba153870" }
+ignore_numbers = [
+  { token = "n1", reason = "+1 multiplier per 200 energy = 0.005 per energy point (W:Secondary_Surge §Notes \"+0.5% damage per point of energy\"): the per-point value" },
+  { token = "n2", reason = "cap ×8 = 1 + 7.00: stacks.max 1,400 points (7.00 / 0.005)" },
+]
+notes = """G factor 1 + min(cap_r, Σ_casts 0.005·E_after) on the next shot after ability casts, all pellets of that shot, consumed on firing even on a miss (W:Secondary_Surge §Notes; 04 §3.2); cap_r = 2.00 + 1.00·rank (+7.00, ×8 at rank 5, page table). Encoded as 0.005 per energy point with the summed energy left after the casts, Σ E_after, as the class (c) user count m_e (04 §4.2: user-driven state), capped at cap_r / 0.005 = 400 … 1,400 points (`max_rank` table; default the cap). TV-04-24: one cast with 300 energy left gives 300 × 0.005 = +1.50 (×2.5). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mult = "secondary_surge"
+value = 0.005
+per = ["stack"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 1400, max_rank = { table = [400.0, 600.0, 800.0, 1000.0, 1200.0, 1400.0] }, consume_on = "next_shot" }
+note = "m_e = Σ energy left after the casts (user count, 04 §4.2); +0.005 per point, cap 2.00 + rank (TV-04-24)"

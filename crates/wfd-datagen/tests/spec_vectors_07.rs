@@ -8,12 +8,15 @@
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use wfd_datagen::wiki::WikiAttack;
 use wfd_datagen::wiki::WikiWeapon;
 use wfd_datagen::{JoinedWeapon, Report, heavy_def, normalise_stances};
-use wfd_model::curated::{CuratedFile, HeavyClassFile, HeavyKappaFile, parse_curated};
+use wfd_model::curated::{
+    AttackTriggersFile, CuratedFile, HeavyClassFile, HeavyKappaFile, parse_curated,
+};
 use wfd_model::{
-    ComboSource, ComboTable, ComboType, CrowdControl, HeavySource, MeleeClass, MeleeRules,
-    StanceId, StatusType, Strike, StrikeType, UniqueName,
+    AttackIdx, ComboSource, ComboTable, ComboType, CrowdControl, HeavySource, MeleeClass,
+    MeleeRules, StanceId, StatusType, Strike, StrikeType, UniqueName,
 };
 
 fn repo() -> PathBuf {
@@ -289,6 +292,94 @@ fn tv_07_10_heavy_table_resolution() {
         .is_none()
     );
     let _ = MeleeClass::Machete;
+}
+
+/// A weapon whose wiki attacks carry these `AttackName`s (in bundle order: no `_TooltipAttackDisplay`).
+fn weapon_with(name: &str, class: &str, un: &str, attacks: &[&str]) -> JoinedWeapon {
+    let mut w = weapon(name, class, un);
+    w.wiki.attacks = attacks
+        .iter()
+        .map(|a| WikiAttack {
+            attack_name: (*a).into(),
+            ..WikiAttack::default()
+        })
+        .collect();
+    w
+}
+
+/// E-7.40 rule 1 with Ranged entries (TV-07-10 style, the real `Module:Stances/data` entries of Edun and Syam,
+/// cached Stances_data.lua L3708-3725 and L10193-10205, and the 9-C rows of
+/// `data/curated/rules/melee/attack_triggers.toml`, 07 §9.7 L1304, L1308): a weapon-unique heavy keeps its Ranged
+/// entries as strikes that spawn the 9-C attack. Edun's one-attack heavy spawns `Polearm Throw` for h = 1 and h = 2
+/// (its Slam excluded); Syam's heavy 1 spawns `First Shockwave`, heavy 2 `Second Shockwave`.
+#[test]
+fn rule_1_ranged_entries_spawn_their_9c_attacks() {
+    let triggers: AttackTriggersFile = load("data/curated/rules/melee/attack_triggers.toml");
+    let rules = MeleeRules {
+        attack_triggers: triggers.row,
+        ..melee_rules()
+    };
+    let module = json!({
+        "Edun": {"StanceName": "Edun", "UniqueToWeapon": true, "WeaponType": "Polearm",
+            "Heavy": {"Attacks": [{"Dmg": [220, 180], "Hits": [1, 1], "Procs": ["Knockback", "Knockback"],
+                "Types": ["Ranged", "Slam"]}]}},
+        "Syam": {"StanceName": "Syam", "UniqueToWeapon": true, "WeaponType": "Nikana",
+            "Heavy": {"Attacks": [{"Dmg": [185], "Hits": [1], "Procs": ["Knockback"], "Types": ["Ranged"]},
+                {"Dmg": [555], "Hits": [1], "Types": ["Ranged"]}]}}
+    });
+    let (t, r) = tables(module, &[]);
+    assert!(r.errors.is_empty(), "{:?}", r.errors);
+    let mut rep = Report::default();
+
+    let edun = weapon_with(
+        "Edun",
+        "Polearm",
+        "/Lotus/Weapons/Tenno/Melee/Polearms/DaxDuviriPolearm/DaxDuviriPolearmWeapon",
+        &[
+            "Normal Attack",
+            "Polearm Throw",
+            "Polearm Explosion",
+            "Slam Attack",
+            "Heavy Slam Attack",
+        ],
+    );
+    let e = heavy_def(&edun, &t, &rules, &mut rep).expect("Edun has a heavy");
+    assert_eq!(e.source, HeavySource::UniqueOverride);
+    assert_eq!(e.attack, AttackIdx(5));
+    for h in &e.hits {
+        assert_eq!(h.len(), 1, "the Slam entry is excluded (07 §7.1)");
+        assert_eq!(h[0].spawns, Some(AttackIdx(1)), "Polearm Throw");
+        close(h[0].mult, 2.2);
+    }
+
+    let syam = weapon_with(
+        "Syam",
+        "Nikana",
+        "/Lotus/Weapons/Tenno/Melee/Swords/DaxDuviriKatana/DaxDuviriKatanaWeapon",
+        &[
+            "Normal Attack",
+            "First Shockwave",
+            "Second Shockwave",
+            "Slam Attack",
+            "Heavy Slam Attack",
+        ],
+    );
+    let s = heavy_def(&syam, &t, &rules, &mut rep).expect("Syam has a heavy");
+    assert_eq!(s.source, HeavySource::UniqueOverride);
+    assert_eq!(s.hits[0].len(), 1);
+    assert_eq!(s.hits[0][0].spawns, Some(AttackIdx(1)), "First Shockwave");
+    close(s.hits[0][0].mult, 1.85);
+    assert_eq!(s.hits[0][0].procs.as_slice(), [StatusType::IMP]);
+    assert_eq!(s.hits[1].len(), 1);
+    assert_eq!(s.hits[1][0].spawns, Some(AttackIdx(2)), "Second Shockwave");
+    close(s.hits[1][0].mult, 5.55);
+    assert!(rep.errors.is_empty() && rep.warnings.is_empty(), "{rep:?}");
+
+    // Without a 9-C row the Ranged entry deals no damage and is reported (07 §9.7, OQ-727).
+    let mut rep = Report::default();
+    let other = weapon_with("Syam", "Nikana", "/test/NoRows", &["Normal Attack"]);
+    assert!(heavy_def(&other, &t, &rules, &mut rep).is_none());
+    assert!(rep.warnings.len() >= 2, "{:?}", rep.warnings);
 }
 
 /// The committed `data/generated/` agrees with the vectors on the real data: Blind Justice Neutral N_K = 8

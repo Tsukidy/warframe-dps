@@ -48,9 +48,44 @@ pub struct GeneratedJson {
     pub files: BTreeMap<PathBuf, String>,
 }
 
+/// The top-level files of the generated layout (pipeline.md §8.1) besides the directories of [`GENERATED_DIRS`].
+pub const GENERATED_TOP_FILES: [&str; 12] = [
+    "manifest.json",
+    "sets.json",
+    "stances.json",
+    "combo_tables.json",
+    "modular.json",
+    "frames.json",
+    "rules.json",
+    "stable_keys.json",
+    "retired_keys.json",
+    "report.json",
+    "REPORT.md",
+    "LICENSE",
+];
+
+/// The directories of the generated layout (pipeline.md §8.1), whose `*.json` files a build owns.
+pub const GENERATED_DIRS: [&str; 5] = ["weapons", "items", "enemies", "spec", "names"];
+
+/// `true` when `rel` (relative to the output directory) is a path of the generated layout.
+fn in_generated_layout(rel: &Path) -> bool {
+    let parts: Vec<&std::ffi::OsStr> = rel.iter().collect();
+    match parts.as_slice() {
+        [f] => GENERATED_TOP_FILES
+            .iter()
+            .any(|g| std::ffi::OsStr::new(g) == *f),
+        [d, _] => {
+            GENERATED_DIRS.iter().any(|g| std::ffi::OsStr::new(g) == *d)
+                && rel.extension().is_some_and(|e| e == "json")
+        }
+        _ => false,
+    }
+}
+
 impl GeneratedJson {
-    /// Writes every file under `dir` (directories created); files of `dir` that the output does not have are removed
-    /// when they are generated kinds (`*.json`, `REPORT.md`, `LICENSE`), so a stale file never survives a build.
+    /// Writes every file under `dir` (directories created). A file of `dir` that the output does not have is removed
+    /// only when its path belongs to the generated layout ([`GENERATED_TOP_FILES`], `*.json` directly under
+    /// [`GENERATED_DIRS`]), so a stale generated file never survives a build and nothing else in `dir` is touched.
     pub fn write(&self, dir: &Path) -> Result<(), DatagenError> {
         let io = |path: &Path| {
             let path = path.to_owned();
@@ -60,10 +95,7 @@ impl GeneratedJson {
             let mut stale = Vec::new();
             collect_files(dir, dir, &mut stale).map_err(io(dir))?;
             for rel in stale {
-                let generated = rel.extension().is_some_and(|e| e == "json")
-                    || rel == Path::new("REPORT.md")
-                    || rel == Path::new("LICENSE");
-                if generated && !self.files.contains_key(&rel) {
+                if in_generated_layout(&rel) && !self.files.contains_key(&rel) {
                     std::fs::remove_file(dir.join(&rel)).map_err(io(&dir.join(&rel)))?;
                 }
             }
@@ -477,6 +509,41 @@ mod tests {
         );
     }
 
+    /// `write` removes stale files of the generated layout only: a foreign `*.json` in the output directory or in a
+    /// directory outside the layout survives.
+    #[test]
+    fn write_removes_only_stale_generated_files() {
+        let dir = std::env::temp_dir().join(format!("wfd-datagen-write-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for rel in [
+            "weapons/old.json",
+            "retired_keys.json",
+            "notes.json",
+            "other/keep.json",
+            "weapons/readme.txt",
+        ] {
+            let p = dir.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, "x").unwrap();
+        }
+        let mut files = BTreeMap::new();
+        files.insert(PathBuf::from("weapons/primary.json"), "[]\n".to_owned());
+        GeneratedJson { files }.write(&dir).unwrap();
+        assert!(dir.join("weapons/primary.json").is_file());
+        assert!(
+            !dir.join("weapons/old.json").exists(),
+            "stale generated file"
+        );
+        assert!(
+            !dir.join("retired_keys.json").exists(),
+            "stale generated file"
+        );
+        for kept in ["notes.json", "other/keep.json", "weapons/readme.txt"] {
+            assert!(dir.join(kept).is_file(), "{kept} is not a generated path");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     fn repo() -> std::path::PathBuf {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
     }
@@ -608,6 +675,35 @@ mod tests {
         );
         let n_melee = b.weapons.iter().filter(|w| w.melee.is_some()).count();
         assert!(n_melee > 200, "{n_melee}");
+        // 07 E-7.40 rule 1, §9.7: every weapon with a table 9-C heavy row has a synthesized heavy (gunblades use the
+        // rules of 07 §9.5), and every Ranged heavy entry it keeps spawns a resolved 9-C attack.
+        let mut no_heavy = Vec::new();
+        for w in &b.weapons {
+            let Some(m) = &w.melee else { continue };
+            let heavy_rows = m
+                .triggers
+                .iter()
+                .any(|r| matches!(r.trigger, wfd_model::MeleeTriggerSource::Heavy { .. }));
+            if !heavy_rows || m.class == wfd_model::MeleeClass::Gunblade {
+                continue;
+            }
+            match &m.heavy {
+                None => no_heavy.push(en(&w.name)),
+                Some(h) => {
+                    for a in h.hits.iter().flatten().filter_map(|s| s.spawns) {
+                        assert!(
+                            m.triggers.iter().any(|r| r.attack_idx == Some(a)),
+                            "{}: spawn {a:?}",
+                            en(&w.name)
+                        );
+                    }
+                }
+            }
+        }
+        assert!(
+            no_heavy.is_empty(),
+            "9-C heavy rows without a HeavyDef: {no_heavy:?}"
+        );
     }
 
     /// testing.md §4 "Modular assembly" on the pipeline side: the kitgun tables reproduce every pre-expanded combo

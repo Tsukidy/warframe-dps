@@ -2446,14 +2446,14 @@
     {
       "args": {
         "detail": "trigger Held from the compound string `Held / Semi` (06 §4.2)",
-        "what": "Enkaus attack Primary"
+        "what": "wfd:weapon/enkaus attack Primary"
       },
       "key": "data.correction"
     },
     {
       "args": {
         "detail": "trigger Semi from the compound string `Held / Semi` (06 §4.2)",
-        "what": "Enkaus attack Alt-Fire"
+        "what": "wfd:weapon/enkaus attack Alt-Fire"
       },
       "key": "data.correction"
     },
@@ -2847,11 +2847,6 @@
   "unknown_fields": {},
   "unmatched": [
     {
-      "id": "Module:Weapons/data/primary:Enkaus",
-      "reason": "unexplained",
-      "source": "wiki"
-    },
-    {
       "id": "Module:Weapons/data/primary:Lizzie",
       "reason": "unexplained",
       "source": "wiki"
@@ -2963,57 +2958,52 @@
     },
     {
       "id": "Module:Weapons/data/misc:Ebisu Spear",
-      "reason": "unexplained",
-      "source": "wiki"
-    },
-    {
-      "id": "Module:Weapons/data/misc:Hand Grenade",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Lanzo Fishing Spear",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Parazon",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Peram Fishing Spear",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Razorflies",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Shockprod Fishing Spear",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Spari Spear",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Stunna Fishing Spear",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Thermian RPG",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "Module:Weapons/data/misc:Tulok Fishing Spear",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
@@ -3468,32 +3458,32 @@
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/StatusChanceOnUltimateHit",
-      "reason": "unexplained",
+      "reason": "antique_arcane",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/AmmoEfficencyDuringUltimate",
-      "reason": "unexplained",
+      "reason": "antique_arcane",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/VoidSlingsOverguardStrip",
-      "reason": "unexplained",
+      "reason": "antique_arcane",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/UltimateInvisibilty",
-      "reason": "unexplained",
+      "reason": "antique_arcane",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/HeatStatusProcOnUltimateKill",
-      "reason": "unexplained",
+      "reason": "antique_arcane",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/Fairy/FlightAgentGun (Unique, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
@@ -3583,1926 +3573,1940 @@
     },
     {
       "id": "/Lotus/Types/Restoratives/Consumable/InfestedFishingSpearA (Gear, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Restoratives/Consumable/InfestedFishingSpearB (Gear, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Restoratives/Consumable/RobofishSpearB (Gear, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Restoratives/Consumable/RobofishSpearC (Gear, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Restoratives/Consumable/SpearFishingSpear (Gear, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Restoratives/Consumable/SpearFishingSpearB (Gear, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Restoratives/Consumable/SpearFishingSpearC (Gear, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/1999/RocketPropelledGrenadeLauncher/1999RPGLauncher (Primary, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Barrel/CorpAmpSet1BarrelPartA (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Barrel/CorpAmpSet1BarrelPartB (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Barrel/CorpAmpSet1BarrelPartC (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Chassis/CorpAmpSet1ChassisPartA (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Chassis/CorpAmpSet1ChassisPartB (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Chassis/CorpAmpSet1ChassisPartC (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Operator/Pistols/DrifterPistol/DrifterPistolPlayerWeapon (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/SentTrainingAmplifier/SentAmpTrainingBarrel (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Barrel/SentAmpSet1BarrelPartA (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Barrel/SentAmpSet1BarrelPartB (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Barrel/SentAmpSet1BarrelPartC (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Chassis/SentAmpSet1ChassisPartA (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Chassis/SentAmpSet1ChassisPartB (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Chassis/SentAmpSet1ChassisPartC (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set2/Barrel/SentAmpSet2BarrelPartA (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set2/Chassis/SentAmpSet2ChassisPartA (Amp, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Weapons/Tenno/HackingDevices/TnHackingDevice/TnHackingDeviceWeapon (Unique, out of scope: overview §1.3)",
-      "reason": "unexplained",
-      "source": "wiki"
-    },
-    {
-      "id": "NpcThrowGrenadeWeapon (Unique, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "wfd:weapon/dargyn (Vehicle, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
+      "source": "wiki"
+    },
+    {
+      "id": "wfd:weapon/hand_grenade (Unique, out of scope: overview §1.3)",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "wfd:weapon/lob_blobs (Unique, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "wfd:weapon/noodletron (Unique, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "wfd:weapon/pugil (Nech-Melee, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "wfd:weapon/rampart (Emplacement, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "wfd:weapon/soaktron (Unique, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "wfd:weapon/unarmed (Unique, out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/Alchemist/AlchemistSerpentAugmentCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/Archwing/DemolitionJetPack/ExhaustTrailAugmentCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/Archwing/StandardJetPack/FireShieldAugmentCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/Archwing/StealthJetPack/GravInstabilityAugmentCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/BrokenFrame/BrokenEmbraceAugmentCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/BrokenFrame/BrokenGraspAugmentCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/Frost/IceShieldAugment2Card (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Powersuits/Oraxia/OraxiaSpidersAugmentCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowCatsEyePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowDistractPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowLuckPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowMarkTerritoryPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowPouncePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowReflectPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowShredPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowTransfusionPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowTremorSensePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CatbrowPetPrecepts/CatbrowVampireBitePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/ArmoredInfestedCatbrowRespawn (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/HornedInfestedCatbrowRespawn (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedCatbrowEvasionBuffPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedCatbrowGoreTossPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedCatbrowVampireShieldPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedKavatViralQuillsPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedPredatorBuffSporesPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedPredatorFinisherSporesPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedPredatorHealingSporesPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedPredatorInfectiousBitePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedPredatorMaggotSummonerPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedPredatorSpitAcidPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/InfestedPredatorSpitParasitePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/CreaturePets/CreaturePrecepts/VulpineInfestedCatbrowRespawn (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/ChargerChargePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowChargePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowCloakPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowDigPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowDisarmPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowFearPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowGrabPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowLootPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowSanctuary (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowShieldPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowThiefPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/KubrowPetPrecepts/KubrowVipChasePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetPrecept/MoaChargePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetPrecept/MoaHackerPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetPrecept/MoaLiftBombPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetPrecept/MoaShockwavePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetPrecept/MoaStasisFieldPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetPrecept/MoaTetherVaccumMinePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetPrecept/MoaTractorBeamPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetAntiMeleePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetClonePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetDisarmPulsePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetEvasionPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetMagneticRepulsePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetMegaLaserPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetPhotonStrikePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetStealEximusPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetPrecepts/ZanukaPetTeslaShotPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/AntigravDilator (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/ArcTrap (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Bait (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/BeastCreditDoublingMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/BeastLoyalRetriever (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/BeastResourceDoublingMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/BeastUniversalVacuum (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/CodexScannerPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/CoolantLeak (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/CrowdDispersion (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Events/CorpusArena/ShieldAuraPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Events/ProjectNightwatch/SentinelHealthRegenPreceptNightwatchMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/GatherEnemies (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Ghost (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/GhostAugmentCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Guardian (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/HeadShot (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/HealBot (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/ItemDropOnAssist (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/ItemVacum (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/LocateCreatures (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/LocateResources (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Looter (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/PlantScannerPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/PrimedRegen (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/ProcAbsorb (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Regen (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/RepairShip (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/RespawnSelf (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Revenge (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/RevivePlayer (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Sanctuary (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/SentinelAttack (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/ShieldVampire (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/TaserStun (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/ThrowGlaivePrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Thumper (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/UniversalVacuum (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/Vaporize (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/AlacrityField (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/BondedExaltation (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/BoneSplitter (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/CompoundingLaceration (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/Copilot (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/EximusHunter (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/MutualNourishment (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/PredatoryResponse (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/PreyDrive (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/Proliferation (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/TandemTactics (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/TenaciousPartner (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/VoidClone (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/VoidBond/VoidVinculum (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Types/Sentinels/SentinelPrecepts/WeaknessScanPrecept (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/AmmoEfficencyDuringUltimate (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/HeatStatusProcOnUltimateKill (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/StatusChanceOnUltimateHit (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/UltimateInvisibilty (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Antiques/VoidSlingsOverguardStrip (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/OperatorHeavyMeleeDamageOnTransference (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/AttackSpeedOnKill (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/CriticalChanceOnHeadshot (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/IncreasedCriticalDamageOnCriticalStrike (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/IncreasedDamageOnStatusProc (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/OperatorAmmoRegenOnKill (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/StatusChanceOnHeadshot (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToElectricDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToHeatDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToPunctureDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToViralDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/ArmourOnOperatorMode (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/DamageReductionOnVoidMode (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/HealOnTransferenceIn (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/HealOnTransferenceOut (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/HealOnVoidDash (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/HealOnVoidMode (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/HealthOnOperatorMode (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/HeatDamageOnDash (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/HeatResistOnBlast (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/HoverboardSpeedOnTransferenceIn (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/ImmunityFallDamageOnVoidDash (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/NoPenaltyOnDeath (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/ProcResistOnBlast (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/PullOnTransferenceIn (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/ReverseOnDash (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/RobotStunOnBlast (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/SpeedOnVoidDash (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/OperatorArmour/TetherMineOnDash (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/AmpOnEnergyDepletedCritChance (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/AmpOnVoidSlingAmpAmmoEfficiency (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/EnergyOnGhostDissipate (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/OperatorOnDeathInvulnerability (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/OperatorOnEnergyDepletedRegenEnergy (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/OperatorOnOperatorAbilityIncreaseDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/AmmoSchool (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/AntiqueArmour (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/CritChanceSchool (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/DamageWhileInvisible (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/DashDistanceSchools (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/EnterVoidModeOnKnockdown (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/FireRateAndEfficiency (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/Ghostwalk (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/HealthAndShieldSchools (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/HealthMax (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/JumpHeight (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/Multishot (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/ProcChanceSchool (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/ReduceDeathEffect (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/ShieldSchool (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/SuperSpeedSchools (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/UltimateInitialChargeSchools (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/VoidSlingCrateBreaker (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/VoidSlingEfficiency (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Antiques/WeaponDamageSchools (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Expert/ArchwingSuitAbilityStrengthModExpert (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingDamageToEnergyMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitAbilityDurationMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitAbilityEfficiencyMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitAbilityRangeMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitAbilityStrengthMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitArmourMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitHealthMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitPowerMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitShieldMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitShieldRechargeRateMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Archwing/Suit/ArchwingSuitSprintSpeedMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/OnExecutionAmmoMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/OnExecutionBlindMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/OnExecutionDrainPowerMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/OnExecutionEnergyDropMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/OnExecutionHealthDropMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/OnExecutionParkourSpeedMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/OnExecutionReviveCompanionMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/OnExecutionTerrifyMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Assassin/SwiftExecuteMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Cipher/AutoHackMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Cipher/DamageReductionOnHackMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Cipher/ElectrifyOnHackMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Cipher/OnFailHackResetMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Cipher/OnHackInvisMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Cipher/OnHackLockersMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Cipher/OnHackSprintSpeedMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Potency/GainAntivirusAndSpeedOnUseMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Potency/GainAntivirusAndWeaponDamageOnUseMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Potency/GainAntivirusLargeOnSingleUseMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Potency/GainAntivirusOnUseMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/DataSpike/Potency/GainAntivirusSmallOnSingleUseMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Fusers/LegendaryModFuser (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBAirGravMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBColdLeakMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBDoubleJumpHeightMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBElementTrailMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBEliteTricksterMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBEnergyInjectionMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBEnergyTricksMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBEscapePlanMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBFallChanceReductionMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBFallVelocityMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBGrindMagnetismMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBGrindSlamMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBGrindSpeedMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBGrindStaticMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBJumpChargeTimeMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBJumpHeightMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBPointsMultiplierMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBSlayBoardMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBSonicBoomMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBSpeedMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBSprintSpeedMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Hoverboard/HBTrickExplosionMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/AntivirusEightMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/AntivirusFiveMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/AntivirusFourMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/AntivirusOneMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/AntivirusSevenMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/AntivirusSixMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/AntivirusThreeMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/AntivirusTwoMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalEightMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalFiveMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalFourMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalOneMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalSevenMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalSixMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalThreeMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalTwoMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Immortal/ImmortalWildcardMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechAbilityDurationMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechAbilityEfficiencyMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechAbilityRangeMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechAbilityStrengthMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechArmourMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechAvatarDamageReductionInAir (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechAvatarDamageToEnergyMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechAvatarEnemyRadarMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechAvatarShieldRechargeRateMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechBoostEfficiencyMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechBoostMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechBoostRechargeMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechEnergyToOvershieldsMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechHealthMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechHoverEfficiencyMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechJumpHeightMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechMeleeDamageMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechMeleeRangeMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechMeleeSpeedMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechPowerMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechReflectOnShieldBreakMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechRegenOnLowHealthMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechShieldMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechSlamDamageMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechSlideDamageMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechSlideEfficiencyMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Necromech/NecromechSlideSpeedMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Parazon/Beginner/AvatarTimeLimitIncreaseModBeginner (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipAttackAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipAttractorAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipBlackHoleAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipEMPAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipFlaresAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipPhoenixAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipRamAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipTetherAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Abilities/CrewShipThumperAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Engineering/LavanEngineerMatrix (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Engineering/LavanMaxShieldOnKill (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Engineering/LavanShieldOnCrit (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Engineering/VidarDefensiveMatrix (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanBypassShieldOrdnance (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanCritBypassShieldTurret (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanDamageOnKill (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanFastOrdnanceLock (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanFreeOrdnanceAmmo (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanMaxOrdnanceMunitions (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanOrdnanceDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanOrdnanceSpeed (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanProtectiveShots (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanReducedOrdnanceReload (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/VidarCorpusKiller (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/VidarGrineerKiller (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/VidarGunnerWeaponCritChance (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/VidarGunnerWeaponCritDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/VidarGunnerWeaponDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/VidarOffensiveMatrix (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/VidarSentientKiller (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/VidarTurretRangeAndSpeed (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/ZektiFreeSuperWeaponAmmo (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/ZektiSuperWeaponDamage (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Piloting/LavanHijackMatrixAura (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Piloting/LavanMultiToolPower (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Piloting/ZektiBoostSpeed (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Piloting/ZektiNonCombatSpeed (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Piloting/ZektiSiegeMatrixAura (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Piloting/ZektiSpeed (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/BreachRepair (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/CrewShipAfterBurnersAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/CrewShipBattleCraftingAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/CrewShipDeathBlossomAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/CrewShipMassRecallAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/CrewShipQuadDamageAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/CrewShipRenewAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/CrewShipStasisAbilityCard (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/FireExtinguish (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Railjack/Tactical/VoidCloak (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Randomized/LotusModularPistolRandomModRare (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Randomized/LotusRifleRandomModRare (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Events/Index/CompanionMedipetKitMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/Expert/KubrowPackLeaderExpertMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowClonedFinisherMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowFinisherMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowLinkArmourMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowLinkHealthMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowLinkShieldMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowMasterBleedoutMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowPackLeaderMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowShieldRechargeRateMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/Moa/MoaMeleeMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelArmourMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelDropChanceMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelExplosionMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelHealthMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelLootRadarEnemyRadarExpertMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelLootRadarEnemyRadarMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelOverheatDamageMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelRepairKitMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelShieldMaxMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Sentinel/SentinelShieldRechargeRateMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/TransmuteCores/AttackTransmuteCore (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/TransmuteCores/DefenseTransmuteCore (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/TransmuteCores/TacticTransmuteCore (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     },
     {
       "id": "/Lotus/Upgrades/Mods/Warframe/AvatarTimeLimitIncreaseMod (item out of scope: overview §1.3)",
-      "reason": "unexplained",
+      "reason": "out_of_scope",
       "source": "wiki"
     }
   ],
   "warnings": [
+    {
+      "args": {
+        "what": "Module:Weapons/data/primary:Enkaus: InternalName `Enkaus` is not a DE path: synthetic uniqueName (domain-model.md §2, T18-R8)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "Module:Weapons/data/misc:Hand Grenade: InternalName `NpcThrowGrenadeWeapon` is not a DE path: synthetic uniqueName (domain-model.md §2, T18-R8)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
     {
       "args": {
         "file": "Module:Mods/data",
@@ -5737,21 +5741,21 @@
     },
     {
       "args": {
-        "what": "/Lotus/Weapons/Tenno/Melee/Polearms/DaxDuviriPolearm/DaxDuviriPolearmWeapon: the resolved Heavy combo has no direct strike (07 E-7.40)"
+        "what": "wiki DamageTypes Health `Indifferent Facade` (Introduced 35.5) has no 05 §5.1 row: not compared"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"
     },
     {
       "args": {
-        "what": "/Lotus/Weapons/Tenno/Melee/Swords/DaxDuviriKatana/DaxDuviriKatanaWeapon: the resolved Heavy combo has no direct strike (07 E-7.40)"
+        "what": "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon: heavy 1: 12 Ranged entries (250 % each) without a table 9-C row deal no damage (07 §9.7, OQ-727)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"
     },
     {
       "args": {
-        "what": "/Lotus/Weapons/Tenno/Melee/SwordsAndBoards/DaxDuviriMaceShieldWeapon: the resolved Heavy combo has no direct strike (07 E-7.40)"
+        "what": "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon: heavy 2: 6 Ranged entries (500 % each) without a table 9-C row deal no damage (07 §9.7, OQ-727)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"
@@ -5765,7 +5769,308 @@
     },
     {
       "args": {
+        "what": "04 §2.14 row 11 Braton `Incarnon Form AoE`: B listed 74 vs data total base 50; ratio 0.9459 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 11 Mk1-Braton `Incarnon Form AoE`: B listed 74 vs data total base 50; ratio 0.9459 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 11 Braton Prime `Incarnon Form AoE`: B listed 74 vs data total base 70; ratio 0.9459 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 11 Braton Vandal `Incarnon Form AoE`: B listed 74 vs data total base 65; ratio 0.9459 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 12 Bubonico `Auto`: B listed 287 vs data total base 41; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 14 Burston `Incarnon Form Radial Attack`: B listed 55 vs data total base 3; ratio 0.2364 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 14 Burston Prime `Incarnon Form Radial Attack`: B listed 55 vs data total base 13; ratio 0.2364 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 17 Catchmoon (Primary) `Normal Attack`: B listed 216 vs data total base 0; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 20 Cernos Prime `Charged Horizontal/Vertical Shot`: B listed 552 vs data total base 183.99999999999997; ratio 0.5 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "what": "04 §2.14 row 28 (parent_variant Charged Shot) on Mutalist Cernos `Toxin Cloud`: the attack keeps row 27 (one CoSpec per attack)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 33 Drakgoon `Charged Shot`: B listed 700 vs data total base 70; ratio 0.5714 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 34 Kuva Drakgoon `Charged Shot`: B listed 460 vs data total base 46; ratio 0.5 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 39 Exergis `Normal Attack`: B listed 1620 vs data total base 540; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 40 Felarx `Normal Attack`: B listed 760 vs data total base 190; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 62 Paris `Incarnon Form Charged Shot`: B listed 520 vs data total base 460; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 71 Sporelacer (Primary) `Normal Attack`: B listed 127 vs data total base 0; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 74 Steflos Prime `Normal Attack`: B listed 320 vs data total base 480; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 77 Tombfinger (Primary) `Normal Attack`: B listed 38 vs data total base 0; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 93 Prisma Angstrum `Incarnon Form`: B listed 30 vs data total base 50; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 96 Balefire Charger `Charged Shot`: B listed 1000 vs data total base 1500; ratio 0 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 101 Bronco Prime `Incarnon Form`: B listed 238 or 448 (with Evolution II Perk 1) vs data total base 34; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 107 Catchmoon (Secondary) `Normal Attack`: B listed 256 vs data total base 0; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 120 Kompressa Prime `Explosion`: B listed 184 vs data total base 46; ratio 0 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 127 Lato Vandal `Incarnon Form`: B listed 152 or 174 (with Evolution II Perk 1) vs data total base 76; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 129 Tenet Plinx `Alt-Fire`: B listed 1000 vs data total base 100; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 136 Sporelacer (Secondary) `Normal Attack`: B listed 90.5 vs data total base 0; ratio 0.6298 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 137 Sporelacer (Secondary) `Bomblet Impact`: B listed 9 vs data total base 0; ratio 6.3333 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 138 Stug `Blob Explosion`: B listed 4 vs data total base 75; ratio 0 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 139 Stug `Incarnon Form Blob Explosion`: B listed 50 vs data total base 200; ratio 0 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 139 Stug `Incarnon Form Bounce Explosion`: B listed 50 vs data total base 200; ratio 0 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 141 Sonicor `Explosion`: B listed 150 vs data total base 50; ratio 0 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 144 Tombfinger (Secondary) `Normal Attack`: B listed 18 vs data total base 0; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 146 Vasto Prime `Incarnon Form`: B listed 420 or 564 (with Evolution II Perk 2) vs data total base 70; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 148 Zylok `Incarnon Form Radial Attack`: B listed 776 vs data total base 600; ratio 0.9021 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 0.6667, not applied (T18-R15)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 148 Zylok Prime `Incarnon Form Radial Attack`: B listed 776 vs data total base 700; ratio 0.9021 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 0.7143, not applied (T18-R15)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 151 Argo & Vel `Heavy Attack Glaive`: B listed 600 vs data total base 200; ratio 0.3333 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 152 Corufell `Charged Projectile`: B listed 1200 vs data total base 600; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 159 Arum Spinosa `Second Heavy Attack - Toxic Spines`: B listed 175 vs data total base 350; ratio 0.1029 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 162 Stropha `Ranged Attack`: B listed 2800 vs data total base 700; ratio 0.25 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 165 Tenet Agendus `Energy Disk`: B listed 2800 vs data total base 2880; ratio 0.2 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 187 Artemis Bow `Base Uncharged Shot`: B listed 1680 vs data total base 240; ratio 0.3125 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 187 Artemis Bow `Base Charged Shot`: B listed 1680 vs data total base 240; ratio 0.3125 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 190 Burst Laser `Normal Attack`: B listed 25 vs data total base 20; ratio 1 kept (04 §2.14 column notes)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "04 §2.14 row 190 Prisma Burst Laser `Normal Attack`: B listed 25 vs data total base 22; ratio 1 kept (04 §2.14 column notes)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"
@@ -5870,6 +6175,78 @@
         "what": "enemy themurmur:Gruzzling"
       },
       "key": "data.correction"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/Dragon/Dragon → wfd:buff/vex_armor: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/Frumentarius/Frumentarius → wfd:buff/resupply: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/Harlequin/Harlequin → wfd:buff/eclipse: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/Bard/Bard → wfd:buff/amp: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/Oraxia/Oraxia → wfd:buff/silken_stride: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/Rhino/Rhino → wfd:buff/roar: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/Temple/Temple → wfd:buff/rippers_wail: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/DemonFrame/DemonFrame → wfd:buff/demonium: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "file": "rules/helminth.toml",
+        "id": "host /Lotus/Powersuits/BrokenFrame/BrokenFrame → wfd:buff/xatas_whisper: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
+      },
+      "key": "data.check.references",
+      "severity": "warning"
     },
     {
       "args": {

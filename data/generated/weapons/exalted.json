@@ -10037,7 +10037,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10126,7 +10126,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10224,7 +10224,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10313,7 +10313,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10681,7 +10681,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10770,7 +10770,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10868,7 +10868,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10957,7 +10957,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,

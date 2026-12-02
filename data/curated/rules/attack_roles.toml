@@ -2,8 +2,9 @@
 # an attack's name (and whose `shot` / `child` filters, when given, hold) adds its roles; the roles of a data shape are
 # derived in code: `child` (a parent link, 06 E-6.23), `radial` (ShotType AoE), `beam` (trigger class HELD, 06 §7.1),
 # `melee_projectile` (a direct projectile or hit-scan attack of a melee weapon, 07 §9.4-9.7). Roles no name rule can
-# derive come from `overrides/attacks/` (`AttackRecord.roles`, 02 §4.10; `stun_gated`, 06 E-6.24, M-9) and
-# `overrides/weapons/` (`AttackFireOverride.roles`: whole_magazine, returning, 06 §6.4).
+# derive come from `overrides/attacks/` (`AttackRecord.roles`, 02 §4.10; `stun_gated`, 06 E-6.24, M-9; `returning`
+# of the 06 §4.3 hand list: speargun throws and the Cedo glaive, 06 §6.4) and `overrides/weapons/`
+# (`AttackFireOverride.roles`: whole_magazine, reload_triggered, 06 §6.4, §9.5).
 schema = 1
 sources = [
   "docs/data/pipeline.md §5.3 (Attack roles)",

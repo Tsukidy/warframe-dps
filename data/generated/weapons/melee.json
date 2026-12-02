@@ -5923,6 +5923,14 @@
                 "SLA"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 6.0,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
             }
           ]
         ],
@@ -12467,7 +12475,16 @@
       "heavy": {
         "attack": 4,
         "hits": [
-          [],
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
+            }
+          ],
           [
             {
               "cc": [],
@@ -28829,6 +28846,16 @@
                 "KND"
               ],
               "spawns": null
+            },
+            {
+              "cc": [
+                "finisher"
+              ],
+              "mult": 1.0,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
             }
           ],
           [
@@ -28840,6 +28867,16 @@
                 "KND"
               ],
               "spawns": null
+            },
+            {
+              "cc": [
+                "finisher"
+              ],
+              "mult": 1.0,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
             }
           ]
         ],
@@ -33841,6 +33878,16 @@
                 "KND"
               ],
               "spawns": null
+            },
+            {
+              "cc": [
+                "finisher"
+              ],
+              "mult": 1.0,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
             }
           ],
           [
@@ -33852,6 +33899,16 @@
                 "KND"
               ],
               "spawns": null
+            },
+            {
+              "cc": [
+                "finisher"
+              ],
+              "mult": 1.0,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
             }
           ]
         ],
@@ -35583,6 +35640,114 @@
                 "SLA"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
             }
           ],
           [
@@ -35593,6 +35758,60 @@
                 "SLA"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
             }
           ]
         ],
@@ -74761,6 +74980,99 @@
         "shot": "aoe",
         "sniper_combo": null,
         "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          44.0,
+          66.0,
+          110.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.34,
+        "cd": 2.6,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 5,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Melee/Polearms/DaxDuviriPolearm/DaxDuviriPolearmWeapon#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.2,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
       }
     ],
     "categories": [
@@ -74811,7 +75123,33 @@
       "fixed_stance": null,
       "follow_through": 0.6,
       "fr_base": 1.0,
-      "heavy": null,
+      "heavy": {
+        "attack": 5,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 2.2,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 2.2,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": "unique_override"
+      },
       "heavy_swing": null,
       "range": 3.0,
       "specials": {
@@ -89707,6 +90045,14 @@
                 "LIF"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.0,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 2
             }
           ],
           [
@@ -89717,6 +90063,14 @@
                 "LIF"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.0,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 2
             }
           ]
         ],
@@ -93255,6 +93609,99 @@
         "shot": "aoe",
         "sniper_combo": null,
         "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          54.0,
+          108.0,
+          108.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.22,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 5,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Melee/Swords/DaxDuviriKatana/DaxDuviriKatanaWeapon#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.34,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
       }
     ],
     "categories": [
@@ -93304,7 +93751,31 @@
       "fixed_stance": null,
       "follow_through": 0.7,
       "fr_base": 1.0,
-      "heavy": null,
+      "heavy": {
+        "attack": 5,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 1.85,
+              "procs": [
+                "IMP"
+              ],
+              "spawns": 1
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 5.55,
+              "procs": [],
+              "spawns": 2
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": "unique_override"
+      },
       "heavy_swing": null,
       "range": 2.5,
       "specials": {
@@ -113030,6 +113501,99 @@
         "shot": "aoe",
         "sniper_combo": null,
         "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          60.0,
+          0.0,
+          240.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.32,
+        "cd": 2.4,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.8,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 5,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Melee/SwordsAndBoards/DaxDuviriMaceShieldWeapon#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.24,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
       }
     ],
     "categories": [
@@ -113080,7 +113644,29 @@
       "fixed_stance": null,
       "follow_through": 0.6,
       "fr_base": 0.8,
-      "heavy": null,
+      "heavy": {
+        "attack": 5,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 3.0,
+              "procs": [],
+              "spawns": 1
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 3.0,
+              "procs": [],
+              "spawns": 1
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": "unique_override"
+      },
       "heavy_swing": null,
       "range": 2.5,
       "specials": {
@@ -119133,6 +119719,78 @@
                 "SLA"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
             }
           ],
           [
@@ -119143,6 +119801,42 @@
                 "SLA"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
             }
           ]
         ],

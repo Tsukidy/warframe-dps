@@ -9,6 +9,7 @@
 //! as [`normalise_stances`] orders them.
 
 pub mod co;
+pub mod compression;
 pub mod enemies;
 pub mod frames;
 mod heavy;
@@ -122,11 +123,7 @@ pub fn derive_bundle(
                     jw.wiki.slot.as_deref().unwrap_or("?")
                 )
                 .into(),
-                reason: if jw.wiki.slot.as_deref() == Some("Beast") {
-                    crate::report::UnmatchedReason::BeastWeapon
-                } else {
-                    crate::report::UnmatchedReason::Unexplained
-                },
+                reason: crate::join::weapon_reason(&jw.wiki, &jw.module),
             }),
         }
     }
@@ -261,7 +258,11 @@ pub fn derive_bundle(
             None => report.unmatched.push(crate::report::Unmatched {
                 source: crate::SourceKind::Wiki,
                 id: format!("{} (item out of scope: overview §1.3)", it.unique_name).into(),
-                reason: crate::report::UnmatchedReason::Unexplained,
+                reason: if crate::join::is_default_upgrade(&j.wiki, it.unique_name.as_str()) {
+                    crate::report::UnmatchedReason::InnateUpgrade
+                } else {
+                    crate::report::UnmatchedReason::OutOfScope
+                },
             }),
         }
     }
@@ -426,6 +427,13 @@ pub fn derive_bundle(
                 detail: "spec table scaling_coefficients was not ingested".into(),
             })?;
     let (scaling, scaling_index) = rules::scaling_classes(factions_file, scaling_tables, report);
+    // pipeline.md §5.1 "faction damage-type table": 05 §5.1 against the wiki DamageTypes/data, cell by cell.
+    rules::check_faction_table(
+        &j.wiki.damage_types,
+        &spec.faction_modifiers,
+        &factions_file.faction,
+        report,
+    );
     let rules = rules::rules(
         cr,
         spec,
@@ -585,6 +593,14 @@ pub fn derive_bundle(
         &out_of_scope,
         report,
     );
+    // ---- Primary Compression (04 §3.1; pipeline.md §5.3) ----
+    compression::assign_compression(
+        &mut weapon_vec,
+        &attack_names,
+        &english,
+        &ov.compression,
+        report,
+    );
 
     // ---- enemies ----
     let alias_of: BTreeMap<&str, &UniqueName> = ov
@@ -652,6 +668,7 @@ pub fn derive_bundle(
         &item_by_un,
         &j.textures,
         &mut frame_names_out,
+        report,
     );
     names.extend(frame_names_out);
 

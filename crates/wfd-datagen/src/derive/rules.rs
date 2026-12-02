@@ -298,3 +298,166 @@ pub fn rules(
         game_constants,
     })
 }
+
+/// pipeline.md §5.1 precedence row "faction damage-type table" (spec 05 §5.1 first, wiki `DamageTypes/data` the
+/// fallback, "a difference is an error unless listed in rules/factions.toml with a citation"): compares the wiki
+/// `Health` entries with `Introduced` ≥ 31.5 (05 §5.1: "equals `M:dt` `Health` entries with `Introduced` ≥ 31.5 cell by
+/// cell") with the ingested table, cell by cell. A wiki percent p is the factor 1 + p/100 (`Positives`) or 1 − p/100
+/// (`Negatives`), an empty cell 1. A differing cell is an error unless the faction's row of `rules/factions.toml`
+/// lists the 05 value under `exceptions`; a wiki entry without a 05 row, or a 05 row without a wiki entry, is a
+/// warning. The wiki entry `Overguard` is the overguard-layer row; `The Murmur` is the row `Murmur`.
+pub fn check_faction_table(
+    wiki: &crate::wiki::WikiDamageTypes,
+    spec: &[crate::spec_tables::FactionModifierRow],
+    factions: &[wfd_model::curated::FactionRow],
+    report: &mut Report,
+) {
+    let what = |s: String| DataKey::CheckRuleInvariants.message().arg("what", s);
+    let mut matched = vec![false; spec.len()];
+    for (key, h) in &wiki.health {
+        let introduced = h
+            .introduced
+            .as_deref()
+            .and_then(|v| v.trim().parse::<f64>().ok());
+        if !introduced.is_some_and(|v| v >= 31.5) || h.kind.as_deref() != Some("Health") {
+            continue;
+        }
+        let name = h.name.as_deref().unwrap_or(key);
+        let short = name.strip_prefix("The ").unwrap_or(name);
+        let row = spec.iter().position(|r| {
+            if name == "Overguard" {
+                r.overguard_layer
+            } else {
+                r.factions.iter().any(|f| &**f == name || &**f == short)
+            }
+        });
+        let Some(ri) = row else {
+            report.warning(what(format!(
+                "wiki DamageTypes Health `{name}` (Introduced {}) has no 05 §5.1 row: not compared",
+                h.introduced.as_deref().unwrap_or("")
+            )));
+            continue;
+        };
+        matched[ri] = true;
+        let r = &spec[ri];
+        let mut wiki_mods: BTreeMap<wfd_model::DamageType, f64> = BTreeMap::new();
+        for (list, sign) in [(&h.positives, 1.0), (&h.negatives, -1.0)] {
+            for tp in list {
+                match super::names::damage_type(&tp.0) {
+                    Some(t) => *wiki_mods.entry(t).or_insert(1.0) += sign * tp.1 / 100.0,
+                    None => report.warning(what(format!(
+                        "wiki DamageTypes Health `{name}`: unknown damage type `{}`",
+                        tp.0
+                    ))),
+                }
+            }
+        }
+        let exceptions = factions
+            .iter()
+            .filter(|f| {
+                &*f.name == name || &*f.name == short || f.wiki_names.iter().any(|w| &**w == name)
+            })
+            .flat_map(|f| f.exceptions.iter())
+            .map(|(t, v)| (*t, *v))
+            .collect::<BTreeMap<_, _>>();
+        let types: std::collections::BTreeSet<wfd_model::DamageType> =
+            wiki_mods.keys().chain(r.mods.keys()).copied().collect();
+        for t in types {
+            let ours = r.mods.get(&t).copied().unwrap_or(1.0);
+            let theirs = wiki_mods.get(&t).copied().unwrap_or(1.0);
+            if (ours - theirs).abs() <= 1e-9 {
+                continue;
+            }
+            if exceptions.get(&t).is_some_and(|v| (v - ours).abs() <= 1e-9) {
+                continue;
+            }
+            report.error(what(format!(
+                "faction table {} {}: 05 §5.1 {ours}, wiki DamageTypes/data `{name}` {theirs} (pipeline.md §5.1: list an \
+                 intended difference under `exceptions` in rules/factions.toml with a citation)",
+                r.label,
+                t.name()
+            )));
+        }
+    }
+    for (r, m) in spec.iter().zip(&matched) {
+        if !m {
+            report.warning(what(format!(
+                "05 §5.1 row `{}` has no wiki DamageTypes Health entry with Introduced ≥ 31.5: not compared",
+                r.label
+            )));
+        }
+    }
+}
+
+#[cfg(test)]
+mod faction_table_tests {
+    use super::*;
+    use crate::spec_tables::FactionModifierRow;
+    use crate::wiki::WikiDamageTypes;
+    use wfd_model::DamageType as D;
+
+    fn wiki() -> WikiDamageTypes {
+        serde_json::from_value(serde_json::json!({
+            "Health": {
+                "Grineer": {"Name": "Grineer", "Type": "Health", "Introduced": "36", "Faction": ["Grineer"],
+                    "Positives": [["Impact", 50], ["Corrosive", 50]]},
+                "The Murmur": {"Name": "The Murmur", "Type": "Health", "Introduced": "35.5",
+                    "Faction": ["The Murmur"], "Positives": [["Electricity", 50]], "Negatives": [["Viral", 50]]},
+                "Overguard": {"Name": "Overguard", "Type": "Health", "Introduced": "31.5", "Positives": [["Void", 50]]},
+                "Flesh": {"Name": "Flesh", "Type": "Health", "Introduced": "11", "Positives": [["Slash", 25]]}
+            }
+        }))
+        .unwrap()
+    }
+
+    fn row(label: &str, factions: &[&str], og: bool, mods: &[(D, f64)]) -> FactionModifierRow {
+        FactionModifierRow {
+            label: label.into(),
+            factions: factions.iter().map(|f| (*f).into()).collect(),
+            overguard_layer: og,
+            mods: mods.iter().copied().collect(),
+            update: "U36".into(),
+        }
+    }
+
+    fn spec(murmur_ele: f64) -> Vec<FactionModifierRow> {
+        vec![
+            row(
+                "Grineer",
+                &["Grineer"],
+                false,
+                &[(D::IMP, 1.5), (D::COR, 1.5)],
+            ),
+            row(
+                "Murmur",
+                &["Murmur"],
+                false,
+                &[(D::ELE, murmur_ele), (D::VIR, 0.5)],
+            ),
+            row("Overguard layer (any faction)", &[], true, &[(D::VOI, 1.5)]),
+        ]
+    }
+
+    /// 05 §5.1 equals the wiki cell by cell: no line; a drift is an error naming the cell; an `exceptions` entry with
+    /// the 05 value allows it; pre-31.5 entries (Flesh) are not compared.
+    #[test]
+    fn faction_table_matches_the_wiki_or_is_an_error() {
+        let mut r = Report::default();
+        check_faction_table(&wiki(), &spec(1.5), &[], &mut r);
+        assert!(r.errors.is_empty() && r.warnings.is_empty(), "{r:?}");
+
+        let mut r = Report::default();
+        check_faction_table(&wiki(), &spec(1.25), &[], &mut r);
+        assert_eq!(r.errors.len(), 1, "{:?}", r.errors);
+        assert!(format!("{:?}", r.errors[0]).contains("Murmur ELE"));
+
+        let murmur: wfd_model::curated::FactionRow = serde_json::from_value(serde_json::json!({
+            "slug": "murmur", "name": "Murmur", "wiki_names": ["The Murmur"], "scaling": "default",
+            "exceptions": {"ELE": 1.25}
+        }))
+        .unwrap();
+        let mut r = Report::default();
+        check_faction_table(&wiki(), &spec(1.25), &[murmur], &mut r);
+        assert!(r.errors.is_empty(), "{:?}", r.errors);
+    }
+}

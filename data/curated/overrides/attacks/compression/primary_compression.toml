@@ -1,0 +1,456 @@
+# Primary Compression's per-attack table (04 §3.1, 01 EC-01-45, 04 EC-04-32; pipeline.md §5.3 row "Primary
+# Compression"; contract review DC-8). Owner: T18. Read by `derive::compression` into `Attack.compression_eff` and
+# `Attack.compression_mode`.
+schema = 1
+sources = [
+  "W:Primary_Compression table \"Primary Compression Effectiveness\" (cached research/external/cache/wiki/Primary_Compression.wiki L49-454; spreadsheet reference on the page)",
+  "04 §3.1 (value semantics: 1 + dpm·0.8·R_mod·eff_a, \"Multiplies\" a G_F factor, \"Adds\" into A, \"Doesn't Work\" nothing)",
+  "01 §4 Table (A members) L370 and EC-01-45 (the \"Adds\" rows: page lines 81, 166, 171, 196, 201, 206, 286, 326, 424)",
+  "D:<weapon> AttackName (data/generated/weapons/*.json, the bundle names of Module:Weapons/data)",
+]
+notes = """
+One row per page row and set of weapons sharing its data attack names. `attack` is the page's Attack Name cell;
+`data_attacks` are the data AttackNames it covers: for "X + AoE" the direct attack and its radial child(ren)
+(06 E-6.23 parent links; the page measures the attack with its explosion, TV-04-15 applies the bonus to Acceltra's
+Rocket Impact). `effectiveness` is the page's "Compression Effectiveness" (1.0 = 100 %); where the page gives a
+conditional second value (Mausolon while aiming during alt-fire, Quanta, Simulor by multishot, Sporothrix with
+Volatile Variant) the unconditional value is imported and the row's source says so.
+Not listed (no bonus, `compression_eff = None`): the page's "Doesn't Work" and "Unequippable" rows (Afentis throw
+L71, Mutalist Cernos L96, Kuva Bramma bomblets L116, the archguns Arbucep, Arquebex, Kuva Ayanga, Cortege, Grattler,
+Larkspur (Atmosphere), Morgha L121-181, Enkaus L261, Gaze L271, Glaxion Vandal L276, Lizzie L281, Ferrox throw L291,
+Ignis L296, Komorex L311, Neutralizer L316, Penta Napalm L341, Stahlta L394, Torid Incarnon L419, Vadarya Prime L434,
+Zarr bomblets L444), Larkspur "Untested" (L156), and Trumna alt-fire (L429: "Both"/"Merged" has no CompressionMode;
+Decision, CONTRACTS.md T18-R1).
+"""
+
+[[row]]
+weapons = ["Acceltra", "Acceltra Prime"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Rocket Impact", "Rocket Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L56"
+
+[[row]]
+weapons = ["Aeolak"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Alt-Fire", "Alt-Fire Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L61"
+
+[[row]]
+weapons = ["Afentis", "Afentis Prime"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Semi", "Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L66"
+
+[[row]]
+weapons = ["Alternox", "Alternox Prime"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Alt-Fire Contact", "Alt-Fire Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L76; the pulse (`Alt-Fire Damage over Time`) is not reduced and not listed"
+
+[[row]]
+weapons = ["Ambassador"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Charge", "Charged AoE"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L81"
+
+[[row]]
+weapons = ["Artemis Bow", "Artemis Bow Prime"]
+attack = "Concentrated Arrow"
+data_attacks = ["Concentrated Arrow Uncharged Shot", "Concentrated Arrow Uncharged Headshot Explosion", "Concentrated Arrow Charged Shot", "Concentrated Arrow Charged Headshot Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L86"
+
+[[row]]
+weapons = ["Proboscis Cernos"]
+attack = "Charged Shot + AoE"
+data_attacks = ["Charged Shot", "Charged Shot Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L91; the page: no bonus on the tendril ticks (`Appendages`)"
+
+[[row]]
+weapons = ["Evensong"]
+attack = "Charged Shot + AoE"
+data_attacks = ["Charged Shot", "Charged Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L101"
+
+[[row]]
+weapons = ["Lenz", "Prisma Lenz"]
+attack = "Charged Shot + AoE"
+data_attacks = ["Charged Shot", "Initial Blast", "Bubble Collapse"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L106"
+
+[[row]]
+weapons = ["Kuva Bramma"]
+attack = "Charged Shot + AoE"
+data_attacks = ["Charged Shot", "Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L111; Bomblets + AoE L116 Doesn't Work"
+
+[[row]]
+weapons = ["Mausolon", "Mausolon (Atmosphere)"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Auto", "Auto Radial Attack"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L166; 444 % while aiming during alt-fire is a state the table does not model (04 §3.1 names it): the base value 100 % is imported"
+
+[[row]]
+weapons = ["Mausolon", "Mausolon (Atmosphere)"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Charged Shot Laser", "Charged Shot Explosion"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L171"
+
+[[row]]
+weapons = ["Astilla", "Astilla Prime"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Slug Impact", "Glass Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L186"
+
+[[row]]
+weapons = ["Basmu"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Auto", "Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L191"
+
+[[row]]
+weapons = ["Battacor"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Secondary Fire", "Secondary Fire AoE"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L196"
+
+[[row]]
+weapons = ["Braton", "Braton Prime", "Braton Vandal", "Mk1-Braton"]
+attack = "Incarnon Form + AoE"
+data_attacks = ["Incarnon Form", "Incarnon Form AoE"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L201"
+
+[[row]]
+weapons = ["Burston", "Burston Prime"]
+attack = "Incarnon Form + AoE"
+data_attacks = ["Incarnon Form", "Incarnon Form Radial Attack"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L206"
+
+[[row]]
+weapons = ["Gorgon", "Prisma Gorgon", "Gorgon Wraith"]
+attack = "Incarnon Form + AoE"
+data_attacks = ["Incarnon Form", "Incarnon Form AoE"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L211"
+
+[[row]]
+weapons = ["Latron", "Latron Prime"]
+attack = "Incarnon Form + AoE"
+data_attacks = ["Incarnon Form", "Incarnon Form AoE"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L216"
+
+[[row]]
+weapons = ["Miter"]
+attack = "Charged Shot"
+data_attacks = ["Charged Shot"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L221"
+
+[[row]]
+weapons = ["Miter"]
+attack = "Incarnon Form + AoE"
+data_attacks = ["Incarnon Form", "Incarnon Form Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L226"
+
+[[row]]
+weapons = ["Strun", "Strun Prime", "Strun Wraith"]
+attack = "Incarnon Form + AoE"
+data_attacks = ["Incarnon Form", "Incarnon Form AoE"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L231"
+
+[[row]]
+weapons = ["Vectis", "Vectis Prime"]
+attack = "Incarnon Form + AoE"
+data_attacks = ["Incarnon Form", "Incarnon Form Headshot AoE", "Incarnon Form Embed AoE"]
+effectiveness = 0.04
+mode = "multiplies"
+source = "W:Primary_Compression L236; the page's stacking behaviour is N/A: multiplies (the CompressionMode default) is a Decision, UNVERIFIED"
+
+[[row]]
+weapons = ["Bubonico", "Coda Bubonico"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Burst", "Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L241"
+
+[[row]]
+weapons = ["Cedo", "Cedo Prime"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Alt-Fire Glaive", "Glaive Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L246"
+
+[[row]]
+weapons = ["Kuva Chakkhurr"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Normal Attack", "Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L251"
+
+[[row]]
+weapons = ["Corinth", "Corinth Prime"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Air Burst Projectile", "Air Burst Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L256"
+
+[[row]]
+weapons = ["Tenet Envoy"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Grenade Impact", "Rocket Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L266"
+
+[[row]]
+weapons = ["Ferrox", "Tenet Ferrox"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Charged Shot", "Radial Attack"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L286; Throw + AoE L291 Doesn't Work"
+
+[[row]]
+weapons = ["Javlok"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Projectile Impact", "Projectile Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L301"
+
+[[row]]
+weapons = ["Javlok"]
+attack = "Throw + AoE"
+data_attacks = ["Spear Throw Impact", "Spear Throw Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L306"
+
+[[row]]
+weapons = ["Ogris", "Kuva Ogris"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Rocket Impact", "Rocket Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L321; Nightwatch Napalm gets no bonus (the page's note)"
+
+[[row]]
+weapons = ["Opticor", "Opticor Vandal"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Charged Shot", "Charged Shot AoE", "Quick Shot", "Quick Shot AoE"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L326"
+
+[[row]]
+weapons = ["Panthera Prime"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Normal Attack", "Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L331; Panthera's data has no radial attack, so only the Prime is listed"
+
+[[row]]
+weapons = ["Penta", "Secura Penta", "Carmine Penta"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Grenade Impact", "Grenade Detonation"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L336; Napalm Grenades L341 Doesn't Work"
+
+[[row]]
+weapons = ["Phantasma", "Phantasma Prime"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Plasma Bomb Impact", "Plasma Bomb Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L346; the page: bomblets (Cluster Bombs) do not benefit"
+
+[[row]]
+weapons = ["Quanta", "Quanta Vandal", "Tenet Quanta"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Cube (direct hit)", "Cube Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L351; 100 % of the bonk radial (0.5 m), the data radius of `Cube Explosion`"
+
+[[row]]
+weapons = ["Quanta", "Quanta Vandal", "Tenet Quanta"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Cube (shot by player)"]
+effectiveness = 0.08
+mode = "multiplies"
+source = "W:Primary_Compression L351; 8 %: the cube shot by the player still uses the bonk radial (0.5 m of 6.0 m, the page's note)"
+
+[[row]]
+weapons = ["Mutalist Quanta"]
+attack = "Orb Explosion AoE"
+data_attacks = ["Orb Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L356"
+
+[[row]]
+weapons = ["Scourge"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Projectile Impact", "Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L361"
+
+[[row]]
+weapons = ["Scourge Prime"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Projectile Impact", "Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L361"
+
+[[row]]
+weapons = ["Scourge"]
+attack = "Throw + AoE"
+data_attacks = ["Spear Throw Impact", "Spear Throw Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L366"
+
+[[row]]
+weapons = ["Scourge Prime"]
+attack = "Throw + AoE"
+data_attacks = ["Spear Throw", "Spear Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L366"
+
+[[row]]
+weapons = ["Shedu"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Normal Attack", "Radial Attack"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L371"
+
+[[row]]
+weapons = ["Sporelacer (Primary)"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Normal Attack", "Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L378"
+
+[[row]]
+weapons = ["Simulor", "Synoid Simulor"]
+attack = "Orb Explosion AoE"
+data_attacks = ["Orb Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L383; 100 % at multishot 1 (83 %, 71 %, 63 %, 56 % at 2-5 multishot, other values with Primed Firestorm): the multishot dependence is not modelled (UNVERIFIED beyond multishot 1)"
+
+[[row]]
+weapons = ["Sporothrix", "Coda Sporothrix"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Normal Attack", "AoE"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L388; 33 % with Volatile Variant (42 % with Primed Firestorm) is not modelled"
+
+[[row]]
+weapons = ["Tenet Tetra"]
+attack = "Alt-Fire + AoE"
+data_attacks = ["Grenade Impact", "Grenade AoE"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L399"
+
+[[row]]
+weapons = ["Tombfinger (Primary)"]
+attack = "Primary Fire Fully Charged + AoE"
+data_attacks = ["Charged Shot Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L404; the fully charged AoE only (the shared impact `Normal Attack` is not the charged attack)"
+
+[[row]]
+weapons = ["Tonkor", "Kuva Tonkor"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Grenade Impact", "Grenade Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L409"
+
+[[row]]
+weapons = ["Torid"]
+attack = "Toxin Cloud"
+data_attacks = ["Poison Cloud"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L414; Incarnon Form + AoE L419 Doesn't Work"
+
+[[row]]
+weapons = ["Trumna", "Trumna Prime"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Auto", "Auto AoE"]
+effectiveness = 1.0
+mode = "adds"
+source = "W:Primary_Compression L424; Alt-Fire + AoE L429 (127 %, \"Both\", \"Merged\") has no CompressionMode and is not imported (Decision)"
+
+[[row]]
+weapons = ["Zarr", "Kuva Zarr"]
+attack = "Cannon Mode + AoE"
+data_attacks = ["Cannon Mode Projectile", "Cannon Mode Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L439; Cannon Bomblets + AoE L444 Doesn't Work"
+
+[[row]]
+weapons = ["Zhuge Prime"]
+attack = "Primary Fire + AoE"
+data_attacks = ["Arrow Impact", "Arrow Explosion"]
+effectiveness = 1.0
+mode = "multiplies"
+source = "W:Primary_Compression L449"

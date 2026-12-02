@@ -1,0 +1,12 @@
+# Attack overrides of Afentis Prime (pipeline.md §5.3; owner T18): the speargun throw is a returning projectile with multishot 1 (06 §4.3, §6.4).
+schema = 1
+sources = [
+  "docs/mechanics/06-ranged-firing-model.md §4.3 hand list 'returning projectiles' (L240: speargun throws) and §6.4 (no gun-magazine cost, one spear in flight, T_ret = the data attack's `Reload` / (1 + RS)); EC-06-65 (W:Speargun L11)",
+  "docs/mechanics/02-crit-status-multishot.md E-2.1 (MS = 1 for the speargun throw, role speargun_throw; W:Multishot §Spearguns)",
+]
+weapon = "/Lotus/Weapons/Tenno/LongGuns/PrimeAfentis/PrimeAfentisWeapon"
+
+[[attack]]
+name = "Spear Throw"
+roles = ["returning"]
+speargun_throw = true

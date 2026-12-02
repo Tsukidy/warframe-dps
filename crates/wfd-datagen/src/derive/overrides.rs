@@ -2,8 +2,9 @@
 //! (`overrides/`, `aliases/`; contract review M-6, DC-18), read through their authoring types: `WeaponOverrideFile`
 //! (`overrides/weapons/<slot>/*.toml`), `AttackOverrideFile` (`overrides/attacks/*.toml`), `EnemyOverrideFile`
 //! (`overrides/enemies/*.toml`), `ProgenitorFile` (`overrides/progenitor.toml`), `EnemyAliasFile`
-//! (`aliases/enemies.toml`), and the CO name map `overrides/co_names.toml` ([`CoNamesFile`], T18; names only,
-//! never numbers, pipeline.md §5.2).
+//! (`aliases/enemies.toml`), the CO name map `overrides/co_names.toml` ([`CoNamesFile`], T18; names only,
+//! never numbers, pipeline.md §5.2), and the Primary Compression table
+//! `overrides/attacks/compression/primary_compression.toml` ([`CompressionFile`], T18; 04 §3.1, pipeline.md §5.3).
 
 use crate::{DatagenError, InputTree};
 use serde::{Deserialize, Serialize};
@@ -65,6 +66,42 @@ pub struct CoWeaponName {
     pub source: Box<str>,
 }
 
+/// `overrides/attacks/compression/primary_compression.toml`: the per-attack table of `W:Primary_Compression`
+/// ("Primary Compression Effectiveness"), transcribed with the data `AttackName`s each page row means (04 §3.1:
+/// "The page's effectiveness table is imported as per-attack data (owner of import: data pipeline)"; pipeline.md §5.3
+/// row "Primary Compression"; DC-8). Its rows set `Attack.compression_eff` and `Attack.compression_mode`; an attack
+/// no row names keeps `None` (no bonus: the page's "Doesn't Work" rows and unlisted attacks).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CompressionFile {
+    #[serde(default = "one")]
+    pub schema: u32,
+    #[serde(default)]
+    pub sources: Vec<Box<str>>,
+    #[serde(default)]
+    pub notes: Box<str>,
+    #[serde(default)]
+    pub row: Vec<CompressionRow>,
+}
+
+/// One `[[row]]` of the Primary Compression table: one page row for the weapons that share its data attack names.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CompressionRow {
+    /// Bundle weapons (English names, the wiki `Name`).
+    pub weapons: Vec<Box<str>>,
+    /// The page's "Attack Name" cell.
+    pub attack: Box<str>,
+    /// The data `AttackName`s of each weapon the page row covers.
+    pub data_attacks: Vec<Box<str>>,
+    /// The page's "Compression Effectiveness" as a fraction (1.0 = 100 %).
+    pub effectiveness: f64,
+    /// The page's "Stacking Behavior with Damage Bonuses".
+    pub mode: wfd_model::CompressionMode,
+    /// The page line (`W:Primary_Compression L…`) and any Decision.
+    pub source: Box<str>,
+}
+
 /// Every override and alias file of a curated tree.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Overrides {
@@ -74,6 +111,7 @@ pub struct Overrides {
     pub progenitor: Option<ProgenitorFile>,
     pub enemy_aliases: Option<EnemyAliasFile>,
     pub co_names: CoNamesFile,
+    pub compression: CompressionFile,
 }
 
 fn is_toml(p: &Path) -> bool {
@@ -109,6 +147,12 @@ pub fn load_overrides(tree: &InputTree) -> Result<Overrides, DatagenError> {
                 parse_toml(&rel, &text).map(|f| out.progenitor = Some(f))
             }
             ["overrides", "co_names.toml"] => parse_toml(&rel, &text).map(|f| out.co_names = f),
+            [
+                "overrides",
+                "attacks",
+                "compression",
+                "primary_compression.toml",
+            ] => parse_toml(&rel, &text).map(|f| out.compression = f),
             ["aliases", "enemies.toml"] => {
                 parse_toml(&rel, &text).map(|f| out.enemy_aliases = Some(f))
             }

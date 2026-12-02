@@ -485,9 +485,16 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
         wfcd.items().map(|(_, i)| (&*i.unique_name, i)).collect();
 
     // ---- weapons ----
+    // A usable uniqueName is a DE path (domain-model.md §2); any other `InternalName` (the wiki's Enkaus record has
+    // `InternalName = "Enkaus"`) counts as missing: the record gets `wfd:weapon/<slug>` (T18-R8), reported.
+    fn de_path(r: &WikiWeapon) -> Option<&str> {
+        r.internal_name
+            .as_deref()
+            .filter(|n| n.starts_with("/Lotus/"))
+    }
     let mut claims: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
     for (i, e) in w.weapons.iter().enumerate() {
-        if let Some(n) = e.record.internal_name.as_deref().filter(|n| !n.is_empty()) {
+        if let Some(n) = de_path(&e.record) {
             claims.entry(n).or_default().push(i);
         }
     }
@@ -495,7 +502,18 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
     let (mut wiki_in_pe, mut wiki_named) = (0u32, 0u32);
     for (i, e) in w.weapons.iter().enumerate() {
         let r = &e.record;
-        let internal = r.internal_name.as_deref().filter(|n| !n.is_empty());
+        let internal = de_path(r);
+        if let Some(n) = r.internal_name.as_deref().filter(|n| !n.is_empty())
+            && internal.is_none()
+        {
+            j.report.warning(DataKey::CheckRuleInvariants.message().arg(
+                "what",
+                format!(
+                    "{}:{}: InternalName `{n}` is not a DE path: synthetic uniqueName (domain-model.md §2, T18-R8)",
+                    e.module, e.key
+                ),
+            ));
+        }
         let keeps = internal.is_some_and(|n| {
             let c = &claims[n];
             if c.len() == 1 {
@@ -533,7 +551,45 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
             _ => UniqueName::from(format!("wfd:weapon/{}", slugify(&r.name)).as_str()),
         };
         if !used.insert(un.clone()) {
-            un = UniqueName::from(format!("wfd:weapon/{}_{i}", slugify(&r.name)).as_str());
+            // A synthetic name clash: the suffix comes from the record's slot, then its module key (stable data, not
+            // the record's position in the wiki list, so a wiki insertion does not rename it).
+            let base = slugify(&r.name);
+            let module_tail = e.module.rsplit('/').next().unwrap_or("");
+            let candidates = [
+                format!(
+                    "wfd:weapon/{base}_{}",
+                    slugify(r.slot.as_deref().unwrap_or(""))
+                ),
+                format!(
+                    "wfd:weapon/{base}_{}_{}",
+                    slugify(module_tail),
+                    slugify(&e.key)
+                ),
+            ];
+            let free = candidates
+                .iter()
+                .map(|c| UniqueName::from(c.as_str()))
+                .find(|c| !used.contains(c));
+            un = match free {
+                Some(c) => c,
+                None => {
+                    let mut k = 2u32;
+                    loop {
+                        let c = UniqueName::from(format!("{}_{k}", candidates[1]).as_str());
+                        if !used.contains(&c) {
+                            break c;
+                        }
+                        k += 1;
+                    }
+                }
+            };
+            j.report.warning(DataKey::CheckRuleInvariants.message().arg(
+                "what",
+                format!(
+                    "{}:{}: synthetic uniqueName clash, named {un} (T18-R8)",
+                    e.module, e.key
+                ),
+            ));
             used.insert(un.clone());
         }
         let wfcd_rec = internal
@@ -555,7 +611,7 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
                 &mut j.report,
                 SourceKind::Wiki,
                 format!("{}:{}", e.module, e.key),
-                weapon_reason(r),
+                weapon_reason(r, &e.module),
             );
         }
         j.weapons.push(JoinedWeapon {
@@ -623,7 +679,7 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
                 &mut j.report,
                 SourceKind::Wiki,
                 un.to_string(),
-                mod_reason(m),
+                mod_reason(m, is_default_upgrade(w, internal)),
             );
         }
         let wf = wfcd_by.get(internal).copied();
@@ -673,7 +729,9 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
         }
         let pe_rec = pe_arc.get(internal).copied();
         if pe_rec.is_none() {
-            let antique = a.kind.as_deref() == Some("Antique") || key.contains("Antique");
+            let antique = a.kind.as_deref() == Some("Antique")
+                || key.contains("Antique")
+                || internal.contains("/Antiques/");
             unmatched(
                 &mut j.report,
                 SourceKind::Wiki,
@@ -724,8 +782,12 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
         let sub = enemy_sub_module(&e.module);
         let mut un = enemy_unique_name(sub, &e.key);
         if !enemy_names.insert(un.clone()) {
-            // Two keys of one sub-module with the same slug: the second gets its position (reported).
-            let alt = UniqueName::from(format!("{un}_{}", enemy_names.len()).as_str());
+            // Two keys of one sub-module with the same slug: the later key (module order) gets the smallest free
+            // suffix `_2`, `_3` … of that slug, so other enemies do not shift it (reported).
+            let alt = (2u32..)
+                .map(|k| UniqueName::from(format!("{un}_{k}").as_str()))
+                .find(|c| !enemy_names.contains(c))
+                .expect("a free suffix exists");
             conflict(
                 &mut j.report,
                 format!("enemy {sub}:{}", e.key),
@@ -812,20 +874,50 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
     j.sets.sort_by(|a, b| a.unique_name.cmp(&b.unique_name));
     j.enemies.sort_by(|a, b| a.unique_name.cmp(&b.unique_name));
     j.frames.sort_by(|a, b| a.unique_name.cmp(&b.unique_name));
-    j.frames.dedup_by(|a, b| a.unique_name == b.unique_name);
+    // Two wiki frame records that resolve to one uniqueName: the first (by sort order) is kept, the other reported.
+    let mut dropped = Vec::new();
+    j.frames.dedup_by(|a, b| {
+        let dup = a.unique_name == b.unique_name;
+        if dup {
+            dropped.push((a.key.clone(), b.key.clone(), a.unique_name.clone()));
+        }
+        dup
+    });
+    for (gone, kept, un) in dropped {
+        conflict(
+            &mut j.report,
+            un.to_string(),
+            format!("Module:Warframes/data:{kept}"),
+            format!("the duplicate record Module:Warframes/data:{gone}"),
+        );
+    }
     Ok(j)
 }
 
-fn weapon_reason(r: &WikiWeapon) -> UnmatchedReason {
+/// The reason class of an unmatched wiki weapon (pipeline.md §5.1): beast and Railjack weapons, weapons the bundle
+/// does not place (overview §1.3), else `Unexplained` (a join gap).
+pub(crate) fn weapon_reason(r: &WikiWeapon, module: &str) -> UnmatchedReason {
     match r.slot.as_deref() {
         Some("Beast") => UnmatchedReason::BeastWeapon,
         Some("Railjack") => UnmatchedReason::Railjack,
+        _ if crate::derive::weapons::placement_of(r, module).is_none() => {
+            UnmatchedReason::OutOfScope
+        }
         _ => UnmatchedReason::Unexplained,
     }
 }
 
-fn mod_reason(m: &WikiMod) -> UnmatchedReason {
+/// `true` when `un` is one of `Mods/data.DefaultUpgrades` (an innate upgrade; T05-R4 keeps them for the join).
+pub(crate) fn is_default_upgrade(w: &WikiRecords, un: &str) -> bool {
+    w.default_upgrades.contains_key(un)
+        || w.default_upgrades
+            .values()
+            .any(|d| d.internal_name.as_deref() == Some(un))
+}
+
+fn mod_reason(m: &WikiMod, innate: bool) -> UnmatchedReason {
     match m.kind.as_deref() {
+        _ if innate => UnmatchedReason::InnateUpgrade,
         Some(t) if t.starts_with("Railjack") || t == "Plexus" => UnmatchedReason::Railjack,
         Some("Antique") => UnmatchedReason::AntiqueArcane,
         Some("Beast" | "Claws") => UnmatchedReason::BeastWeapon,

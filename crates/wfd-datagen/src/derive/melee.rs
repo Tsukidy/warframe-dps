@@ -139,38 +139,52 @@ pub fn add_melee(
     {
         cands.push(t.clone());
     }
-    let heavy = heavy_def(jw, &cands, cx.rules, report);
+    let mut heavy = heavy_def(jw, &cands, cx.rules, report);
     let normal_idx = w
         .attacks
         .iter()
         .position(|a| a.roles.contains(AttackRoles::NORMAL))
         .unwrap_or(0);
     let normal_rate = w.attacks.get(normal_idx).map_or(1.0, |a| a.fire.rate);
-    if let Some(h) = &heavy {
-        debug_assert_eq!(h.attack.0 as usize, w.attacks.len());
-        if let Some(n) = w.attacks.get(normal_idx).cloned() {
-            let name = NameKey::new(format!("{}#heavy_attack", w.unique_name));
-            names.push((name.clone(), "Heavy Attack".into()));
-            w.attacks.push(Attack {
-                key: AttackKey {
-                    slug: "heavy_attack".into(),
-                    idx: w.attacks.len() as u8,
-                },
-                name,
-                roles: AttackRoles::HEAVY,
-                shot: ShotType::Melee,
-                parent: None,
-                falloff: None,
-                radius: None,
-                forced: Default::default(),
-                forced_cond: Vec::new(),
-                synthesized: Some(Synthesized::HeavyFrom {
-                    normal: AttackIdx(normal_idx as u8),
-                }),
-                passives: Vec::new(),
-                ..n
-            });
-        }
+    if let Some(h) = &heavy
+        && h.attack.0 as usize != w.attacks.len()
+    {
+        // `HeavyDef.attack` and the spawn indices count the wiki attacks; the bundle weapon must hold exactly those.
+        report.error(DataKey::CheckRuleInvariants.message().arg(
+            "what",
+            format!(
+                "{}: HeavyDef.attack {} but {} data attacks (07 §9.1)",
+                w.unique_name,
+                h.attack.0,
+                w.attacks.len()
+            ),
+        ));
+        heavy = None;
+    }
+    if heavy.is_some()
+        && let Some(n) = w.attacks.get(normal_idx).cloned()
+    {
+        let name = NameKey::new(format!("{}#heavy_attack", w.unique_name));
+        names.push((name.clone(), "Heavy Attack".into()));
+        w.attacks.push(Attack {
+            key: AttackKey {
+                slug: "heavy_attack".into(),
+                idx: w.attacks.len() as u8,
+            },
+            name,
+            roles: AttackRoles::HEAVY,
+            shot: ShotType::Melee,
+            parent: None,
+            falloff: None,
+            radius: None,
+            forced: Default::default(),
+            forced_cond: Vec::new(),
+            synthesized: Some(Synthesized::HeavyFrom {
+                normal: AttackIdx(normal_idx as u8),
+            }),
+            passives: Vec::new(),
+            ..n
+        });
     }
     // Exalted waves (07 E-7.43): the attacks the 9-C rows of this weapon name `Light Waves` / `Heavy Waves`.
     for (wave, slug) in [(LIGHT_WAVES, "light_waves"), (HEAVY_WAVES, "heavy_waves")] {
@@ -214,7 +228,7 @@ pub fn add_melee(
             });
         }
     }
-    let triggers = cx
+    let triggers: Vec<wfd_model::MeleeTriggerRow> = cx
         .rules
         .attack_triggers
         .iter()
@@ -238,6 +252,29 @@ pub fn add_melee(
             row
         })
         .collect();
+    // Every heavy strike that spawns an attack names one of the weapon's resolved heavy rows (07 E-7.40 rule 1).
+    if let Some(h) = &heavy {
+        for (hi, list) in h.hits.iter().enumerate() {
+            for a in list.iter().filter_map(|s| s.spawns) {
+                let ok = triggers.iter().any(|r: &wfd_model::MeleeTriggerRow| {
+                    r.attack_idx == Some(a)
+                        && matches!(r.trigger, wfd_model::MeleeTriggerSource::Heavy { h: hh }
+                            if hh.is_none_or(|x| usize::from(x) == hi + 1))
+                });
+                if !ok {
+                    report.error(DataKey::CheckRuleInvariants.message().arg(
+                        "what",
+                        format!(
+                            "{}: heavy {} spawns attack {} without a matching 9-C row (07 E-7.40)",
+                            w.unique_name,
+                            hi + 1,
+                            a.0
+                        ),
+                    ));
+                }
+            }
+        }
+    }
     let specials = cx
         .rules
         .combo_specials
@@ -273,7 +310,7 @@ pub fn add_melee(
         unique: unique.map(|t| t.id),
         fixed_stance,
         heavy,
-        triggers,
+        triggers: triggers.into(),
         specials,
         // 07 E-7.44 (D-701): Landslide, Shattered Lash, Whipclaw and their Primes, the exalted weapons whose data
         // carry `NO_ATTACK_SPEED` (09 §3.2; Blade Storm has no weapon record). Decision: the tag identifies them.

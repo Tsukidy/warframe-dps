@@ -18,7 +18,30 @@ pub fn derive_frames(
     items: &BTreeMap<UniqueName, ItemId>,
     textures: &BTreeMap<UniqueName, Box<str>>,
     names_out: &mut Vec<(NameKey, Box<str>)>,
+    report: &mut crate::Report,
 ) -> Vec<Frame> {
+    // 09 E-9.32 H3: a host whose frame or ability item is not in the bundle gives no `helminth_host`; each is a report
+    // line (the host abilities are `wfd:buff/*` items of the buff curation, which may not exist yet).
+    for h in &helminth.hosts {
+        let frame = frames.iter().any(|f| f.unique_name == h.frame);
+        let item = items.contains_key(&h.ability);
+        if !(frame && item) {
+            report.warning(
+                wfd_model::message::DataKey::CheckReferences
+                    .message()
+                    .arg("file", "rules/helminth.toml")
+                    .arg(
+                        "id",
+                        format!(
+                            "host {} → {}: {} not in the bundle, no Frame.helminth_host (09 E-9.32 H3)",
+                            h.frame,
+                            h.ability,
+                            if frame { "ability item" } else { "frame" }
+                        ),
+                    ),
+            );
+        }
+    }
     let index: BTreeMap<&UniqueName, FrameId> = frames
         .iter()
         .enumerate()

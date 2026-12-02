@@ -73,6 +73,58 @@ fn default_for(w: &Weapon, i: usize, d: &CoDefaults, ratio_rows: &[CoDefaultRow]
     d.other.clone()
 }
 
+/// The first value of a `B listed` cell (`35`, `100 or 124 (with Evolution II)`, `500 + 100` → 500); `None` for `–`
+/// and cells without a leading number (`2x Zaw Base`).
+fn listed_base(cell: &str) -> Option<f64> {
+    cell.split_whitespace()
+        .next()?
+        .parse::<f64>()
+        .ok()
+        .filter(|v| *v > 0.0)
+}
+
+/// 04 §2.14 column notes: where the page's `B listed` differs from the data attack's total base, the ratio is kept
+/// unchanged and "the data-build report lists every such row" (one warning per row, weapon and attack; the tolerance
+/// covers the page's rounding to whole numbers: 0.5 or 1 %, whichever is larger). For a weapon family row with
+/// `co_ref = parent`, the line also gives the per-variant ratio of 04 §2.6, B(parent of this variant)/B(a of this
+/// variant), which the pipeline does not apply (Decision T18-R15: §2.14 keeps the row's ratio and names the Braton
+/// family among its examples).
+fn listed_vs_data(
+    w: &Weapon,
+    ai: usize,
+    row: &CoCatalogueRow,
+    wname: &str,
+    attack: &str,
+    report: &mut Report,
+) {
+    let a = &w.attacks[ai];
+    let data = total(&a.base);
+    let family = row.weapons.len() > 1 && row.co_ref == wfd_model::CoRef::Parent;
+    let recompute = a
+        .parent
+        .map(|p| total(&w.attacks[p.0 as usize].base))
+        .filter(|p| family && *p > 0.0 && data > 0.0)
+        .map(|p| p / data);
+    let differs = listed_base(&row.b_listed)
+        .is_some_and(|l| (l - data).abs() > (0.01 * l.max(data)).max(0.5));
+    let recompute_differs = recompute.is_some_and(|r| (r - row.ratio).abs() > 1e-3);
+    if !(differs || recompute_differs) {
+        return;
+    }
+    let mut what = format!(
+        "04 §2.14 row {} {wname} `{attack}`: B listed {} vs data total base {data}; ratio {} kept (04 §2.14 column \
+         notes)",
+        row.row, row.b_listed, row.ratio
+    );
+    if let Some(r) = recompute.filter(|_| recompute_differs) {
+        what.push_str(&format!(
+            "; family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = {r:.4}, not applied \
+             (T18-R15)"
+        ));
+    }
+    report.warning(DataKey::CheckRuleInvariants.message().arg("what", what));
+}
+
 /// Sets `Attack.co` on every attack of `weapons`: catalogue rows first (D1), then the defaults. `english` maps a
 /// weapon's English name to its index; `item_by_name` resolves `off_with=…` augments; `out_of_scope` names the data
 /// weapons the bundle does not carry (a row naming one is reported, not an error).
@@ -197,6 +249,7 @@ pub fn assign_co(
                     }
                     weapons[wi].attacks[ai].co = spec.clone();
                     assigned.insert((wi, ai), row.row);
+                    listed_vs_data(&weapons[wi], ai, row, wname, n, report);
                     if row.child_none() {
                         child_none.push((wi, ai));
                     }

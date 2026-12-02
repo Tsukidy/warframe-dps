@@ -139,6 +139,10 @@ pub enum UnmatchedReason {
     AntiqueArcane,
     /// Railjack items.
     Railjack,
+    /// Records of a kind the bundle does not carry (overview §1.3: amps, gear, vehicles, Parazon, unique and
+    /// emplacement weapons, item kinds outside the item catalogue; T18-R7). Added by T18 (the enum is
+    /// `#[non_exhaustive]` for this).
+    OutOfScope,
     /// None of the known classes: a join-threshold candidate.
     Unexplained,
 }

@@ -8820,10 +8820,6 @@
     "/Lotus/Weapons/VoidTrader/VTDetron"
   ],
   [
-    2206,
-    "Enkaus"
-  ],
-  [
     2207,
     "wfd:enemy/anarchs/anarch_arcus"
   ],
@@ -13126,5 +13122,9 @@
   [
     3282,
     "wfd:weapon/vinquibus_melee"
+  ],
+  [
+    3283,
+    "wfd:weapon/enkaus"
   ]
 ]

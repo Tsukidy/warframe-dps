@@ -39,7 +39,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -477,7 +477,7 @@
           "ratio": 1.0,
           "row": 79
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -1076,7 +1076,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -1170,7 +1170,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -2581,8 +2581,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -2670,8 +2670,8 @@
           "ratio": 3.3333,
           "row": 43
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -2810,7 +2810,9 @@
         "range": null,
         "reload_override": 2.0,
         "roles": [
-          "thrown"
+          "thrown",
+          "returning",
+          "speargun_throw"
         ],
         "sc": 0.4,
         "shot": "projectile",
@@ -2973,7 +2975,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.spear_throw"
+      ],
       "sources": [
         {
           "group": "base",
@@ -3455,7 +3459,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -3542,7 +3546,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -3636,7 +3640,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.08,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -3901,7 +3905,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -3986,7 +3990,7 @@
           "ratio": 0.0,
           "row": 76
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -4159,7 +4163,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -4253,7 +4257,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -4344,7 +4348,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -4524,7 +4528,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -4618,7 +4622,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -4709,7 +4713,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -5453,8 +5457,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -5542,8 +5546,8 @@
           "ratio": 0.75,
           "row": 6
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -5713,8 +5717,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -5802,8 +5806,8 @@
           "ratio": 2.5,
           "row": 56
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -5897,8 +5901,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -5987,8 +5991,8 @@
           "ratio": 2.5,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -6171,8 +6175,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -6260,8 +6264,8 @@
           "ratio": 2.0,
           "row": 57
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -6355,8 +6359,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -6445,8 +6449,8 @@
           "ratio": 2.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -6629,7 +6633,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -6721,7 +6725,7 @@
           "ratio": 1.0,
           "row": 75
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -7935,8 +7939,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -8025,8 +8029,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -8452,7 +8456,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -8539,7 +8543,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -8633,7 +8637,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.08,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -8899,7 +8903,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -8986,7 +8990,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -9080,7 +9084,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.08,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -9671,7 +9675,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -9765,7 +9769,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -9930,7 +9934,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10024,7 +10028,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10346,8 +10350,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -10435,8 +10439,8 @@
           "ratio": 3.5,
           "row": 42
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -10575,7 +10579,9 @@
         "range": null,
         "reload_override": 2.0,
         "roles": [
-          "thrown"
+          "thrown",
+          "returning",
+          "speargun_throw"
         ],
         "sc": 0.33,
         "shot": "projectile",
@@ -10737,7 +10743,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.spear_throw"
+      ],
       "sources": [
         {
           "group": "base",
@@ -10801,7 +10809,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -10895,7 +10903,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -12493,7 +12501,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -12587,7 +12595,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -13163,7 +13171,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -13257,7 +13265,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -13426,7 +13434,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -13520,7 +13528,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -15239,7 +15247,7 @@
           "ratio": 0.4,
           "row": 51
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -15415,7 +15423,7 @@
           "ratio": 1.0,
           "row": 52
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -15504,7 +15512,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -16042,7 +16050,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -16136,7 +16144,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -16576,7 +16584,7 @@
           "ratio": 1.0,
           "row": 48
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -16663,7 +16671,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -16757,7 +16765,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -16804,7 +16812,9 @@
         "range": null,
         "reload_override": 0.6,
         "roles": [
-          "thrown"
+          "thrown",
+          "returning",
+          "speargun_throw"
         ],
         "sc": 0.25,
         "shot": "projectile",
@@ -16849,7 +16859,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -16971,7 +16981,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.spear_throw_impact"
+      ],
       "sources": [
         {
           "group": "base",
@@ -17433,7 +17445,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -17527,7 +17539,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -17942,7 +17954,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -18033,7 +18045,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -18950,7 +18962,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -19039,7 +19051,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -19301,7 +19313,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -19390,7 +19402,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -20256,7 +20268,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -20346,7 +20358,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -20687,7 +20699,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -20783,7 +20795,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -21218,7 +21230,7 @@
           "ratio": 1.0,
           "row": 13
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -21308,7 +21320,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -21664,7 +21676,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -21837,7 +21849,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -21933,7 +21945,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -24459,7 +24471,7 @@
           "ratio": 1.0,
           "row": 9
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -24546,7 +24558,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -24817,7 +24829,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -24909,7 +24921,7 @@
           "ratio": 1.0,
           "row": 70
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -25333,7 +25345,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -25949,7 +25961,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -26043,7 +26055,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -28923,7 +28935,7 @@
           "ratio": 0.0,
           "row": 65
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -29018,7 +29030,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -29949,7 +29961,7 @@
           "ratio": 0.65,
           "row": 37
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -30125,7 +30137,7 @@
           "ratio": 0.0,
           "row": 38
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -31628,7 +31640,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -31814,7 +31826,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -32648,7 +32660,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -32742,7 +32754,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -32914,7 +32926,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -33010,7 +33022,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -33145,7 +33157,9 @@
         "range": null,
         "reload_override": 1.8,
         "roles": [
-          "thrown"
+          "thrown",
+          "returning",
+          "speargun_throw"
         ],
         "sc": 0.3,
         "shot": "projectile",
@@ -33208,7 +33222,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.spear_throw"
+      ],
       "sources": [
         {
           "group": "base",
@@ -33361,7 +33377,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -33547,7 +33563,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -33725,7 +33741,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -33818,7 +33834,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -34500,8 +34516,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -34589,8 +34605,8 @@
           "ratio": 0.2364,
           "row": 14
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -34856,7 +34872,7 @@
           "ratio": 1.0,
           "row": 18
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -34946,7 +34962,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -35056,6 +35072,7 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
+        "attacks.alt_fire_glaive",
         "attacks.alt_fire_glaive.reload_override"
       ],
       "sources": [
@@ -35214,7 +35231,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -35303,7 +35320,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -36143,7 +36160,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -36232,7 +36249,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -36777,7 +36794,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -36866,7 +36883,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -37227,7 +37244,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -37314,7 +37331,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -37406,7 +37423,7 @@
           "ratio": 1.0,
           "row": 69
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -37450,7 +37467,9 @@
         "range": null,
         "reload_override": 0.6,
         "roles": [
-          "thrown"
+          "thrown",
+          "returning",
+          "speargun_throw"
         ],
         "sc": 0.3,
         "shot": "projectile",
@@ -37495,7 +37514,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -37618,7 +37637,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.spear_throw"
+      ],
       "sources": [
         {
           "group": "base",
@@ -38436,7 +38457,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -38527,7 +38548,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -39712,8 +39733,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -39800,8 +39821,8 @@
           "ratio": 1.7,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -40264,7 +40285,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.04,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -40358,7 +40379,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.04,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -40456,7 +40477,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.04,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -40647,7 +40668,7 @@
           "ratio": 1.0,
           "row": 86
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -40732,7 +40753,7 @@
           "ratio": 0.0,
           "row": 87
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -41162,7 +41183,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -41251,7 +41272,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -41789,7 +41810,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -41881,7 +41902,7 @@
           "ratio": 0.7429,
           "row": 1
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -42384,7 +42405,7 @@
           "ratio": 1.0,
           "row": 18
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -42474,7 +42495,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -42583,6 +42604,7 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
+        "attacks.alt_fire_glaive",
         "attacks.alt_fire_glaive.reload_override"
       ],
       "sources": [
@@ -43048,7 +43070,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -43141,7 +43163,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -43404,7 +43426,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -43493,7 +43515,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -43669,7 +43691,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -43763,7 +43785,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -43898,7 +43920,9 @@
         "range": null,
         "reload_override": 1.8,
         "roles": [
-          "thrown"
+          "thrown",
+          "returning",
+          "speargun_throw"
         ],
         "sc": 0.2,
         "shot": "projectile",
@@ -43961,7 +43985,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.spear_throw"
+      ],
       "sources": [
         {
           "group": "base",
@@ -44185,7 +44211,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -44272,7 +44298,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -44364,7 +44390,7 @@
           "ratio": 1.0,
           "row": 68
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -44408,7 +44434,9 @@
         "range": null,
         "reload_override": 0.6,
         "roles": [
-          "thrown"
+          "thrown",
+          "returning",
+          "speargun_throw"
         ],
         "sc": 0.3,
         "shot": "projectile",
@@ -44453,7 +44481,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -44574,7 +44602,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.spear_throw_impact"
+      ],
       "sources": [
         {
           "group": "base",
@@ -45311,7 +45341,7 @@
           "ratio": 1.0,
           "row": 3
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -45402,7 +45432,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -47253,8 +47283,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -47342,8 +47372,8 @@
           "ratio": 0.9459,
           "row": 11
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -47608,8 +47638,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -47697,8 +47727,8 @@
           "ratio": 0.2364,
           "row": 14
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -47959,7 +47989,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -48048,7 +48078,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -48310,7 +48340,7 @@
           "ratio": 1.0,
           "row": 49
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -48401,7 +48431,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -48668,8 +48698,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -48757,8 +48787,8 @@
           "ratio": 0.9459,
           "row": 11
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -49017,7 +49047,7 @@
           "ratio": 1.0,
           "row": 49
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -49106,7 +49136,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -49547,8 +49577,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -49636,8 +49666,8 @@
           "ratio": 0.9459,
           "row": 11
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -50156,7 +50186,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.04,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -50250,7 +50280,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.04,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -50348,7 +50378,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 0.04,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -50629,8 +50659,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -50718,8 +50748,8 @@
           "ratio": 0.9459,
           "row": 11
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -51981,7 +52011,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -52072,7 +52102,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -52342,7 +52372,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -52433,7 +52463,7 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
+        "compression_eff": 1.0,
         "compression_mode": "multiplies",
         "embed_delay": null,
         "exalted_s": null,
@@ -53110,8 +53140,8 @@
           "ratio": 1.0,
           "row": null
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -53197,8 +53227,8 @@
           "ratio": 1.64,
           "row": 80
         },
-        "compression_eff": null,
-        "compression_mode": "multiplies",
+        "compression_eff": 1.0,
+        "compression_mode": "adds",
         "embed_delay": null,
         "exalted_s": null,
         "explosion_delay": null,
@@ -53748,7 +53778,7 @@
         "lingering": null,
         "magazine_override": null,
         "multishot": 1.0,
-        "name": "Enkaus#alt_fire",
+        "name": "wfd:weapon/enkaus#alt_fire",
         "parent": null,
         "passives": [],
         "projectile_speed": 40.0,
@@ -53841,7 +53871,7 @@
         "lingering": null,
         "magazine_override": null,
         "multishot": 1.0,
-        "name": "Enkaus#primary",
+        "name": "wfd:weapon/enkaus#primary",
         "parent": null,
         "passives": [],
         "projectile_speed": null,
@@ -53934,7 +53964,7 @@
         "lingering": null,
         "magazine_override": null,
         "multishot": 1.0,
-        "name": "Enkaus#alt_fire_radial_attack",
+        "name": "wfd:weapon/enkaus#alt_fire_radial_attack",
         "parent": 0,
         "passives": [],
         "projectile_speed": null,
@@ -53986,7 +54016,7 @@
     "id": 195,
     "image": null,
     "incarnon": null,
-    "key": 2206,
+    "key": 3283,
     "magazine": {
       "ammo_max": 60.0,
       "battery": null,
@@ -53997,7 +54027,7 @@
     "max_rank": 30,
     "melee": null,
     "modular": null,
-    "name": "Enkaus",
+    "name": "wfd:weapon/enkaus",
     "passives": [],
     "polarities": [
       "naramon"
@@ -54027,7 +54057,7 @@
       "beam"
     ],
     "trigger": "held",
-    "unique_name": "Enkaus",
+    "unique_name": "wfd:weapon/enkaus",
     "zoom": []
   }
 ]

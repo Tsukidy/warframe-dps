@@ -3,8 +3,8 @@
 use crate::{JoinedWeapon, Report};
 use wfd_model::message::DataKey;
 use wfd_model::{
-    AttackIdx, Combo, ComboSource, ComboTable, ComboType, HeavyDef, HeavySource, HeavyStrike,
-    MeleeClass, MeleeRules, StrikeType,
+    AttackIdx, Combo, ComboSource, ComboTable, ComboType, HEAVY_WAVES, HeavyDef, HeavySource,
+    HeavyStrike, LIGHT_WAVES, MeleeClass, MeleeRules, MeleeTriggerSource, StrikeType,
 };
 
 /// The heavy combo E-7.0b resolves for `w` from `tables`, with whether it is weapon-unique or stance-defined (rule 1)
@@ -44,6 +44,31 @@ fn resolve_heavy<'t>(
     heavy(t).map(|c| (c, false, class))
 }
 
+/// The attack a `Ranged` entry of heavy `h` (1 or 2) spawns (07 E-7.40 rule 1, §9.7): the data attack of the first
+/// table 9-C row of `w` whose trigger is that heavy, at its bundle position (`weapons::bundle_order`), or the
+/// synthesized `Heavy Waves` attack of 07 E-7.43 (placed after the heavy attack and the `Light Waves` attack, the order
+/// of `derive::melee::add_melee`). `add_melee` checks the result against the resolved `MeleeData.triggers`.
+pub(crate) fn heavy_spawn(w: &JoinedWeapon, rules: &MeleeRules, h: u8) -> Option<AttackIdx> {
+    let mine = |r: &&wfd_model::MeleeTriggerRow| r.weapons.contains(&w.unique_name);
+    let row = rules.attack_triggers.iter().filter(mine).find(
+        |r| matches!(r.trigger, MeleeTriggerSource::Heavy { h: hh } if hh.is_none_or(|x| x == h)),
+    )?;
+    let n = w.wiki.attacks.len();
+    if &*row.attack == HEAVY_WAVES {
+        let light = rules
+            .attack_triggers
+            .iter()
+            .filter(mine)
+            .any(|r| &*r.attack == LIGHT_WAVES);
+        return u8::try_from(n + 1 + usize::from(light)).ok().map(AttackIdx);
+    }
+    super::weapons::bundle_order(&w.wiki)
+        .iter()
+        .position(|i| w.wiki.attacks[*i].attack_name == row.attack)
+        .and_then(|p| u8::try_from(p).ok())
+        .map(AttackIdx)
+}
+
 /// The `HeavyDef` of a melee weapon with a heavy attack: the hit lists H_j of E-7.40 (the weapon's unique override,
 /// else the class row of table 9-A with σ, else the 9-A breakdown) and κ_w of E-7.41 (table 9-B, the hand table of
 /// the members E-7.41 computes from Public Export data; the computation is checked against it over the whole class by
@@ -58,7 +83,9 @@ fn resolve_heavy<'t>(
 /// matched by the weapon's name or Family, its class's stanceless table by class); for an exalted weapon the caller
 /// passes its fixed stance's table among them (the only `ComboSource::Stance` table of the slice). The weapon's
 /// combo specials (`rules.combo_specials`, `heavy_slam_entries`: Hysteria heavy 1) make a heavy's `Slam` entries
-/// instances (07 §9.8; T08b-8).
+/// instances (07 §9.8; T08b-8). Under rule 1 a `Ranged` entry is a strike with `spawns` set to the attack of the
+/// weapon's 9-C row for that heavy (`rules.attack_triggers`, `heavy_spawn`); one without a row deals no damage and is
+/// reported (07 §9.7, OQ-727).
 pub fn heavy_def(
     w: &JoinedWeapon,
     tables: &[ComboTable],
@@ -100,20 +127,43 @@ pub fn heavy_def(
             .filter(|s| s.input == input)
             .filter(|s| match s.ty {
                 StrikeType::Slam => rule1 && keep_slam,
-                StrikeType::Ranged => !rule1,
                 _ => true,
             })
             .collect();
         if rule1 {
-            hits[h] = strikes
-                .iter()
-                .map(|s| HeavyStrike {
+            // E-7.40 rule 1: Ranged entries spawn the 9-C attack of this heavy (07 §9.7) or exalted waves (9.8);
+            // an unmapped Ranged entry deals no damage and writes a data-report line (07 §7.1, §9.7; OQ-727).
+            let spawn = heavy_spawn(w, rules, h as u8 + 1);
+            let mut unmapped: Vec<f64> = Vec::new();
+            for s in &strikes {
+                let spawns = match (s.ty, spawn) {
+                    (StrikeType::Ranged, Some(a)) => Some(a),
+                    (StrikeType::Ranged, None) => {
+                        unmapped.push(s.mult);
+                        continue;
+                    }
+                    _ => None,
+                };
+                hits[h].push(HeavyStrike {
                     mult: s.mult,
                     procs: s.procs.clone(),
                     cc: s.cc.clone(),
-                    spawns: None,
-                })
-                .collect();
+                    spawns,
+                });
+            }
+            if !unmapped.is_empty() {
+                report.warning(DataKey::CheckRuleInvariants.message().arg(
+                    "what",
+                    format!(
+                        "{}: heavy {}: {} Ranged entries ({:.0} % each) without a table 9-C row deal no damage (07 \
+                         §9.7, OQ-727)",
+                        w.unique_name,
+                        h + 1,
+                        unmapped.len(),
+                        unmapped[0] * 100.0
+                    ),
+                ));
+            }
             continue;
         }
         let breakdown = row.map(|r| &r.breakdown[h]).filter(|b| !b.is_empty());

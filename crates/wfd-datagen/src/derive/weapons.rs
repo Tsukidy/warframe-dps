@@ -21,9 +21,17 @@ use wfd_model::{
 /// The bundle weapon file (pipeline.md §8.1) and slot of a wiki weapon; `None` = outside the tool's scope (amps,
 /// beast claws, gear, emplacements, vehicles, Railjack: overview §1.3), reported by the caller.
 pub fn placement(jw: &JoinedWeapon) -> Option<(WeaponSlot, &'static str)> {
-    let slot = jw.wiki.slot.as_deref()?;
-    let class = jw.wiki.class.as_deref().unwrap_or("");
-    let modular = jw.module.ends_with("/modular");
+    placement_of(&jw.wiki, &jw.module)
+}
+
+/// [`placement`] from the wiki record and its module.
+pub fn placement_of(
+    wiki: &crate::wiki::WikiWeapon,
+    module: &str,
+) -> Option<(WeaponSlot, &'static str)> {
+    let slot = wiki.slot.as_deref()?;
+    let class = wiki.class.as_deref().unwrap_or("");
+    let modular = module.ends_with("/modular");
     if class == "Exalted Weapon" {
         return Some((WeaponSlot::Exalted, "exalted"));
     }
@@ -79,19 +87,11 @@ fn weapon_class(jw: &JoinedWeapon, slot: WeaponSlot) -> WeaponClass {
     }
 }
 
-/// 06 §6.4 returning projectiles without an attack-level `Reload`: weapon, data attack, return time T_ret (s).
-const RETURNING_HAND_TABLE: [(&str, &str, f64); 2] = [
-    (
-        "/Lotus/Weapons/Tenno/LongGuns/TnAlchemistShotgun/TnAlchemistShotgun",
-        "Alt-Fire Glaive",
-        5.0,
-    ),
-    (
-        "/Lotus/Weapons/Tenno/LongGuns/PrimeCedo/PrimeCedoWeapon",
-        "Alt-Fire Glaive",
-        5.0,
-    ),
-];
+/// 06 §6.4: T_ret of the Cedo glaive, the one returning projectile of the 06 §4.3 hand list that is not a speargun
+/// throw ("approximately five seconds", `W:Cedo` L67; UNVERIFIED, OQ-626), not scaled by reload speed. The roles of the
+/// hand list are data (`overrides/attacks/{cedo,cedo_prime,…}.toml`); the model has no override field for the value,
+/// so it is this constant (CONTRACTS.md T18-R16).
+const CEDO_GLAIVE_RETURN: f64 = 5.0;
 
 /// The shared tables a weapon derivation reads.
 pub struct WeaponCtx<'a> {
@@ -366,6 +366,22 @@ pub struct DerivedWeapon {
     pub attack_names: Vec<Box<str>>,
 }
 
+/// The wiki attack indices of `w` in bundle order: the `_TooltipAttackDisplay` attack first, then wiki order (T04-R1,
+/// 09 E-9.57). Position p of the result is the `AttackIdx` p of the bundle weapon.
+pub fn bundle_order(w: &crate::wiki::WikiWeapon) -> Vec<usize> {
+    let n = w.attacks.len();
+    let mut order: Vec<usize> = (0..n).collect();
+    if let Some(t) = w.tooltip_attack_display
+        && t >= 1
+        && (t as usize) <= n
+    {
+        let d = t as usize - 1;
+        order.retain(|i| *i != d);
+        order.insert(0, d);
+    }
+    order
+}
+
 /// Builds the weapon record of `jw` (ids and keys are set by the caller; melee data and CO by later passes).
 pub fn derive_weapon(
     cx: &WeaponCtx<'_>,
@@ -456,15 +472,7 @@ pub fn derive_weapon(
     }
 
     // ---- bundle order: the `_TooltipAttackDisplay` attack first, then wiki order (T04-R1, 09 E-9.57) ----
-    let mut order: Vec<usize> = (0..n).collect();
-    if let Some(t) = w.tooltip_attack_display
-        && t >= 1
-        && (t as usize) <= n
-    {
-        let d = t as usize - 1;
-        order.retain(|i| *i != d);
-        order.insert(0, d);
-    }
+    let order = bundle_order(w);
     let pos_of: BTreeMap<usize, usize> = order.iter().enumerate().map(|(p, i)| (*i, p)).collect();
 
     // ---- triggers (06 §4.2) ----
@@ -578,6 +586,8 @@ pub fn derive_weapon(
             spool: None,
             held: held.then_some(Held {
                 tick_rate: rate,
+                // 06 §4.3 row "beam ramp start" (s_rmp default 0.2, `W:Continuous_Weapon` L123-129; per-weapon values
+                // from `overrides/weapons/`), E-6.15 (full ramp in 0.6 s).
                 ramp_start: 0.2,
                 ramp_time: 0.6,
             }),
@@ -682,7 +692,7 @@ pub fn derive_weapon(
             embed_delay: a.embed_delay,
             lingering,
             synthesized: None,
-            compression_eff: None,
+            compression_eff: None, // set by derive::compression (04 §3.1)
             compression_mode: Default::default(),
             exalted_s: None,
             passives: Vec::new(),
@@ -743,16 +753,16 @@ pub fn derive_weapon(
             });
         }
     }
-    // 06 §4.3, §6.4 (row "Cedo, Cedo Prime 'Alt-Fire Glaive'", `W:Cedo` L48, L67; UNVERIFIED value): a returning
-    // projectile whose return time T_ret = 5 s the pipeline writes into `Attack.reload_override` (CONTRACTS.md "T08a"
-    // data conventions), not scaled by reload speed.
-    for (weapon, attack, t_ret) in RETURNING_HAND_TABLE {
-        if un.as_str() == weapon
-            && let Some(p) = attack_names.iter().position(|n| &**n == attack)
+    // 06 §4.3, §6.4: a returning projectile that is not a speargun throw and has no attack-level `Reload` (the Cedo
+    // glaive, row L400) returns after T_ret = 5 s, written into `Attack.reload_override` (CONTRACTS.md "T08a" data
+    // conventions); speargun throws keep their data `Reload` (06 §6.4, EC-06-65).
+    for a in attacks.iter_mut() {
+        if a.roles.contains(AttackRoles::RETURNING)
+            && !a.roles.contains(AttackRoles::SPEARGUN_THROW)
+            && a.reload_override.is_none()
         {
-            attacks[p].roles |= AttackRoles::RETURNING;
-            attacks[p].reload_override = Some(t_ret);
-            overridden.push(format!("attacks.{}.reload_override", attacks[p].key.slug).into());
+            a.reload_override = Some(CEDO_GLAIVE_RETURN);
+            overridden.push(format!("attacks.{}.reload_override", a.key.slug).into());
         }
     }
     // T-22 comb groups (pipeline.md §5.3 "Parent links and groups"): a firing attack and every attack below it, unless

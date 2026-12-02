@@ -9,7 +9,8 @@ export const meta = {
 }
 
 // args: { input: absolute path of a file listing the residual items (JSON or Markdown), wiki_scratch?: extra directory of cached wiki pages, note?: manager note appended to every prompt,
-//         repo?: absolute path of the checkout to edit (default the main tree; a worktree keeps spec work off the dev branch), max_rounds?: number (default 3) }
+//         repo?: absolute path of the checkout to edit (default the main tree; a worktree keeps spec work off the dev branch), max_rounds?: number (default 3),
+//         chunk?: at most this many issues per fixer agent (default unlimited) }
 if (!args || !args.input) throw new Error('args.input is required')
 const ROUND2 = args.input
 const WIKI_SCRATCH = args.wiki_scratch ? ` and ${args.wiki_scratch}` : ''
@@ -77,7 +78,16 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
   if (!issues.length) break
   if (round === MAX_ROUNDS) { log(`stopping after ${MAX_ROUNDS} rounds with ${issues.length} open issues`); break }
   const byDoc = DOCS.map((d) => ({ doc: d, issues: issues.filter((x) => x.doc === d) })).filter((g) => g.issues.length)
-  const reports = await parallel(byDoc.map((g) => () => agent(FIX(g.doc, g.issues), { label: `fix${round}:${g.doc}`, phase: 'Fix', effort: 'xhigh' })))
+  // args.chunk: at most this many issues per fixer; a document's chunks run one after another (never two agents on one file)
+  const CHUNK = args.chunk || 1000
+  const reports = await parallel(byDoc.map((g) => async () => {
+    const out = []
+    for (let i = 0; i < g.issues.length; i += CHUNK) {
+      const part = g.issues.length > CHUNK ? `#${i / CHUNK + 1}` : ''
+      out.push(await agent(FIX(g.doc, g.issues.slice(i, i + CHUNK)), { label: `fix${round}:${g.doc}${part}`, phase: 'Fix', effort: 'xhigh' }))
+    }
+    return out.join('\n\n')
+  }))
   const fixReports = byDoc.map((g, i) => ({ doc: g.doc, report: reports[i] }))
   history[history.length - 1].fixes = fixReports
   check = await agent(RECHECK(fixReports), { label: `recheck${round}`, phase: 'Recheck', effort: 'xhigh', schema: ISSUES_SCHEMA })

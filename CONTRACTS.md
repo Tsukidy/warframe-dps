@@ -7973,3 +7973,213 @@ data/validation/coverage/T27.toml` exit 0 (145 / 145); `effect-smoke --dir incar
 DoD re-run: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo xtask spec-sync
 --check` pass; `cargo test --workspace --no-fail-fast` exits 101 on the same failures as before: the base's spec-twin
 tests (TV-04-52..54) and the five `effect_smoke::tests` on the N_MECH lines (T27-R7). No test was changed.
+
+---
+
+
+## 2026-12-02 · T28 · Curation batch: Incarnon families of melee weapons
+
+T28 writes data only: `data/curated/incarnon/melee/` (18 family files, 178 perks), `data/validation/coverage/T28.toml`
+(`min_modelled.incarnon = 151`, 27 `allow_unmodelled` entries) and the regenerated `data/generated/`. No frozen
+interface, no code and no other owner's file changed. It applies T26's conventions, restated below as conventions 1-9
+so that this section stands on its own whatever the merge order of T26 and T28, and adds the melee ones (10-14). Every number cites a wiki page: the 14 melee Genesis pages and
+the native weapon pages Innodem, Praedos, Ruvox, Thalys, fetched 2026-12-02 at the latest revision at or before the
+kit cut-off 2026-11-24T23:59:59Z (`index.php?oldid=<revid>&action=raw`; each cached file's `sha1sum` equals the API's
+revision sha1), with the revision in each family header and first source (T26 convention 6), and `W:Incarnon` (pinned
+rev 2824949) for the variants and the melee form (L186). The inspiration was not read.
+
+### Families and statuses
+
+Every melee Incarnon line of `W:Incarnon` L77-93 and the four native melee weapons of 09 E-9.60 (Onos is a secondary,
+T27's): no melee family remains. Order of work: `data/curated/priority.toml` names no Incarnon perk, so the four the
+task names (Skana, Ceramic Dagger, Furax, Dual Ichor) first, then alphabetically.
+
+| Family | Variants (columns) | Perks | verified | draft | no_damage_effect | unmodelled |
+|---|---|---|---|---|---|---|
+| skana | skana, prisma_skana, skana_prime | 9 | 7 | 1 | 1 | 0 |
+| ceramic_dagger | ceramic_dagger | 9 | 5 | 1 | 2 | 1 |
+| furax | furax, mk1_furax, furax_wraith | 9 | 2 | 4 | 2 | 1 |
+| dual_ichor | dual_ichor | 9 | 5 | 1 | 2 | 1 |
+| ack_brunt | ack_brunt | 9 | 5 | 1 | 3 | 0 |
+| anku | anku | 9 | 4 | 3 | 2 | 0 |
+| bo | bo, mk1_bo, bo_prime | 9 | 4 | 3 | 2 | 0 |
+| destreza | destreza, destreza_prime | 9 | 3 | 4 | 1 | 1 |
+| hate | hate | 9 | 6 | 2 | 1 | 0 |
+| magistar | magistar, sancti_magistar | 9 | 4 | 3 | 2 | 0 |
+| nami_solo | nami_solo | 9 | 7 | 1 | 1 | 0 |
+| obex | obex, prisma_obex | 9 | 3 | 3 | 3 | 0 |
+| okina | okina, okina_prime | 9 | 3 | 3 | 3 | 0 |
+| sibear | sibear | 9 | 5 | 1 | 1 | 2 |
+| innodem (native) | innodem | 13 | 2 | 1 | 5 | 5 |
+| praedos (native) | praedos | 13 | 3 | 1 | 6 | 3 |
+| ruvox (native) | ruvox | 13 | 1 | 0 | 5 | 7 |
+| thalys (native) | thalys | 13 | 2 | 1 | 4 | 6 |
+| **total** | 28 weapons | **178** | **71** | **34** | **46** | **27** |
+
+Each `draft` and `unmodelled` perk states its reason in `notes` or `excluded_lines` (the unmodelled ones also in
+T28.toml's `allow_unmodelled`). No melee perk has a `count_within` ("n events within t s", Phenmor-style) line, so none
+is draft for that reason. 17 of the 18 evolution-I forms are `draft` (T28-R1); Ruvox's is `unmodelled` (its attack-speed
+curse has no construct, T28-R5). The other drafts: Overhand (Furax, Bo, Destreza), Flashing Bleed (Furax, Bo,
+Magistar), Anku Guardian's Promise (T28-R6), Anku and Magistar Edge of Justice and Furax and Hate Swordsman's Flourish
+("With Melee Weapon Equipped", T28-R4), Destreza Weighted Impetus and Piercing Stature, Obex Balanced Stagger and
+Armored Finisher, Okina Seeing Red and Synergist Surety (T28-R7).
+
+### Conventions
+
+1-9 are T26's conventions for the Incarnon batches (CONTRACTS.md "2026-12-02 · T26", "Conventions for T27 and T28"),
+restated here so that T28 does not depend on T26's section; where T28 departs from them it says so (4, 8).
+
+1. **File and family**: `incarnon/<slot>/<family>.toml`; `family` = the slug of the base weapon's English name
+   (lowercase, words joined by `_`, apostrophes and other punctuation dropped: `ack_brunt`, `dual_ichor`).
+2. **Genesis vs native**: `native = true` only for the 09 E-9.60 list (Felarx, Innodem, Laetum, Phenmor, Praedos, Onos,
+   Ruvox, Thalys): 5 evolutions; a Genesis line is `native = false` and has no tier-5 perk (T18b enforces T(W)).
+3. **Variants**: every weapon the Genesis page's evolution table has a column for (the sub-types of `W:Incarnon`
+   L38-94; never Akimbo or Dual variants, 09 E-9.60). Column key = slug of the variant's English name (`mk1_furax`,
+   `furax_wraith`, `prisma_obex`); value = its bundle uniqueName, taken from `data/generated/weapons/melee.json` (wiki
+   and bundle paths differ). A `{ variants = … }` value lists every column (the engine rejects a missing column); a
+   column whose page value is 0 gets 0.0.
+4. **Perk ids and names**: `id = "wfd:perk/<family>/<slug of the perk name>"`; `name` = the page's row name (an obvious
+   page typo is corrected and the note says so). Evolution I is `wfd:perk/<family>/incarnon_form`, name "Incarnon
+   Form", `tier = 1`, `index = 0`. T26 makes a gun's evolution I `verified` with no effects (its form attacks are weapon
+   data); a melee form has stat lines instead, so T28 encodes them (convention 10).
+5. **Tier and index**: `tier` = the page's EVO number (1..=5); `index` = the 0-based row order inside that evolution on
+   the page (the default of `aliases/inspiration.toml` `[[incarnon]]`, which lists only exceptions).
+6. **Citations**: each perk's first source is `W:<Page> L<a>-<b>` (its rows in the cached raw wikitext); the family's
+   first source is the whole evolution table, then `W:Incarnon L<n> (variants)`, `09 E-9.60`, the 04 rows used. The
+   cited page must be pinned (revision id and sha1) in `research/tools/wiki-pins.tsv`; a page fetched by hand and not
+   pinned yet carries its revision in the family header (`# Revision <revid> (<timestamp>), sha1 <sha1>`) and in the
+   first source (`W:<Page> L<a>-<b> (rev <revid>)`), and the batch asks the kit's owner to pin it (T28-R9). Check a
+   cached page with `sha1sum`: it equals the API's revision sha1.
+7. **Upstream**: `upstream = { field = "wiki.Genesis", text = … }` for Genesis pages, `field = "wiki.Evolutions"` for
+   native weapon pages; `text` = the perk's description bullets as the page writes them (markup stripped, one line per
+   bullet, the `X`/`Y` placeholders kept); no `sha256` (no reader yet, T18b-R1: one fingerprint warning per family
+   file). The per-variant values are in `notes`.
+8. **Line → effect** (04 §5.12, §5.13; 01 §4.6; 02), the lines melee pages use: "Increase Base Damage by +X" →
+   `incarnon_flat`, per variant, every attack unless the page or 04 restricts it (convention 13); a conditional flat
+   whose condition the 04 §5.13 row "Conditional Incarnon flat perks" names ("With Overshields", "On Shield Break …
+   for Ns") → `incarnon_flat` with `when` (`while_overshields`, `on_shield_break`) and `stacks`; "Increase Base
+   Critical Chance / Critical Damage Multiplier / Status Chance" → `cc_base_add` / `cd_base_add` / `sc_base_add`;
+   native "+X% Critical/Status Chance … added after mods as a flat value" → `cc_abs` / `sc_abs`; "+X% Direct Damage per
+   Status Type" → `co_per_status` (04 §2.1, §5.12). T26's gun-only rows (magazine, reload, multishot ammo, accuracy,
+   recoil, zoom) do not occur on melee pages; the melee lines are convention 11.
+9. **Exclusions**: a conditional line with no 04 §5.3 / §5.12 / §5.13 row goes to `excluded_lines` with its reason
+   (04 §5.3); a perk whose every line is excluded or has no construct is `unmodelled` (the T20 Aero Agility
+   precedent). `excluded_lines` holds conditional lines only (domain-model.md §15.1, 04 §5.3); an unconditional line
+   without a construct is not excluded: the perk is `draft` (its other lines encoded) or `unmodelled` (none, or when
+   encoding the others alone would overstate the perk: the Ruvox form), with a request. `draft` when the encoding
+   needs an R-2 construct, rests on a spec Decision marked UNVERIFIED, reads the page in an UNVERIFIED way, leaves an
+   unconditional line unmodelled, or relies on a CO-family (or other spec-row) membership the spec does not list.
+   Never `draft` only because a tool (effect-smoke) cannot show a correct encoding: keep it `verified` and file the
+   tool request.
+
+Melee conventions:
+
+
+10. **Evolution I of a melee family** is the form, a state entered by a heavy at 6x (5x Innodem, Praedos) that lasts
+    180 s (90 s Obex and the natives) (`W:Incarnon` L186, 07 §9.10). Unlike a gun form it has no attacks of its own in
+    the data but stat lines, which the perk carries as effects scoped `form = "incarnon"`: Genesis "+100% Melee Damage"
+    → `base_dmg` 1.00 (A, 07 §9.10), native "+40% Attack Speed" → `attack_speed` 0.40 (07 §9.10, OQ-720) and "+3 Range" →
+    `display.range`, plus the family's own lines (Furax's heavy-slam `heavy_eff` 0.90 scoped `heavy_slam`, 07 E-7.16;
+    Bo's `heavy_eff` 0.50; Magistar's `initial_combo` 30 and `wind_up` 0.50; Sibear's `wind_up` 0.50). Status `draft`
+    (07 §9.10 is a Decision, OQ-720; T28-R1). Sprint speed, parkour velocity and the activation combo tier are
+    `ignore_numbers` with their reason. The Ruvox form is `unmodelled`, without effects: its "-35% Max Melee Attack
+    Speed" multiplies every other attack-speed bonus and has no construct (T28-R5), and its other lines alone (Impact →
+    Puncture `convert_damage`, +3 range) would evaluate the form without its main drawback; its notes give the encoding
+    for when the curse has a construct. A "doubles in Incarnon Form" line of a later evolution (Obex Critical
+    Coefficient) is excluded until the form has a state (T28-R1); the unconditional part is encoded.
+11. **Melee lines** (stat_lines.toml forms): "+N Range" → perk `no_damage_effect` with `display.range` (04 §5.1);
+    "+Ns Combo Duration" → `combo_dur_flat` (07 E-7.12); "+N% Heavy Attack Wind Up Speed" → `wind_up` (07 E-7.4);
+    "+N Initial Combo" → `initial_combo` (07 E-7.15); "+N% Attack Speed" → `attack_speed` (07 E-7.2); "+N% Finisher
+    Damage" → `mult = "finisher"` (Finishing Touch's tier-1 form); "+N% Status Duration" → `status_dur`; "Heavy Attack
+    Efficiency set at N%" → `heavy_eff` N/100, `draft` (the weapon's own HAE is 0; "set at" read as an addition,
+    UNVERIFIED); "+N% chance of Bleed on Impact Status Effect" → `proc_on_event` `{ on = "proc", on_status = "IMP",
+    proc = "SLA" }` (the Internal Bleeding form without its fire-rate factor or exclusive group), `draft` (T28-R6);
+    "With Overshields: +80% Heavy Attack Efficiency" → `heavy_eff` with `when = { trigger = "while_overshields" }` (07
+    EC-07-17 names Skana's perk: `verified` there, `draft` on Anku). Combo-timer pause while holstered (07 EC-07-24),
+    movement, slam radius, follow-through (07 EC-07-57), crowd control, healing and the "Reach 3x Combo" activation
+    perks → `no_damage_effect`.
+12. **Excluded melee conditions** (no trigger id or gate, no 04 row; 04 §5.3): "N additional Combo(s) on targets
+    affected by <status>" / "on undamaged enemies", blocking, channeled abilities, other weapons equipped (Hate's Dread
+    and Despair), "per enemy within N m", the final move of a combo, kills of a kind (airborne, slide, finisher, heavy
+    attack), ammo pickups. A conditional line whose construct exists (`on_status`, `on_crit`, `on_kill` stacks,
+    `armor_level`) is still excluded without a 04 row naming its condition (convention 9; T28-R4): every "With Armor
+    over 450" line is excluded alike (Ack & Brunt Templar's Wrath, Bo Stalwart Oak, Obex Armored Finisher, Sibear
+    Thane's Wrath, whose +40 flat is not encoded either: 04 §5.13's conditional-flat row names overshields and shield
+    break, not armor; T28-R6). "With Melee Weapon Equipped" (the melee held, not quick melee) is excluded too, but 07
+    does not model quick melee, so under the engine's model the line would always hold: whether it is a condition at
+    all is a spec question (T28-R4), and until it is answered the perks whose damage-relevant line it is (Anku and
+    Magistar Edge of Justice ΣAS +0.40, Furax and Hate Swordsman's Flourish p_acc +1.00) are `draft`, not `verified`.
+    Bo's Swordsman's Flourish stays `verified`: its page's §Known Bugs L117 says the combo count is unaffected by the
+    line, so the exclusion matches the game either way.
+13. **Projectile filters**: where a page says the form's spectral projectiles ignore the evolution II flat and the
+    form's +100 % (Ack & Brunt L40, Ceramic Dagger L40 and §Known Bugs L107-108, Hate L40, Okina L41), the flat and the
+    form's `base_dmg` are one effect scoped `attacks.any_of = ["normal", "heavy", "slam", "heavy_slam"]`: on these
+    weapons the data attacks are `normal_attack`, `heavy_attack`, `slam_attack`, `heavy_slam_attack` and the projectile
+    (`melee_projectile`) with its explosion (`radial, child`), so the scope matches exactly the non-projectile attacks,
+    whether or not the slams keep the `child` role they carry today (T28-R2). Ceramic Dagger's on-shield-break +80
+    reaches the daggers (§Known Bugs L108) and is unscoped.
+14. **Bindings**: T19b's `check_perks` runs `check_item` on perks, so every literal number of a `verified` perk's
+    `upstream` text is bound (`value = { max = …, bind = "nK%" }`), ignored with a reason or inside an excluded line
+    (an "unbound_numbers" error otherwise); variant values (`X`, `Y`) carry no number. `no_damage_effect` and
+    `unmodelled` perks list their unencoded numbers in `ignore_numbers`.
+
+### Requests and findings for the manager (provisional choices in the files; nothing edited outside T28's directories)
+
+| # | Point | State |
+|---|---|---|
+| T28-R1 | The engine has no melee Incarnon form state: `compile/scope.rs` `applies_with` reads `FormSel::Incarnon` from the attack role `incarnon_form`, which no melee attack has, and 07 §9.10's "scenario state active for the whole window when the user selects it" has no toggle (00 §6.1 lists only T-39 for Incarnon). An effect scoped `form = "incarnon"` on a melee weapon matches nothing, so the form's +100 % melee damage (Genesis), +40 % attack speed (natives) and the other form lines are applied nowhere; evolution I has no `Build.incarnon` slot (T18b-R2) | 17 forms encoded with `form = "incarnon"` and `draft` (Ruvox's `unmodelled`, T28-R5); Obex Critical Coefficient's "Effect doubles in Incarnon Form" is an excluded line until the form has a state (its unconditional +0.6 is encoded, `verified`), so no T28 effect-smoke problem comes from a form-scoped effect of a perk slot. Request (spec 00 §6.1 / 07 §9.10, then engine): a melee form toggle under which `FormSel::Incarnon` matches every attack of a melee weapon with `line(W)` and evolution I available (and `Normal` none), and the evolution-I perk's effects apply in that state |
+| T28-R2 | Form-only melee attacks carry no `incarnon_form` role: `data/generated/weapons/melee.json` Ack & Brunt `spectral_axe` / `spectral_axe_explosion`, Ceramic Dagger and Okina / Okina Prime `spectral_dagger` / `spectral_dagger_explosion`, Hate `spectral_blade` / `spectral_blade_explosion`, Innodem `dagger_projectile` (roles `melee_projectile` or `radial, child`), so they are evaluated as ordinary attacks with or without the Genesis and the form (09 E-9.60: form attacks only when evolution I is available). The slams of those five weapons also carry `child` | not edited (T18's `rules/attack_roles.toml`, T03c's 9-C table; 07 L1368 leaves the Incarnon rows' trigger column to the pipeline's curation). Request: the `incarnon_form` role (or a 9-C trigger) on these attacks; check why their slams are `child`. Convention 13's filter (`any_of = ["normal", "heavy", "slam", "heavy_slam"]`) is correct whether or not the slams keep `child` |
+| T28-R3 | Form effects without a data attack: Furax heavy-slam Heat field (50/s, 7 s), Dual Ichor kill Toxin field (350, 440 with evolution II), Destreza's 5 spectral rapiers (04 §2.14 row 153 `no_data_attack`), Thalys' Void shards (75 % trigger damage, x2 eruption, 200 % detonation, crit weak spot: Explosive Growth, Chain Shatter, Void Splinters, Echoes of Rage), Ruvox impale | unmodelled (notes); request: attack records (T18's `overrides/attacks/`) gated on the form and the perks, with 04 rows |
+| T28-R4 | Conditional lines whose construct exists but which have no 04 row: Destreza Piercing Stature (ΣSC_rel +0.20 on Puncture proc, 6 s × 5, independent timers), Okina Synergist Surety (`status_dmg` +8 % / +6 % on crit, 10 s × 5, `shared_lose_one`), Ruvox Lethal Impetus (ΣAS +0.15 on kill, 15 s × 3), Innodem Swooping Lunge (A +0.50 on airborne melee kill, 10 s × 3); a spec question: is "With Melee Weapon Equipped" (Anku and Magistar Edge of Justice ΣAS +0.40; Furax, Bo, Hate Swordsman's Flourish p_acc +1.00) a condition at all while 07 does not model quick melee? Under the engine's model the melee is always held, so the line would always hold; 04 §5.3's trigger wording does not list "With …". If it is not a condition, the batch encodes the lines unconditionally; if it is, it needs a gate "melee held, not quick melee" and a 04 row. Until then the lines are excluded and those perks `draft` (Bo's stays `verified`: §Known Bugs L117, the line has no effect in game); and lines that need a gate or predicate first: extra combo points on status-affected or undamaged targets (Dual Ichor, Okina, Sibear, Skana; no construct adds points per hit under a target condition), Ruvox's impaled-target perks | excluded (or `unmodelled` when it is the perk's only line); request: 04 §5.12 rows in the spec round (with T26-R9), then the batch encodes them |
+| T28-R5 | Unconditional lines without a construct: Ruvox form "-35% Max Melee Attack Speed", multiplicative with every other attack-speed bonus (`W:Ruvox` L58; ΣAS is additive, 07 E-7.2); Furax Kinetic Killer (CDM0 set to 4x on slide attacks: no set-CDM0 construct, no slide flag, T22-R6); Destreza Decisive Stature (CC0+ = 25 % of the resolved SC, max 0.35: T26-R4's capped `Per::Resolved`); Praedos and Ruvox Shockwave Synergy (4 combo per enemy hit by a slam, against 07 E-7.13's g = 1); Thalys Nimble Scythe (5 combo per enemy hit by a slide attack) | unmodelled (the Ruvox form too: encoding its Impact → Puncture conversion and range without the curse would overstate the form, so it carries no effect until the curse has a construct; its notes give the encoding); request: registry rows / constructs and 04 / 07 rows |
+| T28-R6 | Spec-row membership: Flashing Bleed (Furax, Bo 0.40; Magistar 0.50) is the Internal Bleeding mechanic, but 04 §5.3 lists Internal Bleeding, Hemorrhage, Magnetic Welt only; Anku Guardian's Promise is Skana's perk, but 07 EC-07-17 names Skana's only; Sibear Thane's Wrath is a conditional Incarnon flat with an armor condition (`armor_level`, class (c)), but 04 §5.13's row lists overshields and shield break | Flashing Bleed and Guardian's Promise encoded, `draft`; Thane's Wrath's "With Armor Over 450: +40" excluded like every armor-conditioned line of the batch (convention 12; the perk `verified` with its unconditional +20). Spec owner: list them (and `armor_level` in the §5.13 row); then the first go `verified` and the armor lines are encoded |
+| T28-R7 | Pages whose notes say an evolution II flat does not work as written: Destreza Weighted Impetus and Piercing Stature ("Bonus base damage is not applied to the melee or the spectral rapiers", L71, L82; L143), Obex Balanced Stagger and Armored Finisher ("Bonus base damage does not function", L48, L57), Okina Seeing Red and Synergist Surety (§Bugs L123: the bonus reaches the spectral daggers, not Okina) | encoded as the line says (every attack), `draft`; request: a game test (an arsenal or Simulacrum hit with and without the perk), then the flat or the filter follows it |
+| T28-R8 | Two spec conflicts from the Genesis pages: (a) Ack & Brunt §Known Bugs L112: "The +150 damage of both Evolution II perks is not affected by Stance multipliers", against 07's Decision that the light multiplier S_j multiplies X (E-7.20, OQ-725); (b) 04 §3.4 rule M3 gives Ceramic Dagger, Ack & Brunt and Hate projectiles `single_bucket` (A_m + A_w), but the pages say melee damage bonuses (Pressure Point, Arcane Fury, the form's +100 %) do not reach them, only universal ones (Ceramic Dagger L38-40, L107; Ack & Brunt L38-40, L110; Hate L38-40; Okina L41-44, multiplicative CO) | data follows the spec (the flat inside S_j) and the pages (the filters of convention 13); spec owner: OQ-725 evidence, and M3 / OQ-405 (the projectiles look `universal_only`) |
+| T28-R9 | The 18 pages are not in `research/tools/wiki-pins.tsv` or `manifest.tsv` (as T26-R17) | revision ids in the family headers; request to the kit's owner: add these rows (kind `page`, file `cache/wiki/<Page>.wiki`, status `ok`; revid, timestamp, sha1, size, sha256): Ack_&_Brunt_Incarnon_Genesis 2787344 2026-06-20T14:23:35Z 9a1e0c3453c52a25074c36dd1ebd67db33148704 7303 1b0a0bdb19ba706615e62abb16ea6b496ee995cda416c97d10ccc786514d5caf (file `Ack_%26_Brunt_Incarnon_Genesis.wiki`); Anku_Incarnon_Genesis 2810581 2026-09-22T00:42:55Z 1d85104a6d00815da83a1bf8418b93dfacf18337 6776 12e8c273c3264dbf7562e4d370a776a918a15119493841b90e6d6306582f98c0; Bo_Incarnon_Genesis 2824151 2026-11-13T10:45:42Z 86d21986182f8f76f803218ea66e0f0bf51092c4 6932 f856bc97ac06e2e719d747a4fc49e69afff93ded14d1a9225c551680185577d3; Ceramic_Dagger_Incarnon_Genesis 2773637 2026-05-01T20:47:44Z 8ae1b2f9abd09f6a942f19f3aac0d9588da01e47 7887 dc8e69f9abb034a73d8d1b11853d540daacf087f5248b9fca2316f55bc64eb5f; Destreza_Incarnon_Genesis 2822192 2026-10-28T22:18:52Z afe5f0c752a026d63d7a8891ed1c93981252d1b1 13632 5bfb35aacd4a042f85751664966222924a133d788ee1d255d89ed49eda6e1920; Dual_Ichor_Incarnon_Genesis 2824772 2026-11-18T09:09:31Z 03a277d663349c14f0fbd92a8214e1ec6a034936 8764 97783c09525b736b34a0be821c848562b0d89d77a0d7ef04d6b05ca6127e31b9; Furax_Incarnon_Genesis 2815777 2026-10-04T15:58:48Z 8fb0def090fc0277a5decd98ae006cbc72a20364 7991 4d143898c025797eb2f9813ad05647fd396a6fc1fff45bf93adc3bfc79e8ba68; Hate_Incarnon_Genesis 2797300 2026-08-06T18:55:22Z 93f27a37c3d699e76690643ca5e7a43887bf9d8f 6527 29d8ca88cdf2be563e90c856744ae1bb74f1428e56422cde4edf4fb5c87127f4; Magistar_Incarnon_Genesis 2773442 2026-05-01T15:39:28Z dad6f00de5e886a2021410c670cd3d437d4d5749 8149 5f44b750357a6d770165367cf7a4bea0d7db53593ce50fca34b09f94dd6b8d55; Nami_Solo_Incarnon_Genesis 2822005 2026-10-27T12:37:05Z 0c050ffe42225efdc86ae42b4e58ef8b30cb8849 6586 3170c6eb482cc1820f04c21c512669872771c86c734509eb2fdce7b9c17cb721; Obex_Incarnon_Genesis 2822194 2026-10-28T22:27:13Z e4ed2cedcb347e32521eca0fa00b13a51f3bfe46 7244 19e5e42ce6c8d85042a7147a439ead74d71e401862391c4a070682f54244d95a; Okina_Incarnon_Genesis 2823917 2026-11-11T04:30:18Z a6472af8ae6dd29b4647bbadd49e1a413759ce54 7814 1370ccdb5f7c7be41bb0b1314cb95cdcae58a53c3bdb10a26d59dfbf33db3ce9; Sibear_Incarnon_Genesis 2773653 2026-05-01T23:27:13Z aad0a07a5a41e6267050dfb67326f3679a58b585 5939 09f9ccbbae570af39abbe015d1dc0474bb8c48a56282d6d27dc616896a07dc4e; Skana_Incarnon_Genesis 2817313 2026-10-09T10:07:46Z 824abfa7e997feece9081b0c9fee059763bea4f2 6733 e85f6b3fb6249d6574445ce78e3f7bbb4c190da31134b76c9ab181eded4f6f84; Innodem 2824288 2026-11-14T16:46:11Z 5b8a3f1c48adc49086d76f4be9fcc25bb1c5dd4d 13246 9b14b684ce779b6d67cc2657bab6b23b52724fbbee347468d4efa66dbeb44865; Praedos 2817314 2026-10-09T10:10:13Z 18b90d61744c922b5cf04bb8d9cabb4cdccc7b0e 11164 0a9cf926e135f25ecb0bad0ebd9761312f21db176de4b4424742d3eb772cf5e2; Ruvox 2825495 2026-11-24T23:49:16Z 301cb77dee14d5a31cd0194d1815032fcfe1fad8 9814 f8003820ac487312aabbd69830977cd1ec3329b4a89071b60b163ba9e388b9c5; Thalys 2817401 2026-10-10T05:13:56Z 0db10dba56c8ec5883b6fdfff0015a462697607a 12459 9adee083de029f29049370e8a92530f5584bf6c45bb0822387588434009b6a5c |
+| T28-R10 | effect-smoke's N_MECH check (`xtask/src/effect_smoke.rs` step 3) puts every item without a compat slot, Incarnon perks included, into the "any" pool of every weapon, although a perk can only be chosen on its family's variants. The base branch already reports 35 problems (Valkyr Talons, Exalted Blade and 33 other melee or exalted weapons at 17 mechanic signatures, N_MECH 16; from the T23 / T29 merges); T28's first version added two signatures (Flashing Bleed's `proc_on_event`, Ruvox form's `convert_damage`) and put all 237 weapons over 16 (202 more problems). Since the review round the Ruvox form carries no effect, so T28 adds one signature: no weapon below the limit crosses it, and the problem count is the base's 35 (those 35 weapons are at 18 instead of 17) | not edited (T19c's file). **Merge blocker**: the acceptance `cargo xtask effect-smoke --dir incarnon/melee` fails with these 35 problems until T19c (or the integration) fixes the base's 35 (the dev line's 40836ff, "N_MECH pool honours weapon-named mods", may already do so) with enough margin for the one T28 signature; request either way: a perk joins only the pool of the weapons whose `incarnon` line holds it |
+| T28-R11 | T26's family files were authored before T19b's `check_perks`; with it, a `verified` perk whose `upstream` text holds an unbound literal number (Phenmor Rapid Wrath "+20% Fire Rate", Swift Deliverance, Retribution's Vessel, Survivor's Edge, …) is a `data.check.unbound_numbers` error | checked: T26's `incarnon/primary/` added to a scratch copy of T28's curated tree, `wfd-datagen check --curated <copy>` reports 75 `data.check.unbound_numbers` errors (Boar Reified Bane, Boltor Swift Deliverance, Braton Munitions Grit, …), no other error. For the T26 merge: bind those values (convention 14). Review round: rechecked on the dev line at 54575a6 ("Merge T26", T26 with its review fixes): `wfd-datagen check` there fails with the same 75 `data.check.unbound_numbers` errors, all on T26's `incarnon/primary/` perks (Vectis Critical Parallel, …), with or without T28's files; T28's files add no error. So `build` fails on that line and T28's acceptance could not be re-run on it; whoever merges T28 onto it needs T26's bindings first |
+
+### Acceptance
+
+| Command | Exit | Result |
+|---|---|---|
+| `cargo run -p wfd-datagen -- check` | 0 | 392 warnings (62 new: 44 `conditional_line_excluded`, 18 `fingerprint`, one per family file, T18b-R1) |
+| `build --offline` into `data/generated/` (twice: the report's "New items" compares with the previous output), then `--out target/gen`, `diff -r target/gen data/generated` | 0 | identical; regenerated and committed (`items/incarnon.json`, `weapons/melee.json` `incarnon` on 28 weapons, names, stable keys, report, manifest) |
+| `cargo run -p wfd-datagen -- report --coverage data/validation/coverage/T28.toml` | 0 | `incarnon 151 modelled, minimum 151 ok` |
+| `cargo xtask effect-smoke --dir incarnon/melee` | 1 | 178 ids, 88 perks evaluated (every perk of evolutions II-V with damage effects), 102 effects probed in and out of scope, all `ok`; 27 evolution-I effects of the 17 draft forms not probed (no perk slot, T18b-R2), so "every item reaches its declared stats in scope" is unproven for the forms (they are `draft` and match no attack until T28-R1). 35 problems, all N_MECH pool problems of the base's 35 weapons (T28-R10): **merge blocker**, not fixable in T28's files |
+
+DoD (work-breakdown.md §2.3): `cargo fmt --all --check` 0, `cargo clippy --workspace --all-targets -- -D warnings` 0,
+`cargo xtask spec-sync --check` 0. `cargo test --workspace --no-fail-fast` fails in 7 tests, all of which fail the same
+way on the base branch without T28's files (checked with the T28 changes stashed): `wfd-engine --test spec_conformance`
+`every_document_id_has_a_twin_and_every_twin_a_document_id` (TV-04-52, TV-04-53, TV-04-54 have no entry in
+`04.toml`) and `xtask` `spec_vectors::tests::the_workspace_twins_are_in_sync` (the same twins), and five `xtask`
+`effect_smoke::tests` (`smoke_serration_passes_and_conditions_are_forced`, `smoke_dynamic_terms_and_counters_pass`,
+`smoke_equips_an_exalted_augment`, `smoke_evaluates_a_placed_item_of_each_kind`, `smoke_probes_banes_on_their_faction`)
+that assert no problem on the committed data and meet the base's 35 N_MECH problems (rerun after the review round:
+the same 7). With T28's data these five pass once the base's 35 are fixed with room for one more signature, or T28-R10
+narrows the pool. Every other test passes. Licence: AD-11 interim rule (wiki values, CC BY-NC-SA, as for every
+curated file).
+
+### Review round (2026-12-02)
+
+An independent review raised six issues; all were checked against the files, 04 §5.3 / §5.13, 07 and the engine's
+`compile/scope.rs`, and all six hold (the first one in part):
+
+1. Obex Critical Coefficient's form-scoped `cd_base_add` matched no attack (an effect-smoke problem of T28's own):
+   "Effect doubles in Incarnon Form." is now an excluded line, the unconditional +0.6 stays, the perk is `verified`
+   (T28-R1). The N_MECH pool problems cannot be fixed in T28's files (T19c's xtask): with the Ruvox form unmodelled
+   (item 4) T28 adds one signature and the count is back to the base's 35; T28-R10 is restated as a merge blocker. The
+   unprobed evolution-I effects need T18b-R2's slot; noted in the acceptance row.
+2. Projectile filter: the two complementary effects (`none_of = ["melee_projectile", "child"]` + `any_of = ["slam",
+   "heavy_slam"]`) are one effect scoped `any_of = ["normal", "heavy", "slam", "heavy_slam"]` on Ack & Brunt, Ceramic
+   Dagger, Hate, Okina (7 effects removed); it no longer depends on the slams' `child` role (convention 13).
+3. "With Melee Weapon Equipped": restated in T28-R4 as a spec question; Anku and Magistar Edge of Justice and Furax
+   and Hate Swordsman's Flourish are `draft`. Bo's Swordsman's Flourish stays `verified`: its page's §Known Bugs L117
+   says the line has no effect in game, so the exclusion is right either way (convention 12).
+4. The Ruvox form is `unmodelled` without effects until its attack-speed curse has a construct (T28-R5); T28.toml's
+   minimum goes from 152 to 151 with an `allow_unmodelled` entry (the batch is not merged, so no merged minimum drops).
+5. Conventions 1-9 are restated in this section; the family headers cite this section only.
+6. "With Armor over 450": one rule, excluded everywhere; Sibear Thane's Wrath's +40 flat is excluded like Ack & Brunt's,
+   Bo's and Obex's lines, and the perk is `verified` with its unconditional +20 (convention 12, T28-R6).
+
+Statuses after the round: 71 verified, 34 draft, 46 no_damage_effect, 27 unmodelled.

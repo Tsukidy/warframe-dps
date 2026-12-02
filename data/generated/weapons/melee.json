@@ -10862,11 +10862,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 11,
     "groups": [],
     "id": 362,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Obex.png!00_yX6CjneptXbBUxRfBsEXlA",
-    "incarnon": null,
+    "incarnon": {
+      "family": 11,
+      "native": false,
+      "tiers": [
+        [
+          1473
+        ],
+        [
+          1471,
+          1470
+        ],
+        [
+          1475,
+          1474,
+          1476
+        ],
+        [
+          1477,
+          1469,
+          1472
+        ],
+        []
+      ],
+      "variant": "obex"
+    },
     "key": 1529,
     "magazine": null,
     "mastery": 4,
@@ -11377,11 +11401,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 11,
     "groups": [],
     "id": 363,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/PrismaObex.png!00_FtjObXPRzUO2bb0F8Qyf1Q",
-    "incarnon": null,
+    "incarnon": {
+      "family": 11,
+      "native": false,
+      "tiers": [
+        [
+          1473
+        ],
+        [
+          1471,
+          1470
+        ],
+        [
+          1475,
+          1474,
+          1476
+        ],
+        [
+          1477,
+          1469,
+          1472
+        ],
+        []
+      ],
+      "variant": "prisma_obex"
+    },
     "key": 1530,
     "magazine": null,
     "mastery": 10,
@@ -18689,7 +18737,7 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 0,
     "groups": [
       {
         "combinable": true,
@@ -18705,7 +18753,31 @@
     ],
     "id": 377,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/AckAndBrunt.png!00_-n9C8MFNQgAeqTzNR3yGYg",
-    "incarnon": null,
+    "incarnon": {
+      "family": 0,
+      "native": false,
+      "tiers": [
+        [
+          1368
+        ],
+        [
+          1373,
+          1371
+        ],
+        [
+          1369,
+          1366,
+          1372
+        ],
+        [
+          1370,
+          1367,
+          1374
+        ],
+        []
+      ],
+      "variant": "ack_brunt"
+    },
     "key": 1604,
     "magazine": null,
     "mastery": 3,
@@ -39902,11 +39974,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 2,
     "groups": [],
     "id": 413,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Bo.png!00_R2JauEQP8wX+a+wNTUyDuA",
-    "incarnon": null,
+    "incarnon": {
+      "family": 2,
+      "native": false,
+      "tiers": [
+        [
+          1386
+        ],
+        [
+          1389,
+          1392
+        ],
+        [
+          1387,
+          1388,
+          1391
+        ],
+        [
+          1385,
+          1390,
+          1384
+        ],
+        []
+      ],
+      "variant": "mk1_bo"
+    },
     "key": 1692,
     "magazine": null,
     "mastery": 0,
@@ -40395,11 +40491,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 6,
     "groups": [],
     "id": 414,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Furax.png!00_cFEY2FfimpWZXd6qvKsU8g",
-    "incarnon": null,
+    "incarnon": {
+      "family": 6,
+      "native": false,
+      "tiers": [
+        [
+          1422
+        ],
+        [
+          1428,
+          1423
+        ],
+        [
+          1425,
+          1426,
+          1427
+        ],
+        [
+          1421,
+          1424,
+          1420
+        ],
+        []
+      ],
+      "variant": "mk1_furax"
+    },
     "key": 1693,
     "magazine": null,
     "mastery": 0,
@@ -43464,11 +43584,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 9,
     "groups": [],
     "id": 420,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/SanctiMagistar.png!00_RHnIcUwX1lfO4ux2M9AVZQ",
-    "incarnon": null,
+    "incarnon": {
+      "family": 9,
+      "native": false,
+      "tiers": [
+        [
+          1455
+        ],
+        [
+          1452,
+          1453
+        ],
+        [
+          1457,
+          1456,
+          1459
+        ],
+        [
+          1454,
+          1458,
+          1451
+        ],
+        []
+      ],
+      "variant": "sancti_magistar"
+    },
     "key": 1777,
     "magazine": null,
     "mastery": 8,
@@ -47727,11 +47871,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 5,
     "groups": [],
     "id": 428,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/DualIchor.png!00_jlwFErC9oAr-MW-jajONaA",
-    "incarnon": null,
+    "incarnon": {
+      "family": 5,
+      "native": false,
+      "tiers": [
+        [
+          1413
+        ],
+        [
+          1412,
+          1417
+        ],
+        [
+          1414,
+          1416,
+          1418
+        ],
+        [
+          1411,
+          1415,
+          1419
+        ],
+        []
+      ],
+      "variant": "dual_ichor"
+    },
     "key": 1902,
     "magazine": null,
     "mastery": 6,
@@ -52395,7 +52563,7 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 3,
     "groups": [
       {
         "combinable": true,
@@ -52411,7 +52579,31 @@
     ],
     "id": 437,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/CeramicDagger.png!00_s2+UrWOA0Vajd2OtBjmjxg",
-    "incarnon": null,
+    "incarnon": {
+      "family": 3,
+      "native": false,
+      "tiers": [
+        [
+          1398
+        ],
+        [
+          1397,
+          1396
+        ],
+        [
+          1399,
+          1395,
+          1401
+        ],
+        [
+          1400,
+          1393,
+          1394
+        ],
+        []
+      ],
+      "variant": "ceramic_dagger"
+    },
     "key": 1911,
     "magazine": null,
     "mastery": 3,
@@ -58002,11 +58194,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 6,
     "groups": [],
     "id": 448,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Furax.png!00_cFEY2FfimpWZXd6qvKsU8g",
-    "incarnon": null,
+    "incarnon": {
+      "family": 6,
+      "native": false,
+      "tiers": [
+        [
+          1422
+        ],
+        [
+          1428,
+          1423
+        ],
+        [
+          1425,
+          1426,
+          1427
+        ],
+        [
+          1421,
+          1424,
+          1420
+        ],
+        []
+      ],
+      "variant": "furax"
+    },
     "key": 1922,
     "magazine": null,
     "mastery": 5,
@@ -58493,11 +58709,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 6,
     "groups": [],
     "id": 449,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/FuraxWraith.png!00_ThPHnTj+1hZVd+Oa7OrDYA",
-    "incarnon": null,
+    "incarnon": {
+      "family": 6,
+      "native": false,
+      "tiers": [
+        [
+          1422
+        ],
+        [
+          1428,
+          1423
+        ],
+        [
+          1425,
+          1426,
+          1427
+        ],
+        [
+          1421,
+          1424,
+          1420
+        ],
+        []
+      ],
+      "variant": "furax_wraith"
+    },
     "key": 1923,
     "magazine": null,
     "mastery": 9,
@@ -68799,11 +69039,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 15,
     "groups": [],
     "id": 465,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Sibear.png!00_hhXvJ+XHZjHZgQdTUAC1UQ",
-    "incarnon": null,
+    "incarnon": {
+      "family": 15,
+      "native": false,
+      "tiers": [
+        [
+          1514
+        ],
+        [
+          1516,
+          1521
+        ],
+        [
+          1518,
+          1515,
+          1520
+        ],
+        [
+          1517,
+          1513,
+          1519
+        ],
+        []
+      ],
+      "variant": "sibear"
+    },
     "key": 1939,
     "magazine": null,
     "mastery": 6,
@@ -72097,11 +72361,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 16,
     "groups": [],
     "id": 471,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Skana.png!00_bmOTwJx1ub-wL0Y+L9JzqA",
-    "incarnon": null,
+    "incarnon": {
+      "family": 16,
+      "native": false,
+      "tiers": [
+        [
+          1525
+        ],
+        [
+          1524,
+          1530
+        ],
+        [
+          1526,
+          1527,
+          1529
+        ],
+        [
+          1528,
+          1523,
+          1522
+        ],
+        []
+      ],
+      "variant": "skana"
+    },
     "key": 1945,
     "magazine": null,
     "mastery": 0,
@@ -72588,11 +72876,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 16,
     "groups": [],
     "id": 472,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/SkanaPrime.png!00_81M-p+WL77ORyizhuG9dnA",
-    "incarnon": null,
+    "incarnon": {
+      "family": 16,
+      "native": false,
+      "tiers": [
+        [
+          1525
+        ],
+        [
+          1524,
+          1530
+        ],
+        [
+          1526,
+          1527,
+          1529
+        ],
+        [
+          1528,
+          1523,
+          1522
+        ],
+        []
+      ],
+      "variant": "skana_prime"
+    },
     "key": 1946,
     "magazine": null,
     "mastery": 12,
@@ -73083,11 +73395,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 9,
     "groups": [],
     "id": 473,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Magistar.png!00_LFOp522oe5gxgqn+UnnUuQ",
-    "incarnon": null,
+    "incarnon": {
+      "family": 9,
+      "native": false,
+      "tiers": [
+        [
+          1455
+        ],
+        [
+          1452,
+          1453
+        ],
+        [
+          1457,
+          1456,
+          1459
+        ],
+        [
+          1454,
+          1458,
+          1451
+        ],
+        []
+      ],
+      "variant": "magistar"
+    },
     "key": 1947,
     "magazine": null,
     "mastery": 1,
@@ -83689,11 +84025,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 1,
     "groups": [],
     "id": 494,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Anku.png!00_F87U85Gb9pONnzoFW9MvJw",
-    "incarnon": null,
+    "incarnon": {
+      "family": 1,
+      "native": false,
+      "tiers": [
+        [
+          1379
+        ],
+        [
+          1377,
+          1378
+        ],
+        [
+          1380,
+          1383,
+          1382
+        ],
+        [
+          1375,
+          1381,
+          1376
+        ],
+        []
+      ],
+      "variant": "anku"
+    },
     "key": 2036,
     "magazine": null,
     "mastery": 3,
@@ -85357,7 +85717,7 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 7,
     "groups": [
       {
         "combinable": true,
@@ -85373,7 +85733,31 @@
     ],
     "id": 497,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Hate.png!00_A4ia+89Y-KcPkBiBzzBizw",
-    "incarnon": null,
+    "incarnon": {
+      "family": 7,
+      "native": false,
+      "tiers": [
+        [
+          1431
+        ],
+        [
+          1437,
+          1434
+        ],
+        [
+          1432,
+          1436,
+          1433
+        ],
+        [
+          1430,
+          1429,
+          1435
+        ],
+        []
+      ],
+      "variant": "hate"
+    },
     "key": 2039,
     "magazine": null,
     "mastery": 8,
@@ -87843,11 +88227,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 2,
     "groups": [],
     "id": 502,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/BoPrime.png!00_VVJGjOjj1w+oskxGmkKQyQ",
-    "incarnon": null,
+    "incarnon": {
+      "family": 2,
+      "native": false,
+      "tiers": [
+        [
+          1386
+        ],
+        [
+          1389,
+          1392
+        ],
+        [
+          1387,
+          1388,
+          1391
+        ],
+        [
+          1385,
+          1390,
+          1384
+        ],
+        []
+      ],
+      "variant": "bo_prime"
+    },
     "key": 2044,
     "magazine": null,
     "mastery": 5,
@@ -88829,11 +89237,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 2,
     "groups": [],
     "id": 504,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Bo.png!00_R2JauEQP8wX+a+wNTUyDuA",
-    "incarnon": null,
+    "incarnon": {
+      "family": 2,
+      "native": false,
+      "tiers": [
+        [
+          1386
+        ],
+        [
+          1389,
+          1392
+        ],
+        [
+          1387,
+          1388,
+          1391
+        ],
+        [
+          1385,
+          1390,
+          1384
+        ],
+        []
+      ],
+      "variant": "bo"
+    },
     "key": 2046,
     "magazine": null,
     "mastery": 0,
@@ -91712,11 +92144,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 10,
     "groups": [],
     "id": 509,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/NamiSolo.png!00_KdF254LOBDYkxVtZtD9Rlg",
-    "incarnon": null,
+    "incarnon": {
+      "family": 10,
+      "native": false,
+      "tiers": [
+        [
+          1463
+        ],
+        [
+          1462,
+          1465
+        ],
+        [
+          1464,
+          1467,
+          1466
+        ],
+        [
+          1461,
+          1468,
+          1460
+        ],
+        []
+      ],
+      "variant": "nami_solo"
+    },
     "key": 2051,
     "magazine": null,
     "mastery": 6,
@@ -99478,11 +99934,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 4,
     "groups": [],
     "id": 524,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/DestrezaPrime.png!00_qAnVMP-2gozVZgcuM98aYw",
-    "incarnon": null,
+    "incarnon": {
+      "family": 4,
+      "native": false,
+      "tiers": [
+        [
+          1406
+        ],
+        [
+          1410,
+          1409
+        ],
+        [
+          1407,
+          1408,
+          1403
+        ],
+        [
+          1402,
+          1404,
+          1405
+        ],
+        []
+      ],
+      "variant": "destreza_prime"
+    },
     "key": 2066,
     "magazine": null,
     "mastery": 10,
@@ -104653,7 +105133,7 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 12,
     "groups": [
       {
         "combinable": true,
@@ -104669,7 +105149,31 @@
     ],
     "id": 534,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/OkinaPrime.png!00_W+Fhzn+JgNLVvYIRW0trqQ",
-    "incarnon": null,
+    "incarnon": {
+      "family": 12,
+      "native": false,
+      "tiers": [
+        [
+          1480
+        ],
+        [
+          1482,
+          1486
+        ],
+        [
+          1481,
+          1483,
+          1485
+        ],
+        [
+          1479,
+          1478,
+          1484
+        ],
+        []
+      ],
+      "variant": "okina_prime"
+    },
     "key": 2076,
     "magazine": null,
     "mastery": 12,
@@ -109480,7 +109984,7 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 12,
     "groups": [
       {
         "combinable": true,
@@ -109496,7 +110000,31 @@
     ],
     "id": 543,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Okina.png!00_6O+eFpz9yPukm2UrfV6bHA",
-    "incarnon": null,
+    "incarnon": {
+      "family": 12,
+      "native": false,
+      "tiers": [
+        [
+          1480
+        ],
+        [
+          1482,
+          1486
+        ],
+        [
+          1481,
+          1483,
+          1485
+        ],
+        [
+          1479,
+          1478,
+          1484
+        ],
+        []
+      ],
+      "variant": "okina"
+    },
     "key": 2085,
     "magazine": null,
     "mastery": 5,
@@ -112609,11 +113137,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 4,
     "groups": [],
     "id": 549,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/Destreza.png!00_zeLct+yNATynhRfAPZKpag",
-    "incarnon": null,
+    "incarnon": {
+      "family": 4,
+      "native": false,
+      "tiers": [
+        [
+          1406
+        ],
+        [
+          1410,
+          1409
+        ],
+        [
+          1407,
+          1408,
+          1403
+        ],
+        [
+          1402,
+          1404,
+          1405
+        ],
+        []
+      ],
+      "variant": "destreza"
+    },
     "key": 2091,
     "magazine": null,
     "mastery": 7,
@@ -122212,7 +122764,7 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 8,
     "groups": [
       {
         "combinable": true,
@@ -122227,7 +122779,36 @@
     ],
     "id": 566,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/ZarimanDaggerWeapon.png!00_Hwz0DaIElagA6kT0RzKiDw",
-    "incarnon": null,
+    "incarnon": {
+      "family": 8,
+      "native": true,
+      "tiers": [
+        [
+          1443
+        ],
+        [
+          1445,
+          1440,
+          1448
+        ],
+        [
+          1442,
+          1447,
+          1439
+        ],
+        [
+          1444,
+          1450,
+          1446
+        ],
+        [
+          1441,
+          1449,
+          1438
+        ]
+      ],
+      "variant": "innodem"
+    },
     "key": 2194,
     "magazine": null,
     "mastery": 14,
@@ -122735,11 +123316,40 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 17,
     "groups": [],
     "id": 567,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/ZarimanHeavyScythe.png!00_wMPRcyTngdiO6VP+M7yJ-Q",
-    "incarnon": null,
+    "incarnon": {
+      "family": 17,
+      "native": true,
+      "tiers": [
+        [
+          1537
+        ],
+        [
+          1534,
+          1543,
+          1539
+        ],
+        [
+          1538,
+          1535,
+          1531
+        ],
+        [
+          1540,
+          1541,
+          1533
+        ],
+        [
+          1536,
+          1532,
+          1542
+        ]
+      ],
+      "variant": "thalys"
+    },
     "key": 2195,
     "magazine": null,
     "mastery": 12,
@@ -123250,11 +123860,40 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 13,
     "groups": [],
     "id": 568,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/ZarimanTonfa.png!00_2dPqzXljwaE-q0nq+p4rRw",
-    "incarnon": null,
+    "incarnon": {
+      "family": 13,
+      "native": true,
+      "tiers": [
+        [
+          1490
+        ],
+        [
+          1493,
+          1499,
+          1488
+        ],
+        [
+          1494,
+          1492,
+          1487
+        ],
+        [
+          1495,
+          1489,
+          1498
+        ],
+        [
+          1496,
+          1491,
+          1497
+        ]
+      ],
+      "variant": "praedos"
+    },
     "key": 2196,
     "magazine": null,
     "mastery": 14,
@@ -123764,11 +124403,40 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": null,
+    "family": 14,
     "groups": [],
     "id": 569,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/EntFistIncarnon.png!00_A+hHMQHca0jzzYbp59ZSRg",
-    "incarnon": null,
+    "incarnon": {
+      "family": 14,
+      "native": true,
+      "tiers": [
+        [
+          1503
+        ],
+        [
+          1506,
+          1505,
+          1502
+        ],
+        [
+          1509,
+          1508,
+          1500
+        ],
+        [
+          1510,
+          1511,
+          1504
+        ],
+        [
+          1501,
+          1512,
+          1507
+        ]
+      ],
+      "variant": "ruvox"
+    },
     "key": 2198,
     "magazine": null,
     "mastery": 14,
@@ -124748,11 +125416,35 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": null,
+    "family": 16,
     "groups": [],
     "id": 571,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/PrismaSkana.png!00_gKFRy2Z9T-5aZDQzwO4G3w",
-    "incarnon": null,
+    "incarnon": {
+      "family": 16,
+      "native": false,
+      "tiers": [
+        [
+          1525
+        ],
+        [
+          1524,
+          1530
+        ],
+        [
+          1526,
+          1527,
+          1529
+        ],
+        [
+          1528,
+          1523,
+          1522
+        ],
+        []
+      ],
+      "variant": "prisma_skana"
+    },
     "key": 2204,
     "magazine": null,
     "mastery": 8,

@@ -1,0 +1,216 @@
+# Thalys (native Incarnon weapon) (T28; conventions in CONTRACTS.md "T28", which restates T26's).
+# Perk order, names and values: the evolution table of W:Thalys
+# (raw wikitext, research/external/cache/wiki/Thalys.wiki, fetched 2026-12-02).
+# Revision 2817401 (2026-10-10T05:13:56Z), sha1 0db10dba56c8ec5883b6fdfff0015a462697607a (the API's revision sha1 =
+# sha1 of the cached file; the latest revision at or before the kit cut-off 2026-11-24T23:59:59Z); every
+# `L<a>-<b>` below is a line of that revision (index.php?oldid=2817401&action=raw). Not yet pinned in
+# research/tools/wiki-pins.tsv (request T28-R9).
+# A native Incarnon weapon: 5 evolutions (09 E-9.60). Indices follow the page's row order.
+schema = 1
+family = "thalys"
+native = true
+sources = ["W:Thalys L35-160 (rev 2817401)", "W:Incarnon L35 (native melee), L186 (melee forms)", "09 E-9.60 (T(W) = 5 for Thalys)", "07 §9.10 (melee form)", "04 §5.12, §5.13"]
+notes = """A native Incarnon weapon (09 E-9.60): one variant, five evolutions."""
+
+[variants]
+thalys = "/Lotus/Weapons/Tenno/Zariman/Melee/HeavyScythe/ZarimanHeavyScythe/ZarimanHeavyScytheWeapon"
+
+[[perk]]
+id = "wfd:perk/thalys/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "draft"
+sources = ["W:Thalys L44-65 (rev 2817401)", "W:Incarnon L186 (melee forms)", "07 §9.10, EC-07-56 (+3 range, +40 attack speed)", "07 E-7.2 (ΣAS)"]
+upstream = { field = "wiki.Evolutions", text = "Reach 6x Combo and then Heavy Attack to activate Incarnon Form.\nAttacks embed a damaging shard in enemies. Each time a new shard is created, existing shards deal 75% of weapon damage to embedded foes.\n+3 Range\n+40% Attack Speed" }
+ignore_numbers = [
+  { token = "n1", reason = "the combo tier that activates the form (07 §9.10: activation not simulated, OQ-720)" },
+  { token = "n2", reason = "the shard damage fraction (no data attack, request T28-R3)" },
+]
+notes = """Evolution I is the melee Incarnon form: a state entered by a heavy attack at 6x combo or more that lasts 90 s
+(W:Incarnon L186; 07 §9.10, EC-07-56). Its "+40% Attack Speed" is ΣAS += 0.40 (07 §9.10, unit UNVERIFIED, OQ-720) and
+the "+3 Range" a display value (melee range: no damage effect, 04 §5.1); both are scoped `form = "incarnon"`. Status
+draft: 07 §9.10 models the form as a selected scenario state (Decision, UNVERIFIED, OQ-720), and no melee attack
+carries the role `incarnon_form` and the engine has no melee form state, so the scope matches no attack today (request
+T28-R1); evolution I has no `Build.incarnon` slot (T18b-R2). The form's Void shards (light attacks embed one per enemy
+for 15 s; each new shard makes the others deal 75 % of the weapon's base damage, L47-65) have no data attack and need
+several enemies: not modelled (request T28-R3)."""
+
+  [[perk.effect]]
+  stat = "attack_speed"
+  value = { max = 0.4, bind = "n4%" }
+  scope = { form = "incarnon" }
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 3.0, bind = "n3" }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/thalys/dreadful_reach"
+name = "Dreadful Reach"
+tier = 2
+index = 0
+status = "no_damage_effect"
+sources = ["W:Thalys L70-73 (rev 2817401)"]
+upstream = { field = "wiki.Evolutions", text = "On Weapon Status Effect: +0.1 Range for 8 seconds. Stacks 20x" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+  { token = "n2", reason = "a value of a line without damage effect (notes)" },
+  { token = "n3", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Melee range (04 §5.1): no single-target damage effect."""
+
+[[perk]]
+id = "wfd:perk/thalys/whirling_flurry"
+name = "Whirling Flurry"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Thalys L75-78 (rev 2817401)", "07 E-7.2 (ΣAS)"]
+upstream = { field = "wiki.Evolutions", text = "+20% Attack Speed" }
+notes = """ΣAS, additive (07 E-7.2; stat_lines.toml `attack_speed`)."""
+
+  [[perk.effect]]
+  stat = "attack_speed"
+  value = { max = 0.2, bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/thalys/raging_drift"
+name = "Raging Drift"
+tier = 2
+index = 2
+status = "unmodelled"
+sources = ["W:Thalys L80-84 (rev 2817401)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "+80% Attack Speed while sliding\n+20% Slide" }
+ignore_numbers = [
+  { token = "n2", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+]
+excluded_lines = [
+  { line = "+80% Attack Speed while sliding", reason = "attack speed while sliding: no trigger id or gate for sliding (04 §4.1; slide strikes have no flag, T22-R6) and no 04 row; excluded (04 §5.3)" },
+]
+notes = """Its damage line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled. "+20% Slide": movement,
+no damage effect."""
+
+[[perk]]
+id = "wfd:perk/thalys/nimble_scythe"
+name = "Nimble Scythe"
+tier = 3
+index = 0
+status = "unmodelled"
+sources = ["W:Thalys L89-92 (rev 2817401)", "07 E-7.13 (stance strike gain)"]
+upstream = { field = "wiki.Evolutions", text = "For each enemy hit by Slide Attack, gain +5 Combo Count" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+]
+notes = """Combo points per enemy hit by a slide attack: no construct changes the combo gain of a strike, and slide strikes carry
+no flag (T22-R6); no 04 row: unconditional line without a construct, unmodelled (request T28-R5)."""
+
+[[perk]]
+id = "wfd:perk/thalys/echoes_of_rage"
+name = "Echoes of Rage"
+tier = 3
+index = 1
+status = "unmodelled"
+sources = ["W:Thalys L94-97 (rev 2817401)"]
+upstream = { field = "wiki.Evolutions", text = "+1 Combo Count on Shard Damage" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+]
+notes = """Combo points from the form's shard damage, which is not modelled (request T28-R3): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/thalys/adept_reflexes"
+name = "Adept Reflexes"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Thalys L99-102 (rev 2817401)", "07 E-7.15 (Initial Combo sources)"]
+upstream = { field = "wiki.Evolutions", text = "+20 Initial Combo" }
+notes = """Initial Combo source, additive (07 E-7.15: "Incarnon perks" are listed sources)."""
+
+  [[perk.effect]]
+  stat = "initial_combo"
+  value = { max = 20.0, bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/thalys/swift_transmute"
+name = "Swift Transmute"
+tier = 4
+index = 0
+status = "no_damage_effect"
+sources = ["W:Thalys L107-110 (rev 2817401)"]
+upstream = { field = "wiki.Evolutions", text = "Reach 3x Combo and Heavy Attack to activate Incarnon Form" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Lowers the combo tier that activates the form to 3x: the form is a selected state whose activation is not simulated
+(07 §9.10, OQ-720): no damage effect."""
+
+[[perk]]
+id = "wfd:perk/thalys/vaulting_leap"
+name = "Vaulting Leap"
+tier = 4
+index = 1
+status = "no_damage_effect"
+sources = ["W:Thalys L112-115 (rev 2817401)"]
+upstream = { field = "wiki.Evolutions", text = "+100% Jump and Double Jump Height" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Movement: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/thalys/devastating_mercy"
+name = "Devastating Mercy"
+tier = 4
+index = 2
+status = "no_damage_effect"
+sources = ["W:Thalys L117-120 (rev 2817401)"]
+upstream = { field = "wiki.Evolutions", text = "Ground Finishers knock enemies down in 6m radius" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Crowd control: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/thalys/explosive_growth"
+name = "Explosive Growth"
+tier = 5
+index = 0
+status = "unmodelled"
+sources = ["W:Thalys L125-135 (rev 2817401)"]
+upstream = { field = "wiki.Evolutions", text = "Shards grow when a new shard is created, up to 3 times. Fully grown shards erupt out of the embedded enemy, dealing x2 damage and impaling them on the spot." }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+  { token = "n2", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+]
+notes = """Changes the form's shard damage (2x on eruption, L133), which has no data attack: unmodelled (request T28-R3)."""
+
+[[perk]]
+id = "wfd:perk/thalys/chain_shatter"
+name = "Chain Shatter"
+tier = 5
+index = 1
+status = "unmodelled"
+sources = ["W:Thalys L137-152 (rev 2817401)"]
+upstream = { field = "wiki.Evolutions", text = "Heavy attacks detonate shards. Shards caught within the blast radius will also detonate" }
+notes = """Heavy attacks and heavy slams detonate the form's shards for 200 % of the weapon's base damage (24 % status chance, no
+crit, L142-148): an attack without data, unmodelled (request T28-R3)."""
+
+[[perk]]
+id = "wfd:perk/thalys/void_splinters"
+name = "Void Splinters"
+tier = 5
+index = 2
+status = "unmodelled"
+sources = ["W:Thalys L154-158 (rev 2817401)"]
+upstream = { field = "wiki.Evolutions", text = "Shard duration is increased to 30s. Shards become weak spots that have +100% Critical Chance when damaged. Shard damage is reduced by -50%." }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+  { token = "n2", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+  { token = "n3", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+]
+notes = """Shards become weak spots with +100 % critical chance (additive with Point Strike, L158) and their own damage halves:
+the shards are not modelled (request T28-R3), and a weak spot that adds critical chance has no construct (T-32 weak
+spots multiply damage, 02 E-2.10): unmodelled."""

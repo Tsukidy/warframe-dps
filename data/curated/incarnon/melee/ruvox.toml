@@ -1,0 +1,205 @@
+# Ruvox (native Incarnon weapon) (T28; conventions in CONTRACTS.md "T28", which restates T26's).
+# Perk order, names and values: the evolution table of W:Ruvox
+# (raw wikitext, research/external/cache/wiki/Ruvox.wiki, fetched 2026-12-02).
+# Revision 2825495 (2026-11-24T23:49:16Z), sha1 301cb77dee14d5a31cd0194d1815032fcfe1fad8 (the API's revision sha1 =
+# sha1 of the cached file; the latest revision at or before the kit cut-off 2026-11-24T23:59:59Z); every
+# `L<a>-<b>` below is a line of that revision (index.php?oldid=2825495&action=raw). Not yet pinned in
+# research/tools/wiki-pins.tsv (request T28-R9).
+# A native Incarnon weapon: 5 evolutions (09 E-9.60). Indices follow the page's row order.
+schema = 1
+family = "ruvox"
+native = true
+sources = ["W:Ruvox L39-136 (rev 2825495)", "W:Incarnon L30 (native melee), L186 (melee forms)", "09 E-9.60 (T(W) = 5 for Ruvox)", "07 §9.10 (melee form)", "04 §5.12, §5.13"]
+notes = """A native Incarnon weapon (09 E-9.60): one variant, five evolutions."""
+
+[variants]
+ruvox = "/Lotus/Weapons/Thanotech/EntFistIncarnon/EntFistIncarnon"
+
+[[perk]]
+id = "wfd:perk/ruvox/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "unmodelled"
+sources = ["W:Ruvox L48-58 (rev 2825495)", "W:Incarnon L186 (melee forms)", "07 §9.10, EC-07-56", "01 §4.4, D-009 (convert_damage)"]
+upstream = { field = "wiki.Evolutions", text = "Reach 6x Combo and then Heavy Attack to activate Incarnon Form.\nHeavy Slam attacks impale nearby enemies on Void Spikes.\n+3 Range\n-35% Max Melee Attack Speed\n+100% of Impact Damage converted to Puncture Damage" }
+ignore_numbers = [
+  { token = "n1", reason = "the combo tier that activates the form (07 §9.10: activation not simulated, OQ-720)" },
+  { token = "n2", reason = "the form's +3 Range: a display value (04 §5.1), not encoded while the form is unmodelled (notes)" },
+  { token = "n3", reason = "the form's attack-speed curse: multiplicative with every other attack-speed bonus (L58), no construct (request T28-R5)" },
+  { token = "n4", reason = "the form's Impact → Puncture conversion: not encoded while the form is unmodelled (notes; `convert_damage` IMP → PUN, fraction 1.0, once T28-R5 gives the curse a construct)" },
+]
+notes = """Evolution I is the melee Incarnon form, entered by a heavy attack at 6x combo or more, 90 s (W:Incarnon L186; 07
+§9.10). Unlike the other native forms it has no attack-speed bonus but "-35% Max Melee Attack Speed", which the page
+calls "multiplicative to all other attack speed buffs" (L58): a factor 0.65 on AS, which no stat of the registry
+expresses (ΣAS is additive, 07 E-7.2; request T28-R5). Unmodelled: the form's other lines alone would evaluate the
+form without its main drawback and overstate its DPS, so nothing is encoded until the curse has a construct (T28-R5)
+and the melee form has a state (T28-R1). Then the form is: "+100% of Impact Damage converted to Puncture Damage" →
+`mechanic = "convert_damage"`, params `{ from = ["IMP"], to = "PUN", fraction = 1.0 }` (01 §4.4, D-009); "+3 Range" →
+`display.range` 3.0 (04 §5.1); the curse; all scoped `form = "incarnon"`, status `draft` (07 §9.10, Decision,
+OQ-720). The heavy-slam impale (8 m, 1.5 s + 1 s per combo tier, L56) has no damage of its own. Evolution I has no
+`Build.incarnon` slot either (T18b-R2)."""
+
+[[perk]]
+id = "wfd:perk/ruvox/orokin_reach"
+name = "Orokin Reach"
+tier = 2
+index = 0
+status = "no_damage_effect"
+sources = ["W:Ruvox L63-66 (rev 2825495)", "04 §5.1 (melee range: no damage effect)"]
+upstream = { field = "wiki.Evolutions", text = "+1 Range" }
+notes = """Melee range: a weapon-panel value without single-target damage effect (04 §5.1, stat_lines.toml `range` →
+`display.range`; follow-through and range matter only to several targets, 07 EC-07-57)."""
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 1.0, bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/ruvox/lethal_impetus"
+name = "Lethal Impetus"
+tier = 2
+index = 1
+status = "unmodelled"
+sources = ["W:Ruvox L68-71 (rev 2825495)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Kill: +15% Attack Speed for 15s. Stacks up to 3x." }
+excluded_lines = [
+  { line = "On Kill: +15% Attack Speed for 15s. Stacks up to 3x.", reason = "conditional line without a 04 §5.3 / §5.12 / §5.13 row: excluded (04 §5.3, uncatalogued conditional lines) (the construct exists: ΣAS +0.15 per stack, class (c) `on_kill`, 3 stacks of 15 s; request T28-R4)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/ruvox/gathering_momentum"
+name = "Gathering Momentum"
+tier = 2
+index = 2
+status = "no_damage_effect"
+sources = ["W:Ruvox L73-76 (rev 2825495)"]
+upstream = { field = "wiki.Evolutions", text = "Gain +5% Movement Speed per Melee Combo Multiplier" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Movement: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/ruvox/shockwave_synergy"
+name = "Shockwave Synergy"
+tier = 3
+index = 0
+status = "unmodelled"
+sources = ["W:Ruvox L81-84 (rev 2825495)", "07 E-7.13 (slam gain g = 1)"]
+upstream = { field = "wiki.Evolutions", text = "For each enemy hit by Slam radius, gain 4 Combo Count." }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+]
+notes = """Combo points per enemy hit by a slam's radius: on the single target a slam then gains 4 points instead of 07 E-7.13's
+g = 1. No stat or perk construct changes a slam's combo gain (the weapon field `melee.specials.slam_gain` is weapon
+data), and no 04 row: unconditional line without a construct, unmodelled (request T28-R5). The page (Praedos §Tips
+L126, same perk): True Punishment doubles it."""
+
+[[perk]]
+id = "wfd:perk/ruvox/seismic_slam"
+name = "Seismic Slam"
+tier = 3
+index = 1
+status = "no_damage_effect"
+sources = ["W:Ruvox L86-90 (rev 2825495)"]
+upstream = { field = "wiki.Evolutions", text = "+60% Slam Radius" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Slam radius: the slam hits the single target whatever its radius (multi-target only, 07 §7.1); it does not change the
+impale radius (L90): no damage effect."""
+
+[[perk]]
+id = "wfd:perk/ruvox/adept_reflexes"
+name = "Adept Reflexes"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Ruvox L92-95 (rev 2825495)", "07 E-7.15 (Initial Combo sources)"]
+upstream = { field = "wiki.Evolutions", text = "+20 Initial Combo" }
+notes = """Initial Combo source, additive (07 E-7.15: "Incarnon perks" are listed sources)."""
+
+  [[perk.effect]]
+  stat = "initial_combo"
+  value = { max = 20.0, bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/ruvox/swift_transmute"
+name = "Swift Transmute"
+tier = 4
+index = 0
+status = "no_damage_effect"
+sources = ["W:Ruvox L100-103 (rev 2825495)"]
+upstream = { field = "wiki.Evolutions", text = "Reach 3x Combo and Heavy Attack to activate Incarnon Form" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Lowers the combo tier that activates the form to 3x: the form is a selected state whose activation is not simulated
+(07 §9.10, OQ-720): no damage effect."""
+
+[[perk]]
+id = "wfd:perk/ruvox/ternary_vault"
+name = "Ternary Vault"
+tier = 4
+index = 1
+status = "no_damage_effect"
+sources = ["W:Ruvox L105-108 (rev 2825495)"]
+upstream = { field = "wiki.Evolutions", text = "Gain +1 mid-air jumps" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Movement: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/ruvox/inspiring_execution"
+name = "Inspiring Execution"
+tier = 4
+index = 2
+status = "unmodelled"
+sources = ["W:Ruvox L110-113 (rev 2825495)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "+30% Combo Count Chance on Finishers for 20s" }
+excluded_lines = [
+  { line = "+30% Combo Count Chance on Finishers for 20s", reason = "conditional line without a 04 §5.3 / §5.12 / §5.13 row: excluded (04 §5.3, uncatalogued conditional lines) (after a finisher)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/ruvox/brutal_efficiency"
+name = "Brutal Efficiency"
+tier = 5
+index = 0
+status = "unmodelled"
+sources = ["W:Ruvox L118-121 (rev 2825495)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Gain +40% Heavy Attack Efficiency for 20s when impaling 5 or more enemies." }
+excluded_lines = [
+  { line = "Gain +40% Heavy Attack Efficiency for 20s when impaling 5 or more enemies.", reason = "conditional line without a 04 §5.3 / §5.12 / §5.13 row: excluded (04 §5.3, uncatalogued conditional lines) (impaling 5 or more enemies with the form's heavy slam: multi-target)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/ruvox/vulnerability_serum"
+name = "Vulnerability Serum"
+tier = 5
+index = 1
+status = "unmodelled"
+sources = ["W:Ruvox L123-129 (rev 2825495)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Impaled enemies are +35% more vulnerable to Status Chance" }
+excluded_lines = [
+  { line = "Impaled enemies are +35% more vulnerable to Status Chance", reason = "a target state (impaled by the form's heavy slam) without a target predicate (04 §4.1) and no 04 row; the bonus is a flat +0.35 status chance for every damage source on the target (L127-128); excluded (04 §5.3)" },
+]
+notes = """Its only line is conditional without a 04 row: unmodelled (request T28-R4)."""
+
+[[perk]]
+id = "wfd:perk/ruvox/permanent_perforation"
+name = "Permanent Perforation"
+tier = 5
+index = 2
+status = "unmodelled"
+sources = ["W:Ruvox L131-134 (rev 2825495)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Enemies suffer 5 Puncture Status while impaled" }
+excluded_lines = [
+  { line = "Enemies suffer 5 Puncture Status while impaled", reason = "a target state (impaled) without a target predicate and no 04 row; excluded (04 §5.3)" },
+]
+notes = """Its only line is conditional without a 04 row: unmodelled (request T28-R4)."""

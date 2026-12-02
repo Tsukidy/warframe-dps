@@ -1,0 +1,186 @@
+# Bo Incarnon Genesis (T28; conventions in CONTRACTS.md "T28", which restates T26's).
+# Perk order, names and values: the evolution table of W:Bo_Incarnon_Genesis
+# (raw wikitext, research/external/cache/wiki/Bo_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2824151 (2026-11-13T10:45:42Z), sha1 86d21986182f8f76f803218ea66e0f0bf51092c4 (the API's revision sha1 =
+# sha1 of the cached file; the latest revision at or before the kit cut-off 2026-11-24T23:59:59Z); every
+# `L<a>-<b>` below is a line of that revision (index.php?oldid=2824151&action=raw). Not yet pinned in
+# research/tools/wiki-pins.tsv (request T28-R9).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order.
+schema = 1
+family = "bo"
+native = false
+sources = ["W:Bo_Incarnon_Genesis L18-114 (rev 2824151)", "W:Incarnon L81 (variants)", "09 E-9.60", "07 §9.10 (melee form)", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)"]
+notes = """Variant columns Bo / Mk1-Bo / Bo Prime (L22-24)."""
+
+[variants]
+bo = "/Lotus/Weapons/Tenno/Melee/Staff/Staff"
+mk1_bo = "/Lotus/Weapons/MK1Series/MK1Bo"
+bo_prime = "/Lotus/Weapons/Tenno/Melee/Staff/PrimeBo/PrimeBoWeapon"
+
+[[perk]]
+id = "wfd:perk/bo/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "draft"
+sources = ["W:Bo_Incarnon_Genesis L28-38 (rev 2824151)", "W:Incarnon L186 (melee forms)", "07 §9.10, EC-07-56", "04 §3.4, E-4.3 (A)", "07 E-7.16 (ΣHAE)", "04 §5.1 (range: no damage effect)"]
+upstream = { field = "wiki.Genesis", text = "Reach 6x Combo and then Heavy Attack to activate Incarnon Form.\nIncarnon form increases Range and Heavy Attack Efficiency.\n+100% Melee Damage\n+4 Range\n+50% Heavy Attack Efficiency\n+20% Sprint Speed\n+20% to Bullet Jump" }
+ignore_numbers = [
+  { token = "n1", reason = "the combo tier that activates the form (07 §9.10: activation not simulated, OQ-720)" },
+  { token = "n5", reason = "sprint speed / parkour velocity / bullet jump: no damage effect (04 §5.3)" },
+  { token = "n6", reason = "sprint speed / parkour velocity / bullet jump: no damage effect (04 §5.3)" },
+]
+notes = """Evolution I is the melee Incarnon form: a state entered by a heavy attack at 6x combo or more that lasts 180 s
+(W:Incarnon L186; 07 §9.10, EC-07-56). Its "+100% Melee Damage" enters A (07 §9.10: "enters A by 04's default rule";
+the page: additive with Pressure Point) and is scoped `form = "incarnon"`. Status draft: 07 §9.10 models the form as a
+selected scenario state active for the whole window (Decision, UNVERIFIED, OQ-720), and no melee attack carries the
+role `incarnon_form` and the engine has no melee form state, so the scope matches no attack today (request T28-R1);
+evolution I has no `Build.incarnon` slot either (T18b-R2). Sprint speed, parkour velocity and bullet jump: no damage
+effect. "+4 Range" is a display value (04 §5.1); "+50% Heavy Attack Efficiency" is ΣHAE +0.50 in the form (07 E-7.16)."""
+
+  [[perk.effect]]
+  stat = "base_dmg"
+  value = { max = 1.0, bind = "n2%" }
+  scope = { form = "incarnon" }
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 4.0, bind = "n3" }
+  scope = { form = "incarnon" }
+
+  [[perk.effect]]
+  stat = "heavy_eff"
+  value = { max = 0.5, bind = "n4%" }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/bo/stalwart_oak"
+name = "Stalwart Oak"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Bo_Incarnon_Genesis L43-53 (rev 2824151)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nWith Armor over 450:\n+30 Parry Angle\n+300% Combo Count Chance while Blocking." }
+excluded_lines = [
+  { line = "With Armor over 450:\n+30 Parry Angle\n+300% Combo Count Chance while Blocking.", reason = "parry angle and combo count chance while blocking under a Warframe-armor condition: blocking is outside the attack schedule (07), no 04 row; excluded (04 §5.3)" },
+]
+notes = """X = 110 / 90 / 34."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { bo = 110.0, mk1_bo = 90.0, bo_prime = 34.0 } }
+
+[[perk]]
+id = "wfd:perk/bo/swordsmans_flourish"
+name = "Swordsman's Flourish"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Bo_Incarnon_Genesis L55-64 (rev 2824151)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nWith Melee Weapon Equipped: +100% Combo Count Chance." }
+excluded_lines = [
+  { line = "With Melee Weapon Equipped: +100% Combo Count Chance.", reason = "\"With Melee Weapon Equipped\" (the melee held, not quick melee, per the page's note) has no trigger id or gate (04 §4.1) and no 04 row: excluded (04 §5.3, uncatalogued conditional lines) (p_acc +1.00, 07 E-7.13; §Known Bugs L117: the combo count is unaffected by it); spec question T28-R4: is it a condition at all while 07 does not model quick melee?" },
+]
+notes = """"With Melee Weapon Equipped" is excluded; whether it is a condition at all while 07 does not model quick melee is
+a spec question (T28-R4). On Bo the exclusion matches the game either way: §Known Bugs L117 says the combo count is
+unaffected by this +100% Combo Count Chance, so the perk stays verified.
+X = 100 / 85 / 30."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { bo = 100.0, mk1_bo = 85.0, bo_prime = 30.0 } }
+
+[[perk]]
+id = "wfd:perk/bo/orokin_reach"
+name = "Orokin Reach"
+tier = 3
+index = 0
+status = "no_damage_effect"
+sources = ["W:Bo_Incarnon_Genesis L69-73 (rev 2824151)", "04 §5.1 (melee range: no damage effect)"]
+upstream = { field = "wiki.Genesis", text = "+0.5 Range" }
+notes = """Melee range: a weapon-panel value without single-target damage effect (04 §5.1, stat_lines.toml `range` →
+`display.range`; follow-through and range matter only to several targets, 07 EC-07-57)."""
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 0.5, bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/bo/overhand"
+name = "Overhand"
+tier = 3
+index = 1
+status = "draft"
+sources = ["W:Bo_Incarnon_Genesis L75-79 (rev 2824151)", "07 E-7.16 (ΣHAE, cap 0.90)"]
+upstream = { field = "wiki.Genesis", text = "Base Heavy Attack Efficiency set at 20%" }
+notes = """"Heavy Attack Efficiency set at 20%": the weapon's own heavy attack efficiency is 0, so setting its base to 0.20 is
+read as ΣHAE += 0.20, additive with Reflex Coil and the other sources under the 0.90 cap (07 E-7.16; the additivity of
+HAE sources is UNVERIFIED there). Draft: the reading of "set at" as an addition is UNVERIFIED."""
+
+  [[perk.effect]]
+  stat = "heavy_eff"
+  value = { max = 0.2, bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/bo/swordsmans_celerity"
+name = "Swordsman's Celerity"
+tier = 3
+index = 2
+status = "no_damage_effect"
+sources = ["W:Bo_Incarnon_Genesis L81-86 (rev 2824151)"]
+upstream = { field = "wiki.Genesis", text = "+20% Movement Speed" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Movement: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/bo/flashing_bleed"
+name = "Flashing Bleed"
+tier = 4
+index = 0
+status = "draft"
+sources = ["W:Bo_Incarnon_Genesis L91-96 (rev 2824151)", "04 §5.3 (Internal Bleeding, Hemorrhage)", "02 E-2.15, E-2.17", "domain-model.md §16.5"]
+upstream = { field = "wiki.Genesis", text = "+40% chance of Bleed on Impact Status Effect." }
+notes = """An Impact proc forces a Slash (Bleed) proc with chance 0.40: the `proc_on_event` form of Internal Bleeding and
+Hemorrhage (domain-model.md §16.5, 04 §5.3 rows "Hunter Munitions, Internal Bleeding" and "Hemorrhage, Magnetic Welt:
+as Internal Bleeding"), without a fire-rate factor and without the forced-Slash exclusive group (the page names no
+shared limit). Draft: 04 lists Internal Bleeding, Hemorrhage and Magnetic Welt, not this perk (request T28-R6). The
+page (L96): on knocked-down enemies the Impact effect does not apply but the Bleed still does."""
+
+  [[perk.effect]]
+  mechanic = "proc_on_event"
+  value = { max = 0.4, bind = "n1%" }
+  params = { on = "proc", on_status = "IMP", proc = "SLA" }
+
+[[perk]]
+id = "wfd:perk/bo/subtle_force"
+name = "Subtle Force"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Bo_Incarnon_Genesis L98-105 (rev 2824151)", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%.\nIncrease Base Status Chance by +Y%." }
+notes = """X = 12 % / 15 % / 6 %, Y = 12 % / 15 % / 6 %."""
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { bo = 0.12, mk1_bo = 0.15, bo_prime = 0.06 } }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { bo = 0.12, mk1_bo = 0.15, bo_prime = 0.06 } }
+
+[[perk]]
+id = "wfd:perk/bo/absolute_dominion"
+name = "Absolute Dominion"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Bo_Incarnon_Genesis L107-113 (rev 2824151)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +X%." }
+notes = """X = 34 % / 38 % / 30 %."""
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { bo = 0.34, mk1_bo = 0.38, bo_prime = 0.3 } }

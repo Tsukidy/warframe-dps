@@ -1,0 +1,170 @@
+# Obex Incarnon Genesis (T28; conventions in CONTRACTS.md "T28", which restates T26's).
+# Perk order, names and values: the evolution table of W:Obex_Incarnon_Genesis
+# (raw wikitext, research/external/cache/wiki/Obex_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2822194 (2026-10-28T22:27:13Z), sha1 e4ed2cedcb347e32521eca0fa00b13a51f3bfe46 (the API's revision sha1 =
+# sha1 of the cached file; the latest revision at or before the kit cut-off 2026-11-24T23:59:59Z); every
+# `L<a>-<b>` below is a line of that revision (index.php?oldid=2822194&action=raw). Not yet pinned in
+# research/tools/wiki-pins.tsv (request T28-R9).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order.
+schema = 1
+family = "obex"
+native = false
+sources = ["W:Obex_Incarnon_Genesis L18-105 (rev 2822194)", "W:Incarnon L89 (variants)", "09 E-9.60", "07 §9.10 (melee form)", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)"]
+notes = """Variant columns Obex / Prisma Obex (L22-23)."""
+
+[variants]
+obex = "/Lotus/Weapons/Corpus/Melee/KickAndPunch/KickPunchWeapon"
+prisma_obex = "/Lotus/Weapons/Corpus/Melee/KickAndPunch/PrismaObex"
+
+[[perk]]
+id = "wfd:perk/obex/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "draft"
+sources = ["W:Obex_Incarnon_Genesis L27-36 (rev 2822194)", "W:Incarnon L186 (melee forms)", "07 §9.10, EC-07-56", "04 §3.4, E-4.3 (A)"]
+upstream = { field = "wiki.Genesis", text = "Reach 6x Combo and then Heavy Attack to activate Incarnon Form.\nPerform a large radial attack for each Finisher strike.\n+100% Melee Damage\n+20% Sprint Speed\n+20% Parkour Velocity" }
+ignore_numbers = [
+  { token = "n1", reason = "the combo tier that activates the form (07 §9.10: activation not simulated, OQ-720)" },
+  { token = "n3", reason = "sprint speed / parkour velocity / bullet jump: no damage effect (04 §5.3)" },
+  { token = "n4", reason = "sprint speed / parkour velocity / bullet jump: no damage effect (04 §5.3)" },
+]
+notes = """Evolution I is the melee Incarnon form: a state entered by a heavy attack at 6x combo or more that lasts 90 s
+(W:Incarnon L186; 07 §9.10, EC-07-56). Its "+100% Melee Damage" enters A (07 §9.10: "enters A by 04's default rule";
+the page: additive with Pressure Point) and is scoped `form = "incarnon"`. Status draft: 07 §9.10 models the form as a
+selected scenario state active for the whole window (Decision, UNVERIFIED, OQ-720), and no melee attack carries the
+role `incarnon_form` and the engine has no melee form state, so the scope matches no attack today (request T28-R1);
+evolution I has no `Build.incarnon` slot either (T18b-R2). Sprint speed, parkour velocity and bullet jump: no damage
+effect. The form lasts 90 s (L14; W:Incarnon L186). Finishers in the form deal their damage in a 12 m radius (L36):
+multi-target, finishers are an optional mode (04 §7.2); not modelled."""
+
+  [[perk.effect]]
+  stat = "base_dmg"
+  value = { max = 1.0, bind = "n2%" }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/obex/balanced_stagger"
+name = "Balanced Stagger"
+tier = 2
+index = 0
+status = "draft"
+sources = ["W:Obex_Incarnon_Genesis L41-48 (rev 2822194)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X\n20% chance to stun enemies hit by a Neutral Combo, opening them to finishers." }
+ignore_numbers = [
+  { token = "n1", reason = "the stun chance of Neutral combo hits: crowd control, no damage effect (04 §5.3)" },
+]
+notes = """X = 50 / 10. The page's note (L48, L57): "Bonus base damage does not function." The flat is encoded as the line says;
+draft until a game test settles it (request T28-R7)."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { obex = 50.0, prisma_obex = 10.0 } }
+
+[[perk]]
+id = "wfd:perk/obex/armored_finisher"
+name = "Armored Finisher"
+tier = 2
+index = 1
+status = "draft"
+sources = ["W:Obex_Incarnon_Genesis L50-58 (rev 2822194)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X\nWith Armor over 450: +80% Finisher Damage." }
+excluded_lines = [
+  { line = "With Armor over 450: +80% Finisher Damage.", reason = "conditional line without a 04 §5.3 / §5.12 / §5.13 row: excluded (04 §5.3, uncatalogued conditional lines) (Warframe armor; finisher damage, 04 §7.2)" },
+]
+notes = """X = 50 / 10 (the page writes "x = 50"). The page's note (L48, L57): "Bonus base damage does not function." The flat is
+encoded as the line says; draft until a game test settles it (request T28-R7)."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { obex = 50.0, prisma_obex = 10.0 } }
+
+[[perk]]
+id = "wfd:perk/obex/rapid_conclusion"
+name = "Rapid Conclusion"
+tier = 3
+index = 0
+status = "no_damage_effect"
+sources = ["W:Obex_Incarnon_Genesis L63-68 (rev 2822194)"]
+upstream = { field = "wiki.Genesis", text = "On Finisher Kill: +2.5% Parkour Velocity. Stacks up to 16x." }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+  { token = "n2", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Parkour velocity: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/obex/orokin_reach"
+name = "Orokin Reach"
+tier = 3
+index = 1
+status = "no_damage_effect"
+sources = ["W:Obex_Incarnon_Genesis L70-74 (rev 2822194)", "04 §5.1 (melee range: no damage effect)"]
+upstream = { field = "wiki.Genesis", text = "+1.2 Range" }
+notes = """Melee range: a weapon-panel value without single-target damage effect (04 §5.1, stat_lines.toml `range` →
+`display.range`; follow-through and range matter only to several targets, 07 EC-07-57)."""
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 1.2, bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/obex/standoff"
+name = "Standoff"
+tier = 3
+index = 2
+status = "no_damage_effect"
+sources = ["W:Obex_Incarnon_Genesis L76-80 (rev 2822194)"]
+upstream = { field = "wiki.Genesis", text = "Combo Timer pauses when weapon is holstered." }
+notes = """The combo timer pausing while holstered is outside the single-weapon schedule (07 EC-07-24, which names the Incarnon
+"Standoff" / "Abiding Hold" perks): no damage effect."""
+
+[[perk]]
+id = "wfd:perk/obex/subtle_force"
+name = "Subtle Force"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Obex_Incarnon_Genesis L85-91 (rev 2822194)", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +10%\nIncrease Base Status Chance by +X" }
+notes = """Y (the page writes X for the status line) = 18 % / 12 %; CC0+ +0.10 on both."""
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { max = 0.1, bind = "n1%" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { obex = 0.18, prisma_obex = 0.12 } }
+
+[[perk]]
+id = "wfd:perk/obex/absolute_dominion"
+name = "Absolute Dominion"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Obex_Incarnon_Genesis L93-98 (rev 2822194)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +X" }
+notes = """X = 28 % / 20 %."""
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { obex = 0.28, prisma_obex = 0.2 } }
+
+[[perk]]
+id = "wfd:perk/obex/critical_coefficient"
+name = "Critical Coefficient"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Obex_Incarnon_Genesis L100-104 (rev 2822194)", "02 E-2.5 (CDM0+)", "07 §9.10 (melee form)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Damage Multiplier by +0.6x. Effect doubles in Incarnon Form." }
+excluded_lines = [
+  { line = "Effect doubles in Incarnon Form.", reason = "a second +0.6 while the melee Incarnon form is active: the engine has no melee form state, so an effect scoped `form = \"incarnon\"` matches no attack of a melee weapon (request T28-R1); excluded until the form state exists, then encoded as a second `cd_base_add` 0.6 scoped `form = \"incarnon\"`" },
+]
+notes = """CDM0+ +0.6 (02 E-2.5), unconditional. "Effect doubles in Incarnon Form" (+0.6 more in the form) is excluded until
+T28-R1 gives the melee form a state; it is then a second `cd_base_add` 0.6 scoped `form = "incarnon"`."""
+
+  [[perk.effect]]
+  stat = "cd_base_add"
+  value = { max = 0.6, bind = "n1" }

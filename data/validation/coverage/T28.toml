@@ -1,0 +1,143 @@
+# Coverage file of curation batch T28 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"):
+# Incarnon families of melee weapons (`incarnon/melee/`). `min_modelled.incarnon` counts the perks of the family files
+# under `dirs` whose status is not `unmodelled` (validate::coverage::counts); it is the count this batch reached, so it
+# only ratchets up.
+schema = 1
+task = "T28"
+dirs = ["incarnon/melee"]
+notes = """
+State after T28 (2026-12-02). 18 family files: every melee Incarnon line of W:Incarnon (pinned rev 2824949) L77-93 (14
+Genesis lines: Ack & Brunt, Anku, Bo, Ceramic Dagger, Destreza, Dual Ichor, Furax, Hate, Magistar, Nami Solo, Obex,
+Okina, Sibear, Skana) and the four native melee weapons of 09 E-9.60 (Innodem, Praedos, Ruvox, Thalys). No melee family
+remains. 28 variant weapons.
+
+178 perks: 71 verified, 34 draft, 46 no_damage_effect, 27 unmodelled (below, each with its reason; the reasons are
+also in the files' notes and excluded_lines). 151 modelled (152 before the review round: the Ruvox form went
+unmodelled).
+
+draft: 17 evolution-I forms (the melee form is a selected state the engine does not have yet, 07 §9.10 OQ-720, T28-R1;
+the 18th, Ruvox's, is unmodelled: its attack-speed curse has no construct, T28-R5); Overhand (Furax, Bo, Destreza: "set
+at" read as an addition); Flashing Bleed (Furax, Bo, Magistar: 04 lists Internal Bleeding, not this perk, T28-R6);
+Guardian's Promise (Anku: 07 EC-07-17 names Skana's only); Edge of Justice (Anku, Magistar) and Swordsman's Flourish
+(Furax, Hate): their "With Melee Weapon Equipped" line is excluded while whether it is a condition at all is a spec
+question (T28-R4); the evolution II flats the page itself says do not work (Destreza Weighted Impetus and Piercing
+Stature, Obex Balanced Stagger and Armored Finisher) or reach the wrong attacks (Okina Seeing Red and Synergist Surety),
+T28-R7.
+
+No melee perk has a count_within ("n events within t s", Phenmor-style) line: none is draft for that reason.
+
+Order of work: data/curated/priority.toml names no Incarnon perk (its parity set is the inspiration's modsProps; the
+inspiration keeps Incarnon data per weapon), so the families were done in the order the task named (Skana, Ceramic
+Dagger, Furax, Dual Ichor) and then alphabetically, all of them.
+"""
+
+[min_modelled]
+incarnon = 151
+
+[[allow_unmodelled]]
+id = "wfd:perk/ceramic_dagger/red_right_hand"
+reason = "On First Attack With Primary Equipped: no trigger id for the first attack with a primary equipped, no 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/destreza/decisive_stature"
+reason = "CC0+ = 25 % of the resolved status chance, max 0.35: a capped Per::Resolved curve (R-2) without a 04 row (T26-R4, T28-R5)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/dual_ichor/universal_readiness"
+reason = "combo on ammo pickup: an external event without trigger id or 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/furax/kinetic_killer"
+reason = "sets CDM0 to 4x on slide attacks: no set-CDM0 construct and no slide flag (T22-R6, T28-R5)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/innodem/hawk_momentum"
+reason = "combo per 10 m of slide: movement outside the attack schedule, no trigger id or 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/innodem/swooping_lunge"
+reason = "On Airborne Melee Kill: conditional line without a 04 row (04 §5.3; T28-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/innodem/protracted_execution"
+reason = "On Finisher: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/innodem/blood_anointed"
+reason = "On Finisher: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/innodem/armed_inspiration"
+reason = "combo on ammo pickup: an external event without trigger id or 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/praedos/shockwave_synergy"
+reason = "combo per enemy hit by a slam: no construct changes a slam's combo gain, no 04 row (07 E-7.13; T28-R5)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/praedos/transfigured_momentum"
+reason = "On Slide Kill: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/praedos/universal_readiness"
+reason = "combo on ammo pickup: an external event without trigger id or 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/ruvox/incarnon_form"
+reason = "the form's \"-35% Max Melee Attack Speed\" multiplies every other attack-speed bonus: no construct (ΣAS is additive, 07 E-7.2; T28-R5); its other lines alone would overstate the form, so nothing is encoded"
+
+[[allow_unmodelled]]
+id = "wfd:perk/ruvox/lethal_impetus"
+reason = "On Kill: +15 % attack speed, 3 stacks of 15 s: conditional line without a 04 row (04 §5.3; T28-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/ruvox/shockwave_synergy"
+reason = "combo per enemy hit by a slam: no construct changes a slam's combo gain, no 04 row (07 E-7.13; T28-R5)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/ruvox/inspiring_execution"
+reason = "on finishers: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/ruvox/brutal_efficiency"
+reason = "when impaling 5 or more enemies: multi-target condition without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/ruvox/vulnerability_serum"
+reason = "impaled targets: a target state without a predicate, no 04 row (04 §5.3; T28-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/ruvox/permanent_perforation"
+reason = "impaled targets: a target state without a predicate, no 04 row (04 §5.3; T28-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/sibear/mounting_avalanche"
+reason = "On Killing Enemy With 3+ Cold Stacks: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/sibear/red_right_hand"
+reason = "On First Attack With Primary Equipped: no trigger id for the first attack with a primary equipped, no 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/thalys/raging_drift"
+reason = "attack speed while sliding: no trigger id or gate for sliding, no 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/thalys/nimble_scythe"
+reason = "combo per enemy hit by a slide attack: no construct, no slide flag (T22-R6, T28-R5)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/thalys/echoes_of_rage"
+reason = "combo from the form's shard damage, which has no data attack (T28-R3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/thalys/explosive_growth"
+reason = "changes the form's shard damage, which has no data attack (T28-R3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/thalys/chain_shatter"
+reason = "shard detonations: an attack without data (T28-R3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/thalys/void_splinters"
+reason = "changes the form's shards (no data attack, T28-R3); a crit-chance weak spot has no construct"

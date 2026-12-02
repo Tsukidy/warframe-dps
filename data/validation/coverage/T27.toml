@@ -1,0 +1,131 @@
+# Coverage file of curation batch T27 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"):
+# Incarnon families of secondary weapons (`incarnon/secondary/`). `min_modelled.incarnon` counts the perks of the family
+# files under `dirs` whose status is not `unmodelled` (validate::coverage::counts); it is the count this batch reached,
+# so it only ratchets up.
+schema = 1
+task = "T27"
+dirs = ["incarnon/secondary"]
+notes = """
+State after T27 (2026-12-02). 18 family files, every secondary Incarnon line of W:Incarnon L57-74 (16 Genesis lines:
+Angstrum, Atomos, Ballistica, Bronco, Cestra, Despair, Dual Toxocyst, Furis, Gammacor, Kunai, Lato, Lex, Sicarus, Stug,
+Vasto, Zylok) and the two native secondaries of 09 E-9.60 (Laetum, Onos). No secondary family remains. 31 variant
+weapons.
+
+170 perks: 115 verified (18 of them the evolution-I forms, no effects), 4 draft, 26 no_damage_effect, 25 unmodelled
+(below, each with its reason; the reasons are also in the files' notes and excluded_lines). 145 modelled.
+
+draft: Elemental Balance and Survivor's Edge (Despair: the page omits "Base" on the chance lines; the T26 Sybaris
+precedent), Survivor's Edge (Sicarus: "Increase Base Status Chance to Y%", "to" for "by"; T27 convention 4), King's Gambit (Sicarus: the bodyshot x0 is `cc_final_mul`, the custom-stat p.d row, without a 04 row, and
+the body / weak-point split is UNVERIFIED; T27-R2).
+
+effect-smoke --dir incarnon/secondary: 101 perks evaluated (every perk with damage effects), 0 problems of their own;
+2 effects not probed (King's Gambit, scope decided by T-03). The run reports the 35 pre-existing "N_MECH 16" problems
+of the exalted weapons (T23-R2), at 18 instead of 17 signatures with this batch (Laetum's random_multiplier; T27-R7),
+so the command exits 1: the batch acceptance line is not met until T19c keys perks by family or the manager waives it.
+
+Order of work: data/curated/priority.toml lists no Incarnon perk (its parity set is the inspiration's modsProps), so
+the families were done alphabetically, all of them.
+"""
+
+[min_modelled]
+incarnon = 145
+
+[[allow_unmodelled]]
+id = "wfd:perk/atomos/moonrise_velocity"
+reason = "beam range +7 m: no beam-length registry row (T20-R7, the Ruinous Extension precedent)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/gammacor/moonrise_velocity"
+reason = "beam range +8 m: no beam-length registry row (T20-R7, the Ruinous Extension precedent)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/atomos/resonant_restore"
+reason = "On Reload From Empty: magazine +5 per stack: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/stug/resonant_restore"
+reason = "On Reload From Empty: magazine +10 per stack: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/bronco/enough_for_everyone"
+reason = "ammo efficiency with 6 enemies within 6 m: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/cestra/wisemans_regard"
+reason = "SC0+ from 30 % of the resolved critical chance, capped at 40 %: Per::Resolved curve (R-2), no 04 row (T26-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/sicarus/wisemans_regard"
+reason = "SC0+ from 30 % of the resolved critical chance, capped at 40 %: Per::Resolved curve (R-2), no 04 row (T26-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/dual_toxocyst/ready_retaliation"
+reason = "On Reload from Empty: +100% Reload Speed: conditional line without a 04 row (04 §5.3); the page says it does not work"
+
+[[allow_unmodelled]]
+id = "wfd:perk/lex/ready_retaliation"
+reason = "On Reload From Empty: +100% Reload Speed: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/dual_toxocyst/neurotoxin"
+reason = "On Headshot: +70% Toxin for 3 s: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/furis/executioners_fortune"
+reason = "On Headshot: 10% chance for an instant reload: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/lato/exact_penance"
+reason = "On Kill: 50% chance for an instant reload: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/furis/headcracker"
+reason = "On Headshot: +5% Fire Rate for 2 s, 10 stacks: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/kunai/accelerating_volley"
+reason = "On Fire: +20% Fire Rate for 0.5 s, 5 stacks: conditional line without a 04 row (04 §5.3; T27-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/kunai/deathtrap_trigger"
+reason = "On equip from Primary: CC0+ and CDM0+ for 4 s: no trigger id, no 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/lato/deathtrap_trigger"
+reason = "On Equip from Primary: CC0+ and CDM0+ for 4 s: no trigger id, no 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/lex/executioners_dawn"
+reason = "On Equip: +100% Headshot Damage for 4 s: no trigger id, no 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/laetum/lethal_rearmament"
+reason = "On Headshot: +30% Reload Speed for 12 s, 3 stacks: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/laetum/feather_of_justice"
+reason = "ammo efficiency while aim gliding or sliding: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/laetum/reapers_plenty"
+reason = "On Headshot: +40% Ammo Efficiency for 6 s: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/lato/marksmans_gain"
+reason = "On Headshot: 20% chance for +50% Ammo Efficiency for 6 s: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/vasto/reapers_plenty"
+reason = "On Headshot: infinite ammo for 2 s: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/onos/sequential_skullbuster"
+reason = "On Consecutive Weakpoint Hits: +30% Headshot Damage, 4 stacks: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/onos/impalers_ferocity"
+reason = "On Punch Through Hit: +200% Damage for 10 s: no trigger id, no 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/onos/devastation_cascade"
+reason = "on-hit CC and CD stacks of the form's charged blast, consumed by it: no 04 row (04 §5.3)"

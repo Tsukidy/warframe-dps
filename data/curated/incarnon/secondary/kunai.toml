@@ -1,0 +1,165 @@
+# Kunai Incarnon Genesis (T27; conventions in CONTRACTS.md "T26" and "T27"). Perk order, names and values: the evolution
+# table of W:Kunai_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Kunai_Incarnon_Genesis.wiki, pinned in
+# research/tools/wiki-pins.tsv: revision 2814463, 2026-09-29T21:53:57Z). Every `L<a>-<b>` below is a line of that
+# revision.
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "kunai"
+native = false
+sources = ["W:Kunai_Incarnon_Genesis L27-116", "W:Incarnon L68 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = """Variant columns Kunai / Mk1-Kunai (L32-33). The base-damage perks apply to every attack, the Incarnon form
+included; on the multiplying form the CO base includes the flat (04 §2.14 rows 123-124, `flat_included`; 04 §2.4,
+"CO-bonus DOES use base damage increase Evolution")."""
+
+[variants]
+kunai = "/Lotus/Weapons/Tenno/ThrowingWeapons/Kunai"
+mk1_kunai = "/Lotus/Weapons/MK1Series/MK1Kunai"
+
+[[perk]]
+id = "wfd:perk/kunai/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Kunai_Incarnon_Genesis L36-45"]
+upstream = { field = "wiki.Genesis", text = "Weakpoint hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nProjectiles seek Headshots and have increased Multishot." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon …" attacks, role `incarnon_form`) are weapon
+data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/kunai/swift_conclusion"
+name = "Swift Conclusion"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Kunai_Incarnon_Genesis L50-57", "04 §5.12 (Kunai Incarnon Swift Conclusion: C +2.00 below 50 % health; flat X = 70 / 80)", "04 §2.1 (Kunai / Mk1-Kunai Incarnon \"Swift Conclusion\" 2.00)", "04 §2.14 rows 123-124 (swift_conclusion_in_C)", "01 §4.6 (Incarnon flat X, per pellet)"]
+upstream = { field = "wiki.Genesis", text = "Increase Damage by +X.\nIncrease Damage by +200% if enemy has less than half health." }
+notes = """X = 70 / 80: the Incarnon base flat (04 §5.12). The +200 % below half health is the CO-family term C = 2.00 of
+04 §2.1 ("additive with Galvanized Shot in both forms", L57; the per-perk page wins over the CO Mechanic list's
++100 %), a constant term `co_flat` while the target's health is below 50 % (class (a), layered pass only); on the
+multiplying Incarnon form the CO base includes the flat (rows 123-124, `flat_included`), so `co_flat`, not
+`co_flat_excluded`, in both forms."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { kunai = 70.0, mk1_kunai = 80.0 } }
+
+  [[perk.effect]]
+  stat = "co_flat"
+  value = { max = 2.0, rank = "fixed", bind = "n1%" }
+  when = { target = { health_below = 0.5 } }
+
+[[perk]]
+id = "wfd:perk/kunai/sages_resolve"
+name = "Sage's Resolve"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Kunai_Incarnon_Genesis L59-65", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X\nWith Channeled Ability active: +100% Multishot." }
+excluded_lines = [
+  { line = "With Channeled Ability active: +100% Multishot.", reason = "no trigger id for an active channeled ability (04 §4.1) and no 04 row for the line: excluded (04 §5.3; request T26-R3)" },
+]
+notes = "X = 80 / 70."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { kunai = 80.0, mk1_kunai = 70.0 } }
+
+[[perk]]
+id = "wfd:perk/kunai/swift_deliverance"
+name = "Swift Deliverance"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Kunai_Incarnon_Genesis L70-74", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Genesis", text = "+60% Projectile Speed." }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = { max = 0.6, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/kunai/extended_volley"
+name = "Extended Volley"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Kunai_Incarnon_Genesis L76-80", "06 §5.5", "domain-model.md §16.10 (Extended Volley: normal form only)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Magazine Capacity by +10." }
+notes = """Normal form only: the Incarnon form's magazine is its charge gauge, which magazine modifiers do not change
+(domain-model.md §16.10 Extended Volley)."""
+
+  [[perk.effect]]
+  stat = "magazine_flat"
+  value = { max = 10.0, rank = "fixed", bind = "n1" }
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/kunai/rapid_reinforcement"
+name = "Rapid Reinforcement"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Kunai_Incarnon_Genesis L82-87", "06 §5.7"]
+upstream = { field = "wiki.Genesis", text = "+50% Reload Speed." }
+notes = "\"Bonus stacks additively with reload speed mods such as Quickdraw\" (L87)."
+
+  [[perk.effect]]
+  stat = "reload_speed"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/kunai/deathtrap_trigger"
+name = "Deathtrap Trigger"
+tier = 4
+index = 0
+status = "unmodelled"
+sources = ["W:Kunai_Incarnon_Genesis L92-100", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "On equip from Primary:\nIncrease Base Critical Chance by +X% for 4s.\nIncrease Base Critical Damage Multiplier by +Y for 4s." }
+excluded_lines = [
+  { line = "On equip from Primary:", reason = "no trigger id for switching to this weapon from the primary (04 §4.1) and no 04 row: excluded (04 §5.3)" },
+  { line = "Increase Base Critical Chance by +X% for 4s.", reason = "part of the on-equip condition: excluded with it (04 §5.3) (X = 40 % / 42 %)" },
+  { line = "Increase Base Critical Damage Multiplier by +Y for 4s.", reason = "part of the on-equip condition: excluded with it (04 §5.3) (Y = 1.4x / 1x)" },
+]
+notes = """Every line is under "On equip from Primary" (a 4 s buff after switching from the primary; "displayed as permanent
+bonuses in the Arsenal but only actually apply while the 4 second Deathtrap Trigger buff is active", L100):
+unmodelled."""
+
+[[perk]]
+id = "wfd:perk/kunai/accelerating_volley"
+name = "Accelerating Volley"
+tier = 4
+index = 1
+status = "unmodelled"
+sources = ["W:Kunai_Incarnon_Genesis L102-107", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "On Fire: +20% Fire Rate for 0.5s. Stacks up to 5x." }
+excluded_lines = [
+  { line = "On Fire: +20% Fire Rate for 0.5s. Stacks up to 5x.", reason = "conditional fire rate (trigger on_fire) without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines; request T27-R4)" },
+]
+notes = "Its only line is conditional and has no 04 row: unmodelled. The construct exists (`on_fire`, stacks, 0.5 s)."
+
+[[perk]]
+id = "wfd:perk/kunai/survivors_edge"
+name = "Survivor's Edge"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Kunai_Incarnon_Genesis L109-115", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +12%.\nIncrease Base Status Chance by +12%." }
+notes = """"Base Status Chance increase is divided among the 2 projectiles in Incarnon mode, resulting in +6% Status Chance per
+projectile" (L115): SC0+ 0.12 on the normal form, 0.06 per pellet on the Incarnon form."""
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { max = 0.12, rank = "fixed", bind = "n1%" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { max = 0.12, rank = "fixed", bind = "n2%" }
+  scope = { form = "normal" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = 0.06
+  scope = { form = "incarnon" }

@@ -1,0 +1,191 @@
+# Onos, a native (Sanctum Anatomica) Incarnon weapon (T27; conventions in CONTRACTS.md "T26" and "T27"). Perk order,
+# names and values: the evolution table of W:Onos (raw wikitext, research/external/cache/wiki/Onos.wiki, pinned in
+# research/tools/wiki-pins.tsv: revision 2816914, 2026-10-08T10:15:32Z). Every `L<a>-<b>` below is a line of that
+# revision.
+# A native line: 5 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "onos"
+native = true
+sources = ["W:Onos L47-152", "W:Incarnon L29 (native Sanctum Anatomica weapon)", "09 E-9.60", "04 §5.12, §5.13"]
+notes = "One variant (Onos; a secondary weapon, L66). No perk of this line adds a base-damage flat."
+
+[variants]
+onos = "/Lotus/Weapons/Thanotech/EntratiWristGun/EntratiWristGunWeapon"
+
+[[perk]]
+id = "wfd:perk/onos/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Onos L58-66"]
+upstream = { field = "wiki.Evolutions", text = "Weakpoint Hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon …" attacks, role `incarnon_form`: a charging
+beam and a charged Heat blast, L63-65) are weapon data, evaluable when evolution I is available (09 E-9.60); the perk
+carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/onos/marksmans_hand"
+name = "Marksman's Hand"
+tier = 2
+index = 0
+status = "no_damage_effect"
+sources = ["W:Onos L71-74"]
+upstream = { field = "wiki.Evolutions", text = "-30% Recoil" }
+notes = "Recoil: a weapon-panel stat without damage effect."
+
+  [[perk.effect]]
+  stat = "display.recoil"
+  value = { max = -0.3, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/onos/rapid_wrath"
+name = "Rapid Wrath"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Onos L76-79", "06 §5.1 (fire-rate bucket)"]
+upstream = { field = "wiki.Evolutions", text = "+25% Fire Rate" }
+notes = "Fire-rate bucket +0.25, both forms (the page names no form)."
+
+  [[perk.effect]]
+  stat = "fire_rate"
+  value = { max = 0.25, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/onos/swift_deliverance"
+name = "Swift Deliverance"
+tier = 2
+index = 2
+status = "verified"
+sources = ["W:Onos L81-84", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Evolutions", text = "+50% Projectile Speed" }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/onos/extended_volley"
+name = "Extended Volley"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Onos L89-93", "06 §5.5", "domain-model.md §16.10 (Extended Volley: normal form only)"]
+upstream = { field = "wiki.Evolutions", text = "+10 Base Magazine Capacity" }
+notes = "\"Only affects untransformed Onos\" (L93): normal form only."
+
+  [[perk.effect]]
+  stat = "magazine_flat"
+  value = { max = 10.0, rank = "fixed", bind = "n1" }
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/onos/rapid_reinforcement"
+name = "Rapid Reinforcement"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Onos L95-99", "06 §5.7"]
+upstream = { field = "wiki.Evolutions", text = "+30% Reload Speed" }
+notes = "\"Affects untransformed Onos and transformation into Incarnon mode\" (L99)."
+
+  [[perk.effect]]
+  stat = "reload_speed"
+  value = { max = 0.3, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/onos/hunters_rearmament"
+name = "Hunter's Rearmament"
+tier = 3
+index = 2
+status = "no_damage_effect"
+sources = ["W:Onos L101-106"]
+upstream = { field = "wiki.Evolutions", text = "On Kill: 10% chance to replenish 10 Ammo" }
+ignore_numbers = [
+  { token = "n1%", reason = "chance of an ammo refill to the reserve (L106): no damage effect" },
+  { token = "n2", reason = "ammo refilled to the reserve: no damage effect" },
+]
+notes = "Ammo to the reserve pool, not the magazine (L106): no damage effect (06's reserve is unlimited)."
+
+[[perk]]
+id = "wfd:perk/onos/lethal_lance"
+name = "Lethal Lance"
+tier = 4
+index = 0
+status = "no_damage_effect"
+sources = ["W:Onos L111-115"]
+upstream = { field = "wiki.Evolutions", text = "On Kill: +2.5 Punch Through for 20s" }
+ignore_numbers = [
+  { token = "n1", reason = "punch through: a weapon-panel stat without single-target damage effect" },
+  { token = "n2", reason = "duration of the punch-through buff" },
+]
+notes = "Punch through after a kill: no single-target damage effect (the T26 Boar Fortress Salvo precedent)."
+
+[[perk]]
+id = "wfd:perk/onos/incarnon_efficiency"
+name = "Incarnon Efficiency"
+tier = 4
+index = 1
+status = "no_damage_effect"
+sources = ["W:Onos L117-122"]
+upstream = { field = "wiki.Evolutions", text = "Headshots Build +50% more Incarnon Transmutation charge." }
+ignore_numbers = [{ token = "n1%", reason = "transmutation charge gain: no damage effect" }]
+notes = "Transmutation gauge charge: no damage effect (the form's uptime is a scenario input)."
+
+[[perk]]
+id = "wfd:perk/onos/elemental_excess"
+name = "Elemental Excess"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Onos L124-129", "02 E-2.4 (ΣCC_abs), E-2.11 (ΣSC_abs)"]
+upstream = { field = "wiki.Evolutions", text = "+20% Status Chance\n-10% Critical Chance" }
+notes = "The page: \"Bonuses are added after mods as a flat value\" (L129): ΣSC_abs +0.20, ΣCC_abs −0.10 (the T26 Phenmor Elemental Excess encoding)."
+
+  [[perk.effect]]
+  stat = "sc_abs"
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
+
+  [[perk.effect]]
+  stat = "cc_abs"
+  value = { max = -0.1, rank = "fixed", bind = "n2%" }
+
+[[perk]]
+id = "wfd:perk/onos/sequential_skullbuster"
+name = "Sequential Skullbuster"
+tier = 5
+index = 0
+status = "unmodelled"
+sources = ["W:Onos L134-137", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Consecutive Weakpoint Hits: +30% Headshot Damage. Stacks up to 4x" }
+excluded_lines = [
+  { line = "On Consecutive Weakpoint Hits: +30% Headshot Damage. Stacks up to 4x", reason = "conditional ΣHS on consecutive weak-point hits (reset rule not stated) without a 04 §5.3 / §5.12 row: excluded (04 §5.3; request T27-R4)" },
+]
+notes = "Its only line is conditional and has no 04 row: unmodelled. \"Does not affect Incarnon mode\" (Bugs, L159)."
+
+[[perk]]
+id = "wfd:perk/onos/impalers_ferocity"
+name = "Impaler's Ferocity"
+tier = 5
+index = 1
+status = "unmodelled"
+sources = ["W:Onos L139-143", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Punch Through Hit: +200% Damage for 10s." }
+excluded_lines = [
+  { line = "On Punch Through Hit: +200% Damage for 10s.", reason = "no trigger id for a punch-through hit (04 §4.1) and no 04 row (a base-damage term, additive to Hornet Strike, L143): excluded (04 §5.3; request T27-R4)" },
+]
+notes = "Its only line is conditional and has no 04 row: unmodelled. On a single target without punch through it never triggers."
+
+[[perk]]
+id = "wfd:perk/onos/devastation_cascade"
+name = "Devastation Cascade"
+tier = 5
+index = 2
+status = "unmodelled"
+sources = ["W:Onos L145-150", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Hitting enemies in Incarnon Form increases the Critical Chance and Critical Damage of the fully charged blast by +5%. Stacks up to 50 times." }
+excluded_lines = [
+  { line = "Hitting enemies in Incarnon Form increases the Critical Chance and Critical Damage of the fully charged blast by +5%. Stacks up to 50 times.", reason = "an on-hit stack (charge-up beam hits and their DoTs, L150) that raises ΣCC_rel and ΣCD_rel of the charged blast only and is consumed by it: no 04 row; excluded (04 §5.3; request T27-R4)" },
+]
+notes = "Its only line is conditional and has no 04 row: unmodelled. Up to +250 % CC and CD on the charged blast (\"additive to mods\", L149)."

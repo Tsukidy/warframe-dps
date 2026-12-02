@@ -1,0 +1,158 @@
+# Despair Incarnon Genesis (T27; conventions in CONTRACTS.md "T26" and "T27"). Perk order, names and values: the
+# evolution table of W:Despair_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Despair_Incarnon_Genesis.wiki,
+# fetched 2026-12-02). Revision 2814459 (2026-09-29T21:52:36Z), sha1 e9e34085d3351279bd462f1e91cf4c1e4a8e3b3b (the
+# API's revision sha1 = sha1 of the cached file); every `L<a>-<b>` below is a line of that revision
+# (index.php?oldid=2814459&action=raw). Not yet pinned in research/tools/wiki-pins.tsv (T27-R1).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "despair"
+native = false
+sources = ["W:Despair_Incarnon_Genesis L28-112 (rev 2814459)", "W:Incarnon L64 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = """One variant (Despair, L31). This page writes "Increase Damage by +X" and "Increase Status/Critical Chance by" without
+"Base" on most rows. For the damage lines 04 §2.14 row 112 shows the reading: the Incarnon form reads 60 or 120 with
+Evolution II perk 2 (Stalker's Vendetta, "Increase Damage by +60"), so the +X is the Incarnon base flat on every
+attack. For the chance lines no source settles it: those perks are `draft` (the T26 Sybaris Survivor's Edge
+precedent)."""
+
+[variants]
+despair = "/Lotus/Weapons/Tenno/ThrowingWeapons/StalkerKunai"
+
+[[perk]]
+id = "wfd:perk/despair/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Despair_Incarnon_Genesis L34-41 (rev 2814459)"]
+upstream = { field = "wiki.Genesis", text = "Gain embedding projectiles that explode with Heat Damage." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon …" attacks, role `incarnon_form`) are weapon
+data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/despair/fatal_affliction"
+name = "Fatal Affliction"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Despair_Incarnon_Genesis L46-52 (rev 2814459)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §2.14 row 112 (\"Increase Damage\" is the base flat)", "04 §5.12 (CO-type Incarnon perks, C of §2.1, class (a))", "04 §2.1 (Despair Incarnon \"Fatal Affliction\" 0.40·n)"]
+upstream = { field = "wiki.Genesis", text = "Increase Damage by +50.\n+40% Direct Damage per Status Type affecting the target." }
+notes = "Flat +50 on every attack (read as the base flat: family notes) and the CO-family term 0.40·n of 04 §2.1."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { max = 50.0, rank = "fixed", bind = "n1" }
+
+  [[perk.effect]]
+  stat = "co_per_status"
+  value = { max = 0.4, rank = "fixed", bind = "n2%" }
+
+[[perk]]
+id = "wfd:perk/despair/stalkers_vendetta"
+name = "Stalker's Vendetta"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Despair_Incarnon_Genesis L54-65 (rev 2814459)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §2.14 row 112 (60 or 120 with Evolution II perk 2)"]
+upstream = { field = "wiki.Genesis", text = "Increase Damage by +60.\nWith Dread and Hate equipped:\nMultishot consumes ammo directly from Capacity and increases Damage by +100%.\n+30% Multishot." }
+excluded_lines = [
+  { line = "With Dread and Hate equipped:", reason = "needs two other weapons equipped (Dread, Hate): outside the single-weapon build and without a 04 row; excluded (04 §5.3; the T26 Dread Stalker's Resentment precedent)" },
+  { line = "Multishot consumes ammo directly from Capacity and increases Damage by +100%.", reason = "part of the Dread-and-Hate condition (L57): excluded with it (04 §5.3)" },
+  { line = "+30% Multishot.", reason = "part of the Dread-and-Hate condition (L57): excluded with it (04 §5.3)" },
+]
+notes = """Flat +60 on every attack (04 §2.14 row 112: the form reads 120 = 60 + 60). The rest of the perk needs Dread and
+Hate equipped; its damage part would be the Braton-type G group on multishot-generated projectiles (L62-63)."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { max = 60.0, rank = "fixed", bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/despair/marksmans_focus"
+name = "Marksman's Focus"
+tier = 3
+index = 0
+status = "no_damage_effect"
+sources = ["W:Despair_Incarnon_Genesis L70-74 (rev 2814459)"]
+upstream = { field = "wiki.Genesis", text = "-30% Zoom." }
+notes = "Zoom: a weapon-panel stat; the zoom-level bonuses of D-406 belong to scopes, not to this perk."
+
+  [[perk.effect]]
+  stat = "display.zoom"
+  value = { max = -0.3, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/despair/swift_deliverance"
+name = "Swift Deliverance"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Despair_Incarnon_Genesis L76-80 (rev 2814459)", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Genesis", text = "+50% Projectile Speed." }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/despair/rapid_reinforcement"
+name = "Rapid Reinforcement"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Despair_Incarnon_Genesis L82-86 (rev 2814459)", "06 §5.7"]
+upstream = { field = "wiki.Genesis", text = "+100% Reload Speed." }
+
+  [[perk.effect]]
+  stat = "reload_speed"
+  value = { max = 1.0, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/despair/elemental_balance"
+name = "Elemental Balance"
+tier = 4
+index = 0
+status = "draft"
+sources = ["W:Despair_Incarnon_Genesis L93-97 (rev 2814459)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Status Chance by +24%." }
+notes = """Encoded as a base addition like every other Elemental Balance; the page omits "Base" (draft, UNVERIFIED: the
+bonus could be relative or added after mods; the T26 Sybaris Survivor's Edge precedent)."""
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { max = 0.24, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/despair/survivors_edge"
+name = "Survivor's Edge"
+tier = 4
+index = 1
+status = "draft"
+sources = ["W:Despair_Incarnon_Genesis L99-104 (rev 2814459)", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Critical Chance by +12%\nIncrease Status Chance by +12%" }
+notes = """Encoded as base additions like every other Survivor's Edge; the page omits "Base" (draft, UNVERIFIED: the
+bonuses could be relative or added after mods; the T26 Sybaris Survivor's Edge precedent)."""
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { max = 0.12, rank = "fixed", bind = "n1%" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { max = 0.12, rank = "fixed", bind = "n2%" }
+
+[[perk]]
+id = "wfd:perk/despair/critical_parallel"
+name = "Critical Parallel"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Despair_Incarnon_Genesis L106-111 (rev 2814459)", "02 E-2.4 (CC0+)", "02 E-2.5 (CDM0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +18%\nIncrease Base Critical Damage Multiplier by +0.4x" }
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { max = 0.18, rank = "fixed", bind = "n1%" }
+
+  [[perk.effect]]
+  stat = "cd_base_add"
+  value = { max = 0.4, rank = "fixed", bind = "n2" }

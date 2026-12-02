@@ -259,6 +259,60 @@ pub struct MeleeHit {
     /// The gunblade pellet rule of 07 E-7.45: the shot fires floor(MS) + Bernoulli(frac(MS)) pellets of the Ranged
     /// Attack, each its own instance with g = 1 per pellet.
     pub gunblade_pellets: bool,
+    /// The crowd-control procs of the strike or heavy entry (07 §4.1 `cc`; 02 §4.7.2; 03 E-3.13: a "Ragdoll" enters
+    /// the ragdoll state in P4b). Addition of T16 (request R-T14-4, CONTRACTS.md "Rulings on T14 and T13b"): a `Copy`
+    /// mask, so `ShotRec` stays fixed-size.
+    pub cc: CcMask,
+}
+
+/// A set of crowd-control names (`wfd_model::CrowdControl`), one bit per name in declaration order: the `cc` of a
+/// melee hit record (R-T14-4). `Copy`, so the schedule records stay fixed-size (engine.md §13). Addition of T16.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct CcMask(pub u8);
+
+impl CcMask {
+    /// No crowd control.
+    pub const NONE: CcMask = CcMask(0);
+
+    fn bit(c: wfd_model::CrowdControl) -> u8 {
+        use wfd_model::CrowdControl as C;
+        1 << match c {
+            C::Ragdoll => 0,
+            C::Knockback => 1,
+            C::Stagger => 2,
+            C::BigStagger => 3,
+            C::Stun => 4,
+            C::Finisher => 5,
+            C::Disarmed => 6,
+        }
+    }
+
+    /// The mask of a list of names.
+    pub fn of(list: &[wfd_model::CrowdControl]) -> CcMask {
+        CcMask(list.iter().fold(0, |m, c| m | CcMask::bit(*c)))
+    }
+
+    /// Whether `c` is in the set.
+    pub fn has(self, c: wfd_model::CrowdControl) -> bool {
+        self.0 & CcMask::bit(c) != 0
+    }
+
+    /// The names, in declaration order.
+    pub fn to_list(self) -> SmallVec<[wfd_model::CrowdControl; 1]> {
+        use wfd_model::CrowdControl as C;
+        [
+            C::Ragdoll,
+            C::Knockback,
+            C::Stagger,
+            C::BigStagger,
+            C::Stun,
+            C::Finisher,
+            C::Disarmed,
+        ]
+        .into_iter()
+        .filter(|c| self.has(*c))
+        .collect()
+    }
 }
 
 /// One reload (06 §6.1).

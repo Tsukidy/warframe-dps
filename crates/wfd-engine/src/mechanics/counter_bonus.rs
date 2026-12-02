@@ -21,8 +21,8 @@
 //!   (`other_input`: Power Throw's "reset by another input", 04 §3.4) ([`input_reset`]; Decision, UNVERIFIED).
 //!   Consecutive heavies share one count.
 //!
-//! The per-rank rules `max_rank` and `reset_after_rank` need the pick's rank, which a compiled `MechanicInst` does not
-//! carry: the counter uses `max` and `reset_after` at the maximum rank (request in CONTRACTS.md "T14"). Owner: T14.
+//! The per-rank rules `max_rank` and `reset_after_rank` are read at the pick's rank (`MechInst::rank`, filled at L1;
+//! [`ranked`]; request R-T14-2, added by T16: CONTRACTS.md "T16"). Owner: T14.
 
 use smallvec::SmallVec;
 use wfd_model::{CounterBonusParams, CounterEvent, CounterReset, HitUnit, Mechanic, View};
@@ -47,7 +47,33 @@ fn params(inst: &MechInst) -> Option<&CounterBonusParams> {
     }
 }
 
-/// The counter's cap: `max` (at maximum rank), none with `unbounded`.
+/// The parameters at the pick's rank (09 E-9.13, X-RANK; request R-T14-2, `MechInst::rank` filled at L1 by T16):
+/// `max` from `max_rank` (rounded, as the L1 coefficient of `compile/lower.rs` does) and `reset_after` from
+/// `reset_after_rank` (rounded) at rank r of R; unchanged without a rank or without per-rank rules (the maximum-rank
+/// values).
+pub fn ranked(
+    p: &CounterBonusParams,
+    rank: Option<(u8, u8)>,
+) -> std::borrow::Cow<'_, CounterBonusParams> {
+    let Some((r, max_r)) = rank else {
+        return std::borrow::Cow::Borrowed(p);
+    };
+    if p.max_rank.is_none() && p.reset_after_rank.is_none() {
+        return std::borrow::Cow::Borrowed(p);
+    }
+    let mut q = p.clone();
+    if let Some(c) = &p.max_rank {
+        q.max = c.value(f64::from(p.max), r, max_r).round().max(0.0) as u16;
+    }
+    if let (Some(c), Some(x)) = (&p.reset_after_rank, p.reset_after) {
+        q.reset_after = Some(c.value(f64::from(x), r, max_r).round().max(1.0) as u16);
+    }
+    q.max_rank = None;
+    q.reset_after_rank = None;
+    std::borrow::Cow::Owned(q)
+}
+
+/// The counter's cap: `max` (at the pick's rank, [`ranked`]), none with `unbounded`.
 fn cap(p: &CounterBonusParams) -> f64 {
     if p.unbounded {
         f64::INFINITY
@@ -57,9 +83,15 @@ fn cap(p: &CounterBonusParams) -> f64 {
 }
 
 /// The count an input or throw counter has at the schedule record `shot` (07 §7.5: n_anim for input counters on the
-/// heavies and `anim_read` instances that read them, n_thr for throw counters), capped at `max`; `None` for a hit
-/// counter or a record without melee fields.
-pub fn schedule_count(p: &CounterBonusParams, shot: &ShotRec) -> Option<f64> {
+/// heavies and `anim_read` instances that read them, n_thr for throw counters), capped at `max` at the pick's rank
+/// `rank` (`MechInst::rank`, [`ranked`]: both evaluators read the cap of the rank, R-T14-2); `None` for a hit counter
+/// or a record without melee fields.
+pub fn schedule_count(
+    p: &CounterBonusParams,
+    rank: Option<(u8, u8)>,
+    shot: &ShotRec,
+) -> Option<f64> {
+    let p = &*ranked(p, rank);
     let m = shot.melee?;
     let n = match p.per_event {
         CounterEvent::Input(_) | CounterEvent::AnyInput => f64::from(m.n_anim),
@@ -174,6 +206,7 @@ impl MechanicMc for CounterBonus {
         sink: &mut McSink,
     ) {
         let Some(p) = params(inst) else { return };
+        let p = &*ranked(p, inst.rank);
         let Some(n) = inst.mech_slot.map(usize::from) else {
             return;
         };
@@ -217,10 +250,11 @@ impl MechanicMc for CounterBonus {
         shot: &ShotRec,
     ) {
         let Some(p) = params(inst) else { return };
+        let p = &*ranked(p, inst.rank);
         let Some(n) = inst.mech_slot.map(usize::from) else {
             return;
         };
-        if let Some(c) = schedule_count(p, shot) {
+        if let Some(c) = schedule_count(p, None, shot) {
             st.counters[n] = c;
             return;
         }
@@ -378,8 +412,47 @@ mod tests {
                 n_anim,
                 n_thr,
                 gunblade_pellets: false,
+                cc: crate::schedule::CcMask::NONE,
             }),
         }
+    }
+
+    #[test]
+    fn per_rank_rules_at_the_picks_rank() {
+        // R-T14-2 (09 E-9.13, X-RANK): Secondary Enervate resets after r + 1 big crits, 6 at R = 5 (`linear` from 6);
+        // a capped counter with a table of caps. Without a rank: the maximum-rank values.
+        let p = CounterBonusParams {
+            stat: wfd_model::StatKey::CcAbs,
+            per_event: CounterEvent::Hit,
+            max: 0,
+            unbounded: true,
+            reset_on: Some(CounterReset::CritTierAtLeast(2)),
+            reset_after: Some(6),
+            applies_to: None,
+            hit_unit: HitUnit::Pellet,
+            max_rank: None,
+            reset_after_rank: Some(wfd_model::RankCurve::Linear),
+        };
+        assert_eq!(ranked(&p, Some((2, 5))).reset_after, Some(3));
+        assert_eq!(ranked(&p, Some((5, 5))).reset_after, Some(6));
+        assert_eq!(ranked(&p, None).reset_after, Some(6));
+        let q = CounterBonusParams {
+            unbounded: false,
+            max: 40,
+            max_rank: Some(wfd_model::RankCurve::Table(vec![10.0, 20.0, 30.0, 40.0])),
+            reset_after_rank: None,
+            ..p.clone()
+        };
+        assert!((cap(&ranked(&q, Some((1, 3)))) - 20.0).abs() < 1e-12);
+        assert!((cap(&ranked(&q, None)) - 40.0).abs() < 1e-12);
+        // The schedule counters (the EV-facing helper as well) cap at the pick's rank.
+        let anim = CounterBonusParams {
+            max_rank: Some(wfd_model::RankCurve::Table(vec![4.0, 6.0, 8.0, 10.0])),
+            ..params(CounterEvent::AnyInput, 10, Some(CounterReset::Heavy))
+        };
+        let rec = melee_rec(MeleeKind::Heavy, 9, 0);
+        assert_eq!(schedule_count(&anim, Some((1, 3)), &rec), Some(6.0));
+        assert_eq!(schedule_count(&anim, None, &rec), Some(9.0));
     }
 
     #[test]
@@ -389,11 +462,11 @@ mod tests {
         // other_input` (04 §3.4, n_thr). The schedule carries the counts with their resets; the counter caps them.
         let anim = params(CounterEvent::AnyInput, 10, Some(CounterReset::Heavy));
         assert_eq!(
-            schedule_count(&anim, &melee_rec(MeleeKind::Heavy, 7, 0)),
+            schedule_count(&anim, None, &melee_rec(MeleeKind::Heavy, 7, 0)),
             Some(7.0)
         );
         assert_eq!(
-            schedule_count(&anim, &melee_rec(MeleeKind::Heavy, 10, 0)),
+            schedule_count(&anim, None, &melee_rec(MeleeKind::Heavy, 10, 0)),
             Some(10.0)
         );
         let light = params(
@@ -402,27 +475,27 @@ mod tests {
             Some(CounterReset::Heavy),
         );
         assert_eq!(
-            schedule_count(&light, &melee_rec(MeleeKind::Light, 4, 0)),
+            schedule_count(&light, None, &melee_rec(MeleeKind::Light, 4, 0)),
             Some(4.0)
         );
         let throw = params(CounterEvent::Throw, 3, Some(CounterReset::OtherInput));
         assert_eq!(
-            schedule_count(&throw, &melee_rec(MeleeKind::Thrown, 0, 2)),
+            schedule_count(&throw, None, &melee_rec(MeleeKind::Thrown, 0, 2)),
             Some(2.0)
         );
         assert_eq!(
-            schedule_count(&throw, &melee_rec(MeleeKind::Thrown, 0, 5)),
+            schedule_count(&throw, None, &melee_rec(MeleeKind::Thrown, 0, 5)),
             Some(3.0)
         );
         // A hit counter has no schedule count; neither has a gun shot.
         let hit = params(CounterEvent::Hit, 10, Some(CounterReset::Heavy));
         assert_eq!(
-            schedule_count(&hit, &melee_rec(MeleeKind::Light, 4, 0)),
+            schedule_count(&hit, None, &melee_rec(MeleeKind::Light, 4, 0)),
             None
         );
         let mut gun = melee_rec(MeleeKind::Light, 4, 0);
         gun.melee = None;
-        assert_eq!(schedule_count(&anim, &gun), None);
+        assert_eq!(schedule_count(&anim, None, &gun), None);
     }
 
     #[test]

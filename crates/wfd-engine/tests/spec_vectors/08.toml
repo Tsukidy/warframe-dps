@@ -10,7 +10,6 @@ title = "Philox4x32-10 known answers (E-8.16)."
 kind = "stage"
 stage = "philox"
 setup = ""
-pending = "T16"
 tolerance = { rel = 0 }
 
 [[vector."TV-08-01".case]]
@@ -37,7 +36,6 @@ title = "Keyed draws (E-8.16, E-8.17)."
 kind = "stage"
 stage = "rng_mech"
 setup = "`rng_mech`: ms_pellets 0xf351e291, crit_roll 0xa4bc7899, crit_vig 0x2f2fe9e4, sc_count 0xe545931b, sc_type 0x95eb190c, cedo_type 0xe304b3a9, aug_type 0xf859fe59, aug_ele 0x234f47cf, ib 0x3d387452, welt 0xecb57171, hm 0x643af04e, st 0x4b522242, enc 0x658e6dcb, enc_type 0x6e512494, deb 0xc1597840, deb_type 0xa6c40bc5, deb_comp 0xc8e04db2 (`02`); combo_acc 0x4feff83f, combo_rc 0xa570f7a1, combo_curse 0x151631cc, glaive_volatile 0xd5e66d86 (`07`); hit_frac 0x34e8d3d7 (T-41, E-8.17); all distinct. (a) seed 0, run 3, anchor (a = 1, i = 5, j = 2), \"crit_roll\", ordinal 0: counter (0x3, 0xa4bc7899, 0x100005, 0x20000), key (0, 0), output (0x9309936e, 0x97b774da, 0xf1618d73, 0x9d71bd6b), u = **0.5926430734280415**; ordinal 1 (half 1 of the same block): u = **0.6150167835743386**. With CC = 1.3: tier = 1 + [0.5926 < 0.3] = **1**. (b) seed 0xDEADBEEF12345678, run 0, shot-level draw (a = 0, i = 0, j = 0xFFFF), \"ms_pellets\", ordinal 0: counter (0x0, 0xf351e291, 0x0, 0xffff0000), key (0x12345678, 0xdeadbeef), output (0x5ca4ea64, 0xe2d9566b, 0xa0a1bbbc, 0x3d345ce6), u = **0.8861288082231514**; with MS = 1.9 the shot has 1 + [u < 0.9] = **2** pellets."
-pending = "T16"
 tolerance = { rel = 0 }
 
 [[vector."TV-08-02".case]]
@@ -231,13 +229,15 @@ expect = { "attack[normal_attack].view[health].e_c" = 2.95, "attack[normal_attac
 
 [[vector."TV-08-03".case]]
 name = "analytic per-run sd"
-pending = "T16"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_03_crit_only_mc_reference (a spec arithmetic check of the closed form, then the simulator's sample sd and mean of 1000 runs against it within 3 standard errors; the probe path is T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[health].mc.sd_analytic" = 59.414202847, "attack[normal_attack].view[health].mc.se1000" = 1.878842 }
 
 [[vector."TV-08-03".case]]
 name = "MC reference (seed 0, 1000 runs)"
-pending = "T16"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_03_crit_only_mc_reference (runs 0-2, mean, sd, SE, median, qnt(0.05), qnt(0.95) and the tier counts through the simulator; the probe path is T17's)"
 tolerance = { rel = 1e-09, abs = 5e-09, keys = { "mc.se" = 5e-05 }, exact = ["tier_hist"] }
 expect = { "attack[normal_attack].view[health].mc.run[0]" = 1115.0, "attack[normal_attack].view[health].mc.run[1]" = 1125.0, "attack[normal_attack].view[health].mc.run[2]" = 1235.0, "attack[normal_attack].view[health].mc.mean" = 1174.89, "attack[normal_attack].view[health].mc.sd" = 57.968942532, "attack[normal_attack].view[health].mc.se" = 1.8331, "attack[normal_attack].view[health].mc.median" = 1175.0, "attack[normal_attack].view[health].mc.p5" = 1085.0, "attack[normal_attack].view[health].mc.p95" = 1270.0, "attack[normal_attack].view[health].mc.tier_hist[1]" = 27930, "attack[normal_attack].view[health].mc.tier_hist[2]" = 11916 }
 
@@ -479,7 +479,8 @@ pending = "T15c"
 
 [[vector."TV-08-13".case]]
 name = "MC, body"
-pending = "T16"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_13_ttk_with_the_shield_gate (pass L of the simulator on the vector's target; the probe path is T17's)"
 expect = { "attack[normal_attack].view[layered].ttk.mc" = 6.0, "attack[normal_attack].view[layered].ttk.mc_shots" = 7 }
 
 [[vector."TV-08-13".case]]
@@ -487,19 +488,32 @@ name = "EV, body"
 expect = { "attack[normal_attack].view[layered].ttk.ev" = 5.0, "attack[normal_attack].view[layered].ttk.kappa" = 0.04, "attack[normal_attack].view[layered].ttk.ev_shots" = 6 }
 
 [[vector."TV-08-13".case]]
-name = "weak-point head"
-pending = "T16"
-expect = { "attack[normal_attack].view[layered].ttk.mc" = 5.0, "attack[normal_attack].view[layered].ttk.ev" = 5.0 }
+name = "weak-point head, MC"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_13_ttk_with_the_shield_gate (pass L of the simulator on the vector's target; the probe path is T17's)"
+expect = { "attack[normal_attack].view[layered].ttk.mc" = 5.0 }
+
+[[vector."TV-08-13".case]]
+name = "weak-point head, EV"
+note = "split by T16 from the case \"weak-point head\" (its MC key runs as the external case above)"
+expect = { "attack[normal_attack].view[layered].ttk.ev" = 5.0 }
 
 [[vector."TV-08-13".case]]
 name = "non-weakpoint headshot location"
-pending = "T16"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_13_ttk_with_the_shield_gate (pass L of the simulator on the vector's target; the probe path is T17's)"
 expect = { "attack[normal_attack].view[layered].ttk.mc" = 6.0, "attack[normal_attack].view[layered].ttk.mc_shots" = 7 }
 
 [[vector."TV-08-13".case]]
-name = "typical head (P_part 3)"
-pending = "T16"
-expect = { "attack[normal_attack].view[layered].ttk.mc" = 1.0, "attack[normal_attack].view[layered].ttk.ev" = 1.0, "attack[normal_attack].view[layered].ttk.mc_shots" = 2 }
+name = "typical head (P_part 3), MC"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_13_ttk_with_the_shield_gate (pass L of the simulator on the vector's target; the probe path is T17's)"
+expect = { "attack[normal_attack].view[layered].ttk.mc" = 1.0, "attack[normal_attack].view[layered].ttk.mc_shots" = 2 }
+
+[[vector."TV-08-13".case]]
+name = "typical head (P_part 3), EV"
+note = "split by T16 from the case \"typical head (P_part 3)\" (its MC keys run as the external case above)"
+expect = { "attack[normal_attack].view[layered].ttk.ev" = 1.0 }
 
 [[vector."TV-08-13".case]]
 name = "without Toxin, EV"
@@ -508,7 +522,8 @@ expect = { "attack[normal_attack].view[layered].ttk.ev" = 6.0, "attack[normal_at
 
 [[vector."TV-08-13".case]]
 name = "without Toxin, MC"
-pending = "T16"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_13_ttk_with_the_shield_gate (pass L of the simulator on the vector's target; the probe path is T17's)"
 expect = { "attack[normal_attack].view[layered].ttk.mc" = 6.0 }
 
 [vector."TV-08-14"]
@@ -517,7 +532,6 @@ title = "Parity buckets and median (E-8.22)."
 kind = "stage"
 stage = "parity_buckets"
 setup = "t_win = 5, per-hit totals [10, 20, 30, 40, 50, 60, 70]: buckets **18, 36, 56, 76, 94**, median **56**. Totals [300, 0, 600]: buckets **180, 120, 0, 240, 360**, median **180**. t_win = 20, 45 hits of 5: every bucket **11.25**, median 11.25."
-pending = "T16"
 
 [[vector."TV-08-14".case]]
 tolerance = { exact = ["buckets"] }
@@ -539,7 +553,6 @@ title = "Statistics (E-8.19)."
 kind = "stage"
 stage = "summary"
 setup = "x = [100, 120, 90, 300, 110, 105, 95, 130, 0, 115]: mean **116.5**, sd **73.825996626**, SE 23.345829987, CI95 **[70.743014036, 162.256985964]**, CI99 **[56.365127004, 176.634872996]**, qnt(0.05) **40.5**, qnt(0.10) **81.0**, qnt(0.25) **96.25**, median **107.5**, qnt(0.75) **118.75**, qnt(0.90) **147.0**, qnt(0.95) **223.5**. TTK runs [2.0, 2.5, ∞, 3.0, 2.25, ∞, 2.75, 4.0]: P_kill **0.75**, median **2.875**, mean of killed **2.75**, qnt(0.05) **2.0875**, qnt(0.95) **∞**; with four runs not killed out of 8 ([2.0, ∞, ∞, 3.0, 2.25, ∞, ∞, 4.0]) the median is **∞** (g = 3.5 interpolates between 4.0 and ∞). Median CI99 ranks: R = 200 → (81, 120); R = 1000 → (459, 542). R = 1 (x = [42.0]): mean 42.0, sd, SE and CIs none, median and every qnt(p) 42.0 (EC-08-52)."
-pending = "T16"
 
 [[vector."TV-08-15".case]]
 name = "x of ten runs"
@@ -595,7 +608,6 @@ title = "Oracle comparison (E-8.25)."
 kind = "stage"
 stage = "oracle_compare"
 setup = "Inspiration R = 200, median 18,492, CI99 [x_(81), x_(120)] = [18,350, 18,620]; ours R = 1000, median 18,745, CI99 [y_(459), y_(542)] = [18,700, 18,790]. Widened: [18,165.08, 18,804.92] and [18,512.55, 18,977.45] → intersect → **pass**. With ours [18,900, 18,990] (median 18,945): [18,710.55, 19,179.45] intersects [18,165.08, 18,804.92] → pass; with ours [19,000, 19,100] (median 19,050): [18,809.5, 19,290.5] → **fail**."
-pending = "T16"
 note = "x and y are synthetic sorted samples with the order statistics of the vector (x_(81), x_(100) = x_(101), x_(120); y_(459), y_(500) = y_(501), y_(542)) and values interpolated in between"
 
 [[vector."TV-08-16".case]]
@@ -630,7 +642,8 @@ expect = { "attack[normal_attack].view[health].live.lambda" = 2.3294115733, "att
 
 [[vector."TV-08-17".case]]
 name = "long uninterrupted MC run"
-pending = "T16"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_17_long_uninterrupted_run (4 runs of 20,000 s: the late-window mean per shot within 1.0 of 235.15625; the probe path is T17's)"
 tolerance = { abs = 1.0 }
 expect = { "attack[normal_attack].view[health].mc.late_mean" = 235.15625 }
 
@@ -647,7 +660,8 @@ expect = { "attack[normal_attack].view[health].dot.landed" = 600, "attack[normal
 
 [[vector."TV-08-18".case]]
 name = "MC"
-pending = "T16"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_18_tick_at_the_expiry_time (landed 600, pending 0, one tick in each of the bins 1-6; the probe path is T17's)"
 expect = { "attack[normal_attack].view[health].mc.dot.landed" = 600 }
 
 [vector."TV-08-19"]
@@ -735,25 +749,32 @@ source = "08 §17"
 title = "MC status draws and Encumber keying (E-8.16, E-8.17; `02` 4.8, E-2.17)."
 kind = "scenario"
 setup = "One attack (a = 0), shot i = 0, exactly 2 pellets (MS = 2), CC 0, SC 1.4 per pellet (N = 1 + [u < 0.4], draw \"sc_count\"), weights IMP 0.2, PUN 0.3, SLA 0.5 (draw \"sc_type\" per proc, categorical in overview 2.2 order), Secondary Encumber c_enc = 0.24 with π_any = 1; seed 0. \"enc\" is drawn on pellet 0, then on pellet 1 if pellet 0 failed (anchors (0, 0, 0) and (0, 0, 1)); \"enc_type\" on the anchor of the pellet that succeeded, ENC13 index floor(13·u). run 0: pellet 0 u 0.1318198436 → 2 procs: 0.5712010750 SLA, 0.0533004239 IMP; pellet 1 u 0.5338028245 → 1 proc: 0.7150411073 SLA; enc 0.5035961784, 0.9697036634: no Encumber proc. run 4: pellet 0 u 0.7135643146 → 0.8439932872 SLA; pellet 1 u 0.7554267169 → 0.7584019750 SLA; enc 0.8859910998 (fail), 0.1501950664 (pellet 1 succeeds); enc_type 0.2850568968 → index 3, **HEA** on pellet 1. run 6: pellet 0 u 0.3759630850 → 2 procs: 0.3516695404 PUN, 0.3481029323 PUN; pellet 1 u 0.5029198950 → 0.8872380694 SLA; enc 0.0428846312 (pellet 0 succeeds; pellet 1 is not tried); enc_type 0.3523313144 → index 4, **COL** on pellet 0. Runs 0-999: rolled procs SLA **1,405**, PUN **834**, IMP **567**; Encumber procs **436** (expected 1000 × (1 − 0.76²) = 422.4)."
-pending = "T16"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 
 [[vector."TV-08-23".case]]
 name = "run 0"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_23_status_draws_and_encumber_keying (the keyed uniforms, the Encumber indices and the counts over runs 0-999 through the simulator and T14's proc_on_event; the probe path is T17's)"
 expect = { "attack[normal_attack].view[health].mc.run[0].u.sc_count.pellet[0]" = 0.1318198436, "attack[normal_attack].view[health].mc.run[0].u.sc_type.pellet[0].proc[0]" = 0.571201075, "attack[normal_attack].view[health].mc.run[0].u.sc_type.pellet[0].proc[1]" = 0.0533004239, "attack[normal_attack].view[health].mc.run[0].u.sc_count.pellet[1]" = 0.5338028245, "attack[normal_attack].view[health].mc.run[0].u.enc.pellet[0]" = 0.5035961784, "attack[normal_attack].view[health].mc.run[0].u.enc.pellet[1]" = 0.9697036634 }
 
 [[vector."TV-08-23".case]]
 name = "run 4"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_23_status_draws_and_encumber_keying (the keyed uniforms, the Encumber indices and the counts over runs 0-999 through the simulator and T14's proc_on_event; the probe path is T17's)"
 tolerance = { rel = 1e-09, abs = 5e-11, exact = ["enc_index"] }
 expect = { "attack[normal_attack].view[health].mc.run[4].u.enc.pellet[1]" = 0.1501950664, "attack[normal_attack].view[health].mc.run[4].u.enc_type.pellet[1]" = 0.2850568968, "attack[normal_attack].view[health].mc.run[4].enc_index" = 3 }
 
 [[vector."TV-08-23".case]]
 name = "run 6"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_23_status_draws_and_encumber_keying (the keyed uniforms, the Encumber indices and the counts over runs 0-999 through the simulator and T14's proc_on_event; the probe path is T17's)"
 tolerance = { rel = 1e-09, abs = 5e-11, exact = ["enc_index"] }
 expect = { "attack[normal_attack].view[health].mc.run[6].u.enc.pellet[0]" = 0.0428846312, "attack[normal_attack].view[health].mc.run[6].u.enc_type.pellet[0]" = 0.3523313144, "attack[normal_attack].view[health].mc.run[6].enc_index" = 4 }
 
 [[vector."TV-08-23".case]]
 name = "runs 0-999"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_23_status_draws_and_encumber_keying (the keyed uniforms, the Encumber indices and the counts over runs 0-999 through the simulator and T14's proc_on_event; the probe path is T17's)"
 tolerance = { rel = 1e-09, abs = 5e-11, exact = ["procs"] }
 expect = { "attack[normal_attack].view[health].mc.procs[SLA]" = 1405, "attack[normal_attack].view[health].mc.procs[PUN]" = 834, "attack[normal_attack].view[health].mc.procs[IMP]" = 567, "attack[normal_attack].view[health].mc.procs.ENC" = 436 }
 

@@ -63,12 +63,15 @@ pub fn avg_seed(st: &McState, s: StatusType) -> Option<f64> {
 }
 
 /// Whether the instance carries a forced crowd-control proc named "Ragdoll" (03 E-3.13 first bullet, 03 §4.2; 02
-/// §4.7.2). The schedule records do not carry the crowd-control names of the weapon and stance data yet (`MeleeHit`,
-/// `ShotRec`; request R-T14-4 of CONTRACTS.md "T14"), so this is false until they do; the ragdoll by a LIF proc on a
-/// Lifted target is read from the procs.
+/// §4.7.2): the strike's or heavy's `cc` on its melee hit record (`MeleeHit.cc`, added by T16 for request R-T14-4 of
+/// CONTRACTS.md "T14"). The weapon data's forced crowd control (`ForcedProcs` names that are not statuses) has no field
+/// in the bundle yet, so a ranged record carries none; the ragdoll by a LIF proc on a Lifted target is read from the
+/// procs.
 pub fn forced_ragdoll(out: &InstanceOutcome) -> bool {
-    let _ = out;
-    false
+    out.inst
+        .shot
+        .melee
+        .is_some_and(|m| m.cc.has(wfd_model::CrowdControl::Ragdoll))
 }
 
 /// The snapshot of an added stack of s with seed `h_aff` (E-4.20): E^dot for TOX and ELE only, no "+1"; Blast

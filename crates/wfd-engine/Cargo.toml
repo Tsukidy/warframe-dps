@@ -34,10 +34,15 @@ proptest = { workspace = true }
 toml = { workspace = true }
 wfd-data = { workspace = true }
 # T15a (CONTRACTS.md "T15a"): the `steady` benchmark of engine.md §13 (criterion 0.8).
+# T16 (CONTRACTS.md "T16"): `benches/mc.rs`, the MC event loop throughput (engine.md §13).
 criterion = { workspace = true }
 
 [[bench]]
 name = "steady"
+harness = false
+
+[[bench]]
+name = "mc"
 harness = false
 
 [lints.rust]

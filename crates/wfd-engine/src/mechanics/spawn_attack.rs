@@ -7,18 +7,19 @@
 //! key>/sc_count"`, `…/sc_type`) and applies the template's forced procs, with the template's proc duration (Napalm's
 //! Heat procs: 3 s base, EC-03-55) scaled by SD.
 //!
-//! Timing gap (request in CONTRACTS.md "T14"): the run state's events have no carrier for the ticks of a spawned
-//! lingering attack (`McEventKind::Child` names schedule records), so the mechanic emits every tick as a derived
-//! instance at the parent's time (EV: one derived hit weighted by chance × ticks). No catalogue item of the bundle uses
-//! the kind yet. Owner: T14.
+//! Timing (request R-T14-1 of CONTRACTS.md "T14", carrier added by T16): MC emits tick 0 at the parent's time and,
+//! for a lingering template, one `McEventKind::Spawned { mech, tick }` event per later tick m at `t + m/FR_child`
+//! (06 E-6.25) in `McSink.events`; the simulator calls the mechanic again with that event and the parent's outcome,
+//! and the mechanic emits that tick's hit and procs (no new spawn draw). EV: one derived hit weighted by chance ×
+//! ticks. No catalogue item of the bundle uses the kind yet. Owner: T14.
 
 use smallvec::SmallVec;
 use wfd_model::{Mechanic, SpawnAttackParams, SpawnEvent, StatusType, View};
 
 use super::{
-    EvAcc, InstanceOutcome, McEvent, McRng, McSink, McState, MechInst, MechanicEv, MechanicImpl,
-    MechanicMc, NewProc, PointState, ProcMass, add_mass, bernoulli, draw_id, floor_bernoulli,
-    is_weapon_hit, snapshot_for, with_dup,
+    EvAcc, InstanceOutcome, McEvent, McEventKind, McRng, McSink, McState, MechInst, MechanicEv,
+    MechanicImpl, MechanicMc, NewProc, PointState, ProcMass, add_mass, bernoulli, draw_id,
+    floor_bernoulli, is_weapon_hit, snapshot_for, with_dup,
 };
 use crate::EvalCtx;
 use crate::ev::kernel::DotReg;
@@ -213,21 +214,55 @@ impl MechanicMc for SpawnAttack {
         sink: &mut McSink,
     ) {
         let Some(p) = params(inst) else { return };
-        if !triggers(p, out) {
-            return;
-        }
         let key = inst.key.as_str();
-        if !bernoulli(
-            rng,
-            draw_id(inst, out, 0, &format!("eff/{key}")),
-            inst.magnitude,
-        ) {
-            return;
+        // A later tick of a spawned lingering attack (R-T14-1): the carrier event names the mechanic and the tick.
+        let tick_only = match ev.kind {
+            McEventKind::Spawned { mech, tick } if mech == inst.index => Some(tick),
+            McEventKind::Spawned { .. } => return,
+            _ => None,
+        };
+        if tick_only.is_none() {
+            if !triggers(p, out) {
+                return;
+            }
+            if !bernoulli(
+                rng,
+                draw_id(inst, out, 0, &format!("eff/{key}")),
+                inst.magnitude,
+            ) {
+                return;
+            }
         }
         let (w, ticks) = per_hit(p, out);
         let seed: f64 = w.iter().sum();
         let weights = roll_weights(&w);
-        for _ in 0..ticks {
+        let mut now = ticks;
+        if tick_only.is_some() {
+            now = 1;
+        } else if let Some(l) = &p.template.lingering
+            && ticks > 1
+        {
+            // 06 E-6.25: tick m at t + m/FR_child; ticks m ≥ 1 land at their own times through the carrier. The
+            // offset is put on the grid and added as an integer (08 E-8.0a: t̂ = t̂_p + round(offset·10^6)).
+            let fr = if l.tick_rate > 0.0 { l.tick_rate } else { 1.0 };
+            for m in 1..ticks {
+                let t_us = ev.t_us + crate::schedule::grid(f64::from(m) / fr);
+                sink.events.push(McEvent {
+                    t: t_us as f64 / crate::spec_constants::TIME_GRID_PER_S,
+                    t_us,
+                    phase: ev.phase,
+                    sub_key: ev.sub_key,
+                    seq: 0,
+                    kind: McEventKind::Spawned {
+                        mech: inst.index,
+                        tick: u16::try_from(m).unwrap_or(u16::MAX),
+                    },
+                    anchor: out.inst.anchor,
+                });
+            }
+            now = 1;
+        }
+        for _ in 0..now {
             sink.hits.push(hit(out, w, 1.0));
             let mut push = |s: StatusType| {
                 let d_s = proc_duration(cx, ra, p, s);

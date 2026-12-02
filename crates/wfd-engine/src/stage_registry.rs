@@ -108,6 +108,9 @@ pub fn stage_registry() -> &'static [(&'static str, StageFn)] {
         ("cond_steady", crate::ev::cond_stacks::stage_cond_steady),
         ("sniper_combo", crate::ev::steady::stage_sniper_combo),
         ("steady_period", crate::ev::steady::stage_steady_period),
+        // T16 (08 E-8.19, E-8.22; engine.md §14, R-T09-5, CONTRACTS.md "T16").
+        ("parity_buckets", crate::mc::parity::stage_parity_buckets),
+        ("mc_stats", crate::mc::summary::stage_mc_stats),
     ]
 }
 

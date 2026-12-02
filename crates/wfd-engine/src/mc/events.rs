@@ -179,6 +179,27 @@ pub enum McEventKind {
         /// Condition id (index into `CompiledScenario.conditions`).
         cond: u16,
     },
+    /// The start of reload `reload` (its position in `Schedule.reloads`) of firing schedule `firing` (06 §6.1): P1 at
+    /// the reload start, anchor (a = the firing attack, i = the reload number, j = 0xFFFE, 08 E-8.16). Class (b)
+    /// conditions gained "on reload" or "on reload from empty" start there (06 §5.9: "a duration triggered on reload
+    /// starts at reload start"; 04 E-4.8) and the `reset_on` counters of reload resets count it. Addition of T16
+    /// (CONTRACTS.md "T16").
+    Reload {
+        /// Position of the firing schedule in the unit (`Prepared::firing`).
+        firing: u8,
+        /// Position of the reload in that schedule's `reloads`.
+        reload: u32,
+    },
+    /// Tick `tick` of a lingering attack a mechanic spawned (06 E-6.25, `spawn_attack`; request R-T14-1 of
+    /// CONTRACTS.md "T14"): P4 at its own time, sub-key of the parent's shot, anchor of the parent instance. The
+    /// simulator calls the spawning mechanic (`mech`, the position in the attack's `MechSet`, `MechInst::index`) for
+    /// the tick with the parent's outcome. Addition of T16 (CONTRACTS.md "T16").
+    Spawned {
+        /// `MechInst::index` of the spawning mechanic.
+        mech: u16,
+        /// Tick index m (≥ 1; tick 0 lands with the parent).
+        tick: u16,
+    },
 }
 
 /// What a mechanic's MC side emits for one instance (contract review ENG-1 (b), (d)): derived events, derived

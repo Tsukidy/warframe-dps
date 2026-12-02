@@ -209,6 +209,14 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    (wf_5931fa45-3f6), the spec round on R-T15a-1/6/7/12, R-T16-4 (wf_49292914-0e7; it edits docs/mechanics in the main
    tree). Next: T15b (xhigh) once that round lands; T16b after T15b; T25-T28 curation as slots free; the curation
    requests triage after T23 and T29.
+   Since: T19b merged (e133723), T23 and T29 (40836ff), T25 and T26 (54575a6); effect-smoke has 29 known tool gaps
+   (T19c). T26's Incarnon perks fail T19b's binding check (75 unbound numbers), so `wfd-datagen check` is red at
+   54575a6 until T26b. The spec round on the T15a/T16 requests ran three converge runs and was stopped with 8 open edge
+   items (open-items §17; they go to the next spec round with the curation spec questions, after T15b merges); its docs
+   sit on `wip/T15b` (a4468f5) with T15b, which adds their twins and EV code. Running: T15b (wf_41b502e3-d72, xhigh),
+   T19c (wf_c4b8eac2-566), T26b (wf_5936b91d-a4a), T27 and T28 (wf_3e8e7517-ec0). Merge order: T26b, then T27/T28
+   (regenerate data/generated after each), T19c; then the curation requests triage (T20-T29), the next datagen tools
+   task (open-items §17), T16b after T15b.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

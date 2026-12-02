@@ -4214,3 +4214,57 @@ with the private `companion_nodes`).
 - Carried lines (work-breakdown.md): T19, every Tennokai mod has a T_tk = 2 s entry and a `tennokai_chance` entry of 0
   does not enable Tennokai (07 E-7.17); T18 and T03c (new line), the combo-specials marks Desert Wind slam gain 0 and
   Hysteria heavy 1 (07 §4.4, 9.8).
+
+## 2026-12-02 · T30 · Frontend loadout
+
+T30 adds the loadout and share features (`frontend/src/features/{loadout,share}/**`, `frontend/src/i18n/en/
+{loadout,share}.json`), the parity specs PAR-01, PAR-03, PAR-05 … PAR-16 and PAR-30 … PAR-32 (`frontend/e2e/parity/`)
+and `frontend/e2e/keyboard.spec.ts`. No Rust type, generated file, message key or document changed. Frontend checks:
+`npm --prefix frontend run lint`, `typecheck`, `test -- --run` and the T30 acceptance specs (both themes, against MSW)
+pass; PAR-05 skips with the reason of T30-R1.
+
+### Interfaces (for T31, T35, T38)
+
+- Registry modules (CONTRACTS.md T12 "Feature registry"): `loadout/LoadoutPane.tsx` (`LoadoutPane`),
+  `share/ShareDialog.tsx`, `share/ImportDialog.tsx` (`DialogSlotProps`). The import dialog also shows and dismisses the
+  shell's `bootDecode` report.
+- Store use: `setWeapon(key, keep)` with `keep` from `loadout/weaponSwitch.ts` `legalKeep(doc, weapon)` (one
+  `/api/candidates` request per occupied weapon slot against the document with the new weapon; warframe slots always
+  stay; a riven stays when its class is the new weapon's riven class, 09 E-9.50); the dropped items go to an undoable
+  toast (`loadout/Toast.tsx`, local to the pane). Every other edit is a named store action or `edit(label, recipe)`
+  (warframe flags, clearing the frame identity: one undo step each).
+- Controls of the loadout for custom toggles (spec 00 §6.1; the generic OptionsPanel does not render `custom` controls):
+  T-24 and T-25 (`VariantControls`), T-30 (`MeleePlanSelect` under the stance: `toggles.melee_plan` with the 07 §8.1
+  parameters), T-35 (`CapacityModeSelect` and `FormaTypes` in "Polarities and capacity"). T-38 (zoom, group `weapon`)
+  is left to the target feature (frontend.md §4 OptionsPanel).
+- Mocks: `src/mocks/extra/T30.ts` exports `weaponDetailT30`, `candidatesT30`, `withLoadoutReport` and `handlers`. It
+  overrides `GET /api/catalog` (faction `weakness`, T30-R2), `GET /api/weapons/:key` (the fixture's Incarnon tiers,
+  stance and combos, kitgun/zaw parts, progenitor and melee views), `GET /api/items/:key` (Sentient Incision's
+  `target_weakness` effect), `POST /api/candidates` (slot-aware, blocked reasons) and `POST /api/calc` (adds synthetic
+  `capacity` and `riven` ranges to the base placeholder report). **T31**: a T31 calc override would shadow this one
+  (extras are tried in file-name order, first match answers); compose `withLoadoutReport(report, req)` into it, or
+  return nothing from its resolver so the request falls through to this one. All of it is synthetic, never engine
+  output.
+- e2e helpers: `frontend/e2e/parity/_loadout.ts` (T30): `openBuild(page, doc)` opens a document through the running
+  target's `/api/build/encode` (so the specs run unchanged against the server, T38), `urlDoc`/`expectUrlDoc` read the
+  document back from the URL code through `/api/build/decode`, plus fixture keys and grid helpers. Other parity specs
+  may import it.
+
+### Edits outside the Owns line
+
+- `frontend/e2e/shell.spec.ts` (T12): the narrow-layout test asserted the loadout placeholder text ("Weapon, mods,
+  arcanes and warframe will appear here."), which the real pane replaces; it now asserts that the Loadout tab panel
+  shows "Weapon" (true of the placeholder and of the pane). T31 will meet the same assertion for the Target tab.
+- `frontend/src/mocks/extra/T30.ts`: the extension point T12 defined for feature tasks.
+- `frontend/e2e/keyboard.spec.ts`: named in the T30 acceptance but not in work-breakdown.md §8 (request T30-R4).
+
+### Requests to the manager (work-breakdown.md §2.4; provisional choice applied)
+
+| # | Conflict or gap | Source | Provisional choice |
+|---|---|---|---|
+| T30-R1 | PAR-05 (weapon info panel) is T30's by §8, but its component `WeaponStatsPanel` is in `features/results` (frontend.md §4, T31) | work-breakdown.md §8, T31 Provides | `PAR-05-weapon-info.spec.ts` waits for a region named /weapon stats/i in the results pane and skips with the reason while there is none; it then checks that the panel changes when a mod is added. T31 should give the panel that accessible name, or the manager moves PAR-05 to T31 |
+| T30-R2 | PAR-11 needs the weakness element of the target's faction (01 Table 4.10-A); the API has none (`FactionSummary { slug, name }`; `rules/factions.toml` has a `weakness` column) | frontend.md §6 row 11, 01 §4.10.4 | the tile reads an optional `weakness` on the catalogue's factions (`FactionWithWeakness`, `loadout/useLoadout.ts`) and otherwise says "none known"; the mock supplies it. Proposed additive DTO change: `FactionSummary.weakness?: DamageType` (T01b's DTO, filled by `wfd-data` `catalog.rs`, T04's successor), keyed as the table is (05's `damage_faction`) |
+| T30-R3 | Data label keys the catalogue lacks: `riven.trait.<id>`, `param.<key>`, `stat.<key>` (CONTRACTS.md T04 "Label keys the frontend catalogue does not have yet": T35 adds them) | frontend.md §8 | rendered through `useDynamicT` with a readable fallback from the id (`loadout/names.ts` `humanize`); choice values that are damage types use the `damage.<T>.label` messages |
+| T30-R4 | Owner of `frontend/e2e/keyboard.spec.ts` | work-breakdown.md T30 acceptance; §8 lists `e2e/{a11y,visual,pseudo-locale,share,import}.spec.ts` for T38 but not `keyboard` | created by T30 (loadout keyboard editing); add it to §8 under T30, or to T38 with the loadout cases kept |
+| T30-R5 | The T12 `ComboBox` primitive with a controlled `inputValue` and caller-filtered `items` reopens its list on Escape: react-stately resolves the reverted text from `items`, which no longer holds the selected item | frontend.md §6 row 1 (Escape) | `WeaponPicker` uses React Aria's `ComboBox` directly: all weapons of the chip filters stay in the collection, the fuzzy search orders them and filters through `defaultFilter`. Proposed for T12/T38: the primitive takes a `defaultFilter` instead of a pre-filtered list |
+| T30-R6 | Mod grid columns | frontend.md §3 (420 px pane), §10 tiles | two columns of tiles (name, polarity, drain, rank pips, set and curation badges, drag handle, menu, info) instead of four, which left about 60 px per name; Ctrl+Arrow moves by the visual grid (`GRID_COLUMNS` = 2) |

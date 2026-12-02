@@ -84,7 +84,8 @@ test.describe("app shell", () => {
     await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Import" })).toBeVisible();
     await tabs.getByRole("tab", { name: "Loadout" }).click();
-    await expect(page.getByRole("tabpanel")).toContainText("Weapon, mods, arcanes and warframe");
+    // The loadout pane (its placeholder before T30, the weapon picker since; CONTRACTS.md T30).
+    await expect(page.getByRole("tabpanel")).toContainText("Weapon");
     // No horizontal page scrolling at phone width (frontend.md §11).
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);

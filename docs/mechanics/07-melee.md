@@ -8,7 +8,7 @@ forced procs and combo state, and every damage rule that exists only for melee. 
 never depends on random draws"). It follows the template of overview 0.4.
 
 Related documents: [00-overview.md](00-overview.md) (notation, master formulas E-1 to E-14, register, toggles T-09,
-T-10, T-11, T-30, T-31, time grid CD-14), [01-damage-composition.md](01-damage-composition.md) (base vector, stance
+T-10, T-11, T-30, T-31, T-44, time grid CD-14), [01-damage-composition.md](01-damage-composition.md) (base vector, stance
 physical bonus inside E-1.9, Incarnon flat, base bucket A including the heavy-only members),
 [02-crit-status-multishot.md](02-crit-status-multishot.md) (crit chance buckets, the heavy doubling hook, proc rolls
 and proc-name mapping), [03-status-effects.md](03-status-effects.md) (Lifted and Knockdown durations, DoT ticks),
@@ -54,9 +54,10 @@ repository.
 **Owns** (overview 7.1, row `07`): the melee schedule generator; attack speed; stance combos (durations, hit
 multipliers, physical bonuses, forced procs, CO ratio data) and stanceless defaults; combo counter (gain, tiers, caps,
 duration, decay, Initial Combo, regeneration); heavy attacks (damage, heavy and combo multipliers, Incarnon-flat
-exception, crit doubling, heavy attack efficiency, wind-up, Tennokai); slams and heavy slams; slide attacks; glaives;
-gunblades; whips; zaw assembly; exalted melee and the ability combo (T-11); melee-only multipliers in `G`. By
-delegation from `04` (section 7.2 there): the finisher class multiplier table and the finisher schedule.
+exception, crit doubling, heavy attack efficiency, wind-up, Tennokai); the melee Incarnon form (T-44 state and form
+scope, 9.10); slams and heavy slams; slide attacks; glaives; gunblades; whips; zaw assembly; exalted melee and the
+ability combo (T-11); melee-only multipliers in `G`. By delegation from `04` (section 7.2 there): the finisher class
+multiplier table and the finisher schedule.
 
 **Not owned**: values of arcanes, mods and buffs (`04`; this document names the bucket hooks and the gates), the
 stealth formula (`04` E-4.16; this document only marks which instances are stealth-eligible melee hits), the CO formula
@@ -91,14 +92,14 @@ projectile attacks (`Multishot` 6 to 18). Custom multishot (T-26 `p.q`) therefor
 | `Module:Stances/data` after `addSharedCombos` | – | data pipeline | section 4.1 |
 | Zaw parts (`Module:Modular/data` `Zaw.Strike/Grip/Link`) | – | data pipeline | section 9.9 |
 | Equipped stance mod and selected stance combo | – | build (`09` legality) | default combo: Neutral |
-| Base vector parts Bw_t, V_t, X_t, B', B_ref of each attack | `base_weapon[t]`, `progenitor[t]`, `incarnon_flat[t]` | `01` | X: Incarnon flat |
-| Bucket sums: attack speed ΣAS, wind-up speed ΣWU (Valkyr Talons: their own only; the regular melee weapon's bonuses are not modelled, E-7.4), combo duration (percent Σpct and flat Σflat), Initial Combo, heavy attack efficiency ΣHAE, additional combo count chance p_acc, Relentless Combination chance p_RC, riven "Chance to Gain Combo Count" curse x_cur, Slam Damage ΣSlam, Tennokai chance modifiers and the window T_tk and spacing n_tk entries (E-7.17), Volatile Rebound / Volatile Quick Return explosion chance p_vol | – | `04` (values, condition class T-02) | timing stats follow `06` 5.9 |
+| Base vector parts Bw_t, V_t, X_t, B', B_ref of each attack | `base_weapon[t]`, `progenitor[t]`, `incarnon_flat[t]` | `01` | X: Incarnon flat; X^0: the part of X from perks flagged `stance_exempt` (flag from `04` §5.12) |
+| Bucket sums: attack speed ΣAS, multiplicative attack-speed factors M_as,e (Ruvox Incarnon form 0.65), Incarnon perk combo gain g⁺ (Shockwave Synergy, Nimble Scythe), wind-up speed ΣWU (Valkyr Talons: their own only; the regular melee weapon's bonuses are not modelled, E-7.4), combo duration (percent Σpct and flat Σflat), Initial Combo, heavy attack efficiency ΣHAE, additional combo count chance p_acc, Relentless Combination chance p_RC, riven "Chance to Gain Combo Count" curse x_cur, Slam Damage ΣSlam, Tennokai chance modifiers and the window T_tk and spacing n_tk entries (E-7.17), Volatile Rebound / Volatile Quick Return explosion chance p_vol | – | `04` (values, condition class T-02) | timing stats follow `06` 5.9 |
 | External combo gain rates: Tandem Bond, Recompense, Storm of Ukko, Opening Slam, Vexoric Tauron Strike (`W:Melee_Combo` §Other Sources of Combo Count) | – | `04` (values); class (c) user rate, default 0 | added to c̄ as a constant rate (6.9) |
 | Expected Slash procs π_i of a melee instance i, given M_b(c̄⁻) (rolled, forced, Hunter Munitions, Internal Bleeding) | π_i | `02` | Relentless Combination only (E-7.13b) |
 | Slash tick count N_SLA and first-tick delay δ_SLA | – | `03` (E-13) | Relentless Combination only |
 | Target status immunities | – | `05` | through π_i |
 | Fixed stance of exalted melee (`stance_fixed`) | – | `09` E-9.2, E-9.8 | E-7.0b |
-| T-01 `t_win`, T-09 heavy and start multiplier, T-10 light-attack combo multiplier, T-11 ability combo, T-20 Strength, T-25 zaw grip and link, T-27 distance, T-31 exalted ability rank | – | overview 6.1 | |
+| T-01 `t_win`, T-09 heavy and start multiplier, T-10 light-attack combo multiplier, T-11 ability combo, T-20 Strength, T-25 zaw grip and link, T-27 distance, T-31 exalted ability rank, T-44 melee Incarnon form (9.10) | – | overview 6.1 | |
 | Melee plan of the attack (section 8.1) | – | T-30 (overview 6.1, adopted from OQ-722) | default per attack kind |
 
 ---
@@ -116,6 +117,7 @@ the data defined here.
 |---|---|---|---|
 | `melee_fr_base` | FR_w | 1/s | base attack speed of the weapon, snapped to k/60 within tolerance (E-7.1) |
 | `melee_as_sum` | ΣAS | bonus | attack-speed bucket (additive) |
+| `melee_as_mult` | M_as | factor | multiplicative attack-speed factor of one source (E-7.2) |
 | `stance_dur` | D_K | s | duration of combo K at attack speed 1.0 (data or fallback, E-7.3) |
 | `stance_strikes` | N_K | count | number of strikes of one loop of combo K (Σ Hits over all entries) |
 | `stance_loop_time` | T_loop | s | duration of one loop of combo K at the current attack speed, `D_K / AS` (E-7.3) |
@@ -136,6 +138,7 @@ the data defined here.
 | `heavy_swing_fallback` | τ_heavy | s | median per-heavy swing time over the heavy combos with `Duration` (E-7.5) |
 | `heavy_weapon_factor` | κ_w | factor | per-weapon heavy multiplier factor (E-7.41), 1 by default |
 | `melee_data_scale` | s_j | factor | stance scale of a data attack instance: `Dmg_j/100` for gunblade shots and `scaled` 9-C rows, else 1 (E-7.20c) |
+| `stance_exempt_flat`, `stance_exempt_flat[t]` | X^0, X^0_t | HP | flat of the Incarnon perks flagged `stance_exempt`, not multiplied by S_j; X^s = X − X^0 (E-7.20; overview 3.3 writes X⁰) |
 | `combo_tier_size`, `combo_cap`, `combo_bonus_cap` | k_tier, M_cap, M_bcap | count, factor, factor | 20, 12, 12 by default (E-7.10) |
 | `combo_mult_bonus` | M_b | factor | combo multiplier read by combo-scaled bonuses (E-7.11) |
 | `combo_dur_base`, `combo_dur_raw`, `combo_dur` | D0_cb, D_raw, D_cb | s | combo duration before mods, raw modded value, final value (E-7.12) |
@@ -145,6 +148,7 @@ the data defined here.
 | `combo_eff_sum`, `combo_eff` | ΣHAE, η | bonus, fraction | heavy attack efficiency sum and its clamp to [0, 0.9] (E-7.16) |
 | `combo_regen_rate` | ρ_IC | count/s | Initial Combo regeneration, 40 |
 | `combo_gain` | g | count | combo points a hit adds before the additional-chance roll (E-7.13) |
+| `combo_gain_perk` | g⁺ | count | Incarnon perk combo gain of an instance: Shockwave Synergy 4 per normal slam instance, Nimble Scythe 5 once per slide input (E-7.13) |
 | `combo_acc` | p_acc | fraction | additional combo count chance (additive bucket) |
 | `combo_extra` | x_cb | count | extra points of one gaining instance, `floor(p_acc) + Bernoulli(frac(p_acc))` (E-7.13) |
 | `combo_curse` | x_cur | fraction | riven "Chance to Gain Combo Count" curse, as a positive fraction (E-7.13) |
@@ -360,7 +364,9 @@ not snap at 1e-6); Spinnerex 1.36 is 6.7e-3 from 82/60 and is the only rate kept
 ### 5.2 Attack speed and light-loop timing
 
 ```text
-E-7.2  AS = max(0.05, FR_w · (1 + ΣAS))                    ΣAS additive over every source (values in 04)
+E-7.2  AS = max(0.05, FR_w · (1 + ΣAS) · Π_e M_as,e)     ΣAS additive over every source; M_as,e multiplicative
+                                                           factors (values in 04; Ruvox Incarnon form 0.65 while
+                                                           T-44 is on, W:Ruvox L53, L58); empty product = 1
 E-7.3  T_loop(K) = D_K / AS ;   Δ = T_loop / N_K
        D_K = Duration of combo K                                                    (data)
            | Duration of another combo of the same table with an identical strike list (data)
@@ -375,7 +381,9 @@ E-7.3  T_loop(K) = D_K / AS ;   Δ = T_loop / N_K
 
 `W:Attack_Speed` lines 13-16: `Modified Animation Length = Base Attack Animation Length / [Base Weapon Attack Speed ×
 (1 + Attack Speed Bonuses)]`; the bonuses are additive with each other (`F:melee` §1.1: Arcane Strike "additive to mods
-like Fury", Excalibur passive "additive to mods such as Pressure Point and Fury"). The 0.05 floor mirrors `06` D-603
+like Fury", Excalibur passive "additive to mods such as Pressure Point and Fury"). The one multiplicative source is the
+Ruvox Incarnon form: "-35% Max Melee Attack Speed" and "Melee Attack Speed curse is multiplicative to all other
+attack speed buffs" (`W:Ruvox` L53, L58), so M_as = 0.65 (incarnon-scoped, E-7.46). The 0.05 floor mirrors `06` D-603
 (Decision; Spoiled Strike −0.20 is the only negative source in the catalogue). Attack speed speeds stance combos and the
 heavy **swing**, not the heavy wind-up and not glaive or Wolf Sledge charged throws (`W:Attack_Speed` line 30;
 `W:Melee` line 705: "Increasing melee attack speed does not reduce the wind-up time; rather, it reduces the interval
@@ -509,6 +517,12 @@ E-7.13 Gain of one damage instance i on the single target (applied after the ins
                                                                                              (Decision, UNVERIFIED)
   thrown glaive or thrown-hammer direct hit:     g = 1                                      (Decision, UNVERIFIED)
   normal slam (radial, per enemy):               g = 1;  Desert Wind normal slam: g = 0     (W:Serene_Storm line 41)
+  Incarnon perk gain (values in 04 §5.12): g⁺ = 4 on each normal slam instance with Shockwave Synergy (Praedos,
+  Ruvox; W:Praedos L72, W:Ruvox L83; not on heavy slams); g⁺ = 5 once per slide input with Nimble Scythe (Thalys;
+  W:Thalys L91), on the input's first strike that hits the target; g⁺ = 0 otherwise. The instance gains g + g⁺;
+  each of the g⁺ points rolls its own x_cb, so the expected gain of g⁺ is g⁺·(1 + p_acc) (W:Praedos L126: True
+  Punishment doubles 4 to 8); the instance's own g keeps one x_cb per instance; p_gain applies to the whole event
+                                                                                (Decision, UNVERIFIED, OQ-704)
   heavy attack hit, heavy slam, glaive explosion (heavy or Volatile), heavy projectile, heavy gunblade shot,
   heavy wave, extra hit, DoT tick, data_attack_loop instance:                               g = 0
   Melee Duplicate copy:                          g = 0                                      (Decision, UNVERIFIED, OQ-735)
@@ -516,8 +530,8 @@ E-7.13 Gain of one damage instance i on the single target (applied after the ins
                 Rauta pellets roll x_cb per pellet that hits
   Relentless Combination: E-7.13b
   riven curse "Chance to Gain Combo Count" −x_cur (x_cur > 0, negative trait only): every gain event (one instance's
-                g + x_cb together, or one Relentless Combination point with its x_cb) happens with probability
-                p_gain = max(0, 1 − x_cur)                                               (Decision, UNVERIFIED, OQ-704)
+                g + g⁺ with all their x_cb together, or one Relentless Combination point with its x_cb) happens with
+                probability p_gain = max(0, 1 − x_cur)                                   (Decision, UNVERIFIED, OQ-704)
                 x_cur ≥ 1 (reachable: −84.9 % … −103.8 % on a +3 −1 riven): no gain at all, as for an undefined D_cb
   no gain at all when D_cb is undefined (E-7.12, raw duration ≤ 0); heavies still spend in both cases
   external gain sources (Tandem Bond +6 per companion melee hit and the other sources of section 2): their user rate
@@ -575,8 +589,11 @@ Rounding: `M:Stances` `calcTotalComboGain` (lines 335-349) rounds each entry hal
 gives 3; this is the wiki's tabulation rule, UNVERIFIED against the game (OQ-704). The extra-point rule (one extra point
 per gaining hit, not per point) follows "chance of additional combo count per hit" (`W:Quickening` line 2) and
 `W:Melee_Combo` line 39 ("awarding an extra combo point either on hit"); `W:True_Punishment` line 27 ("pairs well with
-stances that have high damage multipliers") hints at a per-point rule (UNVERIFIED, OQ-704). Above 100 % the
-floor-plus-Bernoulli rule follows the game's convention for other chances above 1 (Decision, UNVERIFIED).
+stances that have high damage multipliers") hints at a per-point rule (UNVERIFIED, OQ-704). The Incarnon perk gain g⁺
+rolls per point: `W:Praedos` line 126 says True Punishment (+100 %, `W:True_Punishment` line 44) doubles Shockwave
+Synergy's 4 to 8 per enemy, which one roll per instance cannot give (it would give 5); the instance's own g keeps the
+per-hit rule (Decision, UNVERIFIED, OQ-704). Above 100 % the floor-plus-Bernoulli rule follows the game's convention
+for other chances above 1 (Decision, UNVERIFIED).
 
 Gains apply per enemy struck; in the single-target default every gain event is counted once. Follow-through does not
 scale combo gain (`F:melee` §10).
@@ -648,7 +665,8 @@ E-7.16 At the execution of a heavy (end of the wind-up), with c⁻ the count at 
          c⁺  = c⁻            Tennokai heavy (6.7)
          c⁺  = η · c⁻        otherwise,   η = clamp(ΣHAE, 0, 0.9)   (MC live count: floor(η · c⁻), 6.1)
          t_x = t_exec + D_cb (no timer if D_cb is undefined) ;  if c⁺ < IC: start regeneration (E-7.15)
-       Heavy slams spend the same way (Furax Incarnon form's +0.90 applies to heavy slams only).
+       Heavy slams spend the same way (Furax Incarnon form's +0.90 applies to heavy slams only, while the form is on,
+       E-7.46).
        Glaive heavy explosions spend; Volatile explosions do not.
 ```
 
@@ -719,7 +737,8 @@ pre-consumption reading matches the inspiration's heavy path (`JS L8218-8224`), 
 ### 6.9 Expected path and the Monte Carlo count
 
 The schedule (section 8) stores the **expected-path** count c̄: every random gain enters with its expectation
-(`p_gain·(g + p_acc)` per gaining instance, per pellet for gunblade pellets, counted as the data Multishot of the shot's
+(`p_gain·(g + p_acc·[g > 0] + g⁺·(1 + p_acc))` per instance, with g⁺ the Incarnon perk gain of E-7.13, per pellet for
+gunblade pellets, counted as the data Multishot of the shot's
 Ranged Attack (other multishot, such as T-26 custom multishot, changes the damage pellets of `02` E-10 and the MC draws,
 not c̄; Decision); `π_i·p_RC·(1 + p_acc)·p_gain` per Relentless Combination event of E-7.13b; external sources at their
 rate). Plan decisions that depend on the count (the heavy trigger of `build_spend`, regeneration waits) use c̄, so the
@@ -796,7 +815,10 @@ with its procs) is recorded in OQ-730 and kept for the multi-target mode.
 
 ```text
 E-7.20 Instance j of a light-type kind (light, slide, aerial, wall, light waves) with hit multiplier S_j = Dmg_j/100:
-         B'_{j,t}  = S_j · (Bw_t + V_t + X_t)          B_ref,j = S_j · B_ref
+         B'_{j,t}  = S_j · (Bw_t + V_t + X^s_t) + X^0_t      B_ref,j = S_j · B_ref
+         X_t = X^s_t + X^0_t; X^0 is the flat of Incarnon perks flagged `stance_exempt` (Ack & Brunt Templar's Wrath
+         and Shieldmaiden's Rush, +150 each, not stance-multiplied: W:Ack_&_Brunt_Incarnon_Genesis L112), X^s every
+         other flat (stance-multiplied: Decision, UNVERIFIED, OQ-725)
 E-7.20b Strike j of a synthesized heavy attack with heavy multiplier H_j (E-7.40):
          B'_{j,t}  = H_j · (Bw_t + V_t) + X_t           B_ref,j = H_j · B_ref
 E-7.20c Data attacks (slams, heavy slams, throws, explosions, Ranged Attack, mapped attacks):
@@ -815,8 +837,8 @@ E-7.20 with E-4.3 is exactly `04` E-4.6, so `04` E-4.6 is a consequence of E-7.2
 
 **Agreement with the overview and `04` (OQ-726, adopted 2026-11-24).** Overview 2.4 (`stance_hit_mult`,
 `mult_other`), 3.1 (ST-1), 3.1a (`G` row: "Not members: the stance hit multiplier S_j and the heavy-attack multiplier
-H_j, which are ST-1 base factors for every CO behaviour") and 3.3 (`B'_j = S_j·B'`, heavies `H_j·(B' − X) + X`,
-`B_ref,j = S_j·B_ref`, heavies `H_j·B_ref`, `Y_j = B'_j·max(0, 1 + A)·G_F + r_in·κ·B_co,j·C` with
+H_j, which are ST-1 base factors for every CO behaviour") and 3.3 (`B'_j = S_j·(B' − X⁰) + X⁰` with X⁰ = X^0 of
+E-7.20, heavies `H_j·(B' − X) + X`, `B_ref,j = S_j·B_ref`, heavies `H_j·B_ref`, `Y_j = B'_j·max(0, 1 + A)·G_F + r_in·κ·B_co,j·C` with
 `B_co,j = ρ_co·B_ref,j`) state E-7.20 and E-7.20b, and `04` E-4.6 restates them as their consequence; M(c) (M_h),
 M_slam and M_ab are `G` members and Φ_w is in G_F (7.4). The overview also asks `08` to treat its per-instance S_j
 field as display only. The placement matters numerically only for the Incarnon flat on heavies: with H_j in `G`, X
@@ -826,11 +848,14 @@ Sources: `W:Stance` line 88 (`Physical Damage = Base Physical × (1 + Stance Phy
 Bonus) × Combo Damage Multiplier On Hit`), `W:Melee` lines 638-656 (`[Base × (1 + Damage Mods) × (1 + Elemental Mods)] ×
 Heavy Attack Multiplier × Combo Multiplier`, Paracesis `222 × 2.2 × 1.9 × 6 × 7 = 38,974.32`), line 681 ("Increased base
 damage from Incarnon Genesis is not multiplied by the Heavy Attack Multiplier, but is multiplied by the combo
-multiplier"). The light multiplier S_j multiplies the Incarnon flat: Decision, UNVERIFIED (OQ-725). No game source
-covers it; the only related statement, line 681, says the heavy multiplier does **not** multiply the flat, which by
-analogy argues for the alternative `B'_{j,t} = S_j·(Bw_t + V_t) + X_t`. The Decision matches the inspiration, whose
-`addDmgToBase` puts the flat into the per-type map that the stance `melee_mult` then multiplies (`JS L13193-13205`,
-L10586), so it needs no register row. With S up to 4×-5×, the two readings differ by up to (S − 1)·X per strike;
+multiplier"). The light multiplier S_j multiplies the Incarnon flat: Decision, UNVERIFIED (OQ-725). The one source
+on light strikes, `W:Ack_&_Brunt_Incarnon_Genesis` line 112 (Known Bugs), says that weapon's Evolution II flats ("+150",
+lines 48 and 55) are not stance-multiplied. Those perks are `stance_exempt` (X^0). Filing it as a weapon bug implies
+the general rule multiplies, so the Decision stands for every other flat. The other related statement, `W:Melee`
+line 681, says the heavy multiplier does **not** multiply the flat, which by analogy argues for the alternative
+`B'_{j,t} = S_j·(Bw_t + V_t) + X_t`. The Decision matches the inspiration, whose `addDmgToBase` puts the flat into the
+per-type map that the stance `melee_mult` then multiplies (`JS L13193-13205`, L10586), so it needs no register row; the
+exemption X^0 does (D-709). With S up to 4×-5×, the two readings differ by up to (S − 1)·X per strike;
 TV-07-04 gives both. Because X_t is split proportionally to `Bw_t + V_t` (`01` E-1.3, D-005), E-7.20b leaves the ratios
 `B'_{j,t}/B'_j` unchanged, so q_t of a heavy strike equals q_t of a light strike with the same physical bonus. Slams
 and heavy slams follow the heavy analogy (E-7.20c: the flat is not multiplied by the slam's 2× or the heavy slam's
@@ -990,7 +1015,8 @@ E-7.30 Melee schedule generator (times in s, f64, ε = 1e-9); horizon H_end = ma
     e = k mod N_K;  stop the phase when the plan says so
       if τ_k > H_end + ε: end
       advance(c̄, τ_k);  emit the instance(s) of strike e (kind per 7.1; Ranged strikes expand per 9.5, 9.7, 9.8)
-      for every emitted instance i:  c̄ += p_gain·(g_i + p_acc·[g_i > 0])   (per pellet for gunblade shots);
+      for every emitted instance i:  c̄ += p_gain·(g_i + p_acc·[g_i > 0] + g⁺_i·(1 + p_acc))
+                                     (per pellet for gunblade shots; g⁺ of E-7.13);
                                      queue its Relentless Combination events (E-7.13b)
       if the strike's expected gain > 0: t_x = τ_k + D_cb (E-7.14);  count Tennokai and Animosity inputs at input starts
 
@@ -1009,7 +1035,8 @@ E-7.30 Melee schedule generator (times in s, f64, ε = 1e-9); horizon H_end = ma
   tennokai:         light phase; end it after the last strike of the input that holds the n_tk-th qualifying event of
                     the phase (t_event = that event's time); heavy input at the next strike slot; the heavy is a
                     Tennokai heavy only if τ_ex ≤ t_event + T_tk (6.7); new light phase at τ_next at input 1
-  slam_loop:        slams at 0, T_slam, 2·T_slam, …;  each gains 1 (Desert Wind: 0)
+  slam_loop:        slams at 0, T_slam, 2·T_slam, …;  each gains 1 (Desert Wind: 0) plus g⁺ = 4 with Shockwave
+                    Synergy, as the light-phase update above (E-7.13)
   heavy_slam_loop:  heavy slams at τ_0 = 0, τ_{k+1} = max(τ_k + T_slam, τ_k + max(0, IC − c̄⁺_k)/ρ_IC);
                     each spends per E-7.16 (no wind-up)
   glaive_cycle:     section 9.4
@@ -1070,6 +1097,8 @@ E-7.31 start count:  c(0) = IC                                         default
        T-09 on: attacks without an explicit heavy flag use the heavy_loop plan; attacks with a data role (slam, heavy
                 slam, throw, explosion) keep their own plan (the inspiration's `isHeavy` auto-mode, I:feat §2)
        T-10 = V: E-7.18 for light-type instances; the count still evolves (used by heavies and Lifted)
+       form state: in the melee Incarnon form from t = 0 when form_on(W) (E-7.46, overview 4.1); the heavy that would
+                enter the form is not scheduled and does not spend (OQ-720)
 ```
 
 T-09 values above M_cap are clamped (D-063).
@@ -1362,7 +1391,7 @@ in the Heavy Attack Wind Up animation", `W:Melee` line 750; Decision, UNVERIFIED
 | Tatsu, Tatsu Prime | Slide Ranged | `Soul Swarm Projectile` | 5 (Hits), as_data | 40 % ≈ 96/230 |
 | gunblades | Ranged entries (light and heavy) | `Ranged Attack` | 1 shot, scaled; heavy shots: heavy_combo yes, heavy_bonus yes when hitscan (9.5) | 9.5 |
 | Exalted Blade, Desert Wind | Ranged entries | none: Normal Attack × S_j (waves, 9.8) | 1, wave | |
-| Ack & Brunt, Ceramic Dagger, Okina, Hate, Innodem, Destreza (Incarnon), Vinquibus, Korumm, Telos Boltace, Vitrica, Sigma & Octantis, Orvius | Incarnon form, conditional or multi-target triggers | their data attacks | – | not triggered by any default plan; selectable through `data_attack_loop` (8.1, EC-07-52) |
+| Ack & Brunt, Ceramic Dagger, Okina, Hate, Innodem, Destreza (Incarnon), Vinquibus, Korumm, Telos Boltace, Vitrica, Sigma & Octantis, Orvius | Incarnon form, conditional or multi-target triggers | their data attacks | – | not triggered by any default plan; selectable through `data_attack_loop` (8.1, EC-07-52); the form-only attacks only while the form is on (E-7.46) |
 | unmapped `Ranged` stance entries: Harrowing Spire Block input 1 (300 %, Vinquibus; candidate `Gunshot` + `Gunshot Explosion`), Cobra & Crane and Sigma & Octantis Aerial input 1 (100 %; candidate `Shield Throw` for Sigma & Octantis), Vitrica Aerial input 1 (0 %) | – | none until curated | – | no damage; one data-report line each (7.1; UNVERIFIED, OQ-727) |
 
 The trigger column for Syam, Edun, Zenistar, Caustacyst and the Incarnon rows is the pipeline's curation task; the
@@ -1504,9 +1533,40 @@ A melee Incarnon weapon enters its form with a heavy attack at combo tier 6× or
 some evolutions); Genesis weapons then get +100 % Melee Damage, +20 % sprint and parkour speed for 180 s; native Void
 weapons typically +3 range and "+40 Attack Speed" for 90 s; the transformation does not reset the combo beyond the
 heavy's spending; a Tennokai heavy activates it without loss (`W:Melee_Combo` lines 241-251, `W:Melee` line 732,
-`F:mods` §9). The engine treats the form as a scenario state active for the whole window when the user selects it
-(Decision; activation cost not simulated, OQ-720). The +100 % Melee Damage enters A by `04`'s default rule; the "+40
-Attack Speed" is read as ΣAS += 0.40 (unit UNVERIFIED, OQ-720). Incarnon flat damage on heavies: E-7.20b.
+`F:mods` §9). The engine treats the form as the scenario state overview T-44, held for the whole window (Decision; the
+activation cost is not simulated, OQ-720). T-44 is `auto` by default: on under T-02 `all_max` and `simulated`, and off
+under `none`, because the weapon's own heavy at combo tier 6× or higher enters the form, a class (b) event of overview
+6.2. `on` and `off` override T-02. T-44 can be on only for a melee weapon whose evolution I is available (`09` E-9.60,
+key `incarnon.form`); on every other weapon it evaluates as off, whatever its value (an `on` there is also listed as an
+`incarnon.form` violation; validation never blocks evaluation, `09` 1.5).
+
+```text
+E-7.46 Form scope on a melee weapon W. Every effect has the form scope any, normal or incarnon (`04` §5.13 per-perk
+       attack filter). The lines of the evolution-I perk (the form bonuses) are incarnon-scoped.
+  form_on(W) = (T-44 evaluates on) ∧ (evolution I of W is available, 09 E-9.60)
+  form_on(W):   an incarnon-scoped effect applies to every attack of W (light, slide, aerial, wall, heavy, slam,
+                heavy slam, throw, explosion, gunblade shot, wave, table 9-C attack, form-only attack), within the
+                effect's own attack filter (Furax's heavy slams); a normal-scoped effect applies to no attack of W
+  ¬form_on(W):  a normal-scoped effect applies to every attack of W; an incarnon-scoped effect applies to none;
+                the form-only attacks are not evaluable. Form-only attacks are the data attacks whose name starts
+                with "Incarnon" (none in the current melee data) and the attacks that exist only in the form: the
+                spectral projectiles (and their explosions) of Ack & Brunt, Ceramic Dagger, Okina and Hate and the
+                Innodem `Dagger Projectile` (9.7, table 9-C)
+  any-scoped effects apply in both states; a condition inside an effect keeps its own T-02 class
+```
+
+The form-only attacks are sourced per weapon: `W:Ack_&_Brunt_Incarnon_Genesis` line 29 (spectral axe on aerial and
+slide attacks), `W:Ceramic_Dagger_Incarnon_Genesis` line 35 ("Heavy Attack in Incarnon Form will fire … spectral
+daggers"), `W:Okina_Incarnon_Genesis` line 31, `W:Hate_Incarnon_Genesis` line 33 ("Forward and Neutral Combos in
+Incarnon Form will launch 1 spectral blade"), `W:Innodem` line 15 (aim-glide projectiles in the form). On ranged
+weapons the Incarnon form is a separate attack (`06` §6.6), the scope is read per attack, and T-44 has no effect
+there. Which bonuses reach the form-only projectiles (melee damage mods, the form's own +100 %) is decided in `04`
+§3.4 (rules M3 and M4, OQ-405). The +100 % Melee Damage enters A by `04`'s default rule. The "+40 Attack Speed" is
+read as ΣAS += 0.40: the weapon pages give "+40%" (`W:Praedos` line 14, `W:Thalys` line 14, `W:Innodem` line 14),
+additive like every attack-speed bonus (5.2; whether the form value is additive is UNVERIFIED, OQ-720). Ruvox's form
+has no +40; it has "−35 % Max Melee Attack Speed", which is multiplicative (E-7.2 M_as; `W:Ruvox` lines 53, 58).
+The inspiration applies neither the form bonuses nor the form scope on melee weapons (register D-710). Incarnon flat
+damage on heavies: E-7.20b. Numbers: TV-07-32.
 
 ### 9.11 Finishers (optional mode)
 
@@ -1610,7 +1670,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-53 | Ability-combo exalted weapons (Shadow Clones, Landslide Fists, Shattered Lash, Whipclaw): ×M_ab (1:1, up to 12×) from recasts within 5 s; no heavies; Blood Rush, Weeping Wounds, Body Count, Power Spike work on that counter. | `W:Exalted_Weapon` lines 352-358; E-7.44; D-701 |
 | EC-07-54 | Desert Wind: "melee and wave damage can be increased by the combo counter" (one page) is not applied to light attacks (Decision). | `W:Desert_Wind` line 24; OQ-718 |
 | EC-07-55 | Zaws: 2H damage factor per strike (Balla, Ooltha, Sepfahn 1.00; Plague Keewar 0.85; Cyath, Plague Kripath, Rabvee 1.08; Dehtat, Mewan 1.09; Kronsh 1.07; Dokrahm 0.93); Plague strikes split added damage equally over their four types; class from strike and grip hand type; slides from the class Slide combo (the module's `Multi.Slide` is reported only); wind-up from table 9-A (UNVERIFIED). | `W:Zaw` lines 580-631; `M:Modular` lines 384-450; E-7.42; D-703; OQ-719 |
-| EC-07-56 | Incarnon melee form: activation by a heavy at ≥ 6× (5×, 3×), Genesis +100 % melee damage for 180 s, native +3 range and +40 attack speed for 90 s; modelled as a selected state. | `W:Melee_Combo` lines 241-251; 9.10 |
+| EC-07-56 | Incarnon melee form: activation by a heavy at ≥ 6× (5×, 3×), Genesis +100 % melee damage for 180 s, native +3 range and +40 attack speed for 90 s; modelled as the state T-44 (default `auto`: on under `all_max` and `simulated`, off under `none`; E-7.46). | `W:Melee_Combo` lines 241-251; 9.10 |
 | EC-07-57 | Follow-through (n-th enemy FT^(n−1); Volnus 0.6 → 0.4 with a stance; Ironbride 0.7; Magistar, Nami Solo, Dorrclave conditional) and punch-through are multi-target only. | `W:Melee` lines 814-940 |
 | EC-07-58 | Finisher class multipliers and hit splits are data (table 9-E); finisher animations use attack-speed bonuses only (not the weapon's base speed), capped 33 % faster at +50 %; the stealth formula (T-08), the finisher formula, the half elemental/physical rule and the valence half-damage bug are `04`'s. | `W:Finisher` lines 14, 458-566 |
 | EC-07-59 | Non-melee status timing: a melee hit deals damage before its procs and before its combo gain (CD-04 extended to combo), so a hit never benefits from its own gain. | Decision; 6.3 |
@@ -1639,7 +1699,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 
 ## 12. Inspiration differences
 
-Rows of the overview register that this document owns or co-owns, restated, and new rows `D-701` to `D-708`.
+Rows of the overview register that this document owns or co-owns, restated, and new rows `D-701` to `D-710`.
 
 | ID | Topic | Inspiration behaviour | Game behaviour (source) | Engine | Toggle |
 |---|---|---|---|---|---|
@@ -1657,6 +1717,8 @@ Rows of the overview register that this document owns or co-owns, restated, and 
 | D-706 | Dreamer's Wrath gating | `heavy_crit_mult` (Dreamer's Wrath +0.32, JS L825) is applied to every heavy (`isNeedCalcHeavy`, no Tennokai test) and is added after the multiplication in the displayed crit multiplier but to the relative bucket per hit (JS L8270-8273, L8878-8880; `I:stat` Q9) | +32 % critical damage on Tennokai heavies only, additive with Organ Shatter (`F:melee` §4.1-4.2) | `04` value gated by the `tennokai` flag (7.5) | Compat |
 | D-707 | Melee multishot | melee hits are expanded by the attack's multishot (`procMultishotArray`, `I:agg` §4.2, L12458-12525), so a custom multishot stat adds copies of every melee hit | melee strikes have no multishot (`DS:wiki` §3; data field absent or 1 on every Normal Attack) | MS ≡ 1 for melee strikes; pellets only for gunblade shots and 9-C Count attacks (1) | Compat |
 | D-708 | Stanceless durations and heavy timing | own `default_MeleeStances` table (`JS L6302-6585`): light `total` per class within 0.05 s of the wiki's stanceless Neutral Duration for 10 of the 11 classes that have one (Dual Nikanas 2.0 vs 2.37 s), and values for the 16 classes the wiki lacks (Claws 1.85, Polearm 2.15, Tonfa 1.6, Nikana 1.77, Hammer 4.0 s …); heavy `total` per class covering both heavies (per heavy 1.2-1.9 s, median about 1.45 s) | no wiki duration for 16 stanceless loops and 38 of 44 heavy combos (`M:Stances` data; revision 2594921 of 2023 has the same gaps, `R:Stances`) | wiki durations; fallback E-7.3 with f_sl (geometric-mean gap to the inspiration 1.51× unscaled, 1.30× with f_sl) and τ_heavy 1.95 s (E-7.5); the inspiration table is an oracle cross-check, not data (CLAUDE.md) | — (Compat path of D-065, OQ-739) |
+| D-709 | Stance multiplier on the Ack & Brunt Evolution II flat | every Incarnon flat is in the per-type map that the stance `melee_mult` multiplies (`addDmgToBase`, `min.pretty.js@7bb6` L13206; `melee_mult` L10593); the bundle has no Ack & Brunt Incarnon perk data, so it never computes this case | not stance-multiplied (`W:Ack_&_Brunt_Incarnon_Genesis` L112, Known Bugs) | E-7.20 X^0 | — (no oracle case exists) |
+| D-710 | Melee Incarnon form bonuses and form scope | the form is the evolution-I perk slot "18" ("Incarnon Form"), whose action is empty in the sampled data (`I:model` §2.3), so the form's +100 % Melee Damage, the "+40" attack speed and the Ruvox −35 % are never applied; every selected perk's action applies to every attack (`I:model` §2.3, Q22); the per-form tables of the 2026-11-27 bundle (`incForm`/`normForm` from a perk's `INCARNON`/`NORMAL` sub-objects, `rebuildModStatsCache`, `min.pretty.js@7bb6` L8726-8727; read only for `flat_critmult` and `flat_status_chance`, L8282-8285, L8849-8852, L9903-9906) are chosen by `isIncarnonAttack` (L8793-8795), which matches only attack names containing "incarnon", so on a melee weapon the `INCARNON` values never apply and the `NORMAL` values always do (UNVERIFIED for melee: the weapon data are not in the bundle, `09` D-912) | Genesis +100 % Melee Damage, native +40 % attack speed, Ruvox −35 % multiplicative to all other attack speed (`W:Melee_Combo` L241-249; `W:Ruvox` L53, L58) | T-44 with E-7.46 (9.10); touched when form_on(W) holds (E-7.46) or an Incarnon perk of evolution II to V with form scope `incarnon` is equipped (the evolution-I form lines apply in neither program while T-44 evaluates off) | User (T-44 `off` removes the form bonuses and the form scope; an incarnon-scoped evolution II to V perk has no switch, so a scenario that equips one is not oracle-safe) |
 
 **Compatibility paths for D-064 and D-065 (OQ-739, adopted 2026-11-24).** The overview register marks both rows
 `Compat`, so melee window-DPS scenarios can be oracle-tested with the paths below: D-065 (hit timing) is E-7.38 and
@@ -1693,7 +1755,7 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-701 | Heavy swing time per class and weapon; does `Duration` exclude the wind-up; when is the first damage frame; can the next heavy be started at the damage frame (`heavy_cancel`, `W:Melee` line 954) and after what time t_dmg; stanceless loop durations (overview OQ-021), including the f_sl-scaled fallback and the gap to the inspiration's table (D-708) | T_sw from data or 1.95 s median; Duration excludes wind-up; damage at the end of the wind-up; `heavy_cancel` off; τ_class · f_sl fallback | frame-timed recordings (60 fps) of two heavies per class at known attack speed and wind-up, with and without pressing heavy at the damage frame; stanceless Neutral loops of Claws, Polearm, Tonfa, Nikana and Hammer at AS 1.0; the u/GoldPhos "true attack speed" dataset linked from `W:Attack_Speed` |
 | OQ-702 | Which heavy comes next: strict alternation (`W:Melee` line 574), the model's facing direction (`W:Stance` line 52), reset after idle or after light attacks; which heavy a Dual Swords heavy slide uses (`W:Stance` line 54) | strict alternation from heavy 1, never reset | alternate heavies with a pause of 5 s, with light attacks in between and with the camera turned left and right, on a Dual Nikana (12× vs 6× damage numbers); Dual Swords heavy slide damage |
 | OQ-703 | Strike spacing inside a combo; restart of the light loop at input 1 after a heavy | uniform per strike; restart | frame timing of Guiding Light at AS 1.0; combo continuation after a heavy |
-| OQ-704 | Combo gain rounding; Additional Combo Count Chance per hit or per point and above 100 %; the riven curse "Chance to Gain Combo Count" (probability per gain event, clamp at 0 for curses above 100 %); gain of gunblade pellets, thrown hits, waves; gain from combo-embedded Slam entries | half-up per strike; +1 per gaining hit; floor + Bernoulli; curse = probability max(0, 1 − x_cur) per gain event; 1 per pellet and thrown hit; waves as their entry; Slam entries 0 (OQ-710) | count the combo counter after single strikes of 50 %, 125 %, 250 % hits; True Punishment on a 300 % hit (expect 4 or 6); one Redeemer shot; a −103.8 % curse riven (expect no gain); stanceless Hammer Neutral combo count per loop (3 vs 14) |
+| OQ-704 | Combo gain rounding; Additional Combo Count Chance per hit or per point and above 100 %; the riven curse "Chance to Gain Combo Count" (probability per gain event, clamp at 0 for curses above 100 %); gain of gunblade pellets, thrown hits, waves; gain from combo-embedded Slam entries; Incarnon perk gain g⁺ (Shockwave Synergy, Nimble Scythe): extra points per point, once per slide input | half-up per strike; +1 per gaining hit, but per point for g⁺; floor + Bernoulli; curse = probability max(0, 1 − x_cur) per gain event; 1 per pellet and thrown hit; waves as their entry; Slam entries 0 (OQ-710); g⁺ on normal slams only and on the first hitting strike of a slide input | count the combo counter after single strikes of 50 %, 125 %, 250 % hits; True Punishment on a 300 % hit (expect 4 or 6); one Redeemer shot; a −103.8 % curse riven (expect no gain); stanceless Hammer Neutral combo count per loop (3 vs 14); Praedos normal slam on one enemy with Shockwave Synergy and True Punishment (p_acc = 1): 10 points under the Decision (1 + 1 + 4 × 2); a Thalys slide attack with Nimble Scythe on one enemy (5 + slide gain) |
 | OQ-705 | Is the raw combo count capped? | no cap | build past 400 on Xoris, heavy with η 0.5, read the remaining count |
 | OQ-706 | Order of percent and flat combo-duration terms | percent on base, then flat | True Punishment + Body Count combo bar timing (14.5 s expected) |
 | OQ-707 | Wind-up formula `WU0/(1 + ΣWU)` (`W:Swift_Momentum` line 32, marked {{Cite}}); regeneration during wind-up | yes; yes | frame timing with Killing Blow and with Killing Blow + Swift Momentum; regeneration wait test with IC 140 |
@@ -1709,12 +1771,12 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-717 | Heavy-only bonuses and crit doubling on heavy projectiles (table 9-C), hitscan heavy gunblade shots and Exalted Blade heavy waves | 9-C projectiles: combo yes, heavy bonuses no; hitscan gunblade heavy shots and Exalted Blade heavy waves: heavy bonuses yes | Syam waves with Killing Blow on and off; Redeemer Prime heavy shot with Killing Blow on and off (TV-07-23: 334,910.67 vs 125,609.02 expected per heavy 1 at 12× with True Steel) |
 | OQ-718 | Desert Wind light and wave damage scaled by combo? | no | Desert Wind hit numbers at 1× and 12× |
 | OQ-719 | Zaw slam and heavy slam stats; zaw slide and wall attacks (class combo vs the module's `Multi.Slide` / `Multi.Wall`); zaw wind-up | synthesized (Leap × B, 3 × B, SC 0.10); class combos; table 9-A typical wind-up | arsenal readout of a zaw's slam values; slide damage numbers of a Balla Dagger zaw (200 % vs 214 %); heavy wind-up timing of a zaw |
-| OQ-720 | Incarnon melee form: bucket of +100 % Melee Damage, unit of "+40 Attack Speed", activation cost | A; +0.40 ΣAS; form active for the window | arsenal readout in form; Pressure Point interaction test |
+| OQ-720 | Incarnon melee form: bucket of +100 % Melee Damage, unit of "+40 Attack Speed", activation cost | A; +0.40 ΣAS (the weapon pages give "+40%"); Ruvox −35 % as M_as 0.65 (E-7.2); T-44 (default `auto`) holds the form for the window (E-7.46) | arsenal readout in form; Pressure Point interaction test |
 | OQ-721 | Exalted Blade finisher multipliers (table 12×/16× vs ability page 400 %/3200 %) | table 9-E | stealth finisher numbers with Exalted Blade |
 | OQ-722 | Toggle T-30 "melee plan" (8.1) with its parameters (combo K, M_trig, heavy policy, `heavy_cancel` and t_dmg, T_slam, glaive throw kind, T_cyc) | adopted as overview T-30 (2026-11-24) | settled |
 | OQ-723 | Heavy multipliers of multi-strike classes (Dagger, Dual Daggers, Dual Swords, Tonfa, Warfan), Sparring, Heavy Scythe, gunblades; κ_w for heavy 2 | class table + stance data (E-7.40); κ_w on both heavies | heavy damage numbers at 1× combo with no mods for Karyst, Dual Ether, Kronen Prime, Gunsen, Kogake, Hirudo, Hespar, Redeemer Prime, Prisma Machete, Tak & Lug (both heavies) |
 | OQ-724 | Do Blood Rush, Weeping Wounds and Gladiator read the combo before or after a heavy spends it? | before | heavy crit rate at 12× with Blood Rush, η = 0, vs the two predictions |
-| OQ-725 | Does the light stance multiplier S_j multiply the Incarnon flat X? Is X multiplied by the slam's 2× and the heavy slam's 3×? | yes for S_j; no for slams | per-type damage of a 300 % light strike and of a 100 % strike of an Incarnon Genesis melee weapon with and without the flat evolution (TV-07-04: 1,828.5 vs 1,669.5 for a 30 flat); heavy slam numbers with and without the evolution |
+| OQ-725 | Does the light stance multiplier S_j multiply the Incarnon flat X? Is X multiplied by the slam's 2× and the heavy slam's 3×? | yes for S_j, except the `stance_exempt` Ack & Brunt Evolution II flats (`W:Ack_&_Brunt_Incarnon_Genesis` L112, D-709); no for slams | per-type damage of a 300 % light strike and of a 100 % strike of an Incarnon Genesis melee weapon with and without the flat evolution (TV-07-04: 1,828.5 vs 1,669.5 for a 30 flat); heavy slam numbers with and without the evolution |
 | OQ-726 | S_j and H_j are ST-1 base factors (E-7.20, E-7.20b) for every CO behaviour, not `G` members | adopted: overview 2.4, 3.1, 3.1a, 3.3 and `04` E-4.6 (2026-11-24); `08`'s S_j field is display only (overview request to `08`) | settled for the spec; the only numeric difference (Incarnon flat on heavies) is settled by `W:Melee` line 681 |
 | OQ-727 | Cadence and combo rules of weapons and attacks without stance timing: `cycle_loop` (Diwata, pseudo-exalted weapons, Vinquibus without a stance), `data_attack_loop` (weapon-unique data attacks), and the curation of unmapped `Ranged` stance entries (Harrowing Spire Block 1, Cobra & Crane and Sigma & Octantis Aerial 1, Vitrica Aerial 1) | 1 / AS and 1 / FireRate; no combo interaction; no damage until curated | attack-rate timing of Diwata and Whipclaw; Harrowing Spire block-combo damage numbers on a Vinquibus |
 | OQ-728 | Combo expiry while the count is below IC (regeneration running): no change, or snap to IC? Timer when D_cb is undefined | no change; no timer | Corrupt Charge (D_cb 2.5 s), IC 220, η 0: read the count 3.0 s after the heavy, 0.5 s after the expiry (TV-07-27: 120 vs 220) |
@@ -1745,6 +1807,7 @@ Each vector lists everything needed to reproduce it; f64 unless stated; all valu
 |---|---|---|---|---|
 | 0 | 1.0833333333 | 2.4000000000 | 3.3333333333 | 7.9166666667 |
 | 1.45 | 2.6541666667 | 0.9795918367 | 8.1666666667 | 19.3958333333 |
+| 1.45, M_as 0.65 (the Ruvox form factor, E-7.2) | 1.7252083333 | 1.5070643642 | 5.3083333333 | 12.6072916667 |
 
 Without snapping (FR 1.08): 2.4074074 s and 0.9826152 s (`F:melee` §1.3 values). Public Export path (tol 1e-5):
 stored 1.08333 is 3.333e-6 from 65/60 → FR_w = 65/60 (it would stay 1.08333 at 1e-6); Spinnerex stored 1.36 is
@@ -1771,7 +1834,9 @@ k = 1: 237,063.8854, k = 2: 424,231.7708; at M = 12: E 456,666.4862. CC without 
 **TV-07-04 Incarnon flat on a heavy (E-7.20b).** B_ref = 200 (one type), X = 30, A = 1.65, H = 6, M = 4, no CO:
 Y_heavy = (6·200 + 30) × 2.65 = 3,259.5; ×M = 13,038.0 (the inspiration's form `(B + X)·H·(1 + A)·M` gives 14,628.0,
 D-702). A 300 % light strike of the same weapon: Y = 3 × 230 × 2.65 = 1,828.5 (Decision S_j·X); the alternative of
-OQ-725, `S_j·(Bw + V) + X`, gives (3 × 200 + 30) × 2.65 = 1,669.5.
+OQ-725, `S_j·(Bw + V) + X`, gives (3 × 200 + 30) × 2.65 = 1,669.5. Ack & Brunt with an Evolution II perk (X^0 = 150,
+`stance_exempt`, E-7.20), same 300 % light strike, B_ref 200, A 1.65: (3 × 200 + 150) × 2.65 = 1,987.5 (the Decision
+without the exemption: 3 × 350 × 2.65 = 2,782.5).
 
 **TV-07-05 Heavy loop (E-7.16, E-7.30).** c(0) = 220 (T-09 12×), IC = 140 (an input: the rounded in-game value of
 30 + 30 + 4 × 20; the exact 141.84 is worked in 10.3), η = 0.5, WU = 0.75, T_sw = 1.95, D_cb = 2.5, ρ_IC = 40,
@@ -1936,7 +2001,9 @@ A = 1.20, True Steel 1.20, M_h = 12, d = 0, CO none. Per pellet Y = 320 × 2.2 =
 curse x_cur = 0.561: 0.439 × 3.2 = 1.4048; x_cur = 0.685: 1.008; x_cur = 1.038: **0** (p_gain = max(0, −0.038) = 0;
 heavies still spend). Redeemer Prime shot (10 pellets) with p_acc 0.20: 12.0. Relentless Combination: one instance at
 t = 0 with π = 0.6, p_RC = 1.00, p_acc = 0.20, SD = 0 (N_SLA = 6, δ_SLA = 1): events at t = 0, 1, …, 6 of 0.72 each,
-**5.04** by t = 6; rank 0 (p_RC = 0.25): 0.18 each, 1.26; with x_cur = 0.561: 0.31608 each, 2.21256.
+**5.04** by t = 6; rank 0 (p_RC = 0.25): 0.18 each, 1.26; with x_cur = 0.561: 0.31608 each, 2.21256. Incarnon perk
+gain: a Praedos normal slam with Shockwave Synergy (g = 1, g⁺ = 4), p_acc = 0.20: 1.2 + 4.8 = **6.0**; p_acc = 1 (True
+Punishment): 2 + 8 = **10.0**.
 
 **TV-07-26 Combo tiers (E-7.10, E-7.11).** Default (k_tier 20, M_cap 12): c = 19, 20, 219, 220, 1000 → M = 1, 2, 11, 12,
 12. Venka Prime (M_cap 13): c = 219, 220, 239, 240, 400 → 11, 12, 12, 13, 13; M_b = 11, 12, 12, 12, 12. Dex Nikana
@@ -1975,6 +2042,15 @@ gap_max ≥ D_cb, so the periodic rule applies: the count is 3 for 2.5 s after e
 from the second loop start (period T_loop), steady M_b = **1** (the old test Δ < D_cb would have given 12). With
 D_cb = 5: closed form, steady M_b = 12 (the 74th gain, at 229.770 s, reaches 222). ΣAS 0.6 (AS 1.28): T_loop = 1.9604936 s
 < 2.5, closed form, 12.
+
+**TV-07-32 Melee Incarnon form scope (E-7.46, T-44).** Genesis melee weapon with `genesis_installed`; one damage type,
+B_ref = 200; A = 1.65 from mods; no flat, no CO, Part = 1. T-44 off: 300 % light strike Y = 3 × 200 × 2.65 =
+**1,590.0**; heavy H = 6 at M = 4: 200 × 6 × 2.65 × 4 = **12,720.0**. T-44 on (form +1.00 in A): 3 × 200 × 3.65 =
+**2,190.0** and **17,520.0**. A normal-scoped +0.30 in A gives 1,770.0 with T-44 off and does not apply with T-44 on
+(2,190.0). A native weapon with FR_w = 1.0 and ΣAS = 0.50 has AS = 1.5 off and **1.9** on (+0.40); Ruvox (form M_as
+0.65, no +0.40) has 1.5 off and **0.975** on. With `genesis_installed` false, T-44 `on` evaluates as off, gives
+1,590.0, and the UI shows `incarnon.form`. Under T-02 `none`, T-44 `auto` is off (1,590.0); under `all_max` and
+`simulated` it is on (2,190.0).
 
 ---
 
@@ -2068,3 +2144,35 @@ pipeline.md §4.2, the pipeline's `round6` and the pinned PE `ExportWeapons`; ap
 - E-7.1, 5.1 check, TV-07-01: the PE tolerance is 1e-5, because the pipeline stores PE rates to 6 significant digits
   (55 of 233 melee rates, e.g. Nikana Prime 1.08333, are 3.3e-6 from k/60); every k/60 rate snaps and Spinnerex 1.36
   (6.7e-3) still does not. The pipeline already uses 1e-5 (`derive::melee::fr_base`).
+
+Spec round A (2026-12-02; manager directions 1 and 3; CONTRACTS T28-R1, T28-R5, T28-R8a). Two checker issues, each
+verified against the cached wiki pages (`W:Melee_Combo` lines 241-251; `W:Ruvox` lines 50-58, 83; `W:Praedos` lines
+72, 126; `W:Thalys` line 91; `W:Ack_&_Brunt_Incarnon_Genesis` lines 48, 55, 112) and `min.pretty.js@7bb6` L13206,
+L10593; both applied, none rejected:
+
+- T28-R1 (melee Incarnon form): 9.10 now holds the form as overview T-44 (`auto` on under `all_max` and `simulated`,
+  off under `none`; off on a weapon without evolution I) and states the form scope E-7.46; §1, §2, EC-07-56, OQ-720
+  and the table 9-C row follow; TV-07-32 pins the numbers. Added beyond the issue: the form-only attacks are cited per
+  weapon page (none of the melee data attacks is named "Incarnon …", so the list is explicit), the "+40" unit is
+  sourced as "+40%" from the Praedos, Thalys and Innodem pages, and E-7.16's Furax note says the +0.90 needs the form.
+- T28-R5, T28-R8a: E-7.2 has the multiplicative factor M_as (Ruvox form 0.65; symbol `melee_as_mult`, TV-07-01 row);
+  E-7.13 has the Incarnon perk gain g⁺ (Shockwave Synergy 4 per slam, Nimble Scythe 5 per slide input, extra points
+  per point), carried into 6.9, the E-7.30 light-phase update, `slam_loop`, OQ-704 and TV-07-25 (6.0 and 10.0);
+  E-7.20 splits the flat into X^s and the stance-exempt X^0 (Ack & Brunt Evolution II, D-709, TV-07-04 1,987.5), and
+  the 7.2 overview quote follows overview 3.3's new form. Values of the Ruvox factor, g⁺ and the `stance_exempt` flag
+  belong to `04` §5.12 and `01` §4.6 (round B).
+
+Spec round A, follow-up (2026-12-02). Two checker issues, verified against `I:model` §2.3 and Q22, the sampled perk
+data (`samples/weapon-Furis.json`, `weapon-Phenmor.json`: slot "18" "Incarnon Form" with an empty action; no melee
+Incarnon weapon is sampled), `min.pretty.js@7bb6` L8726-8727, L8793-8798 and the three `getStatFromIncForm` callers
+(L8282, L8849, L9903), `W:Melee_Combo` lines 241-249 and `W:Ruvox` lines 53, 58; both applied, none rejected:
+
+- New register row D-710 (melee Incarnon form bonuses and form scope; §12 intro now `D-701` to `D-710`; 9.10 points to
+  it). Beyond the issue's wording: the 2026-11-27 bundle does read per-form tables (`incForm`/`normForm`), but only for
+  `flat_critmult` and `flat_status_chance` and only on attacks named "incarnon", so the row states that their
+  `INCARNON` values never reach a melee attack; the trigger excludes the evolution-I form lines while T-44 evaluates
+  off, because neither program applies them then (else T-44 `off` would not make a scenario safe). No other document
+  lists the D-7xx rows, so no other register changes; no test vector (TV-07-32 already pins the form numbers).
+- Symbols `combo_gain_perk` (g⁺) and `stance_exempt_flat` (X^0, X^s = X − X^0) added, placed beside `combo_gain` and
+  the 7.2 base factors rather than after `melee_as_mult`; §2 names M_as, g⁺ and the `stance_exempt` flag as `01`/`04`
+  inputs. Their values are still owed by `04` §5.12 (round B, see the previous paragraph).

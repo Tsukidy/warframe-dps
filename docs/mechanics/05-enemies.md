@@ -278,7 +278,7 @@ Part record:
 | `tier_add` | critical promotion: crit tier + `tier_add` (Rogue Culverin canisters, Scaldra backpacks) | 0 |
 | `crit_disabled` | hits on the part never crit (tier forced to 0): Scaldra TI-92 turret "downgrades all hits to non-crits" (`W:Enemy_Body_Parts` L925, L939) | false |
 | `wp_bonus_ok` | weak-point damage bonuses ΣWP apply on the part | true; false on H-09 Efervon Tank (Techrot) growths and proboscis ("not increased by Acuity mods", L38, L940) |
-| `part_dr` | flat damage reduction of instances that hit the part, a factor `(1 − part_dr)` inside R_ℓ (E-5.20) | 0; Scaldra Dedicant backpack and abdominal flask 0.30 (L919, footnote ⁴ L937); breaking the part is out of scope (EC-05-83) |
+| `part_dr` | flat damage reduction of instances that hit the part, a factor `(1 − part_dr)` inside R_ℓ (E-5.20) | 0; Scaldra Dedicant backpack and abdominal flask 0.30 (L919, footnote ⁴ L937); Scaldra Screamer backpack and abdominal flask 0.30 (4.5; no footnote ⁴ on its row L921, UNVERIFIED); breaking the part is out of scope (EC-05-83) |
 | `status_ok` | the part accepts status procs | true |
 | `no_armor`, `no_faction_mod` | no armor (E-5.18) and φ'_t = 1 on SH and HP (E-5.1); set on every `non_body` part, `no_armor` also on parts whose footnote says "No armor" (Scaldra TI-92 turret, H-09 Efervon Tank (Techrot) proboscis, L939-940) | false |
 | `non_body` | non-body hitbox: "flagged as neither bodyshot nor headshot locations (no effect from Meticulous Aim) ... they cannot be afflicted with a status effect, lack armor, resistances and weaknesses ... critical damage applies" (`W:Enemy_Body_Parts` L37). A `non_body` part has `is_head = false`, `status_ok = false`, `no_armor = no_faction_mod = true`; it may be a weak point (Efervon growths, L38). Consumed by `02` E-2.10 (`Part_B = 1`: neither the headshot term nor the bodyshot penalty 1 − ΣBP) and E-2.13 (via `status_ok`), and by E-5.1, E-5.18 here | false; true on parts whose table footnote reads "Non-body hitbox" (Ghoul Expired bombs L349, Aerolyst canisters L768, Symbilyst shield L769) and on the Efervon growths hand row (4 below) |
@@ -295,28 +295,37 @@ reads them; every derived part keeps its source (table row, Multis string, facti
    `is_head = !†`, h = 2 unless `*`; Other → `is_weak_point = is_head = false`, h = 1. Footnote markers (¹ ² ³ ...) are
    table-local; the build maps each footnote text to fields by a hand-written table that cites the line: "Bodyshot, but
    applies critical headshot bonus" → h = 2; "... at 4x base mult" → h = 4; "Promotes hits to next crit tier" →
-   `tier_add = 1`; "Not a weak point or headshot, but grants headcrit bonus" → h = 2 on a General part;
-   "Non-weakpoint headshot location" → `is_head = true`, `is_weak_point = false`; "No armor, downgrades all hits to
-   non-crits" → `no_armor`, `crit_disabled`; "No armor" elsewhere in a footnote (L940) → `no_armor`; "Damage
-   reduction of 30%" → `part_dr = 0.30`; "not affected by Acuity" → `wp_bonus_ok = false`; "Non-body hitbox" (L349,
-   L768, L769) → `non_body` with the fields it implies. Row join: the unit cell's `{{E|X}}` / `[[X]]` link target X
-   matches records whose `link` equals X (exact match first), else records whose `link` base page (before `#`) equals
-   X ("Stats apply to all
-   variants unless stated otherwise, including Corrupted and Narmer versions", L268), else records whose `name` is X.
-   A row with no matching record is reported. Unit-cell notes ("Innate 90% Damage Reduction", "80% Toxin Resistance",
-   "60% damage reduction from sources in front of it") are reported as candidates for section 4.5; they are never
-   applied automatically.
+   `tier_add = 1`; "Not a weak point or headshot, but grants headcrit bonus" → h = 2 on a General part; "Non-weakpoint
+   headshot location" → `is_head = true`, `is_weak_point = false`; "No armor, downgrades all hits to non-crits" →
+   `no_armor`, `crit_disabled`; "No armor" elsewhere in a footnote (L940) → `no_armor`; "Damage reduction of 30%" →
+   `part_dr = 0.30`; "not affected by Acuity" → `wp_bonus_ok = false`; "Non-body hitbox" (L349, L768, L769) → `non_body`
+   with the fields it implies. Row join: the unit cell's `{{E|X}}` / `[[X]]` link target X matches records whose `link`
+   equals X (exact match first), else records whose `link` base page (before `#`) equals X ("Stats apply to all variants
+   unless stated otherwise, including Corrupted and Narmer versions", L268), else records whose `name` is X. A row with
+   no matching record is reported. A row whose part cells are all empty (Razorback, L586) gives no part data: the record
+   uses rule M, else rule F, with a data warning. Unit-cell notes ("Innate 90% Damage Reduction", "80% Toxin
+   Resistance", "60% damage reduction from sources in front of it") are reported as candidates for section 4.5; they are
+   never applied automatically.
 2. **Multis** (M), only for records without a table row: `Stats.Multis` strings in `M:enemies` (717 of 1020 records;
    `"Head: 3.0x"` 447 times, `""` 81, `"Head: 1.0x"` 42, `"Fanny Pack: 3.0x"` 42, 89 distinct strings, `python3` over
    the live modules). The 303 records without Multis (their `--Multis = { "?" }` placeholder lines are commented out)
    use the faction default. Grammar `<name>:<spaces><number>[x|X][ (<note>)]` (accepts `"Head: 3.0"`, `"Body:0.5x"`,
    `"Shoulders: 3.0x (Incarnon Compatible)"`). Flag rules (Decision, UNVERIFIED): name `Head` → `is_head`,
-   `is_weak_point`, h from the faction default table below; any other name with P > 1 → `is_weak_point` only, h = 1,
-   column `weak_point`; P ≤ 1 → `general` part. Hand-mapped strings: `"Head: +1 Crit Tier, 1.5x Critical Damage"`
-   (5 records, Dax) → Head with P = 1 (the string gives no damage multiplier; Decision), `tier_add = 1`, h = 1.5;
-   `"Energy Emissions (elbows): 1.5x, +1 Crit Tier"` → weak point P = 1.5, `tier_add = 1`; `"Stealth/Finisher: 16.0x"`
-   and `"Stealth: 4.0x"` are not parts (finisher data for `04`); `"All: 0x"`, `"None"`, `""`, `"Head: ?x"` and any
-   other unparsable string → no part data, faction default, data warning.
+   `is_weak_point`, h from the faction default table below; name `Body` → `general` part whatever its P, h = 1 (the
+   string names the rest of the body, not a weak point: Necramite `"Body: 2.0x"`, `M:enemies/unaffiliated` L1354, L1378,
+   L2439); any other name with P > 1 → `is_weak_point` only, h = 1, column `weak_point`; P ≤ 1 → `general` part. After
+   the strings are parsed, rule M appends `{Body, P = 1, h = 1, general}` when the parsed parts contain neither a
+   `general` part named `Body` nor a `general` part with P = 1, as rule F does. A Multis string lists only the parts
+   with a special multiplier, and "the rest of the body usually has a multiplier of 1 or below" (`W:Enemy_Body_Parts`
+   L8). The sibling units' table rows list that 1x body next to the same parts (Ancient Healer, Ancient Disruptor, Toxic
+   Ancient: Body 1x, Upper Back 0.5x, Head 3x, L653-661; Bursa: Body 1x, Gun 0.5x, Riot Shield 0x, L500). A Multis
+   `Body` part with P ≠ 1 (`"Head: 3.0x", "Body: 0.5x"`; `"Body: 2.0x"`) is kept, and nothing is appended. Decision;
+   UNVERIFIED for units without a sibling row (Desert Skate, the Nexiferas, Necramites). Hand-mapped strings:
+   `"Head: +1 Crit Tier, 1.5x Critical Damage"` (5 records, Dax) → Head with P = 1 (the string gives no damage
+   multiplier; Decision), `tier_add = 1`, h = 1.5; `"Energy Emissions (elbows): 1.5x, +1 Crit Tier"` → weak point P =
+   1.5, `tier_add = 1`; `"Stealth/Finisher: 16.0x"` and `"Stealth: 4.0x"` are not parts (finisher data for `04`);
+   `"All: 0x"`, `"None"`, `""`, `"Head: ?x"` and any other unparsable string → no part data, faction default, data
+   warning.
 3. **Faction defaults** (F), when neither source covers the enemy (`W:Enemy_Body_Parts` L13-14 and L43-46):
 
 | Faction | Head P | `is_head` | head `headcrit` h | Note |
@@ -329,25 +338,35 @@ reads them; every derived part keeps its source (table row, Multis string, facti
 
 A faction default adds `{Head, weak_point}` and `{Body, P = 1, h = 1, general}`.
 
-4. **Hand rows** (H) override the result per `id`, each with its citation: Juggernauts (group of 4.1): body h = 2
-   and `status_ok = false` on every part except maw and belly; maw and belly P = 10, h = 4, `status_ok = true`
+4. **Hand rows** (H) override the result per `id`, each with its citation: Juggernauts (group of 4.1): body h = 2 and
+   `status_ok = false` on every part except maw and belly; maw and belly P = 10, h = 4, `status_ok = true`
    (`W:Juggernaut` L31-37; the maw accepts status only while open: Decision `status_ok = true`, UNVERIFIED, EC-05-84);
-   Demolisher Juggernaut boils P = 0.5, h = 1, `status_ok = true` (L38-39); Ropalolyst head h = 0.2 (L46, table
+   Demolisher Juggernaut boils P = 0.5, h = 1, `status_ok = true` (L38-39); on the Demolisher Juggernaut (not in the
+   90 % group) `status_ok = false` on every part except maw, belly and boils (L31-33, L39: the boils "allow players to
+   apply status effects"); its body h = 2 comes from the table (Body¹, L672); Ropalolyst head h = 0.2 (L46, table
    footnote L812); Hemocyte: outer skin P = 0 ("invulnerable to all weapons", `W:Hemocyte` L19), head weak spots
    `is_weak_point`, P = 1, h = 2, Grineer head chest weak spot P = 2, h = 2 (L29-30), `default_part` = head weak spot;
-   Lephantis: h = 2 on every part (`W:Lephantis` L29), Body P = 0, Mouths P = 1 (table L676),
-   `default_part` = Mouths; Jordas Golem: Body P = 0, Engines P = 1 with headcrit (table L674; `F:core` §10),
-   `default_part` = Engines; Eidolons: body P = 2, h = 2; head P = 3, h = 2 (`W:Eidolon_Teralyst` L77; the table L807
-   lists Body 1x and Head 1x, a conflict; Decision: the per-enemy page, UNVERIFIED, EC-05-49); Isolator Bursa:
-   adds the part Front (P = 0.4, `general`) from its Multis `"Front: 0.4x"` (`W:Isolator_Bursa` infobox) to the table
-   row and makes it the `default_part`; it is the table's "60% damage reduction from sources in front of it" (L500)
-   expressed as a part (Decision, UNVERIFIED). U44 non-head weak points
-   (MOA rears except Anti, Disc and Fusion, Bursa panels, Severed Warden arms, Scaldra Harbinger balloon, Amalgam
-   Heqet backpack, Lumbering Fragment, `W:Enemy_Body_Parts` L41) come from the table's `†` marks. H-09 Efervon Tank
-   (Techrot): adds the part Growths (`non_body`, `is_weak_point`, `is_head = false`, `wp_bonus_ok = false`, P = 1,
-   h = 1), which the table does not list: the growths "activate 'on weak point hits' effects and generate Incarnon
-   charge, [but] the damage dealt on hits to them is not increased by Acuity mods" (L37-38); P = 1 is a Decision
-   (no source gives their multiplier; UNVERIFIED).
+   the head weak spots and the chest weak spot have `is_head = false` (Decision, UNVERIFIED: no page says they count as
+   headshots, and the analogous Lephantis "weak spots" are not even weak points, `W:Lephantis` L85); Lephantis: h = 2 on
+   every part (`W:Lephantis` L29), Body P = 0, Mouths P = 1 (table L676, column Other: not weak points, "do not count as
+   Weak Points", L85), the Grineer head's chest ("face") weak spot P = 2, h = 2, `is_weak_point`, `is_head = false`
+   (L30, L68; flags Decision, UNVERIFIED), `default_part` = Mouths; Jordas Golem: Body P = 0, Engines P = 1 with
+   headcrit (table L674; `F:core` §10), `default_part` = Engines; Eidolons: body P = 2, h = 2; head P = 3, h = 2
+   (`W:Eidolon_Teralyst` L77; the table L807 lists Body 1x and Head 1x, a conflict; Decision: the per-enemy page,
+   UNVERIFIED, EC-05-49); Bursa units: Isolator Bursa (table row L500), Denial Bursa and Drover Bursa (no row of their
+   own; their Multis equal the Isolator's, `M:enemies/corpus` L3235, L3401, L4451, and they take the row L500 as well),
+   and the Auditor, "a modified Denial Bursa variant" (`W:Bursa` L57; no table row, its Multis `"Front: 0.5x"`,
+   `"Gun: 0.25x"`, `"Shield: 0.0x"` give its parts by rule M, `M:enemies/corpus` L850). Their Multis part Front (P =
+   0.4; Auditor 0.5; `general`) is appended to the row's parts (the Auditor's rule-M list already holds it) and becomes
+   the `default_part`. It is the table's "60% damage reduction from sources in front of it" (L500), and the Auditor's
+   "another 50% damage reduction" "while facing an enemy" (`W:Bursa` L59), expressed as a part. Extending the row and
+   the Front part beyond the Isolator follows the row's label "Bursa", L41 ("Bursa units") and `W:Bursa` L1-9 (Decision,
+   UNVERIFIED). U44 non-head weak points (MOA rears except Anti, Disc and Fusion, Bursa panels, Severed Warden arms,
+   Scaldra Harbinger balloon, Amalgam Heqet backpack, Lumbering Fragment, `W:Enemy_Body_Parts` L41) come from the
+   table's `†` marks. H-09 Efervon Tank (Techrot): adds the part Growths (`non_body`, `is_weak_point`,
+   `is_head = false`, `wp_bonus_ok = false`, P = 1, h = 1), which the table does not list: the growths "activate 'on
+   weak point hits' effects and generate Incarnon charge, [but] the damage dealt on hits to them is not increased by
+   Acuity mods" (L37-38); P = 1 is a Decision (no source gives their multiplier; UNVERIFIED).
 
 The Juggernaut maw and belly are in the table's Other column ("Bodyshot, but applies critical headshot bonus at 4x",
 L670-679), while `W:Juggernaut` L32-33 calls them "weakpoints". Decision: the table's flags (bodyshot: no weak-point
@@ -355,7 +374,7 @@ or headshot bonuses), because it states the hitbox flags explicitly; UNVERIFIED,
 skull (3x) is likewise a bodyshot (L40, L609).
 
 **Part selection** for T-03 (00 §6.1; `02` consumes it), deterministic, in the order of the part list (table row
-order, then Multis string order, then faction-default order):
+order, then Multis string order with an appended Body last, then faction-default order):
 
 - `head`: the first part with `is_head`. Nox: Helmet (2x, headshot and headcrit, first in the row, L330), not Head
   (3x), which the table says the helmet covers until it breaks ("Breakable, revealing head (3x)", L350); breaking is
@@ -365,12 +384,14 @@ order, then Multis string order, then faction-default order):
 - `part(<name>)`: the part of that name (00 §6.1 T-03, adopted from OQ-523); the selector for bodyshot parts with a
   special multiplier (Juggernaut maw and belly, Leaping Thrasher back skull), crit-promotion parts listed after the
   first weak point, and parts that `head` and `weak_point` do not reach. An unknown name is an input error.
-- `body`: the part with `is_default`: the hand row's `default_part` if any; else the `general` part named `Body`;
-  else the first `general` part with P = 1 in table order (MOA: Legs); else the first part in table order. Enemies
-  with several General parts (Scaldra Dedicant and Screamer: Upper Body 2x with headcrit, Arms 1x, Legs 1x; Deimos
-  Charger: Body 1x, Carapace 0.05x, Face 0.2x; Bailiff: Body 1x, Armor Plates 0.5x) therefore use Body, or Arms for
-  the Dedicant and Screamer (first P = 1 part; Decision, UNVERIFIED: a centre-mass hit on them lands on the 2x Upper
-  Body, which `part(Upper Body)` selects).
+- `body`: the part with `is_default`: the hand row's `default_part` if any; else the `general` part named `Body`; else
+  the first `general` part with P = 1 in part-list order (MOA: Legs); else the first `general` part in part-list order
+  (a rule-T row whose General cells are all below 1x, such as H-09 Efervon Tank: Chassis 0.15x); else the first part,
+  with a data warning (a rule-T row without a General cell). Rule-M and rule-F lists always stop at one of the first
+  three steps (the Body append). Enemies with several General parts (Scaldra Dedicant and Screamer: Upper Body 2x with
+  headcrit, Arms 1x, Legs 1x; Deimos Charger: Body 1x, Carapace 0.05x, Face 0.2x; Bailiff: Body 1x, Armor Plates 0.5x)
+  therefore use Body, or Arms for the Dedicant and Screamer (first P = 1 part; Decision, UNVERIFIED: a centre-mass hit
+  on them lands on the 2x Upper Body, which `part(Upper Body)` selects).
 - A `non_body` part is never the `body` part and never the T-03 `head`; it is reached by `weak_point` when it is the
   first non-head weak point (Efervon growths), or by `part(<name>)`.
 - Radial instances always use the `body` part's P_part and h, never a head or weak point (`F:weapon` §10;
@@ -394,6 +415,7 @@ does not remove the damage of that type (`F:status` §5); damage immunity is `ty
 | Hemocyte | ALL | `W:Hemocyte` L19 (the weak spots are "immune to all Status Effects"), L89 ("While the Hemocyte is immune to status effects, its armor can still be reduced"); the module record has no `ProcResists`. Its outer skin takes no weapon damage (L19): parts in 4.3 |
 | Viral partial-immunity list: Ambulas, Basal Diploid, Deimos Carnis, Deimos Genetrix, Deimos Jugulus, Deimos Leaping Thrasher, Deimos Saxum, Deimos Therid, Demolisher Boiler, Demolisher Charger, Demolisher Juggernaut, Demolisher Leaping Thrasher (record `infestation:Demolisher Thrasher`: the page labels the `DemolisherThrasher.png` entry so, `W:Status_Effect` L865; `W:Damage/Viral_Damage` L69 names it Demolisher Thrasher), Feral Diploid, Juggernaut, Leaping Thrasher, Mitosid, Undying Flyer | VIR | `W:Status_Effect` L853-870 (the plain Leaping Thrasher is listed separately, L868); the module's `ProcResists` agree |
 | Juggernauts (group of 4.1) | ALL on every part except maw and belly (`status_ok = false`); maw and belly accept status | `W:Juggernaut` L31-33 |
+| Demolisher Juggernaut | ALL on every part except maw, belly and boils (`status_ok = false`) | `W:Juggernaut` L31-33, L39 |
 | Infested Demolishers | VIR | `W:Demolisher` L82 |
 | Demolisher Juggernaut, Demolisher Charger | VIR (status) and `type_res[VIR] = type_res[TOX] = 1` (damage) | `W:Demolisher` L82 |
 | Ambulas, Deimos Carnis/Rex, Genetrix, Jugulus, Leaping Thrasher (Deimos), Therid, Saxum/Rex, Demolisher Boiler/Thrasher, Tusk Bolkor, Tusk Firbolg, Techrot Babau | VIR | `W:Damage/Viral_Damage` L58-72 (`F:status` §4.13) |
@@ -461,8 +483,10 @@ and `procresistance`, and report every hit that has no row here.
 | Mimic, Ortholyst | `innate_dr[HP]`, `innate_dr[SH]` | 0.15 | `W:Enemy_Body_Parts` L752, L756 only: UNVERIFIED |
 | Scaldra Screamer | `innate_dr[HP]`, `innate_dr[SH]` | 0.20 | `W:Enemy_Body_Parts` L921 only: UNVERIFIED |
 | Amalgam Machinist | `innate_dr[SH]` | 0.50 | `W:Amalgam_Machinist` L24 ("shields have 50% damage reduction"); `W:Enemy_Body_Parts` L781 ("50% Damage Reduction with shields up"); a DR on the shield layer is only active while shields are up, so the two agree; the inspiration has the same value |
-| Scaldra Dedicant, Scaldra Screamer | `part_dr` 0.30 on Backpack and Abdominal Flask | | `W:Enemy_Body_Parts` L919-921, footnote ⁴ L937 (4.3) |
-| Isolator Bursa | no DR row: its "60% damage reduction from sources in front of it" (L500) is the Multis part `"Front: 0.4x"`, used as its default part (4.3) | | `W:Isolator_Bursa` infobox |
+| Scaldra Dedicant | `part_dr` 0.30 on Backpack and Abdominal Flask | | `W:Enemy_Body_Parts` L919, footnote ⁴ L937 (4.3) |
+| Scaldra Screamer | `part_dr` 0.30 on Backpack and Abdominal Flask; none on Propane Tank Hands | | the table row L921 marks these parts with footnote ¹ only (no ⁴); the module's Multis equal the Dedicant's (`"Ampule (intact): 1x"`, `"Backpack (intact): 1x"`, `"Backpack (damaged): 1.5x"`, `M:enemies/scaldra` L212-217 and L150-155; intact 1x ≈ 1.5x·(1 − 0.30)), and `W:Scaldra_Screamer` L11-12 ("Like Dedicants ..."; the backpack "can also be 'broken', causing its body part multiplier to become 1.5x", the sentence of `W:Scaldra_Dedicant` L18): Decision, UNVERIFIED; no source gives the hands a DR |
+| Isolator, Denial and Drover Bursa, Auditor | no DR row for the frontal reduction: it is the Multis part Front (0.4x; Auditor 0.5x), their default part (4.3) | | `W:Isolator_Bursa` infobox; `W:Bursa` L59 |
+| Auditor | `innate_dr[HP]`, `innate_dr[SH]` | 0.40 | `W:Bursa` L59 ("innate 40% Damage Reduction, separate from armor"); both layers per `W:Damage_Reduction` L101 ("Any source of damage reduction, aside from armor, will decrease damage done to health and shields"), as the Summulyst row |
 | Entropic Eximus (Eximus kind of T-23) | `dr_class[non_melee]`; Eximus base armor 50; `ability_debuff_immune = all` while the orb is active | 0.90 (U44; double application fixed in U44.0.2) | `W:Eximus` L89-95, L104; U44.0.1 clarification L260-263 ("Damage from non-melee sources is reduced by 90%"); U44.0.2 L246-247 |
 | Guardian Eximus (itself; Eximus kind of T-23; its aura on allies is E-5.27) | `dr_class[radial]` and `dr_class_og[radial]` | 0.90 | `W:Eximus` L116-118 (2026-11-16; conflicts with `W:Damage_Reduction` L274, EC-05-21) |
 | Hemocyte | `attenuation {p_att = 0.05, layers {HP}}` (MDPS 0.20 documented only); status ALL (4.4); parts (4.3) | | `W:Hemocyte` L19-35, L79, L89 |
@@ -1305,8 +1329,8 @@ T-28 off is **not** inspiration parity. The inspiration disables only its `uniqu
 `JS L7690`) and always applies its own `innateDR` data (`I:enemy` §5.2, §8; 32 enemies), whose values differ from
 section 4.5: it has innate DR on Acolytes (0.625), Hemocyte (0.7), Lephantis (0.6), the Demolishers (0.2, Corpus shields
 0.5), the Profit-Taker Orb (shield 0.5), Archons, Treasurer, the Raknoids and Amalgam Machinist, and none on
-Juggernauts, Kuva Lich Thralls, Sister Hounds (a 1/1/1 placeholder), Skittergirl, the Sentient drones or Scaldra
-Screamer. With T-28 off our engine applies none of them; with T-28 on it applies section 4.5 plus attenuation and
+Juggernauts, Kuva Lich Thralls, Sister Hounds (a 1/1/1 placeholder), Skittergirl, the Sentient drones, Scaldra Screamer
+or the Auditor. With T-28 off our engine applies none of them; with T-28 on it applies section 4.5 plus attenuation and
 adaptation. Neither setting matches the inspiration on these enemies, so oracle comparisons MUST avoid every enemy that
 has flat DR, type resistance, attenuation, adaptation or DPS-scaled DR in either program's data (list in OQ-522). The
 overview's T-28 now says so ("Off is not inspiration parity"; OQ-522 closed). The T-23 auras of 7.6 are scenario inputs
@@ -1534,7 +1558,7 @@ Each item is specified above (section in brackets) or marked out of scope with t
 | EC-05-47 | Non-armor DR stacks multiplicatively, applies to SH and HP, never to OG (except Guardian's own AoE reduction) [14] | `W:Damage_Reduction` L53, L101 |
 | EC-05-48 | Archons: 20 % flat DR, 50 % status-damage DR, 4-stack caps, armor-strip immunity, Warframe-ability debuff immunity (Decision for "most"), Narmer modifiers (U36.0.8), level 150 [4.5, 13.1] | `W:Archon` L32; `W:Archon_Boreal` L43; `W:Archon_Hunt` L117-119 |
 | EC-05-49 | Eidolons: attenuation on shields and health (MDPI 200 %, MDPS 100 % of max health), body 2× with 2× crit damage, head 3×, radial gets the body values only; body-part table conflict; shields immune to weapons (E-5.26) and to Shield Disruption; ability debuffs ignored; status immunity conflict (D-511) [4.3, 4.4, 4.5, 10.6, 13.1] | `W:Eidolon_Teralyst` L75-93, L121; OQ-524, OQ-534 |
-| EC-05-50 | Juggernaut: 90 % DR (Demolisher variant 20 %), +50 % DR against AoE and melee (DoT ticks of melee or radial hits included), maw and belly 10× with 4× crit damage and the only status-accepting parts, bodyshots per the body-part table (D-509), other parts 2× crit damage; Demolisher boils 0.5× without the crit bonus [4.3, 4.5, 14] | `W:Juggernaut` L30-39; `W:Enemy_Body_Parts` L670-679 |
+| EC-05-50 | Juggernaut: 90 % DR (Demolisher variant 20 %), +50 % DR against AoE and melee (DoT ticks of melee or radial hits included), maw and belly 10× with 4× crit damage and the only status-accepting parts, bodyshots per the body-part table (D-509), other parts 2× crit damage; Demolisher boils 0.5× without the crit bonus and, with maw and belly, its only status-accepting parts [4.3, 4.4, 4.5, 14] | `W:Juggernaut` L30-39; `W:Enemy_Body_Parts` L670-679 |
 | EC-05-51 | Demolishers: Infested ones Viral-immune; Demolisher Juggernaut and Charger immune to Viral and Toxin damage; no freeze at 10 Cold (slow 90 %); attenuation removed in U40.0.2 [4.4] | `W:Demolisher` L82-85; `W:Damage_Reduction` L330 |
 | EC-05-52 | Attenuation: after every modifier, health-proportional cap from max health only, multishot in the denominator penalises shotguns; only Hemocyte, Lephantis, Eidolons have known fractions; MDPS not modelled [15.1, 15.2] | `W:Hemocyte` L23-35; OQ-510 |
 | EC-05-53 | Attenuation was removed in U40.0.2 from Scaldra Dedicants, Demolishers, Jugulus, Saxum, Rogue Necramechs, Amalgams, Empyrean units, Errant Specters, Gruzzling, Necramite, Hounds, Babau, Treasurer, Tusk Thumpers; U40.0.3 Skittergirl gets 90 % DR instead [4.5] | `F:enemy` §9.1; `W:Damage_Reduction` L313-354 |
@@ -1567,16 +1591,16 @@ Each item is specified above (section in brackets) or marked out of scope with t
 | EC-05-80 | Enemy damage and affinity scaling: out of scope (no effect on player damage) [—] | `W:Enemy_Level_Scaling` L325-369; `F:enemy` §7.6 |
 | EC-05-81 | Hemocyte: immune to all statuses; its outer skin takes no weapon damage (P 0), so body hits use the head weak spot as default part [4.3, 4.4] | `W:Hemocyte` L19, L89 |
 | EC-05-82 | Enemies immune to Warframe-ability debuffs (Eidolons, Archons, Entropic Eximus) ignore ability vulnerabilities, ability armor and shield strips (Polarize points included) and T-07; Demolishers and Scaldra Screamers dispel them every 5 s (flag) [13.1] | `W:Eidolon_Teralyst` L91; `W:Archon_Hunt` L117; `W:Demolisher` L5 |
-| EC-05-83 | Breakable parts (Scaldra Dedicant backpack and flask DR 30 % until broken, Nox helmet, Dedicant ampule) are modelled unbroken; breaking is out of scope (needs an action) [4.3] | `W:Enemy_Body_Parts` L937-938 |
+| EC-05-83 | Breakable parts (Scaldra Dedicant backpack and flask DR 30 % until broken, Scaldra Screamer backpack and flask (4.5), Nox helmet, Dedicant ampule) are modelled unbroken; breaking is out of scope (needs an action) [4.3] | `W:Enemy_Body_Parts` L937-938 |
 | EC-05-84 | Juggernaut maw accepts status only while open; modelled as always accepting (UNVERIFIED) [4.3] | `W:Juggernaut` L33 |
 | EC-05-85 | Parts with a distinct health pool (Scaldra TI-92 turret: no armor, all hits non-crit; H-09 Efervon Tank proboscis) are recorded with their flags; damaging them as a separate target is out of scope [4.3] | `W:Enemy_Body_Parts` L939-940 |
-| EC-05-86 | Records without a body-part table row use Multis; records without Multis (303) use the faction default; a Multis string without a damage multiplier (Dax "+1 Crit Tier, 1.5x Critical Damage") gets P = 1 [4.3] | `W:Enemy_Body_Parts`; `M:enemies` |
+| EC-05-86 | Records without a body-part table row use Multis, with `{Body, 1x, general}` appended when no general Body or 1x general part is listed; records without Multis (303) use the faction default; a Multis string without a damage multiplier (Dax "+1 Crit Tier, 1.5x Critical Damage") gets P = 1 [4.3] | `W:Enemy_Body_Parts`; `M:enemies` |
 | EC-05-87 | T-03 `head` and `weak_point` take the first matching part of the part list (Nox: the 2x Helmet, which covers the 3x Head until it breaks); without one they fall back to the body with a flag; bodyshot specials (Juggernaut maw) and later parts need `part(<name>)` [4.3] | 00 T-03; `W:Enemy_Body_Parts` L330, L350 |
 | EC-05-88 | Shield break with damage exactly equal to the remaining shield is a break (gate, Magnetic break proc) with zero overflow [17] | Decision |
 | EC-05-89 | Duplicate enemy names and empty or shared InternalNames: the record key is `<module>:<key>`; Grineer Queens (list `Stats`) is skipped [4.1, 4.6] | `python3` over `M:enemies` |
 | EC-05-90 | Dax Malleus overguard exists only in the Undercroft and the Circuit (scenario option, default off) [4.1, 8] | `W:Overguard` L58 |
 | EC-05-91 | Party size 5 or 6 is valid only with the Icebind mission modifier [7.1] | `W:Coaction_Drift` L36; `G:slider` L198, L384 |
-| EC-05-92 | Isolator Bursa frontal 60 % reduction is its Front part (0.4×), the default body part [4.3] | `W:Enemy_Body_Parts` L500; `W:Isolator_Bursa` infobox |
+| EC-05-92 | Isolator, Denial and Drover Bursa frontal 60 % reduction (Auditor 50 %) is their Front part (0.4×; Auditor 0.5×), the default body part [4.3] | `W:Enemy_Body_Parts` L500; `W:Isolator_Bursa` infobox; `W:Bursa` L57-59 |
 | EC-05-93 | Crowd-control immunity (`cc_immune`: bosses, Acolytes, Demolishers; plus any target while `og_present`) blocks ragdoll (`03`) and the Zymos stun that spawns its spores (`06`) [4.1] | `W:Ragdoll` L4; `W:Demolisher` L68-69; `W:Overguard` L37; `W:Zymos` L33 |
 
 ## 22. Inspiration differences
@@ -1611,7 +1635,7 @@ New rows (range D-501 ... D-599):
 | ID | Topic | Inspiration behaviour | Game behaviour (source) | Decision | Toggle |
 |---|---|---|---|---|---|
 | D-501 | Corpus "crewmans-rangers" resistances | `elemRes` 0.75 to Cold, Blast, Magnetic, Viral on 19 Corpus units, applied to damage and DoT (`I:enemy` §6; `JS L9110-9119`, L10889-10893) | no wiki source found (`I:model` open question 2) | not applied; `type_res` only from wiki pages (UNVERIFIED, OQ-528); inert: per-enemy data only the inspiration has (the flag is part of the compatibility profile and switches nothing; scenarios on these 19 units are not oracle-safe) | Compat |
-| D-502 | Innate DR values | `innateDR` data on 32 enemies, e.g. Acolytes 0.625, Hemocyte 0.7, Lephantis 0.6, Demolishers 0.2 (Corpus ones shield 0.5), Profit-Taker shield 0.5; none on Juggernauts, Thralls, Skittergirl, Sentient drones, Scaldra Screamer (`I:enemy` §10) | Acolytes, Hemocyte, Lephantis use attenuation, not flat DR; Demolishers lost attenuation in U40.0.2 and have no documented flat DR except Demolisher Juggernaut and Bursa 20 % (`W:Damage_Reduction` L426-500; `W:Juggernaut` L38; `W:Bursa` L30); Juggernauts 90 %, Sentient drones, Scaldra Screamer per 4.5 | table 4.5 (wiki values only); Amalgam Machinist shield 0.5 agrees; inert: per-enemy data only the inspiration has (the flag switches nothing; scenarios on these 32 enemies are not oracle-safe, OQ-522) | Compat |
+| D-502 | Innate DR values | `innateDR` data on 32 enemies, e.g. Acolytes 0.625, Hemocyte 0.7, Lephantis 0.6, Demolishers 0.2 (Corpus ones shield 0.5), Profit-Taker shield 0.5; none on Juggernauts, Thralls, Skittergirl, Sentient drones, Scaldra Screamer (`I:enemy` §10), Auditor (its `enemies-min.json` entry has no `innateDR`) | Acolytes, Hemocyte, Lephantis use attenuation, not flat DR; Demolishers lost attenuation in U40.0.2 and have no documented flat DR except Demolisher Juggernaut and Bursa 20 % (`W:Damage_Reduction` L426-500; `W:Juggernaut` L38; `W:Bursa` L30); Juggernauts 90 %, Sentient drones, Scaldra Screamer, Auditor per 4.5 | table 4.5 (wiki values only); Amalgam Machinist shield 0.5 agrees; inert: per-enemy data only the inspiration has (the flag switches nothing; scenarios on these 32 enemies are not oracle-safe, OQ-522) | Compat |
 | D-503 | Minimum of 1 per type | floor on the per-type armor-layer value after `(1 − innateDR.armor)`, before crit and per-hit multipliers, whenever base armor > 0 (`JS L9801-9817`) | floor after armor only; non-armor DR has no floor (`W:Armor` L41) | E-5.13: after the multiplicative HP terms, before R_HP, only when A_eff > 0 (UNVERIFIED position, OQ-517) | Compat |
 | D-504 | Health and armor panels on shielded targets | with a Toxin attack the `health` and `armor` maps hold only Toxin (`JS L9265-9283`; `I:queue` QM16) | not a game rule (a view definition) | views of section 18 use every type | Compat |
 | D-505 | Base level data | `b_lvl` on 36 of 498 enemies, default 1 (`I:enemy` §1.1) | `BaseLevel` on 1013 of 1019 module entries (`DS:wiki` §6) | module data; oracle tests use enemies whose base levels agree | — |
@@ -1658,7 +1682,7 @@ shields). New ones:
 | OQ-519 | Meaning of `Stats.Overguard` on non-Eximus units (Thrax 15): base scaled like Eximus, or a fixed value? | scaled base | Thrax Centurion overguard at two levels |
 | OQ-520 | Enemy Necramech status immunity vs Radiation cap 4 (`03` currently lists Necramechs as immune to all) | not immune, Radiation 4 | Simulacrum status test on a Rogue Voidrig |
 | OQ-521 | Warframe Specter modifiers: neutral (data) or Orokin (Damage/Orokin page)? | neutral | Puncture vs Impact damage numbers on an Excalibur Specter |
-| OQ-522 | (Closed 2026-11-24: 00 T-28 now says "Off is not inspiration parity" and points to this list.) Oracle-unsafe enemies in both T-28 settings: Archons, Acolytes, Juggernauts, Demolishers, Demolysts, Treasurer, Raknoids (Aurax Atloc, Kyta, Scyto), Amalgam Machinist, Hemocyte, Lephantis, Eidolons, Profit-Taker Orb, Hyekkas, Toxic Ancient, Sentient drones (Choralyst, Mimic, Ortholyst, Summulyst, Symbilyst), Scaldra Screamer and Dedicant, Orphix, the Sentient adaptation group, Shadow Stalker, Kuva Lich Thralls, Sister Hounds, Skittergirl | T-28 off removes attenuation, M_dps, adaptation and every flat DR of the target (15.5) | — (a third T-28 value `inspiration` that applies the inspiration's `innateDR` table in the compatibility profile remains possible; not requested) |
+| OQ-522 | (Closed 2026-11-24: 00 T-28 now says "Off is not inspiration parity" and points to this list.) Oracle-unsafe enemies in both T-28 settings: Archons, Acolytes, Juggernauts, Demolishers, Demolysts, Treasurer, Raknoids (Aurax Atloc, Kyta, Scyto), Amalgam Machinist, Hemocyte, Lephantis, Eidolons, Profit-Taker Orb, Hyekkas, Toxic Ancient, Sentient drones (Choralyst, Mimic, Ortholyst, Summulyst, Symbilyst), Scaldra Screamer and Dedicant, Auditor, Orphix, the Sentient adaptation group, Shadow Stalker, Kuva Lich Thralls, Sister Hounds, Skittergirl | T-28 off removes attenuation, M_dps, adaptation and every flat DR of the target (15.5) | — (a third T-28 value `inspiration` that applies the inspiration's `innateDR` table in the compatibility profile remains possible; not requested) |
 | OQ-523 | Proposals to 00 section 6 and the catalogue. Adopted 2026-11-24: T-23 options mission modifier (7.5), Eximus kind (Entropic, Guardian; default `generic`), `armor_hydroid`, squad Corrosive Projection count and Coaction Drift, external shield strip (E-5.16), flat base-armor strip rate (E-5.11), target inside a Guardian or Prosecutor aura (E-5.27), `context_overguard`, `shield_removed_externally` and `pt_shield_type` (E-5.26); the T-03 `part(<name>)` selector (4.3); the T-23 party-size wording; the symbol `vuln[ℓ][t]` (00 §2.4). Still open: the default layer mask of vulnerabilities without a stated mask (the `source_kind` column for 13.1 is `04` §4.2's field `ability_source`, closed 2026-11-27) | vulnerability default mask {HP} (00 §2.4 and `04` `layer_mask` agree) | for the mask, damage numbers on an Eximus' overguard under Petrify |
 | OQ-524 | (Closed 2026-11-24: 00 E-7 and `02` E-2.10 adopted it; `02` OQ-203 closed.) Body and radial hits use P_body and h_body (Eidolons 2× and 2×, Juggernaut h 2, Isolator Bursa Front 0.4, Hemocyte and Lephantis default parts); h takes any data value. Still open as data: the Eidolon body-part table conflict (1× vs 2×) | P_body, h_body from 4.3; Eidolon per-enemy page (EC-05-49) | Eidolon damage numbers on body and synovia |
 | OQ-525 | Enemy shield recharge delay and rate (U36) | no regeneration, flag | frame-timed shield recovery of a Corpus Crewman at two levels |
@@ -1890,9 +1914,15 @@ Nox (table: Body 1x; Weak Point Helmet 2x, Head 3x): `head` = Helmet (first head
 Head, P 3, h 2. MOA (table: Legs 1x, Gun 0.5x; Head 1x*, Fanny Pack 3x*†): `head` = Head, P 1, h 1; `weak_point` = Fanny
 Pack, P 3, h 1, k_wp = 1.0; `body` = Legs, P 1. Juggernaut: `head` → body (flag `no_head_part`); `weak_point` → body
 (flag `no_weak_point`); `part(Maw)` → P 10, h 4, a bodyshot (no ΣWP, ΣHS; Meticulous Aim's ΣBP applies). Jordas Golem:
-`body` = Engines, P 1 (not Body 0x). Isolator Bursa: `body` = Front,
-P 0.4. Radial hit on an Eidolon body (P 2, h 2): non-crit ×**2**; yellow crit with CDM 2: c = 1 + (2·2 − 1) = 4,
-×**8**.
+`body` = Engines, P 1 (not Body 0x). Isolator Bursa: `body` = Front, P 0.4. Denial Bursa (row L500 by the hand row):
+`body` = Front, P 0.4 (not the row's Body); `head` = Head, P 1, h 1. Auditor (rule M plus the hand row): parts Front
+0.5, Gun 0.25, Shield 0, Body 1 (appended); `body` = Front, P 0.5; `head` → body (flag `no_head_part`). Radial hit on an
+Eidolon body (P 2, h 2): non-crit ×**2**; yellow crit with CDM 2: c = 1 + (2·2 − 1) = 4, ×**8**. Ancient Protector (no
+table row; Multis `"Head: 3.0x"`, `"Back Crown: 0.5x"`; Infested): parts Head P 3, h 2; Back Crown P 0.5; Body P 1
+(appended). `body` = Body, P 1, h 1 (without the append it would be Head, P 3, h 2, a weak point). Tarask Bursa
+(`"Fanny Pack: 3.0x"`, `"Weapon: 0.5x"`): `body` = Body, P 1 (appended); `weak_point` = Fanny Pack, P 3, h 1. Necramite
+(`"Body: 2.0x"`): `body` = Body, P 2, h 1, not a weak point, nothing appended; `weak_point` → body (flag
+`no_weak_point`).
 
 **TV-05-33 Heat strip decay tail (03 E-3.8, SD = 0).**
 A0 = 2700; the Heat episode ends at t_exp with k_h = 4. A_eff at t_exp + 0, 1.5, 3, 4.5, 6 s (a step at time t applies
@@ -2049,3 +2079,22 @@ both applied:
   7.1 points to it. E-5.6 and every test vector are unchanged.
 - T07-R2 (option (b)): D-501, D-502 and D-510 stay `Compat` and are marked inert in their Decision cells, 4.4 and 4.5,
   matching 00 §4.6 item 1. No id, toggle or input changed.
+
+Spec round A (2026-12-02, curation triage T29-R1, -R3, -R4, -R5, -R17), two checker issues, checked against the
+cached `W:Enemy_Body_Parts` L8, L41, L500, L586, L653-679, L919-937, `W:Juggernaut` L31-39, `W:Hemocyte` L19-30,
+`W:Lephantis` L29-30, L68, L85, `W:Bursa` L1-9, L57-59, `W:Scaldra_Screamer` L11-12, the live `W:Scaldra_Dedicant`
+L18, `W:Damage_Reduction` L101, the live modules' Multis (`python3`) and `enemies-min.json`; applied, two parts with a
+change:
+
+- Rule M appends `{Body, 1x, general}` when no general Body or 1x general part is listed (4.3, EC-05-86, TV-05-32).
+  Added beyond the issue: a Multis `Body` is `general` whatever its P, so the Necramites' `"Body: 2.0x"` is their body
+  and not a weak point beside an appended second Body; the `body` fallback order is stated for rule T, and an empty
+  table row (Razorback) falls back to rule M or F, which the last fallback step would otherwise have no part for.
+- Demolisher Juggernaut status parts, Hemocyte and Lephantis flags and the Lephantis chest weak spot: as proposed.
+- Scaldra Screamer: not "Backpack only". The table gives it no footnote ⁴, but its module Multis equal the Dedicant's
+  (Ampule and Backpack "(intact): 1x", `M:enemies/scaldra` L212-217), so both parts keep 0.30, re-sourced as a Decision.
+- Bursa units: Denial and Drover Bursa take the whole row L500 (not only the Front default), on the same grounds (the
+  row's label "Bursa", L41) as the issue's extension; this matches `denial_drover_bursa.toml`. The Auditor's 40 % DR is
+  on both layers (`W:Damage_Reduction` L101, as Summulyst), not HP only; it joins OQ-522, D-502 and 15.5 (the
+  inspiration has no `innateDR` for it). The HP-only Demolisher Bursa row was outside these issues and is unchanged.
+  No new id, toggle or input.

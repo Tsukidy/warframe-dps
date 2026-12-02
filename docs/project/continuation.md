@@ -232,6 +232,11 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    Since: spec round B finished on `wip/spec-B` (04122a3: three rounds and a tail pass, recheck clean; open-items
    §20). A read-only impact analysis maps rounds A and B onto the code (report `docs/project/inputs/spec-AB-impact.md`
    on `wip/spec-B`); from it the manager defines the implementing tasks, which carry `wip/spec-B` to green.
+   Since: T15c merged (b378577); rulings "Rulings on T15c and on the landing of spec rounds A and B" (a874731) with
+   the new tasks T42, T13e, T18d, T16c, T16d. Running: T42 (wf_78896667-5f7, worktree prepared as the dev branch plus
+   `wip/spec-B`), T32 (wf_a92f5857-0c8, xhigh), spec round C (wf_d3acf885-0b1, `wip/spec-C`: C-1 to C-5). Next: merge
+   T42; then T13e (merge `wip/spec-C` into its branch first), T18d and T16b together; then T16c (xhigh asked of the
+   user), T16d and T29b; then T17, T17v; T33 after T32.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

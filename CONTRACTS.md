@@ -4214,3 +4214,84 @@ with the private `companion_nodes`).
 - Carried lines (work-breakdown.md): T19, every Tennokai mod has a T_tk = 2 s entry and a `tennokai_chance` entry of 0
   does not enable Tennokai (07 E-7.17); T18 and T03c (new line), the combo-specials marks Desert Wind slam gain 0 and
   Hysteria heavy 1 (07 §4.4, 9.8).
+
+---
+
+## 2026-12-02 · T31 · Frontend target and results
+
+T31 adds `frontend/src/features/{target,results}/**`, `frontend/src/i18n/en/{target,results}.json`, the parity specs
+`frontend/e2e/parity/PAR-{02,04,17..29}-*.spec.ts`, and three files outside that Owns line (listed below). No Rust
+type, generated file, shell or foundation file changed; no dependency added.
+
+### Components (frontend.md §4; registered by file name, features/registry.ts)
+
+- `target/TargetPane.tsx` (`TargetPane`): `EnemyPicker` (React Aria ComboBox with faction sections; matches name or
+  faction, every word, case and accents ignored; picking applies `EnemyDetail.spawn_level ?? base_level`,
+  `defaults.steel_path`, `defaults.eximus`, `defaults.mission` in one undoable edit, never forced: M-7), `EnemyPanel`
+  (= `EnemyInputs` level / party only when `party_scaled` / Steel Path / Eximus / Eximus kind / mission, plus
+  `EnemyReadout` from `CalcReport.enemy` with the unique-DR badge and its T-28 switch), `OptionsPanel` (below),
+  `BuffsPanel` (`ScenarioSchema.buffs` by group, `ParamView` controls, the caster of Strength-scaled buffs: self or
+  ally with Strength, T-37), `ConditionsControl` (T-02 mode + per-effect overrides of `CalcReport.conditions`),
+  `CustomStatsDialog` (T-26, grouped by a client table keyed by the custom-stat id, unknown ids under "other"; a stat
+  with `toggle = "T-11"` edits `toggles.ability_combo`, M-18; "Reset all" clears both), `CombineAttacksDialog` (T-22:
+  `null` = profile default, or a list of `WeaponDetail.groups` indices), `SimulationPanel` (T-01 window 1-60 s, a
+  "long windows" switch up to 600 s; TTK horizon; T-29 runs and seed auto/fixed; re-roll = `reroll()`; auto-MC).
+- `OptionsPanel` renders every toggle except groups `buffs`, `conditions`, `evaluation`, `enemy`, `build`,
+  `optimizer`, `custom`, the id T-28 and fields `buffs*`, `build.*`, `opt.*` (each has its own component). Generic
+  kinds go through T12's `SchemaControl`; a `select` with a `null` default (T-34) gets a switch plus the choice;
+  `custom` toggles of this pane have components in `target/customControls.tsx`: T-05 `CoStatusCountControl`, T-30
+  `MeleePlanControl` (plan from the descriptor's options, parameters from `ScenarioSchema.melee_plans`; exported with
+  `planId`, `planParams`, `makePlan` for **T30**'s `MeleePlanSelect`, which may reuse it instead of a second editor),
+  T-33 `StrengthModeControl` (advanced), T-38 `ZoomControl` (aiming; zoom level only when `WeaponDetail.zoom` is not
+  empty), T-41 `PelletHitControl` (attacks with multishot > 1), T-43 `ExternalStatusesControl`. Other `custom`
+  toggles render nothing here. T-09 on an explicit heavy attack (role `heavy`/`heavy_slam` or `is_heavy`) shows a
+  disabled "always heavy" switch with the reason (row 4). "Show advanced options" is `ui.panels["target.advanced"]`.
+- `results/ResultsPane.tsx` (`ResultsPane`): `BaselineBar`, `HeadlineCards` (window DPS EV + `McRangeStrip`, burst,
+  sustained, TTK of the layered view with the MC kill probability; Δ against the baseline), layer `Tabs` of the views
+  present in the report (help text of `ScenarioSchema.views`; focus mode `ui.panels["results.focus"]`; cards or table
+  `ui.panels["results.table"]`), one `AttackCard` per attack and per group (`ParityColumns` from `ViewMc.parity`, role
+  badges, sparkline, EV-MC deviation badge from the `ev.mc_deviation` warning whose `attack` arg is the attack's name
+  or slug and `view` arg the view), `AttackTable`, the charts of `results/charts.tsx` (`DpsOverTimeChart`,
+  `BreakdownChart`, `StatusUptimeChart`, `CritTierChart`, each in `ChartTableToggle`, mode in `ui.chartModes`),
+  `WeaponStatsPanel`, `ViolationsList`, `WarningsList`, `AssumptionsList` (`results/ReportLists.tsx`), the lazy
+  `HitTimelineDialog` (replays the MC seed of the last MC report when `eval.seed` is "auto": API-1) and the Explain
+  drawer.
+- Explain: `results/ExplainDrawer.tsx` keeps the open probe in a small zustand store (`useExplainStore`) so a button
+  in either pane can open it; `ExplainHost scope="results" | "target"` is mounted by each pane (works when only one
+  pane is mounted, phone layout). Probe paths follow engine.md §11.2 (`results/select.ts` `probes`).
+
+### Files outside the Owns line (requests to the manager, work-breakdown.md §2.2)
+
+| File | Why | Proposed owner |
+|---|---|---|
+| `frontend/src/mocks/extra/T31.ts`, `T31.toggles.json` | CONTRACTS.md T12 "Feature tasks add handlers in `src/mocks/extra/<task>.ts`". They override `/api/schema` (the 43 descriptors of `data/curated/rules/toggles.toml`, snapshot command in the file header; `melee_plans` as `wfd-data` `catalog.rs` builds them), `/api/weapons/:key` (attack groups parent + children; two zoom levels on sniper rifles), `/api/enemies/:key` (Hemocyte's attenuation note), `/api/calc` (every present layer view plus "layered" with TTK, groups, MC parity, conditions of installed mods, draft warnings, touched rows, a scaled enemy panel), `/api/timeline` (422 without a seed under "auto", like API-1) and `/api/explain`. Synthetic numbers only. Extras win over the base mocks for every feature, so T30's and T35's mock runs see this schema too. | T31 (this entry) |
+| `frontend/e2e/parity/t31-helpers.ts` | shared helpers of the T31 specs (mock share codes, `expectDoc`, `flip` for React Aria switches). `openBuild` opens `/?b=wfd1-mock-…`, which only the MSW target decodes: T34/T38 switch it to `/api/build/encode` for the server target. | T31 |
+| `frontend/e2e/a11y.spec.ts` | the T31 acceptance names it ("plus `e2e/a11y.spec.ts` for its pages") while §8 gives it to T38; T31 created it with one `describe("target and results (T31)")` block (dialogs, Explain drawer, chart table views, phone layout). | T38 extends it |
+
+### i18n (frontend.md §8)
+
+- `en/target.json` holds, besides `target.*`, the `custom.<inspiration key>` labels the schema route names for the 27
+  custom stats (`wfd-data` `catalog.rs`). **T30/T35** must not define `custom.*` again (a duplicate id fails
+  `gen-i18n`). `plan.<id>.label|help` (melee plans) are not defined: the plan list uses `toggle.T-30.opt.<id>`;
+  parameter labels are `target.plan.param.<key>[.<option>]`; buff parameter labels fall back to `target.param.<key>`.
+- `target.pane.intro` contains "Enemy, options and simulation settings", which `e2e/shell.spec.ts` (T12) expects in
+  the Target tab once the placeholder is gone.
+
+### Requests to the manager (work-breakdown.md §2.4; provisional choice applied)
+
+| # | Item | Provisional choice |
+|---|---|---|
+| T31-R1 | `CustomStatSchema` has no display group; frontend.md row 21 groups the dialog (damage, crit, status, weapon, melee, target). | Client table keyed by id, unknown ids under "other". Proposed: an optional `group` field (T01b/T34). |
+| T31-R2 | `CalcReport.touched_rows` are bare ids; the Assumptions list (frontend.md §7) cannot show the decision's title. | Ids as chips. Proposed: a row-title message per register row (spec-sync output or `Meta`), T34/T41. |
+| T31-R3 | `Explanation.formula`, `inputs[].label` and `contributions[].label` are `Message`s whose keys no `MessageKey` area defines yet. | The drawer shows the probe path when a label key has no message. T17 defines the keys (and their `en` messages). |
+| T31-R4 | T-12 (sniper combo) has no `visible_if`; frontend.md row 20 shows it for sniper attacks only. | Rendered for every weapon, as the data says. Proposed: `visible_if = { weapon_class … }` or an attack role (T03b/T18). |
+| T31-R5 | React Aria hides the page (`ariaHideOutside`) while a combobox popover is open; axe reports `aria-hidden-focus` (serious) for focusable elements outside. | PAR-17 runs axe with the list closed. T38 decides whether the axe fixture should skip that rule while a popover is open. |
+| T31-R7 | T12's `Badge tone="accent"` (text `--accent` on `--surface-1`) fails WCAG AA contrast in the light theme (axe `color-contrast`, serious; the F-1 note says the light accent stays below 4.5:1 with any text colour). | Heavy-role badges use `tone="stat"`. T12/T38: drop or fix the accent badge tone in light. |
+| T31-R8 | The root `.gitignore` line `target/` (cargo output, T01a) also matches `frontend/src/features/target/`, so files there are ignored. | T31 added them with `git add -f` (tracked files stay tracked); a new file in that folder needs `-f` too. Proposed: anchor the line as `/target/` (T01a). |
+| T31-R6 | The live server target: the parity specs open builds with mock codes. | T34/T38 switch `openBuild` to real codes; the assertions do not depend on mock numbers except `PAR-19` (pools follow the level) and `PAR-29` (reload after 35 rounds, Heat episodes on Furis). |
+
+### Checks
+
+`npm --prefix frontend run lint`, `run typecheck`, `test -- --run`; `npx --prefix frontend playwright test
+e2e/parity/PAR-02 e2e/parity/PAR-04 e2e/parity/PAR-17 … e2e/parity/PAR-29 e2e/a11y.spec.ts e2e/shell.spec.ts
+--trace off` (MSW target, dark and light); `npm --prefix frontend run build`.

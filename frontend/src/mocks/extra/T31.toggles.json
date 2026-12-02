@@ -1,0 +1,821 @@
+[
+ {
+  "id": "T-01",
+  "field": "eval.window_s",
+  "group": "evaluation",
+  "label": "toggle.T-01.label",
+  "help": "toggle.T-01.help",
+  "control": {
+   "kind": "number",
+   "min": 1.0,
+   "max": 600.0,
+   "step": 1.0
+  },
+  "default": 20.0,
+  "advanced": false
+ },
+ {
+  "id": "T-02",
+  "field": "conditions.mode",
+  "group": "conditions",
+  "label": "toggle.T-02.label",
+  "help": "toggle.T-02.help",
+  "control": {
+   "kind": "select",
+   "options": [
+    {
+     "value": "all_max",
+     "label": "toggle.T-02.opt.all_max"
+    },
+    {
+     "value": "none",
+     "label": "toggle.T-02.opt.none"
+    },
+    {
+     "value": "simulated",
+     "label": "toggle.T-02.opt.simulated"
+    }
+   ]
+  },
+  "default": "all_max",
+  "advanced": false
+ },
+ {
+  "id": "T-03",
+  "field": "toggles.hit_location",
+  "group": "target",
+  "label": "toggle.T-03.label",
+  "help": "toggle.T-03.help",
+  "control": {
+   "kind": "select",
+   "options": [
+    {
+     "value": "body",
+     "label": "toggle.T-03.opt.body"
+    },
+    {
+     "value": "head",
+     "label": "toggle.T-03.opt.head"
+    },
+    {
+     "value": "weak_point",
+     "label": "toggle.T-03.opt.weak_point"
+    }
+   ]
+  },
+  "default": "body",
+  "advanced": false
+ },
+ {
+  "id": "T-04",
+  "field": "toggles.co_multiplicative",
+  "group": "weapon",
+  "label": "toggle.T-04.label",
+  "help": "toggle.T-04.help",
+  "control": {
+   "kind": "bool"
+  },
+  "default": false,
+  "advanced": false
+ },
+ {
+  "id": "T-05",
+  "field": "toggles.co_status_count",
+  "group": "weapon",
+  "label": "toggle.T-05.label",
+  "help": "toggle.T-05.help",
+  "control": {
+   "kind": "custom",
+   "min": 1.0,
+   "max": 50.0,
+   "step": 1.0,
+   "options": [
+    {
+     "value": "expected",
+     "label": "toggle.T-05.opt.expected"
+    },
+    {
+     "value": "weapon_types",
+     "label": "toggle.T-05.opt.weapon_types"
+    },
+    {
+     "value": "manual",
+     "label": "toggle.T-05.opt.manual"
+    }
+   ]
+  },
+  "default": {
+   "mode": "expected"
+  },
+  "advanced": true
+ },
+ {
+  "id": "T-06",
+  "field": "toggles.external_viral",
+  "group": "target",
+  "label": "toggle.T-06.label",
+  "help": "toggle.T-06.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 1.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-07",
+  "field": "toggles.armor_strip",
+  "group": "target",
+  "label": "toggle.T-07.label",
+  "help": "toggle.T-07.help",
+  "control": {
+   "kind": "percent",
+   "min": 0.0,
+   "max": 0.99,
+   "step": 0.01
+  },
+  "default": 0.0,
+  "advanced": false
+ },
+ {
+  "id": "T-08",
+  "field": "toggles.stealth",
+  "group": "melee",
+  "label": "toggle.T-08.label",
+  "help": "toggle.T-08.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 0.0,
+   "max": 40.0,
+   "step": 1.0
+  },
+  "default": null,
+  "advanced": false,
+  "visible_if": {
+   "weapon_slot": [
+    "melee"
+   ]
+  }
+ },
+ {
+  "id": "T-09",
+  "field": "toggles.heavy",
+  "group": "melee",
+  "label": "toggle.T-09.label",
+  "help": "toggle.T-09.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 1.0,
+   "max": 13.0,
+   "step": 1.0
+  },
+  "default": null,
+  "advanced": false,
+  "visible_if": {
+   "weapon_slot": [
+    "melee"
+   ]
+  }
+ },
+ {
+  "id": "T-10",
+  "field": "toggles.light_combo",
+  "group": "melee",
+  "label": "toggle.T-10.label",
+  "help": "toggle.T-10.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 1.0,
+   "max": 13.0,
+   "step": 1.0
+  },
+  "default": null,
+  "advanced": false,
+  "visible_if": {
+   "weapon_slot": [
+    "melee"
+   ]
+  }
+ },
+ {
+  "id": "T-11",
+  "field": "toggles.ability_combo",
+  "group": "ability",
+  "label": "toggle.T-11.label",
+  "help": "toggle.T-11.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 1.0,
+   "max": 12.0,
+   "step": 1.0
+  },
+  "default": null,
+  "advanced": false,
+  "visible_if": {
+   "trait": [
+    "exalted"
+   ]
+  }
+ },
+ {
+  "id": "T-12",
+  "field": "toggles.sniper_combo",
+  "group": "weapon",
+  "label": "toggle.T-12.label",
+  "help": "toggle.T-12.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 1.5,
+   "max": 100.0,
+   "step": 0.5
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-13",
+  "field": "buffs",
+  "group": "buffs",
+  "label": "toggle.T-13.label",
+  "help": "toggle.T-13.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-14",
+  "field": "buffs",
+  "group": "buffs",
+  "label": "toggle.T-14.label",
+  "help": "toggle.T-14.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-15",
+  "field": "buffs",
+  "group": "buffs",
+  "label": "toggle.T-15.label",
+  "help": "toggle.T-15.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-16",
+  "field": "buffs",
+  "group": "buffs",
+  "label": "toggle.T-16.label",
+  "help": "toggle.T-16.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-17",
+  "field": "buffs",
+  "group": "buffs",
+  "label": "toggle.T-17.label",
+  "help": "toggle.T-17.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-18",
+  "field": "buffs",
+  "group": "buffs",
+  "label": "toggle.T-18.label",
+  "help": "toggle.T-18.help",
+  "control": {
+   "kind": "optional_number",
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-19",
+  "field": "buffs",
+  "group": "buffs",
+  "label": "toggle.T-19.label",
+  "help": "toggle.T-19.help",
+  "control": {
+   "kind": "bool"
+  },
+  "default": false,
+  "advanced": false
+ },
+ {
+  "id": "T-20",
+  "field": "toggles.strength",
+  "group": "ability",
+  "label": "toggle.T-20.label",
+  "help": "toggle.T-20.help",
+  "control": {
+   "kind": "percent",
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  "default": 1.0,
+  "advanced": false
+ },
+ {
+  "id": "T-21",
+  "field": "toggles.wp_cc_multiplicative",
+  "group": "weapon",
+  "label": "toggle.T-21.label",
+  "help": "toggle.T-21.help",
+  "control": {
+   "kind": "bool"
+  },
+  "default": false,
+  "advanced": true
+ },
+ {
+  "id": "T-22",
+  "field": "toggles.combine_groups",
+  "group": "evaluation",
+  "label": "toggle.T-22.label",
+  "help": "toggle.T-22.help",
+  "control": {
+   "kind": "custom"
+  },
+  "default": null,
+  "advanced": true
+ },
+ {
+  "id": "T-23",
+  "field": "enemy",
+  "group": "enemy",
+  "label": "toggle.T-23.label",
+  "help": "toggle.T-23.help",
+  "control": {
+   "kind": "custom"
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-24",
+  "field": "build.variant.progenitor",
+  "group": "build",
+  "label": "toggle.T-24.label",
+  "help": "toggle.T-24.help",
+  "control": {
+   "kind": "custom",
+   "min": 250.0,
+   "max": 600.0,
+   "step": 1.0
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-25",
+  "field": "build.variant.kitgun|build.variant.zaw|build.slots.content.item.params",
+  "group": "build",
+  "label": "toggle.T-25.label",
+  "help": "toggle.T-25.help",
+  "control": {
+   "kind": "custom"
+  },
+  "default": null,
+  "advanced": false
+ },
+ {
+  "id": "T-26",
+  "field": "custom",
+  "group": "custom",
+  "label": "toggle.T-26.label",
+  "help": "toggle.T-26.help",
+  "control": {
+   "kind": "custom"
+  },
+  "default": {},
+  "advanced": false
+ },
+ {
+  "id": "T-27",
+  "field": "toggles.distance_m",
+  "group": "target",
+  "label": "toggle.T-27.label",
+  "help": "toggle.T-27.help",
+  "control": {
+   "kind": "number",
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  "default": 0.0,
+  "advanced": false
+ },
+ {
+  "id": "T-28",
+  "field": "toggles.unique_dr",
+  "group": "target",
+  "label": "toggle.T-28.label",
+  "help": "toggle.T-28.help",
+  "control": {
+   "kind": "bool"
+  },
+  "default": true,
+  "advanced": false
+ },
+ {
+  "id": "T-29",
+  "field": "eval.mc_runs|eval.seed",
+  "group": "evaluation",
+  "label": "toggle.T-29.label",
+  "help": "toggle.T-29.help",
+  "control": {
+   "kind": "custom",
+   "min": 1.0,
+   "max": 100000.0,
+   "step": 1.0
+  },
+  "default": {
+   "eval.mc_runs": 1000,
+   "eval.seed": 0
+  },
+  "advanced": true
+ },
+ {
+  "id": "T-30",
+  "field": "toggles.melee_plan|toggles.melee_plans",
+  "group": "melee",
+  "label": "toggle.T-30.label",
+  "help": "toggle.T-30.help",
+  "control": {
+   "kind": "custom",
+   "options": [
+    {
+     "value": "auto",
+     "label": "toggle.T-30.opt.auto"
+    },
+    {
+     "value": "light_loop",
+     "label": "toggle.T-30.opt.light_loop"
+    },
+    {
+     "value": "slide_loop",
+     "label": "toggle.T-30.opt.slide_loop"
+    },
+    {
+     "value": "heavy_loop",
+     "label": "toggle.T-30.opt.heavy_loop"
+    },
+    {
+     "value": "build_spend",
+     "label": "toggle.T-30.opt.build_spend"
+    },
+    {
+     "value": "tennokai",
+     "label": "toggle.T-30.opt.tennokai"
+    },
+    {
+     "value": "slam_loop",
+     "label": "toggle.T-30.opt.slam_loop"
+    },
+    {
+     "value": "heavy_slam_loop",
+     "label": "toggle.T-30.opt.heavy_slam_loop"
+    },
+    {
+     "value": "glaive_cycle",
+     "label": "toggle.T-30.opt.glaive_cycle"
+    },
+    {
+     "value": "cycle_loop",
+     "label": "toggle.T-30.opt.cycle_loop"
+    },
+    {
+     "value": "data_attack_loop",
+     "label": "toggle.T-30.opt.data_attack_loop"
+    }
+   ]
+  },
+  "default": {
+   "toggles.melee_plan": "auto",
+   "toggles.melee_plans": []
+  },
+  "advanced": false,
+  "visible_if": {
+   "weapon_slot": [
+    "melee"
+   ]
+  }
+ },
+ {
+  "id": "T-31",
+  "field": "toggles.exalted_rank",
+  "group": "ability",
+  "label": "toggle.T-31.label",
+  "help": "toggle.T-31.help",
+  "control": {
+   "kind": "number",
+   "min": 0.0,
+   "max": 3.0,
+   "step": 1.0
+  },
+  "default": 3,
+  "advanced": false,
+  "visible_if": {
+   "trait": [
+    "exalted"
+   ]
+  }
+ },
+ {
+  "id": "T-32",
+  "field": "buffs.params.spot_location|buffs.params.spot_nodes",
+  "group": "buffs",
+  "label": "toggle.T-32.label",
+  "help": "toggle.T-32.help",
+  "control": {
+   "kind": "custom",
+   "options": [
+    {
+     "value": "hit_part",
+     "label": "toggle.T-32.opt.hit_part"
+    },
+    {
+     "value": "torso",
+     "label": "toggle.T-32.opt.torso"
+    }
+   ]
+  },
+  "default": {
+   "buffs.params.spot_location": "hit_part",
+   "buffs.params.spot_nodes": 1.0
+  },
+  "advanced": false
+ },
+ {
+  "id": "T-33",
+  "field": "toggles.strength_mode|toggles.ability_duration|buffs.caster",
+  "group": "ability",
+  "label": "toggle.T-33.label",
+  "help": "toggle.T-33.help",
+  "control": {
+   "kind": "custom",
+   "options": [
+    {
+     "value": "manual",
+     "label": "toggle.T-33.opt.manual"
+    },
+    {
+     "value": "derive",
+     "label": "toggle.T-33.opt.derive"
+    }
+   ]
+  },
+  "default": {
+   "toggles.strength_mode": "manual",
+   "toggles.ability_duration": 1.0
+  },
+  "advanced": true
+ },
+ {
+  "id": "T-34",
+  "field": "toggles.finisher",
+  "group": "melee",
+  "label": "toggle.T-34.label",
+  "help": "toggle.T-34.help",
+  "control": {
+   "kind": "select",
+   "options": [
+    {
+     "value": "stealth",
+     "label": "toggle.T-34.opt.stealth"
+    },
+    {
+     "value": "back",
+     "label": "toggle.T-34.opt.back"
+    },
+    {
+     "value": "front",
+     "label": "toggle.T-34.opt.front"
+    },
+    {
+     "value": "universal",
+     "label": "toggle.T-34.opt.universal"
+    }
+   ]
+  },
+  "default": null,
+  "advanced": false,
+  "visible_if": {
+   "weapon_slot": [
+    "melee"
+   ]
+  }
+ },
+ {
+  "id": "T-35",
+  "field": "toggles.capacity|toggles.forma_types",
+  "group": "build",
+  "label": "toggle.T-35.label",
+  "help": "toggle.T-35.help",
+  "control": {
+   "kind": "custom",
+   "options": [
+    {
+     "value": "ignore",
+     "label": "toggle.T-35.opt.ignore"
+    },
+    {
+     "value": "current",
+     "label": "toggle.T-35.opt.current"
+    },
+    {
+     "value": "any_forma",
+     "label": "toggle.T-35.opt.any_forma"
+    },
+    {
+     "value": "budget",
+     "label": "toggle.T-35.opt.budget"
+    }
+   ]
+  },
+  "default": {
+   "toggles.capacity": "any_forma",
+   "toggles.forma_types": [
+    "forma",
+    "umbra",
+    "omni",
+    "stance",
+    "aura"
+   ]
+  },
+  "advanced": false
+ },
+ {
+  "id": "T-36",
+  "field": "opt.constraints.capacity.ranks",
+  "group": "optimizer",
+  "label": "toggle.T-36.label",
+  "help": "toggle.T-36.help",
+  "control": {
+   "kind": "custom",
+   "options": [
+    {
+     "value": "max",
+     "label": "toggle.T-36.opt.max"
+    },
+    {
+     "value": "allow_lower",
+     "label": "toggle.T-36.opt.allow_lower"
+    }
+   ]
+  },
+  "default": "max",
+  "advanced": false
+ },
+ {
+  "id": "T-37",
+  "field": "buffs.caster",
+  "group": "buffs",
+  "label": "toggle.T-37.label",
+  "help": "toggle.T-37.help",
+  "control": {
+   "kind": "custom",
+   "options": [
+    {
+     "value": "self",
+     "label": "toggle.T-37.opt.self"
+    },
+    {
+     "value": "ally",
+     "label": "toggle.T-37.opt.ally"
+    }
+   ]
+  },
+  "default": "ally",
+  "advanced": false
+ },
+ {
+  "id": "T-38",
+  "field": "toggles.aiming|toggles.zoom_level",
+  "group": "weapon",
+  "label": "toggle.T-38.label",
+  "help": "toggle.T-38.help",
+  "control": {
+   "kind": "custom"
+  },
+  "default": {
+   "toggles.aiming": true
+  },
+  "advanced": false
+ },
+ {
+  "id": "T-39",
+  "field": "toggles.incarnon_switch",
+  "group": "weapon",
+  "label": "toggle.T-39.label",
+  "help": "toggle.T-39.help",
+  "control": {
+   "kind": "bool"
+  },
+  "default": false,
+  "advanced": false,
+  "visible_if": {
+   "trait": [
+    "incarnon"
+   ]
+  }
+ },
+ {
+  "id": "T-40",
+  "field": "toggles.timed_reload",
+  "group": "weapon",
+  "label": "toggle.T-40.label",
+  "help": "toggle.T-40.help",
+  "control": {
+   "kind": "bool"
+  },
+  "default": false,
+  "advanced": false
+ },
+ {
+  "id": "T-41",
+  "field": "toggles.pellet_hit",
+  "group": "weapon",
+  "label": "toggle.T-41.label",
+  "help": "toggle.T-41.help",
+  "control": {
+   "kind": "custom",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  "default": [],
+  "advanced": false
+ },
+ {
+  "id": "T-42",
+  "field": "toggles.gauge_uses_per_min",
+  "group": "weapon",
+  "label": "toggle.T-42.label",
+  "help": "toggle.T-42.help",
+  "control": {
+   "kind": "number",
+   "min": 0.0,
+   "max": 600.0,
+   "step": 1.0
+  },
+  "default": 0.0,
+  "advanced": false,
+  "visible_if": {
+   "attack_role": [
+    "gauge_gated"
+   ]
+  }
+ },
+ {
+  "id": "T-43",
+  "field": "toggles.external_statuses",
+  "group": "target",
+  "label": "toggle.T-43.label",
+  "help": "toggle.T-43.help",
+  "control": {
+   "kind": "custom",
+   "min": 1.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  "default": {},
+  "advanced": false
+ }
+]

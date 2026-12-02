@@ -118,12 +118,13 @@ fn cedo_glaive_return_comes_from_the_override() {
 }
 
 /// T18b-R3: every set carries the status of its bonus (`unmodelled` for a set without a curated file).
+/// A set whose effect is `member_scale` (Sacrificial, Umbral; 09) has an empty bonus and any status (T23-R17).
 #[test]
 fn sets_carry_a_status() {
     let sets = generated("sets.json");
     for s in sets.as_array().expect("sets") {
         let status = s["status"].as_str().expect("status");
-        if s["bonus"].as_array().is_some_and(Vec::is_empty) {
+        if s["bonus"].as_array().is_some_and(Vec::is_empty) && s["member_scale"].is_null() {
             assert!(
                 ["unmodelled", "no_damage_effect"].contains(&status),
                 "{}: {status}",

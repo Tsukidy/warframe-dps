@@ -592,7 +592,20 @@ fn validate_spec_anchors() {
 /// are a warning until T29's minimum.
 #[test]
 fn validate_exalted_gate() {
-    let b = generated();
+    let mut b = generated();
+    // Every exalted weapon has an entry since T29: remove one so the missing-entry warning is still exercised
+    // (T23-R17, T29-R16).
+    let removed = b
+        .weapons
+        .iter_mut()
+        .find(|w| {
+            w.traits.contains(wfd_model::WeaponTraits::EXALTED)
+                && !w.traits.contains(wfd_model::WeaponTraits::PSEUDO_EXALTED)
+                && w.exalted.is_some()
+                && b.names.get("en", &w.name) != Some("Exalted Blade")
+        })
+        .expect("an exalted weapon with an entry");
+    removed.exalted = None;
     let md =
         std::fs::read_to_string(repo().join("docs/mechanics/01-damage-composition.md")).unwrap();
     let rows = parse_table_4_3_a(&md);

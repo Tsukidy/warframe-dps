@@ -297,7 +297,15 @@ pub fn todo_kind(it: &JoinedItem) -> TodoKind {
                 Some("Warframe") => TodoKind::FrameMod,
                 Some("Aura") => TodoKind::Aura,
                 Some("Stance") => TodoKind::Stance,
-                _ => TodoKind::WeaponMod,
+                Some(_) => TodoKind::WeaponMod,
+                // No wiki `Type` (a `/Lotus/Powersuits/` augment without a wiki mod record; T24-R14): the Public Export
+                // `type` decides, as for tier 1 (`effects::tier1_eligible`).
+                None => match it.pe_upgrade.as_ref().and_then(|p| p.kind.as_deref()) {
+                    Some("WARFRAME") => TodoKind::FrameMod,
+                    Some("AURA") => TodoKind::Aura,
+                    Some("STANCE") => TodoKind::Stance,
+                    _ => TodoKind::WeaponMod,
+                },
             }
         }
     }
@@ -880,6 +888,53 @@ mod tests {
                 "{t}"
             );
         }
+    }
+
+    /// T24-R14: a mod without a wiki `Type` (a `/Lotus/Powersuits/` augment without a wiki mod record) is classified
+    /// by its Public Export `type`: `WARFRAME` is a warframe mod (listed by `curate todo --kind frame_mod`, scaffolded
+    /// under `frame_mod/`), `AURA` an aura; another PE type stays a weapon mod. A wiki `Type` still wins.
+    #[test]
+    fn todo_kind_falls_back_to_the_pe_type() {
+        let mut it = crate::curated::merge::bare_item("Rousing Plunder");
+        it.unique_name = wfd_model::UniqueName::new("/Lotus/Powersuits/Pirate/LiquifyAugmentCard");
+        assert_eq!(it.source, JoinedItemSource::Mod);
+        let pe = |t: &str| -> crate::pe::PeUpgrade {
+            serde_json::from_value(serde_json::json!({
+                "uniqueName": "/Lotus/Powersuits/Pirate/LiquifyAugmentCard",
+                "name": "Rousing Plunder",
+                "type": t
+            }))
+            .unwrap()
+        };
+        for (t, kind, path) in [
+            (
+                "WARFRAME",
+                TodoKind::FrameMod,
+                "frame_mod/rousing_plunder.toml",
+            ),
+            ("AURA", TodoKind::Aura, "aura/rousing_plunder.toml"),
+            (
+                "PRIMARY",
+                TodoKind::WeaponMod,
+                "weapon_mod/primary/rousing_plunder.toml",
+            ),
+        ] {
+            it.pe_upgrade = Some(pe(t));
+            assert_eq!(todo_kind(&it), kind, "{t}");
+            assert_eq!(scaffold_path(&it), PathBuf::from(path), "{t}");
+        }
+        // Failing case of the old rule: no wiki record and no PE type is a weapon mod (the default directory).
+        it.pe_upgrade = None;
+        assert_eq!(todo_kind(&it), TodoKind::WeaponMod);
+        // A wiki `Type` decides before the PE type.
+        it.pe_upgrade = Some(pe("WARFRAME"));
+        it.wiki_mod = Some(
+            serde_json::from_value(
+                serde_json::json!({ "Name": "Rousing Plunder", "Type": "Rifle" }),
+            )
+            .unwrap(),
+        );
+        assert_eq!(todo_kind(&it), TodoKind::WeaponMod);
     }
 
     /// Every item-kind name of the API is accepted too and selects the directory of that kind's files.

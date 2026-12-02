@@ -6,7 +6,7 @@
 #   rank 3: Plunder Augment: Plunder gains 50% max <DT_CORROSIVE_COLOR>Corrosive Damage and Armor, and heals allies within Affinity range for 50 Health.
 schema = 1
 id = "/Lotus/Powersuits/Pirate/LiquifyAugmentCard"
-name = "Curative Undertow"
+name = "Rousing Plunder"
 kind = "frame_mod"
 status = "unmodelled"
 sources = ["04 §5.6", "WFCD Mods.json levelStats (v1.1276.51)"]
@@ -15,4 +15,4 @@ ignore_numbers = [
   { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
   { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
 ]
-notes = """Plunder augment for Hydroid. It affects weapon damage, but is not encoded: raises the Corrosive cap of Plunder (04 §5.6 E[COR], a T25 buff): no catalogue value for the augmented cap; request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml). Name: the mod is Rousing Plunder (Public Export ExportUpgrades and WFCD, whose text this file binds); the catalogue name `Curative Undertow` is the retired card that shares its uniqueName (Module:Mods/data holds two records for it and the join keeps the old one; request T24-R20), so `name` follows the catalogue to pass the reference check."""
+notes = """Plunder augment for Hydroid. It affects weapon damage, but is not encoded: raises the Corrosive cap of Plunder (04 §5.6 E[COR], a T25 buff): no catalogue value for the augmented cap; request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml). Name: the mod is Rousing Plunder (Public Export ExportUpgrades and WFCD, whose text this file binds); Module:Mods/data also holds the retired card `Curative Undertow` under the same uniqueName, and the join takes the record whose Description matches the Public Export levelStats (T19d, T24-R20)."""

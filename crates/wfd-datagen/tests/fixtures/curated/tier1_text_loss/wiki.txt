@@ -1,0 +1,3 @@
+When Aiming:
+-60% Fire Rate
++30% Damage

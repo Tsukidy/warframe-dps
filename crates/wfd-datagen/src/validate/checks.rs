@@ -2,8 +2,10 @@
 
 use crate::Report;
 use crate::curated::merge::bindings;
-use crate::effects::text::{BindConv, BindingToken, binding_matches, number_tokens};
-use crate::effects::{field, rank_texts};
+use crate::effects::text::{
+    BindConv, BindingToken, binding_matches, is_header, normalise_lines, number_tokens,
+};
+use crate::effects::{current_text, field, rank_texts};
 use crate::join::{JoinedItem, JoinedItemSource};
 use crate::render::{Written, matches_written_dec, render_effect};
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,7 +13,7 @@ use std::path::Path;
 use wfd_model::curated::{CuratedItemFile, CuratedKind, CuratedRules, CuratedTree};
 use wfd_model::message::{DataKey, Message};
 use wfd_model::{
-    BuffGroup, ClassSet, Cond, DamageType, EffectDef, EffectStatus, ElemOrder, ElemSel,
+    BuffGroup, ClassSet, Cond, DamageType, EffectDef, EffectStatus, EffectTier, ElemOrder, ElemSel,
     InstanceFlags, MultStage, StatKey, Target, ValueExpr,
 };
 
@@ -67,6 +69,7 @@ pub fn check_item(cx: &ItemCtx<'_>, report: &mut Report) {
     check_ranges(cx, report);
     check_tennokai(cx, report);
     check_fire_charge_rate(cx, report);
+    check_layer_scope(cx, report);
 }
 
 fn schema_msg(cx: &ItemCtx<'_>, detail: impl Into<String>) -> Message {
@@ -612,8 +615,7 @@ pub fn check_fire_charge_rate(cx: &ItemCtx<'_>, report: &mut Report) {
     let Some(up) = &f.upstream else { return };
     let toks = number_tokens(&up.text);
     let mut ks: BTreeSet<usize> = BTreeSet::new();
-    let mut offset = 0;
-    for line in up.text.split('\n') {
+    for (offset, line) in line_spans(&up.text) {
         if line.contains("Fire/Charge Rate") {
             for t in &toks {
                 if t.span.0 >= offset && t.span.1 <= offset + line.len() {
@@ -621,7 +623,6 @@ pub fn check_fire_charge_rate(cx: &ItemCtx<'_>, report: &mut Report) {
                 }
             }
         }
-        offset += line.len() + 1;
     }
     if !ks.is_empty()
         && let Some((i, e)) = f
@@ -665,6 +666,197 @@ pub fn check_fire_charge_rate(cx: &ItemCtx<'_>, report: &mut Report) {
                     ),
             );
         }
+    }
+}
+
+/// Whether an effect's target enters a draw of 02 (§4.8 "Rolls do not depend on the layer", EC-02-91): the multishot
+/// (MS, E-2.1), the critical chance (CC, E-2.4), the Vigilante tier raise (p_vig, E-2.6), the status chance (SC,
+/// E-2.11), the type weights w_s through the damage-type quantities q_t (physical and elemental rows, 01 §4.10; a
+/// damage conversion), the forced procs φ_s (02 §4.7.2) and the chance mechanics of E-2.15 to E-2.20 (`proc_on_event`,
+/// `proc_after_ticks`, `random_multiplier`). Vulnerabilities (`vuln_add`, a `target_vuln` group), the crit damage
+/// multiplier (CDM, E-2.5) and the damage multipliers of E-12 enter no draw.
+pub fn enters_draw(t: &Target) -> bool {
+    use wfd_model::Mechanic as M;
+    match t {
+        Target::Stat(k) => matches!(
+            k,
+            StatKey::Multishot
+                | StatKey::MultishotBaseAdd
+                | StatKey::LockMultishot
+                | StatKey::CcBaseAdd
+                | StatKey::CcRel
+                | StatKey::CcAbs
+                | StatKey::CcFloor
+                | StatKey::CcFinalMul
+                | StatKey::CcSet
+                | StatKey::TierRaise
+                | StatKey::ScBaseAdd
+                | StatKey::ScRel
+                | StatKey::ScAbs
+                | StatKey::ScMul
+                | StatKey::ScSet
+                | StatKey::Forced(_)
+                | StatKey::Phys(_)
+                | StatKey::PhoenixTalons
+                | StatKey::ElemNc(_)
+        ),
+        Target::Element(_) => true,
+        Target::Mechanic(M::CounterBonus(p)) => enters_draw(&Target::Stat(p.stat)),
+        Target::Mechanic(
+            M::ProcOnEvent(_) | M::ProcAfterTicks(_) | M::RandomMultiplier(_) | M::ConvertDamage(_),
+        ) => true,
+        _ => false,
+    }
+}
+
+/// Layer scope on draw inputs (error; pipeline.md §7 row "Layer scope on draw inputs", 02 §4.8, EC-02-91, open-items
+/// §17): an effect whose target enters a draw ([`enters_draw`]) carries no layer mask (`Scope.layers` other than all
+/// three, on the effect's scope, the file's default scope it inherits, or a `counter_bonus.applies_to`): pellets, tier
+/// and procs of an instance are the same on every layer its damage reaches. Vulnerability, CDM and E-12 masks stay
+/// allowed.
+pub fn check_layer_scope(cx: &ItemCtx<'_>, report: &mut Report) {
+    let f = cx.file;
+    for (i, e) in f.effects.iter().enumerate() {
+        if !enters_draw(&e.target) {
+            continue;
+        }
+        let mut scopes: Vec<&wfd_model::Scope> = vec![&e.scope];
+        if e.scope == wfd_model::Scope::default()
+            && let Some(s) = &f.scope
+        {
+            scopes.push(s);
+        }
+        if let Target::Mechanic(wfd_model::Mechanic::CounterBonus(p)) = &e.target
+            && let Some(at) = &p.applies_to
+        {
+            scopes.push(at);
+        }
+        if let Some(s) = scopes
+            .iter()
+            .find(|s| s.layers != wfd_model::LayerSet::all())
+        {
+            report.error(
+                DataKey::CheckApplicability
+                    .message()
+                    .arg("effect", cx.effect_name(e, i))
+                    .arg(
+                        "stat",
+                        format!(
+                            "no layer mask ({:?}) on a draw input: rolls do not depend on the layer (02 §4.8, \
+                             EC-02-91; pipeline.md §7 \"Layer scope on draw inputs\")",
+                            s.layers
+                        ),
+                    ),
+            );
+        }
+    }
+}
+
+/// The lines of an upstream text with their byte offsets: a line ends at a newline or at the literal two characters
+/// `\n` of WFCD strings (T29-R12: Archgun Ace's WFCD text "On Headshot Kill:\\n+50% Fire/Charge Rate\\n…"; the same
+/// breaks as `effects::text::normalise_lines`). A `\r` before a newline stays in its line (it holds no number).
+pub fn line_spans(text: &str) -> Vec<(usize, &str)> {
+    let b = text.as_bytes();
+    let mut out = Vec::new();
+    let (mut start, mut i) = (0, 0);
+    while i < b.len() {
+        let width = match b[i] {
+            b'\n' => 1,
+            b'\\' if b.get(i + 1) == Some(&b'n') => 2,
+            _ => 0,
+        };
+        if width == 0 {
+            i += 1;
+            continue;
+        }
+        out.push((start, &text[start..i]));
+        i += width;
+        start = i;
+    }
+    out.push((start, &text[start..]));
+    out
+}
+
+/// The comparison key of an upstream line: markup (`<DT_FIRE_COLOR>`) dropped, letters and digits only, lower case
+/// ("+1.5 Punch Through" and "+1.5 punch through." are one line).
+fn line_key(line: &str) -> String {
+    let mut out = String::new();
+    let mut in_tag = false;
+    for c in line.chars() {
+        match c {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            c if !in_tag && c.is_alphanumeric() => out.extend(c.to_lowercase()),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// What a tier-1 item's WFCD text lacks of its wiki Description (T20-R1): every normalised wiki line (pipeline.md
+/// §6.2 line rules, `normalise_lines`) without an equal WFCD line, as (line, what it carries: a condition prefix
+/// "When Aiming:", a number the WFCD text does not have, or a line "Fire Rate cannot be modified").
+pub fn wfcd_text_loss(wiki: &str, wfcd: &str) -> Vec<(String, &'static str)> {
+    let have: BTreeSet<String> = normalise_lines(wfcd).iter().map(|l| line_key(l)).collect();
+    let mut numbers: Vec<f64> = number_tokens(wfcd).iter().map(|t| t.value).collect();
+    let mut out = Vec::new();
+    for l in normalise_lines(wiki) {
+        let lost: Vec<f64> = number_tokens(&l)
+            .iter()
+            .map(|t| t.value)
+            .filter(
+                |v| match numbers.iter().position(|x| (x - v).abs() < 1e-9) {
+                    Some(i) => {
+                        numbers.swap_remove(i);
+                        false
+                    }
+                    None => true,
+                },
+            )
+            .collect();
+        if have.contains(&line_key(&l)) {
+            continue;
+        }
+        let what = if is_header(&l) {
+            "condition prefix"
+        } else if !lost.is_empty() {
+            "number"
+        } else {
+            "line"
+        };
+        out.push((l, what));
+    }
+    out
+}
+
+/// Tier-1 text loss (warning; T20-R1): a tier-1 (`auto`) item reads WFCD `levelStats` first (pipeline.md §5.1,
+/// `effects::best_texts`), and WFCD sometimes drops a line, a number or a condition prefix of the pinned wiki
+/// Description ("When Aiming:" of Measured Burst, "Fire Rate cannot be modified" of the Cannonades, the random-proc
+/// line of Amanata Pressure and Higasa Serration). Each such wiki line is reported, so a batch curates the item from
+/// `wiki.Description`; the tier-1 import would otherwise apply a conditional line unconditionally or drop a lock.
+pub fn check_tier1_text_loss(it: &JoinedItem, report: &mut Report) {
+    if it.effect_tier != Some(EffectTier::StatLine) {
+        return;
+    }
+    let (Some(wiki), Some(wfcd)) = (
+        current_text(it, field::WIKI_DESCRIPTION),
+        current_text(it, field::WFCD_LEVEL_STATS),
+    ) else {
+        return;
+    };
+    for (line, what) in wfcd_text_loss(&wiki, &wfcd) {
+        report.warning(
+            DataKey::CheckCrossSource
+                .message()
+                .arg("weapon", format!("{} ({})", it.name, it.unique_name))
+                .arg(
+                    "field",
+                    format!(
+                        "the wiki.Description {what} \"{line}\" (absent from wfcd.levelStats, which tier 1 \
+                         imports: curate the item from wiki.Description; T20-R1)"
+                    ),
+                ),
+        );
     }
 }
 

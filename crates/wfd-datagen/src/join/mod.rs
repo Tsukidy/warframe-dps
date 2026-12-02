@@ -507,6 +507,53 @@ fn english_name(
     wiki.into()
 }
 
+/// The comparison key of a description: markup (`<DT_CORROSIVE_COLOR>`, `<LOWER_IS_BETTER>`) dropped, letters and
+/// digits only, lower case.
+fn text_key(s: &str) -> String {
+    let mut out = String::new();
+    let mut in_tag = false;
+    for c in s.chars() {
+        match c {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            c if !in_tag && c.is_alphanumeric() => out.extend(c.to_lowercase()),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// T24-R20: for every InternalName that several `Module:Mods/data` records carry (a retired mod whose path the
+/// current one took: Curative Undertow and Rousing Plunder on `/Lotus/Powersuits/Pirate/LiquifyAugmentCard`), the key
+/// of the record whose `Description` matches the Public Export `levelStats` at the maximum rank (markup and spacing
+/// ignored). An InternalName with one record, without a PE text, or with no matching record is not listed: the first
+/// record in key order stays the item's, as before.
+pub fn preferred_mod_records<'a>(
+    mods: &'a BTreeMap<Box<str>, WikiMod>,
+    pe_up: &BTreeMap<&str, &PeUpgrade>,
+) -> BTreeMap<&'a str, &'a str> {
+    let mut groups: BTreeMap<&str, Vec<(&str, &WikiMod)>> = BTreeMap::new();
+    for (key, m) in mods {
+        if let Some(i) = m.internal_name.as_deref().filter(|n| !n.is_empty()) {
+            groups.entry(i).or_default().push((key, m));
+        }
+    }
+    groups
+        .into_iter()
+        .filter(|(_, v)| v.len() > 1)
+        .filter_map(|(i, v)| {
+            let pe = pe_up.get(i)?.level_stats.last()?.stats.join("\n");
+            let k = text_key(&pe);
+            if k.is_empty() {
+                return None;
+            }
+            v.iter()
+                .find(|(_, m)| m.description.as_deref().is_some_and(|d| text_key(d) == k))
+                .map(|(key, _)| (i, *key))
+        })
+        .collect()
+}
+
 fn has_suffix(name: &str) -> bool {
     name.trim_end().ends_with(')') && name.contains(" (")
 }
@@ -714,6 +761,7 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
         pe.arcanes.iter().map(|u| (&*u.unique_name, u)).collect();
     let mut item_names: BTreeSet<UniqueName> = BTreeSet::new();
     let (mut mods_in_pe, mut mods_named) = (0u32, 0u32);
+    let preferred = preferred_mod_records(&w.mods, &pe_up);
     for (key, m) in &w.mods {
         let Some(internal) = m.internal_name.as_deref().filter(|n| !n.is_empty()) else {
             unmatched(
@@ -726,6 +774,21 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
         };
         mods_named += 1;
         let un = UniqueName::from(internal);
+        // T24-R20: of duplicate records of one InternalName, the one whose Description matches the Public Export
+        // `levelStats` is the item's record (the current mod, not a retired one that kept the path).
+        if let Some(chosen) = preferred.get(internal)
+            && **chosen != **key
+        {
+            conflict(
+                &mut j.report,
+                un.to_string(),
+                format!(
+                    "the wiki record {chosen} (its Description matches the Public Export levelStats)"
+                ),
+                format!("the duplicate wiki record {key}"),
+            );
+            continue;
+        }
         if !item_names.insert(un.clone()) {
             conflict(
                 &mut j.report,
@@ -1040,6 +1103,71 @@ fn mod_reason(m: &WikiMod, innate: bool) -> UnmatchedReason {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// T24-R20: of two `Module:Mods/data` records of one InternalName, the one whose Description matches the Public
+    /// Export `levelStats` wins, whatever its key order (Rousing Plunder after Curative Undertow); without a match, or
+    /// without a PE text, the first record stays (no entry).
+    #[test]
+    fn duplicate_wiki_mod_records_prefer_the_pe_text() {
+        let wm = |name: &str, internal: &str, desc: &str| -> WikiMod {
+            serde_json::from_value(serde_json::json!({
+                "Name": name, "InternalName": internal, "Description": desc
+            }))
+            .unwrap()
+        };
+        let liquify = "/Lotus/Powersuits/Pirate/LiquifyAugmentCard";
+        let riven = "/Lotus/Upgrades/Mods/Randomized/LotusRifleRandomModRare";
+        let mods: BTreeMap<Box<str>, WikiMod> = [
+            (
+                "Curative Undertow",
+                wm(
+                    "Curative Undertow",
+                    liquify,
+                    "Undertow Augment: Allies can stand in the pool to regain 30% Health every 1.5s.",
+                ),
+            ),
+            (
+                "Rousing Plunder",
+                wm(
+                    "Rousing Plunder",
+                    liquify,
+                    "Plunder Augment: Plunder gains 50% max <DT_CORROSIVE_COLOR>Corrosive Damage and Armor.",
+                ),
+            ),
+            ("Companion Weapon Riven Mod", wm("Companion Weapon Riven Mod", riven, "")),
+            ("Rifle Riven Mod", wm("Rifle Riven Mod", riven, "")),
+            ("Serration", wm("Serration", "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountMod", "+165% Damage")),
+        ]
+        .into_iter()
+        .map(|(k, m)| (k.into(), m))
+        .collect();
+        let pe: Vec<PeUpgrade> = [liquify, riven]
+            .iter()
+            .map(|u| {
+                serde_json::from_value(serde_json::json!({
+                    "uniqueName": u,
+                    "levelStats": if *u == liquify {
+                        serde_json::json!([{ "stats": ["Plunder Augment: Plunder gains 50% max \
+                            <DT_CORROSIVE_COLOR>Corrosive Damage and Armor."] }])
+                    } else {
+                        serde_json::json!([])
+                    }
+                }))
+                .unwrap()
+            })
+            .collect();
+        let pe_up: BTreeMap<&str, &PeUpgrade> = pe.iter().map(|p| (&*p.unique_name, p)).collect();
+        let got = preferred_mod_records(&mods, &pe_up);
+        assert_eq!(got.get(liquify), Some(&"Rousing Plunder"));
+        assert!(!got.contains_key(riven));
+        assert_eq!(got.len(), 1);
+        // Failing case: no record matches the PE text, so none is preferred (the first stays).
+        let mut other = pe.clone();
+        other[0].level_stats[0].stats = vec!["Something else".into()];
+        let pe_up: BTreeMap<&str, &PeUpgrade> =
+            other.iter().map(|p| (&*p.unique_name, p)).collect();
+        assert!(preferred_mod_records(&mods, &pe_up).is_empty());
+    }
 
     #[test]
     fn enemy_names_and_shards() {

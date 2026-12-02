@@ -243,6 +243,8 @@ pub fn validate(j: &Joined, v: &ValidationConfig, report: &mut Report) -> Result
     // Upgrade types: every item with effects (tier 1 included).
     for it in &j.items {
         checks::check_upgrade_types(it, report);
+        // Tier-1 text loss (T20-R1): what WFCD `levelStats` drops of the wiki Description.
+        checks::check_tier1_text_loss(it, report);
     }
     coverage::check_coverage(j, v, report);
     Ok(())

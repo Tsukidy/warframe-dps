@@ -53,8 +53,8 @@
     }
   },
   "created_at": "2026-11-21T02:03:16Z",
-  "curated_rev": "sha256:3f40190dc7b692a3",
-  "data_version": "index-20261028T171419Z+67d09bb2",
+  "curated_rev": "sha256:868b26ac7df11b0b",
+  "data_version": "index-20261028T171419Z+daf0c0bb",
   "game_baseline": "Hotfix 44.1.4",
   "licences": [
     {
@@ -482,7 +482,7 @@
     },
     {
       "id": "data/curated",
-      "revision": "sha256:3f40190dc7b692a3",
+      "revision": "sha256:868b26ac7df11b0b",
       "source": "curated",
       "timestamp": null
     }

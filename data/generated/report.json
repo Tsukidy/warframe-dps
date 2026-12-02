@@ -179,9 +179,9 @@
     },
     {
       "args": {
-        "chosen": "wiki Corroding Barrage",
-        "other": "WFCD Viral Tempest",
-        "path": "/Lotus/Powersuits/Pirate/CannonBarrageAugmentCard/name"
+        "chosen": "the wiki record Viral Tempest (its Description matches the Public Export levelStats)",
+        "other": "the duplicate wiki record Corroding Barrage",
+        "path": "/Lotus/Powersuits/Pirate/CannonBarrageAugmentCard"
       },
       "key": "data.conflict"
     },
@@ -195,9 +195,9 @@
     },
     {
       "args": {
-        "chosen": "wiki Curative Undertow",
-        "other": "WFCD Rousing Plunder",
-        "path": "/Lotus/Powersuits/Pirate/LiquifyAugmentCard/name"
+        "chosen": "the wiki record Rousing Plunder (its Description matches the Public Export levelStats)",
+        "other": "the duplicate wiki record Curative Undertow",
+        "path": "/Lotus/Powersuits/Pirate/LiquifyAugmentCard"
       },
       "key": "data.conflict"
     },
@@ -235,9 +235,9 @@
     },
     {
       "args": {
-        "chosen": "wiki Fatal Teleport",
-        "other": "WFCD Teleport Rush",
-        "path": "/Lotus/Powersuits/Ninja/TeleportToAugmentCard/name"
+        "chosen": "the wiki record Teleport Rush (its Description matches the Public Export levelStats)",
+        "other": "the duplicate wiki record Fatal Teleport",
+        "path": "/Lotus/Powersuits/Ninja/TeleportToAugmentCard"
       },
       "key": "data.conflict"
     },
@@ -1099,7 +1099,7 @@
     },
     {
       "args": {
-        "chosen": "the first wiki record",
+        "chosen": "the wiki record Negation Armor (its Description matches the Public Export levelStats)",
         "other": "the duplicate wiki record Negation Swarm",
         "path": "/Lotus/Powersuits/Sandman/SandmanSwarmAugmentCard"
       },
@@ -1155,7 +1155,7 @@
     },
     {
       "args": {
-        "chosen": "the first wiki record",
+        "chosen": "the wiki record Gaseous Quake (its Description matches the Public Export levelStats)",
         "other": "the duplicate wiki record Resonating Quake",
         "path": "/Lotus/Powersuits/Banshee/EarthQuakeAugmentCard"
       },
@@ -1174,14 +1174,6 @@
         "chosen": "the first wiki record",
         "other": "the duplicate wiki record Rifle Riven Mod",
         "path": "/Lotus/Upgrades/Mods/Randomized/LotusRifleRandomModRare"
-      },
-      "key": "data.conflict"
-    },
-    {
-      "args": {
-        "chosen": "the first wiki record",
-        "other": "the duplicate wiki record Rousing Plunder",
-        "path": "/Lotus/Powersuits/Pirate/LiquifyAugmentCard"
       },
       "key": "data.conflict"
     },
@@ -1278,22 +1270,6 @@
         "chosen": "PE 3",
         "other": "wiki 5",
         "path": "/Lotus/Upgrades/Mods/Warframe/AvatarKnockdownResistanceMod/max_rank"
-      },
-      "key": "data.conflict"
-    },
-    {
-      "args": {
-        "chosen": "the first wiki record",
-        "other": "the duplicate wiki record Teleport Rush",
-        "path": "/Lotus/Powersuits/Ninja/TeleportToAugmentCard"
-      },
-      "key": "data.conflict"
-    },
-    {
-      "args": {
-        "chosen": "the first wiki record",
-        "other": "the duplicate wiki record Viral Tempest",
-        "path": "/Lotus/Powersuits/Pirate/CannonBarrageAugmentCard"
       },
       "key": "data.conflict"
     },
@@ -8539,6 +8515,86 @@
         "upgrade_type": "WEAPON_DAMAGE_AMOUNT"
       },
       "key": "data.check.upgrade_types",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description line \"Improves the Blast Radius of weapons with Radial Attacks\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Primed Fulmination (/Lotus/Upgrades/Mods/Pistol/Event/AmbulasEvent/Expert/SecondaryExplosionRadiusModExpert)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description line \"Improves the Blast Radius of weapons with Radial Attacks\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Fulmination (/Lotus/Upgrades/Mods/Pistol/Event/AmbulasEvent/SecondaryExplosionRadiusMod)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description condition prefix \"With Melee Equipped:\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Sword Alone (/Lotus/Upgrades/Mods/PvPMods/Melee/IncreasedMobilityEquipped)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description condition prefix \"On Hit:\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Night Stalker (/Lotus/Upgrades/Mods/PvPMods/Pistol/MarkTargetPistolMod)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description condition prefix \"On Hit:\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Apex Predator (/Lotus/Upgrades/Mods/PvPMods/Rifle/MarkTargetRifleMod)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description condition prefix \"When Aiming:\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Focused Acceleration (/Lotus/Upgrades/Mods/PvPMods/Rifle/TetraFasterProjAiming)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description condition prefix \"On Hit:\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Bounty Hunter (/Lotus/Upgrades/Mods/PvPMods/Shotgun/MarkTargetShotgunMod)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description line \"Improves the Blast Radius of weapons with Radial Attacks\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Primed Firestorm (/Lotus/Upgrades/Mods/Rifle/Expert/WeaponIncreaseRadialExplosionModExpert)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description line \"Improves the Blast Radius of weapons with Radial Attacks\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Firestorm (/Lotus/Upgrades/Mods/Rifle/WeaponIncreaseRadialExplosionMod)"
+      },
+      "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "field": "the wiki.Description line \"Only consume ammo when dealing damage\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
+        "weapon": "Efficient Beams (/Lotus/Upgrades/Mods/Shotgun/Event/Arbitration/CrpSplitLaserArbitrationMod)"
+      },
+      "key": "data.check.cross_source",
       "severity": "warning"
     },
     {

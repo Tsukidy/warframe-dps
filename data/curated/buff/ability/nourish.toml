@@ -1,0 +1,30 @@
+# Nourish: Grendel ability, T-17. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/nourish"
+name = "Nourish"
+kind = "buff"
+status = "verified"
+group = "ability"
+toggle = "T-17"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+inspiration_key = "o.n"
+sources = ["W:Nourish L10, L26", "04 §5.6 (Nourish: E[VIR] +0.75 × Str, subsumed +0.45 × Str; already combined, does not scale Toxin or Cold DoT)", "00 §6.1 T-17", "01 §4.10.3 (non-combining)"]
+notes = """Viral damage bonus, already combined and non-combining (`order = "non_combining"`), with no DoT scaling (`dot_scaling = false`; Viral has no DoT and Nourish does not raise Toxin or Cold DoT, 04 §5.6). T-17 enters the final value (default 0.45, 00 §6.1). Rank values +40 / +50 / +60 / +75 % (W:Nourish L10); subsumed +24 / +30 / +36 / +45 % (L26)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.45
+helper = { formula = "rank_value * strength", rank_values = [0.40, 0.50, 0.60, 0.75] }
+
+[[effect]]
+element = "VIR"
+order = "non_combining"
+dot_scaling = false
+value = { param = "value" }

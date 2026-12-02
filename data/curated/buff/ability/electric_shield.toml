@@ -1,0 +1,31 @@
+# Electric Shield: Volt ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/electric_shield"
+name = "Electric Shield"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Electric_Shield L12-26", "W:Buffing_Fields", "04 §5.6 (Electric Shield: E[ELE] +0.50 per shield passed, not Str-scaled, non-combining, no Electricity DoT scaling; cd_field_mult ×2, does not stack)", "03 §9.3", "domain-model.md §16.13"]
+upstream = { field = "W:Electric_Shield", text = "+50% Electricity Damage, +100% Critical Damage, 6 Shield Limit", sha256 = "3a15402ae38b15740ab2088e18ae0ed7cc8f104ec638b1091c6adf90911a647a" }
+notes = """A shot through Volt's Electric Shield gains +50 % Electricity per shield passed (additive, non-combining, no Electricity DoT scaling) and ×2 critical damage that does not stack (W:Electric_Shield L12, L15-18; 04 §5.6). The number of shields passed is the user's stack count (default 1, at most 6 shields, L12). Gun shots only here: the projectile-based melee attacks the page lists (L26) have no attack-role scope; normal melee swings get nothing (L25). `draft` for these melee projectiles (no attack-role scope selects them)."""
+
+[[effect]]
+element = "ELE"
+order = "non_combining"
+dot_scaling = false
+value = { max = 0.5, bind = "n1%" }
+per = ["stack"]
+stacks = { max = 6, default_count = 1, duration = 0.0, bind_max = "n3" }
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+
+[[effect]]
+id = "crit_damage"
+stat = "cd_field_mul"
+value = { max = 1.0, bind = "n2%" }
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+note = "field factor ×2 = 1 + 1 (does not stack)"

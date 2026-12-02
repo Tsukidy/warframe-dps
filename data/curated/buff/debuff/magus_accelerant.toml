@@ -1,0 +1,23 @@
+# Magus Accelerant: operator arcane. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/magus_accelerant"
+name = "Magus Accelerant"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["Module:Arcane/data (Magus Accelerant)", "04 §5.5 (Magus Accelerant: +0.65 Heat vulnerability per application)", "04 §5.7 (add group, HEA, HP)", "domain-model.md §16.13", "CONTRACTS.md ruling C-4 (2026-11-27)"]
+upstream = { field = "Module:Arcane/data", text = "On Void Sling: Reduce Enemy Resistance to Heat Damage by 65%.", sha256 = "7dc797b1bf506e34c6533fc3703fb264ecc2e6e66aa1dcadf6fae27e2d546d73" }
+notes = """An operator arcane: on Void Sling, enemies take +65 % Heat damage per application (Module:Arcane/data; 04 §5.5): an additive vulnerability of the Heat type (ΣV_add, 04 §5.7). The number of applications is the user's count (no limit, default 1; ruling C-4). Not an ability source (an arcane, 04 §4.2): never gated by 05 §13.1."""
+
+[[effect]]
+stat = "vuln_add"
+value = { max = 0.65, bind = "n1%" }
+per = ["stack"]
+stacks = { max = 1, unbounded = true, duration = 0.0 }
+vuln = { types = ["HEA"] }
+note = "count of applications, no limit (04 §5.5; default 1, ruling C-4)"

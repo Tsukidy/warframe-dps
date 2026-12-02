@@ -1,0 +1,26 @@
+# Fire Blast: Ember ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/fire_blast"
+name = "Fire Blast"
+kind = "buff"
+status = "draft"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping), Ember", "04 §5.7 armor strips (Fire Blast 0.50-1.00)", "05 E-15"]
+notes = """Fire Blast removes 50-100 % × Strength of total armor, linear in the Immolation gauge (W:Armor §Ember; 04 §5.7): the parameter `value` is the strip before Strength (default the full-gauge 1.00). `draft`: gauge-dependent user value. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 1.0
+default = 1.0
+
+[[effect]]
+stat = "strip_ability"
+value = { param = "value" }
+per = ["strength"]

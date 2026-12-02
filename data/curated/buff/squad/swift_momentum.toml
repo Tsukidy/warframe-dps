@@ -1,0 +1,26 @@
+# Swift Momentum (squadmate): squadmate's aura. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/swift_momentum"
+name = "Swift Momentum (squadmate)"
+kind = "buff"
+status = "draft"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Swift_Momentum", "04 §5.8 (Swift Momentum: heavy wind-up +0.30, combo duration +6 s)", "07 §5"]
+upstream = { field = "W:Swift_Momentum", text = "+30% Heavy Attack Wind Up Speed, +6s Combo Duration", sha256 = "59fa0502add0b912772aec018ed57301b20a64a837f65bf07ae46c6b514723cc" }
+notes = """Heavy-attack wind-up speed +30 % and combo duration +6 s (04 §5.8): `wind_up` and `combo_dur_flat` on melee weapons, as T24's aura file. `draft`: whether a squadmate's Swift Momentum reaches the build ("stacks across squad" is not given in 04 §5.8 for this row) is UNVERIFIED. A squadmate's aura (04 §5.8): the build's own aura is T24's `aura/` file. The number of squadmates wearing it is the stack count (1-3, default 1; "stacks across squad" per 04 §5.8). Coaction Drift on the wearer raises the value ×1.15 (04 E-4.11; enter it in the parameter `value`). Not an ability source (an aura, 04 §4.2)."""
+
+[[effect]]
+stat = "wind_up"
+value = { max = 0.3, bind = "n1%" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+
+[[effect]]
+id = "combo_duration"
+stat = "combo_dur_flat"
+value = { max = 6.0, bind = "n2" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

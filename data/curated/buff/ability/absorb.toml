@@ -1,0 +1,34 @@
+# Absorb: Nyx ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/absorb"
+name = "Absorb"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Absorb L10-14", "04 §5.6 (Absorb: A up to +4.00 after release, 8 s; additive weapon damage bonus; sqrt formula unit UNVERIFIED)", "04 §3.4 (W: Absorb, UNVERIFIED)"]
+notes = """After releasing Absorb, Nyx gains an additive weapon damage bonus for 8 s from the damage absorbed (W:Absorb L10-14), up to +400 % (04 §5.6). The parameter `value` is the final bonus (default the cap 4.00; its formula `sqrt(0.00025·Str·AbsorbedDamage)` is UNVERIFIED, 04 §5.6), so no Strength factor. Universal bucket W (04 §3.4, UNVERIFIED for melee projectiles). `draft` for the UNVERIFIED formula and bucket."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 4.0
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+note = "A of every non-melee weapon (04 §3.4: universal weapon damage)"
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { param = "value" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal"

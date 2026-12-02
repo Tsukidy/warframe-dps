@@ -1,0 +1,33 @@
+# Thermal Transfer (squadmate): Gauss augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/thermal_transfer"
+name = "Thermal Transfer (squadmate)"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Thermal_Transfer L2, L11-36 (fetched 2026-12-02)", "04 §5.6 (Thermal Transfer: E[HEA] (tap) and E[COL] (hold) +0.75 × Str each; both: E[BLA] = their sum instead; dot_scaling Heat yes, Blast no; not exalted)", "01 D-107, Table 4.10-B", "T24-R10, T24-R11"]
+notes = """Thermal Sunder with Thermal Transfer grants the caster and allies +75 % × Strength Heat (tap) or Cold (hold) damage; with both fields the two become Blast with their sum (W:Thermal_Transfer; 04 §5.6). Encoded as two effects, Heat and Cold, each scaled by its stack count (0 or 1; defaults: Heat 1, Cold 0): set both to 1 for the Blast case is NOT equivalent (no construct replaces two elements by their sum, T24-R11), hence `draft`. Non-combining; not on exalted weapons. A squadmate's augment (default caster `ally`)."""
+
+[[effect]]
+element = "HEA"
+order = "non_combining"
+value = 0.75
+per = ["stack", "strength"]
+stacks = { max = 1, default_count = 1, duration = 0.0 }
+scope = { weapon = { exalted = "never" } }
+note = "Heat field (tap)"
+
+[[effect]]
+id = "cold"
+element = "COL"
+order = "non_combining"
+value = 0.75
+per = ["stack", "strength"]
+stacks = { max = 1, default_count = 0, duration = 0.0 }
+scope = { weapon = { exalted = "never" } }
+note = "Cold field (hold); default off"

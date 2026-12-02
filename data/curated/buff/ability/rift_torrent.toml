@@ -1,0 +1,29 @@
+# Rift Torrent (squadmate): Limbo augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/rift_torrent"
+name = "Rift Torrent (squadmate)"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Rift_Torrent L10-31 (fetched 2026-12-02)", "04 §5.6 (Rift Torrent: A +0.30 × Str per enemy in Rift Surge, user count)", "04 §3.4 (M and W: Rift Torrent)"]
+notes = """+15 / 20 / 25 / 30 % × Strength damage per enemy affected by Rift Surge (W:Rift_Torrent L10-28), shared with allies in the Rift (L31): A in both melee-projectile buckets (04 §3.4). The enemy count is the user's stack count (unbounded on the page, L31 "20 Surged enemies gives 2,000%"; default 1). A squadmate's Limbo augment (default caster `ally`); the build's own augment is T24's frame mod (T24-R10). `draft`: unbounded user count with default 1, no value cap on the page."""
+
+[[effect]]
+stat = "base_dmg"
+value = 0.30
+per = ["stack", "strength"]
+stacks = { max = 1, unbounded = true, duration = 0.0 }
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = 0.30
+per = ["stack", "strength"]
+stacks = { max = 1, unbounded = true, duration = 0.0 }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "the second bucket A_w of melee projectiles (04 §3.4 \"M and W\"); standard melee attacks do not read base_dmg_universal"

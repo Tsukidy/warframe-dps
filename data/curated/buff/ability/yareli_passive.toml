@@ -1,0 +1,21 @@
+# Critical Flow (Yareli Passive): Yareli passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/yareli_passive"
+name = "Critical Flow (Yareli Passive)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Yareli/Abilities/Passive L1-3", "04 §5.6 (Yareli passive: CC_rel +2.00, secondary only, after 1.5 s of movement)"]
+upstream = { field = "W:Yareli/Abilities/Passive", text = "+200% Critical Chance for secondary weapons after 1.5 s of movement, until 1 s without movement", sha256 = "23aa4d6f49e3cbd4a213ce73ebb96afe15759f453467a65aea35e3f90f122889" }
+ignore_numbers = [{ token = "n2", reason = "movement time: the buff's uptime (class (u) input)" }, { token = "n3", reason = "idle time: the buff's uptime (class (u) input)" }]
+notes = """+200 % critical chance for secondary weapons after 1.5 s of movement until 1 s without movement, additive with pistol critical chance mods (W:Yareli/Abilities/Passive L1-3): CC_rel on secondaries; the movement fraction is the buff's uptime (default 1). Not an ability source."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 2.0, bind = "n1%" }
+scope = { weapon = { slots = ["secondary"] } }

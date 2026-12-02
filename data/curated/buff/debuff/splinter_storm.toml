@@ -1,0 +1,21 @@
+# Splinter Storm: Gara ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/splinter_storm"
+name = "Splinter Storm"
+kind = "buff"
+status = "draft"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Splinter_Storm L9, L17", "04 §5.7 (Splinter Storm: +0.35 × Str, ranks 0.15 / 0.20 / 0.25 / 0.35, mult, OG SH HP; applied to weapon damage (Decision, UNVERIFIED))", "05 §13 (E-5.19)", "rules/mult_groups.toml (splinter_storm)"]
+upstream = { field = "W:Splinter_Storm", text = "15% / 20% / 25% / 35% (damage vulnerability)", sha256 = "638555f0ab0a9172c8fdb9254a8365bb7bcfb21feafd0ba023af6c38057b9d30" }
+ignore_numbers = [{ token = "n1%", reason = "rank 0 value" }, { token = "n2%", reason = "rank 1 value" }, { token = "n3%", reason = "rank 2 value" }]
+notes = """+15 / 20 / 25 / 35 % × Strength vulnerability of the wrapped target (W:Splinter_Storm L9). The page says it affects "Splinter Storm's damage per second" (L17); 04 §5.7 applies it to weapon damage as the vulnerability page lists it (Decision, UNVERIFIED), hence `draft`. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+mult = "splinter_storm"
+value = { max = 0.35, bind = "n4%" }
+per = ["strength"]

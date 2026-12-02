@@ -1,0 +1,21 @@
+# Critical Multiplier (multiple after all sources): custom stat `crit_mult_mult` (p.i, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/crit_mult_mult"
+name = "Critical Multiplier (multiple after all sources)"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "crit_mult_mult"
+sources = ["00 §6.3 (crit_mult_mult, p.i)", "04 §10", "02 E-2.5"]
+notes = """The factor (1 + x) of `cd_field_mult` (04 §10, 02 E-2.5)."""
+
+[[param]]
+key = "value"
+kind = "number"
+min = -100.0
+max = 1000.0
+step = 0.0
+default = 0.0
+
+[[effect]]
+stat = "cd_field_mul"
+value = { param = "value" }

@@ -1,0 +1,25 @@
+# Crucible Overflow: mission buff. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/crucible_overflow"
+name = "Crucible Overflow"
+kind = "buff"
+status = "draft"
+group = "environment"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Alchemy L32 (fetched 2026-12-02)", "W:Universal_Weapon_Bonuses L79", "04 §5.11 (Crucible Overflow (Alchemy): E[combined] +1.00)"]
+notes = """Alchemy missions: +100 % weapon damage of the created secondary element for 90 s (W:Alchemy L32; 04 §5.11): an already-combined, non-combining element chosen by the parameter `element` (01 §4.10.3). `draft`: the default element (Viral) is a placeholder; set the mission's element."""
+
+[[param]]
+key = "element"
+kind = "choice"
+choices = [{ value = "BLA" }, { value = "RAD" }, { value = "GAS" }, { value = "MAG" }, { value = "VIR" }, { value = "COR" }]
+default = "VIR"
+
+[[effect]]
+element = { param = "element" }
+order = "non_combining"
+value = 1.0

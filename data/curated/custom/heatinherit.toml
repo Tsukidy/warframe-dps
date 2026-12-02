@@ -1,0 +1,21 @@
+# Heat Inherit: custom stat `heatInherit` (p.y, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/heatinherit"
+name = "Heat Inherit"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "heatInherit"
+sources = ["00 §6.3 (heatInherit, p.y)", "04 §10", "00 D-028", "03 §10.3"]
+notes = """The Heat DoT elemental bonus of an external first Heat source (D-028, 03 §10.3; 04 §10 gate Heat DoT)."""
+
+[[param]]
+key = "value"
+kind = "number"
+min = -100.0
+max = 1000.0
+step = 0.0
+default = 0.0
+
+[[effect]]
+stat = "heat_inherit"
+value = { param = "value" }

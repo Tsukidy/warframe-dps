@@ -1,0 +1,39 @@
+# Covenant: Harrow ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/covenant"
+name = "Covenant"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Covenant L10-11", "04 §5.6 (Covenant: CC_abs (0.05 + 0.015·absorbed/100)·Str, ×4 on weak-point hits, cap 0.50 body / 2.00 weak point)", "00 §6.1 T-18 (mode covenant)", "02 E-2.4", "04 OQ-421"]
+notes = """Covenant's critical chance: 5 % + 1.5 % per 100 damage absorbed, × Strength, quadrupled on weak-point hits, capped at 50 % and 200 % (W:Covenant L10-11; 04 §5.6), added after mods (CC_abs). The DSL has no `min` on a parameter, so the two capped values are parameters: `body` (non-weak-point hits, default the cap 0.50) and `weak_point` (default the cap 2.00): enter min(v, 0.50) and min(4·v, 2.00). `draft`: the cap interplay is OQ-421. Not subsumable (04 §5.6)."""
+
+[[param]]
+key = "body"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.5
+
+[[param]]
+key = "weak_point"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 2.0
+
+[[effect]]
+stat = "cc_abs"
+value = { param = "body" }
+scope = { hit = { body_part = ["body"] } }
+
+[[effect]]
+id = "weak_point"
+stat = "cc_abs"
+value = { param = "weak_point" }
+scope = { hit = { body_part = ["weak_point"] } }

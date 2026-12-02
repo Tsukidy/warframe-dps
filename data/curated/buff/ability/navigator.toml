@@ -1,0 +1,26 @@
+# Navigator: Ivara ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/navigator"
+name = "Navigator"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Navigator L11-23 (fetched 2026-12-02)", "04 §3.2 (Ivara Navigator: G up to 5·Str_e, projectiles only, only projectiles taken over in flight)", "rules/mult_groups.toml (navigator)"]
+notes = """A projectile controlled with Navigator grows a damage multiplier by 25-100 % per second up to ×2 / 3 / 4 / 5 × Strength (W:Navigator L11-20): a factor of G (group `navigator`, 04 §3.2). The parameter `value` is the factor minus 1 (default 4.0 for ×5 at Strength 1; enter 5·Str − 1). `draft`: only projectiles taken over in flight receive it (04 §3.2) and no scope selects them (no projectile attack role), so the factor reaches every attack of the weapon while the buff is on."""
+
+[[param]]
+key = "value"
+kind = "number"
+min = 0.0
+max = 99.0
+step = 0.0
+default = 4.0
+
+[[effect]]
+mult = "navigator"
+value = { param = "value" }

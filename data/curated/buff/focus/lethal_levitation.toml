@@ -1,0 +1,31 @@
+# Lethal Levitation: Naramon focus. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/lethal_levitation"
+name = "Lethal Levitation"
+kind = "buff"
+status = "verified"
+group = "focus"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Naramon L51-52", "04 §5.10 (Lethal Levitation: A +0.50 per Lifted enemy attacked by the operator, 4 stacks (+2.00), 60 s; melee included; both melee-projectile buckets)", "04 §3.4 (M and W)"]
+upstream = { field = "W:Focus/Naramon", text = "Additional 20 / 30 / 40 / 50% Weapon Damage per Lifted enemy attacked by Operator. Lasts for 30 / 40 / 50 / 60s, stacks up to 4x.", sha256 = "9c37ac6fae8bb3b3724bd6bc35f0aeabe9e46aa8642f5aa33711e726162fe3ca" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 value" }, { token = "n2", reason = "rank 1 value" }, { token = "n3", reason = "rank 2 value" }, { token = "n5", reason = "duration" }, { token = "n6", reason = "duration" }, { token = "n7", reason = "duration" }, { token = "n8", reason = "duration: the buff's uptime" }]
+notes = """Naramon: +50 % weapon damage per Lifted enemy attacked by the Operator, up to 4 stacks, for 60 s (W:Focus/Naramon L52): A, melee included, in both melee-projectile buckets (04 §3.4). The stack count is the user's (default max 4). Not an ability source."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.5, bind = "n4%" }
+per = ["stack"]
+stacks = { max = 4, duration = 0.0, bind_max = "n9" }
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { max = 0.5, bind = "n4%" }
+per = ["stack"]
+stacks = { max = 4, duration = 0.0, bind_max = "n9" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "the second bucket A_w of melee projectiles (04 §3.4 \"M and W\"); standard melee attacks do not read base_dmg_universal"

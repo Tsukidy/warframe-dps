@@ -1,0 +1,19 @@
+# Shooting Gallery: Mesa ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/shooting_gallery"
+name = "Shooting Gallery"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+sources = ["W:Shooting_Gallery L9, L13, L16-19", "04 §5.6 (Shooting Gallery: A +0.25 × Str, ranged and melee)", "04 §3.4 (W, UNVERIFIED for melee projectiles)"]
+notes = """+10 / 15 / 20 / 25 % × Strength weapon damage, additive with damage mods, on melee and ranged weapons (W:Shooting_Gallery L16-19; 04 §5.6). Encoded as A on every weapon. `draft`: 04 §3.4 places Shooting Gallery in the universal bucket W of melee projectiles (UNVERIFIED there), so on `two_bucket`, `single_bucket` and `universal_only` melee projectiles the encoding (A_m) differs from §3.4; on guns and normal melee hits it is exact. Subsumable (L13)."""
+
+[[effect]]
+stat = "base_dmg"
+value = 0.25
+per = ["strength"]

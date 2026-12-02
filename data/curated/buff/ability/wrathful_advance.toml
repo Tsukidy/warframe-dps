@@ -1,0 +1,28 @@
+# Wrathful Advance: Kullervo ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/wrathful_advance"
+name = "Wrathful Advance"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+sources = ["W:Wrathful_Advance L10-15", "04 §5.6 (Wrathful Advance: CC_abs melee only +2.00 × Str; subsumed +1.00 × Str, also exalted melee; 10 s × Duration after cast)"]
+notes = """Melee final critical chance +50 / 100 / 150 / 200 % × Strength (W:Wrathful_Advance L10), CC_abs on melee weapons, exalted melee included. The parameter `value` is the bonus before Strength (default 2.00; enter 1.00 for the subsumed ability). Peak value by default (04 §4.4). Subsumable (L15)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 2.0
+helper = { formula = "rank_value", rank_values = [0.50, 1.00, 1.50, 2.00] }
+
+[[effect]]
+stat = "cc_abs"
+value = { param = "value" }
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

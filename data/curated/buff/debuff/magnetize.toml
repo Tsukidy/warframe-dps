@@ -1,0 +1,19 @@
+# Magnetize: Mag ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/magnetize"
+name = "Magnetize"
+kind = "buff"
+status = "draft"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Magnetize L11, L30-31", "04 §5.7 (Magnetize: factor ×2.0 at Str 1, V_mult = 1.0; Strength scaling UNVERIFIED, OQ-417; main target)", "05 §13 (E-5.19)", "rules/mult_groups.toml (magnetize)"]
+upstream = { field = "W:Magnetize", text = "2x (damage multiplier)", sha256 = "7abc3754be1feef31e57dd999369705fdb6c236194ffa688314f190083746eaa" }
+notes = """The magnetized enemy takes ×1.25 / 1.5 / 1.75 / 2 damage (W:Magnetize L11, L30; only the main target, L31): V_mult = 1.0 at rank 3, every layer (04 §5.7). `draft`: how Strength scales the factor is UNVERIFIED (04 OQ-417), so the value is not Strength-scaled here. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+mult = "magnetize"
+value = { max = 1.0, bind = "n1x" }

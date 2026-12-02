@@ -1,0 +1,14 @@
+# Resupply: Cyte-09 ability, Helminth host. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/resupply"
+name = "Resupply"
+kind = "buff"
+status = "unmodelled"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Resupply L8-9, L15-33 (fetched 2026-12-02)", "04 §6.1 (Resupply: 0.25 × Str extra hit, chosen element, forced; ×2 for sniper rifles; primary and secondary, not Incarnon forms, not battery weapons)", "09 E-9.32 H3 (rules/helminth.toml host ability)"]
+notes = """Resupply grants an extra hit of 10 / 15 / 20 / 25 % × Strength (20 / 30 / 40 / 50 % on sniper rifles) of the element chosen in the gear wheel (Heat, Cold, Electricity, Toxin, Blast, Radiation, Gas, Magnetic, Viral, Corrosive) with a forced proc of it (W:Resupply L9, L15, L25-27; 04 §6.1); archguns and battery weapons excluded (L23). Not modelled: `ExtraHitParams.element` is a fixed damage type, and no construct makes it an item parameter (the `convert_damage { to = param }` form of Chromatic Blade exists only for conversions); request T25-R4. The file exists so the Helminth host rule (09 E-9.32 H3, rules/helminth.toml) finds the ability. Encoding once the construct exists: `mechanic = "extra_hit"`, `value = 0.25`, `per = ["strength"]`, `scope_factor` ×2 on class `sniper`, scope slots primary and secondary, form normal, `none_traits = ["battery"]`, element from the parameter, `status = "forced"`."""

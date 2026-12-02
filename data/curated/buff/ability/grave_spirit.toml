@@ -1,0 +1,26 @@
+# Grave Spirit: Dagath ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/grave_spirit"
+name = "Grave Spirit"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Grave_Spirit L10", "04 §5.6 (Grave Spirit: CD_rel +0.50 × Str; +1.00 × Str vs Doomed, replaces, OQ-440)", "domain-model.md §16.13 (debuffed = \"doomed\")"]
+notes = """+35 / 40 / 45 / 50 % critical damage, 70 / 80 / 90 / 100 % against Doomed enemies, × Strength (W:Grave_Spirit L10): CD_rel 0.50 × Str always, plus a second 0.50 × Str under the class (a) sub-condition `debuffed = "doomed"` (total 1.00 × Str against Doomed targets: the 04 Decision "replaces", OQ-440). Self only. `draft` for OQ-440."""
+
+[[effect]]
+stat = "cd_rel"
+value = 0.50
+per = ["strength"]
+
+[[effect]]
+id = "doomed"
+stat = "cd_rel"
+value = 0.50
+per = ["strength"]
+when = { target = { debuffed = "doomed" } }

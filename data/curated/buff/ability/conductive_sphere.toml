@@ -1,0 +1,36 @@
+# Conductive Sphere: Gyre augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/conductive_sphere"
+name = "Conductive Sphere"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["F:buffs §1.12", "04 §5.6 (Conductive Sphere, Gyre augment: E[ELE] +0.75 × Str per field; A_sd,ELE +0.75 × Str; +1 forced Electricity proc per field)", "W:Buffing_Fields"]
+notes = """Shots through Gyre's Arcspheres with Conductive Sphere gain +75 % × Strength Electricity and +75 % × Strength Electricity status damage, plus one forced Electricity proc per field (04 §5.6, from F:buffs §1.12). The number of fields passed is the stack count (default 1, max 4). Electricity is encoded non-combining with no DoT scaling from the field (the buffing-field rule of 03 §9.3; 04 §5.6 does not state it for this row: UNVERIFIED), hence `draft`; no wiki page of the augment was read."""
+
+[[effect]]
+element = "ELE"
+order = "non_combining"
+dot_scaling = false
+value = 0.75
+per = ["stack", "strength"]
+stacks = { max = 4, default_count = 1, duration = 0.0 }
+
+[[effect]]
+id = "status_damage"
+stat = "status_dmg_type.ELE"
+value = 0.75
+per = ["stack", "strength"]
+stacks = { max = 4, default_count = 1, duration = 0.0 }
+
+[[effect]]
+id = "forced"
+stat = "forced.ELE"
+value = 1.0
+per = ["stack"]
+stacks = { max = 4, default_count = 1, duration = 0.0 }

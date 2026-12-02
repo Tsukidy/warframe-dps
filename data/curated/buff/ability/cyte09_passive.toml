@@ -1,0 +1,26 @@
+# Cyte-09 Passive: Cyte-09 passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/cyte09_passive"
+name = "Cyte-09 Passive"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Universal_Weapon_Bonuses", "04 §5.11 (Cyte-09 passive: CC_rel up to +3.00 on weak-point hits, class (u))"]
+notes = """Cyte-09's passive: up to +300 % critical chance on weak-point hits (04 §5.11, W:Universal_Weapon_Bonuses). The parameter `value` is the current bonus (default the cap 3.00); scoped to weak-point hits (a T-03 gate). `draft`: the build-up rule behind "up to" is not in 04."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 3.0
+
+[[effect]]
+stat = "cc_rel"
+value = { param = "value" }
+scope = { hit = { body_part = ["weak_point"] } }

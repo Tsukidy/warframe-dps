@@ -1,0 +1,21 @@
+# Plunder: Hydroid ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/plunder"
+name = "Plunder"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Plunder L14-16", "04 §5.6 (Plunder: E[COR] +0.10 per enemy and consumed Corrosive stack, cap +2.00, × Str; combining behaviour UNVERIFIED)"]
+notes = """+5 / 6 / 7.5 / 10 % Corrosive damage per enemy and per consumed Corrosive stack, × Strength, capped at +200 % (W:Plunder L14; 04 §5.6). The count is the user's stack count (max 20, the cap at Strength 1). Encoded non-combining (Decision; 04 §5.6: combining behaviour UNVERIFIED), hence `draft`."""
+
+[[effect]]
+element = "COR"
+order = "non_combining"
+value = 0.10
+per = ["stack", "strength"]
+stacks = { max = 20, duration = 0.0 }

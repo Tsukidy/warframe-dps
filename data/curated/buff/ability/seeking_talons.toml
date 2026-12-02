@@ -1,0 +1,25 @@
+# Seeking Talons: Garuda ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/seeking_talons"
+name = "Seeking Talons"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Seeking_Talons L9, L22-25", "02 E-2.16 (Seeking Talons: x_ST = Bernoulli(p_ST) if no SLA on the instance from any source; p_ST = min(1, 0.75·Str), Garuda's Strength)", "02 EC-02-70", "TV-02-22", "CONTRACTS.md \"Rulings on T15a and T16\" ruling 4 (R-T16-3)"]
+notes = """Enemies marked by Garuda's talons (10 s) receive a forced Slash with chance 75 % × Garuda's Strength from weapon attacks, capped at 100 % (W:Seeking_Talons L22-25; 02 E-2.16), suppressed on an instance that already carries a Slash from its status chance, Hunter Munitions or Internal Bleeding (L23, EC-02-70). Encoded as `proc_on_event` on every hit (`on = "hit"`), chance 0.75 × Strength, in the exclusive group `forced_slash` of Hunter Munitions and Internal Bleeding (so at most one forced Slash of the three). `draft` until T16b adds the `proc_on_event` parameter `unless_status` (R-T16-3): the suppression by a rolled Slash is not expressible yet (the exclusive group only joins the forced ones, and joining it is the closest form: 1 − Π(1 − p) instead of the spec's "only when no Slash"); then `unless_status = "SLA"` replaces `exclusive_group`. The mark's 10 s is the buff's uptime."""
+
+[[effect]]
+mechanic = "proc_on_event"
+value = 0.75
+per = ["strength"]
+note = "p_ST = min(1, 0.75·Str): the engine clamps a chance at 1"
+
+[effect.params]
+on = "hit"
+proc = "SLA"
+exclusive_group = "forced_slash"

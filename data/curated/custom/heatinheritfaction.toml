@@ -1,0 +1,21 @@
+# Heat Inherit faction bonus: custom stat `heatInheritFaction` (ours, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/heatinheritfaction"
+name = "Heat Inherit faction bonus"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "heatInheritFaction"
+sources = ["00 §6.3 (heatInheritFaction, ours)", "04 §10", "03 §10.3", "W:Damage/Heat_Damage L84-86", "domain-model.md §16.13 (heatInheritFaction)"]
+notes = """Ours, the companion input of `heatInherit` (00 §6.3, contract review M-2): the faction bonus F_inh of the external first Heat source, the tick-level faction factor F_tick,p = F_inh of the Heat procs that inherit from it (03 §10.3), default 0; used only while `heatInherit` is set. "While Faction Damage is inherited, it is only applied once to subsequent procs that inherit it" (W:Damage/Heat_Damage L84-86)."""
+
+[[param]]
+key = "value"
+kind = "number"
+min = -100.0
+max = 1000.0
+step = 0.0
+default = 0.0
+
+[[effect]]
+stat = "heat_inherit_faction"
+value = { param = "value" }

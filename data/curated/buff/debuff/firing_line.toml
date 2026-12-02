@@ -1,0 +1,20 @@
+# Firing Line: Necramech ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/firing_line"
+name = "Firing Line"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = false
+sources = ["W:Firing_Line L12", "04 §5.7 (Firing Line (Bonewidow): ×1.5 (V_mult = 0.50, not Str-scaled) while Lifted, mult, OG SH HP; class (a) sub-condition)", "05 §13 (E-5.19)", "rules/mult_groups.toml (firing_line)"]
+upstream = { field = "W:Firing_Line", text = "1.5 x (Lifted Damage Vulnerability)", sha256 = "fcf6cf884b5b7359392b39d7012b09b4721e2b140baff732c21ae7acd4b8ec97" }
+notes = """Bonewidow's Firing Line makes Lifted enemies take ×1.5 damage from all sources (W:Firing_Line L12): V_mult = 0.50, every layer since U37 (04 §5.7), under the class (a) sub-condition `debuffed = "lifted"` (a target state the engine does not simulate: true under `all_max`, the effect's uptime under `simulated`; domain-model.md §12.2). A Necramech ability, not a Warframe ability source (04 §5.7 "Source kind", Decision UNVERIFIED)."""
+
+[[effect]]
+mult = "firing_line"
+value = { max = 0.5, bind = "n1x" }
+when = { target = { debuffed = "lifted" } }

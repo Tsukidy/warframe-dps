@@ -1,0 +1,14 @@
+# Eroding Rapids: focus debuff. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/eroding_rapids"
+name = "Eroding Rapids"
+kind = "buff"
+status = "unmodelled"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Vazarin", "04 §5.7, §5.10 (Eroding Rapids: +1.00 \"status vulnerability\", meaning UNVERIFIED, OQ-415)"]
+notes = """Vazarin / Tauron focus node: "+100 % status vulnerability" whose meaning is UNVERIFIED (04 §5.7, OQ-415): not modelled until the spec says which bucket it is."""

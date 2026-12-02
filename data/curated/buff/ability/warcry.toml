@@ -1,0 +1,28 @@
+# Warcry: Valkyr ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/warcry"
+name = "Warcry"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+sources = ["W:Warcry L9, L13, L27", "04 §5.6 (Warcry: AS +0.50 × Str, subsumed +0.30 × Str)"]
+notes = """Melee attack speed +15 / 20 / 25 / 50 % × Strength at ability ranks 0-3 (W:Warcry L9); subsumed 9 / 12 / 15 / 30 % (L27). The parameter `value` is the bonus before Strength (default 0.50; enter 0.30 for the subsumed Warcry). The armor part has no weapon effect. Attack speed exists only for melee weapons (the scope)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.5
+helper = { formula = "rank_value", rank_values = [0.15, 0.20, 0.25, 0.50] }
+
+[[effect]]
+stat = "attack_speed"
+value = { param = "value" }
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

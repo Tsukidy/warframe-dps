@@ -1,0 +1,20 @@
+# Vauban Passive: Vauban passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/vauban_passive"
+name = "Vauban Passive"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Vauban/Abilities/Passive L13-17", "04 §3.2 (Vauban passive: G 1.25 vs incapacitated targets; a second factor on DoT ticks while incapacitated)", "03 §9.4 (M_tick)", "rules/mult_groups.toml (vauban_passive, dot = twice)"]
+upstream = { field = "W:Vauban/Abilities/Passive", text = "25% bonus damage with his weapons and abilities against enemies that are incapacitated", sha256 = "d800ff56b719714720df65dd557cb839fc7e814538861447f33b1f4cefe6693b" }
+notes = """+25 % damage against incapacitated enemies: a factor of G (group `vauban_passive`, `dot = "twice"`: also the M_tick factor of DoT ticks that land while the target is incapacitated, 03 §9.4; 04 §3.2). The incapacitated state is a class (a) sub-condition the engine does not simulate (`when = { target = "incapacitated" }`: true under `all_max`, the effect's uptime under `simulated`, off under `none`; domain-model.md §12.2). A passive, not an ability source."""
+
+[[effect]]
+mult = "vauban_passive"
+value = { max = 0.25, bind = "n1%" }
+when = { target = "incapacitated" }

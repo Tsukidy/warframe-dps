@@ -1,0 +1,42 @@
+# Sonar: Banshee ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/sonar"
+name = "Sonar"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Sonar L10-12, L25-26", "02 E-2.10, §4.10 (s_son per node, T-32)", "04 §5.6 (Sonar: ×5 × Str on the highlighted part)", "00 D-095", "rules/mult_groups.toml (sonar, stage spot)", "domain-model.md §16.13"]
+notes = """Sonar marks weak spots that multiply damage ×2 / 3 / 4 / 5 at ranks 0-3 (W:Sonar L10), × Strength (04 §5.6): a `spot`-stage group with T-32's location (`spot_location`: the hit part or the torso) and node count (`spot_nodes`). Inherited by DoT (D-095, W:Sonar L25-26; OQ-430). The parameter `value` is the rank's factor (default 5)."""
+
+[[param]]
+key = "value"
+kind = "number"
+min = 2.0
+max = 5.0
+step = 1.0
+default = 5.0
+
+[[param]]
+key = "spot_location"
+kind = "choice"
+choices = [{ value = "hit_part" }, { value = "torso" }]
+default = "hit_part"
+
+[[param]]
+key = "spot_nodes"
+kind = "number"
+min = 1.0
+max = 20.0
+step = 1.0
+default = 1.0
+
+[[effect]]
+mult = "sonar"
+value = { param = "value" }
+per = ["strength"]
+spot = { location = "spot_location", nodes = "spot_nodes" }

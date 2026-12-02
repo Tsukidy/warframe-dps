@@ -1,0 +1,20 @@
+# Cat's Eye: Adarza Kavat precept. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/cats_eye"
+name = "Cat's Eye"
+kind = "buff"
+status = "verified"
+group = "companion"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Cat%27s_Eye", "04 §5.11 (Adarza Kavat Cat's Eye: CC_abs +0.60, 10 s, 20 s cooldown)"]
+upstream = { field = "W:Cat%27s_Eye", text = "+60% Critical Chance for 10s, 20s cooldown", sha256 = "19e7f80de4020526b0b7547ac403600d8c458dd90be151885d31efbb23e7be56" }
+ignore_numbers = [{ token = "n2", reason = "duration: the buff's uptime" }, { token = "n3", reason = "cooldown: the buff's uptime" }]
+notes = """Adarza Kavat's Cat's Eye: +60 % critical chance for 10 s every 20 s (04 §5.11), added after mods (CC_abs). The 10 s / 20 s on-time is the buff's uptime (class (u) uptime input; 0.5 for the cycle, default 1). Not an ability source (a companion)."""
+
+[[effect]]
+stat = "cc_abs"
+value = { max = 0.6, bind = "n1%" }

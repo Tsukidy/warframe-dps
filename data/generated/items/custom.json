@@ -1,1 +1,1689 @@
-[]
+[
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [],
+    "id": 1518,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3437,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "abilityCombo"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/abilitycombo",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 12.0,
+        "min": 0.0,
+        "step": 1.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (abilityCombo, p.u)",
+      "04 §10",
+      "00 §6.1 T-11",
+      "domain-model.md §9.3 T-26 (M-18, N-8)",
+      "crates/wfd-data/src/resolve.rs (ABILITY_COMBO)"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/abilitycombo",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_abs"
+      }
+    ],
+    "id": 1519,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3438,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "absolute_status_chance"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/absolute_status_chance",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (absolute_status_chance, p.l)",
+      "04 §10",
+      "02 E-2.11"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/absolute_status_chance",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "base_dmg"
+      }
+    ],
+    "id": 1520,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3439,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "base"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/base",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (base, p.a)",
+      "04 §10",
+      "00 D-405"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/base",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "co_per_status"
+      }
+    ],
+    "id": 1521,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3440,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "base_per_status"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/base_per_status",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (base_per_status, p.b)",
+      "04 §10",
+      "04 E-4.1, §2.4",
+      "domain-model.md §16.13 (wfd:custom/base_per_status)"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/base_per_status",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cc_rel"
+      }
+    ],
+    "id": 1522,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3441,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "crit_chance"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/crit_chance",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (crit_chance, p.c)",
+      "04 §10",
+      "02 E-2.4"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/crit_chance",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [
+              "weak_point"
+            ],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "cc_rel"
+      }
+    ],
+    "id": 1523,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3442,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "crit_chance_weakp"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/crit_chance_weakp",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (crit_chance_weakp, p.f)",
+      "04 §10",
+      "domain-model.md §12.1 (Scope.hit.body_part)"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/crit_chance_weakp",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cd_rel"
+      }
+    ],
+    "id": 1524,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3443,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "crit_mult"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/crit_mult",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (crit_mult, p.g)",
+      "04 §10",
+      "02 E-2.5"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/crit_mult",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cd_abs"
+      }
+    ],
+    "id": 1525,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3444,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "crit_mult_add"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/crit_mult_add",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (crit_mult_add, p.h)",
+      "04 §10",
+      "00 D-014"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/crit_mult_add",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cd_field_mul"
+      }
+    ],
+    "id": 1526,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3445,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "crit_mult_mult"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/crit_mult_mult",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (crit_mult_mult, p.i)",
+      "04 §10",
+      "02 E-2.5"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/crit_mult_mult",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "custom_vuln"
+      }
+    ],
+    "id": 1527,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3446,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "dmgVulnerability"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/dmgvulnerability",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (dmgVulnerability, p.x)",
+      "04 §10",
+      "00 E-12",
+      "05 §13",
+      "04 §5.7 (Custom dmgVulnerability)",
+      "rules/mult_groups.toml (custom_vuln)"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/dmgvulnerability",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "incarnon_flat"
+      }
+    ],
+    "id": 1528,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3447,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "flat_change_dmg"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/flat_change_dmg",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (flat_change_dmg, p.z)",
+      "04 §10",
+      "01 E-1",
+      "04 E-4.3"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/flat_change_dmg",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cc_abs"
+      }
+    ],
+    "id": 1529,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3448,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "flat_crit_chance"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/flat_crit_chance",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (flat_crit_chance, p.e)",
+      "04 §10",
+      "02 E-2.4"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/flat_crit_chance",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "wp_dmg"
+      }
+    ],
+    "id": 1530,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3449,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "headshot_mult"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/headshot_mult",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (headshot_mult, p.v)",
+      "04 §10",
+      "00 D-012",
+      "02 E-2.10"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/headshot_mult",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "HEA",
+        "id": "e0",
+        "order": "non_combining"
+      }
+    ],
+    "id": 1531,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3450,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "heatAdd"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/heatadd",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (heatAdd, p.aa)",
+      "04 §10",
+      "01 §4.10"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/heatadd",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "heat_inherit"
+      }
+    ],
+    "id": 1532,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3451,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "heatInherit"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/heatinherit",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (heatInherit, p.y)",
+      "04 §10",
+      "00 D-028",
+      "03 §10.3"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/heatinherit",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "heat_inherit_faction"
+      }
+    ],
+    "id": 1533,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3452,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "heatInheritFaction"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/heatinheritfaction",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (heatInheritFaction, ours)",
+      "04 §10",
+      "03 §10.3",
+      "W:Damage/Heat_Damage L84-86",
+      "domain-model.md §16.13 (heatInheritFaction)"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/heatinheritfaction",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "initial_combo"
+      }
+    ],
+    "id": 1534,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3453,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "initialCombo"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/initialcombo",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (initialCombo, p.w)",
+      "04 §10",
+      "07 E-7.12"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/initialcombo",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "magazine"
+      }
+    ],
+    "id": 1535,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3454,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "magazineSize"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/magazinesize",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (magazineSize, p.r)",
+      "04 §10",
+      "06 §5.5"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/magazinesize",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cc_final_mul"
+      }
+    ],
+    "id": 1536,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3455,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "mult_crit_chance"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/mult_crit_chance",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (mult_crit_chance, p.d)",
+      "04 §10",
+      "02 E-2.4",
+      "W:Deadly_Maneuvers L30",
+      "04 OQ-438"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/mult_crit_chance",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "hs_mult"
+      }
+    ],
+    "id": 1537,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3456,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "mult_for_head"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/mult_for_head",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (mult_for_head, p.t)",
+      "04 §10",
+      "02 E-2.10"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/mult_for_head",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "multishot"
+      }
+    ],
+    "id": 1538,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3457,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "multishot"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/multishot",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (multishot, p.q)",
+      "04 §10",
+      "02 §4.1"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/multishot",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "reload_speed"
+      }
+    ],
+    "id": 1539,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3458,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "reloadTime"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/reloadtime",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (reloadTime, p.s)",
+      "04 §10",
+      "06 §5.7"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/reloadtime",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "note": "fire-rate bucket of the gun classes (06 §5)",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [
+              "rifle",
+              "shotgun",
+              "sniper",
+              "bow",
+              "launcher",
+              "speargun",
+              "crossbow",
+              "pistol",
+              "dual_pistols",
+              "thrown",
+              "shotgun_sidearm",
+              "dual_shotguns",
+              "tome",
+              "arch_gun",
+              "exalted_ranged",
+              "companion_weapon"
+            ],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "fire_rate"
+      },
+      {
+        "id": "melee",
+        "note": "attack-speed bucket of melee weapons (07)",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "attack_speed"
+      }
+    ],
+    "id": 1540,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3459,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "speed"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/speed",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (speed, p.p)",
+      "04 §10",
+      "06 §5",
+      "07 §5"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/speed",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_rel"
+      }
+    ],
+    "id": 1541,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3460,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "status_chance"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/status_chance",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (status_chance, p.j)",
+      "04 §10",
+      "02 E-2.11"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/status_chance",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "custom_sc_vuln"
+      }
+    ],
+    "id": 1542,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3461,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "status_chance_mult"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/status_chance_mult",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (status_chance_mult, p.k)",
+      "04 §10",
+      "02 E-2.11, E-2.5a, D-212",
+      "rules/mult_groups.toml (custom_sc_vuln)"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/status_chance_mult",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "status_dmg"
+      }
+    ],
+    "id": 1543,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3462,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "status_damage"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/status_damage",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (status_damage, p.m)",
+      "04 §10",
+      "03 E-13"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/status_damage",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "dot_vuln"
+      }
+    ],
+    "id": 1544,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3463,
+    "kind": {
+      "custom_stat": {
+        "inspiration_key": "vuln_status_damage"
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:custom/vuln_status_damage",
+    "params": [
+      {
+        "default": 0.0,
+        "key": "value",
+        "kind": "number",
+        "max": 1000.0,
+        "min": -100.0,
+        "step": 0.0
+      }
+    ],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [
+      "00 §6.3 (vuln_status_damage, p.o)",
+      "04 §10",
+      "00 E-13",
+      "03 §9.4, OQ-324"
+    ],
+    "status": "verified",
+    "unique_name": "wfd:custom/vuln_status_damage",
+    "upstream_text": null
+  }
+]

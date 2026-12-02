@@ -1,0 +1,19 @@
+# Extinguished Dragon Key: Orokin Vault key. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/extinguished_dragon_key"
+name = "Extinguished Dragon Key"
+kind = "buff"
+status = "draft"
+group = "environment"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Condition_Overload_(Mechanic) §Math", "04 §3.1 (Extinguished Dragon Key: G_F 0.25, all; class (u))", "rules/mult_groups.toml (extinguished_dragon_key)"]
+notes = """Carrying the Extinguished Dragon Key multiplies damage by 0.25 in G_F (04 §3.1: factor 0.25, from the CO Mechanic page's list of multipliers omitted by additive CO), i.e. a −75 % penalty: group value −0.75 (the group factor is 1 + value). `draft`: the key's damage effect is cited only through the CO Mechanic page (no key page is cached)."""
+
+[[effect]]
+mult = "extinguished_dragon_key"
+value = -0.75
+note = "factor 0.25 = 1 + (−0.75)"

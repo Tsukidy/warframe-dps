@@ -1,0 +1,21 @@
+# Vazarin Initiative: mission buff. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/vazarin_initiative"
+name = "Vazarin Initiative"
+kind = "buff"
+status = "verified"
+group = "environment"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Universal_Weapon_Bonuses L97", "W:The_Perita_Rebellion L113, L127", "04 §5.11 (Vazarin Initiative: SC_rel +0.25 per order)"]
+upstream = { field = "W:Universal_Weapon_Bonuses", text = "Vazarin Initiative Buff (Perita Rebellion) - 25% per completed Order", sha256 = "17bf7dda1cf9ffcc133affc484f09bf1ef2d99fc7b457c53ab938abce88a679b" }
+notes = """The Perita Rebellion's Vazarin buff: +25 % status chance per completed order (W:Universal_Weapon_Bonuses L97; 04 §5.11): SC_rel per order (stack count, default 1, max 4)."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.25, bind = "n1%" }
+per = ["stack"]
+stacks = { max = 4, default_count = 1, duration = 0.0 }

@@ -1,0 +1,26 @@
+# Void Strike: Madurai focus. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/void_strike"
+name = "Void Strike"
+kind = "buff"
+status = "verified"
+group = "focus"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Madurai L45-50", "04 §5.10 (Void Strike: A +0.10 per 1 % operator energy consumed, +10.00 at full, 8 s, 40 s cooldown; not abilities, not archguns; once on melee projectiles)", "04 §3.4 (M: Void Strike, once)"]
+notes = """Madurai: +10 % damage per percent of energy consumed, +1000 % at full energy, additive to base damage bonuses like Serration (W:Focus/Madurai L46-49; 04 §5.10): A. The parameter `value` is the bonus (default the full-energy 10.00). Not on arch-guns (04 §5.10); counted once on melee projectiles (04 §3.4: bucket M only). The 8 s on per 40 s cooldown is the buff's uptime. Not an ability source."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 10.0
+default = 10.0
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+scope = { weapon = { slots = ["primary", "secondary", "melee", "exalted"] } }

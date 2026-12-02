@@ -1,0 +1,37 @@
+# Metamorphosis (Day): Equinox ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/metamorphosis_day"
+name = "Metamorphosis (Day)"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Metamorphosis L17-18", "04 §5.6 (Metamorphosis, Day: A +0.25 × Str, decays linearly to 0 over 25 s × Duration; not melee; time average = half)", "04 §4.4 (decaying buffs: peak by default)", "04 §3.4 (W: Metamorphosis, UNVERIFIED)"]
+notes = """Day form: +10 / 15 / 20 / 25 % × Strength damage, decaying linearly to 0 (W:Metamorphosis L17; 04 §5.6), on non-melee weapons ("not melee"). A class (u) decaying buff uses the peak by default and offers the time average (half) as the user's choice (04 §4.4): the parameter `value` (default the peak 0.25; 0.125 for the average). `draft`: 04 §3.4 puts Metamorphosis in the universal bucket W of melee projectiles (UNVERIFIED), encoded as `base_dmg_universal` on melee weapons."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.25
+helper = { formula = "rank_value", rank_values = [0.10, 0.15, 0.20, 0.25] }
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+per = ["strength"]
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+note = "A of every non-melee weapon (04 §3.4: universal weapon damage)"
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { param = "value" }
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal"

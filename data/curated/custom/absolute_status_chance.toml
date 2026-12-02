@@ -1,0 +1,21 @@
+# Status Chance (absolute bonus after mods): custom stat `absolute_status_chance` (p.l, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/absolute_status_chance"
+name = "Status Chance (absolute bonus after mods)"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "absolute_status_chance"
+sources = ["00 §6.3 (absolute_status_chance, p.l)", "04 §10", "02 E-2.11"]
+notes = """SC_abs (`sum_sc_abs`) of 02 E-2.11 (04 §10)."""
+
+[[param]]
+key = "value"
+kind = "number"
+min = -100.0
+max = 1000.0
+step = 0.0
+default = 0.0
+
+[[effect]]
+stat = "sc_abs"
+value = { param = "value" }

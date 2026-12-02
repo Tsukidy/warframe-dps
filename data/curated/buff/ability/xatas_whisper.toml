@@ -1,0 +1,35 @@
+# Xata's Whisper: Xaku ability, T-15. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/xatas_whisper"
+name = "Xata's Whisper"
+kind = "buff"
+status = "verified"
+group = "ability"
+toggle = "T-15"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+inspiration_key = "o.x"
+sources = ["W:Xata%27s_Whisper L9, L38-40", "W:Extra_Hit", "04 §6.1 (Xata's Whisper: 0.26 × Str, VOI rolled with the weapon's status chance)", "04 E-4.13", "00 §6.1 T-15, T-37", "domain-model.md §16.8", "00 D-071", "09 E-9.32 H3 (rules/helminth.toml host ability)"]
+notes = """Extra hit of Void damage (E-14, 04 E-4.13) with p_xh = value: Part applies twice (Xata ? Part : 1), the extra hit rolls the weapon's modded status chance, and it is triggered by pellet hits and Blast detonations (D-071: the detonation trigger magnitude is UNVERIFIED and modelled in MC only). T-15 enters the final value (default 0.26, 00 §6.1). Rank values 17 / 23 / 23 / 26 % (W:Xata%27s_Whisper L9); subsumable (L13, L38-40). Applies to every equipped weapon of the caster, exalted included (04 §6.1 Decision)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.26
+helper = { formula = "rank_value * strength", rank_values = [0.17, 0.23, 0.23, 0.26] }
+
+[[effect]]
+mechanic = "extra_hit"
+value = { param = "value" }
+note = "UNVERIFIED: blast-detonation trigger magnitude (D-071); modelled in MC only"
+
+[effect.params]
+element = "VOI"
+part = "twice"
+status = "roll_weapon_sc"
+triggers = ["pellet_hit", "blast_detonation"]

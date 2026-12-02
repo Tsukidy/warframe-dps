@@ -1,0 +1,20 @@
+# Empowered Quiver (squadmate): Ivara augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/empowered_quiver"
+name = "Empowered Quiver (squadmate)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Empowered_Quiver L3 (fetched 2026-12-02)", "04 §5.11 (Empowered Quiver: CD_rel +1.00 × Str, class (u))"]
+upstream = { field = "W:Empowered_Quiver", text = "+100% Critical Multiplier Bonus", sha256 = "9285aa967cded7cfe051b2f25b2bfb472089ba6d3614a596cee3fac0a5a445b8" }
+notes = """Allies standing on Ivara's Dashwire Arrow gain critical damage (W:Empowered_Quiver L3), +100 % × Strength (04 §5.11). A squadmate's augment (default caster `ally`); the build's own augment is T24's frame mod."""
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 1.0, bind = "n1%" }
+per = ["strength"]

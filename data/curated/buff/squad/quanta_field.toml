@@ -1,0 +1,43 @@
+# Mutalist Quanta Field: weapon-made buffing field. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/quanta_field"
+name = "Mutalist Quanta Field"
+kind = "buff"
+status = "draft"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Buffing_Fields §Sources", "04 §5.6 (Quanta alt-fire orb: E[ELE] +1.00 / +3.66 / +5.00 for 1-3 merged orbs, non-combining; CC_abs +0.25 per field; CD_rel +0.25; G ×0.66 per field)", "04 §3.2 (buffing_field_penalty 0.66^f)"]
+notes = """A shot through a Mutalist Quanta alt-fire orb gains Electricity +100 % / +366 % / +500 % for 1-3 merged orbs (non-combining, no DoT scaling), +25 % critical chance after mods, +25 % critical damage, and ×0.66 total damage per field (W:Buffing_Fields; 04 §5.6, §3.2). The parameter `electricity` is the Electricity bonus (default 1.00, one orb). `draft`: one field assumed (the 0.66 penalty and the CC are per field)."""
+
+[[param]]
+key = "electricity"
+kind = "percent"
+min = 0.0
+max = 5.0
+default = 1.0
+
+[[effect]]
+element = "ELE"
+order = "non_combining"
+dot_scaling = false
+value = { param = "electricity" }
+
+[[effect]]
+id = "cc"
+stat = "cc_abs"
+value = 0.25
+
+[[effect]]
+id = "cd"
+stat = "cd_rel"
+value = 0.25
+
+[[effect]]
+id = "penalty"
+mult = "buffing_field_penalty"
+value = -0.34
+note = "×0.66 per field (04 §3.2): 1 + (−0.34)"

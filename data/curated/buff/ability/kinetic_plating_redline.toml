@@ -1,0 +1,19 @@
+# Kinetic Plating (Redline): Gauss ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/kinetic_plating_redline"
+name = "Kinetic Plating (Redline)"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Kinetic_Plating", "04 §5.6 (Kinetic Plating + Redline: A melee +1.00 above 80 % battery; not Str-scaled)", "04 §3.4 (M: Kinetic Plating bonus)"]
+notes = """With Redline active and the battery above 80 %, Kinetic Plating gives melee weapons +100 % damage (04 §5.6), not Strength-scaled; the melee bucket M of melee projectiles (04 §3.4). The battery condition is the buff's uptime. `draft`: the cached W:Kinetic_Plating infobox does not show the melee bonus (only its damage reduction, L9); the value rests on 04 §5.6."""
+
+[[effect]]
+stat = "base_dmg"
+value = 1.00
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

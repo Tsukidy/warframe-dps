@@ -2785,6 +2785,14 @@
       "draft": 17,
       "no_damage_effect": 19
     },
+    "buff": {
+      "draft": 47,
+      "unmodelled": 7,
+      "verified": 98
+    },
+    "custom_stat": {
+      "verified": 27
+    },
     "frame_arcane": {
       "unmodelled": 64
     },
@@ -3002,6 +3010,18 @@
   "tiers": {
     "aura": {
       "curated": 36,
+      "none": 0,
+      "spec_table": 0,
+      "stat_line": 0
+    },
+    "buff": {
+      "curated": 152,
+      "none": 0,
+      "spec_table": 0,
+      "stat_line": 0
+    },
+    "custom_stat": {
+      "curated": 27,
       "none": 0,
       "spec_table": 0,
       "stat_line": 0
@@ -5724,6 +5744,422 @@
     },
     {
       "args": {
+        "effect": "wfd:buff/assimilate",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/assimilate",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/banshee_passive",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/banshee_passive",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/conductive_sphere",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/conductive_sphere",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/crystallize",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/crystallize",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/demonium",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/demonium",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/elemental_ward_toxin",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/elemental_ward_toxin",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/energy_shell",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/energy_shell",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/grave_spirit",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/grave_spirit",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/haste_mote",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/haste_mote",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/kinetic_plating_redline",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/kinetic_plating_redline",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/mesa_passive",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/mesa_passive",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/plunder",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/plunder",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/rift_torrent",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/rift_torrent",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/seeking_talons",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/seeking_talons",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/shooting_gallery",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/shooting_gallery",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/shroud_of_dynar",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/shroud_of_dynar",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/silken_stride",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/silken_stride",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/styanax_passive",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/styanax_passive",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/symphony_of_mercy",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/symphony_of_mercy",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/thermal_transfer",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/thermal_transfer",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/crucible_overflow",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/crucible_overflow",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/extinguished_dragon_key",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/extinguished_dragon_key",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/unairu_initiative",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/unairu_initiative",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/mandonel_field",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/mandonel_field",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/quanta_field",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/quanta_field",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/simulor_field",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/simulor_field",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod",
         "number": "n1 = 20"
       },
@@ -6699,78 +7135,6 @@
         "what": "enemy themurmur:Gruzzling"
       },
       "key": "data.correction"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Dragon/Dragon → wfd:buff/vex_armor: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Frumentarius/Frumentarius → wfd:buff/resupply: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Harlequin/Harlequin → wfd:buff/eclipse: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Bard/Bard → wfd:buff/amp: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Oraxia/Oraxia → wfd:buff/silken_stride: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Rhino/Rhino → wfd:buff/roar: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Temple/Temple → wfd:buff/rippers_wail: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/DemonFrame/DemonFrame → wfd:buff/demonium: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/BrokenFrame/BrokenFrame → wfd:buff/xatas_whisper: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
     },
     {
       "args": {

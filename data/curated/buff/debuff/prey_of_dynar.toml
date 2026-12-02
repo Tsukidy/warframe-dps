@@ -1,0 +1,23 @@
+# Prey of Dynar (squadmate): Voruna augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/prey_of_dynar"
+name = "Prey of Dynar (squadmate)"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Prey_of_Dynar L3-29 (fetched 2026-12-02)", "04 §5.7 (Prey of Dynar: add group, value not researched, user value)", "05 §13 (E-5.19)"]
+upstream = { field = "W:Prey_of_Dynar", text = "25m 50% 75% / 100% / 125% / 150% Damage Vulnerability", sha256 = "606fdf34dd9e2da26ca57b60577480f3c8f9666ed1b6ca0c075a7ce83d6e29b0" }
+ignore_numbers = [{ token = "n1", reason = "range: no damage effect" }, { token = "n2%", reason = "the page's second column: no damage effect" }, { token = "n3%", reason = "rank 0 value" }, { token = "n4%", reason = "rank 1 value" }, { token = "n5%", reason = "rank 2 value" }]
+notes = """The enemy marked by Shroud of Dynar takes +75 / 100 / 125 / 150 % × Strength damage (W:Prey_of_Dynar L10-20, L29 "affected by Ability Strength"); an additive vulnerability (04 §5.7 groups: Prey of Dynar is in ΣV_add), all types, health. 04 leaves the value "not researched"; the page gives it. A squadmate's Voruna augment. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "vuln_add"
+value = { max = 1.5, bind = "n6%" }
+per = ["strength"]
+vuln = {}
+note = "every type, health (VulnMask defaults)"

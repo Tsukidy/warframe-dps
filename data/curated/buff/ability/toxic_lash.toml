@@ -1,0 +1,35 @@
+# Toxic Lash: Saryn ability, T-16. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/toxic_lash"
+name = "Toxic Lash"
+kind = "buff"
+status = "verified"
+group = "ability"
+toggle = "T-16"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+inspiration_key = "o.l"
+sources = ["W:Toxic_Lash L9, L14", "W:Extra_Hit", "04 §6.1 (Toxic Lash: 0.30 × Str, TOX forced, ×2 for melee)", "04 E-4.13, E-4.14", "00 §6.1 T-16, D-037", "domain-model.md §16.8"]
+notes = """Extra hit of Toxin damage (E-14) with p_xh = value, a forced Toxin proc, Part once, ×2 on melee weapons (the engine applies `melee_factor`; 00 T-16). T-16 enters the final value (default 0.30). Rank values 20 / 24 / 26 / 30 % for guns, 40 / 48 / 52 / 60 % for melee (W:Toxic_Lash L9). T-16 implies Saryn is the frame, so her passive's +0.25 status duration reaches every proc of the build through `Frame.passives` (rules/frames.toml), never through this effect (04 E-4.14, D-037). Not subsumable (04 §5.6)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.3
+helper = { formula = "rank_value * strength", rank_values = [0.20, 0.24, 0.26, 0.30] }
+
+[[effect]]
+mechanic = "extra_hit"
+value = { param = "value" }
+
+[effect.params]
+element = "TOX"
+part = "once"
+status = "forced"
+melee_factor = 2.0
+triggers = ["pellet_hit"]

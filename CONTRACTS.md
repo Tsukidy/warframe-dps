@@ -6912,3 +6912,112 @@ task: T16b (Monte Carlo follow-ups, high; work-breakdown.md).
    section of `spec_constants.rs`.
 7. **Noted**: T16's CONTRACTS note that T15a does not recompose strikes with s_phys is stale (T15a's review fixes added
    it, ENG-4).
+
+## 2026-12-02 · T25 · Curation batch: buffs and custom stats
+
+T25 writes data only: `data/curated/buff/<group>/` (152 files: `ability` 62, `debuff` 54, `squad` 15, `focus` 10,
+`environment` 7, `companion` 4), `data/curated/custom/` (27 files), `data/validation/coverage/T25.toml`
+(`buff = 145`, `custom = 27`; 146 fails `check` with `data.check.coverage`) and the regenerated `data/generated/`.
+No interface or code changed. Catalogue followed: 04 §5.6 (ability buffs, Helminth values, augments), §5.7
+(vulnerabilities, debuff abilities, armor strips), §5.8 (squadmates' auras), §5.10 (focus), §5.11 (companion, squad,
+environment), §5.13 (Polarize, Sharpened Claws), §3.1-§3.2 (G_F and G members that are buffs), §6.1 (extra hits),
+T-13 … T-19 first (the inspiration's options `o.r`, `o.z`, `o.x`, `o.l`, `o.n`, `o.j`, `o.g`: the parity items; the
+`priority.toml` lists name no buff), then the nine Helminth host abilities of `rules/helminth.toml`, then the rest of
+the catalogue; 00 §6.3 and 04 §10 for the custom stats. Every number cites a wiki page (cached pages, plus pages
+fetched with `?action=raw` on 2026-12-02 and kept under the gitignored `research/external/cache/wiki-t25/`) or a spec
+row; anything unsourced is marked UNVERIFIED in the file's notes.
+
+### Items and statuses
+
+| Directory | verified | draft | unmodelled (reason in `notes`, `allow_unmodelled`) |
+|---|---|---|---|
+| `buff/ability/` (62) | 33 | 28 | 1 (Resupply, T25-R4) |
+| `buff/debuff/` (54) | 39 | 9 | 6 (Smite, Eroding Rapids, Contamination Wave, Jade's Judgement, Atomi-Barrage, Sling Stun: no sourced value or meaning, 04 §5.7 OQ-415/OQ-417) |
+| `buff/squad/` (15) | 10 | 5 | 0 |
+| `buff/focus/` (10) | 9 | 1 | 0 |
+| `buff/environment/` (7) | 3 | 4 | 0 |
+| `buff/companion/` (4) | 4 | 0 | 0 |
+| `custom/` (27) | 27 | 0 | 0 |
+
+- `verified` means: the value and bucket follow the cited 04 row and the wiki text, every constant is bound to an
+  `upstream` transcription of the cited wiki line (`field = "W:<page>"`, the T24 shard precedent: no reader resolves the
+  field, so it is never fingerprint-checked; T18b-R1), and `cargo xtask effect-smoke --dir buff --dir custom` evaluated
+  the effect in and out of its scope (145 buffs and 26 custom stats with effects evaluated, 210 effects probed, 0
+  problems; 5 effects not probed because their scope is a T-03 body-part gate). The manager note that effect-smoke
+  cannot equip buffs or custom stats is stale: T18b added both (scenario `buffs`, parameter defaults, default caster;
+  custom stat `value` or 1).
+- T-13 … T-17 enter final values (04 §4.4): `value = { param = "value" }` with the 00 §6.1 defaults, no Strength
+  factor, `helper.rank_values` from the ability pages; Roar `default_caster = "ally"` (T-37), Eclipse, Xata's Whisper,
+  Toxic Lash self. T-18 is the flat mode only (T25-R3). T-19 is `focus/phoenix_talons.toml`.
+- Strength-scaled buffs carry `per = ["strength"]` and `strength_scaled = true` (the engine reads only `per`; the flag is
+  the UI's); Duration-scaled values `per = ["ability_duration"]` (Prismatic Gem). Abilities with a user-dependent
+  value (Vex Armor's Fury, Amp's sound level, Warcry's subsumed value, Wrathful Advance, Ripper's Wail Backbeats,
+  Metamorphosis' decay) take the value before Strength as the parameter `value` (default the 04 maximum, class (u)
+  default max) and multiply by Strength.
+- `subsumable = true` only where the ability page's infobox says so (Roar, Eclipse, Xata's Whisper, Nourish, Warcry,
+  Elemental Ward, Shooting Gallery, Wrathful Advance, Silken Stride, Demonium, Terrify, Pillage, Rest & Rage, Sentient
+  Wrath, Webbed Embrace). One item serves the native and the subsumed ability; the subsumed value is entered in `value`
+  (T25-R1).
+- `ability_source = true` on Warframe abilities and augments (04 §4.2, §5.7 "Source kind"); false on passives, focus,
+  companions, operator arcanes (Magus Accelerant, Magus Destruct), weapon fields, the Necramech's Firing Line and the
+  custom stats.
+- Helminth hosts: `vex_armor`, `resupply`, `eclipse`, `amp`, `silken_stride`, `roar`, `rippers_wail`, `demonium`,
+  `xatas_whisper` exist under the ids of `rules/helminth.toml`; the nine `data.check.references` warnings of REPORT.md
+  are gone and nine frames carry `helminth_host` (T18 carried item).
+- Squadmates' auras (`buff/squad/`, named "… (squadmate)"): the T24 aura scopes, the value as parameter `value` (Coaction
+  Drift ×1.15 entered by the user, 04 E-4.11) and the number of squadmates wearing it as a stack count (1-3, default 1).
+  No buff encodes a squadmate's Corrosive Projection or Shield Disruption (T-23 options, M-19; the validator stays
+  quiet).
+- Augments: buffs exist only for augments whose effect reaches squadmates (Fireball Frenzy, Shock Trooper, Freeze Force,
+  Venom Dose, Smite Infusion, Thermal Transfer, Smoke Shadow, Shadow Haze, Empowered Quiver, Rift Torrent and the
+  debuff augments), each named "… (squadmate)" with `default_caster = "ally"`, so the build's own augment stays T24's
+  frame mod (T24-R10 applied; T25-R2).
+- Custom stats: the 26 inspiration keys plus `heatInheritFaction`, `inspiration_key` = the stat id that
+  `ScenarioDoc.custom` and `wfd-buildcode`'s `CUSTOM_KEYS` use (`base`, `crit_chance`, …), the encodings of 04 §10 and the
+  mini fixture (`custom_vuln`, `custom_sc_vuln` groups; `dot_vuln` for V_sd; `speed` as fire rate on guns and attack speed
+  on melee); `abilityCombo` has no effect (the T-11 alias, M-18).
+- `draft` items name their gap in `notes`: UNVERIFIED buckets or forms in 04 (Shooting Gallery, Metamorphosis and Absorb
+  in bucket W, Splinter Storm on weapon damage, Magnetize's Strength scaling, Strangledome's 1.00 vs 2.00, Grave Spirit
+  OQ-440, Temporal Shot's bucket, Mandonel's Radiation form, Shattering Frost OQ-402, Ripper's Wail DoT scaling), parts
+  without a 04 row (Elemental Ward's reload speed, Demonium's rune fire rate: T25-R5), sub-conditions without a
+  construct (Silken Stride's wall-latch doubling, Crystallize's hitscan crit damage, Electric Shield's melee projectiles,
+  Navigator's taken-over projectiles), user counts without a sourced default (Styanax shields, Rakhali's Cavalry,
+  Temporal Erosion, Bastille, Ophanim Eyes, Fire Blast, Thermal Sunder, Crucible Overflow's element), and Seeking Talons
+  (TV-02-22) until T16b's `unless_status` (R-T16-3): it uses the exclusive group `forced_slash` meanwhile.
+
+### Not authored (spec rows outside this batch's items)
+
+Self-only augments are T24's frame mods (Valence Formation, Gastroparesis, Champion's Blessing, Merulina Guardian,
+Biting Frost, Enraged, Primal Rage, Ballistic Bullseye, Furious Javelin); Peacemaker, Neutralizer and Lizzie are
+exalted weapons (T29); Theorem Contagion is a frame arcane of the catalogue (T23) and Hunter Synergy a companion set mod
+(T29; 04 §5.11: companion damage only); Tenacious Bond and Reinforced Bond are companion mods (T29), Vigorous Swap and
+Tek Collateral frame mods (T24); Provoked waits for the ruling on T24-R9; Duality and Hall of Mirrors change specter or
+clone damage (out of scope, 00 §1.3); the Hunter set bonus is companion-only (T23); Ash, Lavos and Saryn passives are
+`rules/frames.toml` rows (T03b); the Hydroid passive is the T-23 flag `armor_hydroid`; the other Duviri decrees and the
+Iceblade of Narin blessing are out of scope (04 §5.11); Reconifex Active Reload is a weapon passive. Remaining in the
+batch's own items: the 7 `unmodelled` files above.
+
+### Requests and findings for the manager (work-breakdown.md §2.4; nothing edited outside T25's files)
+
+| # | Point | State |
+|---|---|---|
+| T25-R1 | A subsumable ability has one buff item for the native and the Helminth cast (09 E-9.32 needs one id), but its value differs when subsumed (Roar 0.50 → 0.30, Eclipse 2.00 → 0.30, Nourish 0.75 → 0.45, Warcry 0.50 → 0.30, Wrathful Advance 2.00 → 1.00); the DSL cannot switch a value on a choice parameter | provisional: the value is the parameter `value` and the notes give the subsumed value; proposal: `ParamHelper.subsumed_rank_values` (UI) or a value form keyed by a choice parameter |
+| T25-R2 | T24-R10's proposal (T25 buffs are squadmates' casts) is applied: augment buffs are named "(squadmate)" and default to an ally caster; self-only augments get no buff | ruling requested (it settles T24-R10 from the buff side) |
+| T25-R3 | T-18 mode `covenant` (00 §6.1: min(v, 0.50) off weak points, min(4v, 2.00) on them) has no encoding on the one-parameter T-18 buff; no engine code reads a T-18 mode | the T-18 buff is the flat mode; `ability/covenant.toml` (draft) takes the two capped values as parameters `body` and `weak_point`; proposal: drop the mode from T-18 in favour of the Covenant buff, or a `min` value form |
+| T25-R4 | `ExtraHitParams.element` is a fixed damage type; Resupply's extra-hit element is the gear-wheel choice | Resupply `unmodelled` (its file exists for the Helminth host rule); proposal: `element` accepts `{ param = "element" }` as `ElemSel` does (the Chromatic Blade form) |
+| T25-R5 | Values and lines the wiki gives and 04 does not: Demonium vulnerability 0.50 × Str and its rune's +30 % × Str fire rate (`W:Demonium` L9, L28), Prey of Dynar 1.50 × Str (L20), Savage Silence and Radiant Finish 3.00 × Str (FIN), Lull 1.00, Beguiling Lantern 1.00 × Str (04 §5.7: "value not researched"), Elemental Ward Toxin reload speed +35 % (`W:Elemental_Ward` L22); Smite's strip value is missing from 04 and the cached pages | the researched values are used (with the pages cited) as parameter defaults or constants; the fire rate and reload lines are not encoded (`draft`); spec owner: record them in 04 §5.6-§5.7 (and Smite's value) |
+| T25-R6 | Class (c) states inside class (u) buffs (Elemental Ward's 3 s after holster, Zephyr airborne, Yareli moving, Cat's Eye 10 s / 20 s, Seeking Shuriken's 8 s): 04 §4.1 lists only class (a) sub-conditions and gates inside a class (u) effect | encoded as the buff's own uptime (class (u) uptime input, default 1), never as a T-02-switched trigger; confirm |
+| T25-R7 | 04 §5.7 lists Theorem Contagion as a user-enabled debuff, but the bundle carries it as a frame arcane (T23's item); a parameter-typed vulnerability (R-T13-6) is needed either way | no buff authored; ruling on where it lives |
+| T25-R8 | Mini fixture vs real data: the fixture's `wfd:buff/ally_roar` (an ally Roar with Strength) and `wfd:buff/piercing_navigator` have no real counterpart (a pick of `roar` with an ally caster, and T24's Piercing Navigator frame mod); the fixture's `mecha_empowered` is group `companion`, the real one `squad` | informational (fixture data is T03's) |
+| T25-R9 | `draft` buffs without an `upstream` text add two `data.check.binding`/`unbound_numbers` warnings each (pipeline.md §7: warning for draft) | accepted noise; they go when the drafts are verified |
+
+### Acceptance
+
+`cargo run -p wfd-datagen -- check`: exit 0 (376 warnings). `build --offline` into `data/generated/` (twice: the first
+build adds the 179 stable keys), then `build --offline --out target/gen` and `--out target/gen2`: `diff -r` identical
+with each other and with `data/generated/`. Coverage: `check` enforces `T25.toml` (`buff = 146` fails with
+`data.check.coverage`); `wfd-datagen report --coverage` does not exist yet (T19b; `check` stands in, as for T20-T24).
+`cargo xtask effect-smoke --dir buff --dir custom`: 171 items evaluated (145 buff, 26 custom_stat), 210 effects probed,
+0 problems. The full `cargo xtask effect-smoke` reports the 36 problems the base commit already has (Blood Rush, Weeping
+Wounds, Power Throw, Flawed Power Throw: T22-R4; Eximus Advantage: T21's `weapon_mod/secondary/` file), none from T25's
+items. DoD list of work-breakdown.md §2.3 run before the commit. Licence: AD-11 interim rule unchanged.

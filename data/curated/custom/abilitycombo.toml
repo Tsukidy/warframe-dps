@@ -1,0 +1,17 @@
+# Combo Ability Multiplier: custom stat `abilityCombo` (p.u, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/abilitycombo"
+name = "Combo Ability Multiplier"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "abilityCombo"
+sources = ["00 §6.3 (abilityCombo, p.u)", "04 §10", "00 §6.1 T-11", "domain-model.md §9.3 T-26 (M-18, N-8)", "crates/wfd-data/src/resolve.rs (ABILITY_COMBO)"]
+notes = """Not an effect: the custom stat `abilityCombo` is the T-11 value (00 §6.3 "T-11 value"; 04 §10 gate exalted). `wfd-data::GameData::resolve` moves the scenario value into `toggles.ability_combo` (rounded half away from zero, clamped to 1..=12; 0 = no alias) unless T-11 is set, and never looks the item up (domain-model.md §9.3 T-26; contract review M-18, N-8). The item exists for the catalogue and the custom-stat panel; `verified` with no effects, as the stances whose effect lives elsewhere (T22)."""
+
+[[param]]
+key = "value"
+kind = "number"
+min = 0.0
+max = 12.0
+step = 1.0
+default = 0.0

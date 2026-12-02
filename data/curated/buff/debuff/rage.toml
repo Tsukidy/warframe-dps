@@ -1,0 +1,21 @@
+# Rest & Rage (Rage): Equinox ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/rage"
+name = "Rest & Rage (Rage)"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = true
+ability_source = true
+sources = ["W:Rest_%26_Rage L11", "04 §5.7 (Rage (Equinox): +0.50 × Str, mult, HP)", "05 §13 (E-5.19)", "rules/mult_groups.toml (rage)"]
+upstream = { field = "W:Rest_%26_Rage", text = "20 / 30 / 40 / 50 % (Rage damage vulnerability)", sha256 = "10399078c0fe7b34a54c41d6ff98989cff535e5a0ffcb68aa7be1b08dd658023" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 value" }, { token = "n2", reason = "rank 1 value" }, { token = "n3", reason = "rank 2 value" }]
+notes = """Day form's Rage makes targets take +20 / 30 / 40 / 50 % damage × Strength (W:Rest_%26_Rage L11): multiplicative, health (04 §5.7). Subsumable (L15). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+mult = "rage"
+value = { max = 0.5, bind = "n4%" }
+per = ["strength"]

@@ -1,0 +1,27 @@
+# Symphony of Mercy (Deathbringer): Jade ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/symphony_of_mercy"
+name = "Symphony of Mercy (Deathbringer)"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Symphony_of_Mercy L10", "04 §5.6 (Deathbringer: A +1.00 × Str; Power of the Seven: Str +0.25 × Str)", "04 §3.4 (M and W: Deathbringer)"]
+notes = """Deathbringer: weapon damage +40 / 60 / 80 / 100 % × Strength (W:Symphony_of_Mercy L10; 04 §5.6), in both melee-projectile buckets (04 §3.4). `draft`: Power of the Seven (+10 / 15 / 20 / 25 % Ability Strength × Strength, L10) is not encoded: a Strength source scaled by Strength is circular under T-33 `derive` (the T24-R6 engine limit); under T-33 `manual` it is part of the user's T-20 total."""
+
+[[effect]]
+stat = "base_dmg"
+value = 1.00
+per = ["strength"]
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = 1.00
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "the second bucket A_w of melee projectiles (04 §3.4 \"M and W\"); standard melee attacks do not read base_dmg_universal"

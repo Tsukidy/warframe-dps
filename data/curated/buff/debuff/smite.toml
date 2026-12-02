@@ -1,0 +1,14 @@
+# Smite: Oberon ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/smite"
+name = "Smite"
+kind = "buff"
+status = "unmodelled"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping), Oberon", "04 §5.7 armor strips (Smite (all))"]
+notes = """04 §5.7 lists "Smite (all)" among the armor strips without a fraction, and the cached W:Armor tab for Oberon transcludes Smite without a value: not modelled until a value is sourced (request T25-R5)."""

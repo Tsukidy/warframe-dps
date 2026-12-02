@@ -1,0 +1,21 @@
+# Temporal Erosion (squadmate): Protea augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/temporal_erosion"
+name = "Temporal Erosion (squadmate)"
+kind = "buff"
+status = "draft"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping)", "04 §5.7 armor strips (Temporal Erosion 0.10 per hit)", "05 E-5.10, E-15", "F:buffs §3"]
+upstream = { field = "W:Armor", text = "permanently remove 10% armor per hit while Temporal Anchor is active", sha256 = "6566cd6ee4eefc924b5b85bfae0a0c92cde95319dfbab1a481e5f80ee7320837" }
+notes = """10 % × Strength of total armor per hit of Grenade Fan and Blaze Artillery (W:Armor §Protea; 04 §5.7): the number of hits is the user's count (max 10; default 1). `draft`: user count without a sourced default. A squadmate's Protea augment. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "strip_ability"
+value = { max = 0.1, bind = "n1%" }
+per = ["stack", "strength"]
+stacks = { max = 10, default_count = 1, duration = 0.0 }

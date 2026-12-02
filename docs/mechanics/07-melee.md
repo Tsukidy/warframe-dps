@@ -339,7 +339,8 @@ of their maximum). Arcane Strike (15 % on hit) and Berserker Fury (on melee kill
 ```text
 E-7.1  k = round(60 · FR_src)
        FR_w = k / 60   if |FR_src − k/60| ≤ tol,   else FR_w = FR_src
-       FR_src, tol = PE fireRate, 1e-6          when the weapon joins to the Public Export
+       FR_src, tol = PE fireRate, 1e-5          when the weapon joins to the Public Export (stored to 6 significant
+                                                digits, pipeline.md §4.2)
                    = D:<weapon> Normal Attack FireRate, 0.005   otherwise (the wiki rounds to 2-3 decimals)
        zaw: FR_src = grip.Speed + strike.Speed + link.Speed (9.9), tol 0.005
 ```
@@ -349,7 +350,12 @@ E-7.1  k = round(60 · FR_src)
 1.36 in the PE (k/60 would be 1.36667), so the PE value is kept. `round(60·FR)` of the wiki value equals the PE k for
 every weapon except Ripkas (wiki 0.883 → 53, PE 0.83333 → 50; the PE wins). Nikana Prime
 1.08 → 65/60; Skana 0.833 → 50/60. Whether the game's internal value is the exact quotient or its f32 neighbour is not
-documented; the difference is below 1e-6 relative (UNVERIFIED, OQ-713).
+documented; the difference is below 1e-6 relative (UNVERIFIED, OQ-713). The pipeline stores the PE value rounded to 6
+significant digits (pipeline.md §4.2), which moves a rate below 10 by up to 5e-6 (3.3e-6 for a k/60 value: Nikana
+Prime f32 1.0833334 is stored as 1.08333, 3.3e-6 from 65/60), so the PE tolerance is 1e-5, not 1e-6 (Decision,
+CONTRACTS.md T18-R12). Check (2026-12-02, PE `ExportWeapons` of the pipeline lock, the 233 `Melee` and `SpaceMelee`
+rates, `python3`): 232 stored values are within 3.3e-6 of k/60 and snap (55 of them, e.g. 1.08333 and 1.16667, would
+not snap at 1e-6); Spinnerex 1.36 is 6.7e-3 from 82/60 and is the only rate kept.
 
 ### 5.2 Attack speed and light-loop timing
 
@@ -1740,7 +1746,9 @@ Each vector lists everything needed to reproduce it; f64 unless stated; all valu
 | 0 | 1.0833333333 | 2.4000000000 | 3.3333333333 | 7.9166666667 |
 | 1.45 | 2.6541666667 | 0.9795918367 | 8.1666666667 | 19.3958333333 |
 
-Without snapping (FR 1.08): 2.4074074 s and 0.9826152 s (`F:melee` §1.3 values).
+Without snapping (FR 1.08): 2.4074074 s and 0.9826152 s (`F:melee` §1.3 values). Public Export path (tol 1e-5):
+stored 1.08333 is 3.333e-6 from 65/60 → FR_w = 65/60 (it would stay 1.08333 at 1e-6); Spinnerex stored 1.36 is
+6.667e-3 from 82/60 = 1.3666666667 → FR_w = 1.36.
 
 **TV-07-02 Combo ramp of a light loop (E-7.13, E-7.30).** Inputs of TV-07-01, gains [3, 2, 2, 2, 2, 2, 2, 4], IC = 0,
 p_acc = 0, D_cb = 5, first strike at t = 0, window [0, 20] closed.
@@ -2053,3 +2061,10 @@ code; all applied, none rejected:
   `06` E-6.22, and thrown glaives use the throw attack's ShotSpeed.
 - E-7.36, 9.4 (T08b-10): no regeneration wait in the quick-throw cycle; a throw's explosions by parent link, else by
   kind.
+
+T18 spec round (2026-12-02; manager ruling 4 on T18, CONTRACTS T18-R12). One checker issue, verified against
+pipeline.md §4.2, the pipeline's `round6` and the pinned PE `ExportWeapons`; applied:
+
+- E-7.1, 5.1 check, TV-07-01: the PE tolerance is 1e-5, because the pipeline stores PE rates to 6 significant digits
+  (55 of 233 melee rates, e.g. Nikana Prime 1.08333, are 3.3e-6 from k/60); every k/60 rate snaps and Spinnerex 1.36
+  (6.7e-3) still does not. The pipeline already uses 1e-5 (`derive::melee::fr_base`).

@@ -21944,15 +21944,16 @@
         "cd": 2.0,
         "co": {
           "behaviour": "adding",
-          "co_ref": "parent",
+          "co_ref": "self",
           "fixed_abs": null,
           "flags": [
-            "direct_target_only"
+            "direct_target_only",
+            "flat_excluded"
           ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
-          "ratio": 0.9021,
+          "ratio": 1.0,
           "row": 148
         },
         "compression_eff": null,
@@ -27638,15 +27639,16 @@
         "cd": 2.4,
         "co": {
           "behaviour": "adding",
-          "co_ref": "parent",
+          "co_ref": "self",
           "fixed_abs": null,
           "flags": [
-            "direct_target_only"
+            "direct_target_only",
+            "flat_excluded"
           ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
-          "ratio": 0.9021,
+          "ratio": 1.0,
           "row": 148
         },
         "compression_eff": null,

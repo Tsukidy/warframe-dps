@@ -5429,3 +5429,100 @@ reference Braton build as `cap.exceeded`) → T35, which composes its MSW extras
 the greedy E-9.14/E-9.19 savings. The T08b-2 rows of open-items.md §7 are closed. The fixture-diff snapshot of T18's
 `report::diff` test pops the last mini item and breaks with every new extension pair (integration fix 8cb2a08):
 T19 makes it remove a named item.
+
+---
+
+## 2026-12-02 · SF18 · Spec follow-up for T18-R12 and R15
+
+Manager-assigned follow-up (contract in the manager's note; branch `wip/SF18`, on top of the spec commit 58f3f7d that
+settled T18-R12 and T18-R15, ruling 4 of "2026-12-02 · Manager · Rulings on T18"). The branch carries the docs and the
+code together. No frozen interface changed; no model field, message key or dependency added.
+
+### Code (T18's files)
+
+- `crates/wfd-datagen/src/derive/co.rs`: 04 §2.6 "Family rows with `co_ref = parent`" as written. On every variant of a
+  family row (more than one weapon) with `co_ref = parent` the pipeline writes ρ_co(v) = B(parent of v)/B(a of v)
+  (total data bases, the data parent link; the D4/D5a computation) into `Attack.co.ratio`, with one report line per
+  variant whose ratio differs from the listed one by more than 5e-5 (`LISTED_RATIO_ROUNDING`, Decision: half a unit
+  in the fourth decimal, the most the §2.14 ρ_co column lists; 04 §2.6 states no tolerance); where the attack has no
+  parent link or a base is 0 the listed ratio is used and reported. Every other row keeps its listed ratio and
+  reports a `B listed` that differs from the data total base (unchanged text). The doc comment citing the withdrawn
+  Decision T18-R15 and the report text "not applied (T18-R15)" are gone. The catalogue has no family `parent` row
+  today, so the rule is tested on constructed rows on the mini fixture's weapon (`data/fixtures/mini`, not the
+  build output): `derive::co::tests::{family_parent_rows_recompute_the_ratio_per_variant,
+  family_parent_ratio_report_tolerance_is_the_listed_rounding, family_parent_rows_fall_back_to_the_listed_ratio,
+  other_family_rows_keep_the_listed_ratio}`.
+- `crates/wfd-datagen/src/spec_tables/co.rs` `co_spec`: row 36's `cond_flat_excluded` now sets
+  `CoFlags::FLAT_EXCLUDED`, the flag `wfd-engine` `resolve::scalar` reads on a `multiplying` attack for the C_x term
+  of 04 E-4.3 (OQ-442; §2.14 column notes). Before, `has_flag("flat_excluded")` did not match the longer name and
+  Dread's "Incarnon Form Charged Shot" carried no flag. Because both catalogue flags map to one bit, `parse_catalogue`
+  now rejects (`check_flat_flags`, Decision: a contradiction of E-4.3 fails the ingestion like an unresolved row)
+  `flat_excluded` on a `multiplying` row and `cond_flat_excluded` on any other behaviour, so a `multiplying` spec
+  carries `FLAT_EXCLUDED` only from `cond_flat_excluded` (today row 36 alone; rows 91, 101, 108, 109, 112, 116, 119,
+  127, 128, 146, 149 carry `flat_excluded` on `adding` rows). Tests on the catalogue ingested from `docs/mechanics`:
+  `spec_tables::co::tests::catalogue_flags_reach_the_co_spec` (rows 36, 11, 14, 148 by number; the only `multiplying`
+  spec with the bit is row 36) and `flat_flags_contradicting_e_4_3_fail`. No computed number changes yet:
+  `resolve::point` sets `CoResolved.c_x = 0.0` (no stat row separates Hitman's Opportunity; ruling 5 on R-T13-5 gives
+  the `co_flat_excluded` row and the L3 copy into `c_x` to T19), so the C_x coefficient the flag selects multiplies 0
+  until then.
+- `crates/wfd-datagen/src/derive/melee.rs`: the `fr_base` comment cites 07 E-7.1's 1e-5 (the code already used it).
+
+### Regenerated
+
+`data/generated/spec/co_catalogue.json` and the `co_catalogue` insta snapshot: only rows 11, 14 and 148 changed
+(`b_listed` "x or y (with Evolution II …)", ratio 1.0, `co_ref` self, flags `direct_target_only, flat_excluded`; row
+11's data-attack cell lost "(parent Incarnon Form)"). Row 36's flag is the raw string `cond_flat_excluded` in the
+snapshot, unchanged; its `CoFlags` mapping shows in the bundle. `data/generated/` (`build --offline`): exactly nine
+attacks changed, all in `Attack.co`: the Incarnon radials of Braton, Mk1-Braton, Braton Prime, Braton Vandal,
+Burston, Burston Prime (primary.json) and Zylok, Zylok Prime (secondary.json) to `self`, ρ_co 1.0, flags
+`direct_target_only, flat_excluded`; Dread `incarnon_form_charged_shot` gains `flat_excluded`. `REPORT.md`: 273 → 270
+warnings (rows 11, 14, 148 now report only the variants whose data base differs from the first `B listed` value:
+Braton, Mk1-Braton, Braton Vandal, Burston, Zylok); `manifest.json` `spec_rev` and `data_version` follow. Licence:
+AD-11 interim rule unchanged.
+
+### Edits of other owners' files
+
+| File | Owner | Change |
+|---|---|---|
+| `crates/wfd-engine/src/resolve/scalar.rs` | T13 | new `#[cfg(test)] mod tests` with `tv_04_50_incarnon_radial_rows`, on the committed bundle `data/generated/weapons/{primary,secondary}.json`: asserts that the eight attacks of rows 11, 14, 148 carry `adding`, ρ_co 1, `self`, `DIRECT_TARGET_ONLY \| FLAT_EXCLUDED`; computes the five directly hit values from each radial's bundle `CoSpec` and data base through `base_vector` (X as `incarnon_flat`) and `base_scalar` (B_ref 600/700/70/13 asserted from the data); checks the `none` arithmetic of the other-target values (not its selection) and the rejected readings of TV-04-50 (the parent ratio read from the bundle's parent link and bases; the bundle's own spec does not give them); no non-test line changed. Put here rather than in `resolve/tests_l3.rs`, which T13b is extending |
+| `crates/wfd-engine/tests/spec_vectors/04.toml` | T09 (twin) | `[vector."TV-04-50"]`: five directly hit cases `external`, executor the T13 unit test above; five other-target cases `pending = "T17v"` with a note: no engine function applies `direct_target_only` yet (the `none` CO term on the other targets of a multi-target AoE) |
+
+### Requests to the manager (files SF18 does not own)
+
+The first SF18 commit edited `docs/architecture/engine.md` and `docs/data/pipeline.md` (owner: manager, T41 after
+wave 3; work-breakdown §2.2, §8) without a recorded ruling; the review fixes revert both, and SF18 asks the manager to
+apply the text below or rule otherwise.
+
+- **SF18-R1, `docs/architecture/engine.md` §14, 04 row.** Range `TV-04-01..TV-04-50`, topic list plus "Incarnon radial
+  rows", owner cell T13 extended by: "TV-04-50: the directly hit cases through `resolve::base::base_vector` and
+  `resolve::scalar::base_scalar` on the committed bundle's radial attacks, unit test
+  `resolve::scalar::tests::tv_04_50_incarnon_radial_rows`, added by SF18; its other-target cases wait for the
+  `direct_target_only` selection, T17v".
+- **SF18-R2, `docs/data/pipeline.md` §5.3, new "Condition Overload" row** (the table has none; §5.2 describes the
+  ingestion): "`Attack.co` from the ingested 04 §2.14 catalogue rows (D1, resolved by weapon name and data
+  `AttackName` with `overrides/co_names.toml`) and, for every other attack, the first matching default D2-D6 of 04
+  §2.5 (D4 and D5a ratios computed per attack from the parent link); an unresolved row is a build error. A row's listed
+  ρ_co is kept for every variant of a family row (04 §2.14 column notes), with one report line per weapon and attack
+  whose data total base differs from `B listed`; the exception is a family row with `co_ref = parent`, where each
+  variant v, the named one included, gets ρ_co(v) = B(parent of v)/B(a of v) (total data bases, without the Incarnon
+  flat), one report line per variant whose ratio differs from the listed one by more than 5e-5 (half a unit in the
+  fourth decimal of the ρ_co column; Decision), and the listed ratio with a report line where a base is 0 or the
+  parent link is missing (04 §2.6). The catalogue flags become `CoFlags`; `cond_flat_excluded` (row 36, 04 E-4.3) sets
+  `FLAT_EXCLUDED`, and ingestion rejects `flat_excluded` on a `multiplying` row and `cond_flat_excluded` on any other
+  (`derive::co::assign_co`, `spec_tables::co::{CoCatalogueRow::co_spec, check_flat_flags}`)". Alternatively the
+  manager states the report tolerance in 04 §2.6 itself.
+- **SF18-R3, `crates/wfd-model/src/weapon.rs` (T01a), doc comment of `CoFlags::FLAT_EXCLUDED`.** It reads
+  "Documentation of E-4.3", which is true on `adding` attacks only; on a `multiplying` attack the engine reads the
+  bit as the `cond_flat_excluded` form (`resolve::scalar`, ENG-6). Proposed text: "On an `adding` attack,
+  documentation of E-4.3 (B_co from B_ref); on a `multiplying` attack, the `cond_flat_excluded` form of E-4.3 (the C_x
+  entries multiply B_ref; 04 §2.14 row 36, OQ-442). The pipeline sets it on a `multiplying` attack only from
+  `cond_flat_excluded`." A doc comment only: no field, value or serialised form changes (the text appears in no
+  generated TypeScript or schema file).
+- **SF18-R4, `CoResolved.c_x` (T19 under ruling 5 on R-T13-5).** Until T19's `co_flat_excluded` row reaches L3, row
+  36's flag selects a C_x coefficient that multiplies 0; TV-04-44 stays as it is until then.
+
+### Spec check
+
+The code shows no spec error. Open point for the manager: `direct_target_only` (04 §2.9, D4, TV-04-06's and TV-04-50's
+other-target cases) has no engine reader yet (`CoResolved.flags` carries it; no evaluator selects `none` for the other
+targets of a radial); the pending cases name T17v, which will need the multi-target evaluator's owner.

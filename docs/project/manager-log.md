@@ -81,3 +81,7 @@ Mistakes seen once; promote to CLAUDE.md "Standing corrections" if they happen a
 - The manager pushed a merge commit while the merge agent was still running; the agent then amended it, and the push
   had to be joined with `git merge FETCH_HEAD` (SF18, 2026-12-02). Rule if repeated: "Push the dev branch only after
   a merge workflow's completion notice, never while its agent runs."
+- The manager snapshotted a running spec round's edits onto the dev branch (WIP commits 826fbdd, e94971e); the edits
+  added test vectors without twins and broke `spec_conformance` for the next merge (T23/T29, 2026-12-02; taken off in
+  fb6374f). Rule if repeated: "Never commit a running spec round's edits to the dev branch; answer the uncommitted-
+  changes hook instead. The round's docs land on the branch of the task that adds their twins and code."

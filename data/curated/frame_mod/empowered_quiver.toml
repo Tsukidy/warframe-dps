@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Quiver Augment: Dashwire grants allies 75% Critical Damage. Cloak arrow has a 50% chance to prevent Status Effects.
+#   rank 1: Quiver Augment: Dashwire grants allies 80% Critical Damage. Cloak arrow has a 65% chance to prevent Status Effects.
+#   rank 2: Quiver Augment: Dashwire grants allies 90% Critical Damage. Cloak arrow has a 80% chance to prevent Status Effects.
+#   rank 3: Quiver Augment: Dashwire grants allies 100% Critical Damage. Cloak arrow has a 100% chance to prevent Status Effects.
+schema = 1
+id = "/Lotus/Powersuits/Ranger/RangerQuiverAugmentCard"
+name = "Empowered Quiver"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.11", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Quiver Augment: Dashwire grants allies 100% Critical Damage. Cloak arrow has a 100% chance to prevent Status Effects.", sha256 = "6e3f88d10bca8591542d4c49aa49b8753414812b6d7fbe66aa48a0e28fc7deb5" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Quiver augment for Ivara. It affects weapon damage, but is not encoded: 04 §5.11 class (u) buff (CD_rel +1.00 × Str) for allies standing on the Dashwire; whether Ivara herself gains it is not stated (W:Empowered_Quiver L3, fetched 2026-12-02): a T25 buff, not a frame-mod effect; request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

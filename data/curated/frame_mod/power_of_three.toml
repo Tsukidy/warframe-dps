@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Quiver Augment: Quiver fires three arrows and consumes <LOWER_IS_BETTER>50 more Energy.
+#   rank 1: Quiver Augment: Quiver fires three arrows and consumes <LOWER_IS_BETTER>40 more Energy.
+#   rank 2: Quiver Augment: Quiver fires three arrows and consumes <LOWER_IS_BETTER>30 more Energy.
+#   rank 3: Quiver Augment: Quiver fires three arrows and consumes <LOWER_IS_BETTER>20 more Energy.
+schema = 1
+id = "/Lotus/Powersuits/Ranger/RangerQuiverPvPAugmentCard"
+name = "Power of Three"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Quiver Augment: Quiver fires three arrows and consumes <LOWER_IS_BETTER>20 more Energy.", sha256 = "52b6f3276078eb35be7cb4f18a0b4d81b4dfb4a1163c6e6bdce23aa0e2c4c6d0" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Quiver augment for Ivara. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

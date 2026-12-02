@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Radial Javelin Augment: Each enemy hit will increase Excalibur's Melee Damage by 8% for 9s.
+#   rank 1: Radial Javelin Augment: Each enemy hit will increase Excalibur's Melee Damage by 10% for 11s.
+#   rank 2: Radial Javelin Augment: Each enemy hit will increase Excalibur's Melee Damage by 12% for 13s.
+#   rank 3: Radial Javelin Augment: Each enemy hit will increase Excalibur's Melee Damage by 15% for 16s.
+schema = 1
+id = "/Lotus/Powersuits/Excalibur/RadialJavelinAugmentCard"
+name = "Furious Javelin"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Radial Javelin Augment: Each enemy hit will increase Excalibur's Melee Damage by 15% for 16s.", sha256 = "d2ce9512c64b4015f651d6d405421823a3b21a80a3b95fa0713feaa4d1f1406f" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Radial Javelin augment for Excalibur. It affects weapon damage, but is not encoded: melee damage +0.15 per enemy hit by Radial Javelin for 16 s: conditional, no 04 §5 row (04 §5.3 excludes uncatalogued conditional lines); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

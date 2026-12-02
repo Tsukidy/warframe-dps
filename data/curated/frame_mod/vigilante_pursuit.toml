@@ -10,7 +10,7 @@ id = "/Lotus/Upgrades/Mods/Sets/Vigilante/WarframeVigilantePursuitMod"
 name = "Vigilante Pursuit"
 kind = "frame_mod"
 status = "verified"
-sources = ["W:Vigilante_Pursuit", "04 §9 (Vigilante)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+sources = ["W:Vigilante_Pursuit L2, L4-22", "04 §9 (Vigilante)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+30m Enemy Radar", sha256 = "37fc30d0789737dddb4f54757ed39b17a9eba5479664b584b9c922fe434db4bd" }
 ignore_numbers = [
   { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },

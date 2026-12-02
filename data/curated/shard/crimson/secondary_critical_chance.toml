@@ -7,12 +7,12 @@ name = "Crimson Archon Shard: Secondary Critical Chance"
 kind = "shard"
 color = "crimson"
 tauforged_factor = 1.5
-status = "verified"
+status = "draft"
 sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L264-268", "W:Crimson_Archon_Shard L54-57 (U32.1.4: restricted to secondary weapons)", "F:buffs §5"]
 upstream = { field = "W:Archon_Shard", text = "+25% Secondary Critical Chance", sha256 = "015b51464309c7e78014431ddffaecd39e394181906315c22d73c15ba9af3c48" }
-notes = """CC_rel +0.25 (Tauforged +0.375), additive with Pistol Gambit (W:Archon_Shard L266), on secondary weapons and exalted secondary weapons (L267; 04 §5.9). Scope: the weapon category `Pistol` (every secondary of the bundle and the exalted secondaries: Regulators, Dex Pixia, Balefire Charger, Noctua, Choir's Erupt weapon). Inspiration difference: its tags add arch-guns (`primary-archgun`, min.pretty.js@7bb6 L5302-5319); left out as for the primary bonus (W:Crimson_Archon_Shard L54-57)."""
+notes = """CC_rel +0.25 (Tauforged +0.375), additive with Pistol Gambit (W:Archon_Shard L266), on secondary weapons and exalted secondary weapons (L267; 04 §5.9). Scope: the weapon category `Pistol` (every secondary of the bundle and the exalted secondaries: Regulators, Dex Pixia, Balefire Charger, Noctua, Choir's Erupt weapon). Inspiration difference: its tags add arch-guns (`primary-archgun`, min.pretty.js@7bb6 L5302-5319); left out as for the primary bonus (W:Crimson_Archon_Shard L54-57). Companion robotic weapons (slot `companion`) carry the same categories in the bundle (sentinel and MOA rifles `Primary`/`Rifle`, Burst Laser `Pistol`, the glaives and Zanuka claws `Melee`) but are excluded by the slot list: no wiki page or spec row puts this bonus on robotic weapons (Decision, UNVERIFIED; request T24-R3). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "cc_rel"
 value = { max = 0.25, bind = "n1%" }
-scope = { weapon = { categories = ["Pistol"] } }
+scope = { weapon = { categories = ["Pistol"], slots = ["secondary", "exalted"] } }

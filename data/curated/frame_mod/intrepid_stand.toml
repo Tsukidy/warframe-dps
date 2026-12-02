@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Final Stand Augment: Each javelin that damages an enemy grants 30 Overguard to Styanax and 15 Overguard to his allies within Affinity Range.
+#   rank 1: Final Stand Augment: Each javelin that damages an enemy grants 40 Overguard to Styanax and 20 Overguard to his allies within Affinity Range.
+#   rank 2: Final Stand Augment: Each javelin that damages an enemy grants 50 Overguard to Styanax and 25 Overguard to his allies within Affinity Range.
+#   rank 3: Final Stand Augment: Each javelin that damages an enemy grants 60 Overguard to Styanax and 30 Overguard to his allies within Affinity Range.
+schema = 1
+id = "/Lotus/Powersuits/Hoplite/HopliteArmyAugmentCard"
+name = "Intrepid Stand"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Final Stand Augment: Each javelin that damages an enemy grants 60 Overguard to Styanax and 30 Overguard to his allies within Affinity Range.", sha256 = "c9ee1be9a40f8d6de31a76daf6e30c9f67dddc1dcffd9ea7443ce4856d9ce342" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Final Stand augment for Styanax. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

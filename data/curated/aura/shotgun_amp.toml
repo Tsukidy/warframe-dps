@@ -9,12 +9,12 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Aura/PlayerShellDamageAuraMod"
 name = "Shotgun Amp"
 kind = "aura"
-status = "verified"
-sources = ["W:Shotgun_Amp", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+status = "draft"
+sources = ["W:Shotgun_Amp L3, L5-23, L33", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "Squad receives +18% Shotgun Damage", sha256 = "ddcde5412b84fed817b4d8dd87cbc8b986d61d89989724d6116f15bde1b28ccf" }
-notes = """A +0.18 on shotguns (W:Shotgun_Amp; 04 §5.8), 3 % per rank. Scope: the weapon category `Shotgun` (the 38 primary shotguns; shotgun sidearms carry only `Pistol` and are left out: the page names shotguns, UNVERIFIED for sidearms)."""
+notes = """A +0.18 on shotguns (W:Shotgun_Amp L3, L33; 04 §5.8), 3 % per rank (stats table L5-23). Scope: the weapon category `Shotgun` (the 40 primary-slot shotguns, the Catchmoon and Sporelacer primary kitguns included; shotgun sidearms carry only `Pistol` and are left out: the page names shotguns, L3, L33, UNVERIFIED for sidearms; request T24-R3). Companion robotic weapons (slot `companion`) carry the same categories in the bundle (sentinel and MOA rifles `Primary`/`Rifle`, Burst Laser `Pistol`, the glaives and Zanuka claws `Melee`) but are excluded by the slot list: no wiki page or spec row puts this bonus on robotic weapons (Decision, UNVERIFIED; request T24-R3). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "base_dmg"
 value = { max = 0.18, bind = "n1%" }
-scope = { weapon = { categories = ["Shotgun"] } }
+scope = { weapon = { categories = ["Shotgun"], slots = ["primary", "exalted"] } }

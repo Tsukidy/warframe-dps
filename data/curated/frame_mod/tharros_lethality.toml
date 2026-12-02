@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Tharros Strike Augment: Increases Critical Damage by 25% on enemies you hit. Critical Damage bonus is doubled for Spearguns.
+#   rank 1: Tharros Strike Augment: Increases Critical Damage by 50% on enemies you hit. Critical Damage bonus is doubled for Spearguns.
+#   rank 2: Tharros Strike Augment: Increases Critical Damage by 75% on enemies you hit. Critical Damage bonus is doubled for Spearguns.
+#   rank 3: Tharros Strike Augment: Increases Critical Damage by 100% on enemies you hit. Critical Damage bonus is doubled for Spearguns.
+schema = 1
+id = "/Lotus/Powersuits/Hoplite/HopliteBashAugmentCard"
+name = "Tharros Lethality"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Tharros Strike Augment: Increases Critical Damage by 100% on enemies you hit. Critical Damage bonus is doubled for Spearguns.", sha256 = "a74549a0ef8dae8b646ed3534dc22039452f42beceecf75c4469dc5422548c9f" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Tharros Strike augment for Styanax. It affects weapon damage, but is not encoded: critical damage +1.00 (×2 for spearguns) on enemies hit by Tharros Strike: conditional target state, no 04 §5 row (04 §5.3); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

@@ -14,13 +14,13 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedPowerEfficiencyWarframe"
 name = "Blind Rage"
 kind = "frame_mod"
-status = "verified"
-sources = ["W:Blind_Rage", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+status = "draft"
+sources = ["W:Blind_Rage L2, L4-34", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+99% Ability Strength\n-55% Ability Efficiency", sha256 = "ed29467cd33ed78a360ab2dec50901c4a55a2997dfd7a30890132175f0991798" }
 ignore_numbers = [
   { token = "n2", reason = "Ability Efficiency (no damage effect)" },
 ]
-notes = """Ability Strength +0.99 (W:Blind_Rage); the −55 % Ability Efficiency has no damage effect. Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used."""
+notes = """Ability Strength +0.99 (W:Blind_Rage); the −55 % Ability Efficiency has no damage effect. Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

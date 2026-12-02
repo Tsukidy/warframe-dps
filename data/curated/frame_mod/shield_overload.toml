@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Polarize Augment: Increases the time for the target's Shields to regenerate by 4s.
+#   rank 1: Polarize Augment: Increases the time for the target's Shields to regenerate by 5s.
+#   rank 2: Polarize Augment: Increases the time for the target's Shields to regenerate by 7s.
+#   rank 3: Polarize Augment: Increases the time for the target's Shields to regenerate by 9s.
+schema = 1
+id = "/Lotus/Powersuits/Mag/ShieldRegenPvPAugmentCard"
+name = "Shield Overload"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Polarize Augment: Increases the time for the target's Shields to regenerate by 9s.", sha256 = "f7c89b0f425ac3cf760219e6723da9ef91aeb12e360521b86718af575e9a458c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Polarize augment for Mag. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

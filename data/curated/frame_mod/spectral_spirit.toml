@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Grave Spirit Augment: Immediately assume Spectral Form. 25% chance for weapons and abilities to apply Doom. Kills outside of Spectral Form decrease its cooldown by 1s.
+#   rank 1: Grave Spirit Augment: Immediately assume Spectral Form. 50% chance for weapons and abilities to apply Doom. Kills outside of Spectral Form decrease its cooldown by 1s.
+#   rank 2: Grave Spirit Augment: Immediately assume Spectral Form. 75% chance for weapons and abilities to apply Doom. Kills outside of Spectral Form decrease its cooldown by 1s.
+#   rank 3: Grave Spirit Augment: Immediately assume Spectral Form. 100% chance for weapons and abilities to apply Doom. Kills outside of Spectral Form decrease its cooldown by 1s.
+schema = 1
+id = "/Lotus/Powersuits/Dagath/DagathApparitionAugmentCard"
+name = "Spectral Spirit"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.6", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Grave Spirit Augment: Immediately assume Spectral Form. 100% chance for weapons and abilities to apply Doom. Kills outside of Spectral Form decrease its cooldown by 1s.", sha256 = "cf43bf6af92c69b8ad52c4f0e588177983fa4e27f77c3555d8a0014b50502056" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Grave Spirit augment for Dagath. It affects weapon damage, but is not encoded: makes the build's weapon hits apply Doom, which switches Grave Spirit (04 §5.6, a T25 buff) to its vs-Doomed value (OQ-440): no construct ties a frame mod to that buff state; request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

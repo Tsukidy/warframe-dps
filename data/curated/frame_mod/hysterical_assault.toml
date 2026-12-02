@@ -1,0 +1,20 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Hysteria Augment: Attack with Valkyr's Talons to leap onto targeted enemies up to 50m away. Gain +20% Parkour Velocity and +20% Sprint Speed for 5s.
+#   rank 1: Hysteria Augment: Attack with Valkyr's Talons to leap onto targeted enemies up to 50m away. Gain +30% Parkour Velocity and +30% Sprint Speed for 5s.
+#   rank 2: Hysteria Augment: Attack with Valkyr's Talons to leap onto targeted enemies up to 50m away. Gain +40% Parkour Velocity and +40% Sprint Speed for 5s.
+#   rank 3: Hysteria Augment: Attack with Valkyr's Talons to leap onto targeted enemies up to 50m away. Gain +50% Parkour Velocity and +50% Sprint Speed for 5s.
+schema = 1
+id = "/Lotus/Powersuits/Berserker/LastStandAugmentCard"
+name = "Hysterical Assault"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Hysteria Augment: Attack with Valkyr's Talons to leap onto targeted enemies up to 50m away. Gain +50% Parkour Velocity and +50% Sprint Speed for 5s.", sha256 = "8b0599ca6b14ed9e012dc3ce48eef95c790416838d9c809278bf36b14e208572" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+]
+notes = """Hysteria augment for Valkyr. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only). A leap and movement speed for Valkyr; the Talons' damage is unchanged."""

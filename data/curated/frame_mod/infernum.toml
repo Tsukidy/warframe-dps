@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Infernalis Augment: Release Fireballs for 1000<DT_FIRE_COLOR>Heat Damage with larger volleys when grabbing Vythelas' Runes during flight. Hits from Fireballs slowly charge Brimstone.
+#   rank 1: Infernalis Augment: Release Fireballs for 1250<DT_FIRE_COLOR>Heat Damage with larger volleys when grabbing Vythelas' Runes during flight. Hits from Fireballs slowly charge Brimstone.
+#   rank 2: Infernalis Augment: Release Fireballs for 1350<DT_FIRE_COLOR>Heat Damage with larger volleys when grabbing Vythelas' Runes during flight. Hits from Fireballs slowly charge Brimstone.
+#   rank 3: Infernalis Augment: Release Fireballs for 1500<DT_FIRE_COLOR>Heat Damage with larger volleys when grabbing Vythelas' Runes during flight. Hits from Fireballs slowly charge Brimstone.
+schema = 1
+id = "/Lotus/Powersuits/DemonFrame/DemonFrameFireBallAugmentCard"
+name = "Infernum"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Infernalis Augment: Release Fireballs for 1500<DT_FIRE_COLOR>Heat Damage with larger volleys when grabbing Vythelas' Runes during flight. Hits from Fireballs slowly charge Brimstone.", sha256 = "dc32ce99ee97861bcf8965ac17fee707375170ce17c1d20e00b7e8564f315b36" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Infernalis augment for Uriel. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

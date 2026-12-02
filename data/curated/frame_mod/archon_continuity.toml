@@ -14,13 +14,13 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityDurationMod"
 name = "Archon Continuity"
 kind = "frame_mod"
-status = "verified"
-sources = ["W:Archon_Continuity", "02 E-2.17a", "D-204", "domain-model.md §11.2 (proc_on_event users)", "WFCD Mods.json levelStats (v1.1276.51)"]
+status = "draft"
+sources = ["W:Archon_Continuity L2, L4-44, L50-53, L72", "02 E-2.17a", "D-204", "domain-model.md §11.2 (proc_on_event users)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+55% Ability Duration\nAbilities that inflict a <DT_POISON_COLOR>Toxin status effect will also apply a <DT_CORROSIVE_COLOR>Corrosive status effect.", sha256 = "2af70e1691ac42e942f8123482e6b2e53750e44a38e41a46b8ed9ca539ba3156" }
 ignore_numbers = [
   { token = "n1", reason = "Ability Duration: no stat-registry row; Dur_e is the manual T-33 input (04 §4.4; request T24-R2)" },
 ]
-notes = """Abilities that inflict Toxin also apply Corrosion (WFCD levelStats). 02 E-2.17a (D-204): on weapons it acts only on exalted-weapon instances: an instance carrying ≥ 1 delivered Toxin proc gets one Corrosion proc, at most once per instance, no random draw. Encoded as `proc_on_event` (on a Toxin proc, one COR proc, chance 1) scoped to exalted weapons. Ability procs are outside the scope (00 §1.3). The +55 % Ability Duration has no registry row (request T24-R2)."""
+notes = """Abilities that proc Toxin also proc Corrosion, a single Corrosive proc however many Toxin procs one application carries, independent of rank (W:Archon_Continuity L2, L50-52; WFCD levelStats agrees); "All Exalted Weapons when modded with Toxin, or when triggering a Toxin proc via Arcanes" (L72). 02 E-2.17a (D-204): on weapons it acts only on exalted-weapon instances: an instance carrying ≥ 1 delivered Toxin proc gets one Corrosion proc, at most once per instance, no random draw. Encoded as `proc_on_event` (on a Toxin proc, one COR proc, chance 1) scoped to exalted weapons. Ability procs are outside the scope (00 §1.3). The +55 % Ability Duration has no registry row (request T24-R2). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 mechanic = "proc_on_event"

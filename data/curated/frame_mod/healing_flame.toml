@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Fire Blast Augment: Each enemy hit heals by 10 to 20 depending on current Immolation level. With Ember, over healing grants you Overguard.
+#   rank 1: Fire Blast Augment: Each enemy hit heals by 15 to 30 depending on current Immolation level. With Ember, over healing grants you Overguard.
+#   rank 2: Fire Blast Augment: Each enemy hit heals by 20 to 40 depending on current Immolation level. With Ember, over healing grants you Overguard.
+#   rank 3: Fire Blast Augment: Each enemy hit heals by 25 to 50 depending on current Immolation level. With Ember, over healing grants you Overguard.
+schema = 1
+id = "/Lotus/Powersuits/Ember/FireBlastAugmentCard"
+name = "Healing Flame"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Fire Blast Augment: Each enemy hit heals by 25 to 50 depending on current Immolation level. With Ember, over healing grants you Overguard.", sha256 = "644ddd873635f2b29c58c987f7cd8eaaae39222026817cbb07717d2a4cb68660" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Fire Blast augment for Ember. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

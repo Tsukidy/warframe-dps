@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Plunder Augment: Plunder gains 20% max <DT_CORROSIVE_COLOR>Corrosive Damage and Armor, and heals allies within Affinity range for 20 Health.
+#   rank 1: Plunder Augment: Plunder gains 30% max <DT_CORROSIVE_COLOR>Corrosive Damage and Armor, and heals allies within Affinity range for 30 Health.
+#   rank 2: Plunder Augment: Plunder gains 40% max <DT_CORROSIVE_COLOR>Corrosive Damage and Armor, and heals allies within Affinity range for 40 Health.
+#   rank 3: Plunder Augment: Plunder gains 50% max <DT_CORROSIVE_COLOR>Corrosive Damage and Armor, and heals allies within Affinity range for 50 Health.
+schema = 1
+id = "/Lotus/Powersuits/Pirate/LiquifyAugmentCard"
+name = "Curative Undertow"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.6", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Plunder Augment: Plunder gains 50% max <DT_CORROSIVE_COLOR>Corrosive Damage and Armor, and heals allies within Affinity range for 50 Health.", sha256 = "39f507307bc3e78a29a8b7a4f992adb5e2bebae1fa905a6347e88f7c78be7861" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Plunder augment for Hydroid. It affects weapon damage, but is not encoded: raises the Corrosive cap of Plunder (04 §5.6 E[COR], a T25 buff): no catalogue value for the augmented cap; request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml). Name: the mod is Rousing Plunder (Public Export ExportUpgrades and WFCD, whose text this file binds); the catalogue name `Curative Undertow` is the retired card that shares its uniqueName (Module:Mods/data holds two records for it and the join keeps the old one; request T24-R20), so `name` follows the catalogue to pass the reference check."""

@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Containment Wall Augment: Strip 35% of armor and shields from struck enemies. Hitting 5 or more enemies will restart the duration of any Chyrinka Pillars and empower them.
+#   rank 1: Containment Wall Augment: Strip 40% of armor and shields from struck enemies. Hitting 5 or more enemies will restart the duration of any Chyrinka Pillars and empower them.
+#   rank 2: Containment Wall Augment: Strip 45% of armor and shields from struck enemies. Hitting 5 or more enemies will restart the duration of any Chyrinka Pillars and empower them.
+#   rank 3: Containment Wall Augment: Strip 50% of armor and shields from struck enemies. Hitting 5 or more enemies will restart the duration of any Chyrinka Pillars and empower them.
+schema = 1
+id = "/Lotus/Powersuits/ConcreteFrame/ConcreteWallAugmentCard"
+name = "Wrecking Wall"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.7", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Containment Wall Augment: Strip 50% of armor and shields from struck enemies. Hitting 5 or more enemies will restart the duration of any Chyrinka Pillars and empower them.", sha256 = "91ccce83e9eedca040dab0b63d72f3c066ad394c340dd59f71355042a52736da" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Containment Wall augment for Qorvex. It affects weapon damage, but is not encoded: 50 % armor and shield strip on struck enemies: not in the 04 §5.7 armor-strip list; target debuff, request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

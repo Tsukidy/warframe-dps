@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Tesla Nervos Augment: Enemy health when a Nervos is first attached is converted into 5m burst of <DT_ELECTRICITY_COLOR>Electricity when killed.
+#   rank 1: Tesla Nervos Augment: Enemy health when a Nervos is first attached is converted into 6m burst of <DT_ELECTRICITY_COLOR>Electricity when killed.
+#   rank 2: Tesla Nervos Augment: Enemy health when a Nervos is first attached is converted into 7m burst of <DT_ELECTRICITY_COLOR>Electricity when killed.
+#   rank 3: Tesla Nervos Augment: Enemy health when a Nervos is first attached is converted into 8m burst of <DT_ELECTRICITY_COLOR>Electricity when killed.
+schema = 1
+id = "/Lotus/Powersuits/Trapper/ZapTrapAugmentCard"
+name = "Tesla Bank"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Tesla Nervos Augment: Enemy health when a Nervos is first attached is converted into 8m burst of <DT_ELECTRICITY_COLOR>Electricity when killed.", sha256 = "3cf6646b3b0b6835a69ae362e424e1be7022d46bc7a7155eb5ad336b443cee61" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Tesla Nervos augment for Vauban. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

@@ -1,0 +1,20 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Disable Zephyr's reduced airborne gravity. Increase Ability Strength by 3%.
+#   rank 1: Disable Zephyr's reduced airborne gravity. Increase Ability Strength by 5%.
+#   rank 2: Disable Zephyr's reduced airborne gravity. Increase Ability Strength by 8%.
+#   rank 3: Disable Zephyr's reduced airborne gravity. Increase Ability Strength by 10%.
+#   rank 4: Disable Zephyr's reduced airborne gravity. Increase Ability Strength by 13%.
+#   rank 5: Disable Zephyr's reduced airborne gravity. Increase Ability Strength by 15%.
+schema = 1
+id = "/Lotus/Powersuits/Tengu/TenguDisablePassiveMod"
+name = "Anchored Glide"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Anchored_Glide L3, L5-23, L29 (fetched 2026-12-02)", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Disable Zephyr's reduced airborne gravity. Increase Ability Strength by 15%.", sha256 = "25d007cf6f872df3fa3c07e31da63a27a85828ba27869c406177b4f5e0ffba65" }
+notes = """Augment for Zephyr. Ability Strength +0.15 (+0.025 per rank; W:Anchored_Glide L5-23, WFCD displays the ranks rounded) in exchange for Zephyr's reduced airborne gravity; the airborne critical-chance part of her passive (04 §5.6 Zephyr passive) is unaffected (L29). Additive with the other Strength sources (04 §4.4). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.15, bind = "n1%" }

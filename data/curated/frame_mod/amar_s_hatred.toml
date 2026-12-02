@@ -9,13 +9,13 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Sets/Amar/AmarWarframeMod"
 name = "Amar's Hatred"
 kind = "frame_mod"
-status = "verified"
+status = "draft"
 sources = ["04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+25% Armor\n+15% Ability Strength", sha256 = "dbf0179ba21733cd4e0d5a8590c82e40454737c56321d00f3689f4fa64bf791e" }
 ignore_numbers = [
   { token = "n1", reason = "armor (no damage effect)" },
 ]
-notes = """Ability Strength +0.15 (WFCD levelStats); the +25 % armor has no damage effect. Amar set bonus: teleport on heavy attack (PE ExportModSet AmarSetMod), no damage effect. Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used."""
+notes = """Ability Strength +0.15 (WFCD levelStats); the +25 % armor has no damage effect. Amar set bonus: teleport on heavy attack (PE ExportModSet AmarSetMod), no damage effect. Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

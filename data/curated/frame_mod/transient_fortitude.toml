@@ -14,13 +14,13 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedPowerStrengthPowerDurationWarframe"
 name = "Transient Fortitude"
 kind = "frame_mod"
-status = "verified"
-sources = ["W:Transient_Fortitude", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+status = "draft"
+sources = ["W:Transient_Fortitude L2, L4-34", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+55% Ability Strength\n-27.5% Ability Duration", sha256 = "63699f232fdd66729c4d578d085553f1e47f3944426dacb36ce8d8be30c4eb89" }
 ignore_numbers = [
   { token = "n2", reason = "Ability Duration: no stat-registry row; Dur_e is the manual T-33 input (04 §4.4; request T24-R2)" },
 ]
-notes = """Ability Strength +0.55 (W:Transient_Fortitude); the −27.5 % Ability Duration has no registry row (T-33 Dur_e is a manual input, request T24-R2). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used."""
+notes = """Ability Strength +0.55 (W:Transient_Fortitude L2, stats table L4-34); the −27.5 % Ability Duration has no registry row (T-33 Dur_e is a manual input, request T24-R2). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

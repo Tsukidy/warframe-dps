@@ -1,0 +1,19 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Artemis Bow Augment: Fires a single arrow with +25% Base Critical Chance on full charge, additional +20% Chance and explodes in a 7m radius on Weak Points. Removes Punch Through.
+#   rank 1: Artemis Bow Augment: Fires a single arrow with +25% Base Critical Chance on full charge, additional +30% Chance and explodes in a 7m radius on Weak Points. Removes Punch Through.
+#   rank 2: Artemis Bow Augment: Fires a single arrow with +25% Base Critical Chance on full charge, additional +40% Chance and explodes in a 7m radius on Weak Points. Removes Punch Through.
+#   rank 3: Artemis Bow Augment: Fires a single arrow with +25% Base Critical Chance on full charge, additional +50% Chance and explodes in a 7m radius on Weak Points. Removes Punch Through.
+schema = 1
+id = "/Lotus/Powersuits/Ranger/RangerBowAugmentCard"
+name = "Concentrated Arrow"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Artemis Bow Augment: Fires a single arrow with +25% Base Critical Chance on full charge, additional +50% Chance and explodes in a 7m radius on Weak Points. Removes Punch Through.", sha256 = "436c2131ff5db3a433ecf80c22a76ed8bc9f55dff8ed78d7fc13ebdd9d36f947" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n3", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Artemis Bow augment for Ivara. It affects weapon damage, but is not encoded: Artemis Bow (exalted): +0.25 base critical chance, +0.50 more on weak points, a 7 m explosion and no punch through: no 04 §5 row (04 §5.3); exalted-weapon augment (T22-R2); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

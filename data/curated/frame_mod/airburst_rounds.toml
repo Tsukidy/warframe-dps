@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Airburst Augment: Each enemy hit by Airburst increases secondary damage by 10% for 5s.
+#   rank 1: Airburst Augment: Each enemy hit by Airburst increases secondary damage by 20% for 8s.
+#   rank 2: Airburst Augment: Each enemy hit by Airburst increases secondary damage by 30% for 11s.
+#   rank 3: Airburst Augment: Each enemy hit by Airburst increases secondary damage by 40% for 14s.
+schema = 1
+id = "/Lotus/Powersuits/Tengu/TenguBurstAugmentCard"
+name = "Airburst Rounds"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Airburst Augment: Each enemy hit by Airburst increases secondary damage by 40% for 14s.", sha256 = "dd362a1b0a492eab0610cdb185ce09f35ac9e952b5f2471a00a3a62d67ecac22" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Airburst augment for Zephyr. It affects weapon damage, but is not encoded: secondary damage +0.40 per enemy hit by Airburst for 14 s: conditional, no 04 §5 row (04 §5.3); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

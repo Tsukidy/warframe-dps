@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Psychic Bolts Augment: Throw an additional 3 force bolts with guaranteed <DT_RADIATION_COLOR>Radiation Status Effect. Enemies struck are confused for 4s.
+#   rank 1: Psychic Bolts Augment: Throw an additional 3 force bolts with guaranteed <DT_RADIATION_COLOR>Radiation Status Effect. Enemies struck are confused for 6s.
+#   rank 2: Psychic Bolts Augment: Throw an additional 3 force bolts with guaranteed <DT_RADIATION_COLOR>Radiation Status Effect. Enemies struck are confused for 8s.
+#   rank 3: Psychic Bolts Augment: Throw an additional 3 force bolts with guaranteed <DT_RADIATION_COLOR>Radiation Status Effect. Enemies struck are confused for 10s.
+schema = 1
+id = "/Lotus/Powersuits/Jade/DaggerAugmentCard"
+name = "Pacifying Bolts"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Psychic Bolts Augment: Throw an additional 3 force bolts with guaranteed <DT_RADIATION_COLOR>Radiation Status Effect. Enemies struck are confused for 10s.", sha256 = "d7e325019811023d53955b046164e4338a74ee4c8b167c815cc3e627f27c9fd3" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Psychic Bolts augment for Nyx. Its weapon-relevant part is a status the ability applies to enemies: ability procs enter a scenario only as the user's external statuses (T-43), never as an effect of this item (00 §1.3: abilities enter only as buffs and debuffs). No weapon stat of the build changes."""

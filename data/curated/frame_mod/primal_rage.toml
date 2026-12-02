@@ -8,14 +8,14 @@ schema = 1
 id = "/Lotus/Powersuits/MonkeyKing/MonkeyStaffAugmentCard"
 name = "Primal Rage"
 kind = "frame_mod"
-status = "verified"
+status = "draft"
 sources = ["W:Primal_Rage L3-35", "04 §5.6 (Primal Rage)", "04 §4.1 (kills are external)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "Primal Fury Augment: Killing an enemy increases Critical Chance by 15%. The increase decays by 1%/s", sha256 = "1c25b05951473e9f22623d99b07b36f9560db199f6f5a0c86ed1b339e3fa42ea" }
 ignore_numbers = [
   { token = "n1", reason = "per-kill step (build-up speed only; the value is the 150 % cap)" },
   { token = "n2", reason = "decay rate 1 %/s (build-up/decay enter as the class (c) uptime)" },
 ]
-notes = """Each kill raises the Iron Staff's (Primal Fury's) critical chance by 0.15 × Strength, capped at +1.50 at every rank (cap not affected by mods), decaying 0.01/s after 5 s without a kill (W:Primal_Rage L3, L14-34; 04 §5.6); additive with True Steel (L29-30). Iron Staff only (L28). Kills are external (04 §4.1): the effect is the capped value 1.50 under class (c) `on_kill`, whose user uptime stands for the build-up and the idle decay; the per-kill step (0.08 / 0.10 / 0.12 / 0.15 × Str) only sets how fast the cap is reached, so neither it nor Strength enters (a capped sum has no stack construct, T20-R15). Inspiration: the same conditional +1.50 (min.pretty.js@7bb6 L5251-5257)."""
+notes = """Each kill raises the Iron Staff's (Primal Fury's) critical chance by 0.15 × Strength, capped at +1.50 at every rank (cap not affected by mods), decaying 0.01/s after 5 s without a kill (W:Primal_Rage L3, L14-34; 04 §5.6); additive with True Steel (L29-30). Iron Staff only (L28). Kills are external (04 §4.1): the effect is the capped value 1.50 under class (c) `on_kill`, whose user uptime stands for the build-up and the idle decay; the per-kill step (0.08 / 0.10 / 0.12 / 0.15 × Str) only sets how fast the cap is reached, so neither it nor Strength enters (a capped sum has no stack construct, T20-R15). Inspiration: the same conditional +1.50 (min.pretty.js@7bb6 L5251-5257). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "cc_rel"

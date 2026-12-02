@@ -1,0 +1,19 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Virulence Augment: Hitting 4 enemies with Virulence grants 125% Primary Weapon Critical Chance for 9s.
+#   rank 1: Virulence Augment: Hitting 4 enemies with Virulence grants 150% Primary Weapon Critical Chance for 11s.
+#   rank 2: Virulence Augment: Hitting 4 enemies with Virulence grants 175% Primary Weapon Critical Chance for 13s.
+#   rank 3: Virulence Augment: Hitting 4 enemies with Virulence grants 200% Primary Weapon Critical Chance for 15s.
+schema = 1
+id = "/Lotus/Powersuits/Infestation/InfestRuptureAugmentCard"
+name = "Teeming Virulence"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Virulence Augment: Hitting 4 enemies with Virulence grants 200% Primary Weapon Critical Chance for 15s.", sha256 = "5cda86d946fa50acec78fcccf76288c6b6673c506ea1fb0af43c9aaa6adf87ce" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n3", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Virulence augment for Nidus. It affects weapon damage, but is not encoded: primary critical chance +2.00 for 15 s after Virulence hits 4 enemies: conditional, no 04 §5 row (04 §5.3); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

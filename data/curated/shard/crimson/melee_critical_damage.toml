@@ -7,12 +7,12 @@ name = "Crimson Archon Shard: Melee Critical Damage"
 kind = "shard"
 color = "crimson"
 tauforged_factor = 1.5
-status = "verified"
+status = "draft"
 sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L254-258", "W:Crimson_Archon_Shard L25-29", "F:buffs §5", "02 §4 (ΣCD_rel members)"]
 upstream = { field = "W:Archon_Shard", text = "+25% Melee Critical Damage", sha256 = "bea9ee98d3d831d3798111fc5bdd7c011cc8713b6b8a75be27125a7cea29db7b" }
-notes = """CD_rel +0.25 (Tauforged +0.375 by the 1.5 factor), additive with Organ Shatter (W:Archon_Shard L256), on melee weapons and on exalted melee weapons ("Affects Exalted Weapons of the appropriate class", L257; 04 §5.9 "exalted melee too"). Scope: the weapon category `Melee`, which every melee and every exalted melee weapon of the bundle carries (the Archmelee category is separate). Inspiration: the same value on its `melee` tag (min.pretty.js@7bb6 L5266-5283)."""
+notes = """CD_rel +0.25 (Tauforged +0.375 by the 1.5 factor), additive with Organ Shatter (W:Archon_Shard L256), on melee weapons and on exalted melee weapons ("Affects Exalted Weapons of the appropriate class", L257; 04 §5.9 "exalted melee too"). Scope: the weapon category `Melee`, which every melee and every exalted melee weapon of the bundle carries (the Archmelee category is separate). Inspiration: the same value on its `melee` tag (min.pretty.js@7bb6 L5266-5283). Companion robotic weapons (slot `companion`) carry the same categories in the bundle (sentinel and MOA rifles `Primary`/`Rifle`, Burst Laser `Pistol`, the glaives and Zanuka claws `Melee`) but are excluded by the slot list: no wiki page or spec row puts this bonus on robotic weapons (Decision, UNVERIFIED; request T24-R3). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "cd_rel"
 value = { max = 0.25, bind = "n1%" }
-scope = { weapon = { categories = ["Melee"] } }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

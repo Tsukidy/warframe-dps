@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Slash Dash Augment: Allies in the path of Slash Dash have 1 debuffs removed and 70% Shields restored.
+#   rank 1: Slash Dash Augment: Allies in the path of Slash Dash have 2 debuffs removed and 70% Shields restored.
+#   rank 2: Slash Dash Augment: Allies in the path of Slash Dash have 3 debuffs removed and 70% Shields restored.
+#   rank 3: Slash Dash Augment: Allies in the path of Slash Dash have 4 debuffs removed and 70% Shields restored.
+schema = 1
+id = "/Lotus/Powersuits/Excalibur/SlashDashPvPAugmentCard"
+name = "Purging Slash"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Slash Dash Augment: Allies in the path of Slash Dash have 4 debuffs removed and 70% Shields restored.", sha256 = "ce1ffb01ec00d20f7cf456bfb0650325c9ab5ce26b3a5b0483840aa975c99598" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Slash Dash augment for Excalibur. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

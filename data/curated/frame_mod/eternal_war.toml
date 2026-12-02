@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Warcry Augment: While active, Warcry's duration is increased by 1.25s for each Melee Kill.
+#   rank 1: Warcry Augment: While active, Warcry's duration is increased by 1.5s for each Melee Kill.
+#   rank 2: Warcry Augment: While active, Warcry's duration is increased by 1.75s for each Melee Kill.
+#   rank 3: Warcry Augment: While active, Warcry's duration is increased by 2s for each Melee Kill.
+schema = 1
+id = "/Lotus/Powersuits/Berserker/IntimidateAugmentCard"
+name = "Eternal War"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §5.6", "04 §4.1", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Warcry Augment: While active, Warcry's duration is increased by 2s for each Melee Kill.", sha256 = "d65e56c345d64a2cd8a82ec8fc67e4b2f4fd486023bfc5042cef4eee78428016" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Warcry augment for Valkyr. It changes only the range, duration, carrier or uptime of Warcry (04 §5.6, AS), a user-enabled entry of T25 whose uptime, value and caster are user inputs (04 §4.1 class (u)); the augment adds no weapon stat of its own."""

@@ -544,7 +544,7 @@
       "04 §4.4 (Strength sources, T-33)",
       "F:buffs §0"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/crimson/ability_strength",
     "upstream_text": "+10% Ability Strength"
   },
@@ -595,7 +595,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -634,7 +637,7 @@
       "F:buffs §5",
       "02 §4 (ΣCD_rel members)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/crimson/melee_critical_damage",
     "upstream_text": "+25% Melee Critical Damage"
   },
@@ -685,7 +688,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -723,7 +729,7 @@
       "W:Crimson_Archon_Shard L54-57 (U32.1.4: restricted to primary weapons)",
       "F:buffs §5"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/crimson/primary_status_chance",
     "upstream_text": "+25% Primary Status Chance"
   },
@@ -774,7 +780,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "secondary",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -812,7 +821,7 @@
       "W:Crimson_Archon_Shard L54-57 (U32.1.4: restricted to secondary weapons)",
       "F:buffs §5"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/crimson/secondary_critical_chance",
     "upstream_text": "+25% Secondary Critical Chance"
   },
@@ -918,7 +927,7 @@
       "domain-model.md §16.13 (Emerald shard Corrosion cap)",
       "03 CD-07"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/emerald/corrosive_stack",
     "upstream_text": "Increase max stacks of Corrosion Status by +2."
   },
@@ -974,7 +983,7 @@
       "domain-model.md §17 (status_dmg_type)",
       "03 E-3 (A_sd,s)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/emerald/toxin_status_damage",
     "upstream_text": "Toxin Status Effects deal +30% more damage."
   },
@@ -1160,7 +1169,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "secondary",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1220,7 +1232,7 @@
       "04 §4.1 (kills are external)",
       "F:buffs §5"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/topaz/heat_kill_secondary_critical_chance",
     "upstream_text": "Increase Secondary Critical Chance by 1% every time you kill an enemy affected by Heat Status. Max 50%."
   },
@@ -1365,7 +1377,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1408,7 +1423,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1451,7 +1469,7 @@
       "EC-04-57",
       "04 §4.1 (energy_level, class (c))"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/violet/melee_critical_damage",
     "upstream_text": "Gain +25% Melee Critical Damage. When Max Energy is over 500, the damage boost doubles."
   },
@@ -1549,7 +1567,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1604,7 +1625,7 @@
       "TV-01-07",
       "TV-01-32"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:shard/violet/primary_electricity",
     "upstream_text": "Gain +30% Primary Electricity Damage. Gain an additional +10% per Crimson, Azure, or Violet Archon Shard equipped. Electricity will combine with Mods."
   }

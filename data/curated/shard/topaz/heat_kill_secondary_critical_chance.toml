@@ -7,10 +7,10 @@ name = "Topaz Archon Shard: Secondary Critical Chance per Heat Kill"
 kind = "shard"
 color = "topaz"
 tauforged_factor = 1.5
-status = "verified"
+status = "draft"
 sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L368-373", "04 §5.9 (Topaz row, class (c))", "04 §4.1 (kills are external)", "F:buffs §5"]
 upstream = { field = "W:Archon_Shard", text = "Increase Secondary Critical Chance by 1% every time you kill an enemy affected by Heat Status. Max 50%.", sha256 = "477e0595bc975a1227911d61f483594cb2fbb9fe8ba27383b73f00be39d05d31" }
-notes = """CC_rel +0.01 per kill of a Heat-affected enemy, at most 50 kills (+0.50) per shard; Tauforged +0.015 per kill, max +0.75 (the 1.5 factor scales the per-stack value; the stack cap stays 50). Additive with Pistol Gambit (L370); resets on revive only (no timer: duration 0). Kills are external (04 §4.1, class (c)): `on_kill` with the user's stack count (default 50 = the cap; the Heat condition is on the killed enemy, which the model does not track). Several shards each carry their own counter and cap (L372). Scope: category `Pistol` (secondaries incl. exalted secondaries, as the Crimson bonus). Inspiration: the capped value as a conditional constant (min.pretty.js@7bb6 L5320-5337), arch-guns included (left out here, see the Crimson secondary shard)."""
+notes = """CC_rel +0.01 per kill of a Heat-affected enemy, at most 50 kills (+0.50) per shard; Tauforged +0.015 per kill, max +0.75 (the 1.5 factor scales the per-stack value; the stack cap stays 50). Additive with Pistol Gambit (L370); resets on revive only (no timer: duration 0). Kills are external (04 §4.1, class (c)): `on_kill` with the user's stack count (default 50 = the cap; the Heat condition is on the killed enemy, which the model does not track). Several shards each carry their own counter and cap (L372). Scope: category `Pistol` (secondaries incl. exalted secondaries, as the Crimson bonus). Inspiration: the capped value as a conditional constant (min.pretty.js@7bb6 L5320-5337), arch-guns included (left out here, see the Crimson secondary shard). Companion robotic weapons (slot `companion`) carry the same categories in the bundle (sentinel and MOA rifles `Primary`/`Rifle`, Burst Laser `Pistol`, the glaives and Zanuka claws `Melee`) but are excluded by the slot list: no wiki page or spec row puts this bonus on robotic weapons (Decision, UNVERIFIED; request T24-R3). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "cc_rel"
@@ -18,4 +18,4 @@ value = { max = 0.01, bind = "n1%" }
 per = ["stack"]
 when = { trigger = "on_kill" }
 stacks = { max = 50, bind_max = "n2", duration = 0.0 }
-scope = { weapon = { categories = ["Pistol"] } }
+scope = { weapon = { categories = ["Pistol"], slots = ["secondary", "exalted"] } }

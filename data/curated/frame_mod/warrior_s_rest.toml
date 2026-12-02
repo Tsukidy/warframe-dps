@@ -1,0 +1,20 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Passive Augment: Umbra's Ability Strength increases by +2.5% but he no longer fights independently alongside his Operator.
+#   rank 1: Passive Augment: Umbra's Ability Strength increases by +5% but he no longer fights independently alongside his Operator.
+#   rank 2: Passive Augment: Umbra's Ability Strength increases by +7.5% but he no longer fights independently alongside his Operator.
+#   rank 3: Passive Augment: Umbra's Ability Strength increases by +10% but he no longer fights independently alongside his Operator.
+#   rank 4: Passive Augment: Umbra's Ability Strength increases by +12.5% but he no longer fights independently alongside his Operator.
+#   rank 5: Passive Augment: Umbra's Ability Strength increases by +15% but he no longer fights independently alongside his Operator.
+schema = 1
+id = "/Lotus/Powersuits/Excalibur/ExcaliburUmbraPassiveAugmentCard"
+name = "Warrior's Rest"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Warrior%27s_Rest L3, L6-24, L30 (fetched 2026-12-02)", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Passive Augment: Umbra's Ability Strength increases by +15% but he no longer fights independently alongside his Operator.", sha256 = "bee32ec18f72333f07fadbd4fbb946eac45366d679b1133f21f0146d7faa601c" }
+notes = """Passive augment for Excalibur Umbra. Ability Strength +0.15 for Excalibur Umbra (+0.025 per rank, linear; W:Warrior%27s_Rest L6-24), additive with the other Strength sources (04 §4.4); in exchange Umbra no longer fights on his own while the Operator is out (L30), which has no damage effect. Strength reaches damage through Exalted Blade and Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.15, bind = "n1%" }

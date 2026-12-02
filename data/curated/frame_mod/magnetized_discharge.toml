@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Magnetize Augment: Recast on the target to detonate. Enemies hit have a 20% chance to be disarmed.\nPassive: +20% Magnetize Range.
+#   rank 1: Magnetize Augment: Recast on the target to detonate. Enemies hit have a 30% chance to be disarmed.\nPassive: +25% Magnetize Range.
+#   rank 2: Magnetize Augment: Recast on the target to detonate. Enemies hit have a 40% chance to be disarmed.\nPassive: +35% Magnetize Range.
+#   rank 3: Magnetize Augment: Recast on the target to detonate. Enemies hit have a 50% chance to be disarmed.\nPassive: +45% Magnetize Range.
+schema = 1
+id = "/Lotus/Powersuits/Mag/BulletAttractorAugmentCard"
+name = "Magnetized Discharge"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §5.7", "04 §4.1", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Magnetize Augment: Recast on the target to detonate. Enemies hit have a 50% chance to be disarmed.\\nPassive: +45% Magnetize Range.", sha256 = "c50499a6512dd4b02f5d357128f8c49e535c6da39b78b9a2bdddebcac99c25e8" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Magnetize augment for Mag. It changes only the range, duration, carrier or uptime of Magnetize's vulnerability (04 §5.7), a user-enabled entry of T25 whose uptime, value and caster are user inputs (04 §4.1 class (u)); the augment adds no weapon stat of its own. It adds a detonation and disarm and the passive Magnetize range."""

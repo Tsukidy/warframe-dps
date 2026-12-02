@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Parasitic Link Augment: Nidus and any ally he's bound to gain 1% Max Health per Mutation during Parasitic Link.
+#   rank 1: Parasitic Link Augment: Nidus and any ally he's bound to gain 2% Max Health per Mutation during Parasitic Link.
+#   rank 2: Parasitic Link Augment: Nidus and any ally he's bound to gain 3% Max Health per Mutation during Parasitic Link.
+#   rank 3: Parasitic Link Augment: Nidus and any ally he's bound to gain 4% Max Health per Mutation during Parasitic Link.
+schema = 1
+id = "/Lotus/Powersuits/Infestation/InfestLinkAugmentCard"
+name = "Parasitic Vitality"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Parasitic Link Augment: Nidus and any ally he's bound to gain 4% Max Health per Mutation during Parasitic Link.", sha256 = "964e89d08aa10b896d2b723ee247582bbf8874ceaf2bd61d2653fe7affdb1d1e" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Parasitic Link augment for Nidus. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

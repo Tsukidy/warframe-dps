@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Ice Wave Augment: Create a frozen trail for 6 seconds. Enemies that touch it are inflicted with <DT_FREEZE_COLOR>Cold Status every second.
+#   rank 1: Ice Wave Augment: Create a frozen trail for 8 seconds. Enemies that touch it are inflicted with <DT_FREEZE_COLOR>Cold Status every second.
+#   rank 2: Ice Wave Augment: Create a frozen trail for 10 seconds. Enemies that touch it are inflicted with <DT_FREEZE_COLOR>Cold Status every second.
+#   rank 3: Ice Wave Augment: Create a frozen trail for 12 seconds. Enemies that touch it are inflicted with <DT_FREEZE_COLOR>Cold Status every second.
+schema = 1
+id = "/Lotus/Powersuits/Frost/IceSpikeAugmentCard"
+name = "Ice Wave Impedance"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Ice Wave Augment: Create a frozen trail for 12 seconds. Enemies that touch it are inflicted with <DT_FREEZE_COLOR>Cold Status every second.", sha256 = "7e96c6f65ba13fbf6ec35b76fc151ca1fd96c8abc71864bfca9a625919b75a4d" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Ice Wave augment for Frost. Its weapon-relevant part is a status the ability applies to enemies: ability procs enter a scenario only as the user's external statuses (T-43), never as an effect of this item (00 §1.3: abilities enter only as buffs and debuffs). No weapon stat of the build changes."""

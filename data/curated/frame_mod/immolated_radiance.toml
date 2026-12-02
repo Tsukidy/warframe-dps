@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Immolation Augment: Allies within Affinity range will receive 20% of Immolation's Damage Reduction.
+#   rank 1: Immolation Augment: Allies within Affinity range will receive 30% of Immolation's Damage Reduction.
+#   rank 2: Immolation Augment: Allies within Affinity range will receive 40% of Immolation's Damage Reduction.
+#   rank 3: Immolation Augment: Allies within Affinity range will receive 50% of Immolation's Damage Reduction.
+schema = 1
+id = "/Lotus/Powersuits/Ember/FireSkinAugmentCard"
+name = "Immolated Radiance"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Immolation Augment: Allies within Affinity range will receive 50% of Immolation's Damage Reduction.", sha256 = "5485f3a2054b3832a768260d5b46c0defaecaa7a57acde0eb5cb9a34c89d9c2d" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Immolation augment for Ember. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Mind Control Augment: Controlled target inflicts +400% Damage and gains +25% Movement and Attack Speed.
+#   rank 1: Mind Control Augment: Controlled target inflicts +600% Damage and gains +25% Movement and Attack Speed.
+#   rank 2: Mind Control Augment: Controlled target inflicts +800% Damage and gains +25% Movement and Attack Speed.
+#   rank 3: Mind Control Augment: Controlled target inflicts +1000% Damage and gains +25% Movement and Attack Speed.
+schema = 1
+id = "/Lotus/Powersuits/Jade/MindControlAugmentCard"
+name = "Mind Freak"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Mind Control Augment: Controlled target inflicts +1000% Damage and gains +25% Movement and Attack Speed.", sha256 = "8da335de758891d9aa81168367ea7cad8fedebc41fe19891346e2debf31eeeca" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Mind Control augment for Nyx. Damage of summons, specters, clones or controlled enemies: companion and specter AI damage is outside the scope (00 §1.3). No weapon stat of the build changes."""

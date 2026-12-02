@@ -7,10 +7,10 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Sets/Tek/WarframeTekCollateralMod"
 name = "Tek Collateral"
 kind = "frame_mod"
-status = "verified"
-sources = ["W:Tek_Collateral", "04 §5.11", "04 §9 (Tek)", "04 §4.1 (in_zone, class (c))", "WFCD Mods.json levelStats (v1.1276.51)"]
+status = "draft"
+sources = ["W:Tek_Collateral L2, L4-18, L28", "04 §5.11", "04 §9 (Tek)", "04 §4.1 (in_zone, class (c))", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+100% Critical Damage when inside the Marked Zone.", sha256 = "f0016bf492d824f10fda4e3523315fa59bf450cfbb1bfdf5cb7aaf33f02c6afe" }
-notes = """CD_rel +1.00 while inside the Marked Zone of the Tek set (W:Tek_Collateral; 04 §5.11 class (c), §9 Tek: zone radius 3/6/9/12 m every 60/45/30/15 s by pieces), `in_zone` with the user's uptime. Every weapon (the page gives no restriction; the inspiration applies it to all, min.pretty.js@7bb6 L5030-5035). The pistol ammo recovery line has no damage effect. A Tek set member (the set bonus, the zone's own damage, is not weapon damage)."""
+notes = """CD_rel +1.00 while inside the Marked Zone of the Tek set (W:Tek_Collateral L2, L4-18, additive with other critical-multiplier mods L28; 04 §5.11 class (c), §9 Tek: zone radius 3/6/9/12 m every 60/45/30/15 s by pieces), `in_zone` with the user's uptime. Every weapon (the page gives no restriction; the inspiration applies it to all, min.pretty.js@7bb6 L5030-5035). The pistol ammo recovery line has no damage effect. A Tek set member (the set bonus, the zone's own damage, is not weapon damage). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "cd_rel"

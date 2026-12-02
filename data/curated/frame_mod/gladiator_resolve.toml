@@ -10,7 +10,7 @@ id = "/Lotus/Upgrades/Mods/Sets/Gladiator/WarframeGladiatorResolveMod"
 name = "Gladiator Resolve"
 kind = "frame_mod"
 status = "verified"
-sources = ["W:Gladiator_Resolve", "04 §9 (Gladiator)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+sources = ["W:Gladiator_Resolve L2, L4-22", "04 §9 (Gladiator)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+40% Health", sha256 = "0d0659d721f89630baee057aa666f6a61fd1d9d8088862e3b6d3503e00925f1a" }
 ignore_numbers = [
   { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },

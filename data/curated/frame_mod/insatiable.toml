@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Ravenous Augment: Nidus has a chance for additional Mutation stacks while in the infestation. The base 35% chance increases with power strength, and multiple stacks are possible above 100%.
+#   rank 1: Ravenous Augment: Nidus has a chance for additional Mutation stacks while in the infestation. The base 40% chance increases with power strength, and multiple stacks are possible above 100%.
+#   rank 2: Ravenous Augment: Nidus has a chance for additional Mutation stacks while in the infestation. The base 50% chance increases with power strength, and multiple stacks are possible above 100%.
+#   rank 3: Ravenous Augment: Nidus has a chance for additional Mutation stacks while in the infestation. The base 60% chance increases with power strength, and multiple stacks are possible above 100%.
+schema = 1
+id = "/Lotus/Powersuits/Infestation/InfestPodsAugmentCard"
+name = "Insatiable"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Ravenous Augment: Nidus has a chance for additional Mutation stacks while in the infestation. The base 60% chance increases with power strength, and multiple stacks are possible above 100%.", sha256 = "113ef7d701912ae63260fbcd8f76144c3aef8aa4bd9b9daf2a88f254f2547be5" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Ravenous augment for Nidus. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

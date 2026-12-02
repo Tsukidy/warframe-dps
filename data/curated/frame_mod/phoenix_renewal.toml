@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Renewal Augment: Taking fatal damage while under the effects of Renewal will instead Heal you or allies to 20% Health. This effect triggers only once for each ally every 60s.
+#   rank 1: Renewal Augment: Taking fatal damage while under the effects of Renewal will instead Heal you or allies to 25% Health. This effect triggers only once for each ally every 60s.
+#   rank 2: Renewal Augment: Taking fatal damage while under the effects of Renewal will instead Heal you or allies to 35% Health. This effect triggers only once for each ally every 60s.
+#   rank 3: Renewal Augment: Taking fatal damage while under the effects of Renewal will instead Heal you or allies to 50% Health. This effect triggers only once for each ally every 60s.
+schema = 1
+id = "/Lotus/Powersuits/Paladin/RegenerationAugmentCard"
+name = "Phoenix Renewal"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Renewal Augment: Taking fatal damage while under the effects of Renewal will instead Heal you or allies to 50% Health. This effect triggers only once for each ally every 60s.", sha256 = "d3b4e81eceefd9ce0b012dc3f6350c55be6aef972846e947c7a5add7af69880c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Renewal augment for Oberon. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

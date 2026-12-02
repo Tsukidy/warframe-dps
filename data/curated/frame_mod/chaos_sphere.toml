@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Chaos Augment: Enemies entering the Effect Range will be inflicted with Chaos. Effect Range lasts for 25% of the ability duration and shrinks over time.
+#   rank 1: Chaos Augment: Enemies entering the Effect Range will be inflicted with Chaos. Effect Range lasts for 30% of the ability duration and shrinks over time.
+#   rank 2: Chaos Augment: Enemies entering the Effect Range will be inflicted with Chaos. Effect Range lasts for 40% of the ability duration and shrinks over time.
+#   rank 3: Chaos Augment: Enemies entering the Effect Range will be inflicted with Chaos. Effect Range lasts for 50% of the ability duration and shrinks over time.
+schema = 1
+id = "/Lotus/Powersuits/Jade/ChaosAugmentCard"
+name = "Chaos Sphere"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Chaos Augment: Enemies entering the Effect Range will be inflicted with Chaos. Effect Range lasts for 50% of the ability duration and shrinks over time.", sha256 = "95809a0c7c7b75fead0db1c31c59e79f289580fb34f3d300a16df035faa77b93" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Chaos augment for Nyx. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Spectral Scream Augment: Upon deactivation, Chroma will launch an elemental projectile dealing 25 Damage for each second the ability was active, to a maximum of 200 Damage.
+#   rank 1: Spectral Scream Augment: Upon deactivation, Chroma will launch an elemental projectile dealing 50 Damage for each second the ability was active, to a maximum of 300 Damage.
+#   rank 2: Spectral Scream Augment: Upon deactivation, Chroma will launch an elemental projectile dealing 75 Damage for each second the ability was active, to a maximum of 400 Damage.
+#   rank 3: Spectral Scream Augment: Upon deactivation, Chroma will launch an elemental projectile dealing 100 Damage for each second the ability was active, to a maximum of 500 Damage.
+schema = 1
+id = "/Lotus/Powersuits/Dragon/DragonBreathAugmentCard"
+name = "Afterburn"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Spectral Scream Augment: Upon deactivation, Chroma will launch an elemental projectile dealing 100 Damage for each second the ability was active, to a maximum of 500 Damage.", sha256 = "9e02893b869fc2761467de2469e4bb27a56b19ac70be16e77f6ae2b52e5ee45c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Spectral Scream augment for Chroma. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

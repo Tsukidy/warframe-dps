@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Razor Gyre Augment: Groups enemies together, while Lethal Progeny's Ortholysts focus fire on those enemies with +40% <DT_ELECTRICITY_COLOR>Electricity Damage and Fire Rate for 3s.
+#   rank 1: Razor Gyre Augment: Groups enemies together, while Lethal Progeny's Ortholysts focus fire on those enemies with +50% <DT_ELECTRICITY_COLOR>Electricity Damage and Fire Rate for 4s.
+#   rank 2: Razor Gyre Augment: Groups enemies together, while Lethal Progeny's Ortholysts focus fire on those enemies with +60% <DT_ELECTRICITY_COLOR>Electricity Damage and Fire Rate for 5s.
+#   rank 3: Razor Gyre Augment: Groups enemies together, while Lethal Progeny's Ortholysts focus fire on those enemies with +70% <DT_ELECTRICITY_COLOR>Electricity Damage and Fire Rate for 6s.
+schema = 1
+id = "/Lotus/Powersuits/Sentient/SentientWhirlwindAugmentCard"
+name = "Razor Mortar"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Razor Gyre Augment: Groups enemies together, while Lethal Progeny's Ortholysts focus fire on those enemies with +70% <DT_ELECTRICITY_COLOR>Electricity Damage and Fire Rate for 6s.", sha256 = "ff7c1069b91a4e47435307bd4206fac207630a6f530b8f319b222c225e555f09" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Razor Gyre augment for Caliban. Damage of summons, specters, clones or controlled enemies: companion and specter AI damage is outside the scope (00 §1.3). No weapon stat of the build changes. The Electricity and fire-rate bonus goes to Lethal Progeny's Ortholysts (summons), not to the build's weapons."""

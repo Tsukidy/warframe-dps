@@ -10,7 +10,7 @@ id = "/Lotus/Upgrades/Mods/Sets/Nira/NiraExilusMod"
 name = "Nira's Anguish"
 kind = "frame_mod"
 status = "verified"
-sources = ["W:Nira%27s_Anguish", "04 §9 (Nira's)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+sources = ["W:Nira%27s_Anguish L2, L4-23", "04 §9 (Nira's)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+15% to Parkour Velocity\n+15% Aim Glide/Wall Latch Duration", sha256 = "1fc02f31384c66bd7040e9e772a300354452e18433775595a423642e5ddc5262" }
 ignore_numbers = [
   { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },

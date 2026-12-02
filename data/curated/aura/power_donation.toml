@@ -9,13 +9,13 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Aura/AvatarAuraPowerMaxMod"
 name = "Power Donation"
 kind = "aura"
-status = "verified"
+status = "draft"
 sources = ["W:Power_Donation L2-37", "04 §5.8", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "You lose <LOWER_IS_BETTER>30% Ability Strength\\nSquadmates gain 30% Ability Strength", sha256 = "567e9b2694d32c0d310c4c2c55038c9f07e50f5423811b9bd473791a3ce4b989" }
 ignore_numbers = [
   { token = "n2", reason = "the squadmates' +30 % Strength (their caster Strength, T-33), not this build's" },
 ]
-notes = """The wearer loses 0.30 Ability Strength, squadmates gain 0.30 (W:Power_Donation L2, L12-23; 04 §5.8): the build's own Strength source is −0.30 (04 §4.4); the allies' +0.30 is their caster Strength (T-33), not this build's."""
+notes = """The wearer loses 0.30 Ability Strength, squadmates gain 0.30 (W:Power_Donation L2, L12-23; 04 §5.8): the build's own Strength source is −0.30 (04 §4.4); the allies' +0.30 is their caster Strength (T-33), not this build's. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Mesmer Skin Augment: Revenant receives +12% Mesmer Skin Strength and allies within Affinity Range are granted a maximum of 2 charges.
+#   rank 1: Mesmer Skin Augment: Revenant receives +25% Mesmer Skin Strength and allies within Affinity Range are granted a maximum of 3 charges.
+#   rank 2: Mesmer Skin Augment: Revenant receives +37% Mesmer Skin Strength and allies within Affinity Range are granted a maximum of 4 charges.
+#   rank 3: Mesmer Skin Augment: Revenant receives +50% Mesmer Skin Strength and allies within Affinity Range are granted a maximum of 5 charges.
+schema = 1
+id = "/Lotus/Powersuits/Revenant/RevenantSentientAugmentCard"
+name = "Mesmer Shield"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Mesmer Skin Augment: Revenant receives +50% Mesmer Skin Strength and allies within Affinity Range are granted a maximum of 5 charges.", sha256 = "656bbf6c8887f5eba3557ecef2155a7fc3d6db00f1ca7a5a59beda9810a37ef9" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Mesmer Skin augment for Revenant. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

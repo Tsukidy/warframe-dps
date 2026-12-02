@@ -9,10 +9,10 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestCritToAbilityAuraMod"
 name = "Growing Power"
 kind = "aura"
-status = "verified"
+status = "draft"
 sources = ["W:Growing_Power L2-43", "04 §5.8", "04 §4.4 (Strength sources)", "04 §4.1 (on_status, class (b))", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "On Status Effect with Weapon: Squad increases personal Ability Strength by 25% for 6s.", sha256 = "52b1ac287e6516f04e2ae7137f7706a05fc7e183c9b6bc42fc6b497ad95f1fdd" }
-notes = """Ability Strength +0.25 for 6 s after a status effect inflicted with a weapon (W:Growing_Power L2, L33-38; 04 §5.8 class (b)), additive with the other Strength sources (L43; 04 §4.4); duration 1-6 s by rank, not scaled by Ability Duration (L42). Encoded as `on_any_status` (≥ 1 delivered proc of the build's weapon). Strength reaches damage only through Strength-scaled buffs under T-33 = derive (04 E-4.10). Engine note: a conditional Strength term next to a Strength-reading effect under T-33 = derive is rejected by L2 (`compile/build.rs` finalize_pending: a dynamic `strength` coefficient with a `Per::Strength` reader is UnsupportedMechanic); reported as T24-R6."""
+notes = """Ability Strength +0.25 for 6 s after a status effect inflicted with a weapon (W:Growing_Power L2, L33-38; 04 §5.8 class (b)), additive with the other Strength sources (L43; 04 §4.4); duration 1-6 s by rank, not scaled by Ability Duration (L42). Encoded as `on_any_status` (≥ 1 delivered proc of the build's weapon). Strength reaches damage only through Strength-scaled buffs under T-33 = derive (04 E-4.10). Engine note: a conditional Strength term next to a Strength-reading effect under T-33 = derive is rejected by L2 (`compile/build.rs` finalize_pending: a dynamic `strength` coefficient with a `Per::Strength` reader is UnsupportedMechanic); reported as T24-R6. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

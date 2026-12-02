@@ -8,10 +8,10 @@ schema = 1
 id = "/Lotus/Powersuits/Trinity/BlessingAugmentCard"
 name = "Champion's Blessing"
 kind = "frame_mod"
-status = "verified"
+status = "draft"
 sources = ["W:Champion%27s_Blessing L1-35", "04 §5.6 (Champion's Blessing)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "Blessing Augment: Gain Primary and Secondary Critical Chance for 30s for each percent you heal on allies up to 350%.", sha256 = "4000941cb89755cf5a4e877a312bd39becd4e1205713d072cb782e18fb12db51" }
-notes = """Casting Blessing grants the caster primary and secondary critical chance for each percent of health healed on allies, up to +3.50, for 12 / 18 / 24 / 30 s × Duration (W:Champion%27s_Blessing L11-17, L24-34; 04 §5.6): CC_rel (additive, L32), caster only (L24). The cap is the same at every rank (rank curve `fixed`). Class (c) `on_ability_cast`; the healed amount (the step towards the cap) enters as the user's uptime of the capped value. Scope: slots `primary`, `secondary`."""
+notes = """Casting Blessing grants the caster primary and secondary critical chance for each percent of health healed on allies, up to +3.50, for 12 / 18 / 24 / 30 s × Duration (W:Champion%27s_Blessing L11-17, L24-34; 04 §5.6): CC_rel (additive, L32), caster only (L24). The cap is the same at every rank (rank curve `fixed`). Class (c) `on_ability_cast`; the healed amount (the step towards the cap) enters as the user's uptime of the capped value. Scope: slots `primary`, `secondary`. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "cc_rel"

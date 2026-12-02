@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Tectonics Augment: Create up to 2 walls with 70% Health. Walls can no longer be turned into boulders.
+#   rank 1: Tectonics Augment: Create up to 2 walls with 80% Health. Walls can no longer be turned into boulders.
+#   rank 2: Tectonics Augment: Create up to 3 walls with 90% Health. Walls can no longer be turned into boulders.
+#   rank 3: Tectonics Augment: Create up to 3 walls with 100% Health. Walls can no longer be turned into boulders.
+schema = 1
+id = "/Lotus/Powersuits/Brawler/BrawlerBarrierAugmentCard"
+name = "Tectonic Fracture"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Tectonics Augment: Create up to 3 walls with 100% Health. Walls can no longer be turned into boulders.", sha256 = "dd5deb6808cd41a7d9b9bf9a74633857807deae1424382dfe758a18c95e07cdf" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Tectonics augment for Atlas. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

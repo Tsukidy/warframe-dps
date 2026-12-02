@@ -1,0 +1,20 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Breach Surge Augment: Teleporting to a Reservoir costs 50% Energy and grants 2.5% Critical Chance to Primary Weapons per meter traveled for 9s. Maximum 250% Critical Chance.
+#   rank 1: Breach Surge Augment: Teleporting to a Reservoir costs 50% Energy and grants 5% Critical Chance to Primary Weapons per meter traveled for 9s. Maximum 250% Critical Chance.
+#   rank 2: Breach Surge Augment: Teleporting to a Reservoir costs 50% Energy and grants 7.5% Critical Chance to Primary Weapons per meter traveled for 9s. Maximum 250% Critical Chance.
+#   rank 3: Breach Surge Augment: Teleporting to a Reservoir costs 50% Energy and grants 10% Critical Chance to Primary Weapons per meter traveled for 9s. Maximum 250% Critical Chance.
+schema = 1
+id = "/Lotus/Powersuits/Wisp/WispHarnessAugmentCard"
+name = "Critical Surge"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Breach Surge Augment: Teleporting to a Reservoir costs 50% Energy and grants 10% Critical Chance to Primary Weapons per meter traveled for 9s. Maximum 250% Critical Chance.", sha256 = "4fbf0e9f828256f5d6020029a993a5f8ee11a37dc8b6904760e6a96e5f1e75fc" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n3", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n4", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Breach Surge augment for Wisp. It affects weapon damage, but is not encoded: primary critical chance +0.10 per metre teleported (max 2.50) for 9 s: conditional, no 04 §5 row (04 §5.3); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

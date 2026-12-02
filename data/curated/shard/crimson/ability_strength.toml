@@ -7,10 +7,10 @@ name = "Crimson Archon Shard: Ability Strength"
 kind = "shard"
 color = "crimson"
 tauforged_factor = 1.5
-status = "verified"
+status = "draft"
 sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L269-272", "04 §4.4 (Strength sources, T-33)", "F:buffs §0"]
 upstream = { field = "W:Archon_Shard", text = "+10% Ability Strength", sha256 = "74e39b18b7f3c777712f0bae892d50eef2c59df9b0f2137d2e3c5d9b0bcb5557" }
-notes = """Ability Strength +0.10 (Tauforged +0.15), additive with the other Strength sources (W:Archon_Shard L271; 04 §4.4 names the Crimson shard). It reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 E-4.10); with T-33 = manual (default) the user's T-20 total is used. 09 §9 lists "Crimson Strength" among the bonuses with no weapon effect: true for the weapon stats, the strength row is the 04 §4.4 path."""
+notes = """Ability Strength +0.10 (Tauforged +0.15), additive with the other Strength sources (W:Archon_Shard L271; 04 §4.4 names the Crimson shard). It reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 E-4.10); with T-33 = manual (default) the user's T-20 total is used. 09 §9 lists "Crimson Strength" among the bonuses with no weapon effect: true for the weapon stats, the strength row is the 04 §4.4 path. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

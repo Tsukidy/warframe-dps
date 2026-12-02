@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Merulina Augment: Yareli no longer rides Merulina. Instead, Merulina follows her and casts Sea Snare on nearby enemies. 5s cooldown.
+#   rank 1: Merulina Augment: Yareli no longer rides Merulina. Instead, Merulina follows her and casts Sea Snare on nearby enemies. 4s cooldown.
+#   rank 2: Merulina Augment: Yareli no longer rides Merulina. Instead, Merulina follows her and casts Sea Snare on nearby enemies. 3s cooldown.
+#   rank 3: Merulina Augment: Yareli no longer rides Merulina. Instead, Merulina follows her and casts Sea Snare on nearby enemies. 2s cooldown.
+schema = 1
+id = "/Lotus/Powersuits/Yareli/YareliBoardAugmentTwoCard"
+name = "Loyal Merulina"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §5.7", "04 §4.1", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Merulina Augment: Yareli no longer rides Merulina. Instead, Merulina follows her and casts Sea Snare on nearby enemies. 2s cooldown.", sha256 = "530c851938d3a75f5f22eb38ffb8fe2f3bfbe1007ab1abcc1c4a9f0d478431fa" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Merulina augment for Yareli. It changes only the range, duration, carrier or uptime of Sea Snares' vulnerability (04 §5.7), a user-enabled entry of T25 whose uptime, value and caster are user inputs (04 §4.1 class (u)); the augment adds no weapon stat of its own. Merulina casts Sea Snare by itself."""

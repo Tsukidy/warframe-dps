@@ -5,27 +5,28 @@ schema = 1
 task = "T24"
 dirs = ["shard", "aura", "frame_mod"]
 notes = """
-State after T24 (2026-12-02).
-shard 26 of 27 files: 9 verified (Crimson melee critical damage, primary status chance, secondary critical chance,
-Ability Strength; Emerald Toxin status damage, Corrosion max stacks; Topaz secondary critical chance per Heat kill;
-Violet primary Electricity, melee critical damage), 17 no_damage_effect (Amber, Azure, the health/shield/orb bonuses
-and the three ability-damage bonuses: abilities are outside the scope, never exalted weapons, D-068), 1 unmodelled
-(Crimson Ability Duration).
-aura 36 of 36: 16 verified, 20 no_damage_effect.
-frame_mod 166 of 178 files: 35 verified (10 Strength sources, Vigorous Swap, Tek Collateral, Archon Continuity and
-Vitality, 11 set members of damage sets with no own effect, 10 parity augments), 2 draft (Thermal Transfer: item
-parameters do not reach the bundle, T22-R3; Biting Frost: WFCD and the wiki disagree on its critical damage),
-129 no_damage_effect, 12 unmodelled (below).
-Not curated yet: 201 of the 215 warframe augment mods (/Lotus/Powersuits/…, bundle kind frame_mod, `curate todo` lists
-them under weapon_mod because they have no wiki mod record): the parity augments are done (Chromatic Blade and
-Reactive Storm are T22's weapon_mod/exalted files, T22-R2); the others are listed in CONTRACTS.md "T24".
-effect-smoke equips weapon mods only (T19 "Not done"; T22-R13): no item of shard/, aura/ or frame_mod/ is evaluated.
+State after T24 and its review fixes (2026-12-02).
+shard 26 of 27 files modelled: 9 draft (Crimson melee critical damage, primary status chance, secondary critical
+chance, Ability Strength; Emerald Toxin status damage, Corrosion max stacks; Topaz secondary critical chance per Heat
+kill; Violet primary Electricity, melee critical damage), 17 no_damage_effect (Amber, Azure, the health/shield/orb
+bonuses and the three ability-damage bonuses: abilities are outside the scope, never exalted weapons, D-068),
+1 unmodelled (Crimson Ability Duration).
+aura 36 of 36: 17 draft (Summoner's Wrath now encoded per 04 §5.13 on companion weapons), 19 no_damage_effect.
+frame_mod 329 of 379 files: 11 verified (set members of damage sets with no own effect), 30 draft (13 Strength
+sources incl. Warrior's Rest, Controlled Slide, Anchored Glide; Vigorous Swap; Tek Collateral; Archon Continuity and
+Vitality; Rising Storm; the 10 parity augments; Thermal Transfer, Biting Frost), 288 no_damage_effect, 50 unmodelled
+(below, each with its reason).
+Every one of the 215 warframe augments (/Lotus/Powersuits/..., bundle kind frame_mod) has a file now: 201 were added
+by the review fixes (ability-only ones no_damage_effect; weapon-damage ones encoded or unmodelled with the reason,
+requests T24-R18, T24-R19).
+`draft` instead of `verified` for every item with effects: effect-smoke equips weapon mods only and evaluates no item
+of shard/, aura/ or frame_mod/ (T24-R13, T22-R13 precedent).
 """
 
 [min_modelled]
 shard = 26
 aura = 36
-frame_mod = 166
+frame_mod = 329
 
 [[allow_unmodelled]]
 id = "wfd:shard/crimson/ability_duration"
@@ -78,3 +79,155 @@ reason = "Provoked: damage during bleedout has no condition id; T24-R9"
 [[allow_unmodelled]]
 id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarGroundFireDmgModBeginner"
 reason = "Flawed Provoked: as Provoked; T24-R9"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Alchemist/AlchemistPassiveAugmentCard"
+reason = "Valence Formation: 04 §5.6 row (E[elem] +2.00 non-combining and +2.00 on that element's DoT): the element is the one the cast imbues, an item parameter that does not reach the bundle (T22-R3), and the guaranteed status has no catalogue value; request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Banshee/SilenceAugmentCard"
+reason = "Savage Silence: finisher vulnerability of 04 §5.7 (value not researched, OQ-417), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Brawler/BrawlerPassiveAugmentCard"
+reason = "Rubble Heap: Landslide (the bundle's exalted Atlas punch) deals 2x damage above 1400 Rubble: conditional, no 04 §5 row (04 §5.3); exalted-weapon augment (T22-R2); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/BrokenFrame/BrokenDestructAugmentCard"
+reason = "Untime Rift: doubles The Vast Untime's debuffs (04 §5.7 Vast Untime +0.50 on Void): no catalogue value for the doubled debuff; target debuff, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/ConcreteFrame/ConcreteWallAugmentCard"
+reason = "Wrecking Wall: 50 % armor and shield strip on struck enemies: not in the 04 §5.7 armor-strip list; target debuff, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Cowgirl/BallisticBatteryAugmentCard"
+reason = "Ballistic Bullseye: 04 §5.6 row (CC_abs up to +0.50 × Str by charge) on the Ballistic Battery shot, whose flat addition is outside the scope (00 §1.3); the charge fraction is a user value with no item parameter in the bundle (T22-R3) and a single boosted shot has no construct; request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Dagath/DagathApparitionAugmentCard"
+reason = "Spectral Spirit: makes the build's weapon hits apply Doom, which switches Grave Spirit (04 §5.6, a T25 buff) to its vs-Doomed value (OQ-440): no construct ties a frame mod to that buff state; request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Devourer/DevourerPassiveAugmentCard"
+reason = "Gastroparesis: 04 §6.1 extra hit (Gas, 0.15 per enemy consumed, primary and secondary): the consumed count is an item parameter that does not reach the bundle (T22-R3); request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Excalibur/RadialBlindAugmentCard"
+reason = "Radiant Finish: finisher vulnerability of 04 §5.7 (value not researched, OQ-417), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Excalibur/RadialJavelinAugmentCard"
+reason = "Furious Javelin: melee damage +0.15 per enemy hit by Radial Javelin for 16 s: conditional, no 04 §5 row (04 §5.3 excludes uncatalogued conditional lines); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Excalibur/SlashDashAugmentCard"
+reason = "Surging Dash: +8 melee combo per enemy hit by Slash Dash: an external combo gain (07 E-7.13 user rate), no 04 §5 row; request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Fairy/FairyFlightAugmentCard"
+reason = "Razorwing Blitz: fire rate +0.25 per ability cast in Razorwing (4 stacks, 8 s): conditional, no 04 §5 row (04 §5.3); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Fairy/FairyLightAugmentCard"
+reason = "Beguiling Lantern: weapon-damage vulnerability of 04 §5.7 (value not researched, OQ-417), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Garuda/GarudaBloodAugmentCard"
+reason = "Blood Forge: Bloodletting reloads the equipped weapon: a reload event outside the weapon's schedule, no 04 §5 row; request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Garuda/GarudaUnstoppableAugmentCard"
+reason = "Blending Talons: Garuda's Talons (exalted) gain +1.00 combo count chance on Slash-affected targets: no 04 §5 row (04 §5.3); exalted-weapon augment (T22-R2); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Gyre/GyrePulseAugmentCard"
+reason = "Conductive Sphere: 04 §5.6 row (E[ELE] +0.75 × Str, A_sd,ELE +0.75 × Str and a forced Electricity proc per field): a buffing field crossed by the shot has no frame-mod construct (one field source per shot, 04 §5.6 Electric Shield); request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Hoplite/HopliteBashAugmentCard"
+reason = "Tharros Lethality: critical damage +1.00 (×2 for spearguns) on enemies hit by Tharros Strike: conditional target state, no 04 §5 row (04 §5.3); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Infestation/InfestRuptureAugmentCard"
+reason = "Teeming Virulence: primary critical chance +2.00 for 15 s after Virulence hits 4 enemies: conditional, no 04 §5 row (04 §5.3); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/IronFrame/IronFrameEruptionAugmentCard"
+reason = "Aegis Gale: an alternate fire of Balefire (exalted) during Aegis Storm, its damage from Hildryn's maximum shields: a new attack with no attack data and no 04 §5 row; exalted-weapon augment (T22-R2); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Jade/SelfBulletAttractorAugmentCard"
+reason = "Assimilate: 04 §5.6 row (×2 critical damage field) plus weapons usable during Absorb (Absorb's A, 04 §5.6, a T25 buff): a buffing field has no frame-mod construct; request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Khora/KhoraCrackAugmentCard"
+reason = "Accumulating Whipclaw: stacking +0.35 damage per qualifying Whipclaw (the bundle's exalted Whipclaw weapon): no 04 §5 row (04 §5.3); exalted-weapon augment (T22-R2); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Koumei/KoumeiStringsAugmentCard"
+reason = "Kumihimo Loading: Kumihimo's die results are not catalogued in 04 §5.6; whether a result reaches weapon damage is UNVERIFIED (no source read)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Mag/CrushAugmentCard"
+reason = "Fracturing Crush: armor strip 0.75 × Str (04 §5.7 list), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Magician/VolatileAugmentCard"
+reason = "Rift Torrent: 04 §5.6 row (A +0.30 × Str per enemy in Rift Surge, user count): the count is an item parameter that does not reach the bundle (T22-R3); request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Ninja/GlaiveAugmentCard"
+reason = "Seeking Shuriken: armor strip 0.70 × Str for 8 s (04 §5.7 list), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Odalisk/OdaliskAnchorAugmentCard"
+reason = "Temporal Erosion: armor strip 0.10 per hit (04 §5.7 list), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Pacifist/PacifistDodgeAugmentCard"
+reason = "Elusive Retribution: melee attack speed and critical damage +0.05 per eluded attack (6 stacks, 6 s): conditional, no 04 §5 row (04 §5.3); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Pirate/LiquifyAugmentCard"
+reason = "Rousing Plunder: raises the Corrosive cap of Plunder (04 §5.6 E[COR], a T25 buff): no catalogue value for the augmented cap; request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Ranger/RangerBowAugmentCard"
+reason = "Concentrated Arrow: Artemis Bow (exalted): +0.25 base critical chance, +0.50 more on weak points, a 7 m explosion and no punch through: no 04 §5 row (04 §5.3); exalted-weapon augment (T22-R2); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Ranger/RangerControlAugmentCard"
+reason = "Piercing Navigator: a Navigator-guided projectile gains +0.50 critical chance per hit (max 2.50) and +3 punch through: conditional, no 04 §5 row (04 §5.3); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Ranger/RangerQuiverAugmentCard"
+reason = "Empowered Quiver: 04 §5.11 class (u) buff (CD_rel +1.00 × Str) for allies standing on the Dashwire; whether Ivara herself gains it is not stated (W:Empowered_Quiver L3, fetched 2026-12-02): a T25 buff, not a frame-mod effect; request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Revenant/RevenantMarkAugmentCard"
+reason = "Thrall Pact: primary weapon damage +0.25 per active Thrall: conditional count, no 04 §5 row (04 §5.3); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Tengu/TenguBurstAugmentCard"
+reason = "Airburst Rounds: secondary damage +0.40 per enemy hit by Airburst for 14 s: conditional, no 04 §5 row (04 §5.3); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Trinity/LinkAugmentCard"
+reason = "Abating Link: armor strip 0.60 × Str (04 §5.7 list), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Werewolf/WerewolfShroudAugmentCard"
+reason = "Prey Of Dynar: additive vulnerability of 04 §5.7 (value not researched in 04, OQ-417; the mod text says 50 %), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Wisp/WispHarnessAugmentCard"
+reason = "Critical Surge: primary critical chance +0.10 per metre teleported (max 2.50) for 9 s: conditional, no 04 §5 row (04 §5.3); request T24-R19"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/Wraith/WraithReapAugmentCard"
+reason = "Shadow Haze: 04 §5.6 row (CC_abs +0.50 × Str vs Reap- or Death's-Harvest-affected targets): no condition id for that target state; request T24-R18"
+
+[[allow_unmodelled]]
+id = "/Lotus/Powersuits/YinYang/YinYangAuraAugmentCard"
+reason = "Peaceful Provocation: Provoke converts damage dealt into up to +0.15 Ability Strength: a conditional Strength source with no 04 §5 row (04 §5.3); request T24-R19"

@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Balefire Augment: Fully charged direct hits restore 100 Shield to Hildryn. Impact with Nullifier Shields will destroy them and restore 300 Shield.
+#   rank 1: Balefire Augment: Fully charged direct hits restore 150 Shield to Hildryn. Impact with Nullifier Shields will destroy them and restore 450 Shield.
+#   rank 2: Balefire Augment: Fully charged direct hits restore 200 Shield to Hildryn. Impact with Nullifier Shields will destroy them and restore 600 Shield.
+#   rank 3: Balefire Augment: Fully charged direct hits restore 250 Shield to Hildryn. Impact with Nullifier Shields will destroy them and restore 750 Shield.
+schema = 1
+id = "/Lotus/Powersuits/IronFrame/IronFrameBlastAugmentCard"
+name = "Balefire Surge"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Balefire Augment: Fully charged direct hits restore 250 Shield to Hildryn. Impact with Nullifier Shields will destroy them and restore 750 Shield.", sha256 = "eb5c44fa9c9e62d44f562eb0154628249d5a95e35d5bbc257f2185e633eba1bd" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Balefire augment for Hildryn. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

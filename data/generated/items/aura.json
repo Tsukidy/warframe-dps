@@ -45,7 +45,7 @@
       "04 §4.4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/AvatarAuraPowerMaxMod",
     "upstream_text": "You lose <LOWER_IS_BETTER>30% Ability Strength\\nSquadmates gain 30% Ability Strength"
   },
@@ -96,7 +96,7 @@
       "domain-model.md §16.13",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/EnemyArmorReductionAuraMod",
     "upstream_text": "Enemies lose -18% Armor"
   },
@@ -146,7 +146,7 @@
       "CONTRACTS.md T19 (shield_strip_aura, T07-R4)",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/EnemyShieldReductionAuraMod",
     "upstream_text": "Enemies lose -18% Shield Capacity"
   },
@@ -257,7 +257,7 @@
       "04 §4.1 (on_status, class (b))",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestCritToAbilityAuraMod",
     "upstream_text": "On Status Effect with Weapon: Squad increases personal Ability Strength by 25% for 6s."
   },
@@ -387,7 +387,7 @@
       "F:buffs §4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestShieldsToCritAuraMod",
     "upstream_text": "Squad receives +60% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>90 Shields per hit."
   },
@@ -487,7 +487,50 @@
       "weapons": []
     },
     "effect_tier": "curated",
-    "effects": [],
+    "effects": [
+      {
+        "faction": "any",
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "companion"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.75
+        }
+      }
+    ],
     "id": 1152,
     "image": "/Lotus/Interface/Cards/Images/Auras/PlayerCompanionSummonDamageAuraMod.jpg!00_W-towRtFNC2aSPxSaxULyw",
     "incompat": [],
@@ -501,10 +544,13 @@
     "rarity": "uncommon",
     "set": null,
     "sources": [
-      "04 §5.8",
+      "W:Summoner%27s_Wrath L3, L5-23, L28-37",
+      "04 §5.13 (Summoner's Wrath aura)",
+      "01 §4.12 (F members), EC-01-52, OQ-114",
+      "00 §1.2 (companion robotic weapons in scope)",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "no_damage_effect",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerCompanionSummonDamageAuraMod",
     "upstream_text": "Squad receives 75% Companion and Summon Damage"
   },
@@ -830,7 +876,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -884,7 +933,7 @@
       "F:buffs §4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerHolsterSpeedAuraMod",
     "upstream_text": "On Equip:\\nSquad gains 60% Weapon Damage for 3s"
   },
@@ -977,7 +1026,11 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "melee",
+              "exalted",
+              "arch_melee"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1009,7 +1062,7 @@
       "F:buffs §4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerMeleeAuraMod",
     "upstream_text": "Squad receives +60% Melee Damage"
   },
@@ -1060,7 +1113,7 @@
       "domain-model.md §16 (fixture encoding)",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerMeleeStartingComboAuraMod",
     "upstream_text": "Squad begins the mission with +24 Initial Combo"
   },
@@ -1152,7 +1205,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "secondary",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1178,12 +1234,12 @@
     "rarity": "uncommon",
     "set": null,
     "sources": [
-      "W:Pistol_Amp",
+      "W:Pistol_Amp L3, L5-23, L33-35",
       "04 §5.8",
       "F:buffs §4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerPistolDamageAuraMod",
     "upstream_text": "Squad receives +27% Pistol Damage"
   },
@@ -1314,7 +1370,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1345,7 +1404,7 @@
       "F:buffs §4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerRifleDamageAuraMod",
     "upstream_text": "Squad receives +27% Rifle Damage"
   },
@@ -1437,7 +1496,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1463,12 +1525,12 @@
     "rarity": "uncommon",
     "set": null,
     "sources": [
-      "W:Shotgun_Amp",
+      "W:Shotgun_Amp L3, L5-23, L33",
       "04 §5.8",
       "F:buffs §4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerShellDamageAuraMod",
     "upstream_text": "Squad receives +18% Shotgun Damage"
   },
@@ -1560,7 +1622,10 @@
             "exalted": "any",
             "melee_classes": [],
             "none_traits": [],
-            "slots": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
             "tags": [],
             "traits": [],
             "weapons": []
@@ -1591,7 +1656,7 @@
       "F:buffs §4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerSniperDamageAuraMod",
     "upstream_text": "Squad receives +52.5% Sniper Rifle Damage"
   },
@@ -1714,7 +1779,7 @@
       "F:buffs §4",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerWeakpointCriticalChanceAuraMod",
     "upstream_text": "Squad receives +75% Weak Point Critical Chance"
   },
@@ -1798,10 +1863,11 @@
     "rarity": "rare",
     "set": null,
     "sources": [
+      "W:Melee_Guidance L2, L4-24, L31-32 (fetched 2026-12-02)",
       "07 E-7.12 (Σflat)",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/WarframeAuraBladedRestraintMod",
     "upstream_text": "You lose <LOWER_IS_BETTER>6s Melee Combo Duration\\nSquadmates gain 12s Melee Combo Duration"
   },
@@ -1976,7 +2042,7 @@
       "07 E-7.12 (Σflat)",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/WarframeAuraWickedStrikesMod",
     "upstream_text": "Squad receives +30% Heavy Attack Wind Up Speed and +6s Melee Combo Duration"
   },
@@ -2055,7 +2121,7 @@
       "TV-04-41",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Mecha/WarframeAuraMechaEmpowerMod",
     "upstream_text": "Squad deals +150% extra Damage against a Marked Enemy"
   }

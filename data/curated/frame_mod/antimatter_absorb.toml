@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Antimatter Drop Augment: Absorbs enemy bullets within 2m, increasing the power of the explosion from Nova’s particle of antimatter.
+#   rank 1: Antimatter Drop Augment: Absorbs enemy bullets within 3m, increasing the power of the explosion from Nova’s particle of antimatter.
+#   rank 2: Antimatter Drop Augment: Absorbs enemy bullets within 4m, increasing the power of the explosion from Nova’s particle of antimatter.
+#   rank 3: Antimatter Drop Augment: Absorbs enemy bullets within 5m, increasing the power of the explosion from Nova’s particle of antimatter.
+schema = 1
+id = "/Lotus/Powersuits/AntiMatter/AntiMatterDropAugmentCard"
+name = "Antimatter Absorb"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Antimatter Drop Augment: Absorbs enemy bullets within 5m, increasing the power of the explosion from Nova’s particle of antimatter.", sha256 = "46621b9b92db51b4818cbe4c66472d0b263fc238123068cdc3e8ed995d98d0a3" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Antimatter Drop augment for Nova. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

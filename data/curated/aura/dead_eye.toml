@@ -9,12 +9,12 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Aura/PlayerSniperDamageAuraMod"
 name = "Dead Eye"
 kind = "aura"
-status = "verified"
+status = "draft"
 sources = ["W:Dead_Eye L2-22, L28-32", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "Squad receives +52.5% Sniper Rifle Damage", sha256 = "4fa2a3f6270d81a1ad4f03601dd3d1f8b5e2b56c4cc7ac008e662734b9e0f7f2" }
-notes = """A +0.525 on sniper rifles only, not bows or launchers (W:Dead_Eye L32; 04 §5.8); 8.75 % per rank, displayed rounded (L31). Scope: the weapon category `Sniper` (the 15 snipers and the Exalted Sniper)."""
+notes = """A +0.525 on sniper rifles only, not bows or launchers (W:Dead_Eye L32; 04 §5.8); 8.75 % per rank, displayed rounded (L31). Scope: the weapon category `Sniper` (the 15 snipers and the Exalted Sniper). Companion robotic weapons (slot `companion`) carry the same categories in the bundle (sentinel and MOA rifles `Primary`/`Rifle`, Burst Laser `Pistol`, the glaives and Zanuka claws `Melee`) but are excluded by the slot list: no wiki page or spec row puts this bonus on robotic weapons (Decision, UNVERIFIED; request T24-R3). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "base_dmg"
 value = { max = 0.525, bind = "n1%" }
-scope = { weapon = { categories = ["Sniper"] } }
+scope = { weapon = { categories = ["Sniper"], slots = ["primary", "exalted"] } }

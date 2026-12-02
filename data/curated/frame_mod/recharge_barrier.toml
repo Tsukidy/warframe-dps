@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Electric Shield Augment: Allies that pass through have 20% Shields restored.
+#   rank 1: Electric Shield Augment: Allies that pass through have 25% Shields restored.
+#   rank 2: Electric Shield Augment: Allies that pass through have 30% Shields restored.
+#   rank 3: Electric Shield Augment: Allies that pass through have 35% Shields restored.
+schema = 1
+id = "/Lotus/Powersuits/Volt/ShieldPvPAugmentCard"
+name = "Recharge Barrier"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Electric Shield Augment: Allies that pass through have 35% Shields restored.", sha256 = "fefa4964eaaef4b45a5b335925f1ce8aba4f001d1111136279cd2619677b6c29" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Electric Shield augment for Volt. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Reservoirs Augment: Adds a fourth reservoir that gives the effects of all three. Costs <LOWER_IS_BETTER>300% more Energy.
+#   rank 1: Reservoirs Augment: Adds a fourth reservoir that gives the effects of all three. Costs <LOWER_IS_BETTER>270% more Energy.
+#   rank 2: Reservoirs Augment: Adds a fourth reservoir that gives the effects of all three. Costs <LOWER_IS_BETTER>250% more Energy.
+#   rank 3: Reservoirs Augment: Adds a fourth reservoir that gives the effects of all three. Costs <LOWER_IS_BETTER>200% more Energy.
+schema = 1
+id = "/Lotus/Powersuits/Wisp/WispReservoirAugmentCard"
+name = "Fused Reservoir"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §5.6", "04 §4.1", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Reservoirs Augment: Adds a fourth reservoir that gives the effects of all three. Costs <LOWER_IS_BETTER>200% more Energy.", sha256 = "e9b44371963ba6128a07835fb03fc65ce080984e8aba241355d5efdec7761276" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Reservoirs augment for Wisp. It changes only the range, duration, carrier or uptime of the Reservoirs motes (Haste Mote) (04 §5.6, FR and AS), a user-enabled entry of T25 whose uptime, value and caster are user inputs (04 §4.1 class (u)); the augment adds no weapon stat of its own. A fourth reservoir gives all three motes."""

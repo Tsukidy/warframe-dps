@@ -2782,22 +2782,22 @@
   ],
   "coverage": {
     "aura": {
-      "no_damage_effect": 20,
-      "verified": 16
+      "draft": 17,
+      "no_damage_effect": 19
     },
     "frame_arcane": {
       "unmodelled": 64
     },
     "frame_mod": {
-      "draft": 4,
-      "no_damage_effect": 129,
-      "unmodelled": 213,
-      "verified": 35
+      "draft": 32,
+      "no_damage_effect": 288,
+      "unmodelled": 50,
+      "verified": 11
     },
     "shard": {
+      "draft": 9,
       "no_damage_effect": 17,
-      "unmodelled": 1,
-      "verified": 9
+      "unmodelled": 1
     },
     "stance": {
       "no_damage_effect": 26,
@@ -3027,8 +3027,8 @@
       "stat_line": 0
     },
     "frame_mod": {
-      "curated": 180,
-      "none": 201,
+      "curated": 381,
+      "none": 0,
       "spec_table": 0,
       "stat_line": 0
     },

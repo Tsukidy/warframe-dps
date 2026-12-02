@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Inferno Augment: Enemies killed while under the effect of Inferno have a 5% chance to drop an energy orb.
+#   rank 1: Inferno Augment: Enemies killed while under the effect of Inferno have a 7.5% chance to drop an energy orb.
+#   rank 2: Inferno Augment: Enemies killed while under the effect of Inferno have a 10% chance to drop an energy orb.
+#   rank 3: Inferno Augment: Enemies killed while under the effect of Inferno have a 15% chance to drop an energy orb.
+schema = 1
+id = "/Lotus/Powersuits/Ember/WorldOnFireAugmentCard"
+name = "Exothermic"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Inferno Augment: Enemies killed while under the effect of Inferno have a 15% chance to drop an energy orb.", sha256 = "ddd06f59f970f86a1e31d63544d0cb4bda13ff8b8936bad25e895145d6c68db6" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Inferno augment for Ember. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

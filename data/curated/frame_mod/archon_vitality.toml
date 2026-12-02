@@ -14,13 +14,13 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarHealthMaxMod"
 name = "Archon Vitality"
 kind = "frame_mod"
-status = "verified"
-sources = ["W:Archon_Vitality", "02 E-2.17a", "D-204", "WFCD Mods.json levelStats (v1.1276.51)"]
+status = "draft"
+sources = ["W:Archon_Vitality L2, L4-31, L37-39, L63", "02 E-2.17a", "D-204", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+100% Health\nStatus Effects from abilities that deal <DT_FIRE_COLOR>Heat Damage will be applied twice.", sha256 = "c24d850f843e4058704ad4bd41c82c591ed23f27bf474d328bc860aa26f3fafb" }
 ignore_numbers = [
   { token = "n1", reason = "health (no damage effect)" },
 ]
-notes = """Status effects from abilities that deal Heat are applied twice (WFCD levelStats). 02 E-2.17a (D-204): on weapons only exalted-weapon instances: an instance carrying ≥ 1 delivered Heat proc gets one more Heat proc, at most once per instance. Encoded as `proc_on_event` (on a Heat proc, one HEA proc, chance 1) scoped to exalted weapons. The +100 % health has no damage effect."""
+notes = """Abilities that inflict Heat procs inflict exactly one additional Heat proc per application (W:Archon_Vitality L2, L37-39; WFCD levelStats agrees); "All Exalted Weapons when modded with Heat" (L63). 02 E-2.17a (D-204): on weapons only exalted-weapon instances: an instance carrying ≥ 1 delivered Heat proc gets one more Heat proc, at most once per instance. Encoded as `proc_on_event` (on a Heat proc, one HEA proc, chance 1) scoped to exalted weapons. The +100 % health has no damage effect. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 mechanic = "proc_on_event"

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Discharge Augment: Converts 1.5% of Damage dealt into Shields split between Volt and Squadmates.
+#   rank 1: Discharge Augment: Converts 2% of Damage dealt into Shields split between Volt and Squadmates.
+#   rank 2: Discharge Augment: Converts 2.5% of Damage dealt into Shields split between Volt and Squadmates.
+#   rank 3: Discharge Augment: Converts 3% of Damage dealt into Shields split between Volt and Squadmates.
+schema = 1
+id = "/Lotus/Powersuits/Volt/OverloadAugmentCard"
+name = "Capacitance"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Discharge Augment: Converts 3% of Damage dealt into Shields split between Volt and Squadmates.", sha256 = "5a755919ead7729dd31d88977a8eefd0d56e2b86e5c3a22b0ebd4fec8b71a12f" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Discharge augment for Volt. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

@@ -8,13 +8,13 @@ schema = 1
 id = "/Lotus/Powersuits/Berserker/LastStandAugmentTwoCard"
 name = "Enraged"
 kind = "frame_mod"
-status = "verified"
+status = "draft"
 sources = ["W:Enraged L3-34", "04 §5.6 (Enraged)", "D-413", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "Hysteria Augment: Damage increased by 350%, Critical Chance increased by 350%. Hysteria lasts for 15s, and receives a matching cooldown.", sha256 = "3477664ec94648a0844879d93244c942fb23ecf90a955b8129fcdd13a24373ed" }
 ignore_numbers = [
   { token = "n3", reason = "Hysteria duration 15 s (exalted-weapon uptime)" },
 ]
-notes = """Hysteria (Valkyr Talons) damage +3.50 and critical chance +3.50, "not affected by mods" and additive with Pressure Point and True Steel (W:Enraged L28-31; 04 §5.6): A and CC_rel on the two Valkyr Talons records. Per rank 2.00 / 2.50 / 3.00 / 3.50 (L15-22, WFCD). Unconditional: the talons exist only while Hysteria is active. The fixed 15 s duration and cooldown (L11-12) bound the uptime of the exalted weapon, not its damage. Inspiration: +2.00 each (the pre-U39 values, min.pretty.js@7bb6 L4974-4979)."""
+notes = """Hysteria (Valkyr Talons) damage +3.50 and critical chance +3.50, "not affected by mods" and additive with Pressure Point and True Steel (W:Enraged L28-31; 04 §5.6): A and CC_rel on the two Valkyr Talons records. Per rank 2.00 / 2.50 / 3.00 / 3.50 (L15-22, WFCD). Unconditional: the talons exist only while Hysteria is active. The fixed 15 s duration and cooldown (L11-12) bound the uptime of the exalted weapon, not its damage. Inspiration: +2.00 each (the pre-U39 values, min.pretty.js@7bb6 L4974-4979). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "base_dmg"

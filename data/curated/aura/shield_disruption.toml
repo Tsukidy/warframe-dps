@@ -9,10 +9,10 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Aura/EnemyShieldReductionAuraMod"
 name = "Shield Disruption"
 kind = "aura"
-status = "verified"
+status = "draft"
 sources = ["W:Shield_Disruption L2-40", "05 E-5.16", "CONTRACTS.md T19 (shield_strip_aura, T07-R4)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "Enemies lose -18% Shield Capacity", sha256 = "b39c6a226c555ece5cea208412583a619ceafa8fecb57e59adeafa0c540892be" }
-notes = """Enemy shields −0.18 per aura, 0.72 for four, cap 0.80 (W:Shield_Disruption L29-30; 05 E-5.16): the build's own aura through `shield_strip_aura`, joined with the squad's (T-23 `squad_shield_disruption`, never a buff, M-19) under the shared cap. Excluded enemies (L31-40) are the enemy data's."""
+notes = """Enemy shields −0.18 per aura, 0.72 for four, cap 0.80 (W:Shield_Disruption L29-30; 05 E-5.16): the build's own aura through `shield_strip_aura`, joined with the squad's (T-23 `squad_shield_disruption`, never a buff, M-19) under the shared cap. Excluded enemies (L31-40) are the enemy data's. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "shield_strip_aura"

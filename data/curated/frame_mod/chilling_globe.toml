@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Snow Globe Augment: Enemies that enter have a 30% chance to become frozen solid for 10s.
+#   rank 1: Snow Globe Augment: Enemies that enter have a 35% chance to become frozen solid for 10s.
+#   rank 2: Snow Globe Augment: Enemies that enter have a 40% chance to become frozen solid for 10s.
+#   rank 3: Snow Globe Augment: Enemies that enter have a 50% chance to become frozen solid for 10s.
+schema = 1
+id = "/Lotus/Powersuits/Frost/IceShieldAugmentCard"
+name = "Chilling Globe"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Snow Globe Augment: Enemies that enter have a 50% chance to become frozen solid for 10s.", sha256 = "59fed6ad6930eed462a6b3afe6c68df7ec660f56b76aa9d63cdcff47dd638226" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Snow Globe augment for Frost. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

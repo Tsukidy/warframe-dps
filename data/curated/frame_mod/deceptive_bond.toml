@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Decoy Augment: 20% of damage Loki takes is transferred to Decoy, and vice versa.
+#   rank 1: Decoy Augment: 30% of damage Loki takes is transferred to Decoy, and vice versa.
+#   rank 2: Decoy Augment: 45% of damage Loki takes is transferred to Decoy, and vice versa.
+#   rank 3: Decoy Augment: 50% of damage Loki takes is transferred to Decoy, and vice versa.
+schema = 1
+id = "/Lotus/Powersuits/Loki/DecoyPvPAugmentCard"
+name = "Deceptive Bond"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Decoy Augment: 50% of damage Loki takes is transferred to Decoy, and vice versa.", sha256 = "3feb38c3660b085d9e409f59d20a27dcff1f514a330fb80ddc5f41bba7a7056e" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Decoy augment for Loki. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

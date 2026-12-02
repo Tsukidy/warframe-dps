@@ -10,7 +10,7 @@ id = "/Lotus/Upgrades/Mods/Sets/Nira/NiraWarframeMod"
 name = "Nira's Hatred"
 kind = "frame_mod"
 status = "verified"
-sources = ["W:Nira%27s_Hatred", "04 §9 (Nira's)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+sources = ["W:Nira%27s_Hatred L2, L4-23", "04 §9 (Nira's)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+35% Health\n+15% Ability Duration", sha256 = "a78d84859c1143936719ed4cab0db918283873b8e253082fd4dbf12d6f72017b" }
 ignore_numbers = [
   { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },

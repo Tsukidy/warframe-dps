@@ -9,10 +9,10 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityStrengthMod"
 name = "Intensify"
 kind = "frame_mod"
-status = "verified"
-sources = ["W:Intensify", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+status = "draft"
+sources = ["W:Intensify L2, L4-24", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+30% Ability Strength", sha256 = "9c67908ad82c46401cfed90eea3e0f32edd8aebf9061833446a5b047ff65c669" }
-notes = """Ability Strength +0.30 (W:Intensify), additive with the other Strength sources (04 §4.4). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used."""
+notes = """Ability Strength +0.30 (W:Intensify), additive with the other Strength sources (04 §4.4). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

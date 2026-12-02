@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Pillage Augment: Enemies affected by Haven will be set ablaze for 50 <DT_FIRE_COLOR>Heat Damage and restore 20 additional <SHIELD>Shields to Hildryn.
+#   rank 1: Pillage Augment: Enemies affected by Haven will be set ablaze for 100 <DT_FIRE_COLOR>Heat Damage and restore 30 additional <SHIELD>Shields to Hildryn.
+#   rank 2: Pillage Augment: Enemies affected by Haven will be set ablaze for 150 <DT_FIRE_COLOR>Heat Damage and restore 40 additional <SHIELD>Shields to Hildryn.
+#   rank 3: Pillage Augment: Enemies affected by Haven will be set ablaze for 200 <DT_FIRE_COLOR>Heat Damage and restore 50 additional <SHIELD>Shields to Hildryn.
+schema = 1
+id = "/Lotus/Powersuits/IronFrame/IronFrameStripAugmentCard"
+name = "Blazing Pillage"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Pillage Augment: Enemies affected by Haven will be set ablaze for 200 <DT_FIRE_COLOR>Heat Damage and restore 50 additional <SHIELD>Shields to Hildryn.", sha256 = "ab20e7debf2d39aadf170ca162b590967da2094d2abe12288004dd844de3a6c6" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Pillage augment for Hildryn. Its weapon-relevant part is a status the ability applies to enemies: ability procs enter a scenario only as the user's external statuses (T-43), never as an effect of this item (00 §1.3: abilities enter only as buffs and debuffs). No weapon stat of the build changes."""

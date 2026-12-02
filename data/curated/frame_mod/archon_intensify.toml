@@ -14,13 +14,13 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityStrengthMod"
 name = "Archon Intensify"
 kind = "frame_mod"
-status = "verified"
-sources = ["W:Archon_Intensify", "04 §5.3 (uncatalogued conditional lines)", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+status = "draft"
+sources = ["W:Archon_Intensify L2, L4-31, L36-42", "04 §5.3 (uncatalogued conditional lines)", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+30% Ability Strength\nRestoring health with abilities grants +30% Ability Strength for 10s.", sha256 = "583e3defa9bd0e7358c3d06b843c441a21632e23b69705a3c61d68759a3ad538" }
 excluded_lines = [
   { line = "Restoring health with abilities grants +30% Ability Strength for 10s.", reason = "conditional Strength after an ability heal: no 04 §5 row, no trigger id (04 §5.3)" },
 ]
-notes = """Ability Strength +0.30. The conditional line (+30 % Strength for 10 s after restoring health with abilities) has no 04 §5 row and no trigger id, so it is excluded (04 §5.3; domain-model.md §15.1 `excluded_lines`). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used."""
+notes = """Ability Strength +0.30 (W:Archon_Intensify L4-31). The conditional line (L37-42) (+30 % Strength for 10 s after restoring health with abilities) has no 04 §5 row and no trigger id, so it is excluded (04 §5.3; domain-model.md §15.1 `excluded_lines`). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

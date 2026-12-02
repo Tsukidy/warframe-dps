@@ -14,13 +14,13 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/Sets/Umbra/WarframeUmbraModC"
 name = "Umbral Intensify"
 kind = "frame_mod"
-status = "verified"
+status = "draft"
 sources = ["W:Umbral_Intensify L6-46", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "+44% Ability Strength\n+11% <DT_SENTIENT>Tau Resistance", sha256 = "6ed0eb31d26a3880744e6f7af0fd11d0fa01c00fc174bff4b75f8538da45b1b3" }
 ignore_numbers = [
   { token = "n2", reason = "Tau resistance (no damage effect)" },
 ]
-notes = """Ability Strength +0.44 at set level 1 (W:Umbral_Intensify stats table). The Umbral set bonus enhances it by 25 % with 2 and 75 % with 3 Umbral pieces (+0.55, +0.77; L45): Umbral Vitality and Umbral Fiber have no damage effect, so the set file's `member_scale = [1.0, 1.25, 1.75]` (T23) encodes exactly this mod's enhancement (request T24-R7). The Tau resistance has no damage effect. Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used."""
+notes = """Ability Strength +0.44 at set level 1 (W:Umbral_Intensify stats table). The Umbral set bonus enhances it by 25 % with 2 and 75 % with 3 Umbral pieces (+0.55, +0.77; L45): Umbral Vitality and Umbral Fiber have no damage effect, so the set file's `member_scale = [1.0, 1.25, 1.75]` (T23) encodes exactly this mod's enhancement (request T24-R7). The Tau resistance has no damage effect. Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
 
 [[effect]]
 stat = "strength"

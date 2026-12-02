@@ -4,7 +4,8 @@
 # `melee_projectile` (a direct projectile or hit-scan attack of a melee weapon, 07 §9.4-9.7). Roles no name rule can
 # derive come from `overrides/attacks/` (`AttackRecord.roles`, 02 §4.10; `stun_gated`, 06 E-6.24, M-9; `returning`
 # of the 06 §4.3 hand list: speargun throws and the Cedo glaive, 06 §6.4) and `overrides/weapons/`
-# (`AttackFireOverride.roles`: whole_magazine, reload_triggered, 06 §6.4, §9.5).
+# (`AttackFireOverride.roles`: whole_magazine, reload_triggered, 06 §6.4, §9.5). `feeder` (T19b) marks a data attack
+# that only feeds another attack's fields and is not evaluated on its own (06 §7.4).
 schema = 1
 sources = [
   "docs/data/pipeline.md §5.3 (Attack roles)",
@@ -61,6 +62,16 @@ source = "07 §9.4 (thrown glaives), 06 §6.4 (speargun throws)"
 pattern = "Throw (Bounce|Recall) Explosion$"
 roles = ["explosion"]
 source = "07 §9.4 (glaive explosions)"
+
+[[rule]]
+pattern = "Throw Recall Explosion$"
+roles = ["heavy"]
+source = "07 §9.4 table ('Throw Recall Explosion', 'Charged Throw Recall Explosion': explosion, heavy; W:Glaive L57-58 'counted as a Heavy Attack'); CONTRACTS.md T22-R9, T19b"
+
+[[rule]]
+pattern = "^Single Pellet$"
+roles = ["feeder"]
+source = "06 §7.4 E-6.18 (Kohm, Kuva Kohm: the data attack 'Single Pellet' only feeds the one spooling attack 'Fully Spooled' and is not evaluated on its own); CONTRACTS.md T20-R14, T19b"
 
 [[rule]]
 pattern = "^Reload From Empty"

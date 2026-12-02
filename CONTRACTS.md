@@ -6865,6 +6865,252 @@ exist (exit 2; item 8). `cargo xtask effect-smoke --dir shard`, `--dir aura`, `-
 
 ---
 
+## 2026-12-02 · Manager · Rulings on T15a and T16
+
+Input: the T15a and T16 sections above (R-T15a-1 … R-T15a-12, R-T16-1 … R-T16-4) and a read-only triage of them
+against the merged code (`docs/project/inputs/engine-triage-T15a-T16.json`; every claim verified). New manager-added
+task: T16b (Monte Carlo follow-ups, high; work-breakdown.md).
+
+1. **Benchmarks (R-T15a-2, R-T16-1).** The bench lines of T15a and T16 are informational; the baselines measured under
+   load (load average 6-10) are recorded: Steady 51.5 µs per `steady_ranged`, 3.9 µs per kernel event; MC 1.33 M
+   events/s on one view, 0.95-1.1 M on V + L (the interactive target, about 555 µs per run, is met). The gap is
+   structural (exact enumeration and the period walk on every call), not a tuning matter. The Steady target of
+   engine.md §13 (≤ 1 µs) moves to T15c's `Kernel::score` with per-scenario precomputed tables (the period from
+   `steady_cycle`, the enemy per-type factors, the fresh `EvState`; engine.md §7.9); T15b's WindowExact line (≤ 0.2 µs
+   per event) is informational too, with its measured baseline. T37 owns measurement and residual tuning, including the
+   edit of T07's `enemy/layers.rs` (skip zero-weight types, hoist the innate-DR `powi` out of the type loop, cache the
+   per-type factors per view between state changes), which helps both evaluators.
+2. **M_tick carrier (architecture; the triage's follow-up item 2).** The Mecha Empowered and Vauban passive second dip
+   of 03 §9.4 is missing in L3, EV and MC (under `all_max` Vauban DoT is short by 1/1.25, Mecha N = 2 by 1/2.5). The
+   carrier is a Copy, heap-free field of `ResolvedAttack` (at most two `dot = "twice"` groups, each with its value and
+   its gating condition: switch, target predicate or pin), filled by L3 from the build's `dot = "twice"` groups
+   (engine.md §4 amended). Both evaluators multiply each DoT tick group, Heat pulse, Blast host hit and detonation by
+   M_tick(τ), never the Magnetic-break proc; the predicate comes from the pin, else the T-02 point mass, else the
+   E-8.18 process at τ (MC) or the step-4c on/off branch shared by seed and ticks (EV, A-12). T15b adds the carrier and
+   the EV side; T16b the MC side.
+3. **To T15b**: R-T15a-3 (E-8.6 stays in `ev/steady.rs`; T15b calls or re-exports it), R-T15a-5 (the `Engine::ev` body
+   in T17's `lib.rs` through its CONTRACTS.md entry, the T16 precedent), R-T15a-8 (forced Ragdoll from `MeleeHit.cc`
+   in the ragdoll entry probability, E-8.27; the ranged part waits for a weapon-level field), R-T15a-9 (sustained
+   `s_flat_points` from the real schedule), R-T15a-10 (additive `CritResolved.cc_set` in T13's resolve; the heuristic
+   goes), R-T15a-12 (b) (delayed children in the steady evaluation of a unit, as events at the parent's rate with
+   their own stationary arrival state; common builds: launchers, bows, AoE weapons) and (g) (L3 exposes the listed SC0
+   separately from the additions; both evaluators divide only the listed part for Kohm), R-T16-2 (in T14's
+   `mechanics::call_order` a hit `proc_on_event` ranks before Internal Bleeding and Encumber, 02 §4.8 steps 8-9;
+   un-ignore TV-02-26's MC test), the M_tick carrier and its EV side (ruling 2), the outcome of the spec round on the
+   E-4.9 trigger rates and the class (b) gate split, and an EV test that splits a class (u) switch under `all_max` and
+   `none` (follow-up item 1 is done in code but untested).
+4. **To T16b** (after T15b): the MC side of M_tick (ruling 2); R-T16-3 (a `proc_on_event` parameter such as
+   `unless_status = "SLA"` in T14's mechanics, with TV-02-22; T25 authors Garuda's Seeking Talons buff with it later);
+   TV-08-33's MC cases and an MC test that the E-8.18 process exists only for the uptimes it allows and starts in the
+   right state (follow-ups 3-5 are done in code but untested); the Kohm SC division of ruling 3 (g) on the MC side.
+5. **To the spec round** (xhigh, approved): R-T15a-1 (06 E-6.24 Zymos stun gate wording), R-T15a-6 (01 E-1.14 class
+   (b) gate split), R-T15a-7 and R-T15a-12 (a), (c), (d), (e) (08 §12 gap classes), R-T15a-12 (f) (04 E-4.9 rates of
+   the class (b) triggers it does not list), R-T16-4 (02: layer-scoped crit or status chance).
+6. **Accepted**: R-T15a-4 (engine.md §7.1: `point_with` calls the mechanics; `point` is the form without them),
+   R-T15a-11 (work-breakdown.md §8: T15a owns `ev/{…}.rs` and their `#[path]` test files; T15a creates
+   `benches/steady.rs`, T15c extends it). The integration constant `EV_BRANCH_WEIGHT_EPS` (c027c1b) stays in T15a's
+   section of `spec_constants.rs`.
+7. **Noted**: T16's CONTRACTS note that T15a does not recompose strikes with s_phys is stale (T15a's review fixes added
+   it, ENG-4).
+
+---
+
+## 2026-12-02 · T19b · Curation tools follow-up
+
+T19b implements ruling 3 of "Rulings on T18b, T20 and T22": the tool fixes the curation batches depend on. No frozen
+signature changed (`attach_effects`, `validate`, `check_item`, `merge_curated`, `apply_parts`, `derive_bundle`, `build`,
+`curate` CLI); `validate::coverage::counts` keeps its signature. `cargo xtask effect-smoke` reports **0 problems** on
+the committed data (447 items evaluated: 445 weapon mods and the 2 exalted-weapon augments; 560 effects probed in and
+out of scope; 1,310 mechanic ids distinct; at most 6 `mech.<n>` signatures), down from 34.
+
+### Interface additions (work-breakdown.md §2.1)
+
+| Addition | File (owner) | Why |
+|---|---|---|
+| `SetDef.status: EffectStatus` (`#[serde(default)]` = `verified` for documents without it); `BUNDLE_SCHEMA_VERSION` 1 → 2 | `wfd-model/src/item.rs`, `bundle.rs` (T01a) | T18b-R3: draft and stale set bonuses are marked like items (domain-model.md §15.3). The pipeline writes the status of the set's curated file and `unmodelled` for a set without one (`derive_bundle`). The engine's result marks read it (T17); nothing reads it yet. `SetDef` is a bundle type with no TypeScript or schema export, and the set DTOs (`SetSummary`, `SetView`) carry no status, so the UI cannot badge it until they do (manager request 2 under "Review fixes" below) |
+| `AttackRoles::FEEDER = 1 << 30` (`feeder`) | `wfd-model/src/enums.rs` (T01a) | T20-R14: a data attack that only feeds another attack's fields and is not evaluated on its own (06 §7.4 E-6.18: Kohm, Kuva Kohm, Kohmak, Twin Kohmak "Single Pellet"). Set by a name rule of `rules/attack_roles.toml`. **Engine follow-up (T15a/T16/T17 owners)**: the attack lists of the calculator and the objective should skip `feeder` attacks; today they are still evaluated like any firing attack. The precedent is T08a's `RELOAD_FROM_EMPTY` |
+| `wfd-datagen report --coverage <FILE>` | `crates/wfd-datagen/src/main.rs` (T18) | T20-R3, T22-R5: the batch acceptance. Runs the pipeline as `check` does (a validation error fails it, the committed coverage files included), prints each key of the given file (`kind count minimum ok/FAILS`) and exits 1 with a `data.check.coverage` error when a minimum fails; writes nothing (a candidate file outside `data/validation/coverage/` can be tried) |
+| `validate::{coverage_rows, CoverageRow, exalted_counts}`, `validate::coverage::counts_in` | `validate/{coverage,bundle,mod}.rs` (T19) | the library side of `report --coverage` (`exalted` counted on the run's bundle as in the Exalted gate) |
+| `validate::checks::{check_duplicate_ids, check_perks, perk_file}` | `validate/checks.rs` (T19) | T22-R2 and T18b-R1, run by `validate` |
+| `effects::field::PE_ABILITY_DESCRIPTION` (`"pe.ability.description"`), `effects::{ability_texts, placed_current_text}` | `effects/mod.rs` (T19) | T18b-R1: the upstream reader of ability buffs (below) |
+
+`frontend/src/api/generated/{AttackDetail,VisibilitySchema}.ts` and `data/curated/schema.json` regenerated (`cargo
+xtask gen-ts`, `gen-schema`; the role list gains `feeder`). `data/fixtures/mini/manifest.json` (T03's) takes
+`schema_version: 2` (the fixture is loaded by tests that compare it with `BUNDLE_SCHEMA_VERSION`; its `sets.json` has no
+`status` and reads `verified`).
+
+### What changed (each with a test)
+
+- **effect-smoke (T22-R4)** (`xtask/src/effect_smoke.rs`): dynamic coefficients are compared term by term, keyed by
+  (slot, state variables), so `Per::ComboTierAboveOne` (`coef·M − coef`, sum 0 on the slot) is a change; the direction
+  of a dynamic change is read at a probe state (indicators 1, counts and multipliers such as M(c̄) at 2). A
+  `counter_bonus` is probed on its `params.stat` (a constant under `all_max`, lower.rs) or on the mechanics, inside its
+  `applies_to`. A `convert_damage` is probed on the mechanics or the element outcome (a conversion to an element
+  combines, 01 E-1.13; Chromatic Blade). Nothing was relaxed: a target moving outside its scope or against its
+  direction, an undeclared slot, and a scope that matches no attack still fail. Tests
+  `smoke_dynamic_terms_and_counters_pass` (Blood Rush, Weeping Wounds, Power Throw, Flawed Power Throw on the
+  committed data), `smoke_direction_reads_dynamic_terms_at_the_probe_state` (a reversed `M − 1` fails its direction),
+  `smoke_reports_a_misscoped_counter` (Power Throw scoped to primaries), the existing
+  `smoke_reports_a_scope_that_matches_nothing`.
+- **effect-smoke (T22-R13)**: a warframe mod whose effects all name exalted weapons (Chromatic Blade, Reactive Storm;
+  bundle kind `frame_mod`) is equipped in `Build.frame.gen[0]` and tried on those weapons. Test
+  `smoke_equips_an_exalted_augment` (both pass; Reactive Storm's status scoped to throws fails). Both files can leave
+  `draft` once T22 reviews them (their notes name T22-R3 and T22-R13 as the reason).
+- **Curated item parameters (T22-R3)** (`derive/mod.rs`): `derive_bundle` copies a catalogue item's curated
+  `[[param]]` list into `Item.params` (placed items already carried theirs); Chromatic Blade's `element` reaches L1.
+  Test `generated_fields::curated_item_parameters_reach_the_bundle`.
+- **Duplicate ids (T22-R2)** (`validate/checks.rs`): two item files, or an item file and a perk, with one id are a
+  `data.check.references` error naming both files. Fixture `tests/fixtures/curated/duplicate_ids/`, test
+  `validate_duplicate_ids`.
+- **Rank scaling of durations (T20-R17)**: the Rank-scaling check also compares a bound `stacks.duration` with each
+  rank text (`duration_rank`, `None` = the same at every rank, within one display unit). Fixture
+  `rank_scaling_duration/` (Argon Scope 2/3/5/6/8/9 s), test `validate_rank_scaling_duration`. The committed data
+  passes (`check` exit 0).
+- **Incarnon perks (T18b-R1)**: `check_perks` runs `check_item` on every perk (as a weapon-slot item: schema,
+  references, class, element order, binding against the perk's stored `upstream`, unbound numbers, ranges, Tennokai,
+  Fire/Charge Rate; no rank scaling: perks have no ranks). Fixture `incarnon_perks/`, test
+  `validate_perks_get_the_item_checks`. Stale detection: an ability buff whose `upstream.field` is
+  `pe.ability.description` is fingerprint-checked (and auto-patched) against the Public Export description of the
+  ability with its English name (frames' `abilities` and `ExportAbilities`; a name with two texts has none). **Limit**:
+  PE ability descriptions are short prose without numbers (Roar: "Grants all nearby Warframes increased damage for a
+  short duration."), so the field is a fingerprint only: a buff that binds numbers (`bind = "nK"`) cannot use it (its
+  bindings fail the Binding check), and stale detection of bound buff values stays open (T18b-R1 partly open: it needs
+  a source that carries the numbers, e.g. the wiki ability data, which no reader parses yet). No upstream
+  record carries Incarnon perk or custom-stat text, so those stay unchecked; placement says so per file (a warning for
+  a buff or custom stat whose field has no reader; the perk warning now says bindings are checked). Test
+  `effects_placed_buff_reads_the_pe_ability_text`.
+- **`SetDef.status` (T18b-R3)**: above. Test `generated_fields::sets_carry_a_status`.
+- **Incarnon fixture (09 E-9.60)**: `tests/fixtures/curated/incarnon/{pass,fail}.toml` (Braton, a Genesis line) no
+  longer carry an evolution-V perk; `check_incarnon` now also rejects a perk above T(W) (a placement error before).
+  Test `validate_incarnon_rejects_a_perk_above_the_line`.
+- **`CEDO_GLAIVE_RETURN` removed (T20-R4)** (`derive/weapons.rs`): T_ret comes from `return_time` only; a returning
+  attack that is not a speargun throw and has none is a `data.correction` warning (none on the committed data). Both
+  Cedo glaives keep 5 s; their provenance loses the derived `attacks.alt_fire_glaive.reload_override` entry. Test
+  `generated_fields::cedo_glaive_return_comes_from_the_override`.
+- **Kohm feeder (T20-R14)**: `rules/attack_roles.toml` rule `^Single Pellet$` → `feeder`. Test
+  `generated_fields::kohm_single_pellet_is_a_feeder`. T20 and T21 need not author anything.
+- **Glaive heavy detonations (T22-R9)**: `rules/attack_roles.toml` rule `Throw Recall Explosion$` → `heavy` (07 §9.4;
+  the engine's glaive schedule already looks for an `explosion` with `heavy`, `schedule/melee.rs`). Test
+  `generated_fields::glaive_recall_explosions_are_heavy`.
+- **`scaffold_path` (T22-R10)** (`curated/cli.rs`): a wiki `Type` in braces (Flawed Sure Shot `{Pistol}`) is stripped.
+  Test `scaffold_path_strips_the_braces_of_a_type`.
+
+### Edits in other owners' files
+
+- `crates/wfd-datagen/src/main.rs`, `tests/cli.rs` (T18, shared): the `report --coverage` option; tests
+  `report_takes_a_coverage_file`, `report_coverage_full_cache` (`#[ignore = "full_cache: …"]`, passes here).
+- `crates/wfd-datagen/src/derive/{mod,weapons}.rs` (T18): the params copy, `SetDef.status`, the `CEDO_GLAIVE_RETURN`
+  removal (all named by the task section).
+- `crates/wfd-datagen/src/join/placed.rs` (T18b/T18): buffs and custom stats read their upstream text through
+  `effects::placed_current_text` (the ability reader) and warn when their field has no reader; the perk warning text;
+  its test expectation (`placed_genesis_family_is_complete_without_evolution_five`).
+- `data/curated/rules/attack_roles.toml` (T18): two rules (`heavy`, `feeder`).
+- `crates/wfd-model/src/{item,bundle,enums,sets}.rs`, `crates/wfd-model/tests/documents.rs` (T01a): `SetDef.status`,
+  the version bump, `FEEDER`; the two `SetDef` literals.
+- `data/fixtures/mini/manifest.json` (T03): `schema_version: 2`.
+- `crates/wfd-datagen/tests/generated_fields.rs` (new, T19b): the generated fields above.
+
+### Regenerated
+
+`data/generated/`: `items/frame_mod.json` (Chromatic Blade's `params`), `sets.json` (`status` on every set: all
+`unmodelled`, no set file exists yet), `weapons/{primary,secondary}.json` (`feeder` on the four "Single Pellet" attacks;
+the Cedo provenance), `weapons/melee.json` (`heavy` on the recall explosions of every glaive), `manifest.json`
+(`schema_version` 2, curated revision, data version), `REPORT.md` (data version). Warnings unchanged (321). A second
+build reproduces it. Licence: AD-11 interim rule unchanged.
+
+### Notes for the batches and the manager
+
+- T21 and T24 run the new tools on their directories: `effect-smoke --dir`, `report --coverage`; a T21 secondary mod
+  whose duration scales with rank now needs `duration_rank` (T20-R17 names Hydraulic Crosshairs, Sharpened Bullets,
+  Embedded Catalyzer, Pressurized Magazine; they are not curated yet, so nothing fails today). A second curated file
+  for an id (T24 and the exalted augments, T22-R2) now fails `check`.
+- Warframe mods other than exalted-weapon augments, auras, shards and arcanes are still "not probed" by the smoke
+  (T24, T23 add their equip paths when they author such items, or a later T19 follow-up).
+- The `feeder` role is data only until the engine skips such attacks (above).
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo test -p wfd-datagen -- --ignored full_cache`, `cargo xtask spec-sync --check`, `cargo xtask effect-smoke`
+(0 problems), `cargo run -p wfd-datagen -- report --coverage data/validation/coverage/T20.toml` and `T22.toml`
+(exit 0), `build --offline --out target/gen && diff -r target/gen data/generated` (identical), `check` (exit 0, 321
+warnings).
+
+### Review fixes (independent review of 2e1eccb)
+
+- **`curate rebind` on ability buffs** (`curated/cli.rs`): `rebind_file` read `effects::current_text`, which has no
+  reader for `pe.ability.description`, and wrote `text = ""` (and the empty string's SHA), so the next build marked the
+  buff `stale`. It now reads `effects::placed_current_text` (the reader placement uses; a buff file without `upstream`
+  defaults to `pe.ability.description` when its name has an ability text) and refuses, leaving the file unchanged, when
+  the field yields no text. Test `rebind_reads_the_pe_ability_text_of_a_buff`; checked by hand on a scratch copy of
+  `data/curated/` with the locked cache (Roar's PE text and its SHA are stored).
+- **Tests**: `tests/derive_status.rs` (new, T19b): `set_status_reaches_the_set_def` (`JoinedSet.status` `draft` /
+  `stale` / none → `SetDef.status` `draft` / `stale` / `unmodelled`; placement's own tests cover file → `JoinedSet`),
+  `returning_attack_without_t_ret_is_reported` (Cedo with the committed overrides: T_ret 5 s, no warning; without its
+  weapon override: the `data.correction` "has no T_ret" warning and no `reload_override`).
+- **effect-smoke**: an exalted-weapon augment is probed with the weapon's own frame equipped in both builds
+  (`own_frame`: the base frame whose uniqueName shares the weapon's Public Export directory, `Powersuits/Excalibur/`,
+  `Powersuits/Pacifist/`); the distinct-status predicates are read at the probe's own count n = 2 (`DistinctAtLeast(k)`
+  = 1{2 ≥ k}, `DistinctBelow(k)` = 1{2 < k}). Still 0 problems on the committed data (447 items, 560 effects).
+  Tests in `smoke_equips_an_exalted_augment`, `smoke_direction_reads_dynamic_terms_at_the_probe_state`.
+- **`report_coverage_full_cache`** (`tests/cli.rs`): asserts that neither run changes a file under `data/generated/`
+  (length and modification time). The `full_cache` tests need `ROOT/.cache` (a fresh worktree has none: `wfd-datagen
+  fetch --from-lock`, or a link to a checkout's cache); with it all four pass.
+- Three comments that still said "`SetDef` has no status" (`join/placed.rs`, `report/mod.rs`) now name `SetDef.status`.
+
+### Requests to the manager
+
+1. **Edits outside the Owns line** (accept under ruling 3, or have them moved): `join/placed.rs` (T18b/T18: buffs and
+   custom stats read through the ability reader; comments), `main.rs` and `tests/cli.rs` (T18: `report --coverage`;
+   `main.rs` is not among the T18 shared files of §2.2), `data/fixtures/mini/manifest.json` (T03: `schema_version: 2`,
+   needed because tests compare the fixture with `BUNDLE_SCHEMA_VERSION`; §2.2 prefers `extra/<task>.json`, which
+   cannot change the manifest), and `wfd-model` beyond one field (`AttackRoles::FEEDER` for T20-R14, the
+   `BUNDLE_SCHEMA_VERSION` bump, the `SetDef` literals in `sets.rs` and `tests/documents.rs`).
+2. **Set status in the API DTOs** (T01a's `wfd-model/src/api/catalog.rs`, T04's `wfd-data/src/catalog.rs`, then
+   T31/T35): `SetSummary` and `SetView` have no `status`, so the UI cannot badge a `draft` or `stale` set bonus.
+   Proposed (backward-compatible): `status: EffectStatus` on both, filled from `SetDef.status`, TypeScript regenerated
+   (`frontend/src/mocks/fixtures.ts` builds `SetView` from the digest and needs the field). Not done here: the files
+   belong to T01a/T04 and the frontend mocks to T30/T31.
+3. **Documentation updates** (CLAUDE.md: docs are the source of truth): domain-model.md §§3, 15 (the `SetDef` block
+   L432 gains `status: EffectStatus`; the `AttackRoles` list L124 gains `FEEDER`); pipeline.md §7 (the validator table
+   gains a duplicate-id row, "two curated files with one id: error", and the Incarnon perk checks, "`check_item` on
+   every perk, no rank scaling", and the Rank-scaling row names `stacks.duration`); pipeline.md §1 (the Public Export
+   row's "Not used for: effects (display text only)" should say that the ability `description` is the upstream
+   fingerprint field `pe.ability.description` of ability buffs: stale detection only, never a value).
+4. **Stale citations in curated files** (not edited: T18's and T20's files; an edit changes the curated revision):
+   `overrides/attacks/cedo{,_prime}.toml` `sources` still say the value "is the pipeline constant CEDO_GLAIVE_RETURN of
+   derive::weapons"; it is now `return_time` in `overrides/weapons/primary/cedo{,_prime}.toml`.
+5. **T18b-R1 stays partly open**: bound buff values have no upstream reader (above); a later T19 follow-up or T25 may
+   add a wiki ability-data reader.
+
+---
+
+## 2026-12-02 · Manager · Rulings on T19b
+
+T19b merged (ae478f6, e133723): effect-smoke reports 2 problems on the committed data, both T21's Eximus Advantage
+(the smoke scenario is never Eximus, T21-R10a). New manager-added task: T19c (effect-smoke coverage, high;
+work-breakdown.md).
+
+1. **Request 1 approved**: T19b's edits outside its Owns line (`join/placed.rs`, `main.rs`, `tests/cli.rs`,
+   `data/fixtures/mini/manifest.json`, the `wfd-model` fields beyond `SetDef.status`). Owners keep their ownership.
+2. **Request 2 → T34**: `SetSummary.status` and `SetView.status` (T01a's `api/catalog.rs`, filled in T04's
+   `wfd-data/src/catalog.rs`, with `gen-ts`/`gen-schema`), so the UI can mark draft and stale set bonuses (T35 shows
+   the badge; the T30/T31 mocks follow).
+3. **Request 3 applied by the manager**: domain-model.md `SetDef.status` and `AttackRoles::FEEDER`; pipeline.md §7 rows
+   (duplicate curated ids, Incarnon perk checks, durations in the rank-scaling check) and §11 (the Public Export
+   ability description is a fingerprint-only upstream field).
+4. **Request 4 → T19c**: the sources of `data/curated/overrides/attacks/cedo{,_prime}.toml` still cite the removed
+   `CEDO_GLAIVE_RETURN`; T19c corrects them to T20's `overrides/weapons/primary/cedo*.toml` and regenerates.
+5. **To T19c** (effect-smoke coverage): T24-R13 (equip frame mods, auras and shards; their 49 effect-bearing items are
+   draft until the smoke proves them), the same for arcanes, buffs, custom stats and set bonuses (T23, T25), T21-R10a
+   (gated-target items run against a matching target, e.g. an Eximus scenario for Eximus Advantage), T21-R10b/c (the
+   override directories get a schedule-level check: each override changes the schedule or attack field it names).
+   Once the smoke covers a kind, the batch that owns its items raises them from draft (curation triage).
+6. T18b-R1 stays partly open: buff values bound to numbers need an upstream reader with numbers (the wiki ability data
+   is not parsed); no owner until a curation batch needs it.
+
+---
+
 ## 2026-12-02 · T23 · Curation batch: weapon and warframe arcanes, set bonuses
 
 T23 writes data only: `data/curated/weapon_arcane/<class>/` (62 files, every catalogue weapon arcane; `<class>` is the
@@ -6916,27 +7162,54 @@ no binding, unbound-number or rank-scaling error.
 | # | Point | State |
 |---|---|---|
 | T23-R1 | `cargo xtask effect-smoke` (T19/T19b's `xtask/src/effect_smoke.rs`) cannot equip arcanes ("item kind the smoke cannot equip yet": 50 weapon-arcane and 26 warframe-arcane effects not probed) | every arcane with effects is `draft`. A local, uncommitted equip path (weapon arcane in `Build.arcanes[0]`, `[1]` for kitgun and zaw arcanes; warframe arcane in `frame.arcanes[0]`; reference weapons of the class) evaluated 64 items: every effect reached its stat in scope and nothing outside it, except (a) Melee Animosity and Secondary Enervate (`counter_bonus`, the T22-R4 probe defect; Animosity moved `cc_rel` by +4.20 on heavies only), (b) Exodia Triumph and Valor ("L0: missing data: variant.zaw": the smoke has no assembled zaw), (c) Primary Compression, Theorem Demulcent and Theorem Contagion, which L2 rejected (now `unmodelled`, T23-R6, T23-R10). Request T19b (or a follow-up): an arcane equip path, then T23's items go to `verified` after a green run |
-| T23-R2 | With every encoded weapon arcane, every `effect-smoke` run reported 35 problems "17 mechanic signatures (N_MECH 16)" (all 35 exalted weapons), and the smoke unit tests on the committed data (`smoke_serration_passes_and_conditions_are_forced`, `smoke_probes_banes_on_their_faction`, `smoke_evaluates_a_placed_item_of_each_kind`) failed | Secondary Cryogenic set to `unmodelled` with its encoding commented out (it is also wrong below rank 5, T23-R7), which brings the superset to 16 and the tests back to green. Cause: the smoke puts every weapon arcane into the pool of every weapon ("any") and gives exalted weapons the union of all mod slots; with the arcane families of 09 E-9.30 (an exalted weapon takes the arcanes of its slot class) Valkyr Talons' pool is 12 (5 of the 8 weapon-arcane mechanic signatures are primary or secondary). Request T19b: key weapon arcanes by `ArcaneClass` per 09 E-9.30; then Cryogenic can return (after T23-R7). Any further weapon-arcane mechanic will hit the same limit |
+| T23-R2 | With every encoded weapon arcane, every `effect-smoke` run reported 35 problems "17 mechanic signatures (N_MECH 16)" (all 35 exalted weapons), and the smoke unit tests on the committed data (`smoke_serration_passes_and_conditions_are_forced`, `smoke_probes_banes_on_their_faction`, `smoke_evaluates_a_placed_item_of_each_kind`) failed | Secondary Cryogenic (a parity item, `priority.toml`) set to `unmodelled` with its encoding commented out (it is also wrong below rank 5, T23-R7), which brings the superset to 16 and the tests back to green. Cause: the smoke puts every weapon arcane into the pool of every weapon ("any") and gives exalted weapons the union of all mod slots; with the arcane families of 09 E-9.30 (an exalted weapon takes the arcanes of its slot class) Valkyr Talons' pool is 12 (5 of the 8 weapon-arcane mechanic signatures are primary or secondary). **T19b did not lift it** (its Provides line does not name E-9.30): rerun after the merge with T19b's smoke, the Cryogenic encoding uncommented and `draft`, `effect-smoke --data <that build>` still reports "at most 17 mech.<n> signatures (Valkyr Talons)" and the same line for all 35 exalted weapons (Valkyr and Valkyr Prime Talons, Landslide Fists and Fists Prime, Exalted Blade, …). T19c's Provides line (effect-smoke equips arcanes) does not name it either, so no task brings Cryogenic back. **Request to the manager**: a named follow-up, either T19c keys weapon arcanes by `ArcaneClass` in the smoke's superset pool (09 E-9.30; T19c already changes `xtask/src/effect_smoke.rs`) or the `N_MECH` accounting changes (engine owner); after it, Cryogenic returns as `draft` together with T23-R7's per-rank count 1 / 1 / 2 / 2 / 3 / 3 (WFCD `levelStats` v1.1276.51). Any further weapon-arcane mechanic will hit the same limit |
 | T23-R3 | Devouring Attrition and Overwhelming Attrition (named in the T23 row) are Incarnon perks of Phenmor and Laetum (04 §3.2, §5.12; domain-model.md §16.13), not arcanes: no catalogue arcane exists | not authored (no file in T23's directories can carry them); for T26 (`incarnon/primary/phenmor`) and T27 (`incarnon/secondary/laetum`) with the domain-model.md §16.13 encodings |
 | T23-R4 | Primary Frostbite, Conjunction Voltage, Cascadia Flare: procs from any source stack them (04 §5.4: external Cold procs "enter as a class (c) proc-rate input") | encoded on the weapon's own `on_status` procs only; request a construct for an external proc rate (or a T-06-like input) |
-| T23-R5 | Primary Overcharge below its cap (0.35·E_max) and Arcane Bellicose's rounding (TV-04-23: 2,480 health → +0.60) need the Warframe's maximum energy and health | Overcharge encodes the cap (UNVERIFIED below 1,000 energy); Bellicose counts whole 250-health steps (+0.54 at 2,480); request frame-stat inputs |
+| T23-R5 | Primary Overcharge below its cap (0.35·E_max) and Arcane Bellicose's rounding (TV-04-23: 2,480 health → +0.60) need the Warframe's maximum energy and health | open. Overcharge encodes the cap (UNVERIFIED below 1,000 energy); Bellicose counts whole 250-health steps and **deviates from 04 §5.5 and TV-04-23** (+0.54 at 2,480 health, the spec +0.60): the spec wins, the encoding is the provisional choice of §2.4 and its file says so, with the hand count that matches the spec (m_e = round((r + 1)·MaxHealth/250)/(r + 1)); request frame-stat inputs |
 | T23-R6 | Primary Compression: the domain-model.md §16.13 encoding (`mult = "primary_compression"` with `Per::Resolved` on `radius` and `Per::CompressionEff`) makes L2 reject the build (`UnsupportedMechanic`); the ammo-efficiency line and the ×0.2 radius have no construct | `unmodelled`, encoding kept commented out in the file; request the engine owner (L2 finalizer for this term) |
 | T23-R7 | Per-rank rules missing: `Cond::Trigger.chance` (Arcane Pistoleer 10 … 60 %) and `proc_on_event.count` (Secondary Cryogenic 1/1/2/2/3/3) | encoded at rank 5; lower ranks overstate (notes); request rank curves for both fields |
 | T23-R8 | Exodia Contagion and Exodia Epidemic add 07 attacks (04 §2.14 row 155, §3.4 M3) that no bundle zaw carries; 04 §5.4 also groups Epidemic with utility arcanes (both recorded) | `unmodelled`; request the 07 attack data for zaws (and a zaw reference build for the smoke) |
 | T23-R9 | Arcane Truculence (max Viral stacks on enemies) and Theorem Infection (companion damage) have damage effects but no 04 §5.5 row (04 §5.3 excludes uncatalogued lines) | `unmodelled`; request 04 rows |
 | T23-R10 | Theorem Demulcent (four element parameters) and Theorem Contagion (`vuln_add` typed by a parameter) need item parameters in the bundle (T22-R3, T19b) and R-T13-6 | `unmodelled` (L2 rejects them today), encodings kept commented out |
-| T23-R11 | No trigger ids for "operator ability", "status from an ability", "enemy frozen", "summon attack" | `on_ability_cast` stands for them in Molt Vigor, Arcane Hot Shot, Impetus, Ice Storm, Camisado (class (c) either way; Decision, UNVERIFIED); request trigger ids or a ruling |
+| T23-R11 | No trigger ids for "operator ability", "status from an ability", "enemy frozen", "summon attack"; no "next ability cast" consume | `on_ability_cast` stands for them in Molt Vigor, Arcane Hot Shot, Impetus, Ice Storm, Camisado (class (c) either way; Decision, UNVERIFIED). Molt Vigor ("+45 % Strength on next Warframe Ability Cast", WFCD) and Camisado ("on the next Ability Cast") carry no consume: 04 §4.2 names "Molt Vigor next cast" under `consume_on`, but its value list (`none`, `next_shot`, `next_heavy`, `next_shots(k)`) and `ConsumeOn` (domain-model.md §11) have no ability-cast value, so both are lasting class (c) Strength buffs (full under `all_max`) and overstate every cast after the first (spec gap; both files say so, UNVERIFIED). Request trigger ids, a `next_cast` consume value (04 §4.2, `ConsumeOn`), or a ruling |
 | T23-R12 | T20-R12 / T24-R15: the Aero set has no weapon-damage bonus (04 §9; PE: an aim-glide pulse and sleep), so Aero Periphery's `display.zoom` keeps it in the pool for nothing; the Vigilante members' display effects are right (Vigilante has a damage bonus) | request T20's owner: Aero Periphery `no_damage_effect`. Sacrificial: `member_scale` scales the members' "x1.32 Damage to Sentients" bonus part (×1.40), the game shows ×1.65 (`W:Sacrificial_Steel` L40; OQ-415): a gap of the member items |
 | T23-R13 | Spec and architecture differences followed per work-breakdown.md §2.4 | Deadhead timer: 04 §4.2 `shared_lose_one` over domain-model.md §16.4 `shared_lose_all` (UNVERIFIED there); Secondary Shiver: no `slots = ["secondary"]` scope (domain-model.md §16.13), so exalted secondaries keep it (the T22-R12 reasoning); Primary Crux `shared_lose_all` from `W:Primary_Crux` §Notes (04 §4.2 marks it UNVERIFIED) |
 | T23-R14 | Effect-smoke (local run of T23-R1) shows Secondary Enervate under `all_max` as a constant +0.10 CC_abs (one count); 04 §4.3 / E-4.21 say `all_max` is the same as `simulated` for it | engine owner to check the `counter_bonus` lowering under `all_max` |
+| T23-R15 | After the merge with T19b, the full `cargo xtask effect-smoke` (no `--dir`) reports 22 problems: T21's 2 Eximus Advantage lines (T21-R10a) and 20 lines on set **members** (T20's Vigilante Armaments and Fervor: `tier_raise` +0.05; T22's Gladiator Might, Rush and Vice: `cc_rel` +0.1; T22's Nira's Contempt: `mult.19` ×1.5), "changes … which no effect in scope declares". A member probed alone is one set piece, so T23's set bonus (now in the bundle with its status, T19b) is active in the member's build; the game does that too. The smoke attributes the change to the member, whose own effects do not declare the set stat. `--dir set` passes (the set bonuses themselves are probed and reach their stats) | request T19c (owner of `xtask/src/effect_smoke.rs` now): when probing a set member, count the set bonus's effects as declared by the member (or probe members with the set bonus held fixed). Nothing in T23's files can remove these lines without dropping the set bonuses |
+| T23-R16 | Hunter Set (`W:Hunter_Set` L17-35: "Companions gain X% additional damage to targets affected by a Slash status effect", 25 % per piece): whether companion weapons (the bundle's `companion` weapons, T29) take it, or only a beast's own attacks, is not sourced; 04 §5.11 and §9 class it "companion only (out of scope)" from before companion weapons were in scope | `no_damage_effect` kept, the beast-only reading marked UNVERIFIED in the file; request a spec ruling (04 §9) on companion weapons |
+| T23-R17 | T19b's test `sets_carry_a_status` (`crates/wfd-datagen/tests/generated_fields.rs` L120-134, on the committed `data/generated/`) asserts that a set with an empty `bonus` is `unmodelled` or `no_damage_effect`. Sacrificial and Umbral carry their damage effect as `member_scale` with no `bonus` (domain-model.md §6 `SetDef.member_scale` "Sacrificial", §16.13; T24-R7) and are `draft`, so the test fails after the merge: `"/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod": draft` | left failing (not T23's file; changing the sets' status to fit the test would hide their effect). Request T19c (or the manager): guard the assertion with `member_scale` absent too (`bonus` empty and no `member_scale`) |
 
-Remaining in the batch's scope: none without a file; the 10 `unmodelled` items above, each with its reason.
+Remaining in the batch's scope: none without a file; the 11 `unmodelled` items above, each with its reason.
 
-### Acceptance
+### Acceptance (after merging main with T19b, on the regenerated tree)
 
-`cargo run -p wfd-datagen -- check`: exit 0, 333 warnings (none from T23's files); a minimum of 59 for
-`weapon_arcane` fails with `data.check.coverage`. `build --offline` into `data/generated/` and `--out target/gen2`,
-`diff -r`: identical. `report --coverage`: does not exist (T19b; `check` enforces the file). `cargo xtask effect-smoke
---dir set`: 3 set bonuses evaluated; Vigilante and Nira pass, Gladiator's 13 "no change" lines are the T22-R4 defect
-(`combo_tier_above_one`); `--dir weapon_arcane`, `--dir frame_arcane`: 0 evaluated (T23-R1); no N_MECH line (at most
-16 signatures, T23-R2). Licence: AD-11 interim rule unchanged.
+`cargo run -p wfd-datagen -- check`: exit 0, 333 warnings (none from T23's files). `build --offline` into
+`data/generated/` (T19b's datagen: `SetDef.status`, schema version 2) and `--out target/gen`, `diff -r`: identical.
+`report --coverage data/validation/coverage/T23.toml`: exit 0 (`weapon_arcane` 57, `frame_arcane` 58, `set` 19, every
+minimum holds). `cargo xtask effect-smoke --dir set`: exit 0, 3 set bonuses evaluated (Vigilante, Gladiator, Nira; with T19b's
+smoke Gladiator's `combo_tier_above_one` probe no longer reports "no change"), so the three `verified` sets are proven by the smoke; `--dir
+weapon_arcane` and `--dir frame_arcane`: exit 0, 0 evaluated (49 and 26 not probed: "item kind the smoke cannot equip
+yet", T23-R1, now T19c); at most 16 `mech.<n>` signatures (T23-R2). The full `cargo xtask effect-smoke`: exit 1, 22
+problems (T23-R15; 2 of them T21's). Licence: AD-11 interim rule unchanged.
+
+Definition of done: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo xtask
+spec-sync --check` pass; `cargo test --workspace --no-fail-fast`: every test passes except T19b's
+`generated_fields::sets_carry_a_status` (**not met**, T23-R17).
+
+Before the merge (the branch at ceaa21f with T19's tools): `report --coverage` did not exist (exit 2) and `--dir set`
+reported Gladiator's 13 "no change" lines (T22-R4 defect), with Gladiator already `verified`; both hold now.
+
+### Review fixes (independent review of ceaa21f)
+
+- Merged main (T19b and its rulings); `data/generated/` regenerated with T19b's datagen (the conflicts in `REPORT.md`,
+  `manifest.json`, `report.json`, `sets.json` resolved by the rebuild; `items/*_arcane.json` rebuilt too).
+- Secondary Cryogenic: rerun with T19b's smoke, still 17 signatures for the 35 exalted weapons; the file's notes, its
+  `allow_unmodelled` reason and T23-R2 say so and ask for a named follow-up.
+- Molt Vigor and Arcane Camisado: the notes claimed a one-use `consume_on`; no such value exists for an ability cast,
+  so the notes now say the bonus lasts and overstates (UNVERIFIED), and T23-R11 records the 04 §4.2 gap.
+- Arcane Bellicose: the file says it deviates from TV-04-23 and gives the hand count that matches the spec; T23-R5 open.
+- Primary Bulwark: the notes record that WFCD shows +1 % at every rank (UI rounding, `W:Primary_Bulwark` §Bugs) and
+  that the rank-scaling check passes both readings within its one-display-unit tolerance (09 §5.3).
+- Hunter Set: `W:Hunter_Set` cited, the beast-only reading UNVERIFIED, T23-R16.
+- "the 10 `unmodelled` items" → 11.
+

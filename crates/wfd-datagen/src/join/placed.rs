@@ -16,7 +16,8 @@
 //! check's error (validate); a catalogue kind with an unknown `wfd:` id is a References error of the placement (the
 //! check accepts every `wfd:` id). Placement errors (a buff without a group, a custom stat without `inspiration_key`,
 //! a duplicate id, a perk outside tiers 1..=5 or above the line's T(W) of 09 E-9.60) fail the build. The status of
-//! every placed set bonus goes into [`Report::set_bonuses`] (`SetDef` has no status; CONTRACTS.md T18b-R3).
+//! every placed set bonus goes into [`JoinedSet::status`], which derive writes into `SetDef.status` (T19b, CONTRACTS.md
+//! T18b-R3), and into [`Report::set_bonuses`].
 
 use super::{Joined, JoinedIncarnon, JoinedItem, JoinedItemSource, JoinedSet, PlacedItem};
 use crate::Report;
@@ -132,6 +133,9 @@ pub fn set_current_text(s: &JoinedSet, field: &str) -> Option<String> {
 /// items took their files.
 pub fn place_noncatalogue(j: &mut Joined, tree: &CuratedTree, report: &mut Report) {
     let catalogue: BTreeSet<UniqueName> = j.items.iter().map(|i| i.unique_name.clone()).collect();
+    // The upstream reader of placed buffs: the PE ability text by the buff's name (T18b-R1, T19b).
+    let abilities = crate::effects::ability_texts(j);
+    let current = |it: &JoinedItem, f: &str| crate::effects::placed_current_text(&abilities, it, f);
     let mut placed: BTreeSet<UniqueName> = BTreeSet::new();
     let mut set_files: BTreeMap<UniqueName, Box<str>> = BTreeMap::new();
     for (path, f) in &tree.items {
@@ -173,18 +177,29 @@ pub fn place_noncatalogue(j: &mut Joined, tree: &CuratedTree, report: &mut Repor
                 };
                 let mut it = JoinedItem::new(f.id.clone(), f.name.clone(), source);
                 it.placed = Some(PlacedItem {
-                    file,
+                    file: file.clone(),
                     kind,
                     family: None,
                     max_rank: f.max_rank.unwrap_or(0),
                     params: f.params.clone(),
                 });
-                apply_parts(
-                    &mut it,
-                    &CuratedParts::from(f),
-                    &crate::effects::current_text,
-                    report,
-                );
+                apply_parts(&mut it, &CuratedParts::from(f), &current, report);
+                // A stored `upstream` without a reader for its field is neither fingerprint-checked nor
+                // auto-patched: said once per file, so it is not mistaken for a checked text (T18b-R1).
+                if let Some(up) = &f.upstream
+                    && current(&it, &up.field).is_none()
+                {
+                    report.warning(DataKey::CheckFingerprint.message().arg(
+                        "item",
+                        format!(
+                            "{} ({file}): its `upstream` text ({}) is not checked: no upstream record has it (only \
+                             `{}` of an ability buff named like the ability is read; T18b-R1)",
+                            f.id,
+                            up.field,
+                            crate::effects::field::PE_ABILITY_DESCRIPTION
+                        ),
+                    ));
+                }
                 j.items.push(it);
             }
             // A catalogue kind (mods, arcanes, shards, stances) with a `wfd:` id the catalogue lacks: nothing places it
@@ -335,15 +350,16 @@ fn place_family(
         j.items.push(it);
     }
     // No upstream record carries Incarnon perk text yet (`effects::current_text` reads the catalogue's wiki and PE
-    // records, which a perk has none of), and `validate::check_item` runs on item files only: a perk's `upstream` is
-    // stored but neither fingerprint-checked, auto-patched nor bound. Reported so it is not mistaken for a checked
-    // text (CONTRACTS.md T18b-R1).
+    // records, which a perk has none of): a perk's `upstream` is stored and its bindings are checked against it
+    // (`validate::checks::check_perks`, T19b), but it is neither fingerprint-checked nor auto-patched. Reported so it
+    // is not mistaken for a text checked against its source (CONTRACTS.md T18b-R1).
     if !unchecked.is_empty() {
         report.warning(DataKey::CheckFingerprint.message().arg(
             "item",
             format!(
-                "{} ({file}): the `upstream` text of perks {} is not checked (no fingerprint check, auto-patch or \
-                 binding runs on Incarnon perks yet; T18b-R1)",
+                "{} ({file}): the `upstream` text of perks {} is not checked against a source (no upstream record \
+                 carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored \
+                 text; T18b-R1)",
                 fam.family,
                 unchecked.join(", ")
             ),
@@ -543,7 +559,7 @@ mod tests {
         assert_eq!(s.noncounting.len(), 1);
         assert_eq!(s.member_scale.as_deref(), Some(&[1.0, 2.0][..]));
         assert_eq!(&*s.sources, &["W:S".into()]);
-        // The status reaches the report (`SetDef` has no status, T18b-R3).
+        // The status reaches the report (and, through `JoinedSet.status`, `SetDef.status`: T18b-R3, T19b).
         assert_eq!(
             r.set_bonuses
                 .get(&UniqueName::from("/Lotus/Upgrades/Mods/Sets/S")),
@@ -648,9 +664,8 @@ mod tests {
         place_noncatalogue(&mut Joined::default(), &t, &mut r);
         assert!(r.errors.is_empty(), "{:?}", errors(&r));
         assert!(
-            r.warnings
-                .iter()
-                .any(|m| format!("{m:?}").contains("perks wfd:perk/f/four is not checked")),
+            r.warnings.iter().any(|m| format!("{m:?}")
+                .contains("perks wfd:perk/f/four is not checked against a source")),
             "{:?}",
             r.warnings
         );

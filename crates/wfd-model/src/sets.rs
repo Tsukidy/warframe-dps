@@ -121,6 +121,7 @@ mod tests {
             noncounting: noncounting.iter().map(|m| ItemId(*m)).collect(),
             bonus: Vec::new(),
             member_scale: None,
+            status: crate::item::EffectStatus::Verified,
         }
     }
 

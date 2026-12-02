@@ -1,6 +1,7 @@
 schema = 1
 family = "braton"
 sources = ["fixture"]
+# A Genesis line (`native = false`): evolutions II-IV carry the choices, 09 E-9.60 T(W) = 4.
 
 [variants]
 braton_prime = "/Lotus/Weapons/Tenno/Rifle/BratonPrime"
@@ -30,12 +31,5 @@ status = "unmodelled"
 id = "wfd:perk/braton/t4_0"
 name = "Perk 4.0"
 tier = 4
-index = 0
-status = "unmodelled"
-
-[[perk]]
-id = "wfd:perk/braton/t5_0"
-name = "Perk 5.0"
-tier = 5
 index = 0
 status = "unmodelled"

@@ -117,7 +117,7 @@ and the overview's own `progenitor_` and `incarnon_`):
 | `elem_noncomb[t]` | η_t | bonus | Σ of non-combining contributions of type t (section 4.10.3) | UI |
 | `elem_dot_sum[t]` | — | bonus | Σ of the contributions of type t whose `dot_scaling` is true, all classes (E-1.15); a computation only: which sources count is `03` §9.3's rule (owner of `dot_elem`, overview §2.4) | `03` (E^dot_t), overview E-14 |
 | `comp_sum_q` | Σq | dimensionless | `Σ_t q_t` | `02`, `08`, tests |
-| `comp_approx` | — | bool | true when E-1.14 used its approximation | `08`, UI |
+| `comp_approx` | — | bool | true when E-1.14 used its approximation beyond 64 joint states (the binary form of a multi-stack class (b) member does not set it) | `08`, UI |
 | `base_y0` | Y0 | HP | `B'·max(0, 1 + A)` and its melee-projectile forms (E-1.11): the base scalar before `04` adds CO and `G_F` | `04` (E-11) |
 | `faction_group(f)` | — | enum | bane group of target faction f (Table 4.15-C) | UI |
 
@@ -799,25 +799,45 @@ E-1.14 Composition under conditional contributions
           Proton Snap and other conditional mods) whose state is not a point mass in the current T-02 mode
   state = for each member of S: inactive, or active with stack count m (value v·m); joint states independent
           across effects (08 assumption A-6); probabilities from 04 / 08: class (b) under simulated: E-8.15 state
-          distribution; class (c) under simulated, and class (u) in every T-02 mode (the buff's own uptime, 04 §4.1,
-          §4.3): active at v·m_e with probability u_e, inactive otherwise (Decision: the uptime is a time fraction of
-          the full-value state); classes (a) to (c) under all_max and none, a user's uptime included (04 §4.3 "User
-          uptime outside `simulated`"): point masses
+          distribution (EV: its binary form below); class (c) under simulated, and class (u) in every T-02 mode (the
+          buff's own uptime, 04 §4.1, §4.3): active at v·m_e with probability u_e, inactive otherwise (Decision: the
+          uptime is a time fraction of the full-value state); classes (a) to (c) under all_max and none, a user's
+          uptime included (04 §4.3 "User uptime outside `simulated`"): point masses
+  binary: EV form of a class (b) member with stack cap m_e > 1 (Decision, R-T15a-6; engine.md §7.4 splits binary
+          gates only): active at its full count m_e (value v·m_e) with probability E[k_e]/m_e, inactive otherwise;
+          E[k_e] = its mean stack count, E-8.15 at τ (window) or E-8.15b (steady). It keeps E[v·k_e] but neither
+          P(k_e ≥ 1) (a combining primary holds its position with probability E[k_e]/m_e ≤ P(k_e ≥ 1)) nor the
+          spread of k_e; exact for m_e = 1 (E[k_e] = P(active)). A standing approximation (an 08 §12 gap class,
+          OQ-121) that does not set comp_approx. No class (b) effect without a cap (04 §4.2 `max_stacks = none`)
+          enters ST-2
   comp(σ) = E-1.8 to E-1.10 evaluated with the contributions active in joint state σ
   EV    : E[q_t] = Σ_σ P(σ)·q_t(σ); every consumer that is nonlinear in q (02 proc weights w_s = q_s/Σq, the
           enemy-side per-type floor of 05) uses Σ_σ P(σ)·f(q(σ)); quantities the same effects feed in other buckets
           (A, SC_rel, …) are taken from the same state σ
-          exact when the joint state count is ≤ 64 (Decision); otherwise the combining primaries of S are enumerated
-          as active / inactive with value E[v | active], every other member of S enters with its expected value
-          (q(E[r]) for those types), and comp_approx = true
+          exact for the member states above when the joint state count is ≤ 64 (Decision); otherwise the combining
+          primaries of S are enumerated as active / inactive with value E[v | active], every other member of S enters
+          with its expected value (q(E[r]) for those types), and comp_approx = true
   MC    : the live state before the instance (CD-04 step 1); no averaging
-  window mode: 08 evaluates E-1.14 with the state distribution at each evaluation time τ
+  window mode: 08 evaluates E-1.14 with the member states at each evaluation time τ (class (b): E[k_e] of E-8.15
+          at τ)
 ```
 
 The point value `u_e·v·m_e` that `08` uses for class (c) effects elsewhere MUST NOT be used for a combining primary:
 a value of `u·v > 0` would hold a combine position at all times (4.10.1) and give the wrong pairs and weights
 (TV-01-28: Proton Snap at u = 0.5 gives VIR 45/32 + HEA 29/32 by the point value, but VIR 30.5/32 + HEA 14.5/32 +
 BLA 29/32 in expectation). `08` §5.10 adopted this rule (section 9 note 10); OQ-121 holds the approximation threshold.
+
+The binary form of a class (b) member with more than one stack (E-1.14 `binary`) is the gate split of engine.md §7.4:
+a gate resolution there is on or off, and its on state is the full count (CONTRACTS.md request R-T15a-6, triage of
+2026-12-02). It keeps the member's expected value but not its position probability: with m_e = 3, g = 1 and
+independent timers at λD = 1 (k_e = min(3, N), N ~ Poisson(1), P(k_e = 0 … 3) = 0.367879, 0.367879, 0.183940,
+0.080301; `08` E-8.15b), E[k_e] = 0.976663, so the binary member is active with probability 0.325554 at 3 stacks,
+where the distribution has P(k_e ≥ 1) = 0.632121 and E[k_e | k_e ≥ 1] = 1.545058. The fallback form of E-1.14
+(active with probability P(k_e ≥ 1) at value v·E[k_e | k_e ≥ 1]) keeps both, but needs a per-gate stack count in
+`GateAssign` (engine.md §4, §7.4) and P(k_e ≥ 1) from E-8.15b; it is the candidate if `08`'s EV-versus-MC comparison
+measures a gap (OQ-121). No class (b) row of `04` §5 with more than one stack adds an element, a physical bonus or
+Phoenix Talons (Leaded Gas, the class (b) element row, is a single `refresh` stack; the stacking element rows Melee
+Exposure and Theorem Demulcent are class (c)), so no vector of section 8 exercises the binary form.
 
 ---
 
@@ -1036,7 +1056,7 @@ faction; TV-01-02 Σq = 1.875, 645.9375; TV-01-04 50.0; TV-01-14 (b) 393.6, (a) 
 | OQ-118 | Does an inactive conditional element hold its combine position? | no | Proton Snap (Toxin) in slot 0 with North Wind and Molten Impact after it, before and after its condition (TV-01-28: Viral + Heat vs Blast) |
 | OQ-119 | Position of warframe-arcane elements (Theorem Demulcent) relative to mods and innate elements | position 10: after every weapon-side position, before the innate group | (1) Battacor, Hellfire slot 0, Cryo Rounds slot 1, Theorem Toxin: Blast + Toxin (ours) vs Gas + Cold (arcane first), TV-01-38; (2) Amprex (innate Electricity), Cryo Rounds slot 0, Theorem Toxin: Viral + Electricity (ours) vs Magnetic + Toxin (arcane after innate) |
 | OQ-120 | Flat damage additions (Ballistic Battery after base-damage bonuses, Volt passive after base and elemental bonuses, Energy Channel after the crit multiplier, `F:core` §3.3, `W:Calculating_Bonuses` lines 106-108; decrees Fragile Vanity "base damage equal to 5% of your remaining armor" and Storm Caller "Electricity damage is added after base damage increases", `W:Decree` lines 477-480, 511-514): excluded spec-wide, or a flat-addition slot? | excluded (no document covers them; E-1.4 to E-1.10 cannot express a post-A per-type flat) | manager decision (section 9, note 11); for a slot: one hit with and without Ballistic Battery on a mixed-type weapon to see whether the flat is quantized |
-| OQ-121 | EV composition: is the 64-state enumeration limit of E-1.14 and its approximation accurate enough? | exact ≤ 64 joint states; beyond, combining primaries enumerated, the rest by expectation | `08`'s EV-versus-MC comparison on builds with many independent conditional elements (Proton Snap, Theorem Demulcent, Valence Formation, Melee Exposure, conditional physical bonuses) |
+| OQ-121 | EV composition: are the 64-state enumeration limit of E-1.14, its approximation and the binary form of multi-stack class (b) members accurate enough? | exact ≤ 64 joint states; beyond, combining primaries enumerated, the rest by expectation; a class (b) member with m_e > 1 is on at its full count with probability E[k_e]/m_e (E-1.14 `binary`; alternative: P(k_e ≥ 1) at v·E[k_e \| k_e ≥ 1], section 4.16) | `08`'s EV-versus-MC comparison on builds with many independent conditional elements (Proton Snap, Theorem Demulcent, Valence Formation, Melee Exposure, conditional physical bonuses), and on a multi-stack class (b) element or physical bonus under `simulated` when one is catalogued (T40) |
 | OQ-122 | Does Reactive Storm's converted element scale its DoT (Heat, Electricity, Toxin, Gas vs Infested, Anarchs, Narmer, Infested Deimos)? | no (`dot_scaling` false: converted base, not a bonus) | Desert Wind with Reactive Storm and Primed Heavy Trauma vs Infested: Heat tick with and without Primed Heavy Trauma (the base Heat changes either way; the bonus reading adds 1.65 to E^dot) |
 | OQ-123 | Exalted Strength details: Strength scaling of attacks whose page gives no Strength value (Artemis Bow Concentrated Arrow explosion); "Ability Strength is additive and multiplicative to base damage" (Landslide, Shattered Lash); Exalted Shadow rank values (100 / 125 vs 100 / 150 at rank 1) | m_str on every attack; model 1; 125 | hits at two Strength values on each; Exalted Shadow at rank 1 |
 | OQ-124 | Does the Simulor field Electricity combine with weapon elements? | no (as Electric Shield and Mutalist Quanta) | a weapon with Infected Clip fired through a Simulor orb: look for Corrosive |
@@ -1045,7 +1065,7 @@ Notes for the manager (proposed changes to other documents, not applied here). S
 adopted notes 1-3, 5-8, the overview half of note 9 (§7.2 row) and note 11 (§1.3 excludes flat additions); `03` §9.3 adopted the `03` half of note 9, `08` §5.10 adopted note
 10, and `04` adopted note 4 in its second tail round (2026-11-24: §5.4-§5.6 buckets, Theorem Demulcent, the exalted
 filter of the six element augments, and the Laetum and Arca Titron rows of §5.12); only note 12 remains, a
-conditional proposal for `05`.
+conditional proposal for `05`. Note 13 (2026-12-02) is open for `08`.
 
 1. Overview OQ-002: the Zhuge Prime catalogue row ("real in-game value is 48.4375 for both the base damage and
    aptitude damage", `W:Condition_Overload_(Mechanic)` line 371) is direct evidence that the CO part is multiplied by
@@ -1087,6 +1107,12 @@ conditional proposal for `05`.
     X-like base flat, and a post-A per-type flat whose quantization is UNVERIFIED).
 12. `05` §4.2: if a data string ever maps to the Zariman affiliation, Table 4.15-B's Zariman row becomes reachable;
     today it is not (Thrax and Void Angels are Neutral by affiliation).
+13. `08` (E-1.14 `binary`, R-T15a-6): (a) §12: add a gap class "a class (b) member with more than one stack that
+    feeds ST-2/ST-3 is split as one binary state, on at its full count m_e with probability E[k_e]/m_e (`01` E-1.14
+    `binary`)": EV keeps the expected value but understates a combining primary's position probability
+    (E[k_e]/m_e ≤ P(k_e ≥ 1); section 4.16: 0.325554 against 0.632121) and overstates the spread; `simulated` T-02
+    only, no catalogued row, size not yet measured (UNVERIFIED). (b) §5.10, last paragraph: "state distributions of
+    E-8.15 for class (b)" reads "the binary form of `01` E-1.14 for class (b) (E[k_e] of E-8.15 / E-8.15b)".
 
 ---
 
@@ -1144,3 +1170,15 @@ Engine-contract tail (2026-12-02, CONTRACTS.md R-T13b-4, ruling 7):
   the on/off mixture under `all_max` and `none` too; the point masses of those modes are classes (a) to (c), a user's
   uptime included. The old wording ("class (c) or (u) under simulated") predated class (u) (a56c140, OQ-431). No
   result of section 8 changes.
+
+Engine triage tail (2026-12-02, CONTRACTS.md R-T15a-6, `docs/project/inputs/engine-triage-T15a-T16.json`):
+
+- Class (b) gate split: E-1.14 asked EV for the E-8.15 stack-count distribution of a class (b) member, but engine.md
+  §7.4 splits binary gates only and T15a's split is on at the full count with probability E[k_e]/m_e (the steady
+  path has only E[k_e], E-8.15b). Verified against the code and adopted the triage's option (i): E-1.14 gains the
+  `binary` line (EV form of a member with m_e > 1, a standing approximation, not `comp_approx`), the window line
+  reads E[k_e] at τ, §4.16 gives the size of the gap on one example (P(active) 0.325554 against P(k_e ≥ 1) 0.632121,
+  recomputed with python3) and names E-1.14's fallback form as the alternative, and OQ-121 and the `comp_approx` row
+  cover it. Options (ii) (fallback form) and (iii) (per-k resolutions) were not taken: each needs a per-gate count in
+  `GateAssign` (an engine.md contract change), and no catalogued class (b) row with more than one stack enters ST-2.
+  No result of section 8 changes; the `08` side (gap class, §5.10 wording) is section 9 note 13.

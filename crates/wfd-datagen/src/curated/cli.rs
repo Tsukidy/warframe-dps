@@ -356,7 +356,10 @@ pub fn scaffold_path(it: &JoinedItem) -> PathBuf {
             if m.is_some_and(|m| m.is_weapon_augment) {
                 "augment".to_owned()
             } else {
-                match m.and_then(|m| m.kind.as_deref()).unwrap_or("") {
+                // The wiki `Type`, braces stripped: Flawed Sure Shot has `Type = "{Pistol}"` (a data typo,
+                // `Module:Mods/data`; T22-R10), which must not fall to the default branch.
+                let kind = m.and_then(|m| m.kind.as_deref()).unwrap_or("");
+                match kind.trim_matches(|c: char| c == '{' || c == '}' || c.is_whitespace()) {
                     "Rifle" | "Assault Rifle" => "rifle".to_owned(),
                     "Shotgun" => "shotgun".to_owned(),
                     "Sniper" => "sniper".to_owned(),
@@ -580,13 +583,29 @@ pub fn rebind_file(
         .iter()
         .find(|i| i.unique_name == f.id)
         .ok_or_else(|| config_error(format!("{}: no catalogue item `{}`", path.display(), f.id)))?;
+    // The reader placement and the merge use (`effects::placed_current_text`): catalogue fields, and the Public Export
+    // ability text of an ability buff (`pe.ability.description`, T18b-R1).
+    let abilities = crate::effects::ability_texts(j);
     let field = f
         .upstream
         .as_ref()
         .map(|u| u.field.to_string())
         .or_else(|| crate::effects::best_texts(it).map(|(f, _)| f.to_owned()))
+        .or_else(|| {
+            (it.source == JoinedItemSource::Buff
+                && abilities.get(&*it.name).is_some_and(Option::is_some))
+            .then(|| crate::effects::field::PE_ABILITY_DESCRIPTION.to_owned())
+        })
         .unwrap_or_else(|| crate::effects::field::WIKI_DESCRIPTION.to_owned());
-    let cur = crate::effects::current_text(it, &field).unwrap_or_default();
+    // No current text: refuse rather than store "" (whose fingerprint would mark the file stale on the next build).
+    let cur = crate::effects::placed_current_text(&abilities, it, &field).ok_or_else(|| {
+        config_error(format!(
+            "{}: `{}` has no upstream text in field `{field}` (no reader for the field, or the item lacks it); \
+             the file is left unchanged",
+            path.display(),
+            f.id
+        ))
+    })?;
     let line = format!(
         "upstream = {{ field = {}, text = {}, sha256 = \"{}\" }}",
         toml_str(&field),
@@ -773,6 +792,94 @@ mod tests {
         assert!(b.contains("\"z\"") && !b.contains("\"y\""));
         let out = render_file(&parsed, Some(&it));
         assert!(out.contains("+80% Status Chance"), "{out}");
+    }
+
+    /// T18b-R1 (T19b review): `curate rebind` on an ability buff stores the Public Export ability text of
+    /// `pe.ability.description` (the reader placement uses) with its fingerprint; a field with no upstream text is
+    /// refused and the file is left unchanged (it used to be rewritten with `text = ""`).
+    #[test]
+    fn rebind_reads_the_pe_ability_text_of_a_buff() {
+        use crate::effects::field;
+        let roar_text = "Grants all nearby Warframes increased damage for a short duration.";
+        let ability: crate::pe::PeAbility = serde_json::from_value(serde_json::json!({
+            "abilityUniqueName": "/Lotus/A/Roar", "abilityName": "Roar", "description": roar_text
+        }))
+        .unwrap();
+        let mut j = crate::Joined {
+            pe_abilities: vec![ability],
+            ..Default::default()
+        };
+        let mut roar = crate::curated::merge::bare_item("Roar");
+        roar.unique_name = wfd_model::UniqueName::from("wfd:buff/roar");
+        roar.source = JoinedItemSource::Buff;
+        j.items.push(roar);
+        let mut nameless = crate::curated::merge::bare_item("Nameless");
+        nameless.unique_name = wfd_model::UniqueName::from("wfd:buff/nameless");
+        nameless.source = JoinedItemSource::Buff;
+        j.items.push(nameless);
+        let dir = std::env::temp_dir().join(format!("wfd-datagen-rebind-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = |id: &str, name: &str, field: &str| {
+            format!(
+                "schema = 1\nid = \"{id}\"\nname = \"{name}\"\nkind = \"buff\"\nstatus = \"draft\"\n\
+                 sources = []\nupstream = {{ field = \"{field}\", text = \"placeholder\" }}\n"
+            )
+        };
+        let curated = wfd_model::curated::CuratedTree::default();
+
+        let path = dir.join("roar.toml");
+        std::fs::write(
+            &path,
+            file("wfd:buff/roar", "Roar", field::PE_ABILITY_DESCRIPTION),
+        )
+        .unwrap();
+        rebind_file(&path, &j, &curated).expect("rebind runs");
+        let (_, f) = read_item_file(&path).unwrap();
+        let up = f.upstream.expect("upstream");
+        assert_eq!(&*up.field, field::PE_ABILITY_DESCRIPTION);
+        assert_eq!(&*up.text, roar_text);
+        assert_eq!(
+            up.sha256.as_deref(),
+            Some(crate::effects::text::fingerprint(roar_text).as_str())
+        );
+
+        // A buff whose ability text does not exist: refused, the file is unchanged.
+        let path = dir.join("nameless.toml");
+        let before = file(
+            "wfd:buff/nameless",
+            "Nameless",
+            field::PE_ABILITY_DESCRIPTION,
+        );
+        std::fs::write(&path, &before).unwrap();
+        let e = rebind_file(&path, &j, &curated).expect_err("no upstream text");
+        assert!(e.to_string().contains("no upstream text"), "{e}");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// T22-R10: a wiki `Type` in braces (Flawed Sure Shot, `Type = "{Pistol}"`) scaffolds into its family's directory,
+    /// not into the default `melee/`.
+    #[test]
+    fn scaffold_path_strips_the_braces_of_a_type() {
+        let mut it = crate::curated::merge::bare_item("Flawed Sure Shot");
+        for (t, dir) in [
+            ("{Pistol}", "pistol"),
+            ("Pistol", "pistol"),
+            ("{ Shotgun }", "shotgun"),
+        ] {
+            it.wiki_mod = Some(
+                serde_json::from_value(
+                    serde_json::json!({ "Name": "Flawed Sure Shot", "Type": t }),
+                )
+                .unwrap(),
+            );
+            assert_eq!(
+                scaffold_path(&it),
+                PathBuf::from(format!("weapon_mod/{dir}/flawed_sure_shot.toml")),
+                "{t}"
+            );
+        }
     }
 
     /// Every item-kind name of the API is accepted too and selects the directory of that kind's files.

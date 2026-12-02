@@ -126,6 +126,7 @@ bitflags! { pub struct AttackRoles: u32 {
     FINISHER RELOAD_TRIGGERED WHOLE_MAGAZINE MELEE_PROJECTILE /* T01a: WALL EXPLOSION GAUGE_GATED RETURNING
     ZOOM_ONLY HEADSHOT_ONLY */
     SPEARGUN_THROW      /* 02 §4.10 speargun_throw: MS = 1 (E-2.1) */
+    FEEDER              /* T19b: an attack that feeds another (Kohm's Single Pellet, T20-R14); not an objective attack */
     RADIAL_PARENT_PART  /* 02 §4.10: radial child evaluated on its parent instance's part record (E-2.8, E-2.10) */
     TORSO_ONLY          /* 02 §4.10: T-03 ignored, every direct instance hits the body part (E-2.10; Peacemaker) */
     DOT_DETONATE        /* 03 E-3.14 DoT detonation (Harmony heavy attacks) */
@@ -431,7 +432,8 @@ pub struct ParamSpec {
 pub enum ParamValue { Num(f64), Choice(Box<str>), Bool(bool) }
 pub struct SetDef { pub id: SetId, pub name: NameKey, pub members: SmallVec<[ItemId; 6]>,
                     pub noncounting: SmallVec<[ItemId; 1]> /* set_noncounting: Mecha Empowered */,
-                    pub bonus: Vec<EffectDef> /* uses per = set_piece */, pub member_scale: Option<Vec<f64>> /* Sacrificial */ }
+                    pub bonus: Vec<EffectDef> /* uses per = set_piece */, pub member_scale: Option<Vec<f64>> /* Sacrificial */,
+                    pub status: EffectStatus /* T19b: the curated bonus's status (draft, stale, …), §15.3 */ }
 pub struct IncarnonDef { pub family: FamilyId, pub variant: Box<str> /* "furis", "mk1_furis" */,
                          pub tiers: [SmallVec<[ItemId; 3]>; 5] }
 pub struct RivenTraitDef {

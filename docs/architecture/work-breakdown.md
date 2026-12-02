@@ -68,12 +68,14 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T15b | EV window walk | T15a |
 | T15c | EV bound, fast window, TTK, optimizer kernel | T15b |
 | T16 | Monte Carlo simulator | T13, T14, T07, T08a, T08b |
+| T16b | Monte Carlo follow-ups (manager-added) | T15b |
 | T17 | Outputs, compatibility profile, traces, probes, EV vs MC | T15c, T16 |
 | T17v | Spec-vector scenarios (manager-added) | T17, T13b |
 | T18 | Data pipeline: join, derive, spec tables, emit, bundle | T04, T05, T03b, T03c |
 | T19 | Effects machinery, validators, curation tools, effect smoke | T18 |
 | T18b | Bundle placement of curated buffs, custom stats, sets and Incarnon families (manager-added) | T19 |
 | T19b | Curation tools follow-up (manager-added) | T18b, T20, T22 |
+| T19c | Effect-smoke coverage (manager-added) | T19b |
 | T20-T29 | Curation batches | T19 (authoring may start after T01a against `data/curated/schema.json`) |
 | T30 | Frontend loadout | T12 (MSW mocks; live API once T34 is accepted) |
 | T31 | Frontend target and results | T12 (as T30) |
@@ -1036,6 +1038,17 @@ R-T09-2, the acceptance quotes 00 §3.8 step 10 state B (2,152.50, 34,371.60, 23
 `TargetTerms` (`strips`, `shields_first`, `shield_aura`) reach the enemy side; T15a wires the steady side unless it
 already did.
 
+**From T15a and T16** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15a and T16", ruling 3): R-T15a-3 (E-8.6 stays
+in `ev/steady.rs`; call or re-export it), R-T15a-5 (the `Engine::ev` body in T17's `lib.rs` through your CONTRACTS.md
+entry), R-T15a-8 (forced Ragdoll from `MeleeHit.cc` in the E-8.27 entry probability), R-T15a-9 (sustained
+`s_flat_points` from the real schedule), R-T15a-10 (additive `CritResolved.cc_set` in T13's resolve), R-T15a-12 (b)
+(delayed children in a unit's steady evaluation, as events at the parent's rate with their own stationary arrival state)
+and (g) (L3 exposes the listed SC0; both evaluators divide only it for Kohm), R-T16-2 (in T14's `mechanics::call_order`
+a hit `proc_on_event` ranks before Internal Bleeding and Encumber, 02 §4.8 steps 8-9; un-ignore TV-02-26's MC test), the
+M_tick carrier on `ResolvedAttack` and its EV side (ruling 2, engine.md §4), an EV test that splits a class (u) switch
+under `all_max` and `none`, and the outcome of the spec round on the 04 E-4.9 trigger rates and the 01 E-1.14 class (b)
+gate split. Your WindowExact bench line is informational (engine.md §13 as amended): record its baseline.
+
 **Acceptance**:
 
 ```text
@@ -1057,6 +1070,11 @@ cargo bench -p wfd-engine --bench window -- --quick
 (E-8.26 band 2: the removed-pool fraction, C-33; `ObjectiveSpec.units`, ENG-24; the per-attack `BuildPoint`, ENG-7;
 the kernel holds the engine, `Kernel::new(engine, cs, objective, statics)`, ENG-R2; errors through `Workspace`,
 ENG-16), the property tests of testing.md §2.3 and the reader fixtures.
+
+**From T15a and T16** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15a and T16", ruling 1): the `Steady` target of
+engine.md §13 (≤ 1 µs) binds `Kernel::score`: precompute per scenario the period from `steady_cycle`, the enemy per-type
+factors and the fresh `EvState` (engine.md §7.9) instead of re-walking them per call; T15a's measured baseline is 51.5
+µs per `steady_ranged`. R-T15a-12 (b): delayed children in `Kernel::score` of units, as T15b does in `Engine::ev`.
 
 **Acceptance**:
 
@@ -1108,6 +1126,27 @@ cargo test -p wfd-engine mc                    # TV-08-01 (Philox known answers)
                                                # determinism (1 vs 8); L0 TTK on an armored fixture; parity outputs on
                                                # fixtures
 cargo bench -p wfd-engine --bench mc -- --quick     # ≥ 5 M events/s/core within 2×
+```
+
+### T16b Monte Carlo follow-ups (manager-added)
+
+**Depends**: T15b. **Owns**: nothing new; it changes T16's `crates/wfd-engine/src/mc/**` and T14's `mechanics/`
+through its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15a and T16", ruling 4).
+
+**Spec**: 03 §9.4 (M_tick), 08 E-8.18 (on/off processes), 02 E-2.16 and §4.8 (proc events), TV-02-22, TV-08-33.
+
+**Provides**: the MC side of M_tick (the Mecha Empowered and Vauban passive second dip on every DoT tick group, Heat
+pulse, Blast host hit and detonation, never the Magnetic-break proc; the predicate from the pin, else the T-02 point
+mass, else the E-8.18 process at τ), reading the `ResolvedAttack` carrier T15b adds; a `proc_on_event` parameter such
+as `unless_status = "SLA"` with TV-02-22's two Seeking Talons cases (R-T16-3); TV-08-33's MC cases and tests that the
+E-8.18 process exists only for the uptimes E-8.18 allows and starts in the right state at t = 0; the Kohm status-chance
+division on the listed SC0 only (ruling 3 (g)).
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-engine mc                    # M_tick on TV-04-41 and TV-08-33 (f); TV-02-22; TV-08-33 (e)
+cargo test -p wfd-engine --test spec_vectors -- --ignored --exact pending_t16   # passes: no case left
 ```
 
 ### T17 Outputs, compatibility profile, traces, probes, EV vs MC
@@ -1363,6 +1402,30 @@ cargo run -p wfd-datagen -- report --coverage data/validation/coverage/T20.toml 
 cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
 ```
 
+### T19c Effect-smoke coverage (manager-added)
+
+**Depends**: T19b. **Owns**: nothing new; it changes T19's `xtask/src/effect_smoke.rs` and the curated sources of
+T18's `data/curated/overrides/attacks/cedo{,_prime}.toml` through its CONTRACTS.md entry (CONTRACTS.md
+"2026-12-02 · Manager · Rulings on T19b", rulings 4 and 5).
+
+**Spec**: testing.md §3 (effect smoke), pipeline.md §7, 04 (item kinds and scopes), 05 (target classes), 06 §4.3 (hand
+tables).
+
+**Provides**: effect-smoke equips every curated item kind on a build that can hold it (frame mods, auras, shards,
+weapon and frame arcanes, buffs, custom stats, set bonuses), with the same in-scope/out-of-scope and direction checks
+as weapon mods (T24-R13); items whose effects are gated on a target class run against a matching target scenario
+(Eximus, Corpus, …; T21-R10a); `--dir` on an override directory checks that each override changes the schedule or
+attack field it names (T21-R10b/c); the Cedo override sources cite T20's files; tests with a mis-scoped item of each
+new kind still fail.
+
+**Acceptance**:
+
+```text
+cargo test --workspace                         # includes the effect-smoke unit tests (a mis-scoped item of each kind)
+cargo xtask effect-smoke                       # 0 problems on the committed data; every item kind is evaluated
+cargo xtask effect-smoke --dir shard --dir aura --dir frame_mod --dir overrides/weapons/secondary   # items evaluated
+```
+
 ### T20-T29 Curation batches
 
 **Depends**: T19 (authoring may start after T01a against `data/curated/schema.json`). Each batch **owns** its
@@ -1600,6 +1663,11 @@ cargo test -p wfd-engine --test golden_oracle        # C1-C3 of E-8.25 on the co
 **Provides**: `cargo xtask bench-check`; profiling pass on kernel, window walk, MC (interactive 2-thread target) and
 branch-and-bound; measured numbers of engine.md §13 and optimizer.md §5.3 recorded.
 
+**From T15a and T16** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15a and T16", ruling 1): baselines Steady 51.5
+µs (3.9 µs per kernel event), MC 1.33 M events/s on one view (0.95-1.1 M on V + L); edit T07's `enemy/layers.rs` (skip
+zero-weight types, hoist the innate-DR `powi` out of the type loop, cache the per-type factors per view between state
+changes) through your CONTRACTS.md entry; profile MC's `Pass::instance` and the uptime integrals.
+
 **Acceptance**: `cargo xtask bench-check` exits 0; `cargo xtask doc-check` (performance.md lists every target of
 engine.md §13 with a measurement and the machine).
 
@@ -1699,7 +1767,7 @@ T11-1 … T11-8 (server-api.md §1.2, §8.2, §10, §11, §12.1, §12.3; T11-7's
 | `crates/wfd-engine/src/stage_registry.rs`, `tests/{spec_vectors.rs,spec_conformance.rs,spec_vectors/**}` | T09 (later stage functions' tasks add their registry entries through CONTRACTS.md, §2.2; ENG-17) |
 | `crates/wfd-engine/src/{resolve/ (rest),assemble.rs,spec_constants.rs}` | T13 (`spec_constants.rs` is shared: each engine task appends its own section through CONTRACTS.md, §2.2) |
 | `crates/wfd-engine/src/{status/,mechanics/,instance.rs}`, `tests/mechanics.rs` | T14 (`instance.rs` changed by T15a and T16 through CONTRACTS.md, §2.2; ENG-R5) |
-| `crates/wfd-engine/src/ev/{mod,kernel,poisson,joint,gates,distinct,dot,steady,cond_stacks,hit,score}.rs` | T15a |
+| `crates/wfd-engine/src/ev/{mod,kernel,poisson,joint,gates,distinct,dot,steady,cond_stacks,hit,score}.rs` | T15a (and their `#[path]` test files `kernel_tests.rs`, `steady_tests.rs`; T15a creates `benches/steady.rs`, T15c extends it; R-T15a-11) |
 | `crates/wfd-engine/src/ev/{window_exact,heat,group,series}.rs` | T15b |
 | `crates/wfd-engine/src/ev/{bound,window_fast,ttk,opt_kernel}.rs`, `tests/{properties,monotone_readers}.rs`, `benches/{steady,window,bound}.rs` | T15c |
 | `crates/wfd-engine/src/mc/**`, `benches/mc.rs` | T16 |

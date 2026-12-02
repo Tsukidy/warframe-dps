@@ -87,13 +87,6 @@ fn weapon_class(jw: &JoinedWeapon, slot: WeaponSlot) -> WeaponClass {
     }
 }
 
-/// 06 §6.4: T_ret of the Cedo glaive, the one returning projectile of the 06 §4.3 hand list that is not a speargun
-/// throw ("approximately five seconds", `W:Cedo` L67; UNVERIFIED, OQ-626), not scaled by reload speed. The roles of the
-/// hand list are data (`overrides/attacks/{cedo,cedo_prime,…}.toml`). The value is the fallback until T20 authors
-/// `AttackFireOverride.return_time` in `overrides/weapons/primary/cedo*.toml` (CONTRACTS.md T18-R16, "T19"); an
-/// authored value replaces it, and the constant goes once both glaives have one.
-const CEDO_GLAIVE_RETURN: f64 = 5.0;
-
 /// The shared tables a weapon derivation reads.
 pub struct WeaponCtx<'a> {
     pub cats: &'a CategoriesFile,
@@ -758,18 +751,6 @@ pub fn derive_weapon(
             });
         }
     }
-    // 06 §4.3, §6.4: a returning projectile that is not a speargun throw and has no attack-level `Reload` (the Cedo
-    // glaive, row L400) returns after T_ret = 5 s, written into `Attack.reload_override` (CONTRACTS.md "T08a" data
-    // conventions); speargun throws keep their data `Reload` (06 §6.4, EC-06-65).
-    for a in attacks.iter_mut() {
-        if a.roles.contains(AttackRoles::RETURNING)
-            && !a.roles.contains(AttackRoles::SPEARGUN_THROW)
-            && a.reload_override.is_none()
-        {
-            a.reload_override = Some(CEDO_GLAIVE_RETURN);
-            overridden.push(format!("attacks.{}.reload_override", a.key.slug).into());
-        }
-    }
     // T-22 comb groups (pipeline.md §5.3 "Parent links and groups"): a firing attack and every attack below it, unless
     // an `overrides/attacks/` group already holds the firing attack.
     for root in 0..attacks.len() {
@@ -947,6 +928,25 @@ pub fn derive_weapon(
     }
     if let Some(o) = ov {
         apply_weapon_override(&mut weapon, &attack_names, o, &mut overridden, report);
+    }
+    // 06 §4.3, §6.4: a returning projectile that is not a speargun throw (the Cedo glaive, row L400) returns after its
+    // T_ret, authored as `AttackFireOverride.return_time` (`overrides/weapons/primary/cedo*.toml`, 5 s; T18-R16) and
+    // written into `Attack.reload_override` (CONTRACTS.md "T08a" data conventions); speargun throws keep their data
+    // `Reload` (06 §6.4, EC-06-65). The hard-coded fallback `CEDO_GLAIVE_RETURN` is gone (T20-R4, T19b): a returning
+    // attack without an authored T_ret is reported instead of given a value silently.
+    for a in &weapon.attacks {
+        if a.roles.contains(AttackRoles::RETURNING)
+            && !a.roles.contains(AttackRoles::SPEARGUN_THROW)
+            && a.reload_override.is_none()
+        {
+            report.warning(DataKey::Correction.message().arg("what", un.as_str()).arg(
+                "detail",
+                format!(
+                    "returning attack {} has no T_ret (06 §6.4): author `return_time` in overrides/weapons/",
+                    a.key.slug
+                ),
+            ));
+        }
     }
     weapon.provenance.overridden = overridden;
     DerivedWeapon {
@@ -1195,7 +1195,7 @@ fn apply_weapon_override(
             at.fire.no_first_flag = f;
         }
         // 06 §6.4 T_ret of a returning projectile (`AttackFireOverride.return_time`, CONTRACTS.md "T19", T18-R16): the
-        // hand value replaces the data `Reload` and the `CEDO_GLAIVE_RETURN` fallback.
+        // hand value replaces the data `Reload`.
         if let Some(t) = a.return_time {
             at.reload_override = Some(t);
         }

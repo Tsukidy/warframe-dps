@@ -1,0 +1,247 @@
+{
+ "requests": [
+  {
+   "id": "R-T15a-1",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "06 L1100-1102 (E-6.24) puts the stun gate on every headshot-only child of Zymos, which includes 'Headshot Explosion' (06 L1127-1128). That would give 0 explosions on an overguarded target. TV-06-27 (06 L1727-1729) gives 1 explosion and 0 spores. research/external/cache/wiki/Zymos.wiki L33 says 'spores will never spawn' on targets that cannot be stunned, and L13 says the explosion comes before the spores. The code follows the vector in both evaluators: ev/kernel.rs L2374-2398 (child_instances, the gate applies to the descendants of the stun-gated attack) and mc/sim.rs L4041-4048 (child_gate). The tests mc::tests::tv_06_27_* pass (cargo test -p wfd-engine --lib -- ev:: mc:: gave 136 passed).",
+   "recommendation": "spec_question",
+   "owner": "06 (E-6.24; 00 §7 topic owner of child counts)",
+   "change": "Question: which instance does the Zymos stun gate remove? Options: (i) the vector and the wiki: the gate removes the descendants of the stun-gated attack (the spores) and keeps the Headshot Explosion. This is T15a's proposed wording: '... and, for the children of a stun-gated attack (Zymos spores), the target can be stunned'. (ii) The current text: the explosion is gated too, which contradicts TV-06-27 and W:Zymos L33. Recommend (i): the text changes and the code stays as it is.",
+   "damage_effect": "Edge case. Zymos headshots on cc_immune or overguarded targets keep the 953 Toxin explosion. Both evaluators already follow the vector, so no number changes. T15b does not need this ruling before it starts."
+  },
+  {
+   "id": "R-T15a-2",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "cargo bench -p wfd-engine --bench steady -- --quick (load average 6-9): steady_ranged 51.5 µs [51.1, 51.6], one kernel event 3.86 µs. engine.md §13 sets Steady ≤ 1 µs and WindowExact ≤ 0.2 µs per event. Callgrind of the bench (2,492 steady_ranged calls) gives about 142k instructions per call. Breakdown: ev::kernel::event_unit/event_branch/instance 58% (8 instance calls per steady call, about 10.7k instructions each; inside them CritModel::marginal 6.6%, LiveCount::own 6.6%, presences 4.7%, CritModel::expect 4.6%, min1_can_bind 4.2%, GroupModel::e_arm and expect 7.5%, libm exp 4.3%); T07's enemy::layers::instance_on_layer_types_with 10.1% (18 types per call, powi per type, zero weights included: enemy/layers.rs L255-342); ev::steady::state_at 9.2%; schedule::ranged::steady_cycle and Walk::run 8.1% (the period walk is redone on each call); memcpy 8.2% (EvState and ResolvedAttack copies). The gap is about 50×, because the reference evaluator enumerates exactly and recomputes the period on every call. Micro-optimisation will not close it.",
+   "recommendation": "accept_with_change",
+   "owner": "T15c (the 1 µs Steady target on Kernel::score with per-scenario precomputed tables: the period from steady_cycle, the enemy per-type factors and the fresh EvState), T37 (measurement, baseline and residual tuning)",
+   "change": "Rule T15a's bench line informational and record 51.5 µs and 3.9 µs as the baseline. Move the ≤ 1 µs Steady target to T15c's Kernel::score as an acceptance item, and say in T15c's section that it needs precomputation per scenario (engine.md §7.9), not tuning. T37 cannot be the only owner: it depends on T15c, T16 and T32, which is too late for a design change. State before T15b starts whether T15b's WindowExact target (≤ 0.2 µs per shot or tick event) binds. Each T15b event calls ev::kernel::event at about 3.9 µs, so the window bench will miss its target by about 20× unless it is also ruled informational or handed to T15c/T37. Have T37 hoist the innate-DR powi and skip zero-weight types in T07's instance_on_layer_types_with; this helps EV and MC both. The gap does not block T15b's or T15c's functional work. It slows T32's branch-and-bound by about 50× until T15c's kernel exists.",
+   "damage_effect": "None (performance only). T15b needs this ruling before it starts, because of its own window bench line."
+  },
+  {
+   "id": "R-T15a-3",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "ev/steady.rs L397 has pub fn strip_counter (E-8.6, window form) and L468 has steady_strip (E-8.7). ev/heat.rs (T15b's) is a 2-line stub. stage_registry has one heat_strip_counter entry that covers both forms (CONTRACTS T15a 'Stage-registry entries').",
+   "recommendation": "accept",
+   "owner": "T15b",
+   "change": "T15b calls ev::steady::strip_counter, or re-exports it from ev/heat.rs. T15b adds no second registry entry, as T15b's Provides line already says.",
+   "damage_effect": "None. T15b needs this ruling before it starts (file layout)."
+  },
+  {
+   "id": "R-T15a-4",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "ev/kernel.rs L181 (point) and L198 (point_with, which calls the mechanics). engine.md §7.1 L633-640 says point 'calls the attack's mechanics', but EvalCtx carries no MechSet, so the frozen signature cannot do that.",
+   "recommendation": "accept",
+   "owner": "manager (engine.md §7.1 text)",
+   "change": "Amend engine.md §7.1 as T15a proposed: point_with(cx, mechs, …) calls the mechanics; point is the form without them; the evaluators use event or event_unit and EvState (the Heat live/dead split).",
+   "damage_effect": "None."
+  },
+  {
+   "id": "R-T15a-5",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "lib.rs L268-277: Engine::ev body is todo!(\"T15a\"). work-breakdown.md T15b Provides names Engine::ev. lib.rs belongs to T17. T16 replaced its own todo!(\"T16\") stubs in lib.rs through CONTRACTS, which is the precedent.",
+   "recommendation": "accept",
+   "owner": "T15b",
+   "change": "T15b implements the Engine::ev body in T17's lib.rs through its CONTRACTS entry, as T16 did for Engine::mc, and the todo! label goes with it.",
+   "damage_effect": "None. Until T15b, the calculator's EV path panics; no numbers are produced. T15b needs this ruling before it starts (scope)."
+  },
+  {
+   "id": "R-T15a-6",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "ev/gates.rs L39-45 and L70-77: a Stacks gate has P = E[stacks]/m and its on state is the full count (resolve/point.rs L213-218, gate_on_value). 01 E-1.14 (01 L797-814) asks for the class (b) state distribution of E-8.15, and its own fallback is 'active/inactive with value E[v | active]'. engine.md §7.4 allows binary gates only (≤ 4 gates, ≤ 16 resolutions), and GateAssign::Fixed(mask) (resolve/mod.rs L400-412) cannot carry a stack count. The steady path has only E[stacks] (ev/cond_stacks.rs L222-228, SteadyStacks); it has no distribution.",
+   "recommendation": "spec_question",
+   "owner": "01 (E-1.14) with 08 (E-8.15) and engine.md §7.4",
+   "change": "Question: how should a multi-stack class (b) gate on a composition or override row be split? Options: (i) keep T15a's mean-preserving binary split and record it as a gap class in 08 §12; (ii) E-1.14's own fallback: P(active) = P(stacks ≥ 1) with value E[stacks | ≥ 1], which keeps the pairing probability right, though GateAssign then needs a per-gate count (a T13 contract change); (iii) per-k resolutions for m ≤ 4, which needs E-8.15 state distributions in steady and window and the same contract change. Recommend (i) now and revisit with E-8.24 in T40, because no vector exercises it.",
+   "damage_effect": "Edge case: gated multi-stack class (b) element or set-override rows under T-02 simulated (no catalogued vector). T15b reuses ev::gates per shot with E-8.15 window states, so it should know the ruling before it starts."
+  },
+  {
+   "id": "R-T15a-7",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "ev/kernel.rs L1942-1944: 'the seed's E[Y·c·N] is taken as E[Y·c]·E[N] (the Tau group of N not expanded jointly)'. 08 E-8.11 (the expectation is taken per E-8.9) says the pairs S_ι forms with m_{s,ι} are expanded exactly. Tau enters SC through M_sc,t = 1 + 0.1·n_TAU (02 L682) and also enters the CO count n, so the pair is correlated.",
+   "recommendation": "accept_with_change",
+   "owner": "08 (§12 gap list, next spec round); T40 to measure",
+   "change": "Accept the approximation. Record it in 08 §12 as a gap class (CO seed × Tau-dependent proc count) so that E-8.24 lists it. Expand the Tau group in the seed (cost × the size of the Tau support) only if T40 measures a deviation.",
+   "damage_effect": "Edge case: EV DoT of Condition Overload builds against targets that carry Tau stacks."
+  },
+  {
+   "id": "R-T15a-8",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "The generated bundle holds no forced crowd control: grep over data/generated finds 4,083 '\"cc\": []' and no Ragdoll. MeleeHit.cc and CcMask now exist (T16; schedule/melee.rs L1154, L1187, L1398), but ev/ reads no MeleeHit.cc (grep). ev/steady.rs L214 gives r_f as the Lifted part only. 08 E-8.27 defines r_f,forced from weapon or stance data. Ranged weapons have no field for forced crowd control (wfd-model weapon.rs has cc only on stance and heavy strikes, L818 and L921).",
+   "recommendation": "defer",
+   "owner": "T15b (code), T18/T22 (stance cc data)",
+   "change": "In ev/kernel.rs ragdoll_rho / EventCounts.rag_in (and in T15b's window walk), add r_f,forced = 1 − Π(1 − w_ι) over instances whose record has MeleeHit.cc.has(Ragdoll) and ς_ι ≠ 0, with 0 on cc_immune targets and the overguard view (E-8.27). This can be done now, because the carrier exists. The ranged part waits for a weapon-level field (a data request to T18).",
+   "damage_effect": "None today (no data). Later, an edge case: melee strikes with a forced Ragdoll. T15b does not need this ruling before it starts, unless the manager assigns it there."
+  },
+  {
+   "id": "R-T15a-9",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "08 E-8.13 (the s_flat lines): the ARM factor is the mean over the shots in [0, t_win] of the uninterrupted (burst) or real (sustained) schedule. ev/steady.rs L1507 instead repeats the steady period from t = 0 and stretches it by 1/ρ for sustained; the real schedule with its reloads is not used.",
+   "recommendation": "accept_with_change",
+   "owner": "T15b (it builds the real schedule walk; edits T15a's ev/steady.rs s_flat_points through CONTRACTS)",
+   "change": "Burst: accept as it is (it is the uninterrupted schedule). Sustained: take s_flat_points from the real schedule (Engine::schedule(cs, ra, t_win)) as E-8.13 states, instead of the ρ-stretched period. Keep the hit qualification and the per-seed s_flat for ticks, and record them as the documented Decision in 08 E-8.13.",
+   "damage_effect": "Edge case: dps_sustained with permanent flat armor strips (Shattering Impact, Metal Auger) when reloads fall inside t_win."
+  },
+  {
+   "id": "R-T15a-10",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "ev/joint.rs L97-111: cc_set is detected by comparing CritResolved.cc with crit_chance(...) recomputed from the same rows. CritResolved (resolve/mod.rs L245-259) has no override field. MC reads the cc_set row of the StatVec directly (mc/live.rs L52-53, L80), so the two evaluators can disagree when CC_set equals the formula value.",
+   "recommendation": "accept_with_change",
+   "owner": "T15b (an additive field in T13's resolve through CONTRACTS)",
+   "change": "Add CritResolved.cc_set: bool, filled by L3 from the CcSet row as MC reads it. CritModel::of reads the field and the heuristic goes.",
+   "damage_effect": "Edge case: a crit-chance set-override exactly equal to the formula CC, where EV then adds Puncture on top."
+  },
+  {
+   "id": "R-T15a-11",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "work-breakdown.md §8 lists ev/{mod,kernel,…,score}.rs for T15a and benches/{steady,window,bound}.rs for T15c. The files exist: crates/wfd-engine/src/ev/kernel_tests.rs and steady_tests.rs (#[path] modules), and benches/steady.rs, which T15a created.",
+   "recommendation": "accept",
+   "owner": "manager (work-breakdown.md §8)",
+   "change": "§8 amendment: 'T15a: ev/{…}.rs and their #[path] test files; T15a creates benches/steady.rs, T15c extends it'.",
+   "damage_effect": "None."
+  },
+  {
+   "id": "R-T15a-12",
+   "task": "T15a",
+   "claim_verified": true,
+   "evidence": "ev/steady.rs L1240 (a), ev/kernel.rs L2662 and ev/steady.rs L704 (b: SteadyIn.children holds zero-delay children only; delayed children appear in no steady input; data/generated has 92 'delay' entries in weapons/{primary,secondary,archgun,melee,exalted,companion}.json), ev/kernel.rs L1587 (e), L1379-1388 (g: the whole SC is divided by n_k/P_max). For (g), MC does not divide at all: kohm_max_pellets is never read in mc/ (grep), and T16 Known gap 4 confirms this, so EV and MC disagree for Kohm while it spools up. For (f), 04 §4.1 L984 lists on_fire, on_miss, combo(c), on_melee_hit_count, next_shot_after, hits_within and while_firing as class (b) triggers, but E-4.9 gives no EV rate for them: the spec is silent.",
+   "recommendation": "accept_with_change",
+   "owner": "(a), (c), (d), (e): T40 (gap classes); (b): T15b (ev/group.rs, Engine::ev steady outputs) and T15c (Kernel::score of units); (f): spec round, owner 04 (E-4.9) with 08 (E-8.15); (g): a T13-owned L3 split of the listed SC (resolve/status.rs) applied by both evaluators, assigned with T15b",
+   "change": "(a), (c), (d), (e): accept as documented approximations and add each to the gap classes of 08 §12. (b): the steady evaluation of a unit must include delayed children as events at the parent's rate. In steady state the delay only shifts their arrival, so treat them like zero-delay children with their own (stationary) arrival state. T15b or T15c composes this through SteadyIn.children or an equivalent. (f): spec question, 'EV rate of each 04 §4.1 class (b) trigger that E-4.9 does not list'. Options: T15a's choices (count_within Poisson, next_shot_after = min(rate, shot rate), combo(c) hits at M ≥ c, melee input starts, the others 0), or define them in E-4.9. (g): L3 exposes SC0 (listed) separately from the additions (02 E-6.18 division). EV divides only the listed part; MC divides by n_k/P_max as EV does.",
+   "damage_effect": "(b) Common builds: steady and hit metrics of T-22 units whose children have a delay (launchers, bows, grenade and AoE weapons, Zymos) would leave out the child damage once T15b/T15c compose units. (g) Edge case: Kohm and Kuva Kohm while spooling, an EV vs MC deviation. (a), (c), (d), (e), (f): edge cases under simulated. T15b needs the rulings on (b) and (f) before it starts (group walk and E-8.15 window triggers)."
+  },
+  {
+   "id": "R-T16-1",
+   "task": "T16",
+   "claim_verified": true,
+   "evidence": "cargo bench -p wfd-engine --bench mc -- --quick (load average 9.6): bench_mc_braton_one_view 1.33 M events/s [1.28, 1.34]; v_and_l 0.95 M events/s (8.89 ms per 16 runs, about 555 µs per run, so about 278 ms for 1,000 runs on 2 threads, just inside the interactive ≤ 300 ms target). Target ≥ 5 M, CI 2.5 M. Callgrind (self cost): T07's instance_on_layer_types_with 21.8% plus __powidf2 3.6%; Pass::instance 17.8%; Pass::integrate (uptime integrals) 10.5%; RNG (philox4x32_10 4.5%, next_u 4.1%); land_now 4.5%; memcpy 4.3%; ShotCtx::new 3.1%. Removing T07's whole share gives about 1.8 M/s, still under 2.5 M.",
+   "recommendation": "accept_with_change",
+   "owner": "T37 (with the T07 hoisting edit through CONTRACTS)",
+   "change": "Waive T16's bench acceptance line and record 1.33 M/s (one view) and 0.95-1.1 M/s (V+L) as the baseline. T37 owns the target. It edits T07's enemy/layers.rs (skip zero-weight types, hoist innate.powi out of the type loop, cache per-type φ·vuln per view between state changes) and profiles Pass::instance and integrate. T37 is the right owner: MC is not on the critical path, the interactive target is met, and the gap does not block T15b, T15c or T32. T33 only uses MC to confirm finalists, so it gets slower, not blocked.",
+   "damage_effect": "None."
+  },
+  {
+   "id": "R-T16-2",
+   "task": "T16",
+   "claim_verified": true,
+   "evidence": "mechanics/mod.rs L238-256: ProcOnEvent on Hit (the E-2.20 random-type and chance procs) falls in the '_ => 7' arm, after the Impact-triggered proc (4, E-2.15) and Proc/None (6, Encumber E-2.17). 02 §4.8 step 8 (L1081-1082) puts the E-2.20 procs before step 9 (E-2.15), and E-2.20 says x_aug is a forced proc for E-2.15 and E-2.17. TV-02-26's MC case is pending T14 with the computed E[x_IB] 0.0349 against the expected 0.0525 (02.toml L1279-1284), and mc::tests::tv_02_26_* is #[ignore] (mc/tests.rs L1204).",
+   "recommendation": "defer",
+   "owner": "T15b (an edit of T14's mechanics/mod.rs through CONTRACTS; T14 is finished)",
+   "change": "In call_order, rank (ProcEvent::Hit, _) before (Proc, Some(IMP)), for example 4 with the later ranks shifted, as 02 §4.8 steps 8-9 order them. Un-ignore mc::tests::tv_02_26_mc_random_type_and_chance_procs and drop the TV-02-26 'pending = \"T14\"'. The order is shared, so both evaluators change.",
+   "damage_effect": "Edge case: Amanata Pressure, Higasa Serration and Prototype Shock Coils combined with Internal Bleeding, Hunter Munitions or Secondary Encumber (TV-02-26: x_IB 0.0349 against 0.0525), in EV and MC."
+  },
+  {
+   "id": "R-T16-3",
+   "task": "T16",
+   "claim_verified": true,
+   "evidence": "domain-model.md §11.2 (L1150-1161): proc_on_event has no parameter for 'only if the instance carries no SLA from any source, rolled included'. E-2.16 needs that for Seeking Talons (x_ST only if no SLA on the instance; Hunter Munitions is not suppressed by a rolled SLA), and exclusive_group covers forced members only. No data models Seeking Talons today (grep of data/curated finds only the Blending Talons comments). TV-02-22's Seeking Talons cases are pending T16 (02.toml L1112-1128).",
+   "recommendation": "accept_with_change",
+   "owner": "manager (domain-model.md §11.2) and T25 (it curates ability buffs: buff/, Garuda's Seeking Talons), editing T14's mechanics/proc_on_event through CONTRACTS",
+   "change": "Extend proc_on_event with a parameter such as 'unless_status = \"SLA\"' (suppressed when the instance already has that status, rolled or forced, after the earlier steps), with a spec vector (TV-02-22). T25 authors the buff with it and re-points the two TV-02-22 cases from pending T16 to T25.",
+   "damage_effect": "Edge case: Garuda's Seeking Talons buff."
+  },
+  {
+   "id": "R-T16-4",
+   "task": "T16",
+   "claim_verified": true,
+   "evidence": "CONTRACTS T16 'Layer-scoped terms': the tier and proc draws are made once on the health resolution. No catalogue row has a non-vulnerability layer scope on a chance row. EV evaluates StateVar::Layers per layer in var_mean (ev/kernel.rs L666), so on such a row EV's expectation would be per layer while MC rolls once. 08 E-8.16 defines one key set per instance; the spec says nothing on per-layer rolls.",
+   "recommendation": "spec_question",
+   "owner": "02 (crit and status rolls), with 08 E-8.16 (keys) and domain-model.md §12.2 (StateVar::Layers)",
+   "change": "Question: can a Scope.layers term on a crit or status chance row change the roll per layer? Options: (i) forbid it (a T19 validator rejects layer scope on cc/sc rows); (ii) one roll on the health resolution (MC today), and EV aligned to it; (iii) per-layer rolls with their own E-8.16 keys. Recommend (i), since no source needs it.",
+   "damage_effect": "None today (no catalogue row)."
+  }
+ ],
+ "followups": [
+  {
+   "item": "T15a: ev/gates.rs splits or folds class (u) switch gates in every T-02 mode (01 E-1.14, 04 §4.3, 08 E-8.9 step 4c, engine.md §7.4)",
+   "status": "done",
+   "evidence": "Nothing in ev/ reads the T-02 mode: grep for ConditionMode, AllMax and all_max in ev/ finds nothing. gates::gate_prob (ev/gates.rs L52-65) gives a Switch its switch_on, else on/period, and split/resolutions handle every L3 gate the same way. steady::Branches::new (ev/steady.rs L1072-1091) splits every StateVar::Switch the build's terms read, up to 4, then linearizes with ev.approx.gate_split_limit. L1 emits the class (u) own-uptime switch in every mode: compile/conditions.rs L346-372 and L506-534, and resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (d)/(f) checks (0.3, 1) under all_max, none and simulated. Note: the follow-up was ruled (e6a88fa) after T15a's fix round (0ab551e), so the code satisfies it by construction, not on purpose.",
+   "remaining": "Only a test. No EV test splits a Switch at all: no Switch or switch_on in ev/steady_tests.rs or ev/kernel_tests.rs, and the gates.rs unit test uses no T-02 mode. Add a steady_build test with a class (u) element at u = 0.5 under all_max and none (the EV parts of TV-01-28 and TV-04-51 are pending T17v)."
+  },
+  {
+   "item": "T16: M_tick(τ) in mc/sim.rs (Mecha and Vauban second dips on every tick group, Heat pulse, Blast host hit and detonation, never on the Magnetic-break proc; predicate from pin, else T-02 point mass, else the E-8.18 process at τ)",
+   "status": "not_done",
+   "evidence": "MC hard-codes M_tick = 1. DoT tick groups compute Σ seed·tick_mult with no M_tick factor (mc/sim.rs L3714-3745). Heat pulses call heat::pulse_value(&ctx, &heat, t, 1.0) (L3880-3881). Blast host hits call blast::host_hit(ctx, h, 1.0) at L3429, L3434 and L3961. mc::sim::target_pred returns true for Marked and Incapacitated (L4351). No carrier exists upstream either: DotInheritance::Twice is read only by compile/lower.rs L963 to mark the use nonlinear, ResolvedAttack has no M_tick or dot_tick_mult field (resolve/mod.rs), and grep for dot_tick_mult over crates/ finds nothing. The same gap is in EV: grep for m_tick or M_tick in ev/ finds nothing, and the kernel's DoT seed (ev/kernel.rs L1929-1944) applies G once. So the TV-04-41 dot factor 2.575 and the TV-08-33 (f) values 1.16875/1.5625 cannot come out of either evaluator.",
+   "remaining": "All of it, in EV too. Derive M_tick from the build's coeffs on the mult slots of dot = \"twice\" groups: the per-group value and its Switch, Target or Force state. Apply it at tick time on DoT tick groups, Heat pulses and Blast host hits, including detonations, and skip it on Magnetic-break procs. Take the predicate from the pin, else the T-02 point mass, else the switch process at τ (MC) or the step-4c on/off branch shared by seed and ticks (EV, A-12). This affects common builds with Mecha Empowered or Vauban: under all_max, Vauban DoT is short by 1/1.25 and Mecha N = 2 by 1/2.5. T15b's tick factor needs the same carrier, so name an owner (L3 carrier: T13-owned resolve via T15b; MC: a T16 follow-up) before T15b starts."
+  },
+  {
+   "item": "T16: the E-8.18 on/off process exists only for the uptimes E-8.18 allows (T-02-governed only under simulated; a class (u) buff's own uptime in every mode)",
+   "status": "done",
+   "evidence": "mc/sim.rs start_switches (L1220-1250) creates a process for each CondKind::Switch in cs.conditions and nothing else. L1 emits a Switch only for 0 < u_e < 1 in a nonlinear use, only under simulated for T-02-governed uptimes, and in every mode for a class (u) buff's own uptime: compile/conditions.rs L346-372 ('governed'), L373-376 (an Uptime override is not read under all_max or none when governed), L506-534; tests_l3 tv_08_33 (f) shows cs.conditions empty under all_max and none for the class (c) cases and (0.3, 1) in every mode for (d). Conditions are interned by full equality (compile/lower.rs L441-446), so the uses of one effect share one process and one phase.",
+   "remaining": "No MC test covers switches: grep for switch in mc/tests.rs finds nothing. Add a test that runs the TV-08-33 (f) scenarios through mc::evaluate and asserts no Switch event under all_max and none for the class (c) cases."
+  },
+  {
+   "item": "T16: the on/off state at t = 0 is on iff (−φ̂) mod T̂_period < T̂_on (08 E-8.18, TV-08-33 (e))",
+   "status": "done",
+   "evidence": "mc/sim.rs L1243 sets s.on = switch_on_at(s, 0), and switch_on_at (L4242-4248) computes x = (t − phase_us).rem_euclid(period_us) < on_us, which at t = 0 is (−φ̂) mod T̂ < T̂_on. next_switch (L4251-4264) steps to φ + kT and φ + kT + on for every k, negative k included. The phase is drawn once per run at the per-run anchor with \"eff/<key>/phase\" (L1221-1238). TV-08-33 (e) by hand: φ = 30 s, (20, 40) gives (−30) mod 40 = 10 < 20, so on at t = 0, as the vector says. Minor: φ̂ = floor(u·T̂) (L1238) rather than grid(u·T); the two differ by under 1 µs and floor keeps φ̂ < T̂.",
+   "remaining": "Untested: TV-08-33 (e) is still pending T16 (next item)."
+  },
+  {
+   "item": "T16: TV-08-33's MC cases (pending T16 in crates/wfd-engine/tests/spec_vectors/08.toml)",
+   "status": "not_done",
+   "evidence": "crates/wfd-engine/tests/spec_vectors/08.toml L997-1002: case '(e) phase and P(on) over runs' still has pending = \"T16\" (expect p_on_at_5 = 0.5, plus the on/off states at the eight listed times in its note). No mc test checks it (grep). The T16 section of CONTRACTS says 'no pending = \"T16\" remains' in 08; the spec round added TV-08-33 after T16 started, and it arrived through the T13c merge. The 02.toml Seeking Talons cases (L1114, L1126) are also still pending T16 (R-T16-3).",
+   "remaining": "An mc unit test (or the T17 probe path) for process (c) at u = 0.5 with φ = 30: the states at t = 0, 9.999999, 10, 29.999999, 30, 49.999999, 50, 70 are on, on, off, off, on, on, off, on, and P(on at t = 5) = 0.5 over φ ~ U[0, 40), estimated over runs. Then turn the case external or remove the marker."
+  }
+ ],
+ "spec_questions": [
+  {
+   "doc": "06-ranged-firing-model",
+   "severity": "minor",
+   "location": "E-6.24, headshot-only children ('and, for Zymos, the target can be stunned'), L1100-1102",
+   "problem": "The stun gate is worded so that it removes the Headshot Explosion as well. That contradicts TV-06-27 (1 explosion and 0 spores on an overguarded target) and W:Zymos L33 (only the spores never spawn).",
+   "evidence": "06 L1727-1729 (TV-06-27); research/external/cache/wiki/Zymos.wiki L13, L33; ev/kernel.rs L2374-2398 and mc/sim.rs L4041-4048 both follow the vector (R-T15a-1).",
+   "fix": "'... and, for the children of a stun-gated attack (Zymos spores), the target can be stunned (05 cc_immune false, og_present false)'."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs",
+   "severity": "major",
+   "location": "E-4.9 (EV steady rates) and 08 E-8.15 (window), against the trigger list of 04 §4.1 L984",
+   "problem": "04 §4.1 lists class (b) triggers that E-4.9 gives no EV rate for: on_fire, on_miss, combo(c), on_melee_hit_count, next_shot_after(x), hits_within(k, Δt), while_firing, and melee-input triggers. T15a invented rates for some of them and set the others to 0 (R-T15a-12 (f)). T15b needs the same rates for E-8.15 windows.",
+   "evidence": "04 L984 (trigger table) and L1176-1192 (E-4.9 list); CONTRACTS T15a R-T15a-12 (f).",
+   "fix": "Add an EV rate for each trigger to E-4.9 (for example on_fire = shots/s; on_miss = units/s·(1 − f_a); next_shot_after(x) = min(rate of x, shot rate); combo(c) = hit units/s at M ≥ c; hits_within = the Poisson P(count ≥ k in Δt)·unit rate), or state 'not simulated in EV: 0, gap class G-n'."
+  },
+  {
+   "doc": "01-damage-composition",
+   "severity": "minor",
+   "location": "E-1.14 'state' (class (b) under simulated: E-8.15 state distribution) versus engine.md §7.4 (binary gates only)",
+   "problem": "E-1.14 asks for the stack-count distribution of a class (b) gate, while engine.md §7.4 and GateAssign::Fixed allow only on/off. T15a's binary split (on = full count with P = E[stacks]/m) is neither the exact form nor E-1.14's own fallback (P(active), value E[v | active]).",
+   "evidence": "01 L797-814; ev/gates.rs L39-45, L70-77; resolve/point.rs L213-218; ev/cond_stacks.rs L222-228 (no distribution in steady) (R-T15a-6).",
+   "fix": "Pick one: record the binary split as a gap class in 08 §12, or make engine.md §7.4 allow per-k resolutions or E-1.14's fallback with a per-gate count in GateAssign."
+  },
+  {
+   "doc": "03-status-effects",
+   "severity": "major",
+   "location": "§9.4 M_tick(τ) and 08 E-8.9 step 4c / A-12 (EV seed and tick on/off group); engine.md §4 ResolvedAttack",
+   "problem": "The spec requires a tick-time second dip for dot = \"twice\" groups, but neither the architecture nor L3 names a carrier for M_tick: there is no ResolvedAttack field and no dot_tick_mult stat row, though 03 L109-111 lists 'dot_tick_mult'. So neither evaluator applies it. This is an architecture gap rather than a spec contradiction, but it blocks TV-04-41 (dot 2.575) and TV-08-33 (f) (1.16875, 1.5625) in both evaluators.",
+   "evidence": "grep for dot_tick_mult and m_tick over crates/ finds no evaluator use; status/dot.rs L109, status/heat.rs L190 and status/blast.rs L23 take m_tick, and every MC caller passes 1.0 (mc/sim.rs L3429, L3434, L3881, L3961); compile/lower.rs L959-965 only marks Twice as nonlinear.",
+   "fix": "engine.md §4: add the carrier, for example ResolvedAttack.twice: SmallVec<[(f64 value, Option<cond id>), 2]> (the per-group v and its gating condition) or a dot_tick_mult row. State in engine.md §7.1 and §8 that the EV tick and MC P2 multiply by it per 03 §9.4, and name the owner (T15b for EV; a T16 follow-up for MC)."
+  },
+  {
+   "doc": "08-evaluation-and-outputs",
+   "severity": "minor",
+   "location": "§12 gap classes (the list E-8.24 reports)",
+   "problem": "T15a's EV kernel uses documented approximations that 08 §12 does not list as gap classes, so E-8.24 cannot name them when EV and MC differ: Accept the approximation. Record it in 08 §12 as a gap class (CO seed × Tau-dependent proc count) so that E-8.24 lists it. Expand the Tau group in the seed (cost × the size of the Tau support) only if T40 measures a deviation. Also R-T15a-12 (a), (c), (d), (e) (CONTRACTS.md T15a section, Requests): (a), (c), (d), (e): accept as documented approximations and add each to the gap classes of 08 §12. (b): the steady evaluation of a unit must include delayed children as events at the parent's rate. In steady state the delay only shifts their arrival, so treat them like zero-delay children with their own (stationary) arrival state. T15b or T15c composes this through SteadyIn.children or an equivalent. (f): spec question, 'EV rate of each 04 §4.1 class (b) trigger that E-4.9 does not list'. Options: T15a's choices (count_within Poisson, next_shot_after = min(rate, shot rate), combo(c) hits at M ≥ c, melee input starts, the others 0), or define them in E-4.9. (g): L3 exposes SC0 (listed) separa",
+   "evidence": "CONTRACTS.md T15a section, requests R-T15a-7 and R-T15a-12; crates/wfd-engine/src/ev/kernel.rs (the seed factorization note near L1942) and ev/steady.rs; the manager's triage (docs/project/inputs/engine-triage-T15a-T16.json).",
+   "fix": "Add one gap class per approximation to 08 §12 (name, what EV does, when it differs from MC, the affected builds), each citing its request id; no formula changes."
+  },
+  {
+   "doc": "02-crit-status-multishot",
+   "severity": "minor",
+   "location": "crit and status rolls with a layer-scoped (Scope.layers) chance term; 08 E-8.16 keys; domain-model.md §12.2 StateVar::Layers",
+   "problem": "Question: can a Scope.layers term on a crit or status chance row change the roll per layer? Options: (i) forbid it (a T19 validator rejects layer scope on cc/sc rows); (ii) one roll on the health resolution (MC today), and EV aligned to it; (iii) per-layer rolls with their own E-8.16 keys. Recommend (i), since no source needs it.",
+   "evidence": "CONTRACTS T16 'Layer-scoped terms': the tier and proc draws are made once on the health resolution. No catalogue row has a non-vulnerability layer scope on a chance row. EV evaluates StateVar::Layers per layer in var_mean (ev/kernel.rs L666), so on such a row EV's expectation would be per layer while MC rolls once. 08 E-8.16 defines one key set per instance; the spec says nothing on per-layer rolls.",
+   "fix": "Decide on the options; the triage recommends (i): a crit or status chance row may not carry a layer scope (a validator rejects it, owner T19b or the curation tools), because no source needs it. State the rule in 02 and, if (i), in the effect constraints."
+  }
+ ],
+ "overall": "I checked all 16 requests: R-T15a-1 to R-T15a-12 and R-T16-1 to R-T16-4. Every claim holds against the merged code at 0af99b4 and the spec. Engine lib tests pass: `cargo test -p wfd-engine --lib -- ev:: mc::` gave 136 passed and 1 ignored (TV-02-26, R-T16-2).\n\n**Benchmarks.** Re-measured under load average 6-10.\n- Steady: 51.5 µs, and one kernel event takes 3.9 µs. The 1 µs target is about 50× away.\n  - Callgrind puts about 58% of the cost in kernel instance enumeration (crit and armor joint laws, live counts, group expectations, exp).\n  - T07's `instance_on_layer_types_with` takes 10%, the per-call `state_at` 9%, the `steady_cycle` and schedule walk 8%, and struct copies 8%.\n  - The gap is structural, not something tuning will close. The 1 µs target should move to T15c's `Kernel::score` with per-scenario precomputed tables; T37 measures and does the residual tuning.\n- MC: 1.33 M events/s on one view, 0.95 M for passes V + L.\n  - T07's per-type layer loop with `powi` is about 25% of the cost, `Pass::instance` 18%, the uptime integrals 10%, the RNG 9%.\n  - Even with T07's part removed it stays under 2.5 M. Waive the line and give it to T37.\n  - The interactive target is just met: about 555 µs per run, about 278 ms on 2 threads.\n- Neither gap blocks T15b, T15c or T32 functionally. T32's search is slower until T15c's precomputed kernel exists.\n\n**Rulings T15b needs before it starts:**\n- R-T15a-2: whether T15b's own window target (≤ 0.2 µs per event) binds. Each event calls a 3.9 µs kernel, so that line will fail too unless ruled informational or reassigned.\n- R-T15a-3: E-8.6 stays in `ev/steady.rs`; T15b calls or re-exports it.\n- R-T15a-5: T15b implements the `Engine::ev` body in T17's `lib.rs` through CONTRACTS.\n- R-T15a-6: T15b reuses the same gate split per shot.\n- R-T15a-12 (b) and (f):\n  - (b) Delayed children are missing from every steady input. This affects common builds (launchers, bows, AoE weapons) once T-22 units are composed.\n  - (f) 04 E-4.9 gives no EV rate for several class (b) triggers; this is a spec question.\n- The M_tick carrier (below).\n\n**Named follow-ups:**\n- Done in code:\n  - The class (u) switch split in every mode: `ev/` never reads the T-02 mode, and L1 emits the switch in every mode. No EV test covers it.\n  - The on/off process only for the uptimes E-8.18 allows: driven by the L1 conditions. No MC test covers it.\n  - The state at t = 0: `switch_on_at` computes (−φ̂) mod T̂ < T̂_on exactly.\n- Not done:\n  - M_tick in MC: every caller passes 1.0, and there is no upstream carrier.\n  - TV-08-33 (e) is still `pending = \"T16\"`.\n\n**Additional findings:**\n- M_tick (the Mecha Empowered and Vauban second dip) is missing end to end: in L3, EV and MC. Any build with these effects is affected. Under `all_max`, Vauban DoT comes out short by a factor of 1.25 and Mecha N = 2 by 2.5. This needs an owner and an engine.md carrier before T15b.\n- Kohm status chance differs between the evaluators. EV divides the whole SC by n_k/P_max; MC never divides. They disagree while the weapon spools up (R-T15a-12 (g), T16 Known gap 4).\n- T16's CONTRACTS note says T15a does not recompose strikes with s_phys. That is stale: T15a's review fixes added it (ENG-4).\n\nI edited and committed nothing. The build target directory /tmp/claude-0/engine-review-target and the profiling files have been deleted."
+}

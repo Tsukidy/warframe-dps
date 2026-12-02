@@ -763,7 +763,8 @@
           "torso_only",
           "dot_detonate",
           "stun_gated",
-          "reload_from_empty"
+          "reload_from_empty",
+          "feeder"
         ]
       },
       "uniqueItems": true

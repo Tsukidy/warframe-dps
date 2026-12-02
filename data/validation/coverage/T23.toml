@@ -67,4 +67,4 @@ reason = "Molt Efficiency: Ability Duration only, no stat-registry row (T24-R2)"
 
 [[allow_unmodelled]]
 id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryColdOnPuncture"
-reason = "Secondary Cryogenic: proc count not rank-scaled (T23-R7); its mechanic signature pushes the smoke's exalted-weapon superset pool to 17 > N_MECH (T23-R2)"
+reason = "Secondary Cryogenic: proc count not rank-scaled (T23-R7); its mechanic signature pushes the smoke's exalted-weapon superset pool to 17 > N_MECH (T23-R2; still so with T19b's smoke, no task yet lifts it)"

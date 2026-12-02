@@ -6,7 +6,12 @@
 //!    (`wfd:enemy/grineer/lancer`, T-02 `all_max`), with and without the item, with every conditional effect of the
 //!    item forced on (`CondOverride::Force`), L0-L2 (`Engine::compile_scenario`, `compile_build`) over every attack of
 //!    the weapon. Per build attack the smoke compares, slot by slot, the stat vector (`CompiledBuild.sv`) and the
-//!    dynamic coefficients (`CompiledBuild.coeffs`, per-instance gates), and the element and mechanic outcomes. Each
+//!    dynamic coefficients (`CompiledBuild.coeffs`, per-instance gates) term by term, keyed by slot and state variables
+//!    (T19b, T22-R4: `Per::ComboTierAboveOne` lowers to `coef·M − coef`, whose coefficients sum to 0 on the slot), and
+//!    the element and mechanic outcomes. The direction of a dynamic change is read at a probe state (indicators 1,
+//!    counts and multipliers 2). A `counter_bonus` is probed on its `params.stat` (under `all_max` a bounded counter
+//!    is a constant there, 04 §5.4) or on the mechanics, within its `applies_to`; a `convert_damage` on the mechanics
+//!    or the element outcome (a conversion to an element combines, 01 E-1.13). Each
 //!    effect's declared scope is read from the data (weapon filter, attack roles and triggers, form, hit kinds, gates,
 //!    distance; body-part scopes depend on T-03 and are not judged) on each attack:
 //!    - in scope: every declared target changes, in the direction of the effect's value (for summed rows);
@@ -27,7 +32,9 @@
 //!    Genesis adapter installed in both builds; evolution I has no perk slot and is counted as not probed); a set
 //!    bonus is probed with the set's counting members equipped in both builds, comparing the bundle with and without
 //!    the bonus, on the reference weapons of its weapon-mod members (every reference weapon for a set of warframe
-//!    mods). Arcanes, warframe mods, auras, shards and stances are still counted as not probed.
+//!    mods). An exalted-weapon augment (a warframe mod whose effects all name exalted weapons: Chromatic Blade,
+//!    Reactive Storm; T19b, T22-R13) sits in the frame's first general slot and is tried on those weapons. Arcanes,
+//!    other warframe mods, auras, shards and stances are still counted as not probed.
 //! 2. Every mechanic id of the bundle (the fixed list of 08 E-8.17 and the derived `eff/<item>#<effect>`,
 //!    `eff/<item>#<effect>/phase`, `xh/<item>/<effect>`, `dup/<item>#<effect>` ids of engine.md §8.2, for items and set
 //!    bonuses) hashes to a distinct FNV-1a value (`MechIdTable::insert`).
@@ -53,6 +60,8 @@ use std::path::PathBuf;
 use wfd_engine::Engine;
 use wfd_engine::compile::CompiledBuild;
 use wfd_engine::mc::keys::{FIXED_MECHANIC_IDS, MechIdTable};
+use wfd_engine::state::StateVar;
+use wfd_engine::stats::Coeff;
 use wfd_model::{
     Aggregate, Attack, AttackRoles, BodyPartSel, BuffInstance, Build, Bundle, ComboType, Cond,
     CondOverride, ConditionMode, ConditionPolicy, CritOutcome, EffectDef, EffectKey, EffectTier,
@@ -426,6 +435,14 @@ enum Probe {
     Elements,
     /// The mechanic set or its `mech.<n>` / extra-hit slots.
     Mechanic,
+    /// A `convert_damage`: the mechanic set (and its slots) or the element outcome; a conversion to an element changes
+    /// the element outcome (01 E-1.13: Chromatic Blade's element acts as an innate element and combines), one to
+    /// `target_weakness` the mechanics (01 E-1.9). T19b.
+    Conversion,
+    /// A `counter_bonus`: its `params.stat` slot (the counter at its maximum under `all_max` is a constant there; 04
+    /// §5.4, domain-model.md §12.2), in the declared direction of a summed row, or the mechanic set and its slots
+    /// (T19b, T22-R4).
+    Counter { stat: u16, sign: Option<f64> },
 }
 
 /// The maximum-rank number of a value, if it has one.
@@ -471,6 +488,11 @@ fn probe_of(e: &EffectDef) -> Result<Probe, &'static str> {
             slots: slots_named("vuln_add."),
             sign: value_of(&e.value).filter(|v| *v != 0.0).map(f64::signum),
         }),
+        Target::Mechanic(Mechanic::CounterBonus(p)) => Ok(Probe::Counter {
+            stat: p.stat.index() as u16,
+            sign: sign(p.stat),
+        }),
+        Target::Mechanic(Mechanic::ConvertDamage(_)) => Ok(Probe::Conversion),
         Target::Mechanic(_) => Ok(Probe::Mechanic),
     }
 }
@@ -601,13 +623,59 @@ fn in_scope(b: &Bundle, toggles: &Toggles, w: &Weapon, a: &Attack, s: &Scope) ->
     if gated { InScope::Gated } else { InScope::Yes }
 }
 
-/// The item's observable change on one build attack: per slot, the static change (`sv`) and the change of the summed
-/// dynamic coefficients; whether the element outcome and the mechanic set changed.
+/// The scope of an effect on an attack under two scopes at once (the effect's and a `counter_bonus.applies_to`).
+fn both(x: InScope, y: InScope) -> InScope {
+    use InScope::*;
+    match (x, y) {
+        (No, _) | (_, No) => No,
+        (Unknown, _) | (_, Unknown) => Unknown,
+        (Gated, _) | (_, Gated) => Gated,
+        (Yes, Yes) => Yes,
+    }
+}
+
+/// The item's observable change on one build attack: per slot, the static change (`sv`) and the change of the dynamic
+/// coefficients compared term by term (slot and state variables; T19b, T22-R4); whether the element outcome and the
+/// mechanic set changed.
 #[derive(Debug, Default)]
 struct Delta {
+    /// Per slot, the change of the slot's value at the probe state ([`probe_state_value`]): the static change plus
+    /// every changed dynamic term evaluated there. It may be 0 for a slot in `moved` (terms that cancel there).
     slots: BTreeMap<u16, f64>,
+    /// The slots with a changed static value or a changed dynamic term.
+    moved: BTreeSet<u16>,
     elements: bool,
     mechanics: bool,
+}
+
+/// The distinct-status count n of the probe state.
+const PROBE_DISTINCT: u8 = 2;
+
+/// The value of a state variable at the smoke's probe state, where the direction of a dynamic change is read: every
+/// indicator (gates, predicates, flags, the reloaded fraction) at 1 and every count or multiplier at 2 (the combo
+/// tier M(c̄) ≥ 1, 07 §6, so `Per::ComboTierAboveOne`'s M − 1 is positive there; the distinct-status count, stacks of
+/// a status or a conditional effect, a `counter_bonus` counter, the sniper combo). The distinct-status predicates are
+/// read at that same count: 1{n ≥ k} and 1{n < k} with n = [`PROBE_DISTINCT`].
+fn probe_state_value(v: &StateVar) -> f64 {
+    match v {
+        // The distinct-status predicates read the same n = PROBE_DISTINCT as `Distinct` (08 E-8.9 step 4a).
+        StateVar::DistinctAtLeast(k) => f64::from(u8::from(PROBE_DISTINCT >= *k)),
+        StateVar::DistinctBelow(k) => f64::from(u8::from(PROBE_DISTINCT < *k)),
+        StateVar::Distinct => f64::from(PROBE_DISTINCT),
+        StateVar::Stacks(_)
+        | StateVar::ComboTier
+        | StateVar::SniperCombo
+        | StateVar::CondStacks(_)
+        | StateVar::Counter(_) => 2.0,
+        _ => 1.0,
+    }
+}
+
+/// The key of a dynamic term: its slot and its state variables (order-free).
+fn term_key(c: &Coeff) -> (u16, String) {
+    let mut vars: Vec<String> = c.vars.iter().map(|v| format!("{v:?}")).collect();
+    vars.sort();
+    (c.slot, vars.join("*"))
 }
 
 fn delta(base: &CompiledBuild, with: &CompiledBuild, k: usize) -> Delta {
@@ -616,21 +684,28 @@ fn delta(base: &CompiledBuild, with: &CompiledBuild, k: usize) -> Delta {
     for (i, (x, y)) in base.sv[k].0.iter().zip(with.sv[k].0.iter()).enumerate() {
         if x != y {
             *d.slots.entry(i as u16).or_default() += (y - x) as f64 / scale;
+            d.moved.insert(i as u16);
         }
     }
-    let mut coef: BTreeMap<u16, f64> = BTreeMap::new();
-    for c in &with.coeffs[k] {
-        *coef.entry(c.slot).or_default() += c.coef;
-    }
-    for c in &base.coeffs[k] {
-        *coef.entry(c.slot).or_default() -= c.coef;
-    }
-    for (slot, v) in coef {
-        if v.abs() > 1e-12 {
-            *d.slots.entry(slot).or_default() += v;
+    // Dynamic terms by (slot, variables): `coef·M − coef` (`Per::ComboTierAboveOne`) is a change even though its
+    // coefficients sum to 0 on the slot (T22-R4).
+    let mut terms: BTreeMap<(u16, String), (f64, f64)> = BTreeMap::new();
+    for (sign, cs) in [(1.0, &with.coeffs[k]), (-1.0, &base.coeffs[k])] {
+        for c in cs.iter() {
+            let at: f64 = c.vars.iter().map(probe_state_value).product();
+            let t = terms.entry(term_key(c)).or_default();
+            t.0 += sign * c.coef;
+            t.1 += sign * c.coef * at;
         }
     }
-    d.slots.retain(|_, v| v.abs() > 1e-12);
+    for ((slot, _), (coef, at)) in terms {
+        if coef.abs() > 1e-12 {
+            *d.slots.entry(slot).or_default() += at;
+            d.moved.insert(slot);
+        }
+    }
+    d.slots
+        .retain(|s, v| v.abs() > 1e-12 || d.moved.contains(s));
     d.elements = format!("{:?}", base.elements[k]) != format!("{:?}", with.elements[k]);
     d.mechanics = format!("{:?}", base.mechanics[k]) != format!("{:?}", with.mechanics[k]);
     d
@@ -639,23 +714,39 @@ fn delta(base: &CompiledBuild, with: &CompiledBuild, k: usize) -> Delta {
 /// Whether the probe's target moved on this attack, and in the declared direction (`None` = moved, direction not
 /// checked or not moved).
 fn moved(p: &Probe, d: &Delta) -> (bool, bool) {
+    let slots_moved = |slots: &[u16], sign: Option<f64>| {
+        let vals: Vec<f64> = slots
+            .iter()
+            .filter(|s| d.moved.contains(s))
+            .map(|s| d.slots.get(s).copied().unwrap_or(0.0))
+            .collect();
+        let any = !vals.is_empty();
+        let dir = match sign {
+            Some(sg) => vals.iter().all(|v| v * sg > 0.0),
+            None => true,
+        };
+        (any, any && dir)
+    };
     match p {
-        Probe::Slots { slots, sign } => {
-            let vals: Vec<f64> = slots
-                .iter()
-                .filter_map(|s| d.slots.get(s))
-                .copied()
-                .collect();
-            let any = !vals.is_empty();
-            let dir = match sign {
-                Some(sg) => vals.iter().all(|v| v * sg > 0.0),
-                None => true,
-            };
-            (any, any && dir)
-        }
+        Probe::Slots { slots, sign } => slots_moved(slots, *sign),
         Probe::Elements => (d.elements, d.elements),
         Probe::Mechanic => {
-            let m = d.mechanics || mechanic_slots().iter().any(|s| d.slots.contains_key(s));
+            let m = d.mechanics || mechanic_slots().iter().any(|s| d.moved.contains(s));
+            (m, m)
+        }
+        Probe::Conversion => {
+            let m =
+                d.mechanics || d.elements || mechanic_slots().iter().any(|s| d.moved.contains(s));
+            (m, m)
+        }
+        Probe::Counter { stat, sign } => {
+            // Under `all_max` a bounded counter is a constant on its stat (no mechanic instance); otherwise a
+            // coefficient on the counter variable and the mechanic (04 §5.4, domain-model.md §12.2).
+            let (any, dir) = slots_moved(&[*stat], *sign);
+            if any {
+                return (any, dir);
+            }
+            let m = d.mechanics || mechanic_slots().iter().any(|s| d.moved.contains(s));
             (m, m)
         }
     }
@@ -666,7 +757,12 @@ fn declared_slots(p: &Probe) -> Vec<u16> {
     match p {
         Probe::Slots { slots, .. } => slots.clone(),
         Probe::Elements => Vec::new(),
-        Probe::Mechanic => mechanic_slots(),
+        Probe::Mechanic | Probe::Conversion => mechanic_slots(),
+        Probe::Counter { stat, .. } => {
+            let mut v = mechanic_slots();
+            v.push(*stat);
+            v
+        }
     }
 }
 
@@ -739,6 +835,46 @@ enum Equip {
     Perk { tier: u8, index: u8 },
     /// The counting members of a set, equipped in both builds (09 E-9.40).
     Set { members: Vec<ItemId> },
+    /// A warframe mod in the frame's first general slot at its maximum rank (an exalted-weapon augment, T22-R13).
+    Frame { item: ItemId, rank: u8 },
+}
+
+/// The frame that casts an exalted weapon: the base frame (no `variant_of`) whose Public Export uniqueName shares the
+/// weapon's directory (`/Lotus/Powersuits/Excalibur/DoomSword` → `/Lotus/Powersuits/Excalibur/Excalibur`), else any
+/// frame there; `None` when no frame shares it.
+fn own_frame(b: &Bundle, w: &Weapon) -> Option<wfd_model::FrameId> {
+    let dir = |u: &str| u.rsplit_once('/').map(|(d, _)| d.to_owned());
+    let wd = dir(w.unique_name.as_str())?;
+    let mut there: Vec<&wfd_model::Frame> = b
+        .frames
+        .iter()
+        .filter(|f| dir(f.unique_name.as_str()).as_deref() == Some(wd.as_str()))
+        .collect();
+    there.sort_by_key(|f| (f.variant_of.is_some(), f.id));
+    there.first().map(|f| f.id)
+}
+
+/// The exalted weapons an item's effects name, when every effect names only exalted weapons (a frame-slot augment
+/// of an exalted weapon: Chromatic Blade on Exalted Blade, Reactive Storm on Desert Wind; T22-R13); else empty.
+fn exalted_targets<'b>(b: &'b Bundle, effects: &[EffectDef]) -> Vec<&'b Weapon> {
+    let mut out: Vec<&Weapon> = Vec::new();
+    for e in effects {
+        if e.scope.weapon.weapons.is_empty() {
+            return Vec::new();
+        }
+        for u in &e.scope.weapon.weapons {
+            let Some(w) = b.weapons.iter().find(|w| &w.unique_name == u) else {
+                return Vec::new();
+            };
+            if !(w.slot == WeaponSlot::Exalted || w.traits.contains(WeaponTraits::EXALTED)) {
+                return Vec::new();
+            }
+            if !out.iter().any(|x| x.id == w.id) {
+                out.push(w);
+            }
+        }
+    }
+    out
 }
 
 /// An item or a set bonus under test.
@@ -893,6 +1029,8 @@ fn probe_item(
         match &subject.equip {
             Equip::Perk { .. } => base.genesis_installed = true,
             Equip::Set { members } => equip_members(b, &mut base, members),
+            // The augment's exalted weapon is cast by its own frame (T22-R13): that frame is equipped in both builds.
+            Equip::Frame { .. } => base.frame.frame = own_frame(b, w),
             _ => {}
         }
         let mut with = base.clone();
@@ -913,6 +1051,13 @@ fn probe_item(
                 }
             }
             Equip::Set { .. } => {}
+            Equip::Frame { item, rank } => {
+                with.frame.r#gen[0] = Slot::Mod {
+                    item: *item,
+                    rank: *rank,
+                    params: Default::default(),
+                };
+            }
         }
         let compile =
             |engine: &Engine<'_>, bd: &Build, sc: &Scenario| -> Result<CompiledBuild, String> {
@@ -948,6 +1093,14 @@ fn probe_item(
                 .map(|e| match &e.target {
                     // A bane is in scope against a target of its faction only (01 §4.15).
                     Target::Faction(sel) if !faction_applies(b, sc, sel) => InScope::No,
+                    // A counter's `applies_to` narrows the instances that read it (Melee Animosity: heavies only).
+                    Target::Mechanic(Mechanic::CounterBonus(p)) => match &p.applies_to {
+                        Some(at) => both(
+                            in_scope(b, toggles, w, a, &e.scope),
+                            in_scope(b, toggles, w, a, at),
+                        ),
+                        None => in_scope(b, toggles, w, a, &e.scope),
+                    },
                     _ => in_scope(b, toggles, w, a, &e.scope),
                 })
                 .collect();
@@ -955,8 +1108,11 @@ fn probe_item(
                 let Some(p) = p else { continue };
                 if scopes[i] != InScope::No {
                     covered.extend(declared_slots(p));
-                    elements_ok |= *p == Probe::Elements;
-                    mech_ok |= *p == Probe::Mechanic;
+                    elements_ok |= matches!(p, Probe::Elements | Probe::Conversion);
+                    mech_ok |= matches!(
+                        p,
+                        Probe::Mechanic | Probe::Counter { .. } | Probe::Conversion
+                    );
                 }
                 let (any, dir) = moved(p, &d);
                 match scopes[i] {
@@ -1001,13 +1157,15 @@ fn probe_item(
             }
             let unknown = scopes.contains(&InScope::Unknown) || probes.iter().any(Option::is_none);
             if !unknown {
-                for (slot, v) in &d.slots {
+                for slot in &d.moved {
+                    let v = d.slots.get(slot).copied().unwrap_or(0.0);
                     if !covered.contains(slot) {
                         let key = StatKey::from_index(usize::from(*slot))
                             .map(|k| k.name())
                             .unwrap_or_default();
                         problems.push(format!(
-                            "{name}: changes {key} by {v} on {at}, which no effect in scope declares"
+                            "{name}: changes {key} (by {v} at the probe state) on {at}, which no effect in scope \
+                             declares"
                         ));
                     }
                 }
@@ -1245,7 +1403,9 @@ pub fn smoke(
             continue;
         }
         let not_probed = |why: &str, n: usize, o: &mut Outcome| {
-            *o.not_probed.entry(why.into()).or_default() += n;
+            if n > 0 {
+                *o.not_probed.entry(why.into()).or_default() += n;
+            }
         };
         // The subject's equipment and the weapons it is tried on (T18b: buffs, custom stats and Incarnon perks).
         let (equip, weapons) = match &it.kind {
@@ -1359,6 +1519,15 @@ pub fn smoke(
                     carriers,
                 )
             }
+            // An exalted-weapon augment (Chromatic Blade, Reactive Storm; T22-R13): a warframe mod whose effects all
+            // name exalted weapons sits in the frame's general slots and is tried on those weapons.
+            ItemKind::FrameMod { .. } if !exalted_targets(b, &it.effects).is_empty() => (
+                Equip::Frame {
+                    item: it.id,
+                    rank: it.max_rank,
+                },
+                exalted_targets(b, &it.effects),
+            ),
             _ => {
                 not_probed(
                     "item kind the smoke cannot equip yet",
@@ -1507,6 +1676,166 @@ mod tests {
         let o = smoke(&b, &refs, &["serration".into()], false).unwrap();
         assert!(
             o.problems.iter().any(|p| p.contains("matches no attack")),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    fn item_mut<'b>(b: &'b mut Bundle, u: &str) -> &'b mut Item {
+        b.items
+            .iter_mut()
+            .find(|i| i.unique_name.as_str() == u)
+            .unwrap_or_else(|| panic!("{u}"))
+    }
+
+    /// T22-R4 on the committed data: Blood Rush and Weeping Wounds (`Per::ComboTierAboveOne`, lowered to
+    /// `coef·M − coef`, whose coefficients sum to 0 on the slot) and Power Throw and its Flawed form (`counter_bonus`
+    /// under `all_max`, a constant on `params.stat`) change their targets in scope, in the declared direction.
+    #[test]
+    fn smoke_dynamic_terms_and_counters_pass() {
+        let (b, refs) = bundle();
+        let only: Vec<String> = [
+            "blood_rush",
+            "weeping_wounds",
+            "power_throw",
+            "flawed_power_throw",
+        ]
+        .map(String::from)
+        .to_vec();
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!(o.evaluated, 4);
+        assert!(o.probed >= 4, "{}", o.probed);
+    }
+
+    /// A mis-scoped counter still fails (T19b keeps what the smoke checks): Power Throw's counter scoped to primary
+    /// weapons matches no attack of the melee reference weapons, so it would silently do nothing.
+    #[test]
+    fn smoke_reports_a_misscoped_counter() {
+        let (mut b, refs) = bundle();
+        let pt = item_mut(
+            &mut b,
+            "/Lotus/Upgrades/Mods/Melee/WeaponGlaivePowerthrowMod",
+        );
+        let e = pt
+            .effects
+            .iter_mut()
+            .find(|e| &*e.id == "throw")
+            .expect("throw");
+        e.scope.weapon.slots = vec![WeaponSlot::Primary].into();
+        let o = smoke(&b, &refs, &["power_throw".into()], false).unwrap();
+        assert!(
+            o.problems
+                .iter()
+                .any(|p| p.contains("Power Throw#throw") && p.contains("matches no attack")),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    /// The direction of a dynamic change is read at the probe state (indicators 1, counts and multipliers 2): the
+    /// terms `0.4·M − 0.4` of `Per::ComboTierAboveOne` move a summed row up, `−0.4·M + 0.4` against a positive value;
+    /// terms on one slot with other variables are kept apart (they do not cancel).
+    #[test]
+    fn smoke_direction_reads_dynamic_terms_at_the_probe_state() {
+        let c = |coef: f64, vars: &[StateVar]| Coeff {
+            slot: 23,
+            coef,
+            vars: vars.iter().copied().collect(),
+        };
+        let up = [c(0.4, &[StateVar::ComboTier]), c(-0.4, &[])];
+        assert_ne!(term_key(&up[0]), term_key(&up[1]));
+        let at = |cs: &[Coeff]| -> f64 {
+            cs.iter()
+                .map(|c| c.coef * c.vars.iter().map(probe_state_value).product::<f64>())
+                .sum()
+        };
+        let p = Probe::Slots {
+            slots: vec![23],
+            sign: Some(1.0),
+        };
+        for (cs, dir) in [
+            (up.to_vec(), true),
+            (vec![c(-0.4, &[StateVar::ComboTier]), c(0.4, &[])], false),
+        ] {
+            let d = Delta {
+                slots: [(23u16, at(&cs))].into(),
+                moved: [23u16].into(),
+                ..Default::default()
+            };
+            assert_eq!(moved(&p, &d), (true, dir));
+        }
+        // A counter moves its stat (constant under `all_max`) or, unbounded, its mechanic slots.
+        let k = Probe::Counter {
+            stat: 23,
+            sign: Some(1.0),
+        };
+        let d = Delta {
+            slots: [(23u16, 3.0)].into(),
+            moved: [23u16].into(),
+            ..Default::default()
+        };
+        assert_eq!(moved(&k, &d), (true, true));
+        assert_eq!(moved(&k, &Delta::default()), (false, false));
+        // The distinct-status predicates read the probe's own count n = 2.
+        assert_eq!(probe_state_value(&StateVar::Distinct), 2.0);
+        assert_eq!(probe_state_value(&StateVar::DistinctAtLeast(2)), 1.0);
+        assert_eq!(probe_state_value(&StateVar::DistinctAtLeast(3)), 0.0);
+        assert_eq!(probe_state_value(&StateVar::DistinctBelow(3)), 1.0);
+        assert_eq!(probe_state_value(&StateVar::DistinctBelow(2)), 0.0);
+    }
+
+    /// T22-R13: the exalted-weapon augments (warframe mods in the bundle) are equipped in the frame's general slots
+    /// and evaluated on the exalted weapons their effects name, the weapon's own frame equipped: Reactive Storm on
+    /// Desert Wind (Baruuk), Chromatic Blade (its conversion parameter now in the bundle, T22-R3) on the three Exalted
+    /// Blades (Excalibur). A mis-scoped copy still fails.
+    #[test]
+    fn smoke_equips_an_exalted_augment() {
+        let (mut b, refs) = bundle();
+        let only: Vec<String> = ["reactive_storm", "chromatic_blade"]
+            .map(String::from)
+            .to_vec();
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!(o.evaluated_by_kind.get("frame_mod"), Some(&2));
+        assert!(o.probed >= 4, "{}", o.probed);
+        // Each exalted weapon is probed with its own frame equipped (the base frame of its directory).
+        let frame_of = |weapon: &str| {
+            let w = b
+                .weapons
+                .iter()
+                .find(|w| w.unique_name.as_str() == weapon)
+                .unwrap_or_else(|| panic!("{weapon}"));
+            own_frame(&b, w).map(|f| b.frames[f.idx()].unique_name.as_str().to_owned())
+        };
+        for (weapon, frame) in [
+            (
+                "/Lotus/Powersuits/Excalibur/DoomSword",
+                "/Lotus/Powersuits/Excalibur/Excalibur",
+            ),
+            (
+                "/Lotus/Powersuits/Excalibur/DoomSwordPrime",
+                "/Lotus/Powersuits/Excalibur/Excalibur",
+            ),
+            (
+                "/Lotus/Powersuits/Pacifist/PacifistFist",
+                "/Lotus/Powersuits/Pacifist/Pacifist",
+            ),
+        ] {
+            assert_eq!(frame_of(weapon).as_deref(), Some(frame), "{weapon}");
+        }
+        let rs = item_mut(&mut b, "/Lotus/Powersuits/Pacifist/PacifistFistAugmentCard");
+        let e = rs
+            .effects
+            .iter_mut()
+            .find(|e| &*e.id == "status")
+            .expect("status");
+        e.scope.attacks.any_of = AttackRoles::THROWN;
+        let o = smoke(&b, &refs, &["reactive_storm".into()], false).unwrap();
+        assert!(
+            o.problems
+                .iter()
+                .any(|p| p.contains("Reactive Storm#status") && p.contains("matches no attack")),
             "{:?}",
             o.problems
         );

@@ -496,7 +496,7 @@
     "rarity": "rare",
     "set": null,
     "sources": [
-      "W:Primary_Bulwark L4-36",
+      "W:Primary_Bulwark L4-38 (§Bugs L37-38)",
       "04 §5.4 (Primary Bulwark row)",
       "WFCD Arcanes.json levelStats (v1.1276.51)",
       "Module:Arcane/data rev 2825196"

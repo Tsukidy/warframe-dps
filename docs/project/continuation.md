@@ -203,6 +203,12 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    "Rulings on T18b, T20 and T22"). effect-smoke is red with 34 known problems until T19b. Running: T15a and T16
    (wf_936c00fd-ce9), T21 and T24 (wf_ff712046-2d4), T19b. Disk: keep at most about five Rust builders at once, delete
    finished worktrees' target/ and the idle main target/ (a 290 MB disk-full incident on 2026-12-02).
+   Since: T15a and T16 merged (c027c1b), T21 and T24 (d3e8842); rulings "Rulings on T15a and T16" (after the read-only
+   triage `tools/orchestration/engine-requests-review.js`, run wf_334221ce-4db) with the new task T16b. effect-smoke: 36
+   known problems (T22's 34 tool defect, T21's 2 Eximus), until T19b. Running: T19b (wf_bafa0ba4-1fe), T23 and T29
+   (wf_5931fa45-3f6), the spec round on R-T15a-1/6/7/12, R-T16-4 (wf_49292914-0e7; it edits docs/mechanics in the main
+   tree). Next: T15b (xhigh) once that round lands; T16b after T15b; T25-T28 curation as slots free; the curation
+   requests triage after T23 and T29.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

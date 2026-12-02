@@ -302,6 +302,14 @@ pub fn derive_bundle(
     let mut item_by_un: BTreeMap<UniqueName, ItemId> = BTreeMap::new();
     let mut stance_n = 0u16;
     let family_ids = placed::family_ids(j);
+    // The user parameters of a catalogue item's curated file (`[[param]]`; Chromatic Blade's `element`, T22-R3): a
+    // placed item carries its own (`PlacedItem.params`).
+    let curated_params: BTreeMap<&UniqueName, &Vec<wfd_model::ParamSpec>> = curated
+        .items
+        .iter()
+        .filter(|(_, f)| !f.params.is_empty())
+        .map(|(_, f)| (&f.id, &f.params))
+        .collect();
     for (k, (it, kind, slot, _)) in item_plan.iter().enumerate() {
         let kind = match kind {
             items::Kind::Item(k) => placed::number_family(k.clone(), it, &family_ids),
@@ -313,6 +321,11 @@ pub fn derive_bundle(
             }
         };
         let mut item = items::derive_item(it, kind, *slot, &item_cx, report);
+        if it.placed.is_none()
+            && let Some(p) = curated_params.get(&it.unique_name)
+        {
+            item.params = (*p).clone();
+        }
         item.id = ItemId(k as u32);
         item.set = set_of(it);
         names.insert(name_key(&it.unique_name), it.name.clone());
@@ -361,6 +374,9 @@ pub fn derive_bundle(
                 noncounting: noncounting.into_iter().collect(),
                 bonus,
                 member_scale,
+                // The status of the set's curated file (`join::placed::place_set`); a set without one has no bonus
+                // encoded (domain-model.md §15.3: `unmodelled`). T18b-R3.
+                status: s.status.unwrap_or(wfd_model::EffectStatus::Unmodelled),
             }
         })
         .collect();

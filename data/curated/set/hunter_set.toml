@@ -3,7 +3,7 @@ id = "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod"
 name = "Hunter Set"
 kind = "set"
 status = "no_damage_effect"
-sources = ["04 §9 (Augur, Hunter, Carnis, Jugulus, Saxum, Umbral: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+sources = ["W:Hunter_Set L17-35 (raw wikitext fetched 2026-12-02)", "04 §9 (Augur, Hunter, Carnis, Jugulus, Saxum, Umbral: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
 upstream = { field = "pe.levelStats", text = "+25% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+50% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+75% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+100% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+125% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.\n+150% Companion Damage on enemies affected by <DT_SLASH_COLOR>Slash.", sha256 = "55c603047367f015f933eba010db66efcbe852404db60f5bdafb4e1e38e9d35c" }
 ignore_numbers = [
   { token = "n1", reason = "no weapon-damage effect" },
@@ -13,4 +13,4 @@ ignore_numbers = [
   { token = "n5", reason = "no weapon-damage effect" },
   { token = "n6", reason = "no weapon-damage effect" },
 ]
-notes = """Companion damage on Slash-affected enemies (the beast companion's own attacks, 04 §9 "Hunter: companion only"): no weapon-damage set effect (04 §9)."""
+notes = """Companion damage on Slash-affected enemies (W:Hunter_Set L17-35: "Companions gain X% additional damage to targets affected by a Slash status effect", 25 % per piece): no weapon-damage set effect (04 §9 "Hunter: companion only"; 04 §5.11 "companion only (out of scope)"). Whether it reaches only a beast companion's own attacks or also companion weapons (sentinel and beast weapons of the bundle's `companion` file, whose hand tables T29 curates) is not sourced: the page says "Companions", and 04 classed companion damage as out of scope before companion weapons were added (UNVERIFIED; request T23-R16). If companion weapons take it, this set needs a `companion` scoped bonus and the status changes."""

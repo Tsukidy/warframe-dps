@@ -1047,7 +1047,7 @@
     "effects": [
       {
         "id": "e0",
-        "note": "m_e = 250-health steps (cap 12 at every rank); the game rounds the percent (TV-04-23)",
+        "note": "m_e = 250-health steps (cap 12 at every rank); deviates from TV-04-23 (the game rounds the percent): set m_e = round((r + 1)·MaxHealth/250)/(r + 1) to match (T23-R5)",
         "per": [
           "stack"
         ],
@@ -3883,7 +3883,7 @@
     "effects": [
       {
         "id": "e0",
-        "note": "applies to the next ability cast after an operator ability (Decision, UNVERIFIED)",
+        "note": "the game gives it to the next ability cast only; no consume is modelled, so it lasts (overstates; Decision, UNVERIFIED, T23-R11)",
         "stacks": {
           "bind_duration": null,
           "bind_max": null,

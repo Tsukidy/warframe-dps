@@ -8,6 +8,7 @@ use crate::join::{Joined, JoinedItemSource};
 use crate::report::TargetProgress;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+use wfd_model::curated::CuratedTree;
 use wfd_model::message::DataKey;
 use wfd_model::{EffectStatus, UniqueName};
 
@@ -98,14 +99,68 @@ impl PriorityFile {
 
 /// The modelled count of one coverage file per key (`exalted` excluded: [`super::validate_bundle`] counts it).
 pub fn counts(f: &CoverageFile, v: &ValidationConfig) -> BTreeMap<Box<str>, u32> {
+    counts_in(f, &v.curated)
+}
+
+/// One key of a coverage file against a run (`wfd-datagen report --coverage <file>`, T20-R3, T22-R5): the batch's
+/// modelled count and its stated minimum (0 when the file states none).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CoverageRow {
+    /// The kind directory (`weapon_mod`, `stance`, `incarnon`, …) or `exalted`.
+    pub kind: Box<str>,
+    /// Modelled count: curated files of the kind under the batch's `dirs` whose status is not `unmodelled` (perks of
+    /// Incarnon family files for `incarnon`); for `exalted`, the exalted weapons of the bundle with an `exalted`
+    /// entry (pipeline.md §7, P3-2).
+    pub count: u32,
+    /// The stated minimum.
+    pub minimum: u32,
+}
+
+impl CoverageRow {
+    /// The minimum holds.
+    pub fn holds(&self) -> bool {
+        self.count >= self.minimum
+    }
+}
+
+/// Every key of a coverage file (stated minimums and the kinds the batch's directories hold) with its count on the
+/// curated tree; `exalted` takes `exalted_present`, the count of the run's bundle (`validate::exalted_counts`); in key
+/// order.
+pub fn coverage_rows(
+    f: &CoverageFile,
+    curated: &CuratedTree,
+    exalted_present: u32,
+) -> Vec<CoverageRow> {
+    let c = counts_in(f, curated);
+    let keys: BTreeSet<&str> = f
+        .min_modelled
+        .keys()
+        .map(|k| &**k)
+        .chain(c.keys().map(|k| &**k))
+        .collect();
+    keys.into_iter()
+        .map(|k| CoverageRow {
+            kind: k.into(),
+            count: if k == "exalted" {
+                exalted_present
+            } else {
+                c.get(k).copied().unwrap_or(0)
+            },
+            minimum: f.min_modelled.get(k).copied().unwrap_or(0),
+        })
+        .collect()
+}
+
+/// [`counts`] on a curated tree.
+pub fn counts_in(f: &CoverageFile, curated: &CuratedTree) -> BTreeMap<Box<str>, u32> {
     let mut out: BTreeMap<Box<str>, u32> = BTreeMap::new();
     let under = |p: &std::path::Path| f.dirs.iter().any(|d| p.starts_with(&**d));
-    for (p, it) in &v.curated.items {
+    for (p, it) in &curated.items {
         if under(p) && it.status != EffectStatus::Unmodelled {
             *out.entry(it.kind.dir().into()).or_default() += 1;
         }
     }
-    for (p, fam) in &v.curated.incarnon {
+    for (p, fam) in &curated.incarnon {
         if under(p) {
             *out.entry("incarnon".into()).or_default() += fam
                 .perks

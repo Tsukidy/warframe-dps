@@ -35,8 +35,9 @@ enum Command {
     Check,
     /// Field-level difference of two generated directories or bundles
     Diff(DiffArgs),
-    /// Write the coverage, conflict and stale-entry report (REPORT.md, report.json)
-    Report,
+    /// Write the coverage, conflict and stale-entry report (REPORT.md, report.json); with --coverage, check one batch's
+    /// coverage minimums instead
+    Report(ReportArgs),
     /// (Re)ingest the spec tables of docs/mechanics/ into data/generated/spec/
     SpecTables(SpecTablesArgs),
     /// Curator tools: todo, scaffold, rebind, render
@@ -67,6 +68,15 @@ struct DiffArgs {
     /// The new data: a generated directory or a bundle file
     #[arg(value_name = "NEW")]
     new: PathBuf,
+}
+
+/// `wfd-datagen report [--coverage <file>]`.
+#[derive(Args, Debug, Clone, PartialEq, Eq)]
+struct ReportArgs {
+    /// A coverage file (`data/validation/coverage/<task>.toml`, or a candidate elsewhere): print the batch's modelled
+    /// count per kind against its minimums and exit non-zero when one fails; nothing is written (T20-R3, T22-R5)
+    #[arg(long, value_name = "FILE")]
+    coverage: Option<PathBuf>,
 }
 
 /// `wfd-datagen spec-tables [--check]`.
@@ -100,7 +110,7 @@ fn run(cli: &Cli) -> Result<(), DatagenError> {
         Command::Build(args) => build(common, args),
         Command::Check => check(common),
         Command::Diff(args) => diff(common, args),
-        Command::Report => report(common),
+        Command::Report(args) => report(common, args),
         Command::SpecTables(args) => spec_tables(common, args),
         Command::Curate(cmd) => wfd_datagen::curated::cli::run(common, cmd),
     }
@@ -259,8 +269,11 @@ fn render_diff(d: &wfd_datagen::DataDiff) -> String {
     s
 }
 
-/// `wfd-datagen report`: REPORT.md and report.json.
-fn report(common: &CommonArgs) -> Result<(), DatagenError> {
+/// `wfd-datagen report`: REPORT.md and report.json; with `--coverage <file>`, the coverage check of one batch.
+fn report(common: &CommonArgs, args: &ReportArgs) -> Result<(), DatagenError> {
+    if let Some(file) = &args.coverage {
+        return report_coverage(common, file);
+    }
     let out = run_pipeline(&common.config())?;
     let dir = common.root.join(wfd_datagen::GENERATED_DIR);
     for f in ["REPORT.md", "report.json"] {
@@ -274,6 +287,62 @@ fn report(common: &CommonArgs) -> Result<(), DatagenError> {
     }
     println!("{}", dir.join("REPORT.md").display());
     Ok(())
+}
+
+/// `wfd-datagen report --coverage <file>` (work-breakdown.md T20-T29 acceptance; T20-R3, T22-R5): the pipeline runs as
+/// for `check` (a validation error fails it, the minimums of every committed coverage file included), then each key of
+/// the given file is printed with the batch's modelled count and its minimum (`validate::coverage_rows`); a count
+/// below its minimum is a `data.check.coverage` error and a non-zero exit. Writes nothing.
+fn report_coverage(common: &CommonArgs, file: &Path) -> Result<(), DatagenError> {
+    let path = if file.is_absolute() {
+        file.to_owned()
+    } else {
+        common.root.join(file)
+    };
+    let text = std::fs::read_to_string(&path).map_err(|source| DatagenError::Io {
+        path: path.clone(),
+        source,
+    })?;
+    let f: wfd_datagen::validate::CoverageFile = wfd_model::curated::parse_toml(&path, &text)
+        .map_err(|e| DatagenError::Config {
+            detail: e.to_string(),
+        })?;
+    let cfg = common.config();
+    let out = run_pipeline(&cfg)?;
+    let tree = cfg.curated.load_curated()?;
+    let exalted = wfd_datagen::validate::exalted_counts(&out.bundle).0;
+    let rows = wfd_datagen::validate::coverage_rows(&f, &tree, exalted);
+    let mut r = wfd_datagen::Report::default();
+    println!("coverage of {} ({}):", f.task, path.display());
+    for row in &rows {
+        println!(
+            "  {:<14} {:>5} modelled, minimum {:>5}  {}",
+            row.kind,
+            row.count,
+            row.minimum,
+            if row.holds() { "ok" } else { "FAILS" }
+        );
+        if !row.holds() {
+            r.error(
+                wfd_model::message::DataKey::CheckCoverage
+                    .message()
+                    .arg("kind", format!("{} ({})", row.kind, path.display()))
+                    .arg("count", row.count)
+                    .arg("minimum", row.minimum),
+            );
+        }
+    }
+    if r.errors.is_empty() {
+        println!("coverage minimums of {} hold", f.task);
+        Ok(())
+    } else {
+        for e in &r.errors {
+            eprintln!("error: {} {:?}", e.key.as_str(), e.args);
+        }
+        Err(DatagenError::Validation {
+            report: Box::new(r),
+        })
+    }
 }
 
 /// `wfd-datagen spec-tables [--check]` (pipeline.md §5.2).
@@ -421,7 +490,7 @@ mod tests {
                     }
                     Command::Check => "check",
                     Command::Diff(_) => "diff",
-                    Command::Report => "report",
+                    Command::Report(_) => "report",
                     Command::SpecTables(a) => {
                         assert!(a.check);
                         "spec-tables"

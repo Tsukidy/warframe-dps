@@ -490,6 +490,9 @@ bitflags::bitflags! {
     /// `RELOAD_FROM_EMPTY` is an addition of T08a (CONTRACTS.md "T08a"): the `RELOAD_TRIGGERED` attack fired at a
     /// reload from empty (06 §9.5, Catabolyst "Reload From Empty …"); a `RELOAD_TRIGGERED` attack without it is the
     /// one fired at a partial reload ("Partial Reload …"). The pipeline derives it from the attack name.
+    /// `FEEDER` is an addition of T19b (CONTRACTS.md "T19b", request T20-R14): a data attack that only feeds the fields
+    /// of another attack and is not evaluated on its own (06 §7.4 E-6.18: the Kohm family's "Single Pellet" feeds the
+    /// one spooling attack "Fully Spooled"); `rules/attack_roles.toml` sets it by name.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
     pub struct AttackRoles: u32 {
         const NORMAL = 1 << 0;
@@ -522,6 +525,7 @@ bitflags::bitflags! {
         const DOT_DETONATE = 1 << 27;
         const STUN_GATED = 1 << 28;
         const RELOAD_FROM_EMPTY = 1 << 29;
+        const FEEDER = 1 << 30;
     }
 }
 flags_serde!(AttackRoles, u32, Lower);

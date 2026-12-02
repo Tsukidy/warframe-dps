@@ -123,6 +123,16 @@ item's class from `data/fixtures/reference_weapons.toml` resolved in the real bu
 and without the item (and with each conditional effect forced on), and asserts that every declared target changes in
 the declared direction on the attacks and hits in its scope and does not change outside the scope. This catches
 mis-scoped effects that would silently do nothing. Curation tasks run it for their slugs; the full run is a CI gate.
+Every item kind is equipped where a build can hold it (T19c): weapon mods and exalted-weapon augments on their weapons,
+frame mods, auras, Archon shards (the Tauforged change must equal the normal change times the Tauforged factor), weapon
+arcanes in the slots of 09 E-9.30 (Kitgun and Zaw arcanes in arcane1), frame arcanes, stances, Incarnon perks on their
+family's weapons, buffs, custom stats and set bonuses (a set member is probed with its set's bonus held fixed); an item
+gated on a target class runs against a matching target (an Eximus scenario). Each weapon's mechanic-id pool is its
+allocation pool (`wfd_engine::compile::sources::allocation_pool`, 09 legality) plus its own Incarnon family, buffs,
+custom stats and sets, at most `N_MECH`. `--dir` on an override directory checks that each override changes the
+schedule or attack field it names; a missing directory is an error unless it is a batch directory not yet written. The
+full run reports the evaluated count per item kind, and `smoke_full_run_evaluates_every_kind` holds it to zero problems
+on the committed data.
 It also asserts that every derived MC mechanic id of the real bundle hashes to a distinct FNV-1a value (engine.md
 §8.2).
 

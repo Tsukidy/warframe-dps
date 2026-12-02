@@ -6,8 +6,8 @@
 //! (`tests/properties.rs` `monotone`, `bound`) check both halves. The bound of each metric:
 //!
 //! - `dps_window`: the 8-interval envelope below (≥ `WindowExact` of the same point when the kernel is non-decreasing
-//!   in every live count, the Heat state and the flat strip), or `WindowExact` itself for the units the envelope does
-//!   not cover;
+//!   in every live count, the Heat state, the flat strip and the reloaded fraction: [`state_monotone`] checks it), or
+//!   `WindowExact` itself for the units the envelope does not cover;
 //! - `dps_burst`, `dps_sustained`, `hit_infight`, `hit_fresh`: the metric of the relaxed point (one steady evaluation
 //!   or one kernel event: as cheap as an envelope);
 //! - `ttk`, `ttk_noarmor`: E-8.21 on the relaxed point (engine.md §7.9: its damage path dominates every completion's,
@@ -35,7 +35,14 @@
 //! included), no split gate, switch or evaluator term (engine.md §7.4: under `all_max` and `none` nothing splits), no
 //! class (b) condition walk or `counter_bonus` counter, no Lifted proc (the RAG branches of E-8.27 are not monotone),
 //! no T-43 external Heat and no Heat procs of a CO attack (v^ign ≠ v^live), at most [`MAX_SIGNATURES`] distinct shot
-//! records. Every other unit takes `WindowExact` as its bound.
+//! records, and a kernel that cannot fall as the envelope state rises ([`state_monotone`]; engine.md §7.2 "provable
+//! when the kernel is non-decreasing in every μ_s"): no reader of the crit tier other than an upward-closed one
+//! (Puncture adds `punc_cc` per stack to CC, 03 E-3.3, so a tier-0 or tier-1 reader, a hit-outcome gate on no crit or
+//! no proc, Prelude of Might's CDM0c while CC < θ_P (02 E-2.5) or a CDM below 1/h (c_k falls with k, 02 E-2.8) falls
+//! as Puncture rises), no `distinct_below` predicate (every status raises n), and no negative term on a variable the
+//! envelope raises. Every other unit takes `WindowExact` as its bound. engine.md §7.2 asks, with a `distinct_below`
+//! predicate, for the status's μ bounded on both sides and the kernel evaluated at both ends; the exact walk is the
+//! stricter answer (it is the score itself) and is what the bound uses (CONTRACTS.md "T15c", R-T15c-4).
 
 use smallvec::SmallVec;
 use wfd_model::api::Metric;
@@ -113,13 +120,88 @@ struct Signature {
     children: SmallVec<[(usize, u64); 2]>,
 }
 
+/// Whether every kernel event of the unit is non-decreasing in what the envelope raises: the live counts (and so the
+/// presences, the distinct count n, Frozen and CC through Puncture's `punc_cc`, 03 E-3.3), the Heat state, the flat
+/// strip and the reloaded fraction (engine.md §7.2: the envelope is provably ≥ `WindowExact` only then). False for a
+/// unit with any of
+///
+/// - Prelude of Might's term (02 E-2.5: CDM0c while CC < θ_P; more Puncture can cross θ_P);
+/// - a CDM below 1/h on a part (c_k = 1 + k(h·CDM − 1) falls with k, 02 E-2.8), the negative CD terms counted;
+/// - a crit-tier reader that is not upward-closed (domain-model.md §10, `compile::monotone`): a hit-outcome gate whose
+///   crit part is `none`, `exactly` or `at_least(0)` or whose proc part is `none` (a crit can add procs through
+///   `proc_on_event`), or with a negative value; `random_multiplier` or `repeat_hit` on tiers other than `≥ k`,
+///   k ≥ 1, or with a factor below 1 (Devouring Attrition, Melee Duplicate); `proc_on_event` on tier-1 crits;
+/// - a `distinct_below` predicate (Spiteful Defilement: every status lowers P(n < k));
+/// - a negative coefficient on a variable the envelope raises (stacks, presence, n, `n ≥ k`, Frozen, the reloaded
+///   fraction).
+pub fn state_monotone(p: &UnitPrep) -> bool {
+    use wfd_model::{CritOutcome, Mechanic, ProcEvent, ProcOutcome, StatKey, TierCond};
+    let tier_up = |t: &TierCond| matches!(t, TierCond::CritTierAtLeast(k) if *k >= 1);
+    p.attacks.iter().all(|ua| {
+        let c = &ua.ra.crit;
+        if c.theta_p.is_some() {
+            return false;
+        }
+        let neg = |k: StatKey| -> f64 {
+            ua.coeffs
+                .iter()
+                .filter(|x| usize::from(x.slot) == k.index())
+                .map(|x| x.coef.min(0.0))
+                .sum()
+        };
+        let cdm = (c.q.q.min(c.q_cond.q) * (1.0 + c.cd_rel + neg(StatKey::CdRel))
+            + c.cd_abs
+            + neg(StatKey::CdAbs))
+            * c.m_cdf;
+        let h = ua.ra.part.direct.h.min(ua.ra.part.radial.h);
+        if c.cc_set.is_none() && h * cdm < 1.0 {
+            return false;
+        }
+        for co in &ua.coeffs {
+            for v in &co.vars {
+                let falls = match v {
+                    StateVar::DistinctBelow(_) => true,
+                    StateVar::Outcome { crit, status } => {
+                        let crit_up = match crit {
+                            CritOutcome::Any => true,
+                            CritOutcome::AtLeast(k) => *k >= 1,
+                            CritOutcome::None | CritOutcome::Exactly(_) => false,
+                        };
+                        !crit_up || *status == ProcOutcome::None || co.coef < 0.0
+                    }
+                    StateVar::Stacks(_)
+                    | StateVar::Present(_)
+                    | StateVar::Distinct
+                    | StateVar::DistinctAtLeast(_)
+                    | StateVar::Frozen
+                    | StateVar::ReloadedFraction => co.coef < 0.0,
+                    _ => false,
+                };
+                if falls {
+                    return false;
+                }
+            }
+        }
+        ua.mechs.iter().all(|m| match &m.mechanic {
+            Mechanic::RandomMultiplier(q) => tier_up(&q.on) && q.factor >= 1.0,
+            Mechanic::RepeatHit(q) => tier_up(&q.on),
+            Mechanic::ProcOnEvent(q) => !matches!(q.on, ProcEvent::Tier1Crit),
+            _ => true,
+        })
+    })
+}
+
 /// The window envelope of the module doc, `None` for a unit it does not cover.
 pub fn envelope(p: &UnitPrep, view: View) -> Option<f64> {
     let cs = p.cs;
     let en = &cs.enemy;
     let t_win = cs.window;
     let t_win_us = grid(t_win).max(0);
-    if p.firing.len() != 1 || crate::ev::window_exact::has_counters(p) || t_win <= 0.0 {
+    if p.firing.len() != 1
+        || crate::ev::window_exact::has_counters(p)
+        || t_win <= 0.0
+        || !state_monotone(p)
+    {
         return None;
     }
     let fp = &p.firing[0];

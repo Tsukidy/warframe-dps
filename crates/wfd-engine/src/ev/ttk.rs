@@ -612,8 +612,9 @@ fn steady_rates(unit: &UnitPrep, a_view: View, ws: &mut Workspace) -> Option<Lay
     })
 }
 
-/// E-8.21's Decision for an attack without a steady metric: the mean per-layer DPS of the walks over
-/// [t_max − min(t_max, 10 s), t_max].
+/// E-8.21's Decision for an attack without a steady metric: the mean per-layer DPS of the walks over the closed
+/// interval [t_max − min(t_max, 10 s), t_max] (a landing exactly at its lower edge counts: shots on an integer-second
+/// grid land there).
 fn tail_rates(
     a: &WindowOut,
     sh: Option<&WindowOut>,
@@ -628,7 +629,7 @@ fn tail_rates(
     let lo = grid(t_max - span);
     let mean = |w: Option<&WindowOut>, f: &dyn Fn(&Landing) -> f64| -> f64 {
         w.map_or(0.0, |w| {
-            w.landings.iter().filter(|l| l.t > lo).map(f).sum::<f64>() / span
+            w.landings.iter().filter(|l| l.t >= lo).map(f).sum::<f64>() / span
         })
     };
     LayerRates {
@@ -881,6 +882,40 @@ mod tests {
             ),
             f64::INFINITY
         );
+    }
+
+    #[test]
+    fn tail_rates_average_the_closed_interval() {
+        // E-8.21's Decision: [t_max − min(t_max, 10 s), t_max] is closed. Shots every second from t = 0 to 60 s: the
+        // 10 s tail [50, 60] holds 11 landings (50 included), its mean 11·d/10; with t_max = 5 the interval is [0, 5]
+        // and the landing at t = 0 counts.
+        let landing = |t: f64, dmg: f64| {
+            let mut types = [0.0; N_DT];
+            types[DamageType::TOX.index()] = dmg / 2.0;
+            types[DamageType::IMP.index()] = dmg / 2.0;
+            Landing {
+                t: grid(t),
+                phase: 1,
+                dmg,
+                types,
+                shot: true,
+                cost: 1.0,
+                n_mag: 0.0,
+                source: None,
+            }
+        };
+        let walk = |t_max: u32| WindowOut {
+            landings: (0..=t_max).map(|s| landing(f64::from(s), 10.0)).collect(),
+            ..WindowOut::default()
+        };
+        let bypass = wfd_model::DamageTypeSet::TOX;
+        let r = tail_rates(&walk(60), None, None, 60.0, bypass);
+        assert!(close(r.hp, 11.0, 1e-12), "{r:?}");
+        assert!(close(r.bp, 5.5, 1e-12), "{r:?}");
+        assert_eq!((r.og, r.sh), (0.0, 0.0));
+        let r = tail_rates(&walk(5), Some(&walk(5)), None, 5.0, bypass);
+        assert!(close(r.hp, 12.0, 1e-12), "6 landings over 5 s: {r:?}");
+        assert!(close(r.sh, 12.0, 1e-12), "{r:?}");
     }
 
     #[test]

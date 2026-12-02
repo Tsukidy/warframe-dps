@@ -448,8 +448,9 @@ proptest! {
 // Evaluation properties (T15c): monotone, bound, fast_error (testing.md §2.3; optimizer.md §4)
 
 use wfd_engine::ev::opt_kernel::{Fidelity, Kernel, ObjectiveSpec, Workspace};
+use wfd_engine::ev::window_fast::FastPlan;
 use wfd_engine::{BuildPoint, EvalUnit, Metric, Score};
-use wfd_model::{Monotone, StatKey, View};
+use wfd_model::{Monotone, StatKey, StatusType, View};
 
 /// A scenario fixture of `data/fixtures/scenarios/` compiled to L2 on the mini fixture with the window and the TTK
 /// horizon given (shorter than the defaults: the walks run in debug builds).
@@ -459,18 +460,35 @@ struct EvCase {
     cb: CompiledBuild,
 }
 
-fn ev_case(file: &str, window: f64, ttk: f64) -> EvCase {
-    let root: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let gd =
-        wfd_data::GameData::from_json_dir(&root.join("data/fixtures/mini")).expect("mini fixture");
-    let inp: wfd_model::CalcInput = read!(wfd_model::CalcInput, &root.join(file));
+fn fixture_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn mini_game_data() -> wfd_data::GameData {
+    wfd_data::GameData::from_json_dir(&fixture_root().join("data/fixtures/mini"))
+        .expect("mini fixture")
+}
+
+/// The resolved build and scenario of a scenario file with the window and TTK horizon given.
+fn resolved(gd: &wfd_data::GameData, file: &str, window: f64, ttk: f64) -> (Build, Scenario) {
+    let inp: wfd_model::CalcInput = read!(wfd_model::CalcInput, &fixture_root().join(file));
     let (mut r, _) = gd.resolve(&inp).expect("the scenario resolves");
     r.scenario.eval.window_s = window;
     r.scenario.eval.ttk_horizon_s = ttk;
+    (r.build, r.scenario)
+}
+
+fn compiled_case(gd: wfd_data::GameData, b: &Build, s: &Scenario) -> EvCase {
     let e = Engine::new(gd.bundle());
-    let cs = e.compile_scenario(&r.build, &r.scenario, None).expect("L0");
-    let cb = e.compile_build(&cs, &r.build).expect("L2");
+    let cs = e.compile_scenario(b, s, None).expect("L0");
+    let cb = e.compile_build(&cs, b).expect("L2");
     EvCase { gd, cs, cb }
+}
+
+fn ev_case(file: &str, window: f64, ttk: f64) -> EvCase {
+    let gd = mini_game_data();
+    let (b, s) = resolved(&gd, file, window, ttk);
+    compiled_case(gd, &b, &s)
 }
 
 /// The scenarios of the fixture with one ranged or melee objective attack each: a rifle (Braton Prime, the 00 §3.8
@@ -487,6 +505,141 @@ const SCENARIOS: &[&str] = &[
     "data/fixtures/scenarios/nikana_prime_blind_justice_light_loop.json",
     "data/fixtures/scenarios/kuva_karak_toxin_kuva_trokarian_l100.json",
 ];
+
+/// The case of index `which`: the eight [`SCENARIOS`], then (index 8) [`band2_case`].
+fn case_of(which: usize, window: f64, ttk: f64) -> EvCase {
+    match which % (SCENARIOS.len() + 1) {
+        i if i < SCENARIOS.len() => ev_case(SCENARIOS[i], window, ttk),
+        _ => band2_case(window, ttk),
+    }
+}
+
+/// A target no build kills (E-8.26 band 2, "never"): the 00 §3.8 Braton against the Lancer given an overguard of 10⁶
+/// that takes every type and a shield of 2000 that takes none and lets no type through (φ_SH = 0, no bypass types):
+/// the overguard depletes at a rate that grows with the build, then a positive pool with zero rate is left (E-8.21: T_EV
+/// = +∞). The band-2 primary, the removed fraction of OG + SH + HP, then differs between builds.
+fn band2_case(window: f64, ttk: f64) -> EvCase {
+    let mut case = ev_case(SCENARIOS[0], window, ttk);
+    let en = &mut case.cs.enemy;
+    en.pools[Layer::OG.index()] = 1.0e6;
+    en.pools[Layer::SH.index()] = 2000.0;
+    en.phi[Layer::OG.index()] = [1.0; wfd_model::N_DT];
+    en.phi[Layer::SH.index()] = [0.0; wfd_model::N_DT];
+    en.dr[Layer::OG.index()] = 1.0;
+    en.shield_bypass = wfd_model::DamageTypeSet::empty();
+    case
+}
+
+/// A reader of `tests/monotone_readers.rs` (testing.md §2.3) in a fixture scenario: random builds rarely draw one, so
+/// the evaluation properties draw them explicitly.
+struct ReaderSpec {
+    scenario: &'static str,
+    /// The item's unique-name suffix.
+    item: &'static str,
+    /// In arcane slot 0, else in general slot 7.
+    arcane: bool,
+    /// The reader's own mode (its reader is dynamic only there; the properties also draw `all_max`).
+    mode: ConditionMode,
+    /// T-43 external statuses.
+    externals: &'static [(StatusType, u8)],
+}
+
+const READERS: &[ReaderSpec] = &[
+    ReaderSpec {
+        scenario: SCENARIOS[0],
+        item: "phenmor/devouring_attrition",
+        arcane: false,
+        mode: ConditionMode::AllMax,
+        externals: &[],
+    },
+    ReaderSpec {
+        scenario: SCENARIOS[0],
+        item: "laetum/overwhelming_attrition",
+        arcane: false,
+        mode: ConditionMode::Simulated,
+        externals: &[],
+    },
+    ReaderSpec {
+        scenario: SCENARIOS[6],
+        item: "Offensive/ReplayLightCritHits",
+        arcane: true,
+        mode: ConditionMode::AllMax,
+        externals: &[],
+    },
+    ReaderSpec {
+        scenario: SCENARIOS[3],
+        item: "Offensive/SecondaryCritOnHit",
+        arcane: true,
+        mode: ConditionMode::AllMax,
+        externals: &[],
+    },
+    ReaderSpec {
+        scenario: SCENARIOS[3],
+        item: "furis/prelude_of_might",
+        arcane: false,
+        mode: ConditionMode::AllMax,
+        externals: &[],
+    },
+    ReaderSpec {
+        scenario: SCENARIOS[0],
+        item: "phenmor/spiteful_defilement",
+        arcane: false,
+        mode: ConditionMode::Simulated,
+        externals: &[(StatusType::MAG, 1), (StatusType::IMP, 1)],
+    },
+    ReaderSpec {
+        scenario: SCENARIOS[4],
+        item: "Rifle/EventSniperReloadDamageMod",
+        arcane: false,
+        mode: ConditionMode::AllMax,
+        externals: &[],
+    },
+    ReaderSpec {
+        scenario: SCENARIOS[3],
+        item: "Sets/Synth/PistolSynthChargeMod",
+        arcane: false,
+        mode: ConditionMode::AllMax,
+        externals: &[],
+    },
+    ReaderSpec {
+        scenario: SCENARIOS[0],
+        item: "Offensive/PrimaryDamagePerAmmoOnReload",
+        arcane: true,
+        mode: ConditionMode::Simulated,
+        externals: &[],
+    },
+];
+
+/// The reader's case: the scenario's build without its own mods, arcanes and Incarnon perks (as in
+/// `tests/monotone_readers.rs`) holding the reader, in `mode` (`None`: the reader's own).
+fn reader_case(r: &ReaderSpec, mode: Option<ConditionMode>, window: f64, ttk: f64) -> EvCase {
+    let gd = mini_game_data();
+    let (mut b, mut s) = resolved(&gd, r.scenario, window, ttk);
+    s.conditions.mode = mode.unwrap_or(r.mode);
+    for (st, n) in r.externals {
+        s.toggles.external_statuses.insert(*st, *n);
+    }
+    b.r#gen = Default::default();
+    b.arcanes = [None, None];
+    b.incarnon = [None; 4];
+    let it = gd
+        .bundle()
+        .items
+        .iter()
+        .find(|i| i.unique_name.as_str().ends_with(r.item))
+        .unwrap_or_else(|| panic!("{}", r.item));
+    let pick = (it.id, it.max_rank);
+    if r.arcane {
+        b.arcanes[0] = Some(pick);
+    } else {
+        b.r#gen[7] = Slot::Mod {
+            item: pick.0,
+            rank: pick.1,
+            params: SmallVec::new(),
+        };
+    }
+    compiled_case(gd, &b, &s)
+}
 
 /// The `Inc` slots the random builds move (domain-model.md §10 registry: each `Inc` with its formula's justification).
 const INC_SLOTS: &[StatKey] = &[
@@ -542,8 +695,8 @@ fn at_least(a: Score, b: Score) -> bool {
     a.primary >= b.primary - 1e-9 * b.primary.abs().max(1.0)
 }
 
-/// The metrics and fidelities the evaluation properties check: dps_window at WindowExact and WindowFast, the steady
-/// metrics (Steady), the hit metrics, and TTK on the layered view.
+/// The metrics and fidelities the monotonicity property checks: dps_window at WindowExact and WindowFast, the steady
+/// metrics (Steady), the hit metrics, and both TTK metrics on the layered view.
 const METRICS: &[(Metric, Fidelity)] = &[
     (Metric::DpsWindow, Fidelity::WindowExact),
     (Metric::DpsWindow, Fidelity::WindowFast),
@@ -552,6 +705,18 @@ const METRICS: &[(Metric, Fidelity)] = &[
     (Metric::HitFresh, Fidelity::Steady),
     (Metric::HitInfight, Fidelity::Steady),
     (Metric::Ttk, Fidelity::WindowExact),
+    (Metric::TtkNoarmor, Fidelity::WindowExact),
+];
+
+/// Every metric of 08 §10 the kernel scores (the bound property: `Kernel::bound` has no fidelity).
+const BOUND_METRICS: &[Metric] = &[
+    Metric::DpsWindow,
+    Metric::DpsBurst,
+    Metric::DpsSustained,
+    Metric::HitFresh,
+    Metric::HitInfight,
+    Metric::Ttk,
+    Metric::TtkNoarmor,
 ];
 
 fn ev_config(cases: u32) -> Config {
@@ -573,21 +738,95 @@ fn view_of(m: Metric, case: &EvCase) -> View {
     }
 }
 
+/// `Kernel::bound(upper) ≥ Kernel::score(y, WindowExact)` for the completion `y` = base adds and the relaxed point
+/// `upper` = base + relax adds (`Inc` slots only), on `metric`.
+fn check_bound(
+    case: &EvCase,
+    base: &[(usize, f64)],
+    relax: &[(usize, f64)],
+    metric: Metric,
+) -> Result<(), TestCaseError> {
+    let adds: Vec<(StatKey, f64)> = base
+        .iter()
+        .map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v))
+        .collect();
+    let y = moved(case, &adds);
+    let mut more = adds.clone();
+    more.extend(
+        relax
+            .iter()
+            .map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)),
+    );
+    let upper = moved(case, &more);
+    let o = objective(metric, view_of(metric, case), &case.cb, case.cs.window);
+    let e = Engine::new(case.gd.bundle());
+    let k = e.kernel(&case.cs, &o);
+    let mut ws = Workspace::new();
+    let b = k.bound(&point(case, &upper), &mut ws);
+    let s = k.score(&point(case, &y), Fidelity::WindowExact, &mut ws);
+    prop_assert!(ws.check().is_ok());
+    prop_assert!(b >= s, "{metric:?}: bound {b:?} < score {s:?}");
+    // The bound of the point itself (relax = 0) dominates its own exact score (engine.md §7.2 "Bound ≥ WindowExact").
+    let s_up = k.score(&point(case, &upper), Fidelity::WindowExact, &mut ws);
+    prop_assert!(ws.check().is_ok());
+    prop_assert!(
+        at_least(b, s_up),
+        "{metric:?}: bound {b:?} < own score {s_up:?}"
+    );
+    Ok(())
+}
+
+/// The relative `WindowFast` error of a build of `case` (0 when `WindowExact` is 0 and `WindowFast` too) and whether
+/// `WindowFast` covers the unit (else it walks `WindowExact` and the scores are equal).
+fn fast_error(case: &EvCase, adds: &[(StatKey, f64)], ws: &mut Workspace) -> (f64, bool) {
+    let sv = moved(case, adds);
+    let view = view_of(Metric::DpsWindow, case);
+    let o = objective(Metric::DpsWindow, view, &case.cb, case.cs.window);
+    let e = Engine::new(case.gd.bundle());
+    let k = e.kernel(&case.cs, &o);
+    let x = point(case, &sv);
+    let ex = k.score(&x, Fidelity::WindowExact, ws).primary;
+    let fa = k.score(&x, Fidelity::WindowFast, ws).primary;
+    let p = k
+        .prepare(&x, &k.statics().units[0][0], ws)
+        .expect("prepared");
+    let covered = FastPlan::new(&p, case.cs.window).is_some();
+    assert!(ws.check().is_ok());
+    if !covered {
+        assert_eq!(
+            fa.to_bits(),
+            ex.to_bits(),
+            "not covered: WindowFast is WindowExact"
+        );
+    }
+    let err = if ex > 0.0 {
+        (fa - ex).abs() / ex
+    } else {
+        fa.abs()
+    };
+    (err, covered)
+}
+
+/// The scenarios WindowFast covers (one ranged root with more than 64 shots in 20 s): rifle, shotgun (the Kohm's 66
+/// shots), status rifle, pistol, beam, Toxin shotgun. The Rubico (sniper combo) and the Nikana (melee) walk
+/// `WindowExact` ([`fast_error`] asserts it).
+const FAST_COVERED: &[usize] = &[0, 1, 2, 3, 5, 7];
+
 proptest! {
     #![proptest_config(ev_config(32))]
 
     /// testing.md §2.3 "Monotonicity": increasing an `Inc` slot of the compiled scenario never lowers the `Steady`,
     /// `WindowFast` or `WindowExact` score of any metric (optimizer.md §4 property 1), on random builds (random
-    /// increases of the `Inc` slots of the fixture's builds) of every scenario.
+    /// increases of the `Inc` slots of the fixture's builds) of every scenario, the band-2 target included.
     #[test]
     fn monotone_scores_in_inc_slots(
-        which in 0usize..8,
+        which in 0usize..9,
         base in proptest::collection::vec((0usize..8, 0.0f64..1.5), 0..4),
         slot in 0usize..8,
         up in 0.05f64..1.0,
-        metric in 0usize..7,
+        metric in 0usize..8,
     ) {
-        let case = ev_case(SCENARIOS[which % SCENARIOS.len()], 8.0, 12.0);
+        let case = case_of(which, 8.0, 12.0);
         let k_slot = INC_SLOTS[slot % INC_SLOTS.len()];
         prop_assume!(case.cs.slot_class[k_slot.index()] == Monotone::Inc);
         let adds: Vec<(StatKey, f64)> = base.iter().map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)).collect();
@@ -608,52 +847,155 @@ proptest! {
 
     /// testing.md §2.3 "Bound validity": for a random completion y and a relaxed point whose `Inc` slots are ≥ y's
     /// (the branch-and-bound node `S + TOP`, optimizer.md §5.2), `Kernel::bound(relaxed) ≥ score(y, WindowExact)` in
-    /// the `Score` order, for every metric, TTK across bands included.
+    /// the `Score` order, for every metric (TTK and `ttk_noarmor` across bands: the band-2 target is case 8).
     #[test]
     fn bound_dominates_every_completion(
-        which in 0usize..8,
+        which in 0usize..9,
         base in proptest::collection::vec((0usize..8, 0.0f64..1.5), 0..4),
         relax in proptest::collection::vec((0usize..8, 0.0f64..1.0), 0..4),
         metric in 0usize..7,
     ) {
-        let case = ev_case(SCENARIOS[which % SCENARIOS.len()], 8.0, 12.0);
-        let adds: Vec<(StatKey, f64)> = base.iter().map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)).collect();
-        let y = moved(&case, &adds);
-        let mut more = adds.clone();
-        more.extend(relax.iter().map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)));
-        let upper = moved(&case, &more);
-        let (m, _) = METRICS[metric % METRICS.len()];
-        let o = objective(m, view_of(m, &case), &case.cb, case.cs.window);
-        let e = Engine::new(case.gd.bundle());
-        let k = e.kernel(&case.cs, &o);
-        let mut ws = Workspace::new();
-        let b = k.bound(&point(&case, &upper), &mut ws);
-        let s = k.score(&point(&case, &y), Fidelity::WindowExact, &mut ws);
-        prop_assert!(ws.check().is_ok());
-        prop_assert!(b >= s, "{m:?}: bound {b:?} < score {s:?}");
+        let case = case_of(which, 8.0, 12.0);
+        check_bound(&case, &base, &relax, BOUND_METRICS[metric % BOUND_METRICS.len()])?;
     }
 
+}
+
+proptest! {
+    #![proptest_config(ev_config(128))]
+
+    /// "Bound validity" with the readers of testing.md §2.3 (`tests/monotone_readers.rs`), in each reader's own mode,
+    /// `all_max` and `simulated`: the window envelope must not be taken where a reader falls as the state rises
+    /// (engine.md §7.2; `ev::bound::state_monotone`), and the relaxed score bounds where the reader's slots are
+    /// `Unknown` (equal in the completion). Half the cases draw `dps_window` (the only metric with an envelope of its
+    /// own), the other half every metric.
+    #[test]
+    fn bound_dominates_every_completion_with_readers(
+        reader in 0usize..9,
+        mode in 0usize..3,
+        base in proptest::collection::vec((0usize..8, 0.0f64..1.5), 0..4),
+        relax in proptest::collection::vec((0usize..8, 0.0f64..1.0), 0..4),
+        metric in 0usize..14,
+    ) {
+        let r = &READERS[reader % READERS.len()];
+        let mode = [None, Some(ConditionMode::AllMax), Some(ConditionMode::Simulated)][mode % 3];
+        let case = reader_case(r, mode, 8.0, 12.0);
+        let m = BOUND_METRICS.get(metric).copied().unwrap_or(Metric::DpsWindow);
+        check_bound(&case, &base, &relax, m)?;
+    }
+}
+
+proptest! {
+    #![proptest_config(ev_config(160))]
+
     /// testing.md §2.3 "Fast error": |WindowFast − WindowExact| / WindowExact ≤ ε = 0.5 % per weapon class on random
-    /// builds (engine.md §7.2; the classes WindowFast does not cover run WindowExact and have no error), at the
-    /// default 20 s window where the plans have more than 64 shots.
+    /// builds (engine.md §7.2), at the default 20 s window where the plans have more than 64 shots: the six covered
+    /// classes, about 27 builds each (the 10,000 per class of engine.md §7.2 are `fast_error_corpus_10000_per_class`,
+    /// run with `--ignored` in release).
     #[test]
     fn fast_error_within_the_budget(
-        which in 0usize..8,
+        which in 0usize..6,
         base in proptest::collection::vec((0usize..8, 0.0f64..1.5), 0..5),
     ) {
-        let case = ev_case(SCENARIOS[which % SCENARIOS.len()], 20.0, 20.0);
+        let s = FAST_COVERED[which % FAST_COVERED.len()];
+        let case = ev_case(SCENARIOS[s], 20.0, 20.0);
         let adds: Vec<(StatKey, f64)> = base.iter().map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)).collect();
-        let sv = moved(&case, &adds);
-        let view = view_of(Metric::DpsWindow, &case);
-        let o = objective(Metric::DpsWindow, view, &case.cb, case.cs.window);
-        let e = Engine::new(case.gd.bundle());
+        let mut ws = Workspace::new();
+        let (err, covered) = fast_error(&case, &adds, &mut ws);
+        prop_assert!(covered, "{}: WindowFast covers the class", SCENARIOS[s]);
+        prop_assert!(err <= wfd_engine::spec_constants::FAST_ERROR_EPS, "{}: {err}", SCENARIOS[s]);
+    }
+}
+
+#[test]
+fn fast_error_uncovered_classes_walk_window_exact() {
+    // The classes WindowFast does not cover (sniper combo, melee) take WindowExact: zero error by construction, asserted
+    // bit for bit (engine.md §7.2 "classes over budget fall back to WindowExact").
+    for s in [4, 6] {
+        let case = ev_case(SCENARIOS[s], 20.0, 20.0);
+        let mut ws = Workspace::new();
+        let (err, covered) = fast_error(&case, &[], &mut ws);
+        assert!(!covered, "{}", SCENARIOS[s]);
+        assert_eq!(err.to_bits(), 0.0f64.to_bits(), "{}: {err}", SCENARIOS[s]);
+    }
+}
+
+#[test]
+fn bound_band2_case_is_never_killed_and_the_build_moves_its_primary() {
+    // The bound property draws case 8 for TTK band 2 (E-8.26): every build is band 2 there, and the removed fraction
+    // (the band-2 primary) grows with the build.
+    let case = band2_case(8.0, 12.0);
+    let e = Engine::new(case.gd.bundle());
+    for m in [Metric::Ttk, Metric::TtkNoarmor] {
+        let o = objective(m, View::Layered, &case.cb, case.cs.window);
         let k = e.kernel(&case.cs, &o);
         let mut ws = Workspace::new();
-        let x = point(&case, &sv);
-        let ex = k.score(&x, Fidelity::WindowExact, &mut ws).primary;
-        let fa = k.score(&x, Fidelity::WindowFast, &mut ws).primary;
-        prop_assert!(ws.check().is_ok());
-        let err = if ex > 0.0 { (fa - ex).abs() / ex } else { fa.abs() };
-        prop_assert!(err <= wfd_engine::spec_constants::FAST_ERROR_EPS, "{}: fast {fa} exact {ex} ({err})", SCENARIOS[which % SCENARIOS.len()]);
+        let lo = k.score(
+            &point(&case, &moved(&case, &[])),
+            Fidelity::WindowExact,
+            &mut ws,
+        );
+        let hi = k.score(
+            &point(&case, &moved(&case, &[(StatKey::BaseDmg, 1.0)])),
+            Fidelity::WindowExact,
+            &mut ws,
+        );
+        assert!(ws.check().is_ok());
+        assert_eq!((lo.band, hi.band), (2, 2), "{m:?}: {lo:?} {hi:?}");
+        assert!(
+            lo.primary > 0.0 && hi.primary > lo.primary,
+            "{m:?}: {lo:?} {hi:?}"
+        );
     }
+}
+
+/// A SplitMix64 step (a fixed, dependency-free generator for the corpus below).
+fn splitmix(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = *state;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+#[test]
+#[ignore = "long: engine.md §7.2's corpus of 10,000 random builds per covered weapon class (60,000 pairs of 20 s \
+            walks); run with `cargo test --release -p wfd-engine --test properties -- --ignored fast_error_corpus`"]
+fn fast_error_corpus_10000_per_class() {
+    // engine.md §7.2 "tested ≤ ε = 0.5 % relative to WindowExact … on 10,000 random builds per weapon class": random
+    // increases of up to five `Inc` slots (each 0 … 1.5) of the class's fixture build, fixed seed; the worst error per
+    // class is printed.
+    let n: usize = std::env::var("WFD_FAST_CORPUS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(10_000);
+    let mut worst_all = 0.0f64;
+    for s in FAST_COVERED {
+        let case = ev_case(SCENARIOS[*s], 20.0, 20.0);
+        let mut rng = 0x715C_u64 ^ (*s as u64);
+        let mut ws = Workspace::new();
+        let mut worst = 0.0f64;
+        for _ in 0..n {
+            let k = (splitmix(&mut rng) % 6) as usize;
+            let adds: Vec<(StatKey, f64)> = (0..k)
+                .map(|_| {
+                    let slot = INC_SLOTS[(splitmix(&mut rng) % INC_SLOTS.len() as u64) as usize];
+                    let v = (splitmix(&mut rng) >> 11) as f64 / (1u64 << 53) as f64 * 1.5;
+                    (slot, v)
+                })
+                .collect();
+            let (err, covered) = fast_error(&case, &adds, &mut ws);
+            assert!(covered);
+            worst = worst.max(err);
+        }
+        eprintln!(
+            "{}: {n} builds, worst relative error {worst:.3e}",
+            SCENARIOS[*s]
+        );
+        worst_all = worst_all.max(worst);
+    }
+    assert!(
+        worst_all <= wfd_engine::spec_constants::FAST_ERROR_EPS,
+        "{worst_all}"
+    );
 }

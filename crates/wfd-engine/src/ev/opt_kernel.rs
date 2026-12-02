@@ -10,8 +10,10 @@
 //! **Per-scenario tables** (ruling 1 on T15a and T16; engine.md §7.9, §13). [`AttackStatics`] holds what does not
 //! depend on the build point: per objective unit and timeline, the attacks it evaluates or fires and its firing roots
 //! (06 E-6.23; child links are scenario data). The [`Workspace`] of each thread keeps the schedules of the firing roots
-//! keyed by the schedule's inputs (06 E-6.11: the attack, its firing stats, roles, T-41 fraction and melee terms), so
-//! builds that differ only in damage stats share one schedule and its steady cycle.
+//! keyed by every input of the schedule generator (06 E-6.11: the attack, its firing stats, roles, T-41 fraction; for a
+//! melee attack its melee stats and the static Slash terms SC·w_SLA + φ_SLA and SD + SD_SLA that 07 E-7.13b's
+//! Relentless Combination events read), so builds that differ only in damage stats share one schedule and its steady
+//! cycle, and a score never depends on what the thread's workspace evaluated before (AD-19).
 //!
 //! **Fidelities by metric.** `dps_window` walks at `WindowExact` or `WindowFast` (`Steady` reads as `WindowFast`, the
 //! window metric having no steady form); `dps_burst`, `dps_sustained` and `hit_infight` are the steady metrics at
@@ -77,7 +79,10 @@ impl ObjectiveSpec {
 pub enum Fidelity {
     /// One point at the steady state (+ the Heat window mean).
     Steady,
-    /// Gauss-Legendre over segments; ≤ 0.5 % from `WindowExact`, else falls back to it.
+    /// The window walk with the kernel evaluated only at nodes where the state moved by more than a tolerance, linear
+    /// interpolation between them (`ev::window_fast`; engine.md §7.2 names Gauss-Legendre, request R-T15c-3). Units it
+    /// does not cover (several roots, delayed children, melee, gauge-gated, sniper combo, counters, ≤ 64 shots) walk
+    /// at `WindowExact`. Tested ≤ ε = 0.5 % from `WindowExact` (`tests/properties.rs` `fast_error`).
     WindowFast,
     /// Every shot and every DoT tick in [0, t_win]: the definition of `dps_window`.
     WindowExact,
@@ -229,12 +234,24 @@ static KERNEL_IDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::
 impl<'a> Kernel<'a> {
     /// A kernel over prepared statics (`Engine::kernel` builds them). `engine` must be the engine whose bundle `cs`
     /// was compiled from. Takes the engine since contract review ENG-R2 (pass 3; nothing called it before).
+    ///
+    /// # Panics
+    ///
+    /// When `objective.window` is not the compiled scenario's window `cs.window` (T-01): the schedules and walks are
+    /// those of the scenario (its horizon covers `cs.window`), and `Engine::ev` reads `cs.window`, so the kernel scores
+    /// on it; an objective with another window is a caller error, not a silent change of metric.
     pub fn new(
         engine: Engine<'a>,
         cs: &'a CompiledScenario,
         objective: &'a ObjectiveSpec,
         statics: AttackStatics<'a>,
     ) -> Self {
+        assert!(
+            (objective.window - cs.window).abs() <= 1e-9 * cs.window.abs().max(1.0),
+            "ObjectiveSpec.window {} differs from the compiled scenario's window {} (T-01)",
+            objective.window,
+            cs.window
+        );
         // Statics built without their timelines (`AttackStatics::default()` or the attack records only) are completed
         // here, so every kernel evaluates its units the way `Engine::kernel`'s does.
         let statics = if statics.units.len() == objective.units.len() {
@@ -296,9 +313,16 @@ impl<'a> Kernel<'a> {
         let o = self.objective;
         let view = o.view;
         if matches!(o.metric, Metric::Ttk | Metric::TtkNoarmor) {
-            // 08 §10: one unit, a single attack or a T-22 combined unit (its first timeline).
-            let Some(tl) = self.statics.units.first().and_then(|t| t.first()) else {
-                return Ok(Score::WORST);
+            // 08 §10: exactly one unit, a single attack or a T-22 combined unit, so one timeline; a weighted sum or a
+            // T-22-off group has no TTK (the optimizer refuses it with `opt.failed.ttk_group_sum`; `Engine::ev` omits
+            // the TTK of such a unit).
+            let tl = match self.statics.units.as_slice() {
+                [tls] if tls.len() == 1 => &tls[0],
+                _ => {
+                    return Err(EngineError::InvalidBuild(vec![
+                        wfd_model::message::OptKey::FailedTtkGroupSum.message(),
+                    ]));
+                }
             };
             let p = self.prepare(x, tl, ws)?;
             let walk = if fid == Fidelity::WindowFast {
@@ -450,7 +474,9 @@ pub(crate) fn ammo_of(p: &UnitPrep, t_win: f64) -> f64 {
 }
 
 /// The inputs a schedule reads (06 E-6.11; `schedule::ranged_schedule` and the melee schedule of 07 E-7.30): the
-/// attack, its firing stats, roles, T-41 fraction and melee terms.
+/// attack, its firing stats, roles, T-41 fraction and, for a melee attack, every input of the melee generator
+/// (`schedule::melee::MeleeInputs`: the melee stats and the static Slash terms SC·w_SLA + φ_SLA and SD + SD_SLA that
+/// the Relentless Combination events of 07 E-7.13b read).
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct SchedKey {
     kernel: u64,
@@ -458,7 +484,7 @@ struct SchedKey {
     firing: crate::resolve::FiringResolved,
     roles: wfd_model::AttackRoles,
     hit_fraction: f64,
-    melee: Option<crate::resolve::MeleeResolved>,
+    melee: Option<crate::schedule::melee::MeleeInputs>,
 }
 
 impl SchedKey {
@@ -469,7 +495,7 @@ impl SchedKey {
             firing: ra.firing,
             roles: ra.roles,
             hit_fraction: ra.hit_fraction,
-            melee: ra.melee,
+            melee: crate::schedule::melee::MeleeInputs::of(ra),
         }
     }
 }
@@ -498,11 +524,12 @@ pub struct Workspace {
     cycles: Vec<(CycleKey, crate::schedule::ranged::SteadyCycle)>,
 }
 
-/// The inputs of `schedule::ranged::steady_cycle`: the rules (by address) and compatibility flags of the stage
-/// context, the attack, its roles and its firing stats.
+/// The inputs of `schedule::ranged::steady_cycle`: the compatibility flags of the stage context (the only part of the
+/// context the 06 §10 walk reads: `schedule::ranged` reads no rules table), the attack, its roles and its firing
+/// stats. The key holds values only (no address), so a workspace that outlives a bundle (a data reload in the server)
+/// cannot return another bundle's cycle.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct CycleKey {
-    rules: usize,
     compat: wfd_model::CompatFlags,
     attack: AttackIdx,
     roles: wfd_model::AttackRoles,
@@ -550,7 +577,6 @@ impl Workspace {
         f: &crate::resolve::FiringResolved,
     ) -> crate::schedule::ranged::SteadyCycle {
         let key = CycleKey {
-            rules: std::ptr::from_ref(ctx.rules) as usize,
             compat: ctx.compat,
             attack,
             roles,
@@ -765,6 +791,41 @@ mod tests {
     }
 
     #[test]
+    fn ttk_of_a_group_sum_is_an_error() {
+        // 08 §10: the TTK metrics take exactly one unit with one timeline; a weighted sum (two units) or a T-22-off
+        // group (one timeline per member) has no TTK: an error through the workspace (the optimizer's
+        // `opt.failed.ttk_group_sum`), the score WORST, the bound too.
+        let f = braton();
+        let e = Engine::new(f.gd.bundle());
+        let a = f.cb.attacks[0];
+        let x = f.cb.point();
+        let mut two_units = objective(Metric::Ttk, View::Layered, a);
+        two_units.units.push(two_units.units[0].clone());
+        let mut t22_off = objective(Metric::TtkNoarmor, View::Layered, a);
+        t22_off.units[0].0.attacks.push(AttackIdx(1));
+        for o in [&two_units, &t22_off] {
+            let k = e.kernel(&f.cs, o);
+            let n_tl: usize = k.statics().units.iter().map(|t| t.len()).sum();
+            assert!(n_tl >= 2, "{o:?}");
+            let mut ws = Workspace::new();
+            assert_eq!(k.score(&x, Fidelity::WindowExact, &mut ws), Score::WORST);
+            assert!(matches!(ws.check(), Err(EngineError::InvalidBuild(m)) if m.len() == 1));
+            assert_eq!(k.bound(&x, &mut ws), Score::WORST);
+            assert!(ws.check().is_err());
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "differs from the compiled scenario's window")]
+    fn kernel_refuses_an_objective_window_other_than_the_scenarios() {
+        let f = braton();
+        let e = Engine::new(f.gd.bundle());
+        let mut o = objective(Metric::DpsWindow, View::Armor, f.cb.attacks[0]);
+        o.window = f.cs.window + 5.0;
+        let _ = e.kernel(&f.cs, &o);
+    }
+
+    #[test]
     fn kernel_reports_a_schedule_over_the_bound() {
         // engine.md §15: a schedule over the event bound is an error through the workspace; the score is WORST.
         let f = braton();
@@ -912,6 +973,69 @@ mod tests {
             "η-weighted per-shot ratio {ratio}"
         );
         assert!(per_mag < n_mag * per_shot);
+    }
+
+    #[test]
+    fn melee_schedules_are_keyed_on_every_generator_input() {
+        // 07 E-7.13b: with Relentless Combination the melee schedule's Slash events read SC·w_SLA + φ_SLA and
+        // SD + SD_SLA of the attack (`schedule::melee::MeleeInputs`), so two points that differ only in SC and SD
+        // must not share a cached schedule: the second point's score is the same on a warm workspace, on a fresh one
+        // and through Engine::ev, bit for bit (AD-19: no dependence on what the thread evaluated before).
+        use wfd_model::StatKey;
+        let gd = crate::resolve::tests::game_data();
+        let inp = crate::resolve::tests::input(
+            "data/fixtures/scenarios/nikana_prime_blind_justice_light_loop.json",
+        );
+        let (mut r, _) = gd.resolve(&inp).expect("the Nikana resolves");
+        r.scenario.eval.window_s = 10.0;
+        r.scenario.eval.ttk_horizon_s = 10.0;
+        let e = Engine::new(gd.bundle());
+        let cs = e.compile_scenario(&r.build, &r.scenario, None).expect("L0");
+        let mut cb_a = e.compile_build(&cs, &r.build).expect("L2");
+        let fixed = crate::stats::to_fixed;
+        cb_a.sv[0].0[StatKey::ComboRc.index()] += fixed(1.0);
+        let mut cb_b = cb_a.clone();
+        cb_b.sv[0].0[StatKey::ScRel.index()] += fixed(3.0);
+        cb_b.sv[0].0[StatKey::StatusDur.index()] += fixed(2.0);
+        let a = cb_a.attacks[0];
+        let o = ObjectiveSpec {
+            metric: Metric::DpsWindow,
+            view: View::Armor,
+            units: smallvec::smallvec![(
+                EvalUnit {
+                    attacks: smallvec::smallvec![a],
+                    combined: false,
+                },
+                1.0
+            )],
+            window: cs.window,
+        };
+        let k = e.kernel(&cs, &o);
+        let mut warm = Workspace::new();
+        let s_a = k.score(&cb_a.point(), Fidelity::WindowExact, &mut warm);
+        let s_b = k.score(&cb_b.point(), Fidelity::WindowExact, &mut warm);
+        let s_b_fresh = k.score(&cb_b.point(), Fidelity::WindowExact, &mut Workspace::new());
+        assert!(warm.check().is_ok());
+        assert_eq!(s_b.primary.to_bits(), s_b_fresh.primary.to_bits());
+        let views = [View::Armor];
+        let req = crate::ev::EvRequest {
+            build: &cb_b,
+            fidelity: Fidelity::WindowExact,
+            views: &views,
+            series_bin_s: 1.0,
+            breakdown: false,
+        };
+        let mut ws = Workspace::new();
+        let ev = e.ev(&cs, &o.units[0].0, &req, &mut ws);
+        assert!(ws.check().is_ok());
+        assert_eq!(s_b.primary.to_bits(), ev.views[0].1.dps_window.to_bits());
+        // The inputs differ in the generator's Slash terms, so the two points hold two schedules.
+        let ra = |cb: &crate::compile::CompiledBuild| e.resolve(&cs, cb, a);
+        assert_ne!(
+            SchedKey::of(k.id, &ra(&cb_a)),
+            SchedKey::of(k.id, &ra(&cb_b))
+        );
+        assert!(s_a.primary > 0.0);
     }
 
     #[test]

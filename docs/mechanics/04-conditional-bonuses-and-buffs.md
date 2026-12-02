@@ -75,7 +75,8 @@ As overview section 0.2. Additional keys: `M:Arcane` = wiki `Module:Arcane/data`
 `W:Reinforced_Bond`, `W:Combo_Fury`, `W:Napalm_Grenades`, `W:Hunter's_Bonesaw`, `W:Dread_Incarnon_Genesis`,
 `W:Gotva_Prime`, `W:Sagek_Prime`, `W:Polarize`; in the three-critic review (2026-11-24): the passive pages of Zephyr,
 Nyx, Yareli, Styanax, Mesa, Dante and Banshee (`W:<Frame>/Abilities/Passive`, cached as
-`<Frame>__Abilities__Passive.wiki`). `M:Mods` = wiki `Module:Mods/data` (cached JSON
+`<Frame>__Abilities__Passive.wiki`); in the T18 spec round (2026-12-02): `W:Burston_Incarnon_Genesis` and
+`W:Zylok_Incarnon_Genesis`. `M:Mods` = wiki `Module:Mods/data` (cached JSON
 `research/external/cache/poc/out/Mods_data.json`, field `Description`). `Module:Weapons/data` (cached `Weapons_data_*.json`) is the join key
 of the CO catalogue (§2.14).
 
@@ -345,7 +346,7 @@ the catalogue receive the first matching default:
 | D1 | named in the `Data attack` column of §2.14 (resolution rule there) | the row | catalogue |
 | D2 | melee slam, heavy slam, glaive heavy-attack explosion, any radial melee explosion | `none` | `W:Condition_Overload` §Notes; `F:melee` §6 |
 | D3 | radial child (`ShotType = AoE`) of a **projectile** parent (rocket explosion, grenade, embedded explosion) | `none` | CO Mechanic §Mechanics ("Projectile Explosion Radius") |
-| D4 | radial child of a **hitscan** parent (hitscan explosion) | `adding`, `direct_target_only`, `co_ref = parent`, ρ_co = B_ref(parent)/B_ref(a) (UNVERIFIED for uncatalogued attacks; every catalogued hitscan-AoE row follows it, OQ-429) | CO Mechanic §Mechanics ("Hitscan Explosion ... only on directly-hit target"), catalogue notes "CO-bonus scales off hitscan damage" |
+| D4 | radial child of a **hitscan** parent (hitscan explosion) | `adding`, `direct_target_only`, `co_ref = parent`, ρ_co = B_ref(parent)/B_ref(a) (UNVERIFIED for uncatalogued attacks; every catalogued hitscan-AoE row whose note says the CO scales off the hitscan damage follows it; the Incarnon radial rows 11, 14 and 148 scale off their own base instead, §2.14; OQ-429) | CO Mechanic §Mechanics ("Hitscan Explosion ... only on directly-hit target"), catalogue notes "CO-bonus scales off hitscan damage" |
 | D4a | beam AoE (no separate data attack today; Glaxion Vandal row 45) | `adding`, ρ_co = 1 relative to the beam, on **every** target in the AoE (no `direct_target_only`) | CO Mechanic §Mechanics lists "Beam AoE (e.g., Glaxion Vandal)" among forms that apply CO, with no direct-target clause; row 45 has none |
 | D5 | embedded cloud: the directly embedded target | `adding`, ρ_co = 1; other targets `none` | CO Mechanic §Mechanics (Pox, Torid) |
 | D5a | non-radial child projectile (`ShotType = Projectile`) whose `parent(a)` is a projectile attack (cluster bomblets, child bombs) | `adding`, `co_ref = parent`, ρ_co = B_listed(parent)/B_listed(a), `co_tested = false` (UNVERIFIED; OQ-409) | CO Mechanic §Application Behaviors, behaviour #2: "Child projectiles that spawn from a parent projectile (CO-bonus uses parent projectile damage …): Kuva Bramma's Cluster Bomb Contact, Kulstar's Cluster Bombs"; catalogued children follow it (Kulstar 200/75, Zarr 25/15, Kuva Zarr 50/15) except Phantasma (row 63, `multiplying`) |
@@ -364,8 +365,23 @@ attacks (`06`: Lanka "Partially Charged Shot", Cinta "Quick Shot"); uncatalogued
 |---|---|---|---|
 | `self` | CO scales off the attack's own base | `B_co / B_listed(a)` | `B_co = ρ_co·B_ref(a)` |
 | `uncharged` | CO scales off the uncharged (or partially charged) value of the same attack | as listed (bows 0.5) | as `self` |
-| `parent` | CO scales off the parent projectile or hitscan attack (child projectiles incl. D5a and Kuva Bramma row 202, hitscan AoE, Pox cloud, Mutalist Cernos cloud spawned by the charged shot: `parent_variant`) | listed value of the named variant | for a weapon family row ("values listed for Braton Prime"), the pipeline recomputes `ρ_co = B_listed(parent of this variant)/B_listed(a of this variant)` |
+| `parent` | CO scales off the parent projectile or hitscan attack (child projectiles incl. D5a and Kuva Bramma row 202, hitscan AoE whose row says "CO-bonus scales off hitscan damage" or "Based on hitscan damage", Pox cloud, Mutalist Cernos cloud spawned by the charged shot: `parent_variant`) | listed value of the named variant | `B_co = ρ_co·B_ref(a)`; ρ_co is the listed value on a single-weapon row and is recomputed for each variant on a family row (rule below) |
 | `fixed` | CO scales off a constant | – | `B_co = B_co^abs` (Noctua 200 / 2500 / 200, Artemis Bow 75 per arrow, Sporelacer secondary 57) |
+
+**Family rows with `co_ref = parent` (the single statement of the rule; §2.14's column notes refer here).** A
+`parent` row states a mechanism, "the CO base is the parent's base", and gives its numbers for one named variant. The
+data pipeline therefore gives every variant v of a family `parent` row, the named one included,
+`ρ_co(v) = B(parent of v)/B(a of v)`, where B is the data attack's total base (unmodded, without the Incarnon flat:
+the computation D4 and D5a use), and the data-build report lists each variant whose ratio differs from the listed
+one; where either base is 0 or the parent link is missing, the listed ratio is used and reported (Decision). The
+listed ratio is not kept on such a row because the parent-to-child base ratio belongs to each variant's data, not to
+the attack type. Every other row keeps its listed ratio for all its variants (§2.14 column notes, kept-ratio
+Decision): there the ratio is a property of the attack (pellet or arrow count, heavy multiplier, charge reference).
+On the single-weapon `parent` rows the listed ratio equals the data ratio to the page's rounding (rows 6, 42, 43, 56,
+57, 80, 83, 84, 121, 130, 180, 202; row 181 lists 0.33 for 1000/3000; rows 28, 45 and 137 are not comparable: a
+`parent_variant` cloud, a beam AoE with no data attack (D4a) and a modular weapon with no data base), so they keep the
+listed value. The catalogue has no family `parent` row: rows 11, 14 and 148, which the T18 data build found under
+this heading (CONTRACTS T18-R15), are `self` rows (§2.14, "Incarnon radial rows").
 
 Progenitor: B_ref includes the valence bonus V (fixed for hitscan and melee in U31.1.7, for projectiles in
 U31.2/U31.5; "never broken on multiplicative cases", CO Mechanic patch history), so `ρ_co·B_ref` scales with it.
@@ -411,11 +427,13 @@ OQ-409; TV-04-31). Phantasma child bombs are `multiplying` at ratio 1 (the docum
 
 ### 2.9 Hitscan AoE (hitscan explosions)
 
-Ambassador alt-fire, Braton-family and Burston-family Incarnon radial attacks, Ferrox, Tenet Ferrox, Opticor,
-Opticor Vandal, Trumna, Zylok Incarnon radial, Mausolon main and alt: `adding` with `co_ref = parent`; the radial
-instance receives CO **only on the directly hit target** (`direct_target_only`; every one of these rows carries the
-page note "Radial hit only receives CO bonus on target directly hit"), scaled from the hitscan damage, and the radial
-attack is not multiplied by multishot (`06` owns the instance count). Every other target in the radius gets `none`
+Ambassador alt-fire, Ferrox, Tenet Ferrox, Opticor, Opticor Vandal, Trumna, Mausolon main and alt: `adding` with
+`co_ref = parent`, scaled from the hitscan damage (each row's note: "CO-bonus scales off hitscan damage" or "Based on
+hitscan damage"). The Braton-family, Burston-family and Zylok-family Incarnon radial attacks (rows 11, 14, 148) carry
+no such note and scale off their own base without the Incarnon flat: `adding`, `co_ref = self`, ρ_co = 1 (§2.14,
+"Incarnon radial rows"). On all of them the radial instance receives CO **only on the directly hit target**
+(`direct_target_only`; every one of these rows carries the page note "Radial hit only receives CO bonus on target
+directly hit"), and the radial attack is not multiplied by multishot (`06` owns the instance count). Every other target in the radius gets `none`
 (multi-target mode only). Beam AoE (Glaxion Vandal, row 45) is different: the page lists "Beam AoE" among the forms
 that apply CO with no direct-target clause and row 45 has no such note, so every target in a beam AoE gets the CO term
 (D4a; it matters only in multi-target mode, and the data has no separate beam-AoE attack). Primary Compression on these attacks is **additive with the base
@@ -547,9 +565,12 @@ Columns:
   rows ρ_co = 1 relative to B_ref (the flat is excluded by E-4.3). For `fixed` rows the engine ignores ρ_co.
   ρ_co is a ratio and is applied to the data attack's own B_ref. Where the page's `B listed` differs from the data
   attack's total base (pellet or arrow count: Drakgoon ×10, Cernos Prime ×3, Bubonico and Bronco Prime Incarnon ×7;
-  heavy-attack multiplier: Stropha 2800 vs 700, Argo & Vel 600 vs 200; data revisions: Braton family, Tenet Agendus
-  2880), the ratio is kept unchanged (Decision: the page measured the displayed damage, whose extra factor the engine
-  carries in `G` or in the pellet count, so the ratio transfers); the data-build report lists every such row.
+  heavy-attack multiplier: Stropha 2800 vs 700, Argo & Vel 600 vs 200; data revision: Tenet Agendus 2880; the other
+  variants of a family row), the ratio is kept unchanged for every variant (Decision: the page measured the displayed
+  damage, whose extra factor the engine carries in `G` or in the pellet count, so the ratio transfers); the data-build
+  report lists every such row. The one exception is a family row with `co_ref = parent`, whose ratio is recomputed
+  per variant (§2.6, the single statement of that rule; the catalogue has no such row today). Rows 11, 14 and 148
+  are `self` rows whose page value includes the Incarnon flat ("Incarnon radial rows" below), not data revisions.
 - `co_ref`, `B_co^abs`, `Flags`: §2.6; flags: `direct_target_only` (radial; CO only on the directly hit target),
   `flat_excluded` / `flat_included` (documentation of E-4.3), `no_combo` (`co_omit = {combo}`),
   `ms_proj_factor=0.65` (κ_ms), `no_dot_co` / `no_embedded_dot_co` (`co_dot_mode = exclude`), `dot_recalc_per_tick`
@@ -575,6 +596,26 @@ on the target (Decision). Arbucep (row 170): the six projectiles of the burst ar
 "6th Attack"; their children "Nth Attack Radial Attack" (the 228-damage AoE) are `none` by D3. Stinger (row 196) is
 `adding` at ratio 1 with its embedded DoT excluded (`co_dot_mode = exclude`).
 
+Incarnon radial rows (11, 14, 148; Decision, 2026-12-02, settling CONTRACTS T18-R15). Each family row gives its
+values for one variant with the Evolution II flat on the radial: "Listed values for Braton Prime with inactive Daring
+Reverie" 74 → 70, "Listed values for Burston Prime" 55 → 13, "Listed Values for Zylok Prime with inactive Precision's
+Payoff" 776 → 700 (CO page cached lines 221, 227, 505). The listed value is the radial's data base plus the flat:
+Braton Prime 70 + 4 (Daring Reverie X of the Prime, `W:Braton_Incarnon_Genesis` L51-58) and Burston Prime 13 + 42
+(both Evolution II perks, `W:Burston_Incarnon_Genesis` L50-61, fetched 2026-12-02). The Zylok Prime's 776 is 700 + 76,
+the X that `W:Zylok_Incarnon_Genesis` (L49-65, fetched 2026-12-02) gives the Zylok, while the Prime's is 30 (row 149:
+"500 or 530"); this slip of the page (UNVERIFIED) leaves the CO value untouched. In all three the CO value is the
+radial's own data base without the flat (70, 13, 700), so the rows take the Incarnon-row convention of the column
+notes: ρ_co = 1 relative to B_ref, `co_ref = self`, flag `flat_excluded`, `B listed` written "without or with the
+flat". They carry no "scales off hitscan damage" note, and the Zylok row rules out the parent reading: the Zylok
+Prime hitscan "Incarnon Form" is 500 (row 149 and the data), so B_co = B_ref(parent) would give 500, not the measured
+700. In the Braton and Burston families the radial and its hitscan parent have the same data base (Braton and
+Mk1-Braton 50, Braton Vandal 65, Braton Prime 70; Burston 3, Burston Prime 13), so the two readings agree there. The
+ratios the rows carried before (0.9459, 0.2364, 0.9021: B_co wiki over B listed with the flat) are withdrawn. The
+inspiration agrees whenever an Incarnon flat perk is equipped: `addDmgToBase` puts the flat on every attack
+(`min.pretty.js@7bb6` L13206-13218) and its flat path adds `(B' − X)·C` to every attack that is not `isCoMult`, AoE
+included (L9405-9416); without a flat it gives AoE no CO term at all (L9390-9399), which register row D-059 already
+records. TV-04-50.
+
 Exalted Blade family (rows 188-189; Decision, UNVERIFIED, OQ-444): the page's exalted table (cached lines 760-762, added
 in revision 2806085 of 2026-09-07) names "Light Waves" (250 → 500, Adding) and "Heavy Waves" (250 → 250, Multiplying)
 for Exalted Umbra Blade only. `Module:Weapons/data` gives Exalted Blade, Exalted Prime Blade and Exalted Umbra Blade
@@ -599,10 +640,10 @@ D6 instead (alternative, TV-04-46). The waves have no data attack: `07` synthesi
 | 8 | Primary | Tenet Arca Plasmor | Normal Attack | = | multiplying | 760 | 760 | 1 | self | – | – |
 | 9 | Primary | Basmu | Main-fire | Auto | multiplying | 39 | 39 | 1 | self | – | – |
 | 10 | Primary | Battacor | Main-fire | Normal Attack | multiplying | 66 | 66 | 1 | self | – | – |
-| 11 | Primary | Braton/Mk1/Prime/Vandal | Incarnon Form Radial Attack | Incarnon Form AoE (parent Incarnon Form) | adding | 74 | 70 | 0.9459 | parent | – | direct_target_only |
+| 11 | Primary | Braton/Mk1/Prime/Vandal | Incarnon Form Radial Attack | Incarnon Form AoE | adding | 70 or 74 (with Evolution II; the page lists 74) | 70 | 1 | self | – | direct_target_only, flat_excluded |
 | 12 | Primary | Bubonico | Main-fire | Auto | multiplying | 287 | 287 | 1 | self | – | – |
 | 13 | Primary | Bubonico | Alt-fire | Burst | multiplying | 9 | 9 | 1 | self | – | – |
-| 14 | Primary | Burston/Burston Prime | Incarnon Form Radial Attack | = | adding | 55 | 13 | 0.2364 | parent | – | direct_target_only |
+| 14 | Primary | Burston/Burston Prime | Incarnon Form Radial Attack | = | adding | 13 or 55 (with Evolution II; the page lists 55) | 13 | 1 | self | – | direct_target_only, flat_excluded |
 | 15 | Primary | Buzlok | Normal Attack | = | multiplying | 60 | 60 | 1 | self | – | – |
 | 16 | Primary | Buzlok | Alt-fire | Beacon | multiplying | 3 | 3 | 1 | self | – | – |
 | 17 | Primary | Catchmoon (Primary) (Tremor) | Normal Attack | Catchmoon (Primary): Normal Attack | multiplying | 216 | 216 | 1 | self | – | – |
@@ -736,7 +777,7 @@ D6 instead (alternative, TV-04-46). The waves have no data attack: `07` synthesi
 | 145 | Secondary | Tysis | Normal Attack | = | adding | 49 | 49 | 1 | self | – | no_dot_co |
 | 146 | Secondary | Vasto Prime | Incarnon Mode | Incarnon Form | adding | 420 or 564 (with Evolution II Perk 2) | 420 | 1 | self | – | flat_excluded |
 | 147 | Secondary | Zakti/Zakti Prime | Normal Attack | Zakti: Dart Impact; Zakti Prime: = | multiplying | 30 | 30 | 1 | self | – | – |
-| 148 | Secondary | Zylok/Zylok Prime | Incarnon Form Radial Attack | = | adding | 776 | 700 | 0.9021 | parent | – | direct_target_only |
+| 148 | Secondary | Zylok/Zylok Prime | Incarnon Form Radial Attack | = | adding | 700 or 776 (with Evolution II; the page lists 776, the Prime's X = 30 gives 730) | 700 | 1 | self | – | direct_target_only, flat_excluded |
 | 149 | Secondary | Zylok Prime | Incarnon Mode | Incarnon Form | adding | 500 or 530 (with Evolution II) | 500 | 1 | self | – | flat_excluded |
 | 150 | Secondary | Zymos | Homing Spore Contact | = | multiplying | 23 | 23 | 1 | self | – | – |
 | 151 | Melee | Argo & Vel | Thrown Glaive | Heavy Attack Glaive | adding | 600 | 200 | 0.3333 | self | – | no_combo |
@@ -2140,7 +2181,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-03 | Incarnon flat X is excluded from the CO base on adding attacks (Atomos, Bronco Prime, Cestra both attacks, Despair, Dual Toxocyst, Furis, Lato Vandal, Lex Prime, Vasto Prime, Zylok Prime, Braton line) and included on multiplying Incarnon attacks (Kunai, Mk1-Kunai). | catalogue; `W:Braton_Incarnon_Genesis` §Known Bugs |
 | EC-04-04 | Bows and charge weapons use a reference value: uncharged (ρ_co 0.5 bows and Kuva Drakgoon, Evensong 0.65, Ballistica 0.25, Ballistica Prime 0.5, Rakta Ballistica 0.25), partially charged (Lanka 0.381, Miter 0.4), or unlabelled (Drakgoon 0.5714); Corvas (atmosphere) respects charge. Partial and quick shots are separate data attacks. | catalogue; §2.7 |
 | EC-04-05 | Child projectiles use the parent's damage: Kulstar 2.6667, Sporelacer (secondary) bomblet 6.3333, Zarr 1.6667, Kuva Zarr 3.3333, Mutalist Cernos charged cloud 41.0 (uncharged arrow 205), Kuva Bramma cluster contact 3.8163 (row 202, rule D5a); Phantasma child bombs are the exception (`multiplying`). | catalogue; CO Mechanic §Application Behaviors |
-| EC-04-06 | Hitscan AoE: CO only on the directly hit target, scaled from the hitscan damage, the radial attack not multiplied by multishot. Beam AoE (Glaxion Vandal) gives CO to every target in the AoE. | catalogue; `F:weapon` §10; §2.9 |
+| EC-04-06 | Hitscan AoE: CO only on the directly hit target, scaled from the hitscan damage (the Braton, Burston and Zylok Incarnon radials: from their own base without the flat, ρ_co = 1), the radial attack not multiplied by multishot. Beam AoE (Glaxion Vandal) gives CO to every target in the AoE. | catalogue; `F:weapon` §10; §2.9; §2.14 "Incarnon radial rows"; TV-04-50 |
 | EC-04-07 | CO does nothing on: Balefire Charger, Stug (incl. Incarnon), Ferrox embedded alt-fire, Azima turret, Sonicor, Scyotid grab, Coda Bassocyst alt, Proboscis Cernos radial and tendrils, Evensong charged radial, Tenet Tetra alt AoE, Vadarya Prime strikes, Zhuge Prime embedded explosion, Akarius Prime detonation, Castanas and Sancti Castanas detonations, Kompressa Prime radial, Latron Incarnon AoE. | §2.10 |
 | EC-04-08 | Archguns get CO only from Secondary Shiver and Shattering Frost (as of U43). | CO Mechanic §Archguns |
 | EC-04-09 | Noctua (200, 2500, Wordwarden 200) and Artemis Bow (75 per arrow) CO bases ignore Ability Strength; Artemis Bow gets no CO while Concentrated Arrow is equipped (and got none at all before U36). | catalogue; CO patch history |
@@ -2322,7 +2363,7 @@ and the other `multiple` keys are D-403.
 | OQ-426 | Primary Compression: per-attack effectiveness data, modded radius used, "Doesn't Work" rows | page table imported; modded radius | arsenal radius vs damage numbers with Primed Firestorm |
 | OQ-427 | Accuracy of E-4.9, and the stack-timer kind of Conjunction Voltage, Primary Crux, Melee Exposure and Split Flights (`shared_lose_all`, UNVERIFIED) | as §4.2 | MC vs EV comparison (`08`); arcane timer observations |
 | OQ-428 | (Closed: overview E-11 adopted both, 2026-11-24.) (a) `multiplying: Y = B'(1 + A)(1 + ρ_co·C)G_F` for multiplying rows with ρ_co ≠ 1 (Tenet Agendus waves 0.2); (b) `adding: … + κ·B_co·C` with κ = co_ms_factor on multishot-created pellets (Tenet Detron 0.65). In-game numbers would still confirm the catalogue values | adopted (E-4.3; TV-04-34, TV-04-35) | Tenet Agendus heavy wave numbers with CO on 1 and 2 statuses; Tenet Detron pellet numbers |
-| OQ-429 | Default for uncatalogued hitscan explosions: adding with the parent hitscan base | yes | any uncatalogued hitscan-explosion weapon with Galvanized Aptitude |
+| OQ-429 | Default for uncatalogued hitscan explosions: adding with the parent hitscan base. The catalogued Incarnon radials (rows 11, 14, 148) scale off their own base instead (row 148: Zylok Prime 700, not the hitscan's 500), so an uncatalogued Incarnon-form radial (Onos "Incarnon Form Charge Radial Attack", 1100 under a 2200 hitscan) may follow them (alternative: own base, ρ_co = 1) | yes (D4, parent base) | any uncatalogued hitscan-explosion weapon with Galvanized Aptitude; the Onos Incarnon charged radial with Galvanized Shot on the directly hit target |
 | OQ-430 | Sonar on DoT: `W:Damage_over_Time` line 171 ("only increase damage of the initial hit, not the resulting proc damage") vs `W:Sonar` line 25 ("DoTs … will have their damage calculated on the resulting damage if proc'd from a hit that hits a Sonar weakspot"); `F:buffs` §1.16 sides with `W:Sonar`. Owner of the rule: `03` / overview E-13 | (Closed 2026-11-24: overview D-095 adopts `W:Sonar` L25-26; Part_dot = Part, DoTs inherit Sonar spots; Detect Vulnerability by analogy, `03` OQ-312.) | Slash tick from a hit on a Sonar spot vs on the same part without Sonar |
 | OQ-431 | (Closed: adopted in overview 6.2.) Add class (u) "user-enabled buff" to overview 6.2: ability buffs, vulnerabilities, squadmates' auras, focus, companion and squad buffs enabled in the scenario apply in every T-02 mode with their user inputs (§4.1) | adopted | matches overview T-13 … T-19 and the inspiration (JS L9104-9109, L8668-8744) |
 | OQ-432 | Timing-stat effects with random triggers under `simulated`: constant user uptime (`06` §5.9, default 1) or the E-4.9 steady state iterated to a fixed point with the fire rate (at most 20 iterations, relative tolerance 1e-6)? | user uptime, aligned with `06` (`06` OQ-621 owns the conflict with overview 6.2) | manager decision; `08` MC-vs-EV comparison of Arcane Velocity on a pistol |
@@ -2599,6 +2640,16 @@ n = |{COR, HEA, SLA}| + 1 = 4, seed Y = **585.0** (inspiration `100 × (4 × 0.8
 seed **665.0**. Game profile (D-056 compat off): the seed takes the instance's n, 3 under T-05 `weapon_types` and
 |{COR, HEA, VIR (T-06)}| = 3 under T-05 `expected` in MC (the own Slash proc excluded), seed Y = **505.0**.
 
+**TV-04-50: Incarnon radial rows (rows 11, 14, 148; §2.14 "Incarnon radial rows").** Adding, `co_ref = self`,
+ρ_co = 1, B_co = B_ref of the radial (data), B' = B_ref + X with the stated X on the radial, A = 1.65, C = 1.6,
+G_F = 1. Directly hit target (`direct_target_only`), Y = B'·2.65 + B_ref·1.6; any other target in the radius gets
+`none`, B'·2.65. Zylok, X = 0 (B_ref 600): **2550.0** (other target 1590.0); Zylok Prime, X = 0 (700): **2975.0**
+(1855.0); Zylok Prime, X = 30 (B' = 730): **3054.5** (1934.5); Braton Prime, X = 4 (B_ref 70, B' = 74): **308.1**
+(196.1); Burston Prime, X = 42 (B_ref 13, B' = 55): **166.55** (145.75). Rejected readings for comparison: the parent
+ratio of §2.6 (Zylok 400/600, Zylok Prime 500/700) gives 2230.0, 2655.0 and 2734.5 on the three Zylok lines and the
+same values as above on Braton Prime and Burston Prime; the withdrawn listed ratios (0.9021, 0.9459, 0.2364) give
+2456.016, 2865.352, 2944.852, 302.0408 and 150.6671.
+
 ---
 
 ## Review notes
@@ -2778,3 +2829,28 @@ L24328, and `min.pretty.js@7bb6` L2595 and L8976-8984, and applied:
 - §5.3 Archgun Ace: the "Fire/Charge Rate" line is one bonus, FR +0.50 only; it reaches CT through ΣFR and is not
   also a ΣCR source (`06` Decision, UNVERIFIED), so a charged archgun gets CT0 / 1.5, not CT0 / 2.0.
 - §5.1: "charge rate" lines route to `06`'s bucket ΣCR (`charge_sum`, E-6.4).
+
+T18 spec round (2026-12-02; CONTRACTS T18-R15, ruling 4 of "2026-12-02 · Manager · Rulings on T18"). One issue: §2.6
+recomputed a family `parent` row's ratio per variant while §2.14 kept the listed ratio. Checked against the cached CO
+page (lines 211-227, 283-359, 505-507, 737-739), `W:Braton_Incarnon_Genesis` L51-58, `W:Burston_Incarnon_Genesis` and
+`W:Zylok_Incarnon_Genesis` (fetched 2026-12-02, unchanged since 2026-10-11 and 2026-09-29), the data attacks of
+`Module:Weapons/data` as built by T18 (`data/generated/weapons/`, REPORT.md lines 107-141) and `min.pretty.js@7bb6`
+L9375-9420, L13206-13218; applied in a form the issue did not foresee:
+
+- The conflict is real (rows 11, 14, 148 got different numbers from the two passages), but neither passage was right
+  for those rows: their `B listed` includes the Evolution II flat (74 = 70 + 4, 55 = 13 + 42; Zylok Prime 776, see
+  §2.14) and their CO value is the radial's own base, so they are now `self` rows at ρ_co = 1 and the family `parent`
+  rule has no catalogue row left. §2.6 states that rule once (per-variant recomputation from the data, Decision) and
+  §2.14's column note names it as the one exception to the kept-ratio Decision; "data revisions: Braton family" is
+  withdrawn. The issue text swaps the two sources of the Braton and Burston numbers: 1.0 is the §2.6 value and
+  0.9459 / 0.2364 the kept row ratios (REPORT.md lines 107-113).
+- Ratios recomputed with python3 (data total bases: Braton and Mk1-Braton 50 / 50, Braton Vandal 65 / 65, Braton
+  Prime 70 / 70, Burston 3 / 3, Burston Prime 13 / 13, Zylok 400 / 600, Zylok Prime 500 / 700, parent / radial).
+  Chosen rule (`self`, ρ_co = 1): every variant 1.0000, B_co = 50, 50, 65, 70; 3, 13; 600, 700. §2.6 per-variant
+  parent ratio: 1.0000 for every Braton and Burston variant (B_co the same as above), Zylok 0.6667 (B_co 400), Zylok
+  Prime 0.7143 (B_co 500). §2.14 kept ratios: 0.9459 (B_co 47.295, 47.295, 61.4835, 66.213), 0.2364 (0.7092,
+  3.0732), 0.9021 (541.26, 631.47). Only the chosen rule reproduces the page's three CO values (70, 13, 700).
+- No new register row: the inspiration's flat path gives the chosen rule's `(B' − X)·C` on these radials, and its "no
+  CO on AoE" without a flat is D-059. D4's default (parent base) is unchanged; D4 and OQ-429 now say that the
+  Incarnon radials do not follow it and record their own-base reading as the alternative for an uncatalogued
+  Incarnon radial (Onos).

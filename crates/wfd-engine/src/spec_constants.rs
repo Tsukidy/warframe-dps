@@ -547,3 +547,30 @@ pub const LIFTED_NON_MELEE: f64 = 1.0;
 
 /// Blast detonation radial to other enemies: one instance `3·Σ_q H_q` (03 E-3.9; multi-target, not evaluated).
 pub const BLAST_RADIAL_FACTOR: f64 = 3.0;
+
+// ---- 08 EV kernel and steady metrics (T15a) ------------------------------------------------------------------------
+
+/// λ° of the zero-truncated Poisson part to 1e-14 relative (08 E-8.3: "λ° to 1e-14 relative").
+pub const EV_LAMBDA0_REL_TOL: f64 = 1e-14;
+
+/// λ° = 0, the point mass at 1, when `μ/(1 − Z) − 1 < 1e-15` (08 E-8.3).
+pub const EV_POINT_MASS_EPS: f64 = 1e-15;
+
+/// An uncapped count is evaluated up to the smallest K with `P(N > K) < 1e-15` (08 E-8.3, cap = ∞).
+pub const EV_TAIL_EPS: f64 = 1e-15;
+
+/// The steady fixed point stops when every component changes by at most `1e-12·max(1, |x|)` (08 E-8.13).
+pub const EV_STEADY_TOL: f64 = 1e-12;
+
+/// … or after 200 iterations (warning `ev.steady.no_convergence`; 08 E-8.13).
+pub const EV_STEADY_MAX_ITER: u32 = 200;
+
+/// From iteration 50 on, a coupling that is not monotone is damped, `x ← (x + F(x))/2` (08 E-8.13, Decision).
+pub const EV_STEADY_DAMP_FROM: u32 = 50;
+
+/// A consume_on chain over one steady period is iterated until its state at the period start repeats within 1e-12
+/// (08 E-8.15b).
+pub const EV_CHAIN_REPEAT_TOL: f64 = 1e-12;
+
+/// Renewal-reward forward reach probabilities stop when the remaining mass is below 1e-15 (08 E-8.15b).
+pub const EV_RENEWAL_MASS_EPS: f64 = 1e-15;

@@ -1,2 +1,413 @@
 //! Condition stacks in EV (04 E-4.9 steady, 08 E-8.15 window: refresh, independent timers, exact chains for shared
 //! timers), and `counter_bonus` counters on the expected path (gap class G-11). Owner: T15a.
+//!
+//! T15a holds the steady forms of 04 E-4.9 and 08 E-8.15b (a Poisson stream of successful triggers at rate λ); the
+//! window chain of 08 E-8.15 is T15b's (work-breakdown.md T15b, §5.10 window part).
+
+use smallvec::SmallVec;
+use wfd_model::{ConsumeOn, Refresh, StackModel, StackTimer};
+
+use crate::spec_constants::EV_RENEWAL_MASS_EPS;
+
+/// 04 E-4.9 single stack with refresh: `P(active) = 1 − e^{−λD}` (D = 0: no expiry, active once any trigger came, 1
+/// for λ > 0).
+pub fn refresh_single(lambda: f64, d: f64) -> f64 {
+    if lambda <= 0.0 {
+        return 0.0;
+    }
+    if d <= 0.0 {
+        return 1.0;
+    }
+    -(-lambda * d).exp_m1()
+}
+
+/// 04 E-4.9 independent timers: `E[min(m, g·N)]`, N ~ Poisson(λD).
+pub fn independent(lambda: f64, d: f64, m: u32, g: u32) -> f64 {
+    let mu = lambda * d;
+    if mu <= 0.0 {
+        return 0.0;
+    }
+    if !mu.is_finite() {
+        return f64::from(m);
+    }
+    let lc = crate::ev::poisson::LiveCount::poisson(mu, crate::status::CAP_UNBOUNDED);
+    // N reaches min(m, g·N) = m from N = ceil(m/g) on.
+    let g = g.max(1);
+    let n_full = m.div_ceil(g);
+    let mut below = 0.0;
+    let mut s = 0.0;
+    lc.for_each(|k, p| {
+        if k < n_full {
+            below += p;
+            s += p * f64::from(k * g);
+        }
+    });
+    s + (1.0 - below).max(0.0) * f64::from(m)
+}
+
+/// 04 E-4.9 `shared_lose_one` (Markov chain of the post-event state k = 1 … m, `k' = min(m, max(0, k − i) + g)`,
+/// `P(i) = q^i·(1 − q)`, q = e^{−λD}): the stationary post-event law π and the time-average E[stacks]
+/// `Σ_k π_k·Σ_{i=0..k−1} (k − i)·(q^i − q^{i+1})`.
+#[allow(clippy::needless_range_loop)] // the chain of E-4.9 indexed as written
+pub fn shared_lose_one(lambda: f64, d: f64, m: u32, g: u32) -> (SmallVec<[f64; 8]>, f64) {
+    let m = m.max(1) as usize;
+    let g = (g.max(1) as usize).min(m);
+    let mut pi: SmallVec<[f64; 8]> = SmallVec::from_elem(0.0, m);
+    if lambda <= 0.0 {
+        return (pi, 0.0);
+    }
+    if d <= 0.0 {
+        // No expiry: the stacks only grow, every event adds g up to m.
+        pi[m - 1] = 1.0;
+        return (pi, m as f64);
+    }
+    let q = (-lambda * d).exp();
+    // Transition matrix T[k][k'] (0-based states k = 1 … m at index k − 1).
+    let mut t = vec![vec![0.0; m]; m];
+    for k in 1..=m {
+        let mut rest = 1.0; // P(i ≥ current)
+        for i in 0..k {
+            let p = q.powi(i as i32) * (1.0 - q);
+            let next = ((k - i) + g).min(m);
+            t[k - 1][next - 1] += p;
+            rest -= p;
+        }
+        // i ≥ k: the stacks reached 0 before the event.
+        t[k - 1][g - 1] += rest.max(0.0);
+    }
+    // Stationary law: π = π·T with Σπ = 1, by Gaussian elimination on (Tᵀ − I) with the last row replaced by ones.
+    let mut a = vec![vec![0.0; m + 1]; m];
+    for (r, row) in a.iter_mut().enumerate() {
+        for (c, x) in row.iter_mut().enumerate().take(m) {
+            *x = t[c][r] - if r == c { 1.0 } else { 0.0 };
+        }
+    }
+    for c in 0..m {
+        a[m - 1][c] = 1.0;
+    }
+    a[m - 1][m] = 1.0;
+    let sol = solve(a);
+    for (k, x) in sol.iter().enumerate() {
+        pi[k] = x.max(0.0);
+    }
+    let mut mean = 0.0;
+    for k in 1..=m {
+        let mut inner = 0.0;
+        for i in 0..k {
+            inner += (k - i) as f64 * (q.powi(i as i32) - q.powi(i as i32 + 1));
+        }
+        mean += pi[k - 1] * inner;
+    }
+    (pi, mean)
+}
+
+/// Gaussian elimination with partial pivoting of the augmented system `a` (n × (n + 1)).
+#[allow(clippy::needless_range_loop)]
+fn solve(mut a: Vec<Vec<f64>>) -> Vec<f64> {
+    let n = a.len();
+    for col in 0..n {
+        let piv = (col..n)
+            .max_by(|x, y| a[*x][col].abs().total_cmp(&a[*y][col].abs()))
+            .unwrap_or(col);
+        a.swap(col, piv);
+        let d = a[col][col];
+        if d == 0.0 {
+            continue;
+        }
+        for r in 0..n {
+            if r != col {
+                let f = a[r][col] / d;
+                if f != 0.0 {
+                    for c in col..=n {
+                        a[r][c] -= f * a[col][c];
+                    }
+                }
+            }
+        }
+    }
+    (0..n)
+        .map(|r| {
+            if a[r][r] != 0.0 {
+                a[r][n] / a[r][r]
+            } else {
+                0.0
+            }
+        })
+        .collect()
+}
+
+/// 08 E-8.15b `shared_lose_all`: with p = 1 − e^{−λD}, `E[stacks] = p·Σ_{j ≥ 1} p^{j−1}·(1 − p)·min(m, g·j)` (g = 1:
+/// `p·(1 − p^m)/(1 − p)`; TV-08-26).
+pub fn shared_lose_all(lambda: f64, d: f64, m: u32, g: u32) -> f64 {
+    if lambda <= 0.0 {
+        return 0.0;
+    }
+    if d <= 0.0 {
+        return f64::from(m);
+    }
+    let p = -(-lambda * d).exp_m1();
+    let g = g.max(1);
+    let j_full = m.div_ceil(g).max(1); // min(m, g·j) = m from j_full on
+    let mut s = 0.0;
+    for j in 1..j_full {
+        s += p.powi(j as i32 - 1) * (1.0 - p) * f64::from(g * j);
+    }
+    s += p.powi(j_full as i32 - 1) * f64::from(m);
+    p * s
+}
+
+/// 08 E-8.15b `no_refresh_while_active`, single stack: active periods of D alternate with Exp(λ) waits,
+/// `P(active) = λD/(1 + λD)`.
+pub fn no_refresh_single(lambda: f64, d: f64) -> f64 {
+    if lambda <= 0.0 {
+        return 0.0;
+    }
+    if d <= 0.0 {
+        return 1.0;
+    }
+    let x = lambda * d;
+    x / (1.0 + x)
+}
+
+/// 08 E-8.15b `consume_on`, single stack: at a use, `P(active) = 1 − e^{−λ·min(T_u, D)}` (T_u the time since the
+/// previous use; D = 0: no expiry).
+pub fn consume_single(lambda: f64, d: f64, t_u: f64) -> f64 {
+    if lambda <= 0.0 {
+        return 0.0;
+    }
+    let w = if d > 0.0 { t_u.min(d) } else { t_u };
+    -(-lambda * w).exp_m1()
+}
+
+/// The steady expected stack count of one class (b) effect with stack model `stacks` (`None` = a single stack that
+/// never expires, domain-model.md §12.2) at the rate λ of successful triggers (04 E-4.9, 08 E-8.15b). `t_use` is the
+/// time between two uses of a `consume_on` effect in the steady period (`None` when the effect is not consumed).
+/// Value decay and `reset_on` cycles have no closed form here: their effects take the no-decay, no-reset form and
+/// `exact` is false (T15b's window chain of E-8.15 walks them exactly).
+pub fn steady_stacks(stacks: Option<&StackModel>, lambda: f64, t_use: Option<f64>) -> SteadyStacks {
+    let Some(s) = stacks else {
+        // A single stack without expiry: active once any trigger came (steady state: 1 for λ > 0).
+        return SteadyStacks {
+            mean: if lambda > 0.0 { 1.0 } else { 0.0 },
+            exact: true,
+        };
+    };
+    let m = u32::from(s.max.max(1));
+    let g = u32::from(s.gain.max(1));
+    let d = s.duration;
+    let consumed = !matches!(s.consume_on, ConsumeOn::None);
+    let exact = s.reset_on.is_none() && matches!(s.decay, wfd_model::ValueDecay::None);
+    let mean = if consumed && m == 1 {
+        consume_single(lambda, d, t_use.unwrap_or(f64::INFINITY))
+    } else if s.refresh == Refresh::NoRefreshWhileActive && m == 1 {
+        no_refresh_single(lambda, d)
+    } else if m == 1 {
+        refresh_single(lambda, d)
+    } else {
+        match s.stack_timer {
+            StackTimer::Independent => independent(lambda, d, m, g),
+            StackTimer::SharedLoseOne => shared_lose_one(lambda, d, m, g).1,
+            StackTimer::SharedLoseAll => shared_lose_all(lambda, d, m, g),
+        }
+    };
+    SteadyStacks {
+        mean,
+        exact: exact && (m == 1 || (!consumed && s.refresh == Refresh::Refresh)),
+    }
+}
+
+/// The steady state of one condition (04 E-4.9, 08 E-8.15b).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SteadyStacks {
+    /// E[stacks].
+    pub mean: f64,
+    /// The form is exact for the model (false: decay, reset cycles or a multi-stack consume or no-refresh chain,
+    /// evaluated in their plain form).
+    pub exact: bool,
+}
+
+/// The per-unit success probability of the `on_plain_hit` trigger for one instance with crit chance `cc` and status
+/// chance `sc` whose procs are rolled only (04 §4.1, E-4.9: `P(k = 0)·P(no delivered proc | k = 0)`, CD-03).
+pub fn plain_hit(cc: f64, sc: f64) -> f64 {
+    (1.0 - cc.clamp(0.0, 1.0)) * (1.0 - sc.clamp(0.0, 1.0))
+}
+
+/// The renewal-reward mean of a counter that is reset after `count` reset events, each unit raising it by `gain` up to
+/// `cap` and being a reset event with probability `p_reset` (08 E-8.15b "reset_on": forward reach probabilities from
+/// the reset state until the remaining mass is below 1e-15): the time-average count over units.
+pub fn reset_cycle_mean(gain: f64, cap: f64, p_reset: f64, count: u32) -> f64 {
+    if p_reset <= 0.0 {
+        return cap;
+    }
+    // States (h units since the reset, b reset events so far); the reward of a unit is its count before it.
+    let count = count.max(1);
+    let mut mass = vec![0.0; count as usize];
+    mass[0] = 1.0;
+    let (mut reward, mut units) = (0.0, 0.0);
+    let mut h = 0u32;
+    loop {
+        let total: f64 = mass.iter().sum();
+        if total < EV_RENEWAL_MASS_EPS || h > 10_000_000 {
+            break;
+        }
+        let value = (f64::from(h) * gain).min(cap);
+        reward += total * value;
+        units += total;
+        let mut next = vec![0.0; count as usize];
+        for (b, w) in mass.iter().enumerate() {
+            // A reset event: b + 1; the cycle ends at `count`.
+            if b + 1 < count as usize {
+                next[b + 1] += w * p_reset;
+            }
+            next[b] += w * (1.0 - p_reset);
+        }
+        mass = next;
+        h += 1;
+    }
+    if units > 0.0 { reward / units } else { 0.0 }
+}
+
+/// Stage adapter `cond_steady` (04 E-4.9, 08 E-8.15b; T15a, CONTRACTS.md "T15a"): `{ timer, m?, g?, d, lambda? |
+/// (rate, p?) | (rate, trigger = "on_plain_hit", cc, sc), extra_rate?, value? }` → `{ mean, mean_fraction, pi?, a_add? }`.
+/// `timer` is `refresh` (single stack), `independent`, `shared_lose_one`, `shared_lose_all` or `no_refresh`; λ is
+/// `lambda`, or `rate·p` (+ `extra_rate`, units that succeed with probability 1, Xata's Whisper extra hits for
+/// `on_plain_hit`, 04 §5.12); `mean_fraction` is mean/m; `a_add` = value·mean when `value` is given.
+pub fn stage_cond_steady(
+    v: &serde_json::Value,
+) -> Result<serde_json::Value, crate::stage_registry::StageError> {
+    use crate::stage_registry::{bad, num, num_or, only, str_field};
+    use serde_json::json;
+    only(
+        v,
+        "cond_steady",
+        &[
+            "timer",
+            "m",
+            "g",
+            "d",
+            "lambda",
+            "rate",
+            "p",
+            "trigger",
+            "cc",
+            "sc",
+            "extra_rate",
+            "value",
+        ],
+    )?;
+    let timer = str_field(v, "timer")?;
+    let m = num_or(v, "m", 1.0)?.max(1.0) as u32;
+    let g = num_or(v, "g", 1.0)?.max(1.0) as u32;
+    let d = num(v, "d")?;
+    let lambda = if let Some(l) = v.get("lambda") {
+        crate::stage_registry::as_num(l, "lambda")?
+    } else {
+        let rate = num(v, "rate")?;
+        let p = match v.get("trigger").and_then(|t| t.as_str()) {
+            Some("on_plain_hit") => plain_hit(num(v, "cc")?, num(v, "sc")?),
+            Some(t) => return Err(bad(format!("trigger {t:?}"))),
+            None => num_or(v, "p", 1.0)?,
+        };
+        rate * p + num_or(v, "extra_rate", 0.0)?
+    };
+    let mut out = json!({});
+    let mean = match timer {
+        "refresh" => refresh_single(lambda, d) * f64::from(m.min(1)),
+        "independent" => independent(lambda, d, m, g),
+        "shared_lose_one" => {
+            let (pi, mean) = shared_lose_one(lambda, d, m, g);
+            let mut list = vec![0.0];
+            list.extend(pi.iter().copied());
+            out["pi"] = json!(list);
+            mean
+        }
+        "shared_lose_all" => shared_lose_all(lambda, d, m, g),
+        "no_refresh" => no_refresh_single(lambda, d),
+        t => return Err(bad(format!("timer {t:?}"))),
+    };
+    out["mean"] = json!(mean);
+    out["mean_fraction"] = json!(mean / f64::from(m));
+    out["lambda"] = json!(lambda);
+    if v.get("value").is_some() {
+        out["a_add"] = json!(num(v, "value")? * mean);
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64, tol: f64) -> bool {
+        (a - b).abs() <= tol * b.abs().max(1.0)
+    }
+
+    #[test]
+    fn tv_04_14_steady_forms() {
+        // Single stack, refresh: λ = 0.075, D = 24: 1 − e^{−1.8} = 0.834701.
+        assert!((refresh_single(0.075, 24.0) - 0.834701).abs() < 5e-7);
+        // shared_lose_one, m = 3, g = 1, λD = 0.5: π = (0.426882, 0.276927, 0.296191), E 0.985851.
+        let (pi, mean) = shared_lose_one(0.5, 1.0, 3, 1);
+        for (p, w) in pi.iter().zip([0.426882, 0.276927, 0.296191]) {
+            assert!((p - w).abs() < 5e-7, "{p} {w}");
+        }
+        assert!((mean - 0.985851).abs() < 5e-7, "{mean}");
+        // independent, m = 5, λD = 3.0: E[min(N, 5)] = 2.865379.
+        assert!((independent(3.0, 1.0, 5, 1) - 2.865379).abs() < 5e-7);
+    }
+
+    #[test]
+    fn tv_04_47_overwhelming_attrition() {
+        // 2.0 units/s, CC 0.90, SC 0.50: p = 0.05, λ = 0.10, D = 10, m = 3: π (0.093075, 0.159930, 0.746995),
+        // E 2.126111, A += 4.00 × E = 8.504443; with Xata (λ = 2.10): 3.000000, 12.000000.
+        let lambda = 2.0 * plain_hit(0.9, 0.5);
+        assert!(close(lambda, 0.1, 1e-12));
+        let (pi, mean) = shared_lose_one(lambda, 10.0, 3, 1);
+        for (p, w) in pi.iter().zip([0.093075, 0.15993, 0.746995]) {
+            assert!((p - w).abs() < 5e-7, "{p} {w}");
+        }
+        assert!((mean - 2.126111).abs() < 5e-7);
+        assert!((4.0 * mean - 8.504443).abs() < 5e-7);
+        let (_, mx) = shared_lose_one(lambda + 2.0, 10.0, 3, 1);
+        assert!((mx - 3.0).abs() < 5e-7);
+    }
+
+    #[test]
+    fn tv_08_26_shared_lose_all() {
+        assert!(close(shared_lose_all(0.3, 12.0, 5, 1), 4.604773216, 5e-11));
+        assert!(close(shared_lose_all(0.1, 10.0, 3, 1), 1.2842774175, 5e-11));
+        // g = 1 closed form p(1 − p^m)/(1 − p).
+        let p = -(-3.6f64).exp_m1();
+        assert!(close(
+            shared_lose_all(0.3, 12.0, 5, 1),
+            p * (1.0 - p.powi(5)) / (1.0 - p),
+            1e-14
+        ));
+    }
+
+    #[test]
+    fn single_stack_forms_agree_at_m_1() {
+        // The m = 1 case of the shared chain reduces to 1 − q (04 E-4.9).
+        let (_, m1) = shared_lose_one(0.4, 2.0, 1, 1);
+        assert!(close(m1, refresh_single(0.4, 2.0), 1e-12));
+        assert!(close(
+            independent(0.4, 2.0, 1, 1),
+            refresh_single(0.4, 2.0),
+            1e-12
+        ));
+        assert!(close(
+            shared_lose_all(0.4, 2.0, 1, 1),
+            refresh_single(0.4, 2.0),
+            1e-12
+        ));
+        assert!(close(no_refresh_single(0.5, 2.0), 0.5, 1e-15));
+    }
+
+    #[test]
+    fn reset_cycle_mean_of_a_certain_reset() {
+        // Reset on every unit (p = 1, count 1): the count before each unit is always 0.
+        assert!(reset_cycle_mean(1.0, 10.0, 1.0, 1).abs() < 1e-15);
+        // p = 0.5, count 1, gain 1, no cap: geometric cycle, E[h] over units = Σ h·0.5^h/Σ 0.5^h = 1.
+        assert!(close(reset_cycle_mean(1.0, 1e9, 0.5, 1), 1.0, 1e-12));
+    }
+}

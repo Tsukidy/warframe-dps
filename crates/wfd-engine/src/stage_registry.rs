@@ -13,7 +13,9 @@
 //! of the step counter k_h), `heat_strip_counter` (T15a: 08 E-8.7 steady; T15b: 08 E-8.6 window) and
 //! `parity_buckets` (T16). `heat_strip_counter` is one entry (`registry_names_are_unique`): T15a adds it with the
 //! steady adapter, and T15b extends that adapter for the window inputs through a CONTRACTS.md entry (contract review
-//! P3-5). `schedule` (06 §16, T08a's `schedule::ranged::stage_schedule`) was registered by the wave-1 follow-up fixes
+//! P3-5); T15a's adapter already takes the window inputs of E-8.6, whose function the steady arrival state needs
+//! (CONTRACTS.md "T15a"). T15a also registers `live_count`, `dot_survival`, `cond_steady`, `sniper_combo` and
+//! `steady_period` (the 08 §17, 04 §15 and 06 §16 vectors restated as stage cases of its functions, R-T09-7). `schedule` (06 §16, T08a's `schedule::ranged::stage_schedule`) was registered by the wave-1 follow-up fixes
 //! (R-T09-1, ruling "2026-12-01 · Manager · Rulings on wave 1"); the JSON helpers below are `pub(crate)` for it.
 //!
 //! # Adapter conventions
@@ -95,6 +97,17 @@ pub fn stage_registry() -> &'static [(&'static str, StageFn)] {
         ("crit_factor", crate::resolve::stages::stage_crit_factor),
         // T14 (03 E-3.3, E-3.8; engine.md §14, CONTRACTS.md "T14").
         ("heat_strip", crate::status::heat::stage_heat_strip),
+        // T15a (08 E-8.3, E-8.6, E-8.7, E-8.11, E-8.13, E-8.15b, 04 E-4.9, 06 E-6.16a; CONTRACTS.md "T15a"). One
+        // `heat_strip_counter` entry (P3-5): T15a's adapter takes the steady (E-8.7) and the window (E-8.6) inputs.
+        (
+            "heat_strip_counter",
+            crate::ev::steady::stage_heat_strip_counter,
+        ),
+        ("live_count", crate::ev::poisson::stage_live_count),
+        ("dot_survival", crate::ev::dot::stage_dot_survival),
+        ("cond_steady", crate::ev::cond_stacks::stage_cond_steady),
+        ("sniper_combo", crate::ev::steady::stage_sniper_combo),
+        ("steady_period", crate::ev::steady::stage_steady_period),
     ]
 }
 

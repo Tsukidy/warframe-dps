@@ -258,7 +258,6 @@ source = "08 §17"
 title = "Capped Poisson expectations (E-8.3 with Z = e^{−μ}, so λ° = μ: Poisson per-event counts)."
 kind = "scenario"
 setup = "μ = 9.254705777777776, cap 5: E[n] = **4.929175484660303**. Viral (cap 10): μ = 1.5: E[Vir] = **1.957652222708901**, P(n ≥ 1) = **0.7768698398515702**; μ = 4.5: E[Vir] = **2.864110608302472**. Corrosive, μ = 7.3: E[corr_strip] = **0.6224531932124506**. μ = 39.038031644444445, cap 10: P(n = 10) = 0.9999999916927463; with A0 = 1355, E[1 − DR] = **0.7148684510001223**."
-pending = "T15a"
 
 [[vector."TV-08-04".case]]
 name = "μ 9.2547…, cap 5"
@@ -269,19 +268,31 @@ expect = { mean = 4.929175484660303 }
 
 [[vector."TV-08-04".case]]
 name = "Viral, Corrosive [mu1.5]"
-expect = { "attack[normal_attack].view[health].live.e_vir" = 1.957652222708901, "attack[normal_attack].view[health].live.p_ge1" = 0.7768698398515702 }
+kind = "stage"
+stage = "live_count"
+input = { mu = 1.5, cap = 10 }
+expect = { e_vir = 1.957652222708901, presence = 0.7768698398515702 }
 
 [[vector."TV-08-04".case]]
 name = "Viral, Corrosive [mu4.5]"
-expect = { "attack[normal_attack].view[health].live.e_vir" = 2.864110608302472 }
+kind = "stage"
+stage = "live_count"
+input = { mu = 4.5, cap = 10 }
+expect = { e_vir = 2.864110608302472 }
 
 [[vector."TV-08-04".case]]
 name = "Viral, Corrosive [mu7.3]"
-expect = { "attack[normal_attack].view[health].live.e_corr_strip" = 0.6224531932124506 }
+kind = "stage"
+stage = "live_count"
+input = { mu = 7.3, cap = 10 }
+expect = { e_corr_strip = 0.6224531932124506 }
 
 [[vector."TV-08-04".case]]
 name = "Viral, Corrosive [mu39.04_a1355]"
-expect = { "attack[normal_attack].view[health].live.e_arm" = 0.7148684510001223 }
+kind = "stage"
+stage = "live_count"
+input = { mu = 39.038031644444445, cap = 10, a0 = 1355 }
+expect = { e_arm = 0.7148684510001223 }
 
 [vector."TV-08-05"]
 source = "08 §17"
@@ -348,8 +359,7 @@ title = "Heat strip counter, window (E-8.6)."
 kind = "stage"
 stage = "heat_strip_counter"
 setup = "D = 6, h_up = 0.5, h_dn = 1.5; per-event Heat counts are Poisson, so π = 1 − e^{−η} (E-8.2). (a) Events at t = 0, 7.0, 7.5 with η = 1.0, 0.5, 0.5 (π = 0.6321205588, 0.3934693403, 0.3934693403), consumer at τ = 8.25: P_kh(0..4) = **0.1353352832, 0.0877948769, 0.1447492810, 0.2325441579, 0.3995764009**; P_H = 0.6321205588 (equal to brute-force enumeration of E-3.8). (b) Events at t = 0.25·i, i = 0..39, η = 0.08 each: at τ = 3.3: **0.382892886, 0.066436078, 0.077963460, 0.091490968, 0.381216608**; τ = 7.9: **0.090717953, 0.015740551, 0.018471708, 0.036788015, 0.838281773**; τ = 9.99: **0.047834889, 0.008299873, 0.027390465, 0.052824568, 0.863650205** (simulation of E-3.8 with 200,000 samples agrees within 0.002)."
-pending = "T15b"
-note = "window form (E-8.6): T15b extends T15a's `heat_strip_counter` adapter (P3-5); events are [t, η]"
+note = "window form (E-8.6) of T15a's `heat_strip_counter` adapter (P3-5; the steady arrival state reads E-8.6 on the periodic list, CONTRACTS.md \"T15a\"); events are [t, η]"
 
 [[vector."TV-08-07".case]]
 name = "(a) τ = 8.25"
@@ -381,7 +391,6 @@ title = "Heat strip counter, steady (E-8.7)."
 kind = "stage"
 stage = "heat_strip_counter"
 setup = "λ = 0.6 /s, D = 6, h_up = 0.5, h_dn = 1.5: dead part (x = 0..4) 0.0007465858, 0.0010897190, 0.0026802762, 0.0065924156, 0.0162147259; live part 0.0002239757, 0.0005508914, 0.0013549743, 0.0033326990, 0.9672137371; total **0.0009705616, 0.0016406104, 0.0040352504, 0.0099251146, 0.9834284630**; E[heat_strip] = **0.4971807621** (a 3·10^6 s simulation gives 0.001017, 0.001744, 0.004137, 0.009781, 0.983321)."
-pending = "T15a"
 
 [[vector."TV-08-08".case]]
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
@@ -393,13 +402,16 @@ source = "08 §17"
 title = "CO count with a correlated factor (E-8.9 step 4, E-8.10)."
 kind = "scenario"
 setup = "Adding CO, B' = B_ref = 100, A = 1.65, G_F = 1 (Y|_(C = 0) = Y0 = 265, β = B_co = 100), b_co = 0.8 per status, ρ_co = 1, single damage type, F = 0, G = 1, CC = 0, health view. Before the shot: μ_VIR = 1.5, μ_SLA = 0.7 (Poisson counts, Z = e^{−μ}), no other status; shot of 2 pellets, each applies Toxin with A_TOX = 0.3. Pellet 0: E[n_0] = 1.2802845361, exact E[D] = **736.3804759409** (naive E[C]·E[Vir]: 719.2859884353, −2.32 %); pellet 1: E[n_1] = 1.5802845361, exact **783.3641292859** (naive 766.2696417803). Shot total **1519.7446052267**. Fractional pellet count (E-8.10): with MS = 1.5 instead of 2, pellet 1 exists with probability f = 0.5 and keeps its conditional value: shot total 736.3804759409 + 0.5 × 783.3641292859 = **1128.0625405838**."
-pending = "T15a"
 
 [[vector."TV-08-09".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_08_09_co_count_with_a_correlated_factor (E[n_j] and the pellets' E[D] of `ev::kernel::event` on a synthetic attack, the CO term expanded with the Viral factor per E-8.9 step 4; MS 2 and 1.5; the probe paths are T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 expect = { "attack[normal_attack].view[health].co.e_n[0]" = 1.2802845361, "attack[normal_attack].view[health].pellet[0].e_damage" = 736.3804759409, "attack[normal_attack].view[health].co.e_n[1]" = 1.5802845361, "attack[normal_attack].view[health].pellet[1].e_damage" = 783.3641292859, "attack[normal_attack].view[health].per_shot" = 1519.7446052267 }
 
 [[vector."TV-08-09".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_08_09_co_count_with_a_correlated_factor (E[n_j] and the pellets' E[D] of `ev::kernel::event` on a synthetic attack, the CO term expanded with the Viral factor per E-8.9 step 4; MS 2 and 1.5; the probe paths are T17's)"
 name = "[ms1.5]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 expect = { "attack[normal_attack].view[health].per_shot" = 1128.0625405838 }
@@ -409,25 +421,31 @@ source = "08 §17"
 title = "DoT survival under a cap, Little's law (E-8.11)."
 kind = "scenario"
 setup = "Slash on a status-capped target (cap 4), a continuous Poisson proc stream of rate λ = 2 /s (the Poisson-stream form of 5.7), δ = 1, N = 6, weapon-and-enemy tick value 100: R(m) for m = 0..5 = **0.857123460, 0.433470120, 0.151203883, 0.042380112, 0.010336051, 0.002291791**; expected ticks per proc **1.4968054175**; DoT DPS **299.3610835** (uncapped: 1200)."
-pending = "T15a"
 
 [[vector."TV-08-10".case]]
+kind = "stage"
+stage = "dot_survival"
 tolerance = { rel = 1.0e-09, abs = 5.0e-10 }
-expect = { "attack[normal_attack].view[health].dot.survival[0]" = 0.85712346, "attack[normal_attack].view[health].dot.survival[1]" = 0.43347012, "attack[normal_attack].view[health].dot.survival[2]" = 0.151203883, "attack[normal_attack].view[health].dot.survival[3]" = 0.042380112, "attack[normal_attack].view[health].dot.survival[4]" = 0.010336051, "attack[normal_attack].view[health].dot.survival[5]" = 0.002291791, "attack[normal_attack].view[health].dot.ticks_per_proc" = 1.4968054175, "attack[normal_attack].view[health].dps_dot[SLA]" = 299.3610835 }
+input = { rate = 2, delta = 1, ticks = 6, cap = 4, tick = 100 }
+expect = { "survival[0]" = 0.85712346, "survival[1]" = 0.43347012, "survival[2]" = 0.151203883, "survival[3]" = 0.042380112, "survival[4]" = 0.010336051, "survival[5]" = 0.002291791, ticks_per_proc = 1.4968054175, dps_dot = 299.3610835 }
 
 [[vector."TV-08-10".case]]
 name = "[uncapped]"
+kind = "stage"
+stage = "dot_survival"
 tolerance = { rel = 1.0e-09, abs = 5.0e-10 }
-expect = { "attack[normal_attack].view[health].dps_dot[SLA]" = 1200 }
+input = { rate = 2, delta = 1, ticks = 6, tick = 100 }
+expect = { dps_dot = 1200 }
 
 [vector."TV-08-11"]
 source = "08 §17"
 title = "Steady metrics (E-8.13, E-8.14; section 13)."
 kind = "scenario"
 setup = ""
-pending = "T15a"
 
 [[vector."TV-08-11".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::steady::tests::tv_08_11_steady_metrics_of_the_worked_example (`ev::steady::steady_ranged` on the resolved scenario attack, armor and health views: dps_burst, dps_sustained, the arrival counts, Z, λ°, E[min(n_PUN, 5)], E[c], E[1 − DR], the Slash DoT by Little's law, dmg_per_shot and dmg_per_mag; the probe paths are T17's)"
 scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
 tolerance = { rel = 1e-09, abs = 5e-07, exact = ["arrivals"] }
 expect = { "attack[normal_attack].view[armor].dps_burst" = 34225.9046006, "attack[normal_attack].view[health].dps_burst" = 47022.2953511, "attack[normal_attack].view[armor].dps_sustained" = 23299.197756, "attack[normal_attack].view[health].dps_sustained" = 32010.416148, "attack[normal_attack].view[armor].arrivals[PUN]" = 153, "attack[normal_attack].view[armor].arrivals[COR]" = 122, "attack[normal_attack].view[armor].live_z_burst[PUN]" = 8.4351193e-05, "attack[normal_attack].view[armor].live_z_sustained[PUN]" = 0.0015718715, "attack[normal_attack].view[armor].live_lambda_burst[PUN]" = 9.2376803434, "attack[normal_attack].view[armor].live_capped_mean_burst[PUN]" = 4.9284356426, "attack[normal_attack].view[armor].live_capped_mean_sustained[PUN]" = 4.5900851421, "attack[normal_attack].view[armor].e_c_burst" = 2.8584213224, "attack[normal_attack].view[armor].e_c_sustained" = 2.8008835553, "attack[normal_attack].view[armor].e_arm_burst" = 0.7148684509, "attack[normal_attack].view[armor].e_arm_sustained" = 0.7148652335, "attack[normal_attack].view[armor].dps_dot_burst[SLA]" = 2143.3936924, "attack[normal_attack].view[armor].dps_dot_sustained[SLA]" = 1459.1841835, "attack[normal_attack].view[armor].dmg_per_shot" = 2232.9008743, "attack[normal_attack].view[armor].dmg_per_mag" = 167467.5655694 }
@@ -603,9 +621,10 @@ source = "08 §17"
 title = "Steady mode at arrival times (A-10, E-8.3, E-8.13, E-8.14)."
 kind = "scenario"
 setup = "The weapon of TV-08-05 fired without end (SEMI 1 shot/s, no reload, one pellet, Viral with probability 0.5 per shot (η = π = 0.5), D_VIR = 6, cap 10, weapon damage 100, health view, neutral). A shot sees K = #{k ≥ 1 : k·1 s < 6 s} = 5 earlier events (the one at τ − 6 expired in P1): μ = 2.5, Z = 0.5^5 = 0.03125, λ° = 2.3294115733; EV `dps_burst` = 100·E[Vir] = **235.1551592859**. The exact long-run mean (Binomial(5, 0.5) live stacks) is **235.15625** (gap −0.0005 %), which the late-window average of a long uninterrupted MC run MUST approach within its CI. Superseded forms: the time average μ = λD = 3.0 with a Poisson count gave 246.2563675003 (+4.72 %, the former gap G-13); a Poisson count at the arrival mean 2.5 gives 231.3416973248 (−1.62 %)."
-pending = "T15a"
 
 [[vector."TV-08-17".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::steady::tests::tv_08_17_steady_arrival_of_a_slow_weapon (the arrival state of `ev::steady::steady_view` (K = 5, λ° 2.3294115733) and dps_burst 100·E[Vir] on a synthetic Viral attack; the probe paths are T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 expect = { "attack[normal_attack].view[health].live.lambda" = 2.3294115733, "attack[normal_attack].view[health].dps_burst" = 235.1551592859 }
 
@@ -636,9 +655,10 @@ source = "08 §17"
 title = "DoT seed CO term against a tick-time Viral factor (E-8.9 step 4b, E-8.11)."
 kind = "scenario"
 setup = "SEMI 1 shot/s, shots at t = 0, 1, 2, ...; every shot applies Viral with a Poisson count of mean η_VIR = 0.5 (π = 1 − e^{−0.5}, so E-8.3 is the plain Poisson), D_VIR = 6, cap 10. The shot at t_e = 5 (five earlier shots in the Viral window) seeds a Slash proc whose seed is S = Y|_(C = 0) + b·1{present_VIR(t_e)}, Y|_(C = 0) = Y0 = 265 (G_F = 1), b = 80 (Adding CO 0.8 × B_ref 100; Viral is the only counted status); its ticks at u = 6, 7, ..., 11 read Vir(n_VIR(u)) with n_VIR(u) counting the shots in (u − 6, u), the shot at t_e included. E[S·Vir(u)] per tick: **788.8033300791, 786.8070990141, 785.2733453701, 784.0201120863, 782.9371094454, 782.9371094454**; the product of expectations E[S]·E[Vir(u)] is 782.9371094454 at every tick (−0.74 %, −0.49 %, −0.30 %, −0.14 %, 0, 0; −0.28 % over the six ticks)."
-pending = "T15a"
 
 [[vector."TV-08-19".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::dot::tests::tv_08_19_seed_co_term_against_tick_time_viral (`DotTerm::tick` with the two-time expectation of E-8.9 step 4b over the shot windows of the vector; the probe paths are T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 expect = { "attack[normal_attack].view[health].dot.e_seed_vir[0]" = 788.8033300791, "attack[normal_attack].view[health].dot.e_seed_vir[1]" = 786.8070990141, "attack[normal_attack].view[health].dot.e_seed_vir[2]" = 785.2733453701, "attack[normal_attack].view[health].dot.e_seed_vir[3]" = 784.0201120863, "attack[normal_attack].view[health].dot.e_seed_vir[4]" = 782.9371094454, "attack[normal_attack].view[health].dot.e_seed_vir[5]" = 782.9371094454 }
 
@@ -675,7 +695,6 @@ source = "08 §17"
 title = "Corrosive and Heat together on the armor view (E-8.9 step 5, E-8.6)."
 kind = "scenario"
 setup = "Consumer at τ = 8.25 with the Heat events of TV-08-07(a) (P_kh = 0.1353352832, 0.0877948769, 0.1447492810, 0.2325441579, 0.3995764009) and n_COR capped Poisson (μ = 0.8, cap 10), A0 = 1000, no other strip: E[1 − DR(A_eff)] = **0.5997781264**; DR at the expected strips (E[heat_strip] = 0.3504253373, E[c_corr] = 0.1581342071) gives 0.5949612283 (−0.80 %)."
-pending = "T15b"
 
 [[vector."TV-08-21".case]]
 name = "Heat events of TV-08-07(a)"
@@ -687,6 +706,8 @@ expect = { p_kh = [0.1353352832, 0.0877948769, 0.144749281, 0.2325441579, 0.3995
 
 [[vector."TV-08-21".case]]
 name = "E[1 − DR] with Corrosive"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::joint::tests::tv_08_21_corrosive_and_heat (`ev::joint::arm_expect` over n_COR × the strip law of E-8.6, `ArmModel::factor`, E[heat_strip] and E[c_corr]; the probe paths are T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 expect = { "attack[normal_attack].view[armor].e_arm" = 0.5997781264, "attack[normal_attack].view[armor].e_strip[HEA]" = 0.3504253373, "attack[normal_attack].view[armor].e_strip[COR]" = 0.1581342071 }
 
@@ -741,31 +762,39 @@ source = "08 §17"
 title = "DoT survival inside one event (E-8.11)."
 kind = "scenario"
 setup = "Cap 4; one event with three instances ι = 0, 1, 2 in order, each with a Poisson count of mean η_{s,ι} = 1 (π = 1 − e^{−1}, so every E-8.3 form in E-8.11 is the plain Poisson). No later event: η·R_s per instance **0.7557836979, 0.9292077599, 0.9956512304**, sum **2.6806426883** = E[min(Poisson(3), 4)]. A later event of mean 1.0 before u: **0.5378900525, 0.7557836979, 0.9292077599**, sum **2.2228815103** = E[max(0, min(N_e, 4 − N_f))] (N_e ~ Poisson(3), N_f ~ Poisson(1)). Ignoring the order inside the event gives 3.0 and 2.9430355294."
-pending = "T15a"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 
 [[vector."TV-08-24".case]]
 name = "no later event"
-expect = { "attack[normal_attack].view[health].dot.eta_r[0]" = 0.7557836979, "attack[normal_attack].view[health].dot.eta_r[1]" = 0.9292077599, "attack[normal_attack].view[health].dot.eta_r[2]" = 0.9956512304, "attack[normal_attack].view[health].dot.eta_r_sum" = 2.6806426883 }
+kind = "stage"
+stage = "dot_survival"
+input = { cap = 4, instances = [[1, 0.6321205588285577], [1, 0.6321205588285577], [1, 0.6321205588285577]] }
+expect = { "eta_r[0]" = 0.7557836979, "eta_r[1]" = 0.9292077599, "eta_r[2]" = 0.9956512304, eta_r_sum = 2.6806426883 }
 
 [[vector."TV-08-24".case]]
 name = "a later event of mean 1.0"
-expect = { "attack[normal_attack].view[health].dot.eta_r[0]" = 0.5378900525, "attack[normal_attack].view[health].dot.eta_r[1]" = 0.7557836979, "attack[normal_attack].view[health].dot.eta_r[2]" = 0.9292077599, "attack[normal_attack].view[health].dot.eta_r_sum" = 2.2228815103 }
+kind = "stage"
+stage = "dot_survival"
+input = { cap = 4, instances = [[1, 0.6321205588285577], [1, 0.6321205588285577], [1, 0.6321205588285577]], later = [1, 0.6321205588285577] }
+expect = { "eta_r[0]" = 0.5378900525, "eta_r[1]" = 0.7557836979, "eta_r[2]" = 0.9292077599, eta_r_sum = 2.2228815103 }
 
 [vector."TV-08-25"]
 source = "08 §17"
 title = "Crit factor with coupled groups (E-8.9 steps 3, 4a)."
 kind = "scenario"
 setup = "c_0 = 1, h = 1, ΣCD_rel = 0, CC(n_P) = 0.30 + 0.05·n_PUN with n_PUN capped Poisson (3.0, cap 5); n_COL capped Poisson (1.5, cap 10), cold_cd in ΣCD_abs (Frozen 1.0 at 10); quantization of the base multiplier omitted for the test. (a) Prelude of Might (`02` E-2.5): CDM0 = 2.0, +3.0 to the base while CC < 0.50: E[c] = **2.2666772997**; the form 1 + E[CC]·(E[CDM] − 1) with E[CC] = 0.4432689722, E[CDM] = 4.0555409708 gives 2.3544265056 (+3.87 %). (b) Spiteful Defilement (`02` §4.3: +1.0 in ΣCD_abs while n < 3), CDM0 = 2.0, n = presence count of VIR (capped Poisson 1.5, cap 10), SLA (presence 1 − e^{−0.7}), PUN and COL; term E[c·Vir(n_VIR)] = **3.0838353460**; treating 1{n < 3} as an independent factor (P(n < 3) = 0.2455568254) gives 3.1372958356 (+1.73 %)."
-pending = "T15a"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 
 [[vector."TV-08-25".case]]
 name = "(a) Prelude of Might"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::joint::tests::tv_08_25a_prelude_of_might (`CritModel::expect` over the joint PUN × COL support with the Prelude base below θ_P; the probe paths are T17's)"
 expect = { "attack[normal_attack].view[health].e_c" = 2.2666772997 }
 
 [[vector."TV-08-25".case]]
 name = "(b) Spiteful Defilement"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::joint::tests::tv_08_25b_spiteful_defilement (`ev::joint::expect_with_distinct_pred`, E-8.9 step 4a: presence cases of PUN, COL and VIR with the Poisson-binomial law of the other groups; the probe paths are T17's)"
 expect = { "attack[normal_attack].view[health].ecv" = 3.083835346 }
 
 [vector."TV-08-26"]
@@ -773,17 +802,22 @@ source = "08 §17"
 title = "Steady shared_lose_all (E-8.15b)."
 kind = "scenario"
 setup = "Successful triggers at λ = 0.3 /s, D = 12, m = 5, g = 1: p = 1 − e^{−3.6} = 0.9726762776, E[stacks] = p(1 − p^5)/(1 − p) = **4.6047732160** (simulation of the shared timer, 5 × 2·10^7 s: 4.60442 ± 0.00045). λ = 0.1, D = 10, m = 3: **1.2842774175** (simulation 1.28406 ± 0.00038)."
-pending = "T15a"
 
 [[vector."TV-08-26".case]]
 name = "[l0.3_d12_m5]"
+kind = "stage"
+stage = "cond_steady"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
-expect = { "attack[normal_attack].cond.mean" = 4.604773216 }
+input = { timer = "shared_lose_all", lambda = 0.3, d = 12, m = 5 }
+expect = { mean = 4.604773216 }
 
 [[vector."TV-08-26".case]]
 name = "[l0.1_d10_m3]"
+kind = "stage"
+stage = "cond_steady"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
-expect = { "attack[normal_attack].cond.mean" = 1.2842774175 }
+input = { timer = "shared_lose_all", lambda = 0.1, d = 10, m = 3 }
+expect = { mean = 1.2842774175 }
 
 [vector."TV-08-27"]
 source = "08 §17"
@@ -800,12 +834,15 @@ source = "08 §17"
 title = "Melee Duplicate in EV (4.2, E-8.10, E-8.12)."
 kind = "scenario"
 setup = "One melee hit on a fresh target, health view, neutral, one damage type, B' = B_ref = 100, A = 0, Adding CO b_co = 0.5 per status (ρ_co = 1), F = 0, G = 1, CC = 0.6 (k ∈ {0, 1}), CDM = 2.0, SC 0 with one forced Slash proc per hit, Melee Duplicate rank 5 (p_dup = 1.0); direct damage only. Parent: n = 0, Y = 100, E[c] = 1.6: **160**. Copy: weight w = p_dup·P(k = 1) = 0.6; it counts the parent's forced Slash proc (n = 1, Y = 150) and rolls its own crit (E[c] = 1.6): 0.6 × 240 = **144**. Expected direct damage **304**; scaling the parent by 1 + p_dup·P(k = 1) gives 256 (−15.8 %). With Toxic Lash active (p_xh = 0.30 × 2 = 0.60, Toxin): the parent's extra hit E[XH] = 0.6 × 100 × 1.6 = 96; a tier-1 crit duplicates that extra hit instead of the melee hit (`04` 6.4 bug), value 0.6 × 100 × 2.0 = 120 (`04` E-4.15), weight 0.6: 72; no melee copy: total **328**."
-pending = "T15a"
 
 [[vector."TV-08-28".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_08_28_melee_duplicate_in_ev (the parent and its Melee Duplicate copy as instances of `ev::kernel::event` with the `repeat_hit` mechanic (the copy's own crit and CO count), and the Toxic Lash bug path; the probe paths are T17's)"
 expect = { "attack[melee].view[health].parent.direct" = 160, "attack[melee].view[health].copy.direct" = 144, "attack[melee].view[health].direct" = 304 }
 
 [[vector."TV-08-28".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_08_28_melee_duplicate_in_ev (the parent and its Melee Duplicate copy as instances of `ev::kernel::event` with the `repeat_hit` mechanic (the copy's own crit and CO count), and the Toxic Lash bug path; the probe paths are T17's)"
 name = "[toxic_lash]"
 expect = { "attack[melee].view[health].direct" = 328 }
 
@@ -814,37 +851,52 @@ source = "08 §17"
 title = "Live-count distribution (E-8.3)."
 kind = "scenario"
 setup = "(a) Five earlier events, each delivering one proc with probability 0.5 and nothing certain: μ = 2.5, Z = 0.03125, μ/(1 − Z) = 2.5806451613, λ° = **2.3294115733**; P(N = 1, 2, 3) = **0.2433825384, 0.2834690508, 0.2201053626**; E[N] = 2.5 (uncapped). Cap 10: E[n] 2.4999563714, E[Vir] **2.3515515929** (exact Binomial 2.5 and 2.3515625; plain Poisson(2.5) 2.4999228889 and 2.3134169732). Cap 4: E[n] **2.3578089206** (exact 2.46875, Poisson 2.3292282572), E[Vir] 2.3160147302 (exact 2.34375, Poisson 2.2707433153): with the cap binding, the shape is the residual gap G-1. (b) Two certain procs and μ = 0.6, cap 4: n = min(2 + Poisson(0.6), 4), P(n = 2, 3, 4) = **0.5488116361, 0.3292869817, 0.1219013822**, E[n] **2.5730897462**. (c) External stacks N_ext = 3 (T-43), own Poisson count μ = 1.2 (Z = e^{−1.2}, λ° = 1.2), cap 4: n = 3 + min(N, 1), P(n = 4) = **0.6988057881**, E[n] = 3 + (1 − e^{−1.2}) = **3.6988057881**."
-pending = "T15a"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 
 [[vector."TV-08-29".case]]
 name = "(a)"
-expect = { "attack[normal_attack].view[health].live.lambda" = 2.3294115733, "attack[normal_attack].view[health].live.p[1]" = 0.2433825384, "attack[normal_attack].view[health].live.p[2]" = 0.2834690508, "attack[normal_attack].view[health].live.p[3]" = 0.2201053626 }
+kind = "stage"
+stage = "live_count"
+input = { events = [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5], [0.5, 0.5], [0.5, 0.5]] }
+expect = { lambda = 2.3294115733, "p[1]" = 0.2433825384, "p[2]" = 0.2834690508, "p[3]" = 0.2201053626 }
 
 [[vector."TV-08-29".case]]
 name = "(a) [cap10]"
-expect = { "attack[normal_attack].view[health].live.e_vir" = 2.3515515929 }
+kind = "stage"
+stage = "live_count"
+input = { events = [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5], [0.5, 0.5], [0.5, 0.5]], cap = 10 }
+expect = { e_vir = 2.3515515929 }
 
 [[vector."TV-08-29".case]]
 name = "(a) [cap4]"
-expect = { "attack[normal_attack].view[health].live.e_n" = 2.3578089206 }
+kind = "stage"
+stage = "live_count"
+input = { events = [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5], [0.5, 0.5], [0.5, 0.5]], cap = 4 }
+expect = { mean = 2.3578089206 }
 
 [[vector."TV-08-29".case]]
 name = "(b) two certain procs"
-expect = { "attack[normal_attack].view[health].live.p[2]" = 0.5488116361, "attack[normal_attack].view[health].live.p[3]" = 0.3292869817, "attack[normal_attack].view[health].live.p[4]" = 0.1219013822, "attack[normal_attack].view[health].live.e_n" = 2.5730897462 }
+kind = "stage"
+stage = "live_count"
+input = { certain = 2, mu = 0.6, cap = 4 }
+expect = { "p[2]" = 0.5488116361, "p[3]" = 0.3292869817, "p[4]" = 0.1219013822, mean = 2.5730897462 }
 
 [[vector."TV-08-29".case]]
 name = "(c) external stacks"
-expect = { "attack[normal_attack].view[health].live.p[4]" = 0.6988057881, "attack[normal_attack].view[health].live.e_n" = 3.6988057881 }
+kind = "stage"
+stage = "live_count"
+input = { n_ext = 3, mu = 1.2, cap = 4 }
+expect = { "p[4]" = 0.6988057881, mean = 3.6988057881 }
 
 [vector."TV-08-30"]
 source = "08 §17"
 title = "Ragdoll probability and whole-event mixing (E-8.27, E-8.2, E-8.10)."
 kind = "scenario"
 setup = "Ragdoll entries given directly: event at t = 0 with r = 0.4, event at t = 2.5 with r = 0.5, D_RAG = 3. ρ_RAG for shots at t = 1.0, 2.9, 3.0, 5.5: **0.4, 0.7, 0.5, 0** (the entry at 0 has ended in P1 at 3.0, the one at 2.5 at 5.5). The shot at 2.9 (ρ = 0.7): 3 pellets (w = 1), SC 0.5 each with one proc at most, weights IMP 0.4 and SLA 0.6, no Encumber, nothing present before the shot, Adding CO 0.5 per status with B' = B_ref = 100, A = 0, G = 1, CC 0, health view, neutral. Branch RAG = 0: A_IMP = 0.2, A_SLA = 0.3 per pellet; branch RAG = 1: A_IMP = 0 (the Impact draw delivers nothing, weights unchanged, `02` E-2.13), A_SLA = 0.3. E[n_0, n_1, n_2] = **0, 0.36, 0.618** (branches 0.5 and 0.3 for n_1, 0.87 and 0.51 for n_2); direct damage of pellet 2 = 100 + 50·n_2 = **130.9**, shot total **348.9**; event Impact presence π_IMP = 0.3 × (1 − 0.8³) = **0.1464**, η_IMP = **0.18**. Mixing per instance first (A_IMP = 0.06) gives n_2 = 0.6264, 131.32 and π_IMP = 0.169416 (wrong, EC-08-61). Monte Carlo with one RAG draw per shot (4·10⁶ shots): shot total 348.878, π_IMP 0.146390, η_IMP 0.180030."
-pending = "T15a"
 
 [[vector."TV-08-30".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_08_30_ragdoll_mixing (ρ_RAG of `ev::kernel::ragdoll_rho` (E-8.27) and the whole-event mixing of `ev::kernel::event`: E[n_j], pellet 2, the shot, π_IMP and η_IMP; the probe paths are T17's)"
 expect = { "attack[normal_attack].view[health].ragdoll.rho@t(1)" = 0.4, "attack[normal_attack].view[health].ragdoll.rho@t(2.9)" = 0.7, "attack[normal_attack].view[health].ragdoll.rho@t(3)" = 0.5, "attack[normal_attack].view[health].ragdoll.rho@t(5.5)" = 0, "attack[normal_attack].view[health].co.e_n[1]" = 0.36, "attack[normal_attack].view[health].co.e_n[2]" = 0.618, "attack[normal_attack].view[health].pellet[2].direct" = 130.9, "attack[normal_attack].view[health].per_shot" = 348.9, "attack[normal_attack].view[health].event.presence[IMP]" = 0.1464, "attack[normal_attack].view[health].event.eta[IMP]" = 0.18 }
 
 [vector."TV-08-31"]
@@ -852,9 +904,10 @@ source = "08 §17"
 title = "Cold count with earlier pellets, n_COL,j (E-8.10, E-8.9 step 2)."
 kind = "scenario"
 setup = "Live Cold before the shot: Poisson count, μ = 1.2 (Z = e^{−1.2}); the shot's pellets 0 and 1 each deliver one Cold proc with probability 0.3 (w = 1, no certain proc), so for pellet 2: K_2 has mean 0.6 and P(K_2 = 0) = z_{COL,2} = 0.49, λ° = 0.3343447296 (E-8.3). E[n_COL,2] cap 10: **1.7999986475** (exact with K_2 ~ Binomial(2, 0.3): 1.7999991998); cap 4 (`overguard` view): **1.7600432783** (exact 1.7623920564); Shattering Frost presence P(n_COL,2 ≥ 1) = 1 − e^{−1.2} × 0.49 = **0.8524148362**. Joint with the crit factor's cold_cd(N_pre) (cold_cd 0 at 0, 0.10 + 0.05(n − 1) to 9, 1.0 at 10): E[n_COL,2 · cold_cd(N_pre)] = **0.2489660740** (exact K_2: 0.2489663048); the product of expectations 1.7999986475 × 0.0949405452 = 0.1708928530 is wrong (−31 %), because both read the same Cold count."
-pending = "T15a"
 
 [[vector."TV-08-31".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_08_31_cold_count_with_earlier_pellets ev::joint::tests::tv_08_31_n_col_joint_with_cold_cd (E[n_COL,2] of `ev::kernel::event` in the health and overguard views, K_2 and λ° of the sibling pass, P(n_COL,2 ≥ 1), and E[n_COL,2·cold_cd(N_pre)]; the probe paths are T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 expect = { "attack[normal_attack].view[health].co.e_n_col[2]" = 1.7999986475, "attack[normal_attack].view[overguard].co.e_n_col[2]" = 1.7600432783, "attack[normal_attack].view[health].co.p_col_ge1[2]" = 0.8524148362, "attack[normal_attack].view[health].co.e_ncol_coldcd[2]" = 0.248966074, "attack[normal_attack].view[health].live.lambda" = 0.3343447296 }
 
@@ -863,18 +916,23 @@ source = "08 §17"
 title = "DUPLEX steady arrival (E-8.13, E-8.3; `06` E-6.12)."
 kind = "scenario"
 setup = "Synthetic DUPLEX attack, FR_trig 2 (EFR 4, T_per 0.5), fired without end (no reload), one pellet per shot, Viral with probability 0.25 per shot (η = π = 0.25, nothing certain), D_VIR = 6, cap 10, weapon damage 100, CC 0, health view, neutral. Press shot: 2 × #{k ≥ 1 : k·0.5 < 6} = **22** earlier shots (the pair at τ − 6 expired in P1), μ = 5.5, Z = 0.75^22, λ° = 5.4870168055, E[Vir] = **3.1129945300**; release shot: **23** (its own press shot added), μ = 5.75, Z = 0.75^23, λ° = 5.7391780712, E[Vir] = **3.1720480535**. `dps_burst` = 2 × 100 × (3.1129945300 + 3.1720480535) = **1,257.0085166978**. The constant-rate rule at T_per = 1/EFR (K = 23 for both shots) would give 1,268.8192214026 (+0.94 %). The exact long-run mean (Binomial(22, 0.25) and Binomial(23, 0.25) live stacks, capped at 10) is 1,260.2910407913 (gap −0.26 %, G-1 at the cap)."
-pending = "T15a"
 
 [[vector."TV-08-32".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::steady::tests::tv_08_32_duplex_steady_arrival (the press and release arrivals of the DUPLEX period of `ev::steady::steady_view` (22 and 23), λ°, E[Vir] and dps_burst; the probe paths are T17's)"
 name = "[press]"
 tolerance = { rel = 1e-09, abs = 5e-11, exact = ["arrivals"] }
 expect = { "attack[normal_attack].view[health].arrivals" = 22, "attack[normal_attack].view[health].live.lambda" = 5.4870168055, "attack[normal_attack].view[health].e_vir" = 3.11299453 }
 
 [[vector."TV-08-32".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::steady::tests::tv_08_32_duplex_steady_arrival (the press and release arrivals of the DUPLEX period of `ev::steady::steady_view` (22 and 23), λ°, E[Vir] and dps_burst; the probe paths are T17's)"
 name = "[release]"
 tolerance = { rel = 1e-09, abs = 5e-11, exact = ["arrivals"] }
 expect = { "attack[normal_attack].view[health].arrivals" = 23, "attack[normal_attack].view[health].live.lambda" = 5.7391780712, "attack[normal_attack].view[health].e_vir" = 3.1720480535 }
 
 [[vector."TV-08-32".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::steady::tests::tv_08_32_duplex_steady_arrival (the press and release arrivals of the DUPLEX period of `ev::steady::steady_view` (22 and 23), λ°, E[Vir] and dps_burst; the probe paths are T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 expect = { "attack[normal_attack].view[health].dps_burst" = 1257.0085166978 }

@@ -33,6 +33,12 @@ proptest = { workspace = true }
 # vectors load the mini fixture through wfd-data (`GameData::from_json_dir`, `resolve`).
 toml = { workspace = true }
 wfd-data = { workspace = true }
+# T15a (CONTRACTS.md "T15a"): the `steady` benchmark of engine.md §13 (criterion 0.8).
+criterion = { workspace = true }
+
+[[bench]]
+name = "steady"
+harness = false
 
 [lints.rust]
 unsafe_code = "forbid"

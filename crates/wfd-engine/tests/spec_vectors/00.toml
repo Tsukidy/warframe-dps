@@ -54,7 +54,8 @@ expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 4.884688, "attack[n
 
 [[vector."TV-00-01".case]]
 name = "step 5, expected damage per pellet and shot, state A"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_00_01_steps_5_and_9_expected_damage_per_pellet (the EV kernel's E[c] 2.0203224, pellet 0 394.7458 and the shot 750.0170 of `ev::kernel::event` on the resolved scenario attack, fresh target, armor view; the probe paths are T17's)"
 tolerance = { rel = 1e-9, keys = { "e_c" = 5e-8, "per_pellet" = 5e-5, "per_shot" = 5e-5 } }
 expect = { "attack[normal_attack].view[armor].e_c" = 2.0203224, "attack[normal_attack].view[armor].per_pellet" = 394.7458, "attack[normal_attack].view[armor].per_shot" = 750.0170 }
 
@@ -77,32 +78,37 @@ expect = { "attack[normal_attack].xh.k0" = 162.945809, "attack[normal_attack].xh
 
 [[vector."TV-00-01".case]]
 name = "step 8, proc rates"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_00_01_step_8_proc_rates (w_s, MS·EFR = 29.1232 pellets/s, η_s·EFR per status and η_COR, η_PUN of the event of the resolved scenario attack; the probe paths are T17's)"
 tolerance = { abs = 5e-7, keys = { "pellets_per_s" = { rel = 1e-9 } } }
 expect = { "attack[normal_attack].proc_weight[IMP]" = 0.022222, "attack[normal_attack].proc_weight[PUN]" = 0.122222, "attack[normal_attack].proc_weight[SLA]" = 0.211111, "attack[normal_attack].proc_weight[COR]" = 0.644444, "attack[normal_attack].pellets_per_s" = 29.1232, "attack[normal_attack].view[armor].proc_rate[IMP]" = 0.168267, "attack[normal_attack].view[armor].proc_rate[PUN]" = 0.925471, "attack[normal_attack].view[armor].proc_rate[SLA]" = 1.598540, "attack[normal_attack].view[armor].proc_rate[COR]" = 4.879754, "attack[normal_attack].view[armor].procs_per_shot[COR]" = 0.318356, "attack[normal_attack].view[armor].procs_per_shot[PUN]" = 0.060378 }
 
 [[vector."TV-00-01".case]]
 name = "step 8, live counts seen by a shot (steady)"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::steady::tests::tv_08_11_steady_metrics_of_the_worked_example (the burst arrival state of `ev::steady`: μ_COR 38.84, μ_PUN 9.24, Z_PUN 8.435e-5, P(n_PUN = 5) 0.952557, E[min(n, 5)] 4.928436; the probe paths are T17's)"
 note = "live_z is P(N = 0) of the E-8.3 count (TV-08-11 names it), live_p_cap the probability that the count is at its cap; the text's Poisson comparison values (9.729e-5, 0.952548, 4.928377) are not engine outputs"
 tolerance = { abs = 5e-7, keys = { "stack_mean" = 5e-3, "live_z" = 5e-9 } }
 expect = { "attack[normal_attack].view[armor].stack_mean[COR]@steady" = 38.84, "attack[normal_attack].view[armor].stack_mean[PUN]@steady" = 9.24, "attack[normal_attack].view[armor].live_z[PUN]@steady" = 8.435e-5, "attack[normal_attack].view[armor].live_p_cap[PUN]@steady" = 0.952557, "attack[normal_attack].view[armor].live_capped_mean[PUN]@steady" = 4.928436 }
 
 [[vector."TV-00-01".case]]
 name = "step 9, state B (10 COR, 5 PUN at their caps)"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_00_01_steps_5_and_9_expected_damage_per_pellet (state B as certain stacks: A_eff 271, DR 0.285132, CC 0.55, k = 0 per type and Σ, E[c] 2.8705911, per pellet 1106.3037; the probe paths are T17's)"
 tolerance = { rel = 1e-9, keys = { "armor_dr" = 5e-7, "k0" = 5e-7, "hit.k0.total" = 5e-7, "e_c" = 5e-8, "per_pellet" = 5e-5 } }
 expect = { "attack[normal_attack].view[armor].armor_eff@stacks(COR=10,PUN=5)" = 271, "attack[normal_attack].view[armor].armor_dr@stacks(COR=10,PUN=5)" = 0.285132, "attack[normal_attack].view[armor].cc@stacks(COR=10,PUN=5)" = 0.55, "attack[normal_attack].view[armor].hit.k0[IMP]@stacks(COR=10,PUN=5)" = 9.634807, "attack[normal_attack].view[armor].hit.k0[PUN]@stacks(COR=10,PUN=5)" = 35.327626, "attack[normal_attack].view[armor].hit.k0[SLA]@stacks(COR=10,PUN=5)" = 61.020445, "attack[normal_attack].view[armor].hit.k0[COR]@stacks(COR=10,PUN=5)" = 279.409406, "attack[normal_attack].view[armor].hit.k0.total@stacks(COR=10,PUN=5)" = 385.392284, "attack[normal_attack].view[armor].e_c@stacks(COR=10,PUN=5)" = 2.8705911, "attack[normal_attack].view[armor].per_pellet@stacks(COR=10,PUN=5)" = 1106.3037 }
 
 [[vector."TV-00-01".case]]
 name = "step 10, EV DPS, state A"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_00_01_step_10_state_a (state A direct only: E[damage per shot]·EFR 11,496.26 and × ρ 7,986.83; the probe paths are T17's)"
 tolerance = { abs = 5e-3 }
 expect = { "attack[normal_attack].view[armor].dps_burst" = 11496.26, "attack[normal_attack].view[armor].dps_sustained" = 7986.83 }
 
 [[vector."TV-00-01".case]]
 name = "step 10, EV DPS, state B (Slash DoT by Little's law)"
-pending = "T15b"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_00_01_step_10_state_b (state B as certain stacks: the event's direct damage × EFR, the Slash registrations' six ticks × EFR (Little's law), burst and × ρ; the probe paths are T17's)"
 note = "the crude steady-state TTK 3.08 s of the text is HP / sustained (73,621.375 / 23,879.07), a hand check that no engine output computes (the text: the EV window TTK of 08 is longer), so it is not an expectation"
 tolerance = { abs = 5e-3 }
 expect = { "attack[normal_attack].view[armor].dps_direct_burst@stacks(COR=10,PUN=5)" = 32219.10, "attack[normal_attack].view[armor].dps_dot[SLA]@stacks(COR=10,PUN=5)" = 2152.50, "attack[normal_attack].view[armor].dps_burst@stacks(COR=10,PUN=5)" = 34371.60, "attack[normal_attack].view[armor].dps_sustained@stacks(COR=10,PUN=5)" = 23879.07 }

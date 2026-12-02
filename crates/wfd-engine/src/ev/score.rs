@@ -52,6 +52,39 @@ impl Score {
         }
     }
 
+    /// DPS and hit metrics (08 §10): band 0, primary = the metric value, tie = −ammo_window (the tie-break "lower
+    /// `ammo_window`"). T15a.
+    pub fn of_value(value: f64, ammo_window: f64) -> Score {
+        Score::new(0, value, -ammo_window, 0.0)
+    }
+
+    /// E-8.26 band 0 (killed by t_ttk_max): primary = −T_EV, tie = κ (larger overkill first), tie2 = −ammo_to_kill.
+    /// T15a.
+    pub fn ttk_killed(t_ev: f64, kappa: f64, ammo_to_kill: f64) -> Score {
+        Score::new(0, -t_ev, kappa, -ammo_to_kill)
+    }
+
+    /// E-8.26 band 1 (extrapolated beyond t_ttk_max): primary = −T_EV. T15a.
+    pub fn ttk_extrapolated(t_ev: f64) -> Score {
+        Score::new(1, -t_ev, 0.0, 0.0)
+    }
+
+    /// E-8.26 band 2 (never): primary = the fraction of OG + SH + HP removed by t_ttk_max on the expected path of
+    /// E-8.21, tie = `dps_sustained[auto]` (ruling C-33). T15a.
+    pub fn ttk_never(removed_fraction: f64, dps_sustained_auto: f64) -> Score {
+        Score::new(2, removed_fraction, dps_sustained_auto, 0.0)
+    }
+
+    /// The bound form of a score (engine.md §7.9): the tie fields at +∞, so the bound is never below a completion of
+    /// its band and primary. T15a.
+    pub fn as_bound(self) -> Score {
+        Score {
+            tie: f64::INFINITY,
+            tie2: f64::INFINITY,
+            ..self
+        }
+    }
+
     /// The comparison value of one field: −0.0 → +0.0, NaN → −∞, every other value unchanged.
     pub fn key(x: f64) -> f64 {
         if x.is_nan() {
@@ -198,6 +231,28 @@ mod tests {
         let faster_but_less_removed = s(2, 0.6, 500.0, 0.0);
         assert!(more_removed > faster_but_less_removed);
         assert!(s(2, 0.6, 600.0, 0.0) > faster_but_less_removed);
+    }
+
+    #[test]
+    fn constructors_follow_e_8_26() {
+        // DPS: more is better, then less ammo.
+        assert!(Score::of_value(100.0, 30.0) > Score::of_value(100.0, 31.0));
+        assert!(Score::of_value(101.0, 90.0) > Score::of_value(100.0, 1.0));
+        // TTK: killed beats extrapolated beats never; faster kill first, then larger κ, then less ammo.
+        assert!(Score::ttk_killed(59.0, 0.1, 100.0) > Score::ttk_extrapolated(61.0));
+        assert!(Score::ttk_extrapolated(1e6) > Score::ttk_never(0.99, 1e9));
+        assert!(Score::ttk_killed(3.0, 0.1, 10.0) > Score::ttk_killed(3.1, 0.9, 1.0));
+        assert!(Score::ttk_killed(3.0, 0.5, 10.0) > Score::ttk_killed(3.0, 0.4, 1.0));
+        assert!(Score::ttk_killed(3.0, 0.5, 9.0) > Score::ttk_killed(3.0, 0.5, 10.0));
+        assert!(Score::ttk_never(0.8, 1.0) > Score::ttk_never(0.7, 1e9));
+        // TV-08-22: 74.0 (band 1) against +∞ (band 2).
+        assert!(
+            Score::ttk_extrapolated(74.0)
+                > Score::ttk_extrapolated(62.0).min(Score::ttk_never(0.5, 1.0))
+        );
+        // A bound is not below any completion of its band and primary.
+        let s = Score::ttk_killed(3.0, 0.5, 10.0);
+        assert!(s.as_bound() >= Score::ttk_killed(3.0, 1.0, 0.0));
     }
 
     #[test]

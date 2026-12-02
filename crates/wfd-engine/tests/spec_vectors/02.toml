@@ -853,7 +853,6 @@ expect = { "attack[normal_attack].view[health].e_k" = 1.290755483391586, "attack
 [[vector."TV-02-13".case]]
 name = "E[n] = E[min(N, 5)]"
 stage = "capped_poisson"
-pending = "T15a"
 input = { mu = 2, cap = 5 }
 expect = { mean = 1.97751200771565 }
 

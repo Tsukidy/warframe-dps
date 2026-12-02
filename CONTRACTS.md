@@ -5880,3 +5880,19 @@ and those columns read none under `all_max` and `none`).
 `cargo xtask spec-sync --check`, `cargo xtask spec-vectors --check`; acceptance `cargo test -p wfd-engine -- compile
 resolve status::extra_hit` and `cargo test -p wfd-engine --test spec_vectors --test spec_conformance`, plus `cargo test
 -p wfd-engine --lib -- status::apply status::heat` for the E-3.15 tests (R-T13c-4).
+
+---
+
+## 2026-12-02 · Manager · Rulings on T13c
+
+T13c merged (2911c11) together with the spec round on R-T14-3, R-T13b-1 and R-T13b-4 (docs/mechanics 01, 03, 04, 08;
+TV-03-41, TV-04-51, TV-08-33). Approved after the fact: R-T13c-4 (T13c's edits of T14's `status/apply.rs` and
+`status/heat.rs`, E-3.15), the breaking removal of `compile::conditions::DecideIn.combining` (one literal), the new
+field `ResolvedAttack.e_all` (T15a and T16 build test attacks by copying; their branches adopt it at their merge), and
+the T-02 governance of `while_aiming` and `while_invisible` on class (u) buffs (04 §4.3, first item). Follow-ups for
+the running engine tasks, from the spec round (open-items.md §13): T15a, `ev/gates.rs` splits or folds class (u)
+switch gates in every T-02 mode, not only under `simulated` (engine.md §7.4); T16, M_tick(τ) in `mc/sim.rs` (the Mecha
+and Vauban second dips on every tick group, Heat pulse, Blast host hit and detonation, never on the Magnetic-break
+proc; each predicate from the pin, else the T-02 point mass, else the E-8.18 process at τ), the on/off process only
+for the uptimes E-8.18 allows, its state at t = 0 on iff (−φ̂) mod T̂_period < T̂_on, and the MC cases of TV-08-33.
+

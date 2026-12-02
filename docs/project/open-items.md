@@ -307,3 +307,13 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T19 and SF18".
 | SF18-R1, R2 | engine.md §14 04 row; pipeline.md §5.3 Condition Overload row | done (manager) |
 | SF18-R3 | doc comment of `CoFlags::FLAT_EXCLUDED` | T13c |
 
+## 13. Spec-round follow-ups for the running engine tasks (2026-12-02)
+
+Source: the spec round on R-T14-3, R-T13b-1, R-T13b-4 and its tail (merged with T13c, 2911c11); CONTRACTS.md
+"Rulings on T13c".
+
+| Item | Owner |
+|---|---|
+| `ev/gates.rs`: split or fold class (u) switch gates in every T-02 mode (engine.md §7.4) | T15a (else T15b) |
+| `mc/sim.rs`: M_tick(τ) for the Mecha and Vauban second dips; on/off processes only for the uptimes E-8.18 allows; the state at t = 0; TV-08-33's MC cases | T16 (else its follow-up) |
+

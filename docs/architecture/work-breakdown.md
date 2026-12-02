@@ -1214,7 +1214,9 @@ on the open items of `docs/project/open-items.md` §17 (Secondary Enervate per-u
 From T15b (CONTRACTS.md "Rulings on T15b", R-T15b-1): the EV side of the event's Encumber proc on extra hits and Melee
 Duplicate copies too (the kernel's `encumber_pass` and `encumber_presence_pass`, T14's mechanic), so the 8 cases now
 pending on T16b (TV-02-12's extra-hit and copy rows, TV-08-35's EV cases among them) run. T16b starts after spec round
-B (open-items §20), which settles these rules.
+B (open-items §20), which settles these rules. From T13d (CONTRACTS.md "Rulings on T19d, T13d and T18c", R-T13d-1):
+the `slide` instance flag in the EV kernel and in `mc/live.rs`, with an EV/MC parity test on a slide-combo plan, and
+the removal of T13d's L2 guard (`compile::lower::unread_gate`, `SLIDE_GATE_UNREAD`) in the same change.
 
 **Acceptance**:
 
@@ -1625,7 +1627,11 @@ open-items §17; Secondary Cryogenic restored as draft with T13d's per-rank coun
 enables (Maiming Strike, Coaction Drift, Primary Compression, Theorem Demulcent and Contagion, Resupply's element,
 Shooting Gallery); T23's arcanes raised from draft where T19c/T19d's smoke now proves them (T23-R1); every curated
 change the spec round decides (Phantasma's ramp start, Battacor's passive, Conclave-exclusive mods, the 04 §5.3 rows,
-05 §4.3 part rules); and the T26-T28 requests the manager rules after their merge. Each item with its status and
+05 §4.3 part rules); and the T26-T28 requests the manager rules after their merge. From T19d, T13d and T18c
+(CONTRACTS.md "Rulings on T19d, T13d and T18c"): Wild Frenzy and Higasa Serration (T19d-R1; un-ignore
+`smoke_full_run_has_no_problems` when they are fixed), the "For T29b" list of T13d's CONTRACTS.md section (Primary
+Compression, Secondary Cryogenic, Arcane Pistoleer, Spring-Loaded Broadhead, Resupply, Shooting Gallery, Coaction
+Drift, Theorem Contagion and Demulcent, the Helminth values), the notes T19d names, Athodai's `burst_delay`. Each item with its status and
 sources; coverage minimums never lowered without a reason.
 
 **Acceptance**: the Acceptance (each) of T20-T29 for every directory it changes.

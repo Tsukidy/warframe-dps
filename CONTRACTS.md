@@ -8908,3 +8908,29 @@ stops at the first missing input.
   `frontend/src/i18n/en/server.json` (its English string) and T04's `wfd-data/src/resolve.rs` (the call site of
   `validate::squadmate_augment_double_counts`; ruling 4 names only `validate.rs`). Listed under "Edits of other
   owners' files" above.
+
+---
+
+## 2026-12-02 · Manager · Rulings on T19d, T13d and T18c
+
+T19d, T13d and T18c merged (2542864, a2f9947, 8814278; integration 62d36ba). The dev branch's `cargo test --workspace`
+is green; `cargo xtask effect-smoke` reports 2 problems (Wild Frenzy, Higasa Serration: T19d-R1).
+
+1. **T19d-R1**: accepted. `smoke_full_run_has_no_problems` stays `#[ignore]` with its reason until T29b fixes the two
+   items: Higasa Serration's alt-role scope (a data question for T29b) and Wild Frenzy's granted attack (the spec
+   round's "attack granted by an item" question, open-items §20). T29b un-ignores the test.
+2. **T19d-R2**: approved (the three `frame_mod` names follow T24-R20's record choice; `check` needs them).
+3. **T19d's doc lines**: applied by the manager (pipeline.md §7 "Tier-1 text loss"; the layer-scope row came with
+   T15b). R-T13d-3 (effect-smoke probes for the new forms) → the next tools follow-up.
+4. **R-T13d-1** (the slide gate is rejected at L2 until the evaluators read it): accepted; T16b wires `slide` into the
+   EV kernel and `mc/live.rs`, adds the EV/MC parity test and removes the guard in the same change.
+5. **R-T13d-2** (aura picks outside `BuildSum.attacks` before finalize): accepted as documented. **R-T13d-4** (a
+   multiplicative radius carrier for Primary Compression's ×0.2 aimed radius, 04 §3.1): the next constructs
+   follow-up; single-target numbers are unaffected. **R-T13d-5** (the receiver-side aura factor of 04 E-4.11 on squad
+   aura buffs): the next spec round, then a construct and T29b's data. **R-T13d-6**: the manager has domain-model.md
+   §10/§12 and engine.md §3 updated (docs agent).
+6. **T18c-R2** → T17 (carried). **T18c-R3** (Synth Charge ×3 on the Catabolyst grenade through the engine) → T17v.
+   **T18c-R5** (06 §9.5: reload-triggered attacks are SEMI, one instance per reload start, no ramp; T18c encoded it
+   UNVERIFIED) → the next spec round. **T18c-R6** (the 06 §6.4 attack list in `report.json` and the UI data page,
+   T18's `emit/mod.rs`) → the next tools follow-up. **T18c-R7**: approved (`DocKey` `doc.buff_double_count`, its
+   English string, the `resolve.rs` call site).

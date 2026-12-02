@@ -426,3 +426,16 @@ round A merged): the 8 open items of §17, round A's 8 handoffs (01 §4.7 X⁰, 
 form rows, 04 §5.3 Conclave marks, 04 OQ-421, 02 T-18 references, 08 toggle range, 07 D-710 split), and the remaining
 spec questions of §18 and §19 (49 items, 31 on 04). Both rounds land with their implementing tasks: T-44 needs
 spec-sync's TOGGLE_MAP and the scenario field; TV-07-32 and the extended TV-07-01/04/25 and TV-05-32 need twins.
+
+## 21. T19d, T13d and T18c requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T19d, T13d and T18c".
+
+| Item | Owner |
+|---|---|
+| Wild Frenzy, Higasa Serration; un-ignore `smoke_full_run_has_no_problems` | T29b (after the spec round's granted-attack rule) |
+| slide gate in EV and MC, parity test, remove the L2 guard (R-T13d-1) | T16b |
+| effect-smoke probes for the new forms (R-T13d-3); `report.json` 06 §6.4 list (T18c-R6) | next tools follow-up |
+| radius carrier for Primary Compression's aimed radius (R-T13d-4) | next constructs follow-up |
+| receiver-side aura factor (R-T13d-5); SEMI class of reload-triggered attacks (T18c-R5) | next spec round (after round B) |
+| Synth Charge ×3 through the engine (T18c-R3) | T17v |

@@ -8236,3 +8236,36 @@ spec-sync --check` and the frontend lint, typecheck and tests pass; `report --co
 --workspace` fails one test: T19c's `effect_smoke::tests::smoke_full_run_evaluates_every_kind`, which asserts no
 problem on the committed data and meets the 6 lines above (T19c ran it on a base without T23, T25, T26 and T29). Left
 failing, not weakened: it passes once T19d closes T29-R13 (or T29b changes the items).
+
+---
+
+## 2026-12-02 · Manager · Rulings on T19c, T26, T26b, T27 and T28
+
+Input: the requests of T19c, T26, T26b, T27 and T28 (sections above) and a read-only triage against the merged dev
+branch (`docs/project/inputs/curation-triage-T26-T28.json`, run wf_9c7b8d90-3c7; 42 requests, every claim verified).
+T26b, T19c, T27 and T28 merged at 15072e6 with the integration fixes recorded in "2026-12-02 · Integration · T26b,
+T19c, T27, T28".
+
+1. **Accepted, resolved by the merges**: T19c-R1 (every item kind with effect-bearing items has a non-zero evaluated
+   count; stances have none yet), T26-R1, T26-R14, T26b-R1, T27-R7, T28-R10, T28-R11. The stale notes they leave
+   (`incarnon/primary/boltor.toml` Crimson Overture, `coverage/T26.toml`, `coverage/T27.toml`) go to T29b.
+2. **To the next spec round** (with open-items §17 and §18; input: the triage's 14 `spec_questions`): T26-R3 … R9,
+   R11 … R13, R15, R16, R18; T27-R2 … R6, R9; T28-R1, R3 … R8. **Critical, common builds: T28-R1.** 07 §9.10 calls the
+   melee Incarnon form "a scenario state active for the whole window when the user selects it", but no toggle selects
+   it and no melee attack carries the form role, so every melee Genesis +100 % melee damage and native +40 % attack
+   speed applies nowhere. The round adds the toggle (00 §6.1) and the form rule (07); the derive side (the
+   `incarnon_form` role on form-only melee attacks, T28-R2) and the data follow. Major, common builds of the named
+   weapons: the missing 04 §5.12 rows for conditional Incarnon lines with an existing construct (T26-R9, T27-R4,
+   T28-R6) and "With Melee Weapon Equipped" (T28-R4).
+3. **Tools** (T19d is running; whatever it does not cover goes to the next tools follow-up): T26-R2 (`curate render`
+   and `rebind` accept an Incarnon family file), T26b-R2 (the auto-patch refuses to patch when an `ignore_numbers`
+   token outside an excluded line changes value; binding fields for mechanic and condition parameters later), T26b-R3
+   (`bind_scale`, optional).
+4. **Derive**: T28-R2 (the `incarnon_form` role on the form-only melee projectiles) after the spec round's T28-R1
+   answer, with T18c's role work or its follow-up.
+5. **Effect constructs**: T26-R10 (the Torid Incarnon form's ΣMS multiplier, which the spec already decides) needs a
+   registry row: T13d if it has room, else the next constructs follow-up. T27-R8 is T13d's (already ruled).
+6. **To T29b**: the stale notes of item 1; the 39 unpinned wiki pages (T26-R17, T27-R1, T28-R9) with the pins of
+   open-items §17; the encodings the spec round enables.
+7. **Applied by the manager**: work-breakdown.md's T23 row no longer calls Devouring and Overwhelming Attrition
+   arcanes (follow-up (b): they are Laetum's Incarnon perks, encoded in T27's `laetum.toml`).

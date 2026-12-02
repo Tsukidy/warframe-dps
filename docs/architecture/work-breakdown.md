@@ -1532,7 +1532,7 @@ either sets `verified` with sources (or `draft` for R-2 constructs) or justifies
 | T20 | `weapon_mod/{rifle,shotgun,sniper,bow,primary,launcher}/`, `overrides/weapons/primary/` | primary weapon mods incl. conditional and Galvanized ones (Primed Chamber, Plated Round); primary hand tables of 06 §4.3 |
 | T21 | `weapon_mod/{pistol,secondary}/`, `overrides/weapons/{secondary,modular}/` | secondary mods (Secondary Enervate); secondary hand tables and those of the modular weapons (kitgun chambers: the reload-triggered attacks of the Catabolyst family, 06 §4.3; N-9) |
 | T22 | `weapon_mod/{melee,exalted}/`, `stance/`, `overrides/weapons/melee/` | melee mods (Melee Duplicate, Melee Animosity, Power Throw), stance corrections, exalted-weapon mods (Chromatic Blade, Reactive Storm) |
-| T23 | `weapon_arcane/`, `frame_arcane/`, `set/` | weapon and warframe arcanes (Devouring Attrition, Overwhelming Attrition), set bonuses |
+| T23 | `weapon_arcane/`, `frame_arcane/`, `set/` | weapon and warframe arcanes, set bonuses (Laetum's Devouring and Overwhelming Attrition are Incarnon perks: T27) |
 | T24 | `shard/`, `aura/`, `frame_mod/` | archon shards, auras, warframe mods |
 | T25 | `buff/`, `custom/` | ability, focus, companion, squad, debuff and environment buffs (T-13..T-19 among them, Strength-scaled flags, subsumable flags; squadmates' Corrosive Projection and Shield Disruption are T-23 options, never buffs, M-19), the 27 custom stats of spec 00 §6.3 (26 plus the companion input) |
 | T26 | `incarnon/primary/` | Incarnon families of primary weapons (`F:mods` §9; wikitext only, `DS:wiki`) |

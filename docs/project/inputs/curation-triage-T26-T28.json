@@ -1,0 +1,559 @@
+{
+ "requests": [
+  {
+   "id": "T19c-R1",
+   "task": "T19c",
+   "claim_verified": true,
+   "evidence": "Ruling item 3 assigns it to T19d. On 3d376e5, `cargo xtask effect-smoke` (run 2026-12-02) evaluates weapon_mod 486/507, weapon_arcane 39/39, frame_mod 32/32, aura 17/17, frame_arcane 24/24, shard 9/9 (+9 Tauforged, 8 compared), incarnon_perk 287/304 (the 27 evolution-I effects are not probed: no perk slot), buff 145/145, custom_stat 26/26, set 3/3, stance 0 (0 in the pool carry effects). The command exits 1 on the 6 T29-R13 problems.",
+   "recommendation": "accept",
+   "owner": "T19d (already ruled)",
+   "change": "In one line: the merged state meets the ruling. Every kind that has effect-bearing pool items shows a non-zero evaluated count; stance has none yet. T19d only has to keep this true. The 0-problem part of the acceptance line still waits on T29-R13 (T19d).",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T26-R1",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "boltor.toml L61-63 has variants {boltor=12, telos_boltor=0, boltor_prime=0}, and W:Boltor_Incarnon_Genesis L58-64 gives X = 12 / 0 / 0. The integration commit 15072e6 adds `zero_on` (xtask/src/effect_smoke.rs L1997-2015): a carrier whose per-variant value is 0 is skipped unless every carrier has 0. `cargo xtask effect-smoke --dir incarnon/primary` now exits 0 (98 perks evaluated, 139 effects probed, 0 problems). Two stale notes remain: boltor.toml L57-59 still says effect-smoke reports \"no change\" twice and tracks the failure as T26-R1 (T19b), and data/validation/coverage/T26.toml L25 cites T26-R1 as open.",
+   "recommendation": "accept_with_change",
+   "owner": "curation fix batch (T29b)",
+   "change": "The encoding stands. Rewrite the Crimson Overture notes in data/curated/incarnon/primary/boltor.toml (drop the effect-smoke failure sentence; the tool now skips X = 0 carriers, 15072e6) and the T26-R1 remark in data/validation/coverage/T26.toml. Notes only, no value changes.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T26-R2",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "Partly fixed. The per-effect validators do run on perks now (T19b `check_perks`): T26b cleared 75 `data.check.unbound_numbers` errors, and `wfd-datagen check` exits 0. The render path does not work on family files: `wfd-datagen curate render data/curated/incarnon/secondary/laetum.toml` fails with \"unknown field `family`, expected one of `schema`, `id`, …\" (CuratedItemFile). Upstream text of Genesis and Evolutions pages has no reader: data/generated/REPORT.md keeps the per-family `fingerprint` lines (T18b-R1).",
+   "recommendation": "defer",
+   "owner": "T19d",
+   "change": "T19d changes crates/wfd-datagen/src/curated/** and is the right owner. `curate render` and `curate rebind` should accept an Incarnon family file: parse it with the family schema used by `check_perks` and render or rebind each perk, with a test on a fixture family. A reader for wiki.Genesis / wiki.Evolutions upstream text (fingerprints) stays with T18b-R1 for a later tools task.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T26-R3",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "04 §4.1 (L983-985) has no trigger for an active channeled ability and none for Warframe sprint speed. braton.toml L38 excludes \"With Channeled Ability active: Increase Base Damage by +Y\" (Y = 30/22/34/38). paris.toml L38 excludes \"With Sprint Speed 1.2 or Higher: +80% Fire Rate\". Both perks are `verified` with the remaining lines encoded.",
+   "recommendation": "spec_question",
+   "owner": "04 (§4.1 triggers, §5.12 rows)",
+   "change": "Spec round, 04. Should class (c) get `while_channeling` and a sprint-speed condition (`sprint_speed_at_least(v)`, external, true under all_max)? If yes, add 04 §5.12 rows for Braton Daring Reverie (+Y base damage) and Paris Deadly Pace (+80 % FR); the T26 batch encodes them afterwards (T29b).",
+   "damage_effect": "edge case: Braton family with Daring Reverie (+22..38 flat while channeling) and Paris family with Deadly Pace (+80 % fire rate) are understated under all_max"
+  },
+  {
+   "id": "T26-R4",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "dera.toml high_ground and vectis.toml survivors_edge are `unmodelled` with ignore_numbers n1%, n2% (the 25 % / 30 % factor and the 0.35 / 0.40 cap). The same construct is missing for Destreza Decisive Stature (T28-R5). No capped `Per::Resolved` curve exists, and 04 §5.12 has no row for these perks.",
+   "recommendation": "spec_question",
+   "owner": "02 (CC0+/SC0+ cross-stat), rows in 04 §5.12",
+   "change": "Spec round. Define CC0+ = min(cap, k·SC_resolved) and SC0+ = min(cap, k·CC_resolved): which resolved value it reads (after mods, before or after the perk's own addition), and in which order the two are resolved (no cycle). Then add the 04 §5.12 rows and a capped linear `ResolvedCurve` (wfd-model, compile L2) through an effect-constructs follow-up of T13d.",
+   "damage_effect": "edge case: Dera (up to +0.35 CC0), Vectis (+0.40 SC0) and Destreza Incarnon understated"
+  },
+  {
+   "id": "T26-R5",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "04 §2.1 L175 lists \"Latron Incarnon, Evo 2 'Swift Punishment' | 0.30 · n\" with no condition. W:Latron_Incarnon_Genesis L66-71: \"With Sprint Speed 1.2 or Higher: +30% Direct Damage per Status Type\"; the notes say \"only requires 1.1\". latron.toml encodes `co_per_status` 0.30 unconditionally and ignores n1 (the threshold).",
+   "recommendation": "spec_question",
+   "owner": "04 (§2.1 CO sources, §4.1)",
+   "change": "Spec round, 04 §2.1. Record the condition, at threshold 1.1 per the page note, and decide: (a) keep the term unconditional (a Decision: the build cannot check Warframe sprint speed), or (b) make it class (c) with the sprint gate of T26-R3, assumed true under all_max. Answer together with T27-R3 (Dual Toxocyst \"Energy Max ≥ 200\").",
+   "damage_effect": "none under all_max (true either way); under T-02 none/simulated, option (b) removes 0.30·n"
+  },
+  {
+   "id": "T26-R6",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "03 EC-03-72 (L1311): `decr_armor_by_punc` is \"not modelled; add only with a game source\". W:Latron_Incarnon_Genesis L99-105: \"Remove 20% of enemy Armor per Puncture Status\"; no effect on enemies immune to armor removal; can fully strip Acolytes. latron.toml flensing_spikes is `unmodelled` (n1% ignored).",
+   "recommendation": "spec_question",
+   "owner": "04 §5.7 (strip catalogue) and 05 E-15 (strip combination)",
+   "change": "Spec round. The page is the game source EC-03-72 asked for. Add a strip source \"0.20 of armor per active Puncture stack (cap 5 → 1.0), not on strip-immune enemies, `ability_source` false\" to 04 §5.7, and its combination with Corrosive / Heat in 05 E-15 (additive with the other strips?). Then add a strip construct keyed to the Puncture stack count (03 state), and T29b encodes the perk.",
+   "damage_effect": "edge case, large: Latron Incarnon with Flensing Spikes against armored targets (up to a full strip at 5 Puncture stacks)"
+  },
+  {
+   "id": "T26-R7",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "miter.toml sawblade_storm is `unmodelled` (n1 ignored). The data's Miter attacks contain no perk-gated 1400 Blast, 5 m explosion. No construct lets an item grant an attack: the effect-smoke Wild Frenzy line \"no construct for an attack granted by a mod\" (CONTRACTS integration table) is the same gap.",
+   "recommendation": "spec_question",
+   "owner": "06 (parent/child attacks) with 09 E-9.60 (attack availability)",
+   "change": "Spec round. Allow an attack to be gated on an item (perk or mod) being equipped. Its trigger here is a bounce of a charged shot held 1 s, a schedule question for 06. Options: (a) a child attack record in overrides/attacks/ with a `requires_item` gate (09 legality, 06 schedule); (b) leave it unmodelled. Answer together with T28-R3 and Wild Frenzy (T29-R13).",
+   "damage_effect": "edge case: Miter with Sawblade Storm (an extra 1400 Blast explosion per bounce) understated"
+  },
+  {
+   "id": "T26-R8",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "W:Paris_Incarnon_Genesis L96-99: \"+40% Base Critical Chance on undamaged enemies\", \"+2x Base CDM on undamaged enemies\". paris.toml vicious_promise is `unmodelled` with 2 excluded lines. 04 §4.1 class (a) has no undamaged-target predicate.",
+   "recommendation": "spec_question",
+   "owner": "04 (§4.1 class (a), §5.12)",
+   "change": "Spec round. Define a class (a) `target_undamaged` (true only while the target has taken no damage). Options: (a) under all_max true only for the first hit unit on a fresh target (first-shot, max-hit and TTK outputs; 08 does the expectation); (b) treat it as external with a user uptime. Add the 04 §5.12 row, then a `TargetPred` (T13d-type follow-up).",
+   "damage_effect": "edge case: Paris family first shot or max hit (+0.40 CC0, +2 CDM0) understated; sustained DPS changes little"
+  },
+  {
+   "id": "T26-R9",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "Statuses checked: sybaris blazing_barrel verified with 1 excluded line (W:Sybaris L61 \"+5% Multishot. Stacks up to 10x\", which differs from Strun's \"+0.05 Base Multishot\" in 04 §5.12). latron riddled_target, dera paragon_essence and vectis lone_enforcer are verified with 1 excluded line each. Felarx mounting_momentum and Ready Retaliation (boar, burston, miter, phenmor, sybaris) are `unmodelled`. Burston forceful_finality is verified with 1 excluded line. None of these lines has a 04 §5.12 row.",
+   "recommendation": "spec_question",
+   "owner": "04 §5.12",
+   "change": "Spec round: add 04 §5.12 rows (bucket, class, trigger, stacks, duration, reset) for the lines listed in the request, together with T27-R4 and T28-R4. Lone Enforcer also needs a \"no enemy within 5 m\" gate (external, class (c)). Forceful Finality needs a \"last shot of a burst\" schedule mark (06). After the round, T29b encodes the lines and moves them out of `excluded_lines`.",
+   "damage_effect": "common builds of the named Incarnon weapons: every excluded line is missing under all_max (e.g. Sybaris +50 % MS, Latron Riddled Target +100 % MS, Ready Retaliation +60/100 % reload speed)"
+  },
+  {
+   "id": "T26-R10",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "02 L186: \"ΣMS' = 1.6·ΣMS on Torid Incarnon-form attacks with Plentiful Mayhem\" (Decision, UNVERIFIED, OQ-230). crates/wfd-model/src/stats.rs L575-578 has only `multishot` (Sum), `multishot_base_add` and `lock_multishot`, no multiplier on ΣMS. torid.toml plentiful_mayhem is `draft` with only the normal-form G factor (scope form normal, pellet extra_only) and multishot_ammo.",
+   "recommendation": "defer",
+   "owner": "T13d (effect constructs) or its successor",
+   "change": "The spec already decides this (02 E-2.1), so it is code work. Add a registry row, e.g. `multishot_mult` (Prod, Inc, 02 E-10), in crates/wfd-model/src/stats.rs. Apply it at L1/L2 in crates/wfd-engine/src/compile as ΣMS' = (1 + v)·ΣMS on the attacks of the effect's scope. Test it with a fixture perk. Then T29b adds the form effect `multishot_mult` 0.60, scope form = incarnon, to torid.toml; the perk stays `draft` (OQ-230).",
+   "damage_effect": "edge case: Torid Incarnon form with multishot mods (e.g. Split Chamber +0.90 → +1.44 ΣMS, about +28 % damage) understated"
+  },
+  {
+   "id": "T26-R11",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "W:Felarx L146-151: \"50% chance to deal +2000% damage on non-critical hits\", \"multiplicative to base damage bonuses\", the Phenmor text word for word. 04 §3.2 L888 names \"Devouring Attrition (Phenmor, Laetum Incarnon)\" and 04 §5.12 \"Phenmor and Laetum\". felarx.toml devastating_attrition is `draft`, encoded `random_multiplier` 0.5, factor 21, crit_tier_eq 0.",
+   "recommendation": "spec_question",
+   "owner": "04 (§3.2 G membership, §5.12)",
+   "change": "Spec round: add Felarx \"Devastating Attrition\" (W:Felarx L146-151) to 04 §3.2 and §5.12 next to Phenmor and Laetum. Then T29b sets the perk to `verified`.",
+   "damage_effect": "none (already encoded, and draft perks are in the optimizer pool: EffectStatus::in_optimizer_pool includes Draft, wfd-model item.rs L270-274)"
+  },
+  {
+   "id": "T26-R12",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "W:Felarx L125 and L140: \"Status Chance bonus is divided by the base multishot of 4\". data/generated/weapons/primary.json ZarimanPumpShotgun has normal_attack multishot 4.0 and incarnon_form multishot 1.0. felarx.toml encodes 0.025 / 0.05 for form normal and 0.10 / 0.20 for form incarnon; both perks are `draft`.",
+   "recommendation": "spec_question",
+   "owner": "02 (ΣSC_abs, status per pellet)",
+   "change": "Spec round, 02. Does a \"divided by base multishot\" ΣSC_abs bonus divide by the attack's own base multishot (the form ÷1 → 0.10 / 0.20, the current encoding) or by the weapon's normal-form 4 on every attack (form 0.025 / 0.05)? Kunai and Vasto (T27 convention 3) state the per-form rule on their pages; Felarx does not. Record the choice as a Decision with its UNVERIFIED mark.",
+   "damage_effect": "edge case: Felarx Incarnon form status chance differs by +0.075 / +0.15"
+  },
+  {
+   "id": "T26-R13",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "burston reavers_rapture and sybaris reavers_rapture are `unmodelled` with 1 excluded line each. 04 §4.1 has no full-burst-hit trigger.",
+   "recommendation": "spec_question",
+   "owner": "04 (§4.1 trigger, §5.12 row)",
+   "change": "Spec round. A class (b) trigger `on_full_burst_hit` (every round of one burst hits; under simulated, the burst's hit probability per 06 burst schedule), a reset on reload, and a 04 §5.12 row stating the bucket of \"+20% Damage\" (A or a G factor) and the stacks (Burston 5, Sybaris 4).",
+   "damage_effect": "edge case: Burston and Sybaris with Reaver's Rapture (up to +100 % / +80 %) understated"
+  },
+  {
+   "id": "T26-R14",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "The full `cargo xtask effect-smoke` on 3d376e5 lists no Eximus Advantage problem; T19c's Eximus target run (T21-R10a) resolved it.",
+   "recommendation": "accept",
+   "owner": "none (resolved by T19c)",
+   "change": "No work.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T26-R15",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "W:Miter_Incarnon_Genesis L62-63, quoted in the request. miter.toml plentiful_mayhem is `draft` and ignores n2 (\"no construct, the reason the perk is draft (T26-R15)\"). 04 §3.2 L889-890 has rows for Braton and Torid only. `incarnon_flat` is inside the base-damage bucket (01 E-1.3).",
+   "recommendation": "spec_question",
+   "owner": "01 (Incarnon flat, base-damage bucket membership), with 04 §3.2/§5.12",
+   "change": "Spec round. The page says: a flat +20 on multishot-generated projectiles only, not scaled by base-damage mods. Options: (a) a new term \"flat on extra pellets, outside A, inside the physical/elemental split, crits and G\" (01 E-1.3 extension plus a construct); (b) approximate it with `incarnon_flat` scoped `hit.pellet = extra_only` (overstates it by (1+A)); (c) keep it unmodelled (status quo). Record the choice in 01 §4.6.",
+   "damage_effect": "edge case: Miter with Plentiful Mayhem understated by +20 per extra pellet"
+  },
+  {
+   "id": "T26-R16",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "W:Burston_Incarnon_Genesis L105-109: \"+40% Direct Damage per Status Type affecting the target\". W:Condition_Overload_(Mechanic) L30-38 lists Angstrum, Despair, Zylok, Soma, not Burston. 04 §2.1 L176 has the row \"Angstrum / Despair / Zylok / Soma\". burston fatal_affliction is `draft` with co_per_status 0.40.",
+   "recommendation": "spec_question",
+   "owner": "04 §2.1 (CO-family sources)",
+   "change": "Spec round: add Burston to the 04 §2.1 Fatal Affliction row on the strength of its own Genesis page (the per-perk page wins, 00 §1.4 rule 3, as for Kunai). Then T29b sets the perk to `verified`.",
+   "damage_effect": "none (encoded, draft is in the optimizer pool)"
+  },
+  {
+   "id": "T26-R17",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "research/tools/wiki-pins.tsv pins only 10 Genesis pages: Boar, Braton, Dread, Furis, Kunai, Lex, Miter, Strun, Stug, Torid. Boltor, Burston, Dera, Gorgon, Latron, Paris, Soma, Sybaris and Vectis are cached under research/external/cache/wiki/ (sha1 prefixes match the request) but not pinned. `node pin-wiki.js --check` reports \"not pinned: page Burston Incarnon Genesis\" and Zylok (cited by 04). citations.js scans docs/ and research/ only (header L2).",
+   "recommendation": "defer",
+   "owner": "T29b (with the wiki pins of open-items §17)",
+   "change": "Add the 9 rows given in the request (kind page, file cache/wiki/<Name>_Incarnon_Genesis.wiki, status ok) to research/tools/wiki-pins.tsv and manifest.tsv, together with T27-R1 (12) and T28-R9 (18): 39 pages. Let citations.js also scan data/curated/**/*.toml. Re-run `node pin-wiki.js --check`.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T26-R18",
+   "task": "T26",
+   "claim_verified": true,
+   "evidence": "Bow attacks: HuntingBow, PrimeHuntingBow and StalkerBow each have charged_shot [charged], uncharged_shot [uncharged] and incarnon_form_charged_shot (data/generated/weapons/primary.json). 04 §5.13 row \"Conditional Incarnon flat perks\" names a filter \"normal form, Incarnon form, charged shot\" and says nothing about uncharged shots. The inspiration's addDmgToBase (min.pretty.js@7bb6 L13206-13218) adds the flat to every attack. paris.toml L40-42 marks the uncharged part UNVERIFIED.",
+   "recommendation": "spec_question",
+   "owner": "04 §5.13 (per-perk attack filter, delegated by 01 §4.6)",
+   "change": "Spec round: state whether the flat of Paris (Deadly Pace, Guardian's Might, Striking Succession), Dread (Stalker's Resentment) and Miter (Swift Sawblades, Plentiful Mayhem) reaches uncharged shots. Options: (a) every attack (status quo, the inspiration, a recorded D-row); (b) charged and form only. Ask for a game test (an uncharged Paris shot with and without Deadly Pace).",
+   "damage_effect": "edge case: uncharged-shot outputs of the Paris, Dread and Miter families only"
+  },
+  {
+   "id": "T26b-R1",
+   "task": "T26b",
+   "claim_verified": true,
+   "evidence": "15072e6 replaces step 3 with `wfd_engine::compile::sources::allocation_pool(b, w, &build(b, w))` plus `w.incarnon.tiers` (effect_smoke.rs L1750-1810). The full `cargo xtask effect-smoke` reports \"at most 11 mech.<n> signatures (Neutralizer)\" and no N_MECH line. `cargo test -p xtask`: smoke_serration_passes_and_conditions_are_forced, smoke_dynamic_terms_and_counters_pass, smoke_equips_an_exalted_augment, smoke_evaluates_a_placed_item_of_each_kind and smoke_probes_banes_on_their_faction all pass; only smoke_full_run_evaluates_every_kind fails (the 6 T29-R13 lines).",
+   "recommendation": "accept",
+   "owner": "none (resolved by the integration, 15072e6)",
+   "change": "No work.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T26b-R2",
+   "task": "T26b",
+   "claim_verified": true,
+   "evidence": "The ignore_numbers that stand for encoded numbers are: phenmor devouring_attrition n2% (params.factor 21), laetum devouring_attrition n2% (params.factor 21), phenmor spiteful_defilement n1 (when.target.distinct_below 3), all three verified; felarx devastating_attrition n2% (draft); phenmor lingering_judgement n1, n2 (count_within n 2, window 2.0; draft). crates/wfd-datagen/src/curated/merge.rs `auto_patch_values` (L187-230) patches only value.bind, when.bind_chance, stacks.bind_max and stacks.bind_duration, and does not read ignore_numbers.",
+   "recommendation": "defer",
+   "owner": "T19d (validate/, curated/merge.rs); a wfd-model field later",
+   "change": "T19d now: auto_patch must refuse to patch a perk (mark it stale, no auto_patched values) when a token listed in ignore_numbers outside an excluded line changes value. Test: Phenmor's +2000 % drifting to +2500 %. Later, once a model task can take it: binding fields `params.bind_factor` (with the conversion 1 + n%), a `bind` for `when.target.distinct_below`, and `count_within.bind_n` / `bind_window`.",
+   "damage_effect": "none today (no perk upstream reader, so no auto-patch runs; T18b-R1)"
+  },
+  {
+   "id": "T26b-R3",
+   "task": "T26b",
+   "claim_verified": true,
+   "evidence": "felarx.toml L127-131 and L163-167: constants 0.025 and 0.05 with form = normal, and a comment that they are not bound. The tokens n2% / n1% bind the form values 0.10 / 0.20. W:Felarx L125, L140.",
+   "recommendation": "accept",
+   "owner": "T19d (bind_scale, with T26b-R2) if it is wanted",
+   "change": "Keep the constants with their comments. If T26b-R2's binding fields are added, add `bind_scale` (here 0.25) in the same change and bind the constants. The form value itself waits on T26-R12.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T27-R1",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "None of the 12 pages (Angstrum, Atomos, Ballistica, Bronco, Cestra, Despair, Dual_Toxocyst, Gammacor, Lato, Sicarus, Vasto, Zylok _Incarnon_Genesis) is in research/tools/wiki-pins.tsv; all are cached, with sha1 prefixes matching the request. Laetum is pinned at rev 2824141 (wiki-pins.tsv L268).",
+   "recommendation": "defer",
+   "owner": "T29b (with T26-R17, T28-R9)",
+   "change": "Add the 12 rows to wiki-pins.tsv and manifest.tsv, as listed in T26-R17. Keep Laetum at 2824141: the newer revision 2826140 only adds a note.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T27-R2",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "sicarus.toml kings_gambit (draft): `cc_final_mul` −1 scoped to hit.body_part [body] and `cc_rel` 1.5 scoped to [weak_point]. W:Sicarus_Incarnon_Genesis L61-67. 04 has no row for the perk; `cc_final_mul` is the registry row of custom stat p.d. The batch smoke lists 2 effects \"not probed: scope decided by T-03\".",
+   "recommendation": "spec_question",
+   "owner": "02 (E-2.4 M_cc, body-part rules) with a 04 §5.12 row",
+   "change": "Spec round, 02. Is \"x0 Critical Chance on Bodyshots\" the M_cc factor 0 on body hits? Is a head hit a \"bodyshot\" or a weak-point hit (current encoding: weak point)? Where does +150 % on weak points go (ΣCC_rel or ΣCC_WP)? Then add a 04 §5.12 row; T29b sets the perk to `verified` or changes the scope.",
+   "damage_effect": "edge case: Sicarus Incarnon; on body hits (the T-03 body setting) the perk zeroes crit chance, so the optimizer's choice depends on T-03"
+  },
+  {
+   "id": "T27-R3",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "W:Dual_Toxocyst_Incarnon_Genesis L53-58: \"+33% Direct Damage per Status Type\"; note: \"unlisted requirement of 'With Energy Max ≥ 200.'\" 04 §2.1 L172 lists `0.33 · n` with no condition. dual_toxocyst carnage_reign is `verified`, unconditional.",
+   "recommendation": "spec_question",
+   "owner": "04 §2.1 / §4.1",
+   "change": "Spec round, answered with T26-R5. Record the unlisted condition. Options: (a) unconditional (status quo, a Decision: the build does not compute Warframe max energy); (b) class (c) `energy_level` (max energy ≥ 200), assumed true under all_max. If (b), 04 §4.1 must state that `energy_level` means maximum energy (see T27-R4).",
+   "damage_effect": "none under all_max; under T-02 none/simulated, option (b) removes 0.33·n"
+  },
+  {
+   "id": "T27-R4",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "04 §4.1 L985 lists `energy_level` and `armor_level` (class c) but does not say whether energy is current or maximum. W:Angstrum L57, W:Atomos L50 and W:Stug L65 say \"With Energy Max over/above 700\". Primary Bulwark is the only `armor_level` row (L1425). Lines exist for all the listed perks and statuses match (e.g. kunai accelerating_volley unmodelled; zylok maulers_magazine verified with 1 excluded line; onos sequential_skullbuster, impalers_ferocity and devastation_cascade unmodelled). Conditional flats encoded beyond the 04 §5.13 row's classes: Boar, Lato and Soma `on_reload_from_empty` (Reified Bane, Fresh Havoc) and Paris Striking Succession `on_hit`, all `verified`.",
+   "recommendation": "spec_question",
+   "owner": "04 (§4.1, §5.12, §5.13)",
+   "change": "Spec round, with T26-R9 and T28-R4. (1) Add 04 §5.12 rows for the listed lines. (2) State that `energy_level` means maximum energy for the \"Energy Max\" lines and how a value threshold enters class (c) (true under all_max). (3) Add `armor_level` rows for the \"With Armor Over 450\" lines (Cestra Fortress Salvo, and T28-R6). (4) Rule whether the §5.13 \"Conditional Incarnon flat perks\" row's condition list is open (any 04 §4.1 trigger) or closed. If closed, add `on_reload_from_empty` (Boar, Lato, Soma) and `on_hit` (Paris Striking Succession) to it; otherwise those perks would have to go back to `draft`.",
+   "damage_effect": "common builds of the named weapons (Zylok, Kunai, Stug, Angstrum, Atomos, Cestra, Onos): excluded lines are missing under all_max; e.g. Zylok Mauler's Magazine +2 CDM0, Kunai +100 % FR"
+  },
+  {
+   "id": "T27-R5",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "01 §4.6 L286: \"Lato Vandal Incarnon (76 × 2 = 152) reads 174\". data/generated/weapons/secondary.json LatoVandal incarnon_form base 76, multishot 2. W:Lato_Incarnon_Genesis L50-55: Haven Foray X = 40 / 22 / 2 (Lato, Lato Vandal, Lato Prime). Per pellet that gives 2 × (76 + 22) = 196, not 174. W:Condition_Overload_(Mechanic) L463: \"152 or 174 (with Evolution II Perk 1)\", and 174 = 152 + 22.",
+   "recommendation": "spec_question",
+   "owner": "01 §4.6 (Incarnon flat, per pellet)",
+   "change": "Spec round, 01. The Lato Vandal example contradicts the per-pellet rule its own paragraph states; the Bronco Prime and Vasto Prime examples support it. Options: (a) keep per pellet and replace or annotate the Lato Vandal example (the catalogue figure may count one pellet's flat, UNVERIFIED); (b) per shot for multi-pellet forms (contradicts TV-01-34). Recommend (a).",
+   "damage_effect": "edge case: Lato Vandal Incarnon form with Haven Foray (22 vs 11 per pellet)"
+  },
+  {
+   "id": "T27-R6",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "W:Cestra_Incarnon_Genesis L36-41: a critical chance bonus that rises while the trigger is held, up to +200 %, additive with Pistol Gambit. data/generated/weapons/secondary.json CorpusMinigun incarnon_form: cc 0.5, spool None (the normal attack has a fire-rate spool).",
+   "recommendation": "spec_question",
+   "owner": "06 (spool-like ramps of the schedule) with 02 (ΣCC_rel placement)",
+   "change": "Spec round. A held-trigger ramp of ΣCC_rel (0 → +2.00 over N shots; N and the curve need a source) on the Cestra Incarnon form. 06 defines the ramp as part of the schedule (like spool) and 02 places it in ΣCC_rel. The weapon-data owner (T21's overrides/weapons/secondary/cestra) then authors the ramp.",
+   "damage_effect": "edge case, large: Cestra Incarnon form crit chance understated by up to +2.00 relative"
+  },
+  {
+   "id": "T27-R7",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "Resolved by 15072e6, as T26b-R1. `cargo xtask effect-smoke --dir incarnon/secondary` exits 0: 101 perks evaluated, 135 effects probed, 2 not probed (T-03), at most 11 signatures.",
+   "recommendation": "accept",
+   "owner": "none (resolved by the integration)",
+   "change": "No work. The note in data/validation/coverage/T27.toml L23 about 18 signatures is stale; refresh it in T29b.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T27-R8",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "domain-model.md L1684-1693: Haven Foray with `scope = { form = \"normal\" }`. crates/wfd-model/tests/domain_examples.rs L252 asserts FormSel::Normal. furis.toml haven_foray has no form scope. 01 §4.6 L290 and 04 §2.14 row 119 say the flat reaches the form. Already assigned: T13d Provides names \"T27-R8, the §16.10 Haven Foray example without form = normal\".",
+   "recommendation": "defer",
+   "owner": "T13d (already ruled)",
+   "change": "No new work; T13d owns it.",
+   "damage_effect": "none (doc example only; the data is correct)"
+  },
+  {
+   "id": "T27-R9",
+   "task": "T27",
+   "claim_verified": true,
+   "evidence": "data/generated/weapons/secondary.json GrineerGooGun: incarnon_form_blob_explosion and incarnon_form_bounce_explosion both have roles [incarnon_form, radial, child] (base 200, radius 0.3 / 1.5). compile/scope.rs L72-80 filters only by role any_of / none_of and trigger, with no per-attack key filter. 04 §5.13 speaks of \"a per-perk attack filter\".",
+   "recommendation": "spec_question",
+   "owner": "04 §5.13 / §2.14 row 139 (filter data), domain-model.md Scope for the construct",
+   "change": "Spec round: does the Stug flat (Blazing Barrel +175, Overcharge Blast +300) reach the bounce explosions? The pages name only the embed DoT and the explosion; a game test is needed. If excluded, add a per-attack key filter (`scope.attacks.keys`) to the domain model (T13d-type follow-up) and scope the flats in T29b. Until then keep the UNVERIFIED note (status quo).",
+   "damage_effect": "edge case: Stug Incarnon form bounce explosions (+175/+300 on a 200 base) possibly overstated"
+  },
+  {
+   "id": "T28-R1",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "compile/scope.rs L82-86: `incarnon = attack.roles.contains(INCARNON_FORM)`, and FormSel::Incarnon requires it. No melee attack carries the role (data/generated/weapons/melee.json). 07 §9.10 L1501-1509: \"a scenario state active for the whole window when the user selects it\". 00 §6.1 lists only T-39 for Incarnon (L1073). The batch smoke lists 27 evolution-I effects \"not probed\". 17 melee forms are `draft` with base_dmg / attack_speed scoped form = incarnon.",
+   "recommendation": "spec_question",
+   "owner": "07 §9.10 with a 00 §6.1 toggle row",
+   "change": "Spec round. Add a toggle \"melee Incarnon form active\" (00 §6.1), allowed only when line(W) has evolution I available (09 E-9.60). In that state FormSel::Incarnon matches every attack of the melee weapon, FormSel::Normal matches none, and the evolution-I perk's effects apply. Default: on under all_max? (the spec must say). Code afterwards: compile/scope.rs `applies_with`, the toggle in wfd-model Toggles, and an evolution-I slot (T18b-R2). Then T29b moves the forms to `verified` where 07 §9.10's Decision allows, and encodes Obex Critical Coefficient's doubling.",
+   "damage_effect": "common builds: every melee Incarnon form (Genesis +100 % melee damage, native +40 % attack speed) is applied nowhere today"
+  },
+  {
+   "id": "T28-R2",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "data/generated/weapons/melee.json: RegorAxeShield spectral_axe [melee_projectile], spectral_axe_explosion [radial, child]; CeramicDagger, PrimeOkina and TennoSais spectral_dagger / _explosion; StalkerScytheWeapon spectral_blade / _explosion; ZarimanDaggerWeapon dagger_projectile [melee_projectile]. None carries incarnon_form. CeramicDagger and PrimeOkina slam_attack [radial, child, slam] and heavy_slam_attack [radial, child, heavy_slam]. The roles come from data/curated/rules/attack_roles.toml (T18).",
+   "recommendation": "defer",
+   "owner": "T18c (it already changes the attack-role rules, T21-R7)",
+   "change": "In data/curated/rules/attack_roles.toml (or the derive rule), give these form-only attacks the `incarnon_form` role, so 09 E-9.60 availability and FormSel apply. Check why the slam and heavy_slam attacks of these weapons carry `child`, and drop it if they have no parent. Regenerate data/generated. Convention 13's filter stays valid. If T18c's scope is closed, give it to its follow-up.",
+   "damage_effect": "edge case: Ack & Brunt, Ceramic Dagger, Okina, Hate and Innodem without the Genesis or outside the form currently count the form's projectile attacks"
+  },
+  {
+   "id": "T28-R3",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "Statuses: thalys explosive_growth, chain_shatter and void_splinters `unmodelled`; destreza incarnon_form ignores n2/n3 (\"no data attack, request T28-R3\") and 04 §2.14 row 153 `no_data_attack`; dual_ichor and furax form fields are only in notes. No attack record exists for these effects.",
+   "recommendation": "spec_question",
+   "owner": "07 (melee form attacks) with 09 E-9.60 and a 04 §5.12 row each",
+   "change": "Spec round, together with T26-R7: a form- or perk-gated attack record (overrides/attacks/) for the Furax heat field (50/s, 7 s), Dual Ichor toxin field (350/440), Destreza's 5 rapiers, the Thalys void shards (75 % of weapon damage, eruption ×2, detonation 200 %) and the Ruvox impale, each with its schedule rule in 07. Afterwards T18-type data and T29b statuses.",
+   "damage_effect": "edge case: those melee Incarnon forms understated"
+  },
+  {
+   "id": "T28-R4",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "W:Anku_Incarnon_Genesis L43 \"With Melee Weapon Equipped: +40% Attack Speed\". Its note L45-47: requires manually equipping the melee, \"does not affect quickswap melee attacks\". The same line is on Magistar L54, Furax L56, Hate L49 and Bo L58; Bo §Known Bugs L117 says the combo count is unaffected. `grep -i 'quick melee' docs/mechanics` finds nothing: 07 does not model quick melee. anku and magistar edge_of_justice and furax and hate swordsmans_flourish are `draft` with the line excluded. Destreza piercing_stature, okina synergist_surety, ruvox lethal_impetus and innodem swooping_lunge have excluded lines.",
+   "recommendation": "spec_question",
+   "owner": "04 §4.1 (what is a condition), 07 (quick melee out of model), rows in 04 §5.12",
+   "change": "Spec round. Question 1: under 07's model (melee always held, no quick melee) is \"With Melee Weapon Equipped\" a condition? Upstream quote above; current spec: 04 §5.3 excludes conditional lines and does not list \"With …\" wordings. Options: (a) not a condition in this engine (always true; 07 states that quick melee is out of scope), so the lines are encoded unconditionally (Anku and Magistar ΣAS +0.40; Furax and Hate combo-count chance +1.00; Bo stays excluded per its known bug); (b) a condition with a gate \"melee held\", true under all_max, plus a 04 row. Both give the same all_max damage. Question 2: 04 §5.12 rows for Piercing Stature, Synergist Surety, Lethal Impetus, Swooping Lunge and the extra-combo-on-status/undamaged lines (with T26-R9, T27-R4).",
+   "damage_effect": "common builds of Anku and Magistar (ΣAS +0.40 missing); Furax and Hate combo build-up understated"
+  },
+  {
+   "id": "T28-R5",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "W:Ruvox L53-58: \"-35% Max Melee Attack Speed\", \"multiplicative to all other attack speed buffs\". stats.rs L619 has only `attack_speed` (Sum), and 07 E-7.2 is AS = max(0.05, FR_w·(1+ΣAS)). ruvox incarnon_form `unmodelled` with no effects. furax kinetic_killer, destreza decisive_stature, praedos/ruvox shockwave_synergy and thalys nimble_scythe are `unmodelled`.",
+   "recommendation": "spec_question",
+   "owner": "07 (E-7.2 attack speed, E-7.13 combo gain), 02 (CDM0 set, cross-stat curve with T26-R4)",
+   "change": "Spec round, 07. (1) Add an AS multiplier term: E-7.2 becomes AS = FR_w·(1+ΣAS)·ΠM_as, with Ruvox form M_as = 0.65 while transformed. (2) Combo gain g per enemy hit for slam and slide attacks (Shockwave Synergy 4, Nimble Scythe 5) against E-7.13's g = 1. (3) A CDM0 set value on slide attacks (02, with T22-R6's slide flag in T13d). (4) Decisive Stature with T26-R4. Then registry rows (T13d successor) and T29b encodings; the Ruvox form gets its effects back only together with the curse.",
+   "damage_effect": "edge case: Ruvox form (not encoded at all), Furax slide crits, Praedos/Ruvox/Thalys combo build-up, Destreza CC"
+  },
+  {
+   "id": "T28-R6",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "04 §5.3 L1338 \"Hunter Munitions, Internal Bleeding\" and L1383 Hemorrhage / Magnetic Welt, with no Incarnon Flashing Bleed. 07 EC-07-17 (L1574) names Skana's +80 % HAE with overshields only. 04 §5.13 conditional-flat row lists overshields, shield break and Dread. bo, furax and magistar flashing_bleed and anku guardians_promise are `draft`. sibear thanes_wrath is verified with the \"With Armor Over 450: +40\" line excluded.",
+   "recommendation": "spec_question",
+   "owner": "04 (§5.3 membership, §5.13 condition list) and 07 EC-07-17",
+   "change": "Spec round: list Flashing Bleed (Furax and Bo 0.40, Magistar 0.50) as an Internal Bleeding-type source in 04 §5.3, stating its fire-rate factor and exclusive group; add Anku Guardian's Promise to 07 EC-07-17; add `armor_level` (with a threshold of 450 armor) to the §5.13 conditional-flat row and to 04 §5.12 for the melee armor lines (Ack & Brunt Templar's Wrath, Bo Stalwart Oak, Obex Armored Finisher, Sibear Thane's Wrath). Then T29b sets the drafts to `verified` and encodes the armor lines.",
+   "damage_effect": "edge case: Thane's Wrath +40 and the other armor-gated lines missing under all_max; Flashing Bleed and Guardian's Promise none (encoded, draft in pool)"
+  },
+  {
+   "id": "T28-R7",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "W:Obex_Incarnon_Genesis L48, L57 \"Bonus base damage does not function\"; W:Okina_Incarnon_Genesis L123 \"give base weapon damage instead of base melee damage, which do not affect Okina but do affect the spectral daggers\"; W:Destreza_Incarnon_Genesis L71 \"not applied to the melee or the spectral rapiers\". destreza weighted_impetus and piercing_stature, obex balanced_stagger and armored_finisher, okina seeing_red and synergist_surety are all `draft` and encoded as written.",
+   "recommendation": "spec_question",
+   "owner": "04 §5.13 (per-perk attack filter; the page notes are bug reports)",
+   "change": "Spec round: decide whether page-documented bugs win over descriptions (00 §1.4 precedence). Options: (a) follow the descriptions (status quo); (b) follow the bug notes: X = 0 for Obex and Destreza, Okina's flat only on the spectral daggers (a projectile-only filter). Ask for a game test (Simulacrum hit with and without the perk) and record it as UNVERIFIED until then.",
+   "damage_effect": "edge case: Destreza, Obex and Okina possibly overstated by the evolution-II flat"
+  },
+  {
+   "id": "T28-R8",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "(a) W:Ack_&_Brunt_Incarnon_Genesis L112: \"The +150 damage of both Evolution II perks is not affected by Stance multipliers\". 07 E-7.20 (L798-806) puts X inside S_j (Decision, UNVERIFIED, OQ-725). (b) 04 §3.4 L944 M3 gives Ceramic Dagger, Ack & Brunt and Hate projectiles `single_bucket`. W:Ceramic_Dagger_Incarnon_Genesis L38-40: \"not affected by … Incarnon form's innate +100% melee damage, or melee damage bonuses like Pressure Point\"; only universal sources apply.",
+   "recommendation": "spec_question",
+   "owner": "(a) 07 (OQ-725, E-7.20); (b) 04 §3.4 M3 / OQ-405",
+   "change": "Spec round. (a) Use W:Ack & Brunt L112 as OQ-725 evidence: X outside S_j (B'_t = (B0_t + V_t)·S_j + X_t), or keep the Decision and record the conflict. (b) Move the Ceramic Dagger, Ack & Brunt, Hate (and Okina) Incarnon projectiles from M3 `single_bucket` to a universal-only mode (A_w only, no A_m), citing the pages; this is OQ-405.",
+   "damage_effect": "edge case: Ack & Brunt stance-multiplied +150 overstated; the four weapons' form projectiles overstated by melee damage mods"
+  },
+  {
+   "id": "T28-R9",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "None of the 14 melee Genesis pages or Innodem, Praedos, Ruvox and Thalys is in wiki-pins.tsv: grep for Innodem|Praedos|Ruvox|Thalys gives 0 rows, and the pinned Genesis list is the 10 named in T26-R17. Skana, Furax and Hate are cached with sha1 prefixes matching the request.",
+   "recommendation": "defer",
+   "owner": "T29b (with T26-R17, T27-R1)",
+   "change": "Add the 18 rows given in the request to wiki-pins.tsv and manifest.tsv; Ack & Brunt's file name is `Ack_%26_Brunt_Incarnon_Genesis.wiki`.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T28-R10",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "Resolved by 15072e6, as T26b-R1. `cargo xtask effect-smoke --dir incarnon/melee` exits 0: 88 perks evaluated, 102 effects probed, 27 evolution-I effects not probed, at most 11 signatures. Every weapon's pool comes from allocation_pool plus its own family.",
+   "recommendation": "accept",
+   "owner": "none (resolved by the integration)",
+   "change": "No work.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T28-R11",
+   "task": "T28",
+   "claim_verified": true,
+   "evidence": "T26b bound the 75 numbers. `wfd-datagen check` on 3d376e5 passes (655 warnings, exit 0). `report --coverage` for T26, T27 and T28 gives incarnon 140/140, 145/145 and 151/151 ok.",
+   "recommendation": "accept",
+   "owner": "none (resolved by T26b)",
+   "change": "No work.",
+   "damage_effect": "none"
+  }
+ ],
+ "followups": [
+  {
+   "item": "(a) Integration 15072e6 changed effect_smoke.rs step 3: are T26b-R1, T27-R7, T28-R10 and T26-R1 resolved on the committed data?",
+   "status": "done",
+   "evidence": "Run on 3d376e5 with CARGO_TARGET_DIR outside the repo. `cargo xtask effect-smoke --dir incarnon/primary`: exit 0, 98 evaluated, 139 effects probed, 0 problems (no Crimson Overture line; `zero_on`, effect_smoke.rs L1997-2015). `--dir incarnon/secondary`: exit 0, 101 evaluated, 2 not probed (T-03). `--dir incarnon/melee`: exit 0, 88 evaluated, 27 evolution-I not probed. Each reports \"at most 11 mech.<n> signatures (Neutralizer)\" and no N_MECH line. Full `cargo xtask effect-smoke`: 1077 evaluated, exit 1 only on the 6 T29-R13 lines (Pain Points, Precision Strike, Spring-Loaded Broadhead, Range Advantage, Wild Frenzy, Higasa Serration). `cargo test -p xtask`: 70 passed, 1 failed (smoke_full_run_evaluates_every_kind, effect_smoke.rs:3807, the same 6 lines). The five tests named in T26b-R1, T27 and T28 pass.",
+   "remaining": "Stale notes only: boltor.toml L57-59 and coverage T26.toml L25 (T26-R1), T27.toml L23 (18 signatures). For T29b."
+  },
+  {
+   "item": "(b) T23-R3: Laetum Devouring and Overwhelming Attrition in laetum.toml as domain-model.md §16.13 and 04 §5.12 describe; does 04 §5.12 list Overwhelming Attrition for Phenmor too?",
+   "status": "done",
+   "evidence": "laetum.toml devouring_attrition: `mechanic = \"random_multiplier\"`, value 0.5 (bind n1%), params factor 21.0, on crit_tier_eq 0. This equals domain-model.md §16.13 row \"Devouring Attrition\" and 04 §3.2 / §5.12 (\"G, 0.50 chance of ×21 on non-crit instances\"). overwhelming_attrition: stat base_dmg 4.0 per stack, when on_plain_hit, hit_unit pellet, stacks max 3, duration 10, shared_lose_one. This equals §16.13 \"Laetum Overwhelming Attrition\" and 04 §5.12; the binds are n1%, n2 and n3; pellet is the default and is omitted in data/generated/items/incarnon.json. Both are `verified` and pass `effect-smoke --dir incarnon/secondary` (0 problems). Source: W:Laetum L132-150 (pinned rev 2824141). Phenmor: 04 §5.12 names \"Laetum Overwhelming Attrition\" only, and that is correct. W:Phenmor's EVO5 rows are Devouring Attrition, Spiteful Defilement and Lingering Judgement (Phenmor.wiki L126-145); Phenmor has no Overwhelming Attrition, so nothing is uncovered. Phenmor Devouring Attrition is encoded identically (phenmor.toml, verified).",
+   "remaining": "Optional: the T23 row of work-breakdown.md §T20-T29 still calls Devouring and Overwhelming Attrition arcanes; a one-line doc fix for the manager. Felarx's identical Devastating Attrition is not in 04 §3.2 / §5.12 (T26-R11)."
+  },
+  {
+   "item": "(c) T26b-R2: every verified perk whose encoded damage number sits in ignore_numbers instead of a binding, and the binding field each would need",
+   "status": "not_done",
+   "evidence": "Script over data/curated/incarnon/**: every perk with both effects and ignore_numbers. Verified perks with an encoded number in ignore_numbers: (1) wfd:perk/phenmor/devouring_attrition n2% (+2000 %) → params.factor 21; needs `params.bind_factor` with the conversion factor = 1 + n/100. (2) wfd:perk/laetum/devouring_attrition n2% → the same `params.bind_factor`. (3) wfd:perk/phenmor/spiteful_defilement n1 (3) → when.target.distinct_below; needs a bind inside the target predicate (e.g. `when.target.bind_distinct_below`). Non-verified, same case: felarx/devastating_attrition n2% (draft) → `params.bind_factor`; phenmor/lingering_judgement n1, n2 (draft) → `count_within.bind_n`, `count_within.bind_window`. Verified perks whose ignored number is not encoded (no binding needed): latron/swift_punishment n1 (the unencoded sprint threshold 1.2, T26-R5), sybaris/incarnon_form n1 (weapon data). An encoded constant with no token at all: felarx brutal_edge 0.025 and racking_wrath 0.05 (draft; needs `bind_scale` 0.25 on a value bind, T26b-R3). curated/merge.rs auto_patch_values patches only value.bind, bind_chance, bind_max and bind_duration, and ignores ignore_numbers.",
+   "remaining": "No binding field exists yet. Short term (T19d): make auto-patch refuse when an ignore_numbers token outside an excluded line changes. Long term: params.bind_factor, a target-predicate bind, count_within.bind_n/bind_window and bind_scale (wfd-model field plus validator)."
+  }
+ ],
+ "spec_questions": [
+  {
+   "doc": "07 (with 00 §6.1)",
+   "severity": "critical",
+   "location": "07 §9.10; 00 §6.1 toggle list",
+   "problem": "The melee Incarnon form is \"a scenario state active for the whole window when the user selects it\", but no toggle selects it. FormSel::Incarnon matches only attacks with the role `incarnon_form`, and no melee attack has it, so every melee form effect applies nowhere (T28-R1).",
+   "evidence": "07 L1501-1509; 00 L1073 (only T-39 for Incarnon); crates/wfd-engine/src/compile/scope.rs L82-86; data/generated/weapons/melee.json (no melee attack has incarnon_form); 17 forms `draft` in data/curated/incarnon/melee/*.toml",
+   "fix": "Add a 00 §6.1 toggle (melee Incarnon form on/off, legal only with evolution I available, 09 E-9.60) and its default under all_max. 07 §9.10 states that in the form FormSel::Incarnon matches every attack of the weapon and Normal matches none. Code follows in compile/scope.rs."
+  },
+  {
+   "doc": "04",
+   "severity": "major",
+   "location": "04 §5.12 (missing rows), §4.1 (triggers), §5.13 (conditional-flat row)",
+   "problem": "Many Incarnon conditional lines have an existing construct but no 04 row, so they are excluded under 04 §5.3. Other conditional flats are encoded `verified` under the §5.13 row although their trigger is not in its condition list. The energy_level trigger does not say whether it means current or maximum energy (T26-R9, T27-R4, T28-R4, T28-R6).",
+   "evidence": "04 L985 (class (c) list incl. energy_level, armor_level, with no definition); 04 §5.13 row \"Conditional Incarnon flat perks\" (overshields, shield break, Dread); verified on_reload_from_empty flats (boar, lato reified_bane; soma fresh_havoc) and on_hit (paris striking_succession); W:Angstrum L57, W:Atomos L50, W:Stug L65 \"With Energy Max over 700\"",
+   "fix": "One spec-round pass. Add §5.12 rows (bucket, class, trigger, stacks, duration, reset) for the lines of T26-R9, T27-R4 and T28-R4. Define energy_level as maximum energy for \"Energy Max\" lines. Add armor_level rows for the \"With Armor Over 450\" lines. Rule whether the §5.13 condition list is open; if closed, add on_reload_from_empty and on_hit to it."
+  },
+  {
+   "doc": "04",
+   "severity": "major",
+   "location": "04 §4.1 / §5.3; 07 (quick melee)",
+   "problem": "\"With Melee Weapon Equipped\" (Anku and Magistar ΣAS +0.40; Furax, Hate and Bo combo-count chance +1.00) only excludes quick melee, which 07 does not model. Is it a condition at all? (T28-R4)",
+   "evidence": "W:Anku_Incarnon_Genesis L43-47 (\"does not affect quickswap melee attacks\"); no 'quick melee' in docs/mechanics; Bo §Known Bugs L117",
+   "fix": "Option (a): not a condition here (07 states that quick melee is out of scope), so the lines are encoded unconditionally (Bo excluded per its bug). Option (b): a \"melee held\" gate, true under all_max. Same all_max damage either way; (a) is simpler."
+  },
+  {
+   "doc": "01",
+   "severity": "major",
+   "location": "01 §4.6 L284-287 (Incarnon flat per pellet, Lato Vandal example)",
+   "problem": "The Lato Vandal example (152 → 174) contradicts per-pellet X: the page gives X = 22 for the Vandal, so per pellet the form reads 196 (T27-R5).",
+   "evidence": "W:Lato_Incarnon_Genesis L50-55; W:Condition_Overload_(Mechanic) L463; data/generated/weapons/secondary.json LatoVandal incarnon_form base 76, multishot 2",
+   "fix": "Keep per pellet (the Bronco Prime and Vasto Prime examples agree) and replace or annotate the Lato Vandal example as a catalogue anomaly (UNVERIFIED)."
+  },
+  {
+   "doc": "01",
+   "severity": "minor",
+   "location": "01 §4.6 / E-1.3; 04 §3.2",
+   "problem": "Miter Plentiful Mayhem: a flat +20 on multishot-generated projectiles only, outside the base-damage bucket. No term exists for it (T26-R15).",
+   "evidence": "W:Miter_Incarnon_Genesis L62-63; 04 §3.2 L889-890 (Braton and Torid only); miter.toml plentiful_mayhem draft, n2 ignored",
+   "fix": "Choose: a new extra-pellet flat term outside A, an approximation with incarnon_flat scoped pellet = extra_only (overstates it by (1+A)), or unmodelled. Record the choice in 01 §4.6."
+  },
+  {
+   "doc": "04",
+   "severity": "minor",
+   "location": "04 §2.1 (Latron Swift Punishment, Dual Toxocyst Carnage Reign rows)",
+   "problem": "The rows omit the pages' conditions: sprint speed ≥ 1.2 (really 1.1) and \"Energy Max ≥ 200\" (T26-R5, T27-R3).",
+   "evidence": "04 L172, L175; W:Latron_Incarnon_Genesis L66-71; W:Dual_Toxocyst_Incarnon_Genesis L53-58",
+   "fix": "Record each condition and decide: unconditional Decision, or class (c) (true under all_max)."
+  },
+  {
+   "doc": "04",
+   "severity": "minor",
+   "location": "04 §2.1 Fatal Affliction row; §3.2 and §5.12 Devouring Attrition rows",
+   "problem": "Burston Fatal Affliction and Felarx Devastating Attrition are word-for-word members of these families but are not listed (T26-R16, T26-R11).",
+   "evidence": "W:Burston_Incarnon_Genesis L105-109; W:Felarx L146-151; 04 L176, L888, §5.12",
+   "fix": "Add Burston and Felarx to the rows. Both perks then go `verified` (T29b)."
+  },
+  {
+   "doc": "02",
+   "severity": "minor",
+   "location": "02 ΣSC_abs per pellet; E-2.4 M_cc and body parts",
+   "problem": "Felarx's form status chance: divided by the form's own base multishot, or by the normal form's 4? Sicarus King's Gambit: does x0 on \"bodyshots\" include head hits? (T26-R12, T27-R2)",
+   "evidence": "W:Felarx L125, L140 (form multishot 1, normal 4 in data); W:Sicarus_Incarnon_Genesis L61-67",
+   "fix": "State the per-attack division rule as a Decision. Define bodyshot vs weak point for M_cc. Add a 04 §5.12 row for King's Gambit."
+  },
+  {
+   "doc": "07",
+   "severity": "minor",
+   "location": "07 E-7.2 (attack speed), E-7.13 (combo gain), E-7.20 (OQ-725)",
+   "problem": "There is no multiplicative attack-speed term (Ruvox form -35 % \"multiplicative to all other attack speed buffs\") and no per-enemy combo gain (Shockwave Synergy, Nimble Scythe). The Ack & Brunt page says the +150 flat is not stance-multiplied, against E-7.20 (T28-R5, T28-R8a).",
+   "evidence": "W:Ruvox L53-58; stats.rs L619 attack_speed Sum only; W:Ack_&_Brunt_Incarnon_Genesis L112",
+   "fix": "Add ΠM_as to E-7.2, a gain g per enemy hit for slam and slide perks, and resolve OQ-725 with this evidence."
+  },
+  {
+   "doc": "04",
+   "severity": "minor",
+   "location": "04 §3.4 M3 (single_bucket for Incarnon melee projectiles), OQ-405",
+   "problem": "The Ceramic Dagger, Ack & Brunt, Hate and Okina pages say melee damage bonuses and the form's +100 % do not reach their projectiles, only universal sources (T28-R8b).",
+   "evidence": "04 L944; W:Ceramic_Dagger_Incarnon_Genesis L38-40; W:Ack_&_Brunt L110; W:Okina L41-44",
+   "fix": "Move these projectiles to a universal-only mode (A_w only)."
+  },
+  {
+   "doc": "04",
+   "severity": "minor",
+   "location": "04 §5.13 per-perk attack filter",
+   "problem": "Undecided filters: flats on uncharged bow shots (T26-R18), Stug bounce explosions (T27-R9), and page bug notes saying the flat does not work (Destreza, Obex, Okina, T28-R7).",
+   "evidence": "min.pretty.js@7bb6 L13206-13218 (addDmgToBase: every attack); GrineerGooGun bounce explosion roles; W:Obex L48, L57; W:Okina L123; W:Destreza L71",
+   "fix": "State each filter. Ask for game tests and record UNVERIFIED Decisions until then. Add a per-attack key filter to Scope if the Stug bounce must be excluded."
+  },
+  {
+   "doc": "06",
+   "severity": "minor",
+   "location": "06 (attacks gated on an equipped item; spool-like ramps) with 09 E-9.60",
+   "problem": "No construct for an attack granted by a perk or mod (Miter Sawblade Storm, the melee form fields and shards of T28-R3, Wild Frenzy) or for a held-trigger crit-chance ramp (Cestra Incarnon form, T27-R6).",
+   "evidence": "miter.toml sawblade_storm unmodelled; CorpusMinigun incarnon_form spool None; W:Cestra_Incarnon_Genesis L36-41",
+   "fix": "Define an item-gated attack record (06/07 schedule, 09 availability) and a ΣCC_rel ramp on the schedule (06, placement in 02)."
+  },
+  {
+   "doc": "04",
+   "severity": "minor",
+   "location": "04 §5.7 strips; 05 E-15; 03 EC-03-72",
+   "problem": "Latron Flensing Spikes (20 % armor per Puncture stack) has a game source now, but EC-03-72 still says \"not modelled\" (T26-R6).",
+   "evidence": "W:Latron_Incarnon_Genesis L99-105; 03 L1311",
+   "fix": "Add the strip source and its combination rule; update EC-03-72."
+  },
+  {
+   "doc": "04",
+   "severity": "minor",
+   "location": "04 §4.1 (new triggers/predicates)",
+   "problem": "No trigger or predicate exists for: an active channeled ability, sprint speed, a full-burst hit, an undamaged target, or no enemy within N m (T26-R3, R8, R9, R13).",
+   "evidence": "04 L983-985 trigger lists",
+   "fix": "Add `while_channeling` and a sprint condition (class (c)), `on_full_burst_hit` (class (b)) and `target_undamaged` (class (a), first hit only), each with its §5.12 row."
+  }
+ ],
+ "overall": "I checked all 42 requests (T19c-R1; T26-R1 to R18, including R15-R18, which the manager's range left out; T26b-R1 to R3; T27-R1 to R9; T28-R1 to R11) against dev 3d376e5. Every claim holds.\n\nResolved by the merges, accept with no work: T19c-R1 (every kind with effect-bearing items now has a non-zero evaluated count; stance has 0 items), T26-R1, T26-R14, T26b-R1, T27-R7, T28-R10, T28-R11. T26-R1 and T27-R7 leave stale notes for T29b.\n\nDeferred to existing tasks:\n- T13d: T27-R8 (already ruled).\n- T19d: T26-R2 (the render/rebind part), T26b-R2 (auto-patch refusal), T26b-R3 (optional `bind_scale`).\n- T18c: T28-R2 (`incarnon_form` role on the form-only melee projectiles).\n- T29b: the 39 unpinned wiki pages (T26-R17, T27-R1, T28-R9), alongside the pins of open-items §17.\n- T26-R10 (Torid ΣMS multiplier): the spec already decides it; it needs a registry row from T13d or the next effect-constructs task.\n\nThe rest are spec questions, listed in spec_questions:\n- Critical (common builds): T28-R1, the melee Incarnon form state. No toggle exists and no melee attack has the `incarnon_form` role, so every Genesis +100 % melee damage and native +40 % attack speed applies nowhere.\n- Major: the missing 04 §5.12 rows for uncatalogued conditional lines (T26-R9, T27-R4, T28-R4, T28-R6); the \"With Melee Weapon Equipped\" question; the Lato Vandal per-pellet contradiction in 01 §4.6.\n- Minor: everything else.\n\nFollow-ups:\n- (a) Done. Each `effect-smoke --dir incarnon/*` exits 0, there are 0 N_MECH lines (at most 11 signatures), and the five named xtask tests pass. Only `smoke_full_run_evaluates_every_kind` fails, on the 6 T29-R13 lines.\n- (b) Done. Both Attrition perks in laetum.toml match domain-model.md §16.13 and 04 §5.12 exactly. Phenmor has no Overwhelming Attrition perk (W:Phenmor EVO5), so nothing is uncovered; Felarx's identical Devastating Attrition is not listed in 04 (T26-R11).\n- (c) Not done. Verified perks whose encoded damage number is only in `ignore_numbers`: Phenmor and Laetum Devouring Attrition (need `params.bind_factor`) and Phenmor Spiteful Defilement (needs a bind on the target predicate). Draft perks: Felarx Devastating Attrition (`params.bind_factor`) and Phenmor Lingering Judgement (`count_within.bind_n` and `bind_window`). No binding field exists yet.\n\nCommands run (build directory outside the repo):\n- `cargo xtask effect-smoke` (full run, then each of the three `--dir incarnon/*`)\n- `cargo test -p xtask`\n- `wfd-datagen check` (exit 0)\n- `report --coverage` for T26, T27 and T28 (ok)\n- `curate render` on laetum.toml (fails: \"unknown field `family`\")\n- `node pin-wiki.js --check`\n\nThe build directory /tmp/claude-0/engine-review-target was deleted. No file was edited or committed."
+}

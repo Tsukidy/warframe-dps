@@ -403,3 +403,16 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on the curation batches 
 | data fixes and the encodings the above enable | T29b |
 | T17 skips feeder and unsupported attacks in its attack lists | T17 (add to its section when T15b's branch has merged) |
 | W:Enemy_Body_Parts reader (T29-R2), Exodia zaw attacks (T23-R8) | later data batch |
+
+## 19. T19c, T26, T26b, T27 and T28 requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T19c, T26, T26b, T27 and T28" (triage
+`docs/project/inputs/curation-triage-T26-T28.json`).
+
+| Item | Owner |
+|---|---|
+| 26 requests as 14 spec questions; critical: the melee Incarnon form state (T28-R1: every melee form bonus applies nowhere today); major: missing 04 §5.12 rows for conditional Incarnon lines, "With Melee Weapon Equipped" | next spec round, after T15b merges |
+| family files in `curate render`/`rebind` (T26-R2), auto-patch refusal for changed ignored tokens (T26b-R2), `bind_scale` (T26b-R3) | T19d, else the next tools follow-up |
+| `incarnon_form` role on form-only melee projectiles (T28-R2) | derive follow-up after the spec round |
+| Torid form ΣMS multiplier registry row (T26-R10) | T13d, else the next constructs follow-up |
+| stale notes, 39 wiki pins | T29b |

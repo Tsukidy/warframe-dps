@@ -17,22 +17,34 @@
 //!
 //!    When the class weapon has no attack inside (or, for a scoped effect, outside) an effect's scope, the other
 //!    reference weapons of the item's slot are tried, and the weapons the scope names. An item whose class has no
-//!    reference weapon is a problem. Targets without an observable slot (weapon-panel stats, values typed by a
-//!    parameter) and items of other kinds (arcanes, frame items, buffs: no curated record yet) are counted as not
-//!    probed.
+//!    reference weapon is a problem. Targets without an observable slot (weapon-panel stats) are counted as not
+//!    probed; a value typed by a parameter is probed without a direction.
+//!
+//!    The records placed from non-catalogue curated files (T18b) are evaluated the same way: a buff is added to the
+//!    scenario (its parameters at their defaults, its default caster), a custom stat with its `value` (the parameter's
+//!    default when not 0, else 1), both on the weapons their scopes name and then on every reference weapon (the
+//!    rifle first); an Incarnon perk of evolutions II-V is picked on the weapons whose Incarnon line holds it (the
+//!    Genesis adapter installed in both builds; evolution I has no perk slot and is counted as not probed); a set
+//!    bonus is probed with the set's counting members equipped in both builds, comparing the bundle with and without
+//!    the bonus, on the reference weapons of its weapon-mod members (every reference weapon for a set of warframe
+//!    mods). Arcanes, warframe mods, auras, shards and stances are still counted as not probed.
 //! 2. Every mechanic id of the bundle (the fixed list of 08 E-8.17 and the derived `eff/<item>#<effect>`,
-//!    `eff/<item>#<effect>/phase`, `xh/<item>/<effect>`, `dup/<item>#<effect>` ids of engine.md §8.2) hashes to a
-//!    distinct FNV-1a value (`MechIdTable::insert`).
+//!    `eff/<item>#<effect>/phase`, `xh/<item>/<effect>`, `dup/<item>#<effect>` ids of engine.md §8.2, for items and set
+//!    bonuses) hashes to a distinct FNV-1a value (`MechIdTable::insert`).
 //! 3. For every weapon, the items legal in some position of its search (a superset: the weapon mods of its slot,
-//!    every slot for an exalted weapon, the weapon arcanes, the frame's mods, auras, arcanes and shards, and every
-//!    Incarnon perk) need at most `N_MECH` (16) `mech.<n>` signatures and 8 extra-hit kinds (engine.md §3, ENG-R8,
+//!    every slot for an exalted weapon, the weapon arcanes, the frame's mods, auras, arcanes and shards, every
+//!    Incarnon perk, buff and custom stat) need at most `N_MECH` (16) `mech.<n>` signatures and 8 extra-hit kinds (engine.md §3, ENG-R8,
 //!    P3-1).
 //! 4. The curated items that need `Cond::Any`, `Cond::Attack` or a `target_vuln` group with a parameter type are
 //!    listed: L2 reports them as `UnsupportedMechanic` (T06 request 3, rulings R-T13-6), and an engine follow-up
 //!    implements them once this list is not empty.
 //!
 //! With slugs, only the items whose slug (`slugify(name)`) or uniqueName is listed are evaluated (the curator's run of
-//! pipeline.md §6.3 step 4).
+//! pipeline.md §6.3 step 4). With `--dir <d>` (repeatable; the batch acceptance of work-breakdown.md T20-T29, T20-R2),
+//! the ids of the curated files under `data/curated/<d>/` are added to that list: every item file's `id` (a set
+//! file's mod-set path) and every perk `id` of an Incarnon family file; an id the bundle lacks is a problem (the bundle
+//! was not regenerated), and a directory without item files (`overrides/…`) evaluates nothing. `--data <dir>` reads
+//! the bundle from another generated directory than `data/generated/` (a build of a curated overlay, T18b).
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -42,12 +54,12 @@ use wfd_engine::Engine;
 use wfd_engine::compile::CompiledBuild;
 use wfd_engine::mc::keys::{FIXED_MECHANIC_IDS, MechIdTable};
 use wfd_model::{
-    Aggregate, Attack, AttackRoles, BodyPartSel, Build, Bundle, ComboType, Cond, CondOverride,
-    ConditionMode, ConditionPolicy, CritOutcome, EffectDef, EffectKey, EffectTier, EnemyInstance,
-    EvalSettings, ExaltedSel, EximusKind, FactionSel, FormSel, FrameLoadout, HitKind, Item,
-    ItemKind, LayerSet, Mechanic, ModSlotType, Monotone, PelletSel, ProcOutcome, Profile, Scenario,
-    Scope, Slot, SquadAuras, StatKey, Target, Toggles, TypeSel, ValueExpr, Variant, Weapon,
-    WeaponItem, WeaponSlot, WeaponTraits,
+    Aggregate, Attack, AttackRoles, BodyPartSel, BuffInstance, Build, Bundle, ComboType, Cond,
+    CondOverride, ConditionMode, ConditionPolicy, CritOutcome, EffectDef, EffectKey, EffectTier,
+    EnemyInstance, EvalSettings, ExaltedSel, EximusKind, FactionSel, FormSel, FrameLoadout,
+    HitKind, Item, ItemId, ItemKind, LayerSet, Mechanic, ModSlotType, Monotone, ParamValue,
+    PelletSel, ProcOutcome, Profile, Scenario, Scope, Slot, SquadAuras, StatKey, Target, Toggles,
+    TypeSel, UniqueName, ValueExpr, Variant, Weapon, WeaponItem, WeaponSlot, WeaponTraits,
 };
 
 #[derive(Parser, Debug)]
@@ -57,6 +69,13 @@ struct Args {
     /// Workspace root (default: this workspace).
     #[arg(long)]
     root: Option<PathBuf>,
+    /// Also the items, perks and set bonuses of the curated files under this directory (relative to
+    /// `data/curated/`, or a path); repeatable.
+    #[arg(long = "dir")]
+    dirs: Vec<PathBuf>,
+    /// The generated bundle directory (default: `data/generated/` of the root).
+    #[arg(long)]
+    data: Option<PathBuf>,
     /// Print every evaluated item.
     #[arg(long)]
     verbose: bool,
@@ -65,8 +84,10 @@ struct Args {
 /// What the smoke run found.
 #[derive(Debug, Default)]
 pub struct Outcome {
-    /// Items evaluated with and without themselves.
+    /// Items (and set bonuses) evaluated with and without themselves.
     pub evaluated: usize,
+    /// `evaluated` per kind (`weapon_mod`, `buff`, `custom_stat`, `incarnon_perk`, `set`; T18b).
+    pub evaluated_by_kind: BTreeMap<String, usize>,
     /// Effects probed in scope (their declared targets changed as declared on at least one attack).
     pub probed: usize,
     /// Effects not probed, by reason.
@@ -88,11 +109,54 @@ pub struct Outcome {
 pub fn run(args: &[String]) -> Result<()> {
     let args: Args = crate::parse_args("effect-smoke", args);
     let root = args.root.unwrap_or_else(crate::workspace_root);
-    let dir = root.join("data/generated");
+    let dir = args.data.unwrap_or_else(|| root.join("data/generated"));
     let gd = wfd_data::GameData::from_json_dir(&dir)
         .with_context(|| format!("loading {}", dir.display()))?;
     let refs = reference_weapons(&root)?;
-    let o = smoke(gd.bundle(), &refs, &args.items, args.verbose)?;
+    let mut only = args.items.clone();
+    let mut missing: Vec<String> = Vec::new();
+    if !args.dirs.is_empty() {
+        let curated = root.join("data/curated");
+        let mut ids: Vec<String> = Vec::new();
+        for d in &args.dirs {
+            let d = if !d.is_absolute() && curated.join(d).is_dir() {
+                curated.join(d)
+            } else {
+                d.clone()
+            };
+            let found = curated_ids(&d)?;
+            println!(
+                "effect-smoke: {} item, perk or set id(s) under {}",
+                found.len(),
+                d.display()
+            );
+            ids.extend(found);
+        }
+        let b = gd.bundle();
+        let known: BTreeSet<&str> = b
+            .items
+            .iter()
+            .map(|i| i.unique_name.as_str())
+            .chain(b.sets.iter().map(|s| s.unique_name.as_str()))
+            .collect();
+        missing = ids
+            .iter()
+            .filter(|u| !known.contains(u.as_str()))
+            .map(|u| {
+                format!(
+                    "{u}: a curated file's id that is not in the bundle (regenerate data/generated)"
+                )
+            })
+            .collect();
+        only.extend(ids);
+        if only.is_empty() {
+            // No item file under the directories (an `overrides/` batch): nothing to evaluate, but the bundle-wide
+            // checks still run. "/" is neither a slug nor a uniqueName, so it selects nothing.
+            only.push("/".into());
+        }
+    }
+    let mut o = smoke(gd.bundle(), &refs, &only, args.verbose)?;
+    o.problems.extend(missing);
     let not_probed: usize = o.not_probed.values().sum();
     let widest = if o.max_signatures.0 == 0 {
         "no weapon's pool has one".to_owned()
@@ -104,6 +168,9 @@ pub fn run(args: &[String]) -> Result<()> {
          distinct, at most {} mech.<n> signatures ({widest})",
         o.evaluated, o.probed, not_probed, o.mech_ids, o.max_signatures.0
     );
+    for (kind, n) in &o.evaluated_by_kind {
+        println!("  evaluated: {n} {kind}");
+    }
     for (why, n) in &o.not_probed {
         println!("  not probed: {n} ({why})");
     }
@@ -131,6 +198,51 @@ pub fn run(args: &[String]) -> Result<()> {
         eprintln!("{p}");
     }
     bail!("effect-smoke: {} problem(s)", o.problems.len())
+}
+
+/// The ids of the curated files under `dir` (recursively, `*.toml`): an item or set file's `id` (a file with `kind`)
+/// and the `id` of every `[[perk]]` of an Incarnon family file. Other files (weapon and attack overrides, rule tables,
+/// aliases) add nothing.
+pub fn curated_ids(dir: &std::path::Path) -> Result<Vec<String>> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    if !dir.is_dir() {
+        bail!("{} is not a directory", dir.display());
+    }
+    let mut files = Vec::new();
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).with_context(|| d.display().to_string())? {
+            let p = e?.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| x == "toml") {
+                files.push(p);
+            }
+        }
+    }
+    files.sort();
+    for p in files {
+        let text = std::fs::read_to_string(&p).with_context(|| p.display().to_string())?;
+        let v: serde_json::Value =
+            wfd_model::curated::parse_toml(&p, &text).map_err(|e| anyhow::anyhow!("{e}"))?;
+        // An item or set file has a `kind`; a weapon override's `id` names a weapon, not an item.
+        if v.get("kind").is_some()
+            && let Some(id) = v.get("id").and_then(|x| x.as_str())
+        {
+            out.push(id.to_owned());
+        }
+        for perk in v
+            .get("perk")
+            .and_then(|x| x.as_array())
+            .into_iter()
+            .flatten()
+        {
+            if let Some(id) = perk.get("id").and_then(|x| x.as_str()) {
+                out.push(id.to_owned());
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// `data/fixtures/reference_weapons.toml`: class key → weapon uniqueName.
@@ -277,18 +389,16 @@ fn mod_slot(s: WeaponSlot) -> Option<ModSlotType> {
     }
 }
 
-fn effect_key(it: &Item, e: &EffectDef) -> String {
-    format!("{}#{}", it.unique_name, e.id)
+fn effect_key(owner: &UniqueName, e: &EffectDef) -> String {
+    format!("{owner}#{}", e.id)
 }
 
-/// The derived mechanic ids of one effect (engine.md §8.2).
-fn derived_ids(it: &Item, e: &EffectDef) -> Vec<String> {
-    let k = effect_key(it, e);
+/// The derived mechanic ids of one effect of an item or a set bonus (engine.md §8.2).
+fn derived_ids(owner: &UniqueName, e: &EffectDef) -> Vec<String> {
+    let k = effect_key(owner, e);
     let mut v = vec![format!("eff/{k}"), format!("eff/{k}/phase")];
     match &e.target {
-        Target::Mechanic(Mechanic::ExtraHit(_)) => {
-            v.push(format!("xh/{}/{}", it.unique_name, e.id))
-        }
+        Target::Mechanic(Mechanic::ExtraHit(_)) => v.push(format!("xh/{owner}/{}", e.id)),
         Target::Mechanic(Mechanic::RepeatHit(_)) => v.push(format!("dup/{k}")),
         _ => {}
     }
@@ -561,12 +671,14 @@ fn declared_slots(p: &Probe) -> Vec<u16> {
 }
 
 /// The weapons an item is tried on: its class weapon first, then the reference weapons of its slot, then the weapons
-/// its effects' scopes name.
+/// its effects' scopes name. A subject without a slot and class (a buff, a custom stat, a set of warframe mods) is
+/// tried on the weapons its scopes name, then on every reference weapon (the rifle first).
 fn candidate_weapons<'b>(
     b: &'b Bundle,
     refs: &BTreeMap<String, String>,
-    it: &Item,
-    class: &str,
+    slot: Option<ModSlotType>,
+    class: Option<&str>,
+    effects: &[EffectDef],
 ) -> Vec<&'b Weapon> {
     let by_name = |u: &str| b.weapons.iter().find(|w| w.unique_name.as_str() == u);
     let mut out: Vec<&Weapon> = Vec::new();
@@ -575,10 +687,9 @@ fn candidate_weapons<'b>(
             out.push(w);
         }
     };
-    if let Some(w) = refs.get(class).and_then(|u| by_name(u)) {
+    if let Some(w) = class.and_then(|c| refs.get(c)).and_then(|u| by_name(u)) {
         push(w, &mut out);
     }
-    let slot = it.compat.slot_type;
     for u in refs.values() {
         if let Some(w) = by_name(u)
             && w.modular.is_none()
@@ -588,14 +699,100 @@ fn candidate_weapons<'b>(
             push(w, &mut out);
         }
     }
-    for e in &it.effects {
+    for e in effects {
         for u in &e.scope.weapon.weapons {
             if let Some(w) = by_name(u.as_str()) {
                 push(w, &mut out);
             }
         }
     }
+    if slot.is_none() && class.is_none() {
+        let rifle = refs.get("rifle").map(String::as_str);
+        let mut all: Vec<&str> = rifle.into_iter().collect();
+        all.extend(
+            refs.values()
+                .map(String::as_str)
+                .filter(|u| Some(*u) != rifle),
+        );
+        for u in all {
+            if let Some(w) = by_name(u)
+                && w.modular.is_none()
+            {
+                push(w, &mut out);
+            }
+        }
+    }
     out
+}
+
+/// What the smoke equips to evaluate a subject "with" it; "without" is the same build and scenario without it (for a
+/// set bonus, the same build on a bundle without that bonus). T18b added every kind but `Gen`.
+#[derive(Debug, Clone)]
+enum Equip {
+    /// A weapon mod in `gen0` at its maximum rank.
+    Gen { item: ItemId, rank: u8 },
+    /// A buff in the scenario, its parameters at their defaults, cast by its default caster (04 E-4.10).
+    Buff(BuffInstance),
+    /// A custom stat with a value (T-26; its effects read the parameter `value`).
+    Custom { item: ItemId, value: f64 },
+    /// An Incarnon evolution perk of evolutions II-V (`Build.incarnon`), the Genesis adapter installed in both builds.
+    Perk { tier: u8, index: u8 },
+    /// The counting members of a set, equipped in both builds (09 E-9.40).
+    Set { members: Vec<ItemId> },
+}
+
+/// An item or a set bonus under test.
+struct Subject<'a> {
+    name: String,
+    unique_name: &'a UniqueName,
+    effects: &'a [EffectDef],
+    equip: Equip,
+}
+
+/// The value a custom stat is evaluated with: its `value` parameter's default when not 0, else 1.
+fn custom_value(it: &Item) -> f64 {
+    it.params
+        .iter()
+        .find(|p| p.key.as_str() == "value")
+        .and_then(|p| match p.default {
+            ParamValue::Num(x) if x != 0.0 => Some(x),
+            _ => None,
+        })
+        .unwrap_or(1.0)
+}
+
+/// Puts the members of a set in the slots that count (09 E-9.40 `slots(S-count)`): warframe mods in `fgen`, auras in
+/// `aura`, companion mods as declared companion pieces, every other member in the weapon's `gen` slots.
+fn equip_members(b: &Bundle, bd: &mut Build, members: &[ItemId]) {
+    let (mut g, mut fg, mut au) = (0usize, 0usize, 0usize);
+    for id in members {
+        let Some(it) = b.items.get(id.idx()) else {
+            continue;
+        };
+        let slot = Slot::Mod {
+            item: *id,
+            rank: it.max_rank,
+            params: Default::default(),
+        };
+        match it.kind {
+            ItemKind::FrameMod { .. } if fg < 8 => {
+                bd.frame.r#gen[fg] = slot;
+                fg += 1;
+            }
+            ItemKind::Aura if au < 2 => {
+                bd.frame.auras[au] = slot;
+                au += 1;
+            }
+            _ if it.compat.slot_type == Some(ModSlotType::Companion) => {
+                bd.companion_set_mods.push(*id);
+            }
+            _ if g < 8 => {
+                bd.r#gen[g] = slot;
+                g += 1;
+            }
+            _ => {}
+        }
+    }
 }
 
 /// The per-effect findings of one item over the weapons tried.
@@ -639,28 +836,30 @@ fn faction_scenario(b: &Bundle, base: &Scenario, sel: &FactionSel) -> Option<Sce
     })
 }
 
-/// Probes one item. Returns the problems found.
+/// Probes one subject (an item or a set bonus). `engines` are the engines of the builds without and with it (one
+/// bundle, except for a set bonus). Returns the problems found.
 #[allow(clippy::too_many_arguments)]
 fn probe_item(
     b: &Bundle,
-    engine: &Engine<'_>,
+    engines: (&Engine<'_>, &Engine<'_>),
     lancer: &Scenario,
-    it: &Item,
-    name: &str,
+    subject: &Subject<'_>,
     weapons: &[&Weapon],
     probes: &[Option<Probe>],
     o: &mut Outcome,
     verbose: bool,
 ) -> Vec<String> {
     let en = |k: &wfd_model::NameKey| b.names.get("en", k).unwrap_or_default().to_owned();
+    let name = subject.name.as_str();
+    let effects = subject.effects;
     let mut problems = Vec::new();
-    let mut seen: Vec<EffectProbe> = vec![EffectProbe::default(); it.effects.len()];
+    let mut seen: Vec<EffectProbe> = vec![EffectProbe::default(); effects.len()];
     // Every conditional effect forced on (testing.md §3).
     let mut sc = lancer.clone();
-    for e in &it.effects {
+    for e in effects {
         if !e.when.is_always() {
             sc.conditions.overrides.insert(
-                EffectKey::of(&it.unique_name, &e.id),
+                EffectKey::of(subject.unique_name, &e.id),
                 CondOverride::Force(true),
             );
         }
@@ -668,7 +867,7 @@ fn probe_item(
     // The Lancer on every weapon; a bane of another faction also against an enemy of that faction, on the class
     // weapon.
     let mut runs: Vec<(Scenario, &Weapon)> = weapons.iter().map(|w| (sc.clone(), *w)).collect();
-    for e in &it.effects {
+    for e in effects {
         if let Target::Faction(sel) = &e.target
             && !faction_applies(b, &sc, sel)
             && let Some(f) = faction_scenario(b, &sc, sel)
@@ -680,7 +879,7 @@ fn probe_item(
         // After the first run, another is only needed while an effect lacks an in-scope probe (or, with a
         // non-default scope or a faction target, an out-of-scope one).
         if wi > 0
-            && !it.effects.iter().zip(&seen).zip(probes).any(|((e, s), p)| {
+            && !effects.iter().zip(&seen).zip(probes).any(|((e, s), p)| {
                 p.is_some()
                     && (!s.in_seen
                         || ((!e.scope.is_any() || matches!(e.target, Target::Faction(_)))
@@ -689,22 +888,45 @@ fn probe_item(
         {
             break;
         }
-        let base = build(w);
+        let mut base = build(w);
+        let mut sc_with = sc.clone();
+        match &subject.equip {
+            Equip::Perk { .. } => base.genesis_installed = true,
+            Equip::Set { members } => equip_members(b, &mut base, members),
+            _ => {}
+        }
         let mut with = base.clone();
-        with.r#gen[0] = Slot::Mod {
-            item: it.id,
-            rank: it.max_rank,
-            params: Default::default(),
-        };
-        let compile = |bd: &Build| -> Result<CompiledBuild, String> {
-            let cs = engine
-                .compile_scenario(bd, sc, None)
-                .map_err(|e| format!("L0: {e}"))?;
-            engine
-                .compile_build(&cs, bd)
-                .map_err(|e| format!("L2: {e}"))
-        };
-        let (cb0, cb1) = match (compile(&base), compile(&with)) {
+        match &subject.equip {
+            Equip::Gen { item, rank } => {
+                with.r#gen[0] = Slot::Mod {
+                    item: *item,
+                    rank: *rank,
+                    params: Default::default(),
+                };
+            }
+            Equip::Buff(bi) => sc_with.buffs.push(bi.clone()),
+            Equip::Custom { item, value } => sc_with.custom.push((*item, *value)),
+            Equip::Perk { tier, index } => {
+                // Evolutions II-V have a slot; the caller only probes tiers 2..=T(W).
+                if let Some(slot) = with.incarnon.get_mut(usize::from(*tier).wrapping_sub(2)) {
+                    *slot = Some(*index);
+                }
+            }
+            Equip::Set { .. } => {}
+        }
+        let compile =
+            |engine: &Engine<'_>, bd: &Build, sc: &Scenario| -> Result<CompiledBuild, String> {
+                let cs = engine
+                    .compile_scenario(bd, sc, None)
+                    .map_err(|e| format!("L0: {e}"))?;
+                engine
+                    .compile_build(&cs, bd)
+                    .map_err(|e| format!("L2: {e}"))
+            };
+        let (cb0, cb1) = match (
+            compile(engines.0, &base, sc),
+            compile(engines.1, &with, &sc_with),
+        ) {
             (Ok(x), Ok(y)) => (x, y),
             (Err(e), _) | (_, Err(e)) => {
                 problems.push(format!("{name} on {}: {e}", en(&w.name)));
@@ -721,8 +943,7 @@ fn probe_item(
             let mut covered: BTreeSet<u16> = BTreeSet::new();
             let mut elements_ok = false;
             let mut mech_ok = false;
-            let scopes: Vec<InScope> = it
-                .effects
+            let scopes: Vec<InScope> = effects
                 .iter()
                 .map(|e| match &e.target {
                     // A bane is in scope against a target of its faction only (01 §4.15).
@@ -730,7 +951,7 @@ fn probe_item(
                     _ => in_scope(b, toggles, w, a, &e.scope),
                 })
                 .collect();
-            for (i, (e, p)) in it.effects.iter().zip(probes).enumerate() {
+            for (i, (e, p)) in effects.iter().zip(probes).enumerate() {
                 let Some(p) = p else { continue };
                 if scopes[i] != InScope::No {
                     covered.extend(declared_slots(p));
@@ -758,21 +979,16 @@ fn probe_item(
                     InScope::No => {
                         seen[i].out_seen = true;
                         // Another effect of the item in scope here may move the same target.
-                        let shared =
-                            it.effects
-                                .iter()
-                                .zip(probes)
-                                .enumerate()
-                                .any(|(j, (_, q))| {
-                                    j != i
-                                        && scopes[j] != InScope::No
-                                        && q.as_ref().is_some_and(|q| {
-                                            *q == *p
-                                                || declared_slots(q)
-                                                    .iter()
-                                                    .any(|s| declared_slots(p).contains(s))
-                                        })
-                                });
+                        let shared = effects.iter().zip(probes).enumerate().any(|(j, (_, q))| {
+                            j != i
+                                && scopes[j] != InScope::No
+                                && q.as_ref().is_some_and(|q| {
+                                    *q == *p
+                                        || declared_slots(q)
+                                            .iter()
+                                            .any(|s| declared_slots(p).contains(s))
+                                })
+                        });
                         if any && !shared {
                             problems.push(format!(
                                 "{name}#{}: changes its target on {at}, outside its scope",
@@ -808,7 +1024,7 @@ fn probe_item(
             }
         }
     }
-    for (i, (e, p)) in it.effects.iter().zip(probes).enumerate() {
+    for (i, (e, p)) in effects.iter().zip(probes).enumerate() {
         if p.is_none() {
             continue;
         }
@@ -859,9 +1075,14 @@ pub fn smoke(
             o.problems.push(format!("mechanic id collision: {e}"));
         }
     }
-    for it in &b.items {
-        for e in &it.effects {
-            for id in derived_ids(it, e) {
+    let owners = b
+        .items
+        .iter()
+        .map(|it| (&it.unique_name, &it.effects))
+        .chain(b.sets.iter().map(|s| (&s.unique_name, &s.bonus)));
+    for (owner, effects) in owners {
+        for e in effects {
+            for id in derived_ids(owner, e) {
                 if let Err(err) = ids.insert(&id) {
                     o.problems.push(format!("mechanic id collision: {err}"));
                 }
@@ -906,10 +1127,10 @@ pub fn smoke(
         }
     }
     // 3. N_MECH per weapon over a superset of its search pool.
-    let sig_of = |it: &Item| -> (BTreeSet<String>, BTreeSet<String>) {
+    let sig_of = |effects: &[EffectDef]| -> (BTreeSet<String>, BTreeSet<String>) {
         let mut m = BTreeSet::new();
         let mut x = BTreeSet::new();
-        for e in &it.effects {
+        for e in effects {
             if let Target::Mechanic(mech) = &e.target {
                 let s = serde_json::to_string(mech).unwrap_or_default();
                 if matches!(mech, Mechanic::ExtraHit(_)) {
@@ -924,7 +1145,7 @@ pub fn smoke(
     let mut frame_side = (BTreeSet::new(), BTreeSet::new());
     let mut by_slot: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
     for it in &b.items {
-        let (m, x) = sig_of(it);
+        let (m, x) = sig_of(&it.effects);
         if m.is_empty() && x.is_empty() {
             continue;
         }
@@ -944,6 +1165,13 @@ pub fn smoke(
             _ => "any".to_owned(),
         };
         let e = by_slot.entry(key).or_default();
+        e.0.extend(m);
+        e.1.extend(x);
+    }
+    // Set bonuses (T18b) join the pool of every weapon: their members may sit on the weapon or the frame.
+    for s in &b.sets {
+        let (m, x) = sig_of(&s.bonus);
+        let e = by_slot.entry("any".to_owned()).or_default();
         e.0.extend(m);
         e.1.extend(x);
     }
@@ -987,29 +1215,14 @@ pub fn smoke(
         bail!("the Lancer (wfd:enemy/grineer/lancer) is not in the bundle");
     };
     let engine = Engine::new(b);
-    for it in &b.items {
-        let tier = it.effect_tier;
-        if !matches!(tier, Some(EffectTier::Curated | EffectTier::StatLine))
-            || !it.status.in_optimizer_pool()
-        {
-            continue;
-        }
-        let name = en(&it.name);
-        if !only.is_empty()
-            && !only
+    let wanted = |name: &str, u: &UniqueName| {
+        only.is_empty()
+            || only
                 .iter()
-                .any(|s| *s == slug(&name) || s.as_str() == it.unique_name.as_str())
-        {
-            continue;
-        }
-        let ItemKind::WeaponMod { .. } = it.kind else {
-            *o.not_probed
-                .entry("item kind the smoke cannot equip yet".into())
-                .or_default() += it.effects.len();
-            continue;
-        };
-        let probes: Vec<Option<Probe>> = it
-            .effects
+                .any(|s| *s == slug(name) || s.as_str() == u.as_str())
+    };
+    let probes_of = |effects: &[EffectDef], o: &mut Outcome| -> Vec<Option<Probe>> {
+        effects
             .iter()
             .map(|e| match probe_of(e) {
                 Ok(p) => Some(p),
@@ -1018,34 +1231,228 @@ pub fn smoke(
                     None
                 }
             })
-            .collect();
+            .collect()
+    };
+    for it in &b.items {
+        let tier = it.effect_tier;
+        if !matches!(tier, Some(EffectTier::Curated | EffectTier::StatLine))
+            || !it.status.in_optimizer_pool()
+        {
+            continue;
+        }
+        let name = en(&it.name);
+        if !wanted(&name, &it.unique_name) {
+            continue;
+        }
+        let not_probed = |why: &str, n: usize, o: &mut Outcome| {
+            *o.not_probed.entry(why.into()).or_default() += n;
+        };
+        // The subject's equipment and the weapons it is tried on (T18b: buffs, custom stats and Incarnon perks).
+        let (equip, weapons) = match &it.kind {
+            ItemKind::WeaponMod { .. } => {
+                let probes = probes_of(&it.effects, &mut o);
+                if probes.iter().all(Option::is_none) {
+                    continue;
+                }
+                let Some(class) = class_of(b, it) else {
+                    // Archmelee damage is out of scope (00 §1.3).
+                    not_probed(
+                        "archmelee or unslotted mod (00 §1.3)",
+                        probes.iter().filter(|p| p.is_some()).count(),
+                        &mut o,
+                    );
+                    continue;
+                };
+                if !refs.contains_key(class) {
+                    o.problems.push(format!(
+                        "{name}: class {class} has no reference weapon in data/fixtures/reference_weapons.toml"
+                    ));
+                    continue;
+                }
+                let weapons =
+                    candidate_weapons(b, refs, it.compat.slot_type, Some(class), &it.effects);
+                if weapons.is_empty() {
+                    o.problems.push(format!(
+                        "{name}: reference weapon {} ({class}) is not in the bundle",
+                        refs[class]
+                    ));
+                    continue;
+                }
+                let subject = Subject {
+                    name: name.clone(),
+                    unique_name: &it.unique_name,
+                    effects: &it.effects,
+                    equip: Equip::Gen {
+                        item: it.id,
+                        rank: it.max_rank,
+                    },
+                };
+                o.evaluated += 1;
+                *o.evaluated_by_kind.entry("weapon_mod".into()).or_default() += 1;
+                let p = probe_item(
+                    b,
+                    (&engine, &engine),
+                    &sc,
+                    &subject,
+                    &weapons,
+                    &probes,
+                    &mut o,
+                    verbose,
+                );
+                o.problems.extend(p);
+                continue;
+            }
+            ItemKind::Buff { default_caster, .. } => (
+                Equip::Buff(BuffInstance {
+                    item: it.id,
+                    params: it
+                        .params
+                        .iter()
+                        .map(|p| (p.key.clone(), p.default.clone()))
+                        .collect(),
+                    caster: default_caster.caster(),
+                }),
+                candidate_weapons(b, refs, None, None, &it.effects),
+            ),
+            ItemKind::CustomStat { .. } => (
+                Equip::Custom {
+                    item: it.id,
+                    value: custom_value(it),
+                },
+                candidate_weapons(b, refs, None, None, &it.effects),
+            ),
+            ItemKind::IncarnonPerk { tier, index, .. } => {
+                if *tier < 2 {
+                    // Evolution I is the form itself: no `Build.incarnon` slot picks it (09 §13).
+                    not_probed(
+                        "Incarnon evolution I (no perk slot)",
+                        it.effects.len(),
+                        &mut o,
+                    );
+                    continue;
+                }
+                let carriers: Vec<&Weapon> = b
+                    .weapons
+                    .iter()
+                    .filter(|w| {
+                        // An evolution above T(W) (5 native, 4 Genesis; 09 E-9.60) has no choice.
+                        w.incarnon.as_ref().is_some_and(|inc| {
+                            *tier <= if inc.native { 5 } else { 4 }
+                                && inc
+                                    .tiers
+                                    .get(usize::from(*tier) - 1)
+                                    .is_some_and(|t| t.get(usize::from(*index)) == Some(&it.id))
+                        })
+                    })
+                    .collect();
+                if carriers.is_empty() {
+                    o.problems.push(format!(
+                        "{name}: no weapon's Incarnon line holds the perk at evolution {tier}, index {index}"
+                    ));
+                    continue;
+                }
+                (
+                    Equip::Perk {
+                        tier: *tier,
+                        index: *index,
+                    },
+                    carriers,
+                )
+            }
+            _ => {
+                not_probed(
+                    "item kind the smoke cannot equip yet",
+                    it.effects.len(),
+                    &mut o,
+                );
+                continue;
+            }
+        };
+        let probes = probes_of(&it.effects, &mut o);
         if probes.iter().all(Option::is_none) {
             continue;
         }
-        let Some(class) = class_of(b, it) else {
-            // Archmelee damage is out of scope (00 §1.3).
-            *o.not_probed
-                .entry("archmelee or unslotted mod (00 §1.3)".into())
-                .or_default() += probes.iter().filter(|p| p.is_some()).count();
-            continue;
+        let subject = Subject {
+            name: name.clone(),
+            unique_name: &it.unique_name,
+            effects: &it.effects,
+            equip,
         };
-        if !refs.contains_key(class) {
-            o.problems.push(format!(
-                "{name}: class {class} has no reference weapon in data/fixtures/reference_weapons.toml"
-            ));
-            continue;
-        }
-        let weapons = candidate_weapons(b, refs, it, class);
-        if weapons.is_empty() {
-            o.problems.push(format!(
-                "{name}: reference weapon {} ({class}) is not in the bundle",
-                refs[class]
-            ));
-            continue;
-        }
         o.evaluated += 1;
+        *o.evaluated_by_kind
+            .entry(it.kind.slug().into())
+            .or_default() += 1;
         let p = probe_item(
-            b, &engine, &sc, it, &name, &weapons, &probes, &mut o, verbose,
+            b,
+            (&engine, &engine),
+            &sc,
+            &subject,
+            &weapons,
+            &probes,
+            &mut o,
+            verbose,
+        );
+        o.problems.extend(p);
+    }
+    // Set bonuses (T18b): the counting members equipped in both builds; "without" is the bundle without this bonus.
+    for s in b.sets.iter().filter(|s| !s.bonus.is_empty()) {
+        let name = en(&s.name);
+        if !wanted(&name, &s.unique_name) {
+            continue;
+        }
+        let probes = probes_of(&s.bonus, &mut o);
+        if probes.iter().all(Option::is_none) {
+            continue;
+        }
+        let members: Vec<ItemId> = s
+            .members
+            .iter()
+            .copied()
+            .filter(|m| !s.noncounting.contains(m))
+            .collect();
+        let weapon_member = members
+            .iter()
+            .filter_map(|m| b.items.get(m.idx()))
+            .find(|it| matches!(it.kind, ItemKind::WeaponMod { .. }));
+        let weapons = match weapon_member {
+            Some(m) => match class_of(b, m) {
+                Some(class) => {
+                    candidate_weapons(b, refs, m.compat.slot_type, Some(class), &s.bonus)
+                }
+                None => {
+                    *o.not_probed
+                        .entry("archmelee or unslotted mod (00 §1.3)".into())
+                        .or_default() += probes.iter().filter(|p| p.is_some()).count();
+                    continue;
+                }
+            },
+            None => candidate_weapons(b, refs, None, None, &s.bonus),
+        };
+        if weapons.is_empty() {
+            o.problems
+                .push(format!("set {name}: no reference weapon to equip it on"));
+            continue;
+        }
+        let mut without = b.clone();
+        without.sets[s.id.idx()].bonus.clear();
+        let engine_without = Engine::new(&without);
+        let subject = Subject {
+            name: format!("set {name}"),
+            unique_name: &s.unique_name,
+            effects: &s.bonus,
+            equip: Equip::Set { members },
+        };
+        o.evaluated += 1;
+        *o.evaluated_by_kind.entry("set".into()).or_default() += 1;
+        let p = probe_item(
+            b,
+            (&engine_without, &engine),
+            &sc,
+            &subject,
+            &weapons,
+            &probes,
+            &mut o,
+            verbose,
         );
         o.problems.extend(p);
     }
@@ -1102,6 +1509,343 @@ mod tests {
             o.problems.iter().any(|p| p.contains("matches no attack")),
             "{:?}",
             o.problems
+        );
+    }
+
+    fn effect(v: serde_json::Value) -> EffectDef {
+        serde_json::from_value(v).expect("effect")
+    }
+
+    /// Adds a curated item of `kind` with `effects` to the bundle (a placed record of T18b: no compatibility, no set)
+    /// and its English name; returns its id.
+    fn add_item(
+        b: &mut Bundle,
+        u: &str,
+        name: &str,
+        kind: ItemKind,
+        effects: Vec<EffectDef>,
+        params: Vec<wfd_model::ParamSpec>,
+    ) -> ItemId {
+        let mut it = serration(b).clone();
+        let id = ItemId(b.items.len() as u32);
+        it.id = id;
+        it.unique_name = UniqueName::from(u);
+        it.name = wfd_model::NameKey::new(u);
+        it.kind = kind;
+        it.compat = Default::default();
+        it.incompat = Default::default();
+        it.set = None;
+        it.effects = effects;
+        it.params = params;
+        it.status = wfd_model::EffectStatus::Draft;
+        it.effect_tier = Some(EffectTier::Curated);
+        b.names
+            .0
+            .get_mut("en")
+            .unwrap()
+            .insert(it.name.clone(), name.into());
+        b.items.push(it);
+        id
+    }
+
+    /// T18b: a placed test item of each kind (a buff, a custom stat, an Incarnon perk on the Braton Prime, a set
+    /// bonus) is evaluated with and without itself and reaches its declared stat in scope; an Incarnon form perk
+    /// (evolution I) has no slot and is counted as not probed.
+    #[test]
+    fn smoke_evaluates_a_placed_item_of_each_kind() {
+        let (mut b, refs) = bundle();
+        add_item(
+            &mut b,
+            "wfd:buff/smoke_test",
+            "Smoke Test Buff",
+            ItemKind::Buff {
+                group: wfd_model::BuffGroup::Ability,
+                toggle: None,
+                strength_scaled: true,
+                duration_scaled: false,
+                default_caster: Default::default(),
+                subsumable: false,
+                inspiration_key: None,
+                ability_source: true,
+            },
+            vec![effect(
+                serde_json::json!({ "id": "e0", "stat": "base_dmg", "value": 0.5 }),
+            )],
+            Vec::new(),
+        );
+        let param: wfd_model::ParamSpec = serde_json::from_value(serde_json::json!({
+            "key": "value", "kind": "number", "min": -100.0, "max": 1000.0, "step": 0.0, "default": 0.0
+        }))
+        .unwrap();
+        add_item(
+            &mut b,
+            "wfd:custom/smoke_test",
+            "Smoke Test Custom",
+            ItemKind::CustomStat {
+                inspiration_key: "p.smoke".into(),
+            },
+            vec![effect(
+                serde_json::json!({ "id": "e0", "stat": "sc_abs", "value": { "param": "value" } }),
+            )],
+            vec![param],
+        );
+        let family = wfd_model::FamilyId(0);
+        let perk = |tier: u8| ItemKind::IncarnonPerk {
+            family,
+            tier,
+            index: 0,
+        };
+        let form = add_item(
+            &mut b,
+            "wfd:perk/smoke_test/form",
+            "Smoke Test Form",
+            perk(1),
+            vec![effect(
+                serde_json::json!({ "id": "e0", "stat": "base_dmg", "value": 0.1 }),
+            )],
+            Vec::new(),
+        );
+        let second = add_item(
+            &mut b,
+            "wfd:perk/smoke_test/second",
+            "Smoke Test Second",
+            perk(2),
+            vec![effect(
+                serde_json::json!({ "id": "e0", "stat": "cd_base_add", "value": 0.2 }),
+            )],
+            Vec::new(),
+        );
+        let w = b
+            .weapons
+            .iter_mut()
+            .find(|w| w.unique_name.as_str() == "/Lotus/Weapons/Tenno/Rifle/BratonPrime")
+            .unwrap();
+        let mut tiers: [_; 5] = Default::default();
+        tiers[0] = std::iter::once(form).collect();
+        tiers[1] = std::iter::once(second).collect();
+        w.family = Some(family);
+        w.incarnon = Some(wfd_model::IncarnonDef {
+            family,
+            variant: "braton_prime".into(),
+            native: false,
+            tiers,
+        });
+        // A set of primary weapon mods and a warframe mod (Aero: Hawk set).
+        let set = b
+            .sets
+            .iter_mut()
+            .find(|s| s.unique_name.as_str() == "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod")
+            .expect("Aero Set");
+        set.bonus = vec![effect(
+            serde_json::json!({ "id": "bonus", "stat": "cc_rel", "value": 0.1, "per": ["set_piece"] }),
+        )];
+        let only: Vec<String> = [
+            "smoke_test_buff",
+            "smoke_test_custom",
+            "smoke_test_form",
+            "smoke_test_second",
+            "aero_set",
+        ]
+        .map(String::from)
+        .to_vec();
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        for kind in ["buff", "custom_stat", "incarnon_perk", "set"] {
+            assert_eq!(
+                o.evaluated_by_kind.get(kind),
+                Some(&1),
+                "{kind}: {:?}",
+                o.evaluated_by_kind
+            );
+        }
+        assert_eq!((o.evaluated, o.probed), (4, 4));
+        assert_eq!(
+            o.not_probed.get("Incarnon evolution I (no perk slot)"),
+            Some(&1)
+        );
+    }
+
+    /// A placed buff whose scope matches no attack of any reference weapon is a problem, as for a weapon mod.
+    #[test]
+    fn smoke_reports_a_placed_buff_that_does_nothing() {
+        let (mut b, refs) = bundle();
+        let mut e = effect(serde_json::json!({ "id": "e0", "stat": "base_dmg", "value": 0.5 }));
+        e.scope.weapon.weapons =
+            std::iter::once(UniqueName::from("/Lotus/Weapons/Tenno/Rifle/BratonPrime")).collect();
+        e.scope.attacks.any_of = AttackRoles::HEAVY;
+        add_item(
+            &mut b,
+            "wfd:buff/smoke_nothing",
+            "Smoke Nothing",
+            ItemKind::Buff {
+                group: wfd_model::BuffGroup::Squad,
+                toggle: None,
+                strength_scaled: false,
+                duration_scaled: false,
+                default_caster: Default::default(),
+                subsumable: false,
+                inspiration_key: None,
+                ability_source: false,
+            },
+            vec![e],
+            Vec::new(),
+        );
+        let o = smoke(&b, &refs, &["smoke_nothing".into()], false).unwrap();
+        assert!(
+            o.problems.iter().any(|p| p.contains("matches no attack")),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    /// `--dir`: the ids of a curated directory are its item files' and set files' `id`s and its perks' `id`s (the T18b
+    /// placement fixture tree: a buff, a custom stat, a set file, an Incarnon family).
+    #[test]
+    fn curated_ids_of_a_directory() {
+        let dir = crate::workspace_root().join("crates/wfd-datagen/tests/fixtures/placed/curated");
+        let ids = curated_ids(&dir).unwrap();
+        for id in [
+            "wfd:buff/placement_test",
+            "wfd:custom/placement_test",
+            "/Lotus/Upgrades/Mods/Sets/Test/PlacementSetMod",
+            "wfd:perk/placement_test/form",
+            "wfd:perk/placement_test/fifth",
+        ] {
+            assert!(ids.iter().any(|i| i == id), "{id}: {ids:?}");
+        }
+        assert_eq!(ids.len(), 3 + 6);
+        assert!(curated_ids(&dir.join("missing")).is_err());
+    }
+
+    /// The curated overlay of [`smoke_evaluates_placed_files_of_a_datagen_build`]: one file of each placed kind on
+    /// real records (the Braton Prime's Genesis line, the Aero Set). Test data, not game data.
+    const CHAIN_FILES: [(&str, &str); 4] = [
+        (
+            "buff/ability/smoke_chain_buff.toml",
+            "schema = 1\nid = \"wfd:buff/smoke_chain\"\nname = \"Smoke Chain Buff\"\nkind = \"buff\"\n\
+             status = \"draft\"\nsources = [\"T18b smoke chain test\"]\n\
+             [[effect]]\nstat = \"base_dmg\"\nvalue = 0.5\n",
+        ),
+        (
+            "custom/smoke_chain_custom.toml",
+            "schema = 1\nid = \"wfd:custom/smoke_chain\"\nname = \"Smoke Chain Custom Stat\"\n\
+             kind = \"custom_stat\"\nstatus = \"draft\"\ninspiration_key = \"p.smoke_chain\"\n\
+             sources = [\"T18b smoke chain test\"]\n\
+             [[param]]\nkey = \"value\"\nkind = \"number\"\nmin = -100.0\nmax = 1000.0\nstep = 0.0\ndefault = 0.0\n\
+             [[effect]]\nstat = \"sc_abs\"\nvalue = { param = \"value\" }\n",
+        ),
+        (
+            "set/smoke_chain_set.toml",
+            "schema = 1\nid = \"/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod\"\nname = \"Aero Set\"\nkind = \"set\"\n\
+             status = \"draft\"\nsources = [\"T18b smoke chain test\"]\n\
+             [[effect]]\nid = \"bonus\"\nstat = \"cc_rel\"\nvalue = 0.1\nper = [\"set_piece\"]\n",
+        ),
+        (
+            "incarnon/primary/smoke_chain.toml",
+            "schema = 1\nfamily = \"smoke_chain\"\n\
+             variants = { braton_prime = \"/Lotus/Weapons/Tenno/Rifle/BratonPrime\" }\n\
+             sources = [\"T18b smoke chain test\"]\n\
+             [[perk]]\nid = \"wfd:perk/smoke_chain/form\"\nname = \"Smoke Chain Form\"\ntier = 1\nindex = 0\n\
+             status = \"draft\"\n  [[perk.effect]]\n  stat = \"base_dmg\"\n  value = 0.1\n\
+             [[perk]]\nid = \"wfd:perk/smoke_chain/two\"\nname = \"Smoke Chain Two\"\ntier = 2\nindex = 0\n\
+             status = \"draft\"\n  [[perk.effect]]\n  stat = \"cd_base_add\"\n  value = 0.2\n\
+             [[perk]]\nid = \"wfd:perk/smoke_chain/three\"\nname = \"Smoke Chain Three\"\ntier = 3\nindex = 0\n\
+             status = \"draft\"\n  [[perk.effect]]\n  stat = \"base_dmg\"\n  value = 0.2\n\
+             [[perk]]\nid = \"wfd:perk/smoke_chain/four\"\nname = \"Smoke Chain Four\"\ntier = 4\nindex = 0\n\
+             status = \"draft\"\n  [[perk.effect]]\n  stat = \"cc_base_add\"\n  value = 0.1\n",
+        ),
+    ];
+
+    fn copy_tree(from: &std::path::Path, to: &std::path::Path, skip: &dyn Fn(&str) -> bool) {
+        std::fs::create_dir_all(to).unwrap();
+        for e in std::fs::read_dir(from).unwrap() {
+            let p = e.unwrap().path();
+            let t = to.join(p.file_name().unwrap());
+            if p.is_dir() {
+                copy_tree(&p, &t, skip);
+            } else {
+                let text = std::fs::read(&p).unwrap();
+                if !skip(&String::from_utf8_lossy(&text)) {
+                    std::fs::write(&t, text).unwrap();
+                }
+            }
+        }
+    }
+
+    /// T18b, the whole chain: curated files of each placed kind (a buff, a custom stat, a set bonus, a Genesis
+    /// Incarnon family; [`CHAIN_FILES`]) added to `data/curated/` go through the datagen build (join, placement, merge,
+    /// validation, derive, emit) from the source cache, are written as a `data/generated/` directory, loaded by
+    /// `wfd-data` and evaluated by the smoke, selected by `--dir` ids. Every kind is evaluated and reaches its stat.
+    #[test]
+    #[ignore = "full_cache: needs `wfd-datagen fetch --from-lock` (a datagen build from the source cache)"]
+    fn smoke_evaluates_placed_files_of_a_datagen_build() {
+        let root = crate::workspace_root();
+        let tmp = std::env::temp_dir().join(format!("xtask-smoke-chain-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        let (overlay, curated, generated) = (
+            tmp.join("overlay"),
+            tmp.join("curated"),
+            tmp.join("generated"),
+        );
+        for (rel, text) in CHAIN_FILES {
+            let p = overlay.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, text).unwrap();
+        }
+        // The committed curated tree without a file that names the overlay's set or weapon line (a later batch may
+        // author them), then the overlay.
+        copy_tree(&root.join("data/curated"), &curated, &|text| {
+            text.contains("/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod")
+                || (text.contains("[[perk]]")
+                    && text.contains("\"/Lotus/Weapons/Tenno/Rifle/BratonPrime\""))
+        });
+        copy_tree(&overlay, &curated, &|_| false);
+        let mut cfg = wfd_datagen::PipelineConfig::developer(&root);
+        cfg.curated = wfd_datagen::InputTree::Dir(curated);
+        cfg.offline = true;
+        // The batches' coverage minimums count `data/curated/`, not this overlay.
+        cfg.validation = None;
+        let out = wfd_datagen::build(
+            &cfg,
+            &wfd_datagen::NoProgress,
+            &std::sync::atomic::AtomicBool::new(false),
+        )
+        .expect("the datagen build of the overlay");
+        assert!(out.report.errors.is_empty(), "{:?}", out.report.errors);
+        assert_eq!(
+            out.report.set_bonuses.get(&UniqueName::from(
+                "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod"
+            )),
+            Some(&wfd_model::EffectStatus::Draft)
+        );
+        out.json
+            .write(&generated)
+            .expect("write the generated files");
+        let gd = wfd_data::GameData::from_json_dir(&generated).expect("the generated files load");
+        let refs = reference_weapons(&root).unwrap();
+        let only = curated_ids(&overlay).unwrap();
+        assert_eq!(only.len(), 3 + 4);
+        let o = smoke(gd.bundle(), &refs, &only, false).unwrap();
+        let _ = std::fs::remove_dir_all(&tmp);
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        for (kind, n) in [
+            ("buff", 1),
+            ("custom_stat", 1),
+            ("incarnon_perk", 3),
+            ("set", 1),
+        ] {
+            assert_eq!(
+                o.evaluated_by_kind.get(kind),
+                Some(&n),
+                "{kind}: {:?}",
+                o.evaluated_by_kind
+            );
+        }
+        assert_eq!(o.evaluated, 6);
+        assert_eq!(o.probed, 6);
+        assert_eq!(
+            o.not_probed.get("Incarnon evolution I (no perk slot)"),
+            Some(&1)
         );
     }
 

@@ -1,6 +1,7 @@
 //! Items (pipeline.md §5.3 "Compatibility"; domain-model.md §6): the kind of every mod and arcane (09 E-9.3, E-9.3a),
 //! its compatibility rule (09 E-9.4-E-9.7, the X-EXALT table of 09 §3.2), exclusions (D-093, 09 E-9.9), polarity,
-//! drain, rank, rarity, set; Archon shards (09 §9). Effects are the effects stage's (T19): items stay `unmodelled`.
+//! drain, rank, rarity, set; Archon shards (09 §9); the buffs, custom stats and Incarnon perks placed from their curated
+//! files (T18b, `join::placed`). Effects are the effects stage's (T19).
 
 use super::names;
 use crate::Report;
@@ -128,6 +129,11 @@ pub fn kind_of(
     in_set: bool,
 ) -> Option<(Kind, Option<ModSlotType>)> {
     match it.source {
+        // Placed from their curated file (T18b, `join::placed`): the kind fields come from the file; no slot (buffs
+        // and custom stats live in the scenario, perks in the weapon's Incarnon line).
+        JoinedItemSource::Buff | JoinedItemSource::CustomStat | JoinedItemSource::IncarnonPerk => {
+            Some((Kind::Item(it.placed.as_ref()?.kind.clone()), None))
+        }
         JoinedItemSource::Shard => {
             let (c, _) = it.shard.as_ref()?;
             let color = match &**c {
@@ -391,6 +397,7 @@ pub fn derive_item(
                 .as_ref()
                 .map(|a| a.level_stats.len().saturating_sub(1) as u32)
         })
+        .or_else(|| it.placed.as_ref().map(|p| u32::from(p.max_rank)))
         .unwrap_or(0);
     let base_drain = pe
         .and_then(|p| p.base_drain)
@@ -413,7 +420,11 @@ pub fn derive_item(
         max_rank: max_rank.min(255) as u8,
         rarity,
         set: None,
-        params: Vec::new(),
+        params: it
+            .placed
+            .as_ref()
+            .map(|p| p.params.clone())
+            .unwrap_or_default(),
         effects: it.effects.clone(),
         status: it.status,
         effect_tier: it.effect_tier,

@@ -5896,3 +5896,115 @@ and Vauban second dips on every tick group, Heat pulse, Blast host hit and deton
 proc; each predicate from the pin, else the T-02 point mass, else the E-8.18 process at τ), the on/off process only
 for the uptimes E-8.18 allows, its state at t = 0 on iff (−φ̂) mod T̂_period < T̂_on, and the MC cases of TV-08-33.
 
+---
+
+## 2026-12-02 · T18b · Bundle placement of curated buffs, custom stats, sets and Incarnon families
+
+T18b implements T19-R8 (ruling 2 of "Rulings on T19 and SF18"): the non-catalogue curated files reach the bundle. No
+frozen signature changed (`join`, `attach_effects`, `merge_curated`, `apply_file`, `derive_bundle`, `build`); no
+`wfd-model` type changed (the bundle already had `ItemKind::{Buff, CustomStat, IncarnonPerk}`, `SetDef.{bonus,
+noncounting, member_scale}`, `Weapon.{family, incarnon}`), so `BUNDLE_SCHEMA_VERSION`, the TypeScript types and the
+JSON schema are unchanged.
+
+### Additions (T18's files, `wfd-datagen`)
+
+| Addition | File | What |
+|---|---|---|
+| `JoinedItemSource::{Buff, CustomStat, IncarnonPerk}`, `JoinedItem.placed: Option<PlacedItem>` (`file`, `kind`, `family`, `max_rank`, `params`), `JoinedSet.{curated, bonus, status, noncounting, member_scale, sources}`, `Joined.incarnon: Vec<JoinedIncarnon>` | `join/mod.rs` | the placed records; `JoinedSet` literals take `..JoinedSet::default()` |
+| `join::placed::{place_noncatalogue, placed_kind, set_current_text, UNNUMBERED_FAMILY}` | `join/placed.rs` (new) | `buff/**` and `custom/**` files with a `wfd:` id become items with their kind fields (a buff's `group` from the file, else from its `buff/<group>/` directory; both and different is an error; a custom stat needs `inspiration_key`); a `set/` file fills its `JoinedSet` (the bonus is kept only when the merged status is in the optimizer pool, I-6; its fingerprint is checked against the set's own wiki `Description` or PE `stats`); an `incarnon/` file becomes a `JoinedIncarnon` and one item per perk. Each record is merged like a catalogue item (ids, item scope, stale detection and auto-patching, the R-2 `draft` cap). Errors: duplicate ids, a second file for a set or a family, a perk tier outside 1..=5, two perks at one (tier, index), perk indices that are not 0..n |
+| `derive::placed::{family_ids, number_family, place_families, set_fields}` | `derive/placed.rs` (new) | `FamilyId`s in family-slug order; `ItemKind::IncarnonPerk.family`; `Weapon.family` and `Weapon.incarnon` (`IncarnonDef`: the variant column, `native`, perks per evolution by index) on each variant weapon (a variant that is not a bundle weapon, or a weapon named by two families, is an error); `SetDef.bonus`, `noncounting` as item ids (a non-member is an error), `member_scale` (longer than the members is an error) |
+| `items::kind_of` / `derive_item` read `PlacedItem` (kind, `max_rank`, `params`; no slot) | `derive/items.rs` | buffs, custom stats and perks land in `items/{buff,custom,incarnon}.json` with stable keys and English names |
+| `emit::bundle_files(bundle, weapon_files, enemy_files)` | `emit/mod.rs` | the `data/generated/` layout of a bundle, factored out of `emit` (used by the build and by `tests/placement.rs`) |
+| Mod-set identity from the members' PE `modSet` | `join/mod.rs` | pipeline.md §5.1 puts mod-set identity on PE: the wiki's `Gladiator Set` carries the Augur Set's `InternalName` (`Module:Mods/data` rev 2822705), so both `SetDef`s shared `/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod` (one stable key, one English name, and a `set/` file could not name Gladiator). When every member with a PE record names one `ExportModSet` path different from the wiki's, that path is the uniqueName (one `data.correction` line); a uniqueName still shared by two wiki records is a warning. `full_cache` asserts distinct set uniqueNames and Gladiator's PE path |
+
+### Edits in other owners' files
+
+- `crates/wfd-datagen/src/curated/merge.rs` (T19's loader): `merge_curated` applies files to catalogue items as before
+  and then calls `join::placed::place_noncatalogue` instead of warning that non-catalogue files are not placed;
+  `apply_file` is now a wrapper of `apply_parts(it, &CuratedParts, current, report)` (`CuratedParts` from a
+  `CuratedItemFile` or a `CuratedPerk`; `current` is the upstream-text reader, `effects::current_text` for catalogue
+  items); `bare_item` sets `placed: None`. Behaviour on catalogue items is unchanged (T19's merge tests pass unchanged).
+- `crates/wfd-datagen/src/validate/checks.rs` (T19): the References kind check accepts a placed buff or custom stat for
+  its own file (match arms for the new sources).
+- `crates/wfd-datagen/src/curated/cli.rs` (T19): `todo_kind` maps the new sources to `buff`, `custom`, `incarnon`.
+- `xtask/src/effect_smoke.rs` (T19): evaluates buffs (scenario `buffs`, parameter defaults, default caster), custom
+  stats (scenario `custom`, the `value` default or 1), Incarnon perks of evolutions II-V (`Build.incarnon` on the
+  weapons whose line holds them, Genesis installed in both builds; evolution I is "not probed") and set bonuses (the
+  counting members equipped in both builds, the bundle with and without the bonus) with the same in/out-of-scope
+  probes as weapon mods; set bonuses join the mechanic-id distinctness check and the `N_MECH` pool;
+  `Outcome.evaluated_by_kind`. Tests `smoke_evaluates_a_placed_item_of_each_kind`,
+  `smoke_reports_a_placed_buff_that_does_nothing`. Weapon-mod results on the committed data are unchanged (382 items,
+  470 effects, 1,118 ids).
+- `crates/wfd-datagen/src/report/diff.rs` and its snapshot (T18's; ruling 2): the snapshot test renames Serration
+  (a named item of the base fixture) instead of popping the last item, so a new fixture extension file cannot change
+  it; no other record's index moves.
+
+### Tests
+
+`tests/placement.rs` with the fixture tree `tests/fixtures/placed/curated/` (one file per kind; README.md there): the
+merge, the curated-file validators, derive with the committed rules and spec tables, the `data/generated/` files
+loaded by `wfd-data` (reference validator, JSON round trip), one test per kind (`placed_buff_reaches_the_bundle`,
+`placed_custom_stat_reaches_the_bundle`, `placed_set_bonus_reaches_the_bundle`,
+`placed_incarnon_family_reaches_the_bundle`) and a build without report errors. Unit tests `join::placed::tests`
+(group from the directory, kind-field errors, catalogue ids are not placed, set fields and stale detection, I-6 for
+an unmodelled set, perks, perk errors) and `derive::placed::tests` (set member checks, families onto weapons).
+
+### Regenerated
+
+`data/generated/`: with no buff, custom, set or Incarnon file in `data/curated/`, the only change is the Gladiator Set
+fix: `sets.json` (Gladiator Set has `/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod`; the sets are numbered in
+uniqueName order, so the ids of the sets between the Augur and Gladiator paths change, and with them the `set` field of
+their members in `items/{weapon_mod,frame_mod}.json`), `names/en.json` (the Augur Set is named "Augur Set" again), one new stable key,
+one correction in `REPORT.md`/`report.json`. Licence: AD-11 interim rule unchanged.
+
+### Review fixes
+
+An independent review of 6486adc raised nine points; all were verified against the code, the task section and 09.
+
+- **Unknown `wfd:` ids of catalogue kinds** (`join/placed.rs`): a `weapon_mod`, `frame_mod`, `aura`, `stance`,
+  arcane or `shard` file whose `wfd:` id has no catalogue record (a misspelled `wfd:shard/…`) is a `data.check.references`
+  error of the placement. The References check of `validate` accepts every `wfd:` id, and T18b had removed the
+  merge's "not placed" warning that used to list such files, so they were dropped silently. Test
+  `placed_only_noncatalogue_buffs_and_custom_stats` now expects the error (and a misspelled shard id).
+- **09 E-9.60 T(W)** (spec conflict, the spec wins; work-breakdown.md §2.4): T19's `check_incarnon` asked for perks at
+  tiers 2..=5 for every family, so a correctly authored Genesis family (domain-model.md §16.10 Furis: tiers 2-4)
+  failed `check`, while an evolution-V perk on a Genesis line was placed and then rejected by `wfd-data`'s legality
+  (`rules.rs`, `catalog.rs`: 4 tiers when not native). Now `join::placed::evolutions(native)` is T(W) (5 native, 4
+  Genesis); placement rejects a perk above T(W); `check_incarnon` (T19's `validate/checks.rs`) asks for 2..=T(W);
+  derive (`derive::placed::place_families`) reports a perk outside 1..=T(W) instead of indexing out of range; the smoke
+  probes only tiers 2..=T(W) and no longer indexes `Build.incarnon` unchecked. The placement fixture family is
+  `native = true` (it keeps an evolution-V perk). T19's own fixture `tests/fixtures/curated/incarnon/pass.toml`
+  (Braton, not native, with a tier-5 perk) still passes `check_incarnon`, which tests completeness only; placed, its
+  tier-5 perk would be an error (left unchanged: T19's completeness fixture). Tests
+  `placed_genesis_family_is_complete_without_evolution_five`, `placed_family_errors` (Genesis tier 5),
+  `validate::tests::validate_incarnon_completeness_per_line`, `derive::placed::tests::placed_families_reject_tiers_outside_the_line`.
+- **Set-bonus status** (`report/mod.rs`, `emit::merge_report`): `Report.set_bonuses` (set uniqueName → effect status,
+  `#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`, so `report.json` without set files is unchanged)
+  and a "Set bonuses" table in `REPORT.md`; `SetDef` itself has no status (request T18b-R3).
+- **Perk `upstream`**: placement warns (`data.check.fingerprint`, one line per family file) when perks carry an
+  `upstream` text: no upstream record carries perk text, so it is neither fingerprint-checked, auto-patched nor bound
+  (T18b-R1 stays open).
+- **effect-smoke**: `--dir <d>` (repeatable; relative to `data/curated/` or a path): the ids of the item and set files
+  (files with `kind`) and of the perks under `d` join the slug list; an id the bundle lacks is a problem; a directory
+  without item files (`overrides/…`) evaluates nothing. This is the batch acceptance of T20-T29 and closes T20-R2.
+  `--data <dir>` reads another generated directory. The whole chain (curated files → datagen build → generated files
+  → `wfd-data` → smoke) is tested by `effect_smoke::tests::smoke_evaluates_placed_files_of_a_datagen_build`
+  (`#[ignore = "full_cache: …"]`, like the datagen full-cache tests; it passes here): the committed `data/curated/`
+  plus one buff, one custom stat, an Aero Set bonus and a Genesis family on the Braton Prime, built from the source
+  cache; each kind is evaluated (6 subjects, evolution I not probed). `curated_ids_of_a_directory` tests `--dir`.
+  `xtask/Cargo.toml` (T01c's) gains the dev-dependency `wfd-datagen` for that test.
+- **Docs**: the seven fields of `curated::merge::CuratedParts`.
+- **Duplicate set uniqueName**: the warning for a uniqueName shared by two wiki set records uses
+  `data.check.references` instead of `data.correction` (no correction was made).
+
+Unchanged: `data/generated/` (the build is identical), the weapon-mod smoke results (382 items, 470 effects, 1,118
+ids).
+
+### Requests to the manager (work-breakdown.md §2.4)
+
+| # | Point | State |
+|---|---|---|
+| T18b-R1 | The validators of pipeline.md §7 run per curated item file (`validate::check_item`); Incarnon perks get only `check_incarnon` (tiers 2..=T(W) present, variant weapons exist) and the placement's structure checks (tiers, indices, ids), not the schema, class, element-order, binding, unbound-number or range checks of an item; and a perk's `upstream` (domain-model.md §16.10 `wiki.Genesis`) is stored but never fingerprint-checked or auto-patched, because no upstream record carries perk text (`effects::current_text` returns `None`). Buffs and custom stats get `check_item` (binding against the stored text) but the same stale-detection gap: no upstream record carries ability text | provisional: placement warns per family file whose perks carry `upstream` (review fix). Running `check_item`'s per-effect checks on perks and reading Incarnon Genesis text (a wiki page reader, `DS:wiki` wikitext) are T19 validator / T05 fetch follow-ups. Proposed before T26 (first Incarnon batch) |
+| T18b-R2 | `IncarnonDef.tiers[0]` (evolution I, the form) has no `Build.incarnon` slot | its perks are placed (tier 1) and counted as "not probed" by the smoke; how the engine applies an evolution-I perk is the engine's (09 §13) |
+| T18b-R3 | domain-model.md §15.3 marks `draft` entries in results and gives `stale` entries an "auto-updated, not reviewed" badge; `SetDef` (T01a's `wfd-model`) has no status, so a draft or stale set bonus looks verified to the UI, the optimizer and `CalcReport` | provisional: the status is in `Report.set_bonuses` and `REPORT.md` only. Request: a `SetDef.status: EffectStatus` field (`#[serde(default)]` = `verified`; a `wfd-model` change with `BUNDLE_SCHEMA_VERSION`, TS types and JSON schema) for T01a's owner, read by the engine's result marks and the UI badges |
+| T18b-R4 | The Gladiator/Augur mod-set identity fix (`join/mod.rs`, PE `modSet` of the members over the wiki's `InternalName`; pipeline.md §5.1 "identity PE first") is outside T18b's Provides and renumbers the `SetId`s between the Augur and Gladiator paths in `data/generated/` (`sets.json`, the `set` field of member items), which T20 and T22 also regenerate | kept: without it no `set/` file can name the Gladiator Set (both records had one uniqueName). Asks the manager to approve it as part of T18b; the merges of T20/T22 resolve `data/generated/` by regenerating |

@@ -2967,6 +2967,7 @@ dependencies = [
  "regex",
  "serde_json",
  "wfd-data",
+ "wfd-datagen",
  "wfd-engine",
  "wfd-model",
 ]

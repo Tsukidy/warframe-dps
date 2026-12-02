@@ -1,0 +1,65 @@
+# T18b placement fixture (README.md): an Incarnon family on the test rifle; not game data.
+schema = 1
+family = "placement_test"
+variants = { placement_rifle = "/Lotus/Weapons/Test/PlacementRifle" }
+# A native line (5 evolutions, 09 E-9.60 T(W)), so evolution V is placed; a Genesis line stops at IV.
+native = true
+sources = ["T18b placement fixture"]
+
+[[perk]]
+id = "wfd:perk/placement_test/form"
+name = "Placement Form"
+tier = 1
+index = 0
+status = "no_damage_effect"
+
+[[perk]]
+id = "wfd:perk/placement_test/second_b"
+name = "Placement Second B"
+tier = 2
+index = 1
+status = "draft"
+
+  [[perk.effect]]
+  stat = "cd_base_add"
+  value = 0.2
+
+[[perk]]
+id = "wfd:perk/placement_test/second_a"
+name = "Placement Second A"
+tier = 2
+index = 0
+status = "draft"
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { placement_rifle = 0.1 } }
+
+[[perk]]
+id = "wfd:perk/placement_test/third"
+name = "Placement Third"
+tier = 3
+index = 0
+status = "draft"
+
+  [[perk.effect]]
+  stat = "base_dmg"
+  value = 0.2
+
+[[perk]]
+id = "wfd:perk/placement_test/fourth"
+name = "Placement Fourth"
+tier = 4
+index = 0
+status = "draft"
+
+  [[perk.effect]]
+  stat = "sc_rel"
+  value = 0.3
+
+[[perk]]
+id = "wfd:perk/placement_test/fifth"
+name = "Placement Fifth"
+tier = 5
+index = 0
+status = "unmodelled"

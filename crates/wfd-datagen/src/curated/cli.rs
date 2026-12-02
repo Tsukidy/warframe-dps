@@ -278,6 +278,9 @@ fn read_item_file(path: &Path) -> Result<(String, CuratedItemFile), DatagenError
 pub fn todo_kind(it: &JoinedItem) -> TodoKind {
     match it.source {
         JoinedItemSource::Shard => TodoKind::Shard,
+        JoinedItemSource::Buff => TodoKind::Buff,
+        JoinedItemSource::CustomStat => TodoKind::Custom,
+        JoinedItemSource::IncarnonPerk => TodoKind::Incarnon,
         JoinedItemSource::Arcane => {
             if it.wiki_arcane.as_ref().and_then(|a| a.kind.as_deref()) == Some("Warframe") {
                 TodoKind::FrameArcane

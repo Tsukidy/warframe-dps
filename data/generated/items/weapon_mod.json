@@ -29176,7 +29176,7 @@
     "params": [],
     "polarity": "naramon",
     "rarity": "common",
-    "set": 4,
+    "set": 3,
     "sources": [
       "04 §5.1",
       "rules/stat_lines.toml",
@@ -29238,7 +29238,7 @@
     "params": [],
     "polarity": "naramon",
     "rarity": "rare",
-    "set": 4,
+    "set": 3,
     "sources": [
       "04 §5.1",
       "rules/stat_lines.toml",
@@ -29304,7 +29304,7 @@
     "params": [],
     "polarity": "madurai",
     "rarity": "rare",
-    "set": 5,
+    "set": 4,
     "sources": [
       "04 §5.1",
       "rules/stat_lines.toml",
@@ -29366,7 +29366,7 @@
     "params": [],
     "polarity": "naramon",
     "rarity": "rare",
-    "set": 6,
+    "set": 5,
     "sources": [
       "04 §5.1",
       "rules/stat_lines.toml",
@@ -29431,7 +29431,7 @@
     "params": [],
     "polarity": "naramon",
     "rarity": "common",
-    "set": 6,
+    "set": 5,
     "sources": [
       "04 §5.1",
       "rules/stat_lines.toml",
@@ -29488,7 +29488,7 @@
     "params": [],
     "polarity": "madurai",
     "rarity": "uncommon",
-    "set": 3,
+    "set": 6,
     "sources": [
       "04 §5.1",
       "rules/stat_lines.toml",
@@ -29546,7 +29546,7 @@
     "params": [],
     "polarity": "naramon",
     "rarity": "common",
-    "set": 3,
+    "set": 6,
     "sources": [
       "04 §5.1",
       "rules/stat_lines.toml",
@@ -29603,7 +29603,7 @@
     "params": [],
     "polarity": "madurai",
     "rarity": "rare",
-    "set": 3,
+    "set": 6,
     "sources": [
       "04 §5.1",
       "rules/stat_lines.toml",

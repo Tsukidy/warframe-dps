@@ -46,22 +46,6 @@
     "id": 3,
     "member_scale": null,
     "members": [
-      550,
-      551,
-      552,
-      1026,
-      1027,
-      1028
-    ],
-    "name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod",
-    "noncounting": [],
-    "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod"
-  },
-  {
-    "bonus": [],
-    "id": 4,
-    "member_scale": null,
-    "members": [
       545,
       546,
       1022
@@ -72,7 +56,7 @@
   },
   {
     "bonus": [],
-    "id": 5,
+    "id": 4,
     "member_scale": null,
     "members": [
       547,
@@ -85,7 +69,7 @@
   },
   {
     "bonus": [],
-    "id": 6,
+    "id": 5,
     "member_scale": null,
     "members": [
       548,
@@ -95,6 +79,22 @@
     "name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod",
     "noncounting": [],
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 6,
+    "member_scale": null,
+    "members": [
+      550,
+      551,
+      552,
+      1026,
+      1027,
+      1028
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod"
   },
   {
     "bonus": [],

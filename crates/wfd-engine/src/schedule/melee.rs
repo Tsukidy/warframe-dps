@@ -63,7 +63,7 @@ use crate::resolve::melee::{
     tennokai_spacing,
 };
 use crate::schedule::{
-    CycleStats, MAX_SCHEDULE_EVENTS, MeleeHit, MeleeKind, Schedule, ShotFlags, ShotRec,
+    CcMask, CycleStats, MAX_SCHEDULE_EVENTS, MeleeHit, MeleeKind, Schedule, ShotFlags, ShotRec,
 };
 use crate::spec_constants::{
     ARITH_EPS, DOT_BASE_TICKS, MELEE_KEY_UNIT, MELEE_STEADY_MAX_CYCLES, MELEE_STEADY_MAX_TIME,
@@ -1028,6 +1028,7 @@ impl<'a> Gen<'a> {
             n_anim: self.n_anim(),
             n_thr: 0,
             gunblade_pellets: false,
+            cc: CcMask::NONE,
         }
     }
 
@@ -1150,6 +1151,7 @@ impl<'a> Gen<'a> {
                         if gunblade || wave {
                             h.s_phys = s_phys_of(&s.phys);
                             h.forced = forced_of(&s.procs);
+                            h.cc = CcMask::of(&s.cc); // R-T14-4 (T16)
                         }
                         h.gunblade_pellets = gunblade;
                         let flags = if first { start } else { ShotFlags::default() }
@@ -1182,6 +1184,7 @@ impl<'a> Gen<'a> {
                 let mut h = base_hit(self);
                 h.s_phys = s_phys_of(&s.phys);
                 h.forced = forced_of(&s.procs);
+                h.cc = CcMask::of(&s.cc); // R-T14-4 (T16)
                 let mut flags = start
                     .union(ShotFlags::STEALTH_OK)
                     .union(ShotFlags::MELEE_CONTACT);
@@ -1392,6 +1395,7 @@ impl<'a> Gen<'a> {
                 let mut x = base(self, MeleeKind::Heavy);
                 x.strike = u8::try_from(j).unwrap_or(u8::MAX);
                 x.forced = forced_of(&hs.procs);
+                x.cc = CcMask::of(&hs.cc); // R-T14-4 (T16)
                 x.m_dmg = m_h;
                 let flags = start
                     .union(tk_flag)

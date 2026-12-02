@@ -33,6 +33,12 @@ proptest = { workspace = true }
 # vectors load the mini fixture through wfd-data (`GameData::from_json_dir`, `resolve`).
 toml = { workspace = true }
 wfd-data = { workspace = true }
+# T16 (CONTRACTS.md "T16"): `benches/mc.rs`, the MC event loop throughput (engine.md §13).
+criterion = { workspace = true }
+
+[[bench]]
+name = "mc"
+harness = false
 
 [lints.rust]
 unsafe_code = "forbid"

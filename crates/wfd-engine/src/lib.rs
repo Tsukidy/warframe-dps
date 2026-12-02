@@ -288,8 +288,7 @@ impl<'b> Engine<'b> {
         req: &McRequest,
         cancel: &CancelToken,
     ) -> Result<McOut, EngineError> {
-        let _ = (cs, unit, req, cancel);
-        todo!("T16")
+        mc::evaluate(self, cs, unit, req, cancel)
     }
 
     /// Per-hit event log of one MC run (pass V; the inspiration's "More details", 08 §8.9). The compiled build `cb`
@@ -306,8 +305,7 @@ impl<'b> Engine<'b> {
         view: View,
         req: &TimelineReq,
     ) -> Result<Timeline, EngineError> {
-        let _ = (cs, cb, unit, view, req);
-        todo!("T16")
+        mc::timeline_of(self, cs, cb, unit, view, req)
     }
 
     /// Read one spec symbol (engine.md §11.2); used by spec vectors and the Explain drawer. T17.

@@ -2,8 +2,8 @@
 # (code, Q, x32) bit for bit (`exact`), f64 within 1e-9 relative; values printed with fewer digits carry an `abs` of half
 # their last digit. Stage cases call the T09 adapters of src/stage_registry.rs; scenario cases name probes of the
 # EV quantities of 02 §4.7 (`proc.*`, `enc.*`, `view[...].*`) and wait for scenario files over data/fixtures/mini.
-# Executed by T13 (engine.md §14); the Monte Carlo cross-checks (TV-02-22, the MC rows of TV-02-25 and TV-02-26) need
-# T16's simulator.
+# Executed by T13 (engine.md §14); the Monte Carlo cross-checks (TV-02-22, the MC rows of TV-02-25 and TV-02-26) run
+# T16's simulator as external unit tests or wait for T17v.
 
 [vector."TV-02-01"]
 source = "02 §9"
@@ -1101,29 +1101,50 @@ source = "02 §9"
 title = "Monte Carlo cross-check of the EV forms of section 4.7"
 kind = "scenario"
 setup = "single instances (MS 1, non-beam) with the inputs of TV-02-21 (first bullet), the beam case of TV-02-10 and the correlation case of TV-02-21"
-pending = "T16"
 tolerance = { abs = 0.002 }
-note = "MC evaluator vs the EV values within 4 standard errors (N ≥ 10⁶ instances: abs 2e-3 covers 4 SE of every quantity here); needs T16's simulator, so pending T16 although engine.md §14 lists 02 under T13"
+note = "MC evaluator vs the EV values within 4 standard errors (N ≥ 10⁶ instances: abs 2e-3 covers 4 SE of every quantity here). T16 runs the simulator's cases as external unit tests; the Seeking Talons values wait for a mechanic kind of 02 E-2.16's `st` (CONTRACTS.md \"T16\", request R-T16-3)"
 
 [[vector."TV-02-22".case]]
 name = "first bullet of TV-02-21"
-expect = { "attack[normal_attack].mc.x_sla" = 0.1857, "attack[normal_attack].mc.cx_sla" = 0.5151, "attack[normal_attack].mc.x_st" = 0.5916, "attack[normal_attack].mc.cx_st" = 1.0788, "attack[normal_attack].mc.x_w" = 0.042, "attack[normal_attack].mc.any[SLA]" = 0.8036944615, "attack[normal_attack].mc.any[MAG]" = 0.1056553846, "attack[normal_attack].mc.e_n[SLA]" = 0.8128384615, "attack[normal_attack].mc.enc.p" = 0.072 }
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_02_22_mc_first_bullet (10^6 simulated instances of Internal Bleeding, Hunter Munitions, Magnetic Welt and Encumber; the probe path is T17's)"
+expect = { "attack[normal_attack].mc.x_sla" = 0.1857, "attack[normal_attack].mc.cx_sla" = 0.5151, "attack[normal_attack].mc.x_w" = 0.042, "attack[normal_attack].mc.any[MAG]" = 0.1056553846, "attack[normal_attack].mc.enc.p" = 0.072 }
+
+[[vector."TV-02-22".case]]
+name = "first bullet of TV-02-21, Seeking Talons"
+pending = "T17v"
+note = "split by T16 from the case \"first bullet of TV-02-21\": no mechanic kind models 02 E-2.16's Seeking Talons (`st`), so the simulator cannot produce x_st, cx_st, nor any[SLA] and e_n[SLA] that include its procs (request R-T16-3)"
+expect = { "attack[normal_attack].mc.x_st" = 0.5916, "attack[normal_attack].mc.cx_st" = 1.0788, "attack[normal_attack].mc.any[SLA]" = 0.8036944615, "attack[normal_attack].mc.e_n[SLA]" = 0.8128384615 }
 
 [[vector."TV-02-22".case]]
 name = "ragdolled target"
-expect = { "attack[normal_attack].mc.any[SLA]" = 0.8033884615, "attack[normal_attack].mc.enc.p" = 0.0432 }
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_02_22_mc_first_bullet_ragdolled (the probe path is T17's)"
+expect = { "attack[normal_attack].mc.enc.p" = 0.0432 }
+
+[[vector."TV-02-22".case]]
+name = "ragdolled target, Seeking Talons"
+pending = "T17v"
+note = "split by T16 from the case \"ragdolled target\": any[SLA] includes the Seeking Talons procs (request R-T16-3)"
+expect = { "attack[normal_attack].mc.any[SLA]" = 0.8033884615 }
 
 [[vector."TV-02-22".case]]
 name = "beam case of TV-02-10"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_02_22_mc_beam_case (the probe path is T17's)"
 tolerance = { abs = 0.005 }
 expect = { "attack[normal_attack].mc.x_sla" = 0.23925, "attack[normal_attack].mc.bcx_sla" = 1.54815 }
 
 [[vector."TV-02-22".case]]
 name = "correlation case"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_02_22_mc_correlation_case (the probe path is T17's)"
 expect = { "attack[normal_attack].mc.any[SLA]" = 0.0895384615 }
 
 [[vector."TV-02-22".case]]
 name = "correlation case, ragdolled"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_02_22_mc_correlation_case (the probe path is T17's)"
 expect = { "attack[normal_attack].mc.any[SLA]" = 0.0835384615 }
 
 [vector."TV-02-23"]
@@ -1224,7 +1245,8 @@ expect = { "attack[normal_attack].enc.p" = 0.182208, "attack[normal_attack].proc
 
 [[vector."TV-02-25".case]]
 name = "Monte Carlo, one RAG draw per shot"
-pending = "T16"
+kind = "external"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_02_25_mc_ragdoll_mixture (the probe path is T17's)"
 tolerance = { abs = 0.001 }
 expect = { "attack[normal_attack].mc.enc.p" = 0.182208, "attack[normal_attack].mc.shot_any[IMP]" = 0.18 }
 
@@ -1257,6 +1279,7 @@ expect = { "attack[normal_attack].enc.pi_any" = 0.6, "attack[normal_attack].enc.
 
 [[vector."TV-02-26".case]]
 name = "Monte Carlo cross-check"
-pending = "T16"
+pending = "T17v"
+note = "re-pointed by T16: 02 E-2.20 makes the added procs forced procs of the instance for E-2.15 and E-2.17, but `mechanics::call_order` (T14's) runs a `proc_on_event` on `hit` after Internal Bleeding and Encumber (request R-T16-2; the unit test mc::tests::tv_02_26_mc_random_type_and_chance_procs is ignored until then)"
 tolerance = { abs = 0.002 }
 expect = { "attack[normal_attack].mc.x_ib" = 0.0525, "attack[normal_attack].mc.any[SLA]" = 0.2678846154, "attack[normal_attack].mc.e_n[SLA]" = 0.2794230769, "attack[normal_attack].mc.any[ELE]" = 0.3251692308, "attack[normal_attack].mc.e_n[ELE]" = 0.3610769231, "attack[normal_attack].mc.enc.p" = 0.144 }

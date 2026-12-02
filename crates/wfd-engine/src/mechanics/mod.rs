@@ -94,6 +94,10 @@ pub struct MechInst {
     /// the members, `P = 1 − Π(1 − p_i)`): the members before it in [`call_order`], with their magnitudes. Addition of
     /// T14.
     pub group: SmallVec<[GroupMember; 1]>,
+    /// The pick's rank r and the item's maximum rank R (`MechanicInst.rank`, filled at L1): `counter_bonus` reads
+    /// `max_rank` and `reset_after_rank` at it (09 E-9.13, X-RANK). `None` = the maximum rank. Addition of T16
+    /// (request R-T14-2, CONTRACTS.md "Rulings on T14 and T13b").
+    pub rank: Option<(u8, u8)>,
 }
 
 /// An earlier member of an exclusive group ([`MechInst::group`]).
@@ -287,6 +291,7 @@ pub fn bare_inst(
         mech_slot: None,
         xh_slot: None,
         group: SmallVec::new(),
+        rank: None,
     }
 }
 
@@ -374,6 +379,7 @@ fn from_compiled(
         mech_slot: mech_slot.and_then(|n| u8::try_from(n).ok()),
         xh_slot: xh_slot.and_then(|k| u8::try_from(k).ok()),
         group: SmallVec::new(),
+        rank: m.rank,
     };
     fill_ids(cs, &mut inst);
     inst

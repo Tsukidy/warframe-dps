@@ -677,13 +677,55 @@ fn spawn_attack_in_ev_and_mc() {
         &mut McState::default(),
         0,
     );
-    assert_eq!(sink.hits.len(), 6);
+    // R-T14-1 (carrier added by T16): tick 0 lands with the parent; ticks 1 … 5 are `Spawned` events at t + m/FR
+    // (06 E-6.25), each of which emits that tick's hit without a new spawn draw.
+    assert_eq!(sink.hits.len(), 1);
+    let later: Vec<(f64, u16)> = sink
+        .events
+        .iter()
+        .map(|e| match e.kind {
+            McEventKind::Spawned { mech, tick } => {
+                assert_eq!(mech, m.index);
+                (e.t, tick)
+            }
+            k => panic!("unexpected event {k:?}"),
+        })
+        .collect();
+    assert_eq!(
+        later,
+        [(1.0, 1), (2.0, 2), (3.0, 3), (4.0, 4), (5.0, 5)].to_vec()
+    );
+    let mut hits = sink.hits.to_vec();
+    let mut procs = sink.procs.to_vec();
+    for e in &sink.events {
+        let c = cx(&s);
+        let imp = mechanics::mechanic_impl(&m.mechanic);
+        let mut ord = OrdinalTable::new();
+        let mut rng = McRng::new(7, 0, &mut ord);
+        let out = outcome(&ra, &sh, InstanceKind::Direct, Some((0, 1.0, [0; N_ST])));
+        rng.set_anchor(out.inst.anchor).expect("anchor");
+        let mut tick = McSink::new();
+        imp.mc_instance(
+            &c,
+            &m,
+            &ra,
+            &mut McState::default(),
+            e,
+            &out,
+            &mut rng,
+            &mut tick,
+        );
+        assert_eq!(tick.hits.len(), 1, "one hit per later tick");
+        assert!(tick.events.is_empty(), "no new spawn on a tick");
+        hits.extend(tick.hits.iter().cloned());
+        procs.extend(tick.procs.iter().cloned());
+    }
+    assert_eq!(hits.len(), 6);
     assert!(
-        sink.hits
-            .iter()
+        hits.iter()
             .all(|h| (h.w[DamageType::HEA.index()] - 150.0).abs() < 1e-12)
     );
-    assert!(sink.procs.iter().all(|p| p.status == StatusType::HEA));
+    assert!(procs.iter().all(|p| p.status == StatusType::HEA));
     let (acc, pm, _) = run_ev(
         &s,
         &ra,

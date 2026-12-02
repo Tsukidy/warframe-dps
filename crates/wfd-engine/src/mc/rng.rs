@@ -2,6 +2,9 @@
 //! and shot index, sub-instance and block index); the k-th draw of a (run, anchor, mechanic) uses block k >> 1 and
 //! half k & 1, mapped to u = m·2^−53 ∈ [0, 1). Known answers TV-08-01 and TV-08-02 are unit tests here. Owner: T16.
 
+use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+
 use crate::error::EngineError;
 use crate::mc::events::Anchor;
 use crate::mc::keys::MechanicId;
@@ -40,10 +43,15 @@ const ANCHOR_I_LIMIT: u32 = 1 << 20;
 /// 2^−53, the unit of the 53-bit uniform of E-8.16.
 const UNIT_53: f64 = 1.0 / (1u64 << 53) as f64;
 
-/// The next ordinal per (anchor, mechanic) of one run: reusable scratch of a worker thread.
+/// The next ordinal per (anchor, mechanic) of one run: reusable scratch of a worker thread (engine.md §8.2).
+///
+/// A hashed table keyed by (anchor, mechanic) (request R-T14-5 of CONTRACTS.md "T14": the earlier linear search over
+/// a never-pruned list was quadratic in a run's (anchor, mechanic) pairs). [`OrdinalTable::clear`] keeps the
+/// allocation, so a worker that reuses one table across runs allocates only while a run needs more entries than any
+/// before it. The key packs (a, i, j, mechanic) into one `u128`, hashed with a multiplicative mix (no new dependency).
 #[derive(Debug, Clone, Default)]
 pub struct OrdinalTable {
-    entries: Vec<(Anchor, MechanicId, u32)>,
+    map: HashMap<u128, u32, BuildHasherDefault<KeyHasher>>,
 }
 
 impl OrdinalTable {
@@ -52,11 +60,62 @@ impl OrdinalTable {
         OrdinalTable::default()
     }
 
-    /// Forgets every ordinal (start of a run).
+    /// Forgets every ordinal (start of a run); keeps the allocation.
     pub fn clear(&mut self) {
-        self.entries.clear();
+        self.map.clear();
+    }
+
+    /// Number of (anchor, mechanic) pairs drawn from in this run.
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+
+    /// Whether no draw was made in this run.
+    pub fn is_empty(&self) -> bool {
+        self.map.is_empty()
+    }
+
+    /// The ordinal of the next draw of `mech` at `anchor`, advancing the counter.
+    fn take(&mut self, anchor: Anchor, mech: MechanicId) -> u32 {
+        let key = (u128::from(anchor.a) << 96)
+            | (u128::from(anchor.i) << 64)
+            | (u128::from(anchor.j) << 32)
+            | u128::from(mech.0);
+        let k = self.map.entry(key).or_insert(0);
+        let x = *k;
+        *k = k.saturating_add(1);
+        x
     }
 }
+
+/// The hasher of [`OrdinalTable`]: the key is one `u128` (`write_u128`); its two halves are folded with the 64-bit
+/// golden-ratio multiplier and a final xor-shift. Deterministic (no random state), which the reduction in run order
+/// does not need but keeps a run's memory behaviour identical across processes.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct KeyHasher(u64);
+
+impl Hasher for KeyHasher {
+    fn finish(&self) -> u64 {
+        let x = self.0;
+        x ^ (x >> 29)
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for b in bytes {
+            self.0 = (self.0.rotate_left(5) ^ u64::from(*b)).wrapping_mul(MIX);
+        }
+    }
+
+    fn write_u128(&mut self, x: u128) {
+        let lo = x as u64;
+        let hi = (x >> 64) as u64;
+        self.0 = (self.0 ^ lo).wrapping_mul(MIX);
+        self.0 = (self.0.rotate_left(23) ^ hi).wrapping_mul(MIX);
+    }
+}
+
+/// 2^64/φ, the multiplicative hash constant (Knuth); a bit pattern, not a spec number.
+const MIX: u64 = 0x9E37_79B9_7F4A_7C15;
 
 /// The keyed draw source of one run (engine.md §8.2): the Philox key from the seed, the run, the current anchor, the
 /// per-mechanic ordinal counters and a sticky range error.
@@ -128,28 +187,14 @@ impl<'r> McRng<'r> {
     /// `EngineError::RngIndexRange { what: "block", .. }` (the first error is kept), draws nothing and returns 0.0;
     /// the run's results are then discarded through [`McRng::check`]. T16.
     pub fn next_u(&mut self, mech: MechanicId) -> f64 {
-        // Implemented by T14 (CONTRACTS.md T14; T16 keeps ownership): ordinal k of (anchor, mechanic), block b = k >> 1,
-        // half k & 1; m = ((x_hi << 32) | x_lo) >> 11, u = m·2^−53.
+        // Implemented by T14 (CONTRACTS.md T14; approved, T16 keeps ownership): ordinal k of (anchor, mechanic), block
+        // b = k >> 1, half k & 1; m = ((x_hi << 32) | x_lo) >> 11, u = m·2^−53. The ordinal comes from the hashed
+        // table (T16, R-T14-5).
         if self.error.is_some() {
             return 0.0;
         }
         let anchor = self.anchor;
-        let k = match self
-            .ordinals
-            .entries
-            .iter_mut()
-            .find(|(a, m, _)| *a == anchor && *m == mech)
-        {
-            Some((_, _, k)) => {
-                let x = *k;
-                *k += 1;
-                x
-            }
-            None => {
-                self.ordinals.entries.push((anchor, mech, 1));
-                0
-            }
-        };
+        let k = self.ordinals.take(anchor, mech);
         let b = k >> 1;
         if b > u32::from(u16::MAX) {
             self.error = Some(EngineError::RngIndexRange {

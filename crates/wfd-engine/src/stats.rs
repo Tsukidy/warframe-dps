@@ -297,6 +297,11 @@ pub struct MechanicInst {
     pub slot: Option<u16>,
     /// The effect it came from.
     pub source: EffectRef,
+    /// The pick's rank r and the item's maximum rank R (09 E-9.13), filled at L1 from the pick, for the per-rank rules
+    /// a mechanic evaluates itself (`counter_bonus` `max_rank`, `reset_after_rank`; X-RANK Secondary Enervate below
+    /// max rank). `None` = an unranked source, read at the maximum rank. Addition of T16 (request R-T14-2,
+    /// CONTRACTS.md "Rulings on T14 and T13b").
+    pub rank: Option<(u8, u8)>,
 }
 
 /// A static scalar term resolved by the L2 finalizers (engine.md §3): `value · per · Π more · Π vars` on one slot.

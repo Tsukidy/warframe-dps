@@ -547,3 +547,40 @@ pub const LIFTED_NON_MELEE: f64 = 1.0;
 
 /// Blast detonation radial to other enemies: one instance `3·Σ_q H_q` (03 E-3.9; multi-target, not evaluated).
 pub const BLAST_RADIAL_FACTOR: f64 = 3.0;
+
+// ---- 08 Monte Carlo: statistics, oracle comparison, parity (T16) ---------------------------------------------------
+
+/// z of the normal-approximation CI95 of the mean: `x̄ ± 1.959963984540054·SE` (08 E-8.19).
+pub const MC_CI95_Z: f64 = 1.959963984540054;
+
+/// z of the normal-approximation CI99 of the mean: `x̄ ± 2.5758293035489004·SE` (08 E-8.19).
+pub const MC_CI99_Z: f64 = 2.5758293035489004;
+
+/// The distribution-free median CI99 ranks `l = floor(R/2 − 1.28791465·√R)`, `u = ceil(1 + R/2 + 1.28791465·√R)`
+/// (08 E-8.19; 1.28791465 = z_0.995/2).
+pub const MC_MEDIAN_CI99_K: f64 = 1.28791465;
+
+/// The quantile levels of `Summary` (08 §8.1 `dps_window_mc`: qnt(0.05), qnt(0.25), qnt(0.75), qnt(0.95); E-8.19,
+/// E-8.20 TTK qnt(0.05), qnt(0.95)).
+pub const MC_Q05: f64 = 0.05;
+/// qnt(0.25) of `Summary` (08 §8.1).
+pub const MC_Q25: f64 = 0.25;
+/// qnt(0.75) of `Summary` (08 §8.1).
+pub const MC_Q75: f64 = 0.75;
+/// qnt(0.95) of `Summary` (08 §8.1, E-8.20).
+pub const MC_Q95: f64 = 0.95;
+/// qnt(0.10) of the series band (08 §8.1 `dps_series`, TV-08-27).
+pub const MC_Q10: f64 = 0.10;
+/// qnt(0.90) of the series band (08 §8.1 `dps_series`, TV-08-27).
+pub const MC_Q90: f64 = 0.90;
+
+/// The relative widening of the OC2 intervals: `w = max(0.01·m, q)` (08 E-8.25).
+pub const OC2_WIDEN: f64 = 0.01;
+
+/// g(instance) of 05 E-5.25 for an instance that is neither a weak-point hit, a DoT tick, an extra hit, a special
+/// instance (1) nor a slam radial (0): 0.05 of its health damage passes during the 0.1 s shield gate (CD-08).
+pub const MC_SHIELD_GATE_FACTOR: f64 = 0.05;
+
+/// The gap of 05 §10.5 after which MC TTK raises `shield_regen_possible`: more than 3 s between two consecutive
+/// instances that reach a damaged shield with no live Magnetic stack (EC-05-44).
+pub const MC_SHIELD_REGEN_GAP_S: f64 = 3.0;

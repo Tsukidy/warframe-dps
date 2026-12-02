@@ -5429,3 +5429,130 @@ reference Braton build as `cap.exceeded`) → T35, which composes its MSW extras
 the greedy E-9.14/E-9.19 savings. The T08b-2 rows of open-items.md §7 are closed. The fixture-diff snapshot of T18's
 `report::diff` test pops the last mini item and breaks with every new extension pair (integration fix 8cb2a08):
 T19 makes it remove a named item.
+
+---
+
+## 2026-12-02 · T16 · Monte Carlo simulator
+
+Implements work-breakdown.md T16 in `crates/wfd-engine/src/mc/**` and `benches/mc.rs`: Philox4x32-10 and the keyed
+draws of 08 E-8.16/E-8.17 (`mc/rng.rs` with a hashed ordinal table replacing the linear `OrdinalTable` search,
+`mc/keys.rs`, `mc/draw.rs`); the event loop of E-8.18 with the phases of 03 §7.1 (`mc/sim.rs`: P1 transitions, P2 tick
+groups ordered by their oldest proc, P3 Heat end, P4 shots with steps a-d, σ_S = the live run state during P4a and the
+shot's procs applied in P4b); pass V with its four views (main timeline health/armor/shield with `og_present` false,
+a separate overguard timeline), pass L (ST-9 routing, shield gate, Magnetic break, the 05 §10.5 regeneration flag) and
+pass L0 (parity and A0 > 0 only); the live resolution of dynamic coefficients and gated elements
+(`mc/live.rs`, `ElemOutcome.gated` recombined from the live condition states); the run plan, the parallel runs reduced
+in run order and the outputs (`mc/passes.rs`); summaries with the median CI99 ranks (E-8.19, `mc/summary.rs`), the TTK
+distribution (E-8.20, `mc/ttk.rs`), the parity outputs (E-8.22, `mc/parity.rs`), the timeline with reload records and
+Heat episode boundaries (08 §8.9, `mc/timeline.rs`), `oracle_compare` (E-8.25); `Engine::mc` and `Engine::timeline`
+with `TimelineReq { seed, run, limit }`; the stage entries `parity_buckets` and `mc_stats`; the plumbing of rulings
+R-T14-1, R-T14-2 and R-T14-4. Affected tasks: T17 (probe paths of the `external` cases below, E-8.24 EV vs MC), T15a
+(merge note below), T14 (R-T16-2), T07 (R-T16-1), T37 (bench baseline), the owner of 02's mechanic kinds (R-T16-3).
+
+### Additions (backward compatible unless marked)
+
+| Item | Where | Why |
+|---|---|---|
+| `McEventKind::Spawned { mech, tick }` | `mc/events.rs` (T16's) | R-T14-1: the later ticks of a lingering attack a mechanic spawned land at their own times (06 E-6.25); the simulator calls the spawning mechanic again with the parent's outcome. A new variant of the engine.md §2.1 enum: no `match` on it exists outside `mc/` |
+| `McEventKind::Reload { firing, reload }` | `mc/events.rs` | 06 §5.9 / 04 E-4.8: class (b) conditions gained `on_reload` / `on_reload_from_empty` start at the reload start, at the reload anchor of E-8.16 (j = 0xFFFE); `reset_on` reload counters count it. Pushed only when the scenario has a class (b) condition |
+| `MeleeHit.cc: CcMask`, `CcMask` (`NONE`, `of`, `has`, `to_list`) | `schedule/mod.rs` (T08a's) | R-T14-4: the strike's and heavy's crowd control on the record (a `Copy` bit mask, so `ShotRec` stays fixed-size); P4b calls `status::apply::crowd_control`. **New field of a public struct**: a `MeleeHit` literal needs `cc` (T08b's `schedule/melee.rs` and T14's `counter_bonus.rs` test updated; see the merge note) |
+| `MechanicInst.rank`, `RawMech.rank`, `MechInst.rank: Option<(u8, u8)>` | `stats.rs`, `compile/lower.rs` (T06's), `mechanics/mod.rs` (T14's) | R-T14-2: the pick's rank r and the item's max rank R, filled at L1; `counter_bonus` reads `max_rank` and `reset_after_rank` at it (`counter_bonus::ranked`). **New fields of public structs** (every literal in the tree updated) |
+| `mc::{evaluate, timeline_of}`; `mc::sim::{Prepared, Pass, PassKind, PassOut, Diag, AttackPrep, FiringPrep, LinkPrep, IdSet, attack_prep}`; `mc::passes::{Plan, RunOut, Scratch, run_one, run_all, reduce}`; `mc::live::{LiveAttack, LiveCache, Res, ResRef, VarCtx}` | `mc/` | the simulator's API; `Engine::mc` / `Engine::timeline` (T17's `lib.rs`) call `evaluate` / `timeline_of`. A non-combined unit with several members sums its members per run |
+| Stage `parity_buckets` `{ t_win, hits }` → `{ buckets, median }`; stage `mc_stats` `{ x, p }` → `{ se, qnt }`, `{ x }` → `{ p_kill, mean_killed }`, `{ r }` → `{ median_ci99_rank }` | `stage_registry.rs` (T09's), adapters in `mc/parity.rs`, `mc/summary.rs` | engine.md §14, R-T09-5; TV-08-14 (exact buckets), TV-08-15 |
+| Spec constants | `spec_constants.rs`, section `// ---- 08 Monte Carlo: statistics, oracle comparison, parity (T16) ----` | `MC_CI95_Z`, `MC_CI99_Z`, `MC_MEDIAN_CI99_K`, `MC_Q05/Q10/Q25/Q75/Q90/Q95`, `OC2_WIDEN` (08 E-8.19, E-8.25), `MC_SHIELD_GATE_FACTOR` (05 E-5.25), `MC_SHIELD_REGEN_GAP_S` (05 §10.5) |
+| `[[bench]] mc`, dev-dependency `criterion` | `crates/wfd-engine/Cargo.toml` (T17's), `Cargo.lock` | `benches/mc.rs` (engine.md §13) |
+
+### Edits in other owners' files (to confirm)
+
+- `lib.rs` (T17's): the bodies of `Engine::mc` and `Engine::timeline` call `mc::evaluate` and `mc::timeline_of` (the
+  `todo!("T16")` stubs); signatures unchanged.
+- `stage_registry.rs` (T09's): the two entries above.
+- `schedule/mod.rs` (T08a's) and `schedule/melee.rs` (T08b's): `MeleeHit.cc` and `CcMask`; the strike's and heavy's
+  `cc` written at the two places the records take the strike's and the heavy's forced procs.
+- `stats.rs`, `compile/lower.rs` (T06's): `MechanicInst.rank`, `RawMech.rank` filled from the pick.
+- `mechanics/mod.rs`, `mechanics/counter_bonus.rs`, `mechanics/stack_present_statuses.rs`,
+  `mechanics/spawn_attack.rs` (T14's): `MechInst.rank` copied from `MechanicInst`; `counter_bonus::ranked` evaluates
+  `max_rank` / `reset_after_rank` at the pick's rank in both evaluators (test `per_rank_rules_at_the_picks_rank`);
+  `forced_ragdoll` reads `MeleeHit.cc` (the weapon data's forced crowd control has no bundle field, so a ranged record
+  carries none); `spawn_attack`'s MC side emits tick 0 with the parent and one `Spawned` event per later tick (06
+  E-6.25), and on a `Spawned` event emits that tick without a new spawn draw (test
+  `mc::tests::spawned_lingering_ticks_land_at_their_own_times`). T14's `tests/mechanics.rs`
+  `spawn_attack_in_ev_and_mc` asserted the former six hits at the parent's time; it now checks the R-T14-1 form: one
+  hit with the parent, five `Spawned` events at 1 … 5 s naming the mechanic, one hit per event without a new spawn,
+  six 150-Heat hits and Heat procs in all (the EV part unchanged).
+- `spec_constants.rs` (shared): the T16 section appended.
+- Twins (T09's) `tests/spec_vectors/08.toml` and `02.toml`: no `pending = "T16"` remains (`cargo xtask spec-vectors
+  --check` lists no T16 line):
+  - 08: the vector-level `pending = "T16"` of TV-08-01, -02, -14, -15, -16 removed (their stage cases run in
+    `non_pending_vectors_pass`). TV-08-03's two MC cases, TV-08-13's MC cases, TV-08-17, TV-08-18's MC case and the four
+    TV-08-23 cases became `kind = "external"` with an `executor` naming the T16 unit test that checks every expected
+    value (`mc::tests::tv_08_03_crit_only_mc_reference`, `tv_08_13_ttk_with_the_shield_gate`,
+    `tv_08_17_long_uninterrupted_run`, `tv_08_18_tick_at_the_expiry_time`,
+    `tv_08_23_status_draws_and_encumber_keying`; the probe path is T17's). TV-08-13 "weak-point head" and "typical head
+    (P_part 3)" mixed an MC key and an EV key: each split into ", MC" (external) and ", EV" (the vector's `pending =
+    "T15c"`), with a note.
+  - 02: TV-02-22's cases became external (`mc::tests::tv_02_22_mc_first_bullet`, `…_first_bullet_ragdolled`,
+    `…_beam_case`, `…_correlation_case`), except the Seeking Talons values (x_st, cx_st, and any[SLA], e_n[SLA], which
+    include its procs), split into two cases re-pointed to T17v with a note (R-T16-3); TV-02-25's MC case is external
+    (`mc::tests::tv_02_25_mc_ragdoll_mixture`); TV-02-26's MC case is re-pointed to T17v (R-T16-2), and its unit test
+    `mc::tests::tv_02_26_mc_random_type_and_chance_procs` is `#[ignore]` with that reason (it reads E[x_IB] 0.0349
+    against 0.0525).
+  - TV-06-27's Zymos rows (T15a's cases) are checked in MC by `mc::tests::tv_06_27_zymos_child_gates`.
+
+### Choices where the spec leaves room (documented in the code)
+
+- **Child stun gate (spec conflict, recorded):** 06 E-6.24's wording puts the stun gate on Zymos' "Headshot
+  Explosion", but TV-06-27 gives 1 explosion and 0 spores on an overguarded target (and `W:Zymos` L33: "spores will
+  never spawn"). The simulator follows the vector, as T15a's `ev::kernel::child_instances` does: the gate removes the
+  descendants of the stun-gated attack, not the attack itself (`mc::sim::child_gate`). 06 E-6.24's text should say so.
+- **Parity buckets:** E-8.22's overlaps are taken in units of 1/N, where every bound is an integer, so the buckets are
+  exact (TV-08-14 compares them exactly; the inspiration's float bounds give 239.99999999999994 for 240).
+- **Reload-triggered conditions:** a gain filter (`Cond::All` with event filters) is evaluated on the reloading
+  schedule's last shot before the reload; `reset_on` events of an instance are applied in P4b before the shot's gains;
+  `consume_on = next_shot / next_shots(k)` counts every parent shot (a delayed child event is not a use) in P4b before
+  the shot's own gains, `next_heavy` heavy shots only (test `mc::sim::cond_event_tests`).
+- **Layer-scoped terms:** a `StateVar::Layers` term is taken at the health layer (the simulator evaluates an instance
+  once for all views); per-layer resolution is not modelled.
+- **TTK breakdown:** damage dealt up to the kill on every layer, by source.
+- Melee combo and sniper combo advance lazily to each hit (exact for every read); the heavy's B' with an Incarnon flat
+  is applied as the scalar factor `(H·(B' − X) + X)/B'` of 07 E-7.20b.
+
+### Known gaps (to be closed by the named request or a later task)
+
+1. **R-T16-1 (benchmark, to T07 and the manager):** `cargo bench -p wfd-engine --bench mc -- --quick` gives
+   about 1.5 M events/s on one view (`bench_mc_braton_one_view`, the engine.md §13 configuration) and 1.2-1.35 M
+   events/s for passes V (health, armor) + L (`bench_mc_braton_v_and_l`), on this container's 2.1 GHz Xeon; the target is 5 M (2.5 M within 2×),
+   so the acceptance line fails. Callgrind: `enemy::layers::instance_on_layer_types_with` (T07's) is ~30 % of the
+   instructions (≈ 1,650 instructions per call: every one of the 18 types, `powi` per type, zero weights included);
+   the rest is the instance evaluation, the uptime integrals and the RNG. Request: T07 skips zero-weight types and
+   hoists the innate-DR powers out of the type loop; a further 2× needs profiling of the instance path (T37). The
+   interactive target (1,000 runs of passes V and L ≤ 300 ms on 2 threads) is met: 390-440 µs per run
+   single-threaded (two passes, two views).
+2. **R-T16-2 (to T14):** 02 E-2.20 makes a `proc_on_event`'s added proc a forced proc of the instance for E-2.15 (an
+   added IMP sets I) and E-2.17 (π_any), but `mechanics::call_order` runs `proc_on_event` on `hit` after Internal
+   Bleeding and Encumber. TV-02-26's MC case waits (T17v) and its unit test is ignored.
+3. **R-T16-3 (to the owner of the mechanic kinds, domain-model.md §11.2):** no mechanic kind models Seeking Talons
+   (02 E-2.16's `"st"`), so TV-02-22's Seeking Talons values cannot be simulated.
+4. Not yet simulated in MC (EV may model them): the Kohm spool's pellets and per-pellet status (06 E-6.18 `MS0_k`,
+   `SC0_k`; `ShotRec.pellets` is not read); the per-strike recomposition of melee strikes (`MeleeHit.s_phys`; the
+   strike multipliers S_j and H_j are applied); the 07 `combo_rc` (Relentless Combination) draw; Xata's Whisper's
+   detonation extra hit on a Blast detonation (04 E-4.13a, E-8.18 P2); `StateVar::HitKinds` terms of DoT ticks (ticks
+   take their seeds, no live resolution); grandchildren of a child that misses its T-41 draw; condition triggers that
+   are not instance or reload events (`on_fire`, `on_miss`, `on_melee_hit_count`, `next_shot_after`, kill triggers;
+   class (c) external triggers enter as switches). Shields-first ability strips (Pillage) have no compiled value in the
+   engine; MC passes 0 to `target_strips` and `layered_pools`, as the other callers do.
+
+### Merge note
+
+T15a's branch has a `MeleeHit` literal in `ev/kernel_tests.rs` (`melee_hit()`); after merging both, it needs
+`cc: crate::schedule::CcMask::NONE`. Both branches append to `spec_constants.rs`, `stage_registry.rs`, `08.toml`,
+`02.toml` and `Cargo.lock` (criterion as a dev-dependency of wfd-engine on both sides): keep both sides.
+
+### Acceptance
+
+`cargo test -p wfd-engine mc`: TV-08-01, -02, -14, -15, -16, -23 (unit and stage cases); the MC parts of TV-08-03,
+-13, -18 and TV-08-17; TV-02-22, TV-02-25 (TV-02-26 ignored, R-T16-2); TV-06-27's Zymos gates; thread determinism 1
+vs 8 (`results_do_not_depend_on_the_thread_count`, the `McOut` JSON identical); L0 TTK on the armored Gorgon fixture
+(`l0_ttk_on_an_armored_fixture`, per run L0 ≤ L); parity outputs on fixtures (`parity_outputs_on_fixtures`, Braton and
+the overguarded Rubico); the 00 §3.8 worked example's first hits (195.387510 / 859.915037); a melee fixture. Bench: see
+R-T16-1 (fails).

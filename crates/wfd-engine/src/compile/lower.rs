@@ -337,6 +337,8 @@ pub struct RawMech {
     pub slot: Option<SlotRef>,
     /// The effect.
     pub source: EffectRef,
+    /// The pick's rank and the item's maximum rank (09 E-9.13; `MechanicInst.rank`). Addition of T16 (R-T14-2).
+    pub rank: Option<(u8, u8)>,
 }
 
 /// The lowered contribution of one source to one attack, before allocation.
@@ -594,6 +596,7 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
             mechanic: m.mechanic.clone(),
             slot,
             source: m.source,
+            rank: m.rank,
         });
     }
     'statics: for s in &raw.statics {
@@ -1597,6 +1600,7 @@ fn mechanic(cx: &EffCx<'_, '_>, m: &Mechanic, eref: EffectRef, terms: Poly, raw:
         mechanic: m,
         slot,
         source: eref,
+        rank: Some((cx.src.rank, cx.src.max_rank)),
     });
 }
 

@@ -2741,6 +2741,7 @@ name = "wfd-engine"
 version = "0.1.0"
 dependencies = [
  "arrayvec",
+ "criterion",
  "libm",
  "proptest",
  "rayon",

@@ -95,6 +95,9 @@ pub fn stage_registry() -> &'static [(&'static str, StageFn)] {
         ("crit_factor", crate::resolve::stages::stage_crit_factor),
         // T14 (03 E-3.3, E-3.8; engine.md §14, CONTRACTS.md "T14").
         ("heat_strip", crate::status::heat::stage_heat_strip),
+        // T16 (08 E-8.19, E-8.22; engine.md §14, R-T09-5, CONTRACTS.md "T16").
+        ("parity_buckets", crate::mc::parity::stage_parity_buckets),
+        ("mc_stats", crate::mc::summary::stage_mc_stats),
     ]
 }
 

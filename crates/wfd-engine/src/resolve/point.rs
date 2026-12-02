@@ -35,6 +35,7 @@ use crate::ev::BuildPoint;
 use crate::resolve::base::base_vector_converted;
 use crate::resolve::composition::{
     ComposeInputs, ConvResolved, ConvTo, MAX_CONVERSIONS, TargetWeakness, compose,
+    elemental_mod_sum,
 };
 use crate::resolve::crit::{CritMult, crit_chance, crit_multiplier_terms, doughty};
 use crate::resolve::firing::{
@@ -106,7 +107,10 @@ pub fn resolve_point(
     let gate_set = split_gates(&cs.conditions, coeffs, &el.gated);
     fold_gates(&cs.conditions, coeffs, &gate_set, gates, &mut sv);
     let mut ra = if el.gated.is_empty() {
-        resolve_with(b, &ctx, cs, atk, attack, &sv, el, coeffs, mech, gate_set)
+        let e_mod = elemental_mod_sum(el, |_| None);
+        resolve_with(
+            b, &ctx, cs, atk, attack, &sv, el, e_mod, coeffs, mech, gate_set,
+        )
     } else {
         resolve_gated_elements(
             b, &ctx, cs, atk, attack, &sv, el, coeffs, mech, gate_set, gates,
@@ -395,23 +399,32 @@ fn resolve_gated_elements(
             (true, m) => ElemGate::Mixed(m, f),
         });
     }
-    let outcome = |sigma: u8| -> ElemOutcome {
+    // The outcome of joint switch state σ and its E_all (04 E-4.13a, the same gate state; T13c).
+    let outcome = |sigma: u8| -> (ElemOutcome, f64) {
+        let gate = |i: usize| match state[i] {
+            ElemGate::On(f) => Some(f),
+            ElemGate::Off => None,
+            ElemGate::Mixed(m, f) => (sigma & m == m).then_some(f),
+        };
         let mut i = 0;
-        el.recombine(|_| {
-            let r = match state[i] {
-                ElemGate::On(f) => Some(f),
-                ElemGate::Off => None,
-                ElemGate::Mixed(m, f) => (sigma & m == m).then_some(f),
-            };
+        let o = el.recombine(|_| {
+            let r = gate(i);
             i += 1;
             r
-        })
+        });
+        let mut j = 0;
+        let e_mod = elemental_mod_sum(el, |_| {
+            let r = gate(j);
+            j += 1;
+            r
+        });
+        (o, e_mod)
     };
     let mut gates = gates;
     gates.elem_approx = approx;
     if switches.is_empty() {
-        let o = outcome(0);
-        return resolve_with(b, ctx, cs, atk, attack, sv, &o, coeffs, mech, gates);
+        let (o, e_mod) = outcome(0);
+        return resolve_with(b, ctx, cs, atk, attack, sv, &o, e_mod, coeffs, mech, gates);
     }
     gates.elem_mixed = true;
     // The joint states of the unsplit switches (independent, 08 A-6) with P(σ) = Π u or (1 − u).
@@ -430,8 +443,8 @@ fn resolve_gated_elements(
             .enumerate()
             .map(|(i, ui)| if sigma & (1 << i) != 0 { *ui } else { 1.0 - ui })
             .product();
-        let o = outcome(sigma);
-        let ra = resolve_with(b, ctx, cs, atk, attack, sv, &o, coeffs, mech, gates);
+        let (o, e_mod) = outcome(sigma);
+        let ra = resolve_with(b, ctx, cs, atk, attack, sv, &o, e_mod, coeffs, mech, gates);
         let a = acc.get_or_insert_with(|| {
             let mut z = ra;
             z.ratio = [0.0; N_DT];
@@ -499,7 +512,8 @@ impl Mix {
     }
 }
 
-/// The body of [`resolve_point`] after the stat vector is fixed.
+/// The body of [`resolve_point`] after the stat vector is fixed; `elem_mod` is E_all of 04 E-4.13a for the element
+/// state `el` ([`elemental_mod_sum`], `ComposeInputs.elem_mod`).
 #[allow(clippy::too_many_arguments)]
 fn resolve_with(
     b: &Bundle,
@@ -509,6 +523,7 @@ fn resolve_with(
     attack: AttackIdx,
     sv: &StatVecF,
     el: &ElemOutcome,
+    elem_mod: f64,
     coeffs: &[Coeff],
     mech: &[crate::stats::MechanicInst],
     gates: GateSet,
@@ -557,6 +572,7 @@ fn resolve_with(
     // ---- ST-2, ST-3 composition per layer (01 E-1.9, E-1.10, Table 4.10-A) ----
     let layers = weakness_layers(b, cs);
     let mut compose_in = ComposeInputs::new(&base, sv, el, &after_conv, layers);
+    compose_in.elem_mod = elem_mod;
     if compose_in.pt != 0.0
         && w.weapon.exalted.is_some()
         && ctx

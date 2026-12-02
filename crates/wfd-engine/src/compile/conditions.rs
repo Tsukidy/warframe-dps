@@ -169,9 +169,14 @@ pub struct DecideIn<'a> {
     pub weapon: &'a Weapon,
     /// The target is used nonlinearly (04 §4.3: a `dot = "twice"` group, a combining element of 01 E-1.14).
     pub nonlinear: bool,
-    /// The target is a combining element (01 §4.10.1, E-1.14; T13b): a user `Uptime` override under `simulated` is
-    /// a switch of its composition, never the point value.
+    /// The target is a combining element (01 §4.10.1, E-1.14; T13b). Informational since T13c: [`decide`] reads
+    /// `nonlinear` (which includes it) and `composition`.
     pub combining: bool,
+    /// The target enters the composition ST-2/ST-3 (01 E-1.14 `S`: an element contribution of 01 §4.10, combining
+    /// or not, a P_t entry `phys.*`, Phoenix Talons). A partial uptime there is a nonlinear use: a class (u) uptime
+    /// 0 < u_e < 1 is the on/off mixture in every T-02 mode, a class (c) one under `simulated` (04 §4.3 "User uptime
+    /// outside `simulated`", second item; 01 E-1.14; 08 §5.10). T13c.
+    pub composition: bool,
     /// The target is a timing stat (04 §4.3, 06 §5.9).
     pub timing: bool,
     /// The target's bucket is multiplied by a target-state count (`co_per_status`, `co_per_cold_stack`): class (a),
@@ -275,6 +280,18 @@ fn roles_match(a: &Attack, f: &wfd_model::RoleFilter) -> bool {
 /// attack's own events (a `CondStacks` condition), a class (c) or (u) effect enters as `u_e·v·m_e` (an on/off switch
 /// when the use is nonlinear and u_e < 1), and a threshold predicate is read from the target state (a `Target`
 /// condition).
+///
+/// A partial uptime in a nonlinear use (04 §4.3, 01 E-1.14, 08 E-8.9 step 4c; T13c): a `dot = "twice"` group, a
+/// combining element (`nonlinear`) or any composition contribution (`composition`) with 0 < u_e < 1 is a `Switch`
+/// with probability u_e, never the point value: a class (u) buff's own uptime in every T-02 mode, a class (c) uptime
+/// (the default one or a user's) under `simulated` only.
+///
+/// A user `Uptime` override (04 §4.3 "User uptime outside `simulated`", EC-04-100, TV-04-51): on an effect whose
+/// uptime T-02 governs (every conditional effect that is not a class (u) buff; on a class (u) buff, a class (a)
+/// target state the engine does not simulate, the Mecha mark or Vauban passive's incapacitated target) it is a
+/// `simulated` input: under `all_max` and `none` it is not read and the effect follows the ordinary T-02 path (on at
+/// its `all_max` value, off under `none`), in linear and nonlinear uses alike. A class (u) buff's own uptime is read
+/// in every mode. `Force` and `Stacks` are point masses in every mode.
 pub fn decide(d: &DecideIn<'_>) -> Factor {
     let eff = d.eff;
     let mut class = eff.derived_class();
@@ -324,12 +341,31 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
         _ => None,
     };
     let mode = d.mode;
+    // 04 §4.3, 01 E-1.14, 08 §5.10: the uses in which a partial uptime is the on/off mixture.
+    let mixes = d.nonlinear || d.composition;
+    // 04 §4.3 "User uptime outside `simulated`", first item: the uptime of a conditional effect that is not a class
+    // (u) buff (class (c), the (a) target states, "while aiming", timing stats with random triggers), and on a class
+    // (u) buff the uptime of a class (a) sub-condition the engine does not simulate (Marked, Incapacitated,
+    // Debuffed), is the one T-02 governs. A class (u) buff's own uptime is the second item's (every mode).
+    let governed = if d.user {
+        rest.iter().any(|(c, _)| {
+            matches!(c, Cond::Target(p) if !matches!(p, TargetPred::Eximus) && target_var(p).is_none())
+        })
+    } else {
+        class.intersects(ClassSet::A | ClassSet::B | ClassSet::C)
+    };
     let over = d
         .overrides
         .entries
         .iter()
         .find(|(k, _)| k == d.key)
-        .map(|(_, o)| o);
+        .map(|(_, o)| o)
+        .filter(|o| {
+            // Not read under `all_max` and `none` when T-02 governs the uptime: the ordinary path below.
+            !(matches!(o, CondOverride::Uptime { .. })
+                && governed
+                && mode != ConditionMode::Simulated)
+        });
     let uptime_u = d
         .uptime
         .map(|(on, period)| if period > 0.0 { on / period } else { 1.0 });
@@ -381,7 +417,7 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                             // Not simulated (Marked, Incapacitated, Debuffed): the effect's uptime.
                             let u = uptime_u.unwrap_or(1.0);
                             match d.uptime {
-                                Some((on, period)) if d.nonlinear && u < 1.0 => {
+                                Some((on, period)) if mixes && u < 1.0 => {
                                     t02.vars.push(RawVar::Switch(Box::new(switch_cond(
                                         d, class, on, period,
                                     ))));
@@ -432,7 +468,7 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                             // value u_e·v (04 §4.3, 01 E-1.14), as for the not-simulated predicates above (T13b).
                             let u = uptime_u.unwrap_or(1.0);
                             match d.uptime {
-                                Some((on, period)) if d.nonlinear && u < 1.0 => {
+                                Some((on, period)) if mixes && u < 1.0 => {
                                     t02.vars.push(RawVar::Switch(Box::new(switch_cond(
                                         d, class, on, period,
                                     ))));
@@ -459,18 +495,14 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                 let k = f64::from(*k);
                 (k, if k > 0.0 { 1.0 } else { 0.0 })
             }
-            CondOverride::Uptime { u, stacks }
-                if d.combining && mode == ConditionMode::Simulated && *u > 0.0 && *u < 1.0 =>
-            {
-                // 04 §4.3 "Nonlinear use of a partial uptime", 01 E-1.14 (T13b): under `simulated` the user's u_e on
-                // a combining element is an on/off switch with probability u_e, never the point value u_e·v·m_e.
-                // Only under `simulated` (domain-model.md §9.4: the class (c) input under `simulated`; E-1.14:
-                // "all_max and none: point masses"; engine.md §7.4: no gate under `all_max` and `none`); there the
-                // override keeps the constant of the arm below (request R-T13b-4). Only on a combining element: a
-                // `dot = "twice"` group keeps the constant (domain-model.md §12.2) until the manager rules (R-T13b-3).
-                // EV reads only u_e = on/period. The on/off cycle MC draws (08 E-8.18) takes the effect's own period
-                // when it has a default uptime, else its stack duration as the on-time; an effect with neither gets a
-                // unit cycle (UNVERIFIED: a user uptime states no period; CONTRACTS.md T13b, request R-T13b-1).
+            CondOverride::Uptime { u, stacks } if mixes && *u > 0.0 && *u < 1.0 => {
+                // 04 §4.3 "Nonlinear use of a partial uptime", 01 E-1.14: in a nonlinear use (a combining element,
+                // T13b; a `dot = "twice"` group, R-T13b-3; any composition contribution, T13c) the user's u_e is an
+                // on/off switch with probability u_e, never the point value u_e·v·m_e; the override reaches this arm
+                // under `simulated`, or in every mode for a class (u) buff's own uptime (`governed` above). EV reads
+                // only u_e = on/period. The on/off cycle MC draws (08 E-8.18, Decision, UNVERIFIED: a user uptime
+                // states no period; TV-08-33): the effect's default period with on-time u_e·period, else its stack
+                // duration D as the on-time and period D/u_e, else a unit cycle (u_e, 1 s).
                 let m = stacks.map(f64::from).unwrap_or(m_max);
                 let dur = sm.as_ref().map_or(0.0, |s| s.duration);
                 let (on, period) = match d.uptime {
@@ -519,9 +551,26 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
     let (count, presence) = match (trig_class, d.user) {
         // Class (u): the user's inputs in every mode (04 §4.1); the uptime belongs to a (c) trigger of the buff (its
         // (a) sub-conditions applied theirs above).
+        // With 0 < u_e < 1 in a nonlinear use (a composition contribution, a `dot = "twice"` group) that uptime is a
+        // switch in every mode, never the point value (04 §4.3 second item, 01 E-1.14; T13c).
         (_, true) => {
             let uu = if ext_trigger { u } else { 1.0 };
-            (FactorTerm::constant(uu * m_user), FactorTerm::constant(uu))
+            match d.uptime {
+                Some((on, period)) if ext_trigger && mixes && uu > 0.0 && uu < 1.0 => {
+                    let sw = RawVar::Switch(Box::new(switch_cond(d, class, on, period)));
+                    (
+                        FactorTerm {
+                            coef: m_user,
+                            vars: SmallVec::from_elem(sw.clone(), 1),
+                        },
+                        FactorTerm {
+                            coef: 1.0,
+                            vars: SmallVec::from_elem(sw, 1),
+                        },
+                    )
+                }
+                _ => (FactorTerm::constant(uu * m_user), FactorTerm::constant(uu)),
+            }
         }
         // No trigger: unconditional, a user count when the effect has its own stacks.
         (None, false) => (FactorTerm::constant(m_user), FactorTerm::one()),
@@ -566,7 +615,7 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
             ConditionMode::AllMax => (FactorTerm::constant(m_max), FactorTerm::one()),
             ConditionMode::None => return Factor::Off,
             ConditionMode::Simulated => match d.uptime {
-                Some((on, period)) if d.nonlinear && u < 1.0 => {
+                Some((on, period)) if mixes && u < 1.0 => {
                     let sw = RawVar::Switch(Box::new(switch_cond(d, class, on, period)));
                     (
                         FactorTerm {

@@ -523,15 +523,21 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
             missing.push((lost.clone(), "mechanic slot outside the L0 allocation"));
             continue;
         };
+        // The term's condition ids join the contribution only once every variable resolved: a dropped term leaves
+        // no orphan condition (the pattern of the gated elements below; T13b's note, T13c).
         let mut vars: SmallVec<[StateVar; 2]> = SmallVec::new();
+        let mut conds: SmallVec<[u16; 1]> = SmallVec::new();
         for v in &c.vars {
-            match t.var(v, &mut out.conditions) {
+            match t.var(v, &mut conds) {
                 Some(s) => vars.push(s),
                 None => {
                     missing.push((lost.clone(), "condition outside the L0 allocation"));
                     continue 'coeffs;
                 }
             }
+        }
+        for id in conds {
+            push_sorted(&mut out.conditions, id);
         }
         out.coeffs.push(Coeff {
             slot,
@@ -601,15 +607,20 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
             missing.push((lost.clone(), "mechanic slot outside the L0 allocation"));
             continue;
         };
+        // As for the coefficients: no orphan condition from a dropped static term (T13c).
         let mut vars: SmallVec<[StateVar; 2]> = SmallVec::new();
+        let mut conds: SmallVec<[u16; 1]> = SmallVec::new();
         for v in &s.vars {
-            match t.var(v, &mut out.conditions) {
+            match t.var(v, &mut conds) {
                 Some(x) => vars.push(x),
                 None => {
                     missing.push((lost.clone(), "condition outside the L0 allocation"));
                     continue 'statics;
                 }
             }
+        }
+        for id in conds {
+            push_sorted(&mut out.conditions, id);
         }
         out.statics.push(StaticTerm {
             slot,
@@ -845,6 +856,7 @@ fn lower_effect(
         weapon: env.weapon,
         nonlinear: nonlinear_target(env, &eff.target) || combining,
         combining,
+        composition: composition_target(&eff.target),
         timing: timing_target(&eff.target),
         target_count: matches!(&eff.target, Target::Stat(k) if k.is_target_state_count()),
         uptime,
@@ -968,6 +980,13 @@ fn combining_element_target(cx: &EffCx<'_, '_>, eff: &EffectDef) -> bool {
             eff.order.unwrap_or_else(|| default_order(cx.src.kind, ty)),
             ElemOrder::NonCombining
         )
+}
+
+/// A contribution to the composition ST-2/ST-3 (01 E-1.14 `S`: element contributions of 01 §4.10, combining or not,
+/// P_t entries `phys.*`, Phoenix Talons; the rows `resolve::point` folds per gate): a partial uptime there is a
+/// nonlinear use (04 §4.3 second item, 08 §5.10). T13c.
+fn composition_target(t: &Target) -> bool {
+    is_element_target(t) || matches!(t, Target::Stat(StatKey::Phys(_) | StatKey::PhoenixTalons))
 }
 
 /// Timing stats of 04 §4.3 (aligned with 06 §5.9): they change the schedule, so random triggers never drive them.

@@ -5429,3 +5429,120 @@ reference Braton build as `cap.exceeded`) → T35, which composes its MSW extras
 the greedy E-9.14/E-9.19 savings. The T08b-2 rows of open-items.md §7 are closed. The fixture-diff snapshot of T18's
 `report::diff` test pops the last mini item and breaks with every new extension pair (integration fix 8cb2a08):
 T19 makes it remove a named item.
+
+---
+
+## 2026-12-02 · T13c · L2/L3 follow-ups
+
+Implements work-breakdown.md T13c (CONTRACTS.md "2026-12-02 · Manager · Rulings on T14 and T13b", ruling 6) and the
+code side of the spec round on this branch (130311f: 03 E-3.15, 04 §4.3 "User uptime outside `simulated`", 08
+E-8.9 step 4c, E-8.18, 01 E-1.14): R-T14-3, R-T14-7, R-T13b-3, R-T13b-4, the T18 engine note (TV-04-15), the
+orphan-condition pattern of `lower::finish`, SF18-R3, and the twins of TV-03-41, TV-04-51 and TV-08-33. Affected
+tasks: T16 (detonation under external Heat; E_all of a live element state; switches in every mode), T15a (switch
+gates on the composition rows in every mode), T32 (the same under `all_max` and `none`), T17 / T17v (probe paths of
+the new external cases), T41 (docs listed below).
+
+### Additions (backward compatible)
+
+| Item | Where | Why |
+|---|---|---|
+| `status::heat::external_detonation_pulses(h, t_us) -> u32` | `status/heat.rs` (T14's) | 03 E-3.15: N_rem = floor((τ̂ + D̂_det − t̂_ign)/10^6) − floor((τ̂ − t̂_ign)/10^6), D̂_det the largest D̂_HEA of the own procs in the pool |
+| `ComposeInputs.elem_mod: f64`; `resolve::composition::elemental_mod_sum(el, active) -> f64` | `resolve/composition.rs` (T13's) | R-T14-7: E_all of 04 E-4.13a, the mod-only elemental sum. **New field of a public `Copy` struct**: no literal outside `Default` and `new` |
+| `compile::conditions::DecideIn.composition: bool` | `compile/conditions.rs` (T06's) | the target enters ST-2/ST-3 (01 E-1.14 `S`); the one literal is in `compile/lower.rs`. `DecideIn.combining` stays (informational; `decide` reads `nonlinear`, which includes it) |
+
+### Rules (documented in the code)
+
+- **DoT detonation under T-43 external Heat** (`status::apply::detonate`, 03 E-3.15, OQ-337; replaces T14's
+  provisional horizon count of R-T14-3): the own pool deals `N_rem · (Σ S_q·X_q + a·X_q₀) · M_tick` with the N_rem
+  above (not capped at t̂_exp), every own proc leaves the pool, and t̂_exp, the pulse grid (t̂_ign = 0), the external
+  first source and k_h = 4 stay; no `heat::end`, no down-step. An empty own pool deals nothing. Without T-43 E-3.14 is
+  unchanged. The doc comments of `detonate`, `heat::external` and `heat::remaining_pulses` say so.
+- **User uptime outside `simulated`** (`compile::conditions::decide`, 04 §4.3, EC-04-100; settles R-T13b-4): a
+  `CondOverride::Uptime` on an effect whose uptime T-02 governs is read only under `simulated`; under `all_max` and
+  `none` the override is ignored and the effect takes the ordinary T-02 path (on at its `all_max` value, off under
+  `none`). "Governed" in the code: every conditional effect that is not a class (u) buff (derived class (a), (b) or
+  (c)); on a class (u) buff, a class (a) sub-condition the engine does not simulate (`Marked`, `Incapacitated`,
+  `Debuffed`). A class (u) buff's own uptime is read in every mode. `Force` and `Stacks` stay point masses in every
+  mode. Choice where 04 leaves room: "while aiming" / "while invisible" on a *class (u) buff* is not treated as
+  governed (the ordinary path keeps such a buff on under `none`, T06's design; no catalogue buff has one); an
+  unconditional non-buff effect with an override keeps the override in every mode (as before).
+- **Partial uptime in a nonlinear use** (`decide`, 04 §4.3, 01 E-1.14, 08 E-8.9 step 4c; R-T13b-3 and item (c)):
+  0 < u_e < 1 is a `Switch` (never the point value u_e·v·m_e) on a combining element, a `dot = "twice"` group
+  (Mecha, Vauban; R-T13b-3, the T13b restriction to combining elements is gone) and every composition contribution
+  (`phys.*`, `phoenix_talons`, element targets incl. non-combining ones: `lower::composition_target`): a class (u)
+  buff's own uptime (its default uptime under an external trigger, or the user's override) in every T-02 mode, a
+  class (c) uptime (default or user's) under `simulated` only. Linear buckets keep `u_e·v·m_e`. The cycle of a user
+  uptime is 08 E-8.18's (T13b's rule, now the spec's Decision): default period with on-time u·period, else stack
+  duration D and period D/u, else (u, 1 s).
+- **E_all of 04 E-4.13a** (`elemental_mod_sum`, read by `status::extra_hit::elemental_bonus_total`; R-T14-7): Σ of
+  the positioned entries of `ElemOutcome.entries` at 01 §4.10.1 positions 0-8 (`OrderKey.class_rank` <
+  `POS_ARCANE_PERK`: main slots and exilus, where only mods and rivens sit) plus the active gated entries there. L3
+  fills `ComposeInputs.elem_mod` per element state (`resolve_point`, also per joint switch state of the mixture; the
+  mixed `compose` holds the most probable state's, as for every `compose` field). Limits (documented): an outcome
+  without `entries` (`combine`, the optimizer's `ElementSolver`) gives 0 (E_all is MC-only, 04 §6.2), and a
+  non-combining element of a mod (none in the catalogue or the generated data) is not counted.
+- **Primary Compression radius of a direct impact** (`compile/build.rs` `resolved_stat`, 04 §3.1, TV-04-15; the T18
+  engine note): `ResolvedStat::Radius` of an attack without a radius is the radius of its first radial child
+  (`Attack.parent`) that has one, × (1 + ΣRadius) of the attack itself (before: `None`, so the Primary Compression
+  term failed L2 with `UnsupportedMechanic`).
+- **No orphan conditions** (`compile::lower::finish`, T13b's note): a coefficient or static term adds its condition
+  ids to `SparseContrib.conditions` only once every variable resolved, as the gated elements already did.
+
+### Edits in other owners' files (ruling 6 and the manager's T13c note)
+
+- T06's `compile/{conditions,lower,build,tests}.rs`; T13's `resolve/{composition,point,tests_l3}.rs`; T14's
+  `status/{apply,heat,extra_hit}.rs`; T09's twins `tests/spec_vectors/{03,04,08}.toml`.
+- T01a's `crates/wfd-model/src/weapon.rs`: the doc comment of `CoFlags::FLAT_EXCLUDED` only, with SF18-R3's proposed
+  text (no field, value or serialised form changes; the text is in no generated TypeScript or schema file).
+- `docs/mechanics/` untouched on top of the spec round (130311f). Merge note: 130311f and SF18 (1f3a58c on the dev
+  branch) both edit `docs/mechanics/04-conditional-bonuses-and-buffs.md`; `git merge-tree` reports a content conflict
+  there (both append review notes), and both add a vector at the end of `04.toml` (TV-04-50 there, TV-04-51 here).
+
+### Vectors (T09's twins)
+
+- **TV-03-41** (8 cases): `external`, run by `status::apply::tests::tv_03_41_harmony_detonation_with_external_heat`
+  (every pulse, N_rem, detonation value, k_h and window total).
+- **TV-04-51** (6 cases): (a) `all_max` and `none`: `external`, `resolve::tests_l3::uptime_override_outside_simulated_is_no_gate`
+  (rewritten to the 04 values: active 761.0625 / SC 0.42, off 563.0625 / SC 0.28, no gate or condition; the L3 Mean
+  mixture under `simulated` 662.0625, E[SC] 0.35); (a) `simulated` EV: **pending T17v** (the evaluators' mean through
+  the probe; the TV-01-28 (c) precedent); (b): `external`, `resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes`.
+- **TV-08-33** (10 cases): (a)-(d), (f): `external`, `resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes`
+  (the compiled `CondKind::Switch` cycles and grid values, no switch or condition where no process exists, the Vauban
+  factors); (e) (the per-run phase and P(on) of the MC process): **pending T16** (mc/sim.rs).
+- **TV-04-15** (3 cases): `pending = "T17v"` → `external`, `resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child`
+  (bonus 3.2 and 4.608 at L2 from the child's radius; Y 431.15 and 134.35 by `base_scalar` from the stated inputs).
+- `cargo xtask spec-vectors --check`: pending T16 19 (+1), T17v 299 (−2).
+
+### Tests
+
+`status::apply::tests::{tv_03_41_harmony_detonation_with_external_heat, external_heat_keeps_its_episode_and_detonates_finitely
+(6 pulses, not 17)}`; `resolve::tests_l3::{uptime_override_outside_simulated_is_no_gate, tv_04_51_dot_twice_user_uptime_in_three_modes,
+tv_08_33_on_off_cycles_of_partial_uptimes, tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child}`;
+`compile::tests::{compile_partial_uptime_on_composition_rows_is_a_switch, compile_finish_leaves_no_orphan_condition}`;
+`status::extra_hit::tests::elemental_bonus_total_sums_the_mod_bonuses_only`.
+
+### Notes and requests to the manager (work-breakdown.md §2.4)
+
+- **R-T13c-1 (T32, T15a, T16: switches in every mode).** A class (u) buff with 0 < u_e < 1 on a composition row now
+  compiles to a `Switch` under `all_max` and `none` too (01 E-1.14's revised `state` line). The T13b statement to T32
+  ("under `all_max` and `none` … there are none") still holds for gated combining entries, but not for row switches:
+  T32's `BuildSum`/kernel must accept `StateVar::Switch` coefficients on `phys.*`, `elem_nc.*` and `phoenix_talons`
+  in every mode (T15a's `ev::gates` splits them like any row gate; MC draws their process, 08 E-8.18).
+- **R-T13c-2 (T04, `wfd-data` resolve).** `GameData::resolve` drops an override whose key names an effect by its
+  default id (`effect_exists` compares `EffectDef.id`, empty for an effect without a curated id), while the engine
+  keys such an effect `<unique>#e<i>` (`lower::effect_id`): a user cannot override, e.g., the fixture's Mecha
+  Empowered (`wfd:buff/mecha_empowered#e0`). The T13c tests insert the override after `resolve`. Proposed: T04 accepts
+  `e<i>` for an effect without an id (or the pipeline gives every effect an id).
+- **R-T13c-3 (T16, E_all of a live state).** MC recombines `ElemOutcome.gated` from the live condition states; it
+  takes E_all of that state from `elemental_mod_sum(el, active)` with the same gate factors (`ra.compose.elem_mod` is
+  the most probable state's under `elem_mixed`).
+- **Docs for T41**: engine.md §4 (`ComposeInputs.elem_mod`), §7.4 (row switches in every mode for class (u)),
+  domain-model.md §12.2 (the `CondOverride` row: outside `simulated` a governed uptime is not read).
+- **Spec check**: the code shows no spec error. 08 A-14 / G-19 (no DoT detonation in EV) need nothing in compile/,
+  resolve/ or status/.
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo xtask spec-sync --check`, `cargo xtask spec-vectors --check`; acceptance `cargo test -p wfd-engine -- compile
+resolve status::extra_hit` and `cargo test -p wfd-engine --test spec_vectors --test spec_conformance`.

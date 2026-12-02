@@ -809,8 +809,13 @@ fn resolved_stat(
             let normal = w.attacks.get(attacks[k_normal].idx())?;
             magazine(w, normal, &sv[k_normal])
         }
+        // 04 §3.1 (TV-04-15; the T18 engine note, T13c): a direct impact attack without a radius of its own (Acceltra's
+        // Rocket Impact, a "X + AoE" row of the Primary Compression table) takes R_mod from its radial child (06 §9:
+        // `Attack.parent`), the first child with a radius in the weapon's attack order, scaled by this attack's
+        // ΣRadius (radius mods act on the weapon).
         ResolvedStat::Radius => atk
             .radius
+            .or_else(|| radial_child_radius(w, attacks[k]))
             .map(|r| r * (1.0 + fixed_to_f64(sv[k].raw(StatKey::Radius)))),
         ResolvedStat::BaseTotal => {
             let m = cs.weapon.m_str_of(atk);
@@ -821,6 +826,14 @@ fn resolved_stat(
         }
         _ => None,
     }
+}
+
+/// The unmodded radius of the first radial child (06 §9, `Attack.parent == attack`) of `attack` that has one.
+fn radial_child_radius(w: &Weapon, attack: AttackIdx) -> Option<f64> {
+    w.attacks
+        .iter()
+        .filter(|c| c.parent == Some(attack))
+        .find_map(|c| c.radius)
 }
 
 /// 06 E-6.6, the modded magazine of one attack for the L2 finalizer: T08a's [`crate::resolve::firing::modded_magazine`],

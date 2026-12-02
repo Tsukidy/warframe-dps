@@ -1218,3 +1218,49 @@ executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_0
 name = "six ticks each [debilitate]"
 setup = "inducing instance Y 100, F 0.3, k 0; ordinary Toxin proc plus a Primary Debilitate Toxin proc"
 expect = { "attack[normal_attack].view[health].dot_total[TOX]" = 659.1, "attack[normal_attack].view[health].dot_seed[TOX]" = 169 }
+
+[vector."TV-03-41"]
+source = "03 §19"
+title = "Harmony detonation with external Heat (E-3.15, OQ-337)."
+kind = "external"
+setup = "Neutral target, health view, t_win = 20, T-43 external Heat N_ext,HEA = 1 (episode live from t = 0, pulse grid at t = 0, k_h = 4), T-26 unset, a = 1. Own Heat proc at t = 0.5: S = 100, SD = 0 (own E^dot 0.9 and F 0.3 give way to the external first source's 0 and 0, X = 0.5); Harmony heavy at t = 2.5 with no procs of its own, and the variants of the vector."
+
+[[vector."TV-03-41".case]]
+name = "heavy at 2.5"
+executor = "T13c: cargo test -p wfd-engine --lib -- status::apply::tests::tv_03_41_harmony_detonation_with_external_heat (E-3.15 in status::apply::detonate with heat::external_detonation_pulses: every pulse, N_rem, detonation value, k_h and window total of the vector; the probe paths are T17's)"
+expect = { "attack[heavy].view[health].heat_pulse" = 50.5, "attack[heavy].view[health].detonation_pulses[HEA]" = 6, "attack[heavy].view[health].detonation[HEA]" = 303.0, "enemy.heat_strip_k" = 4, "attack[heavy].view[health].own_heat_total" = 404.0 }
+
+[[vector."TV-03-41".case]]
+name = "without the heavy"
+executor = "T13c: cargo test -p wfd-engine --lib -- status::apply::tests::tv_03_41_harmony_detonation_with_external_heat (E-3.15 in status::apply::detonate with heat::external_detonation_pulses: every pulse, N_rem, detonation value, k_h and window total of the vector; the probe paths are T17's)"
+expect = { "attack[heavy].view[health].own_heat_total" = 1010.0 }
+
+[[vector."TV-03-41".case]]
+name = "own proc at SD = 0.5"
+executor = "T13c: cargo test -p wfd-engine --lib -- status::apply::tests::tv_03_41_harmony_detonation_with_external_heat (E-3.15 in status::apply::detonate with heat::external_detonation_pulses: every pulse, N_rem, detonation value, k_h and window total of the vector; the probe paths are T17's)"
+expect = { "attack[heavy].view[health].detonation_pulses[HEA]" = 9, "attack[heavy].view[health].detonation[HEA]" = 454.5 }
+
+[[vector."TV-03-41".case]]
+name = "own proc at SD = 0.1"
+executor = "T13c: cargo test -p wfd-engine --lib -- status::apply::tests::tv_03_41_harmony_detonation_with_external_heat (E-3.15 in status::apply::detonate with heat::external_detonation_pulses: every pulse, N_rem, detonation value, k_h and window total of the vector; the probe paths are T17's)"
+expect = { "attack[heavy].view[health].detonation_pulses[HEA]" = 7, "attack[heavy].view[health].detonation[HEA]" = 353.5 }
+
+[[vector."TV-03-41".case]]
+name = "heavy at 3.0"
+executor = "T13c: cargo test -p wfd-engine --lib -- status::apply::tests::tv_03_41_harmony_detonation_with_external_heat (E-3.15 in status::apply::detonate with heat::external_detonation_pulses: every pulse, N_rem, detonation value, k_h and window total of the vector; the probe paths are T17's)"
+expect = { "attack[heavy].view[health].heat_pulse" = 50.5, "attack[heavy].view[health].detonation_pulses[HEA]" = 6, "attack[heavy].view[health].detonation[HEA]" = 303.0 }
+
+[[vector."TV-03-41".case]]
+name = "the heavy applies its own Heat proc (S = 200)"
+executor = "T13c: cargo test -p wfd-engine --lib -- status::apply::tests::tv_03_41_harmony_detonation_with_external_heat (E-3.15 in status::apply::detonate with heat::external_detonation_pulses: every pulse, N_rem, detonation value, k_h and window total of the vector; the probe paths are T17's)"
+expect = { "attack[heavy].view[health].heat_pool" = 150.5, "attack[heavy].view[health].detonation_pulses[HEA]" = 6, "attack[heavy].view[health].detonation[HEA]" = 903.0 }
+
+[[vector."TV-03-41".case]]
+name = "own Heat proc at 3.2 after the detonation"
+executor = "T13c: cargo test -p wfd-engine --lib -- status::apply::tests::tv_03_41_harmony_detonation_with_external_heat (E-3.15 in status::apply::detonate with heat::external_detonation_pulses: every pulse, N_rem, detonation value, k_h and window total of the vector; the probe paths are T17's)"
+expect = { "attack[heavy].view[health].heat_pulse" = 50.5, "attack[heavy].view[health].own_heat_pulses" = 17, "attack[heavy].view[health].own_heat_after" = 858.5 }
+
+[[vector."TV-03-41".case]]
+name = "without T-43 (E-3.14)"
+executor = "T13c: cargo test -p wfd-engine --lib -- status::apply::tests::tv_03_41_harmony_detonation_with_external_heat (E-3.15 in status::apply::detonate with heat::external_detonation_pulses: every pulse, N_rem, detonation value, k_h and window total of the vector; the probe paths are T17's)"
+expect = { "attack[heavy].view[health].detonation_pulses[HEA]" = 4 }

@@ -1872,3 +1872,162 @@ fn compile_scenario_through_the_engine_entry_point() {
     let cb = e.compile_build(&c, &bd).expect("L2");
     assert_eq!(cb.attacks.len(), w.attacks.len());
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// T13c: partial uptimes on the composition rows; no orphan condition from a dropped term
+// ---------------------------------------------------------------------------------------------------------------
+
+/// The coefficient of `row` that reads one switch: (coef, on, period).
+fn switch_on(c: &CompiledScenario, f: &SparseContrib, row: &str) -> Option<(f64, f64, f64)> {
+    let k = f.coeffs.iter().find(|k| k.slot == slot(row))?;
+    let [StateVar::Switch(id)] = k.vars[..] else {
+        panic!("{row}: {:?}", k.vars)
+    };
+    assert!(f.conditions.contains(&id));
+    match c.conditions[usize::from(id)].kind {
+        CondKind::Switch { on, period } => Some((k.coef, on, period)),
+        ref x => panic!("{row}: {x:?}"),
+    }
+}
+
+#[test]
+fn compile_partial_uptime_on_composition_rows_is_a_switch() {
+    // 04 §4.3 "User uptime outside `simulated`" (second item), 01 E-1.14, 08 §5.10 (T13c): a contribution to the
+    // composition (a P_t entry `phys.*`, a non-combining element) with 0 < u_e < 1 is the on/off mixture, never the
+    // point value u_e·v: for a class (u) buff's own uptime in every T-02 mode, for a class (c) mod under `simulated`
+    // only (all_max: on at v; none: off). A linear bucket (`base_dmg`) keeps the constant u_e·v.
+    let on_kill = r#""when": {"trigger": "on_kill"}, "uptime": {"on": 5.0, "period": 20.0}"#;
+    let mut b = mini();
+    item_mut(&mut b, "buff/mecha_empowered").effects = vec![
+        eff(&format!(
+            r#"{{"stat": "phys.IMP", "value": 0.5, {on_kill}}}"#
+        )),
+        eff(&format!(r#"{{"element": "RAD", "value": 0.6, {on_kill}}}"#)),
+        eff(&format!(
+            r#"{{"stat": "base_dmg", "value": 0.4, {on_kill}}}"#
+        )),
+    ];
+    item_mut(&mut b, "Rifle/WeaponDamageAmountMod").effects = vec![eff(&format!(
+        r#"{{"stat": "phys.IMP", "value": 0.5, {on_kill}}}"#
+    ))];
+    let buff_id = id(&b, "buff/mecha_empowered");
+    let p = pick_mod(&b, "Rifle/WeaponDamageAmountMod", None);
+    let w = weapon(&b, BRATON).clone();
+    let mut bd = build(&w);
+    put(&mut bd, 0, p_item(&p), 0);
+    for mode in MODES {
+        let mut s = scenario(&b, enemy_suffix(&b), mode);
+        buff(&mut s, buff_id, None, Caster::SelfCast);
+        let c = cs(&b, &bd, &s);
+        // Class (u): a switch in every mode, the same cycle on both rows.
+        let f = &c.fixed[0];
+        assert_eq!(
+            switch_on(&c, f, "phys.IMP"),
+            Some((0.5, 5.0, 20.0)),
+            "{mode:?}"
+        );
+        assert_eq!(
+            switch_on(&c, f, "elem_nc.RAD"),
+            Some((0.6, 5.0, 20.0)),
+            "{mode:?}"
+        );
+        assert_eq!(entry(f, "phys.IMP"), 0, "{mode:?}: no point value");
+        assert_eq!(entry(f, "base_dmg"), fx(0.4 * 0.25), "{mode:?}: linear");
+        // Class (c): a switch under simulated, the mode's point mass otherwise.
+        let m = &compiled(&b, &c, &p).per_attack[0];
+        match mode {
+            ConditionMode::Simulated => {
+                assert_eq!(switch_on(&c, m, "phys.IMP"), Some((0.5, 5.0, 20.0)));
+                assert_eq!(entry(m, "phys.IMP"), 0);
+            }
+            ConditionMode::AllMax => {
+                assert!(m.coeffs.is_empty() && m.conditions.is_empty());
+                assert_eq!(entry(m, "phys.IMP"), fx(0.5));
+            }
+            ConditionMode::None => {
+                assert!(m.coeffs.is_empty() && m.entries.is_empty() && m.conditions.is_empty());
+            }
+        }
+    }
+}
+
+#[test]
+fn compile_finish_leaves_no_orphan_condition() {
+    // T13b's note on `lower::finish` (T13c): a coefficient or static term whose second variable names a condition
+    // outside the L0 allocation is dropped and reported; the condition id its first variable resolved must not stay
+    // in `SparseContrib.conditions` (the build's condition list, MAX_COND_VARS).
+    use crate::compile::conditions::CompiledCondition;
+    use crate::compile::lower::{Raw, RawCoeff, RawStatic, RawVar, SlotRef, Tables, finish};
+    use crate::compile::scenario::MechSlotTable;
+    use crate::stats::EffectRef;
+    let cond = |key: &str| CompiledCondition {
+        source: EffectRef {
+            item: ItemId(0),
+            effect: 0,
+        },
+        key: EffectKey(key.into()),
+        class: wfd_model::ClassSet::C,
+        kind: CondKind::Switch {
+            on: 1.0,
+            period: 2.0,
+        },
+    };
+    let known = cond("a#e0");
+    let unknown = cond("b#e0");
+    let vars: SmallVec<[RawVar; 2]> = SmallVec::from_vec(vec![
+        RawVar::Switch(Box::new(known.clone())),
+        RawVar::Switch(Box::new(unknown)),
+    ]);
+    let row = SlotRef::Fixed(slot("base_dmg"));
+    let raw = Raw {
+        coeffs: vec![RawCoeff {
+            slot: row.clone(),
+            coef: 1.0,
+            vars: vars.clone(),
+        }],
+        statics: vec![RawStatic {
+            slot: row,
+            per: wfd_model::Per::Strength,
+            more: SmallVec::new(),
+            value: 1.0,
+            vars,
+            source: EffectRef {
+                item: ItemId(0),
+                effect: 0,
+            },
+        }],
+        keys: SmallVec::from_elem(EffectKey("a#e0".into()), 1),
+        ..Raw::default()
+    };
+    let table = [known];
+    let mech = MechSlotTable::default();
+    let (out, missing) = finish(
+        &raw,
+        Tables {
+            conditions: &table,
+            mech: &mech,
+        },
+    );
+    assert!(out.coeffs.is_empty() && out.statics.is_empty());
+    assert!(out.conditions.is_empty(), "orphan: {:?}", out.conditions);
+    assert_eq!(missing.len(), 2);
+    // With both conditions in the table the terms stay and name both ids.
+    let raw2 = Raw {
+        coeffs: raw.coeffs.clone(),
+        ..Raw::default()
+    };
+    let RawVar::Switch(u) = &raw.coeffs[0].vars[1] else {
+        unreachable!()
+    };
+    let table = [table[0].clone(), (**u).clone()];
+    let (out, missing) = finish(
+        &raw2,
+        Tables {
+            conditions: &table,
+            mech: &mech,
+        },
+    );
+    assert!(missing.is_empty());
+    assert_eq!(out.conditions.as_slice(), &[0, 1]);
+    assert_eq!(out.coeffs.len(), 1);
+}

@@ -1,7 +1,7 @@
 //! Application of procs to the run state (03 §6.2 insertion and replacement, §6.3 external stacks, §6.4 delivered
 //! procs, §5.1 negative status duration, §8.6 Frozen (E-3.11), §8.7-§8.9 single-instance statuses and the end of
-//! Lifted by a non-melee instance, §8.10 ragdoll (E-3.13), §9.7 DoT detonation (E-3.14), §13 the Magnetic break proc
-//! (E-3.10)). The functions change T16's [`McState`] and report what the simulator must schedule (expiries, DoT
+//! Lifted by a non-melee instance, §8.10 ragdoll (E-3.13), §9.7 DoT detonation (E-3.14; under T-43 external Heat
+//! E-3.15), §13 the Magnetic break proc (E-3.10)). The functions change T16's [`McState`] and report what the simulator must schedule (expiries, DoT
 //! ticks, Heat pulses, fuses, Frozen and ragdoll ends) and the host hits that land at once; they are called in the
 //! phases of 03 §7.1 (P4b insertions, crowd-control entries and Lifted ends, P1 expiries and thaws, P4d detonations).
 //! Owner: T14.
@@ -427,11 +427,13 @@ fn ctx_touch(ctx: &StageCtx, row: &'static str) {
 /// its pulses with `τ̂_m ≤ t̂_exp` not yet landed, valued with the current pool, and ends at τ (03 E-3.7 end). Blast
 /// fuses stay. Returns (status, weapon-side value) per detonated instance.
 ///
-/// External Heat (T-43, 03 §6.3): the external source keeps its episode live until the horizon end (t̂_exp of
-/// [`heat::external`]), so the episode does not end: the own procs of the pool deal their pulses up to t̂_exp at once
-/// and leave the pool, k_h stays 4 and no ramp-down starts. 03 E-3.14 does not cover an external episode; this reading
-/// (the own procs are detonated, the external source is not ours to remove) is a Decision, UNVERIFIED (request
-/// R-T14-3 of CONTRACTS.md "T14").
+/// External Heat (T-43, 03 §6.3): 03 E-3.15 replaces E-3.14's Heat step. The own procs of the pool (the heavy's own
+/// Heat procs of P4b included) deal the pulses of their shared timer just reset at τ,
+/// `N_rem = floor((τ̂ + D̂_det − t̂_ign)/10^6) − floor((τ̂ − t̂_ign)/10^6)` with D̂_det the largest D̂_HEA among them
+/// ([`heat::external_detonation_pulses`]), as one HEA instance valued with the current pool; then every own proc leaves
+/// the pool (n_HEA = N_ext,HEA). The episode does not end: t̂_exp, the pulse grid (t̂_ign = 0), the external first
+/// source and k_h = 4 stay, no down-step is scheduled and the external stacks stay. An empty own pool deals nothing.
+/// Decision of 03, UNVERIFIED (OQ-337; settles request R-T14-3 of CONTRACTS.md "T14").
 pub fn detonate(
     ctx: &StageCtx,
     st: &mut McState,
@@ -467,7 +469,11 @@ pub fn detonate(
     }
     if st.heat.live {
         let external = st.external[StatusType::HEA.index()] > 0;
-        let n_rem = heat::remaining_pulses(&st.heat);
+        let n_rem = if external {
+            heat::external_detonation_pulses(&st.heat, t_us) // 03 E-3.15
+        } else {
+            heat::remaining_pulses(&st.heat) // 03 E-3.14
+        };
         let own = !st.heat.pool.is_empty();
         let per = heat::pulse_value(ctx, &st.heat, i64::MAX, m_tick);
         if external {
@@ -700,7 +706,8 @@ mod tests {
     fn external_heat_keeps_its_episode_and_detonates_finitely() {
         // T-43 external Heat (03 §6.3): the episode is live from t = 0 to the horizon end with k_h = 4; an own proc
         // joins it with E^dot = v and F_tick = F_inh (0 when unset), without changing t̂_exp; a DoT detonation (03
-        // E-3.14) deals the own pool's pulses up to t̂_exp at once and keeps the episode live (R-T14-3).
+        // E-3.15) deals the own pool's pulses of one reset timer (its longest D̂_HEA from τ) at once, the own procs
+        // leave and the episode stays live (OQ-337, R-T14-3).
         let rules = mini_rules();
         let ctx = StageCtx::new(&rules, CompatFlags::empty());
         let mut n_ext = [0u8; N_ST];
@@ -730,13 +737,15 @@ mod tests {
         apply_one(&cx, &mut st, &p, 2_500_000, 1);
         let q = st.heat.pool[1].snap;
         assert_eq!((q.elem_dot, q.f_tick), (0.9, 0.3));
-        // Pulses 1 … 3 landed; detonation at 3.5 s: pulses 4 … 20 remain (17), valued with the pool.
+        // Pulses 1 … 3 landed; detonation at 3.5 s with D̂_det = 6 s: pulses 4 … 9 (6), valued with the pool; not
+        // the 17 pulses up to the horizon end (the provisional reading of R-T14-3).
         st.heat.next_pulse = 4;
+        assert_eq!(heat::external_detonation_pulses(&st.heat, 3_500_000), 6);
         let per = heat::pulse_value(&ctx, &st.heat, i64::MAX, 1.0);
         let out = detonate(&ctx, &mut st, 3_500_000, 1.0);
         assert_eq!(out.len(), 1);
         assert_eq!(out[0].0, StatusType::HEA);
-        assert!((out[0].1 - 17.0 * per).abs() < 1e-9);
+        assert!((out[0].1 - 6.0 * per).abs() < 1e-9);
         assert!(st.heat.live && st.heat.pool.is_empty() && st.heat.t_exp == horizon);
         assert!(st.heat.strip_steps.is_empty() && st.heat.strip == 4);
         // A second detonation with an empty own pool deals nothing.
@@ -750,5 +759,140 @@ mod tests {
         assert_eq!(out.len(), 1);
         assert!(!st.heat.live);
         assert_eq!(heat::remaining_pulses(&st.heat), 0);
+    }
+    /// Builds the state of TV-03-41 up to the heavy at `tau_us`: external Heat over t_win = 20 s, one own Heat proc
+    /// (S = 100, own E^dot 0.9 and F 0.3 that give way to the external first source's 0 and 0) at 0.5 s with status
+    /// duration `sd`, and every pulse up to τ landed in P2. Returns the state and the own Heat landed so far.
+    fn tv_03_41_state(ctx: &StageCtx<'_>, sd: f64, tau_us: i64) -> (McState, f64) {
+        let mut n_ext = [0u8; N_ST];
+        n_ext[StatusType::HEA.index()] = 1;
+        let mut st = McState::default();
+        init_external(&mut st, &n_ext, StatusSet::empty(), 20_000_000);
+        let cx = actx(*ctx);
+        let mut p = proc(StatusType::HEA, 0.5, 100.0, 0);
+        p.duration = 6.0 * (1.0 + sd);
+        if let Some(s) = p.snap.as_mut() {
+            s.elem_dot = 0.9;
+            s.f_tick = 0.3;
+        }
+        let a = apply_one(&cx, &mut st, &p, 500_000, 0);
+        assert!(!a.heat.unwrap().ignited);
+        let mut landed = 0.0;
+        while heat::next_pulse_time(&st.heat).is_some_and(|t| t <= tau_us) {
+            landed += heat::land_pulse(ctx, &mut st.heat, 1.0).unwrap().1;
+        }
+        (st, landed)
+    }
+
+    #[test]
+    fn tv_03_41_harmony_detonation_with_external_heat() {
+        // 03 TV-03-41 (E-3.15, OQ-337): every expected value of the vector.
+        let rules = mini_rules();
+        let ctx = StageCtx::new(&rules, CompatFlags::empty());
+        let close = |a: f64, b: f64| (a - b).abs() < 1e-9;
+        // Heavy at 2.5 s, no procs of its own: pulses 1 and 2 landed (50.5 each), N_rem = 6, 303.0.
+        let (mut st, landed) = tv_03_41_state(&ctx, 0.0, 2_500_000);
+        assert!(close(landed, 101.0), "{landed}");
+        assert!(close(
+            heat::pulse_value(&ctx, &st.heat, 3_000_000, 1.0),
+            50.5
+        ));
+        assert_eq!(heat::external_detonation_pulses(&st.heat, 2_500_000), 6);
+        let out = detonate(&ctx, &mut st, 2_500_000, 1.0);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].0, StatusType::HEA);
+        assert!(close(out[0].1, 303.0), "{}", out[0].1);
+        // The proc leaves (n_HEA = 1, the external stack); the episode stays with t̂_exp at the window end, k_h = 4,
+        // no down-step; later pulses deal nothing of the own proc.
+        assert!(st.heat.pool.is_empty() && st.external[StatusType::HEA.index()] == 1);
+        assert!(st.heat.live && st.heat.t_exp == 20_000_000 && st.heat.t_ign == 0);
+        assert!(st.heat.strip == 4 && st.heat.strip_steps.is_empty());
+        let mut after = 0.0;
+        let mut st_late = st.clone();
+        while let Some((_, v)) = heat::land_pulse(&ctx, &mut st_late.heat, 1.0) {
+            after += v;
+        }
+        assert!(close(landed + out[0].1 + after, 404.0));
+        // An own Heat proc at 3.2 s after the detonation joins the same episode (no ignition, no up-step) and lands
+        // 50.5 at 4 … 20 (17 pulses, 858.5).
+        let cx = actx(ctx);
+        let a = apply_one(
+            &cx,
+            &mut st,
+            &proc(StatusType::HEA, 3.2, 100.0, 0),
+            3_200_000,
+            9,
+        );
+        assert!(!a.heat.unwrap().ignited && st.heat.strip_steps.is_empty());
+        let mut later = Vec::new();
+        while let Some(x) = heat::land_pulse(&ctx, &mut st.heat, 1.0) {
+            later.push(x);
+        }
+        let own: Vec<_> = later.iter().filter(|(_, v)| *v > 0.0).collect();
+        assert_eq!(own.len(), 17);
+        assert_eq!(own[0].0, 4_000_000);
+        assert!(own.iter().all(|(_, v)| close(*v, 50.5)));
+        assert!(close(own.iter().map(|(_, v)| v).sum::<f64>(), 858.5));
+
+        // Without the heavy: pulses 1 … 20, 1010.0 (the horizon reading of R-T14-3 would detonate 18 at 2.5 s, 909.0).
+        let (mut st, mut total) = tv_03_41_state(&ctx, 0.0, 2_500_000);
+        assert_eq!(heat::remaining_pulses(&st.heat), 18);
+        while let Some((_, v)) = heat::land_pulse(&ctx, &mut st.heat, 1.0) {
+            total += v;
+        }
+        assert!(close(total, 1010.0));
+
+        // Variants: SD = 0.5 (D_det = 9): N_rem = 9, 454.5; SD = 0.1 (D̂_det = 6.6 s): N_rem = 7, 353.5.
+        for (sd, n, v) in [(0.5, 9, 454.5), (0.1, 7, 353.5)] {
+            let (mut st, _) = tv_03_41_state(&ctx, sd, 2_500_000);
+            assert_eq!(heat::external_detonation_pulses(&st.heat, 2_500_000), n);
+            let out = detonate(&ctx, &mut st, 2_500_000, 1.0);
+            assert!(close(out[0].1, v), "sd {sd}: {}", out[0].1);
+        }
+        // Heavy at 3.0 s: the pulse at 3 lands in P2 (50.5), then N_rem = 6 (pulses 4 … 9), 303.0.
+        let (mut st, landed) = tv_03_41_state(&ctx, 0.0, 3_000_000);
+        assert!(close(landed, 151.5));
+        assert_eq!(heat::external_detonation_pulses(&st.heat, 3_000_000), 6);
+        let out = detonate(&ctx, &mut st, 3_000_000, 1.0);
+        assert!(close(out[0].1, 303.0));
+        // The heavy applies its own Heat proc (S = 200, SD = 0, inheriting as above) in P4b at 2.5 s: pool value
+        // (100 + 200 + 1) × 0.5 = 150.5, N_rem = 6, 903.0.
+        let (mut st, _) = tv_03_41_state(&ctx, 0.0, 2_500_000);
+        let mut h = proc(StatusType::HEA, 2.5, 200.0, 1);
+        if let Some(s) = h.snap.as_mut() {
+            s.elem_dot = 0.9;
+            s.f_tick = 0.3;
+        }
+        apply_one(&actx(ctx), &mut st, &h, 2_500_000, 1);
+        assert!(close(
+            heat::pulse_value(&ctx, &st.heat, i64::MAX, 1.0),
+            150.5
+        ));
+        assert_eq!(heat::external_detonation_pulses(&st.heat, 2_500_000), 6);
+        let out = detonate(&ctx, &mut st, 2_500_000, 1.0);
+        assert!(close(out[0].1, 903.0), "{}", out[0].1);
+
+        // Without T-43: the proc at 0.5 s ignites its own episode (pulses at 1.5 and 2.5), E-3.14 counts the pulses
+        // 3.5 … 6.5 (N_rem = 4) and ends it.
+        let mut st = McState::default();
+        apply_one(
+            &actx(ctx),
+            &mut st,
+            &proc(StatusType::HEA, 0.5, 100.0, 0),
+            500_000,
+            0,
+        );
+        let times: Vec<i64> = std::iter::from_fn(|| {
+            heat::next_pulse_time(&st.heat)
+                .filter(|t| *t <= 2_500_000)
+                .and_then(|_| heat::land_pulse(&ctx, &mut st.heat, 1.0).map(|x| x.0))
+        })
+        .collect();
+        assert_eq!(times, vec![1_500_000, 2_500_000]);
+        assert_eq!(heat::remaining_pulses(&st.heat), 4);
+        let per = heat::pulse_value(&ctx, &st.heat, i64::MAX, 1.0);
+        let out = detonate(&ctx, &mut st, 2_500_000, 1.0);
+        assert!(close(out[0].1, 4.0 * per));
+        assert!(!st.heat.live && st.heat.pool.is_empty());
     }
 }

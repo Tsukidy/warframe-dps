@@ -325,7 +325,7 @@ enter CT (Decision: no source; the only multiplicative factors catalogued act on
 Rate Bonus is calculated as: Charge Time / (1 + Charge Rate Bonus)", `W:Shell_Rush` L25, fetched 2026-12-01, not in
 the cache); that ΣCR adds to ΣFR in the denominator is a Decision (UNVERIFIED; `W:Fire_Rate` L26-27 gives the form
 only for fire-rate mods). The inspiration reads Shell Rush as the battery recharge rate instead (`reloadRate: 0.5`,
-`min.pretty.js@7bb6` L2585-2589); the wiki mod page and the PE `levelStats` ("+50% Charge Rate") are followed. Archgun
+`min.pretty.js@7bb6` L2585-2589); the wiki mod page and the PE `levelStats` ("+50% Charge Rate") are followed (D-612). Archgun
 Ace "+50% Fire/Charge Rate" (`04` §5.3) is one bonus: it enters ΣFR only, which already reaches CT, never also ΣCR
 (Decision, UNVERIFIED: its data lists both WEAPON_FIRE_RATE and WEAPON_CHARGE_RATE, `Module:Mods/data` L2197; the
 inspiration also counts it once in CT, `speed: 0.5, charge_time: 0.5` at `min.pretty.js@7bb6` L2595 with CT =
@@ -669,7 +669,8 @@ button"), `W:Fire_Rate` L8 (fire rate caps "how quickly each two-shot sequence c
 math.huge` (`DS:wiki` §3); Epitaph `W:Damage/Calculation` L546 (EFR UNVERIFIED, `F:weapon` §5.3, OQ-614); Tenet Tetra
 "Total damage is now based on ammo in mag on fire" (U32, `F:weapon` §8.2); Tenet Plinx alt-fire "the entire magazine
 being dispelled in one shot" (`W:Synth_Charge` L58-60). Bows need no special timing rule: with Mag = 1 and δ_rel = 0,
-E-6.11 gives the cycle `CT + T_rel` of `W:Fire_Rate` L39-45 (TV-06-04).
+E-6.11 gives the cycle `CT + T_rel` of `W:Fire_Rate` L39-45 without ammo efficiency (TV-06-04); with it, the ammo debt
+of 5.6 lets one nock serve floor or ceil of 1/c shots, CT + 1/FR apart (E-6.26 bow row).
 
 Whole-magazine detection is by hand list only (Decision). A test `cost0 ≥ Mag0` would catch every Mag-1 attack with
 cost 1 (bows, Vectis, Tonkor, Exergis, Knell, Epitaph, Vulcax) and remove their ammo debt under ammo efficiency, which
@@ -738,7 +739,7 @@ E-6.14 Incarnon form attack: a firing attack (not a child, 9.1) that has data In
          full form magazine
        Mag = Mag_inc (no magazine bonus, no AE, no infinite ammo), c = cost0 (data AmmoCost, default 1;
          Munitions Grit / Plentiful Mayhem: E-6.7)
-       precedence: these rules override the bow rules (Mag = 1, δ_rel = 0, EFR = 1/(CT + T_rel)) and the
+       precedence: these rules override the bow rules (Mag = 1, δ_rel = 0, the bow EFR row of E-6.26) and the
          whole-magazine rule; inherited weapon fields (4.1): SniperComboMin yes (7.2), Spool and an Auto-Spool
          trigger no (4.2)
        bow forms (Paris, Mk1-Paris, Paris Prime, Dread "Incarnon Form Charged Shot"): CHARGE with
@@ -1203,8 +1204,14 @@ E-6.26 EFR = FR_trig                                   AUTO, SEMI, HELD; SPOOL a
            = BC / (1/FR + (BC − 1) · BD)                BURST (MAG_BURST: BC = N_mag, `W:Damage/Calculation` L499;
                                                         in an infinite-ammo state the BC of 5.9)
            = 1 / (CT + 1/FR)                            CHARGE (Lanka: 1/CT); Incarnon bow forms (6.6)
-           = 1 / (CT + T_rel)                           bows (4.3 bow test) with finite ammo and exalted bows (11.3),
-                                                        not in Incarnon form: the nock is part of the cycle; a bow in
+           = N_mag / T_cyc                              bows (4.3 bow test) with finite ammo and exalted bows (11.3),
+                                                        not in Incarnon form: the nock is part of the cycle; N_mag of
+                                                        E-6.27 and T_cyc of E-6.28 (its simulation when ammo debt
+                                                        alternates the shots per nock); without ammo efficiency
+                                                        (c = 1) N_mag = 1 and T_cyc = CT + T_rel, so EFR =
+                                                        1 / (CT + T_rel) (`W:Fire_Rate` L39-45); with ammo efficiency
+                                                        one nock serves floor or ceil of 1/c shots, CT + 1/FR apart
+                                                        (5.6, E-6.12; Decision, UNVERIFIED, OQ-613); a bow in
                                                         an infinite-ammo state (c = 0, 5.9) has no magazine end and so
                                                         no nock reload: E-6.11 applies and EFR = 1 / (CT + 1/FR), as
                                                         the CHARGE row (Decision, UNVERIFIED; under D-075 the
@@ -1258,8 +1265,10 @@ magazines have been simulated, and average shots and time over the simulated mag
 
 ```text
 E-6.29 ρ = (shots per second over full magazine cycles) / EFR = N_mag / (EFR · T_cyc)
-       ρ = 1 for: infinite-ammo attacks, Incarnon form attacks (one activation, no reload; T-39 off, 6.6), bows (not
-       in Incarnon form), Epitaph, Peacemaker, returning projectiles, reload-triggered attacks
+       ρ = 1 for: infinite-ammo attacks, Incarnon form attacks (one activation, no reload; T-39 off, 6.6), bows with
+       finite ammo and exalted bows, not in Incarnon form (their EFR = N_mag / T_cyc of E-6.26 already holds the
+       nock, so N_mag / (EFR · T_cyc) = 1, with or without ammo efficiency), Epitaph, Peacemaker, returning
+       projectiles, reload-triggered attacks
        SPOOL and Kohm family: N_mag and T_cyc of the steady walked magazine, EFR at the full rate (10.2)
 ```
 
@@ -1347,7 +1356,7 @@ reserve and mostly lack falloff (`F:weapon` §12, `W:Archgun`; Corvas Archwing `
 | Glory, Noctua | infinite (`Magazine = 0`) | data trigger |
 | Dex Pixia, Dex Pixia Prime | battery (regenerate style via the BATTERY tag, E-6.9): Mag 60, delay 0.25 s (data; the page says 0.3 s, D-610), 50 rounds/s | AUTO; ρ ≈ 0.877 (TV-06-39) |
 | Lizzie | infinite (its 275 "Backbeat ammo" is refilled by abilities, out of scope; UNVERIFIED) | HELD with ramp |
-| Artemis Bow (Prime) | infinite energy (15 per shot, `W:Artemis_Bow` L24); Mag 1 nock cycle kept; a bow by the hand list of 4.3 (data Class "Exalted Weapon") | bow cycle `CT + T_rel` (UNVERIFIED) |
+| Artemis Bow (Prime) | infinite energy (15 per shot, `W:Artemis_Bow` L24); Mag 1 nock cycle kept; a bow by the hand list of 4.3 (data Class "Exalted Weapon") | bow cycle: E-6.26 bow row (`CT + T_rel` per shot without ammo efficiency; UNVERIFIED) |
 | Neutralizer (Cyte-09) | magazine 12, reload 2.25 (the one exalted weapon that "uses both", `W:Exalted_Weapon` L8) | SEMI |
 
 "These weapons do not utilize ammunition and instead consume energy (with the exception of Cyte-09's Neutralize which
@@ -1395,7 +1404,7 @@ scope" rows name the owner or the reason.
 | EC-06-04 | Cannonade locks FR, CT, BD and spool curve to base, ignoring negative bonuses (zoom penalty, Critical Delay, Vile Precision); applies to every attack incl. Latron/Vectis Incarnon forms. | `W:Fire_Rate` L329-331; `W:Semi-Rifle_Cannonade` |
 | EC-06-05 | FR floor 0.05/s; CT ceiling 10 × CT0. | `W:Fire_Rate` L29, L334 |
 | EC-06-06 | Lanka: FR = ∞ in data, so no delay between charged shots (EFR = 1/CT), δ_rel = 0. | `W:Fire_Rate` L52; `DS:wiki` §3 |
-| EC-06-07 | Bows: Mag 1 fixed, cycle `CT + T_rel` with finite ammo (in an infinite-ammo state there is no nock: `CT + 1/FR`, E-6.26; Decision, UNVERIFIED, OQ-613), no reload delay, rifle reload mods apply. | `W:Bow` L10-12; `W:Reload` L13, L109; E-6.26 |
+| EC-06-07 | Bows: Mag 1 fixed, cycle `CT + T_rel` with finite ammo and no ammo efficiency; with ammo efficiency a nock serves floor or ceil of 1/c shots, CT + 1/FR apart (ammo debt, 5.6), and EFR = N_mag / T_cyc (E-6.26; Decision, UNVERIFIED, OQ-613); in an infinite-ammo state there is no nock: `CT + 1/FR` (E-6.26; Decision, UNVERIFIED, OQ-613); no reload delay, rifle reload mods apply. | `W:Bow` L10-12; `W:Reload` L13, L109; E-6.26 |
 | EC-06-08 | Epitaph: no reload (draws from reserve); scheduled as an infinite-ammo state (c = 0) with displayed Mag 1; `first` on every shot, no `last`; EFR UNVERIFIED. | `W:Damage/Calculation` L546; 6.4 |
 | EC-06-09 | Vectis, Vectis Prime, Exergis (data `ReloadDelay = 0`) and every Mag-1 weapon (Tonkor, Knell, Vulcax): no reload delay. | `W:Reload` L13; `W:Fire_Rate` L17; OQ-015 |
 | EC-06-10 | Sniper combo counts every projectile of a shot that hits; AoE and DoT do not count; a shot that misses entirely (T-41) removes 1; not built when T-38 aiming is off. | `W:Sniper_Rifle` L37-41 |
@@ -1512,6 +1521,7 @@ rows. Column layout as overview 5.2.
 | D-609 | Cestra spool (data vs page) | no spool code (D-079) | spool 6 shots from 60 % by 8 % (`W:Cestra` L22); data `Auto`, no `Spool` | trigger override SPOOL (4.2, TV-06-40) | — |
 | D-610 | Dex Pixia ammo (data vs page) | not checked (weapon JSON served remotely) | battery, 60 rounds, 0.3 s delay, 50/s (`W:Dex_Pixia` L15-17, `W:Razorwing` L38); data delay 0.25 s | battery with the data delay 0.25 s (data module is the executable source; the 0.05 s difference changes ρ by 0.004); UNVERIFIED | — |
 | D-611 | Gauge-gated alt-fires; Sepulcrum alt (wiki vs wiki) | no gauge model: an attack without `ammoCost` costs 1 per shot and streams at its fire rate (JS L12264-12278); individual weapon data not checked | alt-fire uses no ammo and needs a full kill gauge (`W:Trumna` L46-51, `W:Sepulcrum` L16-18 and others, 5.6); the U33 note "uses the entire magazine in one shot" (`W:Synth_Charge` L49-51) is older | gauge-gated (6.7); the current weapon page wins over the old patch note (overview 1.4) | — |
+| D-612 | Charge-rate bucket (Shell Rush) | Shell Rush is `reloadRate: 0.5`, the battery recharge rate (divided by 1 + Σ`reloadRate`, as in D-082); the charge time is CT0 / (1 + Σcharge_time) over `charge_time` actions only, so Shell Rush never changes a charge time (`min.pretty.js@7bb6` L2585-2589, L8976-8985, L9022-9026) | "+50% Charge Rate" divides the charge time, "Charge Time / (1 + Charge Rate Bonus)", visible only on Corvas, Velocitus, Mandonel and the Larkspur and Mausolon alt-fires (`Module:Mods/data` L24328; `W:Shell_Rush` L24-25, fetched 2026-12-01) | game rule: E-6.4 with ΣCR (5.3; that ΣCR adds to ΣFR is a Decision, UNVERIFIED); touched when ΣCR ≠ 0 on an attack with a charge time | — (oracle-unsafe with Shell Rush on a charged weapon) |
 
 ---
 
@@ -1537,7 +1547,7 @@ Overview questions owned here, restated with the evidence that would settle them
 | OQ-610 | One explosion per launcher projectile; cluster child counts and multishot | one per projectile; data count applied once per chain, unmodded (E-6.24) | Ogris with Split Chamber-type mods on one target: number of explosion damage numbers per shot |
 | OQ-611 | Lingering effects: first tick time, tick rate, stacking of overlapping clouds on one target; tick rate of children with `FireRate` 0 (Tysis, Coda Tysis) | first tick immediate, data FireRate, independent; 1 tick/s | Torid poison cloud ticks on a dummy with 1 vs 3 overlapping clouds |
 | OQ-612 | Incarnon form: Primed Chamber on form shots; switch time when the form ends | none; not counted | Vectis Incarnon form with Primed Chamber: first form shot damage |
-| OQ-613 | Bow ×2: crossbows, Artemis Bow, abilities (Wisp, Gauss, Harrow); bows with ammo efficiency (several shots per nock?); uncharged bow cycle = reload; does a bow in an infinite-ammo state nock | Class Bow plus the hand bow list (Artemis Bow, Artemis Bow Prime); ammo debt rule applies (E-6.8, 6.4); yes; no nock, shots CT + 1/FR apart (E-6.26) | Zhuge Prime and Artemis Bow charge time with Speed Trigger; Paris with an ammo-efficiency buff; Paris shot interval while an infinite-ammo state is on |
+| OQ-613 | Bow ×2: crossbows, Artemis Bow, abilities (Wisp, Gauss, Harrow); bows with ammo efficiency (several shots per nock?); uncharged bow cycle = reload; does a bow in an infinite-ammo state nock | Class Bow plus the hand bow list (Artemis Bow, Artemis Bow Prime); ammo debt rule applies (E-6.8, 6.4; EFR = N_mag / T_cyc, E-6.26); yes; no nock, shots CT + 1/FR apart (E-6.26) | Zhuge Prime and Artemis Bow charge time with Speed Trigger; Paris with an ammo-efficiency buff; Paris shot interval while an infinite-ammo state is on |
 | OQ-614 | Epitaph EFR and first/last flags; Lizzie ammo | `1/(CT + 1/FR)` charged, FR uncharged; `first` on every shot, no `last`; Lizzie infinite | Epitaph shot cadence; Lizzie sustained firing over 40 s |
 | OQ-615 | Peacemaker fire-rate ramp shape and burst pairing | linear in time; 2 shots per burst | shot timestamps over the first 4 s of Peacemaker |
 | OQ-616 | Beam ramp on the AoE child of a held attack; ramp on HELD attacks with `ShotType` Projectile (Onos form) | applies; applies | Glaxion Vandal or Ignis Wraith first-tick radial damage |
@@ -1623,7 +1633,11 @@ E[M_snp] is 2.604149).
 **TV-06-09 Kohmak (spooling pellets, cost > 1).** Fully Spooled FR0 5, s_sp 0.2, Δ_sp 0.32, P_max 5, Mag 40, R0 2.0.
 Magazine 1: 25 shots, 0.666667 rounds left (HUD 1), as `W:Kohmak` L41; base pellets of the first 6 shots 1, 2, 3, 4, 5,
 5; times 0, 1.0, 1.384615, 1.622711, 1.822711, 2.022711; reload [6.022711, 8.022711] (not empty: 0.667 < 1.667).
-Kohm (P_max 12, Mag 245, FR0 3.67, s_sp 0.199809, Δ_sp 0.200048): 66 shots, 243 rounds spent.
+Kohm (P_max 12, Mag 245, Fully Spooled FR0 3.67): the inputs are FR0(single) = 0.7333 (data "Single Pellet") and
+5 spool shots (data `Spool`), from which s_sp = 0.7333 / 3.67 = 0.1998092643 (E-6.18) and Δ_sp = (1 − s_sp) / (5 − 1) =
+0.2000476839 (E-6.17 fallback), so s_sp + 4·Δ_sp = 1 and the interval after shot 4 is at the full rate; an
+implementation derives s_sp and Δ_sp from the two inputs (these 10-digit values reproduce TV-06-30 within 2e-10 s;
+rounded to 6 digits they would shift it by up to 1.8e-6 s): 66 shots, 243 rounds spent.
 
 **TV-06-10 Battery (Flux Rifle).** FR0 12, c 0.5, Mag 50, `ReloadDelay` 1, `ReloadRate` 40, RS 0.30. δ_rech' = 0.769231,
 T_rel = 0.769231 + 1.25 = 2.019231; reload [8.333333, 10.352564] (lead 1/12); count 200; ρ = 0.804954 (`F:weapon` §9.3:
@@ -1723,7 +1737,8 @@ D_snp 2, MS 1: shots 0, 0.374532, 0.749064, 1.123596, 1.498127, 5.872659, 6.2471
 4.374532 ≥ 2 × D_snp, two decays: counter 1, 2, 3, 4, 5, 4, 5, 6, ... and M_snp 1.5, 1.5, 2.0, 2.0, 2.0, 2.0, 2.0, ....
 With T-12 = 3.0: M_snp = 3.0 on every shot.
 
-**TV-06-30 Kohm shot times.** As TV-06-09 (Kohm data): first 13 shots 0, 1.363698, 2.045141, 2.499346, 2.839966,
+**TV-06-30 Kohm shot times.** As TV-06-09 (Kohm inputs: Fully Spooled FR0 3.67, FR0(single) 0.7333, 5 spool shots,
+s_sp and Δ_sp derived from them): first 13 shots 0, 1.363698, 2.045141, 2.499346, 2.839966,
 3.112445, 3.384925, 3.657404, 3.929884, 4.202363, 4.474843, 4.747322, 5.019802 (full rate from the interval after shot
 4: 1/3.67 = 0.272480); base pellets 1, 2, ..., 12, 12; costs 1, 1, 1, 1.333333, 1.666667, 2, 2.333333, 2.666667, 3,
 3.333333, 3.666667, 4, 4. `dps_burst` (10.2): 12 pellets, c 4, EFR 3.67. `dps_sustained`: the walked magazine of
@@ -1793,8 +1808,8 @@ Rubico gap of TV-06-08: 1/2.67 + 2.4 = 2.7745318352059924 s → 2,774,532 µs �
 R0 2.0, AE 0): steady walked magazine = magazine 1 (refilled to 40, spool reset): 25 shots, base pellets 1, 2, 3, 4
 and 21 × 5, mean 4.6, **η_pel = 0.92**; T_cyc 8.022711; ρ = 25 / (5 × 8.022711) = **0.623231**; sustained base pellets per
 second 115 / 8.022711 = 14.334307. Reference only: the old full-spool rule (N_mag 24, T_cyc 24/5 + 2.0 = 6.8) gave
-ρ 0.705882 and 17.647059 pellets/s. Kohm (TV-06-09 data): 66 shots, pellets 1 ... 12 and 54 × 12 (726 in all), mean 11,
-**η_pel = 0.916667**, N_mag 66.
+ρ 0.705882 and 17.647059 pellets/s. Kohm (TV-06-09 inputs: FR0(single) 0.7333, 5 spool shots): 66 shots, pellets
+1 ... 12 and 54 × 12 (726 in all), mean 11, **η_pel = 0.916667**, N_mag 66.
 
 ---
 
@@ -1863,3 +1878,24 @@ Wave-1 follow-up, second checker round (2026-12-01). Two issues, verified agains
   attack-level `Reload` is expected and it always uses the hand-authored 5 s (4.3), so the build reports no data error.
 - EC-06-07: the bow cycle `CT + T_rel` is limited to finite ammo; an infinite-ammo state has no nock (`CT + 1/FR`,
   E-6.26, OQ-613), matching the bow row changed in the previous round.
+
+Wave-1 tail round (2026-12-02; the 06 items of `docs/project/inputs/spec-tail-wave1.json` and recheck W1F-V7). Three
+checker issues, each verified against the documents, the cached sources and python3 walks; all applied, none rejected:
+
+- E-6.26 bow row: finite-ammo and exalted bows now have EFR = N_mag / T_cyc (E-6.27, E-6.28), which is 1/(CT + T_rel)
+  without ammo efficiency; with it, the debt rule of 5.6 lets one nock serve floor or ceil of 1/c shots, which the old
+  row ignored. A python3 walk of E-6.11 on the TV-06-04 Paris inputs (CT 0.227273, FR 2.2, T_rel 0.65) gives AE 0:
+  N_mag 1, T_cyc 0.877273, 1.139896 shots/s; AE 0.25: 1.333333, 1.104545, 1.207133; AE 0.5: 2, 1.559091, 1.282799,
+  where the old row gave 1.139896 throughout. E-6.29 keeps ρ = 1 for these bows (now stated as a consequence of the
+  row); EC-06-07, the E-6.14 precedence line, the 11.3 Artemis Bow row, the 6.4 bow sentence and OQ-613's decision
+  cell follow. No test vector uses a bow with ammo efficiency, so none changed, and none was added (a new vector
+  would need a twin in the engine tests). `08` E-8.14 needs no change: its T_per = 1/EFR is the mean per-shot period
+  of the real schedule.
+- §14 row D-612 (Toggle `—`, oracle-unsafe with Shell Rush on a charged weapon): verified at `min.pretty.js@7bb6`
+  L2585-2589 (Shell Rush `reloadRate: 0.5`), L8976-8985 (CT over `charge_time` actions only) and L9022-9026 (rate
+  divided), and `W:Shell_Rush` L24-25 (fetched again 2026-12-02); the E-6.4 Source paragraph points to it. This
+  replaces the previous round's "no register row": overview 5.1 item 1 requires a row for every known disagreement,
+  and `08` §11.4 decides oracle validity from the rows a scenario touches.
+- TV-06-09 (W1F-V7): the Kohm case names its inputs, FR0(single) 0.7333 and 5 spool shots (`D:Kohm`), and prints
+  s_sp and Δ_sp to 10 digits; python3: 6-digit values shift the TV-06-30 times by up to 1.8e-6 s, 10-digit values by
+  1.8e-10 s. TV-06-30 and TV-06-45 name the same inputs. No expected value changed.

@@ -997,7 +997,7 @@ whose Toggle includes `Compat`) emulates the bundle of 2026-11-27.
 | D-072 | Toxic Lash damage types (04) | the extra hit inherits the weapon's per-type modifiers (JS L11465-11495) | it is a Toxin instance (`W:Toxic_Lash`) | E-14 | — |
 | D-073 | Primary Debilitate faction (03) | faction applied a third time on its procs (JS L11459) | "The extra Status Effect created by this arcane is applied as a separate damage instance, causing Faction Damage Bonuses to multiply the Damage over Time effect of Heat, Electricity, and Toxin status three separate times" (`W:Primary_Debilitate` L31; `W:Extra_Hit` §Weapon Effects, `04` §6.5) | three times: the inspiration's count agrees with the game; the seed of the 0-damage extra hit's proc is UNVERIFIED (`03`, `03` OQ-313, `04` OQ-414) | — (seed rule not compared) |
 | D-074 | Nightwatch Napalm (03, 06) | DoT base 75 overwritten by 150; progenitor scaling; credited at hit (JS L10409-10441) | blaze 150 Heat per tick (the page says the description is outdated), 6 ticks from 0 s, once per second, no crit; Napalm Heat procs last D0 = 3 s (`W:Nightwatch_Napalm` §Notes) | page values: the inspiration's 150 agrees; the differences are progenitor scaling and crediting at hit; UNVERIFIED | — |
-| D-075 | Bow cycle (06) | `1/(CT + reload)` per shot plus a magazine reload after every shot: interval `CT + 2·reload` (JS L12290-12293, L12333-12348) | `EFR = 1/(CT + Reload)`, no separate reload (`W:Fire_Rate`, `W:Bow`) | game | Compat |
+| D-075 | Bow cycle (06) | `1/(CT + reload)` per shot plus a magazine reload after every shot: interval `CT + 2·reload` (JS L12290-12293, L12333-12348) | `EFR = 1/(CT + Reload)`, no separate reload (`W:Fire_Rate`, `W:Bow`) | game: `06` E-6.11 with Mag 1, δ_rel = 0, so `EFR = 1/(CT + Reload)` with finite ammo and without ammo efficiency; with it the ammo debt of `W:Ammo` L208-219 lets one nock serve floor or ceil of 1/c shots and EFR = N_mag / T_cyc (`06` E-6.26 bow row; UNVERIFIED, `06` OQ-613); in an infinite-ammo state or Incarnon form there is no nock and `EFR = 1/(CT + 1/FR)` (`06` E-6.26; Decision, UNVERIFIED, `06` OQ-613, OQ-624) | Compat |
 | D-076 | Charge weapons (06) | `1/(CT + reload)` per shot plus magazine reloads; only shot 0 pays the charge (JS L12296, L12351) | `EFR = 1/(CT + 1/FR)`; Lanka `1/CT`; magazine reload as usual (`W:Fire_Rate`) | game | Compat |
 | D-077 | Semi-auto cap (06) | none; no `trigger` field read (`I:agg` §2.3) | 10 shots/s (Komorex ≈ 8) (`W:Fire_Rate` §Mechanics) | cap 10 with per-weapon override; UNVERIFIED value (OQ-012) | — |
 | D-078 | Beam damage ramp (06) | not modelled (`I:agg` §2.3) | 20 % → 100 % over 0.6 s, decays after 0.8 s idle over 2 s; per-weapon starts (`W:Continuous_Weapon`) | linear ramp; UNVERIFIED shape and starts (OQ-013) | Compat |
@@ -1361,3 +1361,14 @@ Spec round on the wave-1 follow-up review (2026-12-01), one checker issue, appli
   excluded as for a `—` row. The checker's "which the bundle does not carry" became "which our game data does not
   carry", because "bundle" in this document names the inspiration's `min.js` (section 0.2). No id, toggle or input
   changes.
+
+Spec round on the wave-1 tail (2026-12-02), one checker issue, applied:
+
+- D-075: the Decision cell "game" now states what the engine does, as `06` E-6.26 (bow row), EC-06-07 and its D-075
+  Engine cell do: E-6.11 with Mag 1 and δ_rel = 0 gives `1/(CT + Reload)` only with finite ammo and no ammo
+  efficiency; with ammo efficiency the ammo debt (`W:Ammo` L208-219) lets one nock serve floor or ceil of 1/c shots and
+  EFR = N_mag / T_cyc (Paris CT 0.227273, FR 2.2, T_rel 0.65, walked with python3: 1.139896, 1.207133 and 1.282798
+  shots/s at AE 0, 0.25 and 0.5, where the old cell gave 1.139896 throughout). Beyond the checker's text, the cell also
+  names the no-nock case of the same E-6.26 rows (infinite-ammo state, Incarnon form: `1/(CT + 1/FR)`, `06` OQ-613,
+  OQ-624), so it holds for every bow. Topic, Inspiration, Game and Toggle cells unchanged; no id, toggle, flag, input
+  or test-vector changes.

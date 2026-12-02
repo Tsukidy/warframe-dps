@@ -10817,11 +10817,7 @@
           "charge_fixed": false,
           "charge_time": null,
           "gauge": null,
-          "held": {
-            "ramp_start": 0.2,
-            "ramp_time": 0.6,
-            "tick_rate": 12.0
-          },
+          "held": null,
           "kohm": null,
           "no_first_flag": false,
           "partial_charge": null,
@@ -10830,7 +10826,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "held"
+          "trigger": "semi"
         },
         "forced": [],
         "forced_cond": [],
@@ -10853,7 +10849,6 @@
         "range": null,
         "reload_override": null,
         "roles": [
-          "beam",
           "reload_triggered"
         ],
         "sc": 0.43,
@@ -10915,11 +10910,7 @@
           "charge_fixed": false,
           "charge_time": null,
           "gauge": null,
-          "held": {
-            "ramp_start": 0.2,
-            "ramp_time": 0.6,
-            "tick_rate": 12.0
-          },
+          "held": null,
           "kohm": null,
           "no_first_flag": false,
           "partial_charge": null,
@@ -10928,7 +10919,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "held"
+          "trigger": "semi"
         },
         "forced": [],
         "forced_cond": [],
@@ -10953,7 +10944,6 @@
         "roles": [
           "radial",
           "child",
-          "beam",
           "reload_triggered"
         ],
         "sc": 0.43,
@@ -11011,11 +11001,7 @@
           "charge_fixed": false,
           "charge_time": null,
           "gauge": null,
-          "held": {
-            "ramp_start": 0.2,
-            "ramp_time": 0.6,
-            "tick_rate": 12.0
-          },
+          "held": null,
           "kohm": null,
           "no_first_flag": false,
           "partial_charge": null,
@@ -11024,7 +11010,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "held"
+          "trigger": "semi"
         },
         "forced": [],
         "forced_cond": [],
@@ -11047,7 +11033,6 @@
         "range": null,
         "reload_override": 2.1,
         "roles": [
-          "beam",
           "reload_triggered",
           "reload_from_empty"
         ],
@@ -11110,11 +11095,7 @@
           "charge_fixed": false,
           "charge_time": null,
           "gauge": null,
-          "held": {
-            "ramp_start": 0.2,
-            "ramp_time": 0.6,
-            "tick_rate": 12.0
-          },
+          "held": null,
           "kohm": null,
           "no_first_flag": false,
           "partial_charge": null,
@@ -11123,7 +11104,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "held"
+          "trigger": "semi"
         },
         "forced": [],
         "forced_cond": [],
@@ -11148,7 +11129,6 @@
         "roles": [
           "radial",
           "child",
-          "beam",
           "reload_triggered",
           "reload_from_empty"
         ],
@@ -11961,11 +11941,7 @@
           "charge_fixed": false,
           "charge_time": null,
           "gauge": null,
-          "held": {
-            "ramp_start": 0.2,
-            "ramp_time": 0.6,
-            "tick_rate": 12.0
-          },
+          "held": null,
           "kohm": null,
           "no_first_flag": false,
           "partial_charge": null,
@@ -11974,7 +11950,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "held"
+          "trigger": "semi"
         },
         "forced": [],
         "forced_cond": [],
@@ -11997,7 +11973,6 @@
         "range": null,
         "reload_override": null,
         "roles": [
-          "beam",
           "reload_triggered"
         ],
         "sc": 0.43,
@@ -12059,11 +12034,7 @@
           "charge_fixed": false,
           "charge_time": null,
           "gauge": null,
-          "held": {
-            "ramp_start": 0.2,
-            "ramp_time": 0.6,
-            "tick_rate": 12.0
-          },
+          "held": null,
           "kohm": null,
           "no_first_flag": false,
           "partial_charge": null,
@@ -12072,7 +12043,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "held"
+          "trigger": "semi"
         },
         "forced": [],
         "forced_cond": [],
@@ -12097,7 +12068,6 @@
         "roles": [
           "radial",
           "child",
-          "beam",
           "reload_triggered"
         ],
         "sc": 0.43,
@@ -12153,11 +12123,7 @@
           "charge_fixed": false,
           "charge_time": null,
           "gauge": null,
-          "held": {
-            "ramp_start": 0.2,
-            "ramp_time": 0.6,
-            "tick_rate": 12.0
-          },
+          "held": null,
           "kohm": null,
           "no_first_flag": false,
           "partial_charge": null,
@@ -12166,7 +12132,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "held"
+          "trigger": "semi"
         },
         "forced": [],
         "forced_cond": [],
@@ -12189,7 +12155,6 @@
         "range": null,
         "reload_override": 2.1,
         "roles": [
-          "beam",
           "reload_triggered",
           "reload_from_empty"
         ],
@@ -12252,11 +12217,7 @@
           "charge_fixed": false,
           "charge_time": null,
           "gauge": null,
-          "held": {
-            "ramp_start": 0.2,
-            "ramp_time": 0.6,
-            "tick_rate": 12.0
-          },
+          "held": null,
           "kohm": null,
           "no_first_flag": false,
           "partial_charge": null,
@@ -12265,7 +12226,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "held"
+          "trigger": "semi"
         },
         "forced": [],
         "forced_cond": [],
@@ -12290,7 +12251,6 @@
         "roles": [
           "radial",
           "child",
-          "beam",
           "reload_triggered",
           "reload_from_empty"
         ],
@@ -29832,7 +29792,9 @@
         "radius": null,
         "range": 300.0,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "unsupported"
+        ],
         "sc": 0.16,
         "shot": "hit_scan",
         "sniper_combo": null,

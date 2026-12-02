@@ -555,6 +555,12 @@ impl<'a> Exporter<'_, 'a> {
             .iter()
             .map(|(lk, stat)| {
                 let v = custom.get(*stat).copied().unwrap_or(0.0);
+                // `p.l` is in percent points in the link (T25-R11; the inverse of the import).
+                let v = if **stat == *super::table::PERCENT_POINT_STAT {
+                    shift_decimal(v, 2)
+                } else {
+                    v
+                };
                 ((*lk).to_owned(), J::V(json!(v)))
             })
             .collect();

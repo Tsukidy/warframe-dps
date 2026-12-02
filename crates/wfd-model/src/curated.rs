@@ -863,6 +863,12 @@ pub struct AttackFireOverride {
     /// Addition, CONTRACTS.md "T19" (T18-R16).
     #[serde(default)]
     pub return_time: Option<f64>,
+    /// Burst delay BD0 (s) between the shots of a burst (06 §4.2, E-6.5), for an attack whose data has no `BurstDelay`
+    /// (Athodai, Athodai Prime "Alt-Fire": MAG_BURST with BD0 = 1/FR0 = 1/12 s, 06 §4.2 table). Copied into
+    /// `FireSpec.burst.delay` (the data `BurstCount`, else BC = 1, keeps its count). Addition, CONTRACTS.md
+    /// "2026-12-02 · T18c · Derive and import follow-up" (T21-R2).
+    #[serde(default)]
+    pub burst_delay: Option<f64>,
 }
 
 rule_file!(

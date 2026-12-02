@@ -8779,3 +8779,132 @@ smoke_full_run_evaluates_every_kind` (the same 6 T29-R13 lines on draft T29 augm
 review fixes: every Acceptance command passes (the `--out` rebuild identical to `data/generated/`, read from the main
 checkout's source cache with `--cache-dir`, since this worktree has none); fmt, clippy, spec-sync pass; `cargo test
 --workspace --no-fail-fast` has the same single known failure with the same 6 lines.
+
+---
+
+## 2026-12-02 · T18c · Derive and import follow-up
+
+Task T18c (work-breakdown.md "T18c Derive and import follow-up (manager-added)"; ruling 4 of "2026-12-02 · Manager ·
+Rulings on the curation batches T20-T25 and T29"). Requests T21-R2, T21-R5, T21-R7, T25-R11, T24-R10.
+
+### Interface changes (all backward compatible)
+
+| Change | File (owner) | Reason |
+|---|---|---|
+| `AttackFireOverride.burst_delay: Option<f64>` (`#[serde(default)]`) | `wfd-model/src/curated.rs` (T01a) | T21-R2: the hand burst delay BD0 (s) of 06 §4.2 (Athodai, Athodai Prime "Alt-Fire": MAG_BURST with BD0 = 1/FR0). `derive::weapons::apply_weapon_override` writes `FireSpec.burst = Some(Burst { count, delay })`, keeping the data `BurstCount` (else BC = 1; MAG_BURST takes BC from the magazine, E-6.11). A curated type: no bundle layout change. The Athodai files themselves are T29b's (`trigger = "mag_burst"`, `burst_delay = 0.08333…`) |
+| `AttackRoles::UNSUPPORTED = 1 << 31` (`unsupported`) | `wfd-model/src/enums.rs` (T01a) | T21-R7: a data attack the engine does not schedule (06 §6.4 Azima "Turret Expiry", §9.1 Quanta-family "Cube (shot by player)", §9.4 singularity attacks and `DoT` attacks without `EffectDuration`; EC-06-88). The last free bit of the `u32`; a further role needs a wider type (a layout change and a `BUNDLE_SCHEMA_VERSION` bump). **Engine follow-up (T17, carried by ruling 4)**: the attack lists of the calculator and the objective skip `feeder` and `unsupported` attacks; nothing in `wfd-engine` reads either role yet |
+| `DocKey::BuffDoubleCount` (`doc.buff_double_count` [buff, item]) | `wfd-model/src/message/doc.rs` (T01b) | T24-R10: the resolution warning below. English string in `frontend/src/i18n/en/server.json` |
+| `wfd_datagen::report::{magazine_cost_attacks, MagazineCostAttack}` | `crates/wfd-datagen/src/report/mod.rs` (T18) | T21-R7: the 06 §6.4 report list, also read by the test |
+
+`BUNDLE_SCHEMA_VERSION` stays 2: the serialized layout of the bundle types is unchanged (`AttackRoles` is a `u32` in
+postcard; `FireSpec.burst` existed). Regenerated: `cargo xtask gen-ts` (`AttackDetail.ts`, `VisibilitySchema.ts` gain
+`unsupported`; `messageKeys.ts` gains `doc.buff_double_count`), `cargo xtask gen-schema` (`data/curated/schema.json`
+gains `burst_delay` and `unsupported`), `data/generated/` (`wfd-datagen build --offline`; a second build into
+`target/gen` is identical, the "New items" list included).
+
+### What changed (each with a test)
+
+- **T21-R5, reload-triggered attacks are not HELD** (`derive/weapons.rs` `settle_held`, after the hand overrides): 06
+  §7.1 "Reload-triggered attacks (9.5) are not HELD and get no ramp". An attack is HELD only when its firing attack's
+  class is HELD and neither it nor its firing attack is `reload_triggered`; otherwise it loses the role `beam`, the
+  `held` ramp spec and the `Beam` shot type (back to hit-scan), and a HELD class becomes its firing attack's
+  overridden class, or SEMI for a reload-triggered attack (**Decision**, not yet in 06 §9.5: one instance per reload
+  start; request T18c-R5). Where `wfd-engine` reads the class of these attacks (`trigger == Held`): the beam ramp
+  (`resolve/firing.rs` L730, `schedule/ranged.rs`) and the beam flag of `ev/kernel.rs` and `mc/sim.rs` (now off, as 06
+  §7.1 says); the D-078 register touch (`resolve/firing.rs` L1269); the range limit of 06 §8.4 (`out_of_range`, L908:
+  no change, the impact is a `Projectile`, never range-limited, and neither attack has a `Range`); and the child count
+  of 06 E-6.24 (`resolve/firing.rs` L1219-1221 `per_projectile`). **Damage effect of the last one**: with a HELD impact
+  the explosion was one instance per reload start (n_inst = 1); now the impact is a non-HELD `Projectile`, so the
+  explosion is one instance per impact projectile (n_inst = p_i, E-6.24), i.e. it scales with the impact's multishot.
+  That follows E-6.24 ("parent ShotType Projectile … one per parent projectile") once 06 §7.1 takes the HELD class
+  away; for T17v and the reviewers of the engine numbers. The same pass applies 06 §4.3 precedence to a non-HELD hand
+  trigger (the request's "or a non-HELD override trigger"). Data effect: the four reload attacks of Catabolyst
+  (`InfBeamPistol`) and Coda Catabolyst are `semi`, without `beam` and ramp, so Synth Charge's `none_of = ["beam",
+  "incarnon_form", "whole_magazine"]` scope admits them (04 §3.2, `W:Synth_Charge` L35). Tests:
+  `derive::weapons::tests::{reload_triggered_attacks_are_not_held, a_non_held_trigger_override_clears_the_beam}`,
+  `tests/derive_followup.rs::{catabolyst_reload_grenades_are_not_held,
+  synth_charge_scope_admits_the_catabolyst_reload_grenade}`. **What is tested is the data side only**, on the committed
+  bundle: the scope admits the four grenade attacks, the gate `when.shot.last_of_magazine { min_base_magazine = 6 }`
+  opens on both weapons (base magazine 37 and 31 ≥ 6; the item's `compat.min_base_magazine` is 6), and the G factor
+  is 1 + 2.00 = 3. **The ×3 itself is not tested**: no test evaluates a scheduled grenade. The engine side looks
+  ready (`schedule/ranged.rs` L41-42 gives the reload-triggered instances the flag `last`, which `mc/sim.rs` L4327
+  reads for `last_of_magazine`), but the case belongs in the engine spec vectors (`crates/wfd-engine/tests/
+  spec_vectors/`, T09's files, run by T17v), which T18c does not own: request T18c-R3.
+  Synth Charge's note ("the `none_of = ["beam"]` scope drops them (request T21-R5)") is now stale: T29b.
+- **T21-R2, burst delay** (`derive/weapons.rs` `apply_weapon_override`). A value that is not finite or is below 0 is
+  an error (`data.check.ranges`) and is not copied. Tests `derive::weapons::tests::{burst_delay_reaches_the_fire_spec,
+  burst_delay_out_of_range_is_an_error}`. No committed file sets the field yet (T29b).
+- **T21-R7, unsupported attacks and the cost report**: four name rules in `data/curated/rules/attack_roles.toml`
+  (`^Turret Expiry$`, `^Cube \(shot by player\)$`, `Singularity$`, `^Alt-Fire Damage over Time$` on children; 06
+  §6.4, §9.1, §9.4) and a shape rule in
+  `derive_weapon` (`ShotType` DoT without `EffectDuration`, 06 §9.4; no current attack). Marked: Azima "Turret
+  Expiry", Quanta, Quanta Vandal and Tenet Quanta "Cube (shot by player)", and the 06 §9.4 "Alternox/Simulor
+  singularity attacks": Simulor "Fully Stacked Orb Singularity", Alternox and Alternox Prime "Alt-Fire Damage over
+  Time" (the singularity's lingering child: wiki `Module:Weapons/data/primary` Alternox, AttackParentIndex 2, Trigger
+  "DoT", EffectDuration 10; the only attacks of that name). Their "Alt-Fire Contact" and "Alt-Fire Explosion" stay
+  scheduled (06 §9.4 names the singularity attacks only).
+  `REPORT.md` gains the section "Attacks with ammo cost ≥ magazine > 1 outside the whole-magazine list (06 §6.4)":
+  firing attacks (children never pay their data `AmmoCost`) with `cost0 ≥ Mag0 > 1` (Mag0 = `magazine_override`, else
+  the weapon's) and no `whole_magazine` role, with their roles. Current data: exactly the three 06 §6.4 names (Kuva Hek
+  "Alt-Fire" `alt`, Azima "Turret Expiry" `unsupported`, Onos "Incarnon Form Charge Attack" `charged, incarnon_form`).
+  Tests `tests/derive_followup.rs::{unscheduled_attacks_are_unsupported,
+  report_lists_attacks_whose_cost_reaches_the_magazine}`. `report.json` does not carry the list (REPORT.md only), so
+  it does not reach the UI's data page either (pipeline.md §7): request T18c-R6.
+- **T25-R11, `p.l` in percent points** (`wfd-buildcode` `inspiration/{table,import,export}.rs`, T10's crate):
+  `table::PERCENT_POINT_STAT = "absolute_status_chance"`; the import divides `p.l` by 100 (`shift_decimal`, reported as
+  `import.converted`), the export multiplies by 100. Source: the form field `data-d="0"` (index.html L1175), the handler
+  `setCustomStat(y, 1 == z ? K / 100 : K)` (min.pretty.js@7bb6 L15237-15250), `reCalc` `f.p.l` (L9739) and
+  `getStatusChance`, which adds it next to the mod sums inside a status chance kept in percent (L9918-9945). Only `p.l`
+  changes: the other `data-d="0"` fields (`flat_change_dmg`, `crit_mult_add`, `crit_mult_mult`, `initialCombo`, `p.q`
+  multishot) are site units the curated custom stats already read as given; none was re-checked here beyond the
+  triage's confirmation of `p.q`. Test `inspiration::tests::absolute_status_chance_is_in_percent_points` (`l = 50` →
+  0.50, a conversion entry, export → 50, round trip; `l = 12.5` → 0.125).
+- **T24-R10, squadmate augment double count** (`wfd-data/src/validate.rs`
+  `squadmate_augment_double_counts`, called from `resolve.rs`; T04's files): a buff named "<augment> (squadmate)" with
+  the resolved caster `self` next to a warframe mod (`ItemKind::FrameMod`, `frame.gen` or `frame.exilus`) named
+  "<augment>" (English names) gives the warning `doc.buff_double_count` (buff, item); the document still resolves.
+  Auras do not match: a squadmate's aura stacks with the build's own ("Rifle Amp (squadmate)" next to Rifle Amp). On
+  the current data the check covers the 18 augment buffs of T25 (Abating Link … Venom Dose, all default `ally`); "Regurgitate (squadmate)" has no frame mod of that name. The link is by English display name (no model field
+  names the augment; T18c's one `wfd-model` field is `burst_delay`), so `crates/wfd-data/tests/squadmate_buffs.rs::
+  committed_augment_buffs_pair_with_their_frame_mods` pins it on the committed bundle: exactly those 18 buffs pair
+  with one frame mod each, the 12 self-cast aura buffs pair with no frame mod, and resolving each pair warns once. A
+  rename of either curated file fails that test instead of turning the warning off. Tests
+  `crates/wfd-data/tests/squadmate_buffs.rs`.
+
+### Edits of other owners' files
+
+`wfd-model/src/{curated,enums}.rs` (T01a), `wfd-model/src/message/doc.rs` (T01b), `wfd-buildcode/src/inspiration/
+{table,import,export,tests}.rs` (T10), `wfd-data/src/{validate,resolve}.rs` (T04), `frontend/src/i18n/en/server.json`
+(T12: one string), the generated `frontend/src/api/generated/*.ts` and `data/curated/schema.json`. New test files of
+T18c: `crates/wfd-datagen/tests/derive_followup.rs`, `crates/wfd-data/tests/squadmate_buffs.rs`.
+
+The acceptance build (`wfd-datagen build --offline --out target/gen`) reads the worktree's own source cache
+`.cache/wfd-sources`, filled with `wfd-datagen fetch --from-lock` (work-breakdown.md §2.3); without it the offline build
+stops at the first missing input.
+
+### Requests
+
+- **T18c-R1 (manager, docs)**: domain-model.md §3 `AttackRoles` lists `FEEDER` but not `UNSUPPORTED`; pipeline.md
+  §5.3 "Attack roles" could name the `unsupported` rule and the 06 §6.4 report section. The scenario
+  warning `doc.buff_double_count` belongs in domain-model.md §9.2's list of document warnings.
+- **T18c-R2 (T17)**: skip `feeder` and `unsupported` attacks in the calculator's and the objective's attack lists
+  (ruling 4); until then Azima's turret expiry, the Quanta cubes and the Simulor and Alternox singularity attacks are
+  evaluated as ordinary attacks.
+- **T18c-R3 (T17v)**: an engine spec vector "Catabolyst + Synth Charge: the reload grenade gets ×3" (06 E-6.13 `last`
+  on the reload-triggered instance, 04 EC-04-75), now that the data admits it.
+- **T18c-R4 (T29b)**: author `trigger = "mag_burst"` and `burst_delay` on `athodai.toml` and `athodai_prime.toml`;
+  update the stale notes of `synth_charge.toml`, `catabolyst.toml` and `coda_catabolyst.toml` (they still describe
+  the `beam` role as open).
+- **T18c-R5 (spec round, 06 owner)**: 06 §9.5 should state the class of a reload-triggered attack as a Decision: SEMI,
+  one instance per reload start, with no ramp (06 §7.1) and its children counted per impact projectile (E-6.24
+  n_inst = p_i). T18c encodes it so (`derive::weapons::settle_held`); no source gives the class, so it is
+  `UNVERIFIED` until the round records it.
+- **T18c-R6 (manager, T18's emit)**: put the 06 §6.4 list into `report.json` (a `Report` field filled in
+  `emit/mod.rs`, which T18c does not own) and so into the UI's data page (pipeline.md §7), or rule that REPORT.md is
+  enough for a curator-facing list. The data today: Kuva Hek "Alt-Fire", Azima "Turret Expiry", Onos "Incarnon Form
+  Charge Attack".
+- **T18c-R7 (manager)**: accept the edits beyond the task's Owns line that the T24-R10 warning needs: T01b's
+  `wfd-model/src/message/doc.rs` (`DocKey::BuffDoubleCount`, `doc.buff_double_count`), T12's
+  `frontend/src/i18n/en/server.json` (its English string) and T04's `wfd-data/src/resolve.rs` (the call site of
+  `validate::squadmate_augment_double_counts`; ruling 4 names only `validate.rs`). Listed under "Edits of other
+  owners' files" above.

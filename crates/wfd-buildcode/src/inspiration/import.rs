@@ -641,8 +641,9 @@ impl Importer<'_, '_> {
         doc.scenario.buffs.push(pick);
     }
 
-    /// `p.*` custom stats (00 §6.3, `I:feat` §9), already in model units in the link (percent fields /100). `0` is
-    /// the popup's empty value. `p.u` (`abilityCombo`) is the T-11 value (M-18): it is written to
+    /// `p.*` custom stats (00 §6.3, `I:feat` §9), already in model units in the link (percent fields /100), except
+    /// `p.l` (`absolute_status_chance`), which the link keeps in percent points and is divided by 100 here
+    /// ([`PERCENT_POINT_STAT`](super::table::PERCENT_POINT_STAT), T25-R11). `0` is the popup's empty value. `p.u` (`abilityCombo`) is the T-11 value (M-18): it is written to
     /// `toggles.ability_combo`, converted as the `ScenarioDoc.custom` doc states (N-8), unless `o.ac` set T-11.
     fn custom(&mut self, p: &Value, o: Option<&Value>, doc: &mut CalcInput) {
         let Some(p) = p.as_object() else {
@@ -683,6 +684,14 @@ impl Importer<'_, '_> {
             // `ScenarioDoc.custom` is keyed by the stat id, so the item's key is not a document key (not in `x`).
             match item {
                 Some(_) => {
+                    let x = if *stat == super::table::PERCENT_POINT_STAT {
+                        // Percent points → fraction (T25-R11): `p.l = 50` is +0.50.
+                        let f = shift_decimal(x, -2);
+                        self.converted(&field, v, f);
+                        f
+                    } else {
+                        x
+                    };
                     doc.scenario.custom.insert((*stat).into(), x);
                 }
                 None => self.unmapped(&field, v),

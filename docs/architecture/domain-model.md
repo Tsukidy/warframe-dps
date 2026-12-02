@@ -1461,7 +1461,7 @@ upstream = { field = "wiki.Description", text = "+80% Melee Damage per Status Ty
 [[effect]]
 stat = "co_per_status"
 value = { max = 0.80, bind = "n1%" }
-scope = { weapon = { slots = ["melee"] } }
+scope = { weapon = { slots = ["melee", "exalted"] } }
 ```
 
 The stance-input CO ratio r_in (`F:addmul` §1.10) is table 9-D (`data/curated/rules/melee/stance_co.toml`, 07 §7.6),
@@ -1737,7 +1737,7 @@ upstream = { field = "wiki.Description", text = "+40% Critical Chance per Combo 
 stat = "cc_rel"
 value = { max = 0.40, rank = "linear", bind = "n1%" }
 per = ["combo_tier_above_one"]          # CC = CC0·(1 + ΣCC_rel + 0.4·(M − 1)) + ΣCC_abs
-scope = { weapon = { slots = ["melee"] } }
+scope = { weapon = { slots = ["melee", "exalted"] } }
 ```
 
 The heavy-attack doubling of other melee crit mods is `scope_factor = [{ when = { attacks = { any_of = ["heavy"] }

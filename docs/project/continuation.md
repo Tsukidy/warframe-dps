@@ -199,6 +199,10 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    Vauban second dips on ticks, Heat pulses, Blast host hits, detonations), the on/off process only for the uptimes
    E-8.18 allows, the start state at t = 0. Next: T18b, then the curation batches T20-T29 (T23, T25-T28 need T18b).
    Push the dev branch only after a merge workflow has reported (manager-log §5).
+   Since: T13c merged (2911c11), T18b (26487ee), T20 and T22 (2b79cc1); rulings in CONTRACTS.md ("Rulings on T13c",
+   "Rulings on T18b, T20 and T22"). effect-smoke is red with 34 known problems until T19b. Running: T15a and T16
+   (wf_936c00fd-ce9), T21 and T24 (wf_ff712046-2d4), T19b. Disk: keep at most about five Rust builders at once, delete
+   finished worktrees' target/ and the idle main target/ (a 290 MB disk-full incident on 2026-12-02).
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

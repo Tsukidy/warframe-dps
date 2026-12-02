@@ -116,7 +116,7 @@ instead. The file is owned by T17 (it needs both evaluators).
 
 ## 3. Effects and curated data
 
-**Effect smoke test** (`cargo xtask effect-smoke [<slug>…]`, `xtask/src/effect_smoke.rs`, owned by T19): it depends
+**Effect smoke test** (`cargo xtask effect-smoke [<slug>…] [--dir <curated dir>]… [--data <bundle dir>]`, `xtask/src/effect_smoke.rs`, owned by T19): it depends
 on `wfd-data` and `wfd-engine` and loads the generated bundle (`data/generated/`), so `wfd-engine`'s own tests keep
 needing only the mini fixture (overview §3.1). For every curated item, it picks the reference scenario (a weapon of the
 item's class from `data/fixtures/reference_weapons.toml` resolved in the real bundle, a fixed enemy), evaluates with

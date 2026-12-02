@@ -51,6 +51,7 @@ Everything else runs at high. Never `max` without asking.
 | 2026-12-02 | Rulings on T30 and T31: edits outside the Owns lines approved; the T31-R11 mock composition applied at the merge; the requested optional DTO fields go to T34. | `CONTRACTS.md` "2026-12-02 · Manager · Rulings on T30 and T31"; `open-items.md` §10 |
 | 2026-12-02 | Rulings on T14, T13b and T03d: breaking instance-contract changes approved (engine.md §2.1 amended); plumbing items to T16; `elem_mixed` handling to T15a; new task T13c (high) for the mod-only elemental sum, the compression radius and dot-twice uptimes; three spec questions to an xhigh spec round; T03d-1 to T17v, T03d-3 to T35. | `CONTRACTS.md` "Rulings on T14 and T13b", "Rulings on T03d"; `open-items.md` §11 |
 | 2026-12-02 | Rulings on T19 and SF18: provisional choices accepted; new task T18b (high) for placing curated buffs, custom stats, sets and Incarnon families in the bundle; strip call sites to T15a/T15b; D-104 marker and `N_STATS` 332 approved; SF18-R1/R2 applied to engine.md and pipeline.md. | `CONTRACTS.md` "Rulings on T19 and SF18"; `open-items.md` §12 |
+| 2026-12-02 | Rulings on T18b, T20 and T22: new task T19b (high) for the curation tools; effect-smoke's 34 known problems are T19's tool defect, red until T19b (not a §2.3 gate); curators' spec and construct requests collected for one triage after T21, T24, T29. | `CONTRACTS.md` "Rulings on T18b, T20 and T22"; `open-items.md` §14 |
 
 ## 4. Spec rounds and their outcome
 

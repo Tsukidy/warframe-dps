@@ -317,3 +317,14 @@ Source: the spec round on R-T14-3, R-T13b-1, R-T13b-4 and its tail (merged with 
 | `ev/gates.rs`: split or fold class (u) switch gates in every T-02 mode (engine.md §7.4) | T15a (else T15b) |
 | `mc/sim.rs`: M_tick(τ) for the Mecha and Vauban second dips; on/off processes only for the uptimes E-8.18 allows; the state at t = 0; TV-08-33's MC cases | T16 (else its follow-up) |
 
+## 14. T18b, T20 and T22 requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T18b, T20 and T22".
+
+| Item | Owner |
+|---|---|
+| effect-smoke's 34 problems (T22-R4) and the other tool requests (T22-R2, R3, R5, R9, R10, R13; T20-R3, R4, R14, R17; T18b-R1, R3; the incarnon fixture) | T19b |
+| spec, construct and legality requests (T20-R1, R5-R13, R15, R16; T22-R1, R6, R7, R8, R11) | one triage after T21, T24, T29 |
+| `LoadoutPane.test.tsx` timeouts under load | T38 |
+| Harkonar Scope (a weapon augment) | T29 |
+

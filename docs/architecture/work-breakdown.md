@@ -73,6 +73,7 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T18 | Data pipeline: join, derive, spec tables, emit, bundle | T04, T05, T03b, T03c |
 | T19 | Effects machinery, validators, curation tools, effect smoke | T18 |
 | T18b | Bundle placement of curated buffs, custom stats, sets and Incarnon families (manager-added) | T19 |
+| T19b | Curation tools follow-up (manager-added) | T18b, T20, T22 |
 | T20-T29 | Curation batches | T19 (authoring may start after T01a against `data/curated/schema.json`) |
 | T30 | Frontend loadout | T12 (MSW mocks; live API once T34 is accepted) |
 | T31 | Frontend target and results | T12 (as T30) |
@@ -1328,6 +1329,38 @@ curated file in those directories reaches `data/generated/` and effect-smoke; on
 cargo test -p wfd-datagen                                    # one test per placed kind
 cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
 cargo xtask effect-smoke                                     # a placed test item of each kind is evaluated
+```
+
+### T19b Curation tools follow-up (manager-added)
+
+**Depends**: T18b, T20, T22. **Owns**: nothing new; it changes T19's `crates/wfd-datagen/src/{effects,curated,validate,
+render}/**` and `xtask/src/effect_smoke.rs`, T18's `derive/` and `report/`, and T01a's `wfd-model` (one field) through
+its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on T18b, T20 and T22").
+
+**Spec**: pipeline.md §6-§8, testing.md §3 (effect-smoke), domain-model.md §15.3 (draft and stale marks), 09 E-9.13
+(rank scaling), 09 E-9.60 (Incarnon evolutions).
+
+**Provides**: effect-smoke compares dynamic coefficients by (slot, variables) and probes `counter_bonus` on
+`params.stat`, so T22's 34 false problems disappear (T22-R4); effect-smoke can equip a frame-slot augment on its
+exalted weapon (T22-R13); `wfd-datagen report --coverage <file>` exits non-zero when a batch's minimums fail (T20-R3,
+T22-R5); a validator rejects two curated files with one id (T22-R2); the rank-scaling check compares durations
+(T20-R17); Incarnon perks get `check_item`'s per-effect validators, and Incarnon, buff and custom-stat text gets stale
+detection where an upstream reader exists (T18b-R1); `SetDef.status` (wfd-model, with the `BUNDLE_SCHEMA_VERSION`
+bump and the generated TypeScript and schema) so the engine and UI can show draft and stale set bonuses (T18b-R3);
+T19's fixture `tests/fixtures/curated/incarnon/pass.toml` made consistent with 09 E-9.60; `derive::weapons::
+CEDO_GLAIVE_RETURN` removed now that T20 authors the Cedo glaive's T_ret (T20-R4); a role or override field for the Kohm
+family's feeder attack (T20-R14); curated item parameters reach the bundle (`derive/items.rs` writes `params:
+Vec::new()`, so Chromatic Blade's conversion parameter is missing at L1; T22-R3); the Glaive detonations' `heavy` role
+(07 §9.4) in T18's attack-role rules (T22-R9); `scaffold_path` strips the braces of a wiki `Type` (T22-R10). Each with a
+test; data/generated regenerated and committed.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-datagen
+cargo xtask effect-smoke                                      # 0 problems on the committed data (T20, T22 included)
+cargo run -p wfd-datagen -- report --coverage data/validation/coverage/T20.toml   # and T22.toml: exit 0
+cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
 ```
 
 ### T20-T29 Curation batches

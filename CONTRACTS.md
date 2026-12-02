@@ -6175,3 +6175,35 @@ Blood Rush, Weeping Wounds, Power Throw, Flawed Power Throw fail by T22-R4), DoD
   defect is the tool's; the manager accepts the red item or T19 fixes the tool). `report --coverage` and
   `effect-smoke --dir` still do not exist (T22-R5).
 
+---
+
+## 2026-12-02 · Manager · Rulings on T18b, T20 and T22
+
+T18b merged (26487ee); T20 and T22 merged (2b79cc1). New manager-added task: T19b (curation tools follow-up, high;
+work-breakdown.md).
+
+1. **Approved**: T18b-R4 (mod-set identity from the members' Public Export `modSet`, the Gladiator/Augur fix); T18b's
+   edits of T19's `check_incarnon` (09 E-9.60 T(W), the spec wins) and of `xtask/Cargo.toml` (dev-dependency); the
+   Quassus Prime 9-C alias in T03c's files (T22).
+2. **Known red acceptance**: `cargo xtask effect-smoke` reports 34 problems on the dev branch since the T22 merge. They
+   come from T19's tool (T22-R4: dynamic coefficients compared by slot only, `counter_bonus` not probed on
+   `params.stat`), not from the data. `effect-smoke` is a batch acceptance, not part of the §2.3 Definition of done;
+   T19b makes it green. Until then a curation batch reports only the problems its own items add.
+3. **To T19b**: T22-R4 (smoke comparison), T22-R13 (equip a frame-slot augment on its exalted weapon), T20-R3 and T22-R5
+   (`wfd-datagen report --coverage`), T22-R2 (a validator against two curated files with one id; the exalted augments
+   stay `kind = "weapon_mod"` in `weapon_mod/exalted/`, and the coverage counts follow the directory kind), T20-R17
+   (rank-scaling check of durations), T18b-R1 (per-effect validators for Incarnon perks; stale detection for Incarnon,
+   buff and custom-stat text where an upstream reader exists), T18b-R3 (`SetDef.status`), T19's
+   `incarnon/pass.toml` fixture (09 E-9.60), T20-R4 (remove `CEDO_GLAIVE_RETURN`), T20-R14 (a role or override field
+   for the Kohm feeder attack), T22-R3 (curated item parameters reach the bundle: `derive/items.rs` writes
+   `params: Vec::new()`, so Chromatic Blade's conversion parameter is missing at L1), T22-R9 (the Glaive detonations'
+   `heavy` role, 07 §9.4, in T18's attack-role rules), T22-R10 (`scaffold_path` strips the braces of a wiki `Type`).
+4. **Applied by the manager**: testing.md §3's effect-smoke synopsis names `--dir` and `--data` (T18b); domain-model.md
+   §16.3 and §16.11 examples scope Condition Overload and Blood Rush to `slots = ["melee", "exalted"]` (T22-R12; 04 §5.3
+   has no slot restriction).
+5. **Collected for one triage after T21, T24 and T29** (spec rows, constructs, legality): T20-R1, R5, R6, R7, R8, R9,
+   R10, R11, R12, R13, R15, R16; T22-R1, R6, R7, R8, R11. Until then each stays as the batch encoded it (unmodelled,
+   draft or the spec's reading), as recorded in its row.
+6. **Frontend**: two `LoadoutPane.test.tsx` tests timed out at 5 s once under load at the T20/T22 merge and passed on
+   rerun; T38 (end-to-end completion) makes them robust (open-items.md §14).
+

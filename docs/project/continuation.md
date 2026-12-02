@@ -223,6 +223,12 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    Running: T15b; T19d, T13d and T18c (wf_aeaa6487-7a2); the triage of the T19c and T26-T28 requests
    (wf_9c7b8d90-3c7). Next: merge T19d first (green), then T13d and T18c; after T15b merges, the spec round
    (open-items §17 and §18), then T29b, T16b, T15c.
+   Since: T15b merged (74a77c9, with the docs of the T15a/T16 spec round); rulings "Rulings on T15b" and "Rulings on
+   T19c, T26, T26b, T27 and T28" (the melee Incarnon form state is critical). Spec round A (00, 05, 07, 09) is on
+   `wip/spec-A` (91518b5); spec round B (49 items, open-items §20) runs on `wip/spec-B`, which already holds round A
+   (wf_dc10fd3f-003). Both land with their implementing tasks (toggle T-44, twins). Running: T15c (wf_432d7df5-3d1,
+   xhigh), T19d, T13d, T18c (wf_aeaa6487-7a2), round B. Next: merge T19d (green), T13d, T18c, T15c; after round B,
+   the implementing tasks on `wip/spec-B` and T16b; then T29b, T17, T17v.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

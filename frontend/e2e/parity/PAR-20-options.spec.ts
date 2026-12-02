@@ -36,8 +36,17 @@ test("PAR-20 every additional option has a control", async ({ page }) => {
     await expect(buffs.getByRole("switch", { name, exact: true })).toHaveCount(1);
   }
   await flip(buffs.getByRole("switch", { name: "Roar", exact: true }));
-  await expect(buffs.locator("[data-buff='3600']").getByRole("textbox", { name: "Value" })).toBeVisible();
+  const roar = buffs.locator("[data-buff='3600']");
+  await expect(roar.getByRole("textbox", { name: "Value" })).toBeVisible();
   await expectDoc(page, (d) => d.scenario.buffs.some((b) => b.buff === 3600), "Roar on");
+  // T-37: Roar's caster (default ally; final values, so no ally Strength) switches to self.
+  await expect(roar.getByRole("radio", { name: "Ally" })).toBeChecked();
+  await expect(roar.getByRole("textbox", { name: "Ally's Ability Strength" })).toHaveCount(0);
+  await roar.getByRole("radio", { name: "Self" }).click();
+  await expectDoc(page, (d) => d.scenario.buffs.some((b) => b.buff === 3600 && b.caster === "self"), "Roar self-cast");
+  // Eclipse (T-14) is always self-cast: no caster choice.
+  await flip(buffs.getByRole("switch", { name: "Eclipse", exact: true }));
+  await expect(buffs.locator("[data-buff='3601']").getByRole("radio", { name: "Ally" })).toHaveCount(0);
   // A Strength-scaled buff shows its caster: self, or an ally with their Strength.
   await flip(buffs.getByRole("switch", { name: "Roar (ally cast, Strength-scaled)" }));
   const scaled = buffs.locator("[data-buff='3614']");

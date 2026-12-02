@@ -20,6 +20,7 @@ import type { Catalog, EnemyDetail, EnemySetup, EnemySummary } from "../../api/g
 import { api } from "../../api/client";
 import { queryKeys, useDataVersion } from "../../api/queries";
 import { useT } from "../../i18n/I18nProvider";
+import { clampSquad } from "./EnemyPanel";
 import { Icon } from "../../design/Icon";
 import { EmptyState } from "../../design/primitives";
 import { cx, INTERACTIVE } from "../../design/primitives/cx";
@@ -74,6 +75,10 @@ export function enemyDefaults(d: EnemyDetail): Partial<EnemySetup> {
     eximus: d.defaults?.eximus ?? false,
     mission: d.defaults?.mission ?? undefined,
     eximus_kind: undefined,
+    // Options that belong to one enemy (05 §4.1 context overguard, E-5.26 shields) start at their defaults.
+    context_overguard: undefined,
+    shield_removed_externally: undefined,
+    pt_shield_type: undefined,
   };
 }
 
@@ -96,6 +101,7 @@ export function EnemyPicker({ catalog }: { catalog: Catalog }) {
         if (v === undefined) delete e[k];
         else e[k] = v;
       }
+      clampSquad(d.scenario.enemy);
     });
 
   const pick = async (key: number) => {
@@ -149,7 +155,7 @@ export function EnemyPicker({ catalog }: { catalog: Catalog }) {
                       className="flex min-h-8 cursor-default items-center justify-between gap-2 rounded px-2 text-sm text-fg-1 outline-none data-[focused]:bg-surface-3 data-[selected]:font-semibold"
                     >
                       <span>{e.name}</span>
-                      <span className="text-xs text-fg-3">{e.layers.join(" · ")}</span>
+                      <span className="text-xs text-fg-3">{e.layers.map((l) => t(`target.enemy.pool.${l}`)).join(" · ")}</span>
                     </ListBoxItem>
                   )}
                 </Collection>

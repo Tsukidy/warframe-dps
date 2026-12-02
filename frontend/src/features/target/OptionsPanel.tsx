@@ -11,7 +11,7 @@ import type { MeleePlanSchema, ToggleSchema, WeaponDetail } from "../../api/gene
 import { SchemaControl } from "../../schema/SchemaControl";
 import { isGenericField, isVisible, type VisibilityContext } from "../../schema/visibility";
 import { useDynamicT, useT } from "../../i18n/I18nProvider";
-import { Toggle } from "../../design/primitives";
+import { Badge, Toggle } from "../../design/primitives";
 import { useAppStore } from "../../state/store";
 import { useCalcSession } from "../shell/useCalcSession";
 import { clampAttack, detailOf, isExplicitHeavy } from "../results/select";
@@ -58,25 +58,28 @@ export function groupToggles(toggles: readonly ToggleSchema[], ctx: VisibilityCo
   return [...groups.entries()].sort((a, b) => rank(a[0]) - rank(b[0]));
 }
 
-/** T-09 heavy attack: on an explicit heavy attack the switch shows "always heavy" and is disabled (row 4). */
+/**
+ * T-09 heavy attack: on an explicit heavy attack (row 4) the attack is always heavy, which the note says; the control
+ * stays, because T-09's start multiplier sets the start combo c(0) of every heavy attack, explicit ones included
+ * (07 E-7.31: c(0) = max(IC, k_tier·(M_start − 1)) while T-09 is on).
+ */
 function HeavyControl({ toggle, weapon }: { toggle: ToggleSchema; weapon: WeaponDetail | undefined }) {
   const t = useT();
-  const dt = useDynamicT();
   const { report } = useCalcSession();
   const selected = useAppStore((s) => s.ui.selectedAttack);
   const idx = clampAttack(report, selected);
   const key = report?.attacks[idx]?.key;
   const attack = key ? detailOf(weapon?.attacks, key) : weapon?.attacks[idx];
-  if (isExplicitHeavy(attack)) {
-    return (
-      <div className="flex flex-col gap-1" data-toggle={toggle.id}>
-        <Toggle label={t("target.options.heavy.always", { label: dt(toggle.label) })} isSelected isDisabled />
-        <span className="text-xs text-fg-3">{t("target.options.heavy.alwaysHelp", { attack: attack?.name ?? "" })}</span>
-      </div>
-    );
-  }
   return (
-    <div data-toggle={toggle.id}>
+    <div className="flex flex-col gap-1" data-toggle={toggle.id}>
+      {isExplicitHeavy(attack) && (
+        <div className="flex flex-col gap-0.5" data-testid="always-heavy">
+          <Badge tone="stat" className="self-start">
+            {t("target.options.heavy.always")}
+          </Badge>
+          <span className="text-xs text-fg-3">{t("target.options.heavy.alwaysHelp", { attack: attack?.name ?? "" })}</span>
+        </div>
+      )}
       <SchemaControl toggle={toggle} />
     </div>
   );

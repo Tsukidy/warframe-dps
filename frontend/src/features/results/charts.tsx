@@ -22,6 +22,9 @@ import {
 import type { DamageType, SourceDps, StatusSeries, ViewEv, ViewMc } from "../../api/generated";
 import { useT } from "../../i18n/I18nProvider";
 import { useFormat } from "../../i18n/format";
+import { useWeaponDetail } from "../../api/queries";
+import { useAppStore } from "../../state/store";
+import { useSourceLabel } from "./labels";
 import { DamageGlyph } from "../../design/Icon";
 import { DAMAGE_TYPES } from "../../design/damageTypes";
 import { DataTable } from "../../design/primitives";
@@ -90,6 +93,8 @@ export function typeRows(perType: ViewEv["per_type"]): { type: DamageType; dps: 
 export function BreakdownChart({ ev, mc }: { ev: ViewEv; mc: ViewMc | undefined }) {
   const t = useT();
   const f = useFormat();
+  const weaponKey = useAppStore((s) => s.doc.build.weapon);
+  const sourceLabel = useSourceLabel(useWeaponDetail(weaponKey).data?.attacks);
   const types = typeRows(ev.per_type);
   const sources: SourceDps[] = mc?.breakdown.length ? mc.breakdown : ev.per_source;
   const total = types.reduce((s, r) => s + r.dps, 0);
@@ -140,7 +145,7 @@ export function BreakdownChart({ ev, mc }: { ev: ViewEv; mc: ViewMc | undefined 
             rows={sources}
             rowKey={(r) => r.source}
             columns={[
-              { id: "source", header: t("results.chart.source"), cell: (r) => r.source, isRowHeader: true },
+              { id: "source", header: t("results.chart.source"), cell: (r) => sourceLabel(r.source), isRowHeader: true },
               { id: "dps", header: t("results.chart.dps"), cell: (r) => f.damage(r.dps), numeric: true },
             ]}
           />

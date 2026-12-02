@@ -225,6 +225,7 @@ export function mockCalc(req: CalcRequest): CalcReport {
   const facMods = Object.fromEntries(Object.entries(enemy?.faction_mods ?? {}).filter(([, v]) => v !== 1));
 
   const wd = w;
+  const modFactor = 1 + 0.25 * input.build.slots.length;
   return {
     ...base,
     attacks,
@@ -236,8 +237,14 @@ export function mockCalc(req: CalcRequest): CalcReport {
       ...base.weapon,
       attacks: base.weapon.attacks.map((a, i) => {
         const da = wd?.attacks[i];
-        const perType = Object.fromEntries(Object.entries(da?.base ?? {}).filter(([, v]) => v > 0));
-        return { ...a, modded: { ...a.modded, cc: a.base.cc * 1.5 }, per_type: perType };
+        // Synthetic: the per-type damage follows the number of filled slots (as the base mock's DPS), so the panel
+        // changes with the build (PAR-05, CONTRACTS.md T30-R1).
+        const perType = Object.fromEntries(
+          Object.entries(da?.base ?? {})
+            .filter(([, v]) => v > 0)
+            .map(([k, v]) => [k, v * modFactor]),
+        );
+        return { ...a, modded: { ...a.modded, cc: a.base.cc * 1.5 }, per_type: perType, total: a.total * modFactor };
       }),
       ...(wd?.magazine ? { magazine: { base: wd.magazine.size, modded: wd.magazine.size } } : {}),
       ...(wd?.reload.time !== undefined ? { reload: { base: wd.reload.time, modded: wd.reload.time } } : {}),
@@ -260,8 +267,11 @@ export function mockTimeline(req: TimelineRequest): Timeline | ErrorResponse {
   if (ev.seed === "auto" && req.seed === undefined) {
     return { error: { key: "api.invalid", args: {} } };
   }
-  const seed = req.seed ?? (typeof ev.seed === "number" ? ev.seed : 0);
+  const seed = (req.seed ?? (typeof ev.seed === "number" ? ev.seed : 0)) + 7919 * (req.run ?? 0);
   const w = mockWeapon(req.input.build.weapon);
+  const melee = w?.slot === "melee";
+  const enemy = digest.enemies.find((e) => e.key === req.input.scenario.enemy.enemy);
+  const armor = (enemy?.base.armor ?? 0) * (1 - req.input.scenario.toggles.armor_strip);
   const attackIdx = "group" in req.attack ? (mockGroups(w as WeaponDetail)[req.attack.group]?.members[0] ?? 0) : req.attack.idx;
   const a = w?.attacks[attackIdx];
   const rate = a && typeof a.fire.rate === "number" && a.fire.rate > 0 ? a.fire.rate : 1;
@@ -284,15 +294,21 @@ export function mockTimeline(req: TimelineRequest): Timeline | ErrorResponse {
     const n = hits.length + 1;
     const j = jitter(seed, n);
     const tier = j > 1.05 ? 2 : j > 0.97 ? 1 : 0;
+    const proc = n % 3 === 0;
     hits.push({
       n,
       t,
       damage: 100 * j * (1 + tier),
       crit_tier: tier,
-      extra_hits: [],
-      statuses_applied: n % 3 === 0 ? ["SLA"] : [],
-      tick_values: {},
-      stacks: { SLA: Math.min(10, Math.floor(n / 3)) },
+      crit_mult: 1 + 1.5 * tier,
+      ...(armor > 0 ? { armor_eff: armor, armor_reduction: armor / (armor + 300) } : {}),
+      ...(melee ? { stance_mult: 1.5, heavy_combo_mult: 1 } : {}),
+      extra_hits: n % 4 === 0 ? [{ kind: "xata", damage: 26 * j }, { kind: "/Lotus/Upgrades/Mods/Mock/Extra#0", damage: 5 }] : [],
+      statuses_applied: proc ? ["SLA"] : [],
+      ...(n % 6 === 0 ? { statuses_added: ["TOX"] } : {}),
+      tick_values: proc ? { SLA: 35 * j } : {},
+      // Before the hit (CD-04): the hit's own proc is not counted yet.
+      stacks: { SLA: Math.min(10, Math.floor((n - 1) / 3)) },
       flags: [...(n === 1 ? (["first"] as const) : []), ...(afterReload ? (["after_reload"] as const) : [])],
     });
     afterReload = false;

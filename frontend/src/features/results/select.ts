@@ -5,6 +5,7 @@ import type {
   AttackReport,
   CalcReport,
   GroupReport,
+  Message,
   View,
   ViewEv,
   ViewMc,
@@ -132,7 +133,54 @@ export function groupLabel(report: CalcReport, g: GroupReport): string {
 /** Tier labels of the crit-tier distributions: 0 … 6 and "7+" (08 §8.4). */
 export const CRIT_TIERS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
-/** The index of the bin holding time `t` (bins of `binS` seconds). */
+/** The end times of `n` consecutive bins of `binS` seconds: `binS`, `2·binS`, … `n·binS`. */
 export function binTimes(n: number, binS: number): number[] {
   return Array.from({ length: n }, (_, i) => (i + 1) * binS);
+}
+
+/** The EV-MC deviation warning key (engine.md §15: `ev.mc_deviation { attack, view, ev, ci, gap_classes }`). */
+export const DEVIATION_KEY = "ev.mc_deviation";
+
+/**
+ * The warnings of the WarningsList: the EV report's warnings plus the MC report's `ev.mc_deviation` warnings (only the
+ * MC report can carry them, 08 §8.11), without duplicates.
+ */
+export function reportWarnings(report: CalcReport, mcReport: CalcReport | undefined): Message[] {
+  const out = [...report.warnings];
+  const seen = new Set(out.map((w) => JSON.stringify([w.key, w.args])));
+  for (const w of mcReport?.warnings ?? []) {
+    if (w.key !== DEVIATION_KEY) continue;
+    const id = JSON.stringify([w.key, w.args]);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push(w);
+  }
+  return out;
+}
+
+/**
+ * The EV-MC deviation warning of a unit: `attack` names one of `names` (an attack's name or slug; a group's label
+ * or index, matched as `group` too) and `view` is the view.
+ */
+export function deviationOf(warnings: readonly Message[], names: readonly (string | number)[], view: View): Message | undefined {
+  const wanted = new Set(names.map(String));
+  return warnings.find(
+    (w) =>
+      w.key === DEVIATION_KEY &&
+      w.args.view === view &&
+      ((w.args.attack !== undefined && wanted.has(String(w.args.attack))) || (w.args.group !== undefined && wanted.has(String(w.args.group)))),
+  );
+}
+
+/** A breakdown source id split into its kind and argument (`dot.SLA` → `["dot", "SLA"]`; SourceDps ids, 08 §8.2). */
+export function splitSource(id: string): [kind: string, arg: string | undefined] {
+  const i = id.indexOf(".");
+  return i < 0 ? [id, undefined] : [id.slice(0, i), id.slice(i + 1)];
+}
+
+/** A short readable name of an effect key (`<UniqueName>#<effect id>` → last path segment and effect id). */
+export function shortEffectKey(key: string): string {
+  const [path, eff] = key.split("#");
+  const leaf = (path ?? key).split("/").filter(Boolean).pop() ?? key;
+  return eff !== undefined ? `${leaf} #${eff}` : leaf;
 }

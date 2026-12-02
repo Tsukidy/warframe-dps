@@ -2,10 +2,26 @@
 // deltas, chart rows, MC strip positions, timeline items (reloads and Heat episodes, 08 §8.9), stat changes.
 import { describe, expect, it } from "vitest";
 import type { CalcReport, Timeline, ViewEv, ViewReport } from "../../api/generated";
-import { badgeRoles, baselineView, clampAttack, delta, effectiveView, isExplicitHeavy, presentViews, probes, viewOf } from "./select";
+import {
+  badgeRoles,
+  baselineView,
+  binTimes,
+  clampAttack,
+  delta,
+  deviationOf,
+  effectiveView,
+  isExplicitHeavy,
+  presentViews,
+  probes,
+  reportWarnings,
+  shortEffectKey,
+  splitSource,
+  viewOf,
+} from "./select";
 import { seriesRows, typeRows } from "./charts";
 import { stripPos } from "./McRangeStrip";
-import { inHeat, timelineItems } from "./HitTimelineDialog";
+import { inHeat, timelineItems, timelineRequest } from "./HitTimelineDialog";
+import { timelineSeed } from "./ResultsPane";
 import { change } from "./WeaponStatsPanel";
 
 function ev(dps: number): ViewEv {
@@ -132,5 +148,55 @@ describe("timeline", () => {
     expect(inHeat(tl.heat_episodes, 2)).toBe(true);
     expect(inHeat(tl.heat_episodes, 1)).toBe(false);
     expect(timelineItems(tl).filter((i) => i.kind === "hit" && i.heat)).toHaveLength(1);
+  });
+});
+
+describe("timeline request (08 §8.9, API-1)", () => {
+  it("sends the run index only when it is not 0, and the seed when known", () => {
+    const input = {} as never;
+    expect(timelineRequest(input, { slug: "a", idx: 0 }, "armor", 7, 0)).toEqual({ input, attack: { slug: "a", idx: 0 }, view: "armor", limit: 2000, seed: 7 });
+    expect(timelineRequest(input, { group: 1 }, "layered", undefined, 3)).toEqual({ input, attack: { group: 1 }, view: "layered", limit: 2000, run: 3 });
+  });
+  it("replays the fixed seed, else the MC report's seed; none without an MC report", () => {
+    const mc = report();
+    mc.groups[0]!.views[0]!.mc = { runs: 10, seed: 42 } as never;
+    expect(timelineSeed(5, mc)).toBe(5);
+    expect(timelineSeed("auto", mc)).toBe(42);
+    expect(timelineSeed("auto", undefined)).toBeUndefined();
+  });
+});
+
+describe("warnings", () => {
+  const dev = (attack: string | number, view: string) => ({ key: "ev.mc_deviation", args: { attack, view }, severity: "warning" as const });
+  it("adds the MC report's EV-MC deviation warnings to the EV warnings, once", () => {
+    const evr = report();
+    evr.warnings = [{ key: "item.draft", args: { item: 1 } }, dev("A", "armor")];
+    const mcr = report();
+    mcr.warnings = [dev("A", "armor"), dev("B", "health"), { key: "item.draft", args: { item: 1 } }];
+    expect(reportWarnings(evr, mcr).map((w) => `${w.key}:${String(w.args.attack ?? w.args.item)}`)).toEqual([
+      "item.draft:1",
+      "ev.mc_deviation:A",
+      "ev.mc_deviation:B",
+    ]);
+    expect(reportWarnings(evr, undefined)).toHaveLength(2);
+  });
+  it("matches a deviation to an attack by name or slug and to a group by label or index", () => {
+    const ws = [dev("A + B", "shield"), dev("a", "armor")];
+    expect(deviationOf(ws, ["A", "a"], "armor")).toBe(ws[1]);
+    expect(deviationOf(ws, ["A", "a"], "shield")).toBeUndefined();
+    expect(deviationOf(ws, ["A + B", 0], "shield")).toBe(ws[0]);
+    expect(deviationOf([{ key: "ev.mc_deviation", args: { group: 0, view: "shield" } }], ["A + B", 0], "shield")).toBeTruthy();
+  });
+});
+
+describe("source ids and bins", () => {
+  it("splits SourceDps ids (08 §8.2) and shortens effect keys", () => {
+    expect(splitSource("dot.SLA")).toEqual(["dot", "SLA"]);
+    expect(splitSource("heat")).toEqual(["heat", undefined]);
+    expect(splitSource("xh./Lotus/Mods/X#co")).toEqual(["xh", "/Lotus/Mods/X#co"]);
+    expect(shortEffectKey("/Lotus/Upgrades/Mods/Rifle/WeaponStatusChanceSPMod#co")).toBe("WeaponStatusChanceSPMod #co");
+  });
+  it("gives the end time of every bin", () => {
+    expect(binTimes(3, 0.5)).toEqual([0.5, 1, 1.5]);
   });
 });

@@ -1,5 +1,6 @@
 // PAR-04 (frontend.md §6 row 4): heavy and slam attacks come from the data (attack roles) and are labelled; the heavy
-// switch (T-09) shows "always heavy" and is disabled, with an explanation, on an explicit heavy attack.
+// switch (T-09) on an explicit heavy attack says "always a heavy attack", with an explanation, and stays editable,
+// because T-09's start multiplier sets the start combo of every heavy attack (07 E-7.31).
 import { test, expect, expectAxeClean } from "../fixtures";
 import { E, W, doc, expectDoc, flip, openBuild, results, target } from "./t31-helpers";
 
@@ -16,11 +17,15 @@ test("PAR-04 heavy and slam attacks and the heavy auto-mode", async ({ page }) =
   await flip(heavy.getByRole("switch", { name: "Heavy attack" }));
   await expectDoc(page, (d) => d.scenario.toggles.heavy !== null, "T-09 on");
 
-  // The explicit heavy attack: always heavy, disabled, explained.
+  // The explicit heavy attack: always heavy, explained; T-09 shows the document's value and still sets the start combo.
   await pane.getByRole("button", { name: "Heavy Attack", exact: true }).click();
-  const always = heavy.getByRole("switch", { name: "Heavy attack: always heavy" });
-  await expect(always).toBeDisabled();
-  await expect(always).toBeChecked();
+  await expect(heavy.getByTestId("always-heavy")).toContainText("Always a heavy attack");
   await expect(heavy).toContainText("Heavy Attack is a heavy attack in the game data");
+  const sw = heavy.getByRole("switch", { name: "Heavy attack" });
+  await expect(sw).toBeEnabled();
+  await expect(sw).toBeChecked();
+  await flip(sw);
+  await expectDoc(page, (d) => d.scenario.toggles.heavy === null, "T-09 off on the explicit heavy attack");
+  await expect(sw).not.toBeChecked();
   await expectAxeClean(page, "heavy attacks");
 });

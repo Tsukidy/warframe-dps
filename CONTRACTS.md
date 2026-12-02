@@ -4228,10 +4228,11 @@ type, generated file, shell or foundation file changed; no dependency added.
 - `target/TargetPane.tsx` (`TargetPane`): `EnemyPicker` (React Aria ComboBox with faction sections; matches name or
   faction, every word, case and accents ignored; picking applies `EnemyDetail.spawn_level ?? base_level`,
   `defaults.steel_path`, `defaults.eximus`, `defaults.mission` in one undoable edit, never forced: M-7), `EnemyPanel`
-  (= `EnemyInputs` level / party only when `party_scaled` / Steel Path / Eximus / Eximus kind / mission, plus
-  `EnemyReadout` from `CalcReport.enemy` with the unique-DR badge and its T-28 switch), `OptionsPanel` (below),
-  `BuffsPanel` (`ScenarioSchema.buffs` by group, `ParamView` controls, the caster of Strength-scaled buffs: self or
-  ally with Strength, T-37), `ConditionsControl` (T-02 mode + per-effect overrides of `CalcReport.conditions`),
+  (= `EnemyInputs` level / party / Steel Path / Eximus / Eximus kind / mission / context overguard / shields weapons
+  cannot damage, `MoreEnemyOptions` and `EnemyReadout`, below), `OptionsPanel` (below), `BuffsPanel`
+  (`ScenarioSchema.buffs` by group, `ParamView` controls, the caster choice, below), `ConditionsControl` (T-02 mode +
+  per-effect overrides of `CalcReport.conditions`; an uptime override edits u_e and the optional stack count m_e,
+  empty = the maximum; overrides of effects the report no longer lists are listed with a remove button),
   `CustomStatsDialog` (T-26, grouped by a client table keyed by the custom-stat id, unknown ids under "other"; a stat
   with `toggle = "T-11"` edits `toggles.ability_combo`, M-18; "Reset all" clears both), `CombineAttacksDialog` (T-22:
   `null` = profile default, or a list of `WeaponDetail.groups` indices), `SimulationPanel` (T-01 window 1-60 s, a
@@ -4244,18 +4245,54 @@ type, generated file, shell or foundation file changed; no dependency added.
   `planId`, `planParams`, `makePlan` for **T30**'s `MeleePlanSelect`, which may reuse it instead of a second editor),
   T-33 `StrengthModeControl` (advanced), T-38 `ZoomControl` (aiming; zoom level only when `WeaponDetail.zoom` is not
   empty), T-41 `PelletHitControl` (attacks with multishot > 1), T-43 `ExternalStatusesControl`. Other `custom`
-  toggles render nothing here. T-09 on an explicit heavy attack (role `heavy`/`heavy_slam` or `is_heavy`) shows a
-  disabled "always heavy" switch with the reason (row 4). "Show advanced options" is `ui.panels["target.advanced"]`.
+  toggles render nothing here. T-09 on an explicit heavy attack (role `heavy`/`heavy_slam` or `is_heavy`) shows an
+  "Always a heavy attack" note with the reason (row 4) above the normal T-09 control, which keeps the document's value
+  and stays editable: its start multiplier sets c(0) of every heavy attack, explicit ones included (07 E-7.31). T-38's
+  zoom select labels `zoom_level = null` "Default (…)" after the T-02 mode (highest level under `all_max`, none under
+  `none`, 04 D-406; `simulated` has no stated default, so the label says "set by the conditions mode"); the model has
+  no explicit "no zoom while aiming", and the help text points to aiming off (`toggles.aiming = false`). "Show
+  advanced options" is `ui.panels["target.advanced"]`.
+- Enemy inputs (00 §6.1 T-23, 05): party size shows for `party_scaled` enemies and for every enemy under the
+  mission modifiers that read it (`empowered`, `archon_hunt`, `icebind`; 05 E-5.4, §7.5), range 1..4, 1..6 under
+  `icebind`; leaving `icebind` (and picking an enemy) clamps it back, with the squad-aura counts (≤ party − 1).
+  `context_overguard` shows only when `EnemyDetail.overguard_context` is set (M-7); `shield_removed_externally`
+  (default on) for the flags `shield_weapon_immune` / `shield_displayed_type`, `pt_shield_type` for
+  `shield_displayed_type` (05 E-5.26); picking an enemy resets these three. `MoreEnemyOptions` (collapsed,
+  `ui.panels["target.enemyOptions"]`, open while any of its options differs from the default): `armor_hydroid`,
+  `squad_cp` and `squad_shield_disruption` (count, Coaction Drift ≤ count), `shield_strips` (a list of final
+  fractions), `flat_strip_rate`, `aura_guardian`, `aura_prosecutor` (count per element HEA/COL/ELE/TOX); the party
+  field is here when the enemy does not scale with it (it bounds the squad auras). Every optional field is omitted at
+  its default.
+- `EnemyReadout`: the T-28 block shows when the enemy has DR that T-28 governs (`special_dr`, innate DR ≠ 0,
+  `status_dr` ≠ 0) or while `unique_dr` is off (so it can always be switched back on); with T-28 off the innate and
+  status DR rows read "(ignored: unique damage reduction is off)". Part DR is not in `EnemyDetail` /
+  `BodyPartView`, so an enemy with part DR only shows the block only while T-28 is off (T31-R9).
+- Buffs (T-37, T-33): a buff offers self/ally when it is T-13 Roar (its values are final, `strength_scaled` false,
+  default ally: the caster feeds 09 E-9.32), has `default_caster = ally`, or is Strength- or Duration-scaled; T-14,
+  T-15, T-16 are always self-cast (no choice). The ally's Strength field shows for Strength-scaled buffs, the ally's
+  Duration (`Caster.ally.duration`) for Duration-scaled buffs; choosing the schema default with no number omits
+  `caster`.
 - `results/ResultsPane.tsx` (`ResultsPane`): `BaselineBar`, `HeadlineCards` (window DPS EV + `McRangeStrip`, burst,
   sustained, TTK of the layered view with the MC kill probability; Δ against the baseline), layer `Tabs` of the views
   present in the report (help text of `ScenarioSchema.views`; focus mode `ui.panels["results.focus"]`; cards or table
-  `ui.panels["results.table"]`), one `AttackCard` per attack and per group (`ParityColumns` from `ViewMc.parity`, role
-  badges, sparkline, EV-MC deviation badge from the `ev.mc_deviation` warning whose `attack` arg is the attack's name
-  or slug and `view` arg the view), `AttackTable`, the charts of `results/charts.tsx` (`DpsOverTimeChart`,
-  `BreakdownChart`, `StatusUptimeChart`, `CritTierChart`, each in `ChartTableToggle`, mode in `ui.chartModes`),
-  `WeaponStatsPanel`, `ViolationsList`, `WarningsList`, `AssumptionsList` (`results/ReportLists.tsx`), the lazy
-  `HitTimelineDialog` (replays the MC seed of the last MC report when `eval.seed` is "auto": API-1) and the Explain
-  drawer.
+  `ui.panels["results.table"]`), one `AttackCard` per attack and per group (`ParityColumns` from `ViewMc.parity`; on
+  the layered view `TtkColumns` instead: EV T_EV with its band, MC kill probability and median, groups included,
+  08 E-8.20, E-8.21, E-8.23; role badges, sparkline, EV-MC deviation badge from the `ev.mc_deviation` warning whose
+  `attack` arg is the attack's name or slug, or `group` arg the group's label or index, and `view` arg the view),
+  `AttackTable` (same columns, the headline selection on the name, a "Timeline" action per row), the charts of
+  `results/charts.tsx` (`DpsOverTimeChart`, `BreakdownChart` with source ids shown through `results.source.*`,
+  `StatusUptimeChart`, `CritTierChart`, each in `ChartTableToggle`, mode in `ui.chartModes`), `WeaponStatsPanel` (a
+  region named by its heading "Weapon stats": T30-R1), `ViolationsList`, `WarningsList` (the EV report's warnings
+  plus the MC report's `ev.mc_deviation` warnings, once each), `AssumptionsList` (`results/ReportLists.tsx`), the
+  lazy `HitTimelineDialog` and the Explain drawer.
+- `HitTimelineDialog` (08 §8.9): the seed is the fixed `eval.seed`, else the last MC report's seed, else (no MC
+  report: automatic simulation off) a seed drawn with `api/seed.ts` `drawSeed`, shown as "new seed … (no simulation
+  result yet)" (API-1); a run-index field (0 … runs − 1, default 0) sets `TimelineRequest.run` (sent only when not
+  0). Per hit, on the cards and as table columns: crit tier and factor c_k, effective armor and armor DR, stance and
+  heavy-combo multipliers, extra hits by kind (`results.extra.<kind>` for `xata`, `toxic_lash`, `toxic_lash_tick`,
+  `flat_per_status`; effect keys shortened), statuses applied, `statuses_added` (Primary Debilitate) marked
+  separately, the one-tick value per DoT proc (`tick_values`), and the stacks labelled "before the hit (game order)"
+  (CD-04). Absent optional fields show "–" in the table and nothing on the card.
 - Explain: `results/ExplainDrawer.tsx` keeps the open probe in a small zustand store (`useExplainStore`) so a button
   in either pane can open it; `ExplainHost scope="results" | "target"` is mounted by each pane (works when only one
   pane is mounted, phone layout). Probe paths follow engine.md §11.2 (`results/select.ts` `probes`).
@@ -4264,9 +4301,9 @@ type, generated file, shell or foundation file changed; no dependency added.
 
 | File | Why | Proposed owner |
 |---|---|---|
-| `frontend/src/mocks/extra/T31.ts`, `T31.toggles.json` | CONTRACTS.md T12 "Feature tasks add handlers in `src/mocks/extra/<task>.ts`". They override `/api/schema` (the 43 descriptors of `data/curated/rules/toggles.toml`, snapshot command in the file header; `melee_plans` as `wfd-data` `catalog.rs` builds them), `/api/weapons/:key` (attack groups parent + children; two zoom levels on sniper rifles), `/api/enemies/:key` (Hemocyte's attenuation note), `/api/calc` (every present layer view plus "layered" with TTK, groups, MC parity, conditions of installed mods, draft warnings, touched rows, a scaled enemy panel), `/api/timeline` (422 without a seed under "auto", like API-1) and `/api/explain`. Synthetic numbers only. Extras win over the base mocks for every feature, so T30's and T35's mock runs see this schema too. | T31 (this entry) |
+| `frontend/src/mocks/extra/T31.ts`, `T31.toggles.json` | CONTRACTS.md T12 "Feature tasks add handlers in `src/mocks/extra/<task>.ts`". They override `/api/schema` (the 43 descriptors of `data/curated/rules/toggles.toml`, snapshot command in the file header; `melee_plans` as `wfd-data` `catalog.rs` builds them), `/api/weapons/:key` (attack groups parent + children; two zoom levels on sniper rifles), `/api/enemies/:key` (Hemocyte's attenuation note), `/api/calc` (every present layer view plus "layered" with TTK, groups, MC parity, conditions of installed mods, draft warnings, touched rows, a scaled enemy panel, a weapon panel whose per-type damage follows the number of filled slots), `/api/timeline` (422 without a seed under "auto", like API-1; the optional per-hit fields of 08 §8.9; `run` changes the draws) and `/api/explain`. Synthetic numbers only. Extras win over the base mocks for every feature, so T30's and T35's mock runs see this schema too; the merge with T30's extras needs the recipe of T31-R11. | T31 (this entry) |
 | `frontend/e2e/parity/t31-helpers.ts` | shared helpers of the T31 specs (mock share codes, `expectDoc`, `flip` for React Aria switches). `openBuild` opens `/?b=wfd1-mock-…`, which only the MSW target decodes: T34/T38 switch it to `/api/build/encode` for the server target. | T31 |
-| `frontend/e2e/a11y.spec.ts` | the T31 acceptance names it ("plus `e2e/a11y.spec.ts` for its pages") while §8 gives it to T38; T31 created it with one `describe("target and results (T31)")` block (dialogs, Explain drawer, chart table views, phone layout). | T38 extends it |
+| `frontend/e2e/a11y.spec.ts` | the T31 acceptance names it ("plus `e2e/a11y.spec.ts` for its pages") while §8 gives it to T38; T31 created it with one `describe("target and results (T31)")` block: the chart table views, the combine-attacks and custom-stats dialogs, the hit timeline, "More enemy options", the Explain drawer from both panes, and the phone layout. Ruling requested (T31-R10). | T38 extends it |
 
 ### i18n (frontend.md §8)
 
@@ -4288,6 +4325,9 @@ type, generated file, shell or foundation file changed; no dependency added.
 | T31-R5 | React Aria hides the page (`ariaHideOutside`) while a combobox popover is open; axe reports `aria-hidden-focus` (serious) for focusable elements outside. | PAR-17 runs axe with the list closed. T38 decides whether the axe fixture should skip that rule while a popover is open. |
 | T31-R7 | T12's `Badge tone="accent"` (text `--accent` on `--surface-1`) fails WCAG AA contrast in the light theme (axe `color-contrast`, serious; the F-1 note says the light accent stays below 4.5:1 with any text colour). | Heavy-role badges use `tone="stat"`. T12/T38: drop or fix the accent badge tone in light. |
 | T31-R8 | The root `.gitignore` line `target/` (cargo output, T01a) also matches `frontend/src/features/target/`, so files there are ignored. | T31 added them with `git add -f` (tracked files stay tracked); a new file in that folder needs `-f` too. Proposed: anchor the line as `/target/` (T01a). |
+| T31-R9 | T-28 also turns off part DR (00 §6.1 T-28), but neither `EnemyDetail` nor `BodyPartView` carries part DR, so the target pane cannot tell that an enemy has it. | The T-28 block shows for `special_dr`, innate DR, status DR, and whenever T-28 is off. Proposed: a `dr` field on `BodyPartView` or a `has_part_dr` flag (T01b/T34). |
+| T31-R10 | Files outside the Owns line: `e2e/a11y.spec.ts` (T38's by §8, named by T31's acceptance), `e2e/parity/t31-helpers.ts` (not `PAR-nn-*`), `src/mocks/extra/T31.ts` + `T31.toggles.json` (the T12 extras convention). | Kept as listed above; the manager rules on ownership. |
+| T31-R11 | Mock merge with T30 (checked 2026-12-02 on a scratch merge of `wip/T31` and `wip/T30` 6bb211c; only CONTRACTS.md conflicts). Extras run in file-name order, so T30.ts's `/api/weapons/:key` and `/api/calc` shadow T31.ts's: a plain merge fails PAR-02, 19, 22, 23, 27, 28 (T31) and PAR-05 (T30). | Merge recipe, verified (all 35 parity specs of T30 + T31 pass, dark): in `T31.ts` import `weaponDetailT30` and `withLoadoutReport` from `./T30`, build `mockWeapon` on `weaponDetailT30(key)` instead of `weaponDetail(key)`, answer `/api/calc` with `withLoadoutReport(mockCalc(req), req)`, and delete T30.ts's `/api/weapons/:key` and `/api/calc` handlers. T35 not checked (no branch yet). Alternative: T12 adds a decorator chain to `mocks/handlers.ts`. |
 | T31-R6 | The live server target: the parity specs open builds with mock codes. | T34/T38 switch `openBuild` to real codes; the assertions do not depend on mock numbers except `PAR-19` (pools follow the level) and `PAR-29` (reload after 35 rounds, Heat episodes on Furis). |
 
 ### Checks

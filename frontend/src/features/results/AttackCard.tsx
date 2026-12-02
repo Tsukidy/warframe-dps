@@ -1,5 +1,5 @@
 // One card per attack and per group (frontend.md §4 <AttackCard>, parity rows 2, 4, 28): window, burst and sustained
-// DPS, the parity columns, a sparkline of the EV series, role badges (heavy, slam, charged …), the EV-MC deviation
+// DPS, the parity columns (the time to kill, EV and MC, on the layered view), a sparkline of the EV series, role badges (heavy, slam, charged …), the EV-MC deviation
 // badge, and "Timeline" (HitTimelineDialog). Selecting a card makes it the headline attack.
 import { Button as AriaButton } from "react-aria-components";
 import type { Message, View, ViewEv, ViewMc } from "../../api/generated";
@@ -8,7 +8,7 @@ import { useFormat } from "../../i18n/format";
 import { Badge, Button, DeltaBadge } from "../../design/primitives";
 import { cx, INTERACTIVE } from "../../design/primitives/cx";
 import { ExplainButton } from "./ExplainDrawer";
-import { ParityColumns } from "./ParityColumns";
+import { ParityColumns, TtkColumns } from "./ParityColumns";
 import type { BadgeRole } from "./select";
 
 /** A small line of the EV series (decorative; the chart has the numbers). */
@@ -98,7 +98,7 @@ export function AttackCard({ name, kind, roles, view, ev, mc, probe, selected, o
         </span>
       </div>
       <Sparkline series={ev.series} />
-      <ParityColumns parity={mc?.parity} layered={view === "layered"} />
+      {view === "layered" ? <TtkColumns ev={ev.ttk} mc={mc?.ttk} /> : <ParityColumns parity={mc?.parity} layered={false} />}
       <div className="flex justify-end">
         <Button size="sm" variant="ghost" onPress={onTimeline} aria-label={t("results.timeline.openFor", { attack: name })}>
           {t("results.timeline.open")}

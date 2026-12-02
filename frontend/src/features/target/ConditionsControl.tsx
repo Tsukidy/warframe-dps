@@ -1,10 +1,12 @@
 // Conditions control (frontend.md §4 <ConditionsControl>, parity row 23): the T-02 mode (all at maximum, the
 // default; none; simulated; spec 00 §6.2) and per-effect overrides of the conditional effects the report lists
-// (`CalcReport.conditions`, domain-model.md §9.4): force on, force off, a fixed stack count, or an uptime.
+// (`CalcReport.conditions`, domain-model.md §9.4): force on, force off, a fixed stack count, or an uptime u_e with an
+// optional stack count m_e (`None` = the maximum). Overrides of effects the report no longer lists (the item was
+// removed) stay in the document; they are listed so they can be removed.
 import type { CondOverride, ConditionMode, ConditionView, ConditionsSchema } from "../../api/generated";
 import { useDynamicT, useT } from "../../i18n/I18nProvider";
 import { useFormat } from "../../i18n/format";
-import { Badge, Button, NumberField, PercentField, Segmented } from "../../design/primitives";
+import { Badge, Button, IconButton, NumberField, PercentField, Segmented } from "../../design/primitives";
 import { useAppStore, type StoreState } from "../../state/store";
 import { useNameResolver } from "../results/ExplainDrawer";
 import { SelectField } from "./SelectField";
@@ -33,6 +35,33 @@ export function makeOverride(kind: OverrideKind, prev: CondOverride | undefined)
     case "uptime":
       return { uptime: { u: prev && "uptime" in prev ? prev.uptime.u : 0.5 } };
   }
+}
+
+/** An uptime override with an optional stack count (an empty field = the maximum, the field omitted). */
+export function uptimeWithStacks(u: number, stacks: number): { u: number; stacks?: number } {
+  return Number.isNaN(stacks) ? { u } : { u, stacks: Math.max(1, Math.round(stacks)) };
+}
+
+/** Overrides whose effect the report does not list (orphaned by a build change). */
+export function orphanedOverrides(overrides: Record<string, CondOverride | undefined>, conditions: readonly ConditionView[]): string[] {
+  const listed = new Set(conditions.map((c) => c.effect));
+  return Object.keys(overrides)
+    .filter((k) => overrides[k] !== undefined && !listed.has(k))
+    .sort();
+}
+
+function OrphanRow({ effect, o }: { effect: string; o: CondOverride }) {
+  const t = useT();
+  const setOverride = useAppStore((s) => s.setOverride);
+  return (
+    <li className="flex items-center gap-2 rounded-md border border-dashed border-border bg-surface-1 p-2" data-orphan={effect}>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <code className="text-[11px] break-all text-fg-2">{effect}</code>
+        <span className="text-xs text-fg-3">{t(`target.conditions.kind.${overrideKind(o)}`)}</span>
+      </div>
+      <IconButton icon="close" label={t("target.conditions.orphan.remove", { effect })} onPress={() => setOverride(effect, null)} />
+    </li>
+  );
 }
 
 function OverrideRow({ c }: { c: ConditionView }) {
@@ -75,13 +104,25 @@ function OverrideRow({ c }: { c: ConditionView }) {
         />
       )}
       {override && "uptime" in override && (
-        <PercentField
-          label={t("target.conditions.uptime")}
-          value={override.uptime.u}
-          minValue={0}
-          maxValue={1}
-          onChange={(n) => !Number.isNaN(n) && setOverride(c.effect, { uptime: { ...override.uptime, u: n } })}
-        />
+        <div className="grid grid-cols-2 gap-2">
+          <PercentField
+            label={t("target.conditions.uptime")}
+            value={override.uptime.u}
+            minValue={0}
+            maxValue={1}
+            onChange={(n) => !Number.isNaN(n) && setOverride(c.effect, { uptime: { ...override.uptime, u: n } })}
+          />
+          <NumberField
+            label={t("target.conditions.uptimeStacks")}
+            description={t("target.conditions.uptimeStacks.help")}
+            placeholder={t("target.conditions.uptimeStacks.max")}
+            value={override.uptime.stacks ?? Number.NaN}
+            minValue={1}
+            maxValue={1000}
+            step={1}
+            onChange={(n) => setOverride(c.effect, { uptime: uptimeWithStacks(override.uptime.u, n) })}
+          />
+        </div>
       )}
     </li>
   );
@@ -97,6 +138,7 @@ export function ConditionsControl({ schema, conditions }: { schema: ConditionsSc
   const modes = schema?.modes ?? (["all_max", "none", "simulated"] as ConditionMode[]);
   const label = dt("toggle.T-02.label");
   const nOverrides = Object.keys(overrides).length;
+  const orphans = orphanedOverrides(overrides, conditions);
   return (
     <div className="flex flex-col gap-3" data-testid="conditions-control">
       <div className="flex flex-col gap-1">
@@ -135,6 +177,17 @@ export function ConditionsControl({ schema, conditions }: { schema: ConditionsSc
             <OverrideRow key={c.effect} c={c} />
           ))}
         </ul>
+      )}
+      {orphans.length > 0 && (
+        <div className="flex flex-col gap-1" data-testid="orphaned-overrides">
+          <h4 className="m-0 text-[11px] font-semibold tracking-wide text-fg-3 uppercase">{t("target.conditions.orphan.title")}</h4>
+          <p className="m-0 text-xs text-fg-3">{t("target.conditions.orphan.help")}</p>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            {orphans.map((k) => (
+              <OrphanRow key={k} effect={k} o={overrides[k] as CondOverride} />
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

@@ -3,13 +3,14 @@
 // TTK from the layered view (EV 08 E-8.21 with its band; MC kill probability, 08 E-8.20), each with Δ against the
 // pinned baseline.
 import type { ReactNode } from "react";
-import type { AttackReport, CalcReport, View, ViewEv, ViewMc } from "../../api/generated";
+import type { AttackReport, CalcReport, View, ViewMc } from "../../api/generated";
 import { useDynamicT, useT } from "../../i18n/I18nProvider";
 import { useFormat } from "../../i18n/format";
 import { DeltaBadge } from "../../design/primitives";
 import { baselineView, delta, probes, viewOf } from "./select";
 import { ExplainButton } from "./ExplainDrawer";
 import { McRangeStrip } from "./McRangeStrip";
+import { useTtkEvText } from "./ParityColumns";
 
 export interface HeadlineCardsProps {
   attack: AttackReport;
@@ -56,15 +57,6 @@ function Metric({
   );
 }
 
-/** The TTK text of the EV layered view: seconds, "beyond the horizon" or "never". */
-function useTtkText(ev: ViewEv | undefined): string {
-  const t = useT();
-  const f = useFormat();
-  const ttk = ev?.ttk;
-  if (!ttk) return t("results.na");
-  if (ttk.band === "never" || ttk.seconds === null) return t("results.ttk.never");
-  return ttk.band === "extrapolated" ? t("results.ttk.extrapolated", { s: f.seconds(ttk.seconds) }) : f.seconds(ttk.seconds);
-}
 
 export function HeadlineCards({ attack, view, mc, mcLayered, baseline, mcPending, mcOff }: HeadlineCardsProps) {
   const t = useT();
@@ -74,7 +66,7 @@ export function HeadlineCards({ attack, view, mc, mcLayered, baseline, mcPending
   const layered = viewOf(attack, "layered")?.ev;
   const base = baselineView(baseline, attack.key, view);
   const baseLayered = baselineView(baseline, attack.key, "layered");
-  const ttkText = useTtkText(layered);
+  const ttkText = useTtkEvText()(layered?.ttk);
   if (!ev) return null;
   const slug = attack.key.slug;
   const viewLabel = dt(`view.${view}.label`, undefined, view);

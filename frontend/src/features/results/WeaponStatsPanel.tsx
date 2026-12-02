@@ -1,6 +1,8 @@
 // Weapon stats (frontend.md §4 <WeaponStatsPanel>, parity row 5's live modded stats; 08 §8.10): per attack, base →
 // modded with the relative change, the per-type damage bars (colour + glyph + label, never colour alone), magazine,
-// Incarnon magazine, reload and the further rows of `WeaponPanel.extra`; forced procs and falloff.
+// Incarnon magazine, reload and the further rows of `WeaponPanel.extra`; forced procs and falloff. The panel is a
+// region named by its heading ("Weapon stats"), the interface T30's PAR-05 binds to (CONTRACTS.md T30-R1).
+import { useId } from "react";
 import type { BaseModded, StatBlock, WeaponPanel, WeaponPanelAttack } from "../../api/generated";
 import { useDynamicT, useT } from "../../i18n/I18nProvider";
 import { extNumber, useFormat, type ExtNumber } from "../../i18n/format";
@@ -162,9 +164,12 @@ export function WeaponStatsPanel({ panel }: { panel: WeaponPanel }) {
   const dt = useDynamicT();
   const f = useFormat();
   const extra = Object.entries(panel.extra);
+  const titleId = useId();
   return (
-    <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface-2 p-3" data-testid="weapon-stats">
-      <h4 className="m-0 text-sm font-semibold text-fg-1">{t("results.stats.title")}</h4>
+    <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface-2 p-3" aria-labelledby={titleId} data-testid="weapon-stats">
+      <h4 id={titleId} className="m-0 text-sm font-semibold text-fg-1">
+        {t("results.stats.title")}
+      </h4>
       <dl className="m-0 text-xs">
         {panel.magazine && <BaseModdedRow label={t("results.stats.magazine")} v={panel.magazine} kind="number" />}
         {panel.incarnon_magazine !== undefined && (

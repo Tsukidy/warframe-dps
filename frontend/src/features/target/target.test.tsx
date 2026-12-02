@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { BuffSchema, Catalog, ConditionView, CustomStatSchema, EnemyDetail, ToggleSchema } from "../../api/generated";
+import type { BuffSchema, Catalog, ConditionView, CustomStatSchema, EnemyDetail, EnemyPanel, ToggleSchema } from "../../api/generated";
 import { renderWithProviders } from "../../test/render";
 import { useAppStore } from "../../state/store";
 import { newDocument } from "../../state/defaults";
@@ -12,10 +12,20 @@ import { EN_MESSAGES } from "../../i18n/I18nProvider";
 import { mockSchema } from "../../mocks/extra/T31";
 import { enemyDefaults, groupEnemies } from "./EnemyPicker";
 import { groupToggles, isOptionsToggle, OptionsPanel } from "./OptionsPanel";
-import { makePlan, planId, planParams } from "./customControls";
-import { ConditionsControl, makeOverride, overrideKind } from "./ConditionsControl";
+import { makePlan, planId, planParams, zoomChoices, zoomDefaultLevel, zoomValue } from "./customControls";
+import { ConditionsControl, makeOverride, orphanedOverrides, overrideKind, uptimeWithStacks } from "./ConditionsControl";
 import { CUSTOM_GROUPS, customGroup, CustomStatsDialog } from "./CustomStatsDialog";
-import { allyStrength, casterOf, defaultParams } from "./BuffsPanel";
+import { allyDuration, allyStrength, BuffsPanel, casterOf, casterValue, defaultParams, hasCasterChoice } from "./BuffsPanel";
+import {
+  clampSquad,
+  EnemyInputs,
+  EnemyReadout,
+  hasGovernedDr,
+  MoreEnemyOptions,
+  partyMatters,
+  partyMax,
+  prosecutorList,
+} from "./EnemyPanel";
 
 const catalog = {
   factions: [
@@ -50,6 +60,140 @@ describe("enemy search", () => {
     const d = { key: 3, base_level: 15, spawn_level: 40, defaults: { steel_path: true, eximus: false, mission: "archon_hunt" } } as unknown as EnemyDetail;
     expect(enemyDefaults(d)).toEqual({ enemy: 3, level: 40, steel_path: true, eximus: false, mission: "archon_hunt", eximus_kind: undefined });
     expect(enemyDefaults({ key: 1, base_level: 1 } as unknown as EnemyDetail)).toMatchObject({ level: 1, steel_path: false, mission: undefined });
+  });
+});
+
+/** An enemy detail for the panel tests (only the fields the inputs read). */
+function detail(extra: Partial<EnemyDetail> = {}): EnemyDetail {
+  return {
+    key: 9001,
+    name: "Lancer",
+    faction: "grineer",
+    base_level: 1,
+    eximus: { available: true, kinds: ["generic"] },
+    parts: [],
+    immune: [],
+    caps: {},
+    innate_dr: { OG: 0, SH: 0, HP: 0 },
+    status_dr: 0,
+    flags: [],
+    party_scaled: false,
+    faction_mods: {},
+    ...extra,
+  } as unknown as EnemyDetail;
+}
+
+const panelDto = (extra: Partial<EnemyPanel> = {}): EnemyPanel => ({
+  level: 1,
+  pools: { OG: 0, SH: 0, HP: 100 },
+  armor0: 0,
+  armor_eff: 0,
+  dr: 0,
+  innate_dr: { OG: 0, SH: 0, HP: 0 },
+  immune: [],
+  faction_mods: {},
+  party: 1,
+  ...extra,
+});
+
+describe("enemy options (T-23)", () => {
+  it("bounds the party by the mission (05 E-5.4) and the squad auras by the party", () => {
+    expect(partyMax(undefined)).toBe(4);
+    expect(partyMax("icebind")).toBe(6);
+    expect(partyMatters({ party_scaled: false }, undefined)).toBe(false);
+    expect(partyMatters({ party_scaled: false }, "bolstered_belligerents")).toBe(false);
+    for (const m of ["empowered", "archon_hunt", "icebind"] as const) expect(partyMatters({ party_scaled: false }, m)).toBe(true);
+    expect(partyMatters({ party_scaled: true }, undefined)).toBe(true);
+    const e = { ...newDocument(1, 9001).scenario.enemy, party: 6, squad_cp: { count: 5, coaction_drift: 5 } };
+    clampSquad(e);
+    expect(e.party).toBe(4);
+    expect(e.squad_cp).toEqual({ count: 3, coaction_drift: 3 });
+    const solo = { ...e, party: 1 };
+    clampSquad(solo);
+    expect(solo.squad_cp).toBeUndefined();
+  });
+  it("shows the party size under a party mission on any enemy, up to 6 in The Icebind, and clamps it on leaving", async () => {
+    renderWithProviders(<EnemyInputs detail={detail()} />);
+    expect(screen.queryByRole("textbox", { name: "Party size" })).toBeNull();
+    useAppStore.getState().setEnemy({ mission: "icebind" });
+    const party = await screen.findByRole("textbox", { name: "Party size" });
+    await userEvent.type(party, "{Backspace}6");
+    await userEvent.tab();
+    expect(useAppStore.getState().doc.scenario.enemy.party).toBe(6);
+    await userEvent.click(screen.getByRole("button", { name: /Mission modifier/ }));
+    await userEvent.click(await screen.findByRole("option", { name: "Archon Hunt" }));
+    expect(useAppStore.getState().doc.scenario.enemy).toMatchObject({ mission: "archon_hunt", party: 4 });
+  });
+  it("offers the context overguard only with overguard_context, and the shield options for shield-immune enemies", async () => {
+    const { unmount } = renderWithProviders(<EnemyInputs detail={detail()} />);
+    expect(screen.queryByTestId("context-overguard")).toBeNull();
+    expect(screen.queryByTestId("shield-immune")).toBeNull();
+    unmount();
+    renderWithProviders(
+      <EnemyInputs detail={detail({ overguard_context: "Dax Malleus encounter", flags: ["shield_weapon_immune", "shield_displayed_type"] })} />,
+    );
+    await userEvent.click(screen.getByRole("switch", { name: "Overguard of its special encounter" }));
+    expect(useAppStore.getState().doc.scenario.enemy.context_overguard).toBe(true);
+    const removed = screen.getByRole("switch", { name: "Shield removed by other means" });
+    expect((removed as HTMLInputElement).checked).toBe(true);
+    await userEvent.click(removed);
+    expect(useAppStore.getState().doc.scenario.enemy.shield_removed_externally).toBe(false);
+    await userEvent.click(removed);
+    expect("shield_removed_externally" in useAppStore.getState().doc.scenario.enemy).toBe(false);
+    expect(screen.getByRole("button", { name: /Shield's current damage type/ })).toBeTruthy();
+  });
+  it("writes Hydroid, squad auras, shield strips, the flat strip rate and the enemy auras", async () => {
+    useAppStore.getState().setEnemy({ party: 3 });
+    renderWithProviders(<MoreEnemyOptions detail={detail()} />);
+    await userEvent.click(screen.getByRole("button", { name: "More enemy options" }));
+    await userEvent.click(screen.getByRole("switch", { name: /Damaged by Hydroid/ }));
+    const cp = screen.getByRole("group", { name: "Squadmates' Corrosive Projection" });
+    const count = within(cp).getByRole("textbox", { name: "Auras" });
+    await userEvent.type(count, "{Backspace}2");
+    await userEvent.tab();
+    await userEvent.click(screen.getByRole("button", { name: "Add a shield strip" }));
+    await userEvent.click(screen.getByRole("switch", { name: "Inside a Guardian Eximus aura" }));
+    const heat = screen.getByRole("textbox", { name: "Heat Prosecutors" });
+    await userEvent.type(heat, "{Backspace}2");
+    await userEvent.tab();
+    const e = useAppStore.getState().doc.scenario.enemy;
+    expect(e).toMatchObject({
+      armor_hydroid: true,
+      squad_cp: { count: 2, coaction_drift: 0 },
+      shield_strips: [0.5],
+      aura_guardian: true,
+      aura_prosecutor: ["HEA", "HEA"],
+    });
+    expect(prosecutorList({ COL: 1, HEA: 1 })).toEqual(["HEA", "COL"]);
+  });
+  it("shows the T-28 switch for any governed DR, or while it is off, and marks ignored DR rows", async () => {
+    expect(hasGovernedDr(detail(), panelDto())).toBe(false);
+    expect(hasGovernedDr(detail({ status_dr: 0.5 }), panelDto())).toBe(true);
+    expect(hasGovernedDr(detail(), panelDto({ innate_dr: { OG: 0, SH: 0, HP: 0.2 } }))).toBe(true);
+    const { unmount } = renderWithProviders(<EnemyReadout detail={detail()} panel={panelDto()} />);
+    expect(screen.queryByTestId("unique-dr")).toBeNull();
+    unmount();
+    renderWithProviders(<EnemyReadout detail={detail()} panel={panelDto({ innate_dr: { OG: 0, SH: 0, HP: 0.2 } })} />);
+    await userEvent.click(screen.getByRole("switch", { name: "Apply unique damage reduction" }));
+    expect(useAppStore.getState().doc.scenario.toggles.unique_dr).toBe(false);
+    expect(screen.getByTestId("enemy-readout").textContent).toContain("ignored: unique damage reduction is off");
+  });
+  it("keeps the T-28 switch reachable after switching enemies while it is off", () => {
+    useAppStore.getState().setToggle("toggles.unique_dr", false);
+    renderWithProviders(<EnemyReadout detail={detail()} panel={panelDto()} />);
+    expect(screen.getByRole("switch", { name: "Apply unique damage reduction" })).toBeTruthy();
+  });
+});
+
+describe("zoom level (T-38, 04 D-406)", () => {
+  it("treats null as the default: highest under all_max, none under none", () => {
+    expect(zoomChoices([{ name: "Z1" }, { name: "Z2" }]).map((c) => c.index)).toEqual([null, 0, 1]);
+    expect(zoomValue("default")).toBeNull();
+    expect(zoomValue("1")).toBe(1);
+    expect(zoomDefaultLevel("all_max", 2)).toBe(1);
+    expect(zoomDefaultLevel("none", 2)).toBeNull();
+    expect(zoomDefaultLevel("simulated", 2)).toBeUndefined();
+    expect(zoomDefaultLevel("all_max", 0)).toBeNull();
   });
 });
 
@@ -117,6 +261,16 @@ describe("conditions (row 23)", () => {
     expect(makeOverride("default", { force: true })).toBeNull();
     expect(makeOverride("stacks", { stacks: 4 })).toEqual({ stacks: 4 });
     expect(makeOverride("uptime", undefined)).toEqual({ uptime: { u: 0.5 } });
+    expect(uptimeWithStacks(0.4, Number.NaN)).toEqual({ u: 0.4 });
+    expect(uptimeWithStacks(0.4, 2.6)).toEqual({ u: 0.4, stacks: 3 });
+  });
+  it("lists overrides of effects the report no longer has, so they can be removed", async () => {
+    expect(orphanedOverrides({ "/A#0": { force: true }, "/B#0": { stacks: 2 } }, [{ effect: "/A#0" } as ConditionView])).toEqual(["/B#0"]);
+    useAppStore.getState().setOverride("/Gone#0", { force: false });
+    renderWithProviders(<ConditionsControl schema={mockSchema().conditions} conditions={[]} />);
+    expect(screen.getByTestId("orphaned-overrides").textContent).toContain("/Gone#0");
+    await userEvent.click(screen.getByRole("button", { name: "Remove the override of /Gone#0" }));
+    expect(useAppStore.getState().doc.scenario.conditions.overrides).toEqual({});
   });
   it("switches the mode and lists the report's effects", async () => {
     const c: ConditionView = { effect: "/Mod#0", item: 3330, class: ["b"], treatment: "on", value: 1 };
@@ -168,6 +322,40 @@ describe("buffs", () => {
     expect(casterOf({ buff: 3600, caster: "self" }, roar)).toBe("self");
     expect(allyStrength({ ally: { strength: 2.5 } })).toBe(2.5);
     expect(allyStrength("self")).toBe(1);
+    expect(allyDuration({ ally: { strength: 1, duration: 1.4 } })).toBe(1.4);
+  });
+  it("offers T-13 Roar's caster (T-37) although its values are final; T-14 … T-16 stay self-cast", () => {
+    const b = (x: Partial<BuffSchema>) => ({ strength_scaled: false, duration_scaled: false, default_caster: "self", ...x }) as BuffSchema;
+    expect(hasCasterChoice(b({ toggle: "T-13", default_caster: "ally" }))).toBe(true);
+    for (const id of ["T-14", "T-15", "T-16"]) expect(hasCasterChoice(b({ toggle: id, strength_scaled: true }))).toBe(false);
+    expect(hasCasterChoice(b({ strength_scaled: true }))).toBe(true);
+    expect(hasCasterChoice(b({}))).toBe(false);
+    const roarT13 = b({ toggle: "T-13", default_caster: "ally" });
+    expect(casterValue(roarT13, "self", undefined)).toBe("self");
+    expect(casterValue(roarT13, "ally", "self")).toBeUndefined();
+    expect(casterValue(b({ duration_scaled: true }), "ally", undefined)).toEqual({ ally: { strength: 1, duration: 1 } });
+  });
+  it("switches T-13 Roar to self-cast and back to the ally default", async () => {
+    const roarT13 = {
+      key: 3600,
+      id: "roar",
+      name: "Roar",
+      group: "ability",
+      toggle: "T-13",
+      strength_scaled: false,
+      duration_scaled: false,
+      default_caster: "ally",
+      subsumable: true,
+      params: [],
+    } as unknown as BuffSchema;
+    renderWithProviders(<BuffsPanel buffs={[roarT13]} />);
+    await userEvent.click(screen.getByRole("switch", { name: "Roar" }));
+    expect(screen.getByRole("radio", { name: "Ally" }).getAttribute("aria-checked") ?? "").not.toBe("false");
+    expect(screen.queryByRole("textbox", { name: "Ally's Ability Strength" })).toBeNull();
+    await userEvent.click(screen.getByRole("radio", { name: "Self" }));
+    expect(useAppStore.getState().doc.scenario.buffs.find((x) => x.buff === 3600)?.caster).toBe("self");
+    await userEvent.click(screen.getByRole("radio", { name: "Ally" }));
+    expect(useAppStore.getState().doc.scenario.buffs.find((x) => x.buff === 3600)?.caster).toBeUndefined();
   });
 });
 

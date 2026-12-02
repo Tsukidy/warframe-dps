@@ -5,6 +5,7 @@
 // descriptor's `field` names (`|`-separated for several paths).
 import type {
   AttackFraction,
+  ConditionMode,
   CoStatusCount,
   MeleePlanSchema,
   MeleePlanSel,
@@ -172,26 +173,55 @@ export function StrengthModeControl({ toggle }: { toggle: ToggleSchema }) {
   );
 }
 
+/**
+ * The zoom-level choices of T-38 (04 D-406): `null` is the default, which is the highest level under T-02 `all_max`
+ * (and `simulated`) and no zoom under `none`; then each level of `WeaponDetail.zoom` by index. The model has no
+ * explicit "no zoom" while aiming (aiming off, `toggles.aiming = false`, is the way to evaluate unzoomed fire).
+ */
+export function zoomChoices(levels: readonly { name: string }[]): { value: string; index: number | null; name?: string }[] {
+  return [{ value: "default", index: null }, ...levels.map((z, i) => ({ value: String(i), index: i, name: z.name }))];
+}
+
+/** The `toggles.zoom_level` value of a choice. */
+export function zoomValue(choice: string): number | null {
+  return choice === "default" ? null : Number(choice);
+}
+
+/**
+ * The level index the engine uses for `zoom_level = null` (04 D-406, 00 §6.1 T-38): the highest under `all_max`,
+ * none (`null`) under `none`; `undefined` under `simulated`, for which the spec names no default.
+ */
+export function zoomDefaultLevel(mode: ConditionMode, levels: number): number | null | undefined {
+  if (mode === "none" || levels === 0) return null;
+  return mode === "all_max" ? levels - 1 : undefined;
+}
+
 /** T-38: aiming, and the zoom level when the weapon has zoom levels (06 §4; `WeaponDetail.zoom`). */
 export function ZoomControl({ toggle, weapon }: { toggle: ToggleSchema; weapon: WeaponDetail | undefined }) {
   const dt = useDynamicT();
   const t = useT();
   const aiming = useAppStore((s) => s.doc.scenario.toggles.aiming ?? true);
   const zoom = useAppStore((s) => s.doc.scenario.toggles.zoom_level ?? null);
+  const mode = useAppStore((s) => s.doc.scenario.conditions.mode);
   const setToggle = useAppStore((s) => s.setToggle);
   const levels = weapon?.zoom ?? [];
+  const dflt = zoomDefaultLevel(mode, levels.length);
+  const defaultLabel =
+    dflt === undefined
+      ? t("target.options.zoomLevel.defaultMode")
+      : dflt === null
+        ? t("target.options.zoomLevel.defaultNone")
+        : t("target.options.zoomLevel.default", { level: levels[dflt]?.name ?? String(dflt + 1) });
   return (
     <div className="flex flex-col gap-2" data-toggle={toggle.id}>
       <Toggle label={t("target.options.aiming")} isSelected={aiming} onChange={(v) => setToggle("toggles.aiming", v)} />
       {levels.length > 0 && (
         <SelectField
           label={t("target.options.zoomLevel")}
-          options={[
-            { value: "none", label: t("target.options.zoomLevel.none") },
-            ...levels.map((z, i) => ({ value: String(i), label: z.name })),
-          ]}
-          value={zoom === null ? "none" : String(zoom)}
-          onChange={(v) => setToggle("toggles.zoom_level", v === "none" ? null : Number(v))}
+          description={t("target.options.zoomLevel.help")}
+          options={zoomChoices(levels).map((c) => ({ value: c.value, label: c.index === null ? defaultLabel : (c.name ?? c.value) }))}
+          value={zoom === null ? "default" : String(zoom)}
+          onChange={(v) => setToggle("toggles.zoom_level", zoomValue(v))}
         />
       )}
       <span className="text-xs text-fg-3">{dt(toggle.help, undefined, "")}</span>

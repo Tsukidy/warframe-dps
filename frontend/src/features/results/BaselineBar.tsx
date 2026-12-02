@@ -2,6 +2,7 @@
 // window DPS for the headline attack and view, Δ of the current build, re-pin and clear. Every headline number and
 // attack card shows its own Δ against the same baseline.
 import type { AttackReport, CalcReport, View } from "../../api/generated";
+import { useIntl } from "react-intl";
 import { useT } from "../../i18n/I18nProvider";
 import { useFormat } from "../../i18n/format";
 import { Button, DeltaBadge } from "../../design/primitives";
@@ -12,6 +13,7 @@ import { baselineView, delta, viewOf } from "./select";
 export function BaselineBar({ report, attack, view }: { report: CalcReport | undefined; attack: AttackReport | undefined; view: View | undefined }) {
   const t = useT();
   const f = useFormat();
+  const intl = useIntl();
   const baseline = useAppStore((s) => s.baseline);
   const pin = useAppStore((s) => s.pinBaseline);
   const clear = useAppStore((s) => s.clearBaseline);
@@ -19,7 +21,7 @@ export function BaselineBar({ report, attack, view }: { report: CalcReport | und
   const base = baselineView(baseline.report, attack?.key, view);
   const cur = viewOf(attack, view)?.ev;
   const d = delta(cur?.dps_window, base?.dps_window);
-  const time = new Date(baseline.pinnedAt).toLocaleTimeString();
+  const time = intl.formatTime(new Date(baseline.pinnedAt), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   return (
     <div
       role="status"

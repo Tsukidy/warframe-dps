@@ -8470,3 +8470,128 @@ issues; the rest are the requests below.
    for the per-magazine η path → T15c; the three simplifications T15b lists (π-shared "+1" presence in the steady
    evaluator, a zero-delay child reading its root's counters, a delayed child adding nothing to an input unit) → T40
    measures them against MC and names a gap class if one matters.
+
+---
+
+## 2026-12-02 · T19d · Curation tools follow-up 2
+
+T19d implements ruling 3 of "Rulings on the curation batches T20-T25 and T29" (T23-R15, T29-R13, T19c-R1, T23-R2 /
+T27-R7 / T28-R10, T20-R1, the layer-scope validator of open-items §17, T29-R12, T24-R14, T24-R20) in T19's
+`xtask/src/effect_smoke.rs` and `crates/wfd-datagen/src/{validate,curated,join}/**`. No frozen interface changed: no
+`wfd-model` type, no message key (the new warning reuses `data.check.cross_source`, whose template "{weapon}: sources
+disagree on {field}." reads as a sentence with the item in `weapon`; the new error reuses `data.check.schema`,
+"{file}: {detail}"), no dependency; `xtask/src/main.rs` and `xtask/Cargo.toml` are untouched. New public items:
+`validate::checks::{check_layer_scope, enters_draw, check_tier1_text_loss, wfcd_text_loss, carries_rule, line_spans}`,
+`join::preferred_mod_records`.
+
+### What changed (each with a passing and a failing case)
+
+- **Effect smoke, `when` role filters** (T29-R13): an effect's scope is intersected with the `Cond::Attack(Roles)`
+  filters of its `when` (top level or inside an `all`; L0 reads them as a static gate per attack that `Force` does not
+  lift, `compile/conditions.rs` `roles_match`). Pain Points (primary fire only) and Precision Strike (non-radial hits)
+  pass; before, the Furis's Incarnon form and the Braton Prime's radial Incarnon child counted as in scope. The step-4
+  list now names only `Cond::Attack` on a resolved stat (a role filter is lowered; the triage's correction of
+  T29-R13), so it prints "none". A role filter in `stacks.gain_on` counts as well (L0 lowers the gain event's
+  conjuncts with the same `roles_match`; review fix). Test `smoke_intersects_scopes_with_when_role_filters`
+  (failing: a filter on a role no tried weapon has; the filter moved into `gain_on` still narrows the scope).
+- **Effect smoke, distance gates** (T29-R13): an effect with `scope.hit.min_distance` (also on a
+  `counter_bonus.applies_to` or a `scope_factor` sub-scope, review fix) is also run with T-27 `distance_m` 1 m beyond its farthest gate, after each run at the
+  default 0 m, where it must not move. Range Advantage (11 m) and Spring-Loaded Broadhead (16 m) pass. Test
+  `smoke_runs_distance_gated_items_beyond_the_gate` (failing: a mis-scoped copy; a bundle that lost the gate while the
+  declared scope keeps it changes the target outside its scope).
+- **Integration items verified** (done by 15072e6, tests added here): T23-R15 set members probed with the set bonus
+  held fixed (`smoke_probes_set_members_with_the_bonus_held_fixed`: the Gladiator weapon-mod members pass; on the bundle
+  that keeps the bonus the member's piece switches on `cc_rel`, "which no effect in scope declares"); augments tried on
+  their own weapons, 09 E-9.4 (`smoke_tries_augments_on_their_own_weapons`: Critical Precision passes on the Tiberon,
+  without its named weapons it matches no attack); the `N_MECH` superset from `allocation_pool`
+  (`n_mech_superset_follows_the_allocation_pool`: 17 distinct mechanics on a melee arcane exceed `N_MECH` on melee
+  weapons, never on the Braton Prime).
+- **T19c-R1**: `smoke_full_run_evaluates_every_kind` now also counts the set bonuses in its expected table (they
+  were missing; the test had stopped at the problems assertion before) and asserts that every kind with
+  effect-bearing pool items has a non-zero evaluated count.
+- **Tier-1 text loss** (warning, T20-R1; `check_tier1_text_loss`, run in `validate` on every catalogue item): a tier-1
+  (`auto`) item whose WFCD max-rank `levelStats` (the text tier 1 imports) lacks a normalised line of the wiki
+  Description is reported per line, as a "condition prefix" ("When Aiming:"), a "number" or a "line" ("Fire Rate
+  cannot be modified"); markup, case and punctuation are ignored. Key `data.check.cross_source` (weapon = the item,
+  field = the line and what it carries). Fixtures `tests/fixtures/curated/tier1_text_loss/` (Measured Burst; `pass.txt`
+  keeps the prefix, `fail.txt` drops it); test `validate_tier1_text_loss` (also the Cannonade lines and a lost
+  number). A bare "line" (no prefix, no lost number) is reported only when it carries a lock, condition or
+  damage-model word (`carries_rule`: "cannot", "only", "when", "damage", "fire rate", …; review fix): descriptive
+  prose that restates the numeric line WFCD keeps is noise. On the committed data: 6 warnings, real losses for the
+  batches (T29b or the next tier-1 review): Focused Acceleration ("When Aiming:"), Sword Alone ("With Melee
+  Equipped:"), Night Stalker, Apex Predator and Bounty Hunter ("On Hit:"), Efficient Beams ("Only consume ammo when
+  dealing damage"). The first version also reported "Improves the Blast Radius of weapons with Radial Attacks"
+  (Fulmination, Primed Fulmination, Firestorm, Primed Firestorm): noise, not a loss (WFCD keeps the "+x% Blast
+  Radius" line); no longer reported, and nothing for the batches to curate.
+- **Layer scope on draw inputs** (error; pipeline.md §7 row of T15b's revision, 02 §4.8, EC-02-91, open-items §17;
+  `check_layer_scope`, part of `check_item`, so Incarnon perks are checked too): an effect whose target enters a 02
+  draw (`enters_draw`: MS, CC, p_vig `tier_raise`, SC, `forced`, the q_t rows `phys`, `phoenix_talons`, elements, and the
+  mechanics `proc_on_event`, `proc_after_ticks`, `random_multiplier`, `convert_damage`; a `counter_bonus` on such a
+  stat) carries no `Scope.layers` other than all three, on its scope, the file's default scope it inherits, the
+  `when` sub-scope of each `scope_factor` (L0 gates a factor through `scope::applies`, which turns a non-full layer
+  set into a `StateVar::Layers` gate; review fix), or its `applies_to`. CDM, vulnerability and E-12 masks stay
+  allowed. Key `data.check.schema` ("{file}: {detail}"; the detail names the effect, its draw input, where the mask
+  sits and the layer names, e.g. "effect …#e0: cc_rel enters a draw, but scope masks the layers to SH; …"). Fixtures
+  `layer_scope/` (fail: `cc_rel` on shields; `fail_scope_factor.toml`: `cc_rel` with a shield-only `scope_factor`;
+  pass: `cd_rel` on shields); test `validate_layer_scope`. No committed file has a layer mask on an effect: 0
+  errors.
+- **Literal `\n` lines** (T29-R12; `line_spans`): the "Fire/Charge Rate" check splits upstream lines at a newline and
+  at the two characters `\n` of WFCD strings, with byte offsets. Fixtures `fire_charge_rate_wfcd/` (Archgun Ace's WFCD
+  text: the pass file failed before, the reload number was read as part of the fire-rate line); test
+  `validate_fire_charge_rate_on_wfcd_text`.
+- **`scaffold` / `todo` classification** (T24-R14; `curate::cli::todo_kind`): a mod record without a wiki `Type` is
+  classified by its Public Export `type` (`WARFRAME` → `frame_mod`, `AURA` → `aura`, `STANCE` → `stance`, else
+  `weapon_mod`); `scaffold_path` follows. A wiki `Type` still wins. Test `todo_kind_falls_back_to_the_pe_type`.
+- **Duplicate wiki mod records** (T24-R20; `join::preferred_mod_records`): of several `Module:Mods/data` records of one
+  InternalName, the one whose Description matches the Public Export max-rank `levelStats` (markup and spacing ignored)
+  is the item's record; without a match or a PE text the first in key order stays. The catalogue names of
+  `/Lotus/Powersuits/Pirate/LiquifyAugmentCard`, `Ninja/TeleportToAugmentCard` and `Pirate/CannonBarrageAugmentCard`
+  become Rousing Plunder, Teleport Rush and Viral Tempest (they were the retired Curative Undertow, Fatal Teleport,
+  Corroding Barrage); Negation Armor and Gaseous Quake were already the matching records; the Rifle Riven Mod keeps its
+  first record (no PE text). Tests `duplicate_wiki_mod_records_prefer_the_pe_text` (the record choice) and
+  `join_takes_the_duplicate_wiki_mod_record_that_matches_the_pe_text` (through `join()`: the matching record second
+  in key order becomes the item, name and wiki record, the other is skipped with one conflict line naming both;
+  failing case: without a match the first record stays, the behaviour before T24-R20).
+
+### Data findings of the smoke (T29-R13), for T29b and the spec round (not changed here)
+
+The first version of this task also edited T29's `higasa_serration.toml`, `wild_frenzy.toml` and `coverage/T29.toml`
+(Wild Frenzy `draft` → `unmodelled`, `min_modelled.weapon_mod` 50 → 49). The review rejected those edits as outside
+T19d's ownership (ruling 6 gives the triage's data fixes to T29b; 04 §5.3 models Wild Frenzy) and they are reverted:
+the three files are T29's committed versions again.
+
+| # | Point | State |
+|---|---|---|
+| T19d-R1 | The full effect smoke reports 2 problems on T29's files. **Higasa Serration#e1**: the forced proc's scope `attacks.any_of = ["alt"]` matches no Higasa attack, so the proc does nothing. The Higasa's Alternate Fire is its "Charged Shot" data attack (W:Higasa L4, L7 "pure Blast damage on its Alternate Fire", L11 "Alternate Fire charges a powerful laser"; Module:Weapons/data/primary L5334-5370: Attacks[2] "Charged Shot", Blast 390, Trigger Charge, the other attack "Auto"), whose roles are `charged` and `gauge_gated` (`rules/attack_roles.toml` gives `alt` only to names with "Alt", "Alternate Fire" or "Secondary Fire"). **Wild Frenzy#e0**: `fire_rate` gated on `alt`, but the Grakata has no secondary fire without the mod (Module:Weapons/data/primary L4994-5041: one attack, "Normal Attack", Trigger Auto; W:Arcane_Rise L34 "the Grakata with Wild Frenzy"), so the alt-fire attack 04 §5.3's row gates on ("gate: the alt-fire attack (`06` schedule)") exists in no weapon record | open; to T29b and the spec round. Higasa: give the Charged Shot the `alt` role (T20's `overrides/weapons/primary/higasa.toml` or T18's `attack_roles.toml`; note that `alt` then changes the scope of every `alt`-scoped item on the Higasa), or a scope decision for the file. Wild Frenzy: a construct for an attack a mod grants (the mod's alt-fire: the normal attack fired until the magazine is empty), or a ruling on the item's status. Until then `cargo xtask effect-smoke` exits 1 with these 2 lines, and the zero-problem assertion of the full run is its own test, `smoke_full_run_has_no_problems`, `#[ignore = "T19d-R1 …"]` (run with `--ignored`; it fails on exactly these 2 lines); `smoke_full_run_evaluates_every_kind` keeps the per-kind counts (T19c-R1) and runs. The Higasa test (`smoke_probes_higasa_serration_on_the_higasa_attacks`) proves the smoke on explicit copies (`charged` passes, `alt` reports "would do nothing"), not on the committed scope |
+| T19d-R2 | `data/curated/frame_mod/{rousing_plunder,teleport_rush,viral_tempest}.toml` (T24's files): `name` changed to Rousing Plunder, Teleport Rush and Viral Tempest, and the notes say why. Not data curation: T24-R20 (ruling 3, assigned to T19d) makes the catalogue take the current record, and the References check requires `name` to equal the catalogue English name; with the old name `wfd-datagen check` fails (`data.check.references`: "name Fatal Teleport is Teleport Rush in the catalogue", tried with the old name restored). Status and effects unchanged; the old notes already named the current mods and asked for T24-R20 | kept; **needs the manager's approval** (an edit of T24's files as a direct consequence of T24-R20). If refused, T24-R20's join change cannot land without T24 or T29b changing the three names in the same merge |
+
+Also in T19's fixture tree: `crates/wfd-datagen/tests/fixtures/curated/{layer_scope,fire_charge_rate_wfcd,tier1_text_loss}/`
+and the fixture `README.md`. `data/generated/` regenerated (`build --offline`): `items/weapon_mod.json` (back to T29's
+Higasa Serration and Wild Frenzy), `names/en.json` (the three augment names), `REPORT.md` / `report.json` (the 6
+tier-1 warnings, the conflict lines of the duplicate records, the counts) and `manifest.json`. A second build with
+`--out target/gen` is identical to the committed tree (the "New items" list too: the integration's committed list of
+348 came from a build that compared with an older `stable_keys.json`; it is now empty).
+
+### Results on the committed data
+
+`cargo xtask effect-smoke`: exit 1, **2 problems**, both T19d-R1 (Wild Frenzy#e0, Higasa Serration#e1: "its scope
+matches no attack … the effect would do nothing"); 1077 items evaluated, 1349 effects probed in and out of scope, 91
+not probed, 3042 mechanic ids distinct, at most 11 `mech.<n>` signatures (Neutralizer). Every kind with
+effect-bearing pool items has a non-zero evaluated count (T19c-R1; stance has none). With the data edits of the
+first version the run gave 0 problems; those edits are reverted (above), so the acceptance line "0 problems" is not
+met by T19d and waits for T29b.
+`cargo run -p wfd-datagen -- check`: exit 0 (661 warnings).
+`cargo test -p wfd-datagen -p xtask`: wfd-datagen 187 passed, 3 ignored (full_cache) in the lib, the integration
+test binaries pass (1 ignored, full_cache); xtask 77 passed, 2 ignored (`smoke_evaluates_placed_files_of_a_datagen_build`,
+full_cache; `smoke_full_run_has_no_problems`, T19d-R1). (The first report's "xtask 78 passed" was wrong: it was 77
+passed and 1 ignored.)
+
+### Notes for the manager and the batches
+
+- Pain Points, Precision Strike, Range Advantage, Spring-Loaded Broadhead and Critical Precision now pass the smoke;
+  their `notes` still say the smoke cannot prove them (T29's files, not edited): T29b can update
+  the notes and decide their status (Spring-Loaded Broadhead stays `draft` for its rank-dependent distance, T29-R7).
+- pipeline.md §7 has no row for the tier-1 text-loss warning (T20-R1); a doc line for the manager: "Tier-1 text loss |
+  a tier-1 item whose WFCD `levelStats` lacks a condition prefix, a number, or a line with a lock, condition or
+  damage-model word, of the wiki Description (T20-R1, T19d) | warning". The "Layer scope on draw inputs" row lands with T15b's pipeline.md.
+- testing.md §3 could name the two new smoke runs (the `when` role intersection and the distance scenario).

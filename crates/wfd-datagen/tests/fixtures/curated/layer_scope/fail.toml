@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/LayerScope"
+name = "Layer Scope"
+kind = "weapon_mod"
+status = "draft"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+60% Critical Chance against Shields\n+60% Critical Damage against Shields" }
+
+# A layer mask on the critical chance, which enters the tier draw (02 E-2.4): rolls do not depend on the layer (02
+# §4.8, EC-02-91), so the data build rejects it.
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.60, bind = "n1%" }
+scope = { layers = ["SH"] }
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 0.60, bind = "n2%" }
+scope = { layers = ["SH"] }

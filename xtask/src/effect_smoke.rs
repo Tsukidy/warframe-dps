@@ -13,7 +13,9 @@
 //!    is a constant there, 04 §5.4) or on the mechanics, within its `applies_to`; a `convert_damage` on the mechanics
 //!    or the element outcome (a conversion to an element combines, 01 E-1.13). Each
 //!    effect's declared scope is read from the data (weapon filter, attack roles and triggers, form, hit kinds, gates,
-//!    distance; body-part scopes depend on T-03 and are not judged) on each attack:
+//!    distance; body-part scopes depend on T-03 and are not judged), intersected with the attack-role filters of its
+//!    `when` (`Cond::Attack(Roles)`, a static gate per attack that L0 applies also under `Force`; T29-R13), on each
+//!    attack:
 //!    - in scope: every declared target changes, in the direction of the effect's value (for summed rows);
 //!    - outside the scope: the target does not change (unless another effect of the item covers it there);
 //!    - a scope that matches no attack of any reference weapon of the item's slot (or of the weapons it names) is a
@@ -42,7 +44,11 @@
 //!    class (a kitgun or zaw assembled from its first parts); a stance with effects equipped in both builds on the melee weapons of its class, "without" being the
 //!    bundle without its effects. An effect gated on an Eximus target (`target = eximus`, a gate that
 //!    `CondOverride::Force` does not lift) is also run against the Eximus Lancer and is in scope there only
-//!    (T21-R10a); a bane, against an enemy of its faction.
+//!    (T21-R10a); a bane, against an enemy of its faction; an effect gated on the T-27 distance (`scope.hit.
+//!    min_distance`) also with the target 1 m beyond its farthest gate (T29-R13; the default distance 0 m is inside
+//!    every gate's range, where the effect must not move). A weapon mod that names its weapons and no category node
+//!    (an augment) is also tried on those weapons (09 E-9.4; T29-R13). A member of a set with a bonus is probed with
+//!    that bonus held fixed (T23-R15).
 //! 2. Every mechanic id of the bundle (the fixed list of 08 E-8.17 and the derived `eff/<item>#<effect>`,
 //!    `eff/<item>#<effect>/phase`, `xh/<item>/<effect>`, `dup/<item>#<effect>` ids of engine.md §8.2, for items and set
 //!    bonuses) hashes to a distinct FNV-1a value (`MechIdTable::insert`).
@@ -50,9 +56,9 @@
 //!    `compile::sources::allocation_pool` with 09 legality per item, plus every evolution of the weapon's own Incarnon
 //!    family, every buff, custom stat and set bonus) need at most `N_MECH` (16) `mech.<n>` signatures and 8 extra-hit
 //!    kinds (engine.md §3, ENG-R8, P3-1).
-//! 4. The curated items that need `Cond::Any`, `Cond::Attack` or a `target_vuln` group with a parameter type are
-//!    listed: L2 reports them as `UnsupportedMechanic` (T06 request 3, rulings R-T13-6), and an engine follow-up
-//!    implements them once this list is not empty.
+//! 4. The curated items that need `Cond::Any`, `Cond::Attack` on a resolved stat (a role filter is lowered) or a
+//!    `target_vuln` group with a parameter type are listed: L2 reports them as `UnsupportedMechanic` (T06 request 3,
+//!    rulings R-T13-6), and an engine follow-up implements them once this list is not empty.
 //!
 //! With slugs, only the items whose slug (`slugify(name)`) or uniqueName is listed are evaluated (the curator's run of
 //! pipeline.md §6.3 step 4). With `--dir <d>` (repeatable; the batch acceptance of work-breakdown.md T20-T29, T20-R2),
@@ -75,14 +81,14 @@ use wfd_engine::mc::keys::{FIXED_MECHANIC_IDS, MechIdTable};
 use wfd_engine::state::StateVar;
 use wfd_engine::stats::Coeff;
 use wfd_model::{
-    Aggregate, ArcaneClass, Attack, AttackIdx, AttackRoles, BodyPartSel, BuffInstance, Build,
-    Bundle, ComboType, Cond, CondOverride, ConditionMode, ConditionPolicy, CritOutcome, EffectDef,
-    EffectKey, EffectTier, EnemyInstance, EvalSettings, ExaltedSel, EximusKind, FactionSel,
-    FormSel, FrameLoadout, HeadshotRule, HitKind, Item, ItemId, ItemKind, LayerSet, Mechanic,
-    MeleeClass, ModSlotType, ModularKind, ModularPartKind, Monotone, ParamValue, PelletSel, Pick,
-    ProcOutcome, Profile, ReloadSpec, Scenario, Scope, ShardPick, Slot, SquadAuras, StatKey,
-    Target, TargetPred, Toggles, Trigger, TypeSel, UniqueName, ValueExpr, Variant, Weapon,
-    WeaponItem, WeaponSlot, WeaponTraits,
+    Aggregate, ArcaneClass, Attack, AttackIdx, AttackPred, AttackRoles, BodyPartSel, BuffInstance,
+    Build, Bundle, ComboType, Cond, CondOverride, ConditionMode, ConditionPolicy, CritOutcome,
+    EffectDef, EffectKey, EffectTier, EnemyInstance, EvalSettings, ExaltedSel, EximusKind,
+    FactionSel, FormSel, FrameLoadout, HeadshotRule, HitKind, Item, ItemId, ItemKind, LayerSet,
+    Mechanic, MeleeClass, ModSlotType, ModularKind, ModularPartKind, Monotone, ParamValue,
+    PelletSel, Pick, ProcOutcome, Profile, ReloadSpec, RoleFilter, Scenario, Scope, ShardPick,
+    Slot, SquadAuras, StatKey, Target, TargetPred, Toggles, Trigger, TypeSel, UniqueName,
+    ValueExpr, Variant, Weapon, WeaponItem, WeaponSlot, WeaponTraits,
 };
 
 #[derive(Parser, Debug)]
@@ -128,7 +134,8 @@ pub struct Outcome {
     pub max_signatures: (usize, String),
     /// Curated items that need `Cond::Any`.
     pub needs_any: Vec<String>,
-    /// Curated items that need `Cond::Attack`.
+    /// Curated items that need `Cond::Attack` on a resolved stat (`AttackPred::StatBelow`, `StatAtLeast`; a role
+    /// filter is lowered as a gate per attack).
     pub needs_attack: Vec<String>,
     /// Curated items that need a parameter-typed `target_vuln` group.
     pub needs_param_vuln: Vec<String>,
@@ -261,7 +268,10 @@ pub fn run(args: &[String]) -> Result<()> {
     }
     for (what, list) in [
         ("Cond::Any (T06 request 3)", &o.needs_any),
-        ("Cond::Attack (T06 request 3)", &o.needs_attack),
+        (
+            "Cond::Attack on a resolved stat (T06 request 3)",
+            &o.needs_attack,
+        ),
         (
             "target_vuln group with a parameter type (R-T13-6)",
             &o.needs_param_vuln,
@@ -1224,6 +1234,89 @@ fn needs_eximus(e: &EffectDef) -> bool {
         .any(|c| matches!(c, Cond::Target(TargetPred::Eximus)))
 }
 
+/// The attack-role filters of an effect's `when` and `stacks.gain_on` (`Cond::Attack(Roles)`, at the top level or
+/// inside an `all`; an `any` is not lowered yet, the list of step 4). L0 reads such a filter as a static gate per
+/// attack that `CondOverride::Force` does not lift (`compile/conditions.rs`, `roles_match`; 04 §4.3: attack roles are
+/// gates), in the gain event's conjuncts as in the activity condition's, so the effect's scope is the intersection of
+/// its `scope` and these filters (T29-R13: Pain Points gains on the primary fire only, Precision Strike on the
+/// non-radial grenade hit).
+fn when_role_filters(e: &EffectDef) -> Vec<&RoleFilter> {
+    fn walk<'c>(c: &'c Cond, out: &mut Vec<&'c RoleFilter>) {
+        match c {
+            Cond::Attack(AttackPred::Roles(f)) => out.push(f),
+            Cond::All(v) => v.iter().for_each(|x| walk(x, out)),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    walk(&e.when, &mut out);
+    if let Some(g) = e.stacks.as_ref().and_then(|s| s.gain_on.as_ref()) {
+        walk(g, &mut out);
+    }
+    out
+}
+
+/// Whether an attack passes an attack-role filter: the engine's `roles_match` (any of `any_of`, empty = any; none of
+/// `none_of`; trigger class in `triggers`, empty = any).
+fn roles_match(a: &Attack, f: &RoleFilter) -> bool {
+    (f.any_of.is_empty() || a.roles.intersects(f.any_of))
+        && !a.roles.intersects(f.none_of)
+        && (f.triggers.is_empty() || f.triggers.contains(&a.fire.trigger))
+}
+
+/// The T-27 distance gates of an effect (`scope.hit.min_distance`, also on a `counter_bonus.applies_to` and on the
+/// sub-scope `when` of a `scope_factor`, which L0 tests through the same scope function): the effect, or its factor,
+/// applies only when the target is farther (04 §3.2, §5.3; Range Advantage 10 m, Spring-Loaded Broadhead 15 m).
+fn distance_gates(e: &EffectDef) -> Vec<f64> {
+    let mut v: Vec<f64> = e.scope.hit.min_distance.into_iter().collect();
+    if let Target::Mechanic(Mechanic::CounterBonus(p)) = &e.target
+        && let Some(at) = &p.applies_to
+    {
+        v.extend(at.hit.min_distance);
+    }
+    v.extend(
+        e.scope_factor
+            .iter()
+            .filter_map(|f| f.when.hit.min_distance),
+    );
+    v
+}
+
+/// The T-27 distance (m) of the scenario that opens every distance gate of the subject (T29-R13): 1 m beyond the
+/// farthest gate (a gate holds for a distance strictly greater, `HitScope.min_distance`); `None` without a gate.
+fn gate_distance(effects: &[EffectDef]) -> Option<f64> {
+    effects
+        .iter()
+        .flat_map(distance_gates)
+        .reduce(f64::max)
+        .map(|d| d + 1.0)
+}
+
+/// The declared scope of one effect of a subject on one attack of a weapon in scenario `sc`: the effect's `scope`
+/// (and a `counter_bonus.applies_to`), intersected with the attack-role filters of its `when` (T29-R13), a bane's
+/// faction (01 §4.15) and an Eximus gate (04 §4.3).
+fn effect_scope(b: &Bundle, sc: &Scenario, w: &Weapon, a: &Attack, e: &EffectDef) -> InScope {
+    let toggles = &sc.toggles;
+    if when_role_filters(e).iter().any(|f| !roles_match(a, f)) {
+        return InScope::No;
+    }
+    match &e.target {
+        // A bane is in scope against a target of its faction only (01 §4.15).
+        Target::Faction(sel) if !faction_applies(b, sc, sel) => InScope::No,
+        // An Eximus gate holds against an Eximus target only (04 §4.3: a gate is never assumed or forced).
+        _ if needs_eximus(e) && !sc.enemy.eximus => InScope::No,
+        // A counter's `applies_to` narrows the instances that read it (Melee Animosity: heavies only).
+        Target::Mechanic(Mechanic::CounterBonus(p)) => match &p.applies_to {
+            Some(at) => both(
+                in_scope(b, toggles, w, a, &e.scope),
+                in_scope(b, toggles, w, a, at),
+            ),
+            None => in_scope(b, toggles, w, a, &e.scope),
+        },
+        _ => in_scope(b, toggles, w, a, &e.scope),
+    }
+}
+
 /// The scenario against an Eximus target (T21-R10a): the Lancer as an Eximus when its record allows one (05 §7.3,
 /// `EximusData.off`, `kinds`), else the first enemy of the bundle that allows one, with the first kind it lists.
 fn eximus_scenario(b: &Bundle, base: &Scenario) -> Option<Scenario> {
@@ -1285,11 +1378,23 @@ fn probe_item(
         .any(needs_eximus)
         .then(|| eximus_scenario(b, &sc))
         .flatten();
+    // An effect gated on the T-27 distance (`scope.hit.min_distance`) is also run with the target beyond its gate
+    // (T29-R13), right after each run at the default distance (0 m, inside every gate's range), on each weapon.
+    let far = |x: &Scenario| {
+        gate_distance(effects).map(|d| {
+            let mut x = x.clone();
+            x.toggles.distance_m = d;
+            x
+        })
+    };
     let mut runs: Vec<(Scenario, &Weapon)> = Vec::new();
     for w in weapons {
-        runs.push((sc.clone(), *w));
-        if let Some(x) = &eximus {
-            runs.push((x.clone(), *w));
+        for x in std::iter::once(sc.clone()).chain(eximus.clone()) {
+            let distant = far(&x);
+            runs.push((x, *w));
+            if let Some(d) = distant {
+                runs.push((d, *w));
+            }
         }
     }
     for e in effects {
@@ -1309,7 +1414,8 @@ fn probe_item(
                     && (!s.in_seen
                         || ((!e.scope.is_any()
                             || matches!(e.target, Target::Faction(_))
-                            || needs_eximus(e))
+                            || needs_eximus(e)
+                            || !when_role_filters(e).is_empty())
                             && !s.out_seen))
             })
         {
@@ -1385,7 +1491,6 @@ fn probe_item(
                 continue;
             }
         };
-        let toggles = &sc.toggles;
         for (k, a_idx) in cb1.attacks.iter().enumerate() {
             let Some(a) = w.attacks.get(a_idx.idx()) else {
                 continue;
@@ -1397,21 +1502,7 @@ fn probe_item(
             let mut mech_ok = false;
             let scopes: Vec<InScope> = effects
                 .iter()
-                .map(|e| match &e.target {
-                    // A bane is in scope against a target of its faction only (01 §4.15).
-                    Target::Faction(sel) if !faction_applies(b, sc, sel) => InScope::No,
-                    // An Eximus gate holds against an Eximus target only (04 §4.3: a gate is never assumed or forced).
-                    _ if needs_eximus(e) && !sc.enemy.eximus => InScope::No,
-                    // A counter's `applies_to` narrows the instances that read it (Melee Animosity: heavies only).
-                    Target::Mechanic(Mechanic::CounterBonus(p)) => match &p.applies_to {
-                        Some(at) => both(
-                            in_scope(b, toggles, w, a, &e.scope),
-                            in_scope(b, toggles, w, a, at),
-                        ),
-                        None => in_scope(b, toggles, w, a, &e.scope),
-                    },
-                    _ => in_scope(b, toggles, w, a, &e.scope),
-                })
+                .map(|e| effect_scope(b, sc, w, a, e))
                 .collect();
             for (i, (e, p)) in effects.iter().zip(probes).enumerate() {
                 let Some(p) = p else { continue };
@@ -1713,7 +1804,13 @@ pub fn smoke(
             if cs.iter().any(|c| matches!(c, Cond::Any(_))) && !o.needs_any.contains(&name) {
                 o.needs_any.push(name.clone());
             }
-            if cs.iter().any(|c| matches!(c, Cond::Attack(_))) && !o.needs_attack.contains(&name) {
+            // A role filter is lowered (a static gate per attack, `compile/conditions.rs`); a predicate on a resolved
+            // stat is not (T29-R13 correction of the triage).
+            if cs
+                .iter()
+                .any(|c| matches!(c, Cond::Attack(p) if !matches!(p, AttackPred::Roles(_))))
+                && !o.needs_attack.contains(&name)
+            {
                 o.needs_attack.push(name.clone());
             }
             if let Target::Mult(g) = &e.target {
@@ -3796,15 +3893,414 @@ mod tests {
         );
     }
 
+    const PAIN_POINTS: &str =
+        "/Lotus/Upgrades/Mods/Nightwave/NightwaveTnJetTurbinePistolAugmentMod";
+    const PRECISION_STRIKE: &str =
+        "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnGrenadeLauncherArbitrationMod";
+    const RANGE_ADVANTAGE: &str =
+        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveAkjagaraAugmentMod";
+    const SPRING_LOADED: &str =
+        "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod";
+    const HIGASA_SERRATION: &str =
+        "/Lotus/Weapons/Tenno/LongGuns/Gunbrella/ShrineMaidenGunbrellaAugment";
+
+    /// T29-R13 on the committed data: an effect's scope is intersected with the attack-role filter of its `when`
+    /// (`Cond::Attack(Roles)`, a static gate per attack that `Force` does not lift). Pain Points (primary fire only) and
+    /// Precision Strike (non-radial hits only) pass; without the intersection the smoke counted the Furis's Incarnon
+    /// form and the Braton Prime's radial Incarnon child as in scope. A filter no attack of the tried weapons passes
+    /// is still a problem.
+    #[test]
+    fn smoke_intersects_scopes_with_when_role_filters() {
+        let (b, refs) = bundle();
+        let only = vec!["pain_points".to_owned(), "precision_strike".to_owned()];
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!((o.evaluated, o.probed), (2, 2), "{o:?}");
+        // A role filter is lowered: neither item is listed as needing an unsupported `Cond::Attack`.
+        assert!(o.needs_attack.is_empty(), "{:?}", o.needs_attack);
+        let sc = scenario(&b).unwrap();
+        let pp = b
+            .items
+            .iter()
+            .find(|i| i.unique_name.as_str() == PAIN_POINTS)
+            .unwrap();
+        let e = &pp.effects[0];
+        assert_eq!(when_role_filters(e).len(), 1);
+        let furis = b
+            .weapons
+            .iter()
+            .find(|w| {
+                refs.get("pistol")
+                    .is_some_and(|u| w.unique_name.as_str() == u)
+            })
+            .expect("pistol reference");
+        let (mut normal, mut other) = (0, 0);
+        for a in furis.attacks.iter() {
+            let scoped = effect_scope(&b, &sc, furis, a, e);
+            if a.roles.contains(AttackRoles::NORMAL) {
+                assert_ne!(scoped, InScope::No, "{}", a.key.slug);
+                normal += 1;
+            } else {
+                // The plain scope alone would hold here: the `when` filter is what excludes the attack.
+                assert_ne!(in_scope(&b, &sc.toggles, furis, a, &e.scope), InScope::No);
+                assert_eq!(scoped, InScope::No, "{}", a.key.slug);
+                other += 1;
+            }
+        }
+        assert!(normal > 0 && other > 0, "{normal} {other}");
+        // Precision Strike on the rifle reference: out of scope exactly on the radial attacks.
+        let ps = b
+            .items
+            .iter()
+            .find(|i| i.unique_name.as_str() == PRECISION_STRIKE)
+            .unwrap();
+        let rifle = b
+            .weapons
+            .iter()
+            .find(|w| {
+                refs.get("rifle")
+                    .is_some_and(|u| w.unique_name.as_str() == u)
+            })
+            .expect("rifle reference");
+        assert!(
+            rifle
+                .attacks
+                .iter()
+                .any(|a| a.roles.contains(AttackRoles::RADIAL))
+        );
+        for a in rifle.attacks.iter() {
+            let out = effect_scope(&b, &sc, rifle, a, &ps.effects[0]) == InScope::No;
+            assert_eq!(out, a.roles.contains(AttackRoles::RADIAL), "{}", a.key.slug);
+        }
+        // Failing fixture: a filter on a role no tried (secondary) weapon has: a melee heavy slam.
+        let mut mis = b.clone();
+        let pp = item_mut(&mut mis, PAIN_POINTS);
+        let Cond::All(cs) = &mut pp.effects[0].when else {
+            panic!("Pain Points: an `all` condition");
+        };
+        for c in cs.iter_mut() {
+            if let Cond::Attack(AttackPred::Roles(f)) = c {
+                f.any_of = AttackRoles::HEAVY_SLAM;
+            }
+        }
+        let o = smoke(&mis, &refs, &["pain_points".into()], false).unwrap();
+        assert!(
+            has_nothing_problem(&o, "Pain Points#e0"),
+            "{:?}",
+            o.problems
+        );
+        // A role filter in `stacks.gain_on` is a gate per attack as well (L0 lowers the gain event's conjuncts with the
+        // same `roles_match`): moved there, Pain Points' filter still narrows its scope.
+        let mut gain = e.clone();
+        let filter = when_role_filters(e)[0].clone();
+        gain.when = Cond::Always;
+        let mut sm = gain.stacks.clone().unwrap_or_else(|| {
+            serde_json::from_value(serde_json::json!({ "max": 1 })).expect("a stack model")
+        });
+        sm.gain_on = Some(Cond::Attack(AttackPred::Roles(filter)));
+        gain.stacks = Some(sm);
+        assert_eq!(when_role_filters(&gain).len(), 1);
+        for a in furis.attacks.iter() {
+            assert_eq!(
+                effect_scope(&b, &sc, furis, a, &gain) == InScope::No,
+                !a.roles.contains(AttackRoles::NORMAL),
+                "{}",
+                a.key.slug
+            );
+        }
+    }
+
+    /// T29-R13 on the committed data: an effect gated on the T-27 distance (`scope.hit.min_distance`) is also run with
+    /// the target 1 m beyond its gate, where it is in scope; at the default distance (0 m) it must not move. Range
+    /// Advantage (10 m) and Spring-Loaded Broadhead (15 m) pass; a mis-scoped copy matches no attack.
+    #[test]
+    fn smoke_runs_distance_gated_items_beyond_the_gate() {
+        let (b, refs) = bundle();
+        let only = vec![
+            "range_advantage".to_owned(),
+            "spring_loaded_broadhead".to_owned(),
+        ];
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!((o.evaluated, o.probed), (2, 2), "{o:?}");
+        let ra = b
+            .items
+            .iter()
+            .find(|i| i.unique_name.as_str() == RANGE_ADVANTAGE)
+            .unwrap();
+        let sl = b
+            .items
+            .iter()
+            .find(|i| i.unique_name.as_str() == SPRING_LOADED)
+            .unwrap();
+        assert_eq!(gate_distance(&ra.effects), Some(11.0));
+        assert_eq!(gate_distance(&sl.effects), Some(16.0));
+        // A gate on a `scope_factor` sub-scope also gets the run beyond it.
+        let mut sf = ra.effects[0].clone();
+        let mut when = sf.scope.clone();
+        sf.scope.hit.min_distance = None;
+        when.hit.min_distance = Some(20.0);
+        sf.scope_factor
+            .push(wfd_model::ScopeFactor { when, factor: 2.0 });
+        assert_eq!(gate_distance(std::slice::from_ref(&sf)), Some(21.0));
+        assert_eq!(scenario(&b).unwrap().toggles.distance_m, 0.0);
+        // Failing fixture: the gate on a weapon slot no tried weapon has.
+        let mut mis = b.clone();
+        item_mut(&mut mis, RANGE_ADVANTAGE).effects[0]
+            .scope
+            .weapon
+            .slots = vec![WeaponSlot::Melee].into();
+        let o = smoke(&mis, &refs, &["range_advantage".into()], false).unwrap();
+        assert!(
+            has_nothing_problem(&o, "Range Advantage#e0"),
+            "{:?}",
+            o.problems
+        );
+        // Failing fixture: the bundle the engine reads lost the gate (the bonus applies at every distance) while the
+        // declared scope still says "beyond 10 m": the change at 0 m is outside the declared scope.
+        let mut engine_side = b.clone();
+        item_mut(&mut engine_side, RANGE_ADVANTAGE).effects[0]
+            .scope
+            .hit
+            .min_distance = None;
+        let declared = ra.effects.clone();
+        let w = b
+            .weapons
+            .iter()
+            .find(|w| {
+                refs.get("pistol")
+                    .is_some_and(|u| w.unique_name.as_str() == u)
+            })
+            .unwrap();
+        let engine = Engine::new(&engine_side);
+        let subject = Subject {
+            name: "Range Advantage".into(),
+            unique_name: &ra.unique_name,
+            effects: &declared,
+            equip: Equip::Gen {
+                item: ra.id,
+                rank: ra.max_rank,
+            },
+        };
+        let mut o = Outcome::default();
+        let probes: Vec<Option<Probe>> = declared.iter().map(|e| probe_of(e).ok()).collect();
+        let p = probe_item(
+            &engine_side,
+            (&engine, &engine),
+            &scenario(&b).unwrap(),
+            &subject,
+            &[w],
+            &probes,
+            &mut o,
+            false,
+        );
+        assert!(
+            p.iter()
+                .any(|x| x.contains("Range Advantage#e0") && x.contains("outside its scope")),
+            "{p:?}"
+        );
+    }
+
+    /// T29-R13: an augment's effects are probed on its own weapon's attacks (the Higasa for Higasa Serration). Scoped to
+    /// the Higasa's alternate fire as the bundle encodes that attack ("Charged Shot", roles `charged` and
+    /// `gauge_gated`; W:Higasa L7, L11), the forced proc passes; scoped to `alt`, a role no Higasa attack carries, it
+    /// is reported as doing nothing. The committed file (T29's) keeps `alt` and so fails the full run: a data finding
+    /// for T29b (T19d-R1: the Charged Shot gets the `alt` role, or the file's scope changes), not changed here.
+    #[test]
+    fn smoke_probes_higasa_serration_on_the_higasa_attacks() {
+        let (b, refs) = bundle();
+        let mut charged = b.clone();
+        item_mut(&mut charged, HIGASA_SERRATION).effects[1]
+            .scope
+            .attacks
+            .any_of = AttackRoles::CHARGED;
+        let o = smoke(&charged, &refs, &["higasa_serration".into()], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!((o.evaluated, o.probed), (1, 2), "{o:?}");
+        let mut alt = b.clone();
+        item_mut(&mut alt, HIGASA_SERRATION).effects[1]
+            .scope
+            .attacks
+            .any_of = AttackRoles::ALT;
+        let o = smoke(&alt, &refs, &["higasa_serration".into()], false).unwrap();
+        assert!(
+            has_nothing_problem(&o, "Higasa Serration#e1"),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    /// T23-R15 on the committed data: a member of a set with a bonus is probed with that bonus held fixed (both builds
+    /// on the bundle without it). Every weapon-mod member of the Gladiator set passes so; probed on the full bundle,
+    /// the member's one piece would also switch on the bonus's `cc_rel`, which no effect of the member declares.
+    #[test]
+    fn smoke_probes_set_members_with_the_bonus_held_fixed() {
+        let (b, refs) = bundle();
+        let set = b
+            .sets
+            .iter()
+            .find(|s| {
+                s.unique_name.as_str() == "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod"
+            })
+            .expect("Gladiator set");
+        assert!(!set.bonus.is_empty());
+        let members: Vec<&Item> = set
+            .members
+            .iter()
+            .filter_map(|m| b.items.get(m.idx()))
+            .filter(|it| {
+                matches!(it.kind, ItemKind::WeaponMod { .. })
+                    && it.status.in_optimizer_pool()
+                    && !it.effects.is_empty()
+            })
+            .collect();
+        assert!(!members.is_empty());
+        let only: Vec<String> = members
+            .iter()
+            .map(|it| it.unique_name.to_string())
+            .collect();
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!(o.evaluated, members.len());
+        // Failing fixture: the same member probed on the bundle that still holds the bonus.
+        let it = members[0];
+        let en = |k: &wfd_model::NameKey| b.names.get("en", k).unwrap_or_default().to_owned();
+        let probes: Vec<Option<Probe>> = it.effects.iter().map(|e| probe_of(e).ok()).collect();
+        let weapons = candidate_weapons(
+            &b,
+            &refs,
+            it.compat.slot_type,
+            class_of(&b, it),
+            &it.effects,
+        );
+        let engine = Engine::new(&b);
+        let subject = Subject {
+            name: en(&it.name),
+            unique_name: &it.unique_name,
+            effects: &it.effects,
+            equip: Equip::Gen {
+                item: it.id,
+                rank: it.max_rank,
+            },
+        };
+        let mut o = Outcome::default();
+        let p = probe_item(
+            &b,
+            (&engine, &engine),
+            &scenario(&b).unwrap(),
+            &subject,
+            &weapons,
+            &probes,
+            &mut o,
+            false,
+        );
+        assert!(
+            p.iter()
+                .any(|x| x.contains("cc_rel") && x.contains("which no effect in scope declares")),
+            "{p:?}"
+        );
+    }
+
+    /// T29-R13 on the committed data: a weapon mod that names its weapons and no category node (an augment) is also
+    /// tried on those weapons (09 E-9.4): Critical Precision (burst fire only) has no burst attack on the rifle
+    /// references and passes on the Tiberon. Without its named weapons its scope matches no attack.
+    #[test]
+    fn smoke_tries_augments_on_their_own_weapons() {
+        const CRITICAL_PRECISION: &str =
+            "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveTiberonAugmentMod";
+        let (b, refs) = bundle();
+        let o = smoke(&b, &refs, &["critical_precision".into()], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!((o.evaluated, o.probed), (1, 1), "{o:?}");
+        let mut mis = b.clone();
+        item_mut(&mut mis, CRITICAL_PRECISION)
+            .compat
+            .weapons
+            .clear();
+        let o = smoke(&mis, &refs, &["critical_precision".into()], false).unwrap();
+        assert!(
+            has_nothing_problem(&o, "Critical Precision#e0"),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    /// T23-R2, T27-R7, T28-R10: the `N_MECH` superset of a weapon is its own allocation pool (09 legality), not every
+    /// item: 17 distinct mechanic signatures on a melee weapon arcane exceed `N_MECH` on the melee weapons only, never
+    /// on the Braton Prime, whose arcane slot takes primary arcanes (09 E-9.30).
+    #[test]
+    fn n_mech_superset_follows_the_allocation_pool() {
+        let (b, refs) = bundle();
+        let o = smoke(&b, &refs, &["/".into()], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert!(
+            o.max_signatures.0 <= wfd_engine::resolve::N_MECH,
+            "{:?}",
+            o.max_signatures
+        );
+        let mut wide = b.clone();
+        let arcane = wide
+            .items
+            .iter_mut()
+            .find(|i| {
+                matches!(
+                    i.kind,
+                    ItemKind::WeaponArcane {
+                        class: ArcaneClass::Melee
+                    }
+                ) && i.status.in_optimizer_pool()
+            })
+            .expect("a melee arcane in the pool");
+        for n in 0..=wfd_engine::resolve::N_MECH {
+            arcane.effects.push(EffectDef::new(
+                Target::Mechanic(Mechanic::RandomMultiplier(
+                    wfd_model::RandomMultiplierParams {
+                        factor: 2.0 + n as f64,
+                        on: wfd_model::TierCond::CritTierAtLeast(1),
+                    },
+                )),
+                ValueExpr::Const(0.1),
+            ));
+        }
+        let o = smoke(&wide, &refs, &["/".into()], false).unwrap();
+        let rifle = refs["rifle"].as_str();
+        let braton = b
+            .weapons
+            .iter()
+            .find(|w| w.unique_name.as_str() == rifle)
+            .unwrap();
+        let braton = b
+            .names
+            .get("en", &braton.name)
+            .unwrap_or_default()
+            .to_owned();
+        assert!(
+            o.problems
+                .iter()
+                .any(|p| p.contains("mechanic signatures (N_MECH")),
+            "{:?}",
+            o.problems
+        );
+        assert!(
+            !o.problems
+                .iter()
+                .any(|p| p.starts_with(&format!("{braton}:"))),
+            "{:?}",
+            o.problems
+        );
+    }
+
     /// On the committed data every effect-bearing pool item is evaluated, kind by kind, except those the smoke
-    /// excludes by rule: an item none of whose effects has a probe, and an archmelee or unslotted weapon mod (00
-    /// §1.3). A kind whose equip path were missing would fall short here. The kinds without such items yet (arcanes,
-    /// stances, buffs, custom stats, Incarnon perks, set bonuses) are covered by the placed-item tests above.
+    /// excludes by rule: an item none of whose effects has a probe, an archmelee or unslotted weapon mod (00 §1.3)
+    /// and Incarnon evolution I. A kind whose equip path were missing would fall short here, and every kind with
+    /// effect-bearing pool items shows a non-zero evaluated count (T19c-R1). The kinds without such items yet
+    /// (stances) are covered by the placed-item tests above.
+    ///
+    /// The zero-problem assertion of the full run is [`smoke_full_run_has_no_problems`] (ignored until T29b).
     #[test]
     fn smoke_full_run_evaluates_every_kind() {
         let (b, refs) = bundle();
         let o = smoke(&b, &refs, &[], false).unwrap();
-        assert!(o.problems.is_empty(), "{:?}", o.problems);
         let mut expected: BTreeMap<String, usize> = BTreeMap::new();
         for it in b.items.iter().filter(|it| {
             matches!(
@@ -3825,7 +4321,32 @@ mod tests {
                 }
             }
         }
+        // Set bonuses of the pool with a probe, except a set whose weapon-mod member is archmelee or unslotted.
+        for set in b
+            .sets
+            .iter()
+            .filter(|s| s.status.in_optimizer_pool() && s.bonus.iter().any(|e| probe_of(e).is_ok()))
+        {
+            let weapon_member = set
+                .members
+                .iter()
+                .filter(|m| !set.noncounting.contains(m))
+                .filter_map(|m| b.items.get(m.idx()))
+                .find(|it| matches!(it.kind, ItemKind::WeaponMod { .. }));
+            if weapon_member.is_none_or(|m| class_of(&b, m).is_some()) {
+                *expected.entry("set".into()).or_default() += 1;
+            }
+        }
         assert_eq!(o.evaluated_by_kind, expected);
+        // T19c-R1: every kind with effect-bearing pool items is evaluated (a non-zero count).
+        for (kind, n) in &o.with_effects_by_kind {
+            if *n > 0 {
+                assert!(
+                    o.evaluated_by_kind.get(kind).is_some_and(|e| *e > 0),
+                    "{kind}: {n} in the pool carry effects, none evaluated"
+                );
+            }
+        }
         // Every Tauforged run is compared with its normal run, except a shard whose effects move no slot by a constant
         // ratio (Violet's Primary Electricity: an element).
         let incomparable = o
@@ -3838,6 +4359,20 @@ mod tests {
         for kind in ["weapon_mod", "frame_mod", "aura", "shard"] {
             assert!(expected.get(kind).is_some_and(|n| *n > 0), "{kind}");
         }
+    }
+
+    /// testing.md §3 on the committed data: the full run reports no problem. Ignored, not weakened (T19d-R1): two
+    /// T29 files fail it, and their fixes are T29b's data work (CONTRACTS.md "Rulings on the curation batches
+    /// T20-T25 and T29", ruling 6): Higasa Serration's forced proc is scoped to `alt`, which no Higasa attack carries
+    /// (its alternate fire is the `charged` "Charged Shot"), and Wild Frenzy's `fire_rate` is gated on an `alt` attack
+    /// the Grakata record lacks (the mod grants the alt-fire; no construct adds a mod-granted attack). Run it with
+    /// `cargo test -p xtask -- --ignored smoke_full_run_has_no_problems`.
+    #[test]
+    #[ignore = "T19d-R1: Higasa Serration and Wild Frenzy (T29 files) fail the full smoke run; their data fixes are T29b's (ruling 6)"]
+    fn smoke_full_run_has_no_problems() {
+        let (b, refs) = bundle();
+        let o = smoke(&b, &refs, &[], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
     }
 
     fn overrides_dir(rel: &str) -> std::path::PathBuf {

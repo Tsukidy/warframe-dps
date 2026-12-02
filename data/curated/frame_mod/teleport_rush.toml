@@ -6,7 +6,7 @@
 #   rank 3: Teleport Augment: Using Teleport increases Parkour Velocity by 30% for 12s. Executing a target with Teleport extends Smoke Screen's duration by 5s. Teleport Mercy Kills fully refresh the duration.
 schema = 1
 id = "/Lotus/Powersuits/Ninja/TeleportToAugmentCard"
-name = "Fatal Teleport"
+name = "Teleport Rush"
 kind = "frame_mod"
 status = "no_damage_effect"
 sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
@@ -16,4 +16,4 @@ ignore_numbers = [
   { token = "n2", reason = "no weapon-damage effect" },
   { token = "n3", reason = "no weapon-damage effect" },
 ]
-notes = """Teleport augment for Ash. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only). Name: the mod is Teleport Rush (Public Export ExportUpgrades and WFCD, whose text this file binds); the catalogue name `Fatal Teleport` is the retired card that shares its uniqueName (Module:Mods/data holds two records for it and the join keeps the old one; request T24-R20), so `name` follows the catalogue to pass the reference check."""
+notes = """Teleport augment for Ash. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only). Name: the mod is Teleport Rush (Public Export ExportUpgrades and WFCD, whose text this file binds); Module:Mods/data also holds the retired card `Fatal Teleport` under the same uniqueName, and the join takes the record whose Description matches the Public Export levelStats (T19d, T24-R20)."""

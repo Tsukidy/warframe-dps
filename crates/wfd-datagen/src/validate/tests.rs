@@ -303,6 +303,190 @@ fn validate_fire_charge_rate() {
     );
 }
 
+/// T29-R12: WFCD texts write line breaks as the literal two characters `\n` (Archgun Ace's levelStats); the
+/// "Fire/Charge Rate" line is split there too, so the reload number is not read as part of it. The failing file keeps a
+/// `charge_rate` row beside the line.
+#[test]
+fn validate_fire_charge_rate_on_wfcd_text() {
+    pair(
+        "fire_charge_rate_wfcd",
+        "data.check.applicability",
+        true,
+        checks::check_fire_charge_rate,
+    );
+    let text = "On Headshot Kill:\\n+50% Fire/Charge Rate\n+100% Reload Speed for 9s";
+    let lines: Vec<&str> = checks::line_spans(text)
+        .into_iter()
+        .map(|(_, l)| l)
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "On Headshot Kill:",
+            "+50% Fire/Charge Rate",
+            "+100% Reload Speed for 9s"
+        ]
+    );
+    for (o, l) in checks::line_spans(text) {
+        assert_eq!(&text[o..o + l.len()], l);
+    }
+}
+
+/// Layer scope on draw inputs (error; pipeline.md §7, 02 §4.8, EC-02-91): a layer mask on the critical chance fails;
+/// one on the crit damage multiplier (no draw) passes.
+#[test]
+fn validate_layer_scope() {
+    pair(
+        "layer_scope",
+        "data.check.schema",
+        true,
+        checks::check_layer_scope,
+    );
+    use wfd_model::{LayerSet, Mechanic, StatKey, Target};
+    assert!(checks::enters_draw(&Target::Stat(StatKey::Multishot)));
+    assert!(checks::enters_draw(&Target::Stat(StatKey::TierRaise)));
+    assert!(!checks::enters_draw(&Target::Stat(StatKey::CdRel)));
+    assert!(!checks::enters_draw(&Target::Stat(StatKey::Faction)));
+    assert!(!checks::enters_draw(&Target::VulnAdd));
+    // A file-level default scope with a mask reaches an effect with the default scope.
+    let mut f = load("layer_scope", "pass");
+    f.effects.truncate(1);
+    f.scope = Some(wfd_model::Scope {
+        layers: LayerSet::HP,
+        ..Default::default()
+    });
+    let rules = rules();
+    let weapons = BTreeMap::new();
+    let path = PathBuf::from("layer_scope/file_scope.toml");
+    let cx = ItemCtx {
+        path: &path,
+        file: &f,
+        item: None,
+        rules: &rules,
+        weapons: &weapons,
+        set_exists: false,
+    };
+    let mut r = Report::default();
+    checks::check_layer_scope(&cx, &mut r);
+    assert_eq!(keys(&r, true), ["data.check.schema"], "{:?}", r.errors);
+    // The message names the effect, its draw input and the mask's layers (not a `Debug` dump of the set).
+    let text = format!("{:?}", r.errors[0]);
+    assert!(
+        text.contains("cc_rel") && text.contains("layers to HP"),
+        "{text}"
+    );
+    assert!(!text.contains("LayerSet"), "{text}");
+    // A layer-masked `scope_factor` sub-scope on a draw input fails as well: L0 gates the factor through the same
+    // scope test (a `Layers` gate), so the roll would depend on the layer.
+    let f = load("layer_scope", "fail_scope_factor");
+    let path = PathBuf::from("layer_scope/fail_scope_factor.toml");
+    let cx = ItemCtx {
+        path: &path,
+        file: &f,
+        item: None,
+        rules: &rules,
+        weapons: &weapons,
+        set_exists: false,
+    };
+    let mut r = Report::default();
+    checks::check_layer_scope(&cx, &mut r);
+    assert_eq!(keys(&r, true), ["data.check.schema"], "{:?}", r.errors);
+    let text = format!("{:?}", r.errors[0]);
+    assert!(
+        text.contains("#e0") && text.contains("scope_factor") && text.contains("layers to SH"),
+        "{text}"
+    );
+    assert!(checks::enters_draw(&Target::Mechanic(
+        Mechanic::RandomMultiplier(wfd_model::RandomMultiplierParams {
+            factor: 21.0,
+            on: wfd_model::TierCond::CritTierEq(0),
+        })
+    )));
+}
+
+/// Tier-1 text loss (warning; T20-R1): a tier-1 item whose WFCD text lacks the wiki Description's condition prefix
+/// (Measured Burst's "When Aiming:") is reported; with the prefix (WFCD's literal `\n` breaks) it is not. Also a lost
+/// line (the Cannonades' "Fire Rate cannot be modified") and a lost number.
+#[test]
+fn validate_tier1_text_loss() {
+    let dir = fixture_dir().join("tier1_text_loss");
+    let read = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap();
+    let wiki = read("wiki.txt");
+    let tier1 = |wfcd: &str, tier: wfd_model::EffectTier| {
+        let mut it = bare_item("Measured Burst");
+        it.unique_name = wfd_model::UniqueName::new("/Lotus/Upgrades/Mods/Test/MeasuredBurst");
+        it.wiki_mod = Some(
+            serde_json::from_value(
+                serde_json::json!({ "Name": "Measured Burst", "Description": &wiki, "Type": "Primary" }),
+            )
+            .unwrap(),
+        );
+        let mut w: WfcdItem = serde_json::from_value(
+            serde_json::json!({ "uniqueName": it.unique_name.as_str(), "name": "Measured Burst" }),
+        )
+        .unwrap();
+        w.level_stats = vec![WfcdLevelStats {
+            stats: vec![wfcd.into()],
+            rest: Default::default(),
+        }];
+        it.wfcd = Some(w);
+        it.effect_tier = Some(tier);
+        it
+    };
+    for (which, n) in [("pass.txt", 0), ("fail.txt", 1)] {
+        let mut r = Report::default();
+        checks::check_tier1_text_loss(
+            &tier1(&read(which), wfd_model::EffectTier::StatLine),
+            &mut r,
+        );
+        assert_eq!(
+            keys(&r, false),
+            vec!["data.check.cross_source"; n],
+            "{which}"
+        );
+        assert!(r.errors.is_empty());
+    }
+    // A curated item reads its own upstream: not a tier-1 import, not checked.
+    let mut r = Report::default();
+    checks::check_tier1_text_loss(
+        &tier1(&read("fail.txt"), wfd_model::EffectTier::Curated),
+        &mut r,
+    );
+    assert!(r.warnings.is_empty());
+    let loss = checks::wfcd_text_loss(
+        "Only compatible with Semi-Auto Trigger. Fire Rate cannot be modified.\r\n+240% Damage\r\n+1.5 Punch Through",
+        "+240% Damage\\n+1.5 Punch Through",
+    );
+    assert_eq!(
+        loss,
+        [
+            ("Only compatible with Semi-Auto Trigger".to_owned(), "line"),
+            ("Fire Rate cannot be modified".to_owned(), "line"),
+        ]
+    );
+    // Descriptive prose that restates the numeric line WFCD keeps (Fulmination, Firestorm) is not a loss; a line
+    // with a condition word (Efficient Beams) is.
+    assert!(
+        checks::wfcd_text_loss(
+            "Improves the Blast Radius of weapons with Radial Attacks\r\n+24% Blast Radius",
+            "+24% Blast Radius"
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        checks::wfcd_text_loss(
+            "Only consume ammo when dealing damage\r\n+50% Ammo Efficiency",
+            "+50% Ammo Efficiency"
+        ),
+        [("Only consume ammo when dealing damage".to_owned(), "line")]
+    );
+    let loss = checks::wfcd_text_loss("+60% Damage for 5s", "+60% Damage");
+    assert_eq!(loss, [("+60% Damage for 5s".to_owned(), "number")]);
+    assert!(
+        checks::wfcd_text_loss("+60% <DT_FIRE_COLOR>Heat", "+60% <DT_FIRE_COLOR>Heat").is_empty()
+    );
+}
+
 /// Fingerprint (warning): the stored text "+150% Damage" no longer matches the catalogue's "+165% Damage"; the
 /// numbers are auto-patched (same token structure).
 #[test]

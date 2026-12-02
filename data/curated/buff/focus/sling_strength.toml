@@ -1,0 +1,20 @@
+# Sling Strength: Madurai focus. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/sling_strength"
+name = "Sling Strength"
+kind = "buff"
+status = "verified"
+group = "focus"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Madurai L81-82", "04 §5.10 (Sling Strength: Str +0.40 for 20 s)", "04 §4.4 (Strength sources, T-33 derive)"]
+upstream = { field = "W:Focus/Madurai", text = "Switching to Warframe after a Chained Sling adds 10 / 20 / 30 / 40% Ability Strength for 5 / 10 / 15 / 20s.", sha256 = "6e94f4d1a5a718946a48359ff49120363b03d1b2261c0e6b7e9017586ffece50" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 value" }, { token = "n2", reason = "rank 1 value" }, { token = "n3", reason = "rank 2 value" }, { token = "n5", reason = "duration: the buff's uptime" }, { token = "n6", reason = "duration" }, { token = "n7", reason = "duration" }, { token = "n8", reason = "duration: the buff's uptime" }]
+notes = """Madurai: +40 % Ability Strength for 20 s after a Chained Sling (W:Focus/Madurai L82): a Strength source (04 §4.4), read only under T-33 `derive` (under `manual` T-20 is the user's total). Not an ability source."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.4, bind = "n4%" }

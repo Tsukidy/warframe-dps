@@ -2785,6 +2785,14 @@
       "draft": 17,
       "no_damage_effect": 19
     },
+    "buff": {
+      "draft": 47,
+      "unmodelled": 7,
+      "verified": 98
+    },
+    "custom_stat": {
+      "verified": 27
+    },
     "frame_arcane": {
       "draft": 24,
       "no_damage_effect": 34,
@@ -2922,6 +2930,18 @@
   "tiers": {
     "aura": {
       "curated": 36,
+      "none": 0,
+      "spec_table": 0,
+      "stat_line": 0
+    },
+    "buff": {
+      "curated": 152,
+      "none": 0,
+      "spec_table": 0,
+      "stat_line": 0
+    },
+    "custom_stat": {
+      "curated": 27,
       "none": 0,
       "spec_table": 0,
       "stat_line": 0
@@ -5644,6 +5664,1094 @@
     },
     {
       "args": {
+        "item": "wfd:buff/dante_passive (buff/ability/dante_passive.toml): its `upstream` text (W:Dante/Abilities/Passive) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/electric_shield (buff/ability/electric_shield.toml): its `upstream` text (W:Electric_Shield) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/empowered_quiver (buff/ability/empowered_quiver.toml): its `upstream` text (W:Empowered_Quiver) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/excalibur_swordsmanship (buff/ability/excalibur_swordsmanship.toml): its `upstream` text (W:Excalibur/Abilities/Passive) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/fireball_frenzy (buff/ability/fireball_frenzy.toml): its `upstream` text (W:Fireball_Frenzy) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/freeze_force (buff/ability/freeze_force.toml): its `upstream` text (W:Freeze_Force) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/garuda_passive (buff/ability/garuda_passive.toml): its `upstream` text (W:Garuda/Abilities/Passive) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/metronome (buff/ability/metronome.toml): its `upstream` text (W:Metronome) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/nyx_passive (buff/ability/nyx_passive.toml): its `upstream` text (W:Nyx/Abilities/Passive) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/overdriver (buff/ability/overdriver.toml): its `upstream` text (W:Universal_Weapon_Bonuses) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/parasitic_link (buff/ability/parasitic_link.toml): its `upstream` text (W:Parasitic_Link) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/prismatic_gem (buff/ability/prismatic_gem.toml): its `upstream` text (W:Prismatic_Gem) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/prowl (buff/ability/prowl.toml): its `upstream` text (W:Prowl) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/sangodae (buff/ability/sangodae.toml): its `upstream` text (W:Extra_Hit) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/shadow_haze (buff/ability/shadow_haze.toml): its `upstream` text (W:Shadow_Haze) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/shock_trooper (buff/ability/shock_trooper.toml): its `upstream` text (W:Shock_Trooper) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/smite_infusion (buff/ability/smite_infusion.toml): its `upstream` text (W:Smite_Infusion) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/smoke_shadow (buff/ability/smoke_shadow.toml): its `upstream` text (W:Smoke_Shadow) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/vauban_passive (buff/ability/vauban_passive.toml): its `upstream` text (W:Vauban/Abilities/Passive) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/venom_dose (buff/ability/venom_dose.toml): its `upstream` text (W:Venom_Dose) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/yareli_passive (buff/ability/yareli_passive.toml): its `upstream` text (W:Yareli/Abilities/Passive) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/zephyr_passive (buff/ability/zephyr_passive.toml): its `upstream` text (W:Zephyr/Abilities/Passive) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/cats_eye (buff/companion/cats_eye.toml): its `upstream` text (W:Cat%27s_Eye) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/detect_vulnerability (buff/companion/detect_vulnerability.toml): its `upstream` text (W:Detect_Vulnerability) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/sharpened_claws (buff/companion/sharpened_claws.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/smeeta_charm_crit (buff/companion/smeeta_charm_crit.toml): its `upstream` text (W:Charm) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/abating_link (buff/debuff/abating_link.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/avalanche (buff/debuff/avalanche.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/bastille (buff/debuff/bastille.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/beguiling_lantern (buff/debuff/beguiling_lantern.toml): its `upstream` text (W:Beguiling_Lantern) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/blazing_chakram (buff/debuff/blazing_chakram.toml): its `upstream` text (W:Blazing_Chakram) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/containment_wall (buff/debuff/containment_wall.toml): its `upstream` text (W:Containment_Wall) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/deaths_harvest (buff/debuff/deaths_harvest.toml): its `upstream` text (W:Death%27s_Harvest) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/firing_line (buff/debuff/firing_line.toml): its `upstream` text (W:Firing_Line) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/fracturing_crush (buff/debuff/fracturing_crush.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/fusion_strike (buff/debuff/fusion_strike.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/gaze (buff/debuff/gaze.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/hakchum (buff/debuff/hakchum.toml): its `upstream` text (W:Hakchum) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/lull (buff/debuff/lull.toml): its `upstream` text (W:Lull) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/magnetize (buff/debuff/magnetize.toml): its `upstream` text (W:Magnetize) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/magus_accelerant (buff/debuff/magus_accelerant.toml): its `upstream` text (Module:Arcane/data) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/magus_destruct (buff/debuff/magus_destruct.toml): its `upstream` text (Module:Arcane/data) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/mass_vitrify (buff/debuff/mass_vitrify.toml): its `upstream` text (W:Mass_Vitrify) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/molecular_prime (buff/debuff/molecular_prime.toml): its `upstream` text (W:Molecular_Prime) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/ophanim_eyes (buff/debuff/ophanim_eyes.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/paralysis (buff/debuff/paralysis.toml): its `upstream` text (W:Paralysis) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/petrify (buff/debuff/petrify.toml): its `upstream` text (W:Petrify) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/pillage (buff/debuff/pillage.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/plein_air (buff/debuff/plein_air.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/polarize (buff/debuff/polarize.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/prey_of_dynar (buff/debuff/prey_of_dynar.toml): its `upstream` text (W:Prey_of_Dynar) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/psychic_bolts (buff/debuff/psychic_bolts.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/pulverize (buff/debuff/pulverize.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/radiant_finish (buff/debuff/radiant_finish.toml): its `upstream` text (W:Radiant_Finish) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/rage (buff/debuff/rage.toml): its `upstream` text (W:Rest_%26_Rage) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/rakhalis_cavalry (buff/debuff/rakhalis_cavalry.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/razorwing (buff/debuff/razorwing.toml): its `upstream` text (W:Razorwing) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/reap (buff/debuff/reap.toml): its `upstream` text (W:Reap) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/reckoning (buff/debuff/reckoning.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/regurgitate (buff/debuff/regurgitate.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/savage_silence (buff/debuff/savage_silence.toml): its `upstream` text (W:Savage_Silence) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/sea_snares (buff/debuff/sea_snares.toml): its `upstream` text (W:Sea_Snares) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/seeking_shuriken (buff/debuff/seeking_shuriken.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/sentient_wrath (buff/debuff/sentient_wrath.toml): its `upstream` text (W:Sentient_Wrath) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/sonic_boom (buff/debuff/sonic_boom.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/splinter_storm (buff/debuff/splinter_storm.toml): its `upstream` text (W:Splinter_Storm) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/strangledome (buff/debuff/strangledome.toml): its `upstream` text (W:Strangledome) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/temporal_erosion (buff/debuff/temporal_erosion.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/terrify (buff/debuff/terrify.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/tharros_strike (buff/debuff/tharros_strike.toml): its `upstream` text (W:Armor) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/vast_untime (buff/debuff/vast_untime.toml): its `upstream` text (W:Xata%27s_Whisper) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/webbed_embrace (buff/debuff/webbed_embrace.toml): its `upstream` text (W:Webbed_Embrace) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/harmonic_resonance (buff/environment/harmonic_resonance.toml): its `upstream` text (W:Universal_Weapon_Bonuses) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/true_masters_font (buff/environment/true_masters_font.toml): its `upstream` text (W:Universal_Weapon_Bonuses) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/vazarin_initiative (buff/environment/vazarin_initiative.toml): its `upstream` text (W:Universal_Weapon_Bonuses) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/caustic_strike (buff/focus/caustic_strike.toml): its `upstream` text (W:Focus/Unairu) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/hardened_wellspring (buff/focus/hardened_wellspring.toml): its `upstream` text (W:Focus/Zenurik) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/killers_rush (buff/focus/killers_rush.toml): its `upstream` text (W:Focus/Naramon) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/lethal_levitation (buff/focus/lethal_levitation.toml): its `upstream` text (W:Focus/Naramon) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/overwhelming_power (buff/focus/overwhelming_power.toml): its `upstream` text (W:Focus/Madurai) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/phoenix_talons (buff/focus/phoenix_talons.toml): its `upstream` text (W:Focus/Madurai) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/sling_strength (buff/focus/sling_strength.toml): its `upstream` text (W:Focus/Madurai) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/spectral_pages (buff/focus/spectral_pages.toml): its `upstream` text (W:Focus/Zenurik) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/temporal_shot (buff/focus/temporal_shot.toml): its `upstream` text (W:Focus/Zenurik) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/dead_eye (buff/squad/dead_eye.toml): its `upstream` text (W:Dead_Eye) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/empowered_blades (buff/squad/empowered_blades.toml): its `upstream` text (W:Empowered_Blades) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/growing_power (buff/squad/growing_power.toml): its `upstream` text (W:Growing_Power) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/holster_amp (buff/squad/holster_amp.toml): its `upstream` text (W:Holster_Amp) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/mecha_empowered (buff/squad/mecha_empowered.toml): its `upstream` text (W:Mecha_Empowered) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/pistol_amp (buff/squad/pistol_amp.toml): its `upstream` text (W:Pistol_Amp) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/power_donation (buff/squad/power_donation.toml): its `upstream` text (W:Power_Donation) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/rifle_amp (buff/squad/rifle_amp.toml): its `upstream` text (W:Rifle_Amp) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/shotgun_amp (buff/squad/shotgun_amp.toml): its `upstream` text (W:Shotgun_Amp) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/steel_charge (buff/squad/steel_charge.toml): its `upstream` text (W:Steel_Charge) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/swift_momentum (buff/squad/swift_momentum.toml): its `upstream` text (W:Swift_Momentum) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/worthy_comradery (buff/squad/worthy_comradery.toml): its `upstream` text (W:Worthy_Comradery) is not checked: no upstream record has it (only `pe.ability.description` of an ability buff named like the ability is read; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/assimilate",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/assimilate",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/banshee_passive",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/banshee_passive",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/conductive_sphere",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/conductive_sphere",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/crystallize",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/crystallize",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/demonium",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/demonium",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/elemental_ward_toxin",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/elemental_ward_toxin",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/energy_shell",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/energy_shell",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/grave_spirit",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/grave_spirit",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/haste_mote",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/haste_mote",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/kinetic_plating_redline",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/kinetic_plating_redline",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/mesa_passive",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/mesa_passive",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/plunder",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/plunder",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/rift_torrent",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/rift_torrent",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/seeking_talons",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/seeking_talons",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/shooting_gallery",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/shooting_gallery",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/shroud_of_dynar",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/shroud_of_dynar",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/silken_stride",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/silken_stride",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/styanax_passive",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/styanax_passive",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/symphony_of_mercy",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/symphony_of_mercy",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/thermal_transfer",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/thermal_transfer",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/crucible_overflow",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/crucible_overflow",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/extinguished_dragon_key",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/extinguished_dragon_key",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/unairu_initiative",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/unairu_initiative",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/mandonel_field",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/mandonel_field",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/quanta_field",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/quanta_field",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "effect": "wfd:buff/simulor_field",
+        "token": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.binding",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:buff/simulor_field",
+        "number": "no `upstream` text (run `curate rebind`)"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod",
         "number": "n1 = 20"
       },
@@ -6619,78 +7727,6 @@
         "what": "enemy themurmur:Gruzzling"
       },
       "key": "data.correction"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Dragon/Dragon → wfd:buff/vex_armor: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Frumentarius/Frumentarius → wfd:buff/resupply: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Harlequin/Harlequin → wfd:buff/eclipse: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Bard/Bard → wfd:buff/amp: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Oraxia/Oraxia → wfd:buff/silken_stride: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Rhino/Rhino → wfd:buff/roar: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/Temple/Temple → wfd:buff/rippers_wail: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/DemonFrame/DemonFrame → wfd:buff/demonium: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "file": "rules/helminth.toml",
-        "id": "host /Lotus/Powersuits/BrokenFrame/BrokenFrame → wfd:buff/xatas_whisper: ability item not in the bundle, no Frame.helminth_host (09 E-9.32 H3)"
-      },
-      "key": "data.check.references",
-      "severity": "warning"
     },
     {
       "args": {

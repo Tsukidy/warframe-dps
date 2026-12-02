@@ -1,0 +1,21 @@
+# Unairu Initiative: mission buff. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/unairu_initiative"
+name = "Unairu Initiative"
+kind = "buff"
+status = "draft"
+group = "environment"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Universal_Weapon_Bonuses L88-90", "W:The_Perita_Rebellion L117, L128", "04 §5.11 (Unairu Initiative: +1.00 Impact per order on weapons, scaled like an element (total base))"]
+notes = """The Perita Rebellion's Unairu buff: +100 % Impact per completed order on weapons (200 % on abilities; the in-game UI says 25 %), scaled like an elemental mod from total base damage (W:Universal_Weapon_Bonuses L88-90; 04 §5.11): encoded as a non-combining Impact element per order (stack count, default 1, max 4). `draft`: an element effect of a physical type is the encoding of "scales like an element"; its handling by 01's composition is UNVERIFIED."""
+
+[[effect]]
+element = "IMP"
+order = "non_combining"
+value = 1.0
+per = ["stack"]
+stacks = { max = 4, default_count = 1, duration = 0.0 }

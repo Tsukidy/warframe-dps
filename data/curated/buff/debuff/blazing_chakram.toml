@@ -1,0 +1,21 @@
+# Blazing Chakram: Nezha ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/blazing_chakram"
+name = "Blazing Chakram"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Blazing_Chakram L10", "04 §5.7 (Blazing Chakram: +1.00 × Str, ranks 0.60 / 0.75 / 0.85 / 1.00, mult, OG SH HP)", "05 §13 (E-5.19)", "rules/mult_groups.toml (blazing_chakram)"]
+upstream = { field = "W:Blazing_Chakram", text = "+60% / +75% / +85% / +100% (damage vulnerability)", sha256 = "b720357b260ca55aa59230b76d6b2e19588d6fa7bfba2a88b713726da62414b2" }
+ignore_numbers = [{ token = "n1%", reason = "rank 0 value" }, { token = "n2%", reason = "rank 1 value" }, { token = "n3%", reason = "rank 2 value" }]
+notes = """Enemies set ablaze by the ring take +60 / 75 / 85 / 100 % damage × Strength (W:Blazing_Chakram L10): multiplicative, every layer (04 §5.7). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+mult = "blazing_chakram"
+value = { max = 1.0, bind = "n4%" }
+per = ["strength"]

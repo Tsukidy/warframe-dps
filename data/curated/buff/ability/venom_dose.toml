@@ -1,0 +1,23 @@
+# Venom Dose (squadmate): Saryn augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/venom_dose"
+name = "Venom Dose (squadmate)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Venom_Dose L3, L14-38 (fetched 2026-12-02)", "04 §5.6 (Venom Dose: E[COR] +1.00 × Str, non-combining, highest Strength wins, not exalted weapons or abilities)", "01 §4.10.3, Table 4.10-B, EC-01-62", "T24-R10"]
+upstream = { field = "W:Venom_Dose", text = "+100% Corrosive Damage, 40s Duration, 15m Range", sha256 = "3b9bfc4a7f3aa566a4cb23d029308f303a60ea322d91e79ba0a80402e48187d5" }
+ignore_numbers = [{ token = "n2", reason = "ability duration: the buff's uptime" }, { token = "n3", reason = "ability range: no weapon effect" }]
+notes = """The held cast grants the caster and nearby allies +100 % × Strength COR damage on all attacks (the page's intro and stats table; 04 §5.6): non-combining (01 §4.10.3), Corrosive has no DoT; not on exalted weapons or abilities (`exalted = "never"`, 01 Table 4.10-B, EC-01-62). Several do not stack: the highest Strength wins (one pick). A squadmate's augment (default caster `ally`; T24-R10): the build's own augment is T24's frame mod, so picking both for one caster would count it twice."""
+
+[[effect]]
+element = "COR"
+order = "non_combining"
+value = { max = 1.0, bind = "n1%" }
+per = ["strength"]
+scope = { weapon = { exalted = "never" } }

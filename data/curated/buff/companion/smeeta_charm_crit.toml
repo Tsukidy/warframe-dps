@@ -1,0 +1,20 @@
+# Charm (Critical Chance): Smeeta Kavat precept. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/smeeta_charm_crit"
+name = "Charm (Critical Chance)"
+kind = "buff"
+status = "verified"
+group = "companion"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Charm", "04 §5.11 (Smeeta Kavat Charm crit buff: cc_floor CC_min = 2.00, 30 s)", "02 E-2.4 (CC_min)", "W:Universal_Weapon_Bonuses (\"+200 %\"; the overview decided the floor)"]
+upstream = { field = "W:Charm", text = "200% Critical Chance for 30 seconds", sha256 = "f869b70e2ff1b7c193115dc75a0b043abecdb7bffa47011c91a399b8a56a1801" }
+ignore_numbers = [{ token = "n2", reason = "duration: the buff's uptime" }]
+notes = """Smeeta Kavat's Charm critical-chance buff sets a critical chance floor CC_min = 200 % for 30 s (04 §5.11; 02 E-2.4); W:Universal_Weapon_Bonuses calls it "+200 %", the spec decided the floor reading. The 30 s is the buff's uptime. Not an ability source."""
+
+[[effect]]
+stat = "cc_floor"
+value = { max = 2.0, bind = "n1%" }

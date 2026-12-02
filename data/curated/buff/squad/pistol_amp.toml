@@ -1,0 +1,30 @@
+# Pistol Amp (squadmate): squadmate's aura. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/pistol_amp"
+name = "Pistol Amp (squadmate)"
+kind = "buff"
+status = "verified"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Pistol_Amp", "04 §5.8 (Pistol Amp: A +0.27 secondaries)", "04 E-4.11"]
+upstream = { field = "W:Pistol_Amp", text = "+27% Pistol Damage", sha256 = "360a9c6e70b8b0d918a6c77a4a5885fb6be5b175fbe01bc98adbf42c869bb59e" }
+ignore_numbers = [{ token = "n1", reason = "the parameter `value`'s default (Coaction Drift ×1.15 raises it, 04 E-4.11) or a duration (the buff's uptime)" }]
+notes = """+27 % damage on secondary weapons (04 §5.8): A on the Pistol category, the scope of T24's Pistol Amp file. A squadmate's aura (04 §5.8): the build's own aura is T24's `aura/` file. The number of squadmates wearing it is the stack count (1-3, default 1; "stacks across squad" per 04 §5.8). Coaction Drift on the wearer raises the value ×1.15 (04 E-4.11; enter it in the parameter `value`). Not an ability source (an aura, 04 §4.2)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.27
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+per = ["stack"]
+stacks = { max = 3, default_count = 1, duration = 0.0 }
+scope = { weapon = { categories = ["Pistol"], slots = ["secondary", "exalted"] } }

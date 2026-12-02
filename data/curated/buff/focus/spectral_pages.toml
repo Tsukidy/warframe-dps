@@ -1,0 +1,22 @@
+# Spectral Pages: Zenurik Tauron focus. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/spectral_pages"
+name = "Spectral Pages"
+kind = "buff"
+status = "verified"
+group = "focus"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Zenurik L116-118", "04 §5.10 (Spectral Pages: Str +0.10 per page, up to 4)"]
+upstream = { field = "W:Focus/Zenurik", text = "Create 1 / 2 / 3 / 4 spectral pages granting an additional 10% Cast Speed, Ability Strength, Duration, and 100 bonus Energy per page.", sha256 = "0ae3973a69077c14d813055d60595ce2c2a3885778a3468eff7d0f944ab35697" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 pages" }, { token = "n2", reason = "rank 1 pages" }, { token = "n3", reason = "rank 2 pages" }, { token = "n6", reason = "energy: no weapon effect" }]
+notes = """Zenurik Tauron: each active spectral page grants +10 % Ability Strength (with Cast Speed and Duration), up to 4 pages (W:Focus/Zenurik L117-118): a Strength source per page (stack count, default 4), read under T-33 `derive`. Not an ability source."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.1, bind = "n5%" }
+per = ["stack"]
+stacks = { max = 4, duration = 0.0, bind_max = "n4" }

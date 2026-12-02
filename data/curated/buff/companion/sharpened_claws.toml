@@ -1,0 +1,19 @@
+# Sharpened Claws: Kavat precept. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/sharpened_claws"
+name = "Sharpened Claws"
+kind = "buff"
+status = "verified"
+group = "companion"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Sharpened_Claws L12-30", "W:Armor §Removing Enemy Armor (Mods: Sharpened Claws 120%)", "04 §5.13 (Sharpened Claws: armor strip +1.20 (rank 3) of total armor, additive with Corrosive Projection, once per target; not Kuva Liches)", "05 §9.6, E-5.10"]
+upstream = { field = "W:Armor", text = "Sharpened Claws ... removing 120% armor", sha256 = "69f18fd45257f68142c2763d5385137cd4e10641c7965301515290f3201c2575" }
+notes = """Kavat precept: the companion's strike removes 120 % of the target's armor at rank 3, additive with Corrosive Projection, once per target (W:Sharpened_Claws; 04 §5.13): the companion strip `strip_companion` (05 E-5.10). Not on Kuva Liches (04 §5.13; the gate is the enemy's, not encoded here). Not an ability source (a companion, never gated by 05 §13.1)."""
+
+[[effect]]
+stat = "strip_companion"
+value = { max = 1.2, bind = "n1%" }

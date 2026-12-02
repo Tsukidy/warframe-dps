@@ -1,0 +1,38 @@
+# Shroud of Dynar: Voruna ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/shroud_of_dynar"
+name = "Shroud of Dynar"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Shroud_of_Dynar L12-22", "04 §5.6 (Shroud of Dynar: melee CD_abs +2.0 × Str, CC_abs +1.00, SC_abs +1.00, forced Slash per melee hit; 3 s melee phase)"]
+notes = """During the melee phase after invisibility: +0.5 / 1.0 / 1.5 / 2.0 × Strength flat critical damage (CD_abs), +100 % critical chance (CC_abs), +100 % status chance (SC_abs) and a forced Slash proc per melee hit (W:Shroud_of_Dynar L12-22; 04 §5.6), melee only. `draft`: the forced Slash is encoded as `forced.SLA` 1.0 (forced procs per pellet, 02 §4.7.2), which the page's "per melee hit" may not match on multi-instance strikes."""
+
+[[effect]]
+stat = "cd_abs"
+value = 2.0
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+
+[[effect]]
+id = "cc"
+stat = "cc_abs"
+value = 1.00
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+
+[[effect]]
+id = "sc"
+stat = "sc_abs"
+value = 1.00
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+
+[[effect]]
+id = "slash"
+stat = "forced.SLA"
+value = 1.0
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

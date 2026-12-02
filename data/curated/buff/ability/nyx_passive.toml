@@ -1,0 +1,23 @@
+# Thrive in Chaos (Nyx Passive): Nyx passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/nyx_passive"
+name = "Thrive in Chaos (Nyx Passive)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Nyx/Abilities/Passive L1-2", "04 §5.6 (Nyx passive: CC_rel +0.40 per Confused enemy within Affinity Range, max +2.00 (5 enemies); primary and secondary only)"]
+upstream = { field = "W:Nyx/Abilities/Passive", text = "+40% Critical Chance for primary and secondary weapons per Confused enemy within Affinity Range, up to 5 enemies (+200%)", sha256 = "229f56b9db12caf0ca3a8275deb614f10d3e8bd61acf76147c842ef296b7c3da" }
+ignore_numbers = [{ token = "n3%", reason = "the cap 5 × 40 %, the stack maximum times the value" }]
+notes = """+40 % critical chance for primary and secondary weapons per Confused enemy within Affinity Range, up to five (+200 %), additive to mods like Pistol Gambit and Point Strike (W:Nyx/Abilities/Passive L1-2). The count of Confused enemies is the user's stack count (default 5, 04 §5.6). Not an ability source."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.4, bind = "n1%" }
+per = ["stack"]
+stacks = { max = 5, duration = 0.0, bind_max = "n2" }
+scope = { weapon = { slots = ["primary", "secondary"] } }

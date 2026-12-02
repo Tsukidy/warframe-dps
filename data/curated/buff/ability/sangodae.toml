@@ -1,0 +1,26 @@
+# Sangodae (Narin Passive): Narin passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/sangodae"
+name = "Sangodae (Narin Passive)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Extra_Hit §Sources", "04 §6.1 (Sangodae, Narin passive: 0.50, COL forced; primary and secondary, not Incarnon forms, not melee, not archguns)"]
+upstream = { field = "W:Extra_Hit", text = "50% as Cold damage, Cold (guaranteed)", sha256 = "5444a36aaf74e4fed56c3577a9cc4144b719d4a29c494b947b7bbdf549941153" }
+notes = """Narin's passive gives an extra hit of 50 % Cold with a forced Cold proc to primary and secondary weapons in normal form (04 §6.1, W:Extra_Hit §Sources); not Strength-scaled (04 lists no × Str). Her abilities are out of scope. Not an ability source."""
+
+[[effect]]
+mechanic = "extra_hit"
+value = { max = 0.5, bind = "n1%" }
+scope = { weapon = { slots = ["primary", "secondary"] }, form = "normal" }
+
+[effect.params]
+element = "COL"
+part = "once"
+status = "forced"
+triggers = ["pellet_hit"]

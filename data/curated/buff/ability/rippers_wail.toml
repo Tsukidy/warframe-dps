@@ -1,0 +1,28 @@
+# Ripper's Wail: Temple ability, Helminth host. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/rippers_wail"
+name = "Ripper's Wail"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Ripper%27s_Wail L9-21", "04 §5.6 (Ripper's Wail: E[HEA] +0.75 × Str plus +0.05 × Str per Backbeat, cap +7.50; dot_scaling UNVERIFIED, OQ-435)", "01 §4.10.3", "09 E-9.32 H3 (rules/helminth.toml host ability)"]
+notes = """Non-combining Heat added to allies' weapons (W:Ripper%27s_Wail L9 "30% / 45% / 60% / 75% Heat Damage", L18 "does not combine with a weapon's existing elements", L17 additive with mods), +2 / 3 / 4 / 5 % per Backbeat-timed hit or recast, capped at 750 % (L12). The parameter `value` is the current bonus before Strength (default 0.75, the base at rank 3; up to 7.50 with Backbeats); × Strength. `draft`: whether the bonus raises Heat DoT is UNVERIFIED (04 OQ-435; the model default `dot_scaling` = true is the 04 Decision), and its decay rate is undocumented (L12 "?%/s")."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 7.5
+default = 0.75
+helper = { formula = "rank_value", rank_values = [0.30, 0.45, 0.60, 0.75] }
+
+[[effect]]
+element = "HEA"
+order = "non_combining"
+value = { param = "value" }
+per = ["strength"]

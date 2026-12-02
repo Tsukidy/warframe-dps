@@ -1,0 +1,20 @@
+# Vulnerability Status Damage (as Burning Hate): custom stat `vuln_status_damage` (p.o, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/vuln_status_damage"
+name = "Vulnerability Status Damage (as Burning Hate)"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "vuln_status_damage"
+sources = ["00 §6.3 (vuln_status_damage, p.o)", "04 §10", "00 E-13", "03 §9.4, OQ-324"]
+notes = """Entry x in the status-damage vulnerability group V_sd = 1 + Σ v_j of 00 E-13 (registry row `dot_vuln`, `SumFactor`; read as `ResolvedStatus.dot_vuln`), additive with Burning Hate and Pageflight, snapshotted at proc creation (03 §9.4; 04 §10). The grouping is the spec's Decision: no game source exists for a custom stat (UNVERIFIED in 03 OQ-324); the inspiration sums Burning Hate and the custom value into one (1 + md) (min.pretty.js L205-209, L10467-10469, L10498-10502 as cited by 04 §10)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = -9.99
+max = 9.99
+default = 0.0
+
+[[effect]]
+stat = "dot_vuln"
+value = { param = "value" }

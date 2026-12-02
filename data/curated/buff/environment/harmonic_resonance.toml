@@ -1,0 +1,20 @@
+# Harmonic Resonance (Harmony): weapon squad buff. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/harmonic_resonance"
+name = "Harmonic Resonance (Harmony)"
+kind = "buff"
+status = "verified"
+group = "environment"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Universal_Weapon_Bonuses L104", "04 §5.11 (Harmony heavy-attack kill: SD +0.30, 30 s)"]
+upstream = { field = "W:Universal_Weapon_Bonuses", text = "Harmony's Harmonic Resonance - 30% for 30 seconds", sha256 = "eaae1300c5ea4d6beab362f7fd9bd3096bcc7b54c33fb17db7d591e1e5bcb3ee" }
+ignore_numbers = [{ token = "n2", reason = "duration: the buff's uptime" }]
+notes = """The Harmony's heavy-attack kill gives allies within Affinity Range +30 % status duration for 30 s (W:Universal_Weapon_Bonuses L104; 04 §5.11): SD; the 30 s is the buff's uptime."""
+
+[[effect]]
+stat = "status_dur"
+value = { max = 0.3, bind = "n1%" }

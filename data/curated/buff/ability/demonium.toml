@@ -1,0 +1,40 @@
+# Demonium: Uriel ability, Helminth host. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/demonium"
+name = "Demonium"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+sources = ["W:Demonium L8-13, L28-33, L45 (fetched 2026-12-02)", "W:Extra_Hit", "04 §6.1 (Demonium rune: 0.30 × Str extra hit, HEA forced; primary and secondary, not Incarnon forms)", "04 §5.7 (Demonium: mult group, value not researched)", "rules/mult_groups.toml (demonium)", "09 E-9.32 H3 (rules/helminth.toml host ability)"]
+notes = """Two parts. (1) The Vythelas rune buff on Uriel's ranged weapons: an extra hit of 30 % × Strength Heat with a forced Heat proc (W:Demonium L9, L28; 04 §6.1), primary and secondary weapons in normal form (04 §6.1; L50: Incarnon forms only get the rune's fire rate). (2) The soul explosions' Damage Vulnerability, 35 / 40 / 45 / 50 % × Strength at ranks 0-3 (L9, L45 "The damage vulnerability functions normally" with Strength), a multiplicative entry (04 §5.7 groups: every entry not listed as additive is multiplicative), group `demonium`; 04 §5.7 leaves the value as a user value "not researched": the parameter `vulnerability` defaults to the page's 0.50. `draft`: the rune's +30 % × Str fire rate (L9, L28) has no 04 row (04 §6.1 lists only the extra hit; request T25-R5), and the 04 value is the wiki's, not yet in the spec."""
+
+[[param]]
+key = "vulnerability"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.5
+helper = { formula = "rank_value", rank_values = [0.35, 0.40, 0.45, 0.50] }
+
+[[effect]]
+mechanic = "extra_hit"
+value = 0.30
+per = ["strength"]
+scope = { weapon = { slots = ["primary", "secondary"] }, form = "normal" }
+
+[effect.params]
+element = "HEA"
+part = "once"
+status = "forced"
+triggers = ["pellet_hit"]
+
+[[effect]]
+id = "vulnerability"
+mult = "demonium"
+value = { param = "vulnerability" }
+per = ["strength"]

@@ -1,0 +1,27 @@
+# Flat Critical Chance: generic option, T-18. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/flat_crit_chance"
+name = "Flat Critical Chance"
+kind = "buff"
+status = "verified"
+group = "ability"
+toggle = "T-18"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+inspiration_key = "o.j"
+sources = ["00 §6.1 T-18 (flat: sum_cc_abs += value)", "02 E-2.4 (CC_abs)", "04 §5.6 (Covenant, Wrathful Advance rows)"]
+notes = """The inspiration's generic "flat crit chance (~Kullervo, Harrow)" option: `sum_cc_abs += value` (T-18 mode `flat`, default 0.50). The T-18 mode `covenant` (v_cov entering ΣCC_abs as min(v_cov, 0.50) on non-weak-point hits and min(4·v_cov, 2.00) on weak-point hits, 02 E-2.4, 04 OQ-421) has no DSL form on one parameter: use the `covenant` buff for it (request T25-R3). Not an ability source (a generic value; 04 §4.2)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.5
+
+[[effect]]
+stat = "cc_abs"
+value = { param = "value" }

@@ -1,0 +1,21 @@
+# Hoplite (Styanax Passive): Styanax passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/styanax_passive"
+name = "Hoplite (Styanax Passive)"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Styanax/Abilities/Passive L1-4", "04 §5.6 (Styanax passive: CC_rel +0.01 per 40 current shield points incl. overshields, ×2 on spearguns; 0.01·floor(S/40), whole steps a Decision, UNVERIFIED)"]
+notes = """+1 % critical chance per 40 current shield points, overshields included, doubled on spearguns, additive with mods (W:Styanax/Abilities/Passive L1-4): CC_rel 0.01 per step, `0.01·floor(S/40)` (whole steps: 04 Decision, UNVERIFIED). The number of steps floor(S/40) is the user's stack count (max 100, i.e. 4,000 shields; default 30, i.e. 1,200 shields: UNVERIFIED placeholder, the page gives no typical value). Speargun ×2 via `scope_factor` on class `speargun` (Afentis, Ferrox, Javlok families; 04 §5.6). `draft` for the UNVERIFIED step rule and default."""
+
+[[effect]]
+stat = "cc_rel"
+value = 0.01
+per = ["stack"]
+stacks = { max = 100, default_count = 30, duration = 0.0 }
+scope_factor = [{ when = { weapon = { classes = ["speargun"] } }, factor = 2.0 }]

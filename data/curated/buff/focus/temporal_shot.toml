@@ -1,0 +1,21 @@
+# Temporal Shot: Zenurik focus. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/temporal_shot"
+name = "Temporal Shot"
+kind = "buff"
+status = "draft"
+group = "focus"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Zenurik L71-72", "04 §5.10 (Temporal Shot: +1.00 headshot damage vs Temporal-Drag-slowed enemies, sum_hs_mult UNVERIFIED)"]
+upstream = { field = "W:Focus/Zenurik", text = "Precision head shot damage increased by 40 / 60 / 80 / 100% on enemies afflicted with Temporal Drag.", sha256 = "65d9bcc0a2315c9c9f369e17f87b821678d69e601a2d20e354da78990fec137c" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 value" }, { token = "n2", reason = "rank 1 value" }, { token = "n3", reason = "rank 2 value" }]
+notes = """Zenurik: precision headshot damage +100 % on enemies afflicted with Temporal Drag (W:Focus/Zenurik L72): `sum_hs_mult` (04 §5.10, bucket UNVERIFIED, hence `draft`) under the class (a) sub-condition `debuffed = "temporal_drag"`. Not an ability source."""
+
+[[effect]]
+stat = "hs_mult"
+value = { max = 1.0, bind = "n4%" }
+when = { target = { debuffed = "temporal_drag" } }

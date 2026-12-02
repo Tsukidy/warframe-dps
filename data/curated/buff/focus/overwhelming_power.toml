@@ -1,0 +1,22 @@
+# Overwhelming Power: Madurai Tauron focus. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/overwhelming_power"
+name = "Overwhelming Power"
+kind = "buff"
+status = "verified"
+group = "focus"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Madurai L141-142", "04 §5.10 (Overwhelming Power: Str +0.05 per enemy hit, max +0.50, 30 s)"]
+upstream = { field = "W:Focus/Madurai", text = "Gain +2 / 3 / 4 / 5% Ability Strength for each enemy hit by the initial Tauron Strike for 30s. Max + 20 / 30 / 40 / 50%.", sha256 = "0421880234238e0ee462b59ce91be90f088ee50bbe531337bcc6c72b3ebc8613" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 value" }, { token = "n2", reason = "rank 1 value" }, { token = "n3", reason = "rank 2 value" }, { token = "n5", reason = "duration: the buff's uptime" }, { token = "n6", reason = "rank 0 cap" }, { token = "n7", reason = "rank 1 cap" }, { token = "n8", reason = "rank 2 cap" }, { token = "n9%", reason = "the cap: 10 stacks × 5 % (stacks.max)" }]
+notes = """Tauron (Madurai): +5 % Ability Strength per enemy hit by the initial Tauron Strike, at most +50 %, for 30 s (W:Focus/Madurai L142): a Strength source per stack (10 stacks), read under T-33 `derive`. Not an ability source."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.05, bind = "n4%" }
+per = ["stack"]
+stacks = { max = 10, duration = 0.0 }

@@ -1,0 +1,30 @@
+# Metronome: Octavia ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/metronome"
+name = "Metronome"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Metronome L9", "04 §5.6 (Metronome Forte / Opera: A melee / MS ranged, +0.30 × Str each, rhythm-gated)"]
+upstream = { field = "W:Metronome", text = "30% multishot bonus, 30% melee damage bonus", sha256 = "f68006ba9dbc0633c44ac76c41f7926864f4d9e62210e8c64f497b2e1792a769" }
+notes = """Forte: melee damage +20 / 25 / 25 / 30 % × Strength (A on melee weapons); Opera: multishot +12 / 20 / 25 / 30 % × Strength on ranged weapons (W:Metronome L9; 04 §5.6). The rhythm gate is the buff's uptime (class (u)). Sync buffs are per player (each player earns them)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.3, bind = "n2%" }
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "Forte"
+
+[[effect]]
+id = "opera"
+stat = "multishot"
+value = { max = 0.3, bind = "n1%" }
+per = ["strength"]
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+note = "Opera"

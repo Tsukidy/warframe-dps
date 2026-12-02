@@ -1,0 +1,54 @@
+# Mandonel Field: weapon-made buffing field. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/mandonel_field"
+name = "Mandonel Field"
+kind = "buff"
+status = "draft"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Buffing_Fields §Sources", "04 §5.6 (Mandonel charged shot field: P_t +1.00 on IPS; Radiation \"+100% (multiplicative)\", form UNVERIFIED, Decision E[RAD] +1.00; CC_abs +0.10; cd_field_mult ×1.5; sc_mult_w ×2)", "02 E-2.11", "domain-model.md §16.13"]
+notes = """A shot through the Mandonel's charged-shot field gains +100 % Impact, Puncture and Slash (P_t), Radiation "+100 % (multiplicative)" (form UNVERIFIED; Decision: E[RAD] +1.00 non-combining, no DoT scaling from a weapon field), +10 % critical chance after mods, ×1.5 critical damage and ×2 status chance on the weapon side (M_sc,w) (W:Buffing_Fields §Sources; 04 §5.6). One field source per shot. `draft` for the UNVERIFIED Radiation form."""
+
+[[effect]]
+stat = "phys.IMP"
+value = 1.0
+note = "P_t +1.00 on IPS (04 §5.6)"
+
+[[effect]]
+id = "pun"
+stat = "phys.PUN"
+value = 1.0
+
+[[effect]]
+id = "sla"
+stat = "phys.SLA"
+value = 1.0
+
+[[effect]]
+id = "rad"
+element = "RAD"
+order = "non_combining"
+dot_scaling = false
+value = 1.0
+note = "form UNVERIFIED: Decision E[RAD] +1.00 (04 §5.6, OQ-415)"
+
+[[effect]]
+id = "cc"
+stat = "cc_abs"
+value = 0.1
+
+[[effect]]
+id = "cd"
+stat = "cd_field_mul"
+value = 0.5
+note = "×1.5 = 1 + 0.5"
+
+[[effect]]
+id = "sc"
+stat = "sc_mul"
+value = 1.0
+note = "M_sc,w ×2 = 1 + 1"

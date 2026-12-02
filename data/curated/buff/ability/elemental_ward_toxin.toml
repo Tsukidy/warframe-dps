@@ -1,0 +1,29 @@
+# Elemental Ward (Toxin): Chroma ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/elemental_ward_toxin"
+name = "Elemental Ward (Toxin)"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+sources = ["W:Elemental_Ward L21-22, L31", "04 §5.6 (Elemental Ward, Toxin: A +0.35 × Str for 3 s after holster; universal)", "04 §3.4 (W: Toxin Elemental Ward)"]
+notes = """Toxin ward: +15 / 25 / 30 / 35 % × Strength weapon damage for 3 s after a holster (W:Elemental_Ward L21-22; 04 §5.6), a universal weapon-damage source (04 §3.4 bucket W: A on guns, A_w on melee projectiles, not on normal melee). The 3 s after a holster is the buff's uptime (class (u), the user's uptime input), not a class (c) trigger inside the buff (04 §4.1 lists only class (a) sub-conditions and gates there). `draft`: the ward's Reload Speed bonus +15 / 25 / 30 / 35 % (L22) has no 04 row (request T25-R5). The Heat, Electricity and Cold wards have no weapon-damage effect in 04 §5.6. Subsumable (L31)."""
+
+[[effect]]
+stat = "base_dmg"
+value = 0.35
+per = ["strength"]
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+note = "A of every non-melee weapon (04 §3.4: universal weapon damage)"
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = 0.35
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal"

@@ -1,0 +1,20 @@
+# Critical Chance: custom stat `crit_chance` (p.c, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/crit_chance"
+name = "Critical Chance"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "crit_chance"
+sources = ["00 §6.3 (crit_chance, p.c)", "04 §10", "02 E-2.4"]
+notes = """CC_rel (`sum_cc_rel`) of 02 E-5, unconditional (04 §10)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = -9.99
+max = 9.99
+default = 0.0
+
+[[effect]]
+stat = "cc_rel"
+value = { param = "value" }

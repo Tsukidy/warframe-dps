@@ -1,0 +1,18 @@
+# Banshee Passive (Puncture): Banshee passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/banshee_passive"
+name = "Banshee Passive (Puncture)"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Banshee/Abilities/Passive L1", "04 §5.6 (Banshee passive: 5 Puncture statuses on every ability cast; entered as external statuses T-43 PUN N = 5, recast assumed within every Puncture duration, UNVERIFIED)", "00 §6.1 T-43"]
+notes = """Every ability cast applies 5 Puncture status effects to enemies within 20 m (W:Banshee/Abilities/Passive L1); 04 §5.6 enters them as an external status (T-43: PUN, N = 5) for the window, assuming a recast within every Puncture duration (UNVERIFIED). Encoded with the registry row `external.PUN` (Max, the external stack count of T-06/T-43): the build's own T-43 entry and this buff take the larger. `draft` for the UNVERIFIED recast assumption. Not an ability source (a passive)."""
+
+[[effect]]
+stat = "external.PUN"
+value = 5.0

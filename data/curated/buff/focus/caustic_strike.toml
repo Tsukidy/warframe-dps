@@ -1,0 +1,20 @@
+# Caustic Strike: Unairu focus. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/caustic_strike"
+name = "Caustic Strike"
+kind = "buff"
+status = "verified"
+group = "focus"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Unairu L67-68", "04 §5.7 armor strips (Unairu Caustic Strike 1.00, not Str-scaled)", "04 §5.10", "05 E-15"]
+upstream = { field = "W:Focus/Unairu", text = "explodes with a 5 / 6 / 7 / 8m radius, stripping 40 / 60 / 80 / 100% of enemy armor.", sha256 = "9c175061079c412dbc86d49fb8b5c04e612345e8c54a67082eed4195a58a531a" }
+ignore_numbers = [{ token = "n1", reason = "radius" }, { token = "n2", reason = "radius" }, { token = "n3", reason = "radius" }, { token = "n4", reason = "radius: no weapon effect" }, { token = "n5", reason = "rank 0 value" }, { token = "n6", reason = "rank 1 value" }, { token = "n7", reason = "rank 2 value" }]
+notes = """Unairu: the Operator's energy bomb strips 100 % of enemy armor (W:Focus/Unairu L68): an ability-type strip of total armor (`strip_ability`, additive with the others, 05 E-15), not Strength-scaled (04 §5.7). Focus, not a Warframe ability source (04 §5.7 "Source kind"): never gated by 05 §13.1."""
+
+[[effect]]
+stat = "strip_ability"
+value = { max = 1.0, bind = "n8%" }

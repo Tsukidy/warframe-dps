@@ -1,0 +1,30 @@
+# Rifle Amp (squadmate): squadmate's aura. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/rifle_amp"
+name = "Rifle Amp (squadmate)"
+kind = "buff"
+status = "verified"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Rifle_Amp", "04 §5.8 (Rifle Amp: A +0.27 rifles, bows, snipers, launchers; not shotguns)", "04 E-4.11"]
+upstream = { field = "W:Rifle_Amp", text = "+27% Rifle Damage", sha256 = "391ca513ab2621c5f79bf8dd3d51799d54d240d8c8531b1f0aa71ed0315e01d3" }
+ignore_numbers = [{ token = "n1", reason = "the parameter `value`'s default (Coaction Drift ×1.15 raises it, 04 E-4.11) or a duration (the buff's uptime)" }]
+notes = """+27 % damage on rifles, bows, sniper rifles and launchers, not shotguns (04 §5.8): A by weapon category, the scope of T24's Rifle Amp file (exalted rifles included, T24-R3). A squadmate's aura (04 §5.8): the build's own aura is T24's `aura/` file. The number of squadmates wearing it is the stack count (1-3, default 1; "stacks across squad" per 04 §5.8). Coaction Drift on the wearer raises the value ×1.15 (04 E-4.11; enter it in the parameter `value`). Not an ability source (an aura, 04 §4.2)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.27
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+per = ["stack"]
+stacks = { max = 3, default_count = 1, duration = 0.0 }
+scope = { weapon = { categories = ["Rifle"], slots = ["primary", "exalted"] } }

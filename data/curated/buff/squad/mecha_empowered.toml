@@ -1,0 +1,30 @@
+# Mecha Empowered (squadmate): squadmate's aura. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/mecha_empowered"
+name = "Mecha Empowered (squadmate)"
+kind = "buff"
+status = "draft"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Mecha_Empowered L32-33", "04 §3.2 (Mecha Empowered: G 1 + 1.50 per aura vs marked target; M_tick second dip)", "04 §5.8 (per aura)", "04 §9 (Mecha mark uptime)", "rules/mult_groups.toml (mecha, dot = twice)", "domain-model.md §16.13"]
+upstream = { field = "W:Mecha_Empowered", text = "+150% Damage to marked enemies", sha256 = "d50f8e7a31a667b6dbe55cee978c2644f1c5c1e83f18c46ccf444de6f5f4839a" }
+ignore_numbers = [{ token = "n1", reason = "the parameter `value`'s default (Coaction Drift ×1.15 raises it, 04 E-4.11) or a duration (the buff's uptime)" }]
+notes = """A squadmate's Mecha Empowered: ×(1 + 1.50) per aura against a target marked by a Mecha-set companion, also on DoT ticks (group `mecha`, `dot = "twice"`; 04 §3.2), under the class (a) sub-condition `target = "marked"` (not simulated: true under `all_max`, the mark's uptime under `simulated`; the mark comes from the squadmate's Mecha set, so the default uptime 1 is the user's input; 04 §9 gives the set-piece uptimes for the build's own set). `draft`: the mark's uptime from a squadmate's set is not catalogued (04 §9 covers the build's own pieces). A squadmate's aura (04 §5.8): the build's own aura is T24's `aura/` file. The number of squadmates wearing it is the stack count (1-3, default 1; "stacks across squad" per 04 §5.8). Coaction Drift on the wearer raises the value ×1.15 (04 E-4.11; enter it in the parameter `value`). Not an ability source (an aura, 04 §4.2)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 10.0
+default = 1.5
+
+[[effect]]
+mult = "mecha"
+value = { param = "value" }
+per = ["stack"]
+stacks = { max = 3, default_count = 1, duration = 0.0 }
+when = { target = "marked" }

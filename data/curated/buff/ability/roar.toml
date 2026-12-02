@@ -1,0 +1,28 @@
+# Roar: Rhino ability, T-13. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/roar"
+name = "Roar"
+kind = "buff"
+status = "verified"
+group = "ability"
+toggle = "T-13"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = true
+ability_source = true
+inspiration_key = "o.r"
+sources = ["W:Roar L9, L14-18, L27, L40", "04 §5.6 (Roar: F +0.50 × Str, subsumed +0.30 × Str)", "04 §4.4 E-4.10 (T-13 enters the final value)", "00 §6.1 T-13, T-37", "domain-model.md §16.7", "09 E-9.32 H3 (rules/helminth.toml host ability)"]
+notes = """Faction damage bonus against every faction, additive with other faction bonuses (W:Roar L15; 04 §5.6). T-13 enters the final value, already × the caster's Strength (04 §4.4), so the effect has no `per = ["strength"]`: the parameter `value` is that final value (default 0.30, 00 §6.1 T-13). Ability-rank values 10 / 15 / 25 / 50 % (W:Roar L9, the helper's `rank_values`); the Helminth-subsumed Roar gives 2 / 9 / 15 / 30 % (L27): enter the subsumed value × Strength. Default caster `ally` (T-37). Multiple Roars do not stack (L40): one pick."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.3
+helper = { formula = "rank_value * strength", rank_values = [0.10, 0.15, 0.25, 0.50] }
+
+[[effect]]
+faction = "any"
+value = { param = "value" }

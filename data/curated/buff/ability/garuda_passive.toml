@@ -1,0 +1,22 @@
+# Death's Gate (Garuda Passive): Garuda passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/garuda_passive"
+name = "Death's Gate (Garuda Passive)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Garuda/Abilities/Passive L3-6 (fetched 2026-12-02)", "04 §3.1 (Garuda passive: G_F 1 + min(1.00, 0.05·kills), decays 0.01 per 2 s after 5 s; twice on two_bucket)", "rules/mult_groups.toml (garuda_passive)"]
+upstream = { field = "W:Garuda/Abilities/Passive", text = "+5% Weapon Damage and Melee Damage per kill or assisted kill, up to a maximum of 100%, decaying after 5s", sha256 = "2b07b2b640caf8e67d5370aa1a5249eab0250c9592943ad5d147e10ebc6a604d" }
+ignore_numbers = [{ token = "n2%", reason = "the cap: 20 stacks × 5 % (stacks.max)" }, { token = "n3", reason = "decay delay: decaying buffs use the peak, 04 §4.4" }]
+notes = """+5 % weapon and melee damage per kill or assisted kill, up to +100 %, decaying after 5 s, multiplicative to every other damage multiplier (W:Garuda/Abilities/Passive L4-5): a factor of G_F (group `garuda_passive`, twice on `two_bucket` melee projectiles, 04 §3.1). The kill count is the user's stack count (max 20, default max)."""
+
+[[effect]]
+mult = "garuda_passive"
+value = { max = 0.05, bind = "n1%" }
+per = ["stack"]
+stacks = { max = 20, duration = 0.0 }

@@ -1,0 +1,20 @@
+# Pillage: Hildryn ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/pillage"
+name = "Pillage"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = true
+ability_source = true
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping)", "04 §5.7 armor strips (Pillage 0.25 (shields first))", "05 E-5.10, E-15", "F:buffs §3"]
+upstream = { field = "W:Armor", text = "permanently removes shields and armor by 25%", sha256 = "896a54c9ecf281ae4560f0fb4ddd1720df9a5a97b8c1c2374d1b0d889e0210ea" }
+notes = """25 % × Strength of shields and armor, shields first when the enemy has both (W:Armor §Hildryn; 04 §5.7, 05 E-5.16): the shields-first ability strip `strip_ability_sf`. Subsumable (Hildryn's Helminth ability). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "strip_ability_sf"
+value = { max = 0.25, bind = "n1%" }
+per = ["strength"]

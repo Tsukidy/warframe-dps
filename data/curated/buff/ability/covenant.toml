@@ -1,0 +1,40 @@
+# Covenant: Harrow ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/covenant"
+name = "Covenant"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Covenant L10-11", "04 §5.6 (Covenant: CC_abs (0.05 + 0.015·absorbed/100)·Str, ×4 on weak-point hits, cap 0.50 body / 2.00 weak point)", "00 §6.1 T-18 (mode covenant)", "02 E-2.4", "04 OQ-421"]
+notes = """Covenant's critical chance: 5 % + 1.5 % per 100 damage absorbed, × Strength, quadrupled on weak-point hits, capped at 50 % and 200 % (W:Covenant L10-11; 04 §5.6), added after mods (CC_abs). The DSL has no `min` on a parameter, so the capped values are parameters: `body` = min(v, 0.50), the value on non-weak-point hits (default the cap 0.50), and `weak_point_extra` = min(4·v, 2.00) − min(v, 0.50), what a weak-point hit adds on top (default 2.00 − 0.50 = 1.50). The first effect has no hit gate and the second is gated on weak points, so a weak-point hit (the head or any other weak point) reads exactly min(4·v, 2.00) and every other hit (body, a non-body part, a radial instance, an unknown T-03 part) exactly min(v, 0.50). A `body` gate is not used for the first value because the engine's `body` and `weak_point` gates overlap on a non-head weak-point part of a scaled enemy (`compile/scope.rs` `part_of`: body = not headshot and not non-body), which would add both values. `draft`: the cap interplay is OQ-421. Not subsumable (04 §5.6)."""
+
+[[param]]
+key = "body"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.5
+
+[[param]]
+key = "weak_point_extra"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 1.5
+
+[[effect]]
+stat = "cc_abs"
+value = { param = "body" }
+note = "min(v, 0.50) on every hit"
+
+[[effect]]
+id = "weak_point"
+stat = "cc_abs"
+value = { param = "weak_point_extra" }
+scope = { hit = { body_part = ["weak_point"] } }
+note = "min(4·v, 2.00) − min(v, 0.50) on weak-point hits"

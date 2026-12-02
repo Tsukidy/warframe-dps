@@ -1,0 +1,20 @@
+# Weak Point Increase Damage (as Primary Acuity): custom stat `headshot_mult` (p.v, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/headshot_mult"
+name = "Weak Point Increase Damage (as Primary Acuity)"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "headshot_mult"
+sources = ["00 §6.3 (headshot_mult, p.v)", "04 §10", "00 D-012", "02 E-2.10"]
+notes = """`sum_wp_dmg` (D-012; 02 E-2.10), which only weak-point hits read (04 §10)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = -9.99
+max = 9.99
+default = 0.0
+
+[[effect]]
+stat = "wp_dmg"
+value = { param = "value" }

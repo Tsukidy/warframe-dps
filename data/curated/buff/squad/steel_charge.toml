@@ -1,0 +1,31 @@
+# Steel Charge (squadmate): squadmate's aura. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/steel_charge"
+name = "Steel Charge (squadmate)"
+kind = "buff"
+status = "verified"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Steel_Charge", "04 §5.8 (Steel Charge: A +0.60 melee, also exalted melee, thrown glaives, archmelee; stacks across squad, additive)", "04 §3.4 (M: Steel Charge)", "04 E-4.11"]
+upstream = { field = "W:Steel_Charge", text = "+60% Melee Damage", sha256 = "88926c7090fff157e7436d2cde77982506604a268df59658f1439b2ef562fe5f" }
+ignore_numbers = [{ token = "n1", reason = "the parameter `value`'s default (Coaction Drift ×1.15 raises it, 04 E-4.11) or a duration (the buff's uptime)" }]
+notes = """+60 % melee damage, also on exalted melee and arch-melee (04 §5.8): A on melee weapons (the melee bucket M of melee projectiles, 04 §3.4). A squadmate's aura (04 §5.8): the build's own aura is T24's `aura/` file. The number of squadmates wearing it is the stack count (1-3, default 1; "stacks across squad" per 04 §5.8). Coaction Drift on the wearer raises the value ×1.15 (04 E-4.11; enter it in the parameter `value`). Not an ability source (an aura, 04 §4.2)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.6
+helper = { formula = "rank_value * (1 + 0.15 * coaction_drift)", rank_values = [0.60] }
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+per = ["stack"]
+stacks = { max = 3, default_count = 1, duration = 0.0 }
+scope = { weapon = { categories = ["Melee", "Archmelee"], slots = ["melee", "exalted", "arch_melee"] } }

@@ -4,6 +4,14 @@
       "draft": 17,
       "no_damage_effect": 19
     },
+    "buff": {
+      "draft": 47,
+      "unmodelled": 7,
+      "verified": 98
+    },
+    "custom_stat": {
+      "verified": 27
+    },
     "frame_arcane": {
       "draft": 24,
       "no_damage_effect": 34,
@@ -39,8 +47,8 @@
     }
   },
   "created_at": "2026-11-21T02:03:16Z",
-  "curated_rev": "sha256:1e4ff7174e13a9a1",
-  "data_version": "index-20261028T171419Z+1f439cc2",
+  "curated_rev": "sha256:c24679f3b66fa580",
+  "data_version": "index-20261028T171419Z+cede81e5",
   "game_baseline": "Hotfix 44.1.4",
   "licences": [
     {
@@ -468,7 +476,7 @@
     },
     {
       "id": "data/curated",
-      "revision": "sha256:1e4ff7174e13a9a1",
+      "revision": "sha256:c24679f3b66fa580",
       "source": "curated",
       "timestamp": null
     }

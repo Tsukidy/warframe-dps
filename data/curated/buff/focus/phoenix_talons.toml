@@ -1,0 +1,22 @@
+# Phoenix Talons: Madurai focus, T-19. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/phoenix_talons"
+name = "Phoenix Talons"
+kind = "buff"
+status = "verified"
+group = "focus"
+toggle = "T-19"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+inspiration_key = "o.g"
+sources = ["W:Focus/Madurai L26-34", "04 §5.10 (Phoenix Talons: +0.30 × total base added as physical, split by physical shares; T-19)", "01 §4.9", "00 §6.1 T-19, D-007"]
+upstream = { field = "W:Focus/Madurai", text = "Physical Damage and Operator Damage increased by 5 / 10 / 20 / 30%", sha256 = "4cdeda0a6d636e5d67548df59830bb441a8a8fcc5346515e334e063044d51288" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 value" }, { token = "n2", reason = "rank 1 value" }, { token = "n3", reason = "rank 2 value" }]
+notes = """Madurai passive: physical damage +30 % (W:Focus/Madurai L27): +0.30 × total base (physical and elemental) added as physical, split by the physical shares, after physical mods, on Warframe weapons including exalted ones (04 §5.10; arithmetic 01 §4.9, D-007). The inspiration option `o.g` (T-19, a bare switch). Not an ability source (focus, 04 §4.2)."""
+
+[[effect]]
+stat = "phoenix_talons"
+value = { max = 0.3, bind = "n4%" }

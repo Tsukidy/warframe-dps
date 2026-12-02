@@ -1,0 +1,27 @@
+# Shattering Frost (Decree): Duviri decree. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/shattering_frost"
+name = "Shattering Frost (Decree)"
+kind = "buff"
+status = "draft"
+group = "environment"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Decree L71-75", "04 §2.1 (Shattering Frost, Koumei decree: 0.80 / 1.60 / 2.40 by decree level; target affected by Cold status, Decision UNVERIFIED, OQ-402)", "04 E-4.1 (C_cond)"]
+notes = """Duviri decree: "Deal +80/160/240% damage to enemies affected by Cold Status", "the same behavior as Secondary Shiver" (W:Decree L71-75): a CO-family term in C_cond (`co_flat`) while the target carries a Cold status (04 E-4.1, the OQ-402 Decision: one fixed term s_SF while n_COL ≥ 1). The parameter `value` is the decree level's value (default 2.40). `draft` for OQ-402."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 2.4
+default = 2.4
+helper = { formula = "rank_value", rank_values = [0.80, 1.60, 2.40] }
+
+[[effect]]
+stat = "co_flat"
+value = { param = "value" }
+when = { target = { has_status = "COL" } }

@@ -1,0 +1,19 @@
+# Assimilate: Nyx augment. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/assimilate"
+name = "Assimilate"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["F:buffs §1.12", "04 §5.6 (Assimilate (Nyx): ×2 CD; field)"]
+notes = """Shots fired through Nyx's Assimilate sphere deal ×2 critical damage (04 §5.6: field, `cd_field_mult` ×2). `draft`: no wiki page of the augment was read, and whether the factor stacks with Electric Shield's is not stated (one field source per shot, 04 §5.6 Electric Shield row)."""
+
+[[effect]]
+stat = "cd_field_mul"
+value = 1.0
+note = "×2 = 1 + 1"

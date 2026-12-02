@@ -1,0 +1,21 @@
+# Hakchum: Narin ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/hakchum"
+name = "Hakchum"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Hakchum L4, L15-18", "04 §5.7 (Hakchum (Narin): +1.50 × Str (ranks 1.20 / 1.30 / 1.40 / 1.50), mult, COL, HP, target inside the ice storm)", "05 §13 (E-5.19)", "rules/mult_groups.toml (hakchum)"]
+upstream = { field = "W:Hakchum", text = "+120% / +130% / +140% / +150% Cold Damage Vulnerability", sha256 = "08350d140e15cfaf34cd77bb0d9f76406c2427d7674eb889a9f3a43a8345828c" }
+ignore_numbers = [{ token = "n1%", reason = "rank 0 value" }, { token = "n2%", reason = "rank 1 value" }, { token = "n3%", reason = "rank 2 value" }]
+notes = """Enemies inside Narin's ice storm take +120 / 130 / 140 / 150 % Cold damage × Strength from any source (W:Hakchum L4, L15-18): multiplicative, Cold only (group `hakchum`, 04 §5.7). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+mult = "hakchum"
+value = { max = 1.5, bind = "n4%" }
+per = ["strength"]

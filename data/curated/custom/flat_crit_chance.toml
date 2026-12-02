@@ -1,0 +1,20 @@
+# Critical Chance (absolute bonus after mods): custom stat `flat_crit_chance` (p.e, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/flat_crit_chance"
+name = "Critical Chance (absolute bonus after mods)"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "flat_crit_chance"
+sources = ["00 §6.3 (flat_crit_chance, p.e)", "04 §10", "02 E-2.4"]
+notes = """CC_abs (`sum_cc_abs`) of 02 E-2.4, unconditional (04 §10)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = -9.99
+max = 9.99
+default = 0.0
+
+[[effect]]
+stat = "cc_abs"
+value = { param = "value" }

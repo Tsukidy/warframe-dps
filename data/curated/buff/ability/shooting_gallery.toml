@@ -1,0 +1,19 @@
+# Shooting Gallery: Mesa ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/shooting_gallery"
+name = "Shooting Gallery"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+sources = ["W:Shooting_Gallery L9, L13, L16-19", "04 §5.6 (Shooting Gallery: A +0.25 × Str, ranged and melee)", "04 §3.4 (W, UNVERIFIED for melee projectiles)"]
+notes = """+10 / 15 / 20 / 25 % × Strength weapon damage, additive with damage mods, on melee and ranged weapons (W:Shooting_Gallery L16-19; 04 §5.6). Encoded as A on every weapon. `draft`: 04 §3.4 places Shooting Gallery in the universal bucket W of melee projectiles (UNVERIFIED there), so on `two_bucket`, `single_bucket` and `universal_only` melee projectiles the encoding (A_m) differs from §3.4; on guns and normal melee hits it is exact. It is not split like Elemental Ward Toxin, Metamorphosis and Absorb (`base_dmg` on non-melee weapons, `base_dmg_universal` on melee weapons) because, unlike those, Shooting Gallery also applies to normal melee hits (04 §5.6 "ranged and melee", EC-04-55), and those read only `base_dmg`; the scope DSL has no selector for an attack's `mproj_mode`, so `base_dmg` on a melee weapon cannot be kept off its melee projectiles, and adding `base_dmg_universal` there would count the bonus twice on them (A_m and A_w). The difference is confined to `two_bucket` and `universal_only` attacks (glaive throws and explosions, Exodia Contagion, Tenet Grigori's disk): on `single_bucket` attacks A_m and A_w add, so A_m gives the same number (request T25-R10). Subsumable (L13)."""
+
+[[effect]]
+stat = "base_dmg"
+value = 0.25
+per = ["strength"]

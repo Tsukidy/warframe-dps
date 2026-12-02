@@ -1,0 +1,21 @@
+# Sea Snares: Yareli ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/sea_snares"
+name = "Sea Snares"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Sea_Snares L10, L27", "04 §5.7 (Sea Snares (Yareli): +1.00 × Str, mult, HP, snared target; not its own Cold damage)", "05 §13 (E-5.19)", "rules/mult_groups.toml (sea_snares)"]
+upstream = { field = "W:Sea_Snares", text = "25 / 50 / 75 / 100 % (damage vulnerability)", sha256 = "d626bc9ef69f92ff979120ef1ec803adb7e4d540ee302a1c29d52a480a9b3b2a" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 value" }, { token = "n2", reason = "rank 1 value" }, { token = "n3", reason = "rank 2 value" }]
+notes = """Snared enemies take +25 / 50 / 75 / 100 % damage × Strength (W:Sea_Snares L10): multiplicative, health (04 §5.7); the snares' own Cold damage is not amplified (L27), which concerns ability damage only. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+mult = "sea_snares"
+value = { max = 1.0, bind = "n4%" }
+per = ["strength"]

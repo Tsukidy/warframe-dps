@@ -1,0 +1,26 @@
+# Prismatic Gem: Citrine ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/prismatic_gem"
+name = "Prismatic Gem"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = true
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Prismatic_Gem L10-12", "04 §5.6 (Prismatic Gem: SC_rel +1.00 × Str; SD +1.00 × Duration; multiple Citrines stack)", "domain-model.md §16.13 (per = ability_duration)"]
+upstream = { field = "W:Prismatic_Gem", text = "100% status chance, 100% status duration", sha256 = "4849dd1f5b918bf06768bc7216f59e47b5b4672d3bb5edc933ce70bad4a24026" }
+notes = """+60 / 70 / 85 / 100 % status chance × Strength and +60 / 70 / 85 / 100 % status duration × Duration (W:Prismatic_Gem L10, L12; 04 §5.6). Multiple Citrines stack (one pick each)."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 1.0, bind = "n1%" }
+per = ["strength"]
+
+[[effect]]
+id = "status_duration"
+stat = "status_dur"
+value = { max = 1.0, bind = "n2%" }
+per = ["ability_duration"]

@@ -1,0 +1,20 @@
+# Sonic Boom: Banshee ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/sonic_boom"
+name = "Sonic Boom"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping)", "04 §5.7 armor strips (Sonic Boom 0.70)", "05 E-5.10, E-15", "F:buffs §3"]
+upstream = { field = "W:Armor", text = "permanently reducing their armor values by 70%", sha256 = "29ad0867a3ff64d66978d83e1882b4cf6d69137fbe8ada0b7888a6e376055db8" }
+notes = """70 % × Strength of total armor, permanently (W:Armor §Banshee; 04 §5.7). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "strip_ability"
+value = { max = 0.7, bind = "n1%" }
+per = ["strength"]

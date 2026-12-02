@@ -1,0 +1,35 @@
+# Amp: Octavia ability, Helminth host. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/amp"
+name = "Amp"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Amp_(Ability) L10-16", "04 §5.6 (Amp: A +0.25 to +2.00 × Str by sound level, user value; only the highest Amp applies)", "04 §3.4 (M and W)", "09 E-9.32 H3 (rules/helminth.toml host ability)"]
+notes = """Octavia's Amp: additive weapon damage (A) from 10-25 % (min) up to 125 / 150 / 175 / 200 % (max) at ability ranks 0-3, by the sound level (W:Amp_(Ability) L11-13). The parameter `value` is the bonus before Strength (default the max 2.00); × the caster's Strength (04 E-4.10). Both melee-projectile buckets (04 §3.4). Only the highest Amp applies (one pick; L16 "1 (limit of Amp fields)"). Not subsumable (Octavia's subsumable ability is Resonator)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 2.0
+helper = { formula = "rank_value", rank_values = [1.25, 1.50, 1.75, 2.00] }
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+per = ["strength"]
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { param = "value" }
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "the second bucket A_w of melee projectiles (04 §3.4 \"M and W\"); standard melee attacks do not read base_dmg_universal"

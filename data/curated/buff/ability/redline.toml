@@ -1,0 +1,52 @@
+# Redline: Gauss ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/redline"
+name = "Redline"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Redline L14", "04 §5.6 (Redline: FR 0.15-0.75, AS 0.08-0.40, RL 0.10-0.50 by battery and Duration; user value, curve UNVERIFIED)"]
+notes = """Fire rate 15-75 %, attack speed 8-40 % and reload speed 10-50 % at rank 3, by the battery charge (W:Redline L14; 04 §5.6: user value, curve UNVERIFIED). Three parameters, defaults the maxima: `fire_rate`, `attack_speed`, `reload` (timing stats, 04 §4.3). Self only. `draft` for the UNVERIFIED curve."""
+
+[[param]]
+key = "fire_rate"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.75
+
+[[param]]
+key = "attack_speed"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.4
+
+[[param]]
+key = "reload"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.5
+
+[[effect]]
+stat = "fire_rate"
+value = { param = "fire_rate" }
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+
+[[effect]]
+id = "attack_speed"
+stat = "attack_speed"
+value = { param = "attack_speed" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+
+[[effect]]
+id = "reload"
+stat = "reload_speed"
+value = { param = "reload" }
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }

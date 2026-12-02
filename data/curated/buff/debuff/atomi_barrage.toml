@@ -1,0 +1,14 @@
+# Atomi-Barrage: vehicle ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/atomi_barrage"
+name = "Atomi-Barrage"
+kind = "buff"
+status = "unmodelled"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Damage_Vulnerability §Notes", "04 §5.7 (Atomi-Barrage: value not researched, user value, add, HP)"]
+notes = """Atomicycle vehicle ability with an additive vulnerability; 04 §5.7 gives no value (OQ-417), and vehicles are outside the bundle's scope (T18-R7): not modelled."""

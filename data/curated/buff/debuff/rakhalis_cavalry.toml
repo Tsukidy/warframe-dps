@@ -1,0 +1,21 @@
+# Rakhali's Cavalry: Dagath ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/rakhalis_cavalry"
+name = "Rakhali's Cavalry"
+kind = "buff"
+status = "draft"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping)", "04 §5.7 armor strips (Rakhali's Cavalry 0.35 per hit)", "05 E-5.10, E-15", "F:buffs §3"]
+upstream = { field = "W:Armor", text = "permanently stripped of their armor by 35% per hit", sha256 = "a73612d55f90e7bd30b0b11dc3c86a2e9b57aa15ec29125bfcd3497c894cc191" }
+notes = """35 % × Strength of total armor per hit on a Doomed enemy (W:Armor §Dagath; 04 §5.7): the number of hits is the user's count (max 3: 3 × 35 % at Strength 1 > 100 %; default 1). `draft`: the per-hit count is a user input without a sourced default. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "strip_ability"
+value = { max = 0.35, bind = "n1%" }
+per = ["stack", "strength"]
+stacks = { max = 3, default_count = 1, duration = 0.0 }

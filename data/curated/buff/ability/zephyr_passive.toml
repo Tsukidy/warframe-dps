@@ -1,0 +1,19 @@
+# Zephyr Passive (Airborne): Zephyr passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/zephyr_passive"
+name = "Zephyr Passive (Airborne)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Zephyr/Abilities/Passive L1", "04 §5.6 (Zephyr passive: CC_rel +1.50, all equipped weapons, while airborne; not Str-scaled)"]
+upstream = { field = "W:Zephyr/Abilities/Passive", text = "While airborne, her equipped weapons gain a 150% Critical Chance bonus", sha256 = "2e09a8e298b0dc32a21800abcbc6ba42a80b224d1124ae799e07b6bfff2e243a" }
+notes = """While airborne, Zephyr's equipped weapons gain +150 % critical chance, additive with critical chance mods (W:Zephyr/Abilities/Passive L1): CC_rel. The airborne fraction is the buff's uptime (class (u) uptime input, default 1; 04 §5.6). Not Strength-scaled; not an ability source."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.5, bind = "n1%" }

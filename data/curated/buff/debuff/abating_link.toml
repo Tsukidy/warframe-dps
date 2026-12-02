@@ -1,0 +1,20 @@
+# Abating Link (squadmate): Trinity augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/abating_link"
+name = "Abating Link (squadmate)"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping)", "04 §5.7 armor strips (Abating Link 0.60)", "05 E-5.10, E-15", "F:buffs §3"]
+upstream = { field = "W:Armor", text = "temporarily reducing their armor values by 60%", sha256 = "90f94f79c3976533dbefc1c079a7f149b85819230a2586e214d21deca7643c5d" }
+notes = """60 % × Strength of total armor for the ability's duration (W:Armor §Trinity; 04 §5.7). A squadmate's Trinity augment (T24-R18). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "strip_ability"
+value = { max = 0.6, bind = "n1%" }
+per = ["strength"]

@@ -1,0 +1,19 @@
+# Strangledome: Khora ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/strangledome"
+name = "Strangledome"
+kind = "buff"
+status = "draft"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Strangledome L18-19", "04 §5.7 (Strangledome: +1.00 (infobox says 2.00, OQ-417), mult, HP; not Whipclaw)", "05 §13 (E-5.19)", "rules/mult_groups.toml (strangledome)"]
+upstream = { field = "W:Strangledome", text = "receive +100% Damage Vulnerability", sha256 = "95a4c5bdcc0d2e1fff0f65acee3aa3f2fbaf4d8759b4375ac5ff9cb1fec1a365" }
+notes = """Captured enemies take +100 % damage (W:Strangledome L18), not Strength-scaled; Whipclaw does not benefit (L19), which the encoding does not express (a weapon scope lists included weapons only; the case arises only when the build's weapon is Khora's Whipclaw). `draft`: the infobox says 200 % (L12), the ability text 100 % (04 OQ-417). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+mult = "strangledome"
+value = { max = 1.0, bind = "n1%" }

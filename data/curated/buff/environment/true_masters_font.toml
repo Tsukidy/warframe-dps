@@ -1,0 +1,19 @@
+# True Master's Font (Damage Blessing): relay blessing. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/true_masters_font"
+name = "True Master's Font (Damage Blessing)"
+kind = "buff"
+status = "verified"
+group = "environment"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:True_Master%27s_Font L12-17 (fetched 2026-12-02)", "W:Universal_Weapon_Bonuses L113", "04 §5.11 (True Master's Font Damage Blessing: F +0.25)"]
+upstream = { field = "W:Universal_Weapon_Bonuses", text = "True Master's Font Damage Blessing - 25%", sha256 = "093353f0999dd9137f906126990d072ccfab07a48634b7dae7feb05f0c252586" }
+notes = """The relay Damage Blessing: +25 % for 3 h, a faction damage bonus additive with faction mods that double-dips on DoT (W:True_Master%27s_Font L12, L17; W:Universal_Weapon_Bonuses L113; 04 §5.11): F against every faction."""
+
+[[effect]]
+faction = "any"
+value = { max = 0.25, bind = "n1%" }

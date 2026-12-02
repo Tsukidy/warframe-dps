@@ -1,0 +1,40 @@
+# Holster Amp (squadmate): squadmate's aura. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/holster_amp"
+name = "Holster Amp (squadmate)"
+kind = "buff"
+status = "verified"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Holster_Amp L2-41", "04 §5.8 (Holster Amp: A +0.60, 3 s after holster; per squadmate with it)", "04 §3.4 (W: Holster Amp; not normal melee)", "04 E-4.11"]
+upstream = { field = "W:Holster_Amp", text = "Squad gains 60% Weapon Damage for 3s", sha256 = "824a884a9f7b178b443ad416ee5e39682dc7affdedf814fe6becda7d2a726806" }
+ignore_numbers = [{ token = "n1", reason = "the parameter `value`'s default (Coaction Drift ×1.15 raises it, 04 E-4.11) or a duration (the buff's uptime)" }, { token = "n2", reason = "the parameter `value`'s default (Coaction Drift ×1.15 raises it, 04 E-4.11) or a duration (the buff's uptime)" }]
+notes = """+60 % weapon damage for 3 s after a weapon swap (04 §5.8): a universal weapon-damage source (04 §3.4 bucket W: A on guns, A_w on melee projectiles, not on normal melee), as T24's Holster Amp file. The 3 s after a swap is the buff's uptime (class (u)). A squadmate's aura (04 §5.8): the build's own aura is T24's `aura/` file. The number of squadmates wearing it is the stack count (1-3, default 1; "stacks across squad" per 04 §5.8). Coaction Drift on the wearer raises the value ×1.15 (04 E-4.11; enter it in the parameter `value`). Not an ability source (an aura, 04 §4.2)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.6
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+note = "A of every non-melee weapon (04 §3.4: universal weapon damage)"
+per = ["stack"]
+stacks = { max = 3, default_count = 1, duration = 0.0 }
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { param = "value" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal"
+per = ["stack"]
+stacks = { max = 3, default_count = 1, duration = 0.0 }

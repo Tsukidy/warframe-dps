@@ -1,0 +1,19 @@
+# Chronicler's Mark (Dante Passive): Dante passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/dante_passive"
+name = "Chronicler's Mark (Dante Passive)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Dante/Abilities/Passive L1-5", "04 §5.6 (Dante passive: M_sc,t factor ×1.5, a separate factor as Pageflight)", "02 E-2.11", "rules/mult_groups.toml (dante_passive)"]
+upstream = { field = "W:Dante/Abilities/Passive", text = "x1.5 Status Chance against enemy types with completed Codex research", sha256 = "21f0caf9ccabbab0024a9700df90d6a30020f1ab0afce04ee2f4ddd33e970071" }
+notes = """Dante's equipped weapons get ×1.5 status chance against enemy types whose Codex research is complete, multiplicative to total status chance after mods and other bonuses and to Pageflight's increase (W:Dante/Abilities/Passive L1-5): one factor 1 + 0.5 of the target-side `sc_vuln` stage (group `dante_passive`, 02 E-2.11). 04 §5.6 calls for a user flag, default on when Dante is the frame: enabling this buff is that flag (rules/frames.toml leaves the passive to a buff). Not an ability source."""
+
+[[effect]]
+mult = "dante_passive"
+value = { max = 0.5, bind = "n1x" }

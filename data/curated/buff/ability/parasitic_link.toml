@@ -1,0 +1,20 @@
+# Parasitic Link: Nidus ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/parasitic_link"
+name = "Parasitic Link"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Parasitic_Link (fetched 2026-12-02)", "04 §3.1 (Nidus Parasitic Link, damage part: G_F 1 + 0.25·Str_N; ranks 0.10 / 0.15 / 0.20 / 0.25)", "04 §4.4 (Parasitic Link also multiplies Strength: Str_new = Str_own·(1 + 0.25·Str_Nidus))", "rules/mult_groups.toml (parasitic_link)"]
+upstream = { field = "W:Parasitic_Link", text = "+25% damage for Nidus and the linked ally", sha256 = "3298609ed10a07fdac836f05152a02fa447506cef5d1b48922b1c2f8f51f0d41" }
+notes = """Damage part: a factor 1 + 0.25 × Nidus's Strength in G_F for Nidus and the linked ally (group `parasitic_link`, 04 §3.1); the caster is Nidus (default caster `ally`: the user is the linked ally; set the caster to self when the build is Nidus). The Strength part (Str_new = Str_own·(1 + 0.25·Str_Nidus), 04 E-4.10) is not encoded here: it multiplies the build's Strength, which a buff effect cannot do (T-33 `manual`: include it in T-20)."""
+
+[[effect]]
+mult = "parasitic_link"
+value = { max = 0.25, bind = "n1%" }
+per = ["strength"]

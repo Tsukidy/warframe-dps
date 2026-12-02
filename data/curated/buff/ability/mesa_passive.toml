@@ -1,0 +1,25 @@
+# Mesa Passive: Mesa passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/mesa_passive"
+name = "Mesa Passive"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Mesa/Abilities/Passive L1-3", "04 §5.6 (Mesa passive: FR +0.15 with dual-wielded sidearms; RL +0.25 with single sidearms; additive with mods, Decision, UNVERIFIED)"]
+notes = """+15 % fire rate with dual-wielded sidearms and +25 % reload speed with one-handed sidearms (W:Mesa/Abilities/Passive L1-3), timing stats (04 §4.3). Dual-wielded = class `dual_pistols` (and `dual_shotguns`); one-handed = `pistol`, `shotgun_sidearm`, `thrown` (the wiki's Category:Single Sidearm: membership of thrown weapons UNVERIFIED). `draft` for the class mapping and the UNVERIFIED additivity (04 §5.6)."""
+
+[[effect]]
+stat = "fire_rate"
+value = 0.15
+scope = { weapon = { slots = ["secondary"], classes = ["dual_pistols", "dual_shotguns"] } }
+
+[[effect]]
+id = "reload"
+stat = "reload_speed"
+value = 0.25
+scope = { weapon = { slots = ["secondary"], classes = ["pistol", "shotgun_sidearm", "thrown"] } }

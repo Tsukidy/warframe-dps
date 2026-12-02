@@ -1,0 +1,20 @@
+# Hardened Wellspring: Zenurik focus. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/hardened_wellspring"
+name = "Hardened Wellspring"
+kind = "buff"
+status = "verified"
+group = "focus"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Focus/Zenurik L59-60", "04 §5.10 (Hardened Wellspring: Str +0.20 in a reinforced Wellspring)"]
+upstream = { field = "W:Focus/Zenurik", text = "boost its duration by 14 / 16 / 18 / 20s, and grant +12 / +15 / +18 / +20% Ability Strength to those inside.", sha256 = "5a08abb54f9d9759627641538e660a0dcef1e9eeb5d876ce58eca188c7cf1138" }
+ignore_numbers = [{ token = "n1", reason = "duration" }, { token = "n2", reason = "duration" }, { token = "n3", reason = "duration" }, { token = "n4", reason = "duration: no weapon effect" }, { token = "n5", reason = "rank 0 value" }, { token = "n6", reason = "rank 1 value" }, { token = "n7", reason = "rank 2 value" }]
+notes = """Zenurik: +20 % Ability Strength to those inside a reinforced Wellspring (W:Focus/Zenurik L60): a Strength source, read under T-33 `derive`. Not an ability source."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.2, bind = "n8%" }

@@ -1,0 +1,30 @@
+# Worthy Comradery (squadmate): squadmate's aura. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/worthy_comradery"
+name = "Worthy Comradery (squadmate)"
+kind = "buff"
+status = "verified"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Worthy_Comradery", "04 §5.8 (Worthy Comradery: CC_rel +0.75 on weak-point hits (incl. Sonar spots); per squadmate)", "04 E-4.11"]
+upstream = { field = "W:Worthy_Comradery", text = "+75% Weak Point Critical Chance", sha256 = "e17df762391f832f916ea6bca195fdd6c319ee063730c2588851b3d0a78af7e2" }
+ignore_numbers = [{ token = "n1", reason = "the parameter `value`'s default (Coaction Drift ×1.15 raises it, 04 E-4.11) or a duration (the buff's uptime)" }]
+notes = """+75 % critical chance on weak-point hits (04 §5.8): CC_rel under the T-03 weak-point gate. A squadmate's aura (04 §5.8): the build's own aura is T24's `aura/` file. The number of squadmates wearing it is the stack count (1-3, default 1; "stacks across squad" per 04 §5.8). Coaction Drift on the wearer raises the value ×1.15 (04 E-4.11; enter it in the parameter `value`). Not an ability source (an aura, 04 §4.2)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 0.75
+
+[[effect]]
+stat = "cc_rel"
+value = { param = "value" }
+per = ["stack"]
+stacks = { max = 3, default_count = 1, duration = 0.0 }
+scope = { hit = { body_part = ["weak_point"] } }

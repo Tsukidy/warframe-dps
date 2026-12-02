@@ -1,0 +1,38 @@
+# Swordsmanship (Excalibur Passive): Excalibur passive. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/excalibur_swordsmanship"
+name = "Swordsmanship (Excalibur Passive)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Excalibur/Abilities/Passive L3-10", "04 §5.6 (Excalibur Swordsmanship: A melee +0.10, AS +0.10; swords, dual swords, nikanas, rapiers, Exalted Blade)", "F:buffs §1.20"]
+upstream = { field = "W:Excalibur/Abilities/Passive", text = "+10% Attack Speed and +10% damage bonuses for melee attacks while wielding Swords, Dual Swords, Nikanas, Rapiers and Exalted Blade", sha256 = "fc98c163c1483e18c8af71d0a02a74d6c90f5f6d2858bdac4b61d376229c3b8d" }
+notes = """+10 % damage and +10 % attack speed for melee attacks with swords, dual swords, nikanas, rapiers and Exalted Blade, additive to Pressure Point and Fury (W:Excalibur/Abilities/Passive L3-10). Scoped by melee class and, in second effects, to the three Exalted Blade records by uniqueName (domain-model.md §11.1 `WeaponFilter.weapons`). A passive of the frame (rules/frames.toml leaves it to T25): enable it when Excalibur is the frame. Not an ability source."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.1, bind = "n2%" }
+scope = { weapon = { melee_classes = ["sword", "dual_swords", "nikana", "rapier"] } }
+
+[[effect]]
+id = "attack_speed"
+stat = "attack_speed"
+value = { max = 0.1, bind = "n1%" }
+scope = { weapon = { melee_classes = ["sword", "dual_swords", "nikana", "rapier"] } }
+
+[[effect]]
+id = "exalted_blade"
+stat = "base_dmg"
+value = { max = 0.1, bind = "n2%" }
+scope = { weapon = { weapons = ["/Lotus/Powersuits/Excalibur/DoomSword", "/Lotus/Powersuits/Excalibur/DoomSwordPrime", "/Lotus/Powersuits/Excalibur/DoomSwordUmbra"] } }
+
+[[effect]]
+id = "exalted_blade_attack_speed"
+stat = "attack_speed"
+value = { max = 0.1, bind = "n1%" }
+scope = { weapon = { weapons = ["/Lotus/Powersuits/Excalibur/DoomSword", "/Lotus/Powersuits/Excalibur/DoomSwordPrime", "/Lotus/Powersuits/Excalibur/DoomSwordUmbra"] } }

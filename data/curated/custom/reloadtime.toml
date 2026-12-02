@@ -1,0 +1,20 @@
+# Reload Time Increase: custom stat `reloadTime` (p.s, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/reloadtime"
+name = "Reload Time Increase"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "reloadTime"
+sources = ["00 §6.3 (reloadTime, p.s)", "04 §10", "06 §5.7"]
+notes = """The reload-speed bucket (06 §5.7; 04 §10)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = -9.99
+max = 9.99
+default = 0.0
+
+[[effect]]
+stat = "reload_speed"
+value = { param = "value" }

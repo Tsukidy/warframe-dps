@@ -1,0 +1,20 @@
+# Status Chance (absolute bonus after mods): custom stat `absolute_status_chance` (p.l, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/absolute_status_chance"
+name = "Status Chance (absolute bonus after mods)"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "absolute_status_chance"
+sources = ["00 §6.3 (absolute_status_chance, p.l)", "04 §10", "02 E-2.11"]
+notes = """SC_abs (`sum_sc_abs`) of 02 E-2.11 (04 §10). A percent input, a fraction in the engine (00 §6.3), as every percent-valued custom stat: the inspiration's form types it without its ×100 (`data-d="0"`, index.html) only because its weapons carry status chance in percent points (min.pretty.js@7bb6 L9920-9945 adds the custom value outside the `100 ·` term), so the typed number is the same percentage."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = -9.99
+max = 9.99
+default = 0.0
+
+[[effect]]
+stat = "sc_abs"
+value = { param = "value" }

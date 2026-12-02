@@ -1,0 +1,50 @@
+# Coverage file of curation batch T25 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"):
+# ability, focus, companion, squad, debuff and environment buffs (buff/<group>/) and the 27 custom stats (custom/).
+# `min_modelled` counts the curated files under `dirs` whose status is not `unmodelled` (validate::coverage::counts),
+# per kind directory; it is the count this batch reached, so it only ratchets up.
+schema = 1
+task = "T25"
+dirs = ["buff", "custom"]
+notes = """
+State after T25 (2026-12-02). Catalogue: 04 §5.6 (ability buffs, Helminth values, augments cast by squadmates),
+§5.7 (vulnerabilities, debuff abilities, armor strips), §5.8 (squadmates' auras; Corrosive Projection and Shield
+Disruption are the T-23 options, never buffs, M-19), §5.10 (focus), §5.11 (companion, squad, environment), §5.13
+(Polarize, Sharpened Claws), §3.1-§3.2 (Garuda, Parasitic Link, Overdriver, Vauban passive, Navigator, Mecha,
+Extinguished Dragon Key, weapon-made fields), §6.1 (extra hits), T-13 ... T-19, and the nine Helminth host abilities of
+rules/helminth.toml; 00 §6.3 / 04 §10 for the custom stats.
+buff 145 of 152 files modelled: 98 verified (every one evaluated in and out of scope by `cargo xtask effect-smoke
+--dir buff`), 47 draft (each note names the UNVERIFIED part or the missing construct), 7 unmodelled (below).
+custom 27 of 27 verified (abilityCombo has no effect: it is the T-11 alias, M-18).
+"""
+
+[min_modelled]
+buff = 145
+custom = 27
+
+[[allow_unmodelled]]
+id = "wfd:buff/resupply"
+reason = "Resupply's extra-hit element is the gear-wheel choice; ExtraHitParams.element is a fixed damage type (no parameter form); request T25-R4"
+
+[[allow_unmodelled]]
+id = "wfd:buff/smite"
+reason = "04 §5.7 lists \"Smite (all)\" among the armor strips without a fraction; no cached page gives one; request T25-R5"
+
+[[allow_unmodelled]]
+id = "wfd:buff/eroding_rapids"
+reason = "\"+100 % status vulnerability\": meaning UNVERIFIED (04 §5.7, OQ-415)"
+
+[[allow_unmodelled]]
+id = "wfd:buff/contamination_wave"
+reason = "vulnerability value not researched (04 §5.7, OQ-417)"
+
+[[allow_unmodelled]]
+id = "wfd:buff/jades_judgement"
+reason = "vulnerability value not researched (04 §5.7, OQ-417)"
+
+[[allow_unmodelled]]
+id = "wfd:buff/atomi_barrage"
+reason = "vulnerability value not researched (04 §5.7, OQ-417); vehicles are outside the bundle's scope (T18-R7)"
+
+[[allow_unmodelled]]
+id = "wfd:buff/sling_stun"
+reason = "finisher vulnerability value not researched (04 §5.7, OQ-417)"

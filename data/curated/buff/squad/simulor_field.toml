@@ -1,0 +1,43 @@
+# Simulor Field: weapon-made buffing field. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/simulor_field"
+name = "Simulor Field"
+kind = "buff"
+status = "draft"
+group = "squad"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Buffing_Fields §Sources", "04 §5.6 (Simulor orb or singularity: E[ELE] +1.00 / +3.00 / +4.00 / +5.00 for 1-4 merged orbs, non-combining; CC_abs +0.25 per field; CD_rel +0.25; G ×0.66 per field)", "04 §3.2"]
+notes = """A shot through a Simulor orb or singularity gains Electricity +100 / 300 / 400 / 500 % for 1-4 merged orbs (non-combining, no DoT scaling), +25 % critical chance after mods, +25 % critical damage, ×0.66 total damage per field (W:Buffing_Fields; 04 §5.6, §3.2). The parameter `electricity` is the Electricity bonus (default 1.00). `draft`: one field assumed."""
+
+[[param]]
+key = "electricity"
+kind = "percent"
+min = 0.0
+max = 5.0
+default = 1.0
+
+[[effect]]
+element = "ELE"
+order = "non_combining"
+dot_scaling = false
+value = { param = "electricity" }
+
+[[effect]]
+id = "cc"
+stat = "cc_abs"
+value = 0.25
+
+[[effect]]
+id = "cd"
+stat = "cd_rel"
+value = 0.25
+
+[[effect]]
+id = "penalty"
+mult = "buffing_field_penalty"
+value = -0.34
+note = "×0.66 per field (04 §3.2): 1 + (−0.34)"

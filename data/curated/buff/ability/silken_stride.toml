@@ -1,0 +1,26 @@
+# Silken Stride: Oraxia ability, Helminth host. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/silken_stride"
+name = "Silken Stride"
+kind = "buff"
+status = "draft"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = true
+ability_source = true
+sources = ["W:Silken_Stride L9, L13, L29, L38-39 (fetched 2026-12-02)", "W:Extra_Hit", "04 §6.1 (Silken Stride: 0.40 × Str, TOX forced, ×2 while wall latching; primary and secondary, not Incarnon forms)", "09 E-9.32 H3 (rules/helminth.toml host ability)"]
+notes = """Extra hit of Toxin damage with a forced Toxin proc on every hit of the primary and secondary weapons: 10 / 20 / 30 / 40 % × Strength (W:Silken_Stride L9, L29; 04 §6.1), not in Incarnon form (L38-39: "Incarnon Forms do not have a magazine to buff"). Encoded at the ground value 0.40 × Str. `draft`: the doubled value while wall latching (20 / 40 / 60 / 80 %, L9) has no construct on a buff (a class (c) `on_wall_latch` state inside a class (u) buff is not a sub-condition the spec lists, 04 §4.1); enter Strength ×2 in an ally caster to approximate it. Subsumable (L13)."""
+
+[[effect]]
+mechanic = "extra_hit"
+value = 0.40
+per = ["strength"]
+scope = { weapon = { slots = ["primary", "secondary"] }, form = "normal" }
+
+[effect.params]
+element = "TOX"
+part = "once"
+status = "forced"
+triggers = ["pellet_hit"]

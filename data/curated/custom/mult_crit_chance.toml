@@ -1,0 +1,20 @@
+# Critical Chance (multiple with others): custom stat `mult_crit_chance` (p.d, T-26). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:custom/mult_crit_chance"
+name = "Critical Chance (multiple with others)"
+kind = "custom_stat"
+status = "verified"
+inspiration_key = "mult_crit_chance"
+sources = ["00 §6.3 (mult_crit_chance, p.d)", "04 §10", "02 E-2.4", "W:Deadly_Maneuvers L30", "04 OQ-438"]
+notes = """Factor (1 + x) in M_cc of 02 E-5, inside the CC_min floor (02 E-2.4; 04 §10). The game source of the form is Deadly Maneuvers ("multiplicatively applied after buffs", W:Deadly_Maneuvers L30; 04 OQ-438)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = -9.99
+max = 9.99
+default = 0.0
+
+[[effect]]
+stat = "cc_final_mul"
+value = { param = "value" }

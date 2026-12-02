@@ -1,0 +1,21 @@
+# Death's Harvest: Sevagoth Shadow ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/deaths_harvest"
+name = "Death's Harvest"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Death%27s_Harvest L10, L18", "04 §5.7 (Death's Harvest (Sevagoth Shadow): +0.50 × Str, ranks 0.10 / 0.20 / 0.30 / 0.50, mult, HP)", "05 §13 (E-5.19)", "rules/mult_groups.toml (deaths_harvest)"]
+upstream = { field = "W:Death%27s_Harvest", text = "10 / 20 / 30 / 50 % (damage vulnerability)", sha256 = "c2c620c64182243b7668f0b9c0877e5911ece04488613ee07e5f731d20543c77" }
+ignore_numbers = [{ token = "n1", reason = "rank 0 value" }, { token = "n2", reason = "rank 1 value" }, { token = "n3", reason = "rank 2 value" }]
+notes = """+10 / 20 / 30 / 50 % × Strength damage vulnerability (W:Death%27s_Harvest L10), multiplicative, health (04 §5.7). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+mult = "deaths_harvest"
+value = { max = 0.5, bind = "n4%" }
+per = ["strength"]

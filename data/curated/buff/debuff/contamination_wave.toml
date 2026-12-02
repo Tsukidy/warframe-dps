@@ -1,0 +1,14 @@
+# Contamination Wave: focus debuff. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/contamination_wave"
+name = "Contamination Wave"
+kind = "buff"
+status = "unmodelled"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = false
+sources = ["W:Damage_Vulnerability §Notes", "04 §5.7 (Contamination Wave: value not researched, user value, mult, HP)"]
+notes = """Operator focus ability with a damage vulnerability whose value 04 §5.7 does not give ("value not researched", OQ-417) and no cached page gives either; not modelled until the value is sourced (group `contamination_wave` exists)."""

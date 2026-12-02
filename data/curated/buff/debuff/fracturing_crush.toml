@@ -1,0 +1,20 @@
+# Fracturing Crush (squadmate): Mag augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/fracturing_crush"
+name = "Fracturing Crush (squadmate)"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping)", "04 §5.7 armor strips (Fracturing Crush 0.75)", "05 E-5.10, E-15", "F:buffs §3"]
+upstream = { field = "W:Armor", text = "permanently reducing armor by 75%", sha256 = "a0baed06d20be199183fb4eb20aa44e48a3927c821e1d36484063dae097ee024" }
+notes = """75 % × Strength of total armor (W:Armor §Mag; 04 §5.7). A squadmate's Mag augment (the build's own augment is T24's frame mod, T24-R18). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "strip_ability"
+value = { max = 0.75, bind = "n1%" }
+per = ["strength"]

@@ -1,0 +1,21 @@
+# Petrify: Atlas ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/petrify"
+name = "Petrify"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Petrify L7, L15", "04 §5.7 (Petrify: +0.50, add, all types, HP)", "05 §13 (E-5.19)"]
+upstream = { field = "W:Petrify", text = "+50% (damage vulnerability)", sha256 = "c0edf4294b1d230d8f3d25ff298665eee04f601dde01cc460e4a229b0b240628" }
+notes = """Petrified enemies take +50 % damage (W:Petrify L7; only when the enemy can be petrified, L15): an additive vulnerability (ΣV_add), all types, health (04 §5.7), not Strength-scaled. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "vuln_add"
+value = { max = 0.5, bind = "n1%" }
+vuln = {}
+note = "every type, health (VulnMask defaults)"

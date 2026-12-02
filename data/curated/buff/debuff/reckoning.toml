@@ -1,0 +1,20 @@
+# Reckoning: Oberon ability. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/reckoning"
+name = "Reckoning"
+kind = "buff"
+status = "verified"
+group = "debuff"
+strength_scaled = true
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Armor §Removing Enemy Armor (Armor Stripping)", "04 §5.7 armor strips (Reckoning 0.60)", "05 E-5.10, E-15", "F:buffs §3"]
+upstream = { field = "W:Armor", text = "permanently reducing their armor by 60%", sha256 = "80a15732be6f2337555a1a4c3b5f0230692b58a1d5456c23aca1847416d07828" }
+notes = """60 % × Strength of total armor (W:Armor §Oberon; 04 §5.7). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[effect]]
+stat = "strip_ability"
+value = { max = 0.6, bind = "n1%" }
+per = ["strength"]

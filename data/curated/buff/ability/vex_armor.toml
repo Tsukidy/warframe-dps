@@ -1,0 +1,35 @@
+# Vex Armor: Chroma ability, Helminth host. Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/vex_armor"
+name = "Vex Armor"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = true
+duration_scaled = false
+default_caster = "self"
+subsumable = false
+ability_source = true
+sources = ["W:Vex_Armor L9", "04 §5.6 (Vex Armor, Fury: A up to +2.75 × Str; both buckets on melee projectiles; several Chromas stack)", "04 §3.4 (M and W)", "04 §3.2 default rule", "09 E-9.32 H3 (rules/helminth.toml host ability)"]
+notes = """Fury: additive weapon damage (A) up to 200 / 225 / 250 / 275 % × Strength at ability ranks 0-3 (W:Vex_Armor L9: 2.75 % per health point lost or 15 % per ranged kill, capped at the max). The parameter `value` is the current Fury bonus before Strength (default the cap 2.75, class (u) default max, 04 §4.1); the caster's Strength multiplies it (04 E-4.10). On melee projectiles it is in both buckets (04 §3.4 "M and W"): A (A_m) and `base_dmg_universal` (A_w). Several Chromas stack (one pick each). Scorn's armor has no weapon-damage effect. Not subsumable (Chroma's subsumable ability is Elemental Ward)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 2.75
+helper = { formula = "rank_value", rank_values = [2.00, 2.25, 2.50, 2.75] }
+
+[[effect]]
+stat = "base_dmg"
+value = { param = "value" }
+per = ["strength"]
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { param = "value" }
+per = ["strength"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "the second bucket A_w of melee projectiles (04 §3.4 \"M and W\"); standard melee attacks do not read base_dmg_universal"

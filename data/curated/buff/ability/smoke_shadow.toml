@@ -1,0 +1,21 @@
+# Smoke Shadow (squadmate): Ash augment (ally cast). Buff curation T25 (work-breakdown.md T20-T29).
+schema = 1
+id = "wfd:buff/smoke_shadow"
+name = "Smoke Shadow (squadmate)"
+kind = "buff"
+status = "verified"
+group = "ability"
+strength_scaled = false
+duration_scaled = false
+default_caster = "ally"
+subsumable = false
+ability_source = true
+sources = ["W:Smoke_Shadow L3, L11-35 (fetched 2026-12-02)", "04 §5.6 (Smoke Shadow: CC_rel +1.50 while invisible from Smoke Screen; all weapons; not affected by mods; several Ashes stack to +6.00)"]
+upstream = { field = "W:Smoke_Shadow", text = "+150% Critical Chance Bonus While Invisible", sha256 = "1207e8fd824f20c9a2bb57b52031789511b7fd438f01be295005d940f6dcbd4e" }
+notes = """Ash's Smoke Screen with Smoke Shadow cloaks nearby allies and gives +150 % critical chance, additive to mods like Point Strike, not Strength-scaled; several Ashes stack (W:Smoke_Shadow; 04 §5.6). The invisible fraction is the buff's uptime; the number of Ashes is the stack count (max 4, default 1). A squadmate's augment (default caster `ally`); the build's own augment is T24's frame mod (T24-R10)."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.5, bind = "n1%" }
+per = ["stack"]
+stacks = { max = 4, default_count = 1, duration = 0.0 }

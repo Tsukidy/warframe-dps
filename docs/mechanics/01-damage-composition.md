@@ -799,10 +799,8 @@ E-1.14 Composition under conditional contributions
           Proton Snap and other conditional mods) whose state is not a point mass in the current T-02 mode
   state = for each member of S: inactive, or active with stack count m (value v·m); joint states independent
           across effects (08 assumption A-6); probabilities from 04 / 08: class (b) under simulated: E-8.15 state
-          distribution; class (c) under simulated, and class (u) in every T-02 mode (the buff's own uptime, 04 §4.1,
-          §4.3): active at v·m_e with probability u_e, inactive otherwise (Decision: the uptime is a time fraction of
-          the full-value state); classes (a) to (c) under all_max and none, a user's uptime included (04 §4.3 "User
-          uptime outside `simulated`"): point masses
+          distribution; class (c) or (u) under simulated: active at v·m_e with probability u_e, inactive otherwise
+          (Decision: the uptime is a time fraction of the full-value state); all_max and none: point masses
   comp(σ) = E-1.8 to E-1.10 evaluated with the contributions active in joint state σ
   EV    : E[q_t] = Σ_σ P(σ)·q_t(σ); every consumer that is nonlinear in q (02 proc weights w_s = q_s/Σq, the
           enemy-side per-type floor of 05) uses Σ_σ P(σ)·f(q(σ)); quantities the same effects feed in other buckets
@@ -1136,11 +1134,3 @@ Contract-review tail (2026-11-27, CONTRACTS.md item T03b-R2):
   v_ELE, v_TOX ∈ [0, 1.80], default 0, not a zone-element choice, and T-25 has no Theorem input. The §2 row no
   longer lists "Theorem Demulcent Residual element(s)"; a separate §2 row names the four values and their position
   10 role (4.10.1). These are `04`'s inputs, not new ones; no result changes (TV-01-38 reads as v_TOX = 1.80).
-
-Engine-contract tail (2026-12-02, CONTRACTS.md R-T13b-4, ruling 7):
-
-- E-1.14 `state` line: class (u) uptime is read in every T-02 mode (`04` §4.1, §4.3 "User uptime outside
-  `simulated`", second bullet; overview §6.2; `08` §5.10), so a class (u) contribution with 0 < u_e < 1 enters S as
-  the on/off mixture under `all_max` and `none` too; the point masses of those modes are classes (a) to (c), a user's
-  uptime included. The old wording ("class (c) or (u) under simulated") predated class (u) (a56c140, OQ-431). No
-  result of section 8 changes.

@@ -144,7 +144,6 @@ DoT detonation instances (§9.7).
 | `corr_first` | c₁ | fraction | strip of the first Corrosive stack: 0.26 (the Hydroid variant 0.50 is `05` E-5.12) |
 | `mag_break_tick` | T_brk | HP | weapon-side tick of the Magnetic break proc |
 | `lif_dur`, `knd_dur` | D_LIF, D_KND | s | Lifted and Knockdown durations |
-| `heat_det_dur` | D_det | s | longest D_HEA of the own procs in the pool of T-43 external Heat, read at a DoT detonation (E-3.15) |
 
 ---
 
@@ -383,8 +382,8 @@ own stack is inserted. Rules for the statuses whose stacks do more than count (D
 - HEA: Heat is present for the whole window; the strip counter is k_h = 4 throughout (overview T-43); own Heat procs
   join one episode that the external source keeps live until the window ends (every re-application by that source
   refreshes the pool, `W:Damage/Heat_Damage` lines 63-66), so own procs stay in the pool until then (cap_HEA still
-  applies) unless a DoT detonation removes them (E-3.15, §9.7); the pulse grid is anchored at t = 0; the episode's
-  first source is the external one (§10.3: E^dot_HEA = v of `heatInherit`, F_tick = F_inh, each 0 when unset).
+  applies); the pulse grid is anchored at t = 0; the episode's first source is the external one (§10.3: E^dot_HEA = v
+  of `heatInherit`, F_tick = F_inh, each 0 when unset).
 - SLA, TOX, ELE, GAS: external instances only count; own instances tick normally.
 
 With T-06 alone this reduces to `n_VIR = min(N_ext + n_VIR,own, cap_VIR)` with own stacks beyond the cap replacing the
@@ -918,10 +917,9 @@ E-3.14 DoT detonation, in P4d of a shot S with an instance carrying the trait do
     N_rem = number of its scheduled ticks not yet landed (ticks at τ already landed in P2 or P4c)
     one damage instance of type s with weapon-side value  N_rem · (S_p + a)·X_p · M_tick(τ)   (break proc: N_rem · T_brk)
     enemy side at τ (E-12 with type s; Viral, Magnetic, armor read now); then p is removed (its ticks cancelled)
-  Heat episode (if live and not the episode of T-43 external Heat): N_rem = pulses with τ̂_m ≤ t̂_exp (grid, §7) not yet
-    landed; one HEA instance of value N_rem · (Σ_{q∈pool} S_q·X_q + a·X_{q₀}) · M_tick(τ); then the episode ends at τ
-    as in P3 (pool cleared, down-steps from the current k_h scheduled with SD* of the pool before clearing)
-  Heat episode of T-43 external Heat (§6.3): E-3.15 instead
+  Heat episode (if live): N_rem = pulses with τ̂_m ≤ t̂_exp (grid, §7) not yet landed;
+    one HEA instance of value N_rem · (Σ_{q∈pool} S_q·X_q + a·X_{q₀}) · M_tick(τ); then the episode ends at τ as in P3
+    (pool cleared, down-steps from the current k_h scheduled with SD* of the pool before clearing)
   n_s and n drop accordingly; Blast fuses are not DoTs and stay
 ```
 
@@ -929,42 +927,6 @@ Decisions (UNVERIFIED, OQ-325): one damage instance per DoT instance (per Heat p
 the "+1" counted once per remaining tick (the instance delivers the sum of the ticks it replaces); remaining Heat pulses
 valued with the current pool; zero-delay ticks of the heavy's own ELE and GAS procs land in P4c before the detonation.
 Faction, crit, body part and status damage stay as snapshotted. TV-03-35.
-
-**Detonation while T-43 external Heat is active.** §6.3 keeps the Heat episode live until the window ends, so the end
-step of E-3.14 cannot apply to it:
-
-```text
-E-3.15 DoT detonation of the Heat episode of T-43 external Heat (§6.3), in P4d, in place of E-3.14's Heat step
-  The episode is the external one: t̂_ign = 0, first source external (§10.3), live until the window ends, k_h = 4.
-  pool    = the own Heat procs in it (the heavy's own Heat procs of P4b included); empty pool: no HEA instance
-  D̂_det   = max_{q ∈ pool} D̂_HEA,q            the duration the pool's shared timer is reset to at τ
-  N_rem   = #{ m ≥ 1 : τ̂ < t̂_ign + m·10^6 ≤ τ̂ + D̂_det }
-          = floor((τ̂ + D̂_det − t̂_ign)/10^6) − floor((τ̂ − t̂_ign)/10^6)    integer quotients of grid values; the
-            pulse at τ landed in P2; not capped at the window end (the instance lands at τ, as in E-3.14)
-  one HEA instance of value N_rem · (Σ_{q∈pool} S_q·X_q + a·X_{q₀}) · M_tick(τ)    (q₀ the oldest own proc, E-3.5)
-  then every own proc leaves the pool (n_HEA = N_ext,HEA); the episode does not end: t̂_exp, the pulse grid
-  (t̂_ign = 0), the external first source and k_h = 4 stay, and no down-step is scheduled. The external stacks deal
-  no damage (§6.3), so the instance holds nothing of theirs, and they stay. Own Heat procs applied after the
-  detonation join the same episode (§6.3).
-```
-
-Heat on a target is one timer that every application resets to the longest status duration among its stacks
-(`W:Damage/Heat_Damage` lines 64 and 66); §6.3's "live until the window ends" is the effect of the external source's
-repeated re-applications, not one timer that runs to the window end. The detonation deals "the full damage from all
-damage ticks of the procs" (`W:Harmony` line 11), read as the pulses the timer holds at τ, just as E-3.14 counts an
-own episode up to its current t̂_exp and never the pulses that later joins would add; with the external source
-re-applying continuously, the timer at τ has just been reset, to τ + D_det. Only such a count keeps the Harmony page's
-tip that status duration raises the condensed damage (`W:Harmony` line 33) true under external Heat. In the game the
-detonation removes every Heat stack, the external source's included; under T-43 that source re-applies at once (its
-stacks never leave, §6.3), so the target is re-ignited before the first down-step at ĥ_dn could land and k_h stays 4
-by E-3.8; the t = 0 grid and the external first source are kept because the source's application times are not an
-input. D_det reads only the own procs: the external source has no duration input (a source with a longer status
-duration would lengthen the game's timer). Not adopted: the engine's provisional reading (CONTRACTS.md, T14 section,
-request R-T14-3), which counts the own pool's pulses up to the end of the pass's horizon. It agrees with E-3.15 on the
-pool, k_h, the ramp-down and the external stacks, but its N_rem is (t_end − τ) seconds of pulses, set by an
-evaluation setting (t_win, or t_ttk_max, default 60 s, in a layered pass, where one detonation could deal up to a
-minute of pulses at once) rather than by the procs, and status duration would not change it. Decision, UNVERIFIED (OQ-337).
-TV-03-41.
 
 ### 9.8 Procs of extra hits and Primary Debilitate
 
@@ -1312,7 +1274,6 @@ document.
 | EC-03-77 | Harmony heavy attacks deal all remaining DoT ticks at once (its own procs included) and remove the statuses | `W:Harmony` lines 11-12, 29 | §9.7 |
 | EC-03-78 | Ragdolled enemies receive no Impact status; targets with `05` `cc_immune` (bosses, Acolytes, the Demolisher family) and overguarded units cannot be ragdolled; a second Lifted proc ragdolls | `W:Ragdoll` lines 4-5; `W:Demolisher` lines 68-69; `W:Lifted` line 10; `05` §4.1 | §8.10 |
 | EC-03-79 | Secondary Fortifier's overguard bonus also applies to DoTs on overguard ("dynamically applied", not inheritable) | `W:Secondary_Fortifier` lines 37-39 | §9.4 (M_OG,p, OQ-327) |
-| EC-03-80 | Harmony heavy attack while another source keeps the target burning (T-43 external Heat): the own Heat procs deal the pulses of one reset timer (their longest duration from τ) and leave; the external Heat, its strip and its pulse grid stay | `W:Harmony` lines 11, 33; `W:Damage/Heat_Damage` lines 64, 66 | E-3.15 (OQ-337) |
 
 ---
 
@@ -1391,7 +1352,7 @@ OQ-006 (Heat faction on later procs: §10.3), OQ-007 (Blast elemental scaling: n
 | OQ-322 | (Symbol settled 2026-11-24: overview §2.4 and E-15 now write `heat_strip(k_h)`.) Heat strip after the episode: the strip persists through the 6 s ramp-down with no Heat live (`W:Damage/Heat_Damage` line 98); `05` E-5.10 is 0 only for Heat-immune targets or k_h = 0, as §8 requires | no presence gate (§8, E-3.8) | armor readout of a Simulacrum target during the 6 s after a Heat proc ends |
 | OQ-323 | (Settled 2026-11-24: overview §2.4, §3.1a and CD-06 carry `status_dur_type[s]`.) Per-type status duration: Ash's passive (+50 % Slash duration, additive with SD) needs a per-type bucket, with `D_s = D0_s·(1 + SD + SD_s)` and `N_s = floor(6(1 + SD + SD_s) + ε)` | SD_s defined here (§5) | Slash tick count with Ash at SD 0 (9 expected) |
 | OQ-324 | Status-damage vulnerability V_sd: are Burning Hate, Pageflight and the custom `vuln_status_damage` one additive group (Burning Hate and Pageflight are, per `W:Burning_Hate` line 34; the inspiration sums Burning Hate and the custom stat into one `(1 + md)`, `JS L10467-10469`, `L10498-10502`)? Does V_sd apply to the Magnetic break proc? Overview §6.3 and `04` §10 put the custom stat in V_sd. | one additive group, snapshotted at creation; not on the break proc | Slash tick with Burning Hate and Pageflight together vs each alone |
-| OQ-325 | Harmony DoT detonation (E-3.14): one damage instance per DoT instance or one per status or one in total? "+1" once per remaining tick or once per instance? Remaining Heat pulses valued with the current pool? Do the heavy's own ELE and GAS tick 0 land before the detonation? Are Magnetic-break instances detonated? (With T-43 external Heat: OQ-337.) | per instance; per remaining tick; current pool; yes; yes | Harmony heavy on a target with one Slash and one Heat proc at known values: count and read the detonation numbers |
+| OQ-325 | Harmony DoT detonation (E-3.14): one damage instance per DoT instance or one per status or one in total? "+1" once per remaining tick or once per instance? Remaining Heat pulses valued with the current pool? Do the heavy's own ELE and GAS tick 0 land before the detonation? Are Magnetic-break instances detonated? | per instance; per remaining tick; current pool; yes; yes | Harmony heavy on a target with one Slash and one Heat proc at known values: count and read the detonation numbers |
 | OQ-326 | Ragdoll state (§8.10): duration, and whether it removes Impact stacks or Knockdown (ownership settled 2026-11-24: overview §7.1 and §7.2 make `03` the owner, `07` OQ-734) | 3 s; no | time from a Ragdoll stance hit to the end of the ragdoll; Impact procs on the target during that time |
 | OQ-327 | Does M_OG (Secondary Fortifier) multiply DoT ticks and Blast hits that land on overguard? (Overview E-13 now applies M_OG,p on every type, Slash included, as `05` E-5.17 does; only the game question remains.) | yes, the proc's own M_OG,p, not inherited by Heat procs | Slash tick numbers on an Eximus's overguard with and without Secondary Fortifier on the secondary that applied the proc |
 | OQ-328 | Electricity and Gas consolidation: "same pulse" = identical landing time (this model) or a shared per-target pulse clock as Heat has? Are Magnetic-break instances consolidated with ordinary Electricity ticks? | identical time; not consolidated | two Electricity procs 0.5 s apart: one damage number per second or two; a break proc on a target with live Electricity procs |
@@ -1402,8 +1363,7 @@ OQ-006 (Heat faction on later procs: §10.3), OQ-007 (Blast elemental scaling: n
 | OQ-333 | (Settled 2026-11-24: overview D-037 and T-16 adopted it.) Saryn's passive applies to every status of Saryn's weapons, not only to Toxic Lash procs | +0.25 SD on every proc of the build when Saryn is the frame; T-16 implies it (§5) | none needed (sourced by `W:Saryn/Abilities/Passive` line 1) |
 | OQ-334 | Event order of derived instances: radial child instances of the same shot after all its pellets, as instances of S (n_j, no sibling debuffs)? | yes | shotgun with an explosive child attack on a fresh target: CO numbers of the explosion vs the pellets |
 | OQ-335 | (Settled 2026-11-24: the overview adopted (1) to (5), and §3.8 step 6 now prints 343.787408, the k = 1 tick with c_k in the seed.) Overview edits proposed by this document: (1) `punc_cc(n)` range n ≤ 7 (Evensong), not n ≤ 5; (2) D-028 Toggle column "User (T-26) + Compat" with the compat flag of §10.3; (3) E-13's M_dot split into V_sd (snapshotted) and M_tick (tick time), and its Slash OG path (OQ-327); (4) `heat_strip(k_h)` (OQ-322); (5) `status_dur_type[s]` (OQ-323); (6) overview §3.8 step 6 prints 345.632502 for the k = 1 Slash tick, which matches neither the rounded CDM 4.4010749 (345.632503) nor the full-precision CDM (345.632491, TV-03-01) | adopted | none |
-| OQ-336 | External statuses (T-43, §6.3): with external Cold, does Frozen remove the external stacks and how many own stacks remain after thaw? With external Blast, do external stacks count toward the detonation threshold and stay afterwards? With external Heat, do own Heat procs stay in the pool for the whole window (the external source keeps refreshing it)? | Frozen removes own stacks only, `min(3, cap_COL − N_ext,COL)` own thaw stacks; external Blast counts and stays; own Heat procs stay until the window ends unless a DoT detonation removes them (E-3.15, OQ-337), k_h = 4 | model choices for a user input (overview T-43 calls its per-status rules Decisions); a game check needs a second player or an ability applying the status continuously: Heat tick values of one own proc 7 s after it was applied while a teammate keeps the target burning |
-| OQ-337 | Harmony DoT detonation while T-43 external Heat keeps the episode live (E-3.15): how many pulses do the own Heat procs deal: those of the shared timer just reset at τ (their longest duration from τ), those up to the own procs' last join plus that duration (no external refresh), or (the engine's provisional reading, R-T14-3) all pulses up to the window or horizon end? Does a longer status duration of the external source lengthen the count? After the detonation, does the strip stay at k_h = 4 and the pulse grid at t = 0? | the reset timer: pulses in (τ, τ + D_det], D_det over the own procs only; own procs leave the pool; episode, grid, external first source and k_h = 4 stay | Harmony heavy on a target a teammate keeps burning: divide the Heat detonation number by the last Heat tick before it (about 6 at SD 0, 9 at +50 % SD on both sources; not growing with the time the teammate goes on burning), and read the armor just after it |
+| OQ-336 | External statuses (T-43, §6.3): with external Cold, does Frozen remove the external stacks and how many own stacks remain after thaw? With external Blast, do external stacks count toward the detonation threshold and stay afterwards? With external Heat, do own Heat procs stay in the pool for the whole window (the external source keeps refreshing it)? | Frozen removes own stacks only, `min(3, cap_COL − N_ext,COL)` own thaw stacks; external Blast counts and stays; own Heat procs stay until the window ends, k_h = 4 | model choices for a user input (overview T-43 calls its per-status rules Decisions); a game check needs a second player or an ability applying the status continuously: Heat tick values of one own proc 7 s after it was applied while a teammate keeps the target burning |
 
 ---
 
@@ -1682,25 +1642,6 @@ proc. Ordinary: S = 130, tick (130 + 1) × 0.5 × 1.3 = **85.15** (six ticks 510
 **169**, no "+1", tick 169 × 0.5 × 1.3 = **109.85** (six ticks 659.1; faction three times). With k = 1, CDM = Q(2.0):
 S_i = 260.063508, Debilitate S = 338.082560, tick **219.753664** (ordinary: 169.691280).
 
-**TV-03-41 Harmony detonation with external Heat (E-3.15, OQ-337).** Neutral target, health view, t_win = 20,
-T-43 external Heat N_ext,HEA = 1 (episode live from t = 0, pulse grid at t = 0, k_h = 4), T-26 unset, a = 1. Own Heat
-proc at t = 0.5: S = 100, SD = 0 (D̂_HEA = 6,000,000); its own E^dot_HEA = 0.9 and F = 0.3 give way to the external
-first source's (0 and 0, §10.3), so X = 0.5 and each pulse is (100 + 1) × 0.5 = **50.5**; pulses at 1 and 2 land.
-Harmony heavy at t = 2.5 with no procs of its own: D_det = 6, N_rem = floor(8.5) − floor(2.5) = **6** (pulses 3 .. 8),
-one HEA instance 6 × 50.5 = **303.0**; the proc leaves the pool (n_HEA = 1, the external stack), the episode stays live
-with t̂_exp at the window end, k_h = **4**, no down-step. Own Heat landed in the window: 2 × 50.5 + 303.0 = **404.0**
-(without the heavy: pulses 1 .. 20, 1010.0; the provisional horizon reading of R-T14-3 gives N_rem = 18, 909.0).
-Variants of the heavy:
-- own proc at SD = 0.5 (D_det = 9): N_rem = **9** (pulses 3 .. 11), **454.5**;
-- own proc at SD = 0.1 (D̂_det = 6,600,000): N_rem = floor(9.1) − 2 = **7** (pulses 3 .. 9), **353.5**;
-- heavy at t = 3.0: the pulse at 3 lands in P2 (50.5), then N_rem = floor(9) − floor(3) = **6** (pulses 4 .. 9),
-  **303.0**;
-- the heavy applies its own Heat proc (S = 200, SD = 0, inheriting as above) in P4b at 2.5: pool value
-  (100 + 200 + 1) × 0.5 = 150.5, N_rem = 6, **903.0**.
-An own Heat proc at t = 3.2 (S = 100) after the first case joins the same episode (no ignition, no up-step) and lands
-50.5 at 4 .. 20 (17 pulses, 858.5). Without T-43 the proc at 0.5 ignites its own episode (pulses at 1.5 and 2.5) and
-E-3.14 counts the pulses 3.5 .. 6.5 (N_rem = 4) and ends it.
-
 ---
 
 ## 20. Review notes
@@ -1805,21 +1746,3 @@ line 34 ("Toxin damage and status will also not bypass the Sister's shields"); a
 
 - EC-03-04 names Sister of Parvos shields with the Treasurer and Hound shields that Toxin ticks do not bypass, and
   cites that line. Routing stays with `05` §10.2 (`toxin_blocked`, D-050); no formula or test vector changes.
-
-Tail round (2026-12-02, R-T14-3), one checker issue from the engine task T14 (CONTRACTS.md, T14 section, request
-R-T14-3; manager ruling 7 of 2026-12-02), checked against E-3.14, §6.3, overview T-43, the live `W:Harmony` and
-`W:Damage/Heat_Damage` pages (identical in content to the cache) and the inspiration (no Harmony or DoT-detonation
-code in `min.pretty.js@7bb6`); applied:
-
-- The gap was real: E-3.14 ended the Heat episode at a detonation, while §6.3 keeps the external episode live until
-  the window ends. E-3.15 now covers it, with an edge case (EC-03-80), an open question (OQ-337) and TV-03-41
-  (recomputed with `python3`). T14's provisional reading is kept for the pool (own procs leave), k_h = 4, no ramp-down
-  and the external stacks (not detonated, they stay), but not for the pulse count: the Heat page's shared timer, reset
-  to the longest duration at each application, and the Harmony page's status-duration tip bound the count by D_det
-  from τ, where T14's count ran to the end of the pass's horizon and so depended on t_win or t_ttk_max. The engine's
-  external-Heat detonation must change accordingly (reported to the manager).
-
-Tail round (2026-12-02, OQ-336), one checker issue, checked against §6.3 (HEA bullet), E-3.15 and OQ-337; applied:
-
-- OQ-336's model answer for external Heat now says that a DoT detonation removes the own Heat procs (E-3.15,
-  OQ-337), as §6.3 and E-3.14 already do and OQ-325 does through OQ-337; no formula or test vector changes.

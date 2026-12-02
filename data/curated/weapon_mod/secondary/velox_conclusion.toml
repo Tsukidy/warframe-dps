@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On hit, gain +0.1% Ability Strength up to 10% maximum. Consumed on your next Ability cast.
+#   rank 1: On hit, gain +0.2% Ability Strength up to 20% maximum. Consumed on your next Ability cast.
+#   rank 2: On hit, gain +0.3% Ability Strength up to 30% maximum. Consumed on your next Ability cast.
+#   rank 3: On hit, gain +0.4% Ability Strength up to 40% maximum. Consumed on your next Ability cast.
+#   rank 4: On hit, gain +0.5% Ability Strength up to 50% maximum. Consumed on your next Ability cast.
+#   rank 5: On hit, gain +0.6% Ability Strength up to 60% maximum. Consumed on your next Ability cast.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveVeloxAugmentMod"
+name = "Velox Conclusion"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Velox_Conclusion", "00 §1.3", "04 §5.6", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On hit, gain +0.6% Ability Strength up to 60% maximum. Consumed on your next Ability cast.", sha256 = "c803b39b68c3b5bc8359daf49e0d4a21119409bdc26580178891427fb9ed32e5" }
+ignore_numbers = [
+  { token = "n1", reason = "ability strength per hit: ability stat" },
+  { token = "n2", reason = "ability strength cap: ability stat" },
+]
+notes = """Each Velox hit adds +0.6 % Ability Strength, up to +60 %, consumed by the next ability cast (W:Velox_Conclusion L2, stats table). No weapon damage effect: ability damage is out of scope (00 §1.3) and an ability buff enters a scenario with its caster Strength as a user input (04 §5.6), which is where a player using this mod would enter the raised Strength."""

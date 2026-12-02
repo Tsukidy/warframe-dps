@@ -1,0 +1,22 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +50% Bonus Damage on final shot. Requires Magazine 6 or higher.
+#   rank 1: +100% Bonus Damage on final shot. Requires Magazine 6 or higher.
+#   rank 2: +150% Bonus Damage on final shot. Requires Magazine 6 or higher.
+#   rank 3: +200% Bonus Damage on final shot. Requires Magazine 6 or higher.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Synth/PistolSynthChargeMod"
+name = "Synth Charge"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Synth_Charge", "04 §3.2", "04 §5.3", "04 EC-04-75", "06 §6.5 E-6.13", "09 E-9.7", "domain-model.md §16.13 (Synth Charge)", "rules/mult_groups.toml synth_charge", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+200% Bonus Damage on final shot. Requires Magazine 6 or higher.", sha256 = "25397a11e9483836cd28b634151e3b9865737becfe160de25c5616606c65f261" }
+ignore_numbers = [
+  { token = "n2", reason = "base-magazine requirement 6: when.shot.last_of_magazine.min_base_magazine and compat.min_base_magazine (09 E-9.7)" },
+]
+notes = """G factor 1 + 2.00 on the final shot of a magazine (04 §3.2, §5.3 row "Synth Charge (pistol, set)"; its own group `synth_charge`, multiplicative with everything else; "Damage stacks multiplicatively with Hornet Strike, and any area damage the weapon may have is also affected", W:Synth_Charge L31). Schedule-driven in every mode (last-shot flag, 06 E-6.13). Not on beams, Incarnon forms or whole-magazine alt-fires (W:Synth_Charge L29-30, U32.3 note L58-60; 04 EC-04-75), the scope of domain-model.md §16.13. "Requires Magazine 6 or higher" is the base-magazine requirement (W:Synth_Charge L27), carried twice: as the item's compatibility (09 E-9.7, compat.min_base_magazine read from the same text by the pipeline) and as the gate of the last-shot condition. Exception not reached by the data: the Catabolyst reload grenade does benefit (W:Synth_Charge L35; 04 §3.2 "except Catabolyst reload grenade"; 06 E-6.13), but the bundle gives its reload-triggered attacks the role `beam` (they inherit the weapon's Held trigger), so the `none_of = ["beam"]` scope drops them (request T21-R5). Carry-over passives (Dual Toxocyst Frenzy, Akmagnus Prime Chamber Cascade, Fusilai, Cantare; W:Synth_Charge L33-38) are not modelled (06 EC-06-77). Rank values 50 / 100 / 150 / 200 % (wiki stats table and WFCD agree). The set bonus (Synth Set: reload while holstered) has no damage effect (04 §9). Its Kulstar exception (W:Synth_Charge L41, a bug) is legality (09 E-9.7)."""
+
+[[effect]]
+mult = "synth_charge"
+value = { max = 2.00, bind = "n1%" }
+when = { shot = { last_of_magazine = { min_base_magazine = 6 } } }
+scope = { attacks = { none_of = ["beam", "incarnon_form", "whole_magazine"] } }

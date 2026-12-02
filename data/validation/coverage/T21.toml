@@ -1,0 +1,75 @@
+# Coverage file of curation batch T21 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"):
+# secondary weapon mods (pistol, secondary) and the secondary and modular hand tables of 06 §4.3
+# (overrides/weapons/secondary/, overrides/weapons/modular/). `min_modelled.weapon_mod` counts the curated files under
+# `dirs` whose status is not `unmodelled` (validate::coverage::counts); it is the count this batch reached, so it only
+# ratchets up.
+schema = 1
+task = "T21"
+dirs = [
+  "weapon_mod/pistol",
+  "weapon_mod/secondary",
+  "overrides/weapons/secondary",
+  "overrides/weapons/modular",
+]
+notes = """
+State after T21 (2026-12-02, review round 1). Curated weapon-mod files: 33, 16 in weapon_mod/pistol/ and 17 in
+weapon_mod/secondary/. `curate scaffold` places a mod in weapon_mod/secondary/ when its wiki Type is not one of the
+slot names (a weapon name such as "Ocucor", "Catabolyst", "Zylok", "Vesper 77", "EFV-8 Mars", "Velox", "Despair", or
+"Thrown", "Tome", "Pistol (No AoE)") and the Public Export type is SECONDARY (curated/cli.rs scaffold_path); the
+first round wrongly said this directory had no item. Augments by the wiki flag (IsWeaponAugment) are T29's
+weapon_mod/augment/; the 17 below are not flagged, so they are T21's, as T20 curated its weapon-specific unflagged
+primary mods (Sentient Barrage, Gorgon Frenzy …) in weapon_mod/primary/.
+
+weapon_mod/pistol/ (16): 11 verified (Galvanized Shot, Galvanized Diffusion, Galvanized Crosshairs, Hydraulic
+Crosshairs, Sharpened Bullets, Embedded Catalyzer, Pressurized Magazine, Hemorrhage, Synth Charge, Secondary Wind;
+Semi-Pistol Cannonade re-curated from tier 1 for its fire-rate lock), 1 no_damage_effect (the veiled Pistol Riven
+Mod), 4 unmodelled (Ruinous Extension: no beam-length registry row; Impaler, Meteor and Razor Munitions:
+Conclave-only, request T21-R3).
+
+weapon_mod/secondary/ (17): 5 verified from their 04 §5.3 rows (Sentient Surge, Critical Mutation, Eximus Advantage,
+Leaded Gas, Prototype Shock Coils), 8 no_damage_effect (Energizing Shot, Velox Conclusion, Fass and Khra Canticle,
+Netra, Ris, Vome and Xata Invocation: energy, ability or defensive stats; ability damage is out of scope, 00 §1.3), 4
+unmodelled (Concealed Explosives, Jahu Canticle, Lohk Canticle: damage effects without a 04 §5.3 row, request
+T21-R8; Draining Gloom: Conclave-only, request T21-R3). Eximus Advantage's effect-smoke run reports "no change" because
+the smoke scenario is never Eximus (request T21-R10); an engine check with an Eximus Lancer gives A +6.00.
+Every secondary mod the tier-1 import left unmodelled that is not a weapon augment now has a file. Secondary
+Enervate, named in the task row, is a weapon arcane (Module:Arcane_data), T23's weapon_arcane/.
+
+Tier-1 review (ruling 5 on T19): all 103 tier-1 secondary mods that are not augments (auto or no_damage_effect) were
+compared with the wiki description of Module:Mods/data (pinned revision 2822705) by number sequence and by text:
+the max-rank numbers agree for all 103 (the importer reads the WFCD levelStats of every rank, T19-R4); the wording
+differs for 5: Semi-Pistol Cannonade (WFCD drops the line "Only compatible with Semi-Auto Trigger. Fire Rate cannot be
+modified.", so the lock was missing: re-curated here), Fulmination and Primed Fulmination (an extra explanatory wiki
+sentence without numbers), Reflex Draw (a <LOWER_IS_BETTER> tag) and Night Stalker (an "On Hit:" header; no damage
+effect). The tier-1 mappings were read one by one (stat, bucket, binding, the weak-point scope of Pistol Acuity's
+critical-chance line): no other error found. A 104th tier-1 item, Flawed Sure Shot (+4 % status chance at rank 3),
+has the wiki Type "{Pistol}" (data typo, T22-R10), no PE or WFCD record, and stays tier 1 from the wiki text (its only
+source; the value is low for a flawed Sure Shot but no source contradicts it).
+
+Secondary hand tables of 06 §4.3 (overrides/weapons/secondary/, 15 files): spool cadences of the 06 §7.3 table
+(Aksomati, Cestra with its trigger override to SPOOL, Secura Dual Cestra); the Kohm family (Kohmak, Twin Kohmak: kohm
+and spool); beam ramp start (Embolist 0.3, against its page's 45 %: request T21-R6); no-reload weapons (Epitaph,
+Epitaph Prime); whole-magazine attack (Tenet Plinx "Alt-Fire"); gauge-gated attack (Sepulcrum "Lock-On Mode"); Incarnon
+form magazine (Stug 120); reload-triggered attacks of the Catabolyst family (Catabolyst, Coda Catabolyst; both are
+standalone secondaries, not kitgun chambers): their roles, and the role `normal` on the data attack "Primary" without
+which the engine never schedules the reload grenade. Athodai and Athodai Prime have a file without an override: the
+06 §4.2 MAG_BURST row is not delivered; it needs a burst-delay override field (request T21-R2; the data reading
+differs from the row under negative ΣFR and under any static fire-rate factor ΠM_fr ≠ 1). Not authored: Aksomati Prime's spool (the
+06 §7.3 row has no start fraction or step, "no page values"; request T21-R4); the sniper-combo exclusions Arca Scisco
+and Knell (the data already give SniperComboReset without SniperComboMin, so the bundle has no multiplier); Zymos
+"Headshot Explosion" radial_parent_part (T18's overrides/attacks/zymos.toml). Arch-gun rows (Imperator Vandal, Grattler,
+Phaedra, Mausolon, Morgha, Cortege), companion (Vulcax) and exalted (Regulators, Artemis Bow, Dex Pixia) rows are T29's.
+
+Modular hand tables (overrides/weapons/modular/): no 06 §4.3 row names a kitgun chamber or zaw part (06 §11.1 assembles
+kitguns from Module:Modular/data without hand values; D-604 and OQ-617 are open questions, not table rows), so the
+directory has no file, and `cargo xtask effect-smoke --dir overrides/weapons/modular` cannot run (no directory).
+effect-smoke evaluates no override file (it reads item ids only), so the hand tables are not covered by the batch
+acceptance (request T21-R10); an engine check over the generated bundle confirmed them in review round 1.
+"""
+
+[min_modelled]
+weapon_mod = 25
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod"
+reason = "Ruinous Extension: beam range has no stat-registry row (06 §8.4); request beam_range (T20-R7)"

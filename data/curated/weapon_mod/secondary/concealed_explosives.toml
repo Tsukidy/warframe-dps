@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +20% Chance to Explode (Use with Caution)
+#   rank 1: +40% Chance to Explode (Use with Caution)
+#   rank 2: +60% Chance to Explode (Use with Caution)
+#   rank 3: +80% Chance to Explode (Use with Caution)
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/ThrowingExplosionChanceMod"
+name = "Concealed Explosives"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Concealed_Explosives", "04 §5.3", "04 EC-04-44", "D-412", "00 §1.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+80% Chance to Explode (Use with Caution)", sha256 = "053b856c1d4b8e9568b0c1aa27b7a1f7d9a3edcf542e0448bb88291b2cc46bad" }
+notes = """Thrown secondaries (Despair, Fusilai, Hikou, Kunai, Spira and their variants): each projectile has an 80 % chance to explode on impact, 250 Blast in 10 m, increased only by faction damage, no crit or status (W:Concealed_Explosives L4-9, L32-40). Not modelled: 04 §5.3 has no catalogue row for the explosion (its data-build rule excludes an uncatalogued line), the bundle has no explosion attack for these weapons, and on a single target the explosion does not happen on a direct enemy hit (W:Concealed_Explosives L54, a bug; only floor-aimed shots explode). 04 EC-04-44 and D-412 already say its hits trigger extra hits, so a future row would add a spawned Blast attack (flat 250, faction only). Request T21-R8: a 04 §5.3 row (or 00 §1.3 out-of-scope entry) for Concealed Explosives."""

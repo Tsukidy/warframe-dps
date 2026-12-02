@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Kill:\n+12.5% Reload Speed for 1s
+#   rank 1: On Kill:\n+25% Reload Speed for 2s
+#   rank 2: On Kill:\n+37.5% Reload Speed for 3s
+#   rank 3: On Kill:\n+50% Reload Speed for 4s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Pistol/HealthRegenonKillPistolMod"
+name = "Secondary Wind"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Secondary_Wind", "04 §5.3", "04 §4.3", "06 §5.9", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Kill:\\n+50% Reload Speed for 4s", sha256 = "fb22e4350731b86bab039b70ddbc9480bd5aa40a84f922ba719bf983cd014405" }
+notes = """On kill, +50 % reload speed for 4 s (04 §5.3 row "Kill Switch (shotgun), Emergent Aftermath (sniper), Secondary Wind (pistol) | RL +0.50 for 3 / 3 / 4 s | (c) on kill; timing stats"). Class (c) timing stat: on at the maximum under all_max, u_e × max under simulated (04 §4.3 timing stats, 06 §5.9). The duration scales proportionally with rank, 1 / 2 / 3 / 4 s (W:Secondary_Wind stats table; WFCD levelStats agree), the 09 E-9.13 default. The page calls it a Conclave-exclusive mod (W:Secondary_Wind L1-3; Module:Mods/data Conclave = true) while 04 §5.3 catalogues it with T20's Kill Switch and Emergent Aftermath, which carry the same flag: encoded from the spec row like those two; whether Conclave-exclusive mods belong in a PvE build at all is legality, request T21-R3."""
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 0.5, bind = "n1%" }
+when = { trigger = "on_kill" }
+stacks = { max = 1, duration = 4.0, bind_duration = "n2", refresh = "refresh", duration_rank = "linear" }

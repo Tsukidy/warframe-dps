@@ -1,0 +1,14 @@
+# Hand table of 06 §4.3 for Twin Kohmak (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 Kohm family, §7.4 E-6.18, §7.3 table (Twin Kohmak row)",
+  "W:Twin_Kohmak L11, L22-23, L33-34",
+  "D:Twin Kohmak (Single Pellet FireRate 1.334, Fully Spooled 6.67; Spool 11)",
+]
+notes = """One spooling attack (06 E-6.18): pellets n_k = min(5, 1 + k); fire rate from the Fully Spooled rate with s_sp = FR0(single)/FR0(full) = 1.334/6.67 = 0.20, the page's "starts at 20%", and the page step Δ_sp = 0.08 (06 §7.3 row Twin Kohmak: S_sp 11, 0.20, 0.08; 0.2 + 10·0.08 = 1.0 at the 11th shot, "11 and 5 rounds before reaching optimal fire rate and multishot", W:Twin_Kohmak L22); cost max(1, n_k/3) (E-6.18; 1.67 at full spool, L23, L33). The data attack "Single Pellet" only feeds these numbers (06 §7.4); it stays an ordinary firing attack in the data (gap, request T20-R14)."""
+id = "/Lotus/Weapons/Grineer/Pistols/GrnDWUniques/GrnTwinKohmaks"
+
+[[attack]]
+name = "Fully Spooled"
+kohm = { max_pellets = 5, start_frac = 0.20 }
+spool = { shots = 11, start_frac = 0.20, step = 0.08 }

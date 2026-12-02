@@ -903,7 +903,8 @@
         "range": null,
         "reload_override": 2.5,
         "roles": [
-          "alt"
+          "alt",
+          "whole_magazine"
         ],
         "sc": 0.2,
         "shot": "projectile",
@@ -1063,7 +1064,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.alt_fire.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -1306,8 +1309,12 @@
           "rate": 8.33,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
-          "trigger": "auto"
+          "spool": {
+            "shots": 6,
+            "start_frac": 0.6,
+            "step": 0.08
+          },
+          "trigger": "auto_spool"
         },
         "forced": [],
         "forced_cond": [],
@@ -1464,7 +1471,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.normal_attack.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -6868,7 +6877,7 @@
           "slug": "incarnon_form_blob_embed"
         },
         "lingering": null,
-        "magazine_override": null,
+        "magazine_override": 120.0,
         "multishot": 1.0,
         "name": "/Lotus/Weapons/Grineer/Pistols/GrineerCrossbow/GrineerGooGun#incarnon_form_blob_embed",
         "parent": null,
@@ -7137,7 +7146,8 @@
       "overridden": [
         "attacks.blob_explosion",
         "attacks.incarnon_form_blob_explosion",
-        "attacks.incarnon_form_bounce_explosion"
+        "attacks.incarnon_form_bounce_explosion",
+        "attacks.incarnon_form_blob_embed.fire"
       ],
       "sources": [
         {
@@ -7940,14 +7950,21 @@
           "charge_time": null,
           "gauge": null,
           "held": null,
-          "kohm": null,
+          "kohm": {
+            "max_pellets": 5,
+            "start_frac": 0.2
+          },
           "no_first_flag": false,
           "partial_charge": null,
           "peacemaker": null,
           "rate": 6.67,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 11,
+            "start_frac": 0.2,
+            "step": 0.08
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -8107,7 +8124,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -8188,14 +8207,21 @@
           "charge_time": null,
           "gauge": null,
           "held": null,
-          "kohm": null,
+          "kohm": {
+            "max_pellets": 5,
+            "start_frac": 0.2
+          },
           "no_first_flag": false,
           "partial_charge": null,
           "peacemaker": null,
           "rate": 5.0,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 4,
+            "start_frac": 0.2,
+            "step": 0.32
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -8356,7 +8382,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -10464,6 +10492,7 @@
         "range": 19.0,
         "reload_override": null,
         "roles": [
+          "normal",
           "beam"
         ],
         "sc": 0.5,
@@ -10921,7 +10950,11 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.primary.fire",
+        "attacks.partial_reload_impact.fire",
+        "attacks.reload_from_empty_impact.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -11566,6 +11599,7 @@
         "range": 19.0,
         "reload_override": null,
         "roles": [
+          "normal",
           "beam"
         ],
         "sc": 0.43,
@@ -12019,7 +12053,11 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.primary.fire",
+        "attacks.partial_reload_impact.fire",
+        "attacks.reload_from_empty_impact.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -13415,7 +13453,7 @@
           "charge_time": null,
           "gauge": null,
           "held": {
-            "ramp_start": 0.2,
+            "ramp_start": 0.3,
             "ramp_time": 0.6,
             "tick_rate": 8.0
           },
@@ -13499,7 +13537,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.normal_attack.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -15739,7 +15779,11 @@
           "rate": 12.5,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 5,
+            "start_frac": 0.6,
+            "step": 0.08
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -15811,7 +15855,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.normal_attack.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -24670,7 +24716,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "reload"
+      ],
       "sources": [
         {
           "group": "base",
@@ -24680,11 +24728,7 @@
       ]
     },
     "release": "36.1",
-    "reload": {
-      "standard": {
-        "time": 0.6
-      }
-    },
+    "reload": "none",
     "riven_class": "pistol",
     "riven_family": "Epitaph",
     "slot": "secondary",
@@ -28685,7 +28729,11 @@
           "rate": 12.5,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 6,
+            "start_frac": 0.25,
+            "step": 0.15
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -28752,7 +28800,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -30711,7 +30761,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "reload"
+      ],
       "sources": [
         {
           "group": "base",
@@ -30721,11 +30773,7 @@
       ]
     },
     "release": "30",
-    "reload": {
-      "standard": {
-        "time": 0.6
-      }
-    },
+    "reload": "none",
     "riven_class": "pistol",
     "riven_family": "Epitaph",
     "slot": "secondary",
@@ -34443,7 +34491,9 @@
           "burst_reload_delay": null,
           "charge_fixed": false,
           "charge_time": null,
-          "gauge": null,
+          "gauge": {
+            "charges": 1
+          },
           "held": null,
           "kohm": null,
           "no_first_flag": false,
@@ -34477,7 +34527,9 @@
         "radius": null,
         "range": null,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "gauge_gated"
+        ],
         "sc": 0.26,
         "shot": "projectile",
         "sniper_combo": null,
@@ -34634,7 +34686,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.lock_on_mode.fire"
+      ],
       "sources": [
         {
           "group": "base",

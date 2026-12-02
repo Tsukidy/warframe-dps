@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Killing enemies grants Allies in Affinity Range 25% Shield Recharge Rate and <LOWER_IS_BETTER>-7% Shield Recharge Delay for 15s.
+#   rank 1: Killing enemies grants Allies in Affinity Range 30% Shield Recharge Rate and <LOWER_IS_BETTER>-14% Shield Recharge Delay for 15s.
+#   rank 2: Killing enemies grants Allies in Affinity Range 35% Shield Recharge Rate and <LOWER_IS_BETTER>-21% Shield Recharge Delay for 15s.
+#   rank 3: Killing enemies grants Allies in Affinity Range 40% Shield Recharge Rate and <LOWER_IS_BETTER>-28% Shield Recharge Delay for 15s.
+schema = 1
+id = "/Lotus/Upgrades/Grimoire/FassAuraMod"
+name = "Fass Canticle"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Fass_Canticle", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Killing enemies grants Allies in Affinity Range 40% Shield Recharge Rate and <LOWER_IS_BETTER>-28% Shield Recharge Delay for 15s.", sha256 = "e542e0570ceb338ef9dda9557b95fec95aa9e4b8eaa33c6a7bfa8023e71537dc" }
+ignore_numbers = [
+  { token = "n1", reason = "shield recharge rate: defensive" },
+  { token = "n2", reason = "shield recharge delay: defensive" },
+  { token = "n3", reason = "duration of a defensive buff" },
+]
+notes = """Tome: on kill, allies in affinity range gain +40 % shield recharge rate and -28 % shield recharge delay for 15 s (W:Fass_Canticle L2, stats table): defensive, no damage effect (04 §5.1)."""

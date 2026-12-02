@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2m Beam Range
+#   rank 1: +4m Beam Range
+#   rank 2: +6m Beam Range
+#   rank 3: +8m Beam Range
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod"
+name = "Ruinous Extension"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Ruinous_Extension", "04 §5.1", "06 §8.4", "CONTRACTS.md T19 review fixes (no beam_range rule)", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+8m Beam Range", sha256 = "a3db54585d2619e51e62c9247a94e3e081b314790944449a1cf1a88d61dbfa03" }
+notes = """+8 m beam length on continuous (BEAM-tagged) secondaries (W:Ruinous_Extension L2, L24). Beam length is a damage-relevant row of 04 §5.1 (range limit, 06 §8.4), but the stat registry has no beam-length row (`rules/stat_lines.toml` has no beam_range rule, T19 review fixes; request T20-R7: a registry row `beam_range`), so the effect cannot be encoded. Left unmodelled, like T20's Sinister Reach and Galvanized Acceleration. On the single target inside the beam range it has no damage effect."""

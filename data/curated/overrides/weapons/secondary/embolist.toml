@@ -1,0 +1,13 @@
+# Hand table of 06 §4.3 for Embolist (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 beam ramp start, §7.1 E-6.15 (Embolist 0.3)",
+  "W:Continuous_Weapon L123, L129-130 (U22.14: \"Embolist ... Starts at 30%\")",
+  "W:Embolist L74-75 (U22.14 patch note)",
+]
+notes = """Beam damage ramp start s_rmp = 30 % (06 §7.1, U22.14). Conflict: the page's current Characteristics line says "Damage ramps up from 45% to 100%" (W:Embolist L11) with no patch note for a change after U22.14; 06 §7.1 is followed (the spec wins, work-breakdown.md §2.4); request T21-R6 (06 §7.1 confirms 0.3 or adopts 0.45)."""
+id = "/Lotus/Weapons/Infested/Pistols/InfestedPistol"
+
+[[attack]]
+name = "Normal Attack"
+ramp_start = 0.3

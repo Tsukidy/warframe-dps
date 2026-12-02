@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemies have a 3% chance to drop a Universal Orb on death.
+#   rank 1: Enemies have a 6% chance to drop a Universal Orb on death.
+#   rank 2: Enemies have a 9% chance to drop a Universal Orb on death.
+#   rank 3: Enemies have a 12% chance to drop a Universal Orb on death.
+schema = 1
+id = "/Lotus/Upgrades/Grimoire/KhraAuraMod"
+name = "Khra Canticle"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Khra_Canticle", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Enemies have a 12% chance to drop a Universal Orb on death.", sha256 = "8dd2cad319ce8e5c2bf9c9baa12fe8bdb6787d342fb19531e1569281c6fb7b9b" }
+ignore_numbers = [
+  { token = "n1", reason = "universal-orb drop chance: utility" },
+]
+notes = """Tome: killed enemies have a 12 % chance to drop a universal orb (W:Khra_Canticle L2, stats table): utility, no damage effect (04 §5.1)."""

@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Alternate Fire grants 0.25 Energy Regen/s for 20s for each enemy hit. Stacks up to 10 times.
+#   rank 1: Alternate Fire grants 0.5 Energy Regen/s for 20s for each enemy hit. Stacks up to 10 times.
+#   rank 2: Alternate Fire grants 0.75 Energy Regen/s for 20s for each enemy hit. Stacks up to 10 times.
+#   rank 3: Alternate Fire grants 1 Energy Regen/s for 20s for each enemy hit. Stacks up to 10 times.
+schema = 1
+id = "/Lotus/Upgrades/Grimoire/XataStrikeMod"
+name = "Xata Invocation"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Xata_Invocation", "00 §1.3", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Alternate Fire grants 1 Energy Regen/s for 20s for each enemy hit. Stacks up to 10 times.", sha256 = "ab09271e2579a690bf6e0deb53f14d2dddc49227e1621cedd1dfaa4417da4d60" }
+ignore_numbers = [
+  { token = "n1", reason = "energy regeneration per alt-fire hit: ability or energy stat" },
+  { token = "n2", reason = "buff duration" },
+  { token = "n3", reason = "stack cap" },
+]
+notes = """Tome: each alternate-fire hit gives Energy regeneration for 20 s, stacking (W:Xata_Invocation L2, stats table). No weapon damage effect: ability damage is out of scope (00 §1.3), energy is utility (04 §5.1)."""

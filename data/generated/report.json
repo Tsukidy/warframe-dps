@@ -2788,26 +2788,23 @@
       "unmodelled": 64
     },
     "frame_mod": {
-      "draft": 2,
-      "unmodelled": 379
+      "unmodelled": 381
     },
     "shard": {
       "unmodelled": 27
     },
     "stance": {
-      "no_damage_effect": 26,
-      "unmodelled": 6,
-      "verified": 63
+      "unmodelled": 95
     },
     "weapon_arcane": {
       "unmodelled": 62
     },
     "weapon_mod": {
-      "auto": 397,
-      "draft": 4,
-      "no_damage_effect": 98,
-      "unmodelled": 137,
-      "verified": 65
+      "auto": 396,
+      "draft": 3,
+      "no_damage_effect": 90,
+      "unmodelled": 159,
+      "verified": 53
     }
   },
   "errors": [],
@@ -2817,22 +2814,22 @@
     {
       "missing": [
         "/Lotus/Upgrades/Mods/Nightwave/NightwaveTnJetTurbinePistolAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponStatusChanceSPMod",
+        "/Lotus/Upgrades/Mods/Melee/WeaponDamageIfVictimProcActive",
         "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveStalkerScytheAugmentMod",
         "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/RipkasNightwatchMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveOcucorAugmentMod",
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonTripleTapRifleMod",
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod",
+        "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeStatusChanceSPMod",
+        "/Lotus/Upgrades/Mods/Melee/Expert/WeaponCritChanceSPMod",
         "/Lotus/Upgrades/Mods/Nightwave/MagnusNightwaveMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolSPMod",
+        "/Lotus/Upgrades/Mods/Melee/Event/ComboCritChanceMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnHarpoonGunArbitrationMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/SomaCritChanceOnHitMod",
+        "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModC",
         "/Lotus/Upgrades/Mods/Bows/Event/Nightwave/NightwaveStalkerBowAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritDamageWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveCatabolystAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/FireRateWhileAimingPistolMod",
+        "/Lotus/Upgrades/EmpoweredHeavyMelee/FocusedAttack",
+        "/Lotus/Upgrades/Mods/Melee/WeaponCritFireRateBonusMod",
+        "/Lotus/Upgrades/Mods/Melee/Channel/ChannelFireRateMod",
         "/Lotus/Upgrades/Mods/DualSource/Rifle/DaikyuKatanaMod",
         "/Lotus/Upgrades/Mods/Rifle/GrenadeLauncherProjectileMod",
         "/Lotus/Upgrades/Mods/Syndicate/SupraMod",
@@ -2843,7 +2840,6 @@
         "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnGrenadeLauncherArbitrationMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveTigrisAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveAkjagaraAugmentMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveZylokAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/ParisHealOnStatusMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
@@ -2854,12 +2850,13 @@
         "/Lotus/Upgrades/Mods/PvPMods/Pistol/ViperUnlimitedAmmo",
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/GrakataUnlimitedAmmo",
         "/Lotus/Upgrades/Mods/Rifle/WeaponAmmoMaxMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/StatusProcWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponBleedOnImpactPistolMod",
+        "/Lotus/Upgrades/Mods/Melee/WeaponMeleeHeavyDamageMod",
+        "/Lotus/Upgrades/Mods/Melee/Expert/WeaponHeavyAttackEfficiencySPMod",
+        "/Lotus/Upgrades/Mods/Melee/Event/ComboStatusChanceMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeRangeIncModExpert",
         "/Lotus/Upgrades/Mods/Syndicate/MeleeRangeOnProcMod",
-        "/Lotus/Upgrades/Mods/Nightwave/NightwaveLasSilencedPistolAugmentMod",
+        "/Lotus/Upgrades/Mods/Melee/Channel/ChannelProcTimeExtendOnHitMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponPunctureDepthMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponPunctureDepthMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponPunctureDepthMod",
@@ -2870,22 +2867,26 @@
         "/Lotus/Upgrades/Mods/Rifle/WeaponSnipersConvertAmmoMod",
         "/Lotus/Upgrades/Mods/Rifle/Expert/WeaponSnipersConvertAmmoModExpert",
         "/Lotus/Upgrades/Mods/Rifle/EnergyOnHeadshotRifle",
-        "/Lotus/Upgrades/Mods/Sets/Synth/PistolSynthChargeMod",
+        "/Lotus/Upgrades/Mods/Melee/WeaponGlaivePowerthrowMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponRecoilReductionModExpert",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponNoiseReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponNoiseReductionMod",
         "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/WeaponNoiseReductionMod",
+        "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveExplodingReflectionDecreaseMod",
+        "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveExplodingReflectionIncreaseMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveReflectionDecreaseMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveReflectionIncreaseMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/VulkarNightwatchMod",
+        "/Lotus/Upgrades/Mods/Melee/Event/SlideAttackCritChanceMod",
+        "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveSecondaryHeadshotKillMod",
         "/Lotus/Upgrades/Mods/Melee/Channel/ChannelVampireMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponPistolZoomFovMod",
         "/Lotus/Upgrades/Mods/Shotgun/Event/AccuracyWhileAimingShotgunMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponHealOnHitEnemyWithProc",
+        "/Lotus/Upgrades/Mods/Melee/WeaponMeleeComboChanceFromDot",
         "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/OgrisNightwatchMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/PrimedArchwingDamageAfterReloadMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleCritChanceDamageAimingMod",
@@ -2898,8 +2899,76 @@
         "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingCCImmunityIfAimingMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponSpreadFreezeProcsMod",
         "/Lotus/Upgrades/Mods/Warframe/AvatarParryMeleeMod",
+        "/Lotus/Upgrades/EmpoweredHeavyMelee/PerfectReach",
+        "/Lotus/Upgrades/EmpoweredHeavyMelee/TennokaiBaseMod",
+        "/Lotus/Upgrades/EmpoweredHeavyMelee/HeavyAgression",
         "/Lotus/Upgrades/Mods/Melee/Channel/ChannelArmourMod",
         "/Lotus/Upgrades/Mods/Melee/MoveSpeedOnChannelKillMod",
+        "/Lotus/Upgrades/EmpoweredHeavyMelee/CertainStrike",
+        "/Lotus/Upgrades/EmpoweredHeavyMelee/PerfectCondition",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbThreeMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/SwordWhipCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualSwordCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualSwordCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualSwordCmbThreeMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/MacheteCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/MacheteCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/RapierCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/LongKatanaCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/IronPhoenixMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/CrimsonDervishMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/StalkerSwordMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/SwordCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/SwordShieldCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/RegorSwordShieldMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/WarfanCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/WarfanCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DaggerCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DaggerCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DaggerCmbThreeMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/FistCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/FistCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/FistCmbThreeMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PunchKickCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PunchKickCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PolearmCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PolearmCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PolearmCmbThreeMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ScytheCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ScytheCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/StaffCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/StaffCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AssaultSawMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/HammerCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/HammerCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbThreeMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/HeavyScytheCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GlaiveCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GlaiveCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GunbladeCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GunbladeCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/NunchakuCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/TonfaCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/TonfaCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/WhipCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/WhipCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ClawCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ClawCmbThreeMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ClawCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ReaperMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualDaggerCmbTwoMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualDaggerCmbThreeMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualDaggerCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DoomSwordMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/BerserkerMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PacifistMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/MonkeyKingStaffMeleeTreeRework",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualKatanaCmbOneMeleeTree",
+        "/Lotus/Weapons/Tenno/Melee/MeleeTrees/BayonetCmbOneMeleeTree",
         "/Lotus/Weapons/Tenno/Melee/MeleeTrees/NinjaStormMeleeTree",
         "/Lotus/Animations/FlightSuit/TestMeleeAttacks/FairyMeleeTree",
         "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnOvershieldCritChance",
@@ -2952,6 +3021,9 @@
         "/Lotus/Upgrades/Mods/Aura/EnemyArmorReductionAuraMod",
         "/Lotus/Upgrades/Mods/Sets/Mecha/WarframeAuraMechaEmpowerMod",
         "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestShieldsToCritAuraMod",
+        "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveVenatoAugmentMod",
+        "/Lotus/Powersuits/Pacifist/PacifistFistAugmentCard",
+        "/Lotus/Powersuits/Excalibur/SwordOfDoomAugmentCard",
         "/Lotus/Powersuits/Saryn/PoisonAugmentCard",
         "/Lotus/Powersuits/Volt/ShockAugmentCard",
         "/Lotus/Powersuits/Frost/IcicleAugmentCard",
@@ -3008,7 +3080,7 @@
         "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityDurationMod",
         "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarHealthMaxMod"
       ],
-      "modelled": 387,
+      "modelled": 312,
       "target": "parity_set",
       "total": 584
     },
@@ -3065,8 +3137,8 @@
       "stat_line": 0
     },
     "frame_mod": {
-      "curated": 2,
-      "none": 379,
+      "curated": 0,
+      "none": 381,
       "spec_table": 0,
       "stat_line": 0
     },
@@ -3077,8 +3149,8 @@
       "stat_line": 0
     },
     "stance": {
-      "curated": 95,
-      "none": 0,
+      "curated": 0,
+      "none": 95,
       "spec_table": 0,
       "stat_line": 0
     },
@@ -3089,10 +3161,10 @@
       "stat_line": 0
     },
     "weapon_mod": {
-      "curated": 132,
-      "none": 97,
+      "curated": 97,
+      "none": 133,
       "spec_table": 0,
-      "stat_line": 472
+      "stat_line": 471
     }
   },
   "unknown_fields": {},
@@ -5760,14 +5832,6 @@
     },
     {
       "args": {
-        "item": "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveSecondaryHeadshotKillMod",
-        "line": "On Kill with Secondary Weapon:"
-      },
-      "key": "data.check.conditional_line_excluded",
-      "severity": "warning"
-    },
-    {
-      "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod",
         "number": "n1 = 20"
       },
@@ -5786,6 +5850,38 @@
       "args": {
         "item": "/Lotus/Upgrades/Mods/Rifle/BowExplosionChanceMod",
         "number": "n1 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasPuncturePistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasImpactPistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasSlashPistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod",
+        "number": "n1 = 8"
       },
       "key": "data.check.unbound_numbers",
       "severity": "warning"
@@ -5912,6 +6008,62 @@
     },
     {
       "args": {
+        "item": "/Lotus/Upgrades/Mods/Pistol/ThrowingExplosionChanceMod",
+        "number": "n1 = 80"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n1 = 100"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n2 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n3 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/JahuAuraMod",
+        "number": "n1 = 5"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+        "number": "n1 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+        "number": "n2 = 15"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/DamageBiasImpactShotgunMod",
         "number": "n1 = 20"
       },
@@ -6004,22 +6156,6 @@
         "number": "n1 = 100"
       },
       "key": "data.check.unbound_numbers",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "item": "/Lotus/Upgrades/Mods/Melee/Beginner/WeaponGlaivePowerthrowModBeginner",
-        "upgrade_type": "WEAPON_DAMAGE_AMOUNT"
-      },
-      "key": "data.check.upgrade_types",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "item": "/Lotus/Upgrades/Mods/Melee/WeaponGlaivePowerthrowMod",
-        "upgrade_type": "WEAPON_DAMAGE_AMOUNT"
-      },
-      "key": "data.check.upgrade_types",
       "severity": "warning"
     },
     {
@@ -6257,6 +6393,20 @@
     {
       "args": {
         "what": "wiki DamageTypes Health `Indifferent Facade` (Introduced 35.5) has no 05 §5.1 row: not compared"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon: heavy 1: 12 Ranged entries (250 % each) without a table 9-C row deal no damage (07 §9.7, OQ-727)"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon: heavy 2: 6 Ranged entries (500 % each) without a table 9-C row deal no damage (07 §9.7, OQ-727)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"

@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Secura Dual Cestra (owner T21; overrides/weapons/secondary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 spool cadence, §7.3 table and E-6.17",
+  "W:Secura_Dual_Cestra L20 (\"spool-up of 5 shots ... starts at 60% ... increases by 8% per shot\")",
+]
+notes = """Auto-Spool cadence: S_sp = 5 shots (data Spool), s_sp = 0.60, Δ_sp = 0.08 (06 §7.3 table). The page's two numbers disagree (0.6 + 4·0.08 = 0.92 after 5 shots; full rate only at the 6th shot): the 06 row keeps the page's step, so the full rate is reached at k = 5 (UNVERIFIED, as the 06 row says)."""
+id = "/Lotus/Weapons/Syndicates/PerrinSequence/Pistols/PSDualCestra"
+
+[[attack]]
+name = "Normal Attack"
+spool = { shots = 5, start_frac = 0.60, step = 0.08 }

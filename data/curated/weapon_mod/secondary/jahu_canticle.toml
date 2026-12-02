@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Killing enemies reduces the Armor and Shields of other enemies within Affinity Range by 2%.
+#   rank 1: Killing enemies reduces the Armor and Shields of other enemies within Affinity Range by 3%.
+#   rank 2: Killing enemies reduces the Armor and Shields of other enemies within Affinity Range by 4%.
+#   rank 3: Killing enemies reduces the Armor and Shields of other enemies within Affinity Range by 5%.
+schema = 1
+id = "/Lotus/Upgrades/Grimoire/JahuAuraMod"
+name = "Jahu Canticle"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Jahu_Canticle", "04 §5.3", "05 §6", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Killing enemies reduces the Armor and Shields of other enemies within Affinity Range by 5%.", sha256 = "74bfd2548e96d9d308352b00f8056f2d4a9dcdcca9029f18a4c2732c2bbc62c9" }
+notes = """Tome: each kill reduces the armor and shields of other enemies within affinity range by 5 % (W:Jahu_Canticle L2, stats table; "can fully armor strip", L27). On the single target this is an external, kill-driven debuff of the target's armor and shields (kills of other enemies; the Tome must have hit the killed enemy and be held, L30). Not modelled: 04 §5.3 has no catalogue row (its data-build rule excludes an uncatalogued conditional line), and the stacking form (5 % of current or of base armor per kill, cap) is not stated by the sources. Request T21-R8: a 04 §5.3 / 05 row (class (c) on_kill, user count of kills, armor and shield reduction)."""

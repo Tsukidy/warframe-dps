@@ -1,4 +1,4 @@
-# Ruvox (native Incarnon weapon) (T28; conventions in CONTRACTS.md "T28", which follow "T26").
+# Ruvox (native Incarnon weapon) (T28; conventions in CONTRACTS.md "T28", which restates T26's).
 # Perk order, names and values: the evolution table of W:Ruvox
 # (raw wikitext, research/external/cache/wiki/Ruvox.wiki, fetched 2026-12-02).
 # Revision 2825495 (2026-11-24T23:49:16Z), sha1 301cb77dee14d5a31cd0194d1815032fcfe1fad8 (the API's revision sha1 =
@@ -20,33 +20,25 @@ id = "wfd:perk/ruvox/incarnon_form"
 name = "Incarnon Form"
 tier = 1
 index = 0
-status = "draft"
+status = "unmodelled"
 sources = ["W:Ruvox L48-58 (rev 2825495)", "W:Incarnon L186 (melee forms)", "07 §9.10, EC-07-56", "01 §4.4, D-009 (convert_damage)"]
 upstream = { field = "wiki.Evolutions", text = "Reach 6x Combo and then Heavy Attack to activate Incarnon Form.\nHeavy Slam attacks impale nearby enemies on Void Spikes.\n+3 Range\n-35% Max Melee Attack Speed\n+100% of Impact Damage converted to Puncture Damage" }
 ignore_numbers = [
   { token = "n1", reason = "the combo tier that activates the form (07 §9.10: activation not simulated, OQ-720)" },
+  { token = "n2", reason = "the form's +3 Range: a display value (04 §5.1), not encoded while the form is unmodelled (notes)" },
   { token = "n3", reason = "the form's attack-speed curse: multiplicative with every other attack-speed bonus (L58), no construct (request T28-R5)" },
+  { token = "n4", reason = "the form's Impact → Puncture conversion: not encoded while the form is unmodelled (notes; `convert_damage` IMP → PUN, fraction 1.0, once T28-R5 gives the curse a construct)" },
 ]
 notes = """Evolution I is the melee Incarnon form, entered by a heavy attack at 6x combo or more, 90 s (W:Incarnon L186; 07
 §9.10). Unlike the other native forms it has no attack-speed bonus but "-35% Max Melee Attack Speed", which the page
 calls "multiplicative to all other attack speed buffs" (L58): a factor 0.65 on AS, which no stat of the registry
-expresses (ΣAS is additive, 07 E-7.2), so it is not encoded (request T28-R5). "+100% of Impact Damage converted to
-Puncture Damage": `convert_damage` from IMP to PUN, fraction 1.0 (01 §4.4, D-009). "+3 Range": a display value (04
-§5.1). All scoped `form = "incarnon"`. The heavy-slam impale (8 m, 1.5 s + 1 s per combo tier, L56) has no damage of
-its own. Status draft: the form is a selected scenario state (07 §9.10, Decision, OQ-720), the engine has no melee
-form state, so the scope matches no attack today (request T28-R1), evolution I has no `Build.incarnon` slot (T18b-R2),
-and the attack-speed curse is missing."""
-
-  [[perk.effect]]
-  stat = "display.range"
-  value = { max = 3.0, bind = "n2" }
-  scope = { form = "incarnon" }
-
-  [[perk.effect]]
-  mechanic = "convert_damage"
-  value = { max = 1.0, bind = "n4%" }
-  scope = { form = "incarnon" }
-  params = { from = ["IMP"], to = "PUN", fraction = 1.0 }
+expresses (ΣAS is additive, 07 E-7.2; request T28-R5). Unmodelled: the form's other lines alone would evaluate the
+form without its main drawback and overstate its DPS, so nothing is encoded until the curse has a construct (T28-R5)
+and the melee form has a state (T28-R1). Then the form is: "+100% of Impact Damage converted to Puncture Damage" →
+`mechanic = "convert_damage"`, params `{ from = ["IMP"], to = "PUN", fraction = 1.0 }` (01 §4.4, D-009); "+3 Range" →
+`display.range` 3.0 (04 §5.1); the curse; all scoped `form = "incarnon"`, status `draft` (07 §9.10, Decision,
+OQ-720). The heavy-slam impale (8 m, 1.5 s + 1 s per combo tier, L56) has no damage of its own. Evolution I has no
+`Build.incarnon` slot either (T18b-R2)."""
 
 [[perk]]
 id = "wfd:perk/ruvox/orokin_reach"

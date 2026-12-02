@@ -11,15 +11,18 @@ Genesis lines: Ack & Brunt, Anku, Bo, Ceramic Dagger, Destreza, Dual Ichor, Fura
 Okina, Sibear, Skana) and the four native melee weapons of 09 E-9.60 (Innodem, Praedos, Ruvox, Thalys). No melee family
 remains. 28 variant weapons.
 
-178 perks: 73 verified, 33 draft, 46 no_damage_effect, 26 unmodelled (below, each with its reason; the reasons are
-also in the files' notes and excluded_lines). 152 modelled.
+178 perks: 71 verified, 34 draft, 46 no_damage_effect, 27 unmodelled (below, each with its reason; the reasons are
+also in the files' notes and excluded_lines). 151 modelled (152 before the review round: the Ruvox form went
+unmodelled).
 
-draft: the 18 evolution-I forms (the melee form is a selected state the engine does not have yet, 07 §9.10 OQ-720,
-T28-R1); Overhand (Furax, Bo, Destreza: "set at" read as an addition); Flashing Bleed (Furax, Bo, Magistar: 04 lists
-Internal Bleeding, not this perk, T28-R6); Guardian's Promise (Anku: 07 EC-07-17 names Skana's only), Thane's Wrath
-(Sibear: armor condition not in the 04 §5.13 row); the evolution II flats the page itself says do not work (Destreza
-Weighted Impetus and Piercing Stature, Obex Balanced Stagger and Armored Finisher) or reach the wrong attacks (Okina
-Seeing Red and Synergist Surety), T28-R7; Critical Coefficient (Obex: the form part, T28-R1).
+draft: 17 evolution-I forms (the melee form is a selected state the engine does not have yet, 07 §9.10 OQ-720, T28-R1;
+the 18th, Ruvox's, is unmodelled: its attack-speed curse has no construct, T28-R5); Overhand (Furax, Bo, Destreza: "set
+at" read as an addition); Flashing Bleed (Furax, Bo, Magistar: 04 lists Internal Bleeding, not this perk, T28-R6);
+Guardian's Promise (Anku: 07 EC-07-17 names Skana's only); Edge of Justice (Anku, Magistar) and Swordsman's Flourish
+(Furax, Hate): their "With Melee Weapon Equipped" line is excluded while whether it is a condition at all is a spec
+question (T28-R4); the evolution II flats the page itself says do not work (Destreza Weighted Impetus and Piercing
+Stature, Obex Balanced Stagger and Armored Finisher) or reach the wrong attacks (Okina Seeing Red and Synergist Surety),
+T28-R7.
 
 No melee perk has a count_within ("n events within t s", Phenmor-style) line: none is draft for that reason.
 
@@ -29,7 +32,7 @@ Dagger, Furax, Dual Ichor) and then alphabetically, all of them.
 """
 
 [min_modelled]
-incarnon = 152
+incarnon = 151
 
 [[allow_unmodelled]]
 id = "wfd:perk/ceramic_dagger/red_right_hand"
@@ -78,6 +81,10 @@ reason = "On Slide Kill: conditional line without a 04 row (04 §5.3)"
 [[allow_unmodelled]]
 id = "wfd:perk/praedos/universal_readiness"
 reason = "combo on ammo pickup: an external event without trigger id or 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/ruvox/incarnon_form"
+reason = "the form's \"-35% Max Melee Attack Speed\" multiplies every other attack-speed bonus: no construct (ΣAS is additive, 07 E-7.2; T28-R5); its other lines alone would overstate the form, so nothing is encoded"
 
 [[allow_unmodelled]]
 id = "wfd:perk/ruvox/lethal_impetus"

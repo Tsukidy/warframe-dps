@@ -1,4 +1,4 @@
-# Obex Incarnon Genesis (T28; conventions in CONTRACTS.md "T28", which follow "T26").
+# Obex Incarnon Genesis (T28; conventions in CONTRACTS.md "T28", which restates T26's).
 # Perk order, names and values: the evolution table of W:Obex_Incarnon_Genesis
 # (raw wikitext, research/external/cache/wiki/Obex_Incarnon_Genesis.wiki, fetched 2026-12-02).
 # Revision 2822194 (2026-10-28T22:27:13Z), sha1 e4ed2cedcb347e32521eca0fa00b13a51f3bfe46 (the API's revision sha1 =
@@ -156,17 +156,15 @@ id = "wfd:perk/obex/critical_coefficient"
 name = "Critical Coefficient"
 tier = 4
 index = 2
-status = "draft"
-sources = ["W:Obex_Incarnon_Genesis L100-104 (rev 2822194)", "02 E-2.5 (CDM0+)", "07 §9.10 (melee form)"]
+status = "verified"
+sources = ["W:Obex_Incarnon_Genesis L100-104 (rev 2822194)", "02 E-2.5 (CDM0+)", "07 §9.10 (melee form)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Critical Damage Multiplier by +0.6x. Effect doubles in Incarnon Form." }
-notes = """CDM0+ +0.6, and +0.6 more in the Incarnon form ("Effect doubles"), the second effect scoped `form = "incarnon"`.
-Draft: the engine has no melee form state, so the form part matches no attack today (request T28-R1)."""
+excluded_lines = [
+  { line = "Effect doubles in Incarnon Form.", reason = "a second +0.6 while the melee Incarnon form is active: the engine has no melee form state, so an effect scoped `form = \"incarnon\"` matches no attack of a melee weapon (request T28-R1); excluded until the form state exists, then encoded as a second `cd_base_add` 0.6 scoped `form = \"incarnon\"`" },
+]
+notes = """CDM0+ +0.6 (02 E-2.5), unconditional. "Effect doubles in Incarnon Form" (+0.6 more in the form) is excluded until
+T28-R1 gives the melee form a state; it is then a second `cd_base_add` 0.6 scoped `form = "incarnon"`."""
 
   [[perk.effect]]
   stat = "cd_base_add"
   value = { max = 0.6, bind = "n1" }
-
-  [[perk.effect]]
-  stat = "cd_base_add"
-  value = { max = 0.6, bind = "n1" }
-  scope = { form = "incarnon" }

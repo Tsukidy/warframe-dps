@@ -114,50 +114,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "incarnon",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "base_dmg",
-        "value": {
-          "bind": "n2%",
-          "max": 1.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -340,50 +299,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "any",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "incarnon_flat",
-        "value": {
-          "bind": "n1",
-          "max": 150.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -523,50 +441,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "any",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "incarnon_flat",
-        "value": {
-          "bind": "n1",
-          "max": 150.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -847,7 +724,7 @@
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)",
       "04 §5.3 (uncatalogued conditional lines are excluded)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:perk/anku/edge_of_justice",
     "upstream_text": "Increase Base Damage by +50.\nWith Melee Weapon Equipped: +40% Attack Speed."
   },
@@ -1984,50 +1861,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "any",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "incarnon_flat",
-        "value": {
-          "bind": "n1",
-          "max": 120.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -2067,7 +1903,7 @@
         }
       },
       {
-        "id": "e2",
+        "id": "e1",
         "stacks": {
           "bind_duration": "n3",
           "bind_max": null,
@@ -2145,50 +1981,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "any",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "incarnon_flat",
-        "value": {
-          "bind": "n1",
-          "max": 100.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -2276,50 +2071,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "incarnon",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "base_dmg",
-        "value": {
-          "bind": "n2%",
-          "max": 1.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -4055,7 +3809,7 @@
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)",
       "04 §5.3 (uncatalogued conditional lines are excluded)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:perk/furax/swordsmans_flourish",
     "upstream_text": "Increase Base Damage by +X.\nWith Melee Weapon Equipped: +100% Combo Count Chance"
   },
@@ -4184,50 +3938,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "incarnon",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "base_dmg",
-        "value": {
-          "bind": "n2%",
-          "max": 1.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -4420,50 +4133,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "any",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "incarnon_flat",
-        "value": {
-          "bind": "n1",
-          "max": 30.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -4664,50 +4336,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "any",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "incarnon_flat",
-        "value": {
-          "bind": "n1",
-          "max": 30.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -4770,7 +4401,7 @@
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)",
       "04 §5.3 (uncatalogued conditional lines are excluded)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:perk/hate/swordsmans_flourish",
     "upstream_text": "Increase Base Damage by +30.\nWith Melee Weapon Equipped: +100% Combo Count Chance"
   },
@@ -5612,7 +5243,7 @@
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)",
       "04 §5.3 (uncatalogued conditional lines are excluded)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:perk/magistar/edge_of_justice",
     "upstream_text": "Increase Base Damage by +X.\nWith Melee Weapon Equipped: +40% Attack Speed."
   },
@@ -6781,46 +6412,6 @@
           "bind": "n1",
           "max": 0.6
         }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
-            "any_of": [],
-            "none_of": [],
-            "triggers": []
-          },
-          "form": "incarnon",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "cd_base_add",
-        "value": {
-          "bind": "n1",
-          "max": 0.6
-        }
       }
     ],
     "id": 1472,
@@ -6844,9 +6435,10 @@
     "sources": [
       "W:Obex_Incarnon_Genesis L100-104 (rev 2822194)",
       "02 E-2.5 (CDM0+)",
-      "07 §9.10 (melee form)"
+      "07 §9.10 (melee form)",
+      "04 §5.3 (uncatalogued conditional lines are excluded)"
     ],
-    "status": "draft",
+    "status": "verified",
     "unique_name": "wfd:perk/obex/critical_coefficient",
     "upstream_text": "Increase Base Critical Damage Multiplier by +0.6x. Effect doubles in Incarnon Form."
   },
@@ -7273,50 +6865,9 @@
         "id": "e0",
         "scope": {
           "attacks": {
-            "any_of": [],
-            "none_of": [
-              "child",
-              "melee_projectile"
-            ],
-            "triggers": []
-          },
-          "form": "incarnon",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "base_dmg",
-        "value": {
-          "bind": "n2%",
-          "max": 1.0
-        }
-      },
-      {
-        "id": "e1",
-        "scope": {
-          "attacks": {
             "any_of": [
+              "normal",
+              "heavy",
               "slam",
               "heavy_slam"
             ],
@@ -8511,95 +8062,7 @@
       "weapons": []
     },
     "effect_tier": "curated",
-    "effects": [
-      {
-        "id": "e0",
-        "scope": {
-          "attacks": {
-            "any_of": [],
-            "none_of": [],
-            "triggers": []
-          },
-          "form": "incarnon",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "display.range",
-        "value": {
-          "bind": "n2",
-          "max": 3.0
-        }
-      },
-      {
-        "id": "e1",
-        "mechanic": "convert_damage",
-        "params": {
-          "fraction": 1.0,
-          "from": [
-            "IMP"
-          ],
-          "to": "PUN"
-        },
-        "scope": {
-          "attacks": {
-            "any_of": [],
-            "none_of": [],
-            "triggers": []
-          },
-          "form": "incarnon",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "value": {
-          "bind": "n4%",
-          "max": 1.0
-        }
-      }
-    ],
+    "effects": [],
     "id": 1503,
     "image": null,
     "incompat": [],
@@ -8624,7 +8087,7 @@
       "07 §9.10, EC-07-56",
       "01 §4.4, D-009 (convert_damage)"
     ],
-    "status": "draft",
+    "status": "unmodelled",
     "unique_name": "wfd:perk/ruvox/incarnon_form",
     "upstream_text": "Reach 6x Combo and then Heavy Attack to activate Incarnon Form.\nHeavy Slam attacks impale nearby enemies on Void Spikes.\n+3 Range\n-35% Max Melee Attack Speed\n+100% of Impact Damage converted to Puncture Damage"
   },
@@ -9519,17 +8982,6 @@
           "bind": "n1",
           "max": 20.0
         }
-      },
-      {
-        "id": "e1",
-        "stat": "incarnon_flat",
-        "value": {
-          "bind": "n3",
-          "max": 40.0
-        },
-        "when": {
-          "trigger": "armor_level"
-        }
       }
     ],
     "id": 1521,
@@ -9553,10 +9005,9 @@
     "sources": [
       "W:Sibear_Incarnon_Genesis L48-53 (rev 2773653)",
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)",
-      "04 §5.13 (conditional Incarnon flat perks)",
-      "04 §4.1 (armor_level, class (c))"
+      "04 §5.3 (uncatalogued conditional lines are excluded)"
     ],
-    "status": "draft",
+    "status": "verified",
     "unique_name": "wfd:perk/sibear/thanes_wrath",
     "upstream_text": "Increase Base Damage by +20.\nWith Armor Over 450: Increase Base Damage by +40."
   },

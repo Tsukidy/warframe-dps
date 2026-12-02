@@ -2797,10 +2797,10 @@
       "verified": 11
     },
     "incarnon_perk": {
-      "draft": 33,
+      "draft": 34,
       "no_damage_effect": 46,
-      "unmodelled": 26,
-      "verified": 73
+      "unmodelled": 27,
+      "verified": 71
     },
     "shard": {
       "draft": 9,
@@ -5957,6 +5957,14 @@
     },
     {
       "args": {
+        "item": "wfd:perk/obex/critical_coefficient",
+        "line": "Effect doubles in Incarnon Form."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "item": "obex (incarnon/melee/obex.toml): the `upstream` text of perks wfd:perk/obex/incarnon_form, wfd:perk/obex/balanced_stagger, wfd:perk/obex/armored_finisher, wfd:perk/obex/rapid_conclusion, wfd:perk/obex/orokin_reach, wfd:perk/obex/standoff, wfd:perk/obex/subtle_force, wfd:perk/obex/absolute_dominion, wfd:perk/obex/critical_coefficient is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
       },
       "key": "data.check.fingerprint",
@@ -6059,6 +6067,14 @@
       "args": {
         "item": "wfd:perk/sibear/masters_shatter",
         "line": "10 additional Combo on targets affected by Cold Status."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/sibear/thanes_wrath",
+        "line": "With Armor Over 450: Increase Base Damage by +40."
       },
       "key": "data.check.conditional_line_excluded",
       "severity": "warning"

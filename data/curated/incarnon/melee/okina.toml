@@ -1,4 +1,4 @@
-# Okina Incarnon Genesis (T28; conventions in CONTRACTS.md "T28", which follow "T26").
+# Okina Incarnon Genesis (T28; conventions in CONTRACTS.md "T28", which restates T26's).
 # Perk order, names and values: the evolution table of W:Okina_Incarnon_Genesis
 # (raw wikitext, research/external/cache/wiki/Okina_Incarnon_Genesis.wiki, fetched 2026-12-02).
 # Revision 2823917 (2026-11-11T04:30:18Z), sha1 a6472af8ae6dd29b4647bbadd49e1a413759ce54 (the API's revision sha1 =
@@ -29,30 +29,25 @@ ignore_numbers = [
   { token = "n3", reason = "sprint speed / parkour velocity / bullet jump: no damage effect (04 §5.3)" },
   { token = "n4", reason = "sprint speed / parkour velocity / bullet jump: no damage effect (04 §5.3)" },
 ]
-notes = """Evolution I is the melee Incarnon form: a state entered by a heavy attack at 6x combo or more that lasts 180 s
-(W:Incarnon L186; 07 §9.10, EC-07-56). Its "+100% Melee Damage" enters A (07 §9.10: "enters A by 04's default rule";
+notes = """Evolution I is the melee Incarnon form: a state entered by a heavy attack at 6x combo or more that lasts 180
+s (W:Incarnon L186; 07 §9.10, EC-07-56). Its "+100% Melee Damage" enters A (07 §9.10: "enters A by 04's default rule";
 the page: additive with Pressure Point) and is scoped `form = "incarnon"`. Status draft: 07 §9.10 models the form as a
-selected scenario state active for the whole window (Decision, UNVERIFIED, OQ-720), and no melee attack carries the
-role `incarnon_form` and the engine has no melee form state, so the scope matches no attack today (request T28-R1);
-evolution I has no `Build.incarnon` slot either (T18b-R2). Sprint speed, parkour velocity and bullet jump: no damage
-effect. Attack filter of the +100%: every attack but the spectral daggers and their explosions, which the page
-excludes (L41: "Dagger direct hits and explosions are not affected by melee damage bonuses, such as Incarnon form's
-innate +100% melee damage"). In the data the daggers are `spectral_dagger` (role `melee_projectile`) and
-`spectral_dagger_explosion` (`radial, child`); the slams of this weapon also carry `child`, so the filter is two
-effects that no attack matches twice: `none_of = ["melee_projectile", "child"]` and `any_of = ["slam", "heavy_slam"]`.
-The form's kill-generated daggers (10 forced Cold stacks, 4 m explosion, L37-38) are the data attacks
-`spectral_dagger` and `spectral_dagger_explosion`; they carry no `incarnon_form` role, so they are evaluated outside
-the form too (request T28-R2)."""
+selected scenario state active for the whole window (Decision, UNVERIFIED, OQ-720), and no melee attack carries the role
+`incarnon_form` and the engine has no melee form state, so the scope matches no attack today (request T28-R1); evolution
+I has no `Build.incarnon` slot either (T18b-R2). Sprint speed, parkour velocity and bullet jump: no damage effect.
+Attack filter of the +100%: every attack but the spectral daggers and their explosions, which the page excludes (L41:
+"Dagger direct hits and explosions are not affected by melee damage bonuses, such as Incarnon form's innate +100% melee
+damage"). In the data the daggers are `spectral_dagger` (role `melee_projectile`) and `spectral_dagger_explosion`
+(`radial, child`); the filter is one scope over the weapon's other attacks, `any_of = ["normal", "heavy", "slam",
+"heavy_slam"]`, which holds whether or not the slams keep their `child` role (request T28-R2). The form's kill-generated
+daggers (10 forced Cold stacks, 4 m explosion, L37-38) are the data attacks `spectral_dagger` and
+`spectral_dagger_explosion`; they carry no `incarnon_form` role, so they are evaluated outside the form too (request
+T28-R2)."""
 
   [[perk.effect]]
   stat = "base_dmg"
   value = { max = 1.0, bind = "n2%" }
-  scope = { form = "incarnon", attacks = { none_of = ["melee_projectile", "child"] } }
-
-  [[perk.effect]]
-  stat = "base_dmg"
-  value = { max = 1.0, bind = "n2%" }
-  scope = { form = "incarnon", attacks = { any_of = ["slam", "heavy_slam"] } }
+  scope = { form = "incarnon", attacks = { any_of = ["normal", "heavy", "slam", "heavy_slam"] } }
 
 [[perk]]
 id = "wfd:perk/okina/seeing_red"

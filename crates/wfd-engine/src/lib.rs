@@ -263,8 +263,8 @@ impl<'b> Engine<'b> {
     /// resolves and schedules the unit's attacks itself. Warnings (`ev.steady.no_convergence`,
     /// `ev.approx.gate_split_limit`, `ttk.extrapolated`) go to [`Workspace::warn`]; an error (a schedule over the
     /// event bound, engine.md §15) is recorded with [`Workspace::fail`], the returned value is then meaningless, and
-    /// the caller reads it with [`Workspace::check`] after the call (contract review ENG-16). T15a (window walk
-    /// T15b).
+    /// the caller reads it with [`Workspace::check`] after the call (contract review ENG-16). T15b (`ev::group::evaluate`,
+    /// on T15a's kernel and steady metrics).
     pub fn ev(
         &self,
         cs: &CompiledScenario,
@@ -272,8 +272,8 @@ impl<'b> Engine<'b> {
         req: &EvRequest,
         ws: &mut Workspace,
     ) -> EvOut {
-        let _ = (cs, unit, req, ws);
-        todo!("T15a")
+        // The window walk, steady and hit metrics of the unit (T15b; R-T15a-5, CONTRACTS.md "T15b").
+        crate::ev::group::evaluate(self, cs, unit, req, ws)
     }
 
     /// L4: Monte Carlo (engine.md §8). Runs in parallel with feature `parallel`; results independent of the thread

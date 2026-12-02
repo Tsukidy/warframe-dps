@@ -438,7 +438,9 @@ pub fn strip_counter(events: &[(i64, f64)], tau: i64, d: i64, h_up: i64, h_dn: i
     let mut young = 0.0;
     for e in 0..n {
         let te = events[e].0;
-        if te < tau && tau - te < 4 * h_up {
+        // "each ignition event e < τ" in the order of 08 §4.3: the events passed precede the consumer, so one at τ
+        // itself (an instant burst before it) is a young episode at k0 (T15b, CONTRACTS.md "T15b").
+        if te <= tau && tau - te < 4 * h_up {
             let law = k0_law(e);
             for (k0, p) in law.iter().enumerate() {
                 let x = (k0 + ((tau - te) / h_up) as usize).min(4);
@@ -1624,98 +1626,72 @@ fn gain_trigger(c: &wfd_model::Cond) -> Option<(&wfd_model::TriggerId, f64, wfd_
     }
 }
 
-/// The successes of trigger `trig` per period of the events (04 E-4.9, 08 E-8.15) in hit units `unit`: `on_hit` the
-/// hit units; `on_crit`, `on_tier1_crit`, `on_big_crit` per pellet or instance P(k ≥ 1), P(k = 1), P(k ≥ 2), per shot
-/// P(some instance of the shot …); `on_plain_hit` per unit Π over its instances of P(k = 0)·P(no delivered proc | k =
-/// 0) (04 E-4.9, 08 E-8.15: per pellet or instance its own, per shot the product inside each RAG branch); `on_status(s)`
-/// the procs λ_s; `on_headshot` / `on_weak_point_hit` the direct hits on such a part; `on_fire` the shots; melee:
-/// `on_melee_hit_count(n)` one per n hits, `combo(c)` the hits at M ≥ c, `on_melee_input` the input starts;
-/// `count_within { of, n, window }` the units at which the n-th event of `of` within the window lands (Poisson
-/// approximation of 04 E-4.9: rate_of·P(Poisson(rate_of·window) ≥ n − 1)); `next_shot_after(x)` the shots that follow
-/// an x event (at most one per shot). Other triggers (user-driven classes, `on_kill`, `on_throw`, `on_miss` = 0 under
-/// the hit model) have no steady rate: 0.
+/// The trigger units of one steady period (04 E-4.9, 08 E-8.15, as revised by the spec round on the T15a/T16
+/// requests): `(offset µs, P(trigger condition))` of every unit of every slot in processing order, without the chance,
+/// each weighted by its existence (`ev::window_exact::event_units`: per pellet or instance with extra hits and
+/// zero-delay child instances as units of their own, per shot the product over its pellets, per input one unit at its
+/// start; `on_fire`, `on_miss` E[(1 − f_a)^n_p], the first/last-shot marks, throws and input starts). T15b.
+fn period_units(
+    trig: &wfd_model::TriggerId,
+    unit: wfd_model::HitUnit,
+    inp: &SteadyIn,
+    events: &[EventEv],
+) -> Vec<(i64, f64)> {
+    let mut out = Vec::new();
+    for (slot, ev) in inp.period.slots.iter().zip(events) {
+        let mut v: SmallVec<[f64; 8]> = SmallVec::new();
+        let shot = inp.means.apply(slot.shot);
+        crate::ev::window_exact::event_units(trig, unit, ev, &shot, true, inp.ra, &mut v);
+        let o = grid(slot.offset);
+        out.extend(v.into_iter().map(|q| (o, q)));
+    }
+    out
+}
+
+/// The expected successes of trigger `trig` (its P(trigger condition) per unit, without the chance) per steady period
+/// in hit units `unit` (04 E-4.9; 08 E-8.15, E-8.15b): the sum over the period's units ([`period_units`]);
+/// `count_within(of, k, Δt)` (and `hits_within`) exact over the units of `of` with earlier periods included, a firing
+/// not consuming its hits (`ev::window_exact::count_within_period`, TV-04-52); `next_shot_after(x)` the units of x
+/// (the per-use product is the condition's, [`cond_states`]); `combo`, `while_*` and the external class (c) triggers
+/// are no events (0). The fractional form of the first/last-shot marks of 06 §10.4 is applied through
+/// [`ShotMeans::apply`] on the shot records.
 fn trigger_per_period(
     trig: &wfd_model::TriggerId,
     unit: wfd_model::HitUnit,
     inp: &SteadyIn,
     events: &[EventEv],
 ) -> f64 {
-    use wfd_model::{HitUnit, TriggerId};
-    let ra = inp.ra;
-    let inst = |f: &dyn Fn(&InstanceSummary) -> f64| -> f64 {
-        events
-            .iter()
-            .flat_map(|e| e.instances.iter())
-            .map(|i| i.w * f(i))
-            .sum::<f64>()
-    };
-    let shot_unit = matches!(unit, HitUnit::Shot | HitUnit::Input);
-    let shots: f64 = events.len() as f64;
-    let hits = if shot_unit { shots } else { inst(&|_| 1.0) };
-    let melee_hits = || -> f64 {
-        inp.period
-            .slots
-            .iter()
-            .zip(events)
-            .filter(|(s, _)| s.shot.melee.is_some())
-            .count() as f64
-    };
+    use wfd_model::TriggerId;
     match trig {
-        TriggerId::OnHit => hits,
-        TriggerId::OnFire => shots,
-        TriggerId::OnCrit if shot_unit => events.iter().map(|e| e.shot.crit).sum(),
-        TriggerId::OnCrit => inst(&|i| i.p_crit),
-        TriggerId::OnTier1Crit if shot_unit => events.iter().map(|e| e.shot.tier1).sum(),
-        TriggerId::OnTier1Crit => inst(&|i| i.p_tier1),
-        TriggerId::OnBigCrit if shot_unit => events.iter().map(|e| e.shot.big).sum(),
-        TriggerId::OnBigCrit => inst(&|i| i.p_big),
-        TriggerId::OnPlainHit if shot_unit => events.iter().map(|e| e.shot.plain).sum(),
-        TriggerId::OnPlainHit => inst(&|i| i.p_plain),
-        TriggerId::OnStatus(s) => events.iter().map(|e| e.eta[s.index()]).sum(),
-        TriggerId::OnAnyStatus => events
-            .iter()
-            .map(|e| e.eta.iter().sum::<f64>())
-            .sum::<f64>(),
-        TriggerId::OnHeadshot if ra.part.direct.headshot => hits,
-        TriggerId::OnWeakPointHit if ra.part.direct.weak_point => hits,
-        TriggerId::OnMeleeHitCount(n) if *n > 0 => melee_hits() / f64::from(*n),
-        TriggerId::Combo(c) => inp
-            .period
-            .slots
-            .iter()
-            .filter(|s| s.shot.melee.is_some_and(|m| m.m >= f64::from(*c)))
-            .count() as f64,
-        TriggerId::OnMeleeInput(_) => inp
-            .period
-            .slots
-            .iter()
-            .filter(|s| s.shot.melee.is_some() && s.shot.flags.contains(ShotFlags::INPUT_START))
-            .count() as f64,
         TriggerId::CountWithin { of, n, window } => {
-            let per_of = trigger_per_period(of, unit, inp, events);
-            let rate = per_of / inp.period.t_per;
-            if *n <= 1 {
-                per_of
-            } else {
-                // P(at least n − 1 earlier events within the window).
-                let lam = rate * window.max(0.0);
-                let mut p = libm::exp(-lam);
-                let mut cdf = 0.0;
-                for k in 0..u32::from(*n - 1) {
-                    cdf += p;
-                    p *= lam / f64::from(k + 1);
-                }
-                per_of * (1.0 - cdf).clamp(0.0, 1.0)
-            }
+            let units = period_units(of, unit, inp, events);
+            crate::ev::window_exact::count_within_period(
+                &units,
+                grid(inp.period.t_per),
+                *n,
+                grid(window.max(0.0)),
+            )
         }
-        TriggerId::NextShotAfter(x) => trigger_per_period(x, unit, inp, events).min(shots),
-        _ => 0.0,
+        TriggerId::NextShotAfter(x) => trigger_per_period(x, unit, inp, events),
+        TriggerId::FirstShot | TriggerId::LastShot => {
+            // One per magazine cycle: the fraction of the steady shots carrying the mark (06 §10.4).
+            let frac = if matches!(trig, TriggerId::FirstShot) {
+                inp.means.first
+            } else {
+                inp.means.last
+            };
+            frac * events.len() as f64
+        }
+        _ => period_units(trig, unit, inp, events)
+            .iter()
+            .map(|(_, q)| *q)
+            .sum(),
     }
 }
 
-/// The steady rate λ of successful triggers of a class (b) condition's gain event (04 E-4.9, 08 E-8.15): the
-/// successes per period of [`trigger_per_period`] times the chance and the duty ρ over T_per; `on_reload` and the
-/// first/last shot one per magazine cycle.
+/// The steady rate λ of successful triggers of a class (b) condition's gain event (04 E-4.9, 08 E-8.15b): the
+/// successes per period of [`trigger_per_period`] times the chance and the duty ρ over T_per; `on_reload` and
+/// `on_reload_from_empty` one per magazine cycle.
 fn trigger_rate(
     gain: &wfd_model::Cond,
     inp: &SteadyIn,
@@ -1729,19 +1705,16 @@ fn trigger_rate(
     };
     let t = inp.period.t_per;
     let per_magazine = cycle_t.map_or(0.0, |c| if c > 0.0 { t / c } else { 0.0 });
-    if matches!(
-        trig,
-        TriggerId::OnReload
-            | TriggerId::OnReloadFromEmpty
-            | TriggerId::FirstShot
-            | TriggerId::LastShot
-    ) {
+    if matches!(trig, TriggerId::OnReload | TriggerId::OnReloadFromEmpty) {
         return chance * per_magazine / t;
     }
     chance * rho * trigger_per_period(trig, unit, inp, events) / t
 }
 
-/// The next condition states from the events of one fixed-point iteration (04 E-4.9, 08 E-8.15b).
+/// The next condition states from the events of one fixed-point iteration (04 E-4.9, 08 E-8.15b): the Poisson forms of
+/// [`crate::ev::cond_stacks::steady_stacks`] at the rate λ; a single `refresh` stack used up by each use (consume_on
+/// next_shot or next_heavy) by the exact per-use product over the period's units (E-8.15b, TV-04-54); `reset_on =
+/// (on_miss, count)` by the renewal over the per-shot step (E-8.15b, TV-08-34).
 fn cond_states(
     cx: &EvalCtx,
     inp: &SteadyIn,
@@ -1750,17 +1723,107 @@ fn cond_states(
     prev: &CondStates,
     cycle_t: Option<f64>,
 ) -> CondStates {
+    use wfd_model::{ConsumeOn, Refresh, TriggerId};
     let mut out = *prev;
     for (p, id) in cx.conditions.iter().enumerate().take(MAX_COND_VARS) {
-        if let Some(crate::compile::CompiledCondition {
+        let Some(crate::compile::CompiledCondition {
             kind: CondKind::Stacks(sc),
             ..
         }) = cx.cs.conditions.get(usize::from(*id))
-        {
-            let lambda = trigger_rate(&sc.gain, inp, events, rho, cycle_t);
-            out.stacks[p] =
-                crate::ev::cond_stacks::steady_stacks(sc.stacks.as_ref(), lambda, None).mean;
+        else {
+            continue;
+        };
+        let model = sc.stacks.as_ref();
+        let gain = gain_trigger(&sc.gain);
+        if let (Some(m), Some((trig, chance, unit))) = (model, gain) {
+            let single = m.max <= 1 && !m.unbounded && m.refresh == Refresh::Refresh;
+            if single && matches!(m.consume_on, ConsumeOn::NextShot | ConsumeOn::NextHeavy) {
+                let inner = match trig {
+                    TriggerId::NextShotAfter(x) => x.as_ref(),
+                    t => t,
+                };
+                let units: Vec<(i64, f64)> = period_units(inner, unit, inp, events)
+                    .into_iter()
+                    .map(|(o, q)| (o, rho * chance * q))
+                    .collect();
+                let uses: Vec<i64> = inp
+                    .period
+                    .slots
+                    .iter()
+                    .filter(|s| {
+                        m.consume_on == ConsumeOn::NextShot
+                            || s.shot.flags.contains(ShotFlags::HEAVY)
+                    })
+                    .map(|s| grid(s.offset))
+                    .collect();
+                let d = if m.duration > 0.0 {
+                    grid(m.duration)
+                } else {
+                    i64::MAX
+                };
+                // The sustained thinning keeps each earlier event with probability ρ (E-8.13: the units' p × ρ); the
+                // uses are the period's shots.
+                out.stacks[p] =
+                    crate::ev::cond_stacks::consume_units(&units, &uses, grid(inp.period.t_per), d);
+                continue;
+            }
+            if let Some(r) = &m.reset_on
+                && r.on == TriggerId::OnMiss
+                && let Some(first) = events.first()
+            {
+                let shot = inp.means.apply(inp.period.slots[0].shot);
+                let ra = inp.ra;
+                let x = if shot.melee.is_some() {
+                    1.0
+                } else {
+                    ra.ms.max(0.0) * shot.pellets.max(0.0)
+                };
+                let f_a = (ra.hit_fraction * shot.weight).clamp(0.0, 1.0);
+                let p_h = hits_law(x, f_a);
+                let mut q: SmallVec<[f64; 4]> = SmallVec::new();
+                if let Some(i) = first.instances.first() {
+                    q.push(chance * crate::ev::window_exact::inst_p(trig, i));
+                    for xh in &i.unit.xh[..usize::from(i.unit.xh_n)] {
+                        q.push(chance * crate::ev::window_exact::xh_p(trig, i, xh));
+                    }
+                }
+                let cap = if m.unbounded {
+                    u32::MAX
+                } else {
+                    u32::from(m.max.max(1))
+                };
+                out.stacks[p] = crate::ev::cond_stacks::reset_shot_cycle_mean(
+                    &p_h,
+                    &q,
+                    u32::from(m.gain.max(1)),
+                    cap,
+                    u32::from(r.count.max(1)),
+                );
+                continue;
+            }
         }
+        let lambda = trigger_rate(&sc.gain, inp, events, rho, cycle_t);
+        out.stacks[p] = crate::ev::cond_stacks::steady_stacks(model, lambda, None).mean;
+    }
+    out
+}
+
+/// P(h pellets of a shot hit), h = 0 … n + 1, for a pellet count floor(x) + Bernoulli(frac(x)) each hitting with f_a
+/// (08 E-8.15 reset_on = (on_miss, count): `P(h) = Σ_n P(n_p = n)·C(n, h)·f_a^h·(1 − f_a)^(n − h)`).
+fn hits_law(x: f64, f_a: f64) -> SmallVec<[f64; 8]> {
+    let n = x.max(0.0).floor() as u32;
+    let fr = x.max(0.0) - f64::from(n);
+    let mut out: SmallVec<[f64; 8]> = SmallVec::from_elem(0.0, n as usize + 2);
+    let binom = |nn: u32, w: f64, out: &mut SmallVec<[f64; 8]>| {
+        for h in 0..=nn {
+            let c = (0..h).fold(1.0, |acc, i| acc * f64::from(nn - i) / f64::from(i + 1));
+            out[h as usize] +=
+                w * c * libm::pow(f_a, f64::from(h)) * libm::pow(1.0 - f_a, f64::from(nn - h));
+        }
+    };
+    binom(n, 1.0 - fr, &mut out);
+    if fr > 0.0 {
+        binom(n + 1, fr, &mut out);
     }
     out
 }

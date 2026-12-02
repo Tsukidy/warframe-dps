@@ -268,6 +268,101 @@ pub fn reset_cycle_mean(gain: f64, cap: f64, p_reset: f64, count: u32) -> f64 {
     if units > 0.0 { reward / units } else { 0.0 }
 }
 
+/// 08 E-8.15b `consume_on` for a single `refresh` stack (or one without a duration) used up by each use (next_shot,
+/// next_heavy): at a use, `P(active) = 1 − Π_j (1 − p_j)` over the trigger units j of the effect (`(offset, p)` in
+/// one steady period of length `t_per`, chance included) that land after the previous use (the units of the previous
+/// use's own shot included) and before this use, with `t_use − t_j < D` (`d` = `i64::MAX`: no expiry); the steady
+/// period repeated from an infinite past (A-10). The mean over the period's uses (offsets in µs; 04 E-4.9
+/// `next_shot_after`, TV-04-54). Addition of T15b.
+pub fn consume_units(units: &[(i64, f64)], uses: &[i64], t_per: i64, d: i64) -> f64 {
+    if uses.is_empty() || t_per <= 0 {
+        return 0.0;
+    }
+    let mut sorted: SmallVec<[i64; 8]> = uses.iter().copied().collect();
+    sorted.sort_unstable();
+    let mut acc = 0.0;
+    for (k, u) in sorted.iter().enumerate() {
+        let prev = if k == 0 {
+            sorted[sorted.len() - 1] - t_per
+        } else {
+            sorted[k - 1]
+        };
+        let mut z = 1.0;
+        for (o, p) in units {
+            // Occurrences o + m·T_per in [prev, u) within D of u.
+            let m_lo = (prev - o).div_euclid(t_per) - 1;
+            let m_hi = (u - o).div_euclid(t_per) + 1;
+            for m in m_lo..=m_hi {
+                let t = o + m * t_per;
+                if t >= prev && t < *u && (d == i64::MAX || u - t < d) {
+                    z *= 1.0 - p.clamp(0.0, 1.0);
+                }
+            }
+        }
+        acc += 1.0 - z;
+    }
+    acc / sorted.len() as f64
+}
+
+/// 08 E-8.15b `reset_on = (on_miss, count)` with the per-shot step of E-8.15 (TV-08-34 (b)): renewal-reward over reset
+/// cycles from the reset state, one step per shot: with `p_h[0]` = P(miss) the shot is a reset event (r ← r + 1; at
+/// `count` the stacks reset), otherwise h ≥ 1 pellets hit with `p_h[h]`, each followed by its units, `q[u]` the success
+/// probabilities (chance × P(trigger condition | it hits)) of one hitting pellet's units, each success a gain of `g` up
+/// to `cap`. The expected count before a shot over the cycle; forward reach probabilities until the remaining mass is
+/// below 1e-15. Addition of T15b.
+pub fn reset_shot_cycle_mean(p_h: &[f64], q: &[f64], g: u32, cap: u32, count: u32) -> f64 {
+    let count = count.max(1) as usize;
+    let p_miss = p_h.first().copied().unwrap_or(0.0);
+    if p_miss <= 0.0 {
+        return f64::from(cap);
+    }
+    // The law of the gain of one hitting shot with h pellets: the Poisson-binomial of its units' successes.
+    let mut gain_law: Vec<(f64, u32)> = Vec::new();
+    for (h, ph) in p_h.iter().enumerate().skip(1) {
+        if *ph <= 0.0 {
+            continue;
+        }
+        let mut ps: Vec<f64> = Vec::new();
+        for _ in 0..h {
+            ps.extend_from_slice(q);
+        }
+        let law = crate::ev::poisson::poisson_binomial(&ps);
+        for (n, p) in law.iter().enumerate() {
+            if *p > 0.0 {
+                gain_law.push((ph * p, g.saturating_mul(n as u32)));
+            }
+        }
+    }
+    // States (k, r) with mass; the reward of a shot is its k before it.
+    let mut mass: std::collections::BTreeMap<(u32, usize), f64> = std::collections::BTreeMap::new();
+    mass.insert((0, 0), 1.0);
+    let (mut reward, mut shots) = (0.0, 0.0);
+    let mut steps = 0u32;
+    loop {
+        let total: f64 = mass.values().sum();
+        if total < EV_RENEWAL_MASS_EPS || steps > 1_000_000 {
+            break;
+        }
+        steps += 1;
+        let mut next: std::collections::BTreeMap<(u32, usize), f64> =
+            std::collections::BTreeMap::new();
+        for (&(k, r), &w) in &mass {
+            reward += w * f64::from(k);
+            shots += w;
+            if r + 1 < count {
+                *next.entry((k, r + 1)).or_insert(0.0) += w * p_miss;
+            }
+            for (p, gain) in &gain_law {
+                let k2 = k.saturating_add(*gain).min(cap);
+                *next.entry((k2, r)).or_insert(0.0) += w * p;
+            }
+        }
+        next.retain(|_, w| *w > 0.0);
+        mass = next;
+    }
+    if shots > 0.0 { reward / shots } else { 0.0 }
+}
+
 /// Stage adapter `cond_steady` (04 E-4.9, 08 E-8.15b; T15a, CONTRACTS.md "T15a"): `{ timer, m?, g?, d, lambda? |
 /// (rate, p?) | (rate, trigger = "on_plain_hit", cc, sc), extra_rate?, value? }` → `{ mean, mean_fraction, pi?, a_add? }`.
 /// `timer` is `refresh` (single stack), `independent`, `shared_lose_one`, `shared_lose_all` or `no_refresh`; λ is
@@ -410,5 +505,33 @@ mod tests {
         assert!(reset_cycle_mean(1.0, 10.0, 1.0, 1).abs() < 1e-15);
         // p = 0.5, count 1, gain 1, no cap: geometric cycle, E[h] over units = Σ h·0.5^h/Σ 0.5^h = 1.
         assert!(close(reset_cycle_mean(1.0, 1e9, 0.5, 1), 1.0, 1e-12));
+    }
+
+    #[test]
+    fn tv_04_54_next_shot_after_per_use() {
+        // (a) Longbow Sharpshot: one arrow per shot, every arrow a weak-point hit (p 1): every use active, P = 1, mean
+        // factor 1 + 3·1 = 4 (the Poisson use form 1 − e^{−1} = 0.632121 is rejected); (b) on_crit with chance 1 on 2
+        // pellets of CC 0.30 per shot: P = 1 − 0.7² = 0.51 (the bound 0.60; Poisson 0.451188); (c) chance 0.06: P =
+        // 1 − (1 − 0.018)² = 0.035676.
+        let t = crate::schedule::grid(0.8);
+        let a = consume_units(&[(0, 1.0)], &[0], t, i64::MAX);
+        assert!(close(a, 1.0, 1e-15) && close(1.0 + 3.0 * a, 4.0, 1e-15));
+        let b = consume_units(&[(0, 0.3), (0, 0.3)], &[0], t, crate::schedule::grid(10.0));
+        assert!(close(b, 0.51, 1e-15), "{b}");
+        let c = consume_units(&[(0, 0.06 * 0.3), (0, 0.06 * 0.3)], &[0], t, i64::MAX);
+        assert!((c - 0.035676).abs() < 5e-7, "{c}");
+        // A unit older than D before the use does not count.
+        assert!(close(consume_units(&[(0, 1.0)], &[0], t, t), 0.0, 0.0));
+    }
+
+    #[test]
+    fn tv_08_34_steady_miss_reset() {
+        // Double Tap-type counter: on_hit per pellet, chance 1, g 1, no cap, reset (on_miss, 1); MS 2, f_a 0.5: per shot
+        // P(miss) 0.25, P(h = 1) 0.5, P(h = 2) 0.25: E[k] before a shot = 4 (16 per cycle over 4 shots); at f_a = 1 the
+        // count only grows.
+        let e = reset_shot_cycle_mean(&[0.25, 0.5, 0.25], &[1.0], 1, u32::MAX, 1);
+        assert!(close(e, 4.0, 1e-12), "{e}");
+        // Independent units (the miss unit after the pellet units) give 3: the per-shot step differs.
+        assert!((e - 3.0).abs() > 0.5);
     }
 }

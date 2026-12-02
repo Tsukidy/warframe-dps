@@ -825,6 +825,30 @@ pending = "T17v"
 name = "MS 1.9 launcher, zero-delay explosions"
 expect = { "attack[normal_attack].enc.p" = 0.31812519936 }
 
+[[vector."TV-02-12".case]]
+name = "pellet with a Toxic Lash extra hit"
+kind = "external"
+executor = "T15b: cargo test -p wfd-engine --lib -- ev::distinct::tests::tv_02_12_encumber_over_extra_hits_and_copies (`encumber_pass`, 02 E-2.17 over the event's instances in the order of 08 §4.2, extra hits and Melee Duplicate copies tried; the probe paths are T17's)"
+expect = { "attack[normal_attack].enc.p" = 0.29472, "attack[normal_attack].enc.e_pellet" = 0.072, "attack[normal_attack].enc.e_extra" = 0.22272 }
+
+[[vector."TV-02-12".case]]
+name = "two pellets, each with that extra hit"
+kind = "external"
+executor = "T15b: cargo test -p wfd-engine --lib -- ev::distinct::tests::tv_02_12_encumber_over_extra_hits_and_copies (`encumber_pass`; the probe paths are T17's)"
+expect = { "attack[normal_attack].enc.e[0]" = 0.072, "attack[normal_attack].enc.e[1]" = 0.22272, "attack[normal_attack].enc.e[2]" = 0.05078016, "attack[normal_attack].enc.e[3]" = 0.1570799616, "attack[normal_attack].enc.p" = 0.5025801216 }
+
+[[vector."TV-02-12".case]]
+name = "melee hit with a Melee Duplicate copy"
+kind = "external"
+executor = "T15b: cargo test -p wfd-engine --lib -- ev::distinct::tests::tv_02_12_encumber_over_extra_hits_and_copies (`encumber_pass` with the copy's existence w = 0.5; the probe paths are T17's)"
+expect = { "attack[normal_attack].enc.p" = 0.1728, "attack[normal_attack].enc.e_hit" = 0.12, "attack[normal_attack].enc.e_copy" = 0.1056, "attack[normal_attack].enc.e_copy_per_hit" = 0.0528 }
+
+[[vector."TV-02-12".case]]
+name = "extra hits and copies in MC"
+pending = "T16b"
+note = "the MC side (02 E-2.17 in `mechanics/proc_on_event.rs`: the event's Encumber proc tries extra hits and Melee Duplicate copies with the 08 E-8.16 derived keys) is T16b's (work-breakdown.md T16b)"
+expect = { "attack[normal_attack].enc.mc.p" = 0.29472 }
+
 [vector."TV-02-13"]
 source = "02 §9"
 title = "Target-state averaging of crit (E-2.9, CD-13)"

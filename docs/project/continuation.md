@@ -109,7 +109,8 @@ each new session is given its own branch). **Open work in detail: [`open-items.m
 | T01a, T01b, T01c | Accepted and merged; all contract requests ruled (`CONTRACTS.md`, rulings of 2026-11-27). |
 | T01d contract sync | Done (implemented, reviewed, 11 issues fixed), in the dev branch; manager rulings on it recorded. Full Definition of done green, 75 Compat flags. |
 | Wave 0 | Done 2026-11-27: T02a-d, T03b, T03c, T12, T03 fix run; reviewed, fixed, merged (93e1e69). Open requests C-31 … C-40 and task-scoped T02b-n, T02c-Rn, T02d-n, T03b-Rn, T03c-n await rulings (step 2). |
-| Wave 1 | Running since 2026-11-28 (section 5 step 3). |
+| Wave 1 | Done 2026-12-02 (section 5 step 3). |
+| Wave 2 | Stage A running since 2026-12-02 (section 5 step 4). |
 | Wave 2 and later | Not started. |
 
 ## 4. Setting up a fresh container
@@ -161,6 +162,12 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    T07-R1 … R5, T08a-R1 … R7, T08b A-2, T08b-5/12/13, R-T09-4 … 6, T10-1 … 4, T11-1 … 10) and rule on them before
    wave 2. The user declined to answer Q-U1 on 2026-12-01 when asked mid-wave; ask again before T18 commits
    `data/generated/`.
+   Wave 1 closed 2026-12-02 (c1c556b): follow-up fixes, recheck fixes and two spec tails applied; full Definition of
+   done green (310 register rows, 76 Compat flags); no spec case pending on a finished task.
+4. **Wave 2, stage A, started 2026-12-02**: `W2-engine-T13` (T13, xhigh, merge true; run wf_940b4041-d4e),
+   `W2-data-T18` (T18, merge false; wf_918596be-3bd), `W2-frontend` (T30, T31, merge false; wf_6630a66f-f78). Then a
+   `merge_only` run for T18, T30, T31 (not while T13's merge agent runs). Next stages: T14 after T13; T15a and T16
+   after T14; T15b; T15c; T17. T19 after T18; curation T20-T29 after T19.
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the
    inspiration). High for everything else. Pass each task the items open-items §4 assigns to it.

@@ -120,7 +120,7 @@ T_mag, `t_reload` T_rel, `duty` ρ, `distance` d, `falloff(d)` Φ(d), `sniper_co
 | `falloff_prog`, `falloff_eff` | Φ_v, Φ_eff | factor | progenitor falloff, effective falloff factor in `G_F` |
 | `aoe_dist` | d_aoe | m | distance of the target from an AoE epicentre (0 for the directly hit target) |
 | `aoe_radial` | – | bool | damage instance of a radial (AoE) attack: E-7's radial branch (body part's P and h, `P_body·(1 − ΣBP)·M_son`; `radial_parent_part` attacks use the parent instance's part, 9.6), no head/weak-point triggers (9.6); the `is_radial` flag of `08`'s event record |
-| `child_count`, `child_needs_head` | n_child, – | count, bool | child damage instances per parent shot (E-6.24); the child exists only on headshots, and a child of a stun-gated attack only on a stunnable target (9.2) |
+| `child_count`, `child_needs_head` | n_child, – | count, bool | child damage instances per parent shot (E-6.24); the child exists only on headshots (9.2) |
 | `inc_charges`, `inc_switch_t` | Mag_inc, T_sw | rounds, s | Incarnon form magazine (`IncarnonCharges`) and switch time |
 | `chamber_first_bonus`, `chamber_last_bonus` | b_first, b_last | bonus | value of the first-shot (Primed/Charged Chamber) and last-shot (Synth Charge) bonuses, from `04` (10.4) |
 | `ramp_eff`, `first_mean`, `snp_mean` | η_rmp, η_1st, η_snp | factor | steady-state means of time-dependent multipliers (10.4) |
@@ -232,7 +232,7 @@ Fields the engine needs that no module carries (`DS:wiki` §10, `F:weapon` §4.3
 | fixed or missing charge time | Phantasma (fixed); Vulcax CT0 1.0 (missing in data) | `W:Fire_Rate` (5.3), 4.2 |
 | no-reload weapons | Epitaph, Epitaph Prime | `W:Damage/Calculation` L546 (6.4) |
 | exalted ammo mode | infinite, magazine or battery (11.3) | `W:Exalted_Weapon` L8, `W:Razorwing` L38 |
-| parent/child overrides, trigger overrides, headshot-only children, stun-gated attacks (Zymos "Headshot Explosion") | 4.2, 9.1, 9.2 | data-build report |
+| parent/child overrides, trigger overrides, headshot-only children | 4.2, 9.1, 9.2 | data-build report |
 | `radial_parent_part` and `torso_only` attack flags (Zymos "Headshot Explosion"; Regulators) | `02` §4.10 records, read here by 9.6 and 7.5 | `02` §4.10 |
 | reload-triggered attacks | Catabolyst family | 9.5 |
 | whole-magazine attacks | Tenet Tetra "Grenade Impact", Tenet Plinx "Alt-Fire" | 6.4 |
@@ -1098,11 +1098,8 @@ E-6.24 n_child(a) = n_inst(parent(a)) · f(a)          child damage instances pe
                     its own data Multishot (the cluster split, applied once per chain)
             = 1     otherwise (multishot bonuses never scale f)
        headshot-only children (child_needs_head, hand table): n_child = 0 unless the parent instance hits a part with
-         the headshot flag (T-03 = head, or `part(<name>)` of such a part; `05` §4.3) and, for the children of a
-         stun-gated attack (hand table: Zymos "Headshot Explosion", whose children are the spore contacts), the target
-         can be stunned: `05` field `cc_immune` false and no overguard (`og_present` false in the view or pass, `03`
-         E-3.2); the stun gate never removes the stun-gated attack itself (TV-06-27: 1 explosion, 0 spores on an
-         overguarded target), and the spore explosions follow their contacts through n_inst(child)
+         the headshot flag (T-03 = head, or `part(<name>)` of such a part; `05` §4.3) and, for Zymos, the target can be
+         stunned: `05` field `cc_immune` false and no overguard (`og_present` false in the view or pass, `03` E-3.2)
        every child instance is one damage instance: `02` applies no multishot to a child (`ms_applies` = false,
          MS0 := 1), since its count is already n_child
        T-41 hit fraction f_a (overview 6.1, per attack): each damage instance of attack a hits with probability f_a
@@ -1114,8 +1111,7 @@ Worked counts (TV-06-27): Kuva Bramma arrow → 1 "Radial Attack", 3 "Cluster Bo
 3 "Cluster Bomb Explosion" (m = 3 but the chain already split: 1 per contact); Phantasma "Plasma Bomb Impact" → 5
 "Cluster Bombs Impact" → 5 "Cluster Bombs Explosion" (m = 1); Kulstar rocket → 3 bombs → 3 explosions; Zarr cannonball →
 6 contacts → 6 explosions; Kuva Zarr 3 → 3; Zymos headshot → 1 "Headshot Explosion" → 6 spore contacts → 6 spore
-explosions (on a target that cannot be stunned: 1 explosion, 0 spores). Each count is multiplied by p_i of a
-projectile firing attack.
+explosions. Each count is multiplied by p_i of a projectile firing attack.
 
 Sources: hitscan explosions are not multiplied by multishot (Opticor bug note, Trumna, and the CO table's "AoE does not
 scale off multishot" for Ambassador alt, Braton/Burston Incarnon, Ferrox, Tenet Ferrox, Glaxion Vandal, Opticor Vandal:
@@ -1130,11 +1126,9 @@ both conventions. Zymos: "Headshots stun targets for 1.1 second ... before explo
 scattering 6 spores" (`W:Zymos` L13), "if an enemy cannot be 'stunned' (Demolisher, enemies with Overguard) then the
 spores will never spawn" (L33); the data "Headshot Explosion" (`ExplosionDelay` 1.1) carries no headshot condition.
 Headshot-only children (hand table): Zymos "Headshot Explosion" and, through it, "Homing Spore Contact" and "Homing Spore
-Explosion"; Vectis, Vectis Prime "Incarnon Form Headshot AoE" (name; `D:Vectis`). Stun-gated attacks (hand table):
-Zymos "Headshot Explosion". L33 names only the spores ("the spores will never spawn"), so the stun gate removes the
-spores and keeps the explosion, which also hits a target that cannot be stunned (TV-06-27). The cluster rule, the
-headshot gate and the stun gate are Decisions (UNVERIFIED, OQ-610, OQ-625). In EV, `p_i` enters linearly (E[p] = MS)
-and a headshot-only child is counted with the T-03 setting; in MC each parent projectile spawns its children.
+Explosion"; Vectis, Vectis Prime "Incarnon Form Headshot AoE" (name; `D:Vectis`). The cluster rule and the headshot gate
+are Decisions (UNVERIFIED, OQ-610, OQ-625). In EV, `p_i` enters linearly (E[p] = MS) and a headshot-only child is
+counted with the T-03 setting; in MC each parent projectile spawns its children.
 
 ### 9.3 Child timing
 
@@ -1565,7 +1559,7 @@ Overview questions owned here, restated with the evidence that would settle them
 | OQ-622 | (Closed 2026-11-24: overview D-082 restated with both corrections.) (a) the inspiration divides per-shell reloads by reload mods and only misses the magazine dependence (JS L9033-9040, `I:stat` Q21); (b) reload-speed bonuses cannot push the battery delay below 0.5 s (OQ-608) | 14 D-082 | — |
 | OQ-623 | (Closed 2026-11-24: overview 4.1 fresh state "full kill gauge" and T-42 adopted.) Gauge-gated attacks: fresh-state gauge and a usage rate | first use from a full gauge; further uses at 60/u s intervals from T-42 (E-6.14a, even spacing a Decision); no steady metrics | game: kills per gauge are on the weapon pages (5 for most, Higasa 10 % per kill) |
 | OQ-624 | Incarnon form inheritance and bow forms: do forms inherit `Spool`/Auto-Spool (Soma), and is the in-form bow cadence `CT + 1/FR` or `CT + nock time` | no spool in forms; `CT + 1/FR` (Paris form 1.8 s per shot) | Soma Incarnon form shot timing; Paris Incarnon form: time of the 20th shot (35.0 s, or 28.35 s with the 0.65 s nock) |
-| OQ-625 | Headshot-only children and the Zymos radial exception: gating by T-03 and target stun capability; head multiplier and headcrit on the Zymos explosion, and whether ΣHS (Deadhead, Target Acquired) also applies | 9.2 (gate: a head part hit; for the spores, the children of the stun-gated explosion, also `05` `cc_immune` false and no overguard); 9.6 (`02` flag `radial_parent_part`: the parent's head part P and h, no ΣHS) | Zymos headshot on a Lancer and on an overguarded Eximus: explosion and spore damage numbers |
+| OQ-625 | Headshot-only children and the Zymos radial exception: gating by T-03 and target stun capability; head multiplier and headcrit on the Zymos explosion, and whether ΣHS (Deadhead, Target Acquired) also applies | 9.2 (gate: a head part hit, `05` `cc_immune` false, no overguard); 9.6 (`02` flag `radial_parent_part`: the parent's head part P and h, no ΣHS) | Zymos headshot on a Lancer and on an overguarded Eximus: explosion and spore damage numbers |
 | OQ-626 | Returning projectiles: speargun throw cycle (attack `Reload` as retrieval time, scaled by reload speed?), Cedo glaive return time | T_ret = attack Reload/(1 + RS); Cedo 5 s | Ferrox throw-retrieve cycle with and without Fast Hands; Cedo glaive return timing |
 | OQ-627 | Arbucep volley: ammo per trigger pull (6 or 1) | 6 (one per rocket) | Arbucep magazine counter after one volley |
 | OQ-628 | T-22 groups of two firing attacks of one weapon: shared magazine and alternation | independent schedules (EC-06-89) | manager decision (the inspiration merges by hit index, D-090) |
@@ -1906,13 +1900,3 @@ checker issues, each verified against the documents, the cached sources and pyth
   s_sp and Δ_sp to 10 digits; python3: 6-digit values shift the TV-06-30 times by up to 1.8e-6 s, 10-digit values by
   1.8e-10 s. TV-06-30 and TV-06-45 name the same inputs. No expected value changed.
 - T18 spec round (2026-12-02), recheck item, applied by the manager verbatim: EC-06-37 now follows `04`'s CO behaviours on AoE (beam AoE on every target, embedded clouds on the embedded target) instead of naming hitscan explosions only. No id, toggle or input changes.
-
-Engine triage tail round (2026-12-02; R-T15a-1 of `docs/project/inputs/engine-triage-T15a-T16.json`). One checker
-issue, verified against `W:Zymos` L13 and L33 (cached), TV-06-27 and both evaluators (`ev::kernel::child_instances`,
-`mc::sim::child_gate`); applied:
-
-- E-6.24: the stun gate now applies to the children of a stun-gated attack (hand table: Zymos "Headshot Explosion"),
-  never to that attack itself. The old wording ("for Zymos, the target can be stunned") also removed the explosion,
-  against TV-06-27 (1 explosion, 0 spores on an overguarded target) and `W:Zymos` L33 (only the spores never spawn).
-  The §3 `child_needs_head` row, the 4.3 hand-table row, the 9.2 worked counts and sources and OQ-625 follow. No vector
-  value changed; the code already computes this.

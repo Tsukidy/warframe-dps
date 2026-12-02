@@ -337,10 +337,7 @@ Credited values are used only by parity outputs (8.8) and by the hit metrics of 
 
 The EV evaluator computes expectations of the quantities that the MC simulator samples, under the model assumptions of
 5.1. Within those assumptions every formula below is exact; every departure from the game is listed as an assumption
-and as a gap class (section 12). The approximations that the EV implementation makes inside these formulas, accepted
-by the manager on 2026-12-02 (CONTRACTS.md T15a requests R-T15a-7 and R-T15a-12), have no assumption row: they are
-gap classes G-20 to G-24, and the formulas they affect point to them. G-25 is the same kind of class for the binary
-form of a multi-stack class (b) member of the composition (`01` E-1.14, R-T15a-6).
+and as a gap class (section 12).
 
 ### 5.1 Model assumptions
 
@@ -599,8 +596,7 @@ E-8.9  Expectation of one damage instance on view v at time τ
      (i) deterministic factors, (ii) functions of a single status group, (iii) the crit factor.
      Status groups: ARM = (n_COR, k_h, Heat live) [armor views only], VIR, MAG, PUN, COL (with Frozen), TAU,
      and one group per other status type (presence indicators for the CO count), one per conditional effect of
-     class (b) (state of E-8.15; the binary state of 01 E-1.14 for a member of its S with m > 1, gap G-25), one per
-     class (c)/(u) effect with u_e < 1 used nonlinearly (on/off, A-12).
+     class (b) (state of E-8.15), one per class (c)/(u) effect with u_e < 1 used nonlinearly (on/off, A-12).
   2. The CO term is affine in single-group functions. Split C (04 E-4.1) as C = C_c + Σ_s g_s. C_c is constant:
      b_co·n_ext (the types with external stacks, T-43 and T-06: present for the whole window, so their indicator is
      the constant 1 and they have no g_s term of their own) and the health-threshold entries of C_cond (Swift
@@ -642,8 +638,7 @@ E-8.9  Expectation of one damage instance on view v at time τ
         vector of R (2^|R| cases; each case's group factors use the group distribution conditioned on presence or
         absence); for each case the remaining count N_rest = Σ over the other countable groups of their indicators
         (sibling-extended per E-8.10) is Poisson-binomial with the groups' presence probabilities; E[f(n)] =
-        Σ P(N_rest = r)·f(n_R + r + n_ext). Exact under A-2 (TV-08-25(b)). EV takes such a predicate at its
-        probability on the quantities other than A, F, C, CC and CD (gap G-23) and in step 6 (gap G-24).
+        Σ P(N_rest = r)·f(n_R + r + n_ext). Exact under A-2 (TV-08-25(b)).
      4b. Two-time group expectations. When a factor reads group g at time t (a DoT seed's CO indicator at t_e) and
         another reads g at u > t (the tick's Viral, Magnetic or ARM factor), they are correlated through the procs
         alive at both times. With W_g(t) = the procs that make g present for the seed (events before t within D,
@@ -683,8 +678,7 @@ E-8.9  Expectation of one damage instance on view v at time τ
   6. Minimum of 1 per type (05; after armor) and attenuation Att(·) (05): if the minimum can bind (the smallest
      per-type value over the enumerated states is < 1) or the target has attenuation, enumerate the crit tier k
      (marginal over n_PUN) × ARM states (× n_VIR or n_MAG for attenuation), apply the function per state with every
-     other factor at its expectation, and sum with the state probabilities (A-7); a step-4a predicate is one of
-     those factors, taken at its probability (gap G-24)
+     other factor at its expectation, and sum with the state probabilities (A-7)
 ```
 
 Sources: CD-13 (overview: "target-state functions use the stack-count distribution, never f(E[n])"); `05` §19
@@ -761,8 +755,7 @@ E-8.11 DoT procs of s ∈ {SLA, TOX, ELE, GAS} created by event e (weapon side p
      the expectation is taken per E-8.9: S_ι is affine in the presence indicators at t_e (step 2); the pairs it forms
      with m_{s,ι} (Puncture, Cold counted in n: same time, step 4) and with F_s(u) (Viral, Magnetic, Corrosive and
      Heat in ARM: two times, step 4b) are expanded exactly; never E[S_ι]·E[F_s(u)] (TV-08-19: −0.74 % on the first
-     tick of a CO + Viral build); one exception: EV takes E[S_ι·c·N_s] = E[S_ι·c]·E[N_s] over the TAU group (the
-     TAU indicator in S_ι and n_TAU in the status chance of N_s, 02 E-2.11, not expanded jointly; gap G-20)
+     tick of a CO + Viral build)
   ticks at u = t_e + δ_s + m, m = 0 .. N_s − 1 (03 E-3.6); ELE and GAS tick 0 at P4c of e; every one of the N_s ticks
      lands, including the tick at the instance's own expiry time t_e + D_s (03 §7.3); only replacement removes ticks
      (DoT detonation is not produced in EV, A-14)
@@ -821,8 +814,7 @@ TV-08-20 is the realistic check: the Braton Prime build of overview 3.8 over a 2
 
 ```text
 E-8.13 Steady state of a unit
-  steady period: the repeating pattern of the unit's schedule at the steady state, with the timing of the attack's
-     resolution without its state-dependent terms (06 §5.9 own-event buffs included; gap G-21)
+  steady period: the repeating pattern of the unit's schedule at the steady state
      constant-rate ranged attacks: one shot, T_per = 1/EFR;  BURST: one burst of BC shots, T_per = BC/EFR
      DUPLEX (06 4.2, E-6.12): a burst of BC = 2 shots with BD = 0 (press and release at the sequence time),
         T_per = 2/EFR = 1/FR_trig
@@ -914,15 +906,10 @@ mode (`04` E-4.9: "window mode: 08 walks the expectation through time with the s
 
 ```text
 E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without maximum in all_max; A-6)
-  trigger units: the units of the effect's trigger and hit_unit (04 §4.1: pellets, shots, instances including
-     extra hits, or melee inputs; shots of the schedule; reloads; schedule events), in the order of 4.3, each with
-     success probability p_i = chance × P(trigger condition at the unit), read on the unit's instances that exist
-     (w_ι of E-8.2, T-41 f_a and fractional pellets included; 04 E-4.9 weights each unit by its existence):
-     on_hit P(some instance of the unit exists) (1 at f_a = 1 for a unit that exists with certainty);
-     on_crit, on_tier1_crit, on_big_crit P(some instance of the unit has k ≥ 1, k = 1, k ≥ 2) (a pellet or instance
-        unit: its own P); on_status(s) A_s (delivered procs, 03 §6.4);
-     on_status(any) 1 − Π over the unit's instances ι of (1 − w_ι·π_any,ι) (02 E-2.17; several statuses of one
-        instance count once);
+  trigger units: the units of the effect's trigger and hit_unit (04 §4.1: pellets, shots, or instances including
+     extra hits; reloads; schedule events), in the order of 4.3, each with success probability
+     p_i = chance × P(trigger condition | unit): on_hit 1; on_crit P(k ≥ 1); on_tier1_crit P(k = 1); on_big_crit
+     P(some pellet of the unit has k ≥ 2); on_status(s) A_s (delivered procs, 03 §6.4);
      on_headshot hs_i and on_weak_point_hit wp_i of the unit's direct instances (02 E-2.4, E-2.10; 04 §4.1, E-4.9):
         1 or 0 as 02 evaluates their part r_i (part(<name>), T-32 weak spots, torso_only attacks and T-03 fallbacks
         to the body part included); radial instances, DoT ticks and extra hits never count (0);
@@ -936,19 +923,7 @@ E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without 
         over the instances of one event is formed inside each RAG branch (E-8.2); an extra hit is a unit of its own
         (04 §4.1): 1 for a Xata's Whisper extra hit, 0 for any other extra hit with a forced proc (Toxic Lash;
         04 §5.12);
-     on_fire: one unit per shot of the schedule, 1, whether or not it hits (hit_unit not read);
-     on_miss: one unit per shot, P(no direct instance of the shot hits) = E[(1 − f_a)^n_p] over the shot's pellet
-        count n_p (02 E-2.2; n_p = 1 for a merged beam tick, E-2.3; T-41, 4.1), 0 at f_a = 1 (hit_unit not read);
-     on_melee_input: the input starts of light, slide, aerial and wall inputs (07 §7.5 input_start), p_i as on_hit
-        with hit_unit = input; on_throw: each throw of the melee schedule (07 §9.4), 1;
-     on_melee_hit_count(n): p_i = (p_i of on_hit)/n, the mean of 04 E-4.9 (no effect of 04 §5 uses it);
-     count_within(of, k, Δt), and hits_within(k, Δt) = count_within(on_hit, k, Δt): the units i of `of`, with
-        p_i = p_of,i · P(at least k − 1 successes among the earlier units j of `of` in the walk, in the order of 4.3,
-        with t_i − t_j ≤ Δt on the grid of E-8.0a), a Poisson-binomial of their p_of,j; a firing does not consume
-        its hits (04 E-4.9, 04 OQ-443); firings that share earlier units are taken as independent (G-6);
-     next_shot_after(x): the units of x, with consume_on = next_shot (04 §4.2, E-4.9);
-     schedule events (reload, reload from empty, first/last shot) 1; while_aiming, while_firing and combo(c) are
-        conditions, not trigger units (04 E-4.9); all at the expected target state (A-6)
+     schedule events (reload, first/last shot) 1; all at the expected target state (A-6)
   refresh, single stack, gain g:      P(active at τ) = 1 − Π_{i before τ, t_i > τ − D} (1 − p_i);  stacks = min(m, g)
   independent timers, gain g, cap m:  N(τ) = successes among the units in (τ − D, τ): Poisson-binomial({p_i});
                                       stacks = min(m, g·N(τ))   (exact under A-6; the cap keeps the newest, A-4 argument)
@@ -959,14 +934,12 @@ E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without 
      at trigger unit i, with probability p_i:
         refresh = no_refresh_while_active and k_eff(t_i) > 0: no change
         otherwise: k ← min(m, k_eff(t_i) + g), t_l ← t_i            (m = none: no cap)
-     at a unit of the reset_on kind, with its probability (Enervate on_big_crit, Double Tap on_miss with the per-shot
-        probability above, 0 at f_a = 1, Strun on_reload = 1): r ← r + 1; if r = count: k ← 0, r ← 0
+     at a unit of the reset_on kind, with its probability (Enervate on_big_crit, Double Tap on_miss = 0 under the hit
+        model of 4.1, Strun on_reload = 1): r ← r + 1; if r = count: k ← 0, r ← 0
      at a consume_on use (next_shot, next_heavy, next_shots(k): schedule events, deterministic): the use reads
         value(τ⁻); then c ← c + 1, and k ← 0, c ← 0 when c reaches the use count
      states with k_eff = 0 and zero counters merge into the empty state
-  E[value(τ)] = v·E[k_eff(τ)·decay(τ)]; effects that feed a nonlinear stage use the state distribution (E-8.9 step 1),
-     except a member of 01 E-1.14's S (ST-2, ST-3) with m > 1: it takes E-1.14's binary form, on at m with probability
-     E[k_eff(τ)]/m, in every bucket it feeds (gap G-25)
+  E[value(τ)] = v·E[k_eff(τ)·decay(τ)]; effects that feed a nonlinear stage use the state distribution (E-8.9 step 1)
   Secondary Enervate (04 E-4.21): forward distribution over (h, b) along its hit units: a unit in state (h, b) uses
      CC = CC_E-5 + 0.10·h, and P(big | h) = 1 − Π_pellets (1 − P(k ≥ 2 | CC(h))) averaged over n_PUN at the unit; then
      h ← h + 1, b ← b + [big], (h, b) ← (0, 0) when b = r + 1; the unit's damage uses Σ P(h, b)·E[c | CC(h)]
@@ -974,20 +947,16 @@ E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without 
 ```
 
 ```text
-E-8.15b Steady state of one class (b) effect (rate λ of successful triggers; Poisson approximation of 04 E-4.9,
-        except the exact single-stack consume_on use below)
+E-8.15b Steady state of one class (b) effect (rate λ of successful triggers; Poisson approximation of 04 E-4.9)
   single stack, independent timers (E[min(m, g·N)], N ~ Poisson(λD)), shared_lose_one: 04 E-4.9
   shared_lose_all (04 E-4.9 delegates it here, OQ-427): with p = 1 − e^{−λD}, the effect is active with probability p
      and, given active, the triggers since the last gap longer than D number K with P(K = j) = p^{j−1}(1 − p):
         E[stacks] = p·Σ_{j ≥ 1} p^{j−1}(1 − p)·min(m, g·j)        g = 1: p·(1 − p^m)/(1 − p)          (TV-08-26)
   no_refresh_while_active, single stack: active periods of D alternate with Exp(λ) waits: P(active) = λD/(1 + λD)
   consume_on with uses at the steady period's use times: at a use, the stacks are those gained since the previous use
-     and still alive: single stack (refresh) used up by each use (next_shot, next_heavy) P(active at use) =
-     1 − Π_j (1 − p_j) over the trigger units j of the effect (p_j of E-8.15, chance included; the steady period
-     repeated from an infinite past, A-10) that land after the previous use (the units of the previous use's own shot
-     included) and before this use, with t_use − t_j < D (04 E-4.9 `next_shot_after`; exact for a single stack;
-     TV-04-54); other stack timers, no_refresh_while_active and next_shots(k) with k > 1: the E-8.15 chain over one
-     steady period, iterated until its state at the period start repeats within 1e-12
+     and still alive: single stack P(active at use) = 1 − e^{−λ·min(T_u, D)} (T_u = time since the previous use);
+     other stack timers: the E-8.15 chain over one steady period, iterated until its state at the period start repeats
+     within 1e-12
   reset_on and Secondary Enervate: renewal-reward over reset cycles: forward reach probabilities of the states from
      the reset state until the remaining mass is < 1e-15; Enervate's per-unit mean CC = CC_E-5 + 0.10·E[Σ_cycle h] /
      E[units per cycle] (04 E-4.21; reproduces TV-04-21: 1.279708, 1.531938, 1.831333)
@@ -999,14 +968,8 @@ which E-8.15 walks under `all_max` as under `simulated` (`04` 4.3). Class (c) an
 governs is not read and the effect is the mode's point mass, `04` 4.3 "User uptime outside `simulated`"); a nonlinear
 use, or a product of two of their own factors, uses the on/off mixture of E-8.9 step 4c with one state per instance
 and its DoT (A-12). Composition and quantization (ST-2, ST-3) are such a nonlinear use for every conditional
-contribution that enters them: they follow `01` E-1.14 (for class (b) its binary form: on at the full count m_e with
-probability E[k_e]/m_e, E[k_e] of E-8.15 at τ or of E-8.15b, exact for m_e = 1, gap G-25; the on/off states with
-probability u_e (as in E-8.9 step 4c) for class (c) and (u), never the point value `u_e·v·m_e`; `01` TV-01-28).
-On the quantities other than A, F, C, CC and CD, other than those the resolution forms itself (the composition of
-ST-2 and ST-3 and the crit and status chance set-overrides per gate state, the `extra_only` G members per pellet) and
-other than the timing and schedule stats (gap G-21), EV takes the variables of a conditional term that differ between
-the instances of a shot at the shot's first pellet (gap G-22), and a hit-outcome gate or a predicate on the distinct
-count at its probability (gap G-23).
+contribution that enters them: they follow `01` E-1.14 (state distributions of E-8.15 for class (b), the on/off states
+with probability u_e (as in E-8.9 step 4c) for class (c) and (u), never the point value `u_e·v·m_e`; `01` TV-01-28).
 
 ### 5.11 Complexity notes
 
@@ -1611,11 +1574,7 @@ E-8.24 Consistency test (overview 4.4) on dps_window per view, MC with n_runs �
 
 Golden scenarios are TV-08-03, TV-08-05, TV-08-06 and TV-08-20 of section 17 plus every scenario in `research/test-cases/`
 with an EV and an MC expectation. They MUST pass E-8.24 unless they belong to a listed gap class, in which case the
-expected sign and size of the gap are part of the test. Gap classes (the EV approximations of 5.1; G-20 to G-24 are
-approximations of the EV implementation that the manager accepted on 2026-12-02, CONTRACTS.md T15a requests R-T15a-7
-and R-T15a-12, ruling 5 of "Rulings on T15a and T16"; T40 measures them, and G-20's Tau group is expanded in the seed
-only if T40 measures a deviation; G-25 is the binary form of `01` E-1.14 under the same ruling, R-T15a-6, and `01`
-OQ-121 holds its alternative):
+expected sign and size of the gap are part of the test. Gap classes (the EV approximations of 5.1):
 
 | Class | Cause | Direction and size |
 |---|---|---|
@@ -1624,7 +1583,7 @@ OQ-121 holds its alternative):
 | G-3 | Frozen thaw and discarded Cold procs (A-8) | EV high on Frozen-dependent bonuses (Melee Careen, cold_cd 1.0) |
 | G-4 | Blast detonation timing and clearing (A-9) | window edge only; presence of BLA overstated near detonation |
 | G-5 | Minimum of 1 and attenuation at conditional expectations (A-7) | only when per-type damage is near 1 or on attenuated bosses |
-| G-6 | Conditional stacks independent of statuses; Poisson triggers; firings of a count_within trigger that share earlier units taken as independent (A-6, E-8.15, `04` E-4.9) | `simulated` T-02 only |
+| G-6 | Conditional stacks independent of statuses; Poisson triggers (A-6, E-8.15) | `simulated` T-02 only |
 | G-7 | Capped Heat pool (E-8.8) | status-capped targets with Heat |
 | G-8 | Mixed Heat durations in one unit (5.4) | Nightwatch Napalm with other Heat sources |
 | G-9 | Knockdown and Lifted exclusivity (5.3) | CO count only |
@@ -1638,12 +1597,6 @@ OQ-121 holds its alternative):
 | G-17 | Class (c)/(u) on/off effects: EV keeps the state of the inducing instance for every tick of its DoT (perfect correlation, `04` 4.3), MC switches at the process boundaries (A-12) | EV high on products such as the Mecha Empowered and Vauban second dip when the on-time is short against the DoT duration (most of all the 1 s unit cycle of a user uptime, E-8.18); size not yet measured |
 | G-18 | Ragdoll mixture (A-13): RAG at an event independent of its status groups and of other events' RAG | only when 0 < ρ_RAG < 1 (random Ragdoll entries: forced Ragdoll on a fractional pellet, Lifted procs on a Lifted target); Impact presence and the CO count; size not yet measured (UNVERIFIED) |
 | G-19 | DoT detonation is not produced in EV (A-14; `03` §9.7, E-3.14, E-3.15) | attacks with `dot_detonate` only (Harmony heavy attacks). EV low on window metrics by the detonated ticks and pulses scheduled after t_win (MC lands them at τ) and, on status-capped targets, by detonated ticks that a later replacement cancels in EV. EV high after each detonation on n (CO terms), the presence of the detonated statuses and the Heat strip of an own episode (MC removes them, ends the episode and ramps the strip down, `03` E-3.14), and by the pulses a detonated own pool deals in EV after its t_exp at τ when later joins extend the episode (MC: a new episode of the later procs only). Under T-43 external Heat EV high by every pulse a detonated own Heat proc would deal after τ + D_det (`03` E-3.15; TV-03-41: 1010.0 in EV against 404.0 in MC for one proc). The detonated ticks read the enemy side at τ in MC and at their own times in EV. Size otherwise not yet measured (UNVERIFIED) |
-| G-20 | CO seed and the Tau-dependent proc count (R-T15a-7): a DoT registration of an instance's own procs (the E-8.11 tick seed, the Heat value v_e of E-8.2, the Blast host hit) takes E[S_ι·c·N_s] = E[S_ι·c]·E[N_s] over the TAU group, so the TAU indicator of the CO count in S_ι (E-8.9 step 2) and n_TAU in the status chance of N_s (`02` E-2.11) are not expanded jointly as E-8.11 asks (TAU is a group of E-8.9 step 1); the Puncture and Cold pairs are expanded (E[S_ι·c]). Expanding the Tau group in the seed multiplies its cost by the size of the Tau support | EV low by β·b_co·E[c]·(1 − a_TAU,ι)·Cov(1{n_TAU ≥ 1}, N_s) times the seed's other factors (without the n_max cap of step 4a); for rolled procs Cov = 0.1·N_s,0·E[n_TAU]·P(n_TAU = 0), N_s,0 the rolled procs of s at n_TAU = 0 (forced procs ignore Tau, `03` §4.1 TAU row). Zero without a CO term in the seed (β·b_co = 0: behaviour `none`, `co_dot_mode = exclude`, T-05 other than `expected`), without a random Tau presence (P(n_TAU = 0) = 0 or 1: no Tau, external or certain Tau stacks) and under a status-chance set-override; Tau builds with CO. Example (python3, Tau cap 10, E-8.3 shape): multiplying with ρ_co = 1 (β = Y0·G_F), b_co = 0.8, E[n] = 3, P(n_TAU = 0) = 0.5, E[n_TAU] = 0.8: −0.86 % of E[S_ι·c·N_s] |
-| G-21 | Schedule from the resolution without its state-dependent terms (R-T15a-12 (a)): the steady period (T_per, EFR, ρ) and the schedule-driven means of E-8.13 come from the attack's resolution without its conditional terms on timing and schedule stats (fire rate, charge, magazine, reload, ammo, projectile speed, radius, sniper-combo duration, the `07` timing, combo, Tennokai and Volatile stats); the `06` §5.9 own-event buffs are not such terms (the schedule applies them). A stack-dependent fire rate would make T_per part of the E-8.13 fixed point | none against MC: MC builds its schedule and reads its melee chances from the same resolution, and the window walk (E-8.12) uses that schedule, so neither E-8.24 nor the steady check below sees it. Against the game: a build whose timing or schedule stat carries a condition that `04` §4.3 does not turn into a constant or a schedule event keeps the unconditional value; no vector |
-| G-22 | Per-instance variables of a conditional term at the shot's first pellet (R-T15a-12 (c)): on the quantities other than A, F, C, CC and CD, the rows the resolution forms itself and the timing and schedule stats (§5.10: multipliers, multishot, status chance, status damage and duration, vulnerabilities, strips, forced procs), EV applies a conditional term by resolving the attack once per shot with the term's variables at pellet 0 (the shot's first direct instance) for every instance of the shot (steady mode; the window walk resolves each shot the same way, CONTRACTS.md T15a); MC resolves each instance with its own variables | EV low by a positive `extra_only` term (domain-model.md §11.1 `Scope`, pellet; `02` §4.1 "Multishot-generated pellets", EC-02-10: the pellets j ≥ 1) on such a quantity: its indicator is 0 at pellet 0, so EV applies it to no instance, MC to the pellets j ≥ 1 (EV high for a negative term); either sign for the other variables that differ between a shot's instances (instance kind, pellet index). No curated item has such a term yet (2026-12-02); no vector |
-| G-23 | Hit-outcome gates and distinct predicates at their probability (R-T15a-12 (d)): on the quantities of G-22, a term gated by the instance's own hit outcome (crit tier and proc filter, domain-model.md §11.1 `OutcomeFilter`) enters every instance of the shot with the weight P(k in the filter)·P(proc outcome) of the shot's first instance (in steady mode from the previous fixed-point iteration), and a predicate on the distinct count n (E-8.9 step 4a) with its probability at the shot's start (no sibling procs, E-8.10); on A, F, C, CC and CD EV forms each exactly in the direct damage (step 4a; engine.md §7.1); MC applies each term per instance with that instance's outcome and count | sign set by the filter (for a positive term): a crit-gated term low (the gated tiers carry the larger crit factor), a non-crit-gated one high; a "while n < k" term high and a "while n ≥ k" term low against the factors that rise with the statuses (Viral, Magnetic, Corrosive, the Puncture crit chance); either sign on later instances whose outcome probabilities differ from the first's (radial instances, extra hits). Builds with gated or count-predicated terms on these quantities; size not yet measured (UNVERIFIED) |
-| G-24 | Step-4a predicate in the step-6 enumeration (R-T15a-12 (e)): where E-8.9 step 6 enumerates crit tiers × ARM (× VIR or MAG) states (the minimum of 1 can bind, or attenuation), a term with a predicate on n (Spiteful Defilement) is weighted by the predicate's probability from the instance's distinct law (E-8.10, siblings included), independent of the enumerated states, with Y at its expectation: the predicate is one of step 6's "other factors" (A-7), and step 4a's joint enumeration is not formed there | only where G-5 applies (per-type damage near 1, attenuated targets) and the build has such a predicate; sign set by the predicate as in G-23; size not yet measured (UNVERIFIED) |
-| G-25 | Binary form of a multi-stack class (b) member of the composition (`01` E-1.14 `binary`, §4.16; R-T15a-6): a class (b) member of ST-2/ST-3 with stack cap m_e > 1 enters EV as one binary state, on at its full count m_e with probability E[k_e]/m_e (E[k_e] of E-8.15 at τ or E-8.15b) and off otherwise, its other buckets from the same state; MC uses the live count | EV keeps E[v·k_e] but understates a combining primary's position probability (E[k_e]/m_e ≤ P(k_e ≥ 1); `01` §4.16: 0.325554 against 0.632121 at m_e = 3, g = 1, independent timers, λD = 1) and overstates the spread of the member's value; `simulated` T-02 only; no class (b) row of `04` §5 with more than one stack enters ST-2 (`01` §4.16); size not yet measured (UNVERIFIED) |
 
 The steady metrics (`dps_burst`, `dps_sustained`) have no MC counterpart and are not tested by E-8.24; `dps_burst` is
 checked against the average of a long uninterrupted MC run over a whole number of steady periods after every stack
@@ -2297,40 +2250,3 @@ TV-04-51, and applied, none rejected:
   governs as `04` 4.3 does and states the point mass; E-8.18's "process exists only" sentence and user branch refer to
   that list; §5.10 and A-12 take u_e as the T-02 mode reads it; TV-08-33 (f) gained the Vauban case (v = 0.25,
   u = 0.3; python3: `simulated` 1.075 and 1.16875, `all_max` 1.25 and 1.5625, `none` 1.00 and 1.00).
-
-Spec round on the engine requests of T15a and T16 (2026-12-02; CONTRACTS.md T15a requests R-T15a-7 and R-T15a-12,
-manager ruling 5 of "Rulings on T15a and T16", `docs/project/inputs/engine-triage-T15a-T16.json`), one checker issue;
-checked against the requests, the triage and the merged code (`ev/kernel.rs` DoT registrations, `dyn_terms`, the
-step-6 path; `ev/steady.rs` `evaluator_term`, `dyn_deltas`; `mc/sim.rs` schedule and `combo_gain`), and applied, none
-rejected:
-
-- The accepted EV approximations had no gap class, so E-8.24 could not name them. New G-20 (R-T15a-7: the seed's
-  E[S·c·N] factorized over the TAU group; closed form of the gap and an example recomputed with `python3`: −0.86 %),
-  G-21 (R-T15a-12 (a)), G-22 ((c)), G-23 ((d)) and G-24 ((e)); no formula changed. The formulas whose exactness they
-  qualify point to them (section 5 introduction, E-8.9 steps 4a and 6, E-8.11, E-8.13, §5.10), as E-8.9 step 5 does
-  for G-16. Beyond the checker's text: G-21 shows no EV-versus-MC gap, because MC builds its schedule and reads its
-  melee chances from the same resolution; it is kept as a class because it is a documented departure from the game
-  (the precedent of G-10). G-24 lies within A-7 (step 6 takes "every other factor at its expectation") but is listed
-  on its own so that the deviation flag can name it.
-
-Tail of the spec round on the engine requests of T15a and T16 (2026-12-02; CONTRACTS.md R-T15a-6 and R-T15a-12 (f),
-`docs/project/inputs/engine-triage-T15a-T16.json`), four checker issues; checked against `04` E-4.9 (rewritten this
-round), §4.1, §4.2, §5.12 and TV-04-52 to TV-04-54, `01` E-1.14, §4.16 and §9 note 13, `02` §4.1, E-2.2, E-2.3,
-E-2.17 and EC-02-10, `07` §7.5 and §9.4, and the provisional code (`ev/cond_stacks.rs` `consume_single`,
-`steady_stacks`; `ev/steady.rs` `trigger_per_period`), and applied, none rejected; the numbers were recomputed with
-`python3` (TV-04-54: 1.000000 against 0.632121, 0.51 against 0.451188, 0.035676 against 0.035360; `01` §4.16:
-0.325554 against 0.632121):
-
-- E-8.15b `consume_on`: the single-stack use probability is the exact product of `04` E-4.9 `next_shot_after` over the
-  trigger units since the previous use and within D, not the Poisson form. Beyond the checker's text it is scoped to a
-  refresh stack used up by each use (next_shot, next_heavy): with no_refresh_while_active, or next_shots(k) with
-  k > 1, a stack can outlive the previous use or keep an older expiry, so those take the E-8.15 chain.
-- E-8.15 trigger units: per-unit success probabilities for every class (b) trigger of `04` E-4.9 (crit triggers per
-  unit, on_status(any), on_fire, on_miss, on_melee_input, on_throw, on_melee_hit_count, count_within and
-  hits_within without consumption, next_shot_after, the three conditions that are not units); the reset_on line and
-  G-6 follow. Beyond the checker's text: p_i is read on the unit's existing instances (w_ι, T-41 f_a), since `04`
-  E-4.9 weights each unit by its existence (TV-04-52 at f_a = 0.8) and on_hit = 1 would contradict the new on_miss
-  line at f_a < 1; on_status(any) carries w_ι in its product.
-- `01` E-1.14 `binary` (§9 note 13): §5.10, E-8.15 and E-8.9 step 1 give a multi-stack class (b) member of ST-2/ST-3
-  the binary form; new G-25; the section 5 introduction and the §12 preface name it.
-- G-22 cites `02` §4.1 "Multishot-generated pellets" and EC-02-10 for the pellets j ≥ 1, not `01` §4.8.

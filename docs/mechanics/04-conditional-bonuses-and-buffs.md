@@ -981,7 +981,7 @@ trigger.
 | Class | Trigger ids (examples) | Event source |
 |---|---|---|
 | (a) target state | `status_count` (n), `cold_stacks`, `target_frozen` (10 Cold stacks or Frozen state, `03`), `target_health_below(f)`, `target_incapacitated`, `target_marked`, `target_affected_by(s)` | target state before the instance |
-| (b) own events | `on_hit`, `on_crit`, `on_tier1_crit`, `on_big_crit` (k ≥ 2), `on_weak_point_hit`, `on_headshot`, `on_status(s)` (`on_status(any)`: ≥ 1 delivered proc of any type), `on_reload`, `on_reload_from_empty`, `on_fire`, `on_miss`, `while_aiming`, `first_shot`, `last_shot`, `combo(c)`, `on_melee_hit_count(n)`, `next_shot_after(x)`, `hits_within(k, Δt)` (k hit units within Δt s; `count_within(of, k, Δt)`: k successes of the trigger `of`), `while_firing`, `on_melee_input` (an input start, `07` §7.5 `input_start`), `on_throw` (`07` §9.4), `on_plain_hit` (a hit unit in which no instance crits (k = 0) and no instance delivers a status proc, `03` §6.4; probability per unit Π over its instances of P(k = 0)·P(no delivered proc | k = 0): crit and status rolls are independent (CD-03), and procs that need k ≥ 1 (Hunter Munitions, `02` E-2.16) cannot occur on such an instance; the per-instance form is `08` E-8.15) | the attack's own schedule and rolls (`06`, `07`, `02`); EV rates E-4.9 |
+| (b) own events | `on_hit`, `on_crit`, `on_tier1_crit`, `on_big_crit` (k ≥ 2), `on_weak_point_hit`, `on_headshot`, `on_status(s)`, `on_reload`, `on_reload_from_empty`, `on_fire`, `on_miss`, `while_aiming`, `first_shot`, `last_shot`, `combo(c)`, `on_melee_hit_count`, `next_shot_after(x)`, `hits_within(k, Δt)` (k hit units within Δt s), `while_firing`, `on_plain_hit` (a hit unit in which no instance crits (k = 0) and no instance delivers a status proc, `03` §6.4; probability per unit Π over its instances of P(k = 0)·P(no delivered proc | k = 0): crit and status rolls are independent (CD-03), and procs that need k ≥ 1 (Hunter Munitions, `02` E-2.16) cannot occur on such an instance; the per-instance form is `08` E-8.15) | the attack's own schedule and rolls (`06`, `07`, `02`) |
 | (c) external | `on_kill`, `on_weak_point_kill`, `on_melee_kill`, `on_primary_kill`, `on_ability_cast`, `while_invisible`, `on_wall_latch`, `on_holster`, `on_damaged`, `on_roll`, `on_dodge`, `while_overshields`, `on_shield_break`, `in_zone`, `ally_buffs`, `energy_level`, `shield_level`, `armor_level`, `health_level`, `while_airborne`, `while_crouching`, `while_moving`, `on_pull` | user uptime `u_e` and stack count `m_e` |
 | (u) user-enabled buff | the scenario's buff list: ability buffs and Helminth values (§5.6), target vulnerabilities and debuff abilities (§5.7), squadmates' auras (§5.8), focus nodes (§5.10), companion, squad and environment buffs (§5.11), weapon-made buffing fields, T-13 … T-19 | the user enabling the entry; user value, stacks `m_e` and uptime `u_e` |
 
@@ -1173,64 +1173,19 @@ partial value in those modes switches T-02 to `simulated`, or pins the effect on
 point masses in every mode (TV-04-51, EC-04-100).
 
 ```text
-E-4.9  EV steady state of a class (b) effect under `simulated` (Poisson trigger approximation; the rate of
-       hits_within and the uses of next_shot_after are exact over the units of the steady period, below)
-  λ = p · (rate of trigger events), for every class (b) trigger of §4.1. A rate is the count per steady period times
-  r_per of 08 E-8.13 (the period repeated from an infinite past; 1/T_per, or ρ/T_per for dps_sustained). Hit units
-  are those of the effect's hit_unit (§4.1), each weighted by its existence (T-41 f_a, 08 §4.1); the successes of
-  different units are independent (CD-03, 08 A-6); p_j is the success probability of unit j.
-    on_hit             hit units/s (pellets/s, shots/s, instances/s incl. extra hits, or melee inputs/s)
-    on_crit,           hit units/s · P(some instance of the unit has k ≥ 1, k = 1, k ≥ 2); a pellet or instance
-    on_tier1_crit,       unit has its own P
-    on_big_crit
-    on_status(s)       λ_s (02)
-    on_status(any)     hit units/s · P(some instance of the unit delivers ≥ 1 proc) (π_any of 02 E-2.17; several
-                         statuses of one instance count once, §5.12 Gotva Prime)
-    on_headshot        hit units/s of direct instances with hs_i = 1, else 0
-    on_weak_point_hit  hit units/s of direct instances with wp_i = 1 (02 E-2.4, E-2.10; §4.1), else 0; radial
-                         instances, DoT ticks and extra hits never count for these two
-    on_plain_hit       hit units/s · Π over the unit's instances of P(k = 0)·P(no delivered proc | k = 0) (CD-03;
-                         08 E-8.15); each Xata's Whisper extra hit counts with probability 1 (§5.12)
-    on_fire            shots/s: every shot of the schedule with probability 1, whether or not it hits; hit_unit is
-                         not read (Strun Incarnon Blazing Barrel "On Firing", §5.12)
-    on_miss            shots/s · P(no direct instance of the shot hits) = shots/s · E[(1 − f_a)^n_p], n_p the
-                         shot's pellet count (02 multishot pmf; T-41, 06 E-6.24); 0 at the default f_a = 1 (08 §4.1).
-                         A shot misses when none of its pellets hits (`W:Double_Tap` §Notes: "When a shot hits at
-                         least one enemy it will not reset the bonus"); hit_unit is not read (TV-04-53)
-    on_reload, on_reload_from_empty, first_shot, last_shot
-                       reloads/s, reloads from an empty magazine/s, first and last shots of a magazine/s of the
-                         schedule (one per magazine cycle, 06 §6.5, §10.2): deterministic, probability 1
-    on_melee_input     input starts/s of the light, slide, aerial and wall inputs (07 §7.5 flag input_start; slams
-                         and heavies add none), each counted when a strike of the input hits: the events of on_hit
-                         with hit_unit = input (Melee Animosity, §5.4)
-    on_throw           glaive and thrown-weapon throws/s of the melee schedule (07 §9.4); Power Throw reads 07's
-                         throw index n_thr instead (§3.4)
-    on_melee_hit_count(n)
-                       hit units/s / n: a counter that fires on every n-th hit unit (no effect of §5 uses it)
-    hits_within(k, Δt) = count_within(on_hit, k, Δt); in general count_within(of, k, Δt), k successes of `of`:
-                       per period Σ over the units i of `of` in one steady period of
-                         p_i · P(at least k − 1 successes among the earlier units j of `of`, earlier periods
-                         included, with t_i − t_j ≤ Δt), a Poisson-binomial of their p_j;
-                       t = hit times (08 §4.2), compared on the time grid (CD-14) and inclusive, so Δt = 0 counts
-                         the earlier pellets of the same shot. Every success that is the k-th or a later one within
-                         Δt fires: a firing does not consume its hits (Decision, UNVERIFIED, OQ-443). Firings that
-                         share earlier units are correlated; E-4.9 and 08 E-8.15 take them as independent (08 G-6).
-                         Not the Poisson form λ_of·P(Poisson(λ_of·Δt) ≥ k − 1) at the mean rate, which ignores
-                         bursts (TV-04-52)
-    next_shot_after(x) trigger x with consume_on = next_shot (§4.2), x a trigger of this list (Sentient Barrage's
-                         "full charge" is none: that row is not modelled); λ = p · (rate of x). A shot uses the
-                         effect with probability 1 − Π_j (1 − p·p_j) over the units j of x that land after the
-                         previous shot's use (that shot's own hits included) and before this shot, and within D of
-                         it: exact for a single stack, whose uses split the units (`W:Longbow_Sharpshot` §Notes: "As
-                         long as every consecutive shot is a weak point hit, the buff is always active"). The same
-                         per-use probability holds for every single-stack consume_on = next_shot effect (Longbow
-                         Sharpshot, Sagek Prime, Gotva Prime). Shots carrying the effect: shots/s times that
-                         probability, at most min(rate of x, shot rate) (TV-04-54)
-    not events         while_aiming (a condition with the user uptime, §4.3); while_firing (true at every instance
-                         of the attack's own shots; Flux Overdrive's §5.3 row gives its value per mode); combo(c)
-                         (the predicate M(c) ≥ c of the instance, read from 07's combo model like the combo-scaled
-                         bonuses: EV M(c̄) on the expected path, 07 §6.9, 08 G-11; MC the live count). None of the
-                         three has a rate, timer or stack chain
+E-4.9  EV steady state of a class (b) effect under `simulated` (Poisson trigger approximation)
+  λ = p · (rate of trigger events)       on_hit: hit units/s of the effect's hit_unit (pellets/s, shots/s,
+                                            instances/s incl. extra hits, or melee inputs/s, §4.1);
+                                            on_crit: pellets/s·P(k ≥ 1);
+                                            on_big_crit: P(k ≥ 2) per unit; on_status(s): λ_s (02);
+                                            on_headshot: hit units/s of direct instances with hs_i = 1, else 0;
+                                            on_weak_point_hit: hit units/s of direct instances with wp_i = 1
+                                            (02 E-2.4, E-2.10; §4.1), else 0;
+                                            on_plain_hit: hit units/s · Π over the unit's instances of
+                                            P(k = 0)·P(no delivered proc | k = 0) (CD-03; 08 E-8.15);
+                                            each Xata's Whisper extra hit counts with probability 1 (§5.12);
+                                            on_reload: reloads/s; radial instances, DoT ticks and extra hits never
+                                            count for on_headshot or on_weak_point_hit
   q = exp(−λ·D)
   single stack (m = 1, refresh):         E[value] = v·(1 − q)
   independent timers:                     E[stacks] = E[min(N, m)],  N ~ Poisson(λ·D)
@@ -1420,7 +1375,7 @@ the source does not state is a Decision (UNVERIFIED, OQ-443). Timing stats follo
 | Proton Jet (rifle) | CC_rel +1.20 and SC_rel +1.20 | (c) `on_wall_latch` (during the latch) | "During a Wall Latch gain +120% Status Chance and Critical Chance"; inspiration `WITH_COND` (JS L594) |
 | Clip Delegation (Sobek) | SC_rel and MS +0.15 per shot landed with the previous magazine, max 15 stacks (+2.25 each), for the next magazine | (b) `on_reload`; stacks = min(15, shots of the previous magazine that hit; on a single target every shot) | "On Reload: Next Magazine has Status Chance and Multishot increased by 15% per shot landed with current Magazine. Max 15 stacks"; inspiration `WITH_COND` 2.25 (JS L1174) |
 | Primed Deadly Efficiency (archgun) | A +2.20 for 16.5 s | (b) `on_reload_from_empty` (as Deadly Efficiency; the two are exclusive, JS L2426 `uncomp`) | "On Reload From Empty: +220% Damage for 16.5s"; inspiration unconditional `base: 2.2` (JS L2426; D-422) |
-| Sentient Barrage (Battacor) | CC_rel and CD_rel +3.00 on the next alt-fire discharge after a full recharge (bucket UNVERIFIED) | (b) `next_shot_after(full charge)`, gate alt-fire; each enemy hit refills one charge; not modelled: a full charge is no trigger of §4.1, so E-4.9 has no rate for it | "reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 300%"; not in the inspiration |
+| Sentient Barrage (Battacor) | CC_rel and CD_rel +3.00 on the next alt-fire discharge after a full recharge (bucket UNVERIFIED) | (b) `next_shot_after(full charge)`, gate alt-fire; each enemy hit refills one charge | "reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 300%"; not in the inspiration |
 | Volatile Variant (Sporothrix) | SC_rel +0.50 on barbs that strike enemies directly | gate: direct barb hits (not the explosions) | "Barbs that strike enemies directly have +4m radius and +50% Status Chance"; `09` X-RANK |
 | Amanata Pressure (Amanata) | A (melee) +3.30 (unconditional line, data); heavy attacks at M(c) ≥ 8 add one forced proc of a random status type | (b) `combo(c)` with M(c) ≥ 8, gate heavy; type distribution not stated (Decision: uniform over `02`'s ENC13, as Secondary Encumber; UNVERIFIED); rolls `02` | "When Combo Multiplier reaches 8x, Heavy attacks apply a random Status Effect to enemies hit. +330% Melee Damage"; not in the inspiration |
 | Higasa Serration (Higasa) | A +4.50 (unconditional line, data); alt-fire hits add one forced proc of a random status type | gate alt-fire; distribution as Amanata Pressure (UNVERIFIED) | "Alternate Fire applies a random Status Effect to enemies hit. +450% Damage" |
@@ -2463,7 +2418,7 @@ and the other `multiple` keys are D-403.
 | OQ-440 | Grave Spirit vs Doomed targets: does +1.00 × Str replace or add to the +0.50 × Str? | replaces | Dagath crit numbers on a Doomed and a non-Doomed target |
 | OQ-441 | Melee Afflictions seed: does the Proc MBD include the source hit's CO term and `G` members? Is the trigger table (Overguard, frozen) current? | no; yes | Afflictions tick numbers with Condition Overload on and off |
 | OQ-442 | Dread Incarnon form (row 36, `multiplying`) below 50 % health: does Hitman's Opportunity multiply `B_ref` (perk note "ignores the base damage increase from the same perk", read as covering both forms), is the flat excluded from the whole CO factor, or does the general multiplying rule (flat included, from the Kunai GunCO measurement) apply? | `cond_flat_excluded`: only Hitman's Opportunity multiplies `B_ref` (E-4.3; TV-04-44) | Dread Incarnon form hits on a target below and above 50 % health, with and without Galvanized Aptitude and 2 external statuses |
-| OQ-443 | Forms the sources leave open for the entries added in review (§5.3, §5.6): Hata-Satya bucket and cap; Necrophagic Vigor duration; Dreadful Killshot steps and which health; Pain Points stack timer; Flux Overdrive waveform; Sentient Surge maximum tendrils; random-status distribution of Amanata Pressure and Higasa Serration; Final Tap and Triple Tap hit unit; whether a `hits_within` firing consumes its hits, so that the next firing needs k new ones (E-4.9); Styanax rounding; Mesa additivity; Banshee Puncture uptime | as stated in each row (UNVERIFIED); `hits_within` does not consume (every k-th or later hit within Δt fires) | page updates; arsenal and in-mission readouts; Sudden Justice with hits at 0, 0.15 and 0.25 s: the buff ends at 2.25 s if the third hit fires, at 2.15 s if the second hit consumed the first |
+| OQ-443 | Forms the sources leave open for the entries added in review (§5.3, §5.6): Hata-Satya bucket and cap; Necrophagic Vigor duration; Dreadful Killshot steps and which health; Pain Points stack timer; Flux Overdrive waveform; Sentient Surge maximum tendrils; random-status distribution of Amanata Pressure and Higasa Serration; Final Tap and Triple Tap hit unit; Styanax rounding; Mesa additivity; Banshee Puncture uptime | as stated in each row (UNVERIFIED) | page updates; arsenal and in-mission readouts |
 | OQ-444 | Exalted Blade family waves (rows 188-189, `07` OQ-741): (a) the page measured "Light Waves" (adding, 2.0) and "Heavy Waves" (multiplying) on Exalted Umbra Blade only; do they hold for Exalted Blade and Exalted Prime Blade, whose data is identical, or do those take the page's default (D6)? (b) Does the stance r_in (Exalted Blade 1.22-1.30) also multiply the CO term of a light wave that has its own row? | (a) all three (rows list them; Decision, UNVERIFIED); (b) no, r_in = 1 on a row-covered wave (`07` E-7.21) | Neutral input 1 wave (300 %) with Condition Overload and 2 external statuses, Str 1, no other mods, point blank, on Exalted Blade and on Exalted Umbra Blade: 3,150 (rows, r_in 1), 3,822 (r_in·ρ_co), 2,286 (D6 with r_in 1.28) (TV-04-46, `07` TV-07-22) |
 
 ---
@@ -2753,29 +2708,6 @@ SC = 0.28·(1 + SC_rel):
 factor **2.50**, DoT seed × tick **6.25**; `none`: **1.00** and **1.00**; `simulated`: **1.45** and **2.575**
 (TV-04-41). Rejected reading (iii) under `all_max`: 1.45 and 2.1025.
 
-**TV-04-52: `hits_within` rate on a burst schedule (E-4.9).** Illustrative Final Tap, `hits_within(4, 0.05)`,
-`hit_unit = pellet`: a steady period of T_per = 0.5 s (r_per = 2 /s) holding one burst of 5 single-pellet hitscan
-shots at offsets 0, 0.0125, 0.025, 0.0375 and 0.05 s. f_a = 1: units 4 and 5 fire (unit 5 counts unit 1 at exactly
-Δt = 0.05 s, inclusive), 2 firings per period, **λ = 4.0 /s**. f_a = 0.8: unit 4 `0.8 × 0.8³` = 0.4096, unit 5
-`0.8 × P(≥ 3 of 4)` = `0.8 × 0.8192` = 0.65536, per period **1.06496**, **λ = 2.12992 /s**. Units 1 to 3 never fire
-(fewer than 3 earlier units within 0.05 s; the previous burst ends 0.45 s earlier). Rejected forms: the Poisson form
-at the mean rate (λ_of = 10 /s and 8 /s, λ_of·Δt = 0.5 and 0.4) gives 0.143877 /s and 0.063411 /s; a firing that
-consumes its hits fires at most once per burst, at its 4th hit (unit 4 when units 1 to 4 all hit, else unit 5):
-2.0 /s at f_a = 1 and 1.47456 /s at f_a = 0.8 (P(≥ 4 of 5 hits) = 0.73728 per period; exact over the 32 hit
-patterns of a burst).
-
-**TV-04-53: `on_miss` rate (E-4.9).** Illustrative Double Tap reset: 4 shots/s, MS 2.4 (2 pellets with probability
-0.6, 3 with 0.4, `02`), T-41 f_a = 0.5: P(miss) = `0.6 × 0.5² + 0.4 × 0.5³` = **0.2**, rate **0.8 /s**; at f_a = 1
-the rate is **0**. Rejected per-pellet reading `pellets/s × (1 − f_a)`: 4.8 /s.
-
-**TV-04-54: next shot after a trigger (E-4.9).** (a) Longbow Sharpshot (G_F `1 + 3.00`), one arrow per shot, every
-arrow a weak-point hit (wp = 1): every shot after the first uses it, P = **1.000000**, mean factor **4.000000**
-(`W:Longbow_Sharpshot` §Notes); the Poisson use form `1 − e^{−λ·T_u}` with λ·T_u = 1 would give 0.632121
-(factor 2.896362). (b) x = `on_crit` with chance 1 (illustrative), CC 0.30 on each of 2 pellets per shot:
-P = `1 − 0.7²` = **0.51**; the bound min(rate of x, shot rate) / shot rate = 0.60; Poisson `1 − e^{−0.6}` =
-0.451188. (c) Sagek Prime's chance 0.06 with the inputs of (b): P = `1 − (1 − 0.06 × 0.30)²` = **0.035676**
-(Poisson 0.035360).
-
 ---
 
 ## Review notes
@@ -3010,26 +2942,3 @@ Spec round tail on R-T13b-4 (2026-12-02; after `01` E-1.14's `state` line was re
   buff's contributions to the composition with 0 < u_e < 1 (non-combining elements, and P_t entries such as the
   Mandonel field's) enter ST-2 and ST-3 as the on/off mixture in every mode, since "adds no gate" read as if only
   combining elements were nonlinear. No result of TV-04-51 changes.
-
-Spec round on the engine requests of T15a and T16 (2026-12-02; CONTRACTS.md T15a request R-T15a-12 (f),
-`docs/project/inputs/engine-triage-T15a-T16.json`). One issue: E-4.9 gave no EV rate for several class (b) triggers of
-§4.1. Checked against §4.1-§4.3, the §3.2, §5.3, §5.4 and §5.12 rows that use them, `08` E-8.13, E-8.15, E-8.15b
-and §4.1, `07` §6.9, §7.5, §9.4, domain-model.md §12.1 (DC-24: `combo(n)` is a combo-state predicate),
-`W:Double_Tap` §Notes, `W:Longbow_Sharpshot` §Notes, `W:Strun_Incarnon_Genesis` L61-72, `W:Final_Tap`, WFCD
-`levelStats` of Final Tap, Triple Tap and Sudden Justice, and the provisional code (`ev/steady.rs`
-`trigger_per_period`, `mc/sim.rs` `trigger_fires`, `mechanics/conditions.rs` `count_within`), and applied in a form
-that departs from the issue's examples where they were inexact:
-
-- E-4.9 now lists a rate, or "not an event", for every class (b) trigger of §4.1, plus `on_status(any)`,
-  `on_melee_input` and `on_throw` (the domain model's ids, now named in §4.1); the crit triggers are per hit unit,
-  as `08` E-8.15 already had them. TV-04-52 to TV-04-54 (python3).
-- `on_miss` is per shot, P(no pellet of the shot hits) = E[(1 − f_a)^n_p], not "units/s·(1 − f_a)": the page resets
-  the bonus only when the whole shot misses.
-- `hits_within`: the issue's Poisson count at the mean rate (T15a's form) ignores bursts (TV-04-52: 0.14 /s instead
-  of 4.0 /s); the rate is the exact Poisson-binomial over the steady period's units. A firing does not consume its
-  hits (Decision, UNVERIFIED, OQ-443); `mechanics/conditions.rs` currently consumes them (T14's Decision, made while
-  04 was silent).
-- `next_shot_after(x)`: min(rate of x, shot rate) is only an upper bound; the trigger is x with `consume_on =
-  next_shot`, and a shot uses it with the exact per-use probability (TV-04-54: 1.0 for Longbow Sharpshot on
-  every-shot weak-point hits, where the Poisson use form gives 0.632).
-- `combo(c)` and `while_firing` are not events (no rate); `combo(c)` reads 07's combo model, as DC-24 implemented it.

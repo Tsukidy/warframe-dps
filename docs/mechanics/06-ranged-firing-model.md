@@ -1434,7 +1434,7 @@ scope" rows name the owner or the reason.
 | EC-06-34 | Every reload in the schedule is a full reload; reload interruption, holster reload (Tactical Reload, Synth set, Ferrox/Javlok/Scourge 33 %/s), instant reload (Blood Forge, Charm) and speargun refill while thrown are out of scope (not continuous fire). | `W:Reload` L45, L146-170; `F:weapon` §7, §9.5 |
 | EC-06-35 | Reserve ammo is unlimited (AmmoMax ignored; Kuva Bramma holds only 5 arrows); lifetime damage is not an output. | Decision; `W:Damage/Calculation` L771 |
 | EC-06-36 | AoE damage uses the body part (E-7 radial branch: body P and h, no head multiplier) and triggers no headshot conditions since U32; the projectile itself can headshot; Zymos "Headshot Explosion" takes its parent's part (`radial_parent_part`, 9.6). | `W:Area_of_Effect` L20-21, L345-347; `W:Eidolon_Teralyst` L77; `W:Zymos` L34 |
-| EC-06-37 | Direct hit and AoE are separate instances with separate stats; CO not on AoE except the directly hit target of hitscan explosions (`04`); Synth Charge affects AoE. | `W:Damage/Calculation` L395-409; `W:Synth_Charge` L31 |
+| EC-06-37 | Direct hit and AoE are separate instances with separate stats; CO on AoE follows the attack's `04` behaviour (§2.5, §2.9, §2.14): none on radial children of projectile parents and on standalone AoE, the directly hit target only on hitscan explosions, every target of a beam AoE (Glaxion Vandal), and the embedded target of an embedded cloud (catalogue rows set its behaviour); Synth Charge affects AoE. | `W:Damage/Calculation` L395-409; `W:Synth_Charge` L31; `04` §2.5 |
 | EC-06-38 | Some radii cannot be modded (Trumna vs Firestorm): irrelevant at d_aoe = 0. | `F:weapon` §10.1 |
 | EC-06-39 | Primary Compression is a separate multiplier on projectile AoE and additive on hitscan AoE: bucket `04`; Napalm blaze ignores it. | `F:addmul` §5; `W:Nightwatch_Napalm` |
 | EC-06-40 | Range falloff: shotguns and others per data; snipers 400-600 m to 50 %; hitscan limit 300 m, snipers 1000 m, beams their range. | `W:Damage_Falloff` L8, L25, L27-31 |
@@ -1899,3 +1899,4 @@ checker issues, each verified against the documents, the cached sources and pyth
 - TV-06-09 (W1F-V7): the Kohm case names its inputs, FR0(single) 0.7333 and 5 spool shots (`D:Kohm`), and prints
   s_sp and Δ_sp to 10 digits; python3: 6-digit values shift the TV-06-30 times by up to 1.8e-6 s, 10-digit values by
   1.8e-10 s. TV-06-30 and TV-06-45 name the same inputs. No expected value changed.
+- T18 spec round (2026-12-02), recheck item, applied by the manager verbatim: EC-06-37 now follows `04`'s CO behaviours on AoE (beam AoE on every target, embedded clouds on the embedded target) instead of naming hitscan explosions only. No id, toggle or input changes.

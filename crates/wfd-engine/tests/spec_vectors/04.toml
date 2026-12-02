@@ -1144,3 +1144,69 @@ expect = { "attack[normal_attack].Y" = 665.0, "attack[normal_attack].dot_seed_y[
 pending = "T17v"
 name = "game profile (D-056 off)"
 expect = { "attack[normal_attack].dot_seed_y[SLA]" = 505.0 }
+
+[vector."TV-04-50"]
+source = "04 §15"
+title = ": Incarnon radial rows (rows 11, 14, 148; §2.14 \"Incarnon radial rows\")."
+kind = "scenario"
+setup = "Adding, `co_ref = self`, ρ_co = 1, B_co = B_ref of the radial (data), B' = B_ref + X with the stated X on the radial, A = 1.65, C = 1.6, G_F = 1. Directly hit target (`direct_target_only`), Y = B'·2.65 + B_ref·1.6; any other target in the radius gets `none`, B'·2.65. Zylok, X = 0 (B_ref 600): **2550.0** (other target 1590.0); Zylok Prime, X = 0 (700): **2975.0** (1855.0); Zylok Prime, X = 30 (B' = 730): **3054.5** (1934.5); Braton Prime, X = 4 (B_ref 70, B' = 74): **308.1** (196.1); Burston Prime, X = 42 (B_ref 13, B' = 55): **166.55** (145.75)."
+
+[[vector."TV-04-50".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::scalar::tests::tv_04_50_incarnon_radial_rows (the committed bundle's radial attack of §2.14 rows 11, 14, 148: its CO spec and data base through base_vector and base_scalar, 04 E-4.3 adding with B_co = ρ_co·B_ref; the probe is T17's)"
+name = "directly hit target [zylok_x0_direct]"
+expect = { "attack[incarnon_form_radial_attack].Y" = 2550.0 }
+
+[[vector."TV-04-50".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::scalar::tests::tv_04_50_incarnon_radial_rows (the committed bundle's radial attack of §2.14 rows 11, 14, 148: its CO spec and data base through base_vector and base_scalar, 04 E-4.3 adding with B_co = ρ_co·B_ref; the probe is T17's)"
+name = "directly hit target [zylok_prime_x0_direct]"
+expect = { "attack[incarnon_form_radial_attack].Y" = 2975.0 }
+
+[[vector."TV-04-50".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::scalar::tests::tv_04_50_incarnon_radial_rows (the committed bundle's radial attack of §2.14 rows 11, 14, 148: its CO spec and data base through base_vector and base_scalar, 04 E-4.3 adding with B_co = ρ_co·B_ref; the probe is T17's)"
+name = "directly hit target [zylok_prime_x30_direct]"
+expect = { "attack[incarnon_form_radial_attack].Y" = 3054.5 }
+
+[[vector."TV-04-50".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::scalar::tests::tv_04_50_incarnon_radial_rows (the committed bundle's radial attack of §2.14 rows 11, 14, 148: its CO spec and data base through base_vector and base_scalar, 04 E-4.3 adding with B_co = ρ_co·B_ref; the probe is T17's)"
+name = "directly hit target [braton_prime_x4_direct]"
+expect = { "attack[incarnon_form_aoe].Y" = 308.1 }
+
+[[vector."TV-04-50".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::scalar::tests::tv_04_50_incarnon_radial_rows (the committed bundle's radial attack of §2.14 rows 11, 14, 148: its CO spec and data base through base_vector and base_scalar, 04 E-4.3 adding with B_co = ρ_co·B_ref; the probe is T17's)"
+name = "directly hit target [burston_prime_x42_direct]"
+expect = { "attack[incarnon_form_radial_attack].Y" = 166.55 }
+
+[[vector."TV-04-50".case]]
+pending = "T17v"
+note = "pending: no engine function applies `direct_target_only` yet (the `none` CO term on the other targets of a multi-target AoE); the unit test of the direct cases checks only the arithmetic of the `none` form B'·2.65 on the bundle attack, not its selection"
+name = "other target [zylok_x0_other]"
+expect = { "attack[incarnon_form_radial_attack].Y" = 1590.0 }
+
+[[vector."TV-04-50".case]]
+pending = "T17v"
+note = "pending: no engine function applies `direct_target_only` yet (the `none` CO term on the other targets of a multi-target AoE); the unit test of the direct cases checks only the arithmetic of the `none` form B'·2.65 on the bundle attack, not its selection"
+name = "other target [zylok_prime_x0_other]"
+expect = { "attack[incarnon_form_radial_attack].Y" = 1855.0 }
+
+[[vector."TV-04-50".case]]
+pending = "T17v"
+note = "pending: no engine function applies `direct_target_only` yet (the `none` CO term on the other targets of a multi-target AoE); the unit test of the direct cases checks only the arithmetic of the `none` form B'·2.65 on the bundle attack, not its selection"
+name = "other target [zylok_prime_x30_other]"
+expect = { "attack[incarnon_form_radial_attack].Y" = 1934.5 }
+
+[[vector."TV-04-50".case]]
+pending = "T17v"
+note = "pending: no engine function applies `direct_target_only` yet (the `none` CO term on the other targets of a multi-target AoE); the unit test of the direct cases checks only the arithmetic of the `none` form B'·2.65 on the bundle attack, not its selection"
+name = "other target [braton_prime_x4_other]"
+expect = { "attack[incarnon_form_aoe].Y" = 196.1 }
+
+[[vector."TV-04-50".case]]
+pending = "T17v"
+note = "pending: no engine function applies `direct_target_only` yet (the `none` CO term on the other targets of a multi-target AoE); the unit test of the direct cases checks only the arithmetic of the `none` form B'·2.65 on the bundle attack, not its selection"
+name = "other target [burston_prime_x42_other]"
+expect = { "attack[incarnon_form_radial_attack].Y" = 145.75 }

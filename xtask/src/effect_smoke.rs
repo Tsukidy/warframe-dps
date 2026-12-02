@@ -35,10 +35,11 @@
 //!    mods). An exalted-weapon augment (a warframe mod whose effects all name exalted weapons: Chromatic Blade,
 //!    Reactive Storm; T19b, T22-R13) sits in the frame's first general slot and is tried on those weapons. Every other
 //!    item kind has its equip path (T19c, T24-R13): a warframe mod in the frame's first general slot, an aura in the
-//!    first aura slot, an Archon shard in the first socket (evaluated normal and Tauforged), a warframe arcane in the
-//!    frame's first arcane slot (all four tried like a buff, an exalted weapon with its own frame equipped); a weapon
-//!    arcane in `arcane0` on the reference weapons of its arcane class (a kitgun or zaw assembled from its first
-//!    parts); a stance with effects equipped in both builds on the melee weapons of its class, "without" being the
+//!    first aura slot, an Archon shard in the first socket (evaluated normal and Tauforged; the Tauforged change of a
+//!    slot is checked against the normal one × its factor, 09 §9), a warframe arcane in the frame's first arcane slot
+//!    (all four tried like a buff, an exalted weapon with its own frame equipped); a weapon arcane in the slot of its
+//!    family (09 E-9.30: `arcane1` for Kitgun and Zaw arcanes, else `arcane0`) on the reference weapons of its arcane
+//!    class (a kitgun or zaw assembled from its first parts); a stance with effects equipped in both builds on the melee weapons of its class, "without" being the
 //!    bundle without its effects. An effect gated on an Eximus target (`target = eximus`, a gate that
 //!    `CondOverride::Force` does not lift) is also run against the Eximus Lancer and is in scope there only
 //!    (T21-R10a); a bane, against an enemy of its faction.
@@ -57,8 +58,8 @@
 //! pipeline.md §6.3 step 4). With `--dir <d>` (repeatable; the batch acceptance of work-breakdown.md T20-T29, T20-R2),
 //! the ids of the curated files under `data/curated/<d>/` are added to that list: every item file's `id` (a set
 //! file's mod-set path) and every perk `id` of an Incarnon family file; an id the bundle lacks is a problem (the bundle
-//! was not regenerated), and a batch directory that does not exist yet (its parent does) evaluates nothing
-//! (T21-R10c). The override files of one weapon under the directories (`overrides/weapons/<slot>/`,
+//! was not regenerated), a batch directory of [`BATCH_DIRS`] that does not exist yet evaluates nothing (T21-R10c),
+//! and any other missing directory is an error (a typo). The override files of one weapon under the directories (`overrides/weapons/<slot>/`,
 //! `overrides/attacks/`) are checked field by field ([`check_overrides`], T19c, T21-R10b): each named attack exists,
 //! each named field holds its value in the bundle, and a field the schedule reads reaches it (the weapon's schedules
 //! change when the field is set to its neutral value). `--data <dir>` reads the bundle from another generated
@@ -115,6 +116,8 @@ pub struct Outcome {
     pub with_effects_by_kind: BTreeMap<String, usize>,
     /// Effects probed in scope (their declared targets changed as declared on at least one attack).
     pub probed: usize,
+    /// Shards whose Tauforged change was compared with their normal change (09 §9; T19c).
+    pub tauforged_compared: usize,
     /// Effects not probed, by reason.
     pub not_probed: BTreeMap<String, usize>,
     /// Failures (the run fails when this is not empty).
@@ -147,7 +150,8 @@ pub fn run(args: &[String]) -> Result<()> {
         for arg in &args.dirs {
             let Some(d) = resolve_dir(&curated, arg) else {
                 println!(
-                    "effect-smoke: {} does not exist (no curated file yet): nothing to evaluate there",
+                    "effect-smoke: {} does not exist (a batch directory without a curated file yet): nothing to \
+                     evaluate there",
                     curated.join(arg).display()
                 );
                 continue;
@@ -240,7 +244,17 @@ pub fn run(args: &[String]) -> Result<()> {
             .get(kind.trim_end_matches(" (tauforged)"))
             .copied()
             .unwrap_or(0);
-        println!("  evaluated: {n} {kind} ({total} in the pool carry effects)");
+        let note = match (kind.as_str(), total) {
+            // A kind without effect-bearing items yet: its equip path is covered by the unit tests only (T19c); the
+            // batch that authors its items shows a non-zero count in its acceptance.
+            (_, 0) => "; none yet: equip path covered by the unit tests".to_owned(),
+            ("shard (tauforged)", _) => format!(
+                "; {} compared with the normal run (09 §9)",
+                o.tauforged_compared
+            ),
+            _ => String::new(),
+        };
+        println!("  evaluated: {n} {kind} ({total} in the pool carry effects{note})");
     }
     for (why, n) in &o.not_probed {
         println!("  not probed: {n} ({why})");
@@ -271,16 +285,70 @@ pub fn run(args: &[String]) -> Result<()> {
     bail!("effect-smoke: {} problem(s)", o.problems.len())
 }
 
+/// The directories the curation batches own (work-breakdown.md T20-T29, relative to `data/curated/`; the `<slot>`s of
+/// `overrides/weapons/` are the bundle weapon files of pipeline.md §8.1). A batch runs `effect-smoke --dir` on each of
+/// them as its acceptance, also before its first file exists (T21-R10c).
+pub const BATCH_DIRS: &[&str] = &[
+    "weapon_mod/rifle",
+    "weapon_mod/shotgun",
+    "weapon_mod/sniper",
+    "weapon_mod/bow",
+    "weapon_mod/primary",
+    "weapon_mod/launcher",
+    "weapon_mod/pistol",
+    "weapon_mod/secondary",
+    "weapon_mod/melee",
+    "weapon_mod/exalted",
+    "weapon_mod/archgun",
+    "weapon_mod/companion",
+    "weapon_mod/augment",
+    "stance",
+    "weapon_arcane",
+    "frame_arcane",
+    "set",
+    "shard",
+    "aura",
+    "frame_mod",
+    "buff",
+    "custom",
+    "incarnon/primary",
+    "incarnon/secondary",
+    "incarnon/melee",
+    "overrides/enemies",
+    "overrides/weapons/primary",
+    "overrides/weapons/secondary",
+    "overrides/weapons/melee",
+    "overrides/weapons/archgun",
+    "overrides/weapons/archmelee",
+    "overrides/weapons/companion",
+    "overrides/weapons/exalted",
+    "overrides/weapons/modular",
+];
+
 /// A `--dir` argument: relative to `data/curated/` (a path as given when it exists and `data/curated/<d>` does not).
-/// `None` for a batch directory that holds no file yet (T21-R10c: `overrides/weapons/modular`): it does not exist but
-/// its parent does; a path whose parent is missing too is returned and fails as a typo.
+/// `None` for a batch directory of [`BATCH_DIRS`] that holds no file yet (T21-R10c: `overrides/weapons/modular`);
+/// any other missing path (a typo: `shrad`, `overrides/weapons/secondray`) is returned and fails in [`curated_ids`].
 pub fn resolve_dir(curated: &std::path::Path, d: &std::path::Path) -> Option<PathBuf> {
     let p = if d.is_absolute() || (d.exists() && !curated.join(d).exists()) {
         d.to_path_buf()
     } else {
         curated.join(d)
     };
-    (p.exists() || !p.parent().is_some_and(std::path::Path::is_dir)).then_some(p)
+    if p.exists() {
+        return Some(p);
+    }
+    // The path below `data/curated/`, without `.` parts and trailing separators; a missing path elsewhere is kept.
+    let Ok(rel) = p.strip_prefix(curated) else {
+        return Some(p);
+    };
+    let rel: PathBuf = rel
+        .components()
+        .filter(|c| !matches!(c, std::path::Component::CurDir))
+        .collect();
+    let batch = BATCH_DIRS
+        .iter()
+        .any(|b| std::path::Path::new(b) == rel.as_path());
+    (!batch).then_some(p)
 }
 
 /// The ids of the curated files under `dir` (recursively, `*.toml`): an item or set file's `id` (a file with `kind`)
@@ -930,6 +998,16 @@ fn arcane_weapons<'b>(
     candidate_weapons(b, refs, slot, Some(key), effects)
 }
 
+/// The arcane slot of a weapon arcane's family (09 E-9.30 `slots(W)`): `kitgun(W) → arcane1 ∈ kitgun; zaw(W) → arcane1
+/// ∈ zaw`; every other family sits in `arcane0` (the archgun's second slot, `arcane1 ∈ secondary`, is not probed: a
+/// secondary arcane is tried on the secondary reference weapons).
+fn weapon_arcane_slot(class: ArcaneClass) -> usize {
+    match class {
+        ArcaneClass::Kitgun | ArcaneClass::Zaw => 1,
+        _ => 0,
+    }
+}
+
 /// The weapons a stance is tried on (T19c): the melee reference weapon when its class is the stance's, then the first
 /// non-modular weapons of that melee class in the bundle (two at most).
 fn stance_weapons<'b>(
@@ -976,8 +1054,8 @@ enum Equip {
     Aura { item: ItemId, rank: u8 },
     /// An Archon shard in the frame's first shard socket, normal or Tauforged (09 §9; T19c, T24-R13).
     Shard { item: ItemId, tauforged: bool },
-    /// A weapon arcane in `arcane0` at its maximum rank (09 E-9.30; T19c).
-    WeaponArcane { item: ItemId, rank: u8 },
+    /// A weapon arcane at its maximum rank in the arcane slot of its family ([`weapon_arcane_slot`], 09 E-9.30; T19c).
+    WeaponArcane { item: ItemId, rank: u8, slot: usize },
     /// A warframe arcane in the frame's first arcane slot at its maximum rank (T19c).
     FrameArcane { item: ItemId, rank: u8 },
     /// A stance with effects, equipped in both builds; "without" is the bundle without the stance item's effects (the
@@ -1285,7 +1363,7 @@ fn probe_item(
                     tauforged: *tauforged,
                 });
             }
-            Equip::WeaponArcane { item, rank } => with.arcanes[0] = Some((*item, *rank)),
+            Equip::WeaponArcane { item, rank, slot } => with.arcanes[*slot] = Some((*item, *rank)),
             Equip::FrameArcane { item, rank } => with.frame.arcanes[0] = Some((*item, *rank)),
         }
         let compile =
@@ -1442,6 +1520,144 @@ fn probe_item(
         println!("ok {name}");
     }
     problems
+}
+
+/// The Tauforged run of a shard against its normal run (09 §9; T19c): on the first weapon where an effect's declared
+/// slot moves, the Tauforged change of every such slot is the normal change × the shard's `tauforged_factor`, or, for
+/// an effect with `tauforged_values` and a constant or ranked value, × `tauforged_values[0] / value` (a slot shared by
+/// effects with different factors, an effect whose ratio is not a constant, and an element or mechanic target, whose
+/// change is not a slot value, are skipped). The slot change is linear in the
+/// effect's value (`delta` sums its coefficients), so the ratio holds to the fixed-point step. Counts the compared
+/// shards in `o.tauforged_compared`; a shard with no comparable slot is counted as not probed.
+fn tauforged_problems(
+    b: &Bundle,
+    engine: &Engine<'_>,
+    lancer: &Scenario,
+    it: &Item,
+    weapons: &[&Weapon],
+    probes: &[Option<Probe>],
+    o: &mut Outcome,
+) -> Vec<String> {
+    let ItemKind::Shard {
+        tauforged_factor, ..
+    } = it.kind
+    else {
+        return Vec::new();
+    };
+    let en = |k: &wfd_model::NameKey| b.names.get("en", k).unwrap_or_default().to_owned();
+    let name = en(&it.name);
+    // The expected ratio per declared slot (`None`: not comparable).
+    let mut ratio: BTreeMap<u16, Option<f64>> = BTreeMap::new();
+    for (e, p) in it.effects.iter().zip(probes) {
+        let Some(Probe::Slots { slots, .. }) = p else {
+            continue;
+        };
+        // A shard has no rank: a ranked value is its `max` (09 E-9.13 at r = R).
+        let r = match (e.tauforged_values.first(), &e.value) {
+            (None, _) => Some(tauforged_factor),
+            (Some(t), ValueExpr::Const(v) | ValueExpr::Ranked { max: v, .. }) if *v != 0.0 => {
+                Some(t / v)
+            }
+            _ => None,
+        };
+        for s in slots {
+            let x = ratio.entry(*s).or_insert(r);
+            if *x != r {
+                *x = None;
+            }
+        }
+    }
+    let mut sc = lancer.clone();
+    for e in &it.effects {
+        if !e.when.is_always() {
+            sc.conditions.overrides.insert(
+                EffectKey::of(&it.unique_name, &e.id),
+                CondOverride::Force(true),
+            );
+        }
+    }
+    let compile = |bd: &Build| -> Result<CompiledBuild, String> {
+        let cs = engine
+            .compile_scenario(bd, &sc, None)
+            .map_err(|e| format!("L0: {e}"))?;
+        engine
+            .compile_build(&cs, bd)
+            .map_err(|e| format!("L2: {e}"))
+    };
+    let mut problems = Vec::new();
+    for w in weapons {
+        let mut base = build(b, w);
+        if is_exalted(w) {
+            base.frame.frame = own_frame(b, w);
+        }
+        let with = |tauforged: bool| {
+            let mut bd = base.clone();
+            bd.frame.shards[0] = Some(ShardPick {
+                item: it.id,
+                tauforged,
+            });
+            bd
+        };
+        let (Ok(cb0), Ok(cbn), Ok(cbt)) =
+            (compile(&base), compile(&with(false)), compile(&with(true)))
+        else {
+            // A compile error is reported by the probes.
+            continue;
+        };
+        let mut compared = false;
+        for k in 0..cbn.attacks.len() {
+            let (dn, dt) = (delta(&cb0, &cbn, k), delta(&cb0, &cbt, k));
+            let (any, bad) = tauforged_mismatches(&ratio, &dn, &dt);
+            compared |= any;
+            for (s, t, r, n) in bad {
+                let key = StatKey::from_index(usize::from(s))
+                    .map(|k| k.name())
+                    .unwrap_or_default();
+                problems.push(format!(
+                    "{name} (Tauforged): {key} changes by {t} on {} / {}, not {r} × the normal {n}",
+                    en(&w.name),
+                    w.attacks
+                        .get(cbn.attacks[k].idx())
+                        .map(|a| a.key.slug.to_string())
+                        .unwrap_or_default()
+                ));
+            }
+        }
+        if compared {
+            o.tauforged_compared += 1;
+            return problems;
+        }
+    }
+    *o.not_probed
+        .entry("Tauforged ratio not comparable (no constant ratio on a moved slot)".into())
+        .or_default() += 1;
+    problems
+}
+
+/// The slots of `ratio` that moved in the normal run `dn` and whether the Tauforged run `dt` moved each by the
+/// expected ratio (to the fixed-point step): whether any slot was compared, and the mismatches as (slot, Tauforged
+/// change, ratio, normal change).
+fn tauforged_mismatches(
+    ratio: &BTreeMap<u16, Option<f64>>,
+    dn: &Delta,
+    dt: &Delta,
+) -> (bool, Vec<(u16, f64, f64, f64)>) {
+    let step = 4.0 / wfd_engine::stats::FIXED_SCALE as f64;
+    let mut compared = false;
+    let mut bad = Vec::new();
+    for (s, r) in ratio {
+        let Some(r) = *r else { continue };
+        let n = dn.slots.get(s).copied().unwrap_or(0.0);
+        if n == 0.0 {
+            continue;
+        }
+        compared = true;
+        let t = dt.slots.get(s).copied().unwrap_or(0.0);
+        if (t - r * n).abs() > step * r.abs().max(1.0) + 1e-9 * (r * n).abs() {
+            bad.push((*s, t, r, n));
+        }
+    }
+    (compared, bad)
 }
 
 fn scope_undecidable(s: &Scope) -> bool {
@@ -1634,8 +1850,10 @@ pub fn smoke(
                 .or_default() += 1;
         }
     }
+    // A set bonus of the pool: its status (`SetDef.status`, T19b) in the optimizer pool, as for items.
+    let pool_set = |s: &&wfd_model::SetDef| !s.bonus.is_empty() && s.status.in_optimizer_pool();
     *o.with_effects_by_kind.entry("set".into()).or_default() +=
-        b.sets.iter().filter(|s| !s.bonus.is_empty()).count();
+        b.sets.iter().filter(pool_set).count();
     for it in &b.items {
         let tier = it.effect_tier;
         if !matches!(tier, Some(EffectTier::Curated | EffectTier::StatLine))
@@ -1816,6 +2034,7 @@ pub fn smoke(
                     Equip::WeaponArcane {
                         item: it.id,
                         rank: it.max_rank,
+                        slot: weapon_arcane_slot(*class),
                     },
                     weapons,
                 )
@@ -1882,9 +2101,12 @@ pub fn smoke(
             );
             o.problems.extend(p);
         }
+        // The Tauforged run applies the Tauforged values (09 §9), not only the normal ones.
+        let p = tauforged_problems(b, &engine, &sc, it, &weapons, &probes, &mut o);
+        o.problems.extend(p);
     }
     // Set bonuses (T18b): the counting members equipped in both builds; "without" is the bundle without this bonus.
-    for s in b.sets.iter().filter(|s| !s.bonus.is_empty()) {
+    for s in b.sets.iter().filter(pool_set) {
         let name = en(&s.name);
         if !wanted(&name, &s.unique_name) {
             continue;
@@ -1958,6 +2180,7 @@ pub struct OverrideOutcome {
     /// Files that name no field (a documented non-override, e.g. Athodai's T21-R2 note).
     pub empty: usize,
     /// Other files under the directories (rule tables, the Primary Compression rows): not an override of one weapon.
+    /// Item, set and Incarnon family files are skipped (the item smoke evaluates them) and not counted.
     pub other: usize,
     /// Named fields whose value is in the bundle.
     pub fields: usize,
@@ -2111,6 +2334,13 @@ impl FieldCheck {
     }
 }
 
+/// Whether every authored passive of an override is in the bundle's passives (equal `EffectDef`: the pipeline
+/// appends the parsed effects unchanged, T18's `derive::weapons`); other passives of the weapon or attack may be there
+/// too.
+fn holds_passives(have: &[EffectDef], authored: &[EffectDef]) -> bool {
+    authored.iter().all(|p| have.contains(p))
+}
+
 fn attack_of(b: &Bundle, w: &Weapon, name: &str) -> Option<usize> {
     w.attacks
         .iter()
@@ -2215,7 +2445,7 @@ fn weapon_override_checks(
     if !f.passives.is_empty() {
         out.push(FieldCheck::bundle_only(
             "passive",
-            w.passives.len() >= f.passives.len(),
+            holds_passives(&w.passives, &f.passives),
         ));
     }
     for a in &f.attacks {
@@ -2364,7 +2594,11 @@ fn weapon_override_checks(
             push("roles", at.roles.contains(a.roles), neutral);
         }
         if !a.passives.is_empty() {
-            push("passive", at.passives.len() >= a.passives.len(), Vec::new());
+            push(
+                "passive",
+                holds_passives(&at.passives, &a.passives),
+                Vec::new(),
+            );
         }
         if let Some(s) = a.exalted_s {
             push("exalted_s", at.exalted_s == Some(s), Vec::new());
@@ -2475,9 +2709,10 @@ fn attack_override_checks(
 /// field: the weapon and every named attack exist in the bundle, each named field holds the override's value there,
 /// and a field the schedule reads (trigger, magazine, reload, spool, Kohm, ramp, semi cap, charge time, Incarnon
 /// magazine, gauge, sniper combo, first-shot flag, return time, the schedule roles, parent links) reaches the schedule:
-/// the schedules of the weapon's attacks (neutral build, Lancer, 30 s) differ from those of a copy of the weapon with
-/// that field at its neutral value (absent; the 06 §7.1 default ramp start 0.2; another trigger, reload or magazine
-/// size). Other files (rule tables, the Primary Compression rows, `co_names.toml`) are counted, not checked.
+/// the schedules of the weapon's attacks (neutral build, Lancer, over [`SCHEDULE_HORIZON`]) differ from those of a copy
+/// of the weapon with that field at its neutral value (absent; the 06 §7.1 default ramp start 0.2; another trigger,
+/// reload or magazine size). Other files (rule tables, the Primary Compression rows, `co_names.toml`) are counted, not
+/// checked; item, set and Incarnon family files are skipped.
 pub fn check_overrides(b: &Bundle, files: &[PathBuf]) -> Result<OverrideOutcome> {
     use wfd_model::curated::{AttackOverrideFile, WeaponOverrideFile};
     let mut o = OverrideOutcome::default();
@@ -2490,6 +2725,10 @@ pub fn check_overrides(b: &Bundle, files: &[PathBuf]) -> Result<OverrideOutcome>
         let v: serde_json::Value =
             wfd_model::curated::parse_toml(p, &text).map_err(|e| anyhow::anyhow!("{e}"))?;
         let file = p.display();
+        // An item or set file (`kind`) or an Incarnon family file (`[[perk]]`) is the item smoke's: not an override.
+        if v.get("kind").is_some() || v.get("perk").is_some() {
+            continue;
+        }
         let (weapon, parsed): (String, Result<Either, String>) =
             match (v.get("id"), v.get("weapon"), v.get("kind")) {
                 (Some(id), _, None) => (
@@ -2953,6 +3192,8 @@ mod tests {
         set.bonus = vec![effect(
             serde_json::json!({ "id": "bonus", "stat": "cc_rel", "value": 0.1, "per": ["set_piece"] }),
         )];
+        // A set without a curated file is `unmodelled` (T19b): the bonus enters the pool with its file's status.
+        set.status = wfd_model::EffectStatus::Draft;
         let only: Vec<String> = [
             "smoke_test_buff",
             "smoke_test_custom",
@@ -3220,6 +3461,35 @@ mod tests {
         }
         assert_eq!(o.probed, 6, "{:?}", o.not_probed);
         assert!(o.not_probed.is_empty(), "{:?}", o.not_probed);
+        // The Tauforged run moved the shard's slot by tauforged_factor × the normal change (09 §9).
+        assert_eq!(o.tauforged_compared, 1);
+    }
+
+    /// 09 §9: the Tauforged comparison fails when the Tauforged run moves a slot by the normal change (the Tauforged
+    /// values ignored) and passes at × factor; an explicit Tauforged value sets the ratio; an incomparable slot and an
+    /// unmoved one are skipped.
+    #[test]
+    fn tauforged_comparison_needs_the_tauforged_ratio() {
+        let d = |pairs: &[(u16, f64)]| Delta {
+            slots: pairs.iter().copied().collect(),
+            moved: pairs.iter().map(|p| p.0).collect(),
+            ..Default::default()
+        };
+        let ratio: BTreeMap<u16, Option<f64>> =
+            [(10, Some(1.5)), (11, None), (12, Some(1.5))].into();
+        let normal = d(&[(10, 0.3), (11, 2.0)]);
+        let (any, bad) = tauforged_mismatches(&ratio, &normal, &d(&[(10, 0.45), (11, 3.0)]));
+        assert!(any);
+        assert!(bad.is_empty(), "{bad:?}");
+        let (any, bad) = tauforged_mismatches(&ratio, &normal, &normal);
+        assert!(any);
+        assert_eq!(bad, vec![(10, 0.3, 1.5, 0.3)]);
+        // An integer stat with an explicit Tauforged value (Emerald: stack cap 2 → 3).
+        let ratio: BTreeMap<u16, Option<f64>> = [(10, Some(3.0 / 2.0))].into();
+        let (_, bad) = tauforged_mismatches(&ratio, &d(&[(10, 2.0)]), &d(&[(10, 3.0)]));
+        assert!(bad.is_empty(), "{bad:?}");
+        let (any, _) = tauforged_mismatches(&ratio, &d(&[(11, 2.0)]), &d(&[(11, 3.0)]));
+        assert!(!any);
     }
 
     /// A mis-scoped warframe mod, aura and shard (normal and Tauforged) still fail: their scopes match no attack.
@@ -3247,6 +3517,51 @@ mod tests {
             "Crimson Archon Shard: Primary Status Chance#e0",
             "Crimson Archon Shard: Primary Status Chance (Tauforged)#e0",
         ] {
+            assert!(has_nothing_problem(&o, who), "{who}: {:?}", o.problems);
+        }
+    }
+
+    /// T19c: a mis-scoped custom stat (T-26) and a mis-scoped set bonus (the Aero Set, its members equipped in both
+    /// builds) fail like a weapon mod: their scopes match no attack.
+    #[test]
+    fn smoke_reports_misscoped_custom_stats_and_set_bonuses() {
+        let (mut b, refs) = bundle();
+        let param: wfd_model::ParamSpec = serde_json::from_value(serde_json::json!({
+            "key": "value", "kind": "number", "min": -100.0, "max": 1000.0, "step": 0.0, "default": 0.0
+        }))
+        .unwrap();
+        let mut e = effect(
+            serde_json::json!({ "id": "e0", "stat": "sc_abs", "value": { "param": "value" } }),
+        );
+        nowhere(&mut e);
+        add_item(
+            &mut b,
+            "wfd:custom/smoke_misscoped",
+            "Smoke Misscoped Custom",
+            ItemKind::CustomStat {
+                inspiration_key: "p.smoke_misscoped".into(),
+            },
+            vec![e],
+            vec![param],
+        );
+        let set = b
+            .sets
+            .iter_mut()
+            .find(|s| s.unique_name.as_str() == "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod")
+            .expect("Aero Set");
+        let mut bonus = effect(
+            serde_json::json!({ "id": "bonus", "stat": "cc_rel", "value": 0.1, "per": ["set_piece"] }),
+        );
+        nowhere(&mut bonus);
+        set.bonus = vec![bonus];
+        set.status = wfd_model::EffectStatus::Draft;
+        let only: Vec<String> = ["smoke_misscoped_custom", "aero_set"]
+            .map(String::from)
+            .to_vec();
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        assert_eq!(o.evaluated_by_kind.get("custom_stat"), Some(&1));
+        assert_eq!(o.evaluated_by_kind.get("set"), Some(&1));
+        for who in ["Smoke Misscoped Custom#e0", "set Aero Set#bonus"] {
             assert!(has_nothing_problem(&o, who), "{who}: {:?}", o.problems);
         }
     }
@@ -3324,6 +3639,64 @@ mod tests {
         }
     }
 
+    /// 09 E-9.30: a Kitgun or Zaw arcane sits in `arcane1` of the assembled kitgun or zaw reference (`kitgun(W) →
+    /// arcane1 ∈ kitgun; zaw(W) → arcane1 ∈ zaw`), every other weapon arcane in `arcane0`; both reach their stat, and
+    /// mis-scoped copies fail.
+    #[test]
+    fn smoke_equips_kitgun_and_zaw_arcanes_in_arcane1() {
+        assert_eq!(weapon_arcane_slot(ArcaneClass::Kitgun), 1);
+        assert_eq!(weapon_arcane_slot(ArcaneClass::Zaw), 1);
+        for c in [
+            ArcaneClass::Primary,
+            ArcaneClass::Secondary,
+            ArcaneClass::Melee,
+            ArcaneClass::Akimbo,
+        ] {
+            assert_eq!(weapon_arcane_slot(c), 0, "{c:?}");
+        }
+        let (b0, refs) = bundle();
+        let make = |misscope: bool| {
+            let mut b = b0.clone();
+            let mut e = effect(serde_json::json!({ "id": "e0", "stat": "cc_rel", "value": 0.5 }));
+            if misscope {
+                nowhere(&mut e);
+            }
+            for (u, name, class) in [
+                (
+                    "wfd:test/smoke_kitgun_arcane",
+                    "Smoke Kitgun Arcane",
+                    ArcaneClass::Kitgun,
+                ),
+                (
+                    "wfd:test/smoke_zaw_arcane",
+                    "Smoke Zaw Arcane",
+                    ArcaneClass::Zaw,
+                ),
+            ] {
+                add_item(
+                    &mut b,
+                    u,
+                    name,
+                    ItemKind::WeaponArcane { class },
+                    vec![e.clone()],
+                    Vec::new(),
+                );
+            }
+            b
+        };
+        let only: Vec<String> = ["smoke_kitgun_arcane", "smoke_zaw_arcane"]
+            .map(String::from)
+            .to_vec();
+        let o = smoke(&make(false), &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!(o.evaluated_by_kind.get("weapon_arcane"), Some(&2));
+        assert_eq!(o.probed, 2);
+        let o = smoke(&make(true), &refs, &only, false).unwrap();
+        for who in ["Smoke Kitgun Arcane#e0", "Smoke Zaw Arcane#e0"] {
+            assert!(has_nothing_problem(&o, who), "{who}: {:?}", o.problems);
+        }
+    }
+
     /// A kitgun or a zaw reference weapon assembles from its first parts (so their arcanes can be tried).
     #[test]
     fn smoke_builds_assembled_reference_weapons() {
@@ -3382,22 +3755,47 @@ mod tests {
         );
     }
 
-    /// Every item kind has an equip path: no effect is counted as "cannot equip" on the committed data.
+    /// On the committed data every effect-bearing pool item is evaluated, kind by kind, except those the smoke
+    /// excludes by rule: an item none of whose effects has a probe, and an archmelee or unslotted weapon mod (00
+    /// §1.3). A kind whose equip path were missing would fall short here. The kinds without such items yet (arcanes,
+    /// stances, buffs, custom stats, Incarnon perks, set bonuses) are covered by the placed-item tests above.
     #[test]
     fn smoke_full_run_evaluates_every_kind() {
         let (b, refs) = bundle();
         let o = smoke(&b, &refs, &[], false).unwrap();
         assert!(o.problems.is_empty(), "{:?}", o.problems);
-        assert!(
-            o.not_probed.keys().all(|k| !k.contains("cannot equip")),
-            "{:?}",
-            o.not_probed
-        );
+        let mut expected: BTreeMap<String, usize> = BTreeMap::new();
+        for it in b.items.iter().filter(|it| {
+            matches!(
+                it.effect_tier,
+                Some(EffectTier::Curated | EffectTier::StatLine)
+            ) && it.status.in_optimizer_pool()
+                && it.effects.iter().any(|e| probe_of(e).is_ok())
+        }) {
+            let excluded = match &it.kind {
+                ItemKind::WeaponMod { .. } => class_of(&b, it).is_none(),
+                ItemKind::IncarnonPerk { tier, .. } => *tier < 2,
+                _ => false,
+            };
+            if !excluded {
+                *expected.entry(it.kind.slug().into()).or_default() += 1;
+                if matches!(it.kind, ItemKind::Shard { .. }) {
+                    *expected.entry("shard (tauforged)".into()).or_default() += 1;
+                }
+            }
+        }
+        assert_eq!(o.evaluated_by_kind, expected);
+        // Every Tauforged run is compared with its normal run, except a shard whose effects move no slot by a constant
+        // ratio (Violet's Primary Electricity: an element).
+        let incomparable = o
+            .not_probed
+            .get("Tauforged ratio not comparable (no constant ratio on a moved slot)")
+            .copied()
+            .unwrap_or(0);
+        assert_eq!(o.tauforged_compared + incomparable, expected["shard"]);
+        assert!(o.tauforged_compared >= expected["shard"] - 1, "{o:?}");
         for kind in ["weapon_mod", "frame_mod", "aura", "shard"] {
-            assert!(
-                o.evaluated_by_kind.get(kind).is_some_and(|n| *n > 0),
-                "{kind}"
-            );
+            assert!(expected.get(kind).is_some_and(|n| *n > 0), "{kind}");
         }
     }
 
@@ -3489,17 +3887,100 @@ mod tests {
         );
     }
 
-    /// T21-R10c: a batch directory without files yet evaluates nothing; a typo (no parent either) is kept and fails.
+    /// `[[passive]]` overrides (weapon and attack level) are checked by value: the bundle must hold each authored
+    /// effect, not merely as many passives (another passive of the weapon does not stand in for a dropped one).
+    #[test]
+    fn overrides_check_passives_by_value() {
+        let (mut b, _) = bundle();
+        let tmp = std::env::temp_dir().join(format!("xtask-smoke-passive-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp).unwrap();
+        let file = tmp.join("kohmak.toml");
+        std::fs::write(
+            &file,
+            "schema = 1\nid = \"/Lotus/Weapons/Grineer/Pistols/GrnKohmPistol/GrnKohmPistol\"\n\
+             [[passive]]\nid = \"smoke\"\nstat = \"cc_rel\"\nvalue = 0.25\n\
+             [[attack]]\nname = \"Fully Spooled\"\n  [[attack.passive]]\n  id = \"smoke_attack\"\n\
+               stat = \"sc_rel\"\n  value = 0.5\n",
+        )
+        .unwrap();
+        let text = std::fs::read_to_string(&file).unwrap();
+        let f: wfd_model::curated::WeaponOverrideFile =
+            wfd_model::curated::parse_toml(&file, &text).unwrap();
+        let wi = b
+            .weapons
+            .iter()
+            .position(|w| w.unique_name.as_str().ends_with("GrnKohmPistol"))
+            .unwrap();
+        let ai = attack_of(&b, &b.weapons[wi], "Fully Spooled").unwrap();
+        // Other passives, as many as authored: still missing.
+        let other = effect(serde_json::json!({ "id": "other", "stat": "base_dmg", "value": 0.1 }));
+        b.weapons[wi].passives.push(other.clone());
+        b.weapons[wi].attacks[ai].passives.push(other);
+        let o = check_overrides(&b, std::slice::from_ref(&file)).unwrap();
+        for field in [": passive: the bundle", "Fully Spooled.passive: the bundle"] {
+            assert!(
+                o.problems.iter().any(|p| p.contains(field)),
+                "{field}: {:?}",
+                o.problems
+            );
+        }
+        // The authored effects in the bundle: held.
+        b.weapons[wi].passives.extend(f.passives.iter().cloned());
+        b.weapons[wi].attacks[ai]
+            .passives
+            .extend(f.attacks[0].passives.iter().cloned());
+        let o = check_overrides(&b, std::slice::from_ref(&file)).unwrap();
+        let _ = std::fs::remove_dir_all(&tmp);
+        assert!(
+            o.problems.iter().all(|p| !p.contains("passive")),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    /// Item files under a `--dir` are the item smoke's: the override check skips them and does not count them.
+    #[test]
+    fn override_check_skips_item_files() {
+        let (b, _) = bundle();
+        let files = toml_files(&overrides_dir("aura")).unwrap();
+        assert!(!files.is_empty());
+        let o = check_overrides(&b, &files).unwrap();
+        assert_eq!((o.files, o.other, o.fields), (0, 0, 0), "{o:?}");
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+    }
+
+    /// T21-R10c: a batch directory of T20-T29 without files yet evaluates nothing; any other missing path is a typo,
+    /// kept and failing, whether its parent exists (`shrad`, `overrides/weapons/secondray`) or not.
     #[test]
     fn missing_batch_directory_is_empty_not_an_error() {
         let curated = crate::workspace_root().join("data/curated");
         let p = std::path::Path::new;
-        assert_eq!(resolve_dir(&curated, p("overrides/weapons/modular")), None);
+        for d in ["overrides/weapons/modular", "./overrides/weapons/modular/"] {
+            if !curated.join("overrides/weapons/modular").exists() {
+                assert_eq!(resolve_dir(&curated, p(d)), None, "{d}");
+            }
+        }
+        let abs = curated.join("overrides/weapons/modular");
+        if !abs.exists() {
+            assert_eq!(resolve_dir(&curated, &abs), None);
+        }
+        // Every batch directory is either present or accepted as empty.
+        for d in BATCH_DIRS {
+            let r = resolve_dir(&curated, p(d));
+            assert!(r.as_ref().is_none_or(|x| x.is_dir()), "{d}: {r:?}");
+        }
         assert_eq!(
             resolve_dir(&curated, p("overrides/weapons/secondary")),
             Some(curated.join("overrides/weapons/secondary"))
         );
-        let typo = resolve_dir(&curated, p("overides/weapons/modular")).expect("kept");
-        assert!(curated_ids(&typo).is_err());
+        for typo in [
+            "shrad",
+            "weapon_mod/pistl",
+            "overrides/weapons/secondray",
+            "overides/weapons/modular",
+        ] {
+            let kept = resolve_dir(&curated, p(typo)).unwrap_or_else(|| panic!("{typo} kept"));
+            assert!(curated_ids(&kept).is_err(), "{typo}");
+        }
     }
 }

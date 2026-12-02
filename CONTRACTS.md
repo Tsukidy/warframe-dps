@@ -7197,3 +7197,39 @@ batches' files.
   not run the override check (it stays a few seconds). An engine owner may look at the steady-cycle cost.
 - testing.md §3 still describes the smoke without the override check, the Eximus run and the frame-side kinds; a doc
   line for the manager (not edited: T19c owns no doc).
+
+### Review fixes (T19c review round)
+
+- **`--dir` typos fail again** (`resolve_dir`, new public `BATCH_DIRS`): a missing directory is accepted as empty only
+  when it is one of the directories T20-T29 own (work-breakdown.md; `overrides/weapons/<slot>` for the slots of
+  pipeline.md §8.1). Any other missing path fails as before T21-R10c, whether its parent exists or not (`shrad`,
+  `weapon_mod/pistl`, `overrides/weapons/secondray`). A new batch directory goes into `BATCH_DIRS`. Test
+  `missing_batch_directory_is_empty_not_an_error`.
+- **Kitgun and Zaw arcanes sit in `arcane1`** (09 E-9.30 `slots(W)`, `weapon_arcane_slot`); every other weapon arcane
+  stays in `arcane0`. Test `smoke_equips_kitgun_and_zaw_arcanes_in_arcane1` (on the assembled kitgun and zaw
+  references; mis-scoped copies fail).
+- **Mis-scoped custom stats and set bonuses fail** (test `smoke_reports_misscoped_custom_stats_and_set_bonuses`).
+- **Tauforged values are checked** (09 §9, `tauforged_problems`, new `Outcome.tauforged_compared`): on the first
+  weapon where an effect's slot moves, the Tauforged change of each slot is the normal change × `tauforged_factor`,
+  or × `tauforged_values[0] / value` (Emerald's Corrosion cap 2 → 3). A shard whose only target is an element or a
+  mechanic (Violet's Primary Electricity) is not comparable and is listed under "not probed". On the committed data 8
+  of 9 shards are compared. Tests `tauforged_comparison_needs_the_tauforged_ratio` (an ignored factor fails),
+  `smoke_equips_frame_mods_auras_and_shards`.
+- **Set bonuses follow `SetDef.status`**: only a bonus whose status is in the optimizer pool is counted and evaluated,
+  as for items.
+- **`[[passive]]` overrides are checked by value**: each authored effect (weapon or attack level) must be in the
+  bundle's passives, not just as many of them. Test `overrides_check_passives_by_value`.
+- **Item files under `--dir`** (those with `kind`, and Incarnon family files) are skipped by the override check and
+  not counted as "other files". Test `override_check_skips_item_files`.
+- `smoke_full_run_evaluates_every_kind` now checks that, kind by kind, every effect-bearing pool item is evaluated.
+  The only exclusions are the ones the rules make: an item with no probe-able effect, an archmelee or unslotted
+  weapon mod, and Incarnon evolution I. The old "cannot equip" assertion was vacuous and is gone.
+- `check_overrides` doc: the schedules run over `SCHEDULE_HORIZON` (10 s), not 30 s.
+
+**Request T19c-R1 (manager ruling)**: the acceptance line "`cargo xtask effect-smoke` … every item kind is
+evaluated". On the committed data no stance, weapon arcane, warframe arcane, Incarnon perk, buff, custom stat or set
+bonus carries effects, so the CLI evaluates 0 of each. It prints "none yet: equip path covered by the unit tests"
+for these kinds. Their equip paths, and the mis-scoped failure of each, are proven only by the unit tests on placed
+test items. Proposal: count the line as met through those tests. T23 (arcanes, sets), T25 (buffs, custom stats),
+T22 (stances with effects, if any) and T26-T28 (Incarnon perks) then show a non-zero `evaluated` count for their
+kinds in their own `effect-smoke --dir` acceptance.

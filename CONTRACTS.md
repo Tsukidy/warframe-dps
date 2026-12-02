@@ -9167,3 +9167,68 @@ ignored with R-T15c-2), `cargo bench -p wfd-engine --bench bound -- --quick` (FA
 R-T15c-1 has the numbers and asks for a waiver or a new baseline), `cargo fmt --all -- --check`, `cargo clippy
 --workspace --all-targets -- -D warnings`, `cargo test --workspace` (all pass), `cargo xtask spec-vectors --check` (no
 T15c line).
+
+---
+
+## 2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B
+
+T15c merged (b378577; the merged code is T15c's tested tree 1b2430b, the dev branch had only `docs/project` changes on
+top). Spec rounds A and B finished on `wip/spec-B` (04122a3, recheck clean); the impact analysis
+`docs/project/inputs/spec-AB-impact.md` (b4addae, on that branch) maps them onto the code. Spec round C runs on
+`wip/spec-C` (items C-1 to C-5, `docs/project/inputs/spec-C-input.json` there).
+
+**On T15c**
+
+1. **R-T15c-1**: re-baselined. T15c's measured numbers are the baseline of record: `Kernel::score` `Steady` 46.5 µs,
+   `WindowFast` 1.15 ms, `Kernel::bound` 145.5 µs, EV TTK 3.1× `WindowExact` (2.9 ms), one kernel event ≈ 3 µs, L3
+   `resolve_point` ≈ 5 µs. The engine.md §13 targets stay the goals; closing the gap (a cheaper kernel event and L3, no
+   heap allocation after warm-up, the two ruling-1 items not done) is T37's. Until T37, a task that touches the kernel,
+   the walks or L3 records its bench numbers and stays within 1.25× of this baseline or says why. T32 designs
+   branch-and-bound for these costs. T42 records the baseline in engine.md §13.
+2. **R-T15c-2**: accepted. testing.md §2.3 drops Secondary Enervate from the counterexample list (its slots keep the
+   conservative downgrade; the ignored test keeps its reason). T16c rechecks under round B's per-position Enervate
+   chain and either un-ignores the test with a counterexample or deletes it.
+3. **R-T15c-3, R-T15c-4**: accepted; engine.md §7.2 and §7.9 take the proposed wording (T42 applies it).
+4. **R-T15c-5**: kept as implemented and recorded as gap class G-28 in 08 §12 by spec round C (round B already used
+   G-26 and G-27). T17's deviation flag lists G-1 … G-28; T40 measures it against MC pass L.
+5. **R-T15c-6**: recorded as accepted, UNVERIFIED: the reader table keeps those slots `Inc`. T40 looks for a
+   counterexample (a Puncture-only weapon with a crit-tier reader that is not upward-closed, or Prelude of Might); if
+   one exists, the table downgrades those slots for builds with such a reader (T32, T37).
+6. **Edits in other owners' files**: all approved (each has a test). Contract changes noted for T32: `Kernel::new`
+   panics unless `objective.window == cs.window`; a TTK objective with more than one unit or timeline records
+   `InvalidBuild[opt.failed.ttk_group_sum]` and returns `Score::WORST`.
+
+**On the landing of spec rounds A and B**
+
+7. **Task split** (work-breakdown.md): new tasks T42 (landing: model types, toggles, twins, guards; carries the branch
+   to green), T13e (compile, resolve, schedule, enemy, legality, effect smoke), T18d (pipeline and data tools), T16c
+   (EV), T16d (MC for the constructs T13e lowers). T16b keeps its carried items plus the MC rows that need only T42's
+   types; its EV Encumber item (R-T15b-1) moves to T16c. T29b, T17, T17v, T32, T37 and T40 gain paragraphs. Order:
+   T42; then T13e, T18d and T16b together; then T16c, T16d and T29b; then T17 and T17v. Spec round C merges into
+   T13e's branch at its start.
+8. **Form-only melee attacks** (impact analysis risk 7): they get a new attack role `melee_form`, not the ranged
+   `incarnon_form` role, so the ranged form paths (magazine sibling, SEMI tag, role-based scope, legality) never see
+   them. T42 declares it where roles are declared, T18d assigns it in `attack_roles.toml`, T13e reads it.
+9. **Evolution I** (risk 6): a derived pick. L1 synthesizes it from the weapon and T-44 (form_on(W)); it is never a
+   build slot and never an optimizer variable; its effects are fixed per (weapon, T-44, T-02 mode) and enter the
+   scenario-fixed part of the sums, so `BuildSum` and dominance are unchanged. T13e chooses the representation within
+   this rule and records it.
+10. **Spec questions** (risks 3, 5, 9; T18c-R5; R-T15c-5): spec round C (C-1 Heat-pulse unit probability, C-2 T-44
+    `auto` under per-effect T-02 overrides, C-3 decay on a user count, C-4 SEMI class of reload-triggered attacks, C-5
+    G-28). Risks 1, 2 (step 4d cost, Enervate steady state) are T16c's to solve within ruling 1; risk 4 (factorised
+    w_ι) is T16c's; risk 8 (M_cc members inside a nonlinear stage) follows E-8.9 step 4c.
+11. **Guards**: every new construct whose evaluators are not yet in place is reported as unsupported at L1 or L2 (the
+    T13d precedent, R-T13d-1), so EV and MC never disagree silently. A guard is removed in the change that makes both
+    evaluators read the construct, with an EV/MC parity test; the tasks coordinate through their CONTRACTS.md entries.
+12. **Twin files**: T42 writes the twins of every new and changed vector with `pending` on the implementing task.
+    Afterwards a case is edited only by the task its marker names. Markers: `01`, `05` (except TV-05-32), `06`, `07`
+    and TV-02-27 → T13e; TV-05-32's derive cases → T18d; `02` (other vectors), TV-03-42 and TV-04-56's MC checks →
+    T16b; `03` (others), `04` and the EV cases of `08` → T16c; the MC cases of `08` → T16d; scenario cases → T17v (and
+    T17 for probes). Parallel tasks touching one twin file edit disjoint cases; the integrator merges them.
+13. **Data rebuilds**: T42, then T18d, then T29b, each regenerating `data/generated` after the previous one merged;
+    never hand-merged.
+14. **Architecture docs**: each task updates the sections of what it builds (T42: domain-model.md §6, §9.3, §10, §11,
+    §14, testing.md §1-§2, engine.md §7.2, §7.9, §13; T13e: engine.md §3-§6, domain-model.md §12, §16; T16c: engine.md
+    §7; T16b and T16d: engine.md §8; T18d: pipeline.md).
+15. **Effort**: T42, T13e, T18d, T16b and T16d high. T16c: xhigh is asked of the user (new EV algorithms with exactness
+    claims under the kernel budget); high otherwise.

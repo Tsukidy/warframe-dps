@@ -64,23 +64,27 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T03d | Fixture round (manager-added) | T13 |
 | T13c | L2/L3 follow-ups (manager-added) | T13b, T14 |
 | T13d | Effect constructs follow-up (manager-added) | T13c, T19c |
+| T13e | Spec rounds A and B: compile, resolve, schedule, enemy, legality (manager-added) | T42; spec round C |
 | T14 | Status effects and mechanics | T13, T07 |
 | T15a | EV kernel and steady metrics | T13, T14, T07, T08a, T08b |
 | T15b | EV window walk | T15a |
 | T15c | EV bound, fast window, TTK, optimizer kernel | T15b |
 | T16 | Monte Carlo simulator | T13, T14, T07, T08a, T08b |
-| T16b | Monte Carlo follow-ups (manager-added) | T15b |
+| T16b | Monte Carlo follow-ups (manager-added) | T15b, T42 |
+| T16c | Spec rounds A and B: EV (manager-added) | T42, T13e |
+| T16d | Spec rounds A and B: Monte Carlo constructs (manager-added) | T42, T13e, T16b |
 | T17 | Outputs, compatibility profile, traces, probes, EV vs MC | T15c, T16 |
 | T17v | Spec-vector scenarios (manager-added) | T17, T13b |
 | T18 | Data pipeline: join, derive, spec tables, emit, bundle | T04, T05, T03b, T03c |
 | T19 | Effects machinery, validators, curation tools, effect smoke | T18 |
 | T18b | Bundle placement of curated buffs, custom stats, sets and Incarnon families (manager-added) | T19 |
 | T18c | Derive and import follow-up (manager-added) | T19c |
+| T18d | Spec rounds A and B: pipeline and data tools (manager-added) | T42 |
 | T19b | Curation tools follow-up (manager-added) | T18b, T20, T22 |
 | T19c | Effect-smoke coverage (manager-added) | T19b |
 | T19d | Curation tools follow-up 2 (manager-added) | T19c, T27, T28 |
 | T20-T29 | Curation batches | T19 (authoring may start after T01a against `data/curated/schema.json`) |
-| T29b | Curation fixes (manager-added) | T13d, T18c, T19d; the spec round after T15b |
+| T29b | Curation fixes (manager-added) | T13d, T18c, T19d, T13e, T18d, T16b |
 | T30 | Frontend loadout | T12 (MSW mocks; live API once T34 is accepted) |
 | T31 | Frontend target and results | T12 (as T30) |
 | T32 | Optimizer core | T15c, T04 |
@@ -93,6 +97,7 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T39 | Packaging | T34, T38 |
 | T40 | Accuracy audit | T36, T33, T20-T29 |
 | T41 | Documentation pass | all |
+| T42 | Spec rounds A and B landing (manager-added) | T15c, spec round B |
 
 Critical path: T01a → T01b → T02a → T06 → T13 → T14 → T15a → T15b → T15c → T32 → T33 → T34 → T38 → T39. Curation
 (T20-T29) is the largest effort and runs alongside waves 2-3; the mini fixture bundle lets every other task proceed
@@ -979,6 +984,40 @@ cargo test -p wfd-datagen
 cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
 ```
 
+### T13e Spec rounds A and B: compile, resolve, schedule, enemy, legality (manager-added)
+
+**Depends**: T42; spec round C (`wip/spec-C`, merged into this task's branch at its start). **Owns**: nothing new; it
+changes, through its CONTRACTS.md entry, `crates/wfd-engine/src/{compile/**,assemble.rs,state.rs,stats.rs,
+stage_registry.rs}`, `resolve/**`, `schedule/**`, `enemy/**`, `crates/wfd-data/src/legality/**` and its tests,
+`xtask/src/effect_smoke.rs`, the twins of `01`, `05` (except TV-05-32's block), `06` and `07.toml` and TV-02-27's block
+of `02.toml`, `data/fixtures/mini/extra/T13e.*`, and engine.md §3-§6 and domain-model.md §12 and §16 for what it builds.
+
+**Spec**: the impact analysis `docs/project/inputs/spec-AB-impact.md` §1.2, §2 and §4 "T13e" (b4addae); 07 E-7.2, E-7.13, E-7.20, E-7.30, E-7.46; 01 E-1.1, §4.6-§4.7; 02
+E-2.4; 04 §4.1-§4.3, E-4.6, E-4.8; 05 E-5.10, E-5.19; 06 §5.9, §8.4; 09 E-9.7a, E-9.60; spec round C's rows on T-44
+`auto` and on decays of user counts; CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B", rulings 7-13.
+
+**Provides**: the melee Incarnon form (07 E-7.46: form_on(W), the derived evolution-I pick of ruling 9, form-only
+attacks by the `melee_form` role of ruling 8, evaluable only while the form is on); M_as; g⁺; X⁰ (`stance_exempt`);
+m_str = (Str + ΣStr_ex)·R_r; `Bodyshot` and the M_cc product in the crit stage; beam length; the Flensing Spikes term
+of the enemy stage and its adapter; the L1 side of V entries without DoT ticks; the frame-mod `ability_source` gate;
+`value_cap` for class (c) and (u); `on_fire` and stacking timing buffs with the reload-shell gain and reset before gain
+(04 E-4.8, 06 §5.9); the `final_burst` schedule flag; the lowering of `External`, `OnFullBurstHit`, `Undamaged` and
+`trigger_cond`; Conclave and T-44 legality and an allocation pool without Conclave-exclusive mods; effect smoke for
+these forms (the melee scope rule mirrored, evolution I probed); the stage adapters' new inputs. It removes each T42
+guard whose construct both evaluators now read (ruling 11). No case may stay `pending = "T13e"`.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-engine -- compile resolve schedule enemy
+cargo test -p wfd-engine --test spec_vectors -- --ignored --exact pending_t13e   # no case left
+cargo test -p wfd-data                         # compat.conclave, T-44 legality
+cargo xtask effect-smoke                       # evolution-I perks probed
+```
+
+TV-07-32's numbers as a compile/resolve test; the §2.3 definition of done; benches `steady` and `window` within 1.25×
+of T15c's baseline (ruling 1).
+
 ### T14 Status effects and mechanics
 
 **Depends**: T13, T07. **Owns**: `crates/wfd-engine/src/{status/,mechanics/,instance.rs}` (`instance.rs` changed by T15a
@@ -1192,7 +1231,7 @@ cargo bench -p wfd-engine --bench mc -- --quick     # ≥ 5 M events/s/core with
 
 ### T16b Monte Carlo follow-ups (manager-added)
 
-**Depends**: T15b. **Owns**: nothing new; it changes T16's `crates/wfd-engine/src/mc/**` and T14's `mechanics/`
+**Depends**: T15b, T42. **Owns**: nothing new; it changes T16's `crates/wfd-engine/src/mc/**` and T14's `mechanics/`
 through its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15a and T16", ruling 4).
 
 **Spec**: 03 §9.4 (M_tick), 08 E-8.18 (on/off processes), 02 E-2.16 and §4.8 (proc events), TV-02-22, TV-08-33.
@@ -1217,6 +1256,15 @@ pending on T16b (TV-02-12's extra-hit and copy rows, TV-08-35's EV cases among t
 B (open-items §20), which settles these rules. From T13d (CONTRACTS.md "Rulings on T19d, T13d and T18c", R-T13d-1):
 the `slide` instance flag in the EV kernel and in `mc/live.rs`, with an EV/MC parity test on a slide-combo plan, and
 the removal of T13d's L2 guard (`compile::lower::unread_gate`, `SLIDE_GATE_UNREAD`) in the same change.
+From the spec rounds A and B (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B", ruling 7): T16b starts from the dev branch after T42 merges (the spec docs and model
+types of rounds A and B). Added, the rows of the impact analysis `docs/project/inputs/spec-AB-impact.md` §1.4 that need only T42's types: Secondary Enervate in MC (04 E-4.21:
+b at most once per grid time, zero-delay children share τ; extra-hit and expiring-Blast units without CC and without b),
+reset before gain on one event (04 E-4.8; Enervate keeps gain first), Prototype Shock Coils' chance scaled like status
+chance (02 E-2.20; T42's `ProcOnEventParams` field, in EV `ev_mass` and in the MC draw), the event's Encumber proc on an
+extra hit (03 §9.8: seed XH, X_p of its own type, no "+1"), the `dup/xh/` draw keys (08 E-8.16). Moved out: the EV side
+of the Encumber proc on extra hits and copies (R-T15b-1) and its EV cases go to T16c; the MC rows that need T13e's
+lowering go to T16d. Kept: the slide gate of R-T13d-1 in both evaluators (its slide lines of `ev/kernel.rs` are edited
+before T16c starts). Twins: `02.toml` except TV-02-27's block, TV-03-42, the MC checks of TV-04-56.
 
 **Acceptance**:
 
@@ -1224,6 +1272,59 @@ the removal of T13d's L2 guard (`compile::lower::unread_gate`, `SLIDE_GATE_UNREA
 cargo test -p wfd-engine mc                    # M_tick on TV-04-41 and TV-08-33 (f); TV-02-22; TV-08-33 (e)
 cargo test -p wfd-engine --test spec_vectors -- --ignored --exact pending_t16   # passes: no case left
 ```
+
+### T16c Spec rounds A and B: EV (manager-added)
+
+**Depends**: T42, T13e. **Owns**: nothing new; it changes, through its CONTRACTS.md entry, `crates/wfd-engine/src/ev/**`
+(T15c's files included), its own section of `spec_constants.rs`, the twins of `03.toml` (except TV-03-42) and
+`04.toml`, the EV cases of `08.toml`, `benches/{steady,window,bound}.rs`, and engine.md §7.
+
+**Spec**: the impact analysis `docs/project/inputs/spec-AB-impact.md` §1.3, §2 and §4 "T16c"; 02 E-2.17, E-2.18; 04 E-4.21; 08 E-8.2, E-8.8, E-8.9 (step 4d), E-8.11, E-8.15,
+E-8.15b, E-8.21 as amended; spec round C's Heat-pulse unit probability; CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B".
+
+**Provides**: Secondary Enervate's per-position chain and mixtures (window and steady); `target_undamaged` (step 4d in
+the window walk, steady, TTK and the kernel); `trigger_cond` probabilities; DoT-tick and Heat-pulse trigger units;
+`on_full_burst_hit` units; `uses_own_trigger`; `value_cap` over the stack distribution; Flensing Spikes in the ARM
+group; the Debilitate π°/o_k split; the event's Encumber proc on extra hits and Melee Duplicate copies with
+P_enc = Σ w_ι·e_i and factorised w_i', wired into the kernel (R-T15b-1, moved from T16b with its EV cases); the same
+constructs in `window_fast`, `bound`, `opt_kernel` and `ttk`; R-T15c-2 rechecked under the amended Enervate rule (find
+a counterexample and un-ignore its test, or delete the test). It removes the EV half of T42's guards; a guard goes when
+both evaluators read the construct (coordinate with T16d through CONTRACTS.md).
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-engine -- ev
+cargo test -p wfd-engine --test properties
+cargo test -p wfd-engine --test monotone_readers
+cargo test -p wfd-engine --test spec_vectors -- --ignored --exact pending_t16c   # no case left
+```
+
+TV-04-56 (e) and (f), TV-08-36, TV-08-37 and TV-02-12's EV rows pass, TV-04-21 unchanged; benches within 1.25× of
+T15c's baseline or the reason recorded; the §2.3 definition of done.
+
+### T16d Spec rounds A and B: Monte Carlo constructs (manager-added)
+
+**Depends**: T42, T13e, T16b. **Owns**: nothing new; it changes, through its CONTRACTS.md entry,
+`crates/wfd-engine/src/{mc,mechanics,status}/**`, the MC cases of `08.toml`, and engine.md §8.
+
+**Spec**: the rows of the impact analysis `docs/project/inputs/spec-AB-impact.md` §1.4 that need T13e's lowering; 04 E-4.8; 05 E-5.10, E-5.19; 08 §6.2, E-8.15, E-8.18; CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B".
+
+**Provides**: the U flag of `target_undamaged` (cleared after the step in which an instance first damages shields or
+health; never cleared on the overguard view); the gain order of `uses_own_trigger` (drawn and applied at the unit's
+first hitting instance, before its damage); gains after a DoT tick group or Heat pulse; burst units at the last shot
+and `ShotPos::FinalBurst` in `filter_holds`; `value_cap` as min(v·k, cap); live n_PUN on every instance and tick; V
+entries without DoT ticks skipped on E-13 ticks and Magnetic-break ticks, kept on Blast host hits; EV/MC parity tests
+for `target_undamaged`, `uses_own_trigger` and tick units. It removes the MC half of T42's guards (ruling 11).
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-engine mc
+cargo test -p wfd-engine --test spec_vectors -- --ignored --exact pending_t16d   # no case left
+```
+
+The parity tests; the §2.3 definition of done.
 
 ### T17 Outputs, compatibility profile, traces, probes, EV vs MC
 
@@ -1269,6 +1370,10 @@ adds the `unsupported` role); 08 E-8.23's per-attack outputs (`ev::window_exact:
 shares of a combined unit's landed damage) reach `CalcReport` through a field added under §2.1 (the frozen `ViewEv`
 stays as it is, or gains an optional field through your CONTRACTS.md entry).
 
+**From the spec rounds A and B and T15c** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B", rulings 4 and 7): the deviation flag lists G-1 … G-28 (G-26 and G-27 of
+round B, G-28 of round C); touched-row detection for D-709 … D-711, D-425 … D-429, D-515, D-613 and D-913 (the impact
+analysis §1.7); T-44 in the report's toggle echo and descriptors.
+
 **Acceptance**:
 
 ```text
@@ -1298,6 +1403,10 @@ task with the computed and expected values, never re-pointed.
 
 **From T03d** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T03d"): T03d-1, the fixture categories that still differ
 from 09 §3.1 (Telos Boltace, Furis, Catchmoon), through a fixture history script.
+
+**From the spec rounds A and B** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B", ruling 7): the scenario cases of the impact analysis §3 (TV-01-40's m_str
+scenario, the new rows of TV-02-10, TV-02-12 and TV-02-26, TV-04-57, TV-05-32's probes, TV-07-04, TV-07-32), after
+T13e, T16b, T16d and T29b.
 
 **Acceptance**:
 
@@ -1481,6 +1590,27 @@ cargo test -p wfd-datagen -p wfd-buildcode -p wfd-data
 cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
 ```
 
+### T18d Spec rounds A and B: pipeline and data tools (manager-added)
+
+**Depends**: T42; runs beside T13e and T16b (no shared file). **Owns**: nothing new; it changes, through its
+CONTRACTS.md entry, `crates/wfd-datagen/src/{fetch,wiki,join,derive,validate,spec_tables}/**` and their tests,
+`data/curated/rules/{attack_roles,stat_lines}.toml`, `research/tools/wiki-pins.tsv`, `data/sources.lock.toml`, TV-05-32's
+block of `05.toml`, `data/generated/**` (rebuilt after T42's), and pipeline.md for what it builds.
+
+**Spec**: the impact analysis `docs/project/inputs/spec-AB-impact.md` §1.5 and §4 "T18d"; 09 E-9.7a and §1.5 rule 4; 05 §4.3; 04 §3.4 rules M1-M4; CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B".
+
+**Provides**: `pvp_only` from {{PvPItem}} on the mod records with `Conclave = true` (fetch, pins, lock; an unreadable
+page gives false and a report line); 05 §4.3 rule M (Body appended, `Body` general, the `body` fallback order, the
+empty table row); `mproj_mode` rules M2, M3 and M3a, and a report of the melee projectiles left at M4; the `melee_form`
+role on form-only melee attacks (ruling 8); the beam-length stat lines; `FrameMod.ability_source` from
+`IsAbilityAugment`; validator rows for the new fields (`stance_exempt` only on `incarnon_flat`, `form` other than any
+only on Incarnon perks or melee-scoped effects, `value_cap` never Strength-scaled, frame-mod 05 §5.7 buckets); TV-05-32's
+derive cases as `derive::enemies` tests named by `external` twins.
+
+**Acceptance**: `cargo test -p wfd-datagen` (the rule M cases of TV-05-32; `pvp_only` set on a Conclave-exclusive mod
+and not on a mod that is also in PvE; M3a on the spectral projectiles); `cargo run -p wfd-datagen -- build --offline
+--out target/gen` identical to `data/generated`; the §2.3 definition of done.
+
 ### T19b Curation tools follow-up (manager-added)
 
 **Depends**: T18b, T20, T22. **Owns**: nothing new; it changes T19's `crates/wfd-datagen/src/{effects,curated,validate,
@@ -1632,7 +1762,11 @@ change the spec round decides (Phantasma's ramp start, Battacor's passive, Concl
 `smoke_full_run_has_no_problems` when they are fixed), the "For T29b" list of T13d's CONTRACTS.md section (Primary
 Compression, Secondary Cryogenic, Arcane Pistoleer, Spring-Loaded Broadhead, Resupply, Shooting Gallery, Coaction
 Drift, Theorem Contagion and Demulcent, the Helminth values), the notes T19d names, Athodai's `burst_delay`. Each item with its status and
-sources; coverage minimums never lowered without a reason.
+sources; coverage minimums never lowered without a reason. From the spec rounds A and B (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B", ruling 7): Depends adds
+T13e, T18d and T16b; the rows of the impact analysis `docs/project/inputs/spec-AB-impact.md` §1.6 (the 04 §5.12 melee form rows and the other new and changed Incarnon rows, 04
+§5.3, §5.5-§5.9, §5.11 and §9, 05 §4.3 hand rows, Phantasma and Phantasma Prime `ramp_start`, Aksomati Prime spool);
+Flashing Bleed without `chance_if`; Wild Frenzy as not modelled (06 EC-06-90), then `smoke_full_run_has_no_problems`
+un-ignored; `data/generated` rebuilt after T18d's.
 
 **Acceptance**: the Acceptance (each) of T20-T29 for every directory it changes.
 
@@ -1696,6 +1830,11 @@ deterministic batches with barrier thresholds and per-item budgets, f64 memo cac
 req 8, the pool stays a superset (T04's legality rejects a wrong-frame augment through `frame_mod_compat`); T32 decides
 whether `Frame.compat_category` is worth adding, if pool size measurably matters (then T18 fills it and T04 switches
 from English-name matching to the bit, 09 E-9.8); `CapacityModel::report` cost per call (T04's note, measured by T37).
+
+**From T15c** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B", rulings 1 and 6): the measured costs of record are `Kernel::score` at `Steady` ≈ 46 µs,
+`Kernel::bound` ≈ 145 µs, `WindowFast` ≈ 1.15 ms and `WindowExact` ≈ 2.9 ms; design branch-and-bound for them (prune
+with `Steady` and `Bound`, walk the window only for survivors). `Kernel::new` panics unless `objective.window ==
+cs.window`; a TTK objective takes one unit and one timeline (else `InvalidBuild[opt.failed.ttk_group_sum]`).
 
 **Acceptance**:
 
@@ -1833,6 +1972,11 @@ branch-and-bound; measured numbers of engine.md §13 and optimizer.md §5.3 reco
 zero-weight types, hoist the innate-DR `powi` out of the type loop, cache the per-type factors per view between state
 changes) through your CONTRACTS.md entry; profile MC's `Pass::instance` and the uptime integrals.
 
+**From T15c** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B", ruling 1): the gap of R-T15c-1 (a kernel event ≈ 3 µs against the prototype's 140 ns; L3
+≈ 5 µs per attack against ≤ 300 ns with L2; heap allocation after warm-up in `score` and `bound`; the per-scenario
+enemy per-type factors and the fresh `EvState` of ruling 1 on T15a and T16 not done); `bench-check` baselines start from
+T15c's numbers.
+
 **Acceptance**: `cargo xtask bench-check` exits 0; `cargo xtask doc-check` (performance.md lists every target of
 engine.md §13 with a measurement and the machine).
 
@@ -1883,6 +2027,10 @@ cargo xtask dist && cargo xtask dist-smoke
 **Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
 T08a-R2 (g), the known gap of 06 EC-06-84 (UNVERIFIED); T08b-12, revisit Valkyr Talons' ΣWU (07 E-7.4).
 
+**From T15c** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B", rulings 4 and 5): measure G-28 against MC pass L; look for R-T15c-6's counterexample (a
+Puncture-only weapon with a crit-tier reader that is not upward-closed, or Prelude of Might); if one exists, the reader
+table downgrades those slots (T32, T37).
+
 **Acceptance**:
 
 ```text
@@ -1905,6 +2053,46 @@ T11-1 … T11-8 (server-api.md §1.2, §8.2, §10, §11, §12.1, §12.3; T11-7's
 
 **Acceptance**: `cargo xtask doc-check` exits 0 (every path, type, command and task id named in the documents exists).
 
+
+### T42 Spec rounds A and B landing (manager-added)
+
+**Depends**: T15c (merged), spec round B (`wip/spec-B`). **Owns**: nothing new; it changes, through its CONTRACTS.md
+entry, `crates/wfd-model/**` (src and tests), `data/curated/rules/{toggles,mult_groups}.toml`, `data/curated/schema.json`,
+`frontend/src/api/generated/**`, `frontend/src/i18n/en/{schema,server}.json`, `data/fixtures/mini/manifest.json`,
+`data/generated/**` (one rebuild), `crates/wfd-engine/tests/{spec_vectors.rs,spec_conformance.rs,spec_vectors/*.toml}`
+(new twins and markers), the guard lines of `crates/wfd-engine/src/compile/{lower,conditions}.rs`, and the
+architecture-doc sections below.
+
+**Spec**: the diff of `docs/mechanics` from a7e66fa to `wip/spec-B` (rounds A and B; results
+`docs/project/inputs/spec-{A,B,B-tail}-result.json`); the impact analysis `docs/project/inputs/spec-AB-impact.md` §1.1, §2, §3, §4 "T42" and §5; CONTRACTS.md "2026-12-02 · Manager · Rulings on T15c and on the landing of spec rounds A and B".
+
+**Provides**: the branch `wip/T42` is the dev branch with `wip/spec-B` merged (the manager prepares it). Every model type
+of the impact analysis §2, with serde defaults and variants appended: trigger ids `External(label)` and
+`OnFullBurstHit`, `TargetPred::Undamaged`, `ShotPos::FinalBurst`, `StackModel.{value_cap, uses_own_trigger,
+gain_from}`, `duration = "none"`, `EffectDef.stance_exempt`, `BodyPartSel::Bodyshot`, the chance scaling of
+`ProcOnEventParams`, `FrameMod.ability_source`, `CompatRule.pvp_only`, the attack role `melee_form` (ruling 8), the
+registry rows of §1.2 and §2.9 (`beam_length_flat`, `beam_length_pct`, `str_exalted_add`, `melee_as_mult`,
+`combo_gain_perk` and the per-input slide row, `incarnon_flat_exempt`, `strip_pun`), `MultStage::CcMul` and its groups,
+the group `battacor_charges`. Toggle T-44 (`Toggles.incarnon_form`, `TOGGLE_MAP`, `toggles.toml`, i18n) and T-34
+`ground`; the legality key `compat.conclave` and its string; `BUNDLE_SCHEMA_VERSION` 4, `gen-schema`, `gen-ts`, the mini
+manifest, one `data/generated` rebuild. L1 guards that report each new construct whose evaluators are not in place as
+unsupported (ruling 11). The twins of every new and changed vector of the impact analysis §3, each case `pending` on
+the task ruling 12 names, and the runners `pending_t13e`, `pending_t16c`, `pending_t16d` and `pending_t18d`.
+Architecture docs: domain-model.md §6, §9.3, §10, §11 and §14 for the types it adds; testing.md §1-§2 (vector counts,
+runners, guards, R-T15c-2); engine.md §7.2, §7.9 and §13 (rulings 1 and 3). Its merge lands the spec docs of rounds A
+and B on the dev branch.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-model --test rules_tables      # T-01 ... T-44
+cargo xtask spec-sync --check                    # T-44 present
+cargo xtask spec-vectors --check
+cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
+```
+
+The round trip of every new readable form (`domain_examples`); the §2.3 definition of done, frontend lint, typecheck
+and test included.
 ---
 
 ## 8. Ownership map

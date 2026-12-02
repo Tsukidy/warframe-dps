@@ -1,0 +1,443 @@
+[
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "major",
+  "location": "§5.4 E-4.21, the 'each unit at time τ' step and the EV line; §4.1, last sentence of the 'Hit units' paragraph (on_big_crit); OQ-436; TV-04-56",
+  "problem": "The per-unit rules for extra hits and child instances in E-4.21 are incomplete in three ways, and MC and EV no longer agree. (1) EV averages h over every hit unit, extra-hit and expiring-Blast units included, and gives that one mean CC̄_E to every crit-rolling instance. Those units use no Enervate CC: an extra hit reuses its parent's k and c_k (§4.1), and a Blast fuse hit rolls no crit (02 §1). Inside a shot they also sit at a different h from the shot unit. So EV's pellet CC differs from what the MC step rule produces. (2) The step names only 'every pellet of the unit'. Read literally, a child-instance unit (AoE explosion, spore, lingering tick) has no instance that uses the Enervate CC or can raise b. This round's parenthetical 'an extra-hit unit has no pellet and never raises b' invites exactly that reading. (3) 'Big crits within one game tick count once' sits inside the per-unit step. So a shot unit and its zero-delay explosion unit, which share one grid time (08 §4.2), each raise b. Yet §4.1 excludes an extra hit from on_big_crit precisely because L69 counts the big crits of one game tick once. Current text: \"each unit at time τ: every pellet of the unit uses CC = CC_E-5 + 0.10·h  (h before this unit; ΣCC_abs) then h ← h + 1; if any pellet of the unit has k ≥ 2: b ← b + 1 (big crits within one game tick count once; an extra-hit unit has no pellet and never raises b, §4.1); if b = r + 1: h ← 0, b ← 0\" and \"EV : the per-unit expected bonus is the renewal-reward ratio over reset cycles CC̄_E = E[Σ_cycle 0.10·h] / E[units per cycle], with P(unit is big) = 1 − Π_pellets (1 − P(k ≥ 2 | CC)) (an empty product, so 0, for an extra-hit unit) computed by recursion over (h, b) (08); the direct-damage EV uses CC̄_E in E[c], which is linear in CC\".",
+  "evidence": "python3, using an exact renewal over reset cycles, checked by power iteration and by simulations of 10^6 to 2·10^6 shots. Case: rank 5, CC_E-5 = 0.5, one hitscan pellet per shot, Xata's Whisper on (one extra-hit unit after each shot unit). The MC rule gives the shot units a mean CC of 1.607273 (simulation 1.6074; E[h] 11.07273). The EV form gives 1.557273 to every crit-rolling instance, 0.05 lower, and the same −0.05 appears at CC_E-5 = 1.0, 1.5 and 2.0. Without the extra hit both forms reproduce TV-04-21 (1.279708, 1.531938). Case: rank 0, one projectile per shot plus one zero-delay explosion, CC_E-5 = 1.5 on both. With b raised at most once per grid time: projectile 1.593797, explosion 1.572082 (simulation 1.5939 / 1.5722). With b raised per unit: 1.563952 at both. Sources: `W:Secondary_Enervate` L69 \"Multiple big critical hits registered within 1 game tick only count as 1 stack for the reset counter\"; 02 §1 (extra hits reuse the parent's k and c_k; Blast fuse hits never roll crit); 08 §4.2 (zero-delay children lie in the parent's proc event at the same time); §4.1 already uses L69 for extra hits. 04 owns E-4.21 (00 §7). The code's `mechanics/counter_bonus.rs` `enervate_mean` implements the homogeneous renewal.",
+  "fix": "In E-4.21, replace the lines from \"each unit at time τ:\" through \"EV uses CC̄_E in E[c], which is linear in CC\" with: \"each unit at time τ: its crit-rolling instances (the pellets of a shot unit or its merged beam tick; the instance of a child-instance unit) use CC = CC_E-5 + 0.10·h (h before this unit; ΣCC_abs); an extra-hit unit (its parent's k and c_k, §4.1) and an expiring-Blast unit (no crit roll, 02 §1) use no CC; then h ← h + 1; if a crit-rolling instance of the unit has k ≥ 2 and no earlier unit at the same grid time τ raised b: b ← b + 1 (L69: \\\"Multiple big critical hits registered within 1 game tick only count as 1 stack\\\"; a shot unit, its extra-hit units and its zero-delay child units share τ, 08 §4.2; Decision, UNVERIFIED, OQ-436); an extra-hit or expiring-Blast unit never raises b (§4.1); if b = r + 1: h ← 0, b ← 0 / MC: exactly as above, with the unit list of the schedule (06) and the rolled tiers (02 E-6) / EV: the units of the steady period, in the order of 08 4.3, form a periodic sequence. 08 E-8.15b gives the stationary distribution of (h, b) at each position u of it, with P(unit is big) = 1 − Π over its crit-rolling instances (1 − P(k ≥ 2 | CC(h))), 0 for an extra-hit or expiring-Blast unit, and the once-per-τ rule above. The crit-rolling instances at u use CC̄_E,u = CC_E-5 + 0.10·E[h at u] in E[c], which is linear in CC; an extra-hit unit's damage uses its parent's E[c]. With one unit per period this is the renewal-reward ratio E[Σ_cycle 0.10·h] / E[units per cycle] of TV-04-21 (TV-04-56 (e), (f)).\" In §4.1, after \"(`W:Secondary_Enervate` L69; E-4.21).\" add: \"By the same line, a zero-delay child unit at its parent shot's grid time adds no second stack: b rises at most once per grid time (E-4.21).\" In OQ-436, append to the question \"Do the big crits of a shot and of its zero-delay explosion count once for the reset counter (L69)?\" and to the current-model cell \"; once per grid time\". Add to TV-04-56: \"(e) Rank 5, CC_E-5 = 0.5, one hitscan pellet per shot, Xata's Whisper on (an extra-hit unit after each shot unit), fewer than 30 units per second: the shot units use CC̄_E = **1.607273** (E[h] = 11.07273). The extra-hit position has 1.507273, which no instance uses. Rejected: the mean over all units, 1.557273 (TV-04-21 without the extra hit: 1.279708). (f) Rank 0, one projectile per shot with one zero-delay AoE explosion, CC_E-5 = 1.5 on both, no extra hits: projectile **1.593797**, explosion **1.572082**. Rejected: b raised per unit, 1.563952 at both. python3: exact renewal and power iteration; simulations of 10^6 shots give 1.6074 and 1.5939 / 1.5722.\"",
+  "source": "open-items §17 (stopped T15a/T16 rounds)"
+ },
+ {
+  "doc": "08-evaluation-and-outputs",
+  "severity": "major",
+  "location": "§5.10 E-8.15, the 'Secondary Enervate (04 E-4.21)' line and the reset_on example in the chain; E-8.15b, the 'reset_on and Secondary Enervate' entry",
+  "problem": "08 restates E-4.21 with the same three gaps as the 04 issue. Its walk takes P(big) over 'pellets' only and raises b per unit. It gives every unit's damage its own h, including an extra-hit unit, whose crit is its parent's. The steady form uses one per-unit mean CC over all units. Current text: \"Secondary Enervate (04 E-4.21): forward distribution over (h, b) along its hit units: a unit in state (h, b) uses CC = CC_E-5 + 0.10·h, and P(big | h) = 1 − Π_pellets (1 − P(k ≥ 2 | CC(h))) averaged over n_PUN at the unit; then h ← h + 1, b ← b + [big], (h, b) ← (0, 0) when b = r + 1; the unit's damage uses Σ P(h, b)·E[c | CC(h)] (E[c] is not linear in CC with Vigilante, 02 E-2.7)\"; \"at a unit of the reset_on kind, with its probability (Enervate on_big_crit, Strun on_reload = 1)\"; E-8.15b: \"Enervate's per-unit mean CC = CC_E-5 + 0.10·E[Σ_cycle h] / E[units per cycle] (04 E-4.21; reproduces TV-04-21: 1.279708, 1.531938, 1.831333)\".",
+  "evidence": "Same python3 results as the 04 E-4.21 issue. With Xata's Whisper at rank 5 and CC_E-5 = 0.5, the shot units' mean CC is 1.607273 against 1.557273 from the all-unit mean. In the projectile + zero-delay explosion case at rank 0, once per grid time gives 1.593797 / 1.572082 against 1.563952. 02 §1: an extra hit reuses its parent's k and c_k. `W:Secondary_Enervate` L69. 04 owns E-4.21 (00 §7); 08 restates it, so both must read the same.",
+  "fix": "Replace the E-8.15 Enervate line with: \"Secondary Enervate (04 E-4.21): forward distribution over (h, b, f) along its hit units in the order of 4.3. f = 1 once a unit at the current grid time has raised b; f ← 0 at the first unit of each new grid time. A unit in state (h, b, f) gives its crit-rolling instances (the pellets of a shot unit or its merged tick; the instance of a child-instance unit) CC = CC_E-5 + 0.10·h, and P(big | h) = 1 − Π over those instances (1 − P(k ≥ 2 | CC(h))), averaged over n_PUN at the unit (0 for an extra-hit or expiring-Blast unit). Then h ← h + 1; if big and f = 0: b ← b + 1, f ← 1; (h, b) ← (0, 0) when b = r + 1. A crit-rolling instance's damage uses Σ P(h, b, f)·E[c | CC(h)] at its unit (E[c] is not linear in CC with Vigilante, 02 E-2.7). An extra-hit unit's damage uses its parent's crit factor (02 §1), never its own h.\" In the chain, replace \"(Enervate on_big_crit, Strun on_reload = 1)\" with \"(Strun on_reload = 1; Secondary Enervate follows its own line below)\". In E-8.15b, replace \"Enervate's per-unit mean CC = CC_E-5 + 0.10·E[Σ_cycle h] / E[units per cycle] (04 E-4.21; reproduces TV-04-21: 1.279708, 1.531938, 1.831333)\" with \"Enervate: the stationary distribution of the E-8.15 chain over (h, b, f) at each position u of the steady period's unit sequence. A reset continues at the next position, so a cycle starts after the resetting unit. Compute it from forward reach probabilities until the remaining mass is < 1e-15. The crit-rolling instances at u use CC̄_E,u = CC_E-5 + 0.10·E[h at u] (04 E-4.21). With one unit per period this is CC_E-5 + 0.10·E[Σ_cycle h] / E[units per cycle] and reproduces TV-04-21 (1.279708, 1.531938, 1.831333). With a Xata's Whisper extra-hit unit after each one-pellet shot, rank 5 and CC_E-5 = 0.5, the shot units use 1.607273 (04 TV-04-56 (e)), not the all-unit mean 1.557273.\"",
+  "source": "open-items §17 (stopped T15a/T16 rounds)"
+ },
+ {
+  "doc": "03-status-effects",
+  "severity": "major",
+  "location": "§9.8 'Procs of extra hits and Primary Debilitate', first paragraph",
+  "problem": "02 E-2.17 now lets the event's single Secondary Encumber proc land on an extra hit, as a proc of that extra hit of a type uniform over ENC13. For its DoT seed, 02 points to 03 §9.8. But §9.8 defines only the extra hit's forced proc, so an Encumber Slash, Toxin, Electricity, Gas or Heat proc on a Toxic Lash or Xata's Whisper extra hit has no seed. MC cannot create the DoT and EV cannot register it. Current text: \"A forced proc of an extra hit (overview E-14, `04` E-4.14: Toxic Lash, Resupply, Demonium, ...) has the seed `S_p = XH` (which already holds the parent's crit, body part and faction once, plus the extra hit's own faction) and the X_p of E-3.4 with E^dot_s = `elem_dot_sum[s]`; it takes no \\\"+1\\\" (E-3.5). Faction thus enters three times.\"",
+  "evidence": "02 E-2.17 source paragraph: \"An Encumber proc that lands on an extra hit is a proc of that extra hit (its DoT seed is `03`'s, §9.8)\". 02 E-2.17 π_any of extra hits and TV-02-12 (extra hit e 0.22272). 04 E-4.14: \"DoT of that proc: the proc of 03 §9.8, which is the single definition\". 03 §9.5: \"Procs of extra hits (E-14, `04` E-4.14; Primary Debilitate, §9.8) take no \\\"+1\\\"\". The 02 fixer's report asks for exactly this rule. 03 owns DoT seeds (00 §7). No page gives the seed of an added proc on an extra hit.",
+  "fix": "After \"Faction thus enters three times.\" in §9.8, add: \"The event's Secondary Encumber proc, when it lands on an extra hit (`02` E-2.17: it is a proc of that extra hit, of a type s uniform over ENC13), is seeded the same way. Its seed is `S_p = XH` of that extra hit, its X_p is that of E-3.4 for its own type s with E^dot_s = `elem_dot_sum[s]`, and it takes no \\\"+1\\\" (E-3.5). A Heat proc of this kind joins the Heat episode like the forced Heat proc of an extra hit (§10.1, §10.3). Decision, UNVERIFIED (`02` OQ-231): no page gives the seed of an Encumber proc on an extra hit; a proc is seeded by the damage instance it is applied with, as the extra hit's forced proc is.\"",
+  "source": "open-items §17 (stopped T15a/T16 rounds)"
+ },
+ {
+  "doc": "08-evaluation-and-outputs",
+  "severity": "minor",
+  "location": "§5.2 E-8.2 η_{s,e}; §5.6 E-8.10 a_{s,j}; §5.7 E-8.11 'extra-hit DoT' line; §5.10 E-8.15 on_plain_hit",
+  "problem": "Extra hits are instances of e with their own steps and w_ι (E-8.2's π pass, E-8.10's list of instances j' < j, 08 §4.1 kind extra_hit), and they now carry their own share of the Encumber proc (02 E-2.17, E-2.18). Four places still fold an extra hit's procs into its parent or cover only its forced proc. (1) η adds \"the procs of the instance's extra hits\" to each instance's E[N_s] while summing over all instances, extra hits included: a double count, or, read the other way, a parent sum that misses the Encumber proc an extra hit takes. (2) E-8.10 adds \"the forced procs of j′'s own extra hits\" although those extra hits are themselves instances j' < j. (3) E-8.11 exempts from the \"+1\" only \"forced procs of e_xh\". Its main formula's [s ∈ {SLA, TOX}]·a·X·η_{s,ι} term therefore gives an Encumber Slash or Toxin proc on an extra hit a \"+1\", which 03 §9.5 forbids. (4) on_plain_hit gives a Xata's Whisper extra hit probability 1, but 02 E-2.17 now lets its delivered Void proc trigger Encumber, which adds a non-Void status. Current texts: \"+ Debilitate + proc-triggered arcanes + the procs of the instance's extra hits; merged beam ticks per 02 E-2.3)\"; \"the event's single Encumber proc, and the forced procs of j′'s own extra hits, which land before j, 04 E-4.2)\"; \"extra-hit DoT (E-14): forced procs of e_xh with the E-14 tick, no \\\"+1\\\";\"; \"1 for a Xata's Whisper extra hit, 0 for any other extra hit with a forced proc (Toxic Lash; 04 §5.12);\".",
+  "evidence": "E-8.2 π pass: \"(extra hits and Melee Duplicate copies included, each a step of its own with its own w_ι …)\". E-8.10: \"instances j' < j: the pellets, merged tick, extra hits, Melee Duplicate copy and zero-delay children\". 02 E-2.17 (an extra hit is tried; π_any of an extra hit, Xata: P(its Void proc is delivered)) and E-2.18 (e_s,i). TV-02-12 extra-hit rows. 03 §9.5: procs of extra hits take no \"+1\". 03 §9.8 (as fixed in the 03 issue). 04 §4.1: on_plain_hit means no instance delivers a status proc; only the Void proc is exempt (§5.12, `W:Extra_Hit` L159); ENC13 has no Void. Example: parent SC 0.5 (π_any 0.5), its Xata extra hit with Void probability 0.5, c_enc 0.24, no immunity, RAG = 0. The extra hit is plain with probability 1 − 0.24·0.5·0.88 = 0.8944, not 1.",
+  "fix": "(1) In E-8.2 η, replace \"+ Debilitate + proc-triggered arcanes + the procs of the instance's extra hits; merged beam ticks per 02 E-2.3)\" with \"+ Debilitate + proc-triggered arcanes; merged beam ticks per 02 E-2.3; an extra hit and a Melee Duplicate copy are instances of e of their own (4.2), with their own w_ι and E[N_s] (an extra hit: its 04 E-4.14 procs plus its Encumber e_s,i), so no instance's E[N_s] holds the procs of its extra hits)\". (2) In E-8.10, replace \"the event's single Encumber proc, and the forced procs of j′'s own extra hits, which land before j, 04 E-4.2)\" with \"the event's single Encumber proc; an extra hit of an earlier instance is itself an instance j' < j, with its 04 E-4.14 procs and its share of the Encumber proc, 04 E-4.2)\". (3) In E-8.11, replace \"extra-hit DoT (E-14): forced procs of e_xh with the E-14 tick, no \\\"+1\\\";\" with \"extra-hit DoT (E-14): every DoT proc of an extra hit, both its forced proc of e_xh and the event's Encumber proc when it lands on the extra hit (02 E-2.17, e_s,i of the extra hit; 03 §9.8: seed XH, X_p of its own type s), with the E-14 tick form S_p·X_p·M_tick(τ), no \\\"+1\\\" (03 §9.5);\". (4) In E-8.15 on_plain_hit, replace \"1 for a Xata's Whisper extra hit, 0 for any other extra hit with a forced proc (Toxic Lash; 04 §5.12);\" with \"1 − Σ_s e_s,ι for a Xata's Whisper extra hit (it cannot crit and its Void proc does not count, 04 §5.12, but the event's Encumber proc can land on it when its Void proc is delivered and adds a status, 02 E-2.17, E-2.18; 1 without Secondary Encumber), 0 for any other extra hit with a forced proc (Toxic Lash; 04 §5.12);\".",
+  "source": "open-items §17 (stopped T15a/T16 rounds)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "§4.3 E-4.9, on_plain_hit entry",
+  "problem": "E-4.9 gives every Xata's Whisper extra hit probability 1 for on_plain_hit. Under 02 E-2.17 (this round), a Xata's Whisper extra hit whose Void proc is delivered is tried for the event's Encumber proc. A success adds a status of ENC13, none of which is Void, so by §4.1's definition the unit is no longer plain. MC follows the definition; EV uses 1. Current text: \"on_plain_hit       hit units/s · Π over the unit's instances of P(k = 0)·P(no delivered proc | k = 0) (CD-03; 08 E-8.15); each Xata's Whisper extra hit counts with probability 1 (§5.12)\".",
+  "evidence": "§4.1 on_plain_hit: \"no instance crits (k = 0) and no instance delivers a status proc\". §5.12 Laetum row and `W:Extra_Hit` L159 exempt only the Void proc. 02 E-2.17: π_any of an extra hit includes \"Xata's Whisper: P(its Void proc is delivered)\"; ENC13 excludes VOI. 02 E-2.18 e_s,i. Example: parent SC 0.5, c_enc 0.24, RAG = 0, no immunity: plain probability 1 − 0.24·0.5·(1 − 0.24·0.5) = 0.8944. 04 owns the trigger (00 §7). This is an edge case: Laetum together with Secondary Encumber.",
+  "fix": "Replace \"each Xata's Whisper extra hit counts with probability 1 (§5.12)\" with \"each Xata's Whisper extra hit counts with probability 1 − Σ_s e_s,i (02 E-2.18). It cannot crit and its Void proc does not count (§5.12), but when its Void proc is delivered the event's Encumber proc can land on it and adds a status other than Void (02 E-2.17). The probability is 1 without Secondary Encumber.\"",
+  "source": "open-items §17 (stopped T15a/T16 rounds)"
+ },
+ {
+  "doc": "02-crit-status-multishot",
+  "severity": "minor",
+  "location": "§4.7.5 E-2.17 'existence' line; §4.7.6 E-2.18 ω_i parenthetical",
+  "problem": "The existence line defines w_i' as the probability that i' exists \"given that i exists\" but cites 08 E-8.2 w_ι, which is the unconditional weight (08 E-8.2: EV takes it \"as independent of its parent's existence\"). For a derived instance whose parent may not exist, the two readings give different e_i, ω_i and A_s. The sentence also applies the same conditional factor to P_enc,e, which has no i. Current text: \"EV: an earlier instance i' of e that exists with probability w_i' given that i exists (08 E-8.2 w_ι) enters e_i, ω_i (E-2.18) and P_enc,e with the factor (1 − w_i'·a_enc,i').\" E-2.18: \"an earlier instance that exists with probability w_i' < 1 with the factor (1 − w_i'·a_enc,i'))\".",
+  "evidence": "The 08 fixer's report asks for \"(1 for i's parent; otherwise 08 E-8.2 w_ι)\". 08 A-6 lists the E-8.2 pass, the E-8.10 sibling terms and the E-8.15 units as the places where EV takes the tie as independent, not ω_i. 08 E-8.2 w_ι and E-8.17: a derived instance exists only with its parent; 06 E-6.24: a headshot-only child exists only for a parent that hits. Example at f_a = 0.5: pellet a_enc 0.072, then its Toxic Lash extra hit (a_enc 0.24). The exact e_extra given that the extra hit exists is 0.24 × 0.928 = 0.22272 (TV-02-12's value). The unconditional w gives 0.24 × (1 − 0.5 × 0.072) = 0.23136. 02 owns e_i and ω_i (00 §7).",
+  "fix": "In E-2.17, replace \"EV: an earlier instance i' of e that exists with probability w_i' given that i exists (08 E-8.2 w_ι) enters e_i, ω_i (E-2.18) and P_enc,e with the factor (1 − w_i'·a_enc,i').\" with \"EV: an earlier instance i' of e enters e_i and ω_i (E-2.18) with the factor (1 − w_i'·a_enc,i'), w_i' = P(i' exists | i exists). This is 1 for an instance whose existence i's existence implies: i's parent, and the parent's extra hits before i, when i is an extra hit, a Melee Duplicate copy, the duplicated extra hit of 04 E-4.15's bug path or a headshot-only child (06 E-6.24). Otherwise it is the existence weight w_ι of 08 E-8.2, taken as independent of i's existence (08 A-6, G-6). P_enc,e takes every instance with its 08 E-8.2 w_ι.\" In E-2.18, replace \"an earlier instance that exists with probability w_i' < 1 with the factor (1 − w_i'·a_enc,i'))\" with \"an earlier instance with the factor (1 − w_i'·a_enc,i'), w_i' of E-2.17's existence line)\".",
+  "source": "open-items §17 (stopped T15a/T16 rounds)"
+ },
+ {
+  "doc": "00-overview",
+  "severity": "minor",
+  "location": "§4.2 table, row 'Live stacks'",
+  "problem": "The overview still calls the EV per-event presence exact. 08 now qualifies it: A-3 says \"exact for presence (up to A-6's derived-instance tie, G-6)\", and G-6 gives an EV presence of 0.55 against an exact 0.5. Current text: \"Per event, the presence of s is the exact `P(event applies ≥ 1 proc of s)` of `02` E-2.18 (A_s per instance), not `1 − exp(−η)`\".",
+  "evidence": "08 A-3 and A-6 (a derived instance, or a child of a pellet that may not exist, exists only with its parent; EV takes its existence as independent). 08 G-6 example: f_a = 0.5, one pellet with A_TOX = 0.2 and its Toxic Lash extra hit give π_TOX 0.55 against 0.5 (python3, rechecked). The 08 fixer's report asks for this change.",
+  "fix": "Replace \"of `02` E-2.18 (A_s per instance), not `1 − exp(−η)`\" with \"of `02` E-2.18 (A_s per instance; in EV exact up to `08` A-6's derived-instance tie, G-6), not `1 − exp(−η)`\".",
+  "source": "open-items §17 (stopped T15a/T16 rounds)"
+ },
+ {
+  "doc": "08-evaluation-and-outputs",
+  "severity": "minor",
+  "location": "§6.1 E-8.16, 'derived instances' line",
+  "problem": "02 E-2.17 now keys an extra hit's or a copy's \"enc\" draw by \"its parent's anchor with the derived prefix of 08 E-8.16\". With Toxic Lash or Xata's Whisper active, the Melee Duplicate trigger creates a duplicated extra hit (04 E-4.15 bug path; E-8.18). That instance is both a copy and an extra hit, and E-8.16 does not say whether its draws (\"enc\", and Xata's Void \"sc_count\") use \"dup/\" or \"xh/<source>/\". The second choice would take ordinal 1 of the copied extra hit's id. Two implementations can then draw different numbers, which breaks keyed MC vectors. Current text: \"derived instances: extra hits use the parent anchor and the mechanic id \\\"xh/<source>/<name>\\\" (source = catalogue id of 04, e.g. \\\"xh/xata/sc_count\\\"); Melee Duplicate: \\\"dup/<name>\\\"; Xata's Whisper detonation extra hits ...\".",
+  "evidence": "02 E-2.17: \"keyed by the instance's anchor (08 E-8.0; an extra hit or a copy: its parent's anchor with the derived prefix of 08 E-8.16)\". 04 E-4.15 bug path: the duplicate \"is an extra hit for every other rule\". E-8.18: \"a copy of the extra hit of the earlier ability slot right after that extra hit\". E-8.17: \"the derived prefixes \\\"xh/\\\", \\\"dup/\\\", \\\"xd/\\\" repeat the ids of their instance\".",
+  "fix": "After \"Melee Duplicate: \\\"dup/<name>\\\"\" insert \"; the duplicated extra hit of 04 E-4.15's bug path: \\\"dup/\\\" followed by the full id of the extra hit it copies (e.g. \\\"dup/xh/xata/sc_count\\\", \\\"dup/xh/tox/enc\\\"), on the same parent anchor\".",
+  "source": "open-items §17 (stopped T15a/T16 rounds)"
+ },
+ {
+  "doc": "07-melee",
+  "severity": "minor",
+  "location": "§12 Inspiration differences: intro sentence, row D-710 (Engine and Toggle cells, L1721); §9.10 pointer \"(register D-710)\"",
+  "problem": "D-710's Toggle cell starts with `User`, but the row also says one of its cases has no switch. Both `xtask` spec-sync (`classify_toggle` reads only the first word of each `+` part and drops the parentheses) and `08` §11.3 (\"OC1, OC2 only when no touched row has Toggle '—'\") read the cell as a switchable row. Take a scenario with T-44 off and an incarnon-scoped evolution II–V perk. It touches D-710, so the harness counts it as valid for OC1/OC2. But our engine leaves the perk out and the inspiration applies it, so the oracle comparison fails. The row's prose says the opposite (\"not oracle-safe\"), and the machine-readable column cannot carry that.",
+  "evidence": "Current D-710 Engine cell: \"T-44 with E-7.46 (9.10); touched when form_on(W) holds (E-7.46) or an Incarnon perk of evolution II to V with form scope `incarnon` is equipped (the evolution-I form lines apply in neither program while T-44 evaluates off)\". Toggle cell: \"User (T-44 `off` removes the form bonuses and the form scope; an incarnon-scoped evolution II to V perk has no switch, so a scenario that equips one is not oracle-safe)\". `00` §5.1 rule 3: \"`—` = no switch (oracle tests must avoid it)\". `08` §11.3: \"validity: OC1, OC2 only when no touched row has Toggle \\\"—\\\"\". `08` §11.1: \"every row marked `—` have no compat switch; scenarios that touch them are not oracle-safe\". xtask/src/spec_sync.rs `classify_toggle` (L356-384) reads only the first word, so this cell parses as `User`. Inspiration side: every selected perk applies to every attack (`I:model` §2.3, Q22).",
+  "fix": "(1) In row D-710, replace the Engine cell with \"T-44 with E-7.46 (9.10); touched when form_on(W) holds (E-7.46)\". Replace the Toggle cell with \"User (T-44 `off` removes the form bonuses and the form scope; with T-44 off the evolution-I form lines apply in neither program)\". (2) Add this row after D-710: \"| D-711 | Incarnon-scoped melee perks with the form off | every selected perk's action applies to every attack whatever the form (`I:model` §2.3, Q22), so an evolution II to V perk scoped to the Incarnon form also applies while the weapon is in its normal form (UNVERIFIED for melee: the weapon data are not in the bundle, `09` D-912) | a form effect acts only while the weapon is in its form (\\\"When the time is up, any transformation buffs are removed\\\", `W:Melee_Combo` L251) | E-7.46: with form_on(W) false an incarnon-scoped effect applies to no attack; touched when an Incarnon perk of evolution II to V with form scope `incarnon` is equipped and form_on(W) is false | — (no switch: T-44 `on` also applies the form bonuses of D-710) |\". (3) In the §12 intro, replace \"new rows `D-701` to `D-710`\" with \"new rows `D-701` to `D-711`\". (4) In §9.10, replace \"(register D-710)\" with \"(register D-710, D-711)\". No other document lists D-7xx rows, and D-711 adds no compat flag (Toggle —).",
+  "source": "spec round A handoff"
+ },
+ {
+  "doc": "01-damage-composition",
+  "severity": "major",
+  "location": "Round B (01 is being revised on wip/T15b; the line numbers here are spec-A's). §4.7 'Melee strikes' paragraph (L307-313); §4.6 'Exported for other documents' bullet (L293-296); EC-01-41 (L896)",
+  "problem": "`01` owns ST-1, but it still has every light strike read `B'_t,j = S_j·B'_t`. `07` E-7.20 and overview §3.3/E-1 now keep the stance-exempt flat X⁰ (the Ack & Brunt Evolution II +150) out of S_j. `07` §2 also lists `01` as the source of X^0, and `01` does not export it. An engine built from `01` would multiply that flat by S_j and overstate a 300 % strike: TV-07-04 gives 2,782.5 instead of 1,987.5 (recomputed with python3).",
+  "evidence": "`01` L309: \"a hit every later step of this document reads `B'_t,j = S_j·B'_t` (heavies `H_j·(Bw_t + V_t) + X_t`, ...\". L311: \"S_j multiplies every type alike, so r_t and q_t are unchanged by it;\". L293: \"Exported for other documents: X (`incarnon_flat_total`) and B_ref.\" `07` E-7.20: \"B'_{j,t} = S_j · (Bw_t + V_t + X^s_t) + X^0_t\". `07` §2 base-vector row (source `01`): \"X^0: the part of X from perks flagged `stance_exempt` (flag from `04` §5.12)\". `00` §3.3: \"`B'_j = S_j·(B' − X⁰) + X⁰`\". `00` E-1: \"S_j does not multiply its stance-exempt part X⁰_t\". `W:Ack_&_Brunt_Incarnon_Genesis` L112: \"The +150 damage of both Evolution II perks is not affected by Stance multipliers\".",
+  "fix": "(1) §4.7: replace \"reads `B'_t,j = S_j·B'_t` (heavies\" with \"reads `B'_t,j = S_j·(B'_t − X⁰_t) + X⁰_t`, where X⁰_t is the stance-exempt part of X_t (`07` E-7.20: the flat of perks flagged `stance_exempt`, the Ack & Brunt Evolution II perks, `W:Ack_&_Brunt_Incarnon_Genesis` L112; 0 for every other flat, so then `B'_t,j = S_j·B'_t`) (heavies\". Replace \"S_j multiplies every type alike, so r_t and q_t are unchanged by it;\" with \"S_j multiplies every type alike and X⁰_t is split over types like X (E-1.3), so r_t and q_t are unchanged by it;\". (2) §4.6: replace \"Exported for other documents: X (`incarnon_flat_total`) and B_ref.\" with \"Exported for other documents: X (`incarnon_flat_total`), its stance-exempt part X⁰ (`07`'s `stance_exempt_flat`: the sum of the flats of the selected perks flagged `stance_exempt` in `04` §5.12, split over types like X by E-1.3) and B_ref.\" At the end of the same bullet, after \"(`F:melee` §4).\", append \" `07` also needs X⁰, which a light strike's stance multiplier S_j does not multiply (`07` E-7.20).\" (3) EC-01-41: after \"×combo but not ×heavy type multiplier on heavies (`07`)\" insert \"; the `stance_exempt` part X⁰ is not ×S_j on light strikes (`07` E-7.20)\".",
+  "source": "spec round A handoff"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "major",
+  "location": "Round B. §2.12 E-4.6 (L460-464)",
+  "problem": "E-4.6 restates the stance base as `B'_j = S_j·B'`. This contradicts `07` E-7.20 and overview §3.3/E-1, which keep X⁰ out of S_j. E-4.6 is the CO formula the engine evaluates on every stance hit.",
+  "evidence": "`04` L463: \"B'_j = S_j·B' (heavies: H_j·(B' − X) + X), B_ref,j = S_j·B_ref\". `00` §3.3: \"`B'_j = S_j·(B' − X⁰) + X⁰`, where X⁰ is the stance-exempt part of the Incarnon flat (`07` E-7.20: the Ack & Brunt Evolution II perks, 0 for every other flat)\". `07` E-7.20; TV-07-04 1,987.5 (recomputed).",
+  "fix": "In E-4.6, replace \"B'_j = S_j·B' (heavies: H_j·(B' − X) + X)\" with \"B'_j = S_j·(B' − X⁰) + X⁰, X⁰ the stance-exempt part of the Incarnon flat (07 E-7.20; 0 except the Ack & Brunt Evolution II perks) (heavies: H_j·(B' − X) + X)\". Re-wrap the following lines of the block. Leave B_ref,j and the light-strike example (X = 0) unchanged.",
+  "source": "spec round A handoff"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "major",
+  "location": "Round B. §4.2 effect field table (after the `weapon_class_scope` row, L1054); §5 bucket legend (L1249-1251); §5.12 table (L1759-1777)",
+  "problem": "The melee form state T-44 and its scope rule (`07` E-7.46) exist, but the catalogue has no form-scope field and no row for any melee form effect. The values that `07` E-7.2, E-7.13, E-7.16, E-7.20 and §9.10 and `00` §7.2 attribute to `04` §5.12 have no catalogue entry: Genesis +100 %, native +40 % attack speed, the Ruvox 0.65 factor and its Impact→Puncture conversion, Furax +0.90 heavy-slam efficiency, g⁺ (Shockwave Synergy, Nimble Scythe) and the `stance_exempt` flag. The legend has no bucket for M_as. This is the catalogue half of T28-R1.",
+  "evidence": "grep finds no Genesis-form, Furax, Ruvox, Praedos, Thalys, Shockwave Synergy, Nimble Scythe or Ack & Brunt perk row in `04`. `07` E-7.46: \"Every effect has the form scope any, normal or incarnon\". `00` §7.2: \"`04` (form-scoped effects, §5.12)\". `07` §2: \"M_as,e (Ruvox Incarnon form 0.65), Incarnon perk combo gain g⁺ ... | `04`\". Cached pages checked: `W:Melee_Combo` L245, L247; `W:Innodem`, `W:Praedos`, `W:Thalys` L14 (\"+40% Attack Speed\"); `W:Ruvox` L53, L54 (\"+100% of Impact Damage converted to Puncture Damage\"), L58, L83 (Shockwave Synergy is Evolution III, L78-81); `W:Furax_Incarnon_Genesis` L33; `W:Praedos` L72 (Evolution III, L67-70); `W:Thalys` L91 (Evolution III, L86-89); `W:Ack_&_Brunt_Incarnon_Genesis` L48, L55, L112 (EVO2). The Ruvox base is pure Impact (`Weapons_data_melee.lua` L13987 `Damage = { Impact = 170 }`), so `01` E-1.13's add-not-overwrite hook gives the same result as an overwrite.",
+  "fix": "(1) In §4.2, after the `weapon_class_scope` row, add \"| `form_scope` | `any` (default), `normal`, `incarnon` | melee Incarnon form state in which the effect applies (`07` E-7.46, overview T-44); on ranged weapons the form is a separate attack (`06` §6.6) and `weapon_class_scope` 'Incarnon form' selects it |\". (2) In the §5 legend, after \"`FR`, `AS`, `RL` = fire rate, attack speed, reload speed buckets (`06`, `07`)\", insert \", `M_as` = multiplicative attack-speed factor of one source (`melee_as_mult`, `07` E-7.2)\". (3) Add these §5.12 rows: \"| Melee Genesis Incarnon form (evolution I of every melee Genesis) | A +1.00 (\\\"+100% Melee Damage\\\"); `form_scope` incarnon | – (state T-44) | `W:Melee_Combo` L247; `07` §9.10 |\"; \"| Innodem, Praedos, Thalys Incarnon form | AS +0.40 (timing stat); `form_scope` incarnon | – (T-44) | `W:Innodem` L14, `W:Praedos` L14, `W:Thalys` L14; `07` OQ-720 |\"; \"| Ruvox Incarnon form | M_as 0.65 (\\\"−35% Max Melee Attack Speed\\\", multiplicative to all other attack speed); base conversion `convert_base(IMP → PUN, 1.00)` (`01` E-1.13); `form_scope` incarnon | – (T-44) | `W:Ruvox` L53, L54, L58 |\"; \"| Furax Incarnon form | ΣHAE +0.90 on heavy slams only (`07` E-7.16); `form_scope` incarnon | – (T-44) | `W:Furax_Incarnon_Genesis` L33 |\"; \"| Shockwave Synergy (Praedos, Ruvox evolution III) | combo gain g⁺ = 4 per normal slam instance (`07` E-7.13) | – | `W:Praedos` L72; `W:Ruvox` L83 |\"; \"| Nimble Scythe (Thalys evolution III) | g⁺ = 5 once per slide input (`07` E-7.13) | – | `W:Thalys` L91 |\"; \"| Ack & Brunt Templar's Wrath, Shieldmaiden's Rush (evolution II) | flat X = +150 with flag `stance_exempt` (`07` E-7.20 X^0) | – | `W:Ack_&_Brunt_Incarnon_Genesis` L48, L55, L112 |\".",
+  "source": "spec round A handoff"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "Round B. §5.3 rows L1359 (Final Tap), L1360 (Triple Tap), L1361 (Measured Burst), L1388 (Sudden Justice), L1389 (Gorgon Frenzy), L1391 (Lie In Wait, Soaring Strike), L1392 (Plan B), L1393 (Kill Switch, Emergent Aftermath, Secondary Wind); L1396 (explode-on-death row); §14 OQ-443 (L2421)",
+  "problem": "`09` E-9.7a now makes every {{PvPItem}} mod illegal, but `04` §5.3 still catalogues these mods as ordinary weapon mods and never says they are Conclave-exclusive.",
+  "evidence": "Cached pages start with {{PvPItem}} and \"is [[Conclave]]-exclusive\": Plan_B, Final_Tap, Triple_Tap, Sudden_Justice, Lie_In_Wait, Soaring_Strike, Secondary_Wind, Kill_Switch, Emergent_Aftermath, Gorgon_Frenzy. Live pages fetched 2026-12-02 confirm the same for Explosive_Demise (\"a melee mod in [[Conclave]]\") and Measured_Burst. `09` E-9.7a (`compat.conclave`), EC-09-81, D-913.",
+  "fix": "Append to the last cell of rows L1359, L1360, L1361, L1388, L1389, L1391, L1392 and L1393: \"; Conclave-exclusive ({{PvPItem}}): illegal by `09` E-9.7a, never placed by the optimizer; evaluated only when a user or an imported link supplies the mod (`09` §1.5 rule 1, `09` D-913)\". In row L1396, after \"Explosive Demise\", insert \" (Conclave-exclusive, `09` E-9.7a)\". In OQ-443, after \"Final Tap and Triple Tap hit unit\", insert \" (both Conclave-exclusive, `09` E-9.7a: matters only for user-supplied builds)\".",
+  "source": "spec round A handoff"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "Round B. §14 OQ-421 (L2399)",
+  "problem": "The overview has settled OQ-421: T-18 no longer has a `covenant` mode, and Covenant is the §5.6 buff only. OQ-421 is still open (\"manager decision\") and still proposes the toggle.",
+  "evidence": "`04` L2399: \"| OQ-421 | Proposed toggle: Covenant with weak-point ×4 and the 0.50 / 2.00 caps (T-18 has no weak-point split) | T-18 flat value | manager decision |\". `00` §6.1 T-18: \"Harrow's Covenant ... is not a T-18 mode: it is the catalogue buff Covenant (`04` §5.6, class (u)), applied by `02` E-2.4 as `cov_i` (`04` OQ-421)\". `00` Review notes, spec round A, T25-R3. `04` §5.6 L1552 holds the Covenant row with the ×4 and the caps.",
+  "fix": "Replace the row with \"| OQ-421 | (Settled 2026-12-02, spec round A: T-18 is a flat sum only, overview §6.1; Covenant is the §5.6 buff, class (u), applied by `02` E-2.4 as cov_i with the ×4 on weak points and the 0.50 / 2.00 caps.) Proposed toggle: Covenant with weak-point ×4 and the 0.50 / 2.00 caps (T-18 has no weak-point split) | T-18 flat value; Covenant buff | settled |\".",
+  "source": "spec round A handoff"
+ },
+ {
+  "doc": "02-crit-status-multishot",
+  "severity": "minor",
+  "location": "Round B (spec-A lines; T15b's copy has them at L108, L291, L326). §2 Inputs row L106; E-2.4 comment L288-289; ΣCC_abs bucket row L324",
+  "problem": "Three places still refer to T-18 mode `covenant`, which overview §6.1 removed. An implementer reading E-2.4 would build a T-18 path into v_cov that the toggle no longer has.",
+  "evidence": "L106: \"T-18 flat crit (mode `flat` or `covenant`)\". L288-289: \"(v_cov: Covenant value from 04, or the T-18 value in mode `covenant`)\". L324: \"T-18 (mode `flat`; mode `covenant` enters as `cov_i`)\". `00` §6.1 T-18: \"off / value, default 0.50 | `sum_cc_abs += value` on every instance ... not a T-18 mode\" (`min.pretty.js@7bb6` L8203, L8274). `04` §5.6 L1552: Covenant row.",
+  "fix": "L106: replace \"T-18 flat crit (mode `flat` or `covenant`)\" with \"T-18 flat crit\". L288-289: replace \"(v_cov: Covenant value from 04, or the T-18 value in mode `covenant`)\" with \"(v_cov: the value of the Covenant buff, `04` §5.6; 0 when the buff is off)\". L324: replace \"T-18 (mode `flat`; mode `covenant` enters as `cov_i`)\" with \"T-18\". Leave the review note at L1957 unchanged.",
+  "source": "spec round A handoff"
+ },
+ {
+  "doc": "08-evaluation-and-outputs",
+  "severity": "minor",
+  "location": "Round B (spec-A lines; T15b's copy has shifted, e.g. L614 → L622). §2 Inputs, Toggles row (L74); §4.1 scenario definition (L141); E-8 CO table, 'stance hit j' row (L614-617)",
+  "problem": "Two places still give the toggle range as \"T-01 to T-43\", but T-44 now exists. The stance-hit row restates `B'_j = S_j·B'` without the stance-exempt flat X⁰ that `07` E-7.20 and overview §3.3 now carry.",
+  "evidence": "`08` L74: \"| Toggles T-01 to T-43 (here chiefly T-02, ...\". L141: \"A **scenario** is (build, enemy and its options, toggles T-01 to T-43, buffs, ...\". L614: \"(B'_j = S_j·B', heavies\". `00` §6.1 T-44 row. `00` §3.3: \"`B'_j = S_j·(B' − X⁰) + X⁰`\".",
+  "fix": "L74: replace \"Toggles T-01 to T-43\" with \"Toggles T-01 to T-44\". L141: replace \"toggles T-01 to T-43\" with \"toggles T-01 to T-44\". L614: replace \"(B'_j = S_j·B', heavies\" with \"(B'_j = S_j·(B' − X⁰) + X⁰, X⁰ the stance-exempt flat of `07` E-7.20, heavies\" and re-wrap the continuation lines up to \"04 E-4.6\".",
+  "source": "spec round A handoff"
+ },
+ {
+  "doc": "06-ranged-firing-model.md",
+  "severity": "minor",
+  "location": "06 §7.1 E-6.15 s_rmp list (L834), EC-06-16",
+  "problem": "The ramp start of Phantasma and Phantasma Prime is missing (T20-R5), and Embolist's value conflicts between sources (T21-R6).",
+  "evidence": "Phantasma.wiki L31: 'Damage ramps up from 15% to 100% over 0.6 seconds'. Phantasma came in Update 23 (L172, L184), after the U22.14 list (Continuous_Weapon.wiki L120-129) that 06 quotes. Embolist.wiki L11: 'ramps up from 45%'. Its patch history L72-75 (U22.14): 'Embolist starts at 30%', with no later patch note.",
+  "fix": "Phantasma: add 'Phantasma, Phantasma Prime 0.15' with W:Phantasma L31 and W:Phantasma_Prime L29 as sources (the U22.14 default 0.2 cannot apply to a later weapon). Embolist: keep 0.3 (patch note, precedence 2) or adopt 0.45 (current page, precedence 3); record the loser in the register. Damage: the first 0.6 s of each ramp.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "06-ranged-firing-model.md",
+  "severity": "minor",
+  "location": "06 §7.3 table row 'Aksomati Prime | 11 | – | fallback' (L919)",
+  "problem": "s_sp is missing and Spool.start_frac is required, so no file can be written. The bundle fires Aksomati Prime at the full rate (T21-R4).",
+  "evidence": "06 L918-919; Aksomati.wiki L13 ('spool-up of 6 shots'); Aksomati_Prime.wiki has no spool values.",
+  "fix": "Options: (a) s_sp = 0.25 (Aksomati's) with the fallback step (1 − 0.25)/10; (b) state that the full-rate reading applies (Decision). Damage: about the first 10 shots after each reload.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "major",
+  "location": "04 §5.12 (weapon passives); 06 §6.7 E-6.14a refers to it",
+  "problem": "06 delegates Battacor's alt-fire multiplier ('the 3-charge damage multiplier is a `04` passive') to 04, but 04 has no row and rules/mult_groups.toml has no group (T20-R6).",
+  "evidence": "Battacor.wiki L38: 'Damage multiplier of the charges is equal to the amount of charges stored (e.g. 3 charges does 3x damage)'. 06 §6.7 L19 of the section. grep 04: only L642 (CO) and L1378 (Sentient Barrage).",
+  "fix": "Add a 04 §5.12 row: Battacor 'Secondary Fire', G factor = stored charges (3 with the fresh full gauge, E-6.14a), class: schedule state. Then T03b adds a mult group and the curation fix batch adds it to overrides/weapons/primary/battacor.toml passives. Damage: Battacor alt-fire ×3.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "major",
+  "location": "04 §4.1 class (c) trigger list (L985) and §4.2 consume_on (L1051)",
+  "problem": "Several catalogued or encoded conditions have no trigger id: double/bullet-jump landing (Motus Setup, L1328), aim glide (Aero Agility), headshot kill (Archgun Ace, L1385), operator ability / status from an ability / enemy frozen / summon attack (T23-R11). §4.2 names 'Molt Vigor next cast' under consume_on, but the value list and ConsumeOn (effect.rs L1543-1549) have no ability-cast value (T20-R7, T20-R11, T29-R6, T23-R11).",
+  "evidence": "04 L985 lists on_kill, on_weak_point_kill, …, while_airborne, while_crouching, while_moving, on_pull. ConsumeOn = {None, NextShot, NextHeavy, NextShots(u8)}. Molt Vigor and Camisado are therefore lasting buffs and overstate every cast after the first; Archgun Ace uses on_weak_point_kill as a stand-in.",
+  "fix": "Add class (c) ids on_landing, while_aim_gliding (or define aim glide as while_airborne), on_headshot_kill, on_operator_ability, on_ability_status, and add consume_on next_cast. Damage: none under all_max (class (c) on). Under simulated, the uptime inputs. The Molt Vigor overstatement matters only under T-33 = derive.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "06-ranged-firing-model.md",
+  "severity": "minor",
+  "location": "06 §8.4 (L1024-1030) and 04 §5.1/§5.2",
+  "problem": "06 says beam-length bonuses (Sinister Reach) 'extend HELD ranges per the `04` catalogue', but 04 has no Sinister Reach row and the stat registry has no beam-range stat (`range` is a display stat, stats.rs L187). Galvanized Acceleration and Sinister Reach are unmodelled (T20-R7).",
+  "evidence": "grep 'Sinister Reach' in 04: 0. 04 L1301 and L2788 route projectile speed and beam length to 06 but list no value row for beam length.",
+  "fix": "04 adds rows (Sinister Reach +60 % beam length; Galvanized Acceleration +30 % plus 2 × 30 % on kill), and 06 §8.4 states range = Range0·(1 + Σbeam_range) for HELD attacks. Then add a registry row beam_range. Damage: only beam weapons at a T-27 distance beyond the base range.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.3 Volatile Variant row (L1379)",
+  "problem": "04 gates +50 % SC on direct barb hits; the wiki says the bonus applies only to the explosion of a barb that hit directly (T20-R8).",
+  "evidence": "04 L1379 'gate: direct barb hits (not the explosions)'. Volatile_Variant.wiki L2 ('direct hits gain increased explosion radius and Status Chance'), L35 ('only applies to the explosion').",
+  "fix": "Options: (a) the explosion child of a barb that struck an enemy directly (wiki); (b) the barb instance (current). Damage: Sporothrix SC on its main damage instance.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.3 Dreadful Killshot / Necrophagic Vigor rows (L1363-1364), OQ-443",
+  "problem": "The cap form and the health reading are open (T20-R15, T20-R10).",
+  "evidence": "Dreadful_Killshot.wiki L11-21: 'Minimum Max Health needed to reach cap' 2700/2250/1929/1688/1500/1350. These equal 75·3.60/v exactly (rank 2: 1928.6, rank 3: 1687.5), so the cap 3.60 is reached at ranks 2-3, which whole steps (3.50 / 3.52) cannot do. L29: 'Buff is based on current health … not maximum health'.",
+  "fix": "Options: (a) whole steps floor(H/75)·v (current Decision); (b) min(ceil-steps·v, 3.60); (c) continuous min(v·H/75, 3.60) as the page's table implies. Also replace 'maximum health' by 'current health'. Damage: ranks 2-3 only (−0.10/−0.08 at the default cap under (a)).",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "major",
+  "location": "04 §5.3 (and §5.1 for the SC lines)",
+  "problem": "Weapon mods with damage-relevant conditional lines have no 04 row, so the data-build rule excludes them (T20-R11, T20-R13, T21-R8, T29-R9).",
+  "evidence": "grep 04 = 0 for Aero Agility, Jahu, Lohk. Biotic Rounds only in the generic §5.1 L1267. Concealed Explosives only in the extra-hit text L1841-1845. Sources: Aero_Agility.wiki L2 (+100 % reload during aim glide); Biotic_Rounds.wiki L2 and notes (+150 % Viral, +150 % Magnetic and +150 % SC for 15 s on weak-point kill, each in full, additive with Cryo Rounds and Rifle Aptitude, refresh on kill). T21 files: Concealed Explosives (80 % per projectile, 250 Blast, 10 m, faction only), Jahu (−5 % armor and shields per kill), Lohk (+30 % FR to allies for 15 s on kill). T29 files: Brain Storm and Skull Shots (40 % infinite ammo on headshot, 2 s), Zazvat-Kar (ammo efficiency airborne), Entropy Burst and Napalm Grenades unconditional 'Final Status Chance' (04's Napalm row omits it). Lasting Purity is NOT in this list: 04 §3.2 L883 already has it.",
+  "fix": "Add a row for each, with trigger class, bucket and value from the cited pages; or list the multi-target ones (Concealed Explosives, Jahu) as out of scope in 00 §1.3. For 'Final Status Chance' decide the bucket (sc_abs, as the CC_abs analogue). Damage: each is an edge case.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.3 Truth's Flame row",
+  "problem": "04 has a plain Tennokai gate; the page makes the bonus conditional on a first kill (T22-R7).",
+  "evidence": "Truth%27s_Flame.wiki L27: 'The damage bonus is only active following the first kill'.",
+  "fix": "Add class (c) after a Tennokai kill (on_kill with Tennokai scope), or record the plain gate as a Decision. Damage: simulated mode only.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.3 Eximus Advantage, Leaded Gas, Prototype Shock Coils rows; 02 OQ-234 (L827, L842)",
+  "problem": "Three page readings differ from the spec (T21-R9): Eximus weak-point hits also trigger Eximus Advantage; the triggering weak-point hit already rolls Leaded Gas's Gas; the extra ELE proc chance scales with SC bonuses.",
+  "evidence": "Pages cited by the T21 files (W:Eximus_Advantage L32, W:Leaded_Gas L34, W:Prototype_Shock_Coils L29). Not in the cached set, so the quotes were not re-read here.",
+  "fix": "Fetch the three pages. Adopt the page readings or record them as register rows. Damage: edge cases.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §4.4 E-4.10; 00 §6.1 T-33 (L1067)",
+  "problem": "Three Strength/Duration gaps. (1) Dur_e has no derive mode, so Duration sources (Crimson Duration shard, 7 mods) are unmodelled (T24-R2). (2) Conditional Strength sources (Growing Power, class (b)) under T-33 = derive make L2 fail (compile/build.rs L526-536; T24-R6). (3) Per-ability Strength (Precision Intensify +90 % on the fourth ability) cannot be expressed (T24-R8).",
+  "evidence": "stats.rs has 'strength' (L650) and no duration row. 04 §4.4 says Str = 1 + Σ §5 Strength sources and does not say how a class (b)/(c) Strength source enters under simulated.",
+  "fix": "(1) T-33 derive also sums Duration sources into Dur_e (needs a duration registry row). (2) State that a conditional Strength source enters Str as u·v (expected) under simulated and in full under all_max, or as a switch. (3) Either Str per ability slot (a buff carries its ability slot) or Precision Intensify stays out of scope. Damage: T-33 = derive only.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.9 shard table, §5.8 Amp auras; 04 §13",
+  "problem": "Scopes are not stated for Violet Electricity on exalted primaries and arch-guns, Rifle Amp on exalted primaries, or Shotgun Amp on shotgun sidearms. The inspiration tags shards for arch-guns (T24-R3, T24-R17).",
+  "evidence": "04 §5.9 says 'exalted … too' only on the Crimson rows. domain-model.md §16.9 lists arch_gun for Violet. min.pretty.js@7bb6 L2414-2441 'primary-archgun'. W:Crimson_Archon_Shard L54-57 (U32.1.4 slot restriction), per T24.",
+  "fix": "State per bonus: primary-slot only, or also exalted primaries and arch-guns. Add §13 D-rows for the inspiration's arch-gun tags, the Violet ability bonus on exalted weapons, Holster Amp/Vigorous Swap guns-only and Violet melee CD always doubled (D-413 already covers Enraged). Align domain-model.md §16.9. Damage: arch-guns and exalted primaries.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.11 Provoked row (L1749); §4.1 class (u) definition (L990-999)",
+  "problem": "Provoked is catalogued as class (u), but it is a frame mod of the build, and class (u) is defined only for scenario buff-list entries (T24-R9).",
+  "evidence": "04 L1749 'Provoked | A +1.10 | (u)'. 04 L994-996: class (u) 'exists only because the user put it in the scenario's buff list'.",
+  "fix": "Options: (a) a class (c) trigger while_downed (all_max would then apply +110 % to every build wearing it, wrong for normal play); (b) the frame mod carries no effect and a T25 buff 'Provoked (bleedout)' is class (u); (c) allow a user-switch condition on a frame mod. Recommend (b). Damage: Provoked builds.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.11 Biting Frost row",
+  "problem": "The critical-damage value conflicts: wiki +200 % vs game text +100 % at max rank (T24-R12).",
+  "evidence": "Biting_Frost.wiki L14-20 (+130/+130 … +200/+200). WFCD Mods.json levelStats: 'Frost gains +200% Critical Chance and +100% Critical Damage against frozen enemies' (+29/50/75/100). 00 §1.4 ranks wiki pages above data modules but has no rule for the game's own text vs a wiki table.",
+  "fix": "Choose +1.00 (game text, the PE-derived string) or +2.00 (wiki table), mark UNVERIFIED and record the loser. Damage: Frost vs frozen targets.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "major",
+  "location": "04 §5.7 (debuff augments), §5.5/§5.7 (Theorem Contagion), §4.1",
+  "problem": "The spec does not say whether the build's own augment debuffs (armor strips, vulnerabilities, fields) are effects of the frame mod or only class (u) debuff entries, nor where Theorem Contagion lives (T24-R18, T25-R7). For buffs T24-R10/T25-R2 settled it: own cast = frame mod, squadmates = '(squadmate)' buff.",
+  "evidence": "T24's Fracturing Crush, Seeking Shuriken, Temporal Erosion, Abating Link, Wrecking Wall, Savage Silence, Radiant Finish, Beguiling Lantern, Prey of Dynar, Untime Rift, Conductive Sphere, Assimilate frame mods are unmodelled. T25 authored the debuffs as class (u) '(squadmate)' entries with default_caster = \"ally\" (buff/debuff/*.toml). Theorem Contagion is a frame arcane in the bundle (T23) but a user-enabled debuff in 04 §5.7.",
+  "fix": "Options: (a) mirror the buff rule: the build's own augment and arcane debuffs are frame-item effects (class (c) on_ability_cast, Per::Strength, ability_source) and need target-debuff constructs on frame items; (b) debuffs stay class (u) entries only: the user sets caster = self for their own cast and the frame mod never carries an effect (the optimizer never values it). Damage: edge case.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "major",
+  "location": "04 §5.6 (augments), §5.5 (warframe arcanes)",
+  "problem": "Warframe augments and arcanes with weapon-damage lines have no 04 row, so they are unmodelled (T24-R19, T23-R9).",
+  "evidence": "grep 04 = 0 for Surging Dash, Razorwing Blitz, Blood Forge, Tharros Lethality, Teeming Virulence, Elusive Retribution, Thrall Pact, Airburst Rounds, Critical Surge, Peaceful Provocation, Rubble Heap, Blending Talons, Aegis Gale, Accumulating Whipclaw, Kumihimo, Arcane Truculence, Theorem Infection. Concentrated Arrow appears only as a CO exclusion (L415, L819). Not in this list: Piercing Navigator (row L1347) and Furious Javelin (§3.1 L852, mult group furious_javelin), which have rows and only need T25 class (u) buffs.",
+  "fix": "Add rows (trigger class, bucket, value from each wiki page), or mark the ability-only or companion-only ones out of scope (00 §1.3). Damage: edge cases (each augment's frame).",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "00-overview.md (manager edits 00) and 04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "00 §6.1 (inputs); 04 §5.5 Arcane Bellicose (L1513), Primary Overcharge; TV-04-23 (L2557)",
+  "problem": "04 defines Bellicose by MaxHealth and Overcharge by maximum energy, but the scenario has no frame-stat inputs. The encoding (whole 250-health steps) gives +0.54 where TV-04-23 says +0.60 at 2,480 health (T23-R5).",
+  "evidence": "arcane_bellicose.toml notes. 04 L1513: 0.01·min(72, round(6·MaxHealth/250)).",
+  "fix": "Add scenario inputs MaxHealth and MaxEnergy (T-33-like, default: the cap), and a value form round(k·x)/100 over a user number. Or state that the user count is round((r+1)·MaxHealth/250)/(r+1) and accept the 0.5 %-step error. Damage: user values below the cap only.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §9 (Hunter set, Sacrificial set, OQ-415)",
+  "problem": "(1) Hunter set: whether robotic companion weapons (in scope since 00 §1.2) get '+X % damage to Slash-affected targets' (T23-R16). (2) Sacrificial member_scale reaches the members' ×1.32 Sentient factor as ×1.40, while the game shows ×1.65 (T23-R12).",
+  "evidence": "Hunter_Set.wiki L17-35. 04 §5.11/§9 'companion only (out of scope)'. sacrificial_set.toml L8 (W:Sacrificial_Steel L40).",
+  "fix": "(1) State companion weapons in or out. (2) State whether member_scale multiplies (m − 1) or the whole Sentient factor, or that the set scales the factor to ×1.65 directly. Damage: edge cases.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.3 Burning Hate (L1343), Hunter's Bonesaw (L1344); §7.2 E-4.17 finisher kinds",
+  "problem": "Burning Hate needs a target state that persists after a Heat-gated hit, which has no construct. Hunter's Bonesaw is 'vs prone enemies', but the finisher kinds (stealth, back, front, universal) have no prone/ground kind (T29-R11). Deadly Maneuvers and Hata-Satya are not spec gaps: their constructs exist.",
+  "evidence": "04 L1343-1344; 04 L2019 E-4.17. counter_bonus reset_on reload exists (domain-model.md L1160); ConsumeOn::NextShots (effect.rs L1548).",
+  "fix": "(1) Burning Hate: class (a) 'target was hit by Hate while Heat-affected', latched for the rest of the view (a sticky target-state flag). (2) Add a ground finisher kind to §7.2 for prone targets, or treat Hunter's Bonesaw as applying to every finisher. Damage: edge cases.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §5.6-§5.7 (values 'not researched' / 'user value')",
+  "problem": "The default values of the user parameters are researched but not recorded in 04 (T25-R5).",
+  "evidence": "T25 files: Demonium vulnerability 0.50×Str and rune +30 %×Str fire rate (W:Demonium L9, L28); Prey of Dynar 1.50×Str (L20); Savage Silence and Radiant Finish 3.00×Str; Lull 1.00; Beguiling Lantern 1.00×Str; Elemental Ward Toxin +35 % reload (L22); Smite's strip value missing from 04 and the cached pages.",
+  "fix": "Record these defaults in 04 §5.6-§5.7 and add rows for the rune fire rate and the Elemental Ward reload, or exclude them. Damage: none (defaults of user values).",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs.md",
+  "severity": "minor",
+  "location": "04 §4.1 L1000-1003 (conditions inside class (u) effects)",
+  "problem": "Only class (a) sub-conditions and gates are defined inside class (u) buffs. T25 folded class (c) states into the buff's own uptime: Elemental Ward 3 s after holster, Zephyr airborne, Yareli moving, Cat's Eye 10/20 s, Seeking Shuriken 8 s (T25-R6).",
+  "evidence": "04 L1000-1003.",
+  "fix": "Options: (a) a class (c) state inside a class (u) buff folds into the buff's u_e and applies in every T-02 mode (T25's choice); (b) it follows T-02 like a class (a) sub-condition (off under none, u·v under simulated). Damage: none or simulated modes only.",
+  "source": "curation triage T20-T25/T29 (open-items §18)"
+ },
+ {
+  "doc": "04",
+  "severity": "major",
+  "location": "04 §5.12 (missing rows), §4.1 (triggers), §5.13 (conditional-flat row)",
+  "problem": "Many Incarnon conditional lines have an existing construct but no 04 row, so they are excluded under 04 §5.3. Other conditional flats are encoded `verified` under the §5.13 row although their trigger is not in its condition list. The energy_level trigger does not say whether it means current or maximum energy (T26-R9, T27-R4, T28-R4, T28-R6).",
+  "evidence": "04 L985 (class (c) list incl. energy_level, armor_level, with no definition); 04 §5.13 row \"Conditional Incarnon flat perks\" (overshields, shield break, Dread); verified on_reload_from_empty flats (boar, lato reified_bane; soma fresh_havoc) and on_hit (paris striking_succession); W:Angstrum L57, W:Atomos L50, W:Stug L65 \"With Energy Max over 700\"",
+  "fix": "One spec-round pass. Add §5.12 rows (bucket, class, trigger, stacks, duration, reset) for the lines of T26-R9, T27-R4 and T28-R4. Define energy_level as maximum energy for \"Energy Max\" lines. Add armor_level rows for the \"With Armor Over 450\" lines. Rule whether the §5.13 condition list is open; if closed, add on_reload_from_empty and on_hit to it.",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "04",
+  "severity": "major",
+  "location": "04 §4.1 / §5.3; 07 (quick melee)",
+  "problem": "\"With Melee Weapon Equipped\" (Anku and Magistar ΣAS +0.40; Furax, Hate and Bo combo-count chance +1.00) only excludes quick melee, which 07 does not model. Is it a condition at all? (T28-R4)",
+  "evidence": "W:Anku_Incarnon_Genesis L43-47 (\"does not affect quickswap melee attacks\"); no 'quick melee' in docs/mechanics; Bo §Known Bugs L117",
+  "fix": "Option (a): not a condition here (07 states that quick melee is out of scope), so the lines are encoded unconditionally (Bo excluded per its bug). Option (b): a \"melee held\" gate, true under all_max. Same all_max damage either way; (a) is simpler.",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "01",
+  "severity": "major",
+  "location": "01 §4.6 L284-287 (Incarnon flat per pellet, Lato Vandal example)",
+  "problem": "The Lato Vandal example (152 → 174) contradicts per-pellet X: the page gives X = 22 for the Vandal, so per pellet the form reads 196 (T27-R5).",
+  "evidence": "W:Lato_Incarnon_Genesis L50-55; W:Condition_Overload_(Mechanic) L463; data/generated/weapons/secondary.json LatoVandal incarnon_form base 76, multishot 2",
+  "fix": "Keep per pellet (the Bronco Prime and Vasto Prime examples agree) and replace or annotate the Lato Vandal example as a catalogue anomaly (UNVERIFIED).",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "01",
+  "severity": "minor",
+  "location": "01 §4.6 / E-1.3; 04 §3.2",
+  "problem": "Miter Plentiful Mayhem: a flat +20 on multishot-generated projectiles only, outside the base-damage bucket. No term exists for it (T26-R15).",
+  "evidence": "W:Miter_Incarnon_Genesis L62-63; 04 §3.2 L889-890 (Braton and Torid only); miter.toml plentiful_mayhem draft, n2 ignored",
+  "fix": "Choose: a new extra-pellet flat term outside A, an approximation with incarnon_flat scoped pellet = extra_only (overstates it by (1+A)), or unmodelled. Record the choice in 01 §4.6.",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "04",
+  "severity": "minor",
+  "location": "04 §2.1 (Latron Swift Punishment, Dual Toxocyst Carnage Reign rows)",
+  "problem": "The rows omit the pages' conditions: sprint speed ≥ 1.2 (really 1.1) and \"Energy Max ≥ 200\" (T26-R5, T27-R3).",
+  "evidence": "04 L172, L175; W:Latron_Incarnon_Genesis L66-71; W:Dual_Toxocyst_Incarnon_Genesis L53-58",
+  "fix": "Record each condition and decide: unconditional Decision, or class (c) (true under all_max).",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "04",
+  "severity": "minor",
+  "location": "04 §2.1 Fatal Affliction row; §3.2 and §5.12 Devouring Attrition rows",
+  "problem": "Burston Fatal Affliction and Felarx Devastating Attrition are word-for-word members of these families but are not listed (T26-R16, T26-R11).",
+  "evidence": "W:Burston_Incarnon_Genesis L105-109; W:Felarx L146-151; 04 L176, L888, §5.12",
+  "fix": "Add Burston and Felarx to the rows. Both perks then go `verified` (T29b).",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "02",
+  "severity": "minor",
+  "location": "02 ΣSC_abs per pellet; E-2.4 M_cc and body parts",
+  "problem": "Felarx's form status chance: divided by the form's own base multishot, or by the normal form's 4? Sicarus King's Gambit: does x0 on \"bodyshots\" include head hits? (T26-R12, T27-R2)",
+  "evidence": "W:Felarx L125, L140 (form multishot 1, normal 4 in data); W:Sicarus_Incarnon_Genesis L61-67",
+  "fix": "State the per-attack division rule as a Decision. Define bodyshot vs weak point for M_cc. Add a 04 §5.12 row for King's Gambit.",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "04",
+  "severity": "minor",
+  "location": "04 §3.4 M3 (single_bucket for Incarnon melee projectiles), OQ-405",
+  "problem": "The Ceramic Dagger, Ack & Brunt, Hate and Okina pages say melee damage bonuses and the form's +100 % do not reach their projectiles, only universal sources (T28-R8b).",
+  "evidence": "04 L944; W:Ceramic_Dagger_Incarnon_Genesis L38-40; W:Ack_&_Brunt L110; W:Okina L41-44",
+  "fix": "Move these projectiles to a universal-only mode (A_w only).",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "04",
+  "severity": "minor",
+  "location": "04 §5.13 per-perk attack filter",
+  "problem": "Undecided filters: flats on uncharged bow shots (T26-R18), Stug bounce explosions (T27-R9), and page bug notes saying the flat does not work (Destreza, Obex, Okina, T28-R7).",
+  "evidence": "min.pretty.js@7bb6 L13206-13218 (addDmgToBase: every attack); GrineerGooGun bounce explosion roles; W:Obex L48, L57; W:Okina L123; W:Destreza L71",
+  "fix": "State each filter. Ask for game tests and record UNVERIFIED Decisions until then. Add a per-attack key filter to Scope if the Stug bounce must be excluded.",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "06",
+  "severity": "minor",
+  "location": "06 (attacks gated on an equipped item; spool-like ramps) with 09 E-9.60",
+  "problem": "No construct for an attack granted by a perk or mod (Miter Sawblade Storm, the melee form fields and shards of T28-R3, Wild Frenzy) or for a held-trigger crit-chance ramp (Cestra Incarnon form, T27-R6).",
+  "evidence": "miter.toml sawblade_storm unmodelled; CorpusMinigun incarnon_form spool None; W:Cestra_Incarnon_Genesis L36-41",
+  "fix": "Define an item-gated attack record (06/07 schedule, 09 availability) and a ΣCC_rel ramp on the schedule (06, placement in 02).",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "04",
+  "severity": "minor",
+  "location": "04 §5.7 strips; 05 E-15; 03 EC-03-72",
+  "problem": "Latron Flensing Spikes (20 % armor per Puncture stack) has a game source now, but EC-03-72 still says \"not modelled\" (T26-R6).",
+  "evidence": "W:Latron_Incarnon_Genesis L99-105; 03 L1311",
+  "fix": "Add the strip source and its combination rule; update EC-03-72.",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ },
+ {
+  "doc": "04",
+  "severity": "minor",
+  "location": "04 §4.1 (new triggers/predicates)",
+  "problem": "No trigger or predicate exists for: an active channeled ability, sprint speed, a full-burst hit, an undamaged target, or no enemy within N m (T26-R3, R8, R9, R13).",
+  "evidence": "04 L983-985 trigger lists",
+  "fix": "Add `while_channeling` and a sprint condition (class (c)), `on_full_burst_hit` (class (b)) and `target_undamaged` (class (a), first hit only), each with its §5.12 row.",
+  "source": "curation triage T19c/T26-T28 (open-items §19)"
+ }
+]

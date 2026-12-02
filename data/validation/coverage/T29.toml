@@ -8,11 +8,12 @@ task = "T29"
 dirs = ["weapon_mod/archgun", "weapon_mod/augment", "weapon_mod/companion", "overrides/weapons/archgun", "overrides/weapons/archmelee", "overrides/weapons/companion", "overrides/weapons/exalted", "overrides/enemies"]
 notes = """
 State after T29 (2026-12-02).
-weapon_mod 50 = weapon_mod/archgun 7 (4 verified: Deadly Efficiency, Primed Deadly Efficiency, Critical Focus, Marked
+weapon_mod 49 = weapon_mod/archgun 7 (4 verified: Deadly Efficiency, Primed Deadly Efficiency, Critical Focus, Marked
 Target; 1 draft: Archgun Ace, no headshot-kill trigger id; 2 no_damage_effect: Ballista Measure, the veiled Archgun
-Riven Mod) + weapon_mod/augment 36 (11 verified, 12 draft, 13 no_damage_effect) + weapon_mod/companion 7 (Mecha
+Riven Mod) + weapon_mod/augment 35 (11 verified, 11 draft, 13 no_damage_effect) + weapon_mod/companion 7 (Mecha
 Recharge, Tek Enhance, Tek Assault verified as counting set pieces; Hunter Recovery, Hunter Command, Synth
-Deconstruct, Synth Fiber no_damage_effect). 17 augments unmodelled with their reason (rows below). The 25 tier-1
+Deconstruct, Synth Fiber no_damage_effect). 18 augments unmodelled with their reason (rows below; Wild Frenzy moved
+from draft by T19d, T29-R13: weapon_mod 50 → 49). The 25 tier-1
 arch-gun mods and 20 tier-1 augments stay tier 1 (WFCD and wiki numbers compared item by item: identical; Amanata
 Pressure and Higasa Serration, whose WFCD text drops the wiki's random-proc line, are curated).
 exalted 27: every exalted weapon of the bundle (35 records, 8 of them pseudo-exalted and not counted here) has the model
@@ -24,7 +25,7 @@ Mausolon, Morgha, Cortege; §6.8 Arbucep volley; each with its Atmosphere record
 """
 
 [min_modelled]
-weapon_mod = 50
+weapon_mod = 49
 exalted = 27
 
 [[allow_unmodelled]]
@@ -90,6 +91,10 @@ reason = "Static Discharge: Heavy attacks electrify nearby enemies for 80 % of w
 [[allow_unmodelled]]
 id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveEmbolistAugmentMod"
 reason = "Vile Discharge: Accumulates damage up to 30,000 for an alt-fire sac: an accumulator without data or construct."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnAssaultRifleArbitrationMod"
+reason = "Wild Frenzy: +400 % fire rate on the secondary fire until the magazine is empty (04 §5.3, gate: the alt-fire attack): the Grakata has no secondary fire without the mod (Module:Weapons/data/primary: one attack), so the gated attack exists in no weapon record and no construct adds an attack granted by a mod (T19d, T29-R13; was `draft` with a scope that matched no attack)."
 
 [[allow_unmodelled]]
 id = "/Lotus/Upgrades/Mods/Pistol/Event/AkstilettoEfficiencyWhileAirborneMod"

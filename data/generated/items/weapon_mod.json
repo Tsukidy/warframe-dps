@@ -25884,60 +25884,7 @@
       ]
     },
     "effect_tier": "curated",
-    "effects": [
-      {
-        "id": "e0",
-        "scope": {
-          "attacks": {
-            "any_of": [
-              "alt"
-            ],
-            "none_of": [],
-            "triggers": []
-          },
-          "form": "any",
-          "hit": {
-            "body_part": [],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
-        "stat": "fire_rate",
-        "value": {
-          "bind": "n1%",
-          "max": 4.0,
-          "rank": {
-            "table": [
-              2.0,
-              2.22,
-              2.5,
-              2.85,
-              3.33,
-              4.0
-            ]
-          }
-        }
-      }
-    ],
+    "effects": [],
     "id": 427,
     "image": "/Lotus/Interface/Cards/Images/Rifle/GrnAssaultRifleArbitrationMod.jpg!00_TOlqTO+DEmBRW6GN3Rh33g",
     "incompat": [],
@@ -25959,9 +25906,11 @@
       "M:Mods/data@2822705 L29820 (Wild Frenzy)",
       "04 §5.3 (Wild Frenzy: FR +4.00 on the alt-fire until the magazine is empty; gate alt-fire; timing stat)",
       "09 X-RANK",
+      "Module:Weapons/data/primary L4994-5041 (Grakata: one attack, \"Normal Attack\", Trigger Auto)",
+      "W:Arcane_Rise L34 (\"the Grakata with Wild Frenzy\": the alt-fire comes with the mod)",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "draft",
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnAssaultRifleArbitrationMod",
     "upstream_text": "Secondary Fire will shoot with +400% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 100% of the ammo."
   },
@@ -42119,7 +42068,7 @@
         "scope": {
           "attacks": {
             "any_of": [
-              "alt"
+              "charged"
             ],
             "none_of": [],
             "triggers": []
@@ -42181,6 +42130,8 @@
       "M:Mods/data@2822705 L13110 (Higasa Serration)",
       "04 §5.3 (Higasa Serration: A +4.50 unconditional; alt-fire hits add one forced proc of a random type, uniform Decision)",
       "02 E-2.20",
+      "W:Higasa L4, L7, L11-13 (the Alternate Fire is the charged Blast laser)",
+      "Module:Weapons/data/primary L5334-5370 (Higasa: Attacks[2] \"Charged Shot\", Blast 390, Trigger Charge; the only other attack is \"Auto\")",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
     "status": "draft",

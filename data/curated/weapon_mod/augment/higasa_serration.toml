@@ -10,9 +10,9 @@ id = "/Lotus/Weapons/Tenno/LongGuns/Gunbrella/ShrineMaidenGunbrellaAugment"
 name = "Higasa Serration"
 kind = "weapon_mod"
 status = "draft"
-sources = ["M:Mods/data@2822705 L13110 (Higasa Serration)", "04 §5.3 (Higasa Serration: A +4.50 unconditional; alt-fire hits add one forced proc of a random type, uniform Decision)", "02 E-2.20", "WFCD Mods.json levelStats (v1.1276.51)"]
+sources = ["M:Mods/data@2822705 L13110 (Higasa Serration)", "04 §5.3 (Higasa Serration: A +4.50 unconditional; alt-fire hits add one forced proc of a random type, uniform Decision)", "02 E-2.20", "W:Higasa L4, L7, L11-13 (the Alternate Fire is the charged Blast laser)", "Module:Weapons/data/primary L5334-5370 (Higasa: Attacks[2] \"Charged Shot\", Blast 390, Trigger Charge; the only other attack is \"Auto\")", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wiki.Description", text = "Alternate Fire applies a random Status Effect to enemies hit.\r\n+450% Damage", sha256 = "4759a5e9ce56599a173bc55d803b691e076f1c37f8110fca92e3c8a6dd0f8a92" }
-notes = """+450 % damage (A, linear in rank) and one forced proc of a type uniform over ENC13 per instance of the alternate-fire attack (02 E-2.20, 04 §5.3; uniform type Decision, UNVERIFIED). WFCD levelStats drop the wiki's first line ("Alternate Fire applies a random Status Effect to enemies hit."), the T20-R1 case, so the upstream is the wiki Description. `draft`: no effect-smoke proof of the forced proc on the alt-fire."""
+notes = """+450 % damage (A, linear in rank) and one forced proc of a type uniform over ENC13 per instance of the alternate-fire attack (02 E-2.20, 04 §5.3; uniform type Decision, UNVERIFIED). WFCD levelStats drop the wiki's first line ("Alternate Fire applies a random Status Effect to enemies hit."), the T20-R1 case, so the upstream is the wiki Description. The Higasa's Alternate Fire is its "Charged Shot" data attack (W:Higasa L7: "pure Blast damage on its Alternate Fire"; L11: "Alternate Fire charges a powerful laser"; Module:Weapons/data/primary Higasa Attacks[2] "Charged Shot", Blast 390), which carries the roles `charged` and `gauge_gated`, not `alt` (`rules/attack_roles.toml` gives `alt` to names that say "Alt", "Alternate Fire" or "Secondary Fire" only), so the forced proc is scoped to the `charged` attack; the mod attaches to the Higasa only (compat), whose one charged attack is the alt-fire (T19d, T29-R13: the former scope `alt` matched no Higasa attack and the proc did nothing). `draft`: the uniform type is a Decision."""
 
 [[effect]]
 stat = "base_dmg"
@@ -21,7 +21,7 @@ value = { max = 4.5, bind = "n1%" }
 [[effect]]
 mechanic = "proc_on_event"
 value = { max = 1.0 }
-scope = { attacks = { any_of = ["alt"] } }
+scope = { attacks = { any_of = ["charged"] } }
 
 [effect.params]
 on = "hit"

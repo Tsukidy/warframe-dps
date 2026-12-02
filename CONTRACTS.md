@@ -7636,6 +7636,8 @@ flag's G-20 to G-25).
   `cond_states` takes the per-use product for a single refresh stack consumed by the next shot or heavy (TV-04-54) and
   the per-shot renewal for `reset_on = (on_miss, count)` (TV-08-34 (b)); `EventCounts::of` adds the forced ragdoll of
   the strike (R-T15a-8); `s_flat_points` takes the real schedule for `dps_sustained` (R-T15a-9).
+- `ev/steady.rs` (T15a), also: `steady_build_children` (the steady evaluation of a ranged unit with its zero-delay
+  children, R-T15a-12 (b) in part).
 - `ev/cond_stacks.rs` (T15a): `consume_units` (E-8.15b's per-use product), `reset_shot_cycle_mean`.
 - `ev/distinct.rs` (T15a): `EncInstance`, `encumber_pass` (02 E-2.17 over extra hits and Melee Duplicate copies, TV-02-12's
   new rows), `PassStep`, `encumber_presence_pass` (08 E-8.2's (z°, z¹) pass, TV-08-35).
@@ -7684,8 +7686,9 @@ flag's G-20 to G-25).
    coupling, which the kernel takes as independent, T14's approximation of open-items.md §11; `encumber_presence_pass`
    is the exact pass, tested on TV-08-35 but not wired into the kernel's events).
 6. `Engine::ev`: `WindowFast` falls back to `WindowExact` (T15c); the layered view walks the armor view's quantities and
-   has no `ttk` (T15c); `form_duration_s` is absent (not computed); the steady metrics of a unit with several members
-   are the sum of each member's own steady metrics, and those of a child-only unit are absent (below, R-T15b-2).
+   has no `ttk` (T15c); `form_duration_s` is absent (not computed); the steady metrics of a T-22-off unit with several
+   members are the sum of each member's own steady metrics, those of a child-only unit are absent, and a combined
+   unit's include its zero-delay children only (below, R-T15b-2).
 
 ### Requests to the manager (work-breakdown.md §2.4)
 
@@ -7699,11 +7702,13 @@ flag's G-20 to G-25).
   T14's homogeneous renewal. 03 §9.8 (open item 3): no seed is formed for an Encumber proc on an extra hit (the kernel
   lands none). Proposed: wire Encumber on derived instances into the kernel's event pass (the `encumber_pass` /
   `encumber_presence_pass` functions) after the next spec round settles items 1-3, together with T16b's MC side.
-- **R-T15b-2 (not done: R-T15a-12 (b) in the steady evaluation).** Delayed children enter the window walk as events of
-  their own (`child_event`), but `ev::steady` still evaluates one attack's period: `Engine::ev`'s `dps_burst` and
-  `dps_sustained` of a family unit leave its children out (zero-delay children too: `steady_build` passes none). Proposed:
-  T15c, whose `Kernel::score` needs the same unit period, adds the child slots (zero-delay as `ChildUnit`s, delayed as
-  events at the parent's rate with their own arrival state) and `Engine::ev` reads them.
+- **R-T15b-2 (partly done: R-T15a-12 (b) in the steady evaluation).** Delayed children enter the window walk as events
+  of their own (`child_event`); in the steady evaluation `Engine::ev` passes the unit's zero-delay member children to
+  `ev::steady::steady_build_children` (a new function of T15a's file: the root's period with the children as
+  `ChildUnit`s, their steady DPS added to the unit's `dps_burst` and `dps_sustained`), but delayed children are still
+  not in the steady period (launchers with explosion delays, bows with embed delays). Proposed: T15c, whose
+  `Kernel::score` needs the same unit period, adds the delayed child slots (events at the parent's rate with their own
+  arrival state) and `Engine::ev` reads them.
 - **R-T15b-3 (performance, informational).** `cargo bench -p wfd-engine --bench window -- --quick` (load of the shared
   machine): `window_exact` on the 00 §3.8 scenario (225 events and their Slash ticks, armor view) 3.95 ms [3.79, 3.99],
   about 17.6 µs per event against engine.md §13's 0.2 µs; `Engine::ev` with two views 10.0 ms. Most of the time is the

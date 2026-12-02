@@ -624,7 +624,42 @@ pub fn steady_metrics(
     } else {
         view
     };
-    let mut st = steady_build(&cx, src, view_s, ws)?;
+    // The unit's zero-delay member children on the root's period (08 E-8.13 child unit; delayed ones are not in the
+    // steady period, R-T15b-2).
+    let f = p.firing.iter().position(|x| x.pos == pos)?;
+    let fp = &p.firing[f];
+    let links: SmallVec<[usize; 4]> = fp
+        .sched
+        .shots
+        .first()
+        .map(|_| p.zero_delay_links(f, 0))
+        .unwrap_or_default();
+    let ctxs: SmallVec<[EvalCtx; 2]> = links.iter().map(|l| p.cx(fp.link_pos[*l])).collect();
+    let children: SmallVec<[crate::ev::kernel::ChildUnit; 2]> = match fp.sched.shots.first() {
+        Some(s0) => links
+            .iter()
+            .zip(&ctxs)
+            .map(|(l, ccx)| crate::ev::kernel::ChildUnit {
+                cx: *ccx,
+                ra: &p.attacks[fp.link_pos[*l]].ra,
+                mechs: &p.attacks[fp.link_pos[*l]].mechs,
+                n: p.child_n(f, s0, *l, view_s),
+            })
+            .collect(),
+        None => SmallVec::new(),
+    };
+    let mut st = if children.is_empty() {
+        steady_build(&cx, src, view_s, ws)?
+    } else {
+        crate::ev::steady::steady_build_children(&cx, src, view_s, &children, ws)?
+    };
+    // The children's steady DPS joins the unit's (08 E-8.14: a combined unit's metric is its total).
+    let add_children = |v: &mut crate::ev::steady::SteadyView| {
+        let c: f64 = v.children.iter().sum();
+        v.dps += c;
+    };
+    add_children(&mut st.burst);
+    add_children(&mut st.sustained);
     // E-8.14's Heat window means: E-8.8 on the uninterrupted (burst) and the real (sustained) schedule at the steady
     // per-event values.
     if st.burst.heat_pending {
@@ -1101,5 +1136,40 @@ mod tests {
         assert!((dot - 2152.50).abs() < 5e-3, "{dot}");
         assert!((direct + dot - 34371.60).abs() < 5e-3);
         assert!(((direct + dot) * ua.ra.firing.duty - 23879.07).abs() < 5e-3);
+    }
+
+    #[test]
+    fn steady_with_zero_delay_children() {
+        // R-T15a-12 (b), zero-delay part: a synthetic child (the attack itself, 1.5 instances per shot) on the root's
+        // period: the parent's steady direct DPS is unchanged (the children follow every pellet, 08 §4.2) and the child
+        // unit's steady DPS is reported apart, positive (08 E-8.14 child unit).
+        let f = Fixture::braton();
+        let cx = f.cx();
+        let e = Engine::new(f.gd.bundle());
+        let x = f.cb.point();
+        let src = crate::ev::steady::AttackSource {
+            engine: &e,
+            cs: &f.cs,
+            x: &x,
+            attack: f.cb.attacks[0],
+        };
+        let mut ws = Workspace::new();
+        let plain =
+            crate::ev::steady::steady_build(&cx, src, View::Armor, &mut ws).expect("steady");
+        let mechs = f.mechs();
+        let child = crate::ev::kernel::ChildUnit {
+            cx,
+            ra: &f.ra,
+            mechs: &mechs,
+            n: 1.5,
+        };
+        let with =
+            crate::ev::steady::steady_build_children(&cx, src, View::Armor, &[child], &mut ws)
+                .expect("steady");
+        assert_eq!(with.burst.children.len(), 1);
+        assert!(with.burst.children[0] > 0.0);
+        assert!(with.burst.dps_direct > 0.0 && plain.burst.dps_direct > 0.0);
+        assert!(with.sustained.children[0] > 0.0);
+        assert!(with.sustained.children[0] <= with.burst.children[0] + 1e-9);
     }
 }

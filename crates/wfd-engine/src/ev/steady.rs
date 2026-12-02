@@ -2153,6 +2153,54 @@ pub fn steady_build(
     }
 }
 
+/// 08 E-8.14 for a ranged unit of an [`AttackSource`] with its zero-delay children (08 §4.2, E-8.13: the child unit on
+/// the parent's period, its instances in the parent's events; `SteadyView::children` reports their steady DPS), as
+/// [`steady_build`] otherwise. Delayed children are not in the steady period (R-T15b-2). Addition of T15b.
+pub fn steady_build_children(
+    cx: &EvalCtx,
+    src: AttackSource,
+    view: View,
+    children: &[ChildUnit],
+    ws: &mut Workspace,
+) -> Option<SteadyOut> {
+    let ra = src.resolve(GateAssign::Mean, &[]);
+    let mechs = src.mechs(&ra);
+    if ra.melee.is_some() || children.is_empty() {
+        return steady_build(cx, src, view, ws);
+    }
+    let sc = crate::schedule::ranged::steady_cycle(&cx.stage, ra.attack, ra.roles, &ra.firing);
+    let period = Period::of_ranged(&ra, &sc.cycle)?;
+    let snp = sniper_mean(cx, &ra);
+    let m_burst = ShotMeans::ranged(&ra, &sc.means, snp, false);
+    let m_sust = ShotMeans::ranged(&ra, &sc.means, snp, true);
+    let mk = |rho: f64, means: ShotMeans| SteadyIn {
+        ra: &ra,
+        mechs: &mechs,
+        period: &period,
+        rho,
+        view,
+        means,
+        src: Some(src),
+        children,
+    };
+    let burst = steady_view(cx, &mk(1.0, m_burst), ws);
+    let rho = if sc.cycle.duty > 0.0 {
+        sc.cycle.duty
+    } else {
+        1.0
+    };
+    let sustained = if rho >= 1.0 && m_sust == m_burst {
+        burst.clone()
+    } else {
+        steady_view(cx, &mk(rho, m_sust), ws)
+    };
+    Some(SteadyOut {
+        burst,
+        sustained,
+        cycle: sc.cycle,
+    })
+}
+
 /// 08 E-8.14 for a melee unit (07 E-7.37): the period of [`Period::of_melee`] from `schedule::melee::melee_steady` on the
 /// attack's plan and the scenario's combo tables (`cs.melee`); `dps_sustained` = `dps_burst` (melee has no reload, 08
 /// E-8.14). `None` without a melee part, a plan or a period (the 60 s fallback of E-7.37 is T15b's window walk).

@@ -8448,3 +8448,25 @@ window walk, the state held by T-43 external stacks at the caps (and T15a's kern
 `Engine::ev`), the new twins' tests in `ev::window_exact`, `ev::cond_stacks`, `ev::distinct`, `cargo bench -p
 wfd-engine --bench window -- --quick` (baseline above), `cargo xtask spec-vectors --check` (no T15b line), `cargo
 test -p wfd-engine --test spec_conformance`.
+
+---
+
+## 2026-12-02 · Manager · Rulings on T15b
+
+T15b merged (74a77c9; the docs of the spec round on the T15a/T16 requests came with it). Its review fixed 17 of 20
+issues; the rest are the requests below.
+
+1. **R-T15b-1** (the event's Secondary Encumber proc on extra hits and Melee Duplicate copies is not in the EV kernel;
+   T15b applied open items 4-6 of open-items §17 as the manager note said): accepted. The EV wiring (`encumber_pass`,
+   `encumber_presence_pass`, T14's mechanic) joins T16b's MC side, after spec round B settles open items 1-3 (03 §9.8,
+   04 E-4.21, 08 E-8.15). The 8 cases pending on T16b stay there.
+2. **R-T15b-2** (delayed children and child-only units in the steady evaluation): done; T15c's `Kernel::score` reads
+   `steady_build_unit`.
+3. **R-T15b-3** (performance): informational, baseline recorded (`window_exact` 17.5 µs per event, `Engine::ev` 8.2 ms
+   with two views); T15c's `WindowFast` and T37 own the rest.
+4. **R-T15b-4**: accepted; work-breakdown.md §8: T15b creates `benches/window.rs`, T15c extends it.
+5. **R-T15b-5** (per-attack shares, 08 E-8.23): to T17, which carries them into `CalcReport` under §2.1.
+6. **Left undone, assigned**: the T-26 Heat inherit outside T-43 in the kernel's Heat value v and a Kohm-family fixture
+   for the per-magazine η path → T15c; the three simplifications T15b lists (π-shared "+1" presence in the steady
+   evaluator, a zero-delay child reading its root's counters, a delayed child adding nothing to an input unit) → T40
+   measures them against MC and names a gap class if one matters.

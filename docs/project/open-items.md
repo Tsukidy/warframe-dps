@@ -416,3 +416,13 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T19c, T26, T26b, T27 
 | `incarnon_form` role on form-only melee projectiles (T28-R2) | derive follow-up after the spec round |
 | Torid form ΣMS multiplier registry row (T26-R10) | T13d, else the next constructs follow-up |
 | stale notes, 39 wiki pins | T29b |
+
+## 20. Spec round B (2026-12-02)
+
+Round A (00, 05, 07, 09; `wip/spec-A`, 91518b5; result `docs/project/inputs/spec-A-result.json` on that branch) settled
+the melee Incarnon form (toggle T-44, 07 E-7.46), Conclave-exclusive mods (09 E-9.7a), 05 body-part rules, T-18 without
+`covenant`, and 07's M_as, g⁺ and stance-exempt flat X⁰. Round B runs on `wip/spec-B` (the dev branch after T15b, with
+round A merged): the 8 open items of §17, round A's 8 handoffs (01 §4.7 X⁰, 04 E-4.6 X⁰, 04 `form_scope` and the melee
+form rows, 04 §5.3 Conclave marks, 04 OQ-421, 02 T-18 references, 08 toggle range, 07 D-710 split), and the remaining
+spec questions of §18 and §19 (49 items, 31 on 04). Both rounds land with their implementing tasks: T-44 needs
+spec-sync's TOGGLE_MAP and the scenario field; TV-07-32 and the extended TV-07-01/04/25 and TV-05-32 need twins.

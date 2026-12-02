@@ -1131,6 +1131,13 @@ engine.md §13 (≤ 1 µs) binds `Kernel::score`: precompute per scenario the pe
 factors and the fresh `EvState` (engine.md §7.9) instead of re-walking them per call; T15a's measured baseline is 51.5
 µs per `steady_ranged`. R-T15a-12 (b): delayed children in `Kernel::score` of units, as T15b does in `Engine::ev`.
 
+**From T15b** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15b"): `Kernel::score` of units reads T15b's
+`ev::steady::steady_build_unit` (R-T15b-2); `WindowFast` is the answer to the window walk's measured cost (R-T15b-3:
+`window_exact` about 17.5 µs per event against engine.md §13's 0.2 µs, `Engine::ev` with two views 8.2 ms); T15b created
+`benches/window.rs` and you extend it (R-T15b-4); the T-26 Heat inherit outside T-43 in the kernel's Heat value v (a T15a
+item T15b found missing); a test of the Kohm per-magazine η path with a Kohm-family fixture pair (through the fixture
+owner's CONTRACTS.md entry; T15b had none).
+
 **Acceptance**:
 
 ```text
@@ -1204,6 +1211,10 @@ for Xata's Whisper; never `on_big_crit`); in T14's `mechanics/proc_on_event.rs` 
 tries extra hits and Melee Duplicate copies (02 E-2.17, draw keys with the 08 E-8.16 derived prefix); the MC parts of
 TV-02-12, TV-04-52 to TV-04-56, TV-08-34 and TV-08-35 that T15b leaves pending; and the outcome of the next spec round
 on the open items of `docs/project/open-items.md` §17 (Secondary Enervate per-unit rules, Encumber on extra hits).
+From T15b (CONTRACTS.md "Rulings on T15b", R-T15b-1): the EV side of the event's Encumber proc on extra hits and Melee
+Duplicate copies too (the kernel's `encumber_pass` and `encumber_presence_pass`, T14's mechanic), so the 8 cases now
+pending on T16b (TV-02-12's extra-hit and copy rows, TV-08-35's EV cases among them) run. T16b starts after spec round
+B (open-items §20), which settles these rules.
 
 **Acceptance**:
 
@@ -1249,6 +1260,12 @@ branch applies to every `MultInA` weapon). The 299 cases re-pointed from T13 are
 
 **From the spec round on the T15a and T16 requests** (2026-12-02): the deviation flag's list of active gap classes
 covers G-20 to G-25 of 08 §12 under the conditions 08 §12 gives for each (engine.md §7.6).
+
+**From the curation rulings and T15b** (CONTRACTS.md "Rulings on the curation batches T20-T25 and T29", ruling 4;
+"Rulings on T15b", R-T15b-5): the calculator and objective attack lists skip `feeder` and `unsupported` attacks (T18c
+adds the `unsupported` role); 08 E-8.23's per-attack outputs (`ev::window_exact::WindowOut::per_attack`, the members'
+shares of a combined unit's landed damage) reach `CalcReport` through a field added under §2.1 (the frozen `ViewEv`
+stays as it is, or gains an optional field through your CONTRACTS.md entry).
 
 **Acceptance**:
 
@@ -1909,7 +1926,7 @@ T11-1 … T11-8 (server-api.md §1.2, §8.2, §10, §11, §12.1, §12.3; T11-7's
 | `crates/wfd-engine/src/stage_registry.rs`, `tests/{spec_vectors.rs,spec_conformance.rs,spec_vectors/**}` | T09 (later stage functions' tasks add their registry entries through CONTRACTS.md, §2.2; ENG-17) |
 | `crates/wfd-engine/src/{resolve/ (rest),assemble.rs,spec_constants.rs}` | T13 (`spec_constants.rs` is shared: each engine task appends its own section through CONTRACTS.md, §2.2) |
 | `crates/wfd-engine/src/{status/,mechanics/,instance.rs}`, `tests/mechanics.rs` | T14 (`instance.rs` changed by T15a and T16 through CONTRACTS.md, §2.2; ENG-R5) |
-| `crates/wfd-engine/src/ev/{mod,kernel,poisson,joint,gates,distinct,dot,steady,cond_stacks,hit,score}.rs` | T15a (and their `#[path]` test files `kernel_tests.rs`, `steady_tests.rs`; T15a creates `benches/steady.rs`, T15c extends it; R-T15a-11) |
+| `crates/wfd-engine/src/ev/{mod,kernel,poisson,joint,gates,distinct,dot,steady,cond_stacks,hit,score}.rs` | T15a (and their `#[path]` test files `kernel_tests.rs`, `steady_tests.rs`; T15a creates `benches/steady.rs`, T15c extends it; R-T15a-11; T15b creates `benches/window.rs`, T15c extends it; R-T15b-4) |
 | `crates/wfd-engine/src/ev/{window_exact,heat,group,series}.rs` | T15b |
 | `crates/wfd-engine/src/ev/{bound,window_fast,ttk,opt_kernel}.rs`, `tests/{properties,monotone_readers}.rs`, `benches/{steady,window,bound}.rs` | T15c |
 | `crates/wfd-engine/src/mc/**`, `benches/mc.rs` | T16 |

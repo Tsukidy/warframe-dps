@@ -1,0 +1,151 @@
+# Torid Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
+# W:Torid_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Torid_Incarnon_Genesis.wiki, fetched 2026-11-23).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "torid"
+native = false
+sources = ["W:Torid_Incarnon_Genesis L25-112", "W:Incarnon L53 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = "One variant (Torid). The form is charged by direct hits (W:Incarnon L184)."
+
+[variants]
+torid = "/Lotus/Weapons/ClanTech/Bio/BioWeapon"
+
+[[perk]]
+id = "wfd:perk/torid/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Torid_Incarnon_Genesis L34-46"]
+upstream = { field = "wiki.Genesis", text = "Direct shots charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nFire a long-range Toxin beam." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form …" attacks, role `incarnon_form`) are
+weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/torid/final_fusillade"
+name = "Final Fusillade"
+tier = 2
+index = 0
+status = "draft"
+sources = ["W:Torid_Incarnon_Genesis L51-56", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §5.12 (Torid Incarnon last-shot multishot)", "02 §4.1 MS0+ (Decision, UNVERIFIED, OQ-230)", "06 E-6.13 (last-shot flag)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +51.\n+3 Multishot on last shot in magazine." }
+notes = """X = 51. +3 is MS0+ on the shot with the last-shot flag (02 §4.1: Decision, UNVERIFIED, OQ-230; the alternative is ΣMS + 3): draft."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { torid = 51.0 } }
+
+  [[perk.effect]]
+  stat = "multishot_base_add"
+  value = 3.0
+  when = { shot = { last_of_magazine = {} } }
+
+[[perk]]
+id = "wfd:perk/torid/plentiful_mayhem"
+name = "Plentiful Mayhem"
+tier = 2
+index = 1
+status = "draft"
+sources = ["W:Torid_Incarnon_Genesis L58-67", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §3.2, §5.12, EC-04-78", "02 E-2.1 (ΣMS' on the form, Decision, UNVERIFIED, OQ-230)", "06 E-6.7 (multishot_ammo)", "rules/mult_groups.toml torid_plentiful_mayhem"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +31.\nMultishot consumes ammo directly from Capacity and increases Damage by +60%." }
+notes = """X = 31. Normal form: G factor 1 + 0.60 on multishot-generated projectiles (04 §3.2, group
+`torid_plentiful_mayhem`, `pellet = "extra_only"`); multishot costs ammo (06 E-6.7). Incarnon form: "all multishot
+bonuses are increased by 60%" = ΣMS' = 1.6·ΣMS (02 E-2.1, Decision, UNVERIFIED, OQ-230), which no stat-registry row
+carries: not encoded, so the perk is draft (request T26-R10)."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { torid = 31.0 } }
+
+  [[perk.effect]]
+  mult = "torid_plentiful_mayhem"
+  value = 0.60
+  scope = { form = "normal", hit = { pellet = "extra_only" } }
+
+  [[perk.effect]]
+  stat = "multishot_ammo"
+  value = 1.0
+
+[[perk]]
+id = "wfd:perk/torid/swift_deliverance"
+name = "Swift Deliverance"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Torid_Incarnon_Genesis L72-76", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Genesis", text = "+50% Projectile Speed" }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = 0.5
+
+[[perk]]
+id = "wfd:perk/torid/renewed_horror"
+name = "Renewed Horror"
+tier = 3
+index = 1
+status = "unmodelled"
+sources = ["W:Torid_Incarnon_Genesis L78-82", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "On Reload from Empty: Lingering damage field duration doubles on first shot." }
+excluded_lines = [
+  { line = "On Reload from Empty: Lingering damage field duration doubles on first shot.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = """Doubles the poison cloud's duration (a lingering-attack duration, 06) on the first shot after a reload from empty: no construct, no 04 row: unmodelled."""
+
+[[perk]]
+id = "wfd:perk/torid/extended_volley"
+name = "Extended Volley"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Torid_Incarnon_Genesis L84-89", "06 §5.5", "the page: \"Does not apply to Incarnon Form's Magazine\""]
+upstream = { field = "wiki.Genesis", text = "Increase Base Magazine Capacity by +9." }
+notes = """Normal form only: the Incarnon form's magazine is its charge gauge, which magazine modifiers do not change (domain-model.md §16.10 Extended Volley)."""
+
+  [[perk.effect]]
+  stat = "magazine_flat"
+  value = 9.0
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/torid/commodores_fortune"
+name = "Commodore's Fortune"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Torid_Incarnon_Genesis L94-98", "02 E-2.4 (CC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +20%." }
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { torid = 0.2 } }
+
+[[perk]]
+id = "wfd:perk/torid/survivors_edge"
+name = "Survivor's Edge"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Torid_Incarnon_Genesis L100-105", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +15%.\nIncrease Base Status Chance by +15%." }
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { torid = 0.15 } }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { torid = 0.15 } }
+
+[[perk]]
+id = "wfd:perk/torid/elemental_balance"
+name = "Elemental Balance"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Torid_Incarnon_Genesis L107-111", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +34%." }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { torid = 0.34 } }

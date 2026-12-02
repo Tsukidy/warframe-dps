@@ -2794,6 +2794,12 @@
       "unmodelled": 50,
       "verified": 11
     },
+    "incarnon_perk": {
+      "draft": 11,
+      "no_damage_effect": 25,
+      "unmodelled": 21,
+      "verified": 104
+    },
     "shard": {
       "draft": 9,
       "no_damage_effect": 17,
@@ -3014,6 +3020,12 @@
     },
     "frame_mod": {
       "curated": 381,
+      "none": 0,
+      "spec_table": 0,
+      "stat_line": 0
+    },
+    "incarnon_perk": {
+      "curated": 161,
       "none": 0,
       "spec_table": 0,
       "stat_line": 0
@@ -5720,6 +5732,421 @@
         "line": "On Kill with Secondary Weapon:"
       },
       "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/boar/fortress_salvo",
+        "line": "With Armor Over 450: +4 Punch Through"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/boar/ready_retaliation",
+        "line": "On Reload From Empty: +100% Reload Speed."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "boar (incarnon/primary/boar.toml): the `upstream` text of perks wfd:perk/boar/incarnon_form, wfd:perk/boar/reified_bane, wfd:perk/boar/fortress_salvo, wfd:perk/boar/ready_retaliation, wfd:perk/boar/mercenary_chamber, wfd:perk/boar/practiced_grip, wfd:perk/boar/elemental_balance, wfd:perk/boar/critical_parallel, wfd:perk/boar/survivors_edge is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/boltor/hunters_mantra",
+        "line": "With Channeled Ability active: Punch Through +4 and +40% Accuracy."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/boltor/crimson_overture",
+        "line": "On Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "boltor (incarnon/primary/boltor.toml): the `upstream` text of perks wfd:perk/boltor/incarnon_form, wfd:perk/boltor/hunters_mantra, wfd:perk/boltor/crimson_overture, wfd:perk/boltor/swift_deliverance, wfd:perk/boltor/extended_volley, wfd:perk/boltor/rapid_reinforcement, wfd:perk/boltor/elemental_balance, wfd:perk/boltor/survivors_edge, wfd:perk/boltor/commodores_fortune is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/braton/daring_reverie",
+        "line": "With Channeled Ability active: Increase Base Damage by +Y. +50% Ammo Efficiency"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "braton (incarnon/primary/braton.toml): the `upstream` text of perks wfd:perk/braton/incarnon_form, wfd:perk/braton/daring_reverie, wfd:perk/braton/munitions_grit, wfd:perk/braton/mercenary_chamber, wfd:perk/braton/voids_guidance, wfd:perk/braton/gunsmoke_pick_up, wfd:perk/braton/critical_parallel, wfd:perk/braton/prelude_of_might, wfd:perk/braton/survivors_edge is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/burston/forceful_finality",
+        "line": "+5 Base Multishot on final magazine burst."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/burston/fortress_salvo",
+        "line": "With Armor Over 450: +2 Punch Through."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/burston/ready_retaliation",
+        "line": "On Reload From Empty: +100% Reload Speed."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/burston/reavers_rapture",
+        "line": "On Full Burst Hit: +20% Damage, resets on Reload."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "burston (incarnon/primary/burston.toml): the `upstream` text of perks wfd:perk/burston/incarnon_form, wfd:perk/burston/forceful_finality, wfd:perk/burston/fortress_salvo, wfd:perk/burston/extended_volley, wfd:perk/burston/ready_retaliation, wfd:perk/burston/kinetic_battle, wfd:perk/burston/reavers_rapture, wfd:perk/burston/absolute_valor, wfd:perk/burston/fatal_affliction is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dera/crimson_overture",
+        "line": "On Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dera/paragon_essence",
+        "line": "On Status Effect: +5% Fire Rate for 5s. Stacks up to 6x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "dera (incarnon/primary/dera.toml): the `upstream` text of perks wfd:perk/dera/incarnon_form, wfd:perk/dera/crimson_overture, wfd:perk/dera/paragon_essence, wfd:perk/dera/swift_deliverance, wfd:perk/dera/extended_volley, wfd:perk/dera/evolved_autoloader, wfd:perk/dera/deathtrap_trigger, wfd:perk/dera/high_ground, wfd:perk/dera/elemental_balance is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dread/stalkers_resentment",
+        "line": "With Hate and Despair Equipped: Hits increase Base Damage by +10 and Fire Rate by +10%, stacks up to 5x. Resets on missed shot."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "dread (incarnon/primary/dread.toml): the `upstream` text of perks wfd:perk/dread/incarnon_form, wfd:perk/dread/hitmans_opportunity, wfd:perk/dread/stalkers_resentment, wfd:perk/dread/swift_deliverance, wfd:perk/dread/marksmans_focus, wfd:perk/dread/hitmans_hoard, wfd:perk/dread/survivors_edge, wfd:perk/dread/elemental_balance, wfd:perk/dread/zeroed_in is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/felarx/mounting_momentum",
+        "line": "Reload increases Fire Rate by +10% per shell. Resets on reload."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/felarx/ruptured_plentitude",
+        "line": "On Punch Through 3 enemies: +70% Ammo Efficiency for 20s"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/felarx/agile_executor",
+        "line": "Gain 50% Ammo Efficiency while Aim Gliding and Sliding"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "felarx (incarnon/primary/felarx.toml): the `upstream` text of perks wfd:perk/felarx/incarnon_form, wfd:perk/felarx/attuned_accuracy, wfd:perk/felarx/kinetic_baffle, wfd:perk/felarx/frictionless_flight, wfd:perk/felarx/dual_mode_chamber, wfd:perk/felarx/evolved_autoloader, wfd:perk/felarx/mounting_momentum, wfd:perk/felarx/brutal_edge, wfd:perk/felarx/incarnon_catalyst, wfd:perk/felarx/racking_wrath, wfd:perk/felarx/devastating_attrition, wfd:perk/felarx/ruptured_plentitude, wfd:perk/felarx/agile_executor is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/gorgon/hunters_mantra",
+        "line": "With Channeled Ability Active: +3 Punch Through, +40% Accuracy."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/gorgon/resonant_restore",
+        "line": "On Reload From Empty: Increase Base Magazine Capacity by +15. Stacks up to 3x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "gorgon (incarnon/primary/gorgon.toml): the `upstream` text of perks wfd:perk/gorgon/incarnon_form, wfd:perk/gorgon/hunters_mantra, wfd:perk/gorgon/hoplite_virtue, wfd:perk/gorgon/resonant_restore, wfd:perk/gorgon/rapid_reinforcement, wfd:perk/gorgon/voids_guidance, wfd:perk/gorgon/survivors_edge, wfd:perk/gorgon/elemental_balance, wfd:perk/gorgon/absolute_valor is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/latron/riddled_target",
+        "line": "On Puncture Status Effect: +25% Multishot for 8s. Stacks up to 4x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "latron (incarnon/primary/latron.toml): the `upstream` text of perks wfd:perk/latron/incarnon_form, wfd:perk/latron/riddled_target, wfd:perk/latron/swift_punishment, wfd:perk/latron/marksmans_hand, wfd:perk/latron/extended_volley, wfd:perk/latron/marksmans_focus, wfd:perk/latron/flensing_spikes, wfd:perk/latron/deadhead, wfd:perk/latron/critical_parallel is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/miter/swift_sawblades",
+        "line": "With Channeled Ability active: +70% Fire Rate."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/miter/plentiful_mayhem",
+        "line": "Multishot consumes ammo directly from Capacity and increases Damage by +20."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/miter/ready_retaliation",
+        "line": "On Reload From Empty: +100% Reload Speed"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "miter (incarnon/primary/miter.toml): the `upstream` text of perks wfd:perk/miter/incarnon_form, wfd:perk/miter/swift_sawblades, wfd:perk/miter/plentiful_mayhem, wfd:perk/miter/swift_deliverance, wfd:perk/miter/ready_retaliation, wfd:perk/miter/mercenary_chamber, wfd:perk/miter/sawblade_storm, wfd:perk/miter/commodores_fortune, wfd:perk/miter/critical_parallel is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/paris/deadly_pace",
+        "line": "With Sprint Speed 1.2 or Higher: +80% Fire Rate."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/paris/ardent_trigger",
+        "line": "On Punch Through Hit: +40% Fire Rate for 6s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/paris/vicious_promise",
+        "line": "Increase Base Critical Chance by +40% on undamaged enemies."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/paris/vicious_promise",
+        "line": "Increase Base Critical Damage Multiplier by +2x on undamaged enemies."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "paris (incarnon/primary/paris.toml): the `upstream` text of perks wfd:perk/paris/incarnon_form, wfd:perk/paris/deadly_pace, wfd:perk/paris/guardians_might, wfd:perk/paris/ardent_trigger, wfd:perk/paris/marksmans_focus, wfd:perk/paris/swift_deliverance, wfd:perk/paris/vicious_promise, wfd:perk/paris/elemental_balance, wfd:perk/paris/striking_succession is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/phenmor/ready_retaliation",
+        "line": "On Reload from Empty: +100% Reload Speed for 6 seconds"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/phenmor/executioners_fortune",
+        "line": "On Headshot kill: 20% chance to instant Reload."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "phenmor (incarnon/primary/phenmor.toml): the `upstream` text of perks wfd:perk/phenmor/incarnon_form, wfd:perk/phenmor/voids_guidance, wfd:perk/phenmor/rapid_wrath, wfd:perk/phenmor/swift_deliverance, wfd:perk/phenmor/retributions_vessel, wfd:perk/phenmor/ready_retaliation, wfd:perk/phenmor/executioners_fortune, wfd:perk/phenmor/survivors_edge, wfd:perk/phenmor/incarnon_efficiency, wfd:perk/phenmor/elemental_excess, wfd:perk/phenmor/devouring_attrition, wfd:perk/phenmor/spiteful_defilement, wfd:perk/phenmor/lingering_judgement is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/soma/fortress_salvo",
+        "line": "With Armor Over 450: +4 Punch Through."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/soma/fortifying_bloodshed",
+        "line": "On Slash Status Kill: +100 Overshield."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "soma (incarnon/primary/soma.toml): the `upstream` text of perks wfd:perk/soma/incarnon_form, wfd:perk/soma/fortress_salvo, wfd:perk/soma/fortifying_bloodshed, wfd:perk/soma/kinetic_battle, wfd:perk/soma/practiced_grip, wfd:perk/soma/rapid_reinforcement, wfd:perk/soma/fresh_havoc, wfd:perk/soma/fatal_affliction, wfd:perk/soma/zeroed_in is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/strun/tenno_targeting",
+        "line": "With Channeled Ability Active: +4 Punch Through"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/strun/galvanic_reload",
+        "line": "On hitting a target affected by an Electricity status, 40% chance to restore 1 round in the magazine from ammo pool."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "strun (incarnon/primary/strun.toml): the `upstream` text of perks wfd:perk/strun/incarnon_form, wfd:perk/strun/tenno_targeting, wfd:perk/strun/blazing_barrel, wfd:perk/strun/rapid_reinforcement, wfd:perk/strun/galvanic_reload, wfd:perk/strun/swift_deliverance, wfd:perk/strun/elemental_balance, wfd:perk/strun/commodores_fortune, wfd:perk/strun/brutal_edge is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/sybaris/blazing_barrel",
+        "line": "On Firing: +5% Multishot. Stacks up to 10x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/sybaris/ready_retaliation",
+        "line": "On Reload From Empty: +60% Reload Speed."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/sybaris/reavers_rapture",
+        "line": "On Full Burst Hit: +20% Damage, resets on Reload"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "sybaris (incarnon/primary/sybaris.toml): the `upstream` text of perks wfd:perk/sybaris/incarnon_form, wfd:perk/sybaris/well_rehearsed, wfd:perk/sybaris/blazing_barrel, wfd:perk/sybaris/extended_volley, wfd:perk/sybaris/ready_retaliation, wfd:perk/sybaris/marksmans_hand, wfd:perk/sybaris/elemental_dominance, wfd:perk/sybaris/reavers_rapture, wfd:perk/sybaris/survivors_edge is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/torid/renewed_horror",
+        "line": "On Reload from Empty: Lingering damage field duration doubles on first shot."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "torid (incarnon/primary/torid.toml): the `upstream` text of perks wfd:perk/torid/incarnon_form, wfd:perk/torid/final_fusillade, wfd:perk/torid/plentiful_mayhem, wfd:perk/torid/swift_deliverance, wfd:perk/torid/renewed_horror, wfd:perk/torid/extended_volley, wfd:perk/torid/commodores_fortune, wfd:perk/torid/survivors_edge, wfd:perk/torid/elemental_balance is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vectis/inciting_incident",
+        "line": "With Channeled Ability Active: +2 Punch Through"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vectis/lone_enforcer",
+        "line": "+25% Multishot if no enemies are within 5m."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "vectis (incarnon/primary/vectis.toml): the `upstream` text of perks wfd:perk/vectis/incarnon_form, wfd:perk/vectis/inciting_incident, wfd:perk/vectis/lone_enforcer, wfd:perk/vectis/rapid_reinforcement, wfd:perk/vectis/marksmans_hand, wfd:perk/vectis/silent_running, wfd:perk/vectis/deadhead, wfd:perk/vectis/critical_parallel, wfd:perk/vectis/survivors_edge is not checked (no fingerprint check, auto-patch or binding runs on Incarnon perks yet; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
       "severity": "warning"
     },
     {

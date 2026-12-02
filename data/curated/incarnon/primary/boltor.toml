@@ -1,0 +1,147 @@
+# Boltor Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
+# W:Boltor_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Boltor_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "boltor"
+native = false
+sources = ["W:Boltor_Incarnon_Genesis L27-115", "W:Incarnon L41 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = "Variant columns Boltor / Telos / Prime (L32-34)."
+
+[variants]
+boltor = "/Lotus/Weapons/Tenno/Rifle/BoltoRifle"
+telos_boltor = "/Lotus/Weapons/Syndicates/ArbitersOfHexis/LongGuns/AHBoltor"
+boltor_prime = "/Lotus/Weapons/Tenno/LongGuns/PrimeBoltor/PrimeBoltor"
+
+[[perk]]
+id = "wfd:perk/boltor/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Boltor_Incarnon_Genesis L38-44"]
+upstream = { field = "wiki.Genesis", text = "Weakpoint hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nPrioritize Slash Damage and gain Multishot." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form …" attacks, role `incarnon_form`) are
+weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/boltor/hunters_mantra"
+name = "Hunter's Mantra"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Boltor_Incarnon_Genesis L49-56", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nWith Channeled Ability active: Punch Through +4 and +40% Accuracy." }
+excluded_lines = [
+  { line = "With Channeled Ability active: Punch Through +4 and +40% Accuracy.", reason = "no trigger id for an active channeled ability (04 §4.1) and no 04 row for the line: excluded (04 §5.3, uncatalogued conditional lines); punch through and accuracy have no damage effect" },
+]
+notes = "X = 18 / 4 / 4."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { boltor = 18.0, telos_boltor = 4.0, boltor_prime = 4.0 } }
+
+[[perk]]
+id = "wfd:perk/boltor/crimson_overture"
+name = "Crimson Overture"
+tier = 2
+index = 1
+status = "draft"
+sources = ["W:Boltor_Incarnon_Genesis L58-65", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x." }
+excluded_lines = [
+  { line = "On Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = """X = 12 / 0 / 0 (the page gives X = 0 for Telos and Prime: the perk adds nothing there but its excluded line).
+Draft: effect-smoke reports "no change" for the X = 0 columns (Telos Boltor), which is the data, not a defect of the
+encoding (request T26-R1)."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { boltor = 12.0, telos_boltor = 0.0, boltor_prime = 0.0 } }
+
+[[perk]]
+id = "wfd:perk/boltor/swift_deliverance"
+name = "Swift Deliverance"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Boltor_Incarnon_Genesis L70-74", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Genesis", text = "+60% Projectile Speed." }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = 0.6
+
+[[perk]]
+id = "wfd:perk/boltor/extended_volley"
+name = "Extended Volley"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Boltor_Incarnon_Genesis L76-80", "06 §5.5", "W:Braton_Incarnon_Genesis L22 (the form's magazine is not affected by mods)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Magazine Capacity by +20." }
+notes = """Normal form only: the Incarnon form's magazine is its charge gauge, which magazine modifiers do not change (domain-model.md §16.10 Extended Volley)."""
+
+  [[perk.effect]]
+  stat = "magazine_flat"
+  value = 20.0
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/boltor/rapid_reinforcement"
+name = "Rapid Reinforcement"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Boltor_Incarnon_Genesis L82-86", "06 §5.7"]
+upstream = { field = "wiki.Genesis", text = "+60% Reload Speed." }
+
+  [[perk.effect]]
+  stat = "reload_speed"
+  value = 0.6
+
+[[perk]]
+id = "wfd:perk/boltor/elemental_balance"
+name = "Elemental Balance"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Boltor_Incarnon_Genesis L91-97", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +X%" }
+notes = "X = 20 % / 20 % / 18 %."
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { boltor = 0.2, telos_boltor = 0.2, boltor_prime = 0.18 } }
+
+[[perk]]
+id = "wfd:perk/boltor/survivors_edge"
+name = "Survivor's Edge"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Boltor_Incarnon_Genesis L99-106", "02 E-2.4 (CC0+), E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%\nIncrease Base Status Chance by +Y%" }
+notes = "X = 8 % / 4 % / 10 %, Y = 8 % / 4 % / 10 %."
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { boltor = 0.08, telos_boltor = 0.04, boltor_prime = 0.1 } }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { boltor = 0.08, telos_boltor = 0.04, boltor_prime = 0.1 } }
+
+[[perk]]
+id = "wfd:perk/boltor/commodores_fortune"
+name = "Commodore's Fortune"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Boltor_Incarnon_Genesis L108-114", "02 E-2.4 (CC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%" }
+notes = "X = 12 % / 6 % / 14 %."
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { boltor = 0.12, telos_boltor = 0.06, boltor_prime = 0.14 } }

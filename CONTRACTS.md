@@ -8934,3 +8934,145 @@ is green; `cargo xtask effect-smoke` reports 2 problems (Wild Frenzy, Higasa Ser
    UNVERIFIED) → the next spec round. **T18c-R6** (the 06 §6.4 attack list in `report.json` and the UI data page,
    T18's `emit/mod.rs`) → the next tools follow-up. **T18c-R7**: approved (`DocKey` `doc.buff_double_count`, its
    English string, the `resolve.rs` call site).
+
+---
+
+## 2026-12-02 · T15c · EV bound, fast window, TTK, optimizer kernel
+
+T15c implements the EV TTK of 08 E-8.21 and its E-8.26 key (`ev::ttk`), `WindowFast` (`ev::window_fast`), the `Bound`
+fidelity (`ev::bound`), `Engine::kernel` and `Kernel::{score, bound}` (`ev::opt_kernel`), the property tests
+`monotone`, `bound`, `fast_error` of testing.md §2.3 (`tests/properties.rs`), the reader fixtures
+(`tests/monotone_readers.rs`), the bench `bound` and the T15c lines of `steady` and `window`, and the items carried to
+it: the T-26 Heat inherit outside T-43 in the kernel's Heat value v, a Kohm-family fixture for the per-magazine η path,
+`Kernel::score` of units on `steady_build_unit` with the delayed children of R-T15a-12 (b), and the per-scenario tables
+of ruling 1 on T15a and T16. Affected tasks: T32/T33 (the optimizer calls `Kernel::score`, `Kernel::bound`; fidelity
+semantics below), T17 (`ViewEv.ttk` of the layered view now filled; `Landing` records for its TTK breakdown; probes of
+`ttk.ev`, `ttk.kappa`, `ttk.ev_shots`), T37 (the measured gaps), T16b/T40 (the EV TTK choices below).
+
+### Additions (T15c's files)
+
+| Item | File | What |
+|---|---|---|
+| `TtkOut` (`band`, `seconds`, `kappa`, `shots`, `ammo`, `removed`, `dps_sustained_auto`, `remaining`, `shield_regen_possible`, `breakdown`; `score`, `to_dto`), `LayerRates`, `extrapolate`, `ev_ttk` | `ev/ttk.rs` | E-8.21: one walk per layer view the target has (overguard, shield, view A = armor if A0 > 0 and the metric is `ttk`, else health: `ttk_noarmor` is arm_t = 1) to T_end = t_ttk_max with landings; consumers keyed (t̂, processing step) merged into `LayeredHit { og, sh, hp, hp_bypass, hp_by_type }` and routed by `enemy::route_layered(gate = false)`; T_EV, κ = −HP/HP_0 after every consumer at T_EV, shots and ammo whose P4 is at or before the killing consumer; the expected Magnetic-break proc of a layer break; not killed: `extrapolate` with the sustained per-layer rates of `ev::group::steady_metrics` (gauge-gated: the walks' tail means over the last 10 s), warning `ttk.extrapolated`; the bands of E-8.26 |
+| `FastPlan` (`new`, `forced`, `interpolation`), `Interp`, `StateSummary`, `window_fast`, `window_fast_with` | `ev/window_fast.rs` | `WindowFast` (module doc): pieces cut at magazine starts, changes of the shot record's kernel inputs (marks, Kohm pellets, beam ramp, weight, Peacemaker burst, strike multiplier), s + D_s and e + D_s of each magazine and status duration, Heat up-steps; inside a piece the walk forms every event's state and evaluates the kernel only where the state moved by more than `FAST_STATE_TOL` from the last node; held events record the last node's procs; damage and ticks interpolated linearly in time between the nodes around them; not covered (exact walk): several roots, delayed children, melee, gauge-gated, sniper combo, counters, ≤ 64 shots |
+| `bound`, `window_bound`, `envelope`, `MAX_SIGNATURES` | `ev/bound.rs` | `Kernel::bound` (module doc): `dps_window` by the 8-interval envelope (per-event proc law bounded by the fresh and saturated events; per interval the live counts of every event in (a_k − D_s, b_k], Heat live/full-strip probabilities, flat strip at b_k, the largest reloaded fraction; DoT per tick at the landing interval's envelope factor with survival 1, two-time corrections dropped and the ELE/GAS "+1" as if alone; Heat pulses ≤ ⌊|I_k|⌋ + 1 per interval at full strip; equal shot signatures merged), `WindowExact` for the units it does not cover; every other metric: the relaxed point's own score; tie fields +∞ |
+| `AttackStatics.units`, `Timeline`, `AttackStatics::of`, `Kernel::{score, bound, prepare}`, `Kernel.id`, `Workspace::steady_cycle`, the workspace's schedule cache | `ev/opt_kernel.rs` | `Engine::kernel` builds the statics (per objective unit and timeline the attacks and firing roots, as `UnitPrep::new` finds them); `Kernel::new` completes statics given without them. `score` prepares each timeline as `UnitPrep::new` prepares it from the compiled build the point borrows and evaluates it with `Engine::ev`'s functions: bit-identical values (tests `kernel_scores_agree_with_engine_ev`, `kernel_units_with_delayed_children_agree_with_engine_ev`: Acceltra impact and delayed explosion alone, child-only, combined, summed). Schedules and steady cycles are cached in the thread's `Workspace` by their inputs (the kernel id; attack, firing stats, roles, T-41 fraction, melee terms) |
+| section `08 EV bound, fast window, TTK, optimizer kernel (T15c)` | `spec_constants.rs` (T13's) | `FAST_MIN_SHOTS` (engine.md §7.2), `FAST_STATE_TOL` (0.1), `FAST_ERROR_EPS` (0.005, engine.md §7.2), `BOUND_INTERVALS` (8), `TTK_EXTRAP_TAIL_S` (10 s, E-8.21 Decision), `TTK_HP_PASSES` (4) |
+| `tests/monotone_readers.rs`, `tests/properties.rs` (`monotone_scores_in_inc_slots`, `bound_dominates_every_completion`, `fast_error_within_the_budget`), `benches/bound.rs`, the T15c lines of `benches/{steady,window}.rs` | T15c's | testing.md §2.3; engine.md §13 |
+
+**Fidelity semantics of `Kernel::score`** (for T32): `dps_window` walks at `WindowExact` or `WindowFast` (`Steady` reads
+as `WindowFast`: the window metric has no steady form); `dps_burst`, `dps_sustained`, `hit_infight` are the steady
+metrics at every fidelity (a gauge-gated attack has none, 08 E-8.14: its window DPS and its `hit_fresh` stand in);
+`hit_fresh` is one kernel event; `ttk`, `ttk_noarmor` are E-8.21 with walks at `WindowFast` or `WindowExact` (`Steady`
+reads as `WindowExact`) on the objective's first unit's first timeline (08 §10 allows one unit). The tie field of DPS
+and hit metrics is −Σ_u w_u·ammo_window(u) (each timeline's first member root).
+
+### Edits in other owners' files (each with a test)
+
+- `ev/window_exact.rs` (T15b): `WindowOut.landings`, `Landing` (t̂, processing step, damage and types, shot, cost,
+  E[n_MAG], source), `WalkOpts` (`landings`, `hp_path`, `fast`, `sums_only`), `window_walk` (`window_exact` is it with
+  the default options); the direct accounting moved after the walk (`account_direct`, per event its own kernel result or
+  WindowFast's interpolation), `dot_ticks_emit`/`TickLand`/`land_tick` (the ticks emitted, then credited; `dot_ticks` is
+  the tests' wrapper), `fast_ticks`, `heat_pool_rec` (records the pulses' landings); `Walk.hp_path` and `hp_at` (08
+  §4.5 health thresholds on the EV TTK path: `PointState.hp_frac` before each consumer); the WindowFast hold branch
+  (after the state and the consume uses); `has_counters`, `flat_terms`, `flat_hits` pub(crate). The exact walk is
+  numerically unchanged (every T15b test passes; `sums_only` skips only the uptime curves).
+- `ev/group.rs` (T15b): `FiringPlan.sched` is `Arc<Schedule>` (the kernel lends its cached schedules; field reads
+  unchanged), `UnitPrep::assemble_shared`; `SteadyMetrics.sustained_bypass` (`bypass_part`: E-8.21 d_BP from the period's
+  direct types, the DoT of bypass tick types and Heat when it bypasses); `evaluate`: `WindowFast` walks the node plan
+  when requested, the layered view carries `ttk` (E-8.21, a single timeline only, 08 §10); `steady_metrics` calls
+  `steady_build_unit_with` on the unit's own mean resolution (one L3 per unit, bit-identical).
+- `ev/steady.rs` (T15a): `steady_build_unit_with` (`steady_build_unit` resolves, then calls it); the three
+  `steady_cycle` calls with a workspace in scope read `Workspace::steady_cycle` (ruling 1: the period per scenario, not
+  per call; the walk itself unchanged).
+- `ev/kernel.rs` (T15a): `heat_inherit_own`: with T-26 `heatInherit` set and no T-43 external Heat, every own Heat
+  proc's tick multiplier takes E^dot_HEA = v and F_tick = F_inh (`status::heat::inherit`, compat D-028: E = v, F own), in
+  the Heat value v_e and X̄ of the instance's own procs and of the mechanics' Heat procs; under T-43 the walks keep
+  applying it once through `external_heat_x`. Test `ev::kernel::tests::t26_heat_inherit_outside_t43_sets_the_heat_value`
+  (`kernel_tests.rs`; TV-03-33's ratios 1.9/1.3, 1.9, compat 1.9; unchanged under T-43). The simulator already applied
+  the rule at each join (`mc::sim`).
+- `lib.rs` (T17): the body of `Engine::kernel` (`AttackStatics::of`, `Kernel::new`).
+- `crates/wfd-engine/Cargo.toml` (T17): `[[bench]] name = "bound"`.
+- Twins (T09's `tests/spec_vectors/08.toml`): TV-08-13's four EV cases are `external` on `ev::ttk::tests::
+  tv_08_13_ttk_ev_without_the_shield_gate` (body 5.0, κ 0.04, 6 shots; weak-point head 5.0; P_part 3 head 1.0; without
+  Toxin 6.0, κ 0.0666667), TV-08-22's three cases `external` on `ev::ttk::tests::tv_08_22_extrapolation` (74.0, 62.0,
+  +∞); the vector-level `pending = "T15c"` lines are gone. `pending_t15c`: 0 cases; nothing re-pointed to T17v (the
+  probe paths stay T17's, as for every external case).
+- Fixtures (T03's directories, work-breakdown.md §2.2): `data/fixtures/mini/extra/T15c.json` with its
+  `T15c.SOURCES.md` (the Kohm, key 1591, dense id 19; Secondary Enervate, key 488, dense id 138: the pipeline's own
+  records with their sources) and `data/fixtures/scenarios/kohm_lancer_l100_sp.json` (no mods, the 00 §3.8 Lancer).
+  Test `ev::opt_kernel::tests::kohm_per_magazine_takes_the_pellet_mean` (`per_magazine = N_mag·dmg_per_shot_η`, η
+  below 1, through `Engine::ev`). `mini/SOURCES.md` "Extension records" does not list the pair (T13b's is not listed
+  either; T03's file). The Kohm's category bits are the fixture table's (Primary 0, Shotgun 4).
+- `crates/wfd-data/tests/legality.rs` (T04): `weapon_categories_follow_the_compatibility_chain` counts 12 fixture
+  primaries (the Kohm of `extra/T15c.json` joins the 11; its chain Primary, Shotgun is checked like the others).
+
+### Choices where the spec leaves room (documented in the code)
+
+1. EV TTK (08 E-8.21 "og_present … follow the expected path"): `og_present` follows the view (true on the overguard
+   walk, false on the others from t = 0): exact without overguard (all views share one status timeline, 08 §4.5); with
+   overguard the statuses' history before the break is each view's own (overguard caps, no ragdoll). Health-threshold
+   predicates: the walks are repeated with the HP path of the previous pass (fixed point, ≤ `TTK_HP_PASSES`, only
+   with `HealthBelow` state variables). The Magnetic-break proc uses E[n_MAG] of the last event at or before the break
+   (03 E-3.10 linear in n), its source the firing attack, its ticks valued with the Electricity tick's enemy factor of
+   each layer at the fresh state. Consumers are one per (t̂, processing step): a P2 group of several ticks routes as
+   one consumer (its order inside one step only matters at a break, where fractional overflow is linear in parts that
+   share a layer ratio). Bypass damage (05 E-5.15): direct types as the kernel reports them, derived hits and copies in
+   the event's direct proportions, ticks by their tick type.
+2. `WindowFast` (engine.md §7.2 names Gauss-Legendre with 3 nodes per smooth piece): adaptive nodes on a state
+   tolerance with linear interpolation. Three fixed nodes per piece measured 1.7 % on the fixture's Furis Incarnon
+   (Corrosive saturating at its cap long before D_s: a kink inside a piece); the adaptive rule (`FAST_STATE_TOL` 0.1)
+   measured ≤ 1.4·10⁻⁴ on the fixture scenarios' own builds and ≤ 2.5·10⁻⁴ over 160 random builds of `fast_error`
+   (budget 5·10⁻³), with 25-35 % of the events as nodes. Request R-T15c-3.
+3. `Bound`: the envelope covers the common optimizer case (one ranged root, no split gate, switch, evaluator term,
+   condition walk, counter, Lifted proc, external Heat or CO Heat procs; `all_max`/`none` split nothing); every other
+   unit, and every metric other than `dps_window`, takes the relaxed point's own score as its bound, valid under the
+   same monotonicity the optimizer assumes (optimizer.md §4) and checked by `bound_dominates_every_completion` across
+   metrics and TTK bands. The TTK bound is therefore E-8.21 on the relaxed point, not a separate envelope walk
+   (engine.md §7.9 gives the same argument for it). Request R-T15c-4.
+4. Steady inputs of the extrapolation: `dps_sustained` per layer view from `steady_metrics` (the unit's children
+   included); d_BP its bypass part.
+
+### Requests to the manager (work-breakdown.md §2.4)
+
+- **R-T15c-1 (performance; engine.md §13, ruling 1 on T15a and T16).** Baselines (`cargo bench -p wfd-engine --bench
+  bound|steady|window -- --quick`, load average ≈ 1, 00 §3.8 scenario, armor view): `Kernel::score` at `Steady`
+  (`dps_burst`) 45.6-48 µs (target ≤ 1 µs: ≈ 46× over); `Kernel::bound` (`dps_window` envelope) 136 µs (target
+  ≤ 1.5 µs: ≈ 90×); `Kernel::score` at `WindowFast` 1.08 ms against 2.93 ms at `WindowExact` (target ≤ 10 µs: ≈ 108×;
+  2.7× faster than the exact walk, relative error 1.4·10⁻⁴); EV TTK 10.7 ms (three 60 s layered walks with landings:
+  ≈ 3.6× the 20 s `WindowExact`, ≈ 1.2× per walked second, against "≤ 2× WindowExact"). Context: `steady_ranged`
+  33.5 µs (T15a's line, 51.5 µs under load before), one kernel event 2.8 µs, L3 `resolve_point` 5.1 µs (target with
+  L2 ≤ 300 ns), `window_exact` 3.48 ms (225 events: 15.5 µs per event; T15b: 17.5), `window_fast` with the uptime
+  curves 2.27 ms, `Engine::ev` (two views) 6.67 ms (T15b: 8.2). The per-scenario tables of ruling 1 are in (schedules
+  and steady cycles cached per firing input in the thread's workspace, shared `Arc` schedules, one L3 per unit, no
+  uptime curves for scores): they took `Kernel::score` Steady from 83 µs to 46 µs. What is left is structural: L3
+  costs ≈ 5 µs per attack, and every kernel event ≈ 3 µs against the prototype's 140 ns (the steady fixed point
+  evaluates several, the envelope ≈ 12, the window walks one per node and a state per tick). The ≤ 1 µs target needs a
+  kernel event and an L3 one to two orders of magnitude cheaper (T37), not more caching. `score` and `bound` still
+  allocate (the prepared unit's vectors, the walks' records): engine.md §7.9's "no heap allocation after warm-up" is not
+  met either.
+- **R-T15c-2 (testing.md §2.3, reader fixtures).** No EV counterexample exists for Secondary Enervate: under 04 E-4.21's
+  renewal the mean total CC (base + E[counter]) rises with the base CC (a direct simulation of the reset chain, and
+  dense scans of `cc_abs` 0 … 3 and `tier_raise` on `dps_window`, `dps_burst`, `dps_sustained`, `hit_infight`), so no
+  larger CC lowers an EV score. The fixture asserts the downgrade (`secondary_enervate_downgrades_the_cc_slots`) and
+  keeps the counterexample test `#[ignore]` with this reason. Proposed: testing.md §2.3 drops Enervate from the
+  counterexample list (its downgrade is conservative), or names a combination that is non-monotone. The other nine
+  fixtures show their counterexample (Spiteful Defilement's needs two T-43 external statuses that change no health
+  damage, so one own status fills the predicate; Plated Round's a 30 s window).
+- **R-T15c-3 (engine.md §7.2).** Proposed wording for `WindowFast`: "nodes where the state moves by more than a
+  tolerance, linear interpolation between them" instead of "Gauss-Legendre, 3 nodes per smooth piece" (choice 2).
+- **R-T15c-4 (engine.md §7.2, §7.9).** Proposed: record that `Bound` falls back to the relaxed point's own score for the
+  units and metrics the envelope does not cover (choice 3), and that the TTK bound is E-8.21 on the relaxed point.
+- **R-T15c-5 (08 E-8.21, §12).** The EV TTK choices of item 1 (per-view `og_present`, the Magnetic-break factor at the
+  fresh state) approximate the expected path only with overguard or Magnetic stacks; T40 measures them against MC pass
+  L; a gap class if one matters.
+
+### Acceptance
+
+`cargo test -p wfd-engine -- ev::ttk ev::bound` (TV-08-13 EV part, TV-08-22, E-8.26 across bands; the bound on the
+worked example and of every metric), `cargo test -p wfd-engine --test properties -- monotone bound fast_error`
+(32 cases each over eight fixture scenarios: rifle, Kohm, Gorgon, Furis Incarnon, Rubico, Amprex, Nikana Prime, Kuva
+Karak), `cargo test -p wfd-engine --test monotone_readers` (10 fixtures, the Enervate counterexample ignored with
+R-T15c-2), `cargo bench -p wfd-engine --bench bound -- --quick` (baselines in R-T15c-1; the targets are missed as said
+there), `cargo test --workspace` (all pass on the branch rebased onto 4357ad1, T19d's fix of `xtask`'s
+`effect_smoke::tests::smoke_full_run_evaluates_every_kind` included; on a7e66fa that test was the one known failure), `cargo xtask spec-vectors --check` (no T15c line), `cargo test -p wfd-engine --test spec_conformance`.

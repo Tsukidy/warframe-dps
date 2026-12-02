@@ -2083,7 +2083,10 @@ pub fn instance(
             v_sd_live: 0.0,
             t: es.point.t,
         };
-        let snap = snapshot(ctx, ra, s, &hit, 0.0);
+        let mut snap = snapshot(ctx, ra, s, &hit, 0.0);
+        if s == StatusType::HEA {
+            heat_inherit_own(ctx, ra, &mut snap);
+        }
         let x = tick_mult(ctx, &snap, s);
         let seed_unit = snap.seed; // (1 + F)·G·b·Part
         let groups = side.groups();
@@ -2178,7 +2181,9 @@ pub fn instance(
     for d in &acc.dots {
         // The mechanics' procs (an extra hit's forced proc, `proc_on_event` …): their snapshot is final.
         if d.status == StatusType::HEA {
-            let x = tick_mult(ctx, &d.snap, d.status);
+            let mut snap = d.snap;
+            heat_inherit_own(ctx, ra, &mut snap);
+            let x = tick_mult(ctx, &snap, d.status);
             heat_v += d.weight * d.snap.seed * x;
             heat_xeta += d.weight * x;
             continue;
@@ -2881,6 +2886,31 @@ impl EventEv {
         for (a, b) in self.child.iter_mut().zip(&o.child) {
             *a += k * b;
         }
+    }
+}
+
+/// 03 §10.3 with T-26 `heatInherit` set and no T-43 external Heat: every own Heat proc's tick multiplier takes
+/// E^dot_HEA = v and F_tick = F_inh (`status::heat::inherit` of a proc whose episode's first source is the external one;
+/// compat D-028: E^dot = v, F its own), so the Heat value v_e of E-8.2 and its X̄ do (the simulator applies the same
+/// rule at each join, `mc::sim`). Under T-43 the walks apply it through `ev::window_exact::external_heat_x`; unset (v =
+/// 0) a proc keeps its own values (one weapon: p₁'s are its own). T15c (the item T15b found missing, CONTRACTS.md
+/// "Rulings on T15b" 6).
+fn heat_inherit_own(
+    ctx: &StageCtx,
+    ra: &ResolvedAttack,
+    snap: &mut crate::status::dot::ProcSnapshot,
+) {
+    let h = StatusType::HEA.index();
+    if ra.status.n_ext[h] == 0 && ra.status.heat_inherit != 0.0 {
+        crate::status::heat::inherit(
+            ctx,
+            snap,
+            None,
+            crate::status::heat::InheritInputs {
+                v: ra.status.heat_inherit,
+                f_inh: ra.status.heat_inherit_faction,
+            },
+        );
     }
 }
 

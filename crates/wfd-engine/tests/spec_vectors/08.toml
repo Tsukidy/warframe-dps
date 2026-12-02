@@ -485,7 +485,6 @@ source = "08 §17"
 title = "TTK, EV versus MC with the shield gate (E-8.20, E-8.21)."
 kind = "scenario"
 setup = "Target SH 100, HP 250, no armor, no overguard, neutral; AUTO 1 shot/s from t = 0; each shot one instance of 40 non-bypass + 20 Toxin, no crit, no status, body hits. MC (deterministic): t = 0: SH 60, HP 230; t = 1: SH 20, HP 210; t = 2: breaks the shield (a = 0.5, gate 0.05 on the other 20) HP 210 − 21 = 189; then −60 per shot: 129, 69, 9, −51 → **TTK 6.0**, shots to kill **7**. EV (no gate): HP 230, 210, 170, 110, 50, −10 → **T_EV = 5.0**, κ = (60 − 50)/250 = **0.04**, shots to kill **6**. With T-03 `head` on a target whose head is a weak point (`is_weak_point`, `05` §4.3, so wp_i = 1, `02` E-2.4) with P_part = 1 and ΣWP = ΣHS = 0 (each shot still deals 40 + 20; weak-point hits bypass the gate, factor 1, `05` E-5.25): MC t = 2: HP 210 − 20 − 20 = 170, then 110, 50, −10 → **5.0** like EV, 6 shots. If that head is instead a non-weakpoint headshot location (`is_head` without `is_weak_point`), the gate applies (g = 0.05, `05` E-5.25, OQ-509) and MC gives the body result, **6.0** and 7 shots. With a typical head (a weak point, as every faction-default head of `05` §4.3; P_part = 3, every shot 120 + 60): t = 0: the shield absorbs 100, the overflow 20 passes at factor 1, HP 250 − 60 − 20 = 170; t = 1: HP −10 → MC and EV **1.0**, 2 shots. Without Toxin (60 non-bypass, HP 300, body): MC 6.0 (HP 299 after the break), EV 6.0 with κ = (60 − 40)/300 = **0.0666667**."
-pending = "T15c"
 
 [[vector."TV-08-13".case]]
 name = "MC, body"
@@ -495,6 +494,8 @@ expect = { "attack[normal_attack].view[layered].ttk.mc" = 6.0, "attack[normal_at
 
 [[vector."TV-08-13".case]]
 name = "EV, body"
+kind = "external"
+executor = "T15c: cargo test -p wfd-engine --lib -- ev::ttk::tests::tv_08_13_ttk_ev_without_the_shield_gate (E-8.21 through the walks of each layer view and `enemy::route_layered` with no gate on the vector's neutral target, AUTO 1 shot/s: T_EV, κ, shots and ammo to kill; the probe paths are T17's)"
 expect = { "attack[normal_attack].view[layered].ttk.ev" = 5.0, "attack[normal_attack].view[layered].ttk.kappa" = 0.04, "attack[normal_attack].view[layered].ttk.ev_shots" = 6 }
 
 [[vector."TV-08-13".case]]
@@ -505,6 +506,8 @@ expect = { "attack[normal_attack].view[layered].ttk.mc" = 5.0 }
 
 [[vector."TV-08-13".case]]
 name = "weak-point head, EV"
+kind = "external"
+executor = "T15c: cargo test -p wfd-engine --lib -- ev::ttk::tests::tv_08_13_ttk_ev_without_the_shield_gate (E-8.21 through the walks of each layer view and `enemy::route_layered` with no gate on the vector's neutral target, AUTO 1 shot/s: T_EV, κ, shots and ammo to kill; the probe paths are T17's)"
 note = "split by T16 from the case \"weak-point head\" (its MC key runs as the external case above)"
 expect = { "attack[normal_attack].view[layered].ttk.ev" = 5.0 }
 
@@ -522,11 +525,15 @@ expect = { "attack[normal_attack].view[layered].ttk.mc" = 1.0, "attack[normal_at
 
 [[vector."TV-08-13".case]]
 name = "typical head (P_part 3), EV"
+kind = "external"
+executor = "T15c: cargo test -p wfd-engine --lib -- ev::ttk::tests::tv_08_13_ttk_ev_without_the_shield_gate (E-8.21 through the walks of each layer view and `enemy::route_layered` with no gate on the vector's neutral target, AUTO 1 shot/s: T_EV, κ, shots and ammo to kill; the probe paths are T17's)"
 note = "split by T16 from the case \"typical head (P_part 3)\" (its MC keys run as the external case above)"
 expect = { "attack[normal_attack].view[layered].ttk.ev" = 1.0 }
 
 [[vector."TV-08-13".case]]
 name = "without Toxin, EV"
+kind = "external"
+executor = "T15c: cargo test -p wfd-engine --lib -- ev::ttk::tests::tv_08_13_ttk_ev_without_the_shield_gate (E-8.21 through the walks of each layer view and `enemy::route_layered` with no gate on the vector's neutral target, AUTO 1 shot/s: T_EV, κ, shots and ammo to kill; the probe paths are T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-08 }
 expect = { "attack[normal_attack].view[layered].ttk.ev" = 6.0, "attack[normal_attack].view[layered].ttk.kappa" = 0.0666667 }
 
@@ -742,18 +749,23 @@ source = "08 §17"
 title = "EV TTK extrapolation (E-8.21)."
 kind = "scenario"
 setup = "Health view (A0 = 0), no overguard, t_ttk_max = 60. At 60 s the expected path leaves SH_rem = 600 and HP_rem = 2900; steady rates d_SH = 200 (non-bypass), d_BP = 50 (Toxin), d_HP = 250. T_SH = 3, HP_1 = 2900 − 50 × 3 = 2750, **T_EV = 60 + 3 + 2750/250 = 74.0**, `ttk_extrap` true, band 1 of E-8.26. With HP_rem = 100: HP_1 = −50, **T_EV = 60 + 100/50 = 62.0** (killed through the shield). With d_BP = d_HP = 0: **+∞**, band 2."
-pending = "T15c"
 
 [[vector."TV-08-22".case]]
 name = "SH_rem 600, HP_rem 2900"
+kind = "external"
+executor = "T15c: cargo test -p wfd-engine --lib -- ev::ttk::tests::tv_08_22_extrapolation (`ev::ttk::extrapolate` from the vector's remaining pools and sustained per-layer rates; the probe paths are T17's)"
 expect = { "attack[normal_attack].view[health].ttk.ev" = 74.0 }
 
 [[vector."TV-08-22".case]]
 name = "HP_rem 100"
+kind = "external"
+executor = "T15c: cargo test -p wfd-engine --lib -- ev::ttk::tests::tv_08_22_extrapolation (`ev::ttk::extrapolate` from the vector's remaining pools and sustained per-layer rates; the probe paths are T17's)"
 expect = { "attack[normal_attack].view[health].ttk.ev" = 62.0 }
 
 [[vector."TV-08-22".case]]
 name = "d_BP = d_HP = 0"
+kind = "external"
+executor = "T15c: cargo test -p wfd-engine --lib -- ev::ttk::tests::tv_08_22_extrapolation (`ev::ttk::extrapolate` from the vector's remaining pools and sustained per-layer rates; the probe paths are T17's)"
 expect = { "attack[normal_attack].view[health].ttk.ev" = inf }
 
 [vector."TV-08-23"]

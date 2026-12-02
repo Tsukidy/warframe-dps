@@ -629,3 +629,30 @@ pub const EV_HEAT_IGNITION_EPS: f64 = 1e-15;
 /// |ENC13|: the statuses Secondary Encumber's proc is drawn from uniformly (02 E-2.17: IMP, PUN, SLA, HEA, COL, ELE, TOX,
 /// BLA, COR, MAG, VIR, GAS, RAD); the `d_s/13` of 08 E-8.2's forward pass.
 pub const ENCUMBER_TYPES: u8 = 13;
+
+// ---- 08 EV bound, fast window, TTK, optimizer kernel (T15c) ---------------------------------------------------------
+
+/// `WindowFast` runs `WindowExact` for a window of this many shots or fewer (engine.md §7.2: "used only when the window
+/// has more than 64 shots").
+pub const FAST_MIN_SHOTS: usize = 64;
+
+/// The state tolerance of `WindowFast` (`ev::window_fast::StateSummary::distance`): an event whose target state moved
+/// by at most this much (relative live-count means, presences, Heat strip, flat strip, condition values) since the last
+/// node is interpolated, not evaluated (engine.md §7.2; chosen so the `fast_error` property holds with margin).
+pub const FAST_STATE_TOL: f64 = 0.1;
+
+/// ε of the `WindowFast` error budget: |WindowFast − WindowExact| / WindowExact ≤ 0.5 % (engine.md §7.2; optimizer.md
+/// §5.2 θ = relax(s_best, 4ε); testing.md §2.3 `fast_error`).
+pub const FAST_ERROR_EPS: f64 = 0.005;
+
+/// The number of intervals of the `Bound` fidelity over [0, t_win] (engine.md §7.2 "8 intervals").
+pub const BOUND_INTERVALS: usize = 8;
+
+/// E-8.21 "no steady metric": the extrapolation rates of a gauge-gated attack are the walk's mean per-layer DPS over
+/// [t_ttk_max − min(t_ttk_max, 10 s), t_ttk_max] (Decision of 08 §7.2).
+pub const TTK_EXTRAP_TAIL_S: f64 = 10.0;
+
+/// The passes of the EV TTK's health-threshold fixed point (08 §4.5, E-8.21: health-threshold predicates read the
+/// expected HP before each consumer): the walk is repeated with the HP path of the previous pass until the kill
+/// time no longer moves, at most this many times (only when the scenario has `HealthBelow` predicates).
+pub const TTK_HP_PASSES: usize = 4;

@@ -73,8 +73,9 @@ impl UnitAttack {
 pub struct FiringPlan {
     /// The position of the firing attack in [`UnitPrep::attacks`].
     pub pos: usize,
-    /// The schedule (06 E-6.11; 07), identical for EV and MC.
-    pub sched: Schedule,
+    /// The schedule (06 E-6.11; 07), identical for EV and MC; shared (T15c: the optimizer kernel's workspace caches
+    /// one per schedule input and lends it to every unit it prepares).
+    pub sched: std::sync::Arc<Schedule>,
     /// Per child link: the attack's position.
     pub link_pos: SmallVec<[usize; 4]>,
 }
@@ -169,7 +170,7 @@ impl<'a> UnitPrep<'a> {
             }
             u.firing.push(FiringPlan {
                 pos,
-                sched,
+                sched: std::sync::Arc::new(sched),
                 link_pos,
             });
         }
@@ -184,6 +185,21 @@ impl<'a> UnitPrep<'a> {
         conditions: &[u16],
         attacks: Vec<UnitAttack>,
         firing: Vec<(usize, Schedule)>,
+    ) -> UnitPrep<'a> {
+        let shared = firing
+            .into_iter()
+            .map(|(p, s)| (p, std::sync::Arc::new(s)))
+            .collect();
+        UnitPrep::assemble_shared(engine, cs, conditions, attacks, shared)
+    }
+
+    /// [`UnitPrep::assemble`] over shared schedules (T15c: the optimizer kernel's cached schedules, no copy).
+    pub fn assemble_shared(
+        engine: Engine<'a>,
+        cs: &'a CompiledScenario,
+        conditions: &[u16],
+        attacks: Vec<UnitAttack>,
+        firing: Vec<(usize, std::sync::Arc<Schedule>)>,
     ) -> UnitPrep<'a> {
         let mut u = UnitPrep {
             engine,
@@ -542,12 +558,12 @@ pub fn timelines(unit: &EvalUnit) -> SmallVec<[SmallVec<[AttackIdx; 3]>; 3]> {
 // ---------------------------------------------------------------------------------------------------------------
 // Engine::ev (engine.md §1, §7.7; R-T15a-5)
 
-/// `Engine::ev` (engine.md §1, §7): per requested view the window walk of 08 E-8.12 (`WindowExact`; `WindowFast` is
-/// T15c's and falls back to the exact walk here), the steady metrics of E-8.13/E-8.14 with their Heat window means
+/// `Engine::ev` (engine.md §1, §7): per requested view the window walk of 08 E-8.12 (`WindowExact`, or T15c's
+/// `WindowFast` when requested), the steady metrics of E-8.13/E-8.14 with their Heat window means
 /// `H_burst`, `H_sust` (E-8.8 on the uninterrupted and the real schedule at the steady per-event values), the hit
 /// metrics of 08 §10 with the Heat credit, `per_shot` and `per_magazine` (08 §8.5), the steady stack statistics and
 /// crit-tier distribution (08 §8.3, §8.4), and the curves of 08 §8.1-§8.4. A unit with T-22 off and several members is
-/// walked member by member and summed (08 E-8.23). The layered view's TTK (E-8.21) is T15c's (`ttk` absent). Errors
+/// walked member by member and summed (08 E-8.23). The layered view carries the EV TTK of E-8.21 (T15c, `ev::ttk`). Errors
 /// (a schedule over the event bound) go to [`crate::ev::opt_kernel::Workspace::fail`]; the result is then empty.
 pub fn evaluate(
     engine: &Engine,
@@ -573,16 +589,19 @@ pub fn evaluate(
     for view in req.views {
         let mut win = WindowOut::default();
         for (k, p) in preps.iter().enumerate() {
-            let w = window_exact(
-                p,
-                &WindowReq {
-                    view: *view,
-                    t_win: cs.window,
-                    bin_s: req.series_bin_s,
-                    keep: false,
-                },
-                ws,
-            );
+            let wreq = WindowReq {
+                view: *view,
+                t_win: cs.window,
+                bin_s: req.series_bin_s,
+                keep: false,
+            };
+            // T15c: `WindowFast` (engine.md §7.2) where requested; `Steady` reads as the exact walk.
+            let w = match req.fidelity {
+                crate::ev::opt_kernel::Fidelity::WindowFast => {
+                    crate::ev::window_fast::window_fast(p, &wreq, ws)
+                }
+                _ => window_exact(p, &wreq, ws),
+            };
             if k == 0 {
                 win = w;
             } else {
@@ -597,10 +616,19 @@ pub fn evaluate(
                 (Some(a), Some(b)) => Some(a.plus(&b)),
             },
         );
-        out.views.push((
-            *view,
-            view_ev(engine, cs, &preps, &win, steady.as_ref(), *view),
-        ));
+        let mut ve = view_ev(engine, cs, &preps, &win, steady.as_ref(), *view);
+        // T15c: the EV TTK of E-8.21 on the layered view, for a single attack or a T-22 combined unit (08 §10: no group
+        // TTK exists for a T-22-off sum).
+        if *view == View::Layered && preps.len() == 1 {
+            let fid = match req.fidelity {
+                crate::ev::opt_kernel::Fidelity::WindowFast => {
+                    crate::ev::opt_kernel::Fidelity::WindowFast
+                }
+                _ => crate::ev::opt_kernel::Fidelity::WindowExact,
+            };
+            ve.ttk = Some(crate::ev::ttk::ev_ttk(&preps[0], false, fid, ws).to_dto());
+        }
+        out.views.push((*view, ve));
     }
     out
 }
@@ -624,6 +652,10 @@ pub struct SteadyMetrics {
     pub distinct: f64,
     /// The steady crit-tier distribution (08 §8.4).
     pub tiers: [f64; wfd_model::N_TIER_BINS],
+    /// The bypass-type part (B_SH, 05 E-5.15) of `sustained`: the direct DPS in the proportions of the period's direct
+    /// types, the DoT of the statuses whose tick type is in B_SH and the Heat term when Heat is (08 E-8.21 d_BP).
+    /// Addition of T15c.
+    pub sustained_bypass: f64,
 }
 
 impl SteadyMetrics {
@@ -643,6 +675,7 @@ impl SteadyMetrics {
             stacks: self.stacks.clone(),
             distinct: self.distinct,
             tiers: self.tiers,
+            sustained_bypass: self.sustained_bypass + o.sustained_bypass,
         }
     }
 }
@@ -658,7 +691,7 @@ pub fn steady_metrics(
     view: View,
     ws: &mut crate::ev::opt_kernel::Workspace,
 ) -> Option<SteadyMetrics> {
-    use crate::ev::steady::{DelayedChild, UnitKids, steady_build_unit};
+    use crate::ev::steady::{DelayedChild, UnitKids, steady_build_unit_with};
     let mpos = p.attacks.iter().position(|a| a.member)?;
     // The unit's firing root: the member's own plan, else (a child-only unit) its root's.
     let f = p
@@ -712,7 +745,8 @@ pub fn steady_metrics(
         delayed: &delayed,
         root_member,
     };
-    let mut st = steady_build_unit(&cx, src, view_s, kids, ws)?;
+    // T15c: the unit's own mean resolution and mechanics (what `steady_build_unit` would resolve again).
+    let mut st = steady_build_unit_with(&cx, src, &ua.ra, &ua.mechs, view_s, kids, ws)?;
     // 08 E-8.14: a unit's metric is its total, its children's steady DPS included; then E-8.14's Heat window means:
     // E-8.8 on the uninterrupted (burst) and the real (sustained) schedule at the steady per-event values.
     let total = |v: &mut crate::ev::steady::SteadyView, sustained: bool| {
@@ -810,7 +844,9 @@ pub fn steady_metrics(
             *a += b;
         }
     }
+    let sustained_bypass = bypass_part(&st.sustained, p.cs.enemy.shield_bypass);
     Some(SteadyMetrics {
+        sustained_bypass,
         burst: st.burst.dps,
         sustained: st.sustained.dps,
         per_shot,
@@ -820,6 +856,38 @@ pub fn steady_metrics(
         distinct,
         tiers: crate::ev::series::crit_tiers(&tiers, tw),
     })
+}
+
+/// The bypass-type part (B_SH) of a steady view's DPS (08 E-8.21 d_BP): its direct DPS (children's included) in the
+/// proportions of its events' direct types, the DoT of the statuses whose tick type is in B_SH, the Heat term when
+/// Heat is in B_SH.
+fn bypass_part(v: &crate::ev::steady::SteadyView, bypass: wfd_model::DamageTypeSet) -> f64 {
+    let mut types = [0.0; wfd_model::N_DT];
+    for e in &v.events {
+        for (a, b) in types.iter_mut().zip(e.per_type) {
+            *a += b;
+        }
+    }
+    let total: f64 = types.iter().sum();
+    let share = if total > 0.0 {
+        bypass.iter_types().map(|t| types[t.index()]).sum::<f64>() / total
+    } else {
+        0.0
+    };
+    let dot: f64 = wfd_model::StatusType::ALL
+        .iter()
+        .filter(|s| {
+            **s != wfd_model::StatusType::HEA && bypass.has(crate::ev::kernel::tick_type(**s))
+        })
+        .map(|s| v.dps_dot[s.index()])
+        .sum();
+    let heat = if bypass.has(wfd_model::DamageType::HEA) {
+        v.h
+    } else {
+        0.0
+    };
+    let direct = v.dps - v.dps_dot.iter().sum::<f64>() - v.h;
+    share * direct.max(0.0) + dot + heat
 }
 
 /// The `ViewEv` of one view from the window walk and the steady metrics.
@@ -1314,7 +1382,7 @@ mod tests {
         p.attacks[0].ra.firing.sched.n_children = 1;
         p.firing[0].link_pos = smallvec::smallvec![1];
         let hits: Vec<f64> = p.firing[0].sched.shots.iter().map(|s| s.hit).collect();
-        p.firing[0].sched.children = hits
+        std::sync::Arc::make_mut(&mut p.firing[0].sched).children = hits
             .iter()
             .enumerate()
             .map(|(i, h)| crate::schedule::ChildHits {

@@ -1,6 +1,24 @@
 //! The optimizer-facing kernel (engine.md §7.9; optimizer.md §4-§7): scores of build points at a fidelity, and upper
-//! bounds of every completion of a partial build. No heap allocation in `score` and `bound` after warm-up. Owner:
-//! T15c.
+//! bounds of every completion of a partial build. Owner: T15c.
+//!
+//! **Agreement with `Engine::ev`.** [`Kernel::score`] evaluates each objective unit with the functions `Engine::ev`
+//! uses (`ev::group::UnitPrep`, `window_exact` / `window_fast`, `ev::group::steady_metrics` on
+//! `ev::steady::steady_build_unit` with the delayed children of R-T15a-12 (b), `ev::group::hit_fresh_unit`,
+//! `ev::ttk::ev_ttk`): the unit of a build point is prepared exactly as `UnitPrep::new` prepares it from the compiled
+//! build the point borrows, so a score equals the `ViewEv` value of the same build bit for bit (tested).
+//!
+//! **Per-scenario tables** (ruling 1 on T15a and T16; engine.md §7.9, §13). [`AttackStatics`] holds what does not
+//! depend on the build point: per objective unit and timeline, the attacks it evaluates or fires and its firing roots
+//! (06 E-6.23; child links are scenario data). The [`Workspace`] of each thread keeps the schedules of the firing roots
+//! keyed by the schedule's inputs (06 E-6.11: the attack, its firing stats, roles, T-41 fraction and melee terms), so
+//! builds that differ only in damage stats share one schedule and its steady cycle.
+//!
+//! **Fidelities by metric.** `dps_window` walks at `WindowExact` or `WindowFast` (`Steady` reads as `WindowFast`, the
+//! window metric having no steady form); `dps_burst`, `dps_sustained` and `hit_infight` are the steady metrics at
+//! every fidelity (a gauge-gated attack has none, 08 E-8.14: its window DPS and its `hit_fresh` stand in); `hit_fresh`
+//! is one kernel event; `ttk` and `ttk_noarmor` are E-8.21 with walks at `WindowFast` or `WindowExact` (`Steady`
+//! reads as `WindowExact`). Errors (a schedule over the event bound) go to [`Workspace::fail`] and the score is
+//! [`Score::WORST`].
 
 use smallvec::SmallVec;
 use wfd_model::message::Message;
@@ -9,9 +27,13 @@ use wfd_model::{Attack, AttackIdx, View};
 use crate::compile::CompiledScenario;
 use crate::elements::ElemOutcome;
 use crate::error::EngineError;
+use crate::ev::group::{UnitAttack, UnitPrep};
 use crate::ev::score::Score;
+use crate::resolve::{GateAssign, ResolvedAttack};
+use crate::schedule::Schedule;
 use crate::stats::{Coeff, MechSet, StatVec};
 use crate::{Engine, EvalUnit};
+use std::sync::Arc;
 
 /// The optimizer metric (08 §10). The model's DTO enum, re-exported: it includes `TtkNoarmor` (ruling C-28) and
 /// spells the in-fight hit metric `HitInfight` (engine.md §7.9 wrote `HitInFight`).
@@ -80,11 +102,110 @@ pub struct BuildPoint<'p> {
     pub conditions: &'p [u16],
 }
 
-/// Static per-attack data the kernel reuses across build points (attack records, schedule skeletons). T15c.
+/// Static per-attack data the kernel reuses across build points (attack records, the units' timelines). T15c.
 #[derive(Debug, Clone, Default)]
 pub struct AttackStatics<'a> {
     /// The objective attacks and their records.
     pub attacks: SmallVec<[(AttackIdx, &'a Attack); 2]>,
+    /// Per objective unit (in `ObjectiveSpec::units` order): its timelines (one for a single attack or a T-22 combined
+    /// unit, one per member for T-22 off, 08 E-8.23; `ev::group::timelines`). Addition of T15c.
+    pub units: SmallVec<[SmallVec<[Timeline; 1]>; 2]>,
+}
+
+/// One status timeline of an objective unit (08 §9): the attacks it evaluates or fires in the order
+/// `ev::group::UnitPrep::new` lists them, each with its member flag, and the positions of its firing roots.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Timeline {
+    /// `(attack, member)`: the members, then the roots and child attacks the members need (06 E-6.23).
+    pub attacks: SmallVec<[(AttackIdx, bool); 4]>,
+    /// Positions in [`Timeline::attacks`] of the firing roots, in order.
+    pub roots: SmallVec<[usize; 2]>,
+}
+
+impl<'a> AttackStatics<'a> {
+    /// The statics of `objective` on `cs`: the objective attacks' records and every unit's timelines with their roots
+    /// (the attack whose child links name a member, as `UnitPrep::new` finds it; links from the bare resolution, which
+    /// carries the scenario's link set, T-38 zoom included).
+    pub fn of(engine: &Engine<'a>, cs: &'a CompiledScenario, objective: &ObjectiveSpec) -> Self {
+        let weapon = &cs.weapon.weapon;
+        let mut attacks: SmallVec<[(AttackIdx, &'a Attack); 2]> = SmallVec::new();
+        for a in objective.attacks() {
+            if let Some(rec) = weapon.attacks.get(a.idx()) {
+                attacks.push((a, rec));
+            }
+        }
+        let n = weapon.attacks.len().min(usize::from(u8::MAX));
+        let all: SmallVec<[AttackIdx; 8]> = (0..n).map(|i| AttackIdx(i as u8)).collect();
+        let bare = |a: AttackIdx| -> ResolvedAttack {
+            let sv = StatVec::ZERO;
+            let el = ElemOutcome::default();
+            let coeffs: SmallVec<[Coeff; 4]> = SmallVec::new();
+            let mech = MechSet::default();
+            let one = [a];
+            let x = BuildPoint {
+                attacks: &one,
+                sv: std::slice::from_ref(&sv),
+                elements: std::slice::from_ref(&el),
+                coeffs: std::slice::from_ref(&coeffs),
+                mech: std::slice::from_ref(&mech),
+                conditions: &[],
+            };
+            engine.resolve_point(cs, &x, a, GateAssign::Mean)
+        };
+        let resolved: SmallVec<[ResolvedAttack; 8]> = all.iter().map(|a| bare(*a)).collect();
+        let links_of = |r: &ResolvedAttack| -> SmallVec<[AttackIdx; 4]> {
+            let si = &r.firing.sched;
+            si.children
+                .iter()
+                .take(usize::from(si.n_children))
+                .map(|l| l.attack)
+                .collect()
+        };
+        let units = objective
+            .units
+            .iter()
+            .map(|(u, _)| {
+                crate::ev::group::timelines(u)
+                    .iter()
+                    .map(|members| {
+                        let mut t = Timeline::default();
+                        let pos_of = |t: &mut Timeline, a: AttackIdx| -> usize {
+                            if let Some(p) = t.attacks.iter().position(|(x, _)| *x == a) {
+                                return p;
+                            }
+                            t.attacks.push((a, false));
+                            t.attacks.len() - 1
+                        };
+                        for a in members {
+                            let p = pos_of(&mut t, *a);
+                            t.attacks[p].1 = true;
+                        }
+                        let mut roots: SmallVec<[AttackIdx; 2]> = SmallVec::new();
+                        for a in members {
+                            let r = all
+                                .iter()
+                                .zip(&resolved)
+                                .find(|(x, r)| **x != *a && links_of(r).contains(a))
+                                .map_or(*a, |(x, _)| *x);
+                            if !roots.contains(&r) {
+                                roots.push(r);
+                            }
+                        }
+                        for r in roots {
+                            let p = pos_of(&mut t, r);
+                            let links = resolved.get(r.idx()).map(&links_of).unwrap_or_default();
+                            for l in links {
+                                pos_of(&mut t, l);
+                            }
+                            t.roots.push(p);
+                        }
+                        t
+                    })
+                    .collect()
+            })
+            .collect();
+        AttackStatics { attacks, units }
+    }
 }
 
 /// The scoring kernel of one compiled scenario and objective (engine.md §7.9). It holds the engine it was made by:
@@ -97,7 +218,13 @@ pub struct Kernel<'a> {
     cs: &'a CompiledScenario,
     objective: &'a ObjectiveSpec,
     statics: AttackStatics<'a>,
+    /// A process-unique id: the workspace's cached schedules are this kernel's only (a workspace may serve several
+    /// kernels and scenarios).
+    id: u64,
 }
+
+/// The ids of [`Kernel`] (one per `Kernel::new`).
+static KERNEL_IDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 impl<'a> Kernel<'a> {
     /// A kernel over prepared statics (`Engine::kernel` builds them). `engine` must be the engine whose bundle `cs`
@@ -108,11 +235,22 @@ impl<'a> Kernel<'a> {
         objective: &'a ObjectiveSpec,
         statics: AttackStatics<'a>,
     ) -> Self {
+        // Statics built without their timelines (`AttackStatics::default()` or the attack records only) are completed
+        // here, so every kernel evaluates its units the way `Engine::kernel`'s does.
+        let statics = if statics.units.len() == objective.units.len() {
+            statics
+        } else {
+            AttackStatics {
+                attacks: statics.attacks,
+                units: AttackStatics::of(&engine, cs, objective).units,
+            }
+        };
         Kernel {
             engine,
             cs,
             objective,
             statics,
+            id: KERNEL_IDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
         }
     }
 
@@ -136,21 +274,208 @@ impl<'a> Kernel<'a> {
         &self.statics
     }
 
-    /// The score of `x` at fidelity `fid` (08 §10, E-8.26 ordering); an error (engine.md §15) is recorded in `ws`
-    /// ([`Workspace::fail`]) and the score is then [`Score::WORST`]. T15c.
+    /// The score of `x` at fidelity `fid` (08 §10, E-8.26 ordering; module doc for the fidelity of each metric); an
+    /// error (engine.md §15) is recorded in `ws` ([`Workspace::fail`]) and the score is then [`Score::WORST`]. T15c.
     pub fn score(&self, x: &BuildPoint, fid: Fidelity, ws: &mut Workspace) -> Score {
-        let _ = (x, fid, ws);
-        todo!("T15c")
+        match self.try_score(x, fid, ws) {
+            Ok(s) => s,
+            Err(e) => {
+                ws.fail(e);
+                Score::WORST
+            }
+        }
+    }
+
+    /// [`Kernel::score`] with the error returned.
+    pub(crate) fn try_score(
+        &self,
+        x: &BuildPoint,
+        fid: Fidelity,
+        ws: &mut Workspace,
+    ) -> Result<Score, EngineError> {
+        let o = self.objective;
+        let view = o.view;
+        if matches!(o.metric, Metric::Ttk | Metric::TtkNoarmor) {
+            // 08 §10: one unit, a single attack or a T-22 combined unit (its first timeline).
+            let Some(tl) = self.statics.units.first().and_then(|t| t.first()) else {
+                return Ok(Score::WORST);
+            };
+            let p = self.prepare(x, tl, ws)?;
+            let walk = if fid == Fidelity::WindowFast {
+                Fidelity::WindowFast
+            } else {
+                Fidelity::WindowExact
+            };
+            let t = crate::ev::ttk::ev_ttk(&p, o.metric == Metric::TtkNoarmor, walk, ws);
+            return Ok(t.score());
+        }
+        let mut value = 0.0;
+        let mut ammo = 0.0;
+        for ((_, w), tls) in o.units.iter().zip(&self.statics.units) {
+            let mut m_u = 0.0;
+            for tl in tls {
+                let p = self.prepare(x, tl, ws)?;
+                m_u += self.metric(&p, fid, view, ws);
+                ammo += w * ammo_of(&p, self.cs.window);
+            }
+            value += w * m_u;
+        }
+        Ok(Score::of_value(value, ammo))
+    }
+
+    /// The objective's metric of one prepared timeline (module doc).
+    fn metric(&self, p: &UnitPrep, fid: Fidelity, view: View, ws: &mut Workspace) -> f64 {
+        use crate::ev::group::{hit_fresh_unit, steady_metrics};
+        let window = |ws: &mut Workspace| -> f64 { window_dps(p, view, fid, ws) };
+        match self.objective.metric {
+            Metric::DpsWindow => window(ws),
+            Metric::DpsBurst => steady_metrics(p, view, ws).map_or_else(|| window(ws), |s| s.burst),
+            Metric::DpsSustained => {
+                steady_metrics(p, view, ws).map_or_else(|| window(ws), |s| s.sustained)
+            }
+            Metric::HitInfight => steady_metrics(p, view, ws)
+                .and_then(|s| s.hit_infight)
+                .unwrap_or_else(|| hit_fresh_unit(p, view)),
+            Metric::HitFresh => hit_fresh_unit(p, view),
+            Metric::Ttk | Metric::TtkNoarmor => 0.0,
+        }
+    }
+
+    /// The unit of one timeline for the build point `x`: each attack resolved at its mean with its own build-point
+    /// entries (bare when `x` does not hold it) and its mechanics, the firing roots' schedules from the workspace's
+    /// cache (`ScheduleTooLong` beyond the event bound): `UnitPrep::new` on the compiled build `x` borrows.
+    pub fn prepare(
+        &self,
+        x: &BuildPoint,
+        tl: &Timeline,
+        ws: &mut Workspace,
+    ) -> Result<UnitPrep<'a>, EngineError> {
+        let engine = self.engine;
+        let cs = self.cs;
+        let mut attacks: Vec<UnitAttack> = Vec::with_capacity(tl.attacks.len());
+        for (a, member) in &tl.attacks {
+            let k = x.attacks.iter().position(|y| y == a);
+            let sv = k
+                .and_then(|k| x.sv.get(k))
+                .copied()
+                .unwrap_or(StatVec::ZERO);
+            let el: ElemOutcome = k
+                .and_then(|k| x.elements.get(k))
+                .cloned()
+                .unwrap_or_default();
+            let coeffs: SmallVec<[Coeff; 4]> =
+                k.and_then(|k| x.coeffs.get(k)).cloned().unwrap_or_default();
+            let mech: MechSet = k.and_then(|k| x.mech.get(k)).cloned().unwrap_or_default();
+            let one = [*a];
+            let point = BuildPoint {
+                attacks: &one,
+                sv: std::slice::from_ref(&sv),
+                elements: std::slice::from_ref(&el),
+                coeffs: std::slice::from_ref(&coeffs),
+                mech: std::slice::from_ref(&mech),
+                conditions: x.conditions,
+            };
+            let ra = engine.resolve_point(cs, &point, *a, GateAssign::Mean);
+            let mechs = crate::mechanics::instances(engine.bundle(), cs, &mech, &ra);
+            attacks.push(UnitAttack {
+                attack: *a,
+                sv,
+                el,
+                coeffs,
+                mech,
+                ra,
+                mechs,
+                member: *member,
+            });
+        }
+        let mut firing: Vec<(usize, Arc<Schedule>)> = Vec::with_capacity(tl.roots.len());
+        for pos in &tl.roots {
+            let ra = &attacks[*pos].ra;
+            firing.push((*pos, ws.schedule(self.id, &engine, cs, ra)?));
+        }
+        Ok(UnitPrep::assemble_shared(
+            engine,
+            cs,
+            x.conditions,
+            attacks,
+            firing,
+        ))
     }
 
     /// Upper bound, in the order of [`Score`], of `score(y, WindowExact)` for every y whose Inc slots are ≤ `upper`'s
     /// and whose Unknown slots, elements and mechanics equal `upper`'s (optimizer.md §4; engine.md §7.9 gives the
-    /// argument for TTK). An error is recorded in `ws` as for [`Kernel::score`]. T15c.
+    /// argument for TTK). An error is recorded in `ws` as for [`Kernel::score`]. T15c (`ev::bound`).
     pub fn bound(&self, upper: &BuildPoint, ws: &mut Workspace) -> Score {
-        let _ = (upper, ws);
-        todo!("T15c")
+        match crate::ev::bound::bound(self, upper, ws) {
+            Ok(s) => s,
+            Err(e) => {
+                ws.fail(e);
+                Score::WORST
+            }
+        }
     }
 }
+
+/// `dps_window` of one prepared timeline at a window fidelity (`Steady` reads as `WindowFast`).
+pub(crate) fn window_dps(p: &UnitPrep, view: View, fid: Fidelity, ws: &mut Workspace) -> f64 {
+    use crate::ev::window_exact::WindowReq;
+    let req = WindowReq {
+        view,
+        t_win: p.cs.window,
+        bin_s: p.cs.window.max(1.0),
+        keep: false,
+    };
+    let opts = crate::ev::window_exact::WalkOpts {
+        sums_only: true,
+        ..Default::default()
+    };
+    match fid {
+        Fidelity::WindowExact => {
+            crate::ev::window_exact::window_walk(p, &req, &opts, ws).dps_window
+        }
+        Fidelity::WindowFast | Fidelity::Steady => {
+            crate::ev::window_fast::window_fast_with(p, &req, &opts, ws).dps_window
+        }
+    }
+}
+
+/// `ammo_window` (08 §10 tie-break) of a timeline: the shots of its first member's firing root within t_win.
+pub(crate) fn ammo_of(p: &UnitPrep, t_win: f64) -> f64 {
+    let Some(pos) = p.attacks.iter().position(|a| a.member) else {
+        return 0.0;
+    };
+    p.firing.iter().find(|f| f.pos == pos).map_or(0.0, |f| {
+        crate::ev::hit::ammo_window(&f.sched, p.attacks[pos].attack, t_win)
+    })
+}
+
+/// The inputs a schedule reads (06 E-6.11; `schedule::ranged_schedule` and the melee schedule of 07 E-7.30): the
+/// attack, its firing stats, roles, T-41 fraction and melee terms.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct SchedKey {
+    kernel: u64,
+    attack: AttackIdx,
+    firing: crate::resolve::FiringResolved,
+    roles: wfd_model::AttackRoles,
+    hit_fraction: f64,
+    melee: Option<crate::resolve::MeleeResolved>,
+}
+
+impl SchedKey {
+    fn of(kernel: u64, ra: &ResolvedAttack) -> SchedKey {
+        SchedKey {
+            kernel,
+            attack: ra.attack,
+            firing: ra.firing,
+            roles: ra.roles,
+            hit_fraction: ra.hit_fraction,
+            melee: ra.melee,
+        }
+    }
+}
+
+/// The number of schedules a workspace keeps (most recently used first).
+const SCHED_CACHE: usize = 8;
 
 /// Per-thread scratch arrays of the kernel; no heap allocation in `score` and `bound` after warm-up (engine.md §13).
 ///
@@ -166,12 +491,84 @@ pub struct Workspace {
     scratch: Vec<f64>,
     warnings: Vec<Message>,
     error: Option<EngineError>,
+    /// The kernel's cached schedules (T15c), most recently used first.
+    schedules: Vec<(SchedKey, Arc<Schedule>)>,
+    /// Cached steady cycles of 06 §10 (`schedule::ranged::steady_cycle`) by their inputs (T15c), most recently used
+    /// first.
+    cycles: Vec<(CycleKey, crate::schedule::ranged::SteadyCycle)>,
+}
+
+/// The inputs of `schedule::ranged::steady_cycle`: the rules (by address) and compatibility flags of the stage
+/// context, the attack, its roles and its firing stats.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct CycleKey {
+    rules: usize,
+    compat: wfd_model::CompatFlags,
+    attack: AttackIdx,
+    roles: wfd_model::AttackRoles,
+    firing: crate::resolve::FiringResolved,
 }
 
 impl Workspace {
     /// An empty workspace (grows on first use).
     pub fn new() -> Self {
         Workspace::default()
+    }
+
+    /// The schedule of `ra` up to the horizon (`Engine::try_schedule`), from the cache of kernel `kernel` when its
+    /// inputs were scheduled before.
+    fn schedule(
+        &mut self,
+        kernel: u64,
+        engine: &Engine,
+        cs: &CompiledScenario,
+        ra: &ResolvedAttack,
+    ) -> Result<Arc<Schedule>, EngineError> {
+        let key = SchedKey::of(kernel, ra);
+        if let Some(i) = self.schedules.iter().position(|(k, _)| *k == key) {
+            if i > 0 {
+                let e = self.schedules.remove(i);
+                self.schedules.insert(0, e);
+            }
+            return Ok(Arc::clone(&self.schedules[0].1));
+        }
+        let s = Arc::new(engine.try_schedule(cs, ra, cs.horizon)?);
+        if self.schedules.len() >= SCHED_CACHE {
+            self.schedules.pop();
+        }
+        self.schedules.insert(0, (key, Arc::clone(&s)));
+        Ok(s)
+    }
+
+    /// `schedule::ranged::steady_cycle` (06 §10) of the attack, from the cache when its inputs were walked before
+    /// (ruling 1 on T15a and T16: the period of the steady evaluation per scenario, not per call). T15c.
+    pub fn steady_cycle(
+        &mut self,
+        ctx: &crate::StageCtx,
+        attack: AttackIdx,
+        roles: wfd_model::AttackRoles,
+        f: &crate::resolve::FiringResolved,
+    ) -> crate::schedule::ranged::SteadyCycle {
+        let key = CycleKey {
+            rules: std::ptr::from_ref(ctx.rules) as usize,
+            compat: ctx.compat,
+            attack,
+            roles,
+            firing: *f,
+        };
+        if let Some(i) = self.cycles.iter().position(|(k, _)| *k == key) {
+            if i > 0 {
+                let e = self.cycles.remove(i);
+                self.cycles.insert(0, e);
+            }
+            return self.cycles[0].1;
+        }
+        let c = crate::schedule::ranged::steady_cycle(ctx, attack, roles, f);
+        if self.cycles.len() >= SCHED_CACHE {
+            self.cycles.pop();
+        }
+        self.cycles.insert(0, (key, c));
+        c
     }
 
     /// Scratch space of at least `n` values (for the owning task's walks).
@@ -220,7 +617,10 @@ impl Workspace {
     }
 }
 
+// Exact comparisons are intended: the vectors' values are exact in binary and the kernel must agree with
+// `Engine::ev` bit for bit.
 #[cfg(test)]
+#[allow(clippy::float_cmp)]
 mod tests {
     use super::*;
 
@@ -255,6 +655,263 @@ mod tests {
         assert!(ws.check().is_ok(), "check clears the error");
         assert_eq!(ws.take_warnings().len(), 2);
         assert!(ws.warnings().is_empty());
+    }
+
+    /// The 00 §3.8 scenario (Braton Prime vs level-100 Steel Path Lancer) compiled to L2.
+    fn braton() -> crate::ev::kernel::tests::Fixture {
+        crate::ev::kernel::tests::Fixture::braton()
+    }
+
+    fn objective(metric: Metric, view: View, a: AttackIdx) -> ObjectiveSpec {
+        ObjectiveSpec {
+            metric,
+            view,
+            units: smallvec::smallvec![(
+                EvalUnit {
+                    attacks: smallvec::smallvec![a],
+                    combined: false,
+                },
+                1.0
+            )],
+            window: 20.0,
+        }
+    }
+
+    #[test]
+    fn kernel_scores_agree_with_engine_ev() {
+        // Kernel::score reads the functions Engine::ev reads on the unit UnitPrep::new prepares from the same compiled
+        // build: equal values bit for bit, per metric (08 §10) and view.
+        let f = braton();
+        let e = Engine::new(f.gd.bundle());
+        let a = f.cb.attacks[0];
+        let views = [View::Armor, View::Health, View::Layered];
+        let req = crate::ev::EvRequest {
+            build: &f.cb,
+            fidelity: Fidelity::WindowExact,
+            views: &views,
+            series_bin_s: 1.0,
+            breakdown: false,
+        };
+        let unit = EvalUnit {
+            attacks: smallvec::smallvec![a],
+            combined: false,
+        };
+        let mut ws = Workspace::new();
+        let ev = e.ev(&f.cs, &unit, &req, &mut ws);
+        let x = f.cb.point();
+        for (view, ve) in ev.views.iter().take(2) {
+            let check = |m: Metric, want: f64| {
+                let o = objective(m, *view, a);
+                let k = e.kernel(&f.cs, &o);
+                let mut ws = Workspace::new();
+                for fid in [Fidelity::WindowExact, Fidelity::Steady] {
+                    let s = k.score(&x, fid, &mut ws);
+                    if m == Metric::DpsWindow && fid == Fidelity::Steady {
+                        continue;
+                    }
+                    assert_eq!(s.band, 0);
+                    assert_eq!(
+                        s.primary.to_bits(),
+                        want.to_bits(),
+                        "{m:?} {view:?} {fid:?}"
+                    );
+                    assert!(s.tie < 0.0, "tie = −ammo_window");
+                }
+                assert!(ws.check().is_ok());
+            };
+            check(Metric::DpsWindow, ve.dps_window);
+            check(Metric::DpsBurst, ve.dps_burst.unwrap());
+            check(Metric::DpsSustained, ve.dps_sustained.unwrap());
+            check(Metric::HitFresh, ve.hit_fresh);
+            check(Metric::HitInfight, ve.hit_infight.unwrap());
+        }
+        // TTK on the layered view: E-8.26 band 0 with −T_EV, κ and −ammo_to_kill.
+        let ttk = ev.views[2].1.ttk.as_ref().unwrap();
+        let o = objective(Metric::Ttk, View::Layered, a);
+        let k = e.kernel(&f.cs, &o);
+        let s = k.score(&x, Fidelity::WindowExact, &mut ws);
+        assert_eq!(s.band, 0);
+        assert_eq!(s.primary, -ttk.seconds.unwrap());
+        assert_eq!(s.tie, ttk.kappa.unwrap());
+        assert_eq!(s.tie2, -ttk.ammo_to_kill.unwrap());
+        // The weighted objective Σ w_u·M_u (08 §10).
+        let mut o = objective(Metric::DpsWindow, View::Armor, a);
+        o.units[0].1 = 0.5;
+        o.units.push((unit.clone(), 2.0));
+        let k = e.kernel(&f.cs, &o);
+        let s = k.score(&x, Fidelity::WindowExact, &mut ws);
+        assert!((s.primary - 2.5 * ev.views[0].1.dps_window).abs() <= 1e-9 * s.primary);
+    }
+
+    #[test]
+    fn kernel_window_fast_is_within_the_budget() {
+        // engine.md §7.2: WindowFast within ε = 0.5 % of WindowExact (225 shots: the node plan runs).
+        let f = braton();
+        let e = Engine::new(f.gd.bundle());
+        let a = f.cb.attacks[0];
+        let x = f.cb.point();
+        let mut ws = Workspace::new();
+        for view in [View::Armor, View::Health] {
+            let o = objective(Metric::DpsWindow, view, a);
+            let k = e.kernel(&f.cs, &o);
+            let ex = k.score(&x, Fidelity::WindowExact, &mut ws).primary;
+            let fa = k.score(&x, Fidelity::WindowFast, &mut ws).primary;
+            let err = (fa - ex).abs() / ex;
+            assert!(
+                err <= crate::spec_constants::FAST_ERROR_EPS,
+                "{view:?}: {fa} vs {ex} ({err})"
+            );
+        }
+    }
+
+    #[test]
+    fn kernel_reports_a_schedule_over_the_bound() {
+        // engine.md §15: a schedule over the event bound is an error through the workspace; the score is WORST.
+        let f = braton();
+        let e = Engine::new(f.gd.bundle());
+        let mut cs = f.cs.clone();
+        cs.horizon = 1e9;
+        let o = objective(Metric::DpsWindow, View::Armor, f.cb.attacks[0]);
+        let k = e.kernel(&cs, &o);
+        let mut ws = Workspace::new();
+        let s = k.score(&f.cb.point(), Fidelity::WindowExact, &mut ws);
+        assert_eq!(s, Score::WORST);
+        assert!(matches!(
+            ws.check(),
+            Err(EngineError::ScheduleTooLong { .. })
+        ));
+    }
+
+    #[test]
+    fn kernel_units_with_delayed_children_agree_with_engine_ev() {
+        // R-T15a-12 (b), R-T15b-2: the kernel's units read `steady_build_unit` with the delayed children as Engine::ev
+        // does: the Acceltra's rocket impact and its delayed explosion (06 E-6.24) alone, child-only (T-22 off, on the
+        // root's schedule), combined (T-22) and summed (T-22 off), per metric, bit for bit.
+        let gd = crate::resolve::tests::game_data();
+        let mut inp = crate::resolve::tests::input(
+            "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json",
+        );
+        inp.build.weapon = wfd_model::StableKey(1207);
+        inp.build.slots.clear();
+        let (r, _) = gd.resolve(&inp).expect("the Acceltra resolves");
+        let e = Engine::new(gd.bundle());
+        let cs = e.compile_scenario(&r.build, &r.scenario, None).expect("L0");
+        let cb = e.compile_build(&cs, &r.build).expect("L2");
+        assert!(cb.attacks.len() >= 2, "rocket impact and explosion");
+        let (a0, a1) = (cb.attacks[0], cb.attacks[1]);
+        let x = cb.point();
+        let views = [View::Armor];
+        let req = crate::ev::EvRequest {
+            build: &cb,
+            fidelity: Fidelity::WindowExact,
+            views: &views,
+            series_bin_s: 1.0,
+            breakdown: false,
+        };
+        let mut ws = Workspace::new();
+        for (attacks, combined) in [
+            (vec![a0], false),
+            (vec![a1], false),
+            (vec![a0, a1], true),
+            (vec![a0, a1], false),
+        ] {
+            let unit = EvalUnit {
+                attacks: attacks.iter().copied().collect(),
+                combined,
+            };
+            let ev = e.ev(&cs, &unit, &req, &mut ws);
+            assert!(ws.check().is_ok());
+            let ve = &ev.views[0].1;
+            for (m, want) in [
+                (Metric::DpsWindow, Some(ve.dps_window)),
+                (Metric::DpsBurst, ve.dps_burst),
+                (Metric::DpsSustained, ve.dps_sustained),
+                (Metric::HitFresh, Some(ve.hit_fresh)),
+            ] {
+                let Some(want) = want else { continue };
+                let o = ObjectiveSpec {
+                    metric: m,
+                    view: View::Armor,
+                    units: smallvec::smallvec![(unit.clone(), 1.0)],
+                    window: cs.window,
+                };
+                let k = e.kernel(&cs, &o);
+                let s = k.score(&x, Fidelity::WindowExact, &mut ws);
+                assert!(ws.check().is_ok());
+                assert_eq!(
+                    s.primary.to_bits(),
+                    want.to_bits(),
+                    "{m:?} {attacks:?} combined {combined}: {} vs {want}",
+                    s.primary
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn kohm_per_magazine_takes_the_pellet_mean() {
+        // 08 §8.5, 06 E-6.18, §10.4 (the item T15b had no fixture for; CONTRACTS.md "Rulings on T15b" 6): the Kohm's
+        // `dmg_per_mag` is N_mag·dmg_per_shot_η, the per-shot damage with the pellet mean η_pel·P_max of the steady
+        // walked magazine (the pellet count spools from 0.1998·12 over 5 shots), not N_mag·dmg_per_shot at P_max.
+        let f = crate::ev::kernel::tests::Fixture::load(
+            "data/fixtures/scenarios/kohm_lancer_l100_sp.json",
+        );
+        assert_eq!(
+            f.ra.firing.sched.kohm_max_pellets, 12,
+            "the Kohm family's spooling attack"
+        );
+        let e = Engine::new(f.gd.bundle());
+        let a = f.cb.attacks[0];
+        let views = [View::Armor];
+        let req = crate::ev::EvRequest {
+            build: &f.cb,
+            fidelity: Fidelity::WindowExact,
+            views: &views,
+            series_bin_s: 1.0,
+            breakdown: false,
+        };
+        let unit = EvalUnit {
+            attacks: smallvec::smallvec![a],
+            combined: false,
+        };
+        let mut ws = Workspace::new();
+        let ev = e.ev(&f.cs, &unit, &req, &mut ws);
+        let ve = &ev.views[0].1;
+        let per_shot = ve.per_shot.unwrap();
+        let per_mag = ve.per_magazine.unwrap();
+        // The same steady evaluation by hand: the burst view at P_max and the Kohm view at η_pel·P_max.
+        let x = f.cb.point();
+        let src = crate::ev::steady::AttackSource {
+            engine: &e,
+            cs: &f.cs,
+            x: &x,
+            attack: a,
+        };
+        let st = crate::ev::steady::steady_build_unit(
+            &f.cx(),
+            src,
+            View::Armor,
+            crate::ev::steady::UnitKids::NONE,
+            &mut ws,
+        )
+        .unwrap();
+        let eta_view = st.kohm_eta.as_ref().expect("the Kohm view");
+        assert!(!eta_view.heat_pending && !st.burst.heat_pending);
+        let n_mag = st.cycle.shots_per_mag;
+        assert!(n_mag.is_finite() && n_mag > 1.0);
+        let per_shot_eta = eta_view.dps / st.cycle.efr;
+        assert!((per_shot - st.burst.dps / st.cycle.efr).abs() <= 1e-9 * per_shot);
+        assert!(
+            (per_mag - n_mag * per_shot_eta).abs() <= 1e-9 * per_mag,
+            "{per_mag} vs {n_mag} × {per_shot_eta}"
+        );
+        // The pellet mean is below P_max and above the spool start: the magazine is worth less than N_mag full shots.
+        let ratio = per_shot_eta / per_shot;
+        assert!(
+            ratio > 0.1998 && ratio < 1.0,
+            "η-weighted per-shot ratio {ratio}"
+        );
+        assert!(per_mag < n_mag * per_shot);
     }
 
     #[test]

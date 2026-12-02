@@ -2,15 +2,16 @@
 //! scenario (Braton Prime vs level-100 Steel Path Lancer, armor view): the steady fixed point, `dps_burst` and
 //! `dps_sustained` of `ev::steady::steady_ranged`, and one proc event of the kernel (`ev::kernel::event`). Created by
 //! T15a for its acceptance line (`cargo bench -p wfd-engine --bench steady -- --quick`); the file is T15c's to extend
-//! (work-breakdown.md T15c Owns; CONTRACTS.md "T15a").
+//! (work-breakdown.md T15c Owns; CONTRACTS.md "T15a"). T15c adds `Kernel::score` at `Steady` (`dps_burst`), which the
+//! ≤ 1 µs target binds (ruling 1 on T15a and T16), and L3 alone (`resolve_point`, ≤ 300 ns with L2).
 
 use std::path::Path;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use wfd_engine::ev::kernel::{EvState, event};
-use wfd_engine::ev::opt_kernel::Workspace;
+use wfd_engine::ev::opt_kernel::{Fidelity, ObjectiveSpec, Workspace};
 use wfd_engine::ev::steady::steady_ranged;
-use wfd_engine::{Engine, EvalCtx, StageCtx};
+use wfd_engine::{Engine, EvalCtx, EvalUnit, Metric, StageCtx};
 use wfd_model::View;
 
 fn bench_steady(c: &mut Criterion) {
@@ -42,6 +43,28 @@ fn bench_steady(c: &mut Criterion) {
     let st = EvState::fresh(&ra, View::Armor);
     c.bench_function("kernel event (one shot, fresh state, armor view)", |b| {
         b.iter(|| event(&cx, &mechs, &ra, &shot, &st, View::Armor))
+    });
+    // T15c: the `Steady` target of engine.md §13 binds the optimizer's `Kernel::score` (ruling 1 on T15a and T16):
+    // L3 of the build point, the cached schedule and the steady metrics of the unit (`dps_burst`).
+    let objective = ObjectiveSpec {
+        metric: Metric::DpsBurst,
+        view: View::Armor,
+        units: smallvec::smallvec![(
+            EvalUnit {
+                attacks: smallvec::smallvec![cb.attacks[0]],
+                combined: false,
+            },
+            1.0
+        )],
+        window: cs.window,
+    };
+    let k = e.kernel(&cs, &objective);
+    let x = cb.point();
+    c.bench_function("Kernel::score Steady (dps_burst, armor view)", |b| {
+        b.iter(|| k.score(&x, Fidelity::Steady, &mut ws))
+    });
+    c.bench_function("L3 resolve_point (one attack, mean)", |b| {
+        b.iter(|| e.resolve_point(&cs, &x, cb.attacks[0], wfd_engine::GateAssign::Mean))
     });
 }
 

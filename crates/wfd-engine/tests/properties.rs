@@ -443,3 +443,217 @@ proptest! {
         prop_assert!((q1.iter().sum::<f64>() - 1.0).abs() <= 3.0 / 64.0);
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Evaluation properties (T15c): monotone, bound, fast_error (testing.md §2.3; optimizer.md §4)
+
+use wfd_engine::ev::opt_kernel::{Fidelity, Kernel, ObjectiveSpec, Workspace};
+use wfd_engine::{BuildPoint, EvalUnit, Metric, Score};
+use wfd_model::{Monotone, StatKey, View};
+
+/// A scenario fixture of `data/fixtures/scenarios/` compiled to L2 on the mini fixture with the window and the TTK
+/// horizon given (shorter than the defaults: the walks run in debug builds).
+struct EvCase {
+    gd: wfd_data::GameData,
+    cs: CompiledScenario,
+    cb: CompiledBuild,
+}
+
+fn ev_case(file: &str, window: f64, ttk: f64) -> EvCase {
+    let root: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let gd =
+        wfd_data::GameData::from_json_dir(&root.join("data/fixtures/mini")).expect("mini fixture");
+    let inp: wfd_model::CalcInput = read!(wfd_model::CalcInput, &root.join(file));
+    let (mut r, _) = gd.resolve(&inp).expect("the scenario resolves");
+    r.scenario.eval.window_s = window;
+    r.scenario.eval.ttk_horizon_s = ttk;
+    let e = Engine::new(gd.bundle());
+    let cs = e.compile_scenario(&r.build, &r.scenario, None).expect("L0");
+    let cb = e.compile_build(&cs, &r.build).expect("L2");
+    EvCase { gd, cs, cb }
+}
+
+/// The scenarios of the fixture with one ranged or melee objective attack each: a rifle (Braton Prime, the 00 §3.8
+/// example), a shotgun (Kohm, spool and pellet spool), a status rifle (Gorgon on stripped, Viral-primed Heavy Gunner), a
+/// pistol (Furis Incarnon at level 1000), a sniper (Rubico on an overguarded Eximus), a beam (Amprex), a melee
+/// weapon (Nikana Prime) and a launcher-like Toxin shotgun (Kuva Karak).
+const SCENARIOS: &[&str] = &[
+    "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json",
+    "data/fixtures/scenarios/kohm_lancer_l100_sp.json",
+    "data/fixtures/scenarios/gorgon_heavy_gunner_l150_strip_viral.json",
+    "data/fixtures/scenarios/furis_incarnon_corrupted_heavy_gunner_l1000_sp.json",
+    "data/fixtures/scenarios/rubico_eximus_heavy_gunner_l58_overguard.json",
+    "data/fixtures/scenarios/amprex_elite_crewman_l200_sp.json",
+    "data/fixtures/scenarios/nikana_prime_blind_justice_light_loop.json",
+    "data/fixtures/scenarios/kuva_karak_toxin_kuva_trokarian_l100.json",
+];
+
+/// The `Inc` slots the random builds move (domain-model.md §10 registry: each `Inc` with its formula's justification).
+const INC_SLOTS: &[StatKey] = &[
+    StatKey::BaseDmg,
+    StatKey::Faction,
+    StatKey::CcRel,
+    StatKey::CdRel,
+    StatKey::ScRel,
+    StatKey::Multishot,
+    StatKey::StatusDur,
+    StatKey::FireRate,
+];
+
+fn objective(metric: Metric, view: View, cb: &CompiledBuild, window: f64) -> ObjectiveSpec {
+    ObjectiveSpec {
+        metric,
+        view,
+        units: smallvec::smallvec![(
+            EvalUnit {
+                attacks: smallvec::smallvec![cb.attacks[0]],
+                combined: false,
+            },
+            1.0
+        )],
+        window,
+    }
+}
+
+/// The build's stat vectors with `adds` (slot, value) added to the objective attack's (k = 0), each slot only when the
+/// scenario classes it `Inc`.
+fn moved(case: &EvCase, adds: &[(StatKey, f64)]) -> Vec<StatVec> {
+    let mut sv = case.cb.sv.to_vec();
+    for (k, v) in adds {
+        if case.cs.slot_class[k.index()] == Monotone::Inc {
+            sv[0].0[k.index()] += wfd_engine::stats::to_fixed(*v);
+        }
+    }
+    sv
+}
+
+fn point<'p>(case: &'p EvCase, sv: &'p [StatVec]) -> BuildPoint<'p> {
+    BuildPoint {
+        sv,
+        ..case.cb.point()
+    }
+}
+
+/// `a ≥ b` in the [`Score`] order up to a relative 1e-9 of the primary (floating sums in different orders).
+fn at_least(a: Score, b: Score) -> bool {
+    if a.band != b.band {
+        return a.band < b.band;
+    }
+    a.primary >= b.primary - 1e-9 * b.primary.abs().max(1.0)
+}
+
+/// The metrics and fidelities the evaluation properties check: dps_window at WindowExact and WindowFast, the steady
+/// metrics (Steady), the hit metrics, and TTK on the layered view.
+const METRICS: &[(Metric, Fidelity)] = &[
+    (Metric::DpsWindow, Fidelity::WindowExact),
+    (Metric::DpsWindow, Fidelity::WindowFast),
+    (Metric::DpsBurst, Fidelity::Steady),
+    (Metric::DpsSustained, Fidelity::Steady),
+    (Metric::HitFresh, Fidelity::Steady),
+    (Metric::HitInfight, Fidelity::Steady),
+    (Metric::Ttk, Fidelity::WindowExact),
+];
+
+fn ev_config(cases: u32) -> Config {
+    Config {
+        cases,
+        rng_seed: RngSeed::Fixed(0x715C),
+        failure_persistence: None,
+        ..Config::default()
+    }
+}
+
+fn view_of(m: Metric, case: &EvCase) -> View {
+    if matches!(m, Metric::Ttk | Metric::TtkNoarmor) {
+        View::Layered
+    } else if case.cs.enemy.armor0 > 0.0 {
+        View::Armor
+    } else {
+        View::Health
+    }
+}
+
+proptest! {
+    #![proptest_config(ev_config(32))]
+
+    /// testing.md §2.3 "Monotonicity": increasing an `Inc` slot of the compiled scenario never lowers the `Steady`,
+    /// `WindowFast` or `WindowExact` score of any metric (optimizer.md §4 property 1), on random builds (random
+    /// increases of the `Inc` slots of the fixture's builds) of every scenario.
+    #[test]
+    fn monotone_scores_in_inc_slots(
+        which in 0usize..8,
+        base in proptest::collection::vec((0usize..8, 0.0f64..1.5), 0..4),
+        slot in 0usize..8,
+        up in 0.05f64..1.0,
+        metric in 0usize..7,
+    ) {
+        let case = ev_case(SCENARIOS[which % SCENARIOS.len()], 8.0, 12.0);
+        let k_slot = INC_SLOTS[slot % INC_SLOTS.len()];
+        prop_assume!(case.cs.slot_class[k_slot.index()] == Monotone::Inc);
+        let adds: Vec<(StatKey, f64)> = base.iter().map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)).collect();
+        let lo = moved(&case, &adds);
+        let mut more = adds.clone();
+        more.push((k_slot, up));
+        let hi = moved(&case, &more);
+        let (m, fid) = METRICS[metric % METRICS.len()];
+        let o = objective(m, view_of(m, &case), &case.cb, case.cs.window);
+        let e = Engine::new(case.gd.bundle());
+        let k: Kernel = e.kernel(&case.cs, &o);
+        let mut ws = Workspace::new();
+        let s_lo = k.score(&point(&case, &lo), fid, &mut ws);
+        let s_hi = k.score(&point(&case, &hi), fid, &mut ws);
+        prop_assert!(ws.check().is_ok());
+        prop_assert!(at_least(s_hi, s_lo), "{m:?} {fid:?} {k_slot:?} +{up}: {s_hi:?} < {s_lo:?}");
+    }
+
+    /// testing.md §2.3 "Bound validity": for a random completion y and a relaxed point whose `Inc` slots are ≥ y's
+    /// (the branch-and-bound node `S + TOP`, optimizer.md §5.2), `Kernel::bound(relaxed) ≥ score(y, WindowExact)` in
+    /// the `Score` order, for every metric, TTK across bands included.
+    #[test]
+    fn bound_dominates_every_completion(
+        which in 0usize..8,
+        base in proptest::collection::vec((0usize..8, 0.0f64..1.5), 0..4),
+        relax in proptest::collection::vec((0usize..8, 0.0f64..1.0), 0..4),
+        metric in 0usize..7,
+    ) {
+        let case = ev_case(SCENARIOS[which % SCENARIOS.len()], 8.0, 12.0);
+        let adds: Vec<(StatKey, f64)> = base.iter().map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)).collect();
+        let y = moved(&case, &adds);
+        let mut more = adds.clone();
+        more.extend(relax.iter().map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)));
+        let upper = moved(&case, &more);
+        let (m, _) = METRICS[metric % METRICS.len()];
+        let o = objective(m, view_of(m, &case), &case.cb, case.cs.window);
+        let e = Engine::new(case.gd.bundle());
+        let k = e.kernel(&case.cs, &o);
+        let mut ws = Workspace::new();
+        let b = k.bound(&point(&case, &upper), &mut ws);
+        let s = k.score(&point(&case, &y), Fidelity::WindowExact, &mut ws);
+        prop_assert!(ws.check().is_ok());
+        prop_assert!(b >= s, "{m:?}: bound {b:?} < score {s:?}");
+    }
+
+    /// testing.md §2.3 "Fast error": |WindowFast − WindowExact| / WindowExact ≤ ε = 0.5 % per weapon class on random
+    /// builds (engine.md §7.2; the classes WindowFast does not cover run WindowExact and have no error), at the
+    /// default 20 s window where the plans have more than 64 shots.
+    #[test]
+    fn fast_error_within_the_budget(
+        which in 0usize..8,
+        base in proptest::collection::vec((0usize..8, 0.0f64..1.5), 0..5),
+    ) {
+        let case = ev_case(SCENARIOS[which % SCENARIOS.len()], 20.0, 20.0);
+        let adds: Vec<(StatKey, f64)> = base.iter().map(|(i, v)| (INC_SLOTS[*i % INC_SLOTS.len()], *v)).collect();
+        let sv = moved(&case, &adds);
+        let view = view_of(Metric::DpsWindow, &case);
+        let o = objective(Metric::DpsWindow, view, &case.cb, case.cs.window);
+        let e = Engine::new(case.gd.bundle());
+        let k = e.kernel(&case.cs, &o);
+        let mut ws = Workspace::new();
+        let x = point(&case, &sv);
+        let ex = k.score(&x, Fidelity::WindowExact, &mut ws).primary;
+        let fa = k.score(&x, Fidelity::WindowFast, &mut ws).primary;
+        prop_assert!(ws.check().is_ok());
+        let err = if ex > 0.0 { (fa - ex).abs() / ex } else { fa.abs() };
+        prop_assert!(err <= wfd_engine::spec_constants::FAST_ERROR_EPS, "{}: fast {fa} exact {ex} ({err})", SCENARIOS[which % SCENARIOS.len()]);
+    }
+}

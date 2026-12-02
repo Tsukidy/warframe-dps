@@ -3,7 +3,8 @@
 //! Path Lancer, t_win 20: 225 shots and their Slash ticks), armor view, through `ev::window_exact::window_exact` on a
 //! prepared unit, and `Engine::ev` with the armor and health views (the walks, the steady metrics, the hit metrics).
 //! Created by T15b for its acceptance line (`cargo bench -p wfd-engine --bench window -- --quick`); the file is T15c's
-//! to extend (work-breakdown.md T15c Owns; CONTRACTS.md "T15b").
+//! to extend (work-breakdown.md T15c Owns; CONTRACTS.md "T15b"). T15c adds `WindowFast` (`ev::window_fast`) on the same
+//! unit, with its relative error against `WindowExact`.
 
 use std::path::Path;
 
@@ -40,6 +41,19 @@ fn bench_window(c: &mut Criterion) {
     c.bench_function(
         &format!("window_exact (armor view, {n_events} events and their ticks)"),
         |b| b.iter(|| window_exact(&unit, &req, &mut ws)),
+    );
+    // T15c: `WindowFast` (engine.md §7.2, §13: ≤ 10 µs), the node plan of `ev::window_fast` on the same unit.
+    let fast = wfd_engine::ev::window_fast::window_fast(&unit, &req, &mut ws);
+    let exact = window_exact(&unit, &req, &mut ws);
+    eprintln!(
+        "WindowFast: dps_window {} vs WindowExact {} (relative error {:.2e})",
+        fast.dps_window,
+        exact.dps_window,
+        (fast.dps_window - exact.dps_window).abs() / exact.dps_window
+    );
+    c.bench_function(
+        &format!("window_fast (armor view, {n_events} events, node plan)"),
+        |b| b.iter(|| wfd_engine::ev::window_fast::window_fast(&unit, &req, &mut ws)),
     );
     let views = [View::Armor, View::Health];
     let ev_req = EvRequest {

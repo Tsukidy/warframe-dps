@@ -110,6 +110,54 @@ pub struct WindowOut {
     pub tier_w: f64,
     /// The events (when kept).
     pub events: Vec<EventRec>,
+    /// Every consumer with its landed damage in [0, t_win] in the order of 08 §4.3 (when [`WalkOpts::landings`]):
+    /// the expected path of the EV TTK (08 E-8.21, `ev::ttk`). Addition of T15c.
+    pub landings: Vec<Landing>,
+}
+
+/// One consumer of a walk with its expected landed damage (08 §4.2-§4.3): the P4 of one proc event (its instances,
+/// derived hits, copies, zero-delay children and its P4c tick group), or a P2 tick, Blast hit or Heat pulse. The EV TTK
+/// (08 E-8.21, `ev::ttk`) routes them in order through the layered pools. Addition of T15c (CONTRACTS.md "T15c").
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Landing {
+    /// Landing time t̂ (µs grid, 08 E-8.0a).
+    pub t: i64,
+    /// Order at one time (08 §4.3): 0 for P2 (ticks m ≥ 1 of earlier events, Blast hits, Heat pulses), e + 1 for the
+    /// P4 of walked event e (its instances and its P4c ticks).
+    pub phase: u32,
+    /// Expected landed damage on the walk's view.
+    pub dmg: f64,
+    /// [`Landing::dmg`] by final damage type (ticks and pulses by the status's tick type; derived hits and copies in
+    /// the proportions of the event's direct types).
+    pub types: wfd_model::DamageVec,
+    /// The P4 of a shot of a firing root (it counts in shots and ammo to kill, E-8.21).
+    pub shot: bool,
+    /// The shot's ammo cost c_i (06 §6.1) when [`Landing::shot`].
+    pub cost: f64,
+    /// E[n_MAG] in the state the event saw (the P4 of an event; 0 for P2): the Magnetic-break proc of a layer break
+    /// (03 E-3.10 is linear in n; E-8.21).
+    pub n_mag: f64,
+    /// The source of a tick, Blast hit or Heat pulse (08 §8.2); `None` for the P4 of an event (its direct types in
+    /// [`Landing::types`]).
+    pub source: Option<SourceKind>,
+}
+
+/// What a window walk records and reads beyond [`WindowReq`] (T15c: the expected path of 08 E-8.21 and the
+/// `WindowFast` node plan). [`window_exact`] is [`window_walk`] with the default options.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct WalkOpts<'o> {
+    /// Record every consumer ([`WindowOut::landings`]).
+    pub landings: bool,
+    /// HP/HP_max along the expected path of E-8.21 as a step function `(t̂, frac)` in time order: the fraction before a
+    /// consumer at τ is that of the last entry with t̂ < τ, 1 before the first (08 §4.5 health-threshold predicates on
+    /// the layered EV path). Empty: 1 everywhere (the non-depleting views).
+    pub hp_path: &'o [(i64, f64)],
+    /// `WindowFast` (engine.md §7.2; `ev::window_fast`): the events evaluated by the kernel and the interpolation of
+    /// the others. `None`: every event (WindowExact).
+    pub fast: Option<&'o crate::ev::window_fast::FastPlan>,
+    /// Only the sums (landed, `dps_window`, pending, breakdowns): the uptime curves of 08 §8.3 are not formed (the
+    /// optimizer kernel's scores and the TTK walks read none of them).
+    pub sums_only: bool,
 }
 
 impl WindowOut {
@@ -176,6 +224,7 @@ impl WindowOut {
             self.uptime = o.uptime.clone();
         }
         self.events.extend(o.events.iter().cloned());
+        self.landings.extend(o.landings.iter().copied());
     }
 }
 
@@ -1303,6 +1352,11 @@ struct CounterWalk {
     last_kind: Option<crate::schedule::MeleeKind>,
 }
 
+/// The unit's attacks carry `counter_bonus` counters that the walk follows (`WindowFast` does not cover them).
+pub(crate) fn has_counters(unit: &UnitPrep) -> bool {
+    !CounterWalk::of_unit(unit).is_empty()
+}
+
 impl CounterWalk {
     /// The counters of every attack of the unit.
     fn of_unit(unit: &UnitPrep) -> Vec<CounterWalk> {
@@ -1570,7 +1624,7 @@ fn without_siblings(c: LiveCount, sib: ProcCount) -> LiveCount {
 
 /// The flat-strip terms of 05 E-5.11 on `view` (08 E-8.9 step 5): `(strip_flat_per_hit, r_flat)` of `ra` on an
 /// armored view of an armored, strippable, non-object target, else (0, 0).
-fn flat_terms(
+pub(crate) fn flat_terms(
     cs: &crate::compile::CompiledScenario,
     ra: &ResolvedAttack,
     view: View,
@@ -1589,7 +1643,7 @@ fn flat_terms(
 
 /// The qualifying flat-strip hits of an event (05 §9.4 as the simulator counts them: the direct instances with their
 /// existence weights).
-fn flat_hits(ev: &EventEv) -> f64 {
+pub(crate) fn flat_hits(ev: &EventEv) -> f64 {
     ev.instances
         .iter()
         .filter(|x| x.kind == InstanceKind::Direct)
@@ -1642,6 +1696,8 @@ struct Walk<'u, 'a> {
     /// The flat-strip qualifying hits before each record (prefix sums).
     flat_prefix: Vec<f64>,
     active: [bool; N_ST],
+    /// HP/HP_max along the expected path (`WalkOpts::hp_path`; empty: 1).
+    hp_path: &'u [(i64, f64)],
 }
 
 impl Walk<'_, '_> {
@@ -1654,6 +1710,7 @@ impl Walk<'_, '_> {
         p.og_present = self.view == View::Overguard;
         p.n_ext = ra.status.n_ext;
         p.t = tau as f64 / crate::spec_constants::TIME_GRID_PER_S;
+        p.hp_frac = hp_at(self.hp_path, tau);
         let mut es = EvState::of(&p, ra, self.view);
         for s in 0..N_ST {
             if !self.active[s] && ac.n_ext[s] == 0 {
@@ -1698,10 +1755,44 @@ impl Walk<'_, '_> {
     }
 }
 
+/// HP/HP_max before a consumer at τ on the step function `path` (`WalkOpts::hp_path`): the last entry with t̂ < τ, 1
+/// before the first.
+fn hp_at(path: &[(i64, f64)], tau: i64) -> f64 {
+    let k = path.partition_point(|(t, _)| *t < tau);
+    if k == 0 { 1.0 } else { path[k - 1].1 }
+}
+
 /// 08 E-8.12: the window walk of a prepared unit on one view (one status timeline; a unit with T-22 off is walked
-/// member by member by the caller, `ev::group::timelines`).
+/// member by member by the caller, `ev::group::timelines`): [`window_walk`] with the default options.
 pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> WindowOut {
+    window_walk(unit, req, &WalkOpts::default(), ws)
+}
+
+/// Per walked event: what the direct accounting after the walk reads (the event's attack position, its delayed-child
+/// link, its zero-delay children's positions, its shot cost and E[n_MAG] before it).
+#[derive(Debug, Clone)]
+struct EventMeta {
+    pos: usize,
+    link: Option<usize>,
+    children: SmallVec<[usize; 2]>,
+    cost: f64,
+    n_mag: f64,
+    /// The kernel evaluated it (always, except a `WindowFast` hold).
+    node: bool,
+}
+
+/// The window walk of 08 E-8.12 with the options of [`WalkOpts`] (T15c): the landings of the expected path of E-8.21,
+/// the HP path of its health-threshold predicates, and the `WindowFast` node plan (`ev::window_fast`), under which only
+/// the plan's nodes are evaluated by the kernel and every other event holds the procs of its node and takes its damage
+/// and its ticks by interpolation over the nodes of its piece.
+pub fn window_walk(
+    unit: &UnitPrep,
+    req: &WindowReq,
+    opts: &WalkOpts,
+    ws: &mut Workspace,
+) -> WindowOut {
     let view = req.view;
+    let fast = opts.fast;
     let t_win_us = grid(req.t_win).max(0);
     let bins = Bins::new(req.t_win, req.bin_s);
     let mut out = WindowOut {
@@ -1763,6 +1854,7 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
         heat_ev: Vec::with_capacity(events.len()),
         flat_prefix: vec![0.0],
         active: [false; N_ST],
+        hp_path: opts.hp_path,
     };
     // The conditions of the build (class (b) stacks walked by E-8.15; switches at u_e).
     let cx0 = unit.cx(0);
@@ -1799,8 +1891,12 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
     let mut next_reload = 0;
     let mut tiers = [0.0; N_TIER_BINS];
     let mut tier_w = 0.0;
+    let mut metas: Vec<EventMeta> = Vec::with_capacity(events.len());
+    // WindowFast: the last node and its state summary.
+    let mut fast_last: Option<(usize, crate::ev::window_fast::StateSummary)> = None;
+    let h_idx = StatusType::HEA.index();
 
-    for we in &events {
+    for (k_ev, we) in events.iter().enumerate() {
         // Reloads before this event feed the conditions.
         while next_reload < reloads.len() && reloads[next_reload].0 <= we.t {
             let (tr, empty) = reloads[next_reload];
@@ -1879,6 +1975,66 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
                 }
             }
         }
+        // ---- WindowFast (engine.md §7.2, `ev::window_fast`): an event whose state is within the tolerance of the
+        // last node's (and not a breakpoint of the plan) is not evaluated: it records the node's procs, its damage
+        // and ticks are interpolated after the walk ----
+        if let Some(pl) = fast {
+            let summ = crate::ev::window_fast::StateSummary::of(&es, &w.active);
+            let hold = match &fast_last {
+                Some((h, sh)) if !pl.forced(k_ev) && *h < n => {
+                    summ.distance(sh) <= crate::spec_constants::FAST_STATE_TOL
+                }
+                _ => false,
+            };
+            if hold {
+                let h = fast_last.as_ref().map_or(0, |x| x.0);
+                let src = &w.recs[h];
+                let (eta, pi, certain, dur, rag_in) =
+                    (src.eta, src.pi, src.certain, src.dur, src.rag_in);
+                let children = src.children.clone();
+                let hflat = flat_hits(&src.ev);
+                for (a, b) in tiers.iter_mut().zip(src.ev.tiers) {
+                    *a += b;
+                }
+                tier_w += src.ev.tier_w;
+                for c in &mut conds {
+                    c.event(we.t, &w.recs[h].ev, &shot, link.is_none(), &ua.ra, true);
+                }
+                let he = HeatEvent {
+                    t: we.t,
+                    ..w.heat_ev[h]
+                };
+                w.heat.push(we.t, pi[h_idx]);
+                w.heat_ev.push(he);
+                let last = *w.flat_prefix.last().unwrap_or(&0.0);
+                w.flat_prefix.push(last + hflat);
+                metas.push(EventMeta {
+                    pos,
+                    link,
+                    children: children.clone(),
+                    cost: shot.cost,
+                    n_mag: if opts.landings {
+                        es.live[StatusType::MAG.index()].mean()
+                    } else {
+                        0.0
+                    },
+                    node: false,
+                });
+                w.recs.push(Rec {
+                    t: we.t,
+                    pos,
+                    eta,
+                    pi,
+                    certain,
+                    dur,
+                    rag_in,
+                    children,
+                    ev: EventEv::default(),
+                });
+                continue;
+            }
+            fast_last = Some((n, summ));
+        }
         // ---- the event ----
         let mut children_pos: SmallVec<[usize; 2]> = SmallVec::new();
         let ev = match link {
@@ -1943,42 +2099,20 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
         });
         let last = *w.flat_prefix.last().unwrap_or(&0.0);
         w.flat_prefix.push(last + flat_hits);
-        // Direct damage lands at the event's time (08 E-8.1a: only events up to t_win exist).
-        if ua.member {
-            let dmg = ev.direct + ev.extra + ev.duplicate;
-            out.direct += dmg;
-            for (a, b) in out.per_type.iter_mut().zip(ev.per_type) {
-                *a += b;
-            }
-            if link.is_some() {
-                // A delayed child's instances are its own attack's (08 §8.2 `child.<slug>`), as a zero-delay
-                // child's below.
-                out.add_source(ua.attack, SourceKind::Child(ua.attack), dmg);
+        // Direct damage lands at the event's time (08 E-8.1a: only events up to t_win exist): accounted after the walk
+        // (`account_direct`), where `WindowFast` interpolates the events that are not nodes.
+        metas.push(EventMeta {
+            pos,
+            link,
+            children: children_pos.clone(),
+            cost: shot.cost,
+            n_mag: if opts.landings {
+                es.live[StatusType::MAG.index()].mean()
             } else {
-                for (s, v) in &ev.per_source {
-                    out.add_source(ua.attack, *s, *v);
-                }
-            }
-            out.add_attack(ua.attack, dmg);
-            if let Some(k) = bins.of(we.t) {
-                out.bins[k] += dmg;
-            }
-        }
-        if !children_pos.is_empty() {
-            for (a, b) in out.per_type.iter_mut().zip(ev.child_per_type) {
-                *a += b;
-            }
-        }
-        for (k, cp) in children_pos.iter().enumerate() {
-            let dmg = ev.child.get(k).copied().unwrap_or(0.0);
-            let a = unit.attacks[*cp].attack;
-            out.direct += dmg;
-            out.add_source(a, SourceKind::Child(a), dmg);
-            out.add_attack(a, dmg);
-            if let Some(b) = bins.of(we.t) {
-                out.bins[b] += dmg;
-            }
-        }
+                0.0
+            },
+            node: true,
+        });
         for (a, b) in tiers.iter_mut().zip(ev.tiers) {
             *a += b;
         }
@@ -2019,13 +2153,39 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
             ev,
         });
     }
+    // ---- WindowFast: the interpolation of every held event between the nodes of its piece ----
+    let interp = fast.map(|pl| {
+        let nodes: Vec<bool> = metas.iter().map(|m| m.node).collect();
+        let times: Vec<f64> = events.iter().map(|e| e.time).collect();
+        pl.interpolation(&nodes, &times)
+    });
+    let interp = interp.as_ref();
+    // ---- direct damage of every event at its time (with WindowFast's interpolation) ----
+    account_direct(
+        &w,
+        &events,
+        &metas,
+        interp,
+        &bins,
+        t_win_us,
+        opts.landings,
+        &mut out,
+    );
     // ---- DoT ticks and Blast hits at their landing points (E-8.11) ----
-    dot_ticks(&w, &bins, t_win_us, &mut out);
+    match interp {
+        None => {
+            let mut sink = |x: TickLand| land_tick(&mut out, &bins, t_win_us, opts.landings, &x);
+            dot_ticks_emit(&w, None, &mut sink);
+        }
+        Some(ip) => fast_ticks(&w, ip, &bins, t_win_us, opts.landings, &mut out),
+    }
     // ---- Heat pool (E-8.8) ----
-    heat_pool(&w, &bins, t_win_us, &mut out);
+    heat_pool_rec(&w, &bins, t_win_us, opts.landings, &mut out);
     // ---- curves (08 §8.1, §8.3, §8.4) ----
     out.series = bins.to_dps(&out.bins);
-    out.uptime = uptime_curves(&w, &bins, t_win_us);
+    if !opts.sums_only {
+        out.uptime = uptime_curves(&w, &bins, t_win_us);
+    }
     out.crit_tiers = crit_tiers(&tiers, tier_w);
     out.tier_w = tier_w;
     out.landed = out.direct + out.dot.iter().sum::<f64>() + out.heat;
@@ -2128,13 +2288,253 @@ struct PlusOne {
 /// events before u, and the ELE/GAS "+1" once per tick group: per landing point and processing step (P2, or the P4c
 /// of one event), `a·X̄·(1 − Π_e (1 − π_{s,e}·R̄_s(e, u)))·E[F_s(u)]` with X̄ the η-weighted X_base of the group's
 /// registrations, credited to their attacks in proportion to η·X.
+#[cfg(test)]
 fn dot_ticks(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
+    let mut sink = |x: TickLand| land_tick(out, bins, t_win_us, false, &x);
+    dot_ticks_emit(w, None, &mut sink);
+}
+
+/// One landed tick, Blast hit or Heat pulse of the walk (the consumers of 08 E-8.11 and E-8.8) before it is credited:
+/// the record it belongs to, its landing point, its processing step (0 for P2, e + 1 for the P4c of event e), its
+/// attack, source, value and status index.
+#[derive(Debug, Clone, Copy)]
+struct TickLand {
+    e: usize,
+    u: i64,
+    phase: u32,
+    attack: AttackIdx,
+    source: SourceKind,
+    v: f64,
+    status: usize,
+}
+
+/// Credits one tick ([`land`]) and records its landing for the expected path of E-8.21 when `rec`.
+fn land_tick(out: &mut WindowOut, bins: &Bins, t_win_us: i64, rec: bool, x: &TickLand) {
+    land(out, bins, t_win_us, x.u, x.attack, x.source, x.v, x.status);
+    if rec && x.u <= t_win_us && x.v != 0.0 {
+        let ty = match x.source {
+            SourceKind::Heat => wfd_model::DamageType::HEA,
+            _ => crate::ev::kernel::tick_type(StatusType::ALL[x.status]),
+        };
+        let mut types = [0.0; N_DT];
+        types[ty.index()] = x.v;
+        out.landings.push(Landing {
+            t: x.u,
+            phase: x.phase,
+            dmg: x.v,
+            types,
+            shot: false,
+            cost: 0.0,
+            n_mag: 0.0,
+            source: Some(x.source),
+        });
+    }
+}
+
+/// The direct damage of every walked event at its time (08 E-8.1a), into `out`'s sums, breakdowns and bins, with its
+/// landing when `rec`: the event's own kernel result, or under `WindowFast` the interpolation of the nodes of its piece
+/// (`ev::window_fast::Interp`).
+#[allow(clippy::too_many_arguments)]
+fn account_direct(
+    w: &Walk,
+    events: &[crate::ev::group::WalkEvent],
+    metas: &[EventMeta],
+    fast: Option<&crate::ev::window_fast::Interp>,
+    bins: &Bins,
+    t_win_us: i64,
+    rec: bool,
+    out: &mut WindowOut,
+) {
+    let unit = w.unit;
+    for (k, (we, m)) in events.iter().zip(metas).enumerate() {
+        let ua = &unit.attacks[m.pos];
+        let mut parts: SmallVec<[(usize, f64); 3]> = SmallVec::new();
+        match fast.and_then(|p| p.interp_of(k)) {
+            Some(ip) => parts.extend(ip.iter().copied().filter(|(j, _)| *j < w.recs.len())),
+            None => parts.push((k, 1.0)),
+        }
+        let mut direct = 0.0;
+        let mut per_type = [0.0; N_DT];
+        let mut per_source: SmallVec<[(SourceKind, f64); 8]> = SmallVec::new();
+        let mut child: SmallVec<[f64; 2]> = SmallVec::new();
+        let mut child_per_type = [0.0; N_DT];
+        for (j, wj) in &parts {
+            let ev = &w.recs[*j].ev;
+            direct += wj * (ev.direct + ev.extra + ev.duplicate);
+            for (a, b) in per_type.iter_mut().zip(ev.per_type) {
+                *a += wj * b;
+            }
+            for (s, v) in &ev.per_source {
+                match per_source.iter_mut().find(|(x, _)| x == s) {
+                    Some(e) => e.1 += wj * v,
+                    None => per_source.push((*s, wj * v)),
+                }
+            }
+            if child.len() < ev.child.len() {
+                child.resize(ev.child.len(), 0.0);
+            }
+            for (a, b) in child.iter_mut().zip(&ev.child) {
+                *a += wj * b;
+            }
+            for (a, b) in child_per_type.iter_mut().zip(ev.child_per_type) {
+                *a += wj * b;
+            }
+        }
+        let mut landed = 0.0;
+        let mut types = [0.0; N_DT];
+        if ua.member {
+            let dmg = direct;
+            out.direct += dmg;
+            for (a, b) in out.per_type.iter_mut().zip(per_type) {
+                *a += b;
+            }
+            if m.link.is_some() {
+                // A delayed child's instances are its own attack's (08 §8.2 `child.<slug>`), as a zero-delay
+                // child's below.
+                out.add_source(ua.attack, SourceKind::Child(ua.attack), dmg);
+            } else {
+                for (s, v) in &per_source {
+                    out.add_source(ua.attack, *s, *v);
+                }
+            }
+            out.add_attack(ua.attack, dmg);
+            if let Some(b) = bins.of(we.t) {
+                out.bins[b] += dmg;
+            }
+            landed += dmg;
+            // Derived hits and copies in the proportions of the direct types (or of the attack's composition).
+            let typed: f64 = per_type.iter().sum();
+            if typed > 0.0 {
+                for (a, b) in types.iter_mut().zip(per_type) {
+                    *a += dmg * b / typed;
+                }
+            } else {
+                for (a, b) in types.iter_mut().zip(ua.ra.ratio_q) {
+                    *a += dmg * b;
+                }
+            }
+        }
+        if !m.children.is_empty() {
+            for (a, b) in out.per_type.iter_mut().zip(child_per_type) {
+                *a += b;
+            }
+        }
+        let mut child_typed = 0.0;
+        for (c, cp) in m.children.iter().enumerate() {
+            let dmg = child.get(c).copied().unwrap_or(0.0);
+            let a = unit.attacks[*cp].attack;
+            out.direct += dmg;
+            out.add_source(a, SourceKind::Child(a), dmg);
+            out.add_attack(a, dmg);
+            if let Some(b) = bins.of(we.t) {
+                out.bins[b] += dmg;
+            }
+            landed += dmg;
+            child_typed += dmg;
+        }
+        if child_typed > 0.0 {
+            let ct: f64 = child_per_type.iter().sum();
+            for (a, b) in types.iter_mut().zip(child_per_type) {
+                *a += if ct > 0.0 { child_typed * b / ct } else { 0.0 };
+            }
+        }
+        if rec && we.t <= t_win_us {
+            let shot = matches!(we.kind, crate::ev::group::EventKind::Shot { .. });
+            out.landings.push(Landing {
+                t: we.t,
+                phase: k as u32 + 1,
+                dmg: landed,
+                types,
+                shot,
+                cost: if shot { m.cost } else { 0.0 },
+                n_mag: m.n_mag,
+                source: None,
+            });
+        }
+    }
+}
+
+/// `WindowFast` ticks (engine.md §7.2): E-8.11 for the registrations of the plan's nodes only (each as the walk
+/// evaluates it, the "+1" groups among the nodes' registrations), then every event takes the ticks of the nodes of its
+/// piece by interpolation, tick by tick at the same offset after its own time, landed at its own landing points (the
+/// window edge and the pending DoT of 08 §4.6 from its own time).
+fn fast_ticks(
+    w: &Walk,
+    pl: &crate::ev::window_fast::Interp,
+    bins: &Bins,
+    t_win_us: i64,
+    rec: bool,
+    out: &mut WindowOut,
+) {
+    let n = w.recs.len();
+    let mut per_node: Vec<Vec<TickLand>> = vec![Vec::new(); n];
+    {
+        let is_node = |e: usize| pl.is_node(e);
+        let mut sink = |x: TickLand| {
+            if x.e < n {
+                per_node[x.e].push(x);
+            }
+        };
+        dot_ticks_emit(w, Some(&is_node), &mut sink);
+    }
+    type Key = (i64, bool, AttackIdx, SourceKind, usize);
+    let mut acc: Vec<(Key, f64)> = Vec::new();
+    for (k, r) in w.recs.iter().enumerate() {
+        let own = pl
+            .interp_of(k)
+            .is_none_or(|ip| ip.len() == 1 && ip[0].0 == k);
+        if own {
+            for x in &per_node[k] {
+                land_tick(out, bins, t_win_us, rec, x);
+            }
+            continue;
+        }
+        acc.clear();
+        for (j, wj) in pl.interp_of(k).into_iter().flatten() {
+            let Some(xs) = per_node.get(*j) else {
+                continue;
+            };
+            let tj = w.recs[*j].t;
+            for x in xs {
+                let key: Key = (x.u - tj, x.phase != 0, x.attack, x.source, x.status);
+                match acc.iter_mut().find(|(kk, _)| *kk == key) {
+                    Some(e) => e.1 += wj * x.v,
+                    None => acc.push((key, wj * x.v)),
+                }
+            }
+        }
+        for ((off, p4c, attack, source, status), v) in &acc {
+            land_tick(
+                out,
+                bins,
+                t_win_us,
+                rec,
+                &TickLand {
+                    e: k,
+                    u: r.t + off,
+                    phase: if *p4c { k as u32 + 1 } else { 0 },
+                    attack: *attack,
+                    source: *source,
+                    v: *v,
+                    status: *status,
+                },
+            );
+        }
+    }
+}
+
+/// [`dot_ticks`] emitting every credited tick to `emit` instead of crediting it, for the records `only` admits (all
+/// when `None`; the "+1" groups are formed among the admitted records' registrations).
+fn dot_ticks_emit(w: &Walk, only: Option<&dyn Fn(usize) -> bool>, emit: &mut dyn FnMut(TickLand)) {
     let unit = w.unit;
     let view = w.view;
     let en = &unit.cs.enemy;
     let mut groups: Vec<PlusOne> = Vec::new();
     let ctx_of = |_p: usize| StageCtx::new(&unit.engine.bundle().rules, unit.cs.profile);
     for (e, r) in w.recs.iter().enumerate() {
+        if only.is_some_and(|f| !f(e)) {
+            continue;
+        }
         for d in &r.ev.dots {
             let pos = match usize::from(d.owner).checked_sub(1) {
                 None => r.pos,
@@ -2215,7 +2615,15 @@ fn dot_ticks(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
                     d.survival(later, ac.caps[si])
                 };
                 let v = tick * surv;
-                land(out, bins, t_win_us, u, ua.attack, source, v, si);
+                emit(TickLand {
+                    e,
+                    u,
+                    phase: if p4c { e as u32 + 1 } else { 0 },
+                    attack: ua.attack,
+                    source,
+                    v,
+                    status: si,
+                });
                 if matches!(s, StatusType::ELE | StatusType::GAS) {
                     let eta = d.weight * d.own.eta;
                     groups.push(PlusOne {
@@ -2286,7 +2694,15 @@ fn dot_ticks(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
             let arm = ArmModel::of(&ctx, &ua.ra, en, w.s_flat(g.pos, n_u, u));
             let f = side.factor_with(Some(&arm), &es_u);
             let v = value * (g.eta_ax / eta_ax) * f;
-            land(out, bins, t_win_us, u, ua.attack, SourceKind::Dot(s), v, si);
+            emit(TickLand {
+                e: g.e,
+                u,
+                phase: g.phase as u32,
+                attack: ua.attack,
+                source: SourceKind::Dot(s),
+                v,
+                status: si,
+            });
         }
     }
 }
@@ -2323,8 +2739,9 @@ fn land(
 }
 
 /// E-8.8 over the walk's Heat events (external Heat of T-43 instead when the target carries it), every pulse valued
-/// with the state at its time (P2) and the conditional Heat law of the ignition.
-fn heat_pool(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
+/// with the state at its time (P2) and the conditional Heat law of the ignition; each pulse's landing (P2) recorded for
+/// the expected path of E-8.21 when `rec`.
+fn heat_pool_rec(w: &Walk, bins: &Bins, t_win_us: i64, rec: bool, out: &mut WindowOut) {
     let h = StatusType::HEA.index();
     if !w.heat_ev.iter().any(|e| e.pi > 0.0) {
         return;
@@ -2388,7 +2805,21 @@ fn heat_pool(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
         pool_pulses(&w.heat_ev, &p, horizon, &mut factor)
     };
     for (g, v) in pulses {
-        land(out, bins, t_win_us, g, ua.attack, SourceKind::Heat, v, h);
+        land_tick(
+            out,
+            bins,
+            t_win_us,
+            rec,
+            &TickLand {
+                e: 0,
+                u: g,
+                phase: 0,
+                attack: ua.attack,
+                source: SourceKind::Heat,
+                v,
+                status: h,
+            },
+        );
     }
 }
 
@@ -2923,6 +3354,7 @@ mod tests {
             heat_ev: Vec::new(),
             flat_prefix: vec![0.0, 0.0],
             active: [false; N_ST],
+            hp_path: &[],
         }
     }
 

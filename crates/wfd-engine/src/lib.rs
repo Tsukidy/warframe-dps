@@ -337,8 +337,8 @@ impl<'b> Engine<'b> {
         cs: &'a CompiledScenario,
         objective: &'a ObjectiveSpec,
     ) -> Kernel<'a> {
-        let _ = (cs, objective);
-        todo!("T15c")
+        let statics = ev::opt_kernel::AttackStatics::of(self, cs, objective);
+        Kernel::new(*self, cs, objective, statics)
     }
 }
 

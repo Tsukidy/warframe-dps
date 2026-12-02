@@ -2796,8 +2796,8 @@
       "auto": 397,
       "draft": 3,
       "no_damage_effect": 81,
-      "unmodelled": 181,
-      "verified": 39
+      "unmodelled": 183,
+      "verified": 37
     }
   },
   "errors": [],
@@ -3087,7 +3087,7 @@
         "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityDurationMod",
         "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarHealthMaxMod"
       ],
-      "modelled": 301,
+      "modelled": 299,
       "target": "parity_set",
       "total": 584
     },
@@ -5871,6 +5871,22 @@
     },
     {
       "args": {
+        "item": "/Lotus/Upgrades/Mods/Nightwave/NightwaveTC2024AK47AugmentMod",
+        "number": "n1 = 150"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Nightwave/NightwaveTC2024AK47AugmentMod",
+        "number": "n2 = 15"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "item": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveLasGooAKAugmentMod",
         "number": "n1 = 120"
       },
@@ -6049,6 +6065,14 @@
       "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/DamageBiasPunctureShotgunMod",
         "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModB",
+        "number": "n1 = 100"
       },
       "key": "data.check.unbound_numbers",
       "severity": "warning"

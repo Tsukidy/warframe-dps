@@ -8,12 +8,12 @@ id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterRoFonKillGorgonMod"
 name = "Gorgon Frenzy"
 kind = "weapon_mod"
 status = "verified"
-sources = ["W:Gorgon_Frenzy", "04 §5.3", "04 §4.3", "06 §5.9", "DS:wfcd levelStats"]
+sources = ["W:Gorgon_Frenzy", "04 §5.3", "04 §4.3", "06 §5.9", "09 X-RANK", "DS:wfcd levelStats"]
 upstream = { field = "wfcd.levelStats", text = "On Kill:\\n+30% Fire Rate for 3s", sha256 = "cb89ff9ad1d19c9fd2154628e417811c0a2c4f25870ec357cffe93e1f2a5b43c" }
-notes = """On kill, +30 % fire rate for 3 s (04 §5.3). Class (c) timing stat: on at the maximum under all_max, u_e × max under simulated (04 §4.3 timing stats, 06 §5.9). The duration scales linearly with rank (0.75 / 1.5 / 2.25 / 3 s, W:Gorgon_Frenzy stats table; the card rounds it). Conclave mod usable in PvE."""
+notes = """On kill, +30 % fire rate for 3 s (04 §5.3). Class (c) timing stat: on at the maximum under all_max, u_e × max under simulated (04 §4.3 timing stats, 06 §5.9). Duration per rank: the 09 X-RANK table 0.75, 2, 2, 3 s (the PE text; EC-09-25), followed here. Discrepancy: the W:Gorgon_Frenzy stats table gives 0.75 / 1.5 / 2.25 / 3 s, the proportional series of E-9.13, which the card would round to the same text; Kill Switch and Emergent Aftermath show the identical series and are not in X-RANK (proportional by default). Request T20-R16: 09 X-RANK should settle the three items together. Conclave mod usable in PvE."""
 
 [[effect]]
 stat = "fire_rate"
 value = { max = 0.3, bind = "n1%" }
 when = { trigger = "on_kill" }
-stacks = { max = 1, duration = 3.0, bind_duration = "n2", refresh = "refresh", duration_rank = "linear" }
+stacks = { max = 1, duration = 3.0, bind_duration = "n2", refresh = "refresh", duration_rank = { table = [0.75, 2.0, 2.0, 3.0] } }

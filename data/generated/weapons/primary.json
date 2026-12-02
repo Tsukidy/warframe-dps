@@ -36786,7 +36786,7 @@
           "charge_time": null,
           "gauge": null,
           "held": {
-            "ramp_start": 0.15,
+            "ramp_start": 0.2,
             "ramp_time": 0.6,
             "tick_rate": 12.0
           },
@@ -37248,8 +37248,7 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
-        "attacks.cluster_bombs_impact",
-        "attacks.beam.fire"
+        "attacks.cluster_bombs_impact"
       ],
       "sources": [
         {
@@ -41196,7 +41195,7 @@
           "charge_time": null,
           "gauge": null,
           "held": {
-            "ramp_start": 0.15,
+            "ramp_start": 0.2,
             "ramp_time": 0.6,
             "tick_rate": 12.0
           },
@@ -41658,7 +41657,6 @@
     "provenance": {
       "overridden": [
         "attacks.cluster_bombs_impact",
-        "attacks.beam.fire",
         "attacks.plasma_bomb_impact.fire"
       ],
       "sources": [

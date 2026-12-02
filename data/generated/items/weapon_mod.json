@@ -10394,97 +10394,7 @@
       ]
     },
     "effect_tier": "curated",
-    "effects": [
-      {
-        "element": "VIR",
-        "id": "e0",
-        "order": "non_combining",
-        "stacks": {
-          "bind_duration": "n2",
-          "bind_max": null,
-          "consume_on": "none",
-          "decay": "none",
-          "default_count": null,
-          "duration": 15.0,
-          "duration_rank": null,
-          "gain": 1,
-          "gain_on": null,
-          "max": 1,
-          "max_rank": null,
-          "read": "before_instance",
-          "refresh": "refresh",
-          "reset_on": null,
-          "stack_timer": "shared_lose_one",
-          "unbounded": false
-        },
-        "value": {
-          "bind": "n1%",
-          "max": 1.5
-        },
-        "when": {
-          "trigger": "on_weak_point_kill"
-        }
-      },
-      {
-        "element": "MAG",
-        "id": "e1",
-        "order": "non_combining",
-        "stacks": {
-          "bind_duration": "n2",
-          "bind_max": null,
-          "consume_on": "none",
-          "decay": "none",
-          "default_count": null,
-          "duration": 15.0,
-          "duration_rank": null,
-          "gain": 1,
-          "gain_on": null,
-          "max": 1,
-          "max_rank": null,
-          "read": "before_instance",
-          "refresh": "refresh",
-          "reset_on": null,
-          "stack_timer": "shared_lose_one",
-          "unbounded": false
-        },
-        "value": {
-          "bind": "n1%",
-          "max": 1.5
-        },
-        "when": {
-          "trigger": "on_weak_point_kill"
-        }
-      },
-      {
-        "id": "e2",
-        "stacks": {
-          "bind_duration": "n2",
-          "bind_max": null,
-          "consume_on": "none",
-          "decay": "none",
-          "default_count": null,
-          "duration": 15.0,
-          "duration_rank": null,
-          "gain": 1,
-          "gain_on": null,
-          "max": 1,
-          "max_rank": null,
-          "read": "before_instance",
-          "refresh": "refresh",
-          "reset_on": null,
-          "stack_timer": "shared_lose_one",
-          "unbounded": false
-        },
-        "stat": "sc_rel",
-        "value": {
-          "bind": "n1%",
-          "max": 1.5
-        },
-        "when": {
-          "trigger": "on_weak_point_kill"
-        }
-      }
-    ],
+    "effects": [],
     "id": 195,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveTC2024AK47AugmentMod.jpg!00_pWWr-4ndqghbQPPIcfJhJQ",
     "incompat": [],
@@ -10504,10 +10414,12 @@
     "set": null,
     "sources": [
       "W:Biotic_Rounds",
+      "04 §5.3",
       "04 §5.1",
+      "01 EC-01-53",
       "DS:wfcd levelStats"
     ],
-    "status": "verified",
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Nightwave/NightwaveTC2024AK47AugmentMod",
     "upstream_text": "On Weak Point Kill:\\n+150% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s"
   },
@@ -18570,7 +18482,14 @@
           "decay": "none",
           "default_count": null,
           "duration": 3.0,
-          "duration_rank": "linear",
+          "duration_rank": {
+            "table": [
+              0.75,
+              2.0,
+              2.0,
+              3.0
+            ]
+          },
           "gain": 1,
           "gain_on": null,
           "max": 1,
@@ -18613,6 +18532,7 @@
       "04 §5.3",
       "04 §4.3",
       "06 §5.9",
+      "09 X-RANK",
       "DS:wfcd levelStats"
     ],
     "status": "verified",
@@ -24132,7 +24052,7 @@
           "decay": "none",
           "default_count": null,
           "duration": 9.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": {
             "trigger": "on_weak_point_hit"
@@ -24336,7 +24256,7 @@
           "decay": "none",
           "default_count": null,
           "duration": 9.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": {
             "trigger": "on_kill"
@@ -24417,7 +24337,7 @@
           "decay": "none",
           "default_count": null,
           "duration": 9.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": {
             "trigger": "on_reload"
@@ -25384,7 +25304,7 @@
           "decay": "none",
           "default_count": null,
           "duration": 9.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": {
             "trigger": "on_ability_cast"
@@ -30878,19 +30798,7 @@
       "weapons": []
     },
     "effect_tier": "curated",
-    "effects": [
-      {
-        "id": "e0",
-        "stat": "reload_speed",
-        "value": {
-          "bind": "n1%",
-          "max": 1.0
-        },
-        "when": {
-          "trigger": "while_airborne"
-        }
-      }
-    ],
+    "effects": [],
     "id": 553,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hawk/HawksFinesse.jpg!00_nGyxu64rwmQRZUfoXuGhrg",
     "incompat": [],
@@ -30910,10 +30818,11 @@
     "set": 7,
     "sources": [
       "W:Aero_Agility",
+      "04 §5.3",
       "04 §4.3",
       "DS:wfcd levelStats"
     ],
-    "status": "verified",
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModB",
     "upstream_text": "100% Reload Speed while Aim Gliding"
   },
@@ -34528,7 +34437,7 @@
           "decay": "none",
           "default_count": null,
           "duration": 9.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": {
             "trigger": "on_weak_point_hit"
@@ -34609,7 +34518,7 @@
           "decay": "none",
           "default_count": null,
           "duration": 9.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": {
             "trigger": "on_kill"
@@ -34690,7 +34599,7 @@
           "decay": "none",
           "default_count": null,
           "duration": 9.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": {
             "trigger": "on_reload"
@@ -34904,7 +34813,7 @@
           "decay": "none",
           "default_count": null,
           "duration": 9.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": {
             "trigger": "on_ability_cast"

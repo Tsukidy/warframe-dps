@@ -5,12 +5,8 @@ sources = [
   "06 §7.1 E-6.15 (ramp start per weapon)",
   "W:Phantasma L31 (ramp from 15 %)",
 ]
-notes = """The alt-fire plasma bomb's charge time is not affected by mods (06 §5.3). Beam ramp start s_rmp = 15 % (W:Phantasma L31: \"Damage ramps up from 15% to 100% over 0.6 seconds\"). 06 §7.1's list (Convectrix, Phage, Embolist, from the U22.14 notes) predates Phantasma and does not name it; the weapon page is the source (reported to the manager as an addition to 06 §7.1)."""
+notes = """The alt-fire plasma bomb's charge time is not affected by mods (06 §5.3). Beam ramp start: not authored, so the 06 §7.1 E-6.15 default s_rmp = 0.2 applies. W:Phantasma L31 says \"Damage ramps up from 15% to 100% over 0.6 seconds\" (and W:Phantasma_Prime L29 the same for the Prime), but 06 §7.1 lists only Convectrix, Phage and Embolist as exceptions (U22.14); the spec value stays until 06 §7.1 is amended (request T20-R5 to the manager, with both sources)."""
 id = "/Lotus/Weapons/Tenno/LongGuns/RevenantShotgun/RevenantShotgun"
-
-[[attack]]
-name = "Beam"
-ramp_start = 0.15
 
 [[attack]]
 name = "Plasma Bomb Impact"

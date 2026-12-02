@@ -14,10 +14,13 @@ dirs = [
   "overrides/weapons/primary",
 ]
 notes = """
-State after T20 (2026-12-02). Curated weapon-mod files: 64 (39 verified, 3 draft for the R-2 construct count_within,
-6 no_damage_effect, 16 unmodelled with the reason in each file's notes). Every unmodelled primary mod of the tier-1
-import that is not a weapon augment (augments are T29's weapon_mod/augment/) now has a file; 3 tier-1 items were
-re-curated (Semi-Rifle Cannonade, Semi-Shotgun Cannonade: the fire-rate lock; Measured Burst: the while-aiming
+State after T20 (2026-12-02). Curated weapon-mod files: 64 (37 verified, 3 draft for the R-2 construct count_within,
+6 no_damage_effect, 18 unmodelled with the reason in each file's notes; Aero Agility and Biotic Rounds are unmodelled
+because 04 §5.3 has no catalogue row for their conditional lines, its data-build rule). Every unmodelled primary mod
+of the tier-1 import that is not a weapon augment (wiki IsWeaponAugment; augments are T29's weapon_mod/augment/, which
+is where `curate scaffold` puts them) now has a file. Harkonar Scope is a wiki weapon augment (IsWeaponAugment = true,
+Type Sniper, no augment_of because it names no single weapon): T29's item; its stat exists (sniper_combo_dur, 06
+§7.2). Three tier-1 items were re-curated (Semi-Rifle Cannonade, Semi-Shotgun Cannonade: the fire-rate lock; Measured Burst: the while-aiming
 condition), because WFCD's levelStats text, which the importer reads first (T19-R4), drops the wiki description's
 first line.
 
@@ -27,10 +30,11 @@ by text without numbers; the only wording differences are the three items above,
 (an extra explanatory sentence on the wiki), and Apex Predator and Bounty Hunter ("On Hit:" header, no damage effect).
 Their tier-1 mappings were read one by one (stat, bucket, bow factor, binding): no other error found.
 
-Primary hand tables of 06 §4.3 (overrides/weapons/primary/, 33 files): Cedo and Cedo Prime glaive T_ret 5 s; spool
+Primary hand tables of 06 §4.3 (overrides/weapons/primary/, 32 files): Cedo and Cedo Prime glaive T_ret 5 s; spool
 cadences of the 06 §7.3 table for the primary Auto-Spool weapons (Gorgon, Gorgon Wraith, Prisma Gorgon, Soma, Soma
 Prime, Supra, Supra Vandal, Tenora, Tenora Prime); the Kohm family (Kohm, Kuva Kohm); beam ramp starts (Convectrix,
-Phage, Phantasma, Phantasma Prime); Phantasma's fixed charge time; per-shell reload splits (Strun, Mk1-Strun, Strun
+Phage; Phantasma and Phantasma Prime keep the 06 §7.1 default 0.2 although their pages say 15 %, request T20-R5);
+Phantasma's fixed charge time; per-shell reload splits (Strun, Mk1-Strun, Strun
 Prime, Strun Wraith, Corinth, Felarx, Zarr, Kuva Zarr); Komorex semi cap; Tenet Tetra whole-magazine grenade; gauges
 (Trumna, Trumna Prime, Battacor, Higasa); Miter form magazine; Paracyst harpoon trigger. Not authored: Vadarya Prime's
 no_first_flag (the data hold no lightning-strike attack); the Battacor charge multiplier (no 04 row or mult group);
@@ -45,7 +49,7 @@ alt-fire ("127 %*", "Both", "Merged": no CompressionMode, not imported). Mausolo
 """
 
 [min_modelled]
-weapon_mod = 48
+weapon_mod = 46
 
 [[allow_unmodelled]]
 id = "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModB"
@@ -66,3 +70,11 @@ reason = "Sentient Barrage: removes a data attack and needs a full-charge trigge
 [[allow_unmodelled]]
 id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveSporothrixAugmentMod"
 reason = "Volatile Variant: 04 §5.3 and W:Volatile_Variant disagree on the status-chance target; instant explosion needs an attack override"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModB"
+reason = "Aero Agility: conditional line (while Aim Gliding) without a 04 §5.3 row (data-build rule); request T20-R11"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Nightwave/NightwaveTC2024AK47AugmentMod"
+reason = "Biotic Rounds: conditional line (On Weak Point Kill, 15 s) without a 04 §5.3 row (data-build rule); request T20-R13"

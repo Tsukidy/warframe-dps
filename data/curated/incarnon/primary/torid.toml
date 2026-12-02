@@ -33,11 +33,11 @@ notes = """X = 51. +3 is MS0+ on the shot with the last-shot flag (02 §4.1: Dec
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { torid = 51.0 } }
+  value = { max = 51.0, rank = "fixed", bind = "n1" }
 
   [[perk.effect]]
   stat = "multishot_base_add"
-  value = 3.0
+  value = { max = 3.0, rank = "fixed", bind = "n2" }
   when = { shot = { last_of_magazine = {} } }
 
 [[perk]]
@@ -55,11 +55,11 @@ carries: not encoded, so the perk is draft (request T26-R10)."""
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { torid = 31.0 } }
+  value = { max = 31.0, rank = "fixed", bind = "n1" }
 
   [[perk.effect]]
   mult = "torid_plentiful_mayhem"
-  value = 0.60
+  value = { max = 0.6, rank = "fixed", bind = "n2%" }
   scope = { form = "normal", hit = { pellet = "extra_only" } }
 
   [[perk.effect]]
@@ -77,7 +77,7 @@ upstream = { field = "wiki.Genesis", text = "+50% Projectile Speed" }
 
   [[perk.effect]]
   stat = "projectile_speed"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/torid/renewed_horror"
@@ -104,7 +104,7 @@ notes = """Normal form only: the Incarnon form's magazine is its charge gauge, w
 
   [[perk.effect]]
   stat = "magazine_flat"
-  value = 9.0
+  value = { max = 9.0, rank = "fixed", bind = "n1" }
   scope = { form = "normal" }
 
 [[perk]]
@@ -118,7 +118,7 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +2
 
   [[perk.effect]]
   stat = "cc_base_add"
-  value = { variants = { torid = 0.2 } }
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/torid/survivors_edge"
@@ -131,11 +131,11 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +1
 
   [[perk.effect]]
   stat = "cc_base_add"
-  value = { variants = { torid = 0.15 } }
+  value = { max = 0.15, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { torid = 0.15 } }
+  value = { max = 0.15, rank = "fixed", bind = "n2%" }
 
 [[perk]]
 id = "wfd:perk/torid/elemental_balance"
@@ -148,4 +148,4 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +34%
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { torid = 0.34 } }
+  value = { max = 0.34, rank = "fixed", bind = "n1%" }

@@ -62,7 +62,7 @@ trigger `on_shield_break` of 04 §5.13 (the Lex Prime row), one stack for 8 s.""
   stat = "incarnon_flat"
   value = { variants = { gorgon = 13.0, gorgon_wraith = 8.0, prisma_gorgon = 8.0 } }
   when = { trigger = "on_shield_break" }
-  stacks = { max = 1, duration = 8.0, refresh = "refresh" }
+  stacks = { max = 1, duration = 8.0, bind_duration = "n1", refresh = "refresh" }
 
 [[perk]]
 id = "wfd:perk/gorgon/resonant_restore"
@@ -88,7 +88,7 @@ upstream = { field = "wiki.Genesis", text = "+50% Reload Speed" }
 
   [[perk.effect]]
   stat = "reload_speed"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/gorgon/voids_guidance"
@@ -102,7 +102,7 @@ notes = "Recoil: a weapon-panel stat without damage effect."
 
   [[perk.effect]]
   stat = "display.recoil"
-  value = -0.5
+  value = { max = -0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/gorgon/survivors_edge"

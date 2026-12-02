@@ -73,7 +73,7 @@ upstream = { field = "wiki.Genesis", text = "+60% Projectile Speed." }
 
   [[perk.effect]]
   stat = "projectile_speed"
-  value = 0.6
+  value = { max = 0.6, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/boltor/extended_volley"
@@ -87,7 +87,7 @@ notes = """Normal form only: the Incarnon form's magazine is its charge gauge, w
 
   [[perk.effect]]
   stat = "magazine_flat"
-  value = 20.0
+  value = { max = 20.0, rank = "fixed", bind = "n1" }
   scope = { form = "normal" }
 
 [[perk]]
@@ -101,7 +101,7 @@ upstream = { field = "wiki.Genesis", text = "+60% Reload Speed." }
 
   [[perk.effect]]
   stat = "reload_speed"
-  value = 0.6
+  value = { max = 0.6, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/boltor/elemental_balance"

@@ -36,18 +36,18 @@ E-4.3), on the normal form to `co_flat`. Draft: E-4.3's row-36 rule is a Decisio
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { dread = 70.0 } }
+  value = { max = 70.0, rank = "fixed", bind = "n1" }
   scope = { attacks = { any_of = ["charged"] } }
 
   [[perk.effect]]
   stat = "co_flat"
-  value = 1.0
+  value = { max = 1.0, rank = "fixed", bind = "n2%" }
   when = { target = { health_below = 0.5 } }
   scope = { form = "normal" }
 
   [[perk.effect]]
   stat = "co_flat_excluded"
-  value = 1.0
+  value = { max = 1.0, rank = "fixed", bind = "n2%" }
   when = { target = { health_below = 0.5 } }
   scope = { form = "incarnon" }
 
@@ -68,7 +68,7 @@ puts it on every attack (04 §2.14 notes). Request T26-R18."""
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { dread = 50.0 } }
+  value = { max = 50.0, rank = "fixed", bind = "n1" }
 
 [[perk]]
 id = "wfd:perk/dread/swift_deliverance"
@@ -81,7 +81,7 @@ upstream = { field = "wiki.Genesis", text = "+30% Projectile Speed" }
 
   [[perk.effect]]
   stat = "projectile_speed"
-  value = 0.3
+  value = { max = 0.3, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/dread/marksmans_focus"
@@ -95,7 +95,7 @@ notes = "Zoom: a weapon-panel stat; the zoom-level bonuses of D-406 belong to sc
 
   [[perk.effect]]
   stat = "display.zoom"
-  value = -0.3
+  value = { max = -0.3, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/dread/hitmans_hoard"
@@ -105,6 +105,9 @@ index = 2
 status = "no_damage_effect"
 sources = ["W:Dread_Incarnon_Genesis L77-82"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Ammo Capacity to 144" }
+ignore_numbers = [
+  { token = "n1", reason = "the base ammo reserve (\"to N\"): no damage effect (06's reserve is unlimited) and no display key of that form (CONTRACTS T26 convention 8)" },
+]
 notes = """Ammo reserve 72 → 144: no damage effect (06's reserve is unlimited). No `display.ammo_max` effect: that
 key is a summed percentage of the base ("+N% Ammo Maximum", stat_lines.toml `ammo_maximum`, Metamorphic Magazine),
 and "to 144" sets the base itself, so a converted percentage (144/72 − 1) would misreport the panel whenever an
@@ -121,11 +124,11 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +1
 
   [[perk.effect]]
   stat = "cc_base_add"
-  value = { variants = { dread = 0.1 } }
+  value = { max = 0.1, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { dread = 0.1 } }
+  value = { max = 0.1, rank = "fixed", bind = "n2%" }
 
 [[perk]]
 id = "wfd:perk/dread/elemental_balance"
@@ -138,7 +141,7 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +24%
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { dread = 0.24 } }
+  value = { max = 0.24, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/dread/zeroed_in"
@@ -151,4 +154,4 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Critical Damage Multi
 
   [[perk.effect]]
   stat = "cd_base_add"
-  value = { variants = { dread = 1.0 } }
+  value = { max = 1.0, rank = "fixed", bind = "n1" }

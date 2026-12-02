@@ -34,12 +34,12 @@ condition (04 §4.3, the Laser Sight precedent)."""
 
   [[perk.effect]]
   stat = "display.accuracy"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
   when = { trigger = "while_aiming" }
 
   [[perk.effect]]
   stat = "display.recoil"
-  value = -0.5
+  value = { max = -0.5, rank = "fixed", bind = "n2%" }
   when = { trigger = "while_aiming" }
 
 [[perk]]
@@ -53,7 +53,7 @@ upstream = { field = "wiki.Evolutions", text = "+20% Fire Rate" }
 
   [[perk.effect]]
   stat = "fire_rate"
-  value = 0.2
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/phenmor/swift_deliverance"
@@ -66,7 +66,7 @@ upstream = { field = "wiki.Evolutions", text = "+80% Projectile Speed" }
 
   [[perk.effect]]
   stat = "projectile_speed"
-  value = 0.8
+  value = { max = 0.8, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/phenmor/retributions_vessel"
@@ -80,7 +80,7 @@ notes = "The page: \"Does not affect Incarnon Form.\""
 
   [[perk.effect]]
   stat = "magazine"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
   scope = { form = "normal" }
 
 [[perk]]
@@ -121,11 +121,11 @@ notes = "The page: \"Bonuses are added after mods as a flat value\" (L107): ΣCC
 
   [[perk.effect]]
   stat = "cc_abs"
-  value = 0.1
+  value = { max = 0.1, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "sc_abs"
-  value = 0.1
+  value = { max = 0.1, rank = "fixed", bind = "n2%" }
 
 [[perk]]
 id = "wfd:perk/phenmor/incarnon_efficiency"
@@ -135,6 +135,9 @@ index = 1
 status = "no_damage_effect"
 sources = ["W:Phenmor L109-114"]
 upstream = { field = "wiki.Evolutions", text = "Headshots Build +50% more Incarnon Transmutation charge." }
+ignore_numbers = [
+  { token = "n1%", reason = "charge gain of the form's gauge: no damage effect (06 §6.6)" },
+]
 notes = """Charge gain of the form's gauge: the form's uptime is the user's choice of attack (06 §6.6), no damage effect."""
 
 [[perk]]
@@ -149,11 +152,11 @@ notes = "The page: \"Bonuses are added after mods as a flat value\" (L121): ΣSC
 
   [[perk.effect]]
   stat = "sc_abs"
-  value = 0.2
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "cc_abs"
-  value = -0.1
+  value = { max = -0.1, rank = "fixed", bind = "n2%" }
 
 [[perk]]
 id = "wfd:perk/phenmor/devouring_attrition"
@@ -163,11 +166,14 @@ index = 0
 status = "verified"
 sources = ["W:Phenmor L126-131", "04 §3.2, §5.12 (Phenmor and Laetum Devouring Attrition)", "domain-model.md §16.13 (random_multiplier)"]
 upstream = { field = "wiki.Evolutions", text = "50% chance to deal +2000% damage on non-critical hits" }
+ignore_numbers = [
+  { token = "n2%", reason = "the multiplier +2000 %: `params.factor` = 1 + 20.00 = 21 (04 §5.12; a mechanic parameter carries no binding)" },
+]
 notes = "`random_multiplier` 0.50, factor 1 + 20.00 = 21 on crit tier 0 (04 §5.12); \"Affects both forms\"."
 
   [[perk.effect]]
   mechanic = "random_multiplier"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
   params = { factor = 21.0, on = { crit_tier_eq = 0 } }
 
 [[perk]]
@@ -178,11 +184,14 @@ index = 1
 status = "verified"
 sources = ["W:Phenmor L133-138", "04 §5.12 (Phenmor Spiteful Defilement: ΣCD_abs +1.00, n < 3, class (a))", "02 §4.3"]
 upstream = { field = "wiki.Evolutions", text = "Enemies suffering from fewer than 3 Status Effects will receive: +100% Critical Damage" }
+ignore_numbers = [
+  { token = "n1", reason = "the status-type threshold of the condition: `when.target.distinct_below = 3` (a condition parameter carries no binding)" },
+]
 notes = """The page: "a +1x flat bonus to critical damage, calculated after percentage modifiers" (L137): ΣCD_abs +1.00 while fewer than 3 distinct statuses (L138)."""
 
   [[perk.effect]]
   stat = "cd_abs"
-  value = 1.0
+  value = { max = 1.0, rank = "fixed", bind = "n2%" }
   when = { target = { distinct_below = 3 } }
 
 [[perk]]
@@ -193,10 +202,14 @@ index = 2
 status = "draft"
 sources = ["W:Phenmor L140-144", "04 §5.12 (Phenmor Lingering Judgement)", "pipeline.md §6.2 (count_within caps at draft, R-2)"]
 upstream = { field = "wiki.Evolutions", text = "On 2 headshots within 2 seconds: +50% Headshot damage for 8 seconds." }
+ignore_numbers = [
+  { token = "n1", reason = "hit count n of `count_within` (a trigger parameter carries no binding)" },
+  { token = "n2", reason = "window of `count_within` (a trigger parameter carries no binding)" },
+]
 notes = """ΣHS +0.50 for 8 s after 2 headshots within 2 s (04 §5.12; additive with Primary Deadhead, L144). `count_within` is an R-2 construct: draft."""
 
   [[perk.effect]]
   stat = "hs_mult"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n3%" }
   when = { trigger = { count_within = { of = "on_headshot", n = 2, window = 2.0 } } }
-  stacks = { max = 1, duration = 8.0 }
+  stacks = { max = 1, duration = 8.0, bind_duration = "n4" }

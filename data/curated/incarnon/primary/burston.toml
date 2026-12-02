@@ -40,7 +40,7 @@ excluded_lines = [
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { burston = 42.0, burston_prime = 42.0 } }
+  value = { max = 42.0, rank = "fixed", bind = "n1" }
 
 [[perk]]
 id = "wfd:perk/burston/fortress_salvo"
@@ -56,7 +56,7 @@ excluded_lines = [
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { burston = 42.0, burston_prime = 42.0 } }
+  value = { max = 42.0, rank = "fixed", bind = "n1" }
 
 [[perk]]
 id = "wfd:perk/burston/extended_volley"
@@ -70,7 +70,7 @@ notes = """Normal form only: the Incarnon form's magazine is its charge gauge, w
 
   [[perk.effect]]
   stat = "magazine_flat"
-  value = 21.0
+  value = { max = 21.0, rank = "fixed", bind = "n1" }
   scope = { form = "normal" }
 
 [[perk]]
@@ -98,7 +98,7 @@ notes = "Recoil: a weapon-panel stat without damage effect."
 
   [[perk.effect]]
   stat = "display.recoil"
-  value = -0.5
+  value = { max = -0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/burston/reavers_rapture"
@@ -124,7 +124,7 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +2
 
   [[perk.effect]]
   stat = "cc_base_add"
-  value = { variants = { burston = 0.22, burston_prime = 0.22 } }
+  value = { max = 0.22, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/burston/fatal_affliction"
@@ -141,4 +141,4 @@ rests on the name and wording alone (request T26-R16: add Burston to 04 §2.1, o
 
   [[perk.effect]]
   stat = "co_per_status"
-  value = 0.4
+  value = { max = 0.4, rank = "fixed", bind = "n1%" }

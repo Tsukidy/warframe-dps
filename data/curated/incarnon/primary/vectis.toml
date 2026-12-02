@@ -71,7 +71,7 @@ upstream = { field = "wiki.Genesis", text = "+60% Reload Speed." }
 
   [[perk.effect]]
   stat = "reload_speed"
-  value = 0.6
+  value = { max = 0.6, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/vectis/marksmans_hand"
@@ -85,7 +85,7 @@ notes = "Recoil: a weapon-panel stat without damage effect."
 
   [[perk.effect]]
   stat = "display.recoil"
-  value = -0.6
+  value = { max = -0.6, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/vectis/silent_running"
@@ -99,7 +99,7 @@ notes = "Noise: no damage effect."
 
   [[perk.effect]]
   stat = "display.noise"
-  value = -1.0
+  value = { max = -1.0, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/vectis/deadhead"
@@ -113,7 +113,7 @@ notes = """The page: "Bonus is additive with Vectis's Scope bonus, Target Acquir
 
   [[perk.effect]]
   stat = "hs_mult"
-  value = 0.25
+  value = { max = 0.25, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/vectis/critical_parallel"
@@ -131,7 +131,7 @@ notes = "X = 10 % / 8 %."
 
   [[perk.effect]]
   stat = "cd_base_add"
-  value = { variants = { vectis = 0.5, vectis_prime = 0.5 } }
+  value = { max = 0.5, rank = "fixed", bind = "n1" }
 
 [[perk]]
 id = "wfd:perk/vectis/survivors_edge"
@@ -141,4 +141,8 @@ index = 2
 status = "unmodelled"
 sources = ["W:Vectis_Incarnon_Genesis L116-122", "04 §5.3 (uncatalogued conditional lines are excluded)"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by 30% of current Critical Chance, up to 40%" }
+ignore_numbers = [
+  { token = "n1%", reason = "unmodelled: a capped `Per::Resolved` curve without a 04 row (T26-R4): the fraction" },
+  { token = "n2%", reason = "unmodelled: a capped `Per::Resolved` curve without a 04 row (T26-R4): the cap" },
+]
 notes = """SC0+ read from the resolved critical chance with a cap: a `Per::Resolved` curve (R-2) and no 04 row: unmodelled (request T26-R4)."""

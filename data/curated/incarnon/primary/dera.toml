@@ -70,7 +70,7 @@ upstream = { field = "wiki.Genesis", text = "+50% Projectile Speed" }
 
   [[perk.effect]]
   stat = "projectile_speed"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/dera/extended_volley"
@@ -95,6 +95,9 @@ index = 2
 status = "no_damage_effect"
 sources = ["W:Dera_Incarnon_Genesis L83-87"]
 upstream = { field = "wiki.Genesis", text = "+50% Magazine Reloaded per second when Holstered." }
+ignore_numbers = [
+  { token = "n1%", reason = "reload rate while holstered: no display key, no damage effect (06's schedule never holsters)" },
+]
 notes = "Reload while holstered: the single-weapon schedule never holsters (06), no damage effect."
 
 [[perk]]
@@ -109,7 +112,7 @@ notes = "X = 0.6x / 0.4x."
 
   [[perk.effect]]
   stat = "cc_base_add"
-  value = { variants = { dera = 0.14, dera_vandal = 0.14 } }
+  value = { max = 0.14, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "cd_base_add"
@@ -123,6 +126,10 @@ index = 1
 status = "unmodelled"
 sources = ["W:Dera_Incarnon_Genesis L100-106", "04 §5.3 (uncatalogued conditional lines are excluded)"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by 25% of current Status Chance, up to 35%." }
+ignore_numbers = [
+  { token = "n1%", reason = "unmodelled: a capped `Per::Resolved` curve without a 04 row (T26-R4): the fraction" },
+  { token = "n2%", reason = "unmodelled: a capped `Per::Resolved` curve without a 04 row (T26-R4): the cap" },
+]
 notes = """CC0+ read from the resolved status chance with a cap: a `Per::Resolved` curve (R-2) and no 04 row: unmodelled (request T26-R4)."""
 
 [[perk]]

@@ -16,7 +16,7 @@
     },
     "effect_tier": "curated",
     "effects": [],
-    "id": 1518,
+    "id": 1679,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -74,7 +74,7 @@
         "stat": "sc_abs"
       }
     ],
-    "id": 1519,
+    "id": 1680,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -129,7 +129,7 @@
         "stat": "base_dmg"
       }
     ],
-    "id": 1520,
+    "id": 1681,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -184,7 +184,7 @@
         "stat": "co_per_status"
       }
     ],
-    "id": 1521,
+    "id": 1682,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -240,7 +240,7 @@
         "stat": "cc_rel"
       }
     ],
-    "id": 1522,
+    "id": 1683,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -329,7 +329,7 @@
         "stat": "cc_rel"
       }
     ],
-    "id": 1523,
+    "id": 1684,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -384,7 +384,7 @@
         "stat": "cd_rel"
       }
     ],
-    "id": 1524,
+    "id": 1685,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -439,7 +439,7 @@
         "stat": "cd_abs"
       }
     ],
-    "id": 1525,
+    "id": 1686,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -495,7 +495,7 @@
         "stat": "cd_field_mul"
       }
     ],
-    "id": 1526,
+    "id": 1687,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -551,7 +551,7 @@
         "mult": "custom_vuln"
       }
     ],
-    "id": 1527,
+    "id": 1688,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -609,7 +609,7 @@
         "stat": "incarnon_flat"
       }
     ],
-    "id": 1528,
+    "id": 1689,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -666,7 +666,7 @@
         "stat": "cc_abs"
       }
     ],
-    "id": 1529,
+    "id": 1690,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -721,7 +721,7 @@
         "stat": "wp_dmg"
       }
     ],
-    "id": 1530,
+    "id": 1691,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -778,7 +778,7 @@
         "order": "non_combining"
       }
     ],
-    "id": 1531,
+    "id": 1692,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -833,7 +833,7 @@
         "stat": "heat_inherit"
       }
     ],
-    "id": 1532,
+    "id": 1693,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -889,7 +889,7 @@
         "stat": "heat_inherit_faction"
       }
     ],
-    "id": 1533,
+    "id": 1694,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -983,7 +983,7 @@
         "stat": "initial_combo"
       }
     ],
-    "id": 1534,
+    "id": 1695,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1039,7 +1039,7 @@
         "stat": "magazine"
       }
     ],
-    "id": 1535,
+    "id": 1696,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1094,7 +1094,7 @@
         "stat": "cc_final_mul"
       }
     ],
-    "id": 1536,
+    "id": 1697,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1151,7 +1151,7 @@
         "stat": "hs_mult"
       }
     ],
-    "id": 1537,
+    "id": 1698,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1206,7 +1206,7 @@
         "stat": "multishot"
       }
     ],
-    "id": 1538,
+    "id": 1699,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1261,7 +1261,7 @@
         "stat": "reload_speed"
       }
     ],
-    "id": 1539,
+    "id": 1700,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1410,7 +1410,7 @@
         "stat": "attack_speed"
       }
     ],
-    "id": 1540,
+    "id": 1701,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1466,7 +1466,7 @@
         "stat": "sc_rel"
       }
     ],
-    "id": 1541,
+    "id": 1702,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1521,7 +1521,7 @@
         "mult": "custom_sc_vuln"
       }
     ],
-    "id": 1542,
+    "id": 1703,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1577,7 +1577,7 @@
         "stat": "status_dmg"
       }
     ],
-    "id": 1543,
+    "id": 1704,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1632,7 +1632,7 @@
         "stat": "dot_vuln"
       }
     ],
-    "id": 1544,
+    "id": 1705,
     "image": null,
     "incompat": [],
     "inspiration_name": null,

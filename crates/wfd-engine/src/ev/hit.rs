@@ -1,14 +1,15 @@
 //! Hit metrics (08 §10): `hit_infight` (one parent hit at the steady state, with the credited DoT `L_s` of E-8.14) and
 //! `hit_fresh` (the first shot on the fresh target), and the tie-break `ammo_window`. Owner: T15a.
 //!
-//! The Heat credit `L_HEA = H_burst/λ_HEA` of `hit_infight` and the Heat episode of `hit_fresh` are E-8.8 window walks
-//! (T15b's `ev::heat`); the functions here report them as pending (`HitOut::heat_pending`) for a unit with Heat procs.
+//! The Heat credit `L_HEA = H_burst/λ_HEA` of `hit_infight` comes from `SteadyView::h` once T15b's E-8.8 window walk
+//! fills it (`SteadyView::with_heat`); the Heat episode of `hit_fresh` is T15b's too: until then the functions report
+//! them as pending (`HitOut::heat_pending`) for a unit with Heat procs.
 
 use wfd_model::{N_ST, StatusType, View};
 
 use crate::EvalCtx;
 use crate::ev::dot::ProcCount;
-use crate::ev::kernel::{EvState, EventEv, event, fresh_point, tick_side};
+use crate::ev::kernel::{ChildUnit, EvState, EventEv, event, event_unit, fresh_point, tick_side};
 use crate::ev::poisson::LiveCount;
 use crate::ev::steady::{SteadyView, durations_us};
 use crate::mechanics::MechInst;
@@ -41,6 +42,11 @@ pub fn hit_infight(burst: &SteadyView) -> Option<HitOut> {
     for (d, s) in dot.iter_mut().zip(burst.dot_per) {
         *d = k * s;
     }
+    // The Heat credit L_HEA = H/λ_HEA per Heat proc (08 §10): the period's Heat landed per parent hit, once T15b has
+    // filled `h` (`SteadyView::with_heat`).
+    if burst.h > 0.0 && burst.rho > 0.0 {
+        dot[StatusType::HEA.index()] += k * burst.h * burst.t_per / burst.rho;
+    }
     let direct = k * burst.d_per;
     Some(HitOut {
         value: direct + dot.iter().sum::<f64>(),
@@ -50,10 +56,8 @@ pub fn hit_infight(burst: &SteadyView) -> Option<HitOut> {
     })
 }
 
-/// 08 §10 `hit_fresh[v]`: the expected damage of the first shot on the fresh target: its instances (pellets, extra
-/// hits, copies; zero-delay children are their own units' and the caller adds them) plus the credited DoT of its procs,
-/// every tick at its landing time with the target state produced by that shot's procs alone (no later shot, normal
-/// expiry: a Viral proc of the shot stops amplifying its ticks after D_VIR; a tick at the expiry time lands, 08 §4.3).
+/// 08 §10 `hit_fresh[v]`: the expected damage of the first shot on the fresh target without zero-delay children:
+/// [`hit_fresh_unit`] with none.
 pub fn hit_fresh(
     cx: &EvalCtx,
     ra: &ResolvedAttack,
@@ -61,10 +65,26 @@ pub fn hit_fresh(
     shot: &ShotRec,
     view: View,
 ) -> HitOut {
+    hit_fresh_unit(cx, ra, mechs, &[], shot, view)
+}
+
+/// 08 §10 `hit_fresh[v]`: the expected damage of the first shot on the fresh target: "all its instances at the first
+/// fire time (pellets, zero-delay children, extra hits)" (`ev::kernel::event_unit`: the children after the pellets,
+/// with the parents' procs as siblings, 08 §4.2) plus the credited DoT of their procs, every tick at its landing time
+/// with the target state produced by that shot's procs alone (no later shot, normal expiry: a Viral proc of the shot
+/// stops amplifying its ticks after D_VIR; a tick at the expiry time lands, 08 §4.3).
+pub fn hit_fresh_unit(
+    cx: &EvalCtx,
+    ra: &ResolvedAttack,
+    mechs: &[MechInst],
+    children: &[ChildUnit],
+    shot: &ShotRec,
+    view: View,
+) -> HitOut {
     let ctx = &cx.stage;
     let en = &cx.cs.enemy;
     let fresh = EvState::fresh(ra, view);
-    let ev = event(cx, mechs, ra, shot, &fresh, view);
+    let ev = event_unit(cx, mechs, ra, shot, &fresh, view, children);
     let d_us = durations_us(cx, ra);
     let caps = if view == View::Overguard {
         ra.status.caps_og
@@ -125,7 +145,7 @@ pub fn hit_fresh(
             dot[si] += ax * ev.pi[si] * side.factor(ctx, ra, en, &alone(u));
         }
     }
-    let direct = ev.damage();
+    let direct = ev.damage() + ev.child.iter().sum::<f64>();
     HitOut {
         value: direct + dot.iter().sum::<f64>(),
         direct,

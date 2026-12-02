@@ -794,7 +794,7 @@ expect = { "attack[normal_attack].view[health].e_c" = 2.2666772997 }
 [[vector."TV-08-25".case]]
 name = "(b) Spiteful Defilement"
 kind = "external"
-executor = "T15a: cargo test -p wfd-engine --lib -- ev::joint::tests::tv_08_25b_spiteful_defilement (`ev::joint::expect_with_distinct_pred`, E-8.9 step 4a: presence cases of PUN, COL and VIR with the Poisson-binomial law of the other groups; the probe paths are T17's)"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_08_25b_spiteful_defilement_through_the_kernel (the kernel path: `ev::kernel::instance` with a `DistinctBelow(3)` term on ΣCD_abs, E-8.9 step 4a in `GroupModel::expect_masked`: presence cases of the groups each term reads with the Poisson-binomial law of the other groups; the pure form `ev::joint::tests::tv_08_25b_spiteful_defilement` agrees; the probe paths are T17's)"
 expect = { "attack[normal_attack].view[health].ecv" = 3.083835346 }
 
 [vector."TV-08-26"]

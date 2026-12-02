@@ -21,6 +21,10 @@ pub struct Siblings {
     pub a: [f64; N_ST],
     /// K_j in the E-8.3 form.
     pub k_col: ProcCount,
+    /// Σ_{j' < j} w_{j'}·E[N_s,j'] (the E-8.3 mean of the earlier instances' procs of s).
+    pub eta: [f64; N_ST],
+    /// The certain procs of s of the earlier instances.
+    pub certain: [f64; N_ST],
 }
 
 impl Default for Siblings {
@@ -29,6 +33,21 @@ impl Default for Siblings {
         Siblings {
             a: [0.0; N_ST],
             k_col: ProcCount::ZERO,
+            eta: [0.0; N_ST],
+            certain: [0.0; N_ST],
+        }
+    }
+}
+
+impl Siblings {
+    /// The procs of s of the earlier instances in the E-8.3 form (08 E-8.9 step 4b: the part of the seed's window
+    /// W_g(t) inside its own shot, E-8.10).
+    pub fn count(&self, s: StatusType) -> ProcCount {
+        let i = s.index();
+        ProcCount {
+            certain: self.certain[i],
+            eta: self.eta[i],
+            z: 1.0 - self.a[i],
         }
     }
 }
@@ -72,6 +91,8 @@ impl SiblingPass {
                 eta: self.eta[i],
                 z: self.z[i],
             },
+            eta: self.eta,
+            certain: self.certain,
         }
     }
 
@@ -203,7 +224,7 @@ pub fn own_procs(
         if immune.has(*s) || (rag && *s == StatusType::IMP) {
             continue;
         }
-        let gamma = |z: f64| (1.0 - f) * z.powf(n) + f * z.powf(n + 1.0);
+        let gamma = |z: f64| (1.0 - f) * libm::pow(z, n) + f * libm::pow(z, n + 1.0);
         let rolled = if w[i] > 0.0 {
             1.0 - gamma(1.0 - w[i])
         } else {
@@ -213,6 +234,39 @@ pub fn own_procs(
         eta[i] = sc * w[i] + forced[i];
     }
     (a, eta)
+}
+
+/// P(the instance delivers no proc of its own) (02 E-2.17 `1 − π_any`; 08 E-8.15 `on_plain_hit`): 0 with a delivered
+/// forced proc, else `Γ(1 − Σ_{delivered s} w_s)` with `Γ(z) = (1 − f)·z^n + f·z^{n+1}` over the rolled procs (the
+/// weights of undelivered types are not renormalized, 02 E-2.13); 1 when ς = 0.
+pub fn own_no_proc(
+    sc: f64,
+    w: &[f64; N_ST],
+    forced: &[f64; N_ST],
+    immune: wfd_model::StatusSet,
+    rag: bool,
+    status_ok: bool,
+) -> f64 {
+    if !status_ok {
+        return 1.0;
+    }
+    let delivered = |s: StatusType| !immune.has(s) && !(rag && s == StatusType::IMP);
+    if StatusType::ALL
+        .iter()
+        .any(|s| delivered(*s) && forced[s.index()] >= 1.0)
+    {
+        return 0.0;
+    }
+    let sum: f64 = StatusType::ALL
+        .iter()
+        .filter(|s| delivered(**s))
+        .map(|s| w[s.index()])
+        .sum();
+    let sc = sc.max(0.0);
+    let n = sc.floor();
+    let f = sc - n;
+    let z = (1.0 - sum).clamp(0.0, 1.0);
+    (1.0 - f) * libm::pow(z, n) + f * libm::pow(z, n + 1.0)
 }
 
 #[cfg(test)]

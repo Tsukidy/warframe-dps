@@ -15,12 +15,14 @@
 
 use smallvec::SmallVec;
 use wfd_model::message::EngineKey;
-use wfd_model::{AttackIdx, TargetPred};
+use wfd_model::{AttackIdx, N_ST, StatusType, TargetPred};
 
 use crate::compile::{CompiledScenario, CondKind};
-use crate::ev::kernel::PointState;
+use crate::ev::distinct::{Siblings, distinct_law, group_presence};
+use crate::ev::kernel::EvState;
 use crate::ev::opt_kernel::{BuildPoint, Workspace};
 use crate::resolve::{GateAssign, ResolvedAttack};
+use crate::spec_constants::COLD_FREEZE_STACKS;
 use crate::{Engine, EvalCtx};
 
 /// One resolution of the split gates and its probability.
@@ -32,21 +34,30 @@ pub struct GateCase {
     pub weight: f64,
 }
 
-/// The probability that condition `id` is on at the point (engine.md §7.4): a switch its on-probability
-/// (`PointState.switch_on` of the build's condition, else u_e = on/period); a class (b) stack gate the mean-preserving
-/// binary state `E[stacks]/m` (exact for a single stack, `P(active)`; the on state of a split gate is the full stack
-/// count, `resolve::point` `gate_on_value`, so E[value] is kept for several stacks, Decision of T15a); a target
-/// predicate its probability in the non-depleting views (08 §4.5: health thresholds 0 under `simulated`; presence
-/// predicates from the live counts are evaluated by the kernel, here P(present) of the point's random part).
-pub fn gate_prob(cs: &CompiledScenario, conditions: &[u16], id: u16, st: &PointState) -> f64 {
+/// The probability that condition `id` is on at the state `es` (engine.md §7.4), from the same state laws the kernel
+/// reads (`ev::kernel` `var_mean`):
+///
+/// - a switch: its on-probability `PointState.switch_on` of the build's condition (u_e when free, 1 or 0 in a branch
+///   of 08 E-8.9 step 4c, an explicit 0 included), else u_e = on/period;
+/// - a class (b) stack gate: the mean-preserving binary state `E[stacks]/m` (exact for a single stack, `P(active)`; the
+///   on state of a split gate is the full stack count, `resolve::point` `gate_on_value`, so E[value] is kept for
+///   several stacks; the E-8.15 state distribution is not split further: request R-T15a-6);
+/// - a target predicate in the non-depleting views (08 §4.5): `HasStatus(s)` P(present_s) (the Heat episode for
+///   HEA), `StatusCountAtLeast(k)` and `DistinctBelow(k)` from the law of the distinct count n (E-8.10, external
+///   stacks counted, KND and LIF one group), `Frozen` P(n_COL = 10) on a freezable target (cap ≥ 10, no
+///   `no_freeze`, no overguard; A-8), `HealthBelow(x)` 1{HP/HP_max < x}, `Eximus` the scenario's switch; `Marked`,
+///   `Incapacitated` and `Debuffed` are not simulated and are true (domain-model.md §12.2: their uptime, when a
+///   nonlinear use reads it, is a switch condition of its own; the simulator does the same, `mc::sim::target_pred`).
+pub fn gate_prob(cs: &CompiledScenario, conditions: &[u16], id: u16, es: &EvState) -> f64 {
+    let st = &es.point;
     let pos = conditions.iter().position(|c| *c == id);
     let Some(c) = cs.conditions.get(usize::from(id)) else {
         return 0.0;
     };
     match &c.kind {
-        CondKind::Switch { on, period } => match pos {
-            Some(p) if st.switch_on.get(p).is_some_and(|x| *x > 0.0) => st.switch_on[p],
-            _ => {
+        CondKind::Switch { on, period } => match pos.and_then(|p| st.switch_on.get(p)) {
+            Some(x) => x.clamp(0.0, 1.0),
+            None => {
                 if *period > 0.0 {
                     (on / period).clamp(0.0, 1.0)
                 } else {
@@ -62,20 +73,47 @@ pub fn gate_prob(cs: &CompiledScenario, conditions: &[u16], id: u16, st: &PointS
             let m = sc.stacks.as_ref().map_or(1.0, |m| f64::from(m.max.max(1)));
             (mean / m).clamp(0.0, 1.0)
         }
-        CondKind::Target(pred) => match pred {
-            TargetPred::HealthBelow(x) => f64::from(u8::from(st.hp_frac < *x)),
-            TargetPred::HasStatus(s) => {
-                let i = s.index();
-                if st.certain[i] > 0 || st.n_ext[i] > 0 {
-                    1.0
-                } else {
-                    1.0 - st.z[i]
+        CondKind::Target(pred) => {
+            let law = || {
+                let mut p = [0.0; N_ST];
+                let mut ext = [false; N_ST];
+                for s in StatusType::ALL {
+                    p[s.index()] = es.presence(*s);
+                    ext[s.index()] = es.live[s.index()].n_ext >= 1;
                 }
+                distinct_law(&group_presence(&p), &Siblings::default(), &ext)
+            };
+            match pred {
+                TargetPred::HealthBelow(x) => f64::from(u8::from(st.hp_frac < *x)),
+                TargetPred::HasStatus(s) => es.presence(*s),
+                TargetPred::StatusCountAtLeast(k) => law()
+                    .iter()
+                    .enumerate()
+                    .filter(|(n, _)| *n >= usize::from(*k))
+                    .map(|(_, p)| *p)
+                    .sum(),
+                TargetPred::DistinctBelow(k) => law()
+                    .iter()
+                    .enumerate()
+                    .filter(|(n, _)| *n < usize::from(*k))
+                    .map(|(_, p)| *p)
+                    .sum(),
+                TargetPred::Frozen => {
+                    let col = &es.live[StatusType::COL.index()];
+                    let freezable = !st.og_present
+                        && !cs.enemy.flags.contains(wfd_model::EnemyFlags::NO_FREEZE)
+                        && col.cap != crate::status::CAP_UNBOUNDED
+                        && col.cap >= COLD_FREEZE_STACKS;
+                    if freezable {
+                        col.pmf(u32::from(COLD_FREEZE_STACKS))
+                    } else {
+                        0.0
+                    }
+                }
+                TargetPred::Eximus => f64::from(u8::from(cs.eximus)),
+                TargetPred::Marked | TargetPred::Incapacitated | TargetPred::Debuffed(_) => 1.0,
             }
-            TargetPred::Frozen => 0.0,
-            TargetPred::Eximus => 1.0,
-            _ => 1.0,
-        },
+        }
     }
 }
 
@@ -86,7 +124,7 @@ pub fn split(
     cs: &CompiledScenario,
     conditions: &[u16],
     ra: &ResolvedAttack,
-    st: &PointState,
+    st: &EvState,
     ws: &mut Workspace,
 ) -> SmallVec<[GateCase; 16]> {
     let g = ra.gates;
@@ -129,7 +167,7 @@ pub fn resolutions(
     cx: &EvalCtx,
     x: &BuildPoint,
     attack: AttackIdx,
-    st: &PointState,
+    st: &EvState,
     ws: &mut Workspace,
 ) -> SmallVec<[(ResolvedAttack, f64); 16]> {
     let mean = engine.resolve_point(cx.cs, x, attack, GateAssign::Mean);
@@ -149,7 +187,6 @@ pub fn resolutions(
 mod tests {
     use super::*;
     use crate::compile::{CompiledCondition, StackCond};
-    use crate::ev::kernel::fresh_point;
     use crate::resolve::GateSet;
 
     fn cond(kind: CondKind) -> CompiledCondition {
@@ -185,8 +222,9 @@ mod tests {
             len: 2,
             ..GateSet::default()
         };
-        let mut st = fresh_point();
-        st.cond_stacks[1] = 0.4;
+        let mut st = EvState::fresh(&f.ra, wfd_model::View::Health);
+        st.point.cond_stacks[1] = 0.4;
+        st.point.switch_on[0] = 0.25;
         let mut ws = Workspace::new();
         let cases = split(&cs, &[0, 1], &ra, &st, &mut ws);
         assert_eq!(cases.len(), 4);
@@ -208,19 +246,13 @@ mod tests {
     fn no_gate_is_one_mean_resolution() {
         let f = crate::ev::kernel::tests::Fixture::braton();
         let mut ws = Workspace::new();
-        let cases = split(&f.cs, &[], &f.ra, &fresh_point(), &mut ws);
+        let fresh = EvState::fresh(&f.ra, wfd_model::View::Health);
+        let cases = split(&f.cs, &[], &f.ra, &fresh, &mut ws);
         assert_eq!(cases.len(), 1);
         assert_eq!(cases[0].assign, GateAssign::Mean);
         let engine = Engine::new(f.gd.bundle());
         let cx = f.cx();
-        let r = resolutions(
-            &engine,
-            &cx,
-            &f.cb.point(),
-            f.ra.attack,
-            &fresh_point(),
-            &mut ws,
-        );
+        let r = resolutions(&engine, &cx, &f.cb.point(), f.ra.attack, &fresh, &mut ws);
         assert_eq!(r.len(), 1);
         assert_eq!(r[0].0, f.ra);
     }

@@ -103,7 +103,7 @@ impl CritModel {
             c.cc_final_mul,
         );
         // L3 stores `cc` = CC_set when a set-override is active (E-2.4); a resolved CC that differs from the formula
-        // is that override.
+        // is that override (a CC_set equal to the formula value is misread: R-T15a-10, an explicit field of T13's).
         let cc_set = if (c.cc - base).abs() > f64::EPSILON * base.abs().max(1.0) {
             Some(c.cc)
         } else {

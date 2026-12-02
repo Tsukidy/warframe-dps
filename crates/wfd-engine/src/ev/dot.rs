@@ -37,7 +37,7 @@ impl ProcCount {
         ProcCount {
             certain: 0.0,
             eta,
-            z: (-eta).exp(),
+            z: libm::exp(-eta),
         }
     }
 
@@ -133,6 +133,13 @@ pub struct DotTerm {
     /// The weight the registration carries (1 at the instance; × its existence weight in an event): the share of the
     /// "+1" group presence (`group_plus_one`) and of the proc counts the caller attributes to it.
     pub weight: f64,
+    /// Per two-time group g of [`DotTerm::tt`]: the procs of g of the earlier instances of the seed's shot (E-8.3 form),
+    /// the part of W_g(t_e) inside the shot (08 E-8.9 step 4b, E-8.10), which the caller's conditional state at a tick
+    /// leaves out together with the earlier events within D_g.
+    pub sib: SmallVec<[(StatusType, ProcCount); 3]>,
+    /// The unit the procs belong to: 0 the event's own attack, k ≥ 1 its zero-delay child k − 1
+    /// (`ev::kernel::event_unit`; 08 E-8.14 credits a unit with its own procs' DoT).
+    pub owner: u8,
 }
 
 impl DotTerm {
@@ -340,6 +347,8 @@ mod tests {
             group_plus_one: 0.0,
             later: ProcCount::ZERO,
             weight: 1.0,
+            sib: SmallVec::new(),
+            owner: 0,
         };
         let want = [
             788.8033300791,

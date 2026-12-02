@@ -644,3 +644,232 @@ fn tv_00_01_step_10_state_b() {
     assert!((burst - 34371.60).abs() < 5e-3, "{burst}");
     assert!((burst * f.ra.firing.duty - 23879.07).abs() < 5e-3);
 }
+
+/// One instance of the Braton fixture's attack `ra` at the state `es` with the dynamic terms `coeffs`.
+fn one_instance(
+    f: &Fixture,
+    ra: &ResolvedAttack,
+    es: &EvState,
+    view: View,
+    coeffs: &[crate::stats::Coeff],
+) -> InstanceEv {
+    let cx = EvalCtx {
+        stage: StageCtx::new(&f.gd.bundle().rules, f.cs.profile),
+        cs: &f.cs,
+        coeffs,
+        conditions: &[],
+    };
+    let shot = shot_at(ra.attack, 0, 0.0);
+    let spec = InstanceSpec {
+        kind: InstanceKind::Direct,
+        w: 1.0,
+        pellet: 0,
+        radial: false,
+    };
+    instance(
+        &cx,
+        &[],
+        ra,
+        &shot,
+        &spec,
+        es,
+        &Siblings::default(),
+        view,
+        0.0,
+    )
+}
+
+fn a_term(coef: f64, vars: &[StateVar]) -> crate::stats::Coeff {
+    crate::stats::Coeff {
+        slot: wfd_model::StatKey::BaseDmg.index() as u16,
+        coef,
+        vars: vars.iter().cloned().collect(),
+    }
+}
+
+#[test]
+fn hit_outcome_gates_weigh_the_kernel_rows() {
+    // engine.md §7.1, domain-model.md §11.1 `OutcomeFilter` (R-2 construct, unit tests from the 04 rows: Laetum-style
+    // "on a plain hit" and crit-tier gates): a gated +0.5 A applies only on the tiers of its crit filter, weighted by
+    // the probability of its proc filter, inside the crit sum: D = D0 + P_S·(D_on − D0)·E[c·1{k ∈ F}]/E[c] at a state
+    // whose Y does not read the tier (the fresh target, pellet 0).
+    use wfd_model::{CritOutcome as C, ProcOutcome as P};
+    let f = Fixture::braton();
+    let es = EvState::fresh(&f.ra, View::Armor);
+    let base = one_instance(&f, &f.ra, &es, View::Armor, &[]);
+    let on = one_instance(&f, &f.ra, &es, View::Armor, &[a_term(0.5, &[])]);
+    assert!(on.direct > base.direct);
+    assert!(base.p_none > 0.0 && base.p_none < 1.0, "{}", base.p_none);
+    let t = &base.tiers;
+    let mass = |filt: C| -> f64 {
+        (0..crate::ev::joint::MAX_TIERS)
+            .filter(|i| tier_in(filt, t.base + *i as u32))
+            .map(|i| t.c_mass[i])
+            .sum::<f64>()
+            / t.mean_c()
+    };
+    for crit in [
+        C::Any,
+        C::None,
+        C::Exactly(1),
+        C::Exactly(2),
+        C::AtLeast(1),
+        C::AtLeast(2),
+    ] {
+        for status in [P::Any, P::None, P::Some] {
+            let g = one_instance(
+                &f,
+                &f.ra,
+                &es,
+                View::Armor,
+                &[a_term(0.5, &[StateVar::Outcome { crit, status }])],
+            );
+            let p_s = match status {
+                P::Any => 1.0,
+                P::None => base.p_none,
+                P::Some => 1.0 - base.p_none,
+            };
+            let want = base.direct + p_s * (on.direct - base.direct) * mass(crit);
+            assert!(
+                close(g.direct, want, 1e-12),
+                "{crit:?} {status:?}: {} {want}",
+                g.direct
+            );
+        }
+    }
+    // The plain-hit probability: P(k = 0)·P(no proc) (no mechanics: the own procs, independent of the tier).
+    assert!(close(base.p_plain, t.p_tier(0) * base.p_none, 1e-12));
+    assert!(close(base.p_tier1, t.p_tier(1), 1e-15));
+}
+
+#[test]
+fn tv_08_25b_spiteful_defilement_through_the_kernel() {
+    // 08 TV-08-25(b) on `instance` (E-8.9 step 4a wired into the kernel): CC(n_P) = 0.30 + 0.05·n_PUN, CDM0 2.0
+    // without quantization, +1.0 ΣCD_abs while n < 3 (a kernel-row term with `DistinctBelow(3)`), n the presence count
+    // of VIR (capped Poisson 1.5, cap 10), SLA (Poisson 0.7), PUN (capped Poisson 3.0, cap 5) and COL (capped Poisson
+    // 1.5, cap 10, Frozen at 10), no CO: E[c·Vir] = 3.0838353460, so the direct damage is the unconditioned one ×
+    // 3.0838353460 / (E[c]·E[Vir]) on the health view. Linearizing the predicate at P(n < 3) is +1.73 %.
+    let f = Fixture::braton();
+    let mut ra = f.ra;
+    ra.crit.cc0 = 0.30;
+    ra.crit.cc_base_add = 0.0;
+    ra.crit.cc_rel = 0.0;
+    ra.crit.cc_abs = 0.0;
+    ra.crit.cc_floor = 0.0;
+    ra.crit.cc_final_mul = 1.0;
+    ra.crit.cc = 0.30;
+    ra.crit.q.q = 2.0;
+    ra.crit.q_cond.q = 2.0;
+    ra.crit.theta_p = None;
+    ra.crit.cd_rel = 0.0;
+    ra.crit.cd_abs = 0.0;
+    ra.crit.m_cdf = 1.0;
+    ra.crit.p_vig = 0.0;
+    ra.crit.doughty = 0.0;
+    ra.part.direct.h = 1.0;
+    ra.part.direct.tier_add = 0;
+    ra.part.direct.crit_disabled = false;
+    ra.co.behaviour = wfd_model::CoBehaviour::None;
+    ra.status.n_ext = [0; N_ST];
+    let mut es = EvState::fresh(&ra, View::Health);
+    es.live[StatusType::PUN.index()] = LiveCount::poisson(3.0, 5);
+    es.live[StatusType::COL.index()] = LiveCount::poisson(1.5, 10);
+    es.live[StatusType::VIR.index()] = LiveCount::poisson(1.5, 10);
+    es.live[StatusType::SLA.index()] = LiveCount::poisson(0.7, crate::status::CAP_UNBOUNDED);
+    let ctx = StageCtx::new(&f.gd.bundle().rules, f.cs.profile);
+    let cm = CritModel::of(
+        &ctx,
+        &ra,
+        &ra.part.direct,
+        false,
+        true,
+        CritDeltas::default(),
+    );
+    assert!(close(cm.punc_per, 0.05, 1e-15));
+    let one = |_: u32| 1.0;
+    let e_c = cm.expect(
+        &es.live[StatusType::PUN.index()],
+        &es.live[StatusType::COL.index()],
+        &one,
+        &one,
+        &one,
+    );
+    let e_vir = es.live[StatusType::VIR.index()].expect(|n| crate::enemy::debuff_mult(n as u8));
+    let d0 = one_instance(&f, &ra, &es, View::Health, &[]);
+    let term = crate::stats::Coeff {
+        slot: wfd_model::StatKey::CdAbs.index() as u16,
+        coef: 1.0,
+        vars: smallvec::smallvec![StateVar::DistinctBelow(3)],
+    };
+    let d1 = one_instance(&f, &ra, &es, View::Health, &[term]);
+    let got = d1.direct / d0.direct * e_c * e_vir;
+    assert!(close(got, 3.083835346, 1e-9), "{got}");
+}
+
+#[test]
+fn point_with_calls_the_mechanics() {
+    // engine.md §7.1: the point form with the attack's mechanics calls them with the instance's expected outcome; the
+    // frozen form is the same without mechanics.
+    let f = Fixture::braton();
+    let cx = f.cx();
+    let shot = shot_at(f.ra.attack, 0, 0.0);
+    let inst = Instance {
+        kind: InstanceKind::Direct,
+        anchor: Anchor { a: 0, i: 0, j: 0 },
+        attack: f.ra.attack,
+        shot: &shot,
+    };
+    let st = fresh_point();
+    let bare = point(&cx, &f.ra, &inst, &st, View::Armor);
+    let none = point_with(&cx, &[], &f.ra, &inst, &st, View::Armor);
+    assert_eq!(bare, none);
+    let with = point_with(&cx, &f.mechs(), &f.ra, &inst, &st, View::Armor);
+    let ev = event(
+        &cx,
+        &f.mechs(),
+        &f.ra,
+        &shot,
+        &EvState::fresh(&f.ra, View::Armor),
+        View::Armor,
+    );
+    assert!(close(with.direct, ev.instances[0].direct, 1e-12));
+    assert!(close(with.extra, ev.instances[0].extra, 1e-12));
+}
+
+#[test]
+fn zero_delay_children_join_the_event_after_the_pellets() {
+    // 08 §4.2: a child instance at the same time as its parent's pellets belongs to the parent's shot and is processed
+    // after all pellets; E-8.10 counts it among the instances j′ < j of later ones. A synthetic child (the attack itself,
+    // 1.5 instances per shot): the pellets are unchanged, the children see every pellet as a sibling, their damage is
+    // reported apart and their procs join the event's.
+    let f = Fixture::braton();
+    let cx = f.cx();
+    let mechs = f.mechs();
+    let shot = shot_at(f.ra.attack, 0, 0.0);
+    let es = EvState::fresh(&f.ra, View::Armor);
+    let plain = event(&cx, &mechs, &f.ra, &shot, &es, View::Armor);
+    let child = ChildUnit {
+        cx,
+        ra: &f.ra,
+        mechs: &mechs,
+        n: 1.5,
+    };
+    let unit = event_unit(&cx, &mechs, &f.ra, &shot, &es, View::Armor, &[child]);
+    assert!(close(unit.direct, plain.direct, 1e-15));
+    assert_eq!(unit.instances.len(), plain.instances.len());
+    assert_eq!(unit.child.len(), 1);
+    // The first child instance has the whole shot's pellets as siblings: its CO count is the last pellet's or more.
+    assert!(unit.child[0] > 0.0);
+    let one = plain.instances[0].direct + plain.instances[0].extra;
+    assert!(
+        unit.child[0] > one && unit.child[0] < 2.0 * one * 1.5,
+        "{} {one}",
+        unit.child[0]
+    );
+    for s in StatusType::ALL {
+        let i = s.index();
+        assert!(unit.eta[i] >= plain.eta[i] - 1e-15);
+        assert!(unit.pi[i] >= plain.pi[i] - 1e-15);
+    }
+    assert!(unit.dots.iter().any(|d| d.owner == 1) == plain.dots.iter().any(|d| d.owner == 0));
+}

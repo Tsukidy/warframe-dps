@@ -17,7 +17,8 @@ use crate::enemy::{
     instance_on_layer_types_with,
 };
 use crate::ev::distinct::{
-    SiblingPass, Siblings, distinct_law, expected_n, group_of, group_presence, indicator, own_procs,
+    SiblingPass, Siblings, distinct_law, expected_n, group_of, group_presence, indicator,
+    own_no_proc, own_procs,
 };
 use crate::ev::dot::{DotTerm, ProcCount};
 use crate::ev::joint::{ArmModel, CritDeltas, CritModel, HeatDist, TierMarginal, arm_expect};
@@ -33,6 +34,7 @@ use crate::resolve::point::a_buckets;
 use crate::resolve::scalar::base_scalar_resolved;
 use crate::resolve::{N_MECH, ResolvedAttack};
 use crate::schedule::{ShotFlags, ShotRec};
+use crate::spec_constants::BLAST_HIT_MIN;
 use crate::state::{StateVar, hit_kind_bit};
 use crate::status::ProcSnapshot;
 use crate::status::blast::stack_value;
@@ -170,15 +172,32 @@ pub struct ProcMass {
 
 /// E-8.9: the kernel at one point for the instance `inst` of attack `ra` on `view`, in the context `cx` (the enemy
 /// side of E-12 / 05 E-5.24 through `cx.cs.enemy`, the toggles of `cx.cs`, the attack's dynamic terms
-/// `cx.coeffs`). The mechanics of the attack are called with the instance's expected outcome. T15a.
+/// `cx.coeffs`). T15a.
 ///
-/// The point form of the frozen contract: the instance is pellet `st.pellet` of its shot, and the earlier pellets of
-/// the shot are instances of the same attack at the same state (the sequential-pellet correction of 00 §4.2, 08
-/// E-8.10); the Heat state is the marginal of `PointState` ([`HeatDist::from_marginals`]); the attack's mechanics are
-/// read from the bundle's effect keys of `cx.cs` only through the evaluator-facing [`instance`], which takes them. This
-/// form calls no mechanic (it has no `MechSet`); [`event`] is the full form the evaluators use.
+/// The frozen signature carries no mechanics (`EvalCtx` holds the attack's dynamic terms, not its `MechSet`): this form
+/// is [`point_with`] with none. A caller with the attack's mechanics (`mechanics::instances` of its `MechSet`) calls
+/// [`point_with`], which calls them with the instance's expected outcome and applies the enemy side to their derived
+/// instances (engine.md §7.1); the evaluators use [`event`] (CONTRACTS.md T15a, R-T15a-4).
 pub fn point(
     cx: &EvalCtx,
+    ra: &ResolvedAttack,
+    inst: &Instance,
+    st: &PointState,
+    view: View,
+) -> PointOut {
+    point_with(cx, &[], ra, inst, st, view)
+}
+
+/// [`point`] with the attack's mechanics `mechs` (engine.md §7.1: "it calls the attack's mechanics with the instance's
+/// expected `InstanceOutcome` and applies the enemy side to their derived instances (`EvAcc.hits`) jointly with the
+/// parent's state", E-8.9 step 1): `PointOut.extra` holds the derived hits, `procs` the mechanics' procs too. The
+/// instance is pellet `st.pellet` of its shot, and the earlier pellets of the shot are instances of the same attack
+/// at the same state (the sequential-pellet correction of 00 §4.2, 08 E-8.10); the Heat state is the marginal of
+/// `PointState` ([`HeatDist::from_marginals`]). Addition of T15a (the smallest backward-compatible change for the
+/// mechanics, CONTRACTS.md T15a).
+pub fn point_with(
+    cx: &EvalCtx,
+    mechs: &[MechInst],
     ra: &ResolvedAttack,
     inst: &Instance,
     st: &PointState,
@@ -194,7 +213,7 @@ pub fn point(
     // The earlier pellets of the shot: instances of the same attack at the same state.
     let first = instance(
         cx,
-        &[],
+        mechs,
         ra,
         inst.shot,
         &spec,
@@ -212,7 +231,7 @@ pub fn point(
     } else {
         instance(
             cx,
-            &[],
+            mechs,
             ra,
             inst.shot,
             &spec,
@@ -389,6 +408,12 @@ pub struct InstanceEv {
     pub p_crit: f64,
     /// P(k ≥ 2) (`on_big_crit`, 04 E-4.21).
     pub p_big: f64,
+    /// P(k = 1) (`on_tier1_crit`, 08 E-8.15).
+    pub p_tier1: f64,
+    /// P(k = 0)·P(no delivered proc | k = 0) (`on_plain_hit`, 04 §4.1, 08 E-8.15; the mechanics' procs at tier 0).
+    pub p_plain: f64,
+    /// P(the instance delivers no proc of any source) (02 E-2.17; hit-outcome gates).
+    pub p_none: f64,
     /// E[N_s] of the instance's procs (its own and its mechanics'; 08 E-8.2 η per instance).
     pub eta: [f64; N_ST],
     /// A_s: P(≥ 1 delivered proc of s).
@@ -427,10 +452,13 @@ fn debuff_status(layer: Layer) -> StatusType {
     }
 }
 
-/// The dynamic terms of one instance on the rows the kernel applies linearly (08 §5.10: class (b) stacks and class
-/// (c)/(u) uptimes in linear uses keep `u_e·v·m_e`; A-6), each the expectation of `coef·Π vars` at the point.
+/// The dynamic terms of one instance on the rows the kernel applies itself (08 §5.10: class (b) stacks and class
+/// (c)/(u) uptimes in linear uses keep `u_e·v·m_e`; A-6), each the expectation of `coef·Π vars` at the point. The other
+/// rows' terms are L3's (composition and set-override rows per gate resolution, the `ExtraPellet` G members, the
+/// 06 §5.9 timing buffs) or the evaluator's, which re-resolves the attack with their expectations
+/// ([`crate::ev::steady::AttackSource`]; [`kernel_row`]).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
-struct DynTerms {
+pub(crate) struct DynTerms {
     a: f64,
     faction: f64,
     co_flat: f64,
@@ -439,10 +467,120 @@ struct DynTerms {
     crit: CritDeltas,
 }
 
+impl DynTerms {
+    fn add(&mut self, slot: u16, v: f64) {
+        let idx = |k: StatKey| k.index() as u16;
+        match slot {
+            s if s == idx(StatKey::BaseDmg) => self.a += v,
+            s if s == idx(StatKey::Faction) => self.faction += v,
+            s if s == idx(StatKey::CoFlat) => self.co_flat += v,
+            s if s == idx(StatKey::CoPerStatus) => self.co_status += v,
+            s if s == idx(StatKey::CoPerColdStack) => self.co_cold += v,
+            s if s == idx(StatKey::CcRel) => self.crit.cc_rel += v,
+            s if s == idx(StatKey::CcAbs) => self.crit.cc_abs += v,
+            s if s == idx(StatKey::CdRel) => self.crit.cd_rel += v,
+            s if s == idx(StatKey::CdAbs) => self.crit.cd_abs += v,
+            _ => {}
+        }
+    }
+
+    fn plus(&self, o: &DynTerms, k: f64) -> DynTerms {
+        DynTerms {
+            a: self.a + k * o.a,
+            faction: self.faction + k * o.faction,
+            co_flat: self.co_flat + k * o.co_flat,
+            co_status: self.co_status + k * o.co_status,
+            co_cold: self.co_cold + k * o.co_cold,
+            crit: CritDeltas {
+                cc_rel: self.crit.cc_rel + k * o.crit.cc_rel,
+                cc_abs: self.crit.cc_abs + k * o.crit.cc_abs,
+                cd_rel: self.crit.cd_rel + k * o.crit.cd_rel,
+                cd_abs: self.crit.cd_abs + k * o.crit.cd_abs,
+            },
+        }
+    }
+}
+
+/// Whether the kernel applies the dynamic terms of `slot` itself, per instance: A, F, the CO rows and the crit rows
+/// (08 E-8.9 steps 2-4; ENG-2). Every other row is L3's or the evaluator's (see [`DynTerms`]).
+pub fn kernel_row(slot: u16) -> bool {
+    matches!(
+        StatKey::from_index(usize::from(slot)),
+        Some(
+            StatKey::BaseDmg
+                | StatKey::Faction
+                | StatKey::CoFlat
+                | StatKey::CoPerStatus
+                | StatKey::CoPerColdStack
+                | StatKey::CcRel
+                | StatKey::CcAbs
+                | StatKey::CdRel
+                | StatKey::CdAbs
+        )
+    )
+}
+
+/// A kernel-row term gated by the instance's own hit outcome (domain-model.md §11.1 `OutcomeFilter`; engine.md §7.1
+/// "the gated term only on the k = 0 branch with weight P(k = 0)·P(no proc of the instance)"): the delta with its other
+/// variables at their expectation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct GatedTerm {
+    crit: wfd_model::CritOutcome,
+    status: wfd_model::ProcOutcome,
+    d: DynTerms,
+}
+
+/// A kernel-row term with a predicate on the distinct count n itself (08 E-8.9 step 4a; Spiteful Defilement): on while
+/// `n < k` (`below`) or `n ≥ k`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct PredTerm {
+    k: u8,
+    below: bool,
+    d: DynTerms,
+}
+
+impl PredTerm {
+    fn holds(&self, n: u32) -> bool {
+        (n < u32::from(self.k)) == self.below
+    }
+}
+
+/// The kernel-row dynamic terms of one instance split by how E-8.9 forms their expectation.
+#[derive(Debug, Clone, PartialEq, Default)]
+struct DynSplit {
+    /// Terms whose variables are all taken at their expectation (linear uses).
+    plain: DynTerms,
+    /// Hit-outcome gated terms.
+    gated: SmallVec<[GatedTerm; 2]>,
+    /// Distinct-count predicate terms.
+    pred: SmallVec<[PredTerm; 2]>,
+}
+
+/// P(k ∈ filter) of a tier law (02 E-2.7; domain-model.md §11.1).
+fn tier_in(c: wfd_model::CritOutcome, k: u32) -> bool {
+    use wfd_model::CritOutcome as C;
+    match c {
+        C::Any => true,
+        C::None => k == 0,
+        C::Exactly(n) => k == u32::from(n),
+        C::AtLeast(n) => k >= u32::from(n),
+    }
+}
+
+/// P(proc outcome) from the probability `p_none` that the instance delivers no proc (02 E-2.17).
+fn proc_in(s: wfd_model::ProcOutcome, p_none: f64) -> f64 {
+    use wfd_model::ProcOutcome as P;
+    match s {
+        P::Any => 1.0,
+        P::None => p_none,
+        P::Some => 1.0 - p_none,
+    }
+}
+
 /// E[var] at the point for the dynamic terms (08 §5.10; status-group variables at their marginal expectations: the
 /// joint expansions of E-8.9 step 4 are the CO count's and the crit factor's, done by the kernel itself).
 #[allow(clippy::too_many_arguments)]
-fn var_mean(
+pub(crate) fn var_mean(
     cx: &EvalCtx,
     v: &StateVar,
     es: &EvState,
@@ -503,8 +641,8 @@ fn var_mean(
         StateVar::LastShot => f64::from(u8::from(
             st.marks.last || shot.flags.contains(ShotFlags::LAST),
         )),
-        // A hit-outcome gate weighs the term by its branch probability (domain-model.md §11.1); the kernel applies the
-        // dynamic terms before the instance's tiers are known, so the gate enters through `outcome_weight` below.
+        // A hit-outcome gate (domain-model.md §11.1): the kernel's own rows weigh it inside the crit sum ([`dyn_terms`],
+        // [`instance`]); a caller that needs the mean of another row's term weighs it itself (`ev::steady`).
         StateVar::Outcome { .. } => 1.0,
         StateVar::InstanceFlag(f) => {
             let tk = f.contains(wfd_model::InstanceFlags::TENNOKAI);
@@ -549,28 +687,45 @@ fn dyn_terms(
     spec: &InstanceSpec,
     layer: Layer,
     sib: &Siblings,
-) -> DynTerms {
-    let mut d = DynTerms::default();
-    if cx.coeffs.is_empty() {
-        return d;
-    }
-    let idx = |k: StatKey| k.index() as u16;
+) -> DynSplit {
+    let mut d = DynSplit::default();
     for c in cx.coeffs {
-        let mut v = c.coef;
-        for var in &c.vars {
-            v *= var_mean(cx, var, es, shot, spec, layer, sib);
+        if !kernel_row(c.slot) {
+            continue;
         }
-        match c.slot {
-            s if s == idx(StatKey::BaseDmg) => d.a += v,
-            s if s == idx(StatKey::Faction) => d.faction += v,
-            s if s == idx(StatKey::CoFlat) => d.co_flat += v,
-            s if s == idx(StatKey::CoPerStatus) => d.co_status += v,
-            s if s == idx(StatKey::CoPerColdStack) => d.co_cold += v,
-            s if s == idx(StatKey::CcRel) => d.crit.cc_rel += v,
-            s if s == idx(StatKey::CcAbs) => d.crit.cc_abs += v,
-            s if s == idx(StatKey::CdRel) => d.crit.cd_rel += v,
-            s if s == idx(StatKey::CdAbs) => d.crit.cd_abs += v,
-            _ => {}
+        let mut v = c.coef;
+        let mut outcome = None;
+        let mut pred = None;
+        for var in &c.vars {
+            match var {
+                StateVar::Outcome { crit, status } => outcome = Some((*crit, *status)),
+                StateVar::DistinctBelow(k) if pred.is_none() && outcome.is_none() => {
+                    pred = Some((*k, true));
+                }
+                StateVar::DistinctAtLeast(k) if pred.is_none() && outcome.is_none() => {
+                    pred = Some((*k, false));
+                }
+                _ => v *= var_mean(cx, var, es, shot, spec, layer, sib),
+            }
+        }
+        let mut t = DynTerms::default();
+        t.add(c.slot, v);
+        match (outcome, pred) {
+            (Some((crit, status)), p) => {
+                // A predicate beside an outcome gate is taken at its probability.
+                if let Some((k, below)) = p {
+                    let var = if below {
+                        StateVar::DistinctBelow(k)
+                    } else {
+                        StateVar::DistinctAtLeast(k)
+                    };
+                    let w = var_mean(cx, &var, es, shot, spec, layer, sib);
+                    t = DynTerms::default().plus(&t, w);
+                }
+                d.gated.push(GatedTerm { crit, status, d: t });
+            }
+            (None, Some((k, below))) => d.pred.push(PredTerm { k, below, d: t }),
+            (None, None) => d.plain = d.plain.plus(&t, 1.0),
         }
     }
     d
@@ -731,6 +886,186 @@ impl GroupModel<'_> {
     }
 }
 
+impl GroupModel<'_> {
+    /// 08 E-8.9 step 4a: `E[Y·c^[use_c]·Deb^[use_deb]·Arm·1{mask(n_j)}]` for a predicate `mask` on the distinct count
+    /// n_j of the instance (E-8.10: n_ext + the sibling-extended presence indicators). Each term of the CO sum reads
+    /// the groups R of its other factors (PUN and COL through the crit factor, the layer's debuff group, COR and Heat
+    /// through ARM) and its own counted group: the presence cases of the countable groups of R are enumerated (each
+    /// group's law restricted to its case: present when n_g ≥ 1 or a sibling delivered g, absent otherwise; the sibling
+    /// part pairs with f_g(0), CD-04) and the other countable groups enter through the Poisson-binomial law of their
+    /// indicators. Exact under A-2 (TV-08-25(b)).
+    fn expect_masked(
+        &self,
+        use_c: bool,
+        use_deb: bool,
+        arm: Option<(f64, f64)>,
+        mask: &dyn Fn(u32) -> bool,
+    ) -> f64 {
+        let use_deb = use_deb && self.deb_on;
+        let (w_a, w_u) = arm.unwrap_or((0.0, 1.0));
+        let armed = w_a != 0.0;
+        let lif = StatusType::LIF.index();
+        let knd = StatusType::KND.index();
+        let is_ext = |g: usize| self.ext[g] || (g == knd && self.ext[lif]);
+        // The countable groups (E-8.10; KND and LIF one group, at KND's index).
+        let countable = |g: usize| g != lif && !is_ext(g);
+        let n_ext = (0..N_ST).filter(|g| *g != lif && is_ext(*g)).count() as u32;
+        let pun = StatusType::PUN.index();
+        let col = StatusType::COL.index();
+        let deb = self.deb_s.index();
+        let cor = StatusType::COR.index();
+        let hea = StatusType::HEA.index();
+        // The restriction of group g's law to its presence case.
+        let in_case = |g: usize, on: bool, n: u32| -> f64 {
+            let a = self.sib.a[g];
+            match (on, n >= 1) {
+                (true, true) => 1.0,
+                (true, false) => a,
+                (false, true) => 0.0,
+                (false, false) => 1.0 - a,
+            }
+        };
+        let mut total = 0.0;
+        // One CO term: `coef` × its own group's indicator (`own`), the Cold part `cold` (c_cold·n_COL,j) or neither.
+        let mut term = |coef: f64, own: Option<usize>, cold: bool| {
+            if coef == 0.0 {
+                return;
+            }
+            let mut reads: SmallVec<[usize; 6]> = SmallVec::new();
+            if use_c || cold {
+                reads.push(pun);
+                reads.push(col);
+            }
+            if use_deb && !reads.contains(&deb) {
+                reads.push(deb);
+            }
+            if armed {
+                for g in [cor, hea] {
+                    if !reads.contains(&g) {
+                        reads.push(g);
+                    }
+                }
+            }
+            if let Some(g) = own
+                && !reads.contains(&g)
+            {
+                reads.push(g);
+            }
+            let r: SmallVec<[usize; 6]> = reads.iter().copied().filter(|g| countable(*g)).collect();
+            let rest: SmallVec<[f64; 18]> = StatusType::ALL
+                .iter()
+                .map(|s| s.index())
+                .filter(|g| countable(*g) && !r.contains(g))
+                .map(|g| indicator(self.present[g], self.sib, g))
+                .collect();
+            let law = crate::ev::poisson::poisson_binomial(&rest);
+            for bits in 0u32..(1u32 << r.len()) {
+                let case = |g: usize| -> Option<bool> {
+                    r.iter().position(|x| *x == g).map(|i| bits & (1 << i) != 0)
+                };
+                if let Some(g) = own
+                    && case(g) == Some(false)
+                {
+                    continue; // the term's indicator is 0
+                }
+                let on = bits.count_ones() + n_ext;
+                let pn: f64 = law
+                    .iter()
+                    .enumerate()
+                    .filter(|(k, _)| mask(on + *k as u32))
+                    .map(|(_, p)| *p)
+                    .sum();
+                if pn == 0.0 {
+                    continue;
+                }
+                let f_of = |g: usize| move |n: u32| case(g).map_or(1.0, |c| in_case(g, c, n));
+                // The own group outside R0 (its factor is its indicator: the "on" case of its law).
+                let own_f = match own {
+                    Some(g) if !(use_c || cold) || (g != pun && g != col) => {
+                        let read = (use_deb && g == deb) || (armed && (g == cor || g == hea));
+                        if read || !countable(g) {
+                            1.0
+                        } else {
+                            indicator(self.present[g], self.sib, g)
+                        }
+                    }
+                    _ => 1.0,
+                };
+                let fp = f_of(pun);
+                let fc = f_of(col);
+                let k = self.sib.k_col.live();
+                let cap = self.col.cap;
+                let crit = if use_c {
+                    if cold {
+                        self.cm.expect(self.pun, self.col, self.g, &fp, &|a| {
+                            fc(a) * col_j(a, &k, cap)
+                        })
+                    } else {
+                        self.cm.expect(self.pun, self.col, self.g, &fp, &fc)
+                    }
+                } else if cold {
+                    self.pun.expect(&fp) * self.col.expect(|a| fc(a) * col_j(a, &k, cap))
+                } else {
+                    1.0
+                };
+                if crit == 0.0 {
+                    continue;
+                }
+                let e_deb = if use_deb {
+                    let fd = f_of(deb);
+                    self.deb.expect(|n| fd(n) * debuff_mult(n8(n)))
+                } else {
+                    1.0
+                };
+                let e_arm = if armed {
+                    let fr = f_of(cor);
+                    let h_case = case(hea);
+                    let a_h = self.sib.a[hea];
+                    let fh = |live: bool| match h_case {
+                        None => 1.0,
+                        Some(true) => {
+                            if live {
+                                1.0
+                            } else {
+                                a_h
+                            }
+                        }
+                        Some(false) => {
+                            if live {
+                                0.0
+                            } else {
+                                1.0 - a_h
+                            }
+                        }
+                    };
+                    let ea = arm_expect(self.cor, self.heat, |n, x, live| {
+                        fr(n) * fh(live) * self.arm.factor(n, x)
+                    });
+                    let eu = arm_expect(self.cor, self.heat, |n, _, live| fr(n) * fh(live));
+                    w_a * ea + w_u * eu
+                } else {
+                    w_u
+                };
+                total += coef * own_f * crit * e_deb * e_arm * pn;
+            }
+        };
+        term(self.co.y_c, None, false);
+        if self.co.beta != 0.0 {
+            for s in StatusType::ALL {
+                let g = s.index();
+                if group_of(*s) != g || !self.counted(g) {
+                    continue;
+                }
+                term(self.co.beta * self.co.b, Some(g), false);
+            }
+            if self.co.c_cold != 0.0 {
+                term(self.co.beta * self.co.c_cold, None, true);
+            }
+        }
+        total
+    }
+}
+
 /// `E_K[min(cap, a + K)]` (08 E-8.10: n_COL,j = min(cap_COL, N_pre + K_j) at N_pre = a).
 fn col_j(a: u32, k: &LiveCount, cap: u8) -> f64 {
     let cap = if cap == crate::status::CAP_UNBOUNDED {
@@ -887,7 +1222,7 @@ pub fn instance(
     };
     let part_idx = usize::from(spec.radial);
     let pflags = en.ext.part_flags.get(part_idx).copied().unwrap_or_default();
-    let dyn_t = dyn_terms(cx, es, shot, spec, layer, sib);
+    let dyn_s = dyn_terms(cx, es, shot, spec, layer, sib);
     let melee = shot.melee;
     let is_melee = melee.is_some() || ra.melee.is_some();
     let ms = ra.ms.max(0.0);
@@ -924,18 +1259,6 @@ pub fn instance(
     {
         co.b_co = co.rho * b_ref;
     }
-    let mut buckets = a_buckets(ra);
-    buckets.a += dyn_t.a;
-    let sy = base_scalar_resolved(ctx, &base, buckets, ra.g_f, &co);
-    let mut beta = sy.y_per_c;
-    if co.behaviour == wfd_model::CoBehaviour::Adding {
-        if spec.pellet >= 1 {
-            beta *= co.kappa; // κ_ms on pellets j ≥ 1 (00 E-11)
-        }
-        if let Some(m) = melee {
-            beta *= m.r_in; // r_in of 07 E-7.21, 04 E-4.6
-        }
-    }
     let (present, ext) = presences(es);
     let n_ext = ext.iter().filter(|e| **e).count() as f64;
     // T-05: a deterministic count replaces the expectation (08 E-8.10, overview T-05).
@@ -951,33 +1274,30 @@ pub fn instance(
             )))
         }
     };
-    let c_status = co.c_status + dyn_t.co_status;
-    let co_term = CoTerm {
-        y_c: sy.y_const
-            + sy.y_per_cx * co.c_x
-            + beta * (co.c_flat + dyn_t.co_flat + c_status * det_n.unwrap_or(n_ext)),
-        beta,
-        b: if det_n.is_some() { 0.0 } else { c_status },
-        c_cold: co.c_cold + dyn_t.co_cold,
-    };
-    let co_dot = if co.flags.contains(CoFlags::NO_DOT_CO) {
-        CoTerm {
-            y_c: sy.at(0.0),
-            beta: 0.0,
-            b: 0.0,
-            c_cold: 0.0,
+
+    // ---- ENG-4 (engine.md §4): a stance strike whose physical multipliers S^phys_j differ from the attack's (L3
+    // composes with none, `resolve::point`) is recomposed (01 E-1.9, E-1.10; 07 §7.2, EC-01-34). A resolution that
+    // mixes element switch states (`GateSet.elem_mixed`) cannot be recomposed as one state (R-T13b-2): the evaluators
+    // split those states (`ev::gates`, `ev::steady::AttackSource`), and an unsplit one keeps the attack's composition.
+    let recomposed = match melee {
+        Some(m) if m.s_phys.iter().any(|x| *x != 0.0) && !ra.gates.elem_mixed => {
+            Some(crate::resolve::composition::compose(
+                ctx,
+                &ra.compose,
+                m.s_phys,
+                layer == Layer::OG,
+                en.immune,
+            ))
         }
-    } else {
-        co_term
+        _ => None,
     };
 
     // ---- weapon side per type at Y = 1, c = 1 (00 E-12: q_t·(1 + F)·G·Part; schedule factors) ----
-    let q = if layer == Layer::OG {
-        ra.ratio_q_og.unwrap_or(ra.ratio_q)
-    } else {
-        ra.ratio_q
+    let q = match &recomposed {
+        Some(c) => c.ratio_q,
+        None if layer == Layer::OG => ra.ratio_q_og.unwrap_or(ra.ratio_q),
+        None => ra.ratio_q,
     };
-    let faction = ra.faction + dyn_t.faction;
     let mut g = ra.g;
     if spec.pellet >= 1 {
         g *= ra.g_extra_pellets;
@@ -985,10 +1305,14 @@ pub fn instance(
     if let Some(m) = melee {
         g *= m.m_dmg;
     }
+    // Schedule-driven members of G (06 §7): the beam ramp L_i, the sniper combo M_snp, Peacemaker M_pm(b_pm) (E-6.19).
     g *= shot.ramp * es.point.sniper_combo;
+    if let Some(pm) = ra.firing.sched.peacemaker
+        && melee.is_none()
+    {
+        g *= crate::schedule::peacemaker_mult(shot.peacemaker_burst, &pm);
+    }
     let b_mean = if beam { ms } else { 1.0 };
-    let unit_scale = (1.0 + faction) * g * part.factor * b_mean;
-    let unit: DamageVec = q.map(|x| x * unit_scale);
     let m_og = if layer == Layer::OG { ra.m_og } else { 1.0 };
 
     // ---- enemy side per type at zero stacks, no armor (05 E-5.24) ----
@@ -1019,14 +1343,8 @@ pub fn instance(
     let armored = |t: DamageType| {
         armored_layer && !matches!(t, DamageType::TRU | DamageType::FIN | DamageType::CIN)
     };
-    let mut w_a = 0.0;
-    for t in DamageType::ALL {
-        if armored(*t) {
-            w_a += unit[t.index()] * u[t.index()] * m_og;
-        }
-    }
 
-    // ---- groups and the expectations of E-8.9 ----
+    // ---- groups of E-8.9 ----
     let live = &es.live;
     let col = live[StatusType::COL.index()];
     let deb_s = debuff_status(layer);
@@ -1036,16 +1354,177 @@ pub fn instance(
         && !en.flags.contains(wfd_model::EnemyFlags::NO_FREEZE)
         && col.cap != crate::status::CAP_UNBOUNDED
         && col.cap >= crate::spec_constants::COLD_FREEZE_STACKS;
-    let cm = CritModel::of(ctx, ra, &part, spec.radial, freezable, dyn_t.crit);
     let tier_g = |k: u32| -> f64 {
         mechs
             .iter()
             .map(|m| mechanic_impl(&m.mechanic).ev_tier_factor(cx, m, ra, k))
             .product()
     };
+
+    // ---- the instance's own procs (02 E-2.11-E-2.14; 08 E-8.2): independent of the kernel-row terms ----
+    let w_s = match &recomposed {
+        Some(c) => c.w,
+        None if layer == Layer::OG => ra.status.w_og.unwrap_or(ra.status.w),
+        None => ra.status.w,
+    };
+    let mut forced = ra.status.forced;
+    if let Some(m) = melee {
+        for (f, x) in forced.iter_mut().zip(m.forced) {
+            *f += x;
+        }
+    }
+    let status_ok = pflags.status_ok && !en.is_object;
+    let tau = live[StatusType::TAU.index()];
+    let rag_branch = rag >= 0.5;
+    // Kohm family (06 E-6.18, 02 §4.8 EC-02-08): the listed per-pellet SC of a shot of n_k pellets is the data's
+    // fully-spooled value × P_max/n_k (the data already divides by P_max), so the listed procs per shot do not depend
+    // on the spool step. L3 does not split the listed SC from its additions: the whole SC is divided (approximation for
+    // flat SC additions on a Kohm, R-T15a-12(g)).
+    let p_max = f64::from(ra.firing.sched.kohm_max_pellets);
+    let kohm = if p_max > 0.0 && melee.is_none() && shot.pellets > 0.0 {
+        p_max / shot.pellets
+    } else {
+        1.0
+    };
+    // 03 §5.1: nullified procs are not delivered, like those of an immune type (a forced one no longer makes the
+    // instance proc).
+    let mut undelivered = en.immune;
+    for s in StatusType::ALL {
+        let sd_p = sd_eff(ra.status.sd, ra.status.sd_type[s.index()]);
+        if *s != StatusType::BLA && nullified(ctx, *s, sd_p) {
+            undelivered |= wfd_model::StatusSet::of(*s);
+        }
+    }
+    let mut eta = [0.0; N_ST];
+    let mut presence = [0.0; N_ST];
+    let mut e_sc = 0.0;
+    let mut p_none_own = 0.0;
+    {
+        let mut add = |sc: f64, p: f64| {
+            let (a, e, z0) = procs_of(
+                sc,
+                ms,
+                beam,
+                &w_s,
+                &forced,
+                undelivered,
+                rag_branch,
+                status_ok,
+            );
+            for s in 0..N_ST {
+                presence[s] += p * a[s];
+                eta[s] += p * e[s];
+            }
+            e_sc += p * sc * b_mean;
+            p_none_own += p * z0;
+        };
+        let sc_of = |n_t: u32| kohm * crate::status::rules::live_sc(ctx, ra, n8(n_t), None);
+        if tau.mu > 0.0 || tau.certain > 0 || tau.n_ext > 0 {
+            tau.for_each(|n, p| add(sc_of(n), p));
+        } else {
+            add(sc_of(0), 1.0);
+        }
+    }
+    let own_eta = eta;
+    let mut certain = [0.0; N_ST];
+    for s in 0..N_ST {
+        if presence[s] >= 1.0 && forced[s] >= 1.0 && spec.w >= 1.0 {
+            certain[s] = forced[s].floor();
+        }
+    }
+
+    // ---- the expectation models of E-8.9 steps 2-6 for one set of kernel-row terms ----
+    let model = |d: &DynTerms| -> DmgModel {
+        let mut buckets = a_buckets(ra);
+        buckets.a += d.a;
+        let sy = base_scalar_resolved(ctx, &base, buckets, ra.g_f, &co);
+        let mut beta = sy.y_per_c;
+        if co.behaviour == wfd_model::CoBehaviour::Adding {
+            if spec.pellet >= 1 {
+                beta *= co.kappa; // κ_ms on pellets j ≥ 1 (00 E-11)
+            }
+            if let Some(m) = melee {
+                beta *= m.r_in; // r_in of 07 E-7.21, 04 E-4.6
+            }
+        }
+        let c_status = co.c_status + d.co_status;
+        let co_term = CoTerm {
+            y_c: sy.y_const
+                + sy.y_per_cx * co.c_x
+                + beta * (co.c_flat + d.co_flat + c_status * det_n.unwrap_or(n_ext)),
+            beta,
+            b: if det_n.is_some() { 0.0 } else { c_status },
+            c_cold: co.c_cold + d.co_cold,
+        };
+        let co_dot = if co.flags.contains(CoFlags::NO_DOT_CO) {
+            CoTerm {
+                y_c: sy.at(0.0),
+                beta: 0.0,
+                b: 0.0,
+                c_cold: 0.0,
+            }
+        } else {
+            co_term
+        };
+        let faction = ra.faction + d.faction;
+        let unit_scale = (1.0 + faction) * g * part.factor * b_mean;
+        DmgModel {
+            co_term,
+            co_dot,
+            faction,
+            unit: q.map(|x| x * unit_scale),
+            cm: CritModel::of(ctx, ra, &part, spec.radial, freezable, d.crit),
+        }
+    };
+    // The distinct-count law of the instance (E-8.10 with the siblings; step 4a predicates).
+    let p_pred = |t: &PredTerm| -> f64 {
+        distinct_law(&present, sib, &ext)
+            .iter()
+            .enumerate()
+            .filter(|(n, _)| t.holds(*n as u32))
+            .map(|(_, p)| *p)
+            .sum()
+    };
+    let m0 = model(&dyn_s.plain);
+    let exact_terms = !(dyn_s.pred.is_empty() && dyn_s.gated.is_empty());
+    let tiers0 = if dyn_s.gated.is_empty() {
+        TierMarginal::default()
+    } else {
+        m0.cm.marginal(&live[StatusType::PUN.index()], &col)
+    };
+    let p_tiers = |t: &TierMarginal, c: wfd_model::CritOutcome| -> f64 {
+        (0..crate::ev::joint::MAX_TIERS)
+            .filter(|i| tier_in(c, t.base + *i as u32))
+            .map(|i| t.p[i])
+            .sum()
+    };
+    // Every other quantity of the instance (E[c], the tier law the mechanics read, the DoT seeds, the derived hits)
+    // takes the predicate and outcome-gated terms at their probability (linear uses, 08 §5.10); only the direct damage
+    // forms their exact expectations (step 4a, engine.md §7.1 outcome gates).
+    let mut rest_d = dyn_s.plain;
+    for t in &dyn_s.pred {
+        rest_d = rest_d.plus(&t.d, p_pred(t));
+    }
+    for t in &dyn_s.gated {
+        rest_d = rest_d.plus(
+            &t.d,
+            p_tiers(&tiers0, t.crit) * proc_in(t.status, p_none_own),
+        );
+    }
+    let m_rest = if exact_terms { model(&rest_d) } else { m0 };
+    let co_term = m_rest.co_term;
+    let co_dot = m_rest.co_dot;
+    let faction = m_rest.faction;
+    let unit = m_rest.unit;
+    let mut w_a = 0.0;
+    for t in DamageType::ALL {
+        if armored(*t) {
+            w_a += unit[t.index()] * u[t.index()] * m_og;
+        }
+    }
     let gm = GroupModel {
         co: co_term,
-        cm: &cm,
+        cm: &m_rest.cm,
         pun: &live[StatusType::PUN.index()],
         col: &col,
         deb: &live[deb_s.index()],
@@ -1064,110 +1543,205 @@ pub fn instance(
     let e_deb = gm.e_deb();
     let e_a = if armored_layer { gm.e_arm() } else { 1.0 };
     let e_y = gm.expect(false, false, None, &[]);
-    let tiers = cm.marginal(gm.pun, &col);
-    let mut per_type = [0.0; wfd_model::N_DT];
-    let slow = en.attenuation.is_some()
-        || (armored_layer
-            && min1_can_bind(
-                &unit,
-                &u,
+    let tiers = m_rest.cm.marginal(gm.pun, &col);
+
+    // ---- the direct damage (E-8.9 steps 4-6) of one model, optionally restricted to the distinct counts of `mask`
+    // (step 4a) and with a tier factor `tf` (the mechanics' g(k), a hit-outcome restriction) ----
+    let direct_of = |m: &DmgModel,
+                     mask: Option<&dyn Fn(u32) -> bool>,
+                     tf: &dyn Fn(u32) -> f64,
+                     per_type: &mut DamageVec|
+     -> f64 {
+        let gm = GroupModel {
+            co: m.co_term,
+            cm: &m.cm,
+            pun: &live[StatusType::PUN.index()],
+            col: &col,
+            deb: &live[deb_s.index()],
+            deb_s,
+            deb_on,
+            cor: &live[StatusType::COR.index()],
+            heat: &es.heat,
+            arm: &arm,
+            present,
+            ext,
+            sib,
+            g: tf,
+            cache: Default::default(),
+        };
+        let tiers = weighted_tiers(&m.cm.marginal(gm.pun, &col), tf);
+        let slow = en.attenuation.is_some()
+            || (armored_layer
+                && min1_can_bind(
+                    &m.unit,
+                    &u,
+                    &arm,
+                    gm.cor,
+                    &es.heat,
+                    m.co_term.y_c,
+                    &tiers,
+                    armored,
+                ));
+        if slow {
+            // Step 6 enumerates the tiers, ARM and debuff states with Y at its expectation; a step-4a predicate is
+            // taken at its probability there (approximation, R-T15a-12(e)).
+            let e_y = gm.expect(false, false, None, &[]);
+            let p_mask = mask.map_or(1.0, |f| {
+                distinct_law(&present, sib, &ext)
+                    .iter()
+                    .enumerate()
+                    .filter(|(n, _)| f(*n as u32))
+                    .map(|(_, p)| *p)
+                    .sum()
+            });
+            let mut pt = [0.0; wfd_model::N_DT];
+            let d = slow_direct(
+                ctx,
+                en,
+                layer,
+                &tsv,
+                &hit_terms,
+                &m.unit,
+                m_og,
+                e_y,
+                &tiers,
+                gm.deb,
+                deb_s,
+                deb_on,
                 &arm,
                 gm.cor,
                 &es.heat,
-                co_term.y_c,
-                &tiers,
-                armored,
-            ));
-    let direct = if slow {
-        slow_direct(
-            ctx,
-            en,
-            layer,
-            &tsv,
-            &hit_terms,
-            &unit,
-            m_og,
-            e_y,
-            &tiers,
-            gm.deb,
-            deb_s,
-            deb_on,
-            &arm,
-            gm.cor,
-            &es.heat,
-            armored_layer,
-            &mut per_type,
-        )
-    } else {
-        let s_a = if w_a != 0.0 {
-            gm.expect(true, true, Some((1.0, 0.0)), &[])
-        } else {
-            0.0
+                armored_layer,
+                &mut pt,
+            );
+            for (o, v) in per_type.iter_mut().zip(pt) {
+                *o += p_mask * v;
+            }
+            return p_mask * d;
+        }
+        let w_a: f64 = DamageType::ALL
+            .iter()
+            .filter(|t| armored(**t))
+            .map(|t| m.unit[t.index()] * u[t.index()] * m_og)
+            .sum();
+        let (s_a, s_u) = match mask {
+            Some(f) => (
+                if w_a != 0.0 {
+                    gm.expect_masked(true, true, Some((1.0, 0.0)), f)
+                } else {
+                    0.0
+                },
+                gm.expect_masked(true, true, None, f),
+            ),
+            None => (
+                if w_a != 0.0 {
+                    gm.expect(true, true, Some((1.0, 0.0)), &[])
+                } else {
+                    0.0
+                },
+                gm.expect(true, true, None, &[]),
+            ),
         };
-        let s_u = gm.expect(true, true, None, &[]);
         let mut d = 0.0;
         for t in DamageType::ALL {
             let i = t.index();
-            let v = unit[i] * u[i] * m_og;
+            let v = m.unit[i] * u[i] * m_og;
             if v != 0.0 {
-                per_type[i] = v * if armored(*t) { s_a } else { s_u };
-                d += per_type[i];
+                let x = v * if armored(*t) { s_a } else { s_u };
+                per_type[i] += x;
+                d += x;
             }
         }
         d
     };
-
-    // ---- the instance's own procs (02 E-2.11-E-2.14; 08 E-8.2) ----
-    let w_s = if layer == Layer::OG {
-        ra.status.w_og.unwrap_or(ra.status.w)
-    } else {
-        ra.status.w
-    };
-    let mut forced = ra.status.forced;
-    if let Some(m) = melee {
-        for (f, x) in forced.iter_mut().zip(m.forced) {
-            *f += x;
-        }
-    }
-    let status_ok = pflags.status_ok && !en.is_object;
-    let tau = live[StatusType::TAU.index()];
-    let rag_branch = rag >= 0.5;
-    let mut eta = [0.0; N_ST];
-    let mut presence = [0.0; N_ST];
-    let mut e_sc = 0.0;
-    {
-        let mut add = |sc: f64, p: f64| {
-            let (a, e) = procs_of(
-                sc, ms, beam, &w_s, &forced, en.immune, rag_branch, status_ok,
-            );
-            for s in 0..N_ST {
-                presence[s] += p * a[s];
-                eta[s] += p * e[s];
-            }
-            e_sc += p * sc * b_mean;
-        };
-        let sc_of = |n_t: u32| crate::status::rules::live_sc(ctx, ra, n8(n_t), None);
-        if tau.mu > 0.0 || tau.certain > 0 || tau.n_ext > 0 {
-            tau.for_each(|n, p| add(sc_of(n), p));
+    let mut per_type = [0.0; wfd_model::N_DT];
+    let mut direct = if !exact_terms {
+        // The plain model is the instance's own: the group model above (its caches) and its tier law serve.
+        let slow = en.attenuation.is_some()
+            || (armored_layer
+                && min1_can_bind(
+                    &unit,
+                    &u,
+                    &arm,
+                    gm.cor,
+                    &es.heat,
+                    co_term.y_c,
+                    &tiers,
+                    armored,
+                ));
+        if slow {
+            slow_direct(
+                ctx,
+                en,
+                layer,
+                &tsv,
+                &hit_terms,
+                &unit,
+                m_og,
+                e_y,
+                &weighted_tiers(&tiers, &tier_g),
+                gm.deb,
+                deb_s,
+                deb_on,
+                &arm,
+                gm.cor,
+                &es.heat,
+                armored_layer,
+                &mut per_type,
+            )
         } else {
-            add(sc_of(0), 1.0);
+            let s_a = if w_a != 0.0 {
+                gm.expect(true, true, Some((1.0, 0.0)), &[])
+            } else {
+                0.0
+            };
+            let s_u = gm.expect(true, true, None, &[]);
+            let mut d = 0.0;
+            for t in DamageType::ALL {
+                let i = t.index();
+                let v = unit[i] * u[i] * m_og;
+                if v != 0.0 {
+                    per_type[i] = v * if armored(*t) { s_a } else { s_u };
+                    d += per_type[i];
+                }
+            }
+            d
         }
-    }
-    for s in StatusType::ALL {
-        let i = s.index();
-        let sd_p = sd_eff(ra.status.sd, ra.status.sd_type[i]);
-        if *s != StatusType::BLA && nullified(ctx, *s, sd_p) {
-            eta[i] = 0.0;
-            presence[i] = 0.0; // 03 §5.1: nullified procs are not delivered
+    } else if dyn_s.pred.is_empty() {
+        direct_of(&m0, None, &tier_g, &mut per_type)
+    } else {
+        // Step 4a: the counts n split into intervals on which the same predicate terms hold; each interval's model is
+        // the plain terms plus those.
+        let mut d = 0.0;
+        let n_max = N_ST as u32 + 1;
+        let cfg = |n: u32| -> u32 {
+            dyn_s
+                .pred
+                .iter()
+                .enumerate()
+                .filter(|(_, t)| t.holds(n))
+                .fold(0u32, |acc, (i, _)| acc | (1 << i))
+        };
+        let mut lo = 0u32;
+        while lo <= n_max {
+            let c = cfg(lo);
+            let mut hi = lo;
+            while hi < n_max && cfg(hi + 1) == c {
+                hi += 1;
+            }
+            let mut dd = dyn_s.plain;
+            for (i, t) in dyn_s.pred.iter().enumerate() {
+                if c & (1 << i) != 0 {
+                    dd = dd.plus(&t.d, 1.0);
+                }
+            }
+            let top = hi == n_max;
+            let mask = move |n: u32| n >= lo && (top || n <= hi);
+            d += direct_of(&model(&dd), Some(&mask), &tier_g, &mut per_type);
+            lo = hi + 1;
         }
-    }
-    let own_eta = eta;
-    let mut certain = [0.0; N_ST];
-    for s in 0..N_ST {
-        if presence[s] >= 1.0 && forced[s] >= 1.0 && spec.w >= 1.0 {
-            certain[s] = forced[s].floor();
-        }
-    }
+        d
+    };
 
     // ---- the mechanics (engine.md §2.1): outcome, derived hits, their procs ----
     let (dist, cvals) = tiers.three();
@@ -1217,6 +1791,79 @@ pub fn instance(
         imp.ev_instance(cx, m, ra, &pt, &out, view, &mut acc);
         imp.ev_procs(cx, m, ra, &pt, &out, &mut pm);
     }
+    // The instance's own procs before the mechanics' join them (the E-8.3 form of a DoT registration's own count).
+    let own_presence = presence;
+    let own_certain = certain;
+    // m_{s,e} (E-8.2): the own procs are independent of the crit roll (CD-03, A-2), E[c·N] = E[c]·E[N]; a mechanic's
+    // procs may depend on the tier (crit-only procs such as Hunter Munitions: C1 = E[c·1{k ≥ 1}]), so their mass is
+    // Σ_k P(k)·c_k·E[N_mech | k], from one call per tier with the tier law degenerate at k. The same calls give
+    // P(no mechanic proc | k), which `on_plain_hit` (08 E-8.15: P(k = 0)·P(no delivered proc | k = 0)) and the
+    // hit-outcome gates read.
+    let mut mass = [0.0; N_ST];
+    for s in 0..N_ST {
+        mass[s] = e_c * own_eta[s];
+    }
+    let mech_none = |pmk: &ProcMass| -> f64 {
+        pmk.presence
+            .iter()
+            .zip(pmk.certain)
+            .map(|(p, c)| if c > 0 { 0.0 } else { 1.0 - p.clamp(0.0, 1.0) })
+            .product()
+    };
+    // P(k = base + j) and P(no proc | k) per tier of the three-tier form.
+    let mut none_k = [p_none_own; 3];
+    let mech_procs = pm.mass.iter().any(|x| *x > 0.0) || pm.presence.iter().any(|x| *x > 0.0);
+    if mech_procs {
+        for (j, (pk, ck)) in dist.p.iter().zip(cvals).enumerate() {
+            if *pk <= 0.0 {
+                continue;
+            }
+            let mut d1 = dist;
+            d1.p = [0.0; 3];
+            d1.p[j] = 1.0;
+            d1.mean = f64::from(dist.base + j as u32);
+            let mut c1 = [0.0; 3];
+            c1[j] = ck;
+            let o1 = InstanceOutcome {
+                tier: TierOutcome::Expected { dist: d1, c: c1 },
+                ..out
+            };
+            let mut pk_mass = ProcMass::default();
+            for m in mechs {
+                mechanic_impl(&m.mechanic).ev_procs(cx, m, ra, &pt, &o1, &mut pk_mass);
+            }
+            for (m, x) in mass.iter_mut().zip(pk_mass.mass) {
+                *m += pk * ck * x;
+            }
+            none_k[j] = p_none_own * mech_none(&pk_mass);
+        }
+    }
+    let p_none: f64 = dist.p.iter().zip(none_k).map(|(p, z)| p * z).sum();
+    let p_plain = if dist.base == 0 {
+        dist.p[0] * none_k[0]
+    } else {
+        0.0
+    };
+    let p_tier1 = tiers.p_tier(1);
+    // Hit-outcome gates (engine.md §7.1, domain-model.md §11.1): the gated term changes the direct damage only on the
+    // tiers of its crit filter, weighted by the probability of its proc filter (the proc outcome taken as independent
+    // of the tier within the filter, A-1): `D += P_S·(D_on|F − D_base|F)`, the restriction inside the crit sum.
+    for t in &dyn_s.gated {
+        let p_s = proc_in(t.status, p_none);
+        if p_s == 0.0 {
+            continue;
+        }
+        let crit = t.crit;
+        let tf = |k: u32| if tier_in(crit, k) { tier_g(k) } else { 0.0 };
+        let mut on_t = [0.0; wfd_model::N_DT];
+        let mut off_t = [0.0; wfd_model::N_DT];
+        let on = direct_of(&model(&dyn_s.plain.plus(&t.d, 1.0)), None, &tf, &mut on_t);
+        let off = direct_of(&m0, None, &tf, &mut off_t);
+        direct += p_s * (on - off);
+        for i in 0..wfd_model::N_DT {
+            per_type[i] += p_s * (on_t[i] - off_t[i]);
+        }
+    }
     for s in 0..N_ST {
         if pm.mass[s] > 0.0 || pm.presence[s] > 0.0 {
             eta[s] += pm.mass[s];
@@ -1225,10 +1872,6 @@ pub fn instance(
                 certain[s] += f64::from(pm.certain[s]);
             }
         }
-    }
-    let mut mass = [0.0; N_ST];
-    for s in 0..N_ST {
-        mass[s] = e_c * eta[s];
     }
     let mut extra = 0.0;
     let mut per_source: SmallVec<[(SourceKind, f64); 8]> = SmallVec::new();
@@ -1296,7 +1939,8 @@ pub fn instance(
         let x = tick_mult(ctx, &snap, s);
         let seed_unit = snap.seed; // (1 + F)·G·b·Part
         let groups = side.groups();
-        // E[Y·c] of the seed with the two-time groups' indicators at 1 (`DotTerm::tt` subtracts their absence).
+        // E[Y·c] of the seed with the two-time groups' indicators at 1 (`DotTerm::tt` subtracts their absence); the
+        // seed's E[Y·c·N] is taken as E[Y·c]·E[N] (the Tau group of N not expanded jointly, R-T15a-7).
         let y_c = gm_dot.expect(true, false, None, &groups);
         if s == StatusType::HEA {
             heat_v += seed_unit * x * gm_dot.expect(true, false, None, &[]) * n_s;
@@ -1304,6 +1948,7 @@ pub fn instance(
         }
         let a = dot_acc(ctx);
         let mut tt: SmallVec<[(StatusType, f64, f64); 4]> = SmallVec::new();
+        let mut tt_sib: SmallVec<[(StatusType, ProcCount); 3]> = SmallVec::new();
         if co_dot.beta != 0.0 && co_dot.b != 0.0 {
             for gst in &groups {
                 let gi = gst.index();
@@ -1313,22 +1958,41 @@ pub fn instance(
                 let p0 = (1.0 - es.presence(*gst)) * (1.0 - sib.a[gi]);
                 let coef = x * seed_unit * co_dot.beta * co_dot.b * e_c * n_s;
                 tt.push((*gst, coef, p0));
+                tt_sib.push((*gst, sib.count(*gst)));
             }
         }
         let sd_p = sd_eff(ra.status.sd, ra.status.sd_type[i]);
         let (delta, ticks, base_v, group_plus_one) = match s {
             StatusType::BLA => {
-                // A-9: one host hit 0.3·H per stack at fuse expiry (03 E-3.9; H with c inside, no "+1").
+                // A-9: one host hit max(1, 0.3·H) per stack at fuse expiry (03 E-3.9; H with c inside, no "+1"). The
+                // floor applies per crit tier (08 E-8.11 BLA row, E-8.9 step 6): when it can bind, the tiers of the
+                // marginal over PUN are enumerated with Y at its expectation (the two-time CO terms then vanish).
                 let h = stack_value(&ProcSnapshot {
                     seed: seed_unit,
                     ..snap
                 });
-                (
-                    duration(ctx, s, sd_p),
-                    1,
-                    k_dot(ctx, s) * h * y_c * n_s,
-                    0.0,
-                )
+                let kd = k_dot(ctx, s);
+                let e_y_seed = gm_dot.expect(false, false, None, &[]);
+                let mut c_min = f64::INFINITY;
+                for (p, cm_i) in tiers.p.iter().zip(tiers.c_mass) {
+                    if *p > 0.0 {
+                        c_min = c_min.min(cm_i / p);
+                    }
+                }
+                let host = if c_min.is_finite() && kd * h * e_y_seed * c_min < BLAST_HIT_MIN {
+                    tt.clear();
+                    tt_sib.clear();
+                    tiers
+                        .p
+                        .iter()
+                        .zip(tiers.c_mass)
+                        .filter(|(p, _)| **p > 0.0)
+                        .map(|(p, cm_i)| p * (kd * h * e_y_seed * cm_i / p).max(BLAST_HIT_MIN))
+                        .sum::<f64>()
+                } else {
+                    kd * h * y_c
+                };
+                (duration(ctx, s, sd_p), 1, host * n_s, 0.0)
             }
             StatusType::ELE | StatusType::GAS => (
                 first_tick(ctx, s),
@@ -1349,15 +2013,17 @@ pub fn instance(
             ticks,
             delta,
             own: ProcCount {
-                certain: certain[i].min(n_s),
+                certain: own_certain[i].min(n_s),
                 eta: n_s,
-                z: 1.0 - presence[i],
+                z: 1.0 - own_presence[i],
             },
             base: base_v,
             tt,
             group_plus_one,
             later: ProcCount::ZERO,
             weight: 1.0,
+            sib: tt_sib,
+            owner: 0,
         });
     }
     for d in &acc.dots {
@@ -1386,6 +2052,8 @@ pub fn instance(
             group_plus_one: 0.0,
             later: ProcCount::ZERO,
             weight: 1.0,
+            sib: SmallVec::new(),
+            owner: 0,
         });
     }
 
@@ -1413,6 +2081,9 @@ pub fn instance(
         tiers,
         p_crit,
         p_big,
+        p_tier1,
+        p_plain,
+        p_none,
         eta,
         presence,
         certain,
@@ -1422,6 +2093,33 @@ pub fn instance(
         tick_factor,
         copies,
     }
+}
+
+/// The kernel-row quantities of one set of dynamic terms (08 E-8.9 steps 2-3): the CO term of the instance and of its
+/// DoT seeds, the faction bucket, the weapon side per type at Y = 1, c = 1, and the crit model.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct DmgModel {
+    co_term: CoTerm,
+    co_dot: CoTerm,
+    faction: f64,
+    unit: DamageVec,
+    cm: CritModel,
+}
+
+/// The tier marginal with a tier factor `tf` folded into its crit mass (the mechanics' g(k) of 02 E-2.19 for step 6's
+/// enumeration); a tier with `tf(k) = 0` (a hit-outcome restriction) is removed.
+fn weighted_tiers(t: &TierMarginal, tf: &dyn Fn(u32) -> f64) -> TierMarginal {
+    let mut o = *t;
+    for i in 0..crate::ev::joint::MAX_TIERS {
+        let f = tf(t.base + i as u32);
+        if f == 0.0 {
+            o.p[i] = 0.0;
+            o.c_mass[i] = 0.0;
+        } else {
+            o.c_mass[i] *= f;
+        }
+    }
+    o
 }
 
 /// The group model with another CO term (the DoT seed's `co_dot_mode`, 04 E-4.7).
@@ -1445,8 +2143,8 @@ fn gm_with<'a>(gm: &GroupModel<'a>, co: CoTerm) -> GroupModel<'a> {
     }
 }
 
-/// `A_s` and `E[N_s]` of an instance's own procs (02 E-2.12-E-2.14; beams E-2.3: `SC_tick = b·SC_r` with b =
-/// floor(MS) + Bernoulli(frac(MS)), forced procs once per tick).
+/// `A_s`, `E[N_s]` and P(no delivered proc) of an instance's own procs (02 E-2.12-E-2.14, E-2.17; beams E-2.3:
+/// `SC_tick = b·SC_r` with b = floor(MS) + Bernoulli(frac(MS)), forced procs once per tick).
 #[allow(clippy::too_many_arguments)]
 fn procs_of(
     sc: f64,
@@ -1457,14 +2155,16 @@ fn procs_of(
     immune: wfd_model::StatusSet,
     rag: bool,
     status_ok: bool,
-) -> ([f64; N_ST], [f64; N_ST]) {
+) -> ([f64; N_ST], [f64; N_ST], f64) {
     if !beam {
-        return own_procs(sc, w, forced, immune, rag, status_ok);
+        let (a, e) = own_procs(sc, w, forced, immune, rag, status_ok);
+        return (a, e, own_no_proc(sc, w, forced, immune, rag, status_ok));
     }
     let n = ms.floor();
     let f = ms - n;
     let mut a = [0.0; N_ST];
     let mut e = [0.0; N_ST];
+    let mut z = 0.0;
     for (b, p) in [(n, 1.0 - f), (n + 1.0, f)] {
         if p <= 0.0 {
             continue;
@@ -1474,8 +2174,9 @@ fn procs_of(
             a[s] += p * ab[s];
             e[s] += p * eb[s];
         }
+        z += p * own_no_proc(b * sc, w, forced, immune, rag, status_ok);
     }
-    (a, e)
+    (a, e, z)
 }
 
 fn add_source(v: &mut SmallVec<[(SourceKind, f64); 8]>, k: SourceKind, x: f64) {
@@ -1726,6 +2427,27 @@ pub struct InstanceSummary {
     pub p_crit: f64,
     /// P(k ≥ 2).
     pub p_big: f64,
+    /// P(k = 1).
+    pub p_tier1: f64,
+    /// P(k = 0)·P(no delivered proc | k = 0) (`on_plain_hit`).
+    pub p_plain: f64,
+    /// P(no delivered proc of any source).
+    pub p_none: f64,
+}
+
+/// Per-shot trigger probabilities of one event (08 E-8.15, a shot as the hit unit), each formed inside a RAG branch
+/// over the instances of the shot (existence weights w: an instance that does not exist neither crits nor procs) and
+/// mixed over the branches.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ShotTriggers {
+    /// P(some instance has k ≥ 1).
+    pub crit: f64,
+    /// P(some instance has k ≥ 2) (`on_big_crit`).
+    pub big: f64,
+    /// P(some instance has k = 1).
+    pub tier1: f64,
+    /// Π over the instances of P(k = 0)·P(no delivered proc) (`on_plain_hit`, 04 §4.1).
+    pub plain: f64,
 }
 
 /// The expected outcome of one proc event on one view (08 E-8.2, E-8.9, E-8.10, E-8.27): every quantity weighted by
@@ -1757,6 +2479,14 @@ pub struct EventEv {
     pub dots: SmallVec<[DotTerm; 8]>,
     /// The instances in order (RAG-mixed).
     pub instances: SmallVec<[InstanceSummary; 4]>,
+    /// The shot-level trigger probabilities (RAG-mixed).
+    pub shot: ShotTriggers,
+    /// The expected damage (direct and derived hits) of each zero-delay child's instances ([`event_unit`]), not in
+    /// `direct`/`extra`.
+    pub child: SmallVec<[f64; 2]>,
+    /// r_e of 08 E-8.27 before the RAG thinning: P(the event delivers a Lifted proc) (π_LIF); the caller multiplies by
+    /// P_LIF at the event (the target Lifted) and the forced ragdoll terms.
+    pub lif: f64,
 }
 
 impl EventEv {
@@ -1784,7 +2514,79 @@ impl EventEv {
         for d in &o.dots {
             self.dots.push(d.scaled(k));
         }
+        self.shot.crit += k * o.shot.crit;
+        self.shot.big += k * o.shot.big;
+        self.shot.tier1 += k * o.shot.tier1;
+        self.shot.plain += k * o.shot.plain;
+        self.lif += k * o.lif;
+        if self.child.len() < o.child.len() {
+            self.child.resize(o.child.len(), 0.0);
+        }
+        for (a, b) in self.child.iter_mut().zip(&o.child) {
+            *a += k * b;
+        }
     }
+}
+
+/// The mixture `Σ w_k·E_k` of the events of one slot over states the caller enumerates (gate resolutions of engine.md
+/// §7.4, the on/off branches of 08 E-8.9 step 4c, the first/last-shot marks of 06 §10.4), each formed with its own
+/// state: means, presences π (a mixture of the branch presences), masses and DoT registrations add with the weights;
+/// a proc is certain only when it is certain in every part of positive weight (E-8.2); the instance summaries mix
+/// position by position when every part has the same instances, else they are listed with their weights in `w`.
+pub fn mix_events(mut parts: SmallVec<[(f64, EventEv); 4]>) -> EventEv {
+    parts.retain(|(w, _)| *w > 0.0);
+    if parts.len() == 1 && (parts[0].0 - 1.0).abs() <= f64::EPSILON {
+        return parts.pop().map(|(_, e)| e).unwrap_or_default();
+    }
+    let mut out = EventEv::default();
+    if parts.is_empty() {
+        return out;
+    }
+    for (w, e) in &parts {
+        out.scale_add(e, *w);
+    }
+    for s in 0..N_ST {
+        out.certain[s] = parts
+            .iter()
+            .map(|(_, e)| e.certain[s])
+            .fold(f64::INFINITY, f64::min);
+    }
+    let n = parts[0].1.instances.len();
+    if parts.iter().all(|(_, e)| e.instances.len() == n) {
+        for k in 0..n {
+            let mut m = parts[0].1.instances[k];
+            let total: f64 = parts.iter().map(|(w, _)| *w).sum();
+            let mix = |f: &dyn Fn(&InstanceSummary) -> f64| -> f64 {
+                parts
+                    .iter()
+                    .map(|(w, e)| w * f(&e.instances[k]))
+                    .sum::<f64>()
+                    / total
+            };
+            m.direct = mix(&|i| i.direct);
+            m.extra = mix(&|i| i.extra);
+            m.e_n = mix(&|i| i.e_n);
+            m.e_n_col = mix(&|i| i.e_n_col);
+            m.e_c = mix(&|i| i.e_c);
+            m.e_y = mix(&|i| i.e_y);
+            m.p_crit = mix(&|i| i.p_crit);
+            m.p_big = mix(&|i| i.p_big);
+            m.p_tier1 = mix(&|i| i.p_tier1);
+            m.p_plain = mix(&|i| i.p_plain);
+            m.p_none = mix(&|i| i.p_none);
+            m.w = mix(&|i| i.w);
+            out.instances.push(m);
+        }
+    } else {
+        for (w, e) in &parts {
+            for i in &e.instances {
+                let mut m = *i;
+                m.w *= w;
+                out.instances.push(m);
+            }
+        }
+    }
+    out
 }
 
 /// The instances of one shot record (08 E-8.0): `(kind, w_j, radial)` per pellet of a non-beam ranged shot (`MS·n_k`
@@ -1833,15 +2635,50 @@ pub fn event(
     es: &EvState,
     view: View,
 ) -> EventEv {
+    event_unit(cx, mechs, ra, shot, es, view, &[])
+}
+
+/// A zero-delay child of a shot (06 E-6.23-E-6.25 with `delay` = 0; 08 §4.2): its attack's evaluation context (its
+/// own dynamic terms), resolution and mechanics, and its expected instances per parent shot (06 E-6.24 in the
+/// evaluators: [`child_instances`] with the T-41 fraction applied by the caller). Addition of T15a.
+#[derive(Clone, Copy)]
+pub struct ChildUnit<'a> {
+    /// The child attack's context.
+    pub cx: EvalCtx<'a>,
+    /// Its resolution.
+    pub ra: &'a ResolvedAttack,
+    /// Its mechanics.
+    pub mechs: &'a [MechInst],
+    /// Expected instances per parent shot.
+    pub n: f64,
+}
+
+/// [`event`] with the shot's zero-delay children: "a child instance at the same time as its parent's pellets belongs
+/// to the parent's shot and is processed after all pellets" (08 §4.2), so the children's instances follow the
+/// pellets and copies in the forward pass (E-8.2, E-8.10: they count among the instances j′ < j of every later one,
+/// and see every pellet's procs as siblings): n per shot as floor(n) instances of weight 1 and one of weight frac(n)
+/// (× the shot weight). Their damage is reported per child in [`EventEv::child`], their DoT registrations carry
+/// `DotTerm::owner` = k + 1; the event's procs (η, π, c, m, v) include them (one status timeline, 08 §4.5). Delayed
+/// children are their own events (T15b's group walk; R-T15a-12(b)).
+#[allow(clippy::too_many_arguments)]
+pub fn event_unit(
+    cx: &EvalCtx,
+    mechs: &[MechInst],
+    ra: &ResolvedAttack,
+    shot: &ShotRec,
+    es: &EvState,
+    view: View,
+    children: &[ChildUnit],
+) -> EventEv {
     let rho = es.point.rag.clamp(0.0, 1.0);
     if rho <= 0.0 {
-        return event_branch(cx, mechs, ra, shot, es, view, 0.0);
+        return event_branch(cx, mechs, ra, shot, es, view, 0.0, children);
     }
     if rho >= 1.0 {
-        return event_branch(cx, mechs, ra, shot, es, view, 1.0);
+        return event_branch(cx, mechs, ra, shot, es, view, 1.0, children);
     }
-    let b0 = event_branch(cx, mechs, ra, shot, es, view, 0.0);
-    let b1 = event_branch(cx, mechs, ra, shot, es, view, 1.0);
+    let b0 = event_branch(cx, mechs, ra, shot, es, view, 0.0, children);
+    let b1 = event_branch(cx, mechs, ra, shot, es, view, 1.0, children);
     let mut out = EventEv::default();
     out.scale_add(&b0, 1.0 - rho);
     out.scale_add(&b1, rho);
@@ -1862,12 +2699,16 @@ pub fn event(
             e_y: mix(i0.e_y, i1.e_y),
             p_crit: mix(i0.p_crit, i1.p_crit),
             p_big: mix(i0.p_big, i1.p_big),
+            p_tier1: mix(i0.p_tier1, i1.p_tier1),
+            p_plain: mix(i0.p_plain, i1.p_plain),
+            p_none: mix(i0.p_none, i1.p_none),
         });
     }
     out
 }
 
-/// One RAG branch of [`event`].
+/// One RAG branch of [`event_unit`].
+#[allow(clippy::too_many_arguments)]
 fn event_branch(
     cx: &EvalCtx,
     mechs: &[MechInst],
@@ -1876,6 +2717,7 @@ fn event_branch(
     es: &EvState,
     view: View,
     rag: f64,
+    children: &[ChildUnit],
 ) -> EventEv {
     let mut out = EventEv::default();
     let mut pass = SiblingPass::default();
@@ -1900,6 +2742,7 @@ fn event_branch(
             &mut counts,
             &mut dot_owner,
             false,
+            None,
         );
         for h in &ie.copies {
             // 08 §4.2, 04 E-4.15: the copy is the next instance of the shot, with its own crit and CO count.
@@ -1918,12 +2761,77 @@ fn event_branch(
                 &mut counts,
                 &mut dot_owner,
                 true,
+                None,
+            );
+        }
+    }
+    // 08 §4.2: the zero-delay children after every pellet of the shot.
+    out.child = smallvec::smallvec![0.0; children.len()];
+    for (k, ch) in children.iter().enumerate() {
+        let n = ch.n.max(0.0) * shot.weight.max(0.0);
+        let whole = n.floor();
+        let frac = n - whole;
+        let radial = ch.ra.roles.contains(wfd_model::AttackRoles::RADIAL);
+        let kind = if radial {
+            InstanceKind::Radial
+        } else {
+            InstanceKind::Direct
+        };
+        let cshot = ShotRec {
+            attack: ch.ra.attack,
+            pellets: 1.0,
+            ..*shot
+        };
+        let ws_iter = (0..whole as u32)
+            .map(|_| 1.0)
+            .chain((frac > 0.0).then_some(frac));
+        for (j, w) in (0u32..).zip(ws_iter) {
+            let spec = InstanceSpec {
+                kind,
+                w,
+                pellet: j,
+                radial,
+            };
+            let ie = instance(
+                &ch.cx,
+                ch.mechs,
+                ch.ra,
+                &cshot,
+                &spec,
+                es,
+                &pass.siblings(),
+                view,
+                rag,
+            );
+            absorb(
+                &mut out,
+                &ie,
+                &spec,
+                &mut pass,
+                &mut counts,
+                &mut dot_owner,
+                false,
+                Some(k),
             );
         }
     }
     out.pi = pass.pi();
     out.eta = pass.eta;
     out.certain = pass.certain;
+    out.lif = out.pi[StatusType::LIF.index()];
+    let (mut z_crit, mut z_big, mut z_t1, mut plain) = (1.0, 1.0, 1.0, 1.0);
+    for i in &out.instances {
+        z_crit *= 1.0 - i.w.min(1.0) * i.p_crit;
+        z_big *= 1.0 - i.w.min(1.0) * i.p_big;
+        z_t1 *= 1.0 - i.w.min(1.0) * i.p_tier1;
+        plain *= 1.0 - i.w.min(1.0) * (1.0 - i.p_plain);
+    }
+    out.shot = ShotTriggers {
+        crit: 1.0 - z_crit,
+        big: 1.0 - z_big,
+        tier1: 1.0 - z_t1,
+        plain,
+    };
     // E-8.11: the later procs of each registration's event (the instances after its own).
     for (d, owner) in out.dots.iter_mut().zip(&dot_owner) {
         let s = d.status.index();
@@ -1938,6 +2846,7 @@ fn event_branch(
 
 /// Adds one instance of weight `spec.w` to the event and the forward pass.
 #[allow(clippy::needless_range_loop)]
+#[allow(clippy::too_many_arguments)]
 fn absorb(
     out: &mut EventEv,
     ie: &InstanceEv,
@@ -1946,8 +2855,37 @@ fn absorb(
     counts: &mut SmallVec<[[ProcCount; N_ST]; 4]>,
     dot_owner: &mut SmallVec<[usize; 8]>,
     copy: bool,
+    child: Option<usize>,
 ) {
     let w = spec.w;
+    if let Some(k) = child {
+        // A zero-delay child's damage is its own unit's (08 E-8.14: D_per holds only a unit's own instances).
+        if let Some(c) = out.child.get_mut(k) {
+            *c += w * (ie.direct + ie.extra);
+        }
+        for s in 0..N_ST {
+            out.mass[s] += w * ie.mass[s];
+        }
+        out.heat_v += w * ie.heat_v;
+        let idx = counts.len();
+        let mut c = [ProcCount::ZERO; N_ST];
+        for s in 0..N_ST {
+            c[s] = ProcCount {
+                certain: if w >= 1.0 { ie.certain[s] } else { 0.0 },
+                eta: w * ie.eta[s],
+                z: 1.0 - w * ie.presence[s],
+            };
+        }
+        counts.push(c);
+        for d in &ie.dots {
+            let mut d = d.scaled(w);
+            d.owner = u8::try_from(k + 1).unwrap_or(u8::MAX);
+            out.dots.push(d);
+            dot_owner.push(idx);
+        }
+        pass.add(w, &ie.presence, &ie.eta, &ie.certain);
+        return;
+    }
     if copy {
         out.duplicate += w * ie.direct;
         add_source(&mut out.per_source, SourceKind::Duplicate, w * ie.direct);
@@ -1998,6 +2936,9 @@ fn absorb(
         e_y: ie.e_y,
         p_crit: ie.p_crit,
         p_big: ie.p_big,
+        p_tier1: ie.p_tier1,
+        p_plain: ie.p_plain,
+        p_none: ie.p_none,
     });
 }
 

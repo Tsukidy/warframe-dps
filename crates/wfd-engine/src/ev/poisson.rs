@@ -28,8 +28,8 @@ pub fn zt_lambda(m: f64) -> f64 {
     let mut l = m;
     for _ in 0..200 {
         // g(λ) = λ − m·(1 − e^{−λ}) = λ + m·expm1(−λ); g'(λ) = 1 − m·e^{−λ} > 0 on the root's side.
-        let g = l + m * (-l).exp_m1();
-        let d = 1.0 - m * (-l).exp();
+        let g = l + m * libm::expm1(-l);
+        let d = 1.0 - m * libm::exp(-l);
         if d <= 0.0 {
             break;
         }
@@ -90,7 +90,7 @@ impl LiveCount {
         LiveCount {
             certain: 0,
             mu,
-            z: (-mu).exp(),
+            z: libm::exp(-mu),
             n_ext: 0,
             cap,
         }
@@ -185,10 +185,10 @@ impl LiveCount {
             }
             return;
         }
-        let ln_l = lambda.ln();
+        let ln_l = libm::log(lambda);
         let mut lp = if off > 0.0 {
             // ZTP: P(1) = λ·e^{−λ}/(1 − e^{−λ}).
-            ln_l - lambda - (-(-lambda).exp_m1()).ln()
+            ln_l - lambda - libm::log(-libm::expm1(-lambda))
         } else {
             -lambda
         };
@@ -198,11 +198,11 @@ impl LiveCount {
             if !within(k) {
                 return;
             }
-            let p = scale * lp.exp();
+            let p = scale * libm::exp(lp);
             f(k, p);
             seen += p;
             j += 1;
-            lp += ln_l - (f64::from(j) + off).ln();
+            lp += ln_l - libm::log(f64::from(j) + off);
             if limit.is_none() && f64::from(j) > lambda + 1.0 && 1.0 - seen < EV_TAIL_EPS {
                 return;
             }
@@ -269,7 +269,7 @@ impl LiveCount {
         }
         match self.own() {
             Own::Zero => 0.0,
-            Own::Poisson { lambda, .. } => -(-lambda).exp_m1(),
+            Own::Poisson { lambda, .. } => -libm::expm1(-lambda),
             Own::ZeroTruncated { z, .. } => 1.0 - z,
         }
     }
@@ -347,7 +347,7 @@ pub fn stage_live_count(
         LiveCount {
             certain: num_or(v, "certain", 0.0)? as u32,
             mu,
-            z: num_or(v, "z", (-mu).exp())?,
+            z: num_or(v, "z", libm::exp(-mu))?,
             n_ext,
             cap,
         }

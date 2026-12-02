@@ -18,7 +18,7 @@ pub fn refresh_single(lambda: f64, d: f64) -> f64 {
     if d <= 0.0 {
         return 1.0;
     }
-    -(-lambda * d).exp_m1()
+    -libm::expm1(-lambda * d)
 }
 
 /// 04 E-4.9 independent timers: `E[min(m, g·N)]`, N ~ Poisson(λD).
@@ -61,13 +61,13 @@ pub fn shared_lose_one(lambda: f64, d: f64, m: u32, g: u32) -> (SmallVec<[f64; 8
         pi[m - 1] = 1.0;
         return (pi, m as f64);
     }
-    let q = (-lambda * d).exp();
+    let q = libm::exp(-lambda * d);
     // Transition matrix T[k][k'] (0-based states k = 1 … m at index k − 1).
     let mut t = vec![vec![0.0; m]; m];
     for k in 1..=m {
         let mut rest = 1.0; // P(i ≥ current)
         for i in 0..k {
-            let p = q.powi(i as i32) * (1.0 - q);
+            let p = libm::pow(q, f64::from(i as i32)) * (1.0 - q);
             let next = ((k - i) + g).min(m);
             t[k - 1][next - 1] += p;
             rest -= p;
@@ -94,7 +94,8 @@ pub fn shared_lose_one(lambda: f64, d: f64, m: u32, g: u32) -> (SmallVec<[f64; 8
     for k in 1..=m {
         let mut inner = 0.0;
         for i in 0..k {
-            inner += (k - i) as f64 * (q.powi(i as i32) - q.powi(i as i32 + 1));
+            inner += (k - i) as f64
+                * (libm::pow(q, f64::from(i as i32)) - libm::pow(q, f64::from(i as i32 + 1)));
         }
         mean += pi[k - 1] * inner;
     }
@@ -145,14 +146,14 @@ pub fn shared_lose_all(lambda: f64, d: f64, m: u32, g: u32) -> f64 {
     if d <= 0.0 {
         return f64::from(m);
     }
-    let p = -(-lambda * d).exp_m1();
+    let p = -libm::expm1(-lambda * d);
     let g = g.max(1);
     let j_full = m.div_ceil(g).max(1); // min(m, g·j) = m from j_full on
     let mut s = 0.0;
     for j in 1..j_full {
-        s += p.powi(j as i32 - 1) * (1.0 - p) * f64::from(g * j);
+        s += libm::pow(p, f64::from(j as i32 - 1)) * (1.0 - p) * f64::from(g * j);
     }
-    s += p.powi(j_full as i32 - 1) * f64::from(m);
+    s += libm::pow(p, f64::from(j_full as i32 - 1)) * f64::from(m);
     p * s
 }
 
@@ -176,7 +177,7 @@ pub fn consume_single(lambda: f64, d: f64, t_u: f64) -> f64 {
         return 0.0;
     }
     let w = if d > 0.0 { t_u.min(d) } else { t_u };
-    -(-lambda * w).exp_m1()
+    -libm::expm1(-lambda * w)
 }
 
 /// The steady expected stack count of one class (b) effect with stack model `stacks` (`None` = a single stack that

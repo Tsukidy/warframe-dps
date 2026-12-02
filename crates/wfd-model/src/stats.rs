@@ -21,6 +21,9 @@
 //! Rows added by T19 (CONTRACTS.md "T19", from the rulings on wave 1 and on T13): `co_flat_excluded` (04 E-4.3 row 36),
 //! `fire_mult` (06 E-6.2 ΠM_fr), `multishot_ammo` (06 E-6.7), `combo_decay` (07 E-7.14), `strip_ability_sf` and
 //! `shield_strip_aura` (05 E-5.16); and the `mult` row has 64 slots (was 48: the real bundle declares 57 groups).
+//!
+//! Row added by T13d (CONTRACTS.md "2026-12-02 · T13d · Effect constructs follow-up", T24-R4): `aura_strength` (04
+//! E-4.11).
 
 use crate::enums::{DamageType, Layer, StatusType, UnknownName};
 use crate::serde_util::string_serde;
@@ -648,6 +651,11 @@ define_stats! {
     "glaive_volatile_chance" GlaiveVolatileChance,     "p_vol (glaive_volatile_chance)",           Sum,        Inc,     "07",       "07 E-7.36";
     /// Strength sources (04 §4.4).
     "strength"               Strength,                 "Str sources (04 §4.4)",                    Sum,        Inc,     "scenario", "04 §4.4";
+    /// Σ aura strength of the build (Coaction Drift +0.15 at rank 5; 04 E-4.11, `W:Coaction_Drift`): L2 multiplies
+    /// the effects of the build's aura picks by `(1 + Σ)²` (own aura on oneself, "aura buffs players") or by `1 + Σ`
+    /// (enemy-debuff auras: `strip_aura`, `shield_strip_aura`; 05 E-5.10, E-5.16). Addition, CONTRACTS.md T13d
+    /// (T24-R4).
+    "aura_strength"          AuraStrength,             "Σaura_str (04 E-4.11)",                    Sum,        Inc,     "scenario", "04 E-4.11";
     /// Additive vulnerability per (layer ℓ, type t).
     "vuln_add"               VulnAdd(LayerType),       "V additive group, per (layer ℓ, type t)",  Sum,        Inc,     "ST-8",     "05 E-5.19, vuln[ℓ][t]";
     /// Σ_add ability % strips of total armor (05 E-5.10). Entries of `ability_source` items are dropped at lowering
@@ -734,7 +742,7 @@ mod tests {
             STAT_ROWS.iter().map(|m| m.slots as usize).sum::<usize>(),
             N_STATS
         );
-        assert_eq!(N_STATS, 332);
+        assert_eq!(N_STATS, 333); // 332 + `aura_strength` (T13d)
         assert_eq!(StatKey::BaseDmg.index(), 0);
         assert_eq!(
             StatKey::from_index(N_STATS - 1),

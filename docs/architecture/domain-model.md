@@ -1690,7 +1690,7 @@ status = "verified"
   [[perk.effect]]
   stat = "incarnon_flat"
   value = { variants = { furis = 28.0, mk1_furis = 34.0 } }
-  scope = { form = "normal" }
+  # no form scope: the flat reaches the Incarnon form too (01 §4.6; 04 §2.14 row 119 "100 or 128"; T27-R8)
 
 [[perk]]
 id = "wfd:perk/furis/extended_volley"
@@ -1777,7 +1777,7 @@ coverage test):
 | Nourish (T-17) | `element = "VIR"`, `order = "non_combining"`, `value = { param = "value" }` |
 | Flat crit chance (T-18) | `stat = "cc_abs"`, `value = { param = "value" }` |
 | Phoenix Talons (T-19) | `stat = "phoenix_talons"`, value 0.30 (01 §4.9, D-007) |
-| Secondary Shiver | `stat = "co_per_cold_stack"`, value 0.45, `scope = { weapon = { slots = ["secondary"] } }` (D-060) |
+| Secondary Shiver | `stat = "co_per_cold_stack"`, value 0.45, no slot scope: the arcane slot limits it and exalted secondaries keep it (the T22-R12 reasoning, T23-R13) (D-060) |
 | Kunai Incarnon low-health perk | `stat = "co_flat"`, `when = { target = { health_below = 0.5 } }` (layered pass only) |
 | Spiteful Defilement | `stat = "cd_abs"`, value 1.0, `when = { target = { distinct_below = 3 } }` (ΣCD_abs per D-067 as amended and 02 §4.3, OQ-406 closed) |
 | Vigilante set | set bonus `stat = "tier_raise"`, value 0.05, `per = ["set_piece"]` (04 §9) |

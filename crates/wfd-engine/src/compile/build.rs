@@ -23,7 +23,7 @@ use crate::ev::BuildPoint;
 use crate::ev::kernel::MAX_COND_VARS;
 use crate::stats::{
     Coeff, EffectRef, ElemEntry, ElemGated, ElemStatic, MechSet, SourceIndex, SparseContrib,
-    StatVec, StaticTerm, fixed_to_f64, to_fixed,
+    StatVec, StaticTerm, VulnFold, fixed_to_f64, to_fixed,
 };
 
 /// A build compiled in a scenario (engine.md §3).
@@ -107,6 +107,20 @@ pub struct BuildSum {
     pub sources: Vec<SourceRow>,
     /// The first effect of a part that the contributions cannot carry: [`finalize`] fails with it.
     pub unsupported: Option<EffectKey>,
+    /// The parts placed in an aura slot (`SlotId::Aura`), kept apart: [`finalize`] adds them scaled by the build's aura
+    /// strength (04 E-4.11; [`aura_factor`]). Addition (CONTRACTS.md T13d, T24-R4).
+    pub auras: Vec<AuraPart>,
+}
+
+/// One aura pick's contribution, added at [`finalize`] (04 E-4.11). Addition (CONTRACTS.md T13d).
+#[derive(Debug, Clone, PartialEq)]
+pub struct AuraPart {
+    /// The per-attack contribution as compiled at L1.
+    pub per_attack: SmallVec<[SparseContrib; 2]>,
+    /// The element position of the slot.
+    pub key: Option<OrderKey>,
+    /// The `SourceIndex` layout position of the slot.
+    pub layout: u16,
 }
 
 /// The sum of one build attack's contributions (see [`BuildSum`]).
@@ -126,6 +140,8 @@ pub struct AttackSum {
     pub elem_statics: Vec<(OrderKey, ElemStatic)>,
     /// Gated combining element values at their positions (01 E-1.14; T13b).
     pub gated_elements: Vec<(OrderKey, ElemGated)>,
+    /// Members of parameter-typed `target_vuln` groups with the layout position of their part (R-T13-6; T13d).
+    pub vuln_folds: Vec<(u16, VulnFold)>,
 }
 
 impl BuildSum {
@@ -142,11 +158,13 @@ impl BuildSum {
                     elements: Vec::new(),
                     elem_statics: Vec::new(),
                     gated_elements: Vec::new(),
+                    vuln_folds: Vec::new(),
                 })
                 .collect(),
             conditions: SmallVec::new(),
             sources: Vec::new(),
             unsupported: None,
+            auras: Vec::new(),
         };
         s.add_contribs(&cs.fixed, None, LAYOUT_FIXED, false);
         s
@@ -171,6 +189,15 @@ impl BuildSum {
             .slot
             .map(|s| layout_pos(&cs.slot_layout, s))
             .unwrap_or(LAYOUT_SET - 1);
+        // 04 E-4.11: an aura's value depends on the build's aura strength, known once every pick is in (T13d).
+        if matches!(place.slot, Some(SlotId::Aura(_))) {
+            self.auras.push(AuraPart {
+                per_attack: per_attack.iter().cloned().collect(),
+                key,
+                layout,
+            });
+            return;
+        }
         self.add_contribs(per_attack, key, layout, place.riven);
     }
 
@@ -189,6 +216,8 @@ impl BuildSum {
             a.mechanics.insts.extend(c.mechanics.iter().cloned());
             a.statics
                 .extend(c.statics.iter().cloned().map(|t| (layout, t)));
+            a.vuln_folds
+                .extend(c.vuln_folds.iter().cloned().map(|f| (layout, f)));
             // Riven lines bottom-up (E-1.8): the k combining primary lines of the riven, in line order, take the
             // sub-indices k − 1 … 0.
             let riven_rows: SmallVec<[u8; 4]> = if riven {
@@ -320,12 +349,33 @@ pub fn finalize(
         }
     }
     let with_bonuses;
-    let sum: &BuildSum = if bonuses.is_empty() {
+    let sum: &BuildSum = if bonuses.is_empty() && sum.auras.is_empty() {
         sum
     } else {
         let mut s = sum.clone();
         for x in &bonuses {
             s.add_contribs(&x.per_attack, None, LAYOUT_SET, false);
+        }
+        // 04 E-4.11: the aura picks at the build's aura strength (T13d, T24-R4).
+        let auras = std::mem::take(&mut s.auras);
+        if !auras.is_empty() {
+            let f = aura_strength(b, cs, &s)?;
+            for part in &auras {
+                let scaled: SmallVec<[SparseContrib; 2]> = part
+                    .per_attack
+                    .iter()
+                    .enumerate()
+                    .map(|(k, c)| {
+                        let a = f.get(k).copied().unwrap_or(0.0);
+                        if a == 0.0 {
+                            c.clone()
+                        } else {
+                            scale_contrib(c, |slot| aura_factor(slot, a))
+                        }
+                    })
+                    .collect();
+                s.add_contribs(&scaled, part.key, part.layout, false);
+            }
         }
         with_bonuses = s;
         &with_bonuses
@@ -361,6 +411,12 @@ pub fn finalize(
         rows: &mut rows,
     };
     finalize_pending(b, cs, &attacks, ctx, &mut out, pending)?;
+    // R-T13-6 (T13d): the parameter-typed `target_vuln` members once every additive vulnerability is final.
+    for (k, a) in sum.attacks.iter().enumerate().take(n) {
+        if !a.vuln_folds.is_empty() {
+            fold_vuln(b, cs, k, &a.vuln_folds, &mut out)?;
+        }
+    }
 
     // Element outcome per attack (01 §4.11, E-1.15).
     let mut outcomes: SmallVec<[ElemOutcome; 2]> = SmallVec::new();
@@ -815,13 +871,18 @@ fn resolved_stat(
         // (04 §3.1: "R_mod is the attack's modded radius", and the page's radius is the explosion's), so the child's
         // own ΣRadius scales it (a radius effect filtered to AoE attacks reaches it). A child that is not a build
         // attack has no stat vector here; its unmodded radius is then scaled by this attack's ΣRadius.
+        // An attack with neither a radius nor a radial child has no AoE: R_mod = 0, so a radius-scaled term (Primary
+        // Compression's metres lost) is 0 there instead of rejecting the build (T13d, T23-R6: the arcane is legal on
+        // every primary, 09 E-9.30, and the optimizer pool holds it for weapons without AoE too).
         ResolvedStat::Radius => match atk.radius {
             Some(r) => Some(r * (1.0 + fixed_to_f64(sv[k].raw(StatKey::Radius)))),
-            None => {
-                let (c, r) = radial_child_radius(w, attacks[k])?;
-                let kc = attacks.iter().position(|a| *a == c).unwrap_or(k);
-                Some(r * (1.0 + fixed_to_f64(sv[kc].raw(StatKey::Radius))))
-            }
+            None => match radial_child_radius(w, attacks[k]) {
+                Some((c, r)) => {
+                    let kc = attacks.iter().position(|a| *a == c).unwrap_or(k);
+                    Some(r * (1.0 + fixed_to_f64(sv[kc].raw(StatKey::Radius))))
+                }
+                None => Some(0.0),
+            },
         },
         ResolvedStat::BaseTotal => {
             let m = cs.weapon.m_str_of(atk);
@@ -832,6 +893,144 @@ fn resolved_stat(
         }
         _ => None,
     }
+}
+
+/// Σaura_strength per build attack (04 E-4.11; the registry row `aura_strength`, T13d): the constant of the sum's
+/// stat vector. A dynamic or pending term on the row has no carrier (the scale is applied once, before the
+/// finalizers): `EngineError::UnsupportedMechanic`.
+fn aura_strength(
+    b: &Bundle,
+    cs: &CompiledScenario,
+    sum: &BuildSum,
+) -> Result<SmallVec<[f64; 2]>, EngineError> {
+    let slot = StatKey::AuraStrength.index() as u16;
+    let mut out = SmallVec::new();
+    for a in &sum.attacks {
+        if let Some((_, t)) = a.statics.iter().find(|(_, t)| t.slot == slot) {
+            return Err(EngineError::UnsupportedMechanic {
+                effect: effect_key(b, cs, t.source),
+            });
+        }
+        if a.coeffs.iter().any(|c| c.slot == slot) {
+            return Err(EngineError::UnsupportedMechanic {
+                effect: EffectKey("aura_strength (dynamic)".into()),
+            });
+        }
+        out.push(fixed_to_f64(a.sv.raw(StatKey::AuraStrength)));
+    }
+    Ok(out)
+}
+
+/// The factor of 04 E-4.11 on slot `slot` of the build's own aura at aura strength Σ = `a`: `(1 + Σ)²` for an aura
+/// that buffs players (the wearer's aura strength and the receiver's effectiveness, both the build's own frame:
+/// Steel Charge 0.60 → 0.7935 with Coaction Drift), `1 + Σ` for the enemy-debuff rows `strip_aura` and
+/// `shield_strip_aura` (Corrosive Projection 0.18 → 0.207, 04 E-4.11, 05 E-5.10, E-5.16; EC-04-60).
+pub fn aura_factor(slot: u16, a: f64) -> f64 {
+    let debuff = [StatKey::StripAura, StatKey::ShieldStripAura]
+        .iter()
+        .any(|k| k.index() == usize::from(slot));
+    if debuff {
+        1.0 + a
+    } else {
+        (1.0 + a) * (1.0 + a)
+    }
+}
+
+/// A contribution with every value multiplied by the factor of its slot (`f(slot)`; element values by the factor of
+/// a player buff, `f(u16::MAX)`): constants, coefficients, static terms, element values and the provenance rows
+/// (each slot's entry re-summed from its rows, so the rows still sum to it exactly). Mechanic parameters are
+/// unchanged (their magnitudes are slot values).
+fn scale_contrib(c: &SparseContrib, f: impl Fn(u16) -> f64) -> SparseContrib {
+    let sc = |slot: u16, v: i64| to_fixed(fixed_to_f64(v) * f(slot));
+    let fe = f(u16::MAX);
+    let mut out = c.clone();
+    for r in &mut out.provenance {
+        r.2 = sc(r.0, r.2);
+    }
+    for e in &mut out.entries {
+        let rows: Vec<i64> = c
+            .provenance
+            .iter()
+            .filter(|r| r.0 == e.0)
+            .map(|r| r.2)
+            .collect();
+        e.1 = if !rows.is_empty() && rows.iter().sum::<i64>() == e.1 {
+            out.provenance
+                .iter()
+                .filter(|r| r.0 == e.0)
+                .map(|r| r.2)
+                .sum()
+        } else {
+            sc(e.0, e.1)
+        };
+    }
+    for e in &mut out.max_entries {
+        e.1 = sc(e.0, e.1);
+    }
+    for x in &mut out.coeffs {
+        x.coef *= f(x.slot);
+    }
+    for x in &mut out.statics {
+        x.value *= f(x.slot);
+    }
+    for x in &mut out.vuln_folds {
+        x.coef *= f(x.slot);
+    }
+    for e in &mut out.elements {
+        e.value = to_fixed(fixed_to_f64(e.value) * fe);
+    }
+    for x in &mut out.elem_statics {
+        x.value *= fe;
+    }
+    for x in &mut out.gated_elements {
+        x.entry.value = to_fixed(fixed_to_f64(x.entry.value) * fe);
+    }
+    out
+}
+
+/// R-T13-6 (T13d, T23-R10): the members of parameter-typed `target_vuln` groups of build attack `k` folded into their
+/// additive slots: `(1 + Σadd)·x` per member, Σadd the slot's final constant (05 E-5.19; [`VulnFold`]). Two groups
+/// on one slot would need their cross term, and a dynamic Σadd a product of variables: both have no carrier
+/// (`EngineError::UnsupportedMechanic`).
+fn fold_vuln(
+    b: &Bundle,
+    cs: &CompiledScenario,
+    k: usize,
+    folds: &[(u16, VulnFold)],
+    out: &mut Finalized<'_>,
+) -> Result<(), EngineError> {
+    let unsupported = |f: &VulnFold| EngineError::UnsupportedMechanic {
+        effect: effect_key(b, cs, f.source),
+    };
+    // Σadd of every folded slot before any fold lands in it.
+    let base: SmallVec<[(u16, f64); 2]> = folds
+        .iter()
+        .map(|(_, f)| (f.slot, fixed_to_f64(out.sv[k].0[usize::from(f.slot)])))
+        .collect();
+    let dynamic: SmallVec<[u16; 2]> = out.coeffs[k].iter().map(|c| c.slot).collect();
+    for (layout, f) in folds {
+        if folds
+            .iter()
+            .any(|(_, g)| g.slot == f.slot && g.group != f.group)
+            || dynamic.contains(&f.slot)
+        {
+            return Err(unsupported(f));
+        }
+        let add = base.iter().find(|(s, _)| *s == f.slot).map_or(0.0, |x| x.1);
+        let coef = (1.0 + add) * f.coef;
+        if f.vars.is_empty() {
+            let v = to_fixed(coef);
+            out.sv[k].0[usize::from(f.slot)] = out.sv[k].0[usize::from(f.slot)].wrapping_add(v);
+            out.rows.push((f.slot, *layout, f.source, v));
+        } else {
+            out.coeffs[k].push(Coeff {
+                slot: f.slot,
+                coef,
+                vars: f.vars.clone(),
+            });
+        }
+    }
+    Ok(())
 }
 
 /// The first radial child (06 §9, `Attack.parent == attack`) of `attack` that has a radius: its index and unmodded
@@ -917,10 +1116,12 @@ mod tests {
                 elements: Vec::new(),
                 elem_statics: Vec::new(),
                 gated_elements: Vec::new(),
+                vuln_folds: Vec::new(),
             }],
             conditions: SmallVec::new(),
             sources: Vec::new(),
             unsupported: None,
+            auras: Vec::new(),
         };
         let c = SparseContrib {
             elements: smallvec::smallvec![

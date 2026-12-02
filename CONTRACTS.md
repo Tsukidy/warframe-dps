@@ -8236,3 +8236,100 @@ spec-sync --check` and the frontend lint, typecheck and tests pass; `report --co
 --workspace` fails one test: T19c's `effect_smoke::tests::smoke_full_run_evaluates_every_kind`, which asserts no
 problem on the committed data and meets the 6 lines above (T19c ran it on a base without T23, T25, T26 and T29). Left
 failing, not weakened: it passes once T19d closes T29-R13 (or T29b changes the items).
+
+---
+
+## 2026-12-02 · T13d · Effect constructs follow-up
+
+Contract: work-breakdown.md "T13d Effect constructs follow-up (manager-added)" and "2026-12-02 · Manager · Rulings on
+the curation batches T20-T25 and T29", ruling 5 (evidence per request in `docs/project/inputs/curation-triage-T20-T29.json`).
+Curated items are untouched (T29b encodes them); each construct has a unit test with its fixture item.
+
+### What each request got
+
+| Request | Construct | Where | Test |
+|---|---|---|---|
+| T23-R6 Primary Compression | `ResolvedStat::Radius` of an attack with neither a radius nor a radial child is R_mod = 0 instead of `None` (which made `finalize_pending` reject the build: the smoke's reference weapons have no AoE, and the arcane is legal on every primary, 09 E-9.30); a `compression_eff` that is 0 on an attack (other mode, "Doesn't Work") drops the monomial at L1 (no condition, no L2 static); the §16.13 `mult` / `base_dmg` forms then finalize at L2 from the resolved radius × eff_a (TV-04-15). The ammo-efficiency line is the existing `stat = "ammo_eff"` with `per = [resolved radius]`, 0.8 × (0.030 + 0.005·r) per metre of R_mod (09 §5 row; 0.044 at rank 5) | `compile/build.rs` `resolved_stat`; `compile/lower.rs` `apply_per` | `compile::tests_constructs::primary_compression_*` (Braton Prime: nothing, L2 accepts, every mode; Acceltra Multiplies 3.20 / Adds 3.20 in A / rank 0 1.60, ammo 0.176 / 0.096, off under `none` and with T-38 off) |
+| T22-R6 slide strikes | `InstanceFlags::SLIDE` (bit 1, readable `"slide"`); `schedule::melee::instance_flags(ShotFlags) -> InstanceFlags` (TENNOKAI, SLIDE), the one mapping from the records (slide strikes already carry `ShotFlags::SLIDE`); `scope.hit.flags = ["slide"]` lowers to `StateVar::InstanceFlag(SLIDE)` like `tennokai` | `wfd-model` `effect.rs`; `schedule/melee.rs` | `schedule::melee::tests::melee_plan_slide_loop`, `instance_flags_of_records`; `compile::tests_constructs::slide_flag_gates_per_instance` |
+| T24-R4 aura strength | registry row `aura_strength` (Sum, Inc, stage "scenario", 04 E-4.11) after `strength`; `BuildSum::add` keeps the parts of `SlotId::Aura` slots apart (`BuildSum.auras`, `AuraPart`) and `finalize` adds them scaled by `aura_factor`: (1 + Σaura_strength)² for an aura that buffs players, (1 + Σ) for `strip_aura` and `shield_strip_aura` (enemy debuffs) | `wfd-model` `stats.rs`; `compile/build.rs` | `aura_strength_scales_the_build_auras` (Steel Charge 0.60 → 0.7935, Corrosive Projection 0.18 → 0.207, 04 L2525; source rows still sum to the slot) |
+| T23-R7 rank curves | `Cond::Trigger.chance_rank` existed (T01a) and is applied at L1 (`conditions::at_rank`); now checked by the rank-scaling validator through `bind_chance` (in `when` and `stacks.gain_on`, inside `all` / `any`). New `ProcOnEventParams.count_rank: Option<RankCurve>` (readable `count_rank`), applied at L1 (`mechanic`: rounded, ≥ 1, cleared); the slot signature keeps the curve, so every rank of an item shares one `mech.<n>` slot (no N_MECH growth, T23-R2) | `wfd-model` `mechanic.rs`; `compile/lower.rs` `mechanic`; `validate/checks.rs` | `chance_rank_sets_the_condition_chance`, `count_rank_sets_the_proc_count`; `validate::tests::validate_rank_scaling_chance`, `validate_rank_scaling_curves` |
+| T29-R7 | `HitFilter.min_distance_rank: Option<RankCurve>`, evaluated at the pick's rank by `compile::scope::at_rank` before the scope is resolved (effect scope and scope factors) | `wfd-model` `effect.rs`; `compile/scope.rs`, `compile/lower.rs` `lower_effect` | `min_distance_rank_gates_at_the_pick_rank` (45 − 6·r m at d = 30 m) |
+| T25-R4 | `ExtraHitParams.element_param: Option<ParamKey>`; readable `element = "HEA"` or `{ param = "element" }` (`MechanicParamsRepr.element` is now `Option<ElemSel>`, `target_weakness` rejected); with a parameter `element` holds `TRU` until L1 resolves it (before the signature) and clears `element_param`, so `mechanics/`, `resolve/` and `mc/` read `element` only | `wfd-model` `mechanic.rs`; `compile/lower.rs` `mechanic` | `extra_hit_element_from_a_parameter` |
+| T25-R10 | `HitFilter.mproj_mode: SmallVec<[MprojMode; 2]>` (empty = any), matched statically against `Attack.co.mproj` | `wfd-model` `effect.rs`; `compile/scope.rs` `applies_with` | `mproj_mode_selects_the_bucket_per_attack` |
+| T23-R10 (R-T13-6) | a `mult` member of a `target_vuln` group whose `vuln.types` is a parameter is no longer `UnsupportedMechanic`: L1 lowers it to `RawVulnFold` / `stats::VulnFold` (`SparseContrib.vuln_folds`, `AttackSum.vuln_folds`) on `vuln_add.<ℓ>.<t>` of the chosen type, and `finalize` (after `finalize_pending`) adds `(1 + Σadd)·x`, the exact product of 05 E-5.19 (V = (1 + Σadd)·Π(1 + x_g)). Limits (else `UnsupportedMechanic`): one parameter-typed group per (ℓ, t) per build attack (two would need their cross term), Σadd of that slot constant (no coefficient on it), no L2 static scalar (set count, shard count, derived Strength, resolved stat) on the member. Theorem Contagion's own form (`stat = "vuln_add"` with `vuln = { types = { param = "element" } }`) already lowered (T19b brought item parameters into the bundle); tested too | `compile/lower.rs` `emit` (Target::Mult), `Raw::requests`, `finish`; `compile/build.rs` `fold_vuln`; `compile/pick.rs`, `compile/sources.rs` | `parameter_typed_target_vuln_folds_into_the_additive_slot` (V(HP, COL) = 1.75 × 3 → `vuln_add.HP.COL` 4.25; a class (b) member on a mod: coefficient 3.5 under `simulated`) |
+| T25-R1 | `ParamHelper.subsumed_rank_values: Vec<f64>` (serde default; the UI reads it, T30) | `wfd-model` `item.rs` | `crates/wfd-model/tests/documents.rs` round trip |
+| T27-R8 | domain-model.md §16.10 Haven Foray without `form = "normal"` (01 §4.6; 04 §2.14 row 119) | doc + `domain_examples.rs` (`FormSel::Any`, Extended Volley still `Normal`) | `encoded_examples_have_the_documented_meaning` |
+| T23-R13 | domain-model.md §16.13 Secondary Shiver row without the slot scope | doc + `TABLE_16_13` | `secondary_shiver_row_has_no_slot_scope` |
+
+`crates/wfd-model/tests/domain_examples.rs::t13d_constructs_round_trip` round-trips every new readable form (TOML, JSON,
+postcard).
+
+### Interface changes (§2.1: additions with serde defaults; the bundle layout changed)
+
+- `wfd-model`: `InstanceFlags::SLIDE`; `HitFilter.{min_distance_rank, mproj_mode}`; `ProcOnEventParams.count_rank`;
+  `ExtraHitParams.element_param`; `MechanicParamsRepr.{element: Option<ElemSel>, count_rank}`;
+  `ParamHelper.subsumed_rank_values`; `StatKey::AuraStrength` (`N_STATS` 332 → 333, `registry_shape` updated).
+  `BUNDLE_SCHEMA_VERSION` 2 → 3 (postcard layout: new fields are appended and always serialized, so the JSON of every
+  effect with a scope gains `"min_distance_rank": null, "mproj_mode": []`). `cargo xtask gen-schema` rewrote
+  `data/curated/schema.json`; `cargo xtask gen-ts` writes no changed file (no API type changed).
+- `wfd-engine` (T06's files): `stats::VulnFold`, `SparseContrib.vuln_folds`; `compile::lower::RawVulnFold`,
+  `Raw.vuln_folds`; `compile::build::{AuraPart, BuildSum.auras, AttackSum.vuln_folds, aura_factor}`;
+  `compile::scope::at_rank`; T08b's `schedule::melee::instance_flags`.
+- compile/ functions changed (manager note 5): `lower.rs` `lower_effect`, `apply_per`, `emit` (Target::Mult arm),
+  `mechanic`, `Raw::requests`, `finish`; `build.rs` `BuildSum::new`, `BuildSum::add`, `BuildSum::add_contribs`,
+  `finalize`, `resolved_stat` (Radius arm), new `aura_strength`, `aura_factor`, `scale_contrib`, `fold_vuln`, the
+  `BuildSum` literal of its unit test; `scope.rs` `applies_with`, new `at_rank`; `pick.rs` the touched-slot mask and
+  `merge`; `sources.rs` `compile_scenario` (state variables of folds). New test module `compile/tests_constructs.rs`.
+- Files of other owners edited: T03's `data/fixtures/mini/manifest.json` (`schema_version` 3, as T19b did for 2);
+  T19's `crates/wfd-datagen/tests/fixtures/curated/rank_scaling_{chance,curves}/` (new validator fixtures, beside
+  T19's `validate/checks.rs` and `validate/tests.rs`, both in T13d's Owns). `data/generated/` regenerated (two
+  builds identical with `--out`).
+
+### Deviations and spec alignment (§2.4)
+
+1. **Aura factor on enemy debuffs.** The task line says L1 multiplies the aura pick's effects by (1 + Σ)²; 04 E-4.11
+   gives enemy-debuff auras (Corrosive Projection) the wearer's aura strength only, × (1 + Σ) (EC-04-60, 05 E-5.10).
+   The spec wins: (1 + Σ)² on every row except `strip_aura` and `shield_strip_aura`. Power Donation's own −0.30 takes
+   (1 + Σ)² like every player buff (E-4.11 literally; `W:Coaction_Drift` "fixed for Power Donation in U43" is not
+   more specific).
+2. **L2, not L1.** L1 compiles each pick once, independently of the build (the optimizer adds compiled picks to a
+   `BuildSum`), so Σaura_strength is known only at L2: the factor is applied in `finalize`, like the build's Strength
+   under T-33 `derive`. A dynamic or pending term on `aura_strength` is `UnsupportedMechanic` (no catalogue user).
+   engine.md §3 (L2 finalizers) and domain-model.md §10 (registry table) do not list the row and the step yet: for
+   the architecture owner.
+3. **Primary Compression's ×0.2 radius** is not encoded: 04 §3.1 defines the metres lost (the value) and nothing else;
+   the reduced radius only shortens the AoE falloff, which the single-target evaluation at the centre does not read
+   (06 E-6.20; the R-T13-7 precedent). 04 §3.1 calls the ammo-efficiency line "`06`'s", but 06 has no row for it;
+   the 09 §5 rank row (0.030 + 0.005·r per metre lost) is the source the fixture uses.
+4. **R-T13-6 limits** as in the table (no catalogue group uses a parameter type yet; Theorem Contagion is `vuln_add`).
+
+### Requests
+
+- **R-T13d-1 (T15b / T16b): the `slide` gate in the evaluators.** The EV kernel's `StateVar::InstanceFlag` arm
+  (`ev/kernel.rs`, `let tk = f.contains(TENNOKAI)`) and the MC arm (`mc/live.rs`, `have` built from TENNOKAI only)
+  read only `tennokai`; T13d stays out of `ev/` and `mc/` (manager note 5). Today a `slide`-only gate is 1 on every
+  EV instance and 0 in MC. Replace both arms with `crate::schedule::melee::instance_flags(shot.flags).contains(*f)`
+  (EV: `shot.flags`; MC: `vx.shot.flags`). Until then Maiming Strike and slide riven lines stay `draft` (T29b).
+- **R-T13d-2 (T15c / T32): bounds and L2 scaling.** `aura_strength` (like `strength` under `derive`) changes the value
+  of other picks at L2; a bound that sums per-pick slot maxima independently does not see it. Coaction Drift is the
+  only source.
+- **R-T13d-3 (T19d): effect-smoke probes** for the new forms (an aura scaled by `aura_strength`, the `slide` flag after
+  R-T13d-1, `min_distance_rank` with a T-27 distance, `mproj_mode`).
+- **For T29b**: Primary Compression (§16.13 forms plus the `ammo_eff` line), Secondary Cryogenic (`count_rank = { table
+  = [1, 1, 2, 2, 3, 3] }`), Arcane Pistoleer (`chance_rank`; the rebuilt REPORT now warns `rank_scaling … when.chance
+  0.6 vs 40` at rank 3 on the draft item), Spring-Loaded Broadhead (`min_distance_rank`), Resupply (`element = { param
+  }`), Shooting Gallery (`mproj_mode`), Coaction Drift (`stat = "aura_strength"`), Maiming Strike (after R-T13d-1),
+  Theorem Contagion (item parameters reach the bundle since T19b; its form lowers, tested here) and Theorem Demulcent
+  (number parameters as element values: existing constructs, not tested by T13d), the Helminth values of Roar,
+  Eclipse, Nourish, Warcry and Wrathful Advance (`subsumed_rank_values`).
+- `data/generated/REPORT.md` "New items" goes from 348 to 0: the committed report came from a build against an older
+  stable-key baseline; rebuilt on the committed `stable_keys.json` nothing is new (the `--out` rebuild is identical).
+
+### Acceptance and Definition of done
+
+`cargo test -p wfd-model --features curated`: pass. `cargo test -p wfd-engine -- compile schedule::melee`: pass (the 10
+`compile::tests_constructs` tests and `schedule::melee`'s two). `cargo test -p wfd-datagen`: pass. `cargo run -p
+wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated`: identical. `cargo fmt --all
+--check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo xtask spec-sync --check`: pass. `cargo test
+--workspace --no-fail-fast`: every test passes except the known `xtask` `effect_smoke::tests::
+smoke_full_run_evaluates_every_kind` (the same 6 T29-R13 lines on draft T29 augments that T19d fixes; not touched).

@@ -278,6 +278,9 @@ pub fn compile_pick_ranked(
         for x in &c.statics {
             mark(&mut touched, x.slot);
         }
+        for x in &c.vuln_folds {
+            mark(&mut touched, x.slot);
+        }
         for m in &c.mechanics {
             if let Some(s) = m.slot {
                 mark(&mut touched, s);
@@ -418,6 +421,7 @@ pub fn merge(dst: &mut SparseContrib, c: &SparseContrib) {
     dst.gated_elements.extend(c.gated_elements.iter().cloned());
     dst.mechanics.extend(c.mechanics.iter().cloned());
     dst.statics.extend(c.statics.iter().cloned());
+    dst.vuln_folds.extend(c.vuln_folds.iter().cloned());
     for &id in &c.conditions {
         if let Err(i) = dst.conditions.binary_search(&id) {
             dst.conditions.insert(i, id);

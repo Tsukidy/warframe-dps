@@ -58,7 +58,7 @@
       "url": "https://content.warframe.com/PublicExport/"
     }
   ],
-  "schema_version": 2,
+  "schema_version": 3,
   "sources": [
     {
       "id": "Module:Arcane/data",

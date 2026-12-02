@@ -3724,6 +3724,26 @@
           "format": "double",
           "default": null
         },
+        "min_distance_rank": {
+          "description": "Per-rank rule of `min_distance` (09 E-9.13; Spring-Loaded Broadhead `45 − 6·r` m, 09 §5 row: a table); `None` =\nthe same distance at every rank. L1 evaluates it at the pick's rank with [`RankCurve::value`]. Addition,\nCONTRACTS.md T13d (T29-R7).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RankCurve"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mproj_mode": {
+          "description": "The attack's melee-projectile bucket rule (`Attack.co.mproj`, 04 §3.4 `mproj_mode`) is one of these; empty =\nany. A static selector resolved per attack at L1, so one item can put `base_dmg` on `standard` attacks and\n`base_dmg_universal` on the `two_bucket` and `universal_only` ones (Shooting Gallery, 04 §3.4). Addition,\nCONTRACTS.md T13d (T25-R10).",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MprojMode"
+          }
+        },
         "outcome": {
           "description": "Hit-outcome gate on the instance's own rolls (domain-model.md §11.1; no 04 catalogue row uses it since Laetum\nOverwhelming Attrition became the `on_plain_hit` trigger, D-410).",
           "anyOf": [
@@ -3862,7 +3882,8 @@
       "items": {
         "type": "string",
         "enum": [
-          "tennokai"
+          "tennokai",
+          "slide"
         ]
       },
       "uniqueItems": true
@@ -4081,10 +4102,21 @@
           "maximum": 255,
           "minimum": 0
         },
-        "element": {
+        "count_rank": {
           "anyOf": [
             {
-              "$ref": "#/$defs/DamageType"
+              "$ref": "#/$defs/RankCurve"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "element": {
+          "description": "A damage type, or `{ param = \"<key>\" }` naming a type-choice item parameter (T13d, T25-R4).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ElemSelRepr"
             },
             {
               "type": "null"
@@ -4509,6 +4541,16 @@
       "description": "An i18n message key (`\"cap.exceeded\"`, `\"param.value\"`). JSON: a string.",
       "type": "string"
     },
+    "MprojMode": {
+      "description": "Weapon-damage bucket rule of a melee projectile attack (04 §3.4).",
+      "type": "string",
+      "enum": [
+        "standard",
+        "two_bucket",
+        "single_bucket",
+        "universal_only"
+      ]
+    },
     "MultGroupDef": {
       "description": "A multiplier group (`data/curated/rules/mult_groups.toml`): members add, groups multiply.",
       "type": "object",
@@ -4659,6 +4701,15 @@
         },
         "rank_values": {
           "description": "Ability values per ability rank.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "subsumed_rank_values": {
+          "description": "Ability values per ability rank when the ability is subsumed by Helminth (`W:Helminth`: Roar 0.50 → 0.30,\nEclipse 2.00 → 0.30); empty = the ability is not subsumable or keeps its values. The UI offers them beside\n`rank_values` (T30); the engine never reads them (the parameter holds the value). Addition, CONTRACTS.md T13d\n(T25-R1).",
           "type": "array",
           "default": [],
           "items": {
@@ -5812,6 +5863,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           }
@@ -6893,6 +6946,7 @@
         "tennokai_every",
         "glaive_volatile_chance",
         "strength",
+        "aura_strength",
         "vuln_add.OG.IMP",
         "vuln_add.OG.PUN",
         "vuln_add.OG.SLA",
@@ -7355,6 +7409,7 @@
         "tennokai_every",
         "glaive_volatile_chance",
         "strength",
+        "aura_strength",
         "vuln_add.OG.IMP",
         "vuln_add.OG.PUN",
         "vuln_add.OG.SLA",

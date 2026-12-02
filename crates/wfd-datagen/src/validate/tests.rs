@@ -198,6 +198,30 @@ fn validate_rank_scaling_duration() {
     );
 }
 
+/// T13d (T23-R7): a bound trigger chance is compared per rank like the value: Arcane Pistoleer's form passes with
+/// `chance_rank = "linear"` and fails without it (60 % at every rank).
+#[test]
+fn validate_rank_scaling_chance() {
+    pair(
+        "rank_scaling_chance",
+        "data.check.rank_scaling",
+        true,
+        checks::check_rank_scaling,
+    );
+}
+
+/// T13d (T23-R7, T29-R7): the shape of `count_rank` and `min_distance_rank` (one table entry per rank, the field's
+/// value at the maximum rank).
+#[test]
+fn validate_rank_scaling_curves() {
+    pair(
+        "rank_scaling_curves",
+        "data.check.rank_scaling",
+        true,
+        checks::check_rank_scaling,
+    );
+}
+
 /// Ranges and units: a negative duration (DC-21: ≥ 0, 0 = no expiry).
 #[test]
 fn validate_ranges() {

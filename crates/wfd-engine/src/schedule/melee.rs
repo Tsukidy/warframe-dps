@@ -70,6 +70,22 @@ use crate::spec_constants::{
     TENNOKAI_CHANCE, TIME_GRID_PER_S, WAVE_SPEED,
 };
 
+/// The instance flags of 07 §7.5 that a scope gate can require (`Scope.hit.flags`, `StateVar::InstanceFlag`), read
+/// from a record's [`ShotFlags`]: `tennokai` on a Tennokai heavy or heavy slam (E-7.17), `slide` on a slide strike
+/// (the strikes of the shared Slide combo, which [`melee_schedule`] marks with [`ShotFlags::SLIDE`]; slide-only crit
+/// chance of the Maiming Strike family and riven lines, EC-07-39). The one mapping both evaluators use for the gate.
+/// Addition, CONTRACTS.md T13d (T22-R6).
+pub fn instance_flags(flags: ShotFlags) -> wfd_model::InstanceFlags {
+    let mut out = wfd_model::InstanceFlags::empty();
+    if flags.contains(ShotFlags::TENNOKAI) {
+        out |= wfd_model::InstanceFlags::TENNOKAI;
+    }
+    if flags.contains(ShotFlags::SLIDE) {
+        out |= wfd_model::InstanceFlags::SLIDE;
+    }
+    out
+}
+
 /// Heavy and combo records of 07 §8.2.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct MeleeTrack {
@@ -3680,6 +3696,45 @@ mod tests {
             Some(1.0)
         );
         assert!(close(s.cycle.t_loop, 0.91, 1e-12));
+        // T22-R6 (07 §7.5 `slide`): every slide strike carries the `slide` instance flag that a
+        // `scope.hit.flags = ["slide"]` gate requires; a light strike does not.
+        assert!(
+            s.shots
+                .iter()
+                .all(|r| { instance_flags(r.flags).contains(wfd_model::InstanceFlags::SLIDE) })
+        );
+        let l = run(
+            0,
+            mr(),
+            &plan(PlanKind::LightLoop, ComboType::Neutral),
+            &t,
+            0.9,
+        );
+        assert!(!l.shots.is_empty());
+        assert!(
+            l.shots
+                .iter()
+                .all(|r| instance_flags(r.flags) == wfd_model::InstanceFlags::empty())
+        );
+    }
+
+    /// T22-R6: the instance flags of 07 §7.5 from the record flags (`tennokai`, `slide`), nothing from the others.
+    #[test]
+    fn instance_flags_of_records() {
+        use wfd_model::InstanceFlags;
+        assert_eq!(instance_flags(ShotFlags::default()), InstanceFlags::empty());
+        assert_eq!(
+            instance_flags(ShotFlags::SLIDE.union(ShotFlags::MELEE_CONTACT)),
+            InstanceFlags::SLIDE
+        );
+        assert_eq!(
+            instance_flags(ShotFlags::TENNOKAI.union(ShotFlags::HEAVY)),
+            InstanceFlags::TENNOKAI
+        );
+        assert_eq!(
+            instance_flags(ShotFlags::TENNOKAI.union(ShotFlags::SLIDE)),
+            InstanceFlags::TENNOKAI | InstanceFlags::SLIDE
+        );
     }
 
     #[test]

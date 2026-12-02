@@ -368,6 +368,25 @@ pub struct Raw {
     pub keys: SmallVec<[EffectKey; 2]>,
     /// Constructs without a carrier: (effect, reason).
     pub unsupported: Vec<(EffectKey, &'static str)>,
+    /// Members of `target_vuln` groups typed by a parameter, folded at L2 (R-T13-6; T13d).
+    pub vuln_folds: Vec<RawVulnFold>,
+}
+
+/// A member of a `target_vuln` group whose type is an item parameter (R-T13-6; T13d, T23-R10), before allocation:
+/// the term `coef · Π vars` of the group's factor on one additive slot `vuln_add.<ℓ>.<t>` of the chosen type, which
+/// L2 multiplies by `1 + Σadd` of that slot ([`crate::stats::VulnFold`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RawVulnFold {
+    /// The multiplier group (`Rules.mult_groups` index).
+    pub group: u16,
+    /// `StatKey` index of the `vuln_add.<ℓ>.<t>` slot.
+    pub slot: u16,
+    /// The member's value (model units).
+    pub coef: f64,
+    /// Dynamic variables.
+    pub vars: SmallVec<[RawVar; 2]>,
+    /// The effect.
+    pub source: EffectRef,
 }
 
 impl Raw {
@@ -422,6 +441,11 @@ impl Raw {
         }
         for g in &self.gated_elements {
             for v in &g.vars {
+                var(v, &mut conds, &mut mech);
+            }
+        }
+        for f in &self.vuln_folds {
+            for v in &f.vars {
                 var(v, &mut conds, &mut mech);
             }
         }
@@ -634,6 +658,29 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
             vars,
         });
     }
+    'folds: for f in &raw.vuln_folds {
+        let mut vars: SmallVec<[StateVar; 2]> = SmallVec::new();
+        let mut conds: SmallVec<[u16; 1]> = SmallVec::new();
+        for v in &f.vars {
+            match t.var(v, &mut conds) {
+                Some(x) => vars.push(x),
+                None => {
+                    missing.push((lost.clone(), "condition outside the L0 allocation"));
+                    continue 'folds;
+                }
+            }
+        }
+        for id in conds {
+            push_sorted(&mut out.conditions, id);
+        }
+        out.vuln_folds.push(crate::stats::VulnFold {
+            group: f.group,
+            slot: f.slot,
+            coef: f.coef,
+            vars,
+            source: f.source,
+        });
+    }
     out.sources = raw.sources.clone();
     (out, missing)
 }
@@ -769,14 +816,17 @@ fn lower_effect(
         eff.target,
         Target::VulnAdd | Target::Stat(StatKey::VulnAdd(_))
     );
+    // The pick's rank evaluates the scope's rank rules (`hit.min_distance_rank`, 09 E-9.13; T13d, T29-R7).
+    let at_rank = scope::at_rank(&eff.scope, src.rank, src.max_rank);
     let scope_vars: SmallVec<[StateVar; 2]> =
-        match scope::applies_with(env, &eff.scope, cx.attack, a, vuln_target) {
+        match scope::applies_with(env, &at_rank, cx.attack, a, vuln_target) {
             ScopeRes::No => return,
             r => r.vars().map(SmallVec::from_slice).unwrap_or_default(),
         };
     let mut gated_factors: SmallVec<[(f64, SmallVec<[StateVar; 2]>); 1]> = SmallVec::new();
     for sf in &eff.scope_factor {
-        match scope::applies(env, &sf.when, cx.attack, a) {
+        let when = scope::at_rank(&sf.when, src.rank, src.max_rank);
+        match scope::applies(env, &when, cx.attack, a) {
             ScopeRes::Yes => factor *= sf.factor,
             ScopeRes::Gated(v) => gated_factors.push((sf.factor, v)),
             ScopeRes::No => {}
@@ -1218,6 +1268,9 @@ fn apply_per(cx: &EffCx<'_, '_>, poly: Poly, p: &Per) -> Result<Poly, &'static s
         | Per::Resolved { .. }
         | Per::AbilityDuration
         | Per::CompressionEff(_) => match static_now(cx, p) {
+            // 04 §3.1: an attack of another compression mode, or one marked "Doesn't Work", takes nothing from this
+            // term (eff_a = 0): the monomial is dropped, so it names no condition and no L2 static (T13d, T23-R6).
+            Some(x) if x == 0.0 && matches!(p, Per::CompressionEff(_)) => {}
             Some(x) => {
                 for mut m in poly {
                     m.coef *= x;
@@ -1341,15 +1394,39 @@ fn emit(
                 unsupported(raw, "unknown multiplier group");
                 return;
             };
-            // A `target_vuln` group whose types come from the source's parameter: the `mult.<n>` slot holds one
-            // factor per group and L3 one type set per group (`MultGroupDef.vuln`), so the parameter's type has no
-            // carrier (CONTRACTS.md T13, review fixes; request).
-            if def
-                .vuln
-                .as_ref()
-                .is_some_and(|m| matches!(m.types, TypeSel::Param(_)))
+            // A `target_vuln` group whose type is the source's parameter (R-T13-6; T13d, T23-R10): the `mult.<n>`
+            // slot holds one factor per group and L3 one type set per group (`MultGroupDef.vuln`), so the member is
+            // carried as a fold of the factor into the additive slots `vuln_add.<ℓ>.<t>` of the chosen type t,
+            // `(1 + Σadd)·x`, which L2 completes once Σadd is final (05 E-5.19: V = (1 + Σadd)·Π(1 + x_g), so
+            // `1 + Σadd + (1 + Σadd)·x` times the other groups is the same product; `compile::build::finalize`).
+            if let Some(mask) = &def.vuln
+                && let TypeSel::Param(k) = &mask.types
             {
-                unsupported(raw, "target_vuln group with a parameter type");
+                let Some(t) = param_type(cx.src, k) else {
+                    unsupported(raw, "target_vuln parameter missing");
+                    return;
+                };
+                for l in wfd_model::Layer::ALL {
+                    if !mask.layers.has(*l) {
+                        continue;
+                    }
+                    let slot = StatKey::VulnAdd(LayerType { layer: *l, ty: t }).index() as u16;
+                    for m in terms.iter() {
+                        if !m.statics.is_empty() {
+                            unsupported(raw, "target_vuln parameter member with a static scalar");
+                            return;
+                        }
+                    }
+                    for m in terms.iter() {
+                        raw.vuln_folds.push(RawVulnFold {
+                            group: u16::try_from(gi).unwrap_or(u16::MAX),
+                            slot,
+                            coef: m.coef,
+                            vars: m.vars.clone(),
+                            source: eref,
+                        });
+                    }
+                }
                 return;
             }
             let Some(n) = env
@@ -1550,7 +1627,36 @@ fn mechanic(cx: &EffCx<'_, '_>, m: &Mechanic, eref: EffectRef, terms: Poly, raw:
             }
         }
     }
+    // Item parameters resolved at L1 (`extra_hit` `element = { param }`, Resupply: 04 §6.1; T13d, T25-R4), before
+    // the signature, so two choices never share a slot.
+    if let Mechanic::ExtraHit(p) = &mut m
+        && let Some(k) = p.element_param.take()
+    {
+        match param_type(cx.src, &k) {
+            Some(t) => p.element = t,
+            None => {
+                raw.unsupported
+                    .push((cx.key.clone(), "extra-hit element parameter missing"));
+                return;
+            }
+        }
+    }
+    // The slot's signature is taken with the per-rank rules as authored, so every rank of one item shares one
+    // `mech.<n>` slot in the L0 allocation (N_MECH, T23-R2); the instance carries the value at the pick's rank (09
+    // E-9.13: Secondary Cryogenic's `count` 1 / 1 / 2 / 2 / 3 / 3; T13d, T23-R7).
     let sig = signature(&m);
+    if let Mechanic::ProcOnEvent(p) = &mut m
+        && let Some(c) = p.count_rank.take()
+    {
+        let n = c
+            .value(f64::from(p.count), cx.src.rank, cx.src.max_rank)
+            .round();
+        p.count = if n >= f64::from(u8::MAX) {
+            u8::MAX
+        } else {
+            n.max(1.0) as u8
+        };
+    }
     let slot = match m.kind() {
         MechanicKind::ConvertDamage => None,
         MechanicKind::ExtraHit => Some(SlotRef::Xh(sig.clone())),

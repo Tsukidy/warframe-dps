@@ -345,6 +345,12 @@ pub struct ParamHelper {
     /// Ability values per ability rank.
     #[serde(default)]
     pub rank_values: Vec<f64>,
+    /// Ability values per ability rank when the ability is subsumed by Helminth (`W:Helminth`: Roar 0.50 → 0.30,
+    /// Eclipse 2.00 → 0.30); empty = the ability is not subsumable or keeps its values. The UI offers them beside
+    /// `rank_values` (T30); the engine never reads them (the parameter holds the value). Addition, CONTRACTS.md T13d
+    /// (T25-R1).
+    #[serde(default)]
+    pub subsumed_rank_values: Vec<f64>,
 }
 
 /// Readable form of [`ParamSpec`].

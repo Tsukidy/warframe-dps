@@ -1157,6 +1157,7 @@ fn param_specs() -> Vec<ParamSpec> {
             helper: Some(ParamHelper {
                 formula: "rank_value * strength".into(),
                 rank_values: vec![0.1, 0.5],
+                subsumed_rank_values: vec![0.3],
             }),
         },
         ParamSpec {

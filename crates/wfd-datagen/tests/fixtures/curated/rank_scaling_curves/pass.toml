@@ -1,0 +1,26 @@
+# T13d (T23-R7, T29-R7): the unbound rank curves have one entry per rank 0 ..= 5 and give the field's value at rank 5:
+# `count_rank` (Secondary Cryogenic's 1 / 1 / 2 / 2 / 3 / 3) and `min_distance_rank` (Spring-Loaded Broadhead's
+# 45 − 6·r m, 09 §5).
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/RankCurves"
+name = "Rank Curves"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "On Hit: inflict 3 Cold Status Effects" }
+
+[[effect]]
+id = "procs"
+mechanic = "proc_on_event"
+value = 1.0
+[effect.params]
+on = "hit"
+proc = "COL"
+count = 3
+count_rank = { table = [1, 1, 2, 2, 3, 3] }
+
+[[effect]]
+id = "far"
+stat = "base_dmg"
+value = 0.4
+scope = { hit = { min_distance = 15.0, min_distance_rank = { table = [45.0, 39.0, 33.0, 27.0, 21.0, 15.0] } } }

@@ -196,7 +196,7 @@
       "url": "https://github.com/WFCD/warframe-items"
     }
   ],
-  "schema_version": 2,
+  "schema_version": 3,
   "sources": [
     {
       "id": "Module:Arcane/data",

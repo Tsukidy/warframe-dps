@@ -427,6 +427,19 @@ form rows, 04 §5.3 Conclave marks, 04 OQ-421, 02 T-18 references, 08 toggle ran
 spec questions of §18 and §19 (49 items, 31 on 04). Both rounds land with their implementing tasks: T-44 needs
 spec-sync's TOGGLE_MAP and the scenario field; TV-07-32 and the extended TV-07-01/04/25 and TV-05-32 need twins.
 
+Result (2026-12-02): round B ran three rounds (54, 16, 14 open issues, wf_dc10fd3f-003; commit 24d9278) and a tail pass
+on the 14 (wf_64a957e0-ced; 04122a3) whose recheck found none open. Results: `spec-B-result.json` and
+`spec-B-tail-result.json` on `wip/spec-B`. New constructs: trigger ids `External(label)`, `on_full_burst_hit`,
+`target_undamaged`; effect fields `form_scope`, `value_cap`, `uses_own_trigger`, `duration = none`; flag
+`stance_exempt`; registry rows `beam_length_flat`, `beam_length_pct`, `str_exalted_add`; mult group `battacor_charges`;
+the Flensing Spikes Σ_add term; HitFilter `Bodyshot` (`cc_final_mul` multiplies). Twins needed: new TV-01-40, TV-02-27,
+TV-03-42, TV-04-57, TV-05-44, TV-06-46, TV-08-36, TV-08-37; changed TV-02-10, -12, -26, TV-04-23, -56, TV-07-04 (plus
+round A's). For a later curation triage (round 2's recheck): melee Incarnon lines in the cached pages with no 04 row:
+Furax attack speed per enemy within 6 m (L67) and slide-attack CDM 4x (L106), Dual Ichor Neutral combo final move
+(L65), initial-combo lines of Ceramic Dagger (L48), Hate (L57) and Sibear (L81), "On First Attack With Primary
+Equipped" CDM on Ceramic Dagger (L87) and Sibear (L93). Next: an impact analysis maps rounds A and B onto the code and
+the implementing tasks.
+
 ## 21. T19d, T13d and T18c requests (2026-12-02)
 
 Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T19d, T13d and T18c".

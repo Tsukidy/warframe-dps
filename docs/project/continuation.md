@@ -229,6 +229,9 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    (wf_dc10fd3f-003). Both land with their implementing tasks (toggle T-44, twins). Running: T15c (wf_432d7df5-3d1,
    xhigh), T19d, T13d, T18c (wf_aeaa6487-7a2), round B. Next: merge T19d (green), T13d, T18c, T15c; after round B,
    the implementing tasks on `wip/spec-B` and T16b; then T29b, T17, T17v.
+   Since: spec round B finished on `wip/spec-B` (04122a3: three rounds and a tail pass, recheck clean; open-items
+   §20). A read-only impact analysis maps rounds A and B onto the code (report `docs/project/inputs/spec-AB-impact.md`
+   on `wip/spec-B`); from it the manager defines the implementing tasks, which carry `wip/spec-B` to green.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

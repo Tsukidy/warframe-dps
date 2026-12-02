@@ -10,14 +10,14 @@ id = "/Lotus/Upgrades/Mods/Melee/WeaponCritFireRateBonusMod"
 name = "Berserker Fury"
 kind = "weapon_mod"
 status = "verified"
-sources = ["04 §5.3 (Berserker Fury)", "F:mods §6.2 (via 04)", "WFCD Mods.json levelStats (v1.1276.51)"]
+sources = ["04 §5.3 (Berserker Fury)", "04 §4.3 (Timing stats)", "F:mods §6.2 (via 04)", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "On Melee Kill:\\n+35% Attack Speed for 10s. Stacks up to 2x.", sha256 = "2c10fb182a9a8483d2f57536eab557b24e23abd3419b563dec064bec41426556" }
-notes = "On melee kill: attack speed +0.35 per stack, 2 stacks, 10 s (04 §5.3, class (c)); a timing stat of 07 §5.2. Stack timer not stated: shared_lose_one (UNVERIFIED, the 04 §4.2 default)."
+notes = "On melee kill: attack speed +0.35 per stack, 2 stacks, 10 s (04 §5.3, class (c)); a timing stat of 07 §5.2. The stack timer kind does not enter its value: 04 §4.3 (Timing stats) names Berserker Fury among the effects with external triggers that enter as u_e × max value with the class (c) uptime input in both evaluators, so no stack_timer is stated (the model default applies)."
 
 [[effect]]
 stat = "attack_speed"
 value = { max = 0.35, bind = "n1%" }
 per = ["stack"]
 when = { trigger = "on_melee_kill" }
-stacks = { max = 2, bind_max = "n3", duration = 10.0, bind_duration = "n2", stack_timer = "shared_lose_one" }
-note = "UNVERIFIED: stack timer kind"
+stacks = { max = 2, bind_max = "n3", duration = 10.0, bind_duration = "n2" }
+note = "timing stat with an external trigger: u_e × max value (04 §4.3); the stack timer does not enter"

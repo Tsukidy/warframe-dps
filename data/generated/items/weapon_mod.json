@@ -272,7 +272,7 @@
       },
       {
         "id": "chained",
-        "note": "W:Truth%27s_Flame L27: only after a Tennokai kill (04 §5.3 has no condition; request in CONTRACTS.md T22)",
+        "note": "04 §5.3: gate on Tennokai attacks, no condition (W:Truth%27s_Flame L27 conditions it on a prior Tennokai kill; request T22-R7)",
         "scope": {
           "attacks": {
             "any_of": [],
@@ -307,24 +307,6 @@
             "weapons": []
           }
         },
-        "stacks": {
-          "bind_duration": "n1",
-          "bind_max": null,
-          "consume_on": "none",
-          "decay": "none",
-          "default_count": null,
-          "duration": 4.0,
-          "duration_rank": null,
-          "gain": 1,
-          "gain_on": null,
-          "max": 1,
-          "max_rank": null,
-          "read": "before_instance",
-          "refresh": "refresh",
-          "reset_on": null,
-          "stack_timer": "shared_lose_one",
-          "unbounded": false
-        },
         "stat": "base_dmg",
         "value": {
           "bind": "n2%",
@@ -337,9 +319,6 @@
               1.2
             ]
           }
-        },
-        "when": {
-          "trigger": "on_melee_kill"
         }
       }
     ],
@@ -365,7 +344,7 @@
       "04 §5.3 (Tennokai mods)",
       "W:Melee L719-742",
       "WFCD Mods.json levelStats (v1.1276.51)",
-      "W:Truth%27s_Flame L8-20, L27-28"
+      "W:Truth%27s_Flame L2, L8-20, L27-31"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/EmpoweredHeavyMelee/CursedSyndicateEmpoweredHeavyMeleeMod",
@@ -5085,7 +5064,7 @@
     "effects": [
       {
         "id": "e0",
-        "note": "UNVERIFIED: stack timer kind",
+        "note": "timing stat with an external trigger: u_e × max value (04 §4.3); the stack timer does not enter",
         "per": [
           "stack"
         ],
@@ -5141,6 +5120,7 @@
     "set": null,
     "sources": [
       "04 §5.3 (Flawed Berserker Fury)",
+      "04 §4.3 (Timing stats)",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
     "status": "verified",
@@ -7048,7 +7028,8 @@
             "melee_classes": [],
             "none_traits": [],
             "slots": [
-              "melee"
+              "melee",
+              "exalted"
             ],
             "tags": [],
             "traits": [],
@@ -7205,7 +7186,8 @@
             "melee_classes": [],
             "none_traits": [],
             "slots": [
-              "melee"
+              "melee",
+              "exalted"
             ],
             "tags": [],
             "traits": [],
@@ -8934,7 +8916,7 @@
     "effects": [
       {
         "id": "e0",
-        "note": "UNVERIFIED: stack timer kind",
+        "note": "timing stat with an external trigger: u_e × max value (04 §4.3); the stack timer does not enter",
         "per": [
           "stack"
         ],
@@ -8990,6 +8972,7 @@
     "set": null,
     "sources": [
       "04 §5.3 (Berserker Fury)",
+      "04 §4.3 (Timing stats)",
       "F:mods §6.2 (via 04)",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
@@ -9045,7 +9028,8 @@
             "melee_classes": [],
             "none_traits": [],
             "slots": [
-              "melee"
+              "melee",
+              "exalted"
             ],
             "tags": [],
             "traits": [],
@@ -31730,7 +31714,19 @@
       "weapons": []
     },
     "effect_tier": "curated",
-    "effects": [],
+    "effects": [
+      {
+        "id": "e0",
+        "note": "04 §9: +0.20 per Cyst × 2 Cysts per set piece; class (c) Cyst presence not encoded (draft)",
+        "per": [
+          "set_piece"
+        ],
+        "stat": "cd_rel",
+        "value": {
+          "max": 0.4
+        }
+      }
+    ],
     "id": 571,
     "image": "/Lotus/Interface/Cards/Images/Sets/Strain/MeleeStrainInfectionMod.jpg!00_D9iGj7A8YuaBlxiLjmRhJw",
     "incompat": [],
@@ -31749,10 +31745,11 @@
     "rarity": "rare",
     "set": 14,
     "sources": [
-      "W:Strain_Set L13-27",
+      "04 §9 (Strain row)",
+      "W:Strain_Set L8, L12-27",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "unmodelled",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Strain/MeleeStrainInfectionMod",
     "upstream_text": "Melee Attacks gain +20% Critical Damage per Cyst."
   },

@@ -2781,9 +2781,8 @@
       "unmodelled": 64
     },
     "frame_mod": {
-      "draft": 1,
-      "unmodelled": 379,
-      "verified": 1
+      "draft": 2,
+      "unmodelled": 379
     },
     "shard": {
       "unmodelled": 27
@@ -2798,8 +2797,9 @@
     },
     "weapon_mod": {
       "auto": 400,
+      "draft": 1,
       "no_damage_effect": 92,
-      "unmodelled": 181,
+      "unmodelled": 180,
       "verified": 28
     }
   },

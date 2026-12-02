@@ -389,6 +389,9 @@ pub struct ResolvedAttack {
     pub melee: Option<MeleeResolved>,                                  // 07 §5-§7 (below)
     pub xh: [ExtraHitResolved; N_XH], pub mech: MechResolved,          // E-14 and mechanic magnitudes
     pub gates: GateSet,                                                // dynamic gates feeding nonlinear stages (7.4)
+    /* twice: the dot = "twice" groups (Mecha Empowered, Vauban passive; at most 2), each with its value and its gating
+       condition (switch, target predicate or pin): the carrier of M_tick(τ), 03 §9.4; Copy and heap-free like the rest
+       of ResolvedAttack; added by T15b (ruling 2 on T15a and T16), read by EV (T15b) and MC (T16b) */
     pub mask: StatusSet,                                               // statuses this attack (or externals) can apply
     pub hit_fraction: f64,                                             // T-41 f_a
 }
@@ -637,7 +640,9 @@ the expected state at time τ and a view, it returns the expected direct damage 
 proc of each DoT status landing at τ, the expected extra-hit damage, and the expected procs per pellet. It calls the
 attack's mechanics with the instance's expected `InstanceOutcome` (section 2.1) and applies the enemy side to their
 derived instances (`EvAcc.hits`) jointly with the parent's state (E-8.9 step 1). T02a's `point(ra, st, view)` had
-neither context nor instance (contract review ENG-1).
+neither context nor instance (contract review ENG-1). `EvalCtx` carries no mechanic set, so `point` is the form
+without mechanics and `point_with(cx, mechs, …)` the form that calls them; the evaluators use `event` / `event_unit`
+and `EvState` (R-T15a-4).
 
 ```rust
 pub struct PointState {                         // fixed size, Copy (08 E-8.3, E-8.4)
@@ -1100,7 +1105,11 @@ rows }`, rendered by the UI's Explain drawer for any number that has a probe.
 Targets per core of a 2.1 GHz-class x86-64 machine, release profile (`lto = "fat"`, `codegen-units = 1`,
 default `panic = "unwind"`, server-api.md §11), one objective attack, one view. They are acceptance criteria of tasks
 T15a-c, T16 and T37 (work-breakdown.md); CI fails when a benchmark misses its target by more than 2× (CI machines vary) or regresses by more than 25 %
-against `benches/baseline.json`.
+against `benches/baseline.json`. Ruling on T15a and T16 (R-T15a-2, R-T16-1): the reference evaluators enumerate
+exactly and walk the period on every call, so their bench lines are informational, with baselines measured under load:
+`Steady` 51.5 µs (3.9 µs per kernel event), MC 1.33 M events/s on one view (0.95-1.1 M on V + L); `WindowExact` of T15b
+likewise. The `Steady` target binds T15c's `Kernel::score` (per-scenario precomputed tables, section 7.9); T37 owns
+measurement and residual tuning (including T07's per-type layer loop).
 
 | Operation | Target | Use |
 |---|---|---|

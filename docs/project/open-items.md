@@ -328,3 +328,15 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T18b, T20 and T22".
 | `LoadoutPane.test.tsx` timeouts under load | T38 |
 | Harkonar Scope (a weapon augment) | T29 |
 
+## 15. T15a and T16 requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T15a and T16"; triage `docs/project/inputs/engine-triage-T15a-T16.json`.
+
+| Item | Owner |
+|---|---|
+| Bench targets (R-T15a-2, R-T16-1): Steady ≤ 1 µs on `Kernel::score`; MC and residual tuning | T15c; T37 |
+| M_tick carrier (03 §9.4) and its EV side; R-T15a-3, 5, 8, 9, 10, 12 (b), (g); R-T16-2; EV class (u) switch test | T15b |
+| M_tick MC side; R-T16-3 (`unless_status`); TV-08-33 MC cases and process tests; Kohm SC0 in MC | T16b |
+| R-T15a-1, 6, 7, 12 (a, c, d, e, f); R-T16-4 | spec round wf_49292914-0e7 |
+| R-T15a-4 (engine.md §7.1), R-T15a-11 (§8) | done (manager) |
+

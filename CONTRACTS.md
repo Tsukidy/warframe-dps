@@ -6862,3 +6862,53 @@ exist (exit 2; item 8). `cargo xtask effect-smoke --dir shard`, `--dir aura`, `-
 0 items evaluated (10, 20 and 34 not probed): **not met** (T24-R13). DoD list of work-breakdown.md §2.3: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace` and `cargo xtask spec-sync --check` pass. Coverage: `frame_mod = 330` fails `check` with
 `data.check.coverage`.
+
+---
+
+## 2026-12-02 · Manager · Rulings on T15a and T16
+
+Input: the T15a and T16 sections above (R-T15a-1 … R-T15a-12, R-T16-1 … R-T16-4) and a read-only triage of them
+against the merged code (`docs/project/inputs/engine-triage-T15a-T16.json`; every claim verified). New manager-added
+task: T16b (Monte Carlo follow-ups, high; work-breakdown.md).
+
+1. **Benchmarks (R-T15a-2, R-T16-1).** The bench lines of T15a and T16 are informational; the baselines measured under
+   load (load average 6-10) are recorded: Steady 51.5 µs per `steady_ranged`, 3.9 µs per kernel event; MC 1.33 M
+   events/s on one view, 0.95-1.1 M on V + L (the interactive target, about 555 µs per run, is met). The gap is
+   structural (exact enumeration and the period walk on every call), not a tuning matter. The Steady target of
+   engine.md §13 (≤ 1 µs) moves to T15c's `Kernel::score` with per-scenario precomputed tables (the period from
+   `steady_cycle`, the enemy per-type factors, the fresh `EvState`; engine.md §7.9); T15b's WindowExact line (≤ 0.2 µs
+   per event) is informational too, with its measured baseline. T37 owns measurement and residual tuning, including the
+   edit of T07's `enemy/layers.rs` (skip zero-weight types, hoist the innate-DR `powi` out of the type loop, cache the
+   per-type factors per view between state changes), which helps both evaluators.
+2. **M_tick carrier (architecture; the triage's follow-up item 2).** The Mecha Empowered and Vauban passive second dip
+   of 03 §9.4 is missing in L3, EV and MC (under `all_max` Vauban DoT is short by 1/1.25, Mecha N = 2 by 1/2.5). The
+   carrier is a Copy, heap-free field of `ResolvedAttack` (at most two `dot = "twice"` groups, each with its value and
+   its gating condition: switch, target predicate or pin), filled by L3 from the build's `dot = "twice"` groups
+   (engine.md §4 amended). Both evaluators multiply each DoT tick group, Heat pulse, Blast host hit and detonation by
+   M_tick(τ), never the Magnetic-break proc; the predicate comes from the pin, else the T-02 point mass, else the
+   E-8.18 process at τ (MC) or the step-4c on/off branch shared by seed and ticks (EV, A-12). T15b adds the carrier and
+   the EV side; T16b the MC side.
+3. **To T15b**: R-T15a-3 (E-8.6 stays in `ev/steady.rs`; T15b calls or re-exports it), R-T15a-5 (the `Engine::ev` body
+   in T17's `lib.rs` through its CONTRACTS.md entry, the T16 precedent), R-T15a-8 (forced Ragdoll from `MeleeHit.cc`
+   in the ragdoll entry probability, E-8.27; the ranged part waits for a weapon-level field), R-T15a-9 (sustained
+   `s_flat_points` from the real schedule), R-T15a-10 (additive `CritResolved.cc_set` in T13's resolve; the heuristic
+   goes), R-T15a-12 (b) (delayed children in the steady evaluation of a unit, as events at the parent's rate with
+   their own stationary arrival state; common builds: launchers, bows, AoE weapons) and (g) (L3 exposes the listed SC0
+   separately from the additions; both evaluators divide only the listed part for Kohm), R-T16-2 (in T14's
+   `mechanics::call_order` a hit `proc_on_event` ranks before Internal Bleeding and Encumber, 02 §4.8 steps 8-9;
+   un-ignore TV-02-26's MC test), the M_tick carrier and its EV side (ruling 2), the outcome of the spec round on the
+   E-4.9 trigger rates and the class (b) gate split, and an EV test that splits a class (u) switch under `all_max` and
+   `none` (follow-up item 1 is done in code but untested).
+4. **To T16b** (after T15b): the MC side of M_tick (ruling 2); R-T16-3 (a `proc_on_event` parameter such as
+   `unless_status = "SLA"` in T14's mechanics, with TV-02-22; T25 authors Garuda's Seeking Talons buff with it later);
+   TV-08-33's MC cases and an MC test that the E-8.18 process exists only for the uptimes it allows and starts in the
+   right state (follow-ups 3-5 are done in code but untested); the Kohm SC division of ruling 3 (g) on the MC side.
+5. **To the spec round** (xhigh, approved): R-T15a-1 (06 E-6.24 Zymos stun gate wording), R-T15a-6 (01 E-1.14 class
+   (b) gate split), R-T15a-7 and R-T15a-12 (a), (c), (d), (e) (08 §12 gap classes), R-T15a-12 (f) (04 E-4.9 rates of
+   the class (b) triggers it does not list), R-T16-4 (02: layer-scoped crit or status chance).
+6. **Accepted**: R-T15a-4 (engine.md §7.1: `point_with` calls the mechanics; `point` is the form without them),
+   R-T15a-11 (work-breakdown.md §8: T15a owns `ev/{…}.rs` and their `#[path]` test files; T15a creates
+   `benches/steady.rs`, T15c extends it). The integration constant `EV_BRANCH_WEIGHT_EPS` (c027c1b) stays in T15a's
+   section of `spec_constants.rs`.
+7. **Noted**: T16's CONTRACTS note that T15a does not recompose strikes with s_phys is stale (T15a's review fixes added
+   it, ENG-4).

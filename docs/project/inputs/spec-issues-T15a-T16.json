@@ -1,0 +1,42 @@
+[
+ {
+  "doc": "06-ranged-firing-model",
+  "severity": "minor",
+  "location": "E-6.24, headshot-only children ('and, for Zymos, the target can be stunned'), L1100-1102",
+  "problem": "The stun gate is worded so that it removes the Headshot Explosion as well. That contradicts TV-06-27 (1 explosion and 0 spores on an overguarded target) and W:Zymos L33 (only the spores never spawn).",
+  "evidence": "06 L1727-1729 (TV-06-27); research/external/cache/wiki/Zymos.wiki L13, L33; ev/kernel.rs L2374-2398 and mc/sim.rs L4041-4048 both follow the vector (R-T15a-1).",
+  "fix": "'... and, for the children of a stun-gated attack (Zymos spores), the target can be stunned (05 cc_immune false, og_present false)'."
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "major",
+  "location": "E-4.9 (EV steady rates) and 08 E-8.15 (window), against the trigger list of 04 §4.1 L984",
+  "problem": "04 §4.1 lists class (b) triggers that E-4.9 gives no EV rate for: on_fire, on_miss, combo(c), on_melee_hit_count, next_shot_after(x), hits_within(k, Δt), while_firing, and melee-input triggers. T15a invented rates for some of them and set the others to 0 (R-T15a-12 (f)). T15b needs the same rates for E-8.15 windows.",
+  "evidence": "04 L984 (trigger table) and L1176-1192 (E-4.9 list); CONTRACTS T15a R-T15a-12 (f).",
+  "fix": "Add an EV rate for each trigger to E-4.9 (for example on_fire = shots/s; on_miss = units/s·(1 − f_a); next_shot_after(x) = min(rate of x, shot rate); combo(c) = hit units/s at M ≥ c; hits_within = the Poisson P(count ≥ k in Δt)·unit rate), or state 'not simulated in EV: 0, gap class G-n'."
+ },
+ {
+  "doc": "01-damage-composition",
+  "severity": "minor",
+  "location": "E-1.14 'state' (class (b) under simulated: E-8.15 state distribution) versus engine.md §7.4 (binary gates only)",
+  "problem": "E-1.14 asks for the stack-count distribution of a class (b) gate, while engine.md §7.4 and GateAssign::Fixed allow only on/off. T15a's binary split (on = full count with P = E[stacks]/m) is neither the exact form nor E-1.14's own fallback (P(active), value E[v | active]).",
+  "evidence": "01 L797-814; ev/gates.rs L39-45, L70-77; resolve/point.rs L213-218; ev/cond_stacks.rs L222-228 (no distribution in steady) (R-T15a-6).",
+  "fix": "Pick one: record the binary split as a gap class in 08 §12, or make engine.md §7.4 allow per-k resolutions or E-1.14's fallback with a per-gate count in GateAssign."
+ },
+ {
+  "doc": "08-evaluation-and-outputs",
+  "severity": "minor",
+  "location": "§12 gap classes (the list E-8.24 reports)",
+  "problem": "T15a's EV kernel uses documented approximations that 08 §12 does not list as gap classes, so E-8.24 cannot name them when EV and MC differ: Accept the approximation. Record it in 08 §12 as a gap class (CO seed × Tau-dependent proc count) so that E-8.24 lists it. Expand the Tau group in the seed (cost × the size of the Tau support) only if T40 measures a deviation. Also R-T15a-12 (a), (c), (d), (e) (CONTRACTS.md T15a section, Requests): (a), (c), (d), (e): accept as documented approximations and add each to the gap classes of 08 §12. (b): the steady evaluation of a unit must include delayed children as events at the parent's rate. In steady state the delay only shifts their arrival, so treat them like zero-delay children with their own (stationary) arrival state. T15b or T15c composes this through SteadyIn.children or an equivalent. (f): spec question, 'EV rate of each 04 §4.1 class (b) trigger that E-4.9 does not list'. Options: T15a's choices (count_within Poisson, next_shot_after = min(rate, shot rate), combo(c) hits at M ≥ c, melee input starts, the others 0), or define them in E-4.9. (g): L3 exposes SC0 (listed) separa",
+  "evidence": "CONTRACTS.md T15a section, requests R-T15a-7 and R-T15a-12; crates/wfd-engine/src/ev/kernel.rs (the seed factorization note near L1942) and ev/steady.rs; the manager's triage (docs/project/inputs/engine-triage-T15a-T16.json).",
+  "fix": "Add one gap class per approximation to 08 §12 (name, what EV does, when it differs from MC, the affected builds), each citing its request id; no formula changes."
+ },
+ {
+  "doc": "02-crit-status-multishot",
+  "severity": "minor",
+  "location": "crit and status rolls with a layer-scoped (Scope.layers) chance term; 08 E-8.16 keys; domain-model.md §12.2 StateVar::Layers",
+  "problem": "Question: can a Scope.layers term on a crit or status chance row change the roll per layer? Options: (i) forbid it (a T19 validator rejects layer scope on cc/sc rows); (ii) one roll on the health resolution (MC today), and EV aligned to it; (iii) per-layer rolls with their own E-8.16 keys. Recommend (i), since no source needs it.",
+  "evidence": "CONTRACTS T16 'Layer-scoped terms': the tier and proc draws are made once on the health resolution. No catalogue row has a non-vulnerability layer scope on a chance row. EV evaluates StateVar::Layers per layer in var_mean (ev/kernel.rs L666), so on such a row EV's expectation would be per layer while MC rolls once. 08 E-8.16 defines one key set per instance; the spec says nothing on per-layer rolls.",
+  "fix": "Decide on the options; the triage recommends (i): a crit or status chance row may not carry a layer scope (a validator rejects it, owner T19b or the curation tools), because no source needs it. State the rule in 02 and, if (i), in the effect constraints."
+ }
+]

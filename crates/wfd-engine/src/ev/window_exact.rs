@@ -1,14 +1,15 @@
 //! The `WindowExact` walk (08 E-8.12; engine.md §7.2-§7.3): every shot and every DoT tick in [0, t_win] from the
-//! fresh state, μ_s(τ) by a two-pointer sliding window per status, one walk for the four non-depleting views.
-//! Owner: T15b.
+//! fresh state, μ_s(τ) by a backward scan per consumer and status bounded by the longest duration (a sliding window
+//! over the events, not a two-pointer cursor), one walk per view (CONTRACTS.md "T15b" choice 1). Owner: T15b.
 //!
 //! The walk ([`window_exact`]) goes through the proc events of a prepared unit (`ev::group::UnitPrep::events`, 08
 //! §4.2 in the order of §4.3). Before each event it forms the expected target state from the earlier events
 //! ([`EvState`]): the live count of every status in the E-8.3 form over the events whose procs of s cover the event
-//! (E-8.4, a backward scan bounded by the longest duration: the two-pointer window), ρ_RAG (E-8.27, forced ragdoll of
-//! melee strikes included, R-T15a-8), the Heat presence and strip law (E-8.5, E-8.6 through `ev::heat::HeatTrack`), the
-//! class (b) condition states of the window chain (E-8.15, [`CondWalk`]), the expected flat strip s_flat(t_e) (E-8.9
-//! step 5) and the schedule multipliers of the shot (sniper combo per shot, 06 E-6.16a). It then evaluates the event
+//! (E-8.4, a backward scan bounded by the longest duration), ρ_RAG (E-8.27, forced ragdoll of melee strikes included,
+//! R-T15a-8), the Heat presence and strip law (E-8.5, E-8.6 through `ev::heat::HeatTrack`; T-43 external Heat live at
+//! k_h = 4), the class (b) condition states of the window chain (E-8.15, [`CondWalk`]), the `counter_bonus` counters
+//! ([`CounterWalk`]), the expected flat strip s_flat(t_e) (E-8.9 step 5) and the schedule multipliers of the shot
+//! (sniper combo per shot, 06 E-6.16a). It then evaluates the event
 //! with the kernel (`ev::kernel::event_unit` with the shot's zero-delay member children, or `child_event` for a delayed
 //! child; L3's gates and the build's switches split and the evaluator's dynamic terms applied by re-resolution as in
 //! the steady evaluator, 08 §5.10, engine.md §7.4) and records its η, π, c, the ragdoll entry, the Heat event of E-8.8
@@ -29,8 +30,8 @@ use crate::ev::group::{EventKind, UnitPrep};
 use crate::ev::heat::{HeatEvent, HeatParams, HeatTrack, external_pulses, pool_pulses};
 use crate::ev::joint::{ArmModel, HeatDist};
 use crate::ev::kernel::{
-    ChildUnit, EvState, EventEv, InstanceSummary, MAX_COND_VARS, XhUnit, child_event, event_unit,
-    fresh_point, mix_events, switch_uptimes, tick_side,
+    ChildUnit, EvState, EventEv, InstanceSummary, MAX_COND_VARS, UnitZ, XhUnit, child_event,
+    event_unit, fresh_point, mix_events, switch_uptimes, tick_side,
 };
 use crate::ev::opt_kernel::Workspace;
 use crate::ev::poisson::{LiveCount, poisson_binomial};
@@ -105,6 +106,8 @@ pub struct WindowOut {
     pub uptime: Vec<(StatusType, Vec<f64>, Vec<f64>)>,
     /// The window crit-tier distribution (08 §8.4).
     pub crit_tiers: [f64; N_TIER_BINS],
+    /// The summed weights of the crit-rolling instances behind [`WindowOut::crit_tiers`] (the weights of a sum of walks).
+    pub tier_w: f64,
     /// The events (when kept).
     pub events: Vec<EventRec>,
 }
@@ -160,6 +163,14 @@ impl WindowOut {
         for (x, y) in self.series.iter_mut().zip(&o.series) {
             *x += y;
         }
+        // 08 §8.4 over the members' instances: the distributions weighted by their instance weights.
+        let tw = self.tier_w + o.tier_w;
+        if tw > 0.0 {
+            for (a, b) in self.crit_tiers.iter_mut().zip(o.crit_tiers) {
+                *a = (*a * self.tier_w + b * o.tier_w) / tw;
+            }
+        }
+        self.tier_w = tw;
         // The curves of separate timelines are not additive; the first member's are kept (08 §8.3 is per unit).
         if self.uptime.is_empty() {
             self.uptime = o.uptime.clone();
@@ -359,9 +370,10 @@ impl Branching {
     }
 }
 
-/// r_f,forced of 08 E-8.27 (R-T15a-8): `1 − Π (1 − w_ι)` over the instances of an event whose strike carries a forced
-/// "Ragdoll" crowd control (`MeleeHit.cc`, 07 §4.1; 03 E-3.13) and whose part lets statuses through (ς ≠ 0, 02 E-2.13);
-/// 0 for every other event (ranged weapon-level forced crowd control is not in the bundle yet, R-T14-4).
+/// r_f,forced of 08 E-8.27 (R-T15a-8): `1 − Π (1 − w_ι)` over the instances ι of an event whose strike carries a
+/// forced "Ragdoll" crowd control (`MeleeHit.cc`, 07 §4.1; 03 E-3.13) and whose own hit part lets statuses through
+/// (ς_ι ≠ 0, 02 E-2.13: the direct part for a direct instance, the radial part for a radial one, as the kernel reads
+/// them); 0 for every other event (ranged weapon-level forced crowd control is not in the bundle yet, R-T14-4).
 pub fn forced_ragdoll(cx: &EvalCtx, shot: &ShotRec, ev: &EventEv) -> f64 {
     let Some(m) = shot.melee else {
         return 0.0;
@@ -370,21 +382,22 @@ pub fn forced_ragdoll(cx: &EvalCtx, shot: &ShotRec, ev: &EventEv) -> f64 {
         return 0.0;
     }
     let en = &cx.cs.enemy;
-    let status_ok = en
-        .ext
-        .part_flags
-        .first()
-        .copied()
-        .unwrap_or_default()
-        .status_ok
-        && !en.is_object;
-    if !status_ok {
+    if en.is_object {
         return 0.0;
     }
+    let status_ok = |i: &InstanceSummary| -> bool {
+        let part = usize::from(i.kind == InstanceKind::Radial);
+        en.ext
+            .part_flags
+            .get(part)
+            .copied()
+            .unwrap_or_default()
+            .status_ok
+    };
     let z: f64 = ev
         .instances
         .iter()
-        .filter(|i| i.kind != InstanceKind::Duplicate)
+        .filter(|i| i.kind != InstanceKind::Duplicate && status_ok(i))
         .map(|i| 1.0 - i.w.clamp(0.0, 1.0))
         .product();
     1.0 - z
@@ -457,13 +470,14 @@ pub fn p_miss(pellets: f64, f_a: f64) -> f64 {
 /// The P(trigger condition at the unit) (without the effect's chance) of the trigger units of one proc event, in the
 /// order of 08 §4.3 (04 §4.1, E-4.9; 08 E-8.15), each weighted by its existence: `hit_unit` pellet and instance one
 /// unit per instance (pellets, Melee Duplicate copies), per extra hit and per zero-delay child instance; `shot` one
-/// unit for the shot's pellets (P(some instance …) with the product formed over the pellets, inside each RAG branch
-/// as the kernel mixes them) and the extra hits, copies and child instances as units of their own; `input` one unit
-/// at the input's first strike over all its instances (extra hits and children add none). `shot_event` false: a
-/// delayed child's event, whose instances are units of their own (none under `input`). Schedule triggers: `on_fire`
-/// 1 per shot, `on_miss` `E[(1 − f_a)^n_p]` per shot, `first_shot`/`last_shot` the marks, `on_throw` a throw,
-/// `on_melee_input` the input starts. Not events (no units): `combo`, `while_*`, the external class (c) triggers;
-/// `count_within` and `next_shot_after` are formed from the units of their inner trigger by the caller.
+/// unit for the shot's pellets (`EventEv::units.shot`: the product over the pellets formed inside each RAG branch and
+/// gate branch by the kernel and mixed after, EC-08-61) and the extra hits, copies and child instances as units of
+/// their own; `input` none here: one unit per input over all its strikes, extra hits and children, which the caller
+/// accumulates over the input's proc events ([`InputAcc`]). `shot_event` false: a delayed child's event, whose
+/// instances are units of their own. Schedule triggers: `on_fire` 1 per shot, `on_miss` `E[(1 − f_a)^n_p]` per shot,
+/// `first_shot`/`last_shot` the marks, `on_throw` a throw, `on_melee_input` the input starts. Not events (no units):
+/// `combo`, `while_*`, the external class (c) triggers; `count_within` and `next_shot_after` are formed from the units
+/// of their inner trigger by the caller.
 #[allow(clippy::too_many_arguments)]
 pub fn event_units(
     trig: &TriggerId,
@@ -484,14 +498,7 @@ pub fn event_units(
         }
         TriggerId::OnMiss => {
             if shot_event {
-                let beam = ra.firing.trigger == wfd_model::Trigger::Held && shot.melee.is_none();
-                let pellets = if beam || shot.melee.is_some() {
-                    1.0
-                } else {
-                    ra.ms.max(0.0) * shot.pellets.max(0.0)
-                };
-                let f_a = ra.hit_fraction.clamp(0.0, 1.0) * shot.weight.clamp(0.0, 1.0);
-                out.push(p_miss(pellets, f_a));
+                out.push(shot_miss(shot, ra));
             }
             return;
         }
@@ -548,42 +555,15 @@ pub fn event_units(
         }
     };
     match (unit, shot_event) {
-        (HitUnit::Input, false) => {}
-        (HitUnit::Input, true) => {
-            if shot.melee.is_none() || shot.flags.contains(ShotFlags::INPUT_START) {
-                out.push(input_unit(trig, ev));
-            }
-        }
+        // The caller's [`InputAcc`].
+        (HitUnit::Input, _) => {}
         (HitUnit::Pellet | HitUnit::Instance, _) | (HitUnit::Shot, false) => {
             own_units(&ev.instances, out);
             child_units(out);
         }
         (HitUnit::Shot, true) => {
             // The shot unit: its pellets (merged beam tick, melee hit); copies, extra hits and children apart.
-            let pellets = || {
-                ev.instances
-                    .iter()
-                    .filter(|i| i.kind != InstanceKind::Duplicate)
-            };
-            let p = match trig {
-                TriggerId::OnPlainHit => {
-                    pellets()
-                        .map(|i| 1.0 - i.w * (1.0 - i.unit.plain))
-                        .product::<f64>()
-                        - pellets().map(|i| 1.0 - i.w).product::<f64>()
-                }
-                _ => {
-                    1.0 - pellets()
-                        .map(|i| 1.0 - i.w * inst_p(trig, i))
-                        .product::<f64>()
-                }
-            };
-            let p = if let TriggerId::OnMeleeHitCount(n) = trig {
-                (1.0 - pellets().map(|i| 1.0 - i.w).product::<f64>()) / f64::from((*n).max(1))
-            } else {
-                p
-            };
-            out.push(p.max(0.0));
+            out.push(ev.units.shot.success(trig));
             for i in &ev.instances {
                 if i.kind == InstanceKind::Duplicate {
                     out.push(i.w * inst_p(trig, i));
@@ -597,48 +577,81 @@ pub fn event_units(
     }
 }
 
+/// P(no direct instance of the shot hits) of a shot record of `ra` (04 E-4.9 `on_miss`, 08 E-8.15): `E[(1 − f_a)^n_p]`
+/// over its pellet count (1 for a merged beam tick or a melee hit); 0 at f_a = 1.
+pub fn shot_miss(shot: &ShotRec, ra: &ResolvedAttack) -> f64 {
+    let beam = ra.firing.trigger == wfd_model::Trigger::Held && shot.melee.is_none();
+    let pellets = if beam || shot.melee.is_some() {
+        1.0
+    } else {
+        ra.ms.max(0.0) * shot.pellets.max(0.0)
+    };
+    let f_a = ra.hit_fraction.clamp(0.0, 1.0) * shot.weight.clamp(0.0, 1.0);
+    p_miss(pellets, f_a)
+}
+
+/// The input units of `hit_unit = input` (04 §4.1: one unit per input "whatever its number of strikes, extra hits or
+/// enemies hit"; 08 E-8.15): the products of the proc events of one melee input (`EventEv::units.input`) multiplied
+/// until the next input starts, the unit then finished at the time of its last strike; a ranged shot is an input of
+/// its own. The instances of a delayed child's event add nothing (approximation: their input's unit is formed from
+/// its strikes; no curated effect uses `input` with delayed children). Addition of T15b.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct InputAcc {
+    open: Option<(i64, UnitZ)>,
+}
+
+impl InputAcc {
+    /// Feeds the proc event at t̂; returns the inputs it finishes (`(t̂ of the last strike, products)`).
+    pub fn feed(
+        &mut self,
+        t: i64,
+        ev: &EventEv,
+        shot: &ShotRec,
+        shot_event: bool,
+    ) -> SmallVec<[(i64, UnitZ); 2]> {
+        let mut out = SmallVec::new();
+        if !shot_event {
+            return out;
+        }
+        let z = ev.units.input;
+        match shot.melee {
+            None => {
+                if let Some(o) = self.open.take() {
+                    out.push(o);
+                }
+                out.push((t, z));
+            }
+            Some(_) => {
+                let start = shot.flags.contains(ShotFlags::INPUT_START);
+                match self.open.as_mut() {
+                    Some(o) if !start => {
+                        o.0 = t;
+                        o.1 = o.1.times(&z);
+                    }
+                    _ => {
+                        if let Some(o) = self.open.take() {
+                            out.push(o);
+                        }
+                        self.open = Some((t, z));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// The open input, finished (the end of the events).
+    pub fn flush(&mut self) -> Option<(i64, UnitZ)> {
+        self.open.take()
+    }
+}
+
 /// Every instance of an event (pellets, copies, zero-delay children) with its weight.
 fn all_instances(ev: &EventEv) -> impl Iterator<Item = (f64, &InstanceSummary)> {
     ev.instances
         .iter()
         .chain(ev.child_units.iter())
         .map(|i| (i.w, i))
-}
-
-/// The input unit of 04 §4.1 (`hit_unit = input`): one per input, over all its instances, extra hits and children
-/// (`on_status(s)`: the event's presence π_s, 08 E-8.15).
-fn input_unit(trig: &TriggerId, ev: &EventEv) -> f64 {
-    match trig {
-        TriggerId::OnStatus(s) => ev.pi[s.index()],
-        TriggerId::OnPlainHit => {
-            all_instances(ev)
-                .map(|(w, i)| {
-                    let xh: f64 = i.unit.xh[..usize::from(i.unit.xh_n)]
-                        .iter()
-                        .map(|x| xh_p(trig, i, x))
-                        .product();
-                    1.0 - w * (1.0 - i.unit.plain * xh)
-                })
-                .product::<f64>()
-                - all_instances(ev).map(|(w, _)| 1.0 - w).product::<f64>()
-        }
-        TriggerId::OnMeleeHitCount(n) => {
-            (1.0 - all_instances(ev).map(|(w, _)| 1.0 - w).product::<f64>())
-                / f64::from((*n).max(1))
-        }
-        _ => {
-            1.0 - all_instances(ev)
-                .map(|(w, i)| {
-                    let xh_none: f64 = i.unit.xh[..usize::from(i.unit.xh_n)]
-                        .iter()
-                        .map(|x| 1.0 - xh_p(trig, i, x))
-                        .product();
-                    1.0 - w * (1.0 - (1.0 - inst_p(trig, i)) * xh_none)
-                })
-                .product::<f64>()
-        }
-    }
-    .max(0.0)
 }
 
 /// 04 E-4.9 / 08 E-8.15 `count_within(of, k, Δt)` at unit i: `q_i · P(at least k − 1 successes among the earlier units
@@ -768,6 +781,23 @@ enum Form {
     Chain,
 }
 
+/// The form of 08 E-8.15 for a condition with stack cap m, gain g and timer `timer` (`chain`: it carries `consume_on`,
+/// `reset_on` or `no_refresh_while_active`, which only the chain follows). When one gain reaches the cap (m ≤ g) every
+/// stack lives D after the last gain (the refresh form), except under `shared_lose_one` with m ≥ 2, which loses one
+/// stack per D (the chain's k_eff).
+fn form_of(chain: bool, m: u32, g: u32, timer: StackTimer) -> Form {
+    if chain {
+        Form::Chain
+    } else if m <= g && (m == 1 || timer != StackTimer::SharedLoseOne) {
+        Form::Refresh
+    } else {
+        match timer {
+            StackTimer::Independent => Form::Independent,
+            StackTimer::SharedLoseOne | StackTimer::SharedLoseAll => Form::Chain,
+        }
+    }
+}
+
 /// One state of the chain: k stacks, last refresh t_l, uses c, reset events r, probability.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct ChainState {
@@ -800,6 +830,8 @@ pub struct CondWalk {
     states: Vec<ChainState>,
     /// The units (t̂, q) of `of` of a `count_within` trigger.
     of_units: Vec<(i64, f64)>,
+    /// The open melee input of `hit_unit = input` ([`InputAcc`]).
+    input: InputAcc,
 }
 
 impl CondWalk {
@@ -843,16 +875,7 @@ impl CondWalk {
         let chain = !matches!(consume, ConsumeOn::None)
             || reset.is_some()
             || refresh == Refresh::NoRefreshWhileActive;
-        let form = if chain {
-            Form::Chain
-        } else if m <= g {
-            Form::Refresh
-        } else {
-            match timer {
-                StackTimer::Independent => Form::Independent,
-                StackTimer::SharedLoseOne | StackTimer::SharedLoseAll => Form::Chain,
-            }
-        };
+        let form = form_of(chain, m, g, timer);
         Some(CondWalk {
             pos,
             trig: trig.clone(),
@@ -875,6 +898,7 @@ impl CondWalk {
                 p: 1.0,
             }],
             of_units: Vec::new(),
+            input: InputAcc::default(),
         })
     }
 
@@ -987,24 +1011,42 @@ impl CondWalk {
         self.merge(t);
     }
 
-    /// A consume use at t̂ (04 §4.2 `consume_on`): c ← c + 1, k ← 0 and c ← 0 at the use count.
-    fn use_at(&mut self, t: i64) {
+    /// A consume use at t̂ (04 §4.2 `consume_on`): c ← c + 1, k ← 0 and c ← 0 at the use count; the use happens with
+    /// probability `p` (the shot hits: a missed shot does not consume, 04 §5.12 Sagek Prime "persists through
+    /// misses"; docs/project/open-items.md §17, Gotva/Sagek).
+    fn use_at(&mut self, t: i64, p: f64) {
         let count = match self.consume {
             ConsumeOn::None => return,
             ConsumeOn::NextShot | ConsumeOn::NextHeavy => 1,
             ConsumeOn::NextShots(k) => u32::from(k.max(1)),
         };
-        let ks: Vec<u32> = self.states.iter().map(|s| self.k_eff(s, t)).collect();
-        for (s, ke) in self.states.iter_mut().zip(ks) {
+        let p = p.clamp(0.0, 1.0);
+        if p <= 0.0 {
+            return;
+        }
+        let mut next: Vec<ChainState> = Vec::with_capacity(self.states.len() * 2);
+        for s in &self.states {
+            let ke = self.k_eff(s, t);
             if ke == 0 {
+                next.push(*s);
                 continue;
             }
-            s.c += 1;
-            if s.c >= count {
-                s.k = 0;
-                s.c = 0;
+            if p < 1.0 {
+                next.push(ChainState {
+                    p: s.p * (1.0 - p),
+                    ..*s
+                });
             }
+            let mut o = *s;
+            o.p = s.p * p;
+            o.c += 1;
+            if o.c >= count {
+                o.k = 0;
+                o.c = 0;
+            }
+            next.push(o);
         }
+        self.states = next;
         self.merge(t);
     }
 
@@ -1064,6 +1106,12 @@ impl CondWalk {
             self.miss_step(t, ev, shot, ra, u32::from(*count));
             return;
         }
+        // `hit_unit = input`: the inputs this event finishes (04 §4.1, 08 E-8.15).
+        if self.hit_unit == HitUnit::Input {
+            for (tc, z) in self.input.feed(t, ev, shot, shot_event) {
+                self.input_unit(tc, &z);
+            }
+        }
         let mut us: SmallVec<[f64; 8]> = SmallVec::new();
         match &self.trig {
             TriggerId::CountWithin { of, n, window } => {
@@ -1091,6 +1139,31 @@ impl CondWalk {
             event_units(&rt, self.hit_unit, ev, shot, shot_event, ra, &mut rs);
             for p in rs {
                 self.reset_event(t, p);
+            }
+        }
+    }
+
+    /// One finished input unit of `hit_unit = input` at t̂ with its products `z` ([`InputAcc`]): the gain trigger's unit
+    /// (`count_within`'s `of` through its window, `next_shot_after`'s inner trigger) and the reset trigger's.
+    fn input_unit(&mut self, t: i64, z: &UnitZ) {
+        let p = match &self.trig {
+            TriggerId::CountWithin { of, n, window } => {
+                let q = z.success(of);
+                let w_us = grid(window.max(0.0));
+                let p = count_within_p(q, t, &self.of_units, *n, w_us);
+                self.of_units.push((t, q));
+                let lo = self.of_units.partition_point(|(x, _)| t - *x > w_us);
+                self.of_units.drain(..lo);
+                p
+            }
+            TriggerId::NextShotAfter(x) => z.success(x),
+            tr => z.success(tr),
+        };
+        self.unit(t, self.chance * p);
+        if let Some((rt, _)) = self.reset.clone() {
+            let q = z.success(&rt);
+            if q > 0.0 {
+                self.reset_event(t, q);
             }
         }
     }
@@ -1193,6 +1266,249 @@ fn gain_trigger(c: &wfd_model::Cond) -> Option<(&TriggerId, f64, HitUnit)> {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// `counter_bonus` counters along the walk (04 §5.4, E-4.21; 07 §7.5; 08 E-8.15)
+
+/// One `counter_bonus` counter of an attack of the unit along the walk: the expected value the kernel reads as
+/// `PointState.counters[n]` (`StateVar::Counter`) before each event of the attack. Input and throw counters are the
+/// schedule's (07 §7.5: `MeleeHit.n_anim`, `n_thr`; `mechanics::counter_bonus::schedule_count`). Hit counters
+/// (Secondary Enervate, Hata-Satya) walk the forward distribution over (h, b) of 08 E-8.15 / 04 E-4.21 along their hit
+/// units in the order of 08 §4.3: each unit that exists raises h by one and is a reset event with its P(k ≥ K) (K of
+/// `reset_on = crit_tier_at_least`), the probability at h taken from the event's instances at the counter's expected
+/// value h̄ shifted linearly by the counter's crit-chance step (P(k ≥ 2 | CC) = CC − 1 in [1, 2], 02 E-2.7), b ← b + 1
+/// on a reset event and (h, b) ← (0, 0) at `reset_after`; `reset_on = reload` at the first shot after a reload,
+/// `heavy`/`other_input` at a change of melee input (`mechanics::counter_bonus::input_reset`). The kernel evaluates
+/// the event at E[min(h, cap)] (exact for E[c], which is linear in CC without Vigilante, 08 E-8.15). Approximations:
+/// every instance of one event reads h before the event (the units of a shot after its first: an extra hit, a
+/// child, see the same h; the per-unit rules are open item 04 E-4.21, docs/project/open-items.md §17); an input unit
+/// counts at its first strike and takes each strike's reset event; a zero-delay child reads its root's counters.
+#[derive(Debug, Clone)]
+struct CounterWalk {
+    /// The attack position whose mechanic it is.
+    pos: usize,
+    /// n of its `mech.<n>` slot.
+    slot: usize,
+    /// The parameters at the pick's rank.
+    p: wfd_model::CounterBonusParams,
+    /// The cap (∞ with `unbounded`).
+    cap: f64,
+    /// dCC per count (the crit-chance stats; 0 otherwise).
+    step: f64,
+    /// The reset-event tier K (`crit_tier_at_least`).
+    tier: Option<u8>,
+    /// The resets that return the counter to 0.
+    resets: u32,
+    /// The law of (h, b) (hit counters).
+    dist: Vec<((u32, u32), f64)>,
+    /// The kind of the last melee record (`heavy`/`other_input` resets).
+    last_kind: Option<crate::schedule::MeleeKind>,
+}
+
+impl CounterWalk {
+    /// The counters of every attack of the unit.
+    fn of_unit(unit: &UnitPrep) -> Vec<CounterWalk> {
+        use crate::mechanics::counter_bonus::ranked;
+        let mut out = Vec::new();
+        for (pos, ua) in unit.attacks.iter().enumerate() {
+            for m in &ua.mechs {
+                let wfd_model::Mechanic::CounterBonus(p0) = &m.mechanic else {
+                    continue;
+                };
+                let Some(slot) = m.mech_slot.map(usize::from) else {
+                    continue;
+                };
+                if slot >= crate::resolve::N_MECH {
+                    continue;
+                }
+                let p = ranked(p0, m.rank).into_owned();
+                let cr = &ua.ra.crit;
+                let step = match p.stat {
+                    wfd_model::StatKey::CcAbs => m.magnitude * cr.cc_final_mul,
+                    wfd_model::StatKey::CcRel => {
+                        m.magnitude * (cr.cc0 + cr.cc_base_add) * cr.cc_final_mul
+                    }
+                    _ => 0.0,
+                };
+                let tier = match p.reset_on {
+                    Some(wfd_model::CounterReset::CritTierAtLeast(k)) => Some(k),
+                    _ => None,
+                };
+                out.push(CounterWalk {
+                    pos,
+                    slot,
+                    cap: if p.unbounded {
+                        f64::INFINITY
+                    } else {
+                        f64::from(p.max)
+                    },
+                    step,
+                    tier,
+                    resets: u32::from(p.reset_after.unwrap_or(1).max(1)),
+                    p,
+                    dist: vec![((0, 0), 1.0)],
+                    last_kind: None,
+                });
+            }
+        }
+        out
+    }
+
+    fn reset(&mut self) {
+        self.dist.clear();
+        self.dist.push(((0, 0), 1.0));
+    }
+
+    /// E[min(h, cap)].
+    fn mean(&self) -> f64 {
+        self.dist
+            .iter()
+            .map(|((h, _), p)| p * f64::from(*h).min(self.cap))
+            .sum()
+    }
+
+    /// The counter the kernel reads before an event of its attack with the shot record `shot` (`shot_event` false: a
+    /// delayed child's event).
+    fn before(&mut self, shot: &ShotRec, shot_event: bool) -> f64 {
+        use crate::mechanics::counter_bonus::{input_reset, schedule_count};
+        if self.p.per_event != wfd_model::CounterEvent::Hit {
+            return schedule_count(&self.p, None, shot).unwrap_or(0.0);
+        }
+        if shot_event {
+            let reload = self.p.reset_on == Some(wfd_model::CounterReset::Reload)
+                && shot.flags.contains(ShotFlags::AFTER_RELOAD);
+            let input = shot.melee.is_some_and(|m| {
+                let last = self.last_kind.replace(m.kind);
+                input_reset(self.p.reset_on, last, m.kind)
+            });
+            if reload || input {
+                self.reset();
+            }
+        }
+        self.mean()
+    }
+
+    /// One hit unit after the event: it exists with probability `q` and is a reset event at count h with
+    /// `p_reset(h)` (joint with existence); `inc` false: an input's later strike (a reset event only).
+    fn unit(&mut self, q: f64, inc: bool, p_reset: &dyn Fn(u32) -> f64) {
+        let q = q.clamp(0.0, 1.0);
+        if q <= 0.0 {
+            return;
+        }
+        let cap_h = if self.cap.is_finite() {
+            self.cap.max(0.0) as u32
+        } else {
+            u32::MAX
+        };
+        let mut next: Vec<((u32, u32), f64)> = Vec::with_capacity(self.dist.len() * 2);
+        let mut push = |k: (u32, u32), p: f64| {
+            if p > 0.0 {
+                next.push((k, p));
+            }
+        };
+        for &((h, b), p) in &self.dist {
+            let r = if self.tier.is_some() {
+                p_reset(h).clamp(0.0, q)
+            } else {
+                0.0
+            };
+            push((h, b), p * (1.0 - q));
+            let h1 = if inc {
+                h.saturating_add(1).min(cap_h)
+            } else {
+                h
+            };
+            push((h1, b), p * (q - r));
+            if b + 1 >= self.resets {
+                push((0, 0), p * r);
+            } else {
+                push((h1, b + 1), p * r);
+            }
+        }
+        next.sort_by_key(|x| x.0);
+        let mut merged: Vec<((u32, u32), f64)> = Vec::with_capacity(next.len());
+        for (k, p) in next {
+            match merged.last_mut() {
+                Some(l) if l.0 == k => l.1 += p,
+                _ => merged.push((k, p)),
+            }
+        }
+        merged.retain(|x| x.1 > crate::spec_constants::EV_BRANCH_WEIGHT_EPS);
+        self.dist = merged;
+    }
+
+    /// The hit units of the event `ev` of its attack (evaluated at the counter `h_bar`), after the event (P4b).
+    fn after(&mut self, ev: &EventEv, shot: &ShotRec, shot_event: bool, h_bar: f64) {
+        if self.p.per_event != wfd_model::CounterEvent::Hit {
+            return;
+        }
+        let step = self.step;
+        let tier = self.tier.unwrap_or(2);
+        // P(k ≥ K) of an instance at count h, shifted linearly from its value at h̄ (02 E-2.7).
+        let shifted = move |i: &InstanceSummary, h: u32| -> f64 {
+            let p = if tier <= 1 { i.p_crit } else { i.p_big };
+            (p + step * (f64::from(h) - h_bar)).clamp(0.0, 1.0)
+        };
+        match self.p.hit_unit {
+            HitUnit::Input if shot_event && shot.melee.is_some() => {
+                let start = shot.flags.contains(ShotFlags::INPUT_START);
+                let all: SmallVec<[InstanceSummary; 4]> = ev.instances.iter().copied().collect();
+                let q = 1.0 - ev.units.input.none;
+                self.unit(if start { q } else { 1.0 }, start, &|h| {
+                    1.0 - all
+                        .iter()
+                        .map(|i| 1.0 - i.w * shifted(i, h))
+                        .product::<f64>()
+                });
+            }
+            // A ranged shot is one input; a shot unit holds its pellets, its copies and extra hits units of their own
+            // (an input's are instances of it).
+            HitUnit::Shot | HitUnit::Input if shot_event => {
+                let pellets: SmallVec<[InstanceSummary; 4]> = ev
+                    .instances
+                    .iter()
+                    .filter(|i| i.kind != InstanceKind::Duplicate)
+                    .copied()
+                    .collect();
+                let q = 1.0 - ev.units.shot.none;
+                self.unit(q, true, &|h| {
+                    1.0 - pellets
+                        .iter()
+                        .map(|i| 1.0 - i.w * shifted(i, h))
+                        .product::<f64>()
+                });
+                if self.p.hit_unit == HitUnit::Shot {
+                    self.derived(ev, &shifted);
+                }
+            }
+            // A delayed child's instances are instances of their input's unit.
+            HitUnit::Input => {}
+            _ => {
+                for i in ev.instances.iter() {
+                    let i = *i;
+                    self.unit(i.w, true, &|h| i.w * shifted(&i, h));
+                    for _ in 0..i.unit.xh_n {
+                        self.unit(i.w, true, &|_| 0.0);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The Melee Duplicate copies and extra hits of a shot unit's event, units of their own (04 §4.1, EC-04-45): an
+    /// extra hit never a reset event (its k is its parent's, 04 E-4.21).
+    fn derived(&mut self, ev: &EventEv, shifted: &dyn Fn(&InstanceSummary, u32) -> f64) {
+        for i in ev.instances.iter() {
+            let i = *i;
+            if i.kind == InstanceKind::Duplicate {
+                self.unit(i.w, true, &|h| i.w * shifted(&i, h));
+            }
+            for _ in 0..i.unit.xh_n {
+                self.unit(i.w, true, &|_| 0.0);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // The walk
 
 /// The live count of status `s` at τ over the records [lo, n) whose procs of s cover τ (08 E-8.4: t_e + D > τ),
@@ -1252,6 +1568,67 @@ fn without_siblings(c: LiveCount, sib: ProcCount) -> LiveCount {
     }
 }
 
+/// The flat-strip terms of 05 E-5.11 on `view` (08 E-8.9 step 5): `(strip_flat_per_hit, r_flat)` of `ra` on an
+/// armored view of an armored, strippable, non-object target, else (0, 0).
+fn flat_terms(
+    cs: &crate::compile::CompiledScenario,
+    ra: &ResolvedAttack,
+    view: View,
+) -> (f64, f64) {
+    let en = &cs.enemy;
+    let armored = matches!(view, View::Armor | View::Layered)
+        && en.armor0 > 0.0
+        && !en.is_object
+        && !en.flags.contains(wfd_model::EnemyFlags::STRIP_IMMUNE_FLAT);
+    if armored {
+        (ra.target.flat_per_hit, en.ext.flat_strip_rate)
+    } else {
+        (0.0, 0.0)
+    }
+}
+
+/// The qualifying flat-strip hits of an event (05 §9.4 as the simulator counts them: the direct instances with their
+/// existence weights).
+fn flat_hits(ev: &EventEv) -> f64 {
+    ev.instances
+        .iter()
+        .filter(|x| x.kind == InstanceKind::Direct)
+        .map(|x| x.w)
+        .sum()
+}
+
+/// The Heat state under T-43 external Heat (08 E-8.8: P_H ≡ 1, P_kh(4) ≡ 1).
+const EXTERNAL_HEAT: HeatDist = HeatDist {
+    live: [0.0, 0.0, 0.0, 0.0, 1.0],
+    dead: [0.0; 5],
+};
+
+/// The factor by which T-43 external Heat changes the tick multiplier X of an own Heat proc of `ra` (03 §6.3 HEA,
+/// §10.3; 08 E-8.8 "X̄_e … with the external source's inherited E^dot_HEA and F_tick"): the episode's first source is
+/// the external one, so every own proc takes E^dot_HEA = v of T-26 `heatInherit` and F_tick = F_inh (each 0 when
+/// unset) instead of its own `(1 + E^dot_HEA)·(1 + F)`; compat D-028: E^dot = v when set, F its own
+/// (`status::heat::inherit_external`). 1 without external Heat.
+pub fn external_heat_x(ctx: &StageCtx, ra: &ResolvedAttack) -> f64 {
+    let h = StatusType::HEA.index();
+    if ra.status.n_ext[h] == 0 {
+        return 1.0;
+    }
+    let k = crate::status::rules::k_dot(ctx, StatusType::HEA);
+    let own_e = if k > 0.0 { ra.status.dot_k[h] / k } else { 1.0 };
+    let v = ra.status.heat_inherit;
+    let own_f = 1.0 + ra.faction;
+    if own_e <= 0.0 || own_f <= 0.0 {
+        return 1.0;
+    }
+    if ctx
+        .compat
+        .contains(wfd_model::CompatFlags::D028_HEAT_INHERIT)
+    {
+        return if v != 0.0 { (1.0 + v) / own_e } else { 1.0 };
+    }
+    (1.0 + v) * (1.0 + ra.status.heat_inherit_faction) / (own_e * own_f)
+}
+
 /// The walk's shared data.
 struct Walk<'u, 'a> {
     unit: &'u UnitPrep<'a>,
@@ -1296,7 +1673,12 @@ impl Walk<'_, '_> {
                 ac.caps[s],
             );
         }
-        if heat && self.active[StatusType::HEA.index()] {
+        let h = StatusType::HEA.index();
+        if heat && ac.n_ext[h] > 0 {
+            // T-43 external Heat (08 E-8.8, §5.3): one episode live for the whole evaluation, P_H ≡ 1 and P_kh(4) ≡ 1;
+            // own procs never ignite (03 §6.3).
+            es.heat = EXTERNAL_HEAT;
+        } else if heat && self.active[h] {
             es.heat = self.heat.strip(n, tau);
         }
         es
@@ -1305,17 +1687,9 @@ impl Walk<'_, '_> {
     /// The expected flat strip s_flat at τ before the records [0, n) are joined by the consumer (05 E-5.11; 08 E-8.9
     /// step 5): `strip_flat_per_hit·(qualifying hits before) + r_flat·τ` on an armored view.
     fn s_flat(&self, pos: usize, n: usize, tau: i64) -> f64 {
-        let en = &self.unit.cs.enemy;
-        let armored = matches!(self.view, View::Armor | View::Layered)
-            && en.armor0 > 0.0
-            && !en.is_object
-            && !en.flags.contains(wfd_model::EnemyFlags::STRIP_IMMUNE_FLAT);
-        if !armored {
-            return 0.0;
-        }
-        let fph = self.unit.attacks[pos].ra.target.flat_per_hit;
+        let (fph, rate) = flat_terms(self.unit.cs, &self.unit.attacks[pos].ra, self.view);
         let hits = self.flat_prefix.get(n).copied().unwrap_or(0.0);
-        fph * hits + en.ext.flat_strip_rate * (tau as f64 / crate::spec_constants::TIME_GRID_PER_S)
+        fph * hits + rate * (tau as f64 / crate::spec_constants::TIME_GRID_PER_S)
     }
 
     /// The records [0, n) with t < u (a P2 consumer at u).
@@ -1400,6 +1774,7 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
         .filter_map(|(p, id)| CondWalk::of(&cx0, p, *id))
         .collect();
     let uptimes = switch_uptimes(&cx0);
+    let mut counters = CounterWalk::of_unit(unit);
     let mut branching: Vec<Option<Branching>> = (0..unit.attacks.len()).map(|_| None).collect();
     let mut prev_ev: Vec<Option<EventEv>> = vec![None; unit.attacks.len()];
     // Per firing root: the sniper-combo multiplier of each shot (06 E-6.16a; 1 without a sniper combo).
@@ -1491,11 +1866,16 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
         if let Some(r) = last_reload_before(&fp.sched.reloads, parent.attack, parent.fire) {
             es.point.marks.reloaded_fraction = r;
         }
+        // `counter_bonus` counters of the event's attack (04 E-4.21, 07 §7.5; 08 E-8.15).
+        for c in counters.iter_mut().filter(|c| c.pos == pos) {
+            es.point.counters[c.slot] = c.before(&shot, link.is_none());
+        }
         // ---- consume uses read the state before the shot, then use the stacks ----
         if link.is_none() {
+            let hits = 1.0 - shot_miss(&shot, &ua.ra);
             for c in &mut conds {
                 if c.is_use(&shot) {
-                    c.use_at(we.t);
+                    c.use_at(we.t, hits);
                 }
             }
         }
@@ -1533,12 +1913,7 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
         };
         // ---- record ----
         let rag_in = ragdoll_entry(&cx, &shot, &ev, &es, view);
-        let flat_hits: f64 = ev
-            .instances
-            .iter()
-            .filter(|x| x.kind == InstanceKind::Direct)
-            .map(|x| x.w)
-            .sum();
+        let flat_hits = flat_hits(&ev);
         for s in 0..N_ST {
             if ev.pi[s] > 0.0 || ev.eta[s] > 0.0 {
                 w.active[s] = true;
@@ -1552,14 +1927,16 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
             (ev.heat_v, ev.heat_v)
         };
         w.heat.push(we.t, pi_h);
+        // T-43 external Heat: every own proc inherits the external source's E^dot_HEA and F_tick (03 §6.3, §10.3).
+        let x_ext = external_heat_x(&cx.stage, &ua.ra);
         w.heat_ev.push(HeatEvent {
             t: we.t,
             pi: pi_h,
-            v_ign,
-            v_live,
+            v_ign: v_ign * x_ext,
+            v_live: v_live * x_ext,
             eta: ev.eta[h],
             x_bar: if ev.eta[h] > 0.0 {
-                ev.heat_xeta / ev.eta[h]
+                x_ext * ev.heat_xeta / ev.eta[h]
             } else {
                 0.0
             },
@@ -1573,12 +1950,23 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
             for (a, b) in out.per_type.iter_mut().zip(ev.per_type) {
                 *a += b;
             }
-            for (s, v) in &ev.per_source {
-                out.add_source(ua.attack, *s, *v);
+            if link.is_some() {
+                // A delayed child's instances are its own attack's (08 §8.2 `child.<slug>`), as a zero-delay
+                // child's below.
+                out.add_source(ua.attack, SourceKind::Child(ua.attack), dmg);
+            } else {
+                for (s, v) in &ev.per_source {
+                    out.add_source(ua.attack, *s, *v);
+                }
             }
             out.add_attack(ua.attack, dmg);
             if let Some(k) = bins.of(we.t) {
                 out.bins[k] += dmg;
+            }
+        }
+        if !children_pos.is_empty() {
+            for (a, b) in out.per_type.iter_mut().zip(ev.child_per_type) {
+                *a += b;
             }
         }
         for (k, cp) in children_pos.iter().enumerate() {
@@ -1598,6 +1986,10 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
         // Condition gains of the event (P4b, after its procs).
         for c in &mut conds {
             c.event(we.t, &ev, &shot, link.is_none(), &ua.ra, true);
+        }
+        for c in counters.iter_mut().filter(|c| c.pos == pos) {
+            let h_bar = es.point.counters[c.slot];
+            c.after(&ev, &shot, link.is_none(), h_bar);
         }
         prev_ev[pos] = Some(ev.clone());
         let mut dur = w.consts[pos].dur;
@@ -1635,6 +2027,7 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
     out.series = bins.to_dps(&out.bins);
     out.uptime = uptime_curves(&w, &bins, t_win_us);
     out.crit_tiers = crit_tiers(&tiers, tier_w);
+    out.tier_w = tier_w;
     out.landed = out.direct + out.dot.iter().sum::<f64>() + out.heat;
     out.dps_window = if req.t_win > 0.0 {
         out.landed / req.t_win
@@ -1707,17 +2100,39 @@ fn heat_values(
     (ev.heat_v * v0 / v_mean, ev.heat_v * v1 / v_mean)
 }
 
+/// One registration's part of an ELE/GAS tick group at one landing point (08 E-8.11 "+1").
+#[derive(Debug, Clone, Copy)]
+struct PlusOne {
+    /// The status index.
+    s: usize,
+    /// The landing point û.
+    u: i64,
+    /// The processing step: 0 for P2 (ticks m ≥ 1 of earlier events), e + 1 for the P4c of event e (its tick 0): two
+    /// steps never share a group (03 E-3.5 "formed within one processing step"; EC-08-43).
+    phase: usize,
+    /// The event.
+    e: usize,
+    /// The attack position the registration's procs belong to (the event's attack, or its zero-delay child).
+    pos: usize,
+    /// η_{s,ι} of the registration (its weight times its procs given the instance).
+    eta: f64,
+    /// η_{s,ι}·R_s(ι, û).
+    eta_r: f64,
+    /// η_{s,ι}·a·X_base,s (0 for procs without a "+1": an extra hit's).
+    eta_ax: f64,
+}
+
 /// E-8.11 over every registration of the walk: ticks at `t_e + δ + m` with the state at the landing point (P2: the
 /// events before u; the ELE/GAS tick 0 in P4c of its own event, which sees the event), the two-time conditional of
 /// each seed group (E-8.9 step 4b), the survival under the cap with the later procs of the event and of the later
-/// events before u, and the ELE/GAS "+1" per tick group (the events ticking at one landing point, their presence
-/// shared in proportion to π).
+/// events before u, and the ELE/GAS "+1" once per tick group: per landing point and processing step (P2, or the P4c
+/// of one event), `a·X̄·(1 − Π_e (1 − π_{s,e}·R̄_s(e, u)))·E[F_s(u)]` with X̄ the η-weighted X_base of the group's
+/// registrations, credited to their attacks in proportion to η·X.
 fn dot_ticks(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
     let unit = w.unit;
     let view = w.view;
     let en = &unit.cs.enemy;
-    // (status, u) → [(event, a·X, π)] of the ELE/GAS groups.
-    let mut groups: Vec<(StatusType, i64, usize, f64)> = Vec::new();
+    let mut groups: Vec<PlusOne> = Vec::new();
     let ctx_of = |_p: usize| StageCtx::new(&unit.engine.bundle().rules, unit.cs.profile);
     for (e, r) in w.recs.iter().enumerate() {
         for d in &r.ev.dots {
@@ -1755,7 +2170,10 @@ fn dot_ticks(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
                         .iter()
                         .find(|(x, _)| *x == g)
                         .map_or(ProcCount::ZERO, |(_, c)| *c);
-                    if g == StatusType::HEA {
+                    if g == StatusType::HEA && ac.n_ext[gi] > 0 {
+                        // External Heat: present whatever the own procs (08 E-8.8, T-43).
+                        es_c.heat = EXTERNAL_HEAT;
+                    } else if g == StatusType::HEA {
                         // W_HEA(t_e): the events in (t_e − D, t_e) and those at t_e before e; e's own π without its
                         // earlier instances.
                         let lo = w.heat.first_after(r.t - w.heat.duration(), e);
@@ -1798,47 +2216,78 @@ fn dot_ticks(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
                 };
                 let v = tick * surv;
                 land(out, bins, t_win_us, u, ua.attack, source, v, si);
-            }
-            if matches!(s, StatusType::ELE | StatusType::GAS) && d.group_plus_one > 0.0 {
-                let ax = d.group_plus_one / d.weight.max(f64::MIN_POSITIVE);
-                for m in 0..d.ticks {
-                    let u = r.t + grid(d.delta + f64::from(m));
-                    if !groups.iter().any(|g| g.0 == s && g.1 == u && g.2 == e) {
-                        groups.push((s, u, e, ax));
-                    }
+                if matches!(s, StatusType::ELE | StatusType::GAS) {
+                    let eta = d.weight * d.own.eta;
+                    groups.push(PlusOne {
+                        s: si,
+                        u,
+                        phase: if p4c { e + 1 } else { 0 },
+                        e,
+                        pos,
+                        eta,
+                        eta_r: eta * surv,
+                        eta_ax: d.own.eta * d.group_plus_one,
+                    });
                 }
             }
         }
     }
-    // ELE, GAS: the "+1" of each tick group (E-8.11; cap ∞ on ordinary targets).
-    groups.sort_by_key(|a| (a.0.index(), a.1, a.2));
+    // ELE, GAS: the "+1" of each tick group (E-8.11; cap ∞ on ordinary targets: R̄ = 1).
+    groups.sort_by_key(|g| (g.s, g.u, g.phase, g.e, g.pos));
     let mut k = 0;
     while k < groups.len() {
-        let (s, u) = (groups[k].0, groups[k].1);
+        let key = (groups[k].s, groups[k].u, groups[k].phase);
         let mut j = k;
-        while j < groups.len() && groups[j].0 == s && groups[j].1 == u {
+        while j < groups.len() && (groups[j].s, groups[j].u, groups[j].phase) == key {
             j += 1;
         }
-        let si = s.index();
+        let (si, u, _) = key;
         let members = &groups[k..j];
-        let z: f64 = members.iter().map(|g| 1.0 - w.recs[g.2].pi[si]).product();
-        let sum_pi: f64 = members.iter().map(|g| w.recs[g.2].pi[si]).sum();
-        for g in members {
-            let r = &w.recs[g.2];
-            let pos = r.pos;
-            let ua = &unit.attacks[pos];
-            let ctx = ctx_of(pos);
-            let side = tick_side(&ctx, en, &ua.ra, s, w.consts[pos].class, view);
+        k = j;
+        let eta_ax: f64 = members.iter().map(|g| g.eta_ax).sum();
+        if eta_ax <= 0.0 {
+            continue;
+        }
+        let eta_x: f64 = members
+            .iter()
+            .filter(|g| g.eta_ax > 0.0)
+            .map(|g| g.eta)
+            .sum();
+        let ax_bar = if eta_x > 0.0 { eta_ax / eta_x } else { 0.0 };
+        // 1 − Π_e (1 − π_{s,e}·R̄_s(e, u)), R̄ = Σ η·R / Σ η over the event's registrations.
+        let mut z = 1.0;
+        let mut i = 0;
+        while i < members.len() {
+            let e = members[i].e;
+            let (mut eta, mut eta_r) = (0.0, 0.0);
+            while i < members.len() && members[i].e == e {
+                eta += members[i].eta;
+                eta_r += members[i].eta_r;
+                i += 1;
+            }
+            let r_bar = if eta > 0.0 {
+                (eta_r / eta).clamp(0.0, 1.0)
+            } else {
+                1.0
+            };
+            z *= 1.0 - (w.recs[e].pi[si] * r_bar).clamp(0.0, 1.0);
+        }
+        let s = StatusType::ALL[si];
+        let value = ax_bar * (1.0 - z);
+        for g in members.iter().filter(|g| g.eta_ax > 0.0) {
+            let r = &w.recs[g.e];
+            let ua = &unit.attacks[g.pos];
+            let ctx = ctx_of(g.pos);
+            let side = tick_side(&ctx, en, &ua.ra, s, w.consts[g.pos].class, view);
             let need = side.groups();
-            let n_u = if u == r.t { g.2 + 1 } else { w.before(u) };
-            let es_u = w.state(pos, n_u, u, &need, need.contains(&StatusType::HEA));
-            let arm = ArmModel::of(&ctx, &ua.ra, en, w.s_flat(pos, n_u, u));
+            let n_u = if g.phase > 0 { g.e + 1 } else { w.before(u) };
+            debug_assert!(g.phase == 0 || u == r.t);
+            let es_u = w.state(g.pos, n_u, u, &need, need.contains(&StatusType::HEA));
+            let arm = ArmModel::of(&ctx, &ua.ra, en, w.s_flat(g.pos, n_u, u));
             let f = side.factor_with(Some(&arm), &es_u);
-            let share = if sum_pi > 0.0 { r.pi[si] / sum_pi } else { 0.0 };
-            let v = g.3 * (1.0 - z) * share * f;
+            let v = value * (g.eta_ax / eta_ax) * f;
             land(out, bins, t_win_us, u, ua.attack, SourceKind::Dot(s), v, si);
         }
-        k = j;
     }
 }
 
@@ -1992,9 +2441,11 @@ fn uptime_curves(w: &Walk, bins: &Bins, t_win_us: i64) -> Vec<(StatusType, Vec<f
 // Heat window means of the steady metrics (E-8.14) and the Heat credit of hit_fresh (08 §10)
 
 /// E-8.14 `H_burst[v]` (`sustained` false: the uninterrupted schedule, the steady period repeated from t = 0) or
-/// `H_sust[v]` (the real schedule of 06 E-6.11): E-8.8 on those shot times in [0, t_win] with the per-slot Heat
-/// quantities of the steady view `sv` (its events at the steady state) and every other state at the steady state (the
-/// arrival state of the period's first slot); divided by t_win.
+/// `H_sust[v]` (the real schedule of 06 E-6.11): E-8.8 on those shot times in [0, t_win], and on the times of the
+/// delayed children's events (each shot's time plus the child's offset after its slot, R-T15a-12 (b)), with the
+/// per-slot Heat quantities of the steady view `sv` (its events at the steady state) and every other state at the
+/// steady state (the arrival state of the period's first slot), s_flat at its expected value before each pulse
+/// (E-8.13); T-43 external Heat by the external form of E-8.8; divided by t_win. `pos` is the unit's firing attack.
 pub fn steady_heat(
     p: &UnitPrep,
     pos: usize,
@@ -2004,15 +2455,15 @@ pub fn steady_heat(
 ) -> f64 {
     let h = StatusType::HEA.index();
     let t_win = p.cs.window;
-    if sv.events.is_empty() || t_win <= 0.0 {
+    let n_slots = sv.slots.max(1);
+    if (sv.events.is_empty() && sv.child_events.is_empty()) || t_win <= 0.0 {
         return 0.0;
     }
     let ua = &p.attacks[pos];
     let cx = p.cx(pos);
-    let n_slots = sv.events.len();
     let t_win_us = grid(t_win);
     // The shot times with their slot.
-    let mut times: Vec<(i64, usize)> = Vec::new();
+    let mut shot_times: Vec<(i64, usize)> = Vec::new();
     let real = sustained || ua.ra.melee.is_some();
     if real {
         if let Some(fp) = p.firing.iter().find(|f| f.pos == pos) {
@@ -2025,7 +2476,7 @@ pub fn steady_heat(
             {
                 let g = grid(s.hit);
                 if g <= t_win_us {
-                    times.push((g, k % n_slots));
+                    shot_times.push((g, k % n_slots));
                 }
             }
         }
@@ -2045,34 +2496,66 @@ pub fn steady_heat(
                     if g > t_win_us {
                         break 'outer;
                     }
-                    times.push((g, j % n_slots));
+                    shot_times.push((g, j % n_slots));
                 }
                 k += 1;
-                if times.len() > 10_000_000 {
+                if shot_times.len() > 10_000_000 {
                     break;
                 }
             }
         }
     }
-    times.sort_unstable();
-    let events: Vec<HeatEvent> = times
-        .iter()
-        .map(|(g, j)| {
-            let e = &sv.events[*j];
-            HeatEvent {
-                t: *g,
-                pi: e.pi[h],
-                v_ign: e.heat_v,
-                v_live: e.heat_v,
-                eta: e.eta[h],
-                x_bar: if e.eta[h] > 0.0 {
-                    e.heat_xeta / e.eta[h]
-                } else {
-                    0.0
-                },
+    // The events: the shots' own (when they are the unit's) and their delayed children's, in time order.
+    let mut evs: Vec<(i64, &EventEv)> = Vec::new();
+    for (g, j) in &shot_times {
+        if let Some(e) = sv.events.get(*j) {
+            evs.push((*g, e));
+        }
+        for (delay, parent, _, e) in &sv.child_events {
+            let gc = g + grid(*delay);
+            if parent == j && gc <= t_win_us {
+                evs.push((gc, e));
             }
+        }
+    }
+    evs.sort_by_key(|x| x.0);
+    let x_ext = external_heat_x(&cx.stage, &ua.ra);
+    let events: Vec<HeatEvent> = evs
+        .iter()
+        .map(|(g, e)| HeatEvent {
+            t: *g,
+            pi: e.pi[h],
+            v_ign: x_ext * e.heat_v,
+            v_live: x_ext * e.heat_v,
+            eta: e.eta[h],
+            x_bar: if e.eta[h] > 0.0 {
+                x_ext * e.heat_xeta / e.eta[h]
+            } else {
+                0.0
+            },
         })
         .collect();
+    // E-8.13: s_flat at its expected value before each pulse, from the qualifying hits of the events before it.
+    let (fph, rate) = flat_terms(p.cs, &ua.ra, view);
+    let mut hits_before: Vec<(i64, f64)> = Vec::with_capacity(evs.len());
+    let mut acc = 0.0;
+    for (g, e) in &evs {
+        hits_before.push((*g, acc));
+        acc += flat_hits(e);
+    }
+    let s_flat_at = |g: i64| -> f64 {
+        if fph == 0.0 && rate == 0.0 {
+            return 0.0;
+        }
+        // The events strictly before the pulse (P2 at g precedes the shots at g).
+        let k = hits_before.partition_point(|(t, _)| *t < g);
+        let hits = if k < hits_before.len() {
+            hits_before[k].1
+        } else {
+            acc
+        };
+        fph * hits + rate * (g as f64 / crate::spec_constants::TIME_GRID_PER_S)
+    };
     let en = &p.cs.enemy;
     let caps = if view == View::Overguard {
         ua.ra.status.caps_og
@@ -2098,13 +2581,20 @@ pub fn steady_heat(
     let base = sv
         .arrivals
         .first()
+        .or(sv.child_arrivals.first())
         .map_or_else(|| EvState::fresh(&ua.ra, view), |a| a.state);
-    let arm = ArmModel::of(&cx.stage, &ua.ra, en, 0.0);
-    let pulses = pool_pulses(&events, &params, t_win_us, &mut |_, cond| {
+    let mut factor = |g: i64, cond: &HeatDist| -> f64 {
         let mut es = base;
         es.heat = *cond;
+        let arm = ArmModel::of(&cx.stage, &ua.ra, en, s_flat_at(g));
         side.factor_with(Some(&arm), &es)
-    });
+    };
+    // T-43 external Heat: one episode for the whole window (08 E-8.8 external form).
+    let pulses = if ua.ra.status.n_ext[h] > 0 {
+        external_pulses(&events, &params, t_win_us, &mut factor)
+    } else {
+        pool_pulses(&events, &params, t_win_us, &mut factor)
+    };
     pulses.iter().map(|x| x.1).sum::<f64>() / t_win
 }
 
@@ -2117,27 +2607,34 @@ pub fn fresh_heat(
     shot: &ShotRec,
     view: View,
 ) -> f64 {
-    let h = StatusType::HEA.index();
     let fresh = EvState::fresh(&ua.ra, view);
     let ev = event_unit(cx, &ua.mechs, &ua.ra, shot, &fresh, view, children);
+    fresh_heat_event(cx, &ua.ra, &ev, view)
+}
+
+/// [`fresh_heat`] for a given event at the fresh state of attack `ra` (a child-only unit's first child event).
+/// Addition of T15b.
+pub fn fresh_heat_event(cx: &EvalCtx, ra: &ResolvedAttack, ev: &EventEv, view: View) -> f64 {
+    let h = StatusType::HEA.index();
+    let fresh = EvState::fresh(ra, view);
     if ev.pi[h] <= 0.0 {
         return 0.0;
     }
     let en = &cx.cs.enemy;
     let caps = if view == View::Overguard {
-        ua.ra.status.caps_og
+        ra.status.caps_og
     } else {
-        ua.ra.status.caps
+        ra.status.caps
     };
     let class = crate::enemy::InstanceClass {
-        radial: ua.ra.roles.contains(wfd_model::AttackRoles::RADIAL),
-        melee: Some(ua.ra.melee.is_some()),
+        radial: ra.roles.contains(wfd_model::AttackRoles::RADIAL),
+        melee: Some(ra.melee.is_some()),
         tick: true,
         ms_att: 1.0,
     };
-    let side = tick_side(&cx.stage, en, &ua.ra, StatusType::HEA, class, view);
-    let sd = sd_eff(ua.ra.status.sd, ua.ra.status.sd_type[h]);
-    let dur = durations_us(cx, &ua.ra);
+    let side = tick_side(&cx.stage, en, ra, StatusType::HEA, class, view);
+    let sd = sd_eff(ra.status.sd, ra.status.sd_type[h]);
+    let dur = durations_us(cx, ra);
     let params = HeatParams {
         d: dur[h],
         h_up: grid(heat_up_interval(sd)),
@@ -2145,21 +2642,30 @@ pub fn fresh_heat(
         a: crate::status::dot::dot_acc(&cx.stage),
         cap: (caps[h] != CAP_UNBOUNDED).then_some(caps[h]),
     };
+    let x_ext = external_heat_x(&cx.stage, ra);
     let one = [HeatEvent {
         t: 0,
         pi: ev.pi[h],
-        v_ign: ev.heat_v,
-        v_live: ev.heat_v,
+        v_ign: x_ext * ev.heat_v,
+        v_live: x_ext * ev.heat_v,
         eta: ev.eta[h],
         x_bar: if ev.eta[h] > 0.0 {
-            ev.heat_xeta / ev.eta[h]
+            x_ext * ev.heat_xeta / ev.eta[h]
         } else {
             0.0
         },
     }];
-    let arm = ArmModel::of(&cx.stage, &ua.ra, en, 0.0);
-    let t_end = dur[h].min(i64::MAX / 4) + crate::spec_constants::EV_HEAT_PULSE_STEP_US;
-    let pulses = pool_pulses(&one, &params, t_end, &mut |g, cond| {
+    // s_flat after that shot alone (05 E-5.11: its qualifying hits and the rate strip at g; E-8.13).
+    let (fph, rate) = flat_terms(cx.cs, ra, view);
+    let shot_hits = flat_hits(ev);
+    let external = ra.status.n_ext[h] > 0;
+    // External Heat keeps the shot's procs in the pool to the end of the evaluation (08 E-8.8, A-14).
+    let t_end = if external {
+        grid(cx.cs.horizon.max(cx.cs.window))
+    } else {
+        dur[h].min(i64::MAX / 4) + crate::spec_constants::EV_HEAT_PULSE_STEP_US
+    };
+    let mut factor = |g: i64, cond: &HeatDist| {
         // The shot's own procs alive at g (no later shot).
         let mut es = fresh;
         for s in 0..N_ST {
@@ -2168,14 +2674,21 @@ pub fn fresh_heat(
                     certain: ev.certain[s].round() as u32,
                     mu: (ev.eta[s] - ev.certain[s]).max(0.0),
                     z: 1.0 - ev.pi[s],
-                    n_ext: ua.ra.status.n_ext[s],
+                    n_ext: ra.status.n_ext[s],
                     cap: caps[s],
                 };
             }
         }
         es.heat = *cond;
+        let s_flat = fph * shot_hits + rate * (g as f64 / crate::spec_constants::TIME_GRID_PER_S);
+        let arm = ArmModel::of(&cx.stage, ra, en, s_flat);
         side.factor_with(Some(&arm), &es)
-    });
+    };
+    let pulses = if external {
+        external_pulses(&one, &params, t_end, &mut factor)
+    } else {
+        pool_pulses(&one, &params, t_end, &mut factor)
+    };
     pulses.iter().map(|x| x.1).sum()
 }
 
@@ -2604,6 +3117,12 @@ mod tests {
         v.iter().sum()
     }
 
+    /// A hand-built event with its trigger-unit products formed as the kernel forms them in one branch.
+    fn with_units(mut ev: EventEv) -> EventEv {
+        ev.units = crate::ev::kernel::branch_units(&ev);
+        ev
+    }
+
     #[test]
     fn tv_04_55_on_status_per_hit_unit() {
         // 0.25 shots/s, 2 pellets of SC 1.5 (N = 1 or 2) with Cold weight 0.5, f_a 1, chance 1: per pellet A_COL =
@@ -2655,6 +3174,7 @@ mod tests {
         ev.instances.push(with_lash(inst(1.0, 0.0, None)));
         ev.child_units.push(with_lash(inst(1.0, 0.0, None)));
         ev.child_units.push(with_lash(inst(1.0, 0.0, None)));
+        let ev = with_units(ev);
         assert!(close(
             units_of(&hit, HitUnit::Pellet, &ev, &shot, &ra),
             8.0,
@@ -2673,6 +3193,7 @@ mod tests {
         // (b) one light input of 2 strikes with Toxic Lash: instance 4 units, input 1 (the first strike starts it).
         let mut strike = EventEv::default();
         strike.instances.push(with_lash(inst(1.0, 0.0, None)));
+        let strike = with_units(strike);
         let mut m = shot;
         m.melee = Some(crate::schedule::MeleeHit {
             kind: crate::schedule::MeleeKind::Light,
@@ -2696,9 +3217,27 @@ mod tests {
         first.flags = ShotFlags::INPUT_START;
         let inst_units = units_of(&hit, HitUnit::Instance, &strike, &first, &ra)
             + units_of(&hit, HitUnit::Instance, &strike, &m, &ra);
-        let input_units = units_of(&hit, HitUnit::Input, &strike, &first, &ra)
-            + units_of(&hit, HitUnit::Input, &strike, &m, &ra);
+        // The input unit spans both strikes (InputAcc): one unit, finished at the next input or the end.
+        let mut acc = InputAcc::default();
+        let mut inputs: Vec<(i64, UnitZ)> = acc.feed(0, &strike, &first, true).into_vec();
+        inputs.extend(acc.feed(grid(0.3), &strike, &m, true));
+        inputs.extend(acc.flush());
+        assert_eq!(inputs.len(), 1);
+        assert_eq!(inputs[0].0, grid(0.3));
+        let input_units: f64 = inputs.iter().map(|(_, z)| z.success(&hit)).sum();
         assert!(close(inst_units, 4.0, 0.0) && close(input_units, 1.0, 0.0));
+        // Issue of the input unit's later strikes: on_crit at CC 0.3 per strike, two strikes: 1 − 0.7² = 0.51 per
+        // input (the first strike alone would give 0.3); the Toxic Lash extra hits add nothing to on_crit (their k is
+        // their parent's) and make the input never plain.
+        let mut s3 = EventEv::default();
+        s3.instances.push(with_lash(inst(1.0, 0.3, None)));
+        let s3 = with_units(s3);
+        let mut acc = InputAcc::default();
+        assert!(acc.feed(0, &s3, &first, true).is_empty());
+        assert!(acc.feed(grid(0.3), &s3, &m, true).is_empty());
+        let (_, z) = acc.flush().expect("input");
+        assert!(close(z.success(&TriggerId::OnCrit), 0.51, 1e-15));
+        assert!(close(z.success(&TriggerId::OnPlainHit), 0.0, 1e-15));
         // (c) on_crit, hit_unit shot, CC 0.30 on each projectile and explosion, no extra hits, 0.5 shots/s: 1 − 0.7² +
         // 2 × 0.30 = 1.11 per shot, λ 0.555 /s; inside the shot unit 1 − 0.7⁴ = 0.7599 (rejected).
         let mut c = EventEv::default();
@@ -2706,6 +3245,7 @@ mod tests {
         c.instances.push(inst(1.0, 0.3, None));
         c.child_units.push(inst(1.0, 0.3, None));
         c.child_units.push(inst(1.0, 0.3, None));
+        let c = with_units(c);
         let per = units_of(&TriggerId::OnCrit, HitUnit::Shot, &c, &shot, &ra);
         assert!(close(per, 1.11, 1e-15) && close(0.5 * per, 0.555, 1e-15));
         assert!(close(1.0 - 0.7f64.powi(4), 0.7599, 1e-12));
@@ -2755,6 +3295,7 @@ mod tests {
                 p: 1.0,
             }],
             of_units: Vec::new(),
+            input: InputAcc::default(),
         };
         let mut ev = EventEv::default();
         ev.instances.push(inst(0.5, 0.0, None));
@@ -2794,5 +3335,407 @@ mod tests {
             assert!(close(*x, w, 1e-15), "{p2:?}");
         }
         assert!(close(walk.value(t2), 1.75, 1e-15));
+    }
+
+    /// A walk over records `(t, π of s)`, each with one registration `d` of status s.
+    fn dot_walk<'u, 'a>(
+        u: &'u UnitPrep<'a>,
+        regs: &[(f64, f64, DotTerm)],
+        view: View,
+    ) -> Walk<'u, 'a> {
+        let mut w = one_dot_walk(u, regs[0].2.clone(), regs[0].0, view);
+        w.recs.clear();
+        w.flat_prefix = vec![0.0];
+        for (t, pi, d) in regs {
+            let si = d.status.index();
+            let mut ev = EventEv::default();
+            ev.dots.push(d.clone());
+            let mut r = Rec {
+                t: grid(*t),
+                pos: 0,
+                eta: [0.0; N_ST],
+                pi: [0.0; N_ST],
+                certain: [0.0; N_ST],
+                dur: w.dmax,
+                rag_in: 0.0,
+                children: SmallVec::new(),
+                ev,
+            };
+            r.pi[si] = *pi;
+            r.eta[si] = *pi;
+            w.recs.push(r);
+            w.flat_prefix.push(0.0);
+            w.active[si] = true;
+        }
+        w
+    }
+
+    #[test]
+    fn ele_plus_one_per_processing_step() {
+        // 03 E-3.5, 08 E-8.11, EC-08-43: two Electricity events at t = 0 and 1 (π 0.5 each, a·X = 1, no seed), six
+        // ticks each from δ = 0: at u = 1 the P2 group of the first event (its tick 1) and the P4c group of the second
+        // (its tick 0) are two groups, 0.5 + 0.5; u = 2 … 5 one P2 group, 1 − 0.5² = 0.75 each; u = 0 and u = 6: 0.5.
+        // Total 5.0 (4.75 if the two steps at u = 1 shared one "+1").
+        let f = Fixture::braton();
+        let cs = window_cs(&f, 20.0);
+        let ra = proc_attack(&f, StatusType::ELE, 0.0);
+        let u = unit_of(&f, &cs, ra, &[]);
+        let mut d = tick_reg(StatusType::ELE, 0.0, 0.0);
+        d.own = ProcCount {
+            certain: 0.0,
+            eta: 0.5,
+            z: 0.5,
+        };
+        d.group_plus_one = 1.0;
+        let w = dot_walk(
+            &u,
+            &[(0.0, 0.5, d.clone()), (1.0, 0.5, d.clone())],
+            View::Health,
+        );
+        let bins = Bins::new(20.0, 1.0);
+        let mut out = WindowOut {
+            bins: vec![0.0; bins.n],
+            ..WindowOut::default()
+        };
+        dot_ticks(&w, &bins, grid(20.0), &mut out);
+        let got = out.dot[StatusType::ELE.index()];
+        assert!(close(got, 5.0, 1e-12), "{got}");
+        // Bin 1 ([1, 2)) holds both groups at u = 1.
+        assert!(close(out.bins[1], 1.0, 1e-12), "{}", out.bins[1]);
+        // Two shots at the same time, each with its own P4c group: two "+1" at u = 0 (0.5 each), then one P2 group of
+        // both per later tick (0.75 × 5): 4.75; one shared group at u = 0 would give 0.75 + 3.75 = 4.5.
+        let w2 = dot_walk(&u, &[(0.0, 0.5, d.clone()), (0.0, 0.5, d)], View::Health);
+        let mut out2 = WindowOut {
+            bins: vec![0.0; bins.n],
+            ..WindowOut::default()
+        };
+        dot_ticks(&w2, &bins, grid(20.0), &mut out2);
+        let got2 = out2.dot[StatusType::ELE.index()];
+        assert!(close(got2, 4.75, 1e-12), "{got2}");
+    }
+
+    #[test]
+    fn ele_plus_one_x_bar_is_eta_weighted() {
+        // 08 E-8.11: X̄ = Σ η·X / Σ η over the group's registrations. One P2 group at u = 1 of two events with
+        // η 0.2 (a·X 3) and 0.6 (a·X 1), π = η: a·X̄ = (0.6 + 0.6)/0.8 = 1.5, presence 1 − 0.8·0.4 = 0.68: 1.02 at u = 1
+        // (a π-share would weigh a·X by π: the same here; with η ≠ π it differs: η 0.2 but π 0.1 on the first gives
+        // presence 1 − 0.9·0.4 = 0.64 and X̄ still 1.5).
+        let f = Fixture::braton();
+        let cs = window_cs(&f, 20.0);
+        let ra = proc_attack(&f, StatusType::ELE, 0.0);
+        let u = unit_of(&f, &cs, ra, &[]);
+        let reg = |eta: f64, ax: f64| {
+            let mut d = tick_reg(StatusType::ELE, 1.0, 0.0);
+            d.ticks = 1;
+            d.own = ProcCount {
+                certain: 0.0,
+                eta,
+                z: 1.0 - eta,
+            };
+            d.group_plus_one = ax;
+            d
+        };
+        let w = dot_walk(
+            &u,
+            &[(0.0, 0.1, reg(0.2, 3.0)), (0.0, 0.6, reg(0.6, 1.0))],
+            View::Health,
+        );
+        let bins = Bins::new(20.0, 1.0);
+        let mut out = WindowOut {
+            bins: vec![0.0; bins.n],
+            ..WindowOut::default()
+        };
+        dot_ticks(&w, &bins, grid(20.0), &mut out);
+        let got = out.dot[StatusType::ELE.index()];
+        assert!(close(got, 1.5 * 0.64, 1e-12), "{got}");
+    }
+
+    #[test]
+    fn shot_unit_products_inside_each_branch() {
+        // 08 E-8.15, EC-08-61: two gate branches of weight 0.5 whose 2 pellets have P(crit) 0.2 and 0.6: the shot
+        // unit's on_crit is 0.5·(1 − 0.8²) + 0.5·(1 − 0.4²) = 0.6, not the product of the mixed pellets 1 − 0.6² = 0.64.
+        let f = Fixture::braton();
+        let ra0 = plain_attack(&f);
+        let shot = shot_at(ra0.attack, 0, 0.0);
+        let mk = |c: f64| {
+            let mut e = EventEv::default();
+            e.instances.push(inst(1.0, c, None));
+            e.instances.push(inst(1.0, c, None));
+            with_units(e)
+        };
+        let mixed = mix_events(smallvec::smallvec![(0.5, mk(0.2)), (0.5, mk(0.6))]);
+        let crit = units_of(&TriggerId::OnCrit, HitUnit::Shot, &mixed, &shot, &ra0);
+        assert!(close(crit, 0.6, 1e-15), "{crit}");
+        assert!(close(1.0 - 0.6f64 * 0.6, 0.64, 1e-15));
+        // ρ_RAG = 0.5 on a 2-pellet shot that procs Impact: RAG = 1 delivers no Impact (02 E-2.13a), so the shot unit's
+        // on_status(IMP) is 0.5·(1 − (1 − A0)²) + 0.5·(1 − (1 − A1)²) with A0, A1 the pellet's presence per branch.
+        let cx = f.cx();
+        let mut ra = proc_attack(&f, StatusType::IMP, 0.6);
+        ra.ms = 2.0;
+        let fresh = EvState::fresh(&ra, View::Health);
+        let at = |rho: f64| {
+            let mut es = fresh;
+            es.point.rag = rho;
+            event_unit(&cx, &[], &ra, &shot, &es, View::Health, &[])
+        };
+        let a0 = at(0.0).instances[0].unit.a[StatusType::IMP.index()];
+        let a1 = at(1.0).instances[0].unit.a[StatusType::IMP.index()];
+        assert!(a0 > 0.0 && a1 < a0, "{a0} {a1}");
+        let imp = TriggerId::OnStatus(StatusType::IMP);
+        let got = units_of(&imp, HitUnit::Shot, &at(0.5), &shot, &ra);
+        let want = 0.5 * (1.0 - (1.0 - a0).powi(2)) + 0.5 * (1.0 - (1.0 - a1).powi(2));
+        assert!(close(got, want, 1e-12), "{got} {want}");
+        let wrong = 1.0 - (1.0 - 0.5 * (a0 + a1)).powi(2);
+        assert!((got - wrong).abs() > 1e-3, "{got} {wrong}");
+        // on_plain_hit likewise.
+        let plain = TriggerId::OnPlainHit;
+        let p0 = units_of(&plain, HitUnit::Shot, &at(0.0), &shot, &ra);
+        let p1 = units_of(&plain, HitUnit::Shot, &at(1.0), &shot, &ra);
+        let pm = units_of(&plain, HitUnit::Shot, &at(0.5), &shot, &ra);
+        assert!(close(pm, 0.5 * (p0 + p1), 1e-12), "{pm} {p0} {p1}");
+    }
+
+    #[test]
+    fn external_heat_is_live_at_full_strip_in_every_state() {
+        // 08 E-8.8, §5.3, T-43: external Heat keeps one episode live at k_h = 4 for the whole window, whatever the own
+        // procs: every event state of the walk on the armor view has P_H = 1 and P_kh(4) = 1 (before: the dead fresh law
+        // k_h = 0 when the unit has no Heat procs of its own), and the first shot's direct damage is the one at the full
+        // strip, above the shot without external Heat.
+        let f = Fixture::braton();
+        let mut cs = window_cs(&f, 3.0);
+        cs.external[StatusType::HEA.index()] = 1;
+        let e = Engine::new(f.gd.bundle());
+        let p = UnitPrep::new(e, &cs, &f.cb, &[f.cb.attacks[0]]).expect("unit");
+        assert_eq!(p.attacks[0].ra.status.n_ext[StatusType::HEA.index()], 1);
+        let w = walk(&p, View::Armor, 3.0);
+        for r in &w.events {
+            assert!(close(r.state.heat.live[4], 1.0, 0.0), "{:?}", r.state.heat);
+            assert!(close(r.state.presence(StatusType::HEA), 1.0, 0.0));
+        }
+        let cs0 = window_cs(&f, 3.0);
+        let p0 = UnitPrep::new(e, &cs0, &f.cb, &[f.cb.attacks[0]]).expect("unit");
+        let w0 = walk(&p0, View::Armor, 3.0);
+        assert!(w.events[0].ev.direct > 1.05 * w0.events[0].ev.direct);
+        // The X of an own Heat proc under T-43 takes the external source's E^dot = v and F_tick = F_inh (0 unset).
+        let ctx = StageCtx::new(&f.gd.bundle().rules, cs.profile);
+        let x = external_heat_x(&ctx, &p.attacks[0].ra);
+        let ra = &p.attacks[0].ra;
+        let k = crate::status::rules::k_dot(&ctx, StatusType::HEA);
+        let want = 1.0 / (ra.status.dot_k[StatusType::HEA.index()] / k * (1.0 + ra.faction));
+        assert!(close(x, want, 1e-12), "{x} {want}");
+        assert!(close(external_heat_x(&ctx, &p0.attacks[0].ra), 1.0, 0.0));
+    }
+
+    /// Enervate-type counter parameters (04 §5.4: CC_abs per unit, reset after `resets` big crits, unbounded).
+    fn enervate(hit_unit: HitUnit, resets: u16) -> wfd_model::CounterBonusParams {
+        wfd_model::CounterBonusParams {
+            stat: wfd_model::StatKey::CcAbs,
+            per_event: wfd_model::CounterEvent::Hit,
+            max: 0,
+            unbounded: true,
+            reset_on: Some(wfd_model::CounterReset::CritTierAtLeast(2)),
+            reset_after: Some(resets),
+            applies_to: None,
+            hit_unit,
+            max_rank: None,
+            reset_after_rank: None,
+        }
+    }
+
+    fn counter_walk(p: wfd_model::CounterBonusParams, step: f64) -> CounterWalk {
+        CounterWalk {
+            pos: 0,
+            slot: 0,
+            cap: if p.unbounded {
+                f64::INFINITY
+            } else {
+                f64::from(p.max)
+            },
+            step,
+            tier: match p.reset_on {
+                Some(wfd_model::CounterReset::CritTierAtLeast(k)) => Some(k),
+                _ => None,
+            },
+            resets: u32::from(p.reset_after.unwrap_or(1).max(1)),
+            p,
+            dist: vec![((0, 0), 1.0)],
+            last_kind: None,
+        }
+    }
+
+    #[test]
+    fn enervate_counter_along_the_walk() {
+        // 04 E-4.21, 08 E-8.15: Secondary Enervate rank 0 (reset after 1 big crit), CC_E-5 1.00, one hitscan pellet per
+        // shot, step 0.10: before each shot E[h] is that of `enervate_forward` (P(big | h) = 0.10·h, the kernel's
+        // P(k ≥ 2) at h̄ shifted linearly, exact in [1, 2]).
+        let f = Fixture::braton();
+        let ra = plain_attack(&f);
+        let mut c = counter_walk(enervate(HitUnit::Shot, 1), 0.10);
+        let big = |cc: f64| (cc - 1.0).clamp(0.0, 1.0);
+        let units = [EnervateUnit::Rolls(&big); 8];
+        let want = enervate_forward(&units, 1.0, 0);
+        for (k, w) in want.iter().take(8).enumerate() {
+            let shot = shot_at(ra.attack, k as u32, 0.5 * k as f64);
+            let h_bar = c.before(&shot, true);
+            assert!(close(h_bar, *w, 1e-12), "shot {k}: {h_bar} {w}");
+            // The kernel's pellet at the counter: CC 1 + 0.1·h̄, P(k ≥ 2) = 0.1·h̄.
+            let mut i = inst(1.0, 1.0, None);
+            i.p_big = 0.1 * h_bar;
+            let mut ev = EventEv::default();
+            ev.instances.push(i);
+            let ev = with_units(ev);
+            c.after(&ev, &shot, true, h_bar);
+        }
+        assert!(want[3] > 0.0 && want[7] > want[1]);
+        // A Toxic Lash extra hit is a unit of its own that raises h, never b (EC-04-45, 04 E-4.21): the units shot,
+        // extra hit, shot, extra hit of TV-04-56 (d) give E[h] 3.4 before shot 3.
+        let mut c = counter_walk(enervate(HitUnit::Shot, 1), 0.10);
+        for k in 0..2u32 {
+            let shot = shot_at(ra.attack, k, 0.5 * f64::from(k));
+            let h_bar = c.before(&shot, true);
+            let mut i = with_lash(inst(1.0, 1.0, None));
+            i.p_big = 0.1 * h_bar;
+            let mut ev = EventEv::default();
+            ev.instances.push(i);
+            let ev = with_units(ev);
+            c.after(&ev, &shot, true, h_bar);
+        }
+        let h = c.before(&shot_at(ra.attack, 2, 1.0), true);
+        assert!(close(h, 3.4, 1e-12), "{h}");
+    }
+
+    #[test]
+    fn input_and_throw_counters_come_from_the_schedule() {
+        // 07 §7.5, 04 §5.4 (Melee Animosity: one count per light input, max 10): the counter of a record is its
+        // n_anim, capped; a throw counter its n_thr; a ranged record none.
+        let f = Fixture::braton();
+        let ra = plain_attack(&f);
+        let mut p = enervate(HitUnit::Input, 1);
+        p.per_event = wfd_model::CounterEvent::AnyInput;
+        p.unbounded = false;
+        p.max = 10;
+        p.reset_on = Some(wfd_model::CounterReset::Heavy);
+        let mut c = counter_walk(p.clone(), 0.0);
+        let mut m = shot_at(ra.attack, 0, 0.0);
+        m.melee = Some(crate::schedule::MeleeHit {
+            kind: crate::schedule::MeleeKind::Heavy,
+            input: 0,
+            strike: 0,
+            s_phys: [0.0; 3],
+            forced: [0.0; N_ST],
+            r_in: 1.0,
+            heavy: 1,
+            m: 1.0,
+            m_dmg: 1.0,
+            m_b: 1.0,
+            gain: 0.0,
+            gain_extra: 0.0,
+            n_anim: 3,
+            n_thr: 1,
+            gunblade_pellets: false,
+            cc: crate::schedule::CcMask::NONE,
+        });
+        assert!(close(c.before(&m, true), 3.0, 0.0));
+        if let Some(h) = m.melee.as_mut() {
+            h.n_anim = 14;
+        }
+        assert!(close(c.before(&m, true), 10.0, 0.0));
+        p.per_event = wfd_model::CounterEvent::Throw;
+        let mut t = counter_walk(p, 0.0);
+        assert!(close(t.before(&m, true), 1.0, 0.0));
+        assert!(close(t.before(&shot_at(ra.attack, 0, 0.0), true), 0.0, 0.0));
+    }
+
+    #[test]
+    fn the_walk_sets_the_counters_of_its_attack() {
+        // The kernel reads `PointState.counters` (StateVar::Counter): the walk sets the Enervate counter of the unit's
+        // attack before every event (the first at 0, later ones above it), no longer the fresh 0.
+        let f = Fixture::braton();
+        let cs = window_cs(&f, 2.0);
+        let mut ra = plain_attack(&f);
+        ra.crit.cc0 = 1.5;
+        ra.crit.cc = 1.5;
+        let times: Vec<f64> = (0..5).map(|i| 0.4 * f64::from(i)).collect();
+        let mut u = unit_of(&f, &cs, ra, &times);
+        let mut m = crate::mechanics::bare_inst(
+            wfd_model::Mechanic::CounterBonus(enervate(HitUnit::Shot, 6)),
+            0.10,
+            crate::stats::EffectRef {
+                item: wfd_model::ItemId(0),
+                effect: 0,
+            },
+            wfd_model::EffectKey::new("test#enervate"),
+        );
+        m.mech_slot = Some(0);
+        u.attacks[0].mechs.push(m);
+        let w = walk(&u, View::Health, 2.0);
+        let c: Vec<f64> = w.events.iter().map(|e| e.state.point.counters[0]).collect();
+        assert!(close(c[0], 0.0, 0.0), "{c:?}");
+        assert!(c[1] > 0.0 && c[4] > c[1], "{c:?}");
+    }
+
+    #[test]
+    fn refresh_form_only_when_one_gain_fills_every_timer() {
+        // 08 E-8.15: m ≤ g is the refresh form under shared_lose_all and independent timers and for one stack; under
+        // shared_lose_one with m ≥ 2 the stacks are lost one per D (the chain).
+        assert_eq!(form_of(false, 2, 2, StackTimer::SharedLoseOne), Form::Chain);
+        assert_eq!(
+            form_of(false, 1, 1, StackTimer::SharedLoseOne),
+            Form::Refresh
+        );
+        assert_eq!(
+            form_of(false, 2, 2, StackTimer::SharedLoseAll),
+            Form::Refresh
+        );
+        assert_eq!(form_of(false, 2, 3, StackTimer::Independent), Form::Refresh);
+        assert_eq!(
+            form_of(false, 4, 1, StackTimer::Independent),
+            Form::Independent
+        );
+        assert_eq!(form_of(true, 1, 1, StackTimer::SharedLoseAll), Form::Chain);
+    }
+
+    #[test]
+    fn tv_08_27_series_through_the_walk_accounting() {
+        // TV-08-27 through the walk's landing accounting (`land` on the bins of 08 §8.1): t_win 2.5, b 1: damage 100 at
+        // 0, 100 at 1.0, 50 at 2.2, 100 at 2.5, 100 at 2.5000000004 (grid 2,500,000, inside), 100 at 2.5000006 (grid
+        // 2,500,001, outside: pending): series 100, 100, 500; dps_window 180.
+        let bins = Bins::new(2.5, 1.0);
+        let mut out = WindowOut {
+            bins: vec![0.0; bins.n],
+            ..WindowOut::default()
+        };
+        let t_win = grid(2.5);
+        let s = StatusType::SLA.index();
+        for (t, v) in [
+            (0.0, 100.0),
+            (1.0, 100.0),
+            (2.2, 50.0),
+            (2.5, 100.0),
+            (2.5000000004, 100.0),
+            (2.5000006, 100.0),
+        ] {
+            land(
+                &mut out,
+                &bins,
+                t_win,
+                grid(t),
+                ra_attack(),
+                SourceKind::Dot(StatusType::SLA),
+                v,
+                s,
+            );
+        }
+        let series = bins.to_dps(&out.bins);
+        assert_eq!(series.len(), 3);
+        for (x, want) in series.iter().zip([100.0, 100.0, 500.0]) {
+            assert!(close(*x, want, 1e-12), "{series:?}");
+        }
+        assert!(close(out.dot[s] / 2.5, 180.0, 1e-12));
+        assert!(close(out.pending, 100.0, 0.0));
+    }
+
+    fn ra_attack() -> AttackIdx {
+        AttackIdx(0)
     }
 }

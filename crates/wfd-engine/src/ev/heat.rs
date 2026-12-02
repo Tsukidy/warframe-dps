@@ -199,7 +199,10 @@ impl HeatTrack {
 
     /// E-8.6 with π_f = 0 for the events in [w_lo, w_hi) and π of event `own` replaced (08 E-8.9 step 4b: the
     /// conditional state given no Heat proc in the seed's window W_HEA(t_e), the seed event's earlier instances taken
-    /// out of its π), for a consumer at τ after the events [0, n).
+    /// out of its π), for a consumer at τ after the events [0, n). Only the events after `τ − D − 4·(h_up + h_dn)` enter
+    /// E-8.6 at τ ([`HeatTrack::strip`] reads the ignitions within 4·h_up, their k0 laws within D + 4·h_dn before them,
+    /// the episode ends within D + 4·h_dn), so the conditional track is rebuilt over those alone: a consumer costs the
+    /// events of that span, not the whole walk.
     pub fn strip_without(
         &self,
         n: usize,
@@ -209,8 +212,13 @@ impl HeatTrack {
         own: Option<(usize, f64)>,
     ) -> HeatDist {
         let n = n.min(self.len());
+        let steps = i64::from(HEAT_STRIP_STEPS);
+        let span = self
+            .d
+            .saturating_add(steps.saturating_mul(self.h_up.saturating_add(self.h_dn)));
+        let first = self.first_after(tau.saturating_sub(span).saturating_sub(1), n);
         let mut h = HeatTrack::new(self.d, self.h_up, self.h_dn);
-        for i in 0..n {
+        for i in first..n {
             let mut p = self.pi[i];
             if i >= w_lo && i < w_hi {
                 p = 0.0;
@@ -222,7 +230,7 @@ impl HeatTrack {
             }
             h.push(self.t[i], p);
         }
-        h.strip(n, tau)
+        h.strip(n - first, tau)
     }
 }
 
@@ -632,5 +640,76 @@ mod tests {
         assert!(close(pulses[0].1, 25.25, 1e-15));
         assert!(close(pulses[1].1, 75.5, 1e-15));
         assert!(close(pulses[2].1, 75.5, 1e-15));
+    }
+
+    #[test]
+    fn tv_08_21_corrosive_and_heat_through_the_track() {
+        // TV-08-21 through the window walk's Heat track: the strip-counter law of TV-08-07(a) at τ = 8.25 from
+        // `HeatTrack::strip` (the walk's E-8.6) with n_COR capped Poisson(0.8, cap 10), A0 1000: E[1 − DR] 0.5997781264
+        // (DR at the expected strips: 0.5949612283, −0.80 %).
+        let (d, up, dn) = (grid(6.0), grid(0.5), grid(1.5));
+        let ev: Vec<(i64, f64)> = [(0.0, 1.0), (7.0, 0.5), (7.5, 0.5)]
+            .iter()
+            .map(|(t, eta)| (grid(*t), -libm::expm1(-eta)))
+            .collect();
+        let heat = HeatTrack::of(&ev, d, up, dn).strip(3, grid(8.25));
+        let cor = crate::ev::poisson::LiveCount::poisson(0.8, 10);
+        let a = crate::ev::joint::ArmModel {
+            a0: 1000.0,
+            strips: crate::enemy::ArmorStrips::default(),
+            immune: false,
+            hydroid: false,
+            cor_immune: false,
+        };
+        let e = crate::ev::joint::arm_expect(&cor, &heat, |n, x, _| a.factor(n, x));
+        assert!(close(e, 0.5997781264, 5e-10), "{e}");
+        assert!(close(heat.e_strip(), 0.3504253373, 5e-10));
+    }
+
+    #[test]
+    fn strip_without_over_its_span_equals_the_full_rebuild() {
+        // The conditional strip law (08 E-8.9 step 4b) from the events of E-8.6's span alone equals the rebuild over
+        // every earlier event: 60 events every 0.35 s, π 0.2 … 0.6, consumers late in the walk with a window removed.
+        let (d, up, dn) = (grid(6.0), grid(0.5), grid(1.5));
+        let ev: Vec<(i64, f64)> = (0..60)
+            .map(|i| {
+                (
+                    grid(0.35 * f64::from(i)),
+                    0.2 + 0.4 * f64::from(i % 5) / 4.0,
+                )
+            })
+            .collect();
+        let track = HeatTrack::of(&ev, d, up, dn);
+        for (n, tau, lo, hi, own) in [
+            (60usize, grid(21.0), 50usize, 57usize, Some((57usize, 0.1))),
+            (45, grid(15.9), 30, 44, None),
+            (12, grid(4.0), 0, 5, Some((5, 0.05))),
+        ] {
+            let fast = track.strip_without(n, tau, lo, hi, own);
+            let mut full = HeatTrack::new(d, up, dn);
+            for (i, (t, p)) in ev.iter().take(n).enumerate() {
+                let mut q = *p;
+                if i >= lo && i < hi {
+                    q = 0.0;
+                }
+                if let Some((j, x)) = own
+                    && j == i
+                {
+                    q = x;
+                }
+                full.push(*t, q);
+            }
+            let want = full.strip(n, tau);
+            for x in 0..5 {
+                assert!(
+                    close(fast.live[x], want.live[x], 1e-12),
+                    "{n}: {fast:?} {want:?}"
+                );
+                assert!(
+                    close(fast.dead[x], want.dead[x], 1e-12),
+                    "{n}: {fast:?} {want:?}"
+                );
+            }
+        }
     }
 }

@@ -1070,10 +1070,16 @@ tolerance = { rel = 0, abs = 5.0e-08 }
 
 [[vector."TV-08-35".case]]
 name = "π' pass"
+pending = "T16b"
+kind = "scenario"
+note = "EV: `ev::distinct::encumber_presence_pass` computes this pass (its unit test checks these values), but the evaluator's shot unit takes π' from the kernel's E-8.2 pass (`ev::kernel::branch_units`), which has no Encumber coupling (T14's per-instance approximation) and no Encumber proc on extra hits; the wiring waits on the 03 §9.8 seed of an Encumber proc on an extra hit (open item, docs/project/open-items.md §17) and is proposed with T16b's Encumber work on derived instances (CONTRACTS.md \"T15b\", R-T15b-1, manager ruling)"
 expect = { "attack[normal_attack].pass.z0[1]" = 0.804, "attack[normal_attack].pass.z1[1]" = 0.0886154, "attack[normal_attack].pass.z0[2]" = 0.61104, "attack[normal_attack].pass.z1[2]" = 0.2815754, "attack[normal_attack].pass.z0[3]" = 0.4912762, "attack[normal_attack].pass.z1[3]" = 0.3075654, "attack[normal_attack].pass.z0[4]" = 0.3733699, "attack[normal_attack].pass.z1[4]" = 0.4254717, "attack[normal_attack].cond.pi_prime" = 0.2011584, "attack[normal_attack].cond.per_shot" = 2.2011584 }
 
 [[vector."TV-08-35".case]]
 name = "rejected forms and without Encumber"
+pending = "T16b"
+kind = "scenario"
+note = "EV: `ev::distinct::encumber_presence_pass` computes this pass (its unit test checks these values), but the evaluator's shot unit takes π' from the kernel's E-8.2 pass (`ev::kernel::branch_units`), which has no Encumber coupling (T14's per-instance approximation) and no Encumber proc on extra hits; the wiring waits on the 03 §9.8 seed of an Encumber proc on an extra hit (open item, docs/project/open-items.md §17) and is proposed with T16b's Encumber work on derived instances (CONTRACTS.md \"T15b\", R-T15b-1, manager ruling)"
 expect = { "attack[normal_attack].cond.pi_skip_extra" = 0.2025834, "attack[normal_attack].cond.pi_no_encumber" = 0.19 }
 
 [[vector."TV-08-35".case]]

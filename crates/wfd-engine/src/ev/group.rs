@@ -384,6 +384,54 @@ impl<'a> UnitPrep<'a> {
             .sum()
     }
 
+    /// The member child slots of shot `shot` of firing root `f` (06 E-6.24, §9.3, E-6.25): `(link, delay after the shot's
+    /// hit (s), expected instances at that time)` per link and distinct child time (a lingering child one per tick
+    /// time; [`UnitPrep::child_n`] times the instance times at that grid time), in link and time order. The steady
+    /// evaluation places them on every shot of the period (08 E-8.13; R-T15a-12 (b)).
+    pub fn child_slots(
+        &self,
+        f: usize,
+        shot: usize,
+        view: View,
+    ) -> SmallVec<[(usize, f64, f64); 4]> {
+        let fp = &self.firing[f];
+        let Some(s) = fp.sched.shots.get(shot) else {
+            return SmallVec::new();
+        };
+        let t = grid(s.hit);
+        let links = self.links(f);
+        let mut out: SmallVec<[(usize, f64, f64); 4]> = SmallVec::new();
+        for c in fp
+            .sched
+            .children
+            .iter()
+            .filter(|c| c.parent as usize == shot)
+        {
+            let Some(link) = link_index(links, c.attack, s.attack) else {
+                continue;
+            };
+            let member = fp
+                .link_pos
+                .get(link)
+                .and_then(|p| self.attacks.get(*p))
+                .is_some_and(|a| a.member);
+            if !member {
+                continue;
+            }
+            for tc in &c.times {
+                let g = grid(*tc);
+                let delay = (g - t) as f64 / crate::spec_constants::TIME_GRID_PER_S;
+                if out.iter().any(|(l, d, _)| *l == link && grid(*d) == g - t) {
+                    continue;
+                }
+                let times = self.child_times_at(f, shot, link, g).max(1) as f64;
+                out.push((link, delay.max(0.0), self.child_n(f, s, link, view) * times));
+            }
+        }
+        out.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));
+        out
+    }
+
     /// The attack source of the attack at `pos` on `point` (engine.md §7.4: gate splits and the evaluator's dynamic
     /// terms by re-resolution).
     pub fn source<'p>(&'p self, pos: usize, point: &'p BuildPoint<'p>) -> AttackSource<'p> {
@@ -599,22 +647,33 @@ impl SteadyMetrics {
     }
 }
 
-/// The steady metrics of the unit's first member (its firing attack; a child member's steady state is its parent's
-/// period, 08 E-8.13, which `ev::steady` evaluates for zero-delay children only: none for a child-only unit here).
+/// The steady metrics of one prepared unit on one view (08 E-8.13, E-8.14, §8.3-§8.5, §10): the period of its firing
+/// attack (its own, or its root's for a child-only unit with T-22 off, 08 §9) with the unit's member children, the
+/// zero-delay ones in the shots' events and the delayed ones as events of their own at the parent's rate with their
+/// own arrival state (R-T15a-12 (b)); a child-only unit has no instances of the root (E-8.14 child unit: "D_per
+/// holds only the child's own instances"). `dps_burst` and `dps_sustained` are the unit's totals with H_burst and
+/// H_sust; `per_shot` per parent shot (08 §8.5), `per_mag` with the Kohm pellet mean.
 pub fn steady_metrics(
     p: &UnitPrep,
     view: View,
     ws: &mut crate::ev::opt_kernel::Workspace,
 ) -> Option<SteadyMetrics> {
-    use crate::ev::steady::steady_build;
-    let pos = p.attacks.iter().position(|a| a.member)?;
-    if !p.firing.iter().any(|f| f.pos == pos) {
-        return None;
-    }
+    use crate::ev::steady::{DelayedChild, UnitKids, steady_build_unit};
+    let mpos = p.attacks.iter().position(|a| a.member)?;
+    // The unit's firing root: the member's own plan, else (a child-only unit) its root's.
+    let f = p
+        .firing
+        .iter()
+        .position(|x| x.pos == mpos)
+        .or_else(|| (!p.firing.is_empty()).then_some(0))?;
+    let fp = &p.firing[f];
+    let pos = fp.pos;
     let ua = &p.attacks[pos];
     if ua.ra.firing.gauge_gated {
         return None;
     }
+    let root_member = ua.member;
+    fp.sched.shots.first()?;
     let cx = p.cx(pos);
     let attacks = [ua.attack];
     let point = ua.point(&attacks, &p.conditions);
@@ -624,72 +683,92 @@ pub fn steady_metrics(
     } else {
         view
     };
-    // The unit's zero-delay member children on the root's period (08 E-8.13 child unit; delayed ones are not in the
-    // steady period, R-T15b-2).
-    let f = p.firing.iter().position(|x| x.pos == pos)?;
-    let fp = &p.firing[f];
-    let links: SmallVec<[usize; 4]> = fp
-        .sched
-        .shots
-        .first()
-        .map(|_| p.zero_delay_links(f, 0))
-        .unwrap_or_default();
-    let ctxs: SmallVec<[EvalCtx; 2]> = links.iter().map(|l| p.cx(fp.link_pos[*l])).collect();
-    let children: SmallVec<[crate::ev::kernel::ChildUnit; 2]> = match fp.sched.shots.first() {
-        Some(s0) => links
-            .iter()
-            .zip(&ctxs)
-            .map(|(l, ccx)| crate::ev::kernel::ChildUnit {
-                cx: *ccx,
-                ra: &p.attacks[fp.link_pos[*l]].ra,
-                mechs: &p.attacks[fp.link_pos[*l]].mechs,
-                n: p.child_n(f, s0, *l, view_s),
-            })
-            .collect(),
-        None => SmallVec::new(),
+    // The member children of the first shot with their delays (06 E-6.24, §9.3; lingering ticks one per time).
+    let slots = p.child_slots(f, 0, view_s);
+    let ctxs: SmallVec<[EvalCtx; 4]> = slots
+        .iter()
+        .map(|(l, _, _)| p.cx(fp.link_pos[*l]))
+        .collect();
+    let unit_of = |k: usize| crate::ev::kernel::ChildUnit {
+        cx: ctxs[k],
+        ra: &p.attacks[fp.link_pos[slots[k].0]].ra,
+        mechs: &p.attacks[fp.link_pos[slots[k].0]].mechs,
+        n: slots[k].2,
     };
-    let mut st = if children.is_empty() {
-        steady_build(&cx, src, view_s, ws)?
-    } else {
-        crate::ev::steady::steady_build_children(&cx, src, view_s, &children, ws)?
+    let mut zero: SmallVec<[crate::ev::kernel::ChildUnit; 2]> = SmallVec::new();
+    let mut delayed: SmallVec<[DelayedChild; 4]> = SmallVec::new();
+    for (k, (_, delay, _)) in slots.iter().enumerate() {
+        if *delay <= 0.0 && root_member {
+            zero.push(unit_of(k));
+        } else {
+            delayed.push(DelayedChild {
+                unit: unit_of(k),
+                delay: delay.max(0.0),
+            });
+        }
+    }
+    let kids = UnitKids {
+        zero: &zero,
+        delayed: &delayed,
+        root_member,
     };
-    // The children's steady DPS joins the unit's (08 E-8.14: a combined unit's metric is its total).
-    let add_children = |v: &mut crate::ev::steady::SteadyView| {
-        let c: f64 = v.children.iter().sum();
+    let mut st = steady_build_unit(&cx, src, view_s, kids, ws)?;
+    // 08 E-8.14: a unit's metric is its total, its children's steady DPS included; then E-8.14's Heat window means:
+    // E-8.8 on the uninterrupted (burst) and the real (sustained) schedule at the steady per-event values.
+    let total = |v: &mut crate::ev::steady::SteadyView, sustained: bool| {
+        let c: f64 = v.children.iter().sum::<f64>() + v.delayed.iter().sum::<f64>();
         v.dps += c;
+        if v.heat_pending {
+            let h = crate::ev::window_exact::steady_heat(p, pos, v, view_s, sustained);
+            v.with_heat(h);
+        }
     };
-    add_children(&mut st.burst);
-    add_children(&mut st.sustained);
-    // E-8.14's Heat window means: E-8.8 on the uninterrupted (burst) and the real (sustained) schedule at the steady
-    // per-event values.
-    if st.burst.heat_pending {
-        let h = crate::ev::window_exact::steady_heat(p, pos, &st.burst, view_s, false);
-        st.burst.with_heat(h);
+    total(&mut st.burst, false);
+    total(&mut st.sustained, true);
+    if let Some(k) = st.kohm_eta.as_mut() {
+        total(k, false);
     }
-    if st.sustained.heat_pending {
-        let h = crate::ev::window_exact::steady_heat(p, pos, &st.sustained, view_s, true);
-        st.sustained.with_heat(h);
-    }
-    let hits = st.burst.events.len().max(1) as f64;
-    let per_shot = if ua.ra.melee.is_some() {
-        st.burst.dps * st.burst.t_per / hits
-    } else if st.cycle.efr > 0.0 {
-        st.burst.dps / st.cycle.efr
-    } else {
-        0.0
+    let melee = ua.ra.melee.is_some();
+    let hits = st.burst.slots.max(1) as f64;
+    let per_shot_of = |v: &crate::ev::steady::SteadyView| -> f64 {
+        if melee {
+            v.dps * v.t_per / hits
+        } else if st.cycle.efr > 0.0 {
+            v.dps / st.cycle.efr
+        } else {
+            0.0
+        }
     };
+    let per_shot = per_shot_of(&st.burst);
     let n_mag = st.cycle.shots_per_mag;
-    let per_mag =
-        (n_mag.is_finite() && n_mag > 0.0 && ua.ra.melee.is_none()).then_some(per_shot * n_mag);
-    let hit_infight = crate::ev::hit::hit_infight(&st.burst).map(|h| h.value);
-    // 08 §8.3: the arrival states of the period's hits, averaged.
+    // 08 §8.5: the Kohm family's magazine counts the shots of the steady walked magazine, in which the pellet count
+    // spools up: N_mag·dmg_per_shot_η.
+    let per_shot_mag = st.kohm_eta.as_ref().map_or(per_shot, per_shot_of);
+    let per_mag = (n_mag.is_finite() && n_mag > 0.0 && !melee).then_some(per_shot_mag * n_mag);
+    let hit_infight = if root_member {
+        crate::ev::hit::hit_infight(&st.burst).map(|h| h.value)
+    } else {
+        // A child-only unit: its expected damage per parent hit at the steady state.
+        Some(per_shot)
+    };
+    // 08 §8.3: the arrival states of the unit's events (its shots', else its children's), averaged.
+    let arr = if st.burst.arrivals.is_empty() {
+        &st.burst.child_arrivals
+    } else {
+        &st.burst.arrivals
+    };
+    let unit_events: Vec<&crate::ev::kernel::EventEv> = st
+        .burst
+        .events
+        .iter()
+        .chain(st.burst.child_events.iter().map(|(_, _, _, e)| e))
+        .collect();
     let mut stacks = Vec::new();
-    let arr = &st.burst.arrivals;
     let k = arr.len().max(1) as f64;
     for s in wfd_model::StatusType::ALL {
         let i = s.index();
         let any = arr.iter().any(|a| a.state.presence(*s) > 0.0)
-            || st.burst.events.iter().any(|e| e.eta[i] > 0.0);
+            || unit_events.iter().any(|e| e.eta[i] > 0.0);
         if !any {
             continue;
         }
@@ -725,7 +804,7 @@ pub fn steady_metrics(
         / k;
     let mut tw = 0.0;
     let mut tiers = [0.0; wfd_model::N_TIER_BINS];
-    for e in &st.burst.events {
+    for e in &unit_events {
         tw += e.tier_w;
         for (a, b) in tiers.iter_mut().zip(e.tiers) {
             *a += b;
@@ -783,16 +862,17 @@ fn view_ev(
         })
         .collect();
     let first = preps.first();
-    let (hit_fresh, ammo, gauge) = match first {
+    // 08 E-8.23: a T-22-off group's output is the sum over its members' units.
+    let hit_fresh: f64 = preps.iter().map(|p| hit_fresh_unit(p, view)).sum();
+    let (ammo, gauge) = match first {
         Some(p) => {
-            let hf = hit_fresh_unit(p, view);
             let pos = p.attacks.iter().position(|a| a.member).unwrap_or(0);
             let ammo = p.firing.iter().find(|f| f.pos == pos).map_or(0.0, |f| {
                 crate::ev::hit::ammo_window(&f.sched, p.attacks[pos].attack, t_win)
             });
-            (hf, ammo, p.attacks[pos].ra.firing.gauge_gated)
+            (ammo, p.attacks[pos].ra.firing.gauge_gated)
         }
-        None => (0.0, 0.0, false),
+        None => (0.0, false),
     };
     wfd_model::api::ViewEv {
         dps_burst: steady.map(|s| s.burst),
@@ -826,7 +906,7 @@ pub fn hit_fresh_unit(p: &UnitPrep, view: View) -> f64 {
         return 0.0;
     };
     let Some(f) = p.firing.iter().position(|x| x.pos == pos) else {
-        return 0.0;
+        return hit_fresh_children(p, view);
     };
     let fp = &p.firing[f];
     let Some(shot) = fp.sched.shots.first() else {
@@ -853,6 +933,39 @@ pub fn hit_fresh_unit(p: &UnitPrep, view: View) -> f64 {
     let mut v = h.value;
     if h.heat_pending {
         v += crate::ev::window_exact::fresh_heat(&cx, ua, &units, &shot0, view);
+    }
+    v
+}
+
+/// `hit_fresh[v]` of a child-only unit (T-22 off, 08 §9: "a child is never evaluated without its parent's schedule"):
+/// the child instances of the root's first shot, each child time an event on the fresh target (`ev::kernel::child_event`,
+/// the instances of the unit's own attacks only, 08 §4.1), plus the credited DoT and Heat of their procs alone.
+fn hit_fresh_children(p: &UnitPrep, view: View) -> f64 {
+    let Some(fp) = p.firing.first() else {
+        return 0.0;
+    };
+    let Some(s0) = fp.sched.shots.first() else {
+        return 0.0;
+    };
+    let mut v = 0.0;
+    for (l, _, n) in p.child_slots(0, 0, view) {
+        let cp = fp.link_pos[l];
+        let ua = &p.attacks[cp];
+        let cx = p.cx(cp);
+        let shot = ShotRec {
+            attack: ua.attack,
+            hit: 0.0,
+            fire: 0.0,
+            pellets: 1.0,
+            ..*s0
+        };
+        let fresh = crate::ev::kernel::EvState::fresh(&ua.ra, view);
+        let ev = crate::ev::kernel::child_event(&cx, &ua.mechs, &ua.ra, &shot, &fresh, view, n);
+        let h = crate::ev::hit::hit_fresh_event(&cx, &ua.ra, &ev, view);
+        v += h.value;
+        if h.heat_pending {
+            v += crate::ev::window_exact::fresh_heat_event(&cx, &ua.ra, &ev, view);
+        }
     }
     v
 }
@@ -1109,40 +1222,42 @@ mod tests {
 
     #[test]
     fn tv_00_01_step_10_state_b() {
-        // 00 §3.8 step 10, state B (10 COR and 5 PUN certain on the Lancer, armor view): direct burst 32,219.10, Slash DoT
-        // by Little's law 2,152.50, dps_burst 34,371.60, dps_sustained (× ρ) 23,879.07, the event of the prepared unit's
-        // first shot at that state.
+        // 00 §3.8 step 10, state B (10 COR and 5 PUN on the Lancer at their caps, armor view): direct burst 32,219.10,
+        // Slash DoT by Little's law 2,152.50, dps_burst 34,371.60, dps_sustained (× ρ) 23,879.07. Through the prepared
+        // unit: the state held by T-43 external stacks (03 §6.3: own procs fill no slot of a capped status), so every
+        // arrival of the steady period and every event of the window walk is state B.
         let f = Fixture::braton();
         let e = Engine::new(f.gd.bundle());
-        let p = UnitPrep::new(e, &f.cs, &f.cb, &[f.cb.attacks[0]]).expect("unit");
-        let ua = &p.attacks[0];
-        let cx = p.cx(0);
-        let mut pt = crate::ev::kernel::fresh_point();
-        pt.certain[wfd_model::StatusType::COR.index()] = 10;
-        pt.certain[wfd_model::StatusType::PUN.index()] = 5;
-        let st = crate::ev::kernel::EvState::of(&pt, &ua.ra, View::Armor);
-        let shot = p.firing[0].sched.shots[0];
-        let ev = crate::ev::kernel::event(&cx, &ua.mechs, &ua.ra, &shot, &st, View::Armor);
-        let efr = ua.ra.firing.efr;
-        let direct = ev.direct * efr;
-        let dot: f64 = ev
-            .dots
-            .iter()
-            .filter(|d| d.status == wfd_model::StatusType::SLA)
-            .map(|d| f64::from(d.ticks) * d.tick(1.0, &|_| 1.0))
-            .sum::<f64>()
-            * efr;
+        let mut cs = f.cs.clone();
+        cs.external[wfd_model::StatusType::COR.index()] = 10;
+        cs.external[wfd_model::StatusType::PUN.index()] = 5;
+        let p = UnitPrep::new(e, &cs, &f.cb, &[f.cb.attacks[0]]).expect("unit");
+        let mut ws = Workspace::new();
+        let m = steady_metrics(&p, View::Armor, &mut ws).expect("steady");
+        assert!((m.burst - 34371.60).abs() < 5e-3, "{}", m.burst);
+        assert!((m.sustained - 23879.07).abs() < 5e-3, "{}", m.sustained);
+        // The window walk's first event at state B: E[damage per pellet] 1106.3037 (step 9), × EFR the direct burst.
+        let w = crate::ev::window_exact::window_exact(
+            &p,
+            &crate::ev::window_exact::WindowReq {
+                view: View::Armor,
+                t_win: cs.window,
+                bin_s: 1.0,
+                keep: true,
+            },
+            &mut ws,
+        );
+        let direct = w.events[0].ev.direct * p.attacks[0].ra.firing.efr;
         assert!((direct - 32219.10).abs() < 5e-3, "{direct}");
-        assert!((dot - 2152.50).abs() < 5e-3, "{dot}");
-        assert!((direct + dot - 34371.60).abs() < 5e-3);
-        assert!(((direct + dot) * ua.ra.firing.duty - 23879.07).abs() < 5e-3);
+        assert!((w.events[0].ev.direct / 1.9 - 1106.3037).abs() < 5e-5);
     }
 
     #[test]
     fn steady_with_zero_delay_children() {
         // R-T15a-12 (b), zero-delay part: a synthetic child (the attack itself, 1.5 instances per shot) on the root's
-        // period: the parent's steady direct DPS is unchanged (the children follow every pellet, 08 §4.2) and the child
-        // unit's steady DPS is reported apart, positive (08 E-8.14 child unit).
+        // period: its instances follow the pellets (08 §4.2) and their Corrosive and Puncture procs join the status
+        // timeline, so the parent's own steady direct DPS rises (it is not the parent alone), while the child unit's
+        // steady DPS is reported apart: about 1.5/1.9 of the parent's per-pellet damage per shot.
         let f = Fixture::braton();
         let cx = f.cx();
         let e = Engine::new(f.gd.bundle());
@@ -1167,9 +1282,127 @@ mod tests {
             crate::ev::steady::steady_build_children(&cx, src, View::Armor, &[child], &mut ws)
                 .expect("steady");
         assert_eq!(with.burst.children.len(), 1);
-        assert!(with.burst.children[0] > 0.0);
-        assert!(with.burst.dps_direct > 0.0 && plain.burst.dps_direct > 0.0);
+        assert!(with.burst.dps_direct > plain.burst.dps_direct);
+        let ratio = with.burst.children[0] / with.burst.dps;
+        assert!(ratio > 0.6 && ratio < 1.0, "{ratio}");
         assert!(with.sustained.children[0] > 0.0);
         assert!(with.sustained.children[0] <= with.burst.children[0] + 1e-9);
+    }
+
+    /// The Braton family with a synthetic child: the attack itself as attack 9, one instance per shot `delay` s after
+    /// each shot's hit (06 E-6.24, §9.3), the root a member or not (T-22 off: a child-only unit).
+    fn family<'a>(f: &'a Fixture, e: Engine<'a>, delay: f64, root_member: bool) -> UnitPrep<'a> {
+        let root = f.cb.attacks[0];
+        let mut p = UnitPrep::new(e, &f.cs, &f.cb, &[root]).expect("unit");
+        p.attacks[0].member = root_member;
+        let ca = AttackIdx(9);
+        let mut child = p.attacks[0].clone();
+        child.attack = ca;
+        child.ra.attack = ca;
+        child.ra.roles = child.ra.roles.union(wfd_model::AttackRoles::CHILD);
+        child.member = true;
+        p.attacks.push(child);
+        let link = ChildLink {
+            attack: ca,
+            root,
+            per_projectile: false,
+            split: 1.0,
+            delay,
+            ..ChildLink::default()
+        };
+        p.attacks[0].ra.firing.sched.children[0] = link;
+        p.attacks[0].ra.firing.sched.n_children = 1;
+        p.firing[0].link_pos = smallvec::smallvec![1];
+        let hits: Vec<f64> = p.firing[0].sched.shots.iter().map(|s| s.hit).collect();
+        p.firing[0].sched.children = hits
+            .iter()
+            .enumerate()
+            .map(|(i, h)| crate::schedule::ChildHits {
+                parent: i as u32,
+                attack: ca,
+                count: 1.0,
+                headshot_gate: false,
+                stun_gate: false,
+                times: smallvec::smallvec![h + delay],
+            })
+            .collect();
+        p
+    }
+
+    #[test]
+    fn delayed_children_in_the_steady_metrics() {
+        // R-T15a-12 (b) (ruling 3 on T15a and T16): a delayed child (0.3 s) is in the steady period as an event of its
+        // own at the parent's rate with its own arrival state; the combined unit's dps_burst holds it (about 1/1.9 of
+        // the parent's per shot more), as the zero-delay child does (within 5 %: the arrival states differ a little).
+        let f = Fixture::braton();
+        let e = Engine::new(f.gd.bundle());
+        let mut ws = Workspace::new();
+        let root_only = UnitPrep::new(e, &f.cs, &f.cb, &[f.cb.attacks[0]]).expect("unit");
+        let r = steady_metrics(&root_only, View::Armor, &mut ws).expect("root");
+        let delayed =
+            steady_metrics(&family(&f, e, 0.3, true), View::Armor, &mut ws).expect("delayed");
+        let zero = steady_metrics(&family(&f, e, 0.0, true), View::Armor, &mut ws).expect("zero");
+        assert!(
+            delayed.burst > 1.3 * r.burst,
+            "{} {}",
+            delayed.burst,
+            r.burst
+        );
+        assert!(delayed.sustained > 1.3 * r.sustained);
+        assert!(
+            (delayed.burst / zero.burst - 1.0).abs() < 0.05,
+            "{} {}",
+            delayed.burst,
+            zero.burst
+        );
+        assert!(delayed.per_shot > r.per_shot);
+        // The window walk holds the same family: the delayed events' damage is the child's (`child.9`).
+        let w = crate::ev::window_exact::window_exact(
+            &family(&f, e, 0.3, true),
+            &crate::ev::window_exact::WindowReq {
+                view: View::Armor,
+                t_win: f.cs.window,
+                bin_s: 1.0,
+                keep: false,
+            },
+            &mut ws,
+        );
+        let child: f64 = w
+            .per_source
+            .iter()
+            .filter(|(a, k, _)| {
+                *a == AttackIdx(9) && matches!(k, crate::outputs::SourceKind::Child(_))
+            })
+            .map(|x| x.2)
+            .sum();
+        assert!(child > 0.0);
+        assert!(ws.check().is_ok());
+    }
+
+    #[test]
+    fn child_only_unit_has_its_own_steady_metrics() {
+        // 08 E-8.14 child unit (T-22 off), §9: T_per and ρ of the parent's firing attack, D_per only the child's own
+        // instances: steady DPS, per-shot damage and hit_fresh of the child alone, positive and below the combined
+        // unit's; with zero-delay children too (the child events at the root's hit times).
+        let f = Fixture::braton();
+        let e = Engine::new(f.gd.bundle());
+        let mut ws = Workspace::new();
+        for delay in [0.0, 0.3] {
+            let child = family(&f, e, delay, false);
+            let c = steady_metrics(&child, View::Armor, &mut ws).expect("child unit");
+            let both =
+                steady_metrics(&family(&f, e, delay, true), View::Armor, &mut ws).expect("both");
+            assert!(
+                c.burst > 0.0 && c.burst < both.burst,
+                "{delay}: {} {}",
+                c.burst,
+                both.burst
+            );
+            assert!(c.sustained > 0.0 && c.sustained <= c.burst + 1e-9);
+            assert!(c.per_shot > 0.0 && c.hit_infight.is_some());
+            assert!(!c.stacks.is_empty());
+            assert!(hit_fresh_unit(&child, View::Armor) > 0.0);
+        }
+        assert!(ws.check().is_ok());
     }
 }

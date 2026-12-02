@@ -827,20 +827,20 @@ expect = { "attack[normal_attack].enc.p" = 0.31812519936 }
 
 [[vector."TV-02-12".case]]
 name = "pellet with a Toxic Lash extra hit"
-kind = "external"
-executor = "T15b: cargo test -p wfd-engine --lib -- ev::distinct::tests::tv_02_12_encumber_over_extra_hits_and_copies (`encumber_pass`, 02 E-2.17 over the event's instances in the order of 08 §4.2, extra hits and Melee Duplicate copies tried; the probe paths are T17's)"
+pending = "T16b"
+note = "EV: `ev::distinct::encumber_pass` computes 02 E-2.17 over the event's instances (its unit test checks these values), but the kernel's E-8.2 pass does not call it: it takes the Encumber proc per instance as independent (T14's approximation) and lands none on extra hits; wiring the event's single Encumber proc into `ev::kernel` waits on the 03 §9.8 seed of an Encumber proc on an extra hit (open item, docs/project/open-items.md §17) and is proposed with T16b's Encumber work on derived instances (CONTRACTS.md \"T15b\", R-T15b-1, manager ruling)"
 expect = { "attack[normal_attack].enc.p" = 0.29472, "attack[normal_attack].enc.e_pellet" = 0.072, "attack[normal_attack].enc.e_extra" = 0.22272 }
 
 [[vector."TV-02-12".case]]
 name = "two pellets, each with that extra hit"
-kind = "external"
-executor = "T15b: cargo test -p wfd-engine --lib -- ev::distinct::tests::tv_02_12_encumber_over_extra_hits_and_copies (`encumber_pass`; the probe paths are T17's)"
+pending = "T16b"
+note = "EV: `ev::distinct::encumber_pass` computes 02 E-2.17 over the event's instances (its unit test checks these values), but the kernel's E-8.2 pass does not call it: it takes the Encumber proc per instance as independent (T14's approximation) and lands none on extra hits; wiring the event's single Encumber proc into `ev::kernel` waits on the 03 §9.8 seed of an Encumber proc on an extra hit (open item, docs/project/open-items.md §17) and is proposed with T16b's Encumber work on derived instances (CONTRACTS.md \"T15b\", R-T15b-1, manager ruling)"
 expect = { "attack[normal_attack].enc.e[0]" = 0.072, "attack[normal_attack].enc.e[1]" = 0.22272, "attack[normal_attack].enc.e[2]" = 0.05078016, "attack[normal_attack].enc.e[3]" = 0.1570799616, "attack[normal_attack].enc.p" = 0.5025801216 }
 
 [[vector."TV-02-12".case]]
 name = "melee hit with a Melee Duplicate copy"
-kind = "external"
-executor = "T15b: cargo test -p wfd-engine --lib -- ev::distinct::tests::tv_02_12_encumber_over_extra_hits_and_copies (`encumber_pass` with the copy's existence w = 0.5; the probe paths are T17's)"
+pending = "T16b"
+note = "EV: `ev::distinct::encumber_pass` computes 02 E-2.17 over the event's instances (its unit test checks these values), but the kernel's E-8.2 pass does not call it: it takes the Encumber proc per instance as independent (T14's approximation) and lands none on extra hits; wiring the event's single Encumber proc into `ev::kernel` waits on the 03 §9.8 seed of an Encumber proc on an extra hit (open item, docs/project/open-items.md §17) and is proposed with T16b's Encumber work on derived instances (CONTRACTS.md \"T15b\", R-T15b-1, manager ruling)"
 expect = { "attack[normal_attack].enc.p" = 0.1728, "attack[normal_attack].enc.e_hit" = 0.12, "attack[normal_attack].enc.e_copy" = 0.1056, "attack[normal_attack].enc.e_copy_per_hit" = 0.0528 }
 
 [[vector."TV-02-12".case]]

@@ -1489,30 +1489,30 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 4,
+    "family": 12,
     "groups": [],
     "id": 202,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Cestra.png!00_Lt3IBydOhTaLyxJuNqlStA",
     "incarnon": {
-      "family": 4,
+      "family": 12,
       "native": false,
       "tiers": [
         [
-          1404
+          1476
         ],
         [
-          1407,
-          1403
+          1479,
+          1475
         ],
         [
-          1405,
-          1406,
-          1409
+          1477,
+          1478,
+          1481
         ],
         [
-          1408,
-          1402,
-          1410
+          1480,
+          1474,
+          1482
         ],
         []
       ],
@@ -3296,7 +3296,7 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": 0,
+    "family": 1,
     "groups": [
       {
         "combinable": true,
@@ -3311,25 +3311,25 @@
     "id": 209,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Angstrum.png!00_KvY1RwLZumh9TgK9rD3Kng",
     "incarnon": {
-      "family": 0,
+      "family": 1,
       "native": false,
       "tiers": [
         [
-          1370
+          1379
         ],
         [
-          1368,
-          1371
+          1377,
+          1380
         ],
         [
-          1374,
-          1372,
-          1369
+          1383,
+          1381,
+          1378
         ],
         [
-          1366,
-          1373,
-          1367
+          1375,
+          1382,
+          1376
         ],
         []
       ],
@@ -3668,7 +3668,7 @@
     },
     "exalted": null,
     "exilus_polarity": null,
-    "family": 0,
+    "family": 1,
     "groups": [
       {
         "combinable": true,
@@ -3683,25 +3683,25 @@
     "id": 210,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/PrismaAngstrum.png!00_aU1OhbSUy7dGpCLojWRjHw",
     "incarnon": {
-      "family": 0,
+      "family": 1,
       "native": false,
       "tiers": [
         [
-          1370
+          1379
         ],
         [
-          1368,
-          1371
+          1377,
+          1380
         ],
         [
-          1374,
-          1372,
-          1369
+          1383,
+          1381,
+          1378
         ],
         [
-          1366,
-          1373,
-          1367
+          1375,
+          1382,
+          1376
         ],
         []
       ],
@@ -7302,7 +7302,7 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 15,
+    "family": 46,
     "groups": [
       {
         "combinable": true,
@@ -7327,25 +7327,25 @@
     "id": 227,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Stug.png!00_vRT4duuvT26kByHnC2ZKgw",
     "incarnon": {
-      "family": 15,
+      "family": 46,
       "native": false,
       "tiers": [
         [
-          1512
+          1811
         ],
         [
-          1509,
-          1513
+          1808,
+          1812
         ],
         [
-          1514,
-          1517,
-          1515
+          1813,
+          1816,
+          1814
         ],
         [
-          1516,
-          1510,
-          1511
+          1815,
+          1809,
+          1810
         ],
         []
       ],
@@ -9849,7 +9849,7 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 1,
+    "family": 3,
     "groups": [
       {
         "combinable": true,
@@ -9864,25 +9864,25 @@
     "id": 238,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Atomos.png!00_zc-bgD-Oj6nINEZiJLRcbA",
     "incarnon": {
-      "family": 1,
+      "family": 3,
       "native": false,
       "tiers": [
         [
-          1378
+          1396
         ],
         [
-          1381,
-          1377
+          1399,
+          1395
         ],
         [
-          1380,
-          1379,
-          1382
+          1398,
+          1397,
+          1400
         ],
         [
-          1376,
-          1375,
-          1383
+          1394,
+          1393,
+          1401
         ],
         []
       ],
@@ -13400,30 +13400,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 6,
+    "family": 18,
     "groups": [],
     "id": 249,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/DualToxocyst.png!00_vkHR0a5ksuW5vr+7IZ+5EA",
     "incarnon": {
-      "family": 6,
+      "family": 18,
       "native": false,
       "tiers": [
         [
-          1424
+          1532
         ],
         [
-          1420,
-          1423
+          1528,
+          1531
         ],
         [
-          1427,
-          1422,
-          1425
+          1535,
+          1530,
+          1533
         ],
         [
-          1421,
-          1426,
-          1428
+          1529,
+          1534,
+          1536
         ],
         []
       ],
@@ -14606,30 +14606,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 7,
+    "family": 21,
     "groups": [],
     "id": 254,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Furis.png!00_arVhDhLUywqC4l-h-ulJHQ",
     "incarnon": {
-      "family": 7,
+      "family": 21,
       "native": false,
       "tiers": [
         [
-          1434
+          1564
         ],
         [
-          1432,
-          1437
+          1562,
+          1567
         ],
         [
-          1435,
-          1431,
-          1430
+          1565,
+          1561,
+          1560
         ],
         [
-          1433,
-          1436,
-          1429
+          1563,
+          1566,
+          1559
         ],
         []
       ],
@@ -14878,30 +14878,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 9,
+    "family": 26,
     "groups": [],
     "id": 255,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Kunai.png!00_GNWwK7HWnW3AYckq6UnnTw",
     "incarnon": {
-      "family": 9,
+      "family": 26,
       "native": false,
       "tiers": [
         [
-          1450
+          1611
         ],
         [
-          1454,
-          1452
+          1615,
+          1613
         ],
         [
-          1455,
-          1449,
-          1451
+          1616,
+          1610,
+          1612
         ],
         [
-          1448,
-          1447,
-          1453
+          1609,
+          1608,
+          1614
         ],
         []
       ],
@@ -15410,7 +15410,7 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 8,
+    "family": 22,
     "groups": [
       {
         "combinable": true,
@@ -15425,25 +15425,25 @@
     "id": 257,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Gammacor.png!00_y8DSvPaJXaG4YTEE3c-PFg",
     "incarnon": {
-      "family": 8,
+      "family": 22,
       "native": false,
       "tiers": [
         [
-          1442
+          1572
         ],
         [
-          1445,
-          1443
+          1575,
+          1573
         ],
         [
-          1440,
-          1444,
-          1441
+          1570,
+          1574,
+          1571
         ],
         [
-          1438,
-          1446,
-          1439
+          1568,
+          1576,
+          1569
         ],
         []
       ],
@@ -15795,7 +15795,7 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 8,
+    "family": 22,
     "groups": [
       {
         "combinable": true,
@@ -15810,25 +15810,25 @@
     "id": 258,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/SynoidGammacor.png!00_vUvzARWH+t3TbbtHO9L4Ig",
     "incarnon": {
-      "family": 8,
+      "family": 22,
       "native": false,
       "tiers": [
         [
-          1442
+          1572
         ],
         [
-          1445,
-          1443
+          1575,
+          1573
         ],
         [
-          1440,
-          1444,
-          1441
+          1570,
+          1574,
+          1571
         ],
         [
-          1438,
-          1446,
-          1439
+          1568,
+          1576,
+          1569
         ],
         []
       ],
@@ -16592,30 +16592,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 2,
+    "family": 4,
     "groups": [],
     "id": 261,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/RaktaBallistica.png!00_E+2nOlU+PET1QTPCxKtoVg",
     "incarnon": {
-      "family": 2,
+      "family": 4,
       "native": false,
       "tiers": [
         [
-          1387
+          1405
         ],
         [
-          1386,
-          1388
+          1404,
+          1406
         ],
         [
-          1389,
-          1391,
-          1392
+          1407,
+          1409,
+          1410
         ],
         [
-          1385,
-          1390,
-          1384
+          1403,
+          1408,
+          1402
         ],
         []
       ],
@@ -19192,30 +19192,30 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 7,
+    "family": 21,
     "groups": [],
     "id": 275,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Furis.png!00_arVhDhLUywqC4l-h-ulJHQ",
     "incarnon": {
-      "family": 7,
+      "family": 21,
       "native": false,
       "tiers": [
         [
-          1434
+          1564
         ],
         [
-          1432,
-          1437
+          1562,
+          1567
         ],
         [
-          1435,
-          1431,
-          1430
+          1565,
+          1561,
+          1560
         ],
         [
-          1433,
-          1436,
-          1429
+          1563,
+          1566,
+          1559
         ],
         []
       ],
@@ -19472,30 +19472,30 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 3,
+    "family": 9,
     "groups": [],
     "id": 276,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/BroncoPrime.png!00_wrl2UvPrRE-0Pmm7klCV6A",
     "incarnon": {
-      "family": 3,
+      "family": 9,
       "native": false,
       "tiers": [
         [
-          1396
+          1450
         ],
         [
-          1401,
-          1397
+          1455,
+          1451
         ],
         [
-          1398,
-          1399,
-          1395
+          1452,
+          1453,
+          1449
         ],
         [
-          1394,
-          1393,
-          1400
+          1448,
+          1447,
+          1454
         ],
         []
       ],
@@ -19745,30 +19745,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 14,
+    "family": 42,
     "groups": [],
     "id": 277,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Sicarus.png!00_VtTZ3q0w7CjKPVEP4szwuw",
     "incarnon": {
-      "family": 14,
+      "family": 42,
       "native": false,
       "tiers": [
         [
-          1503
+          1775
         ],
         [
-          1502,
-          1504
+          1774,
+          1776
         ],
         [
-          1507,
-          1505,
-          1501
+          1779,
+          1777,
+          1773
         ],
         [
-          1500,
-          1506,
-          1508
+          1772,
+          1778,
+          1780
         ],
         []
       ],
@@ -20181,30 +20181,30 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 3,
+    "family": 9,
     "groups": [],
     "id": 279,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Bronco.png!00_UbZvUXiacPof5QGstNAX2g",
     "incarnon": {
-      "family": 3,
+      "family": 9,
       "native": false,
       "tiers": [
         [
-          1396
+          1450
         ],
         [
-          1401,
-          1397
+          1455,
+          1451
         ],
         [
-          1398,
-          1399,
-          1395
+          1452,
+          1453,
+          1449
         ],
         [
-          1394,
-          1393,
-          1400
+          1448,
+          1447,
+          1454
         ],
         []
       ],
@@ -20449,30 +20449,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 12,
+    "family": 30,
     "groups": [],
     "id": 280,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Lex.png!00_l7uQLoXyqpwGe3Wg8CbN5g",
     "incarnon": {
-      "family": 12,
+      "family": 30,
       "native": false,
       "tiers": [
         [
-          1483
+          1653
         ],
         [
-          1482,
-          1486
+          1652,
+          1656
         ],
         [
-          1484,
-          1481,
-          1485
+          1654,
+          1651,
+          1655
         ],
         [
-          1480,
-          1479,
-          1478
+          1650,
+          1649,
+          1648
         ],
         []
       ],
@@ -20719,30 +20719,30 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 11,
+    "family": 28,
     "groups": [],
     "id": 281,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/LatoPrime.png!00_vhLlfAGWvbh--hmsIxP7BA",
     "incarnon": {
-      "family": 11,
+      "family": 28,
       "native": false,
       "tiers": [
         [
-          1473
+          1634
         ],
         [
-          1472,
-          1475
+          1633,
+          1636
         ],
         [
-          1477,
-          1474,
-          1471
+          1638,
+          1635,
+          1632
         ],
         [
-          1476,
-          1470,
-          1469
+          1637,
+          1631,
+          1630
         ],
         []
       ],
@@ -20991,30 +20991,30 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 11,
+    "family": 28,
     "groups": [],
     "id": 282,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/LatoVandal.png!00_pH1P+fgB-WBhhLXjylfjBw",
     "incarnon": {
-      "family": 11,
+      "family": 28,
       "native": false,
       "tiers": [
         [
-          1473
+          1634
         ],
         [
-          1472,
-          1475
+          1633,
+          1636
         ],
         [
-          1477,
-          1474,
-          1471
+          1638,
+          1635,
+          1632
         ],
         [
-          1476,
-          1470,
-          1469
+          1637,
+          1631,
+          1630
         ],
         []
       ],
@@ -21261,30 +21261,30 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 11,
+    "family": 28,
     "groups": [],
     "id": 283,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Lato.png!00_Klh0iT5bMhtA5785r1FM6w",
     "incarnon": {
-      "family": 11,
+      "family": 28,
       "native": false,
       "tiers": [
         [
-          1473
+          1634
         ],
         [
-          1472,
-          1475
+          1633,
+          1636
         ],
         [
-          1477,
-          1474,
-          1471
+          1638,
+          1635,
+          1632
         ],
         [
-          1476,
-          1470,
-          1469
+          1637,
+          1631,
+          1630
         ],
         []
       ],
@@ -21534,30 +21534,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 16,
+    "family": 50,
     "groups": [],
     "id": 284,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Vasto.png!00_bV2jjMykR5Glpd2OaMdfjQ",
     "incarnon": {
-      "family": 16,
+      "family": 50,
       "native": false,
       "tiers": [
         [
-          1522
+          1852
         ],
         [
-          1523,
-          1520
+          1853,
+          1850
         ],
         [
-          1521,
-          1524,
-          1518
+          1851,
+          1854,
+          1848
         ],
         [
-          1519,
-          1526,
-          1525
+          1849,
+          1856,
+          1855
         ],
         []
       ],
@@ -22400,30 +22400,30 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 2,
+    "family": 4,
     "groups": [],
     "id": 287,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Ballistica.png!00_50WJ-yWK933EnSphX3DSVA",
     "incarnon": {
-      "family": 2,
+      "family": 4,
       "native": false,
       "tiers": [
         [
-          1387
+          1405
         ],
         [
-          1386,
-          1388
+          1404,
+          1406
         ],
         [
-          1389,
-          1391,
-          1392
+          1407,
+          1409,
+          1410
         ],
         [
-          1385,
-          1390,
-          1384
+          1403,
+          1408,
+          1402
         ],
         []
       ],
@@ -22764,7 +22764,7 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 17,
+    "family": 52,
     "groups": [
       {
         "combinable": true,
@@ -22779,25 +22779,25 @@
     "id": 288,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/ConclaveLeverPistol.png!00_0xKPsw2Ghs16Dqfyrnz8rw",
     "incarnon": {
-      "family": 17,
+      "family": 52,
       "native": false,
       "tiers": [
         [
-          1530
+          1869
         ],
         [
-          1532,
-          1531
+          1871,
+          1870
         ],
         [
-          1528,
-          1533,
-          1535
+          1867,
+          1872,
+          1874
         ],
         [
-          1534,
-          1527,
-          1529
+          1873,
+          1866,
+          1868
         ],
         []
       ],
@@ -25043,30 +25043,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 2,
+    "family": 4,
     "groups": [],
     "id": 300,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/BallisticaPrime.png!00_4FsnHXH7bY6Q3Jk1hpy6tA",
     "incarnon": {
-      "family": 2,
+      "family": 4,
       "native": false,
       "tiers": [
         [
-          1387
+          1405
         ],
         [
-          1386,
-          1388
+          1404,
+          1406
         ],
         [
-          1389,
-          1391,
-          1392
+          1407,
+          1409,
+          1410
         ],
         [
-          1385,
-          1390,
-          1384
+          1403,
+          1408,
+          1402
         ],
         []
       ],
@@ -26519,30 +26519,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 12,
+    "family": 30,
     "groups": [],
     "id": 305,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/LexPrime.png!00_kYTVvNsdYXoUoTeBYKLlTw",
     "incarnon": {
-      "family": 12,
+      "family": 30,
       "native": false,
       "tiers": [
         [
-          1483
+          1653
         ],
         [
-          1482,
-          1486
+          1652,
+          1656
         ],
         [
-          1484,
-          1481,
-          1485
+          1654,
+          1651,
+          1655
         ],
         [
-          1480,
-          1479,
-          1478
+          1650,
+          1649,
+          1648
         ],
         []
       ],
@@ -27357,30 +27357,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 14,
+    "family": 42,
     "groups": [],
     "id": 309,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/SicarusPrime.png!00_qUiv3iz0ICOobYhy7pm5UQ",
     "incarnon": {
-      "family": 14,
+      "family": 42,
       "native": false,
       "tiers": [
         [
-          1503
+          1775
         ],
         [
-          1502,
-          1504
+          1774,
+          1776
         ],
         [
-          1507,
-          1505,
-          1501
+          1779,
+          1777,
+          1773
         ],
         [
-          1500,
-          1506,
-          1508
+          1772,
+          1778,
+          1780
         ],
         []
       ],
@@ -27791,30 +27791,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 16,
+    "family": 50,
     "groups": [],
     "id": 311,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/VastoPrime.png!00_cnQEiOl2sAZouCukoEKL6w",
     "incarnon": {
-      "family": 16,
+      "family": 50,
       "native": false,
       "tiers": [
         [
-          1522
+          1852
         ],
         [
-          1523,
-          1520
+          1853,
+          1850
         ],
         [
-          1521,
-          1524,
-          1518
+          1851,
+          1854,
+          1848
         ],
         [
-          1519,
-          1526,
-          1525
+          1849,
+          1856,
+          1855
         ],
         []
       ],
@@ -28577,7 +28577,7 @@
     },
     "exalted": null,
     "exilus_polarity": "madurai",
-    "family": 17,
+    "family": 52,
     "groups": [
       {
         "combinable": true,
@@ -28592,25 +28592,25 @@
     "id": 314,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/ZylokPrime.png!00_kPScWNFDwKtEig0m14CtbA",
     "incarnon": {
-      "family": 17,
+      "family": 52,
       "native": false,
       "tiers": [
         [
-          1530
+          1869
         ],
         [
-          1532,
-          1531
+          1871,
+          1870
         ],
         [
-          1528,
-          1533,
-          1535
+          1867,
+          1872,
+          1874
         ],
         [
-          1534,
-          1527,
-          1529
+          1873,
+          1866,
+          1868
         ],
         []
       ],
@@ -32316,30 +32316,30 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 9,
+    "family": 26,
     "groups": [],
     "id": 330,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Kunai.png!00_GNWwK7HWnW3AYckq6UnnTw",
     "incarnon": {
-      "family": 9,
+      "family": 26,
       "native": false,
       "tiers": [
         [
-          1450
+          1611
         ],
         [
-          1454,
-          1452
+          1615,
+          1613
         ],
         [
-          1455,
-          1449,
-          1451
+          1616,
+          1610,
+          1612
         ],
         [
-          1448,
-          1447,
-          1453
+          1609,
+          1608,
+          1614
         ],
         []
       ],
@@ -33162,7 +33162,7 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 5,
+    "family": 14,
     "groups": [
       {
         "combinable": true,
@@ -33177,25 +33177,25 @@
     "id": 334,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/Despair.png!00_A7uxAb-TAkH6mQdmRestZA",
     "incarnon": {
-      "family": 5,
+      "family": 14,
       "native": false,
       "tiers": [
         [
-          1414
+          1495
         ],
         [
-          1413,
-          1417
+          1494,
+          1498
         ],
         [
-          1415,
-          1419,
-          1416
+          1496,
+          1500,
+          1497
         ],
         [
-          1412,
-          1418,
-          1411
+          1493,
+          1499,
+          1492
         ],
         []
       ],
@@ -34627,7 +34627,7 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 10,
+    "family": 27,
     "groups": [
       {
         "combinable": true,
@@ -34642,31 +34642,31 @@
     "id": 340,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/ZarimanHeavyPistol.png!00_1hBWd52+GqZa3vGplXCTbQ",
     "incarnon": {
-      "family": 10,
+      "family": 27,
       "native": true,
       "tiers": [
         [
-          1462
+          1623
         ],
         [
-          1464,
-          1466,
-          1467
+          1625,
+          1627,
+          1628
         ],
         [
-          1463,
-          1456,
-          1460
+          1624,
+          1617,
+          1621
         ],
         [
-          1457,
-          1461,
-          1459
+          1618,
+          1622,
+          1620
         ],
         [
-          1458,
-          1468,
-          1465
+          1619,
+          1629,
+          1626
         ]
       ],
       "variant": "laetum"
@@ -35107,7 +35107,7 @@
     },
     "exalted": null,
     "exilus_polarity": "naramon",
-    "family": 13,
+    "family": 36,
     "groups": [
       {
         "combinable": true,
@@ -35122,31 +35122,31 @@
     "id": 341,
     "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/EntratiWristGun.png!00_Fk6EPRi37VvdBvMQzqpeWA",
     "incarnon": {
-      "family": 13,
+      "family": 36,
       "native": true,
       "tiers": [
         [
-          1493
+          1708
         ],
         [
-          1495,
-          1497,
-          1499
+          1710,
+          1712,
+          1714
         ],
         [
-          1489,
-          1496,
-          1490
+          1704,
+          1711,
+          1705
         ],
         [
-          1494,
-          1492,
-          1488
+          1709,
+          1707,
+          1703
         ],
         [
-          1498,
-          1491,
-          1487
+          1713,
+          1706,
+          1702
         ]
       ],
       "variant": "onos"

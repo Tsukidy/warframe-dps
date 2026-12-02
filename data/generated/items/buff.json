@@ -28,7 +28,7 @@
         }
       }
     ],
-    "id": 1527,
+    "id": 1875,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -174,7 +174,7 @@
         "stat": "base_dmg_universal"
       }
     ],
-    "id": 1528,
+    "id": 1876,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -284,7 +284,7 @@
         "stat": "base_dmg_universal"
       }
     ],
-    "id": 1529,
+    "id": 1877,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -358,7 +358,7 @@
         "value": 1.0
       }
     ],
-    "id": 1530,
+    "id": 1878,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -406,7 +406,7 @@
     },
     "effect_tier": "curated",
     "effects": [],
-    "id": 1531,
+    "id": 1879,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -466,7 +466,7 @@
         }
       }
     ],
-    "id": 1532,
+    "id": 1880,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -522,7 +522,7 @@
         "value": 5.0
       }
     ],
-    "id": 1533,
+    "id": 1881,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -602,7 +602,7 @@
         }
       }
     ],
-    "id": 1534,
+    "id": 1882,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -660,7 +660,7 @@
         ]
       }
     ],
-    "id": 1535,
+    "id": 1883,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -739,7 +739,7 @@
         }
       }
     ],
-    "id": 1536,
+    "id": 1884,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -798,7 +798,7 @@
         }
       }
     ],
-    "id": 1537,
+    "id": 1885,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -855,7 +855,7 @@
         }
       }
     ],
-    "id": 1538,
+    "id": 1886,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -988,7 +988,7 @@
         "value": 1.0
       }
     ],
-    "id": 1539,
+    "id": 1887,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1072,7 +1072,7 @@
         }
       }
     ],
-    "id": 1540,
+    "id": 1888,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1121,7 +1121,7 @@
     },
     "effect_tier": "curated",
     "effects": [],
-    "id": 1541,
+    "id": 1889,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1220,7 +1220,7 @@
         }
       }
     ],
-    "id": 1542,
+    "id": 1890,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1295,7 +1295,7 @@
         "value": 1.0
       }
     ],
-    "id": 1543,
+    "id": 1891,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1382,7 +1382,7 @@
         "value": 3.0
       }
     ],
-    "id": 1544,
+    "id": 1892,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1470,7 +1470,7 @@
         "stat": "cc_rel"
       }
     ],
-    "id": 1545,
+    "id": 1893,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1535,7 +1535,7 @@
         }
       }
     ],
-    "id": 1546,
+    "id": 1894,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1648,7 +1648,7 @@
         "stat": "base_dmg"
       }
     ],
-    "id": 1547,
+    "id": 1895,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1717,7 +1717,7 @@
         }
       }
     ],
-    "id": 1548,
+    "id": 1896,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1831,7 +1831,7 @@
         }
       }
     ],
-    "id": 1549,
+    "id": 1897,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1913,7 +1913,7 @@
         }
       }
     ],
-    "id": 1550,
+    "id": 1898,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -1984,7 +1984,7 @@
         "mult": "eclipse"
       }
     ],
-    "id": 1551,
+    "id": 1899,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -2191,7 +2191,7 @@
         }
       }
     ],
-    "id": 1552,
+    "id": 1900,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -2346,7 +2346,7 @@
         "value": 0.35
       }
     ],
-    "id": 1553,
+    "id": 1901,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -2518,7 +2518,7 @@
         "stat": "status_dmg"
       }
     ],
-    "id": 1554,
+    "id": 1902,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -2587,7 +2587,7 @@
         }
       }
     ],
-    "id": 1555,
+    "id": 1903,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -2717,7 +2717,7 @@
         "value": 1.0
       }
     ],
-    "id": 1556,
+    "id": 1904,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -2766,7 +2766,7 @@
     },
     "effect_tier": "curated",
     "effects": [],
-    "id": 1557,
+    "id": 1905,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -2993,7 +2993,7 @@
         }
       }
     ],
-    "id": 1558,
+    "id": 1906,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3049,7 +3049,7 @@
         "value": -0.75
       }
     ],
-    "id": 1559,
+    "id": 1907,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3106,7 +3106,7 @@
         "stat": "strip_ability"
       }
     ],
-    "id": 1560,
+    "id": 1908,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3208,7 +3208,7 @@
         }
       }
     ],
-    "id": 1561,
+    "id": 1909,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3272,7 +3272,7 @@
         }
       }
     ],
-    "id": 1562,
+    "id": 1910,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3327,7 +3327,7 @@
         "stat": "cc_abs"
       }
     ],
-    "id": 1563,
+    "id": 1911,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3396,7 +3396,7 @@
         }
       }
     ],
-    "id": 1564,
+    "id": 1912,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3491,7 +3491,7 @@
         }
       }
     ],
-    "id": 1565,
+    "id": 1913,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3553,7 +3553,7 @@
         }
       }
     ],
-    "id": 1566,
+    "id": 1914,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3633,7 +3633,7 @@
         }
       }
     ],
-    "id": 1567,
+    "id": 1915,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3694,7 +3694,7 @@
         }
       }
     ],
-    "id": 1568,
+    "id": 1916,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3766,7 +3766,7 @@
         }
       }
     ],
-    "id": 1569,
+    "id": 1917,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3841,7 +3841,7 @@
         "stat": "strength"
       }
     ],
-    "id": 1570,
+    "id": 1918,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3910,7 +3910,7 @@
         }
       }
     ],
-    "id": 1571,
+    "id": 1919,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -3969,7 +3969,7 @@
         }
       }
     ],
-    "id": 1572,
+    "id": 1920,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4026,7 +4026,7 @@
         }
       }
     ],
-    "id": 1573,
+    "id": 1921,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4176,7 +4176,7 @@
         "value": 0.2
       }
     ],
-    "id": 1574,
+    "id": 1922,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4362,7 +4362,7 @@
         "stat": "base_dmg_universal"
       }
     ],
-    "id": 1575,
+    "id": 1923,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4420,7 +4420,7 @@
     },
     "effect_tier": "curated",
     "effects": [],
-    "id": 1576,
+    "id": 1924,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4514,7 +4514,7 @@
         }
       }
     ],
-    "id": 1577,
+    "id": 1925,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4605,7 +4605,7 @@
         "value": 1.0
       }
     ],
-    "id": 1578,
+    "id": 1926,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4751,7 +4751,7 @@
         }
       }
     ],
-    "id": 1579,
+    "id": 1927,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4805,7 +4805,7 @@
         "mult": "lull"
       }
     ],
-    "id": 1580,
+    "id": 1928,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4872,7 +4872,7 @@
         }
       }
     ],
-    "id": 1581,
+    "id": 1929,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -4961,7 +4961,7 @@
         }
       }
     ],
-    "id": 1582,
+    "id": 1930,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5051,7 +5051,7 @@
         }
       }
     ],
-    "id": 1583,
+    "id": 1931,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5142,7 +5142,7 @@
         "value": 1.0
       }
     ],
-    "id": 1584,
+    "id": 1932,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5204,7 +5204,7 @@
         }
       }
     ],
-    "id": 1585,
+    "id": 1933,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5283,7 +5283,7 @@
         }
       }
     ],
-    "id": 1586,
+    "id": 1934,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5429,7 +5429,7 @@
         "value": 0.25
       }
     ],
-    "id": 1587,
+    "id": 1935,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5579,7 +5579,7 @@
         "stat": "base_dmg_universal"
       }
     ],
-    "id": 1588,
+    "id": 1936,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5756,7 +5756,7 @@
         }
       }
     ],
-    "id": 1589,
+    "id": 1937,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5813,7 +5813,7 @@
         }
       }
     ],
-    "id": 1590,
+    "id": 1938,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5868,7 +5868,7 @@
         "mult": "navigator"
       }
     ],
-    "id": 1591,
+    "id": 1939,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -5933,7 +5933,7 @@
         "order": "non_combining"
       }
     ],
-    "id": 1592,
+    "id": 1940,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6065,7 +6065,7 @@
         }
       }
     ],
-    "id": 1593,
+    "id": 1941,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6144,7 +6144,7 @@
         }
       }
     ],
-    "id": 1594,
+    "id": 1942,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6206,7 +6206,7 @@
         }
       }
     ],
-    "id": 1595,
+    "id": 1943,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6285,7 +6285,7 @@
         }
       }
     ],
-    "id": 1596,
+    "id": 1944,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6382,7 +6382,7 @@
         }
       }
     ],
-    "id": 1597,
+    "id": 1945,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6444,7 +6444,7 @@
         }
       }
     ],
-    "id": 1598,
+    "id": 1946,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6529,7 +6529,7 @@
         }
       }
     ],
-    "id": 1599,
+    "id": 1947,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6587,7 +6587,7 @@
         }
       }
     ],
-    "id": 1600,
+    "id": 1948,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6649,7 +6649,7 @@
         }
       }
     ],
-    "id": 1601,
+    "id": 1949,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6762,7 +6762,7 @@
         "stat": "base_dmg"
       }
     ],
-    "id": 1602,
+    "id": 1950,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6831,7 +6831,7 @@
         }
       }
     ],
-    "id": 1603,
+    "id": 1951,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6910,7 +6910,7 @@
         "value": 0.1
       }
     ],
-    "id": 1604,
+    "id": 1952,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -6989,7 +6989,7 @@
         }
       }
     ],
-    "id": 1605,
+    "id": 1953,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7066,7 +7066,7 @@
         "stat": "strength"
       }
     ],
-    "id": 1606,
+    "id": 1954,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7157,7 +7157,7 @@
         }
       }
     ],
-    "id": 1607,
+    "id": 1955,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7246,7 +7246,7 @@
         }
       }
     ],
-    "id": 1608,
+    "id": 1956,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7307,7 +7307,7 @@
         }
       }
     ],
-    "id": 1609,
+    "id": 1957,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7367,7 +7367,7 @@
         }
       }
     ],
-    "id": 1610,
+    "id": 1958,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7429,7 +7429,7 @@
         }
       }
     ],
-    "id": 1611,
+    "id": 1959,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7505,7 +7505,7 @@
         "value": -0.34
       }
     ],
-    "id": 1612,
+    "id": 1960,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7570,7 +7570,7 @@
         ]
       }
     ],
-    "id": 1613,
+    "id": 1961,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7649,7 +7649,7 @@
         }
       }
     ],
-    "id": 1614,
+    "id": 1962,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7730,7 +7730,7 @@
         }
       }
     ],
-    "id": 1615,
+    "id": 1963,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7789,7 +7789,7 @@
         }
       }
     ],
-    "id": 1616,
+    "id": 1964,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7851,7 +7851,7 @@
         }
       }
     ],
-    "id": 1617,
+    "id": 1965,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -7913,7 +7913,7 @@
         }
       }
     ],
-    "id": 1618,
+    "id": 1966,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8118,7 +8118,7 @@
         }
       }
     ],
-    "id": 1619,
+    "id": 1967,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8200,7 +8200,7 @@
         }
       }
     ],
-    "id": 1620,
+    "id": 1968,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8250,7 +8250,7 @@
     },
     "effect_tier": "curated",
     "effects": [],
-    "id": 1621,
+    "id": 1969,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8362,7 +8362,7 @@
         "stat": "base_dmg"
       }
     ],
-    "id": 1622,
+    "id": 1970,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8512,7 +8512,7 @@
         "value": 0.3
       }
     ],
-    "id": 1623,
+    "id": 1971,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8570,7 +8570,7 @@
         ]
       }
     ],
-    "id": 1624,
+    "id": 1972,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8642,7 +8642,7 @@
         "id": "e0"
       }
     ],
-    "id": 1625,
+    "id": 1973,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8765,7 +8765,7 @@
         }
       }
     ],
-    "id": 1626,
+    "id": 1974,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8821,7 +8821,7 @@
         ]
       }
     ],
-    "id": 1627,
+    "id": 1975,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8900,7 +8900,7 @@
         }
       }
     ],
-    "id": 1628,
+    "id": 1976,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -8962,7 +8962,7 @@
         }
       }
     ],
-    "id": 1629,
+    "id": 1977,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9028,7 +9028,7 @@
         "value": 0.75
       }
     ],
-    "id": 1630,
+    "id": 1978,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9091,7 +9091,7 @@
         }
       }
     ],
-    "id": 1631,
+    "id": 1979,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9158,7 +9158,7 @@
         }
       }
     ],
-    "id": 1632,
+    "id": 1980,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9217,7 +9217,7 @@
         }
       }
     ],
-    "id": 1633,
+    "id": 1981,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9277,7 +9277,7 @@
         }
       }
     ],
-    "id": 1634,
+    "id": 1982,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9387,7 +9387,7 @@
         }
       }
     ],
-    "id": 1635,
+    "id": 1983,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9446,7 +9446,7 @@
         "value": 0.25
       }
     ],
-    "id": 1636,
+    "id": 1984,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9558,7 +9558,7 @@
         "stat": "base_dmg"
       }
     ],
-    "id": 1637,
+    "id": 1985,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9787,7 +9787,7 @@
         "value": 1.0
       }
     ],
-    "id": 1638,
+    "id": 1986,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9889,7 +9889,7 @@
         "value": 0.4
       }
     ],
-    "id": 1639,
+    "id": 1987,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -9965,7 +9965,7 @@
         "value": -0.34
       }
     ],
-    "id": 1640,
+    "id": 1988,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10031,7 +10031,7 @@
         }
       }
     ],
-    "id": 1641,
+    "id": 1989,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10080,7 +10080,7 @@
     },
     "effect_tier": "curated",
     "effects": [],
-    "id": 1642,
+    "id": 1990,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10137,7 +10137,7 @@
         }
       }
     ],
-    "id": 1643,
+    "id": 1991,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10187,7 +10187,7 @@
     },
     "effect_tier": "curated",
     "effects": [],
-    "id": 1644,
+    "id": 1992,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10280,7 +10280,7 @@
         }
       }
     ],
-    "id": 1645,
+    "id": 1993,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10360,7 +10360,7 @@
         }
       }
     ],
-    "id": 1646,
+    "id": 1994,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10420,7 +10420,7 @@
         }
       }
     ],
-    "id": 1647,
+    "id": 1995,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10516,7 +10516,7 @@
         }
       }
     ],
-    "id": 1648,
+    "id": 1996,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10596,7 +10596,7 @@
         }
       }
     ],
-    "id": 1649,
+    "id": 1997,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10656,7 +10656,7 @@
         }
       }
     ],
-    "id": 1650,
+    "id": 1998,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10771,7 +10771,7 @@
         "stat": "base_dmg"
       }
     ],
-    "id": 1651,
+    "id": 1999,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10844,7 +10844,7 @@
         }
       }
     ],
-    "id": 1652,
+    "id": 2000,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -10960,7 +10960,7 @@
         "value": 0.01
       }
     ],
-    "id": 1653,
+    "id": 2001,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11099,7 +11099,7 @@
         }
       }
     ],
-    "id": 1654,
+    "id": 2002,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11203,7 +11203,7 @@
         "value": 1.0
       }
     ],
-    "id": 1655,
+    "id": 2003,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11283,7 +11283,7 @@
         }
       }
     ],
-    "id": 1656,
+    "id": 2004,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11347,7 +11347,7 @@
         }
       }
     ],
-    "id": 1657,
+    "id": 2005,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11407,7 +11407,7 @@
         }
       }
     ],
-    "id": 1658,
+    "id": 2006,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11469,7 +11469,7 @@
         }
       }
     ],
-    "id": 1659,
+    "id": 2007,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11527,7 +11527,7 @@
         "stat": "strip_ability"
       }
     ],
-    "id": 1660,
+    "id": 2008,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11707,7 +11707,7 @@
         "value": 0.75
       }
     ],
-    "id": 1661,
+    "id": 2009,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11772,7 +11772,7 @@
         }
       }
     ],
-    "id": 1662,
+    "id": 2010,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11850,7 +11850,7 @@
         }
       }
     ],
-    "id": 1663,
+    "id": 2011,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -11927,7 +11927,7 @@
         "value": 1.0
       }
     ],
-    "id": 1664,
+    "id": 2012,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12018,7 +12018,7 @@
         "stat": "base_dmg"
       }
     ],
-    "id": 1665,
+    "id": 2013,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12084,7 +12084,7 @@
         }
       }
     ],
-    "id": 1666,
+    "id": 2014,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12146,7 +12146,7 @@
         }
       }
     ],
-    "id": 1667,
+    "id": 2015,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12226,7 +12226,7 @@
         }
       }
     ],
-    "id": 1668,
+    "id": 2016,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12320,7 +12320,7 @@
         }
       }
     ],
-    "id": 1669,
+    "id": 2017,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12423,7 +12423,7 @@
         "stat": "base_dmg_universal"
       }
     ],
-    "id": 1670,
+    "id": 2018,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12533,7 +12533,7 @@
         "stat": "base_dmg"
       }
     ],
-    "id": 1671,
+    "id": 2019,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12635,7 +12635,7 @@
         "stat": "attack_speed"
       }
     ],
-    "id": 1672,
+    "id": 2020,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12712,7 +12712,7 @@
         }
       }
     ],
-    "id": 1673,
+    "id": 2021,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12822,7 +12822,7 @@
         "stat": "cc_rel"
       }
     ],
-    "id": 1674,
+    "id": 2022,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -12924,7 +12924,7 @@
         "stat": "cc_abs"
       }
     ],
-    "id": 1675,
+    "id": 2023,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -13006,7 +13006,7 @@
         }
       }
     ],
-    "id": 1676,
+    "id": 2024,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -13120,7 +13120,7 @@
         }
       }
     ],
-    "id": 1677,
+    "id": 2025,
     "image": null,
     "incompat": [],
     "inspiration_name": null,
@@ -13177,7 +13177,7 @@
         }
       }
     ],
-    "id": 1678,
+    "id": 2026,
     "image": null,
     "incompat": [],
     "inspiration_name": null,

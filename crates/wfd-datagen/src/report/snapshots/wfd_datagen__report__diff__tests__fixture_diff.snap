@@ -3,7 +3,7 @@ source: crates/wfd-datagen/src/report/diff.rs
 expression: "lines.join(\"\\n\")"
 ---
 + Item /Lotus/Upgrades/Mods/Test/NewMod
-- Item /Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod
+- Item /Lotus/Upgrades/Mods/Melee/WeaponFireDamageMod
 Braton Prime/normal_attack cc 0.12 → 0.14
 Braton Prime/normal_attack fire.rate 9.58 → 10.0
 Lancer/armor 100.0 → 150.0

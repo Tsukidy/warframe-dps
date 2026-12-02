@@ -172,7 +172,9 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    fixed in fbb67d8). Rulings on its requests: CONTRACTS.md "2026-12-02 · Manager · Rulings on T13" (new tasks T13b,
    T03d, T17v; 299 cases re-pointed to T17v). A container restart stopped W2-data-T18 (in review) and W2-frontend (in
    fix; the partial fixes were committed as WIP on wip/T30 and wip/T31); both were resumed with resumeFromRunId.
-   Stage B: T14 (xhigh) and T13b (high) after the rulings; T03d (high) once stage A is merged; T17v after T17.
+   Stage B: `W2-engine-T14-T13b` (T14 xhigh, T13b high, merge false; run wf_940d7e15-bb1), launched 2026-12-02;
+   resumed stage A runs keep their ids (T18 wf_918596be-3bd, frontend wf_6630a66f-f78). Merge every finished branch
+   with one `merge_only` run at a time. T03d (high) once stage A is merged; T17v after T17.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

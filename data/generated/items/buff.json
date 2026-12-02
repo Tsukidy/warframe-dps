@@ -657,11 +657,7 @@
         "mult": "beguiling_lantern",
         "per": [
           "strength"
-        ],
-        "value": {
-          "bind": "n1%",
-          "max": 1.0
-        }
+        ]
       }
     ],
     "id": 1374,
@@ -683,7 +679,24 @@
     },
     "max_rank": 0,
     "name": "wfd:buff/beguiling_lantern",
-    "params": [],
+    "params": [
+      {
+        "default": 1.0,
+        "helper": {
+          "formula": "rank_value",
+          "rank_values": [
+            0.25,
+            0.5,
+            0.75,
+            1.0
+          ]
+        },
+        "key": "value",
+        "kind": "percent",
+        "max": 99.99,
+        "min": 0.0
+      }
+    ],
     "polarity": null,
     "rarity": "common",
     "set": null,
@@ -1158,40 +1171,7 @@
     "effects": [
       {
         "id": "e0",
-        "scope": {
-          "attacks": {
-            "any_of": [],
-            "none_of": [],
-            "triggers": []
-          },
-          "form": "any",
-          "hit": {
-            "body_part": [
-              "body"
-            ],
-            "flags": [],
-            "kinds": [],
-            "min_distance": null,
-            "outcome": null,
-            "pellet": "any"
-          },
-          "layers": [
-            "OG",
-            "SH",
-            "HP"
-          ],
-          "weapon": {
-            "categories": [],
-            "classes": [],
-            "exalted": "any",
-            "melee_classes": [],
-            "none_traits": [],
-            "slots": [],
-            "tags": [],
-            "traits": [],
-            "weapons": []
-          }
-        },
+        "note": "min(v, 0.50) on every hit",
         "stat": "cc_abs",
         "value": {
           "param": "body"
@@ -1199,6 +1179,7 @@
       },
       {
         "id": "weak_point",
+        "note": "min(4·v, 2.00) − min(v, 0.50) on weak-point hits",
         "scope": {
           "attacks": {
             "any_of": [],
@@ -1235,7 +1216,7 @@
         },
         "stat": "cc_abs",
         "value": {
-          "param": "weak_point"
+          "param": "weak_point_extra"
         }
       }
     ],
@@ -1267,8 +1248,8 @@
         "min": 0.0
       },
       {
-        "default": 2.0,
-        "key": "weak_point",
+        "default": 1.5,
+        "key": "weak_point_extra",
         "kind": "percent",
         "max": 99.99,
         "min": 0.0
@@ -4821,11 +4802,7 @@
     "effects": [
       {
         "id": "e0",
-        "mult": "lull",
-        "value": {
-          "bind": "n1%",
-          "max": 1.0
-        }
+        "mult": "lull"
       }
     ],
     "id": 1419,
@@ -4847,7 +4824,15 @@
     },
     "max_rank": 0,
     "name": "wfd:buff/lull",
-    "params": [],
+    "params": [
+      {
+        "default": 1.0,
+        "key": "value",
+        "kind": "percent",
+        "max": 99.99,
+        "min": 0.0
+      }
+    ],
     "polarity": null,
     "rarity": "common",
     "set": null,
@@ -7145,10 +7130,6 @@
           "strength"
         ],
         "stat": "vuln_add",
-        "value": {
-          "bind": "n6%",
-          "max": 1.5
-        },
         "vuln": {
           "layers": [
             "HP"
@@ -7195,7 +7176,24 @@
     },
     "max_rank": 0,
     "name": "wfd:buff/prey_of_dynar",
-    "params": [],
+    "params": [
+      {
+        "default": 1.5,
+        "helper": {
+          "formula": "rank_value",
+          "rank_values": [
+            0.75,
+            1.0,
+            1.25,
+            1.5
+          ]
+        },
+        "key": "value",
+        "kind": "percent",
+        "max": 99.99,
+        "min": 0.0
+      }
+    ],
     "polarity": null,
     "rarity": "common",
     "set": null,
@@ -7569,11 +7567,7 @@
         "mult": "radiant_finish",
         "per": [
           "strength"
-        ],
-        "value": {
-          "bind": "n1%",
-          "max": 3.0
-        }
+        ]
       }
     ],
     "id": 1452,
@@ -7595,7 +7589,24 @@
     },
     "max_rank": 0,
     "name": "wfd:buff/radiant_finish",
-    "params": [],
+    "params": [
+      {
+        "default": 3.0,
+        "helper": {
+          "formula": "rank_value",
+          "rank_values": [
+            1.5,
+            2.0,
+            2.5,
+            3.0
+          ]
+        },
+        "key": "value",
+        "kind": "percent",
+        "max": 99.99,
+        "min": 0.0
+      }
+    ],
     "polarity": null,
     "rarity": "common",
     "set": null,
@@ -8807,11 +8818,7 @@
         "mult": "savage_silence",
         "per": [
           "strength"
-        ],
-        "value": {
-          "bind": "n1%",
-          "max": 3.0
-        }
+        ]
       }
     ],
     "id": 1466,
@@ -8833,7 +8840,24 @@
     },
     "max_rank": 0,
     "name": "wfd:buff/savage_silence",
-    "params": [],
+    "params": [
+      {
+        "default": 3.0,
+        "helper": {
+          "formula": "rank_value",
+          "rank_values": [
+            1.5,
+            2.0,
+            2.5,
+            3.0
+          ]
+        },
+        "key": "value",
+        "kind": "percent",
+        "max": 99.99,
+        "min": 0.0
+      }
+    ],
     "polarity": null,
     "rarity": "common",
     "set": null,
@@ -9158,7 +9182,8 @@
     "rarity": "common",
     "set": null,
     "sources": [
-      "W:Shadow_Haze L10-33",
+      "W:Shadow_Haze L3, L10-36",
+      "W:Exalted_Shadow L15",
       "04 §5.6 (Shadow Haze: CC_abs +0.50 × Str vs Reap- or Death's-Harvest-affected targets; Sevagoth's Strength)",
       "domain-model.md §16.13 (debuffed = \"reap\")"
     ],

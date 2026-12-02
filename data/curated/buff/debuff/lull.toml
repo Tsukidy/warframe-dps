@@ -12,8 +12,16 @@ subsumable = false
 ability_source = true
 sources = ["W:Lull L11", "04 §5.7 (Lull (Baruuk): finisher vulnerability, value not researched (user value), mult, FIN, finisher mode only)", "05 §13 (E-5.19)", "rules/mult_groups.toml (lull)"]
 upstream = { field = "W:Lull", text = "+100% (finisher damage vulnerability)", sha256 = "0c7f17dce13a7a8575fab7158b9327e58f8fc23a51572ed50e13397baf7eb00a" }
-notes = """Lulled enemies take +100 % finisher damage (W:Lull L11, a fixed value of the misc row: not Strength-scaled). 04 §5.7 leaves the value "not researched"; the page gives it. Finisher mode only (T-34; type FIN). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+ignore_numbers = [{ token = "n1%", reason = "the default of the user parameter `value` (04 §5.7: user value)" }]
+notes = """Lulled enemies take +100 % finisher damage (W:Lull L11, a fixed value of the misc row: not Strength-scaled). 04 §5.7 leaves the value "not researched" (user value): the parameter `value` is that user value, its default the page's. Finisher mode only (T-34; type FIN). An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 1.0
 
 [[effect]]
 mult = "lull"
-value = { max = 1.0, bind = "n1%" }
+value = { param = "value" }

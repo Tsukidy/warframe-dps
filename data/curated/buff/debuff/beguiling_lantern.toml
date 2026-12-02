@@ -12,9 +12,18 @@ subsumable = false
 ability_source = true
 sources = ["W:Beguiling_Lantern L3-25", "04 §5.7 (Beguiling Lantern: value not researched (user value), mult, weapon damage only, OG SH HP)", "05 §13 (E-5.19)", "rules/mult_groups.toml (beguiling_lantern)"]
 upstream = { field = "W:Beguiling_Lantern", text = "+100% Bonus Weapon Damage", sha256 = "11db2a5ebc08ab0354fb052e572a1216db99c62360a2df2b356fd50c884518ac" }
-notes = """Enemies attracted to Titania's Lantern take +25 / 50 / 75 / 100 % × Strength weapon damage (W:Beguiling_Lantern L3-25), multiplicative, weapon damage only, every layer since U37 (04 §5.7). 04 leaves the value "not researched"; the page gives it. A squadmate's Titania augment. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+ignore_numbers = [{ token = "n1%", reason = "the default of the user parameter `value` (04 §5.7: user value)" }]
+notes = """Enemies attracted to Titania's Lantern take +25 / 50 / 75 / 100 % × Strength weapon damage (W:Beguiling_Lantern L3-25), multiplicative, weapon damage only, every layer since U37 (04 §5.7). 04 §5.7 leaves the value "not researched" (user value): the parameter `value` is that user value, its default the page's. A squadmate's Titania augment. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 1.0
+helper = { formula = "rank_value", rank_values = [0.25, 0.50, 0.75, 1.00] }
 
 [[effect]]
 mult = "beguiling_lantern"
-value = { max = 1.0, bind = "n1%" }
+value = { param = "value" }
 per = ["strength"]

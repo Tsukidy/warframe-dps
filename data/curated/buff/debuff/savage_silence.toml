@@ -12,9 +12,18 @@ subsumable = false
 ability_source = true
 sources = ["W:Savage_Silence L8-25", "04 §5.7 (Savage Silence: finisher vulnerability, value not researched (user value), mult, FIN, finisher mode only)", "05 §13 (E-5.19)", "rules/mult_groups.toml (savage_silence)"]
 upstream = { field = "W:Savage_Silence", text = "+300% Finisher Damage Vulnerability", sha256 = "625b993805b7c123f35ae6dc6628bfeec3dcd4e4300a88fc50c67ea54ce85b25" }
-notes = """Silenced enemies take +150 / 200 / 250 / 300 % × Strength Finisher damage, multiplicative to Finishing Touch (W:Savage_Silence L8-25). 04 §5.7 leaves the value "not researched"; the page gives it. Finisher damage only exists in finisher mode (T-34; group `savage_silence`, type FIN). A squadmate's Banshee augment. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+ignore_numbers = [{ token = "n1%", reason = "the default of the user parameter `value` (04 §5.7: user value)" }]
+notes = """Silenced enemies take +150 / 200 / 250 / 300 % × Strength Finisher damage, multiplicative to Finishing Touch (W:Savage_Silence L8-25). 04 §5.7 leaves the value "not researched" (user value): the parameter `value` is that user value, its default the page's. Finisher damage only exists in finisher mode (T-34; group `savage_silence`, type FIN). A squadmate's Banshee augment. An ability source (04 §4.2, §5.7 "Source kind"): dropped against enemies immune to Warframe-ability debuffs (05 §13.1)."""
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 99.99
+default = 3.0
+helper = { formula = "rank_value", rank_values = [1.50, 2.00, 2.50, 3.00] }
 
 [[effect]]
 mult = "savage_silence"
-value = { max = 3.0, bind = "n1%" }
+value = { param = "value" }
 per = ["strength"]

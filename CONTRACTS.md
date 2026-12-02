@@ -6942,8 +6942,8 @@ row; anything unsourced is marked UNVERIFIED in the file's notes.
 - `verified` means: the value and bucket follow the cited 04 row and the wiki text, every constant is bound to an
   `upstream` transcription of the cited wiki line (`field = "W:<page>"`, the T24 shard precedent: no reader resolves the
   field, so it is never fingerprint-checked; T18b-R1), and `cargo xtask effect-smoke --dir buff --dir custom` evaluated
-  the effect in and out of its scope (145 buffs and 26 custom stats with effects evaluated, 210 effects probed, 0
-  problems; 5 effects not probed because their scope is a T-03 body-part gate). The manager note that effect-smoke
+  the effect in and out of its scope (145 buffs and 26 custom stats with effects evaluated, 211 effects probed, 0
+  problems; 4 effects not probed because their scope is a T-03 body-part gate). The manager note that effect-smoke
   cannot equip buffs or custom stats is stale: T18b added both (scenario `buffs`, parameter defaults, default caster;
   custom stat `value` or 1).
 - T-13 … T-17 enter final values (04 §4.4): `value = { param = "value" }` with the 00 §6.1 defaults, no Strength
@@ -6975,7 +6975,14 @@ row; anything unsourced is marked UNVERIFIED in the file's notes.
 - Custom stats: the 26 inspiration keys plus `heatInheritFaction`, `inspiration_key` = the stat id that
   `ScenarioDoc.custom` and `wfd-buildcode`'s `CUSTOM_KEYS` use (`base`, `crit_chance`, …), the encodings of 04 §10 and the
   mini fixture (`custom_vuln`, `custom_sc_vuln` groups; `dot_vuln` for V_sd; `speed` as fire rate on guns and attack speed
-  on melee); `abilityCombo` has no effect (the T-11 alias, M-18).
+  on melee and arch-melee); `abilityCombo` has no effect (the T-11 alias, M-18). Units (00 §6.3 "Percent inputs are
+  fractions in the engine"): 22 stats are `percent` parameters (fraction in the model, ×100 in the UI, bounds −9.99 …
+  9.99 = ±999 %, the inspiration's form max 999 % and negatives honoured as D-405 does for `base`): every stat the
+  inspiration's form marks `data-d="1"`, plus `heatInheritFaction` (a fraction), `absolute_status_chance` (the
+  inspiration types it in percent points, its weapons' unit, so the typed number is the same) and `multishot` (the
+  inspiration types the raw fraction; the game shows a percentage). 5 are `number`s: `flat_change_dmg` (damage points,
+  ±9999), `crit_mult_add` and `crit_mult_mult` (multiplier points and the x of (1 + x), ±999), `initialCombo` (hits,
+  0 … 999, step 1) and `abilityCombo` (0 … 12).
 - `draft` items name their gap in `notes`: UNVERIFIED buckets or forms in 04 (Shooting Gallery, Metamorphosis and Absorb
   in bucket W, Splinter Storm on weapon damage, Magnetize's Strength scaling, Strangledome's 1.00 vs 2.00, Grave Spirit
   OQ-440, Temporal Shot's bucket, Mandonel's Radiation form, Shattering Frost OQ-402, Ripper's Wail DoT scaling), parts
@@ -7003,13 +7010,15 @@ batch's own items: the 7 `unmodelled` files above.
 |---|---|---|
 | T25-R1 | A subsumable ability has one buff item for the native and the Helminth cast (09 E-9.32 needs one id), but its value differs when subsumed (Roar 0.50 → 0.30, Eclipse 2.00 → 0.30, Nourish 0.75 → 0.45, Warcry 0.50 → 0.30, Wrathful Advance 2.00 → 1.00); the DSL cannot switch a value on a choice parameter | provisional: the value is the parameter `value` and the notes give the subsumed value; proposal: `ParamHelper.subsumed_rank_values` (UI) or a value form keyed by a choice parameter |
 | T25-R2 | T24-R10's proposal (T25 buffs are squadmates' casts) is applied: augment buffs are named "(squadmate)" and default to an ally caster; self-only augments get no buff | ruling requested (it settles T24-R10 from the buff side) |
-| T25-R3 | T-18 mode `covenant` (00 §6.1: min(v, 0.50) off weak points, min(4v, 2.00) on them) has no encoding on the one-parameter T-18 buff; no engine code reads a T-18 mode | the T-18 buff is the flat mode; `ability/covenant.toml` (draft) takes the two capped values as parameters `body` and `weak_point`; proposal: drop the mode from T-18 in favour of the Covenant buff, or a `min` value form |
+| T25-R3 | T-18 mode `covenant` (00 §6.1: min(v, 0.50) off weak points, min(4v, 2.00) on them) has no encoding on the one-parameter T-18 buff; no engine code reads a T-18 mode | the T-18 buff is the flat mode; `ability/covenant.toml` (draft) takes the capped values as parameters `body` (every hit) and `weak_point_extra` (added on weak-point hits: min(4v, 2.00) − min(v, 0.50)), because the engine's `body` and `weak_point` hit gates overlap on a non-head weak-point part (`compile/scope.rs` `part_of`) and neither matches an unknown `HitLocation::Part`; proposal: drop the mode from T-18 in favour of the Covenant buff, or a `min` value form and a non-weak-point gate |
 | T25-R4 | `ExtraHitParams.element` is a fixed damage type; Resupply's extra-hit element is the gear-wheel choice | Resupply `unmodelled` (its file exists for the Helminth host rule); proposal: `element` accepts `{ param = "element" }` as `ElemSel` does (the Chromatic Blade form) |
-| T25-R5 | Values and lines the wiki gives and 04 does not: Demonium vulnerability 0.50 × Str and its rune's +30 % × Str fire rate (`W:Demonium` L9, L28), Prey of Dynar 1.50 × Str (L20), Savage Silence and Radiant Finish 3.00 × Str (FIN), Lull 1.00, Beguiling Lantern 1.00 × Str (04 §5.7: "value not researched"), Elemental Ward Toxin reload speed +35 % (`W:Elemental_Ward` L22); Smite's strip value is missing from 04 and the cached pages | the researched values are used (with the pages cited) as parameter defaults or constants; the fire rate and reload lines are not encoded (`draft`); spec owner: record them in 04 §5.6-§5.7 (and Smite's value) |
+| T25-R5 | Values and lines the wiki gives and 04 does not: Demonium vulnerability 0.50 × Str and its rune's +30 % × Str fire rate (`W:Demonium` L9, L28), Prey of Dynar 1.50 × Str (L20), Savage Silence and Radiant Finish 3.00 × Str (FIN), Lull 1.00, Beguiling Lantern 1.00 × Str (04 §5.7: "value not researched"), Elemental Ward Toxin reload speed +35 % (`W:Elemental_Ward` L22); Smite's strip value is missing from 04 and the cached pages | the researched values are the defaults of a user parameter `value` (04 §5.7 "user value"; with `per = ["strength"]` and the rank helper where the page scales them), never constants; the fire rate and reload lines are not encoded (`draft`); spec owner: record the defaults in 04 §5.6-§5.7 (and Smite's value) |
 | T25-R6 | Class (c) states inside class (u) buffs (Elemental Ward's 3 s after holster, Zephyr airborne, Yareli moving, Cat's Eye 10 s / 20 s, Seeking Shuriken's 8 s): 04 §4.1 lists only class (a) sub-conditions and gates inside a class (u) effect | encoded as the buff's own uptime (class (u) uptime input, default 1), never as a T-02-switched trigger; confirm |
 | T25-R7 | 04 §5.7 lists Theorem Contagion as a user-enabled debuff, but the bundle carries it as a frame arcane (T23's item); a parameter-typed vulnerability (R-T13-6) is needed either way | no buff authored; ruling on where it lives |
 | T25-R8 | Mini fixture vs real data: the fixture's `wfd:buff/ally_roar` (an ally Roar with Strength) and `wfd:buff/piercing_navigator` have no real counterpart (a pick of `roar` with an ally caster, and T24's Piercing Navigator frame mod); the fixture's `mecha_empowered` is group `companion`, the real one `squad` | informational (fixture data is T03's) |
 | T25-R9 | `draft` buffs without an `upstream` text add two `data.check.binding`/`unbound_numbers` warnings each (pipeline.md §7: warning for draft) | accepted noise; they go when the drafts are verified |
+| T25-R10 | A source in bucket W that also applies to normal melee hits (Shooting Gallery, 04 §3.4, §5.6) needs `base_dmg` on standard melee attacks and `base_dmg_universal` (not `base_dmg`) on `two_bucket` / `universal_only` melee projectiles; the scope DSL has no `mproj_mode` selector | `ability/shooting_gallery.toml` stays one `base_dmg` effect (A_m on melee projectiles, exact on `single_bucket`), `draft`; proposal: a `HitFilter`/`RoleFilter` selector on `mproj_mode` |
+| T25-R11 | `wfd-buildcode`'s import copies `p.l` (`absolute_status_chance`) unchanged (`inspiration/import.rs` `custom`: "already in model units in the link"), but the inspiration stores it in percent points (its form `data-d="0"` over a status chance kept in percent, min.pretty.js@7bb6 L9920-9945; option values such as `absolute_status_chance: 50`, L691), so an imported +50 % becomes 50 = +5000 % in the engine (a fraction, 00 §6.3); the export would need the inverse | finding for the owner of `wfd-buildcode` (not T25's file) |
 
 ### Acceptance
 
@@ -7017,7 +7026,16 @@ batch's own items: the 7 `unmodelled` files above.
 build adds the 179 stable keys), then `build --offline --out target/gen` and `--out target/gen2`: `diff -r` identical
 with each other and with `data/generated/`. Coverage: `check` enforces `T25.toml` (`buff = 146` fails with
 `data.check.coverage`); `wfd-datagen report --coverage` does not exist yet (T19b; `check` stands in, as for T20-T24).
-`cargo xtask effect-smoke --dir buff --dir custom`: 171 items evaluated (145 buff, 26 custom_stat), 210 effects probed,
-0 problems. The full `cargo xtask effect-smoke` reports the 36 problems the base commit already has (Blood Rush, Weeping
+`cargo xtask effect-smoke --dir buff --dir custom`: 171 items evaluated (145 buff, 26 custom_stat), 211 effects probed,
+0 problems (after the review round below; 210 before). The full `cargo xtask effect-smoke` reports the 36 problems the base commit already has (Blood Rush, Weeping
 Wounds, Power Throw, Flawed Power Throw: T22-R4; Eximus Advantage: T21's `weapon_mod/secondary/` file), none from T25's
 items. DoD list of work-breakdown.md §2.3 run before the commit. Licence: AD-11 interim rule unchanged.
+
+Review round (fix commit): the custom stats take `percent` or `number` parameters by unit (above; they were all
+`number` with bounds −100 … 1000, so the UI showed fractions and a typed 50 meant +5000 %); Lull, Savage Silence,
+Radiant Finish, Beguiling Lantern and Prey of Dynar take their 04 §5.7 user value as the parameter `value` (default the
+page's value, its other numbers in `ignore_numbers`) instead of a bound constant (T25-R5); Covenant no longer stacks both
+values on a non-head weak point (T25-R3); `speed` reaches arch-melee weapons; Shadow Haze's `reap` key and Shooting
+Gallery's single `base_dmg` are explained in their notes (T25-R10); T25-R11 reports the `p.l` import unit. `check`:
+exit 0, 376 warnings; `build --offline` regenerated `data/generated/` and a second build into `target/gen` is
+identical.

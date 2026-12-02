@@ -6,14 +6,13 @@ kind = "custom_stat"
 status = "verified"
 inspiration_key = "speed"
 sources = ["00 §6.3 (speed, p.p)", "04 §10", "06 §5", "07 §5"]
-notes = """The fire-rate bucket on guns, the attack-speed bucket on melee weapons (00 §6.3 "Fire Rate / Attack Speed"; 04 §10 "FR or AS"): two effects scoped by weapon class, so each weapon reads exactly one. Exalted melee weapons take the attack-speed effect, exalted ranged weapons the fire-rate one."""
+notes = """The fire-rate bucket on guns, the attack-speed bucket on melee weapons (00 §6.3 "Fire Rate / Attack Speed"; 04 §10 "FR or AS"): two effects scoped by weapon class and slot, so each weapon reads exactly one. Exalted melee weapons take the attack-speed effect, exalted ranged weapons the fire-rate one; arch-melee weapons (slot `arch_melee`, category `Archmelee`) take the attack-speed effect, as Steel Charge's scope does (`buff/squad/steel_charge.toml`), although 00 §1.3 puts their evaluation out of scope (07 OQ-737)."""
 
 [[param]]
 key = "value"
-kind = "number"
-min = -100.0
-max = 1000.0
-step = 0.0
+kind = "percent"
+min = -9.99
+max = 9.99
 default = 0.0
 
 [[effect]]
@@ -26,5 +25,5 @@ note = "fire-rate bucket of the gun classes (06 §5)"
 id = "melee"
 stat = "attack_speed"
 value = { param = "value" }
-scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
-note = "attack-speed bucket of melee weapons (07)"
+scope = { weapon = { categories = ["Melee", "Archmelee"], slots = ["melee", "exalted", "arch_melee"] } }
+note = "attack-speed bucket of melee and arch-melee weapons (07)"

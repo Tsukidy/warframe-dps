@@ -6,13 +6,13 @@ kind = "custom_stat"
 status = "verified"
 inspiration_key = "crit_mult_add"
 sources = ["00 §6.3 (crit_mult_add, p.h)", "04 §10", "00 D-014"]
-notes = """CD_abs (`sum_cd_abs`), before the crit tiers (D-014; 04 §10)."""
+notes = """CD_abs (`sum_cd_abs`), before the crit tiers (D-014; 04 §10). A plain number added to the critical multiplier (+0.5 = +0.5×), as the inspiration's form types it (`data-d="0"`, index.html; min.pretty.js@7bb6 L8301-8304)."""
 
 [[param]]
 key = "value"
 kind = "number"
-min = -100.0
-max = 1000.0
+min = -999.0
+max = 999.0
 step = 0.0
 default = 0.0
 

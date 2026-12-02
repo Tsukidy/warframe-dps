@@ -90,10 +90,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -146,10 +145,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -202,10 +200,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -259,10 +256,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -349,10 +345,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -405,10 +400,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -462,8 +456,8 @@
         "default": 0.0,
         "key": "value",
         "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
+        "max": 999.0,
+        "min": -999.0,
         "step": 0.0
       }
     ],
@@ -518,8 +512,8 @@
         "default": 0.0,
         "key": "value",
         "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
+        "max": 999.0,
+        "min": -999.0,
         "step": 0.0
       }
     ],
@@ -573,10 +567,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -633,8 +626,8 @@
         "default": 0.0,
         "key": "value",
         "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
+        "max": 9999.0,
+        "min": -9999.0,
         "step": 0.0
       }
     ],
@@ -689,10 +682,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -745,10 +737,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -803,10 +794,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -859,10 +849,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -916,10 +905,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1012,9 +1000,9 @@
         "default": 0.0,
         "key": "value",
         "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "max": 999.0,
+        "min": 0.0,
+        "step": 1.0
       }
     ],
     "polarity": null,
@@ -1067,10 +1055,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1123,10 +1110,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1181,10 +1167,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1237,10 +1222,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1293,10 +1277,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1384,7 +1367,7 @@
       },
       {
         "id": "melee",
-        "note": "attack-speed bucket of melee weapons (07)",
+        "note": "attack-speed bucket of melee and arch-melee weapons (07)",
         "scope": {
           "attacks": {
             "any_of": [],
@@ -1407,7 +1390,8 @@
           ],
           "weapon": {
             "categories": [
-              "Melee"
+              "Melee",
+              "Archmelee"
             ],
             "classes": [],
             "exalted": "any",
@@ -1415,7 +1399,8 @@
             "none_traits": [],
             "slots": [
               "melee",
-              "exalted"
+              "exalted",
+              "arch_melee"
             ],
             "tags": [],
             "traits": [],
@@ -1441,10 +1426,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1498,10 +1482,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1554,10 +1537,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1611,10 +1593,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,
@@ -1667,10 +1648,9 @@
       {
         "default": 0.0,
         "key": "value",
-        "kind": "number",
-        "max": 1000.0,
-        "min": -100.0,
-        "step": 0.0
+        "kind": "percent",
+        "max": 9.99,
+        "min": -9.99
       }
     ],
     "polarity": null,

@@ -6120,7 +6120,8 @@
     "sources": [
       "W:Lato_Incarnon_Genesis L59-68 (rev 2814464)",
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)",
-      "04 §5.13 (conditional Incarnon flat perks: on_reload_from_empty)"
+      "04 §4.1 (class (b) trigger `on_reload_from_empty`)",
+      "04 §5.13 (conditional Incarnon flat perks, the generic row: X with a condition class; on_reload_from_empty is not among its catalogued classes, T27-R4)"
     ],
     "status": "verified",
     "unique_name": "wfd:perk/lato/reified_bane",
@@ -7918,7 +7919,7 @@
       "02 E-2.4 (CC0+)",
       "02 E-2.11 (SC0+)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:perk/sicarus/survivors_edge",
     "upstream_text": "Increase Base Critical Chance by X%.\nIncrease Base Status Chance to Y%."
   },

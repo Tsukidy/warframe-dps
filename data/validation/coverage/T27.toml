@@ -11,16 +11,17 @@ Angstrum, Atomos, Ballistica, Bronco, Cestra, Despair, Dual Toxocyst, Furis, Gam
 Vasto, Zylok) and the two native secondaries of 09 E-9.60 (Laetum, Onos). No secondary family remains. 31 variant
 weapons.
 
-170 perks: 116 verified (18 of them the evolution-I forms, no effects), 3 draft, 26 no_damage_effect, 25 unmodelled
+170 perks: 115 verified (18 of them the evolution-I forms, no effects), 4 draft, 26 no_damage_effect, 25 unmodelled
 (below, each with its reason; the reasons are also in the files' notes and excluded_lines). 145 modelled.
 
 draft: Elemental Balance and Survivor's Edge (Despair: the page omits "Base" on the chance lines; the T26 Sybaris
-precedent), King's Gambit (Sicarus: the bodyshot x0 is `cc_final_mul`, the custom-stat p.d row, without a 04 row, and
+precedent), Survivor's Edge (Sicarus: "Increase Base Status Chance to Y%", "to" for "by"; T27 convention 4), King's Gambit (Sicarus: the bodyshot x0 is `cc_final_mul`, the custom-stat p.d row, without a 04 row, and
 the body / weak-point split is UNVERIFIED; T27-R2).
 
 effect-smoke --dir incarnon/secondary: 101 perks evaluated (every perk with damage effects), 0 problems of their own;
 2 effects not probed (King's Gambit, scope decided by T-03). The run reports the 35 pre-existing "N_MECH 16" problems
-of the exalted weapons (T23-R2), at 18 instead of 17 signatures with this batch (Laetum's random_multiplier; T27-R7).
+of the exalted weapons (T23-R2), at 18 instead of 17 signatures with this batch (Laetum's random_multiplier; T27-R7),
+so the command exits 1: the batch acceptance line is not met until T19c keys perks by family or the manager waives it.
 
 Order of work: data/curated/priority.toml lists no Incarnon perk (its parity set is the inspiration's modsProps), so
 the families were done alphabetically, all of them.

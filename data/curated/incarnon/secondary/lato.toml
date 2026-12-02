@@ -55,12 +55,13 @@ name = "Reified Bane"
 tier = 2
 index = 1
 status = "verified"
-sources = ["W:Lato_Incarnon_Genesis L59-68 (rev 2814464)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §5.13 (conditional Incarnon flat perks: on_reload_from_empty)"]
+sources = ["W:Lato_Incarnon_Genesis L59-68 (rev 2814464)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §4.1 (class (b) trigger `on_reload_from_empty`)", "04 §5.13 (conditional Incarnon flat perks, the generic row: X with a condition class; on_reload_from_empty is not among its catalogued classes, T27-R4)"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn Reload from Empty Magazine: Increase Base Damage by +Y." }
 notes = """X = 30 / 12 / 2, Y = 30 / 30 / 24. Y is gained on a reload from empty and lost only on a manual reload with a
 non-empty magazine (L67; kept through Incarnon transformations, L68): one stack without expiry (duration 0, DC-21),
 class (b), as the T26 Boar Reified Bane; the manual-reload reset is outside the schedule, which reloads from
-empty only (06)."""
+empty only (06). The condition is an encoding choice under 04 §5.13's generic row, not a catalogued class of that row
+(request T27-R4)."""
 
   [[perk.effect]]
   stat = "incarnon_flat"

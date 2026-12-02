@@ -2797,10 +2797,10 @@
       "verified": 11
     },
     "incarnon_perk": {
-      "draft": 3,
+      "draft": 4,
       "no_damage_effect": 26,
       "unmodelled": 25,
-      "verified": 116
+      "verified": 115
     },
     "shard": {
       "draft": 9,

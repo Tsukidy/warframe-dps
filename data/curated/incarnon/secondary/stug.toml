@@ -7,8 +7,20 @@ schema = 1
 family = "stug"
 native = false
 sources = ["W:Stug_Incarnon_Genesis L28-117", "W:Incarnon L72 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
-notes = """One variant (Stug, L33). The base-damage perks add their X once to each attack, the embed DoT and the explosion of
-both forms ("only applied once to the embed DoT and explosion, regardless of the number of stacks", L55-57, L68-70)."""
+notes = """One variant (Stug, L33). The base-damage perks (Blazing Barrel, Overcharge Blast) add their X to the embed DoT
+and the explosion of both forms: "only applied once to the embed DoT and explosion, regardless of the number of stacks",
+with the per-form figures "embed DoT … increased from 4 - 36 to 179 - 211 … explosion damage … from 75 - 750 to
+250 - 925" and "Incarnon form embed DoT … 50 - 200 to 225 - 375 … explosion damage … 200 to 375" (L55-57, L68-70).
+Two limits of this encoding:
+- The flat has no attack scope, so it also reaches the Incarnon form's third attack, "Incarnon Form Bounce Explosion"
+  (base 200, 1.5 m; 04 §2.14 row 139; `W:Stug_Incarnon_Genesis` L42: the secondary projectiles that "explode in a 1.5
+  meter radius on each bounce"). The page names only "the embed DoT and explosion" of each form, so the flat on the
+  bounce explosions is UNVERIFIED. A scope cannot exclude it: the bounce explosion has the same roles as
+  "Incarnon Form Blob Explosion" (`incarnon_form`, `radial`, `child`) and `Scope` has no per-attack filter (request
+  T27-R9).
+- "Once regardless of stacks" holds here only because the weapon data carries one-stack bases (Blob Embed 4, Blob
+  Explosion 75, Incarnon Form Blob Embed 50, its explosions 200) and no blob-stack model. If blob stacks are later
+  modelled as a factor on the attack's base, the flat must stay outside that factor (T27-R9)."""
 
 [variants]
 stug = "/Lotus/Weapons/Grineer/Pistols/GrineerCrossbow/GrineerGooGun"
@@ -36,7 +48,7 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +175.\nOn F
 excluded_lines = [
   { line = "On Firing: +5% Multishot. Stacks up to 10x", reason = "conditional ΣMS (+0.05 per shot, 10 stacks, reset on reload, L58-60) without a 04 §5.3 / §5.12 row (04 §5.12 has the Strun Blazing Barrel, MS0+, only): excluded (04 §5.3; the T26 Sybaris precedent, T26-R9)" },
 ]
-notes = "Flat +175 once per attack (family notes); the multishot stacks are excluded."
+notes = "Flat +175 once per attack; on the bounce explosions UNVERIFIED (family notes, T27-R9). The multishot stacks are excluded."
 
   [[perk.effect]]
   stat = "incarnon_flat"
@@ -51,9 +63,9 @@ status = "verified"
 sources = ["W:Stug_Incarnon_Genesis L62-71", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +300.\nWith Energy Max above 700: +50% Blast Radius" }
 excluded_lines = [
-  { line = "With Energy Max above 700: +50% Blast Radius", reason = "a Warframe maximum-energy condition: no trigger id (04 §4.1), no 04 row; excluded (04 §5.3, uncatalogued conditional lines)" },
+  { line = "With Energy Max above 700: +50% Blast Radius", reason = "a Warframe maximum-energy condition: 04 §4.1 lists the class (c) trigger `energy_level`, but it does not say whether that is the current or the maximum energy, and no 04 row covers the line; excluded (04 §5.3, uncatalogued conditional lines; T27-R4)" },
 ]
-notes = "Flat +300 once per attack (family notes)."
+notes = "Flat +300 once per attack; on the bounce explosions UNVERIFIED (family notes, T27-R9)."
 
   [[perk.effect]]
   stat = "incarnon_flat"

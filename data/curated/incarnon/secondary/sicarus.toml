@@ -134,12 +134,13 @@ id = "wfd:perk/sicarus/survivors_edge"
 name = "Survivor's Edge"
 tier = 4
 index = 1
-status = "verified"
+status = "draft"
 sources = ["W:Sicarus_Incarnon_Genesis L103-111 (rev 2822006)", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by X%.\nIncrease Base Status Chance to Y%." }
-notes = """X = 12 % / 9 %, Y = 12 % / 9 % (L107-110). The page writes "Status Chance to Y%": read as "by" (an obvious
-template slip: every other Survivor's Edge adds X and Y to the base, and "to 9 %" would lower the Prime's own status
-chance; CONTRACTS.md T26 convention 4)."""
+notes = """X = 12 % / 9 %, Y = 12 % / 9 % (L107-110). The page writes "Status Chance to Y%" (L107), which could set
+the base status chance rather than add to it. Encoded as "by", like every other Survivor's Edge, which adds X and Y to
+the base ("to 9 %" would also lower the Prime's own status chance), but no second source settles it: draft, UNVERIFIED
+(CONTRACTS.md T27 convention 4: a chance line that departs from the "Increase Base … by" wording stays draft)."""
 
   [[perk.effect]]
   stat = "cc_base_add"

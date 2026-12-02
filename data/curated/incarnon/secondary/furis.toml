@@ -10,7 +10,7 @@ sources = ["W:Furis_Incarnon_Genesis L27-111", "W:Incarnon L66 (variants)", "09 
 notes = """Variant columns Furis / Mk1-Furis (L32-33; Afuris and Dex Furis are Akimbo weapons without the Genesis, W:Incarnon
 L11, 09 TV-09-15). The base-damage perks apply to every attack, the Incarnon form included (01 §4.6: the catalogue row
 "Furis 100 / 128"; 04 §2.14 row 119), so the flat is not scoped to the normal form (the domain-model.md §16.10 sketch
-scopes it to the normal form; 01 §4.6 and the catalogue row win)."""
+scopes it to the normal form; 01 §4.6 and the catalogue row win; request T27-R8 to the domain-model.md owner)."""
 
 [variants]
 furis = "/Lotus/Weapons/Tenno/Pistol/AutoPistol"

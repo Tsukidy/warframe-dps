@@ -124,6 +124,8 @@ multishot 1) gets the undivided 0.10 by the same rule (UNVERIFIED: the page does
   value = { max = 0.1, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
+  # n2% / 4 (L125), not bound: a binding equals its token, so only the form's undivided value can carry `bind`. An
+  # auto-patch of n2 (pipeline.md §7) rewrites the form's value only; re-curate this constant with it (T26b-R3, T26-R12).
   stat = "sc_abs"
   value = 0.025
   scope = { form = "normal" }
@@ -158,6 +160,8 @@ notes = """Added after mods as flat values (L139): ΣSC_abs +0.20 (+0.05 per pel
 0.20 on the form, UNVERIFIED) and ΣCC_abs −0.10: draft."""
 
   [[perk.effect]]
+  # n1% / 4 (L140), not bound: a binding equals its token, so only the form's undivided value can carry `bind`. An
+  # auto-patch of n1 (pipeline.md §7) rewrites the form's value only; re-curate this constant with it (T26b-R3, T26-R12).
   stat = "sc_abs"
   value = 0.05
   scope = { form = "normal" }

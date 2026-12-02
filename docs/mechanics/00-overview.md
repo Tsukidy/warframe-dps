@@ -228,7 +228,7 @@ catalogued in `04` for non-mod sources.
 | `progenitor[t]` | V_t | HP | `v · Σ B0` on `e_v`, 0 elsewhere |
 | `incarnon_flat` | X | HP | Incarnon "Increase Base Damage by +X" |
 | `incarnon_flat[t]` | X_t | HP | split of X over types (`01`, UNVERIFIED, D-005) |
-| `str_base_mult` | m_str | factor | `Str·R_r` for model-1 exalted weapons, whose base damage scales with Strength (`R_r = s_r/s_3` by exalted ability rank, 1 at rank 3, T-31; `01` E-1.1); else 1 |
+| `str_base_mult` | m_str | factor | `(Str + ΣStr_ex)·R_r` for model-1 exalted weapons, whose base damage scales with Strength (ΣStr_ex: the active `str_exalted_add` entries of `04` §5.6 for that weapon, Accumulating Whipclaw on Whipclaw and Rubble Heap on Landslide Fists, 0 on every other weapon; never Strength-scaled and not a T-33 Strength source; `R_r = s_r/s_3` by exalted ability rank, 1 at rank 3, T-31; `01` E-1.1); else 1 |
 | `base[t]`, `base_total` | B'_t, B' | HP | `B0_t·m_str + V_t + X_t`; `B' = Σ B'_t` (E-1) |
 | `base_ref` | B_ref | HP | `Σ (B0_t·m_str + V_t)`: base without the Incarnon flat (CO reference, `04`) |
 | `sum_base_dmg` | A | bonus | base-damage ("Serration") bucket |
@@ -269,7 +269,7 @@ catalogued in `04` for non-mod sources.
 | `sc` | SC | fraction per pellet | final status chance (E-8) |
 | `proc_weight[s]` | w_s | fraction | proc-type probability (E-9) |
 | `forced_procs[s]` | φ_s | count per pellet | forced procs (weapon traits, stance hits via `07`) |
-| `p_hunter`, `p_ib` | p_HM, p_IB | fraction | Hunter Munitions 0.30 per crit instance (k ≥ 1); Internal Bleeding / Hemorrhage 0.35 (×2 when the modded FR < 2.5, strict) once per instance that carries ≥ 1 Impact status and no own (rolled or forced) Slash proc; Magnetic Welt likewise for Magnetic (`02` E-2.15) |
+| `p_hunter`, `p_ib` | p_HM, p_IB | fraction | Hunter Munitions 0.30 per crit instance (k ≥ 1); Internal Bleeding / Hemorrhage 0.35 (×2 when the modded FR < 2.5, strict) once per instance that carries ≥ 1 Impact status and no own (rolled or forced) Slash proc; Magnetic Welt likewise for Magnetic; Flashing Bleed (melee Incarnon evolution IV, `04` §5.12) 0.40 / 0.50 with no fire-rate factor, the same draw and rules: on a melee instance p_IB is p_FB (`02` E-2.15) |
 | `ms_base`, `sum_ms`, `ms` | MS0, ΣMS, MS | factor | multishot (E-10) |
 
 **Status effects (owner `03`)**
@@ -306,7 +306,7 @@ catalogued in `04` for non-mod sources.
 | `mult_other` | G | factor | product of every other independent weapon-side multiplier (melee combo M(c) as M_h, Slam Damage, ability combo M_ab, sniper combo, Primed/Charged Chamber, Synth Charge, beam ramp, Vauban passive, Navigator, Mecha Empowered, Melee Careen ...). The stance hit multiplier S_j and the heavy-attack multiplier H_j are not G members: they are ST-1 base factors for every CO behaviour (`07` E-7.20, E-7.20b), so the Incarnon flat is not multiplied by H_j (`W:Melee` L681) |
 | `extra_hit_frac` | p_xh | fraction | extra-hit fraction (Xata 0.26 × Str, Toxic Lash 0.30 × Str, ×2 melee) |
 | `stealth_bonus` | SDB | bonus | `1 + 0.2·min(rank, 30)` for weapons with maximum rank 30 (`W:Stealth` L44-46); `1 + 0.15·rank` for weapons with maximum rank 40 (Paracesis, Kuva and Tenet melee; `W:Finisher` L103-104); 7 (+700 %) at maximum rank in both; used as `1 + SDB` in c_k |
-| `vuln[ℓ][t]` | V_ℓ,t | factor | target damage vulnerability on layer ℓ for type t: `Π(1 + v_mult)·(1 + Σv_add)` over the entries whose layer and type masks match (`05` E-5.19; default layer mask {HP} UNVERIFIED, `05` OQ-523); catalogue in `04`, stage in `05`. `V` without indices means the entry for the instance's layer and type |
+| `vuln[ℓ][t]` | V_ℓ,t | factor | target damage vulnerability on layer ℓ for type t: `Π(1 + v_mult)·(1 + Σv_add)` over the entries whose layer and type masks match and whose class condition matches the instance (melee only, Void only, Heat or Puncture only, no DoT ticks: `05` E-5.19; default layer mask {HP} UNVERIFIED, `05` OQ-523); catalogue in `04`, stage in `05`. `V` without indices means the entry for the instance's layer and type |
 
 **Enemies (owner `05`)**
 
@@ -401,7 +401,8 @@ member lists are the main members only; the owner holds the complete list.
 
 ```text
 E-1  Base vector (ST-1)
-     B'_t = B0_t·m_str + V_t + X_t            m_str = Str·R_r for model-1 exalted weapons, else 1 (01 E-1.1)
+     B'_t = B0_t·m_str + V_t + X_t            m_str = (Str + ΣStr_ex)·R_r for model-1 exalted weapons (ΣStr_ex of
+                                              01 E-1.1), else 1 (01 E-1.1)
      V_t  = v·Σ B0  if t = e_v, else 0         B' = Σ_t B'_t ;  B_ref = Σ_t (B0_t·m_str + V_t)
      melee strikes: S_j (light kinds) or H_j (synthesized heavies) multiply the base inside ST-1 (07 E-7.20, E-7.20b;
      H_j does not multiply X_t; S_j does not multiply its stance-exempt part X⁰_t, 07 E-7.20)
@@ -1110,10 +1111,11 @@ schedule, also in `all_max` (the inspiration does the same, `I:queue` §3.5).
 Effects on timing stats (fire rate, attack speed, reload, charge time, burst delay, magazine, ammo efficiency) change
 the schedule, which never depends on random draws (section 4.1), so they are never driven by random events: under
 `all_max` and `none` they are on at max or off for the whole window; under `simulated`, deterministic schedule triggers
-(on reload, on reload from empty, first and last shot) follow the schedule, and random or external triggers (on crit,
-on headshot, on proc: Arcane Acceleration, Velocity, Tempo, Strike, Shotgun Vendetta and others) use the class (c)
-uptime input u_e (default 1) in both evaluators: a numeric bonus enters as `u_e ×` its maximum value (`06` §5.9,
-`04` §4.3). The fixed-point alternative (iterating the trigger rate with the fire rate) is recorded in `04` OQ-432.
+(on reload, on reload from empty, first and last shot, on fire: Kunai Incarnon Accelerating Volley, `06` §5.9) follow
+the schedule, and random or external triggers (on crit, on headshot, on proc: Arcane Acceleration, Velocity, Tempo,
+Strike, Shotgun Vendetta and others) use the class (c) uptime input u_e (default 1) in both evaluators: a numeric bonus
+enters as `u_e ×` its maximum value (`06` §5.9, `04` §4.3). The fixed-point alternative (iterating the trigger rate
+with the fire rate) is recorded in `04` OQ-432.
 
 ### 6.3 Custom stats (T-26)
 
@@ -1422,3 +1424,13 @@ Spec round B, tail sync (2026-12-02), three checker issues, all applied:
 - T-34 gains `ground` (`04` §7.2, E-4.17, OQ-437; Hunter's Bonesaw gates on it; `07` §9.11 table 9-E).
 - E-15 A_tot carries `05` E-5.10's companion % strips (Sharpened Claws) and Flensing Spikes' s_pun·n_PUN
   (additive, UNVERIFIED, `05` OQ-537). No id or test-vector changes; T-34 gains one value.
+
+Spec round B, tail pass (2026-12-02), four checker issues, all applied:
+
+- §2.4 `str_base_mult` and E-1: model-1 m_str is `(Str + ΣStr_ex)·R_r`, as `01` E-1.1 owns it (Accumulating Whipclaw,
+  Rubble Heap: `04` §5.6, `W:Whipclaw` L18, `W:Landslide` L38; `01` TV-01-40).
+- §2.4 `p_ib`: Flashing Bleed (`04` §5.12, 0.40 / 0.50, no fire-rate factor) is p_IB on melee instances (`02` E-2.15).
+- §6.2 timing stats: `on_fire` (Kunai Incarnon Accelerating Volley) is a deterministic schedule trigger (`06` §5.9,
+  `04` §5.12).
+- §2.4 `vuln[ℓ][t]`: entries also match by class condition (melee, Void, Heat or Puncture, no DoT ticks: Beguiling
+  Lantern), as `05` E-5.19 does. No id, toggle, input or test-vector changes.

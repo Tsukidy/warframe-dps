@@ -95,7 +95,7 @@ projectile attacks (`Multishot` 6 to 18). Custom multishot (T-26 `p.q`) therefor
 | Base vector parts Bw_t, V_t, X_t, B', B_ref of each attack | `base_weapon[t]`, `progenitor[t]`, `incarnon_flat[t]` | `01` | X: Incarnon flat; X^0: the part of X from perks flagged `stance_exempt` (flag from `04` §5.12) |
 | Bucket sums: attack speed ΣAS, multiplicative attack-speed factors M_as,e (Ruvox Incarnon form 0.65), Incarnon perk combo gain g⁺ (Shockwave Synergy, Nimble Scythe), wind-up speed ΣWU (Valkyr Talons: their own only; the regular melee weapon's bonuses are not modelled, E-7.4), combo duration (percent Σpct and flat Σflat), Initial Combo, heavy attack efficiency ΣHAE, additional combo count chance p_acc, Relentless Combination chance p_RC, riven "Chance to Gain Combo Count" curse x_cur, Slam Damage ΣSlam, Tennokai chance modifiers and the window T_tk and spacing n_tk entries (E-7.17), Volatile Rebound / Volatile Quick Return explosion chance p_vol | – | `04` (values, condition class T-02) | timing stats follow `06` 5.9 |
 | External combo gain rates: Tandem Bond, Recompense, Storm of Ukko, Opening Slam, Vexoric Tauron Strike (`W:Melee_Combo` §Other Sources of Combo Count) | – | `04` (values); class (c) user rate, default 0 | added to c̄ as a constant rate (6.9) |
-| Expected Slash procs π_i of a melee instance i, given M_b(c̄⁻) (rolled, forced, Hunter Munitions, Internal Bleeding) | π_i | `02` | Relentless Combination only (E-7.13b) |
+| Expected Slash procs π_i of a melee instance i, given M_b(c̄⁻) (rolled, forced, and the forced Slash of `02` E-2.15 and E-2.16: Flashing Bleed on melee Incarnons, Seeking Talons) | π_i | `02` | Relentless Combination only (E-7.13b) |
 | Slash tick count N_SLA and first-tick delay δ_SLA | – | `03` (E-13) | Relentless Combination only |
 | Target status immunities | – | `05` | through π_i |
 | Fixed stance of exalted melee (`stance_fixed`) | – | `09` E-9.2, E-9.8 | E-7.0b |
@@ -546,10 +546,10 @@ E-7.13b Relentless Combination (p_RC = 0.25 per rank, 1.00 at max rank)
            chance p_RC, that point rolls x_cb, and the curse factor p_gain applies
   MC:      events from the live procs and ticks of the run (mechanic id `combo_rc`)
   EV path: expected gain per event π_i · p_RC · (1 + p_acc) · p_gain
-           π_i = expected Slash procs of instance i as `02` computes them (rolled SC·w_SLA, forced φ_SLA, Hunter
-           Munitions, Internal Bleeding), with SC from M_b(c̄⁻_i) of E-7.18 and the target's immunities (`05`);
-           target-state terms of SC (the Tau factor of M_sc) at their fresh value 1, enemy status caps ignored
-           (Decision, UNVERIFIED, OQ-729)
+           π_i = expected Slash procs of instance i as `02` computes them (rolled SC·w_SLA, forced φ_SLA, and the
+           forced Slash of `02` E-2.15 and E-2.16: Flashing Bleed with p_IB = p_FB on melee Incarnons, Seeking
+           Talons), with SC from M_b(c̄⁻_i) of E-7.18 and the target's immunities (`05`); target-state terms of SC
+           (the Tau factor of M_sc) at their fresh value 1, enemy status caps ignored (Decision, UNVERIFIED, OQ-729)
   order:   the generator is causal: it walks events in time order and queries `02` for π_i at instance i with the
            c̄⁻_i it already holds, so the loop combo → M_b → SC → Slash procs → combo has no cycle; the schedule depends
            on the target only through immunities

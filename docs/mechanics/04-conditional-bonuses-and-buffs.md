@@ -386,9 +386,9 @@ this heading (CONTRACTS T18-R15), are `self` rows (§2.14, "Incarnon radial rows
 
 Progenitor: B_ref includes the valence bonus V (fixed for hitscan and melee in U31.1.7, for projectiles in
 U31.2/U31.5; "never broken on multiplicative cases", CO Mechanic patch history), so `ρ_co·B_ref` scales with it.
-Strength: for exalted weapons whose base scales with Str (`m_str = Str`), B_ref already contains Str; the
-`fixed` rows are exactly the documented cases where CO does **not** scale with Str. Incarnon flat: excluded from
-`B_ref` (adding), included in `B'` (multiplying).
+Strength: for exalted weapons whose base scales with Str (model 1 of `01` E-1.1: `m_str = (Str + ΣStr_ex)·R_r`),
+B_ref already contains m_str; the `fixed` rows are exactly the documented cases where CO does **not** scale with
+Str. Incarnon flat: excluded from `B_ref` (adding), included in `B'` (multiplying).
 
 ### 2.7 Bows and charge weapons
 
@@ -985,7 +985,7 @@ trigger.
 
 | Class | Trigger ids (examples) | Event source |
 |---|---|---|
-| (a) target state | `status_count` (n), `cold_stacks`, `target_frozen` (10 Cold stacks or Frozen state, `03`), `target_health_below(f)`, `target_incapacitated`, `target_marked`, `target_affected_by(s)`, `target_undamaged` (the target's shields and health have taken no damage from an earlier instance; overguard damage does not count, `W:Paris_Incarnon_Genesis` L102-103; the pellets of one shot see the state before the shot, CD-04 (Decision, UNVERIFIED), so on a target without overguard it holds for every instance of the first shot or melee strike that lands on it and for no later instance, extra hits and child instances included; a target state of the schedule, not a threshold: read from the state under `all_max` and `simulated`, EV and MC alike, 0 under `none`; Paris Incarnon Vicious Promise) | target state before the instance |
+| (a) target state | `status_count` (n), `cold_stacks`, `target_frozen` (10 Cold stacks or Frozen state, `03`), `target_health_below(f)`, `target_incapacitated`, `target_marked`, `target_affected_by(s)`, `target_undamaged` (the target's shields and health have taken no damage from an earlier instance; overguard damage does not count, `W:Paris_Incarnon_Genesis` L102-103; the pellets of one shot see the state before the shot, CD-04 (Decision, UNVERIFIED), so on a target without overguard it holds for every instance of the first shot or melee strike that lands on it (its extra hits and zero-delay child instances included) and for no later instance (a delayed child instance of that shot included: the shot's landed instances damaged the target before it; `08` E-8.9 step 4d); a target state of the schedule, not a threshold: read from the state under `all_max` and `simulated`, EV and MC alike, 0 under `none`; Paris Incarnon Vicious Promise) | target state before the instance |
 | (b) own events | `on_hit`, `on_crit`, `on_tier1_crit`, `on_big_crit` (k ≥ 2), `on_weak_point_hit`, `on_headshot`, `on_status(s)` (a hit unit some instance of which delivers ≥ 1 proc of s, one event however many it delivers, E-4.9; `on_status(any)`: ≥ 1 delivered proc of any type and source, `03` §6.4, the procs of `02` E-2.15 and E-2.16 included; E-4.9), `on_reload`, `on_reload_from_empty`, `on_fire`, `on_miss`, `while_aiming`, `first_shot`, `last_shot`, `combo(c)`, `on_melee_hit_count(n)`, `next_shot_after(x)`, `hits_within(k, Δt)` (k hit units within Δt s; `count_within(of, k, Δt)`: k successes of the trigger `of`), `while_firing`, `on_melee_input` (an input start, `07` §7.5 `input_start`), `on_throw` (`07` §9.4), `on_plain_hit` (a hit unit in which no instance crits (k = 0) and no instance delivers a status proc, `03` §6.4; probability per unit Π over its instances of P(k = 0)·P(no delivered proc \| k = 0): crit and status rolls are independent (CD-03), and procs that need k ≥ 1 (Hunter Munitions, `02` E-2.16) cannot occur on such an instance; the per-instance form is `08` E-8.15), `on_full_burst_hit` (a burst of a burst-fire attack every shot of which hits the target, multishot and punch through not counted: one event per burst at its last shot, probability Π over the burst's shots of (1 − E[(1 − f_a)^n_p]), 1 at f_a = 1; Burston Incarnon Reaver's Rapture, `W:Burston_Incarnon_Genesis` L90-94; E-4.9) | the attack's own schedule and rolls (`06`, `07`, `02`); EV rates E-4.9 |
 | (c) external | `on_kill`, `on_weak_point_kill`, `on_melee_kill`, `on_primary_kill`, `on_ability_cast`, `while_invisible`, `on_wall_latch`, `on_holster`, `on_damaged`, `on_roll`, `on_dodge`, `while_overshields`, `on_shield_break`, `in_zone`, `ally_buffs`, `energy_level`, `shield_level`, `armor_level`, `health_level`, `while_airborne`, `while_crouching`, `while_moving`, `on_pull`, `external(<event>)` (a class (c) event without an id of its own, whose row names the event: a landing after a double or bullet jump (Motus Setup), aim gliding (Aero Agility), a headshot kill (Archgun Ace), an active channeled ability (Braton Incarnon Daring Reverie), sprint speed at or above a threshold (Paris Incarnon Deadly Pace, Latron Incarnon Swift Punishment), a punch-through hit (Onos Incarnon Impaler's Ferocity), an operator ability, a status applied by an ability, an enemy frozen, a summon's attack (§5.5 Strength sources); evaluated as every class (c) trigger, §4.3) | user uptime `u_e` and stack count `m_e` |
 | (u) user-enabled buff | the scenario's buff list: ability buffs and Helminth values (§5.6), target vulnerabilities and debuff abilities (§5.7), squadmates' auras (§5.8), focus nodes (§5.10), companion, squad and environment buffs (§5.11), weapon-made buffing fields, T-13 … T-19 | the user enabling the entry; user value, stacks `m_e` and uptime `u_e` |
@@ -1127,13 +1127,18 @@ E-4.8  State machine (MC; EV uses E-4.9)
      shared_lose_all : stacks ← 0
      independent     : stacks ← stacks − 1 (that timer only)
   on an event counted by reset_on = (kind, k): counter ← counter + 1; if counter = k: stacks ← 0, counter ← 0
+  one event that is both a trigger event and a counted reset_on event of the same effect (Felarx Mounting Momentum,
+     §5.12: each reload start; `06` §5.9): the reset_on step first, then the trigger step; Secondary Enervate, whose
+     hit unit can be both, follows E-4.21 (gain first, then the reset)
   consume_on: after the qualifying use (the next shot fired, the next heavy, k shots) has read the value:
      stacks ← 0 (Secondary Surge: even if the shot misses)
   value(τ) = min(v · stacks(τ), value_cap) · decay(τ)
                                                (value_cap = none: no clamp) decay(τ) = 1; linear: 1 − (τ − τ_trigger)/D;
                                                garuda (§3.1); idle: value − rate·max(0, τ − τ_last − t_idle), floored at 0
   an instance at time τ uses value(τ⁻) (state before the instance; CD-04) if its gate holds; with uses_own_trigger
-     the instances of the unit whose trigger fired at τ use the state after that trigger
+     the instances of the unit whose trigger fired at τ (a shot unit: every instance of the triggering shot, its extra
+     hits and child instances included, as §5.3's Leaded Gas row states; `08` §4.3, E-8.15) use the state after that
+     trigger
 ```
 
 Effects whose state is driven by the user rather than by events (Secondary Outburst: "per combo multiplier consumed"
@@ -1181,11 +1186,11 @@ hit, JS L10673-10696).
 delay, magazine or ammo efficiency change the shot schedule, which overview 4.1 keeps free of random draws. They are
 therefore never driven by random events: under `all_max` and `none` they are on at max or off for the whole window;
 under `simulated`, effects triggered by deterministic schedule events (on reload, on reload from empty, first and last
-shot) follow those events as `06` §5.9 defines, and effects with random or external triggers (Arcane Acceleration,
-Velocity, Tempo, Momentum and Strike, Shotgun Vendetta, Primary Crux ammo efficiency, Conjunction Voltage reload,
-Berserker Fury, Merulina Guardian, Combo Fury) enter as `u_e × max value` with the class (c) uptime input (default 1)
-in both evaluators. An alternative (iterating E-4.9 to a fixed point between the fire rate and the trigger rate) is
-recorded in OQ-432; `06` OQ-621 owns the conflict with overview 6.2.
+shot, on fire) follow those events as `06` §5.9 defines, and effects with random or external triggers (Arcane
+Acceleration, Velocity, Tempo, Momentum and Strike, Shotgun Vendetta, Primary Crux ammo efficiency, Conjunction
+Voltage reload, Berserker Fury, Merulina Guardian, Combo Fury) enter as `u_e × max value` with the class (c) uptime
+input (default 1) in both evaluators. An alternative (iterating E-4.9 to a fixed point between the fire rate and the
+trigger rate) is recorded in OQ-432; `06` OQ-621 owns the conflict with overview 6.2.
 
 **Nonlinear use of a partial uptime.** A class (c) or (u) value with uptime `u_e < 1`, in a mode that reads that
 uptime (next paragraph), enters linear uses (a bucket whose contribution to the expected damage is linear) as
@@ -2005,7 +2010,7 @@ damage: 0.375 (shard table) vs "+37 %" in the U35.0.9 patch text (OQ-423).
 | Weapon zoom levels | the zoom level's crit chance, crit damage or headshot bonus, class (b) `while_aiming`; zoom level selectable (default highest under `all_max`) | (b) | D-406 |
 | Prelude of Might-type perks ("+X base crit damage multiplier when CC < θ_P": Braton Incarnon θ_P 0.50, Furis Incarnon 0.40) | `cd_base_cond` (CDM0c with threshold θ_P, `02` E-2.5 and its CDM0c table; not CDM0+) | (a) | `F:mods` §9; `02` E-2.5 |
 | Dread Incarnon Hitman's Opportunity | flat X = +70 on every attack of both forms, the uncharged shot included (§5.13 "Per-perk attack filters", rule 1); C +1.00 below 50 % health (§2.1); on the multiplying Incarnon form (row 36) the term multiplies B_ref, not B' (E-4.3 `cond_flat_excluded`; Decision, UNVERIFIED, OQ-442) | –; (a) | `W:Dread_Incarnon_Genesis` (fetched 2026-11-23) lines 46-52 |
-| Strun Incarnon Blazing Barrel | `MS0+` +0.05 per stack, 5 stacks ("adds 0.25 pellets to the base Multishot of both forms when fully stacked") | (b) `on_fire`, `max_stacks` 5, `reset_on = (on_reload, 1)` | `W:Strun_Incarnon_Genesis` lines 61-72; `02` MS0+ |
+| Strun Incarnon Blazing Barrel | `MS0+` +0.05 per stack, 5 stacks ("adds 0.25 pellets to the base Multishot of both forms when fully stacked") | (b) `on_fire`, `max_stacks` 5, `duration = none`, `reset_on = (on_reload, 1)` | `W:Strun_Incarnon_Genesis` lines 61-73 (L73: "lost upon reloading"; no duration stated); `02` MS0+ |
 | Gotva Prime passive | after a hit that applies ≥ 1 status: 0.15 chance that the next hit's CC is **set** to 3.00 (`02` E-2.4 CC_set; ignores every other crit-chance modifier; Vigilante can still raise the tier); several statuses in one hit do not raise the chance | (b) `on_status(any)`, `consume_on = next_shot` | `W:Gotva_Prime` (fetched 2026-11-23) lines 10-15 (15 % confirmed by DE); the inspiration sets the CC of the triggering hit itself (D-424) |
 | Sagek Prime passive | after a critical hit: 0.06 chance that the next shot's SC is **set** to 5.00 (`02` E-2.11 SC_set; 5 procs; ignores every other status-chance modifier; Encumber triggers once); the chance persists through misses | (b) `on_crit`, `consume_on = next_shot` | `W:Sagek_Prime` (fetched) lines 7-12 |
 | Arca Titron Slam Capacitor | A +2.50 per charge, max 5 charges (+12.50), on slam attacks of Arca Titron only (gate `slam`: `07`'s flag `slam`, set on its kinds slam and heavy_slam; heavy_slam membership UNVERIFIED (Decision: included); Slam-typed stance entries, which `07` §7.1 excludes from single-target damage (`07` OQ-710), would use the charges without consuming them); additive to base damage (Pressure Point, Arcane Fury), multiplicative with `M_slam` (Seismic Wave, Nira's set; `W:Arca_Titron` L30); the +2 m range per charge matters only to the multi-target mode (TV-04-48) | (c) `on_kill` (kills with the weapon except direct slam kills; DoT kills, slam DoTs included, grant charges); charges never expire, a slam attack consumes them, and stance combo slams use them without consuming; kills are external (CD-11, §4.1), so every slam uses the class (c) stack count m_e (5 under `all_max`, the user value under `simulated`, 0 under `none`); not modelling consumption between slams is a Decision (UNVERIFIED) | `W:Arca_Titron` L27-35; `W:Melee` L183 ("base damage instead of Slam Damage"); `01` Table 4.8-A; `07` E-7.32 |
@@ -2020,7 +2025,7 @@ damage: 0.375 (shard table) vs "+37 %" in the U35.0.9 patch text (OQ-423).
 | Sybaris Incarnon Blazing Barrel; Stug Incarnon Blazing Barrel | MS +0.05 per stack (ΣMS, additive with Split Chamber), max 10 (+0.50) | (b) `on_fire` (hits not required), `duration = none`, `reset_on = (on_reload, 1)` | `W:Sybaris_Incarnon_Genesis` L58-67; `W:Stug_Incarnon_Genesis` L49-60 |
 | Latron Incarnon Riddled Target | MS +0.25 per stack (additive with Split Chamber), max 4, 8 s, `stack_timer` `independent` | (b) `on_status(PUN)` | `W:Latron_Incarnon_Genesis` L54-62 |
 | Dera Incarnon Paragon Essence | FR +0.05 per stack (additive with Speed Trigger), max 6, 5 s, `independent`; timing stat with a random trigger (§4.3) | (b) `on_status(any)` | `W:Dera_Incarnon_Genesis` L57-64 |
-| Felarx Mounting Momentum | FR +0.10 per shell loaded by the latest reload, `max_stacks` min(99, modded magazine); lasts until the next reload starts; timing stat | (b) `on_reload`, gain g = the shells that reload loads (n_load of `06` E-6.9; the magazine for a reload from empty), `reset_on` the next reload; a deterministic schedule trigger (`06` §5.9) | `W:Felarx` L102-108 |
+| Felarx Mounting Momentum | FR +0.10 per shell loaded by the latest reload, `max_stacks` min(99, modded magazine); lasts until the next reload starts; timing stat | (b) `on_reload`, gain g = the shells that reload loads (n_load of `06` E-6.9; the magazine for a reload from empty), `reset_on = (on_reload, 1)`, applied before the reload's own gain (E-4.8); a deterministic schedule trigger (`06` §5.9) | `W:Felarx` L102-108 |
 | Ready Retaliation (Boar, Burston, Dual Toxocyst, Lex, Miter Incarnon +1.00; Sybaris Incarnon +0.60; Phenmor +1.00 for 6 s) | RL on the reload that starts from an empty magazine (`06` §5.9 counts it for that reload's own T_rel; the Boar page's note that the bonus first applies at the end of that reload, L73, is UNVERIFIED, OQ-448); Phenmor also on reloads that start within the 6 s; timing stat | (b) `on_reload_from_empty`, a deterministic schedule trigger | `W:Boar_Incarnon_Genesis` L68-74; `W:Burston_Incarnon_Genesis` L75-77; `W:Dual_Toxocyst_Incarnon_Genesis` L73-75; `W:Lex_Incarnon_Genesis` L78-80; `W:Miter_Incarnon_Genesis` L74-76; `W:Sybaris_Incarnon_Genesis` L81-83; `W:Phenmor` L87-91 |
 | Vectis Incarnon Lone Enforcer | MS +0.25 | gate: no enemy within 5 m, i.e. T-27 distance > 5 m on the single target, never assumed (§4.1 stat-level triggers; as Range Advantage, §5.3) | `W:Vectis_Incarnon_Genesis` L68-71 |
 | Burston Incarnon Forceful Finality | MS0+ +5 ("added before mods") on every shot of the magazine's final burst (the burst that holds `06`'s last-shot mark); normal form only (L57) | – (gate `final_burst`: the shots of the burst that holds `06`'s last-shot mark; schedule-driven in every mode, as the first/last-shot factors, §4.3) | `W:Burston_Incarnon_Genesis` L50-57 |
@@ -2322,9 +2327,9 @@ E-4.16  Stealth (normal melee attacks; overview E-12)
 
 ### 7.2 Finishers (optional mode)
 
-Finishers are not part of the default DPS metric (they need crowd control; `F:melee` §9 recommendation). No overview
-toggle selects them; this document proposes one ("finisher mode": off / ground / stealth / back / front / universal,
-OQ-437; ground finishers are performed on a knocked-down target, `07` §9.11 table 9-E).
+Finishers are not part of the default DPS metric (they need crowd control; `F:melee` §9 recommendation). The overview
+toggle T-34 (finisher mode: off / ground / stealth / back / front / universal; OQ-437) selects them; ground finishers
+are performed on a knocked-down target (`07` §9.11 table 9-E).
 For that mode (`07` owns its schedule and the class multipliers M_class of `W:Finisher` §All Finishers):
 
 ```text
@@ -2730,7 +2735,7 @@ and the other `multiple` keys are D-403.
 | OQ-434 | (Closed: adopted in the register.) Change register row D-060's Toggle from `—` to `Compat` (compatibility profile n_COL = 10), so oracle tests may use Secondary Shiver | adopted | – |
 | OQ-435 | Ripper's Wail: decay rate of the Heat bonus (page: "?%/s") and whether the bonus raises Heat DoT | user value; raises DoT (U38 rule for elemental augments) | timed Heat readouts after the last Backbeat; Heat tick with and without the buff |
 | OQ-436 | Secondary Enervate hit units: does an extra hit in the same game tick as its parent count as a separate hit? Do projectiles of one shot always register once on a single target? Does a zero-delay child instance (an AoE explosion on impact) count as a hit separate from its parent pellet? Do simultaneous children of one shot merge (`W:Secondary_Enervate` L45: Kompressa's delayed explosions "if the explosions happen to overlap they will register as one hit"; the game varies that delay over 0.6-0.8 s, while the data's fixed delay (0.6 s, `D:Kompressa Prime` `explosion_delay`) makes the engine's explosions of one shot simultaneous, so merging them would undercount)? Do the big crits of a shot and of its zero-delay explosion count once for the reset counter (L69)? | separate hit; once per shot; separate hit; each child one unit (§4.1); once per grid time (E-4.21: b rises at most once per grid time; TV-04-56 (f)) | Enervate stack counter with Xata's Whisper on and off; shotgun-sidearm projectile weapon; rank-0 Enervate on a weapon with an impact explosion: the bonus after a shot whose projectile and explosion both big-crit (+10 % if the two count once, 0 if the explosion resets again) |
-| OQ-437 | Proposed toggle "finisher mode" (off / ground / stealth / back / front / universal; overview T-34 does not yet list `ground`); is q'_t quantized on the 1/32 grid with halved bonuses? | proposal; quantized | manager decision; finisher numbers with one elemental mod |
+| OQ-437 | Finisher mode (overview T-34: off / ground / stealth / back / front / universal); is q'_t quantized on the 1/32 grid with halved bonuses? | T-34 as listed; quantized | manager decision; finisher numbers with one elemental mod |
 | OQ-438 | Deadly Maneuvers: factor ×5 (rank table "+400%", inspiration `mult_crit_chance: 4`) or ×6 (page example 108.14 % → 648.84 %)? Overview 6.3 now names Deadly Maneuvers as the game source of `mult_crit_chance` | ×5 | Magnus headshot crit numbers after a dodge |
 | OQ-439 | Does the Mecha Empowered aura count towards the Mecha set count? | no (page bug note) | arsenal set count vs mark interval in mission |
 | OQ-440 | Grave Spirit vs Doomed targets: does +1.00 × Str replace or add to the +0.50 × Str? | replaces | Dagath crit numbers on a Doomed and a non-Doomed target |
@@ -3587,3 +3592,20 @@ from the checker's text:
   pellet, for which the two forms agree.
 - Skana Incarnon Guardian's Promise: the row is shared with Anku's; the perk's unconditional flat X (100 / 100 / 10
   by variant column, L45-47) stays in §5.13's flat-perk row.
+
+Spec round B, tail pass (2026-12-02; `docs/project/inputs/spec-B-tail-input.json`, the items round 3's recheck left
+open for this document). Seven checker issues, checked against `06` §5.9 and TV-06-46, `08` §4.3, E-8.9 step 4d and
+E-8.15, `01` E-1.1, overview T-34, and the cached `W:Felarx` (L102-107) and `W:Strun_Incarnon_Genesis` (L61-76). All
+applied as worded; none rejected. No id, construct or test vector added or changed.
+
+- E-4.8: an event that is both a trigger and a counted `reset_on` event of one effect runs the reset first, then the
+  gain (Felarx Mounting Momentum, "Resets on reload", `06` §5.9; the gain-first order would leave 0 stacks after every
+  reload, the `none` schedule of TV-06-46 (c)); Secondary Enervate keeps E-4.21's own order (gain, then the reset).
+  The Felarx row now gives `reset_on = (on_reload, 1)`.
+- E-4.8 `uses_own_trigger`: the instances of a triggering shot unit include its extra hits and child instances, as
+  the Leaded Gas row and `08` §4.3 and E-8.15 already read; a delayed child lies at a later τ and reads value(τ⁻),
+  which holds the trigger anyway.
+- `target_undamaged` (§4.1): a delayed child of the first landed shot does not see U, as `08` E-8.9 step 4d states.
+- §2.6, §4.3 timing stats, §7.2, OQ-437 and the Strun Blazing Barrel row: wording brought in line with `01` E-1.1,
+  `06` §5.9 (on fire), overview T-34 (which now lists `ground`) and `08` E-8.15 (`duration = none`; the page states no
+  duration, L64 and L73).

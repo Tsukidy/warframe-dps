@@ -1,0 +1,114 @@
+[
+ {
+  "doc": "00-overview",
+  "severity": "major",
+  "location": "\u00a72.4 symbol row `str_base_mult` (L231) and \u00a73.2 E-1 (L404)",
+  "problem": "The overview still defines the model-1 Strength factor without the exalted Strength addend that 01 now owns. It reads: L231 \"`str_base_mult` | m_str | factor | `Str\u00b7R_r` for model-1 exalted weapons, whose base damage scales with Strength (`R_r = s_r/s_3` by exalted ability rank, 1 at rank 3, T-31; `01` E-1.1); else 1\" and L404 \"m_str = Str\u00b7R_r for model-1 exalted weapons, else 1 (01 E-1.1)\". An engine built from the overview leaves out Accumulating Whipclaw and Rubble Heap.",
+  "evidence": "01 E-1.1 model 1 now reads `m_str = (Str + \u03a3Str_ex)\u00b7R_r` (W:Whipclaw L18: \"Ability Strength and Accumulating Whipclaw are additive with each other and multiplicative to base damage\"; W:Landslide L38: Rubble Heap \"adds 100% Ability Strength to Landslide\", both checked in the cache). 04 \u00a75 legend defines `Str_ex`, and 04 \u00a75.6 has the Accumulating Whipclaw row (+0.35 per stack, max +3.50) and the Rubble Heap row (+1.00). 01 TV-01-40 (a), recomputed with python3: 696.09375 with Str_ex, against 154.6875 with the overview's Str\u00b7R_r. 01 owns m_str (00 \u00a77), and its own review note records that the overview still writes Str\u00b7R_r.",
+  "fix": "Change the L231 cell to: \"`(Str + \u03a3Str_ex)\u00b7R_r` for model-1 exalted weapons, whose base damage scales with Strength (\u03a3Str_ex: the active `str_exalted_add` entries of `04` \u00a75.6 for that weapon, Accumulating Whipclaw on Whipclaw and Rubble Heap on Landslide Fists, 0 on every other weapon; never Strength-scaled and not a T-33 Strength source; `R_r = s_r/s_3` by exalted ability rank, 1 at rank 3, T-31; `01` E-1.1); else 1\". Change L404 to: \"m_str = (Str + \u03a3Str_ex)\u00b7R_r for model-1 exalted weapons (\u03a3Str_ex of 01 E-1.1), else 1 (01 E-1.1)\". Add a Review-notes line. No id or vector changes."
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "major",
+  "location": "E-4.8 state machine (the `reset_on` line, L1129) and the \u00a75.12 row \"Felarx Mounting Momentum\" (L2023)",
+  "problem": "E-4.8 does not say what happens when one event is both the effect's trigger and its counted reset_on event. Its pseudo-code lists the trigger step first and the reset step after it (\"on an event counted by reset_on = (kind, k): counter \u2190 counter + 1; if counter = k: stacks \u2190 0, counter \u2190 0\"). Applied in that order to Felarx Mounting Momentum (trigger on_reload, reset at the next reload), every reload gains its stacks and then loses them at once. The Felarx row also gives its reset in free text (\"`reset_on` the next reload\") instead of the (event, count) form that \u00a74.2 defines.",
+  "evidence": "06 \u00a75.9 (this round): \"at each reload start the stacks of the previous reload end first (`reset_on`), then that reload gains g = n_load stacks\" (W:Felarx L104: \"Resets on reload\"). 06 TV-06-46 (c), recomputed with python3: 18 shots under that order; gain-then-reset leaves 0 stacks after every reload, which is the `none` schedule (14 shots). Secondary Enervate is the only other effect whose unit can be both a trigger and a reset event, and E-4.21 applies the gain first (h \u2190 h + 1, then the reset), so the new rule must exclude it.",
+  "fix": "After the E-4.8 line \"on an event counted by reset_on = (kind, k): \u2026\" add: \"  one event that is both a trigger event and a counted reset_on event of the same effect (Felarx Mounting Momentum, \u00a75.12: each reload start; `06` \u00a75.9): the reset_on step first, then the trigger step; Secondary Enervate, whose hit unit can be both, follows E-4.21 (gain first, then the reset)\". In the Felarx Mounting Momentum row, replace \"`reset_on` the next reload\" with \"`reset_on = (on_reload, 1)`, applied before the reload's own gain (E-4.8)\". Add a Review-notes line. No id or vector changes."
+ },
+ {
+  "doc": "00-overview",
+  "severity": "minor",
+  "location": "\u00a72.4 symbol row `p_hunter`, `p_ib` (L272)",
+  "problem": "The p_IB definition names only Internal Bleeding and Hemorrhage (0.35, doubled below FR 2.5). 02 now makes p_IB the Flashing Bleed chance on melee Incarnon instances, with no fire-rate factor. The row reads: \"Internal Bleeding / Hemorrhage 0.35 (\u00d72 when the modded FR < 2.5, strict) once per instance that carries \u2265 1 Impact status and no own (rolled or forced) Slash proc; Magnetic Welt likewise for Magnetic (`02` E-2.15)\".",
+  "evidence": "02 E-2.15 Flashing Bleed line: p_FB 0.40 (Furax, Bo) / 0.50 (Magistar), the same draw \"ib\" and rules, no fire-rate factor, and \"every later p_IB (E-2.16, E-2.18, \u00a74.8) is p_FB on its instances\". Sources: W:Magistar_Incarnon_Genesis L85 and L123-125, W:Furax_Incarnon_Genesis L100 (both cached). 04 \u00a75.12 Flashing Bleed row. 02 owns this (00 \u00a77). The 02 fixer's report lists this change.",
+  "fix": "In the L272 cell, after \"Magnetic Welt likewise for Magnetic\", insert: \"; Flashing Bleed (melee Incarnon evolution IV, `04` \u00a75.12) 0.40 / 0.50 with no fire-rate factor, the same draw and rules: on a melee instance p_IB is p_FB\". The cell keeps its closing \"(`02` E-2.15)\"."
+ },
+ {
+  "doc": "00-overview",
+  "severity": "minor",
+  "location": "\u00a76.2, paragraph \"Effects on timing stats\" (L1110-1116)",
+  "problem": "The list of deterministic schedule triggers leaves out \"on fire\", which 06 \u00a75.9 now adds for Kunai Incarnon Accelerating Volley. The text reads: \"under `simulated`, deterministic schedule triggers (on reload, on reload from empty, first and last shot) follow the schedule, and random or external triggers (on crit, \u2026) use the class (c) uptime input u_e\". On the overview's reading, an on_fire timing buff falls into neither group.",
+  "evidence": "06 \u00a75.9 (this round) lists the deterministic own-event triggers as \"on reload, on reload from empty, first shot, last shot, on fire: Kunai Incarnon Accelerating Volley\". 04 \u00a75.12 Kunai row: \"(b) `on_fire`, a deterministic schedule trigger\". 06 TV-06-46 (a), (b), recomputed with python3. The 06 fixer's report lists this change.",
+  "fix": "Replace \"(on reload, on reload from empty, first and last shot)\" with \"(on reload, on reload from empty, first and last shot, on fire: Kunai Incarnon Accelerating Volley, `06` \u00a75.9)\"."
+ },
+ {
+  "doc": "00-overview",
+  "severity": "minor",
+  "location": "\u00a72.4 symbol row `vuln[\u2113][t]` (L309)",
+  "problem": "The overview definition of V selects entries by layer and type masks only: \"`\u03a0(1 + v_mult)\u00b7(1 + \u03a3v_add)` over the entries whose layer and type masks match (`05` E-5.19; \u2026)\". 05 E-5.19 also filters by the instance class, and this round added a no-DoT-tick class (Beguiling Lantern). Read literally, the overview row applies Beguiling Lantern to DoT ticks.",
+  "evidence": "05 E-5.19 (this round): entries apply only when \"their class condition matches the instance class c (melee only: Paralysis; Void only: The Vast Untime; Heat or Puncture only: Magus Accelerant / Destruct; no DoT ticks: Beguiling Lantern)\". W:Beguiling_Lantern L26: \"Does not affect damage over time (except for Blast)\". 04 \u00a75.7 Beguiling Lantern row. 05 owns the stage (00 \u00a77).",
+  "fix": "Replace \"over the entries whose layer and type masks match\" with \"over the entries whose layer and type masks match and whose class condition matches the instance (melee only, Void only, Heat or Puncture only, no DoT ticks: `05` E-5.19)\"."
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "E-4.8, last line (L1135-1136)",
+  "problem": "The uses_own_trigger rule reads: \"with uses_own_trigger the instances of the unit whose trigger fired at \u03c4 use the state after that trigger\". Under \u00a74.1, an extra hit or child instance is a unit of its own (hit_unit = shot), so \"the instances of the unit\" leaves out the shot's extra hits. 08 and this document's own Leaded Gas row apply the state to every instance of the triggering shot.",
+  "evidence": "04 \u00a75.3 Leaded Gas row: \"every instance of the triggering shot already uses the buff\" (W:Leaded_Gas L34). 08 \u00a74.3 and E-8.15 (this round): \"the unit's instances (a shot unit: every instance of the shot) read the state after it\" and \"the instances of trigger unit i (a shot unit: every instance of the triggering shot, as 04 \u00a75.3's Leaded Gas row states)\". The 08 fixer's report lists this change.",
+  "fix": "Replace the last E-4.8 line with: \"  an instance at time \u03c4 uses value(\u03c4\u207b) (state before the instance; CD-04) if its gate holds; with uses_own_trigger the instances of the unit whose trigger fired at \u03c4 (a shot unit: every instance of the triggering shot, its extra hits included, as \u00a75.3's Leaded Gas row states; `08` \u00a74.3, E-8.15) use the state after that trigger\"."
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "\u00a77.2 first paragraph (L2325-2327) and OQ-437 row (L2733)",
+  "problem": "Two passages are out of date now that overview T-34 lists `ground`. \u00a77.2 says \"No overview toggle selects them; this document proposes one (\"finisher mode\": off / ground / stealth / back / front / universal, OQ-437; \u2026)\". OQ-437 says \"Proposed toggle \"finisher mode\" (off / ground / stealth / back / front / universal; overview T-34 does not yet list `ground`)\".",
+  "evidence": "00 T-34 (this round): \"Finisher mode (ours) | off (default) / ground / stealth / back / front / universal | `04` \u00a77.2 (OQ-437)\". The 00 fixer's report asks for this removal. 07 \u00a79.11 already cites T-34 as the finisher mode.",
+  "fix": "\u00a77.2: replace \"No overview toggle selects them; this document proposes one (\"finisher mode\": off / ground / stealth / back / front / universal, OQ-437; ground finishers are performed on a knocked-down target, `07` \u00a79.11 table 9-E).\" with \"The overview toggle T-34 (finisher mode: off / ground / stealth / back / front / universal; OQ-437) selects them; ground finishers are performed on a knocked-down target (`07` \u00a79.11 table 9-E).\" In OQ-437, replace the question's first part with \"Finisher mode (overview T-34: off / ground / stealth / back / front / universal);\", keep \"is q'_t quantized on the 1/32 grid with halved bonuses?\", and change the proposal cell from \"proposal; quantized\" to \"T-34 as listed; quantized\"."
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "\u00a72.6 CO base paragraph \"Strength:\" (L389)",
+  "problem": "The text reads \"Strength: for exalted weapons whose base scales with Str (`m_str = Str`), B_ref already contains Str\". It gives m_str without the rank factor (T-31) and without the Str_ex addend that this document's own \u00a75 legend now defines.",
+  "evidence": "01 E-1.1 model 1: `m_str = (Str + \u03a3Str_ex)\u00b7R_r`. 04 \u00a75 legend (`Str_ex`, \"01 E-1.1: m_str = (Str + \u03a3 Str_ex)\u00b7R_r on that weapon only\"). 00 E-1: B_ref = \u03a3_t (B0_t\u00b7m_str + V_t). The 01 fixer's report lists this change.",
+  "fix": "Replace \"for exalted weapons whose base scales with Str (`m_str = Str`), B_ref already contains Str;\" with \"for exalted weapons whose base scales with Str (model 1 of `01` E-1.1: `m_str = (Str + \u03a3Str_ex)\u00b7R_r`), B_ref already contains m_str;\". The rest of the sentence (the `fixed` rows do not scale with Str) stays."
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "\u00a74.3 paragraph \"Timing stats (Decision, aligned with `06` \u00a75.9)\" (L1183-1184)",
+  "problem": "This document's own timing-stat rule lists the deterministic schedule triggers as \"(on reload, on reload from empty, first and last shot)\". Its \u00a75.12 Kunai row and 06 \u00a75.9 now add on_fire.",
+  "evidence": "04 \u00a75.12 Kunai Incarnon Accelerating Volley: \"(b) `on_fire`, a deterministic schedule trigger\". 06 \u00a75.9 (this round) lists \"on fire\" among the deterministic own-event triggers. TV-06-46 recomputed with python3.",
+  "fix": "Replace \"effects triggered by deterministic schedule events (on reload, on reload from empty, first and last shot)\" with \"effects triggered by deterministic schedule events (on reload, on reload from empty, first and last shot, on fire)\"."
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "\u00a74.1 class (a) list, `target_undamaged` (L988)",
+  "problem": "The consequence clause is ambiguous: \"so on a target without overguard it holds for every instance of the first shot or melee strike that lands on it and for no later instance, extra hits and child instances included\". It can be read as giving U = true to a delayed child instance (a later explosion) of the first shot. 08 makes a delayed child a later proc event, at which U is false once the shot has landed.",
+  "evidence": "08 E-8.9 step 4d (this round): \"every instance of e has the value of e (the state before the shot, CD-04; extra hits and zero-delay children included)\", with P_U(e) = \u03a0 over earlier events of P(no instance lands). 08 \u00a76.2: the MC flag is cleared after the P4b of the first shot that damages shields or health. The definition in the same 04 cell (\"no damage from an earlier instance\") agrees with 08.",
+  "fix": "Replace \"it holds for every instance of the first shot or melee strike that lands on it and for no later instance, extra hits and child instances included\" with \"it holds for every instance of the first shot or melee strike that lands on it (its extra hits and zero-delay child instances included) and for no later instance (a delayed child instance of that shot included: the shot's landed instances damaged the target before it; `08` E-8.9 step 4d)\"."
+ },
+ {
+  "doc": "04-conditional-bonuses-and-buffs",
+  "severity": "minor",
+  "location": "\u00a75.12 row \"Strun Incarnon Blazing Barrel\" (L2008)",
+  "problem": "The row gives no duration: \"(b) `on_fire`, `max_stacks` 5, `reset_on = (on_reload, 1)`\". \u00a74.2's `duration` field has no default. 08 E-8.15 (this round) lists \"Blazing Barrel\" among the `duration = none` effects, but only the Sybaris/Stug Blazing Barrel row carries that value, so the Strun record cannot be built unambiguously.",
+  "evidence": "W:Strun_Incarnon_Genesis (cached) L61-73: \"On Firing: +0.05 Base Multishot. Stacks up to 5x.\" (L64) and \"The Multishot bonus is lost upon reloading.\" (L73); no duration is stated. 08 E-8.15: \"duration = none (04 \u00a74.2, E-4.8; Burning Hate, Reaver's Rapture, Blazing Barrel, Mauler's Magazine, Sequential Skullbuster)\". The 04 Sybaris/Stug row: \"(b) `on_fire` (hits not required), `duration = none`, `reset_on = (on_reload, 1)`\".",
+  "fix": "Change the class cell to \"(b) `on_fire`, `max_stacks` 5, `duration = none`, `reset_on = (on_reload, 1)`\" and the source cell to \"`W:Strun_Incarnon_Genesis` lines 61-73 (L73: \"lost upon reloading\"; no duration stated); `02` MS0+\"."
+ },
+ {
+  "doc": "07-melee",
+  "severity": "minor",
+  "location": "\u00a72 inputs row \"Expected Slash procs \u03c0_i\" (L98) and E-7.13b EV path (L549-550)",
+  "problem": "Both lists of the Slash sources in \u03c0_i name only rifle and pistol mechanics. L98: \"(rolled, forced, Hunter Munitions, Internal Bleeding)\". L549-550: \"(rolled SC\u00b7w_SLA, forced \u03c6_SLA, Hunter Munitions, Internal Bleeding)\". Neither names Flashing Bleed, the melee Incarnon form of the same roll and the one such source a melee weapon can carry, so Relentless Combination's \u03c0_i can be built without it.",
+  "evidence": "02 E-2.15 (this round): Flashing Bleed (Furax, Bo 0.40; Magistar 0.50), \"A melee weapon carries no IB or Hemorrhage, so every later p_IB (E-2.16, E-2.18, \u00a74.8) is p_FB on its instances\". 04 \u00a75.12 Flashing Bleed row. 02 TV-02-10 Flashing Bleed bullet (recomputed with python3: E[X_SLA] 0.06 Magistar, 0.048 Furax; with Seeking Talons, 0.7425). The 02 fixer's report suggests this change.",
+  "fix": "L98: replace \"(rolled, forced, Hunter Munitions, Internal Bleeding)\" with \"(rolled, forced, and the forced Slash of `02` E-2.15 and E-2.16: Flashing Bleed on melee Incarnons, Seeking Talons)\". L549-550: replace \"(rolled SC\u00b7w_SLA, forced \u03c6_SLA, Hunter Munitions, Internal Bleeding)\" with \"(rolled SC\u00b7w_SLA, forced \u03c6_SLA, and the forced Slash of `02` E-2.15 and E-2.16: Flashing Bleed with p_IB = p_FB on melee Incarnons, Seeking Talons)\"."
+ },
+ {
+  "doc": "08-evaluation-and-outputs",
+  "severity": "minor",
+  "location": "E-8.15, Secondary Enervate line (the sentence \"A crit-rolling instance's damage uses \u03a3 P(h, b, f)\u00b7E[c | CC(h)] \u2026\")",
+  "problem": "The line says \"its other crit-dependent quantities (the crit-weighted proc mass of E-8.2, P(k \u2265 1) of 02 E-2.16) the same mixture over h\". It leaves out on_plain_hit's P(k = 0), and it does not say that a product over the instances of one unit is formed at each h before the mixture. 04 E-4.21 (this round) requires both. Mixing each pellet's factor separately treats pellets that share h as independent.",
+  "evidence": "04 E-4.21 EV: \"every other crit-dependent quantity of those instances (the crit-weighted proc mass of 08 E-8.2, P(k \u2265 1) of 02 E-2.16, P(k = 0) of on_plain_hit, E-4.9) is the same mixture over P_u(h) (08 E-8.15; a product over the instances of one unit, as on_plain_hit's over a shot unit's pellets, is formed at each h before the mixture, as P(unit is big) above)\". 04 owns Enervate (00 \u00a77). The 04 fixer's report suggests this change.",
+  "fix": "Replace \"and its other crit-dependent quantities (the crit-weighted proc mass of E-8.2, P(k \u2265 1) of 02 E-2.16) the same mixture over h\" with \"and its other crit-dependent quantities (the crit-weighted proc mass of E-8.2, P(k \u2265 1) of 02 E-2.16, P(k = 0) of on_plain_hit) the same mixture over h; a quantity of the whole unit that is a product over its instances (on_plain_hit's \u03a0 over a shot unit's pellets) is formed at each h and then mixed, as P(big | h) above, never as the product of per-instance mixtures (04 E-4.21)\"."
+ },
+ {
+  "doc": "08-evaluation-and-outputs",
+  "severity": "minor",
+  "location": "E-8.15 trigger units, on_status(any), second bullet (\"with Hunter Munitions, Internal Bleeding, \u2026\")",
+  "problem": "The list of sources that need the joint enumeration (because \u03c0_any leaves their procs out) reads \"with Hunter Munitions, Internal Bleeding, Hemorrhage, Magnetic Welt or Seeking Talons (02 E-2.15, E-2.16, whose procs \u03c0_any leaves out for Encumber, 02 OQ-218)\". Flashing Bleed is missing, so a melee Incarnon instance would take d_\u03b9 = \u03c0_any,\u03b9 and miss its Flashing Bleed Slash.",
+  "evidence": "02 E-2.17 \u03c0_any exclusion list (this round): \"the procs of E-2.15 and E-2.16 (Internal Bleeding, Hemorrhage, Flashing Bleed, Magnetic Welt, Hunter Munitions, Seeking Talons) do not count as a delivered status for \u03c0_any\". 02 E-2.15 Flashing Bleed line.",
+  "fix": "Replace \"with Hunter Munitions, Internal Bleeding, Hemorrhage, Magnetic Welt or Seeking Talons\" with \"with Hunter Munitions, Internal Bleeding, Hemorrhage, Flashing Bleed (melee Incarnon), Magnetic Welt or Seeking Talons\"."
+ }
+]

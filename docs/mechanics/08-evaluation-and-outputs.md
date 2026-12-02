@@ -1062,9 +1062,10 @@ E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without 
      on_status(any) 1 − Π over the unit's instances ι of (1 − w_ι·d_ι), with d_ι = P(instance ι delivers ≥ 1 proc
         of any type and source) (04 §4.1, E-4.9; 03 §6.4):
         an instance whose procs are rolled and forced only: d_ι = π_any,ι of 02 E-2.17;
-        with Hunter Munitions, Internal Bleeding, Hemorrhage, Magnetic Welt or Seeking Talons (02 E-2.15, E-2.16,
-           whose procs π_any leaves out for Encumber, 02 OQ-218): d_ι = 1 − P(no delivered proc), from the
-           instance's joint distribution over its crit tier and procs (02 E-2.18), which factorizes as in 04 E-4.9:
+        with Hunter Munitions, Internal Bleeding, Hemorrhage, Flashing Bleed (melee Incarnon), Magnetic Welt or
+           Seeking Talons (02 E-2.15, E-2.16, whose procs π_any leaves out for Encumber, 02 OQ-218):
+           d_ι = 1 − P(no delivered proc), from the instance's joint distribution over its crit tier and procs
+           (02 E-2.18), which factorizes as in 04 E-4.9:
            P(no delivered proc) = P(no delivered proc | k = 0)·(1 − P(k ≥ 1)·p_HM·h_ι), the first factor that of
            on_plain_hit below, p_HM of 02 E-2.16 (0 without the mod), h_ι = ς_i·[SLA ∉ Imm], the [delivered]
            factor of 02 E-2.18 for s = SLA (03 §6.4): 1 when a Slash proc added to the instance would be delivered,
@@ -1153,9 +1154,11 @@ E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without 
      (1 − P(k ≥ 2 | CC(h))), averaged over n_PUN at the unit (0 for an extra-hit or expiring-Blast unit). Then
      h ← h + 1; if big and f = 0: b ← b + 1, f ← 1; (h, b) ← (0, 0) when b = r + 1 (f kept). A crit-rolling
      instance's damage uses Σ P(h, b, f)·E[c | CC(h)] at its unit, and its other crit-dependent quantities (the
-     crit-weighted proc mass of E-8.2, P(k ≥ 1) of 02 E-2.16) the same mixture over h (E[c] is not linear in CC
-     with Vigilante, 02 E-2.7, nor P(k ≥ 1) = min(1, CC)). An extra-hit unit's damage uses its parent's crit factor
-     (02 §1), never its own h
+     crit-weighted proc mass of E-8.2, P(k ≥ 1) of 02 E-2.16, P(k = 0) of on_plain_hit) the same mixture over h
+     (E[c] is not linear in CC with Vigilante, 02 E-2.7, nor P(k ≥ 1) = min(1, CC)); a quantity of the whole unit
+     that is a product over its instances (on_plain_hit's Π over a shot unit's pellets) is formed at each h and then
+     mixed, as P(big | h) above, never as the product of per-instance mixtures (04 E-4.21). An extra-hit unit's
+     damage uses its parent's crit factor (02 §1), never its own h
 ```
 
 ```text

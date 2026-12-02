@@ -190,6 +190,15 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    Rulings: CONTRACTS.md "Rulings on T14 and T13b" and "Rulings on T03d" (new task T13c; engine.md §2.1 and
    domain-model.md §12.2 amended). Stage C: T15a and T16 (xhigh), T13c (high) and a spec round on R-T14-3, R-T13b-1,
    R-T13b-4 (`docs/project/inputs/spec-issues-T14.json`); still running: T19 (wf_0e0b2b0e-e69), SF18 (wf_d47e4365-99c).
+   Merged since: SF18 (8af62b8, run wf_c528c116-797), T19 (a1a1f3e, run wf_a5ae571e-61a); rulings in CONTRACTS.md
+   "Rulings on T19 and SF18" (new task T18b). The spec round on R-T14-3, R-T13b-1, R-T13b-4 and its tail
+   (wf_5b007be4-f70, wf_6d11ac04-825) settled; its docs sit on branch `wip/T13c` (130311f) with task T13c
+   (wf_0fe061e7-10e), which adds their code and twins (TV-03-41, TV-04-51, TV-08-33); the dev branch's docs were reset
+   to 31ac699 (fb7bb02). Running: T15a and T16 (wf_936c00fd-ce9), T13c. Known follow-ups for them (rule at their
+   merge): T15a, `ev/gates.rs` splits class (u) switch gates in every mode; T16, M_tick(τ) in `mc/sim.rs` (Mecha and
+   Vauban second dips on ticks, Heat pulses, Blast host hits, detonations), the on/off process only for the uptimes
+   E-8.18 allows, the start state at t = 0. Next: T18b, then the curation batches T20-T29 (T23, T25-T28 need T18b).
+   Push the dev branch only after a merge workflow has reported (manager-log §5).
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

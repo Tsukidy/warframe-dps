@@ -72,6 +72,7 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T17v | Spec-vector scenarios (manager-added) | T17, T13b |
 | T18 | Data pipeline: join, derive, spec tables, emit, bundle | T04, T05, T03b, T03c |
 | T19 | Effects machinery, validators, curation tools, effect smoke | T18 |
+| T18b | Bundle placement of curated buffs, custom stats, sets and Incarnon families (manager-added) | T19 |
 | T20-T29 | Curation batches | T19 (authoring may start after T01a against `data/curated/schema.json`) |
 | T30 | Frontend loadout | T12 (MSW mocks; live API once T34 is accepted) |
 | T31 | Frontend target and results | T12 (as T30) |
@@ -1029,6 +1030,11 @@ TV-06-08 where the window walk reads them (R-T09-6, T08a-R5).
 **Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
 R-T09-2, the acceptance quotes 00 §3.8 step 10 state B (2,152.50, 34,371.60, 23,879.07); state A is T15a's (R-T09-6).
 
+**From T19** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T19 and SF18"): T19-R9, the call sites of
+`ScaledEnemy::target_strips` and `layered_pools(_with_aura)` for the exact windows, so the strip rows L3 fills in
+`TargetTerms` (`strips`, `shields_first`, `shield_aura`) reach the enemy side; T15a wires the steady side unless it
+already did.
+
 **Acceptance**:
 
 ```text
@@ -1302,6 +1308,28 @@ cargo xtask effect-smoke                                      # runs over every 
                                                               # mech.<n> signatures (engine.md §3, ENG-R8, P3-1)
 ```
 
+### T18b Bundle placement of curated buffs, custom stats, sets and Incarnon families (manager-added)
+
+**Depends**: T19. **Owns**: nothing new; it changes T18's `crates/wfd-datagen/src/{join,derive,emit,report}/**` and
+T19's loader where needed, through its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on T19 and
+SF18", ruling 2).
+
+**Spec**: pipeline.md §5-§8 (join, derive, emit), domain-model.md (items, `SetDef`, Incarnon families, buffs and custom
+stats), 04 (buff and custom-stat effects), 09 (sets, Incarnon evolutions).
+
+**Provides**: T19-R8: non-catalogue curated files placed in the bundle: `wfd:` buffs and custom stats, `set/` bonuses
+(with `SetDef.noncounting`), `incarnon/` families, as `JoinedItemSource` variants with derive support, so that a
+curated file in those directories reaches `data/generated/` and effect-smoke; one fixture-backed test per kind; the
+`report::diff` snapshot test removes a named item instead of the last one.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-datagen                                    # one test per placed kind
+cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
+cargo xtask effect-smoke                                     # a placed test item of each kind is evaluated
+```
+
 ### T20-T29 Curation batches
 
 **Depends**: T19 (authoring may start after T01a against `data/curated/schema.json`). Each batch **owns** its
@@ -1332,6 +1360,11 @@ once T19's field exists, and the conditional Primary Compression values the impo
 player-shot cube, Simulor, Sporothrix; Trumna's alt-fire) as known gaps in its notes; T22, Quassus Prime's heavy daggers
 (the 9-C row names a Public Export path the wiki record does not carry: an alias or the corrected path, through a
 CONTRACTS.md edit of T03c's file); T25, the Helminth host abilities (`wfd:buff/*`; nine warnings in `REPORT.md`).
+
+**From T19** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T19 and SF18"): T23 (sets), T25 (buffs, custom stats) and
+T26-T28 (Incarnon families) need T18b merged before their effect-smoke acceptance can pass; their authoring may start
+earlier. T20-T24 compare tier-1 values with WFCD and the wiki item by item when they review tier-1 effects. T29 owns
+`data/curated/overrides/weapons/exalted/neutralizer.toml` (the D-104 marker `cyte_strength = true`).
 
 **Acceptance (each)**:
 

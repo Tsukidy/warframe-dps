@@ -50,6 +50,7 @@ Everything else runs at high. Never `max` without asking.
 | 2026-12-02 | Rulings on T18: provisional choices accepted; join minimums measured on the pinned inputs (R4); enemy slugs from the wiki key (R9); R12 and R15 to a spec round; T_ret override field to T19 (R16); `data/generated/` committed under the AD-11 interim rule (Q-U1 still unanswered). | `CONTRACTS.md` "2026-12-02 · Manager · Rulings on T18"; `open-items.md` §9 |
 | 2026-12-02 | Rulings on T30 and T31: edits outside the Owns lines approved; the T31-R11 mock composition applied at the merge; the requested optional DTO fields go to T34. | `CONTRACTS.md` "2026-12-02 · Manager · Rulings on T30 and T31"; `open-items.md` §10 |
 | 2026-12-02 | Rulings on T14, T13b and T03d: breaking instance-contract changes approved (engine.md §2.1 amended); plumbing items to T16; `elem_mixed` handling to T15a; new task T13c (high) for the mod-only elemental sum, the compression radius and dot-twice uptimes; three spec questions to an xhigh spec round; T03d-1 to T17v, T03d-3 to T35. | `CONTRACTS.md` "Rulings on T14 and T13b", "Rulings on T03d"; `open-items.md` §11 |
+| 2026-12-02 | Rulings on T19 and SF18: provisional choices accepted; new task T18b (high) for placing curated buffs, custom stats, sets and Incarnon families in the bundle; strip call sites to T15a/T15b; D-104 marker and `N_STATS` 332 approved; SF18-R1/R2 applied to engine.md and pipeline.md. | `CONTRACTS.md` "Rulings on T19 and SF18"; `open-items.md` §12 |
 
 ## 4. Spec rounds and their outcome
 
@@ -62,6 +63,7 @@ Everything else runs at high. Never `max` without asking.
 | Recheck (2026-11-27) | xhigh triage of commit 90ed29c → fixers → recheck; then the six-item tail | All fixes verified; tail closed; recheck clean. |
 | Inspiration update (2026-11-27) | xhigh cross-check of the update analysis against the new bundle → fixers in 00, 02, 04, 08 → recheck | D-014 and D-056 updated (new Compat flag D056_CO_STATUS_COUNT), TV-02-23 and TV-04-49; D-410 unchanged; game columns unchanged (OQ-016 stays open). |
 | T18 requests (2026-12-02) | xhigh spec round on T18-R12 and R15 (issues passed in) → fixers in 04, 07, then 00 → recheck | 04: the Braton, Burston and Zylok Incarnon radial rows (11, 14, 148) are `self` rows at ρ_co 1 without the Incarnon flat; §2.6 holds the per-variant rule for family `parent` rows; TV-04-50 added. 07 E-7.1: PE tolerance 1e-5. Two minor recheck items (00 review note, 06 EC-06-37) applied verbatim. Code follow-up: task SF18 on branch `wip/SF18`. |
+| T14/T13b requests (2026-12-02) | xhigh spec round on R-T14-3, R-T13b-1, R-T13b-4 (3 rounds) → tail round (3 rounds) → last item applied verbatim by the manager | 03 E-3.15 (Harmony detonation under external Heat, D_det), §9.4 predicates with pins; 04 §4.3 user uptime outside `simulated` (T-02-governed uptimes are point masses there; a class (u) buff's own uptime is read in every mode), TV-04-51; 08 E-8.18 user-uptime process, E-8.9 step 4c, TV-08-33; 01 E-1.14 class (u) mixture in every mode. Docs on branch `wip/T13c` with their code and twins. |
 
 ## 5. Candidate standing corrections
 
@@ -73,3 +75,6 @@ Mistakes seen once; promote to CLAUDE.md "Standing corrections" if they happen a
 - Fixers working in parallel leave other documents inconsistent (spec rounds). Rule if repeated in code: "When your
   change requires another owner's file to change, record the exact required change in your report; do not leave it
   implicit."
+- The manager pushed a merge commit while the merge agent was still running; the agent then amended it, and the push
+  had to be joined with `git merge FETCH_HEAD` (SF18, 2026-12-02). Rule if repeated: "Push the dev branch only after
+  a merge workflow's completion notice, never while its agent runs."

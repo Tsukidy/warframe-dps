@@ -294,3 +294,16 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T14 and T13b"; CONTRA
 | T03d-1, T03d-3 | fixture categories (Telos Boltace, Furis, Catchmoon); mock capacity heuristic | T17v; T35 |
 | — | fixture-diff snapshot test pops the last mini item (breaks with every new pair) | T19 |
 
+## 12. T19 and SF18 requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T19 and SF18".
+
+| Request | Item | Owner |
+|---|---|---|
+| T19-R1 … R7 | provisional choices (fire_mult sum inside the factor, description order, validators) | accepted |
+| T19-R8 | placement of curated buffs, custom stats, sets and Incarnon families in the bundle; the fixture-diff snapshot test | T18b |
+| T19-R9 | call sites of `target_strips` and `layered_pools(_with_aura)` | T15a (steady), T15b (windows) |
+| T19-R10 | D-104 marker file in T29's directory; `MultSlot` 48 → 64 (`N_STATS` 332) | approved |
+| SF18-R1, R2 | engine.md §14 04 row; pipeline.md §5.3 Condition Overload row | done (manager) |
+| SF18-R3 | doc comment of `CoFlags::FLAT_EXCLUDED` | T13c |
+

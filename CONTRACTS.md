@@ -5689,3 +5689,32 @@ changed (`attach_effects`, `validate`, `curate` CLI); `EffectInputs` and `Valida
 `cargo test -p wfd-datagen -- effects curated validate render` (51 tests after the review fixes),
 `cargo run -p wfd-datagen -- check` (exit 0), `build --offline --out target/gen && diff -r target/gen data/generated`
 (identical), `cargo xtask effect-smoke` (pass), `cargo xtask spec-sync --check`.
+
+---
+
+## 2026-12-02 · Manager · Rulings on T19 and SF18
+
+Input: the T19 section above (T19-R1 … R10, "Review fixes") and the SF18 section (SF18-R1 … R4). New manager-added task:
+T18b (bundle placement of non-catalogue curated files, high; work-breakdown.md).
+
+1. **T19 provisional choices accepted**: R1 (`fire_mult` sums inside the factor, `sum→(1+x)`; Decision, UNVERIFIED), R2,
+   R3, R4 (description order WFCD, Public Export, wiki), R5, R6 (a range column in the stat registry stays optional;
+   T41 may add it), R7 (zero-damage attacks warn). The rule-invariant conflict with 07 E-7.0b is settled as T19 did:
+   the spec wins and the named weapons are exempt.
+2. **T19-R8 → T18b**: the placement of non-catalogue curated files in the bundle (`wfd:` buffs and custom stats, `set/`
+   bonuses with `SetDef.noncounting`, `incarnon/` families): `JoinedItemSource` variants and derive support in T18's
+   `join/` and `derive/`. T18b must be merged before T23 (sets), T25 (buffs, custom stats) and T26-T28 (Incarnon) can
+   pass their effect-smoke acceptance; their authoring may start earlier. T18b also makes T18's `report::diff`
+   snapshot test remove a named item instead of the last one (it broke with T13b's fixture pair, 8cb2a08).
+3. **T19-R9**: the evaluators own the call sites of `ScaledEnemy::target_strips` and `layered_pools(_with_aura)`: T15a
+   for the steady target state, T15b for the exact windows. T15b's Carried line names it (T15a was already running);
+   whichever lands first wires its side.
+4. **T19-R10 approved**: the D-104 marker file `data/curated/overrides/weapons/exalted/neutralizer.toml` stays in T29's
+   directory (T29 owns it and adds content around the marker); `MultSlot` 48 → 64 (`N_STATS` 310 → 332).
+5. **Left by T19, to the curation batches**: the WFCD-versus-wiki comparison of tier-1 values is done item by item by
+   T20-T24 when they review tier-1 effects; effect-smoke covers arcanes, frame items and buffs once T23-T25 author them.
+6. **SF18**: SF18-R1 and SF18-R2 are applied by the manager (engine.md §14, 04 row to TV-04-50; pipeline.md §5.3 CO
+   row: the 04 §2.6 per-variant rule and the report tolerance 5e-5, half a unit in the fourth decimal of the §2.14
+   ρ_co column; Decision); SF18-R3 (the doc comment of `CoFlags::FLAT_EXCLUDED`, T01a's `wfd-model/src/weapon.rs`) →
+   T13c; SF18-R4 noted (row 36's flag has no numeric effect until T19's `co_flat_excluded` row reaches `c_x`; T19 has
+   added the row and the L3 copy).

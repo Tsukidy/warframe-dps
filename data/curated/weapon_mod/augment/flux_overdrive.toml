@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Status Chance fluctuates between +25% and +41% over 5s while the beam is fired.
+#   rank 1: Status Chance fluctuates between +50% and +83% over 5s while the beam is fired.
+#   rank 2: Status Chance fluctuates between +75% and +125% over 5s while the beam is fired.
+#   rank 3: Status Chance fluctuates between +100% and +167% over 5s while the beam is fired.
+#   rank 4: Status Chance fluctuates between +125% and +209% over 5s while the beam is fired.
+#   rank 5: Status Chance fluctuates between +150% and +250% over 5s while the beam is fired.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/FluxRifleCorpusArenaMod"
+name = "Flux Overdrive"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L11123 (Flux Overdrive)", "04 §5.3 (Flux Overdrive: SC_rel between +1.50 and +2.50 over 5 s while firing; all_max +2.50, simulated the average +2.00)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Status Chance fluctuates between +150% and +250% over 5s while the beam is fired.", sha256 = "9646d196a8290a63d320a4d38660d855047dd66bf37389c8be1e556c5ecab377" }
+ignore_numbers = [
+  { token = "n1", reason = "the lower end of the oscillation (+150 %)" },
+  { token = "n3", reason = "the oscillation period" },
+]
+notes = """Status chance oscillating between +150 % and +250 % over 5 s while the beam fires (04 §5.3), class (b) `while_firing`. Encoded with the all_max value +2.50 (the upper bound). `draft`: 04's simulated value is the time average +2.00 (waveform not documented), which one value cannot express beside the all_max one (request T29-R8)."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 2.5, bind = "n2%" }
+when = { trigger = "while_firing" }

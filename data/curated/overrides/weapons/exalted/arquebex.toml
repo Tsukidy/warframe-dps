@@ -1,0 +1,9 @@
+# Arquebex: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Necramech Guard Mode, Exalted Ironbride (Arquebex, Ironbride): out_of_scope; W:Exalted_Weapon §Necramech, overview §1.3",
+]
+notes = "Necramech exalted weapon: outside the model (overview §1.3); m_str = 1."
+id = "/Lotus/Types/Enemies/Orokin/Entrati/EntratiTech/NechroTech/ExaltedArtilleryWeapon"
+exalted = "out_of_scope"

@@ -1,0 +1,29 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L840, footnotes L853-855 (dagger: not a headshot; 1: next crit tier; 2: critical headshot bonus 3x)",
+  "W:Enemy_Body_Parts L41 (U44 non-headshot weak point)",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; replaces the Multis \"Block-Thigh: 2.0x\"."
+enemies = ["themurmur:Lumbering Fragment"]
+replace_parts = true
+default_part = "Legs"
+
+[[part]]
+name = "Legs"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Blocks"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = false
+headcrit = 3.0
+tier_add = 1

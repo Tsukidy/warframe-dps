@@ -1,0 +1,12 @@
+# Morgha: hand table of 06 §4.3 (overrides/weapons/archgun/, owner T29; read by T18 derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 gauge-gated attacks, §5.6 AmmoCost = 0 table (\"Morgha and Morgha (Atmosphere) \\\"Charged Shot\\\"\"), §6.7 E-6.14a",
+  "W:Morgha L15-17, L30 (kill gauge)",
+]
+notes = """The alt-fire "Charged Shot" is gauge-gated: no ammo, one use per full kill gauge (06 §5.6 table, §6.7 E-6.14a; first use at its first possible time, further uses only from T-42)."""
+id = "/Lotus/Weapons/Tenno/Archwing/Primary/ThanoTechGrenadeLaunch/ThanoTechGrenadeLauncher"
+
+[[attack]]
+name = "Charged Shot"
+gauge = { charges = 1 }

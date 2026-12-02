@@ -1,0 +1,37 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L911, footnote 1 L934 (next crit tier)",
+  "W:Enemy_Body_Parts L905 (Scaldra backpacks), L49",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; replaces the Multis \"Backpack: 3.0x\" (the table gives 1.5x with crit promotion, no headcrit)."
+enemies = ["scaldra:Scaldra Jaeger"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Head"
+column = "weak_point"
+part_mult = 3.0
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+
+[[part]]
+name = "Backpack"
+column = "weak_point"
+part_mult = 1.5
+is_weak_point = true
+is_head = true
+headcrit = 1.0
+tier_add = 1

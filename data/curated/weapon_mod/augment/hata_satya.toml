@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Each hit increases Critical Chance by 0.2%. Resets upon reloading or holstering.
+#   rank 1: Each hit increases Critical Chance by 0.4%. Resets upon reloading or holstering.
+#   rank 2: Each hit increases Critical Chance by 0.6%. Resets upon reloading or holstering.
+#   rank 3: Each hit increases Critical Chance by 0.8%. Resets upon reloading or holstering.
+#   rank 4: Each hit increases Critical Chance by 1%. Resets upon reloading or holstering.
+#   rank 5: Each hit increases Critical Chance by 1.2%. Resets upon reloading or holstering.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/SomaCritChanceOnHitMod"
+name = "Hata-Satya"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L12790 (Hata-Satya)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "Each hit increases Critical Chance by 1.2%. Resets upon reloading or holstering.", sha256 = "d1543704fda2fb44169f61a5c9f3fd495395908172f3d7bc81fce698a666fc74" }
+ignore_numbers = [
+  { token = "n1", reason = "critical chance per hit" },
+]
+notes = """+1.2 % critical chance per hit, no cap, reset on reload or holster (04 §5.3, D-423): needs `counter_bonus` with `unbounded` and a reload reset on a stat, evaluated as simulated also under all_max; not encoded in this batch (request T29-R11)."""

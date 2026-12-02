@@ -1,0 +1,16 @@
+# Glory: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Glory on High (Glory): model 1, s = 75 / 100 / 125 / 150, alternate fire 750 / 1000 / 1250 / 1500; W:Glory_on_High lines 5, 16, 24",
+  "06 §11.3 (exalted ammo model), §4.3 hand table \"exalted ammo mode\"",
+  "W:Exalted_Weapon L8 (\"These weapons do not utilize ammunition and instead consume energy (with the exception of Cyte-09's Neutralize which uses both)\")",
+]
+notes = "Infinite: data Magazine = 0 (06 §11.3 Glory, Noctua). The alternate fire carries its own Table 4.3-A series (the same ratios as the normal attack)."
+id = "/Lotus/Powersuits/Choir/ChoirEruptWeapon"
+exalted = { base_x_str = { s = [75.0, 100.0, 125.0, 150.0] } }
+magazine = { infinite = true }
+
+[[attack]]
+name = "Alternate Fire"
+exalted_s = [750.0, 1000.0, 1250.0, 1500.0]

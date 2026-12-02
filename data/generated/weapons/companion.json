@@ -1001,7 +1001,7 @@
           "burst": null,
           "burst_reload_delay": null,
           "charge_fixed": false,
-          "charge_time": null,
+          "charge_time": 1.0,
           "gauge": null,
           "held": null,
           "kohm": null,
@@ -1187,7 +1187,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.impact.fire"
+      ],
       "sources": [
         {
           "group": "base",

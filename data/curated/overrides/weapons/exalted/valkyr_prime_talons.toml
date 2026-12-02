@@ -1,0 +1,8 @@
+# Valkyr Prime Talons: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Hysteria (Valkyr Talons): model 1, s = 100 / 125 / 200 / 250; W:Hysteria lines 11, 17-23",
+]
+id = "/Lotus/Powersuits/Berserker/BerserkerMeleePrime"
+exalted = { base_x_str = { s = [100.0, 125.0, 200.0, 250.0] } }

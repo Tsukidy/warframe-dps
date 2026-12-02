@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Lethal ground attacks cause enemies to explode dealing +250 / (+5% Enemy Max Health) <DT_EXPLOSION_COLOR>Blast Damage / in a 10m radius. / +0.3 'Entropy'
+#   rank 1: Lethal ground attacks cause enemies to explode dealing +500 / (+10% Enemy Max Health) <DT_EXPLOSION_COLOR>Blast Damage / in a 10m radius. / +0.5 'Entropy'
+#   rank 2: Lethal ground attacks cause enemies to explode dealing +750 / (+15% Enemy Max Health) <DT_EXPLOSION_COLOR>Blast Damage / in a 10m radius. / +0.8 'Entropy'
+#   rank 3: Lethal ground attacks cause enemies to explode dealing +1,000 / (+20% Enemy Max Health) <DT_EXPLOSION_COLOR>Blast Damage / in a 10m radius. / +1 'Entropy'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/ObexMod"
+name = "Entropy Detonation"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L7892 (Entropy Detonation)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "Lethal ground attacks cause enemies to explode dealing +1,000\n(+20% Enemy Max Health) <DT_EXPLOSION_COLOR>Blast Damage\nin a 10m radius.\n+1 'Entropy'", sha256 = "e8ee6952a42e8a9cfcc5dac6798360d9d0ca04358124c43e2ae27f50c1d7c13d" }
+ignore_numbers = [
+  { token = "n1", reason = "death explosion damage" },
+  { token = "n2", reason = "health fraction" },
+  { token = "n3", reason = "radius" },
+  { token = "n4", reason = "Syndicate counter" },
+]
+notes = """Lethal ground attacks make enemies explode: out of the single-target metric (04 §5.3 explode-on-death row, CD-11); the Syndicate counter has no weapon damage."""

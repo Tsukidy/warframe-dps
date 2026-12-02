@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Kavat Ability Duration
+#   rank 1: +10% Kavat Ability Duration
+#   rank 2: +15% Kavat Ability Duration
+#   rank 3: +20% Kavat Ability Duration
+#   rank 4: +25% Kavat Ability Duration
+#   rank 5: +30% Kavat Ability Duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Tek/KavatTekEnhanceMod"
+name = "Tek Enhance"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L27156 (Tek Enhance)", "04 §9 (Tek: Marked Zone radius and cooldown by pieces; Tek Collateral +1.00 CD inside)", "W:Tek_Set", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+30% Kavat Ability Duration", sha256 = "d29440f01281f0c84d355954de0534370e1eff647ea54a6d18b03b7d0469073a" }
+ignore_numbers = [
+  { token = "n1", reason = "companion ability duration: no weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """+30 % Kavat ability duration: no own weapon-damage effect. It is a member of the Tek set, whose zone (04 §9, read by Tek Collateral, T24) is a damage effect, so it stays in the optimizer pool as a counting piece: `verified` with no effects (T20-R12 precedent)."""

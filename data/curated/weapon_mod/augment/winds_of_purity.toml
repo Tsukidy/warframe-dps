@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Life Steal / +0.3 'Purity'
+#   rank 1: +10% Life Steal / +0.5 'Purity'
+#   rank 2: +15% Life Steal / +0.8 'Purity'
+#   rank 3: +20% Life Steal / +1 'Purity'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/FurisMod"
+name = "Winds of Purity"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L29857 (Winds of Purity)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% Life Steal\n+1 'Purity'", sha256 = "c3ba44ba9b63af8da7a83278b44adaa52750b9083bee184715949c6a58cb3047" }
+ignore_numbers = [
+  { token = "n1", reason = "life steal" },
+  { token = "n2", reason = "Syndicate counter" },
+]
+notes = """Life steal and the Syndicate radial-effect counter: no weapon-damage effect."""

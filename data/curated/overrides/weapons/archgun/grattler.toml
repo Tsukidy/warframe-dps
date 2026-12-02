@@ -1,0 +1,12 @@
+# Grattler: hand table of 06 §4.3 (overrides/weapons/archgun/, owner T29; read by T18 derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 spool cadence, §7.3 table row Grattler (S_sp 4, s_sp 0.4, Δ_sp 0.2) and E-6.17 (F:weapon §6 table)",
+  "Module:Weapons/data/archwing rev 2822807 L1472, L1549 (Spool = 4)",
+]
+notes = """Auto-Spool cadence: S_sp = 4 shots (data Spool), start s_sp = 0.4, step Δ_sp = 0.2 (06 §7.3 row Grattler; r_k = FR·min(1, s_sp + k·Δ_sp), reset at reload, Decision UNVERIFIED, D-079, OQ-603)."""
+id = "/Lotus/Weapons/Tenno/Archwing/Primary/RepurposedGrineerAntiAircraftGun/ArchGRNAAGun"
+
+[[attack]]
+name = "Projectile Impact"
+spool = { shots = 4, start_frac = 0.4, step = 0.2 }

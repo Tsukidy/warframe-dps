@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: When Hate damages enemies inflicted with <DT_FIRE_COLOR>Heat Status, they become vulnerable to 20% more Status Damage.
+#   rank 1: When Hate damages enemies inflicted with <DT_FIRE_COLOR>Heat Status, they become vulnerable to 40% more Status Damage.
+#   rank 2: When Hate damages enemies inflicted with <DT_FIRE_COLOR>Heat Status, they become vulnerable to 60% more Status Damage.
+#   rank 3: When Hate damages enemies inflicted with <DT_FIRE_COLOR>Heat Status, they become vulnerable to 80% more Status Damage.
+#   rank 4: When Hate damages enemies inflicted with <DT_FIRE_COLOR>Heat Status, they become vulnerable to 100% more Status Damage.
+#   rank 5: When Hate damages enemies inflicted with <DT_FIRE_COLOR>Heat Status, they become vulnerable to 120% more Status Damage.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveStalkerScytheAugmentMod"
+name = "Burning Hate"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L4066 (Burning Hate)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "When Hate damages enemies inflicted with <DT_FIRE_COLOR>Heat Status, they become vulnerable to 120% more Status Damage.", sha256 = "6737e24ba86f084d0e0e9fe60a50374b22541098f3c846bc83aea52b58befdb8" }
+ignore_numbers = [
+  { token = "n1", reason = "status damage vulnerability" },
+]
+notes = """`V_sd` +1.20 on status procs created after a Hate hit on a Heat-affected target, persistent (04 §5.3, D-417): the condition is a target state that persists after the triggering hit, for which the DSL has no construct (a `target_affected_by(HEA)` gate would end with the Heat proc); request T29-R11."""

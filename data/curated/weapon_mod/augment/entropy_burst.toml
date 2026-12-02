@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5 Final Status Chance / +0.3 'Entropy'
+#   rank 1: +10 Final Status Chance / +0.5 'Entropy'
+#   rank 2: +15 Final Status Chance / +0.8 'Entropy'
+#   rank 3: +20 Final Status Chance / +1 'Entropy'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/SupraMod"
+name = "Entropy Burst"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L7873 (Entropy Burst)", "04 §1.5 bucket CC_abs analogue (\"applying after mods\"); OQ-443", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20 Final Status Chance\n+1 'Entropy'", sha256 = "bacd126d8bd386f9cf79fa7cee2c0c705297184b62f77f3d90bad75da3ebaffd" }
+ignore_numbers = [
+  { token = "n2", reason = "Syndicate 'Entropy' counter (radial effect, no weapon damage)" },
+]
+notes = """+20 final status chance on the Supra (SC_abs, added after the modded status chance), linear in rank. `draft`: no 04 row names the "Final Status Chance" bucket; SC_abs is the analogue of CC_abs ("applied after mods", 04 §5.3, §5.6; Decision, UNVERIFIED, OQ-443). "+1 'Entropy'" is the Syndicate radial-effect counter (no weapon damage)."""
+
+[[effect]]
+stat = "sc_abs"
+value = { max = 0.2, bind = "n1%" }

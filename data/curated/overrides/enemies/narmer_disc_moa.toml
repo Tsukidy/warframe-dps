@@ -1,0 +1,44 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L506 (Disc MOA)",
+  "W:Enemy_Body_Parts L268 (\"Stats apply to all variants unless stated otherwise, including Corrupted and Narmer versions\")",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row of the Disc MOA for its Narmer version (L268); replaces the Multis (Fanny Pack 3x, Gun 0.5x), whose default part was the Fanny Pack."
+enemies = ["narmer:Narmer Disc MOA"]
+replace_parts = true
+default_part = "Legs"
+
+[[part]]
+name = "Legs"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Gun"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Head"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = true
+headcrit = 1.0
+
+[[part]]
+name = "Fanny Pack"
+column = "weak_point"
+part_mult = 2.0
+is_weak_point = true
+is_head = false
+headcrit = 1.0

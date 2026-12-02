@@ -1,0 +1,41 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L929, footnote 7 L940 (non-weakpoint headshot location, not affected by Acuity, no armor)",
+  "05 §4.3 rule H (H-09 Efervon Tank (Techrot) Growths: non_body, is_weak_point, wp_bonus_ok = false, P = 1, h = 1; L37-38)",
+  "W:Enemy_Body_Parts L37-38",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row plus the 05 hand row for the growths (P = 1 is a Decision, UNVERIFIED). The proboscis is in the Other column with * (no headcrit). The default part is the Chassis (the only general part)."
+enemies = ["techrot:H-09 Efervon Tank (Techrot)"]
+replace_parts = true
+default_part = "Chassis"
+
+[[part]]
+name = "Chassis"
+column = "general"
+part_mult = 0.15
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Techrot Proboscis"
+column = "other"
+part_mult = 1.0
+is_weak_point = false
+is_head = true
+headcrit = 1.0
+wp_bonus_ok = false
+no_armor = true
+
+[[part]]
+name = "Growths"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = false
+headcrit = 1.0
+wp_bonus_ok = false
+non_body = true

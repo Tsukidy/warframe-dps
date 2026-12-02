@@ -1,0 +1,28 @@
+# Progenitor (valence) spec of the adversary weapons (T-24; 01 §4.5 E-1.2, 09 §14 E-9.70; owner T29, read by T18
+# `derive::mod` "T-24 progenitor spec"). Every weapon whose traits make it an adversary weapon (Kuva Lich, Tenet,
+# Technocyte Coda: `WeaponTraits::is_adversary`, 53 records in the bundle, the count of 09 E-9.70) and every weapon
+# listed under `[[weapon]]` gets `Weapon.progenitor` = its row's `spec`, else `default`.
+#
+# The value itself (25-60 %) is the user's input (09 E-9.70 V3, E-9.71); this file holds only the element set and the
+# range the input may take, with the T-24 default.
+schema = 1
+sources = [
+  "W:Kuva_Weapons L96 (\"bonus damage of one damage type which can either be Impact, Heat, Cold, Electricity, Toxin, Magnetic, or Radiation, ranging from 25-60% of the weapon's base damage\")",
+  "W:Tenet_Weapons L116 (the same seven types and range)",
+  "W:Coda_Weapons L145 (the same seven types and range)",
+  "01 §4.5 E-1.2 (e_v ∈ {IMP, HEA, COL, ELE, TOX, MAG, RAD}, v ∈ [0.25, 0.60])",
+  "09 §14 E-9.70 (V1 default 0.60 for an adversary weapon without a value; V2 elements; V3 range), EC-09-51",
+  "00 §6.1 T-24 (default 0.60)",
+]
+notes = """
+The default applies to all 53 adversary weapons of the bundle, the Kuva arch-guns (Kuva Ayanga, Kuva Grattler and
+their Atmosphere records) included: W:Kuva_Weapons lists both among the Kuva weapons (L41, L47) and its valence line
+(L96) names no exception. Kuva Ghoulsaw lacks `IsLichWeapon` in the wiki data (EC-09-51); the bundle recognises it by
+its `Traits` (09 E-9.70: adversary(W) = W.Traits ∩ {Kuva Lich, Tenet, Technocyte Coda}), and the row below keeps it an
+adversary weapon even if its traits change upstream.
+"""
+default = { elements = ["IMP", "HEA", "COL", "ELE", "TOX", "MAG", "RAD"], min = 0.25, max = 0.6, default = 0.6 }
+
+[[weapon]]
+id = "/Lotus/Weapons/Grineer/Melee/GrnGhoulSaw/GrnKuvaGhoulSawPlayer"
+source = "09 EC-09-51 (IsLichWeapon missing on Kuva Ghoulsaw; adversary by Traits); the file's default spec"

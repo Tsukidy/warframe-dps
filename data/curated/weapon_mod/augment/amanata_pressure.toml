@@ -1,0 +1,32 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +55% Melee Damage
+#   rank 1: +110% Melee Damage
+#   rank 2: +165% Melee Damage
+#   rank 3: +220% Melee Damage
+#   rank 4: +275% Melee Damage
+#   rank 5: +330% Melee Damage
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/Polearms/Naginata/ShrineMaidenNaginataAugment"
+name = "Amanata Pressure"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L1742 (Amanata Pressure)", "04 §5.3 (Amanata Pressure: A +3.30 unconditional; heavy attacks at M(c) >= 8 add one forced proc of a random type, uniform Decision)", "02 E-2.20", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "When Combo Multiplier reaches 8x, Heavy attacks apply a random Status Effect to enemies hit.\r\n+330% Melee Damage", sha256 = "703e38777079608530e6cad3f5b6ecd087484cf1309a1180864ea969a809c450" }
+ignore_numbers = [
+  { token = "n1", reason = "the combo multiplier 8 of the gate (when.trigger.combo)" },
+]
+notes = """+330 % melee damage (A, the unconditional data line, linear in rank) and, on heavy attacks while the combo multiplier is at least 8, one forced proc of a type uniform over ENC13 per qualifying instance (02 E-2.20, 04 §5.3; the uniform type is a Decision, UNVERIFIED). WFCD levelStats drop the wiki's first line ("When Combo Multiplier reaches 8x, Heavy attacks apply a random Status Effect to enemies hit.", M:Mods/data), the T20-R1 case, so the upstream is the wiki Description. Tier-1 import had only the A line. `draft`: no effect-smoke proof of the forced proc on a heavy instance with the combo gate."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 3.3, bind = "n2%" }
+
+[[effect]]
+mechanic = "proc_on_event"
+value = { max = 1.0 }
+when = { trigger = { combo = 8 } }
+scope = { attacks = { any_of = ["heavy"] } }
+
+[effect.params]
+on = "hit"
+proc = { random = ["IMP", "PUN", "SLA", "HEA", "COL", "ELE", "TOX", "BLA", "COR", "MAG", "VIR", "GAS", "RAD"] }

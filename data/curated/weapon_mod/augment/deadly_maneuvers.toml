@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Dodge, gain 100% Headshot Critical Chance for your next 2 shots.
+#   rank 1: On Dodge, gain 200% Headshot Critical Chance for your next 2 shots.
+#   rank 2: On Dodge, gain 300% Headshot Critical Chance for your next 2 shots.
+#   rank 3: On Dodge, gain 400% Headshot Critical Chance for your next 2 shots.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Nightwave/MagnusNightwaveMod"
+name = "Deadly Maneuvers"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L6405 (Deadly Maneuvers)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "On Dodge, gain 400% Headshot Critical Chance for your next 2 shots.", sha256 = "513fef930ad9c719f19f1b986f2a9b6db21d23e1d73e24dbe03d99f6797e1136" }
+ignore_numbers = [
+  { token = "n1", reason = "factor" },
+  { token = "n2", reason = "shot count" },
+]
+notes = """×5 headshot critical chance for the next 2 shots after a dodge (04 §5.3; factor in M_cc, the `cc_final_mul` / `mult_crit_chance` form): `consume_on = next_shots(2)` together with a headshot gate and the ×5 vs ×6 question (OQ-438) are open; request T29-R11."""

@@ -1,0 +1,96 @@
+# Coverage of curation batch T29 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"): enemy
+# overrides, progenitor elements, arch-gun, companion and augment mods, the hand tables of arch-guns, arch-melee,
+# companion and exalted weapons. `min_modelled` counts the curated files under `dirs` whose status is not `unmodelled`
+# (validate::coverage::counts), per kind directory; `exalted` counts the exalted weapons (pseudo-exalted excluded) with
+# an `exalted` entry (validate::bundle::check_exalted_and_zoom). The batch raised them to what it reached.
+schema = 1
+task = "T29"
+dirs = ["weapon_mod/archgun", "weapon_mod/augment", "weapon_mod/companion", "overrides/weapons/archgun", "overrides/weapons/archmelee", "overrides/weapons/companion", "overrides/weapons/exalted", "overrides/enemies"]
+notes = """
+State after T29 (2026-12-02).
+weapon_mod 50 = weapon_mod/archgun 7 (4 verified: Deadly Efficiency, Primed Deadly Efficiency, Critical Focus, Marked
+Target; 1 draft: Archgun Ace, no headshot-kill trigger id; 2 no_damage_effect: Ballista Measure, the veiled Archgun
+Riven Mod) + weapon_mod/augment 36 (11 verified, 12 draft, 13 no_damage_effect) + weapon_mod/companion 7 (Mecha
+Recharge, Tek Enhance, Tek Assault verified as counting set pieces; Hunter Recovery, Hunter Command, Synth
+Deconstruct, Synth Fiber no_damage_effect). 17 augments unmodelled with their reason (rows below). The 25 tier-1
+arch-gun mods and 20 tier-1 augments stay tier 1 (WFCD and wiki numbers compared item by item: identical; Amanata
+Pressure and Higasa Serration, whose WFCD text drops the wiki's random-proc line, are curated).
+exalted 27: every exalted weapon of the bundle (35 records, 8 of them pseudo-exalted and not counted here) has the model
+of 01 Table 4.3-A in overrides/weapons/exalted/ (and the 06 §11.3 ammo modes, Balefire Charger Prime's trigger fix).
+overrides/weapons/archgun/: 14 files (06 §7.3 spool of Grattler, Imperator Vandal, Phaedra; §5.6/§6.7 gauges of
+Mausolon, Morgha, Cortege; §6.8 Arbucep volley; each with its Atmosphere record). overrides/weapons/companion/: Vulcax
+(06 §4.2 CHARGE, CT0 1.0). overrides/weapons/archmelee/: no override file, a README only (archmelee out of scope, 07 L944, overview 1.3; no 06 §4.3 row names an arch-melee weapon; the 07
+§4.4 tables are T03c's rules/melee/). overrides/enemies/: 45 files for 91 enemy records (05 §4.3 rules T and H).
+"""
+
+[min_modelled]
+weapon_mod = 50
+exalted = 27
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/DualSource/Rifle/ArgonakDaggerMod"
+reason = "Amalgam Argonak Metal Auger: +3 punch through (no damage effect) and an armor strip of 6 per dagger hit: the strip acts through the melee daggers, another weapon (domain-model.md §16.13 names `strip_flat_per_hit` 6 on dagger instances, but a primary mod has no scope on a melee weapon's instances; cross-weapon, request T29-R10)."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Syndicate/SilvaAegisMod"
+reason = "Avenging Truth: Blocking stores 50 % of the incoming damage as extra damage of the next charge attack: depends on incoming damage, which the model does not have (no construct, no 04 row)."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/GrakataUnlimitedAmmo"
+reason = "Brain Storm: On headshot, 40 % chance of infinite ammo for 2 s (`infinite_ammo` exists, 06 §5.9): no 04 §5.3 row, so the conditional line is excluded (04 §5.3 data-build rule: a conditional line without a catalogue entry is excluded from every bucket); request T29-R9."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveStalkerScytheAugmentMod"
+reason = "Burning Hate: `V_sd` +1.20 on status procs created after a Hate hit on a Heat-affected target, persistent (04 §5.3, D-417): the condition is a target state that persists after the triggering hit, for which the DSL has no construct (a `target_affected_by(HEA)` gate would end with the Heat proc); request T29-R11."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/InfCrpShockSwarmRifleArbitrationMod"
+reason = "Bursting Mass: The infested mass accumulates damage and releases it: an accumulator attack without data or construct."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Nightwave/MagnusNightwaveMod"
+reason = "Deadly Maneuvers: ×5 headshot critical chance for the next 2 shots after a dodge (04 §5.3; factor in M_cc, the `cc_final_mul` / `mult_crit_chance` form): `consume_on = next_shots(2)` together with a headshot gate and the ×5 vs ×6 question (OQ-438) are open; request T29-R11."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Syndicate/BoltoMod"
+reason = "Entropy Spike: +20 % chance for bolts to explode: an extra radial hit without data (no explosion attack in the Bolto record) and no 04 row."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Rifle/Event/SomaCritChanceOnHitMod"
+reason = "Hata-Satya: +1.2 % critical chance per hit, no cap, reset on reload or holster (04 §5.3, D-423): needs `counter_bonus` with `unbounded` and a reload reset on a stat, evaluated as simulated also under all_max; not encoded in this batch (request T29-R11)."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/RipkasNightwatchMod"
+reason = "Hunter's Bonesaw: +120 % finisher damage against prone enemies (04 §5.3; finisher mode §7.2): the prone (knocked-down) target state has no condition id; request T29-R11."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Syndicate/VulkarMod"
+reason = "Lasting Purity: +60 % damage when aiming: a conditional line without a 04 §5.3 row (04 §5.3 data-build rule: a conditional line without a catalogue entry is excluded from every bucket); request T29-R9 (encoding when the row exists: base_dmg 0.60 while_aiming)."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/OgrisNightwatchMod"
+reason = "Nightwatch Napalm: Rockets disperse napalm (30 % damage over 6 s): a lingering AoE child the Ogris data do not carry (as Napalm Grenades' patch, 04 §5.3)."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Syndicate/SpectraMod"
+reason = "Sequence Burn: +20 m beam range: beam length is a damage-relevant row (06 §8.4) without a stat-registry row (T19 review: Sinister Reach, Ruinous Extension, Sequence Burn unmodelled; T20-R7)."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/PvPMods/Pistol/ViperUnlimitedAmmo"
+reason = "Skull Shots: As Brain Storm (Grakata's twin augment for the Twin Grakatas/Akstiletto family): no 04 §5.3 row; request T29-R9."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Nightwave/NightwaveCephPrimaryAugmentMod"
+reason = "Spontaneous Singularity: Orbs explode on impact with 90 % bonus damage and an 18 % singularity chance: changes the orb attacks' behaviour (no bounce, immediate explosion) without data for the new attack, no 04 row."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Melee/Event/CorpusArena/ProvaCorpusArenaMod"
+reason = "Static Discharge: Heavy attacks electrify nearby enemies for 80 % of weapon damage: an extra Electricity instance without data and without a 04 row (whether the struck target is included is not stated)."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveEmbolistAugmentMod"
+reason = "Vile Discharge: Accumulates damage up to 30,000 for an alt-fire sac: an accumulator without data or construct."
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Pistol/Event/AkstilettoEfficiencyWhileAirborneMod"
+reason = "Zazvat-Kar: +75 % ammo efficiency while airborne: no 04 §5.3 row (04 §5.3 data-build rule: a conditional line without a catalogue entry is excluded from every bucket); request T29-R9."

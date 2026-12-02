@@ -1,0 +1,35 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "05 §4.3 rule H (Hemocyte: outer skin P = 0; head weak spots is_weak_point, P = 1, h = 2; Grineer head chest weak spot P = 2, h = 2; default_part = head weak spot)",
+  "W:Hemocyte L19 (outer skin invulnerable; weak spots open per head), L29 (2x critical damage), L30 (chest weakspot 2x)",
+]
+notes = "No table row (the Hemocyte is not in W:Enemy_Body_Parts); the parts are the 05 hand row. Part names are descriptive (the page names no hitboxes). is_head = false on the weak spots: 05 states is_weak_point only and the page does not say the weak spots count as headshots (Decision, UNVERIFIED). Status immunity is 05 §4.4's ALL row (rules/special_dr.toml)."
+enemies = ["infestation:Hemocyte"]
+replace_parts = true
+default_part = "Head Weak Spot"
+
+[[part]]
+name = "Outer Skin"
+column = "general"
+part_mult = 0.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Head Weak Spot"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = false
+headcrit = 2.0
+
+[[part]]
+name = "Grineer Head Chest Weak Spot"
+column = "weak_point"
+part_mult = 2.0
+is_weak_point = true
+is_head = false
+headcrit = 2.0

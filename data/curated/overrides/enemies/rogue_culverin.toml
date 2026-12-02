@@ -1,0 +1,31 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L887, footnotes L899-900 (1: promotes hits to next crit tier; 2: self destructs)",
+  "05 §4.3 (tier_add: Rogue Culverin canisters)",
+  "W:Enemy_Body_Parts L49",
+  "W:Enemy_Body_Parts L268 (\"Stats apply to all variants unless stated otherwise, including Corrupted and Narmer versions\")",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; replaces the Multis \"Shoulders: 3.0x (Incarnon Compatible)\". The canisters carry no * mark, so the column rule gives headcrit h = 2 and is_head = true. Elementa Culverin (link Rogue Culverin#Elementa) takes it (L268)."
+enemies = ["themurmur:Rogue Culverin", "themurmur:Elementa Culverin"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Arm Canisters"
+column = "weak_point"
+part_mult = 1.5
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+tier_add = 1

@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2s Combo Duration
+#   rank 1: +4s Combo Duration
+#   rank 2: +6s Combo Duration
+#   rank 3: +8s Combo Duration
+#   rank 4: +10s Combo Duration
+#   rank 5: +12s Combo Duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/VulkarNightwatchMod"
+name = "Harkonar Scope"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L12714 (Harkonar Scope)", "06 §7.2 E-6.16 (\"Harkonar Scope adds to D_snp (04 catalogue)\")", "stats registry `sniper_combo_dur` (06 §7.2)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+12s Combo Duration", sha256 = "ea456a2b8b6515f15cc6258bbd32fba347f60d18dca024d1c81acc4f99285ab2" }
+notes = """+12 s sniper combo duration (D_snp, 06 E-6.16), flat seconds linear in rank (2 … 12 s). Not the melee combo duration (T19's tier-1 import dropped it for that reason). Vulkar augment (Type Sniper, IsWeaponAugment)."""
+
+[[effect]]
+stat = "sniper_combo_dur"
+value = { max = 12.0, bind = "n1" }

@@ -1,0 +1,37 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "05 §4.3 rule H (Ropalolyst head h = 0.2; L46, table footnote L812)",
+  "W:Enemy_Body_Parts L809, footnote L812",
+  "W:Enemy_Body_Parts L46",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row: Head is a General-column \"Non-weakpoint headshot location ... Applies a critical headshot bonus of 0.2x\" (L812): is_head = true, is_weak_point = false, h = 0.2. The faction-default head (3x, h = 2) is replaced."
+enemies = ["sentient:Ropalolyst"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Head"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = true
+headcrit = 0.2
+
+[[part]]
+name = "Synovia"
+column = "other"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0

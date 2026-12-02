@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemies explode on death, dealing 20 <DT_MAGNETIC_COLOR>Magnetic Damage (+10% Enemy Max Health) in a 6m radius.
+#   rank 1: Enemies explode on death, dealing 40 <DT_MAGNETIC_COLOR>Magnetic Damage (+20% Enemy Max Health) in a 6m radius.
+#   rank 2: Enemies explode on death, dealing 60 <DT_MAGNETIC_COLOR>Magnetic Damage (+30% Enemy Max Health) in a 6m radius.
+#   rank 3: Enemies explode on death, dealing 80 <DT_MAGNETIC_COLOR>Magnetic Damage (+40% Enemy Max Health) in a 6m radius.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/SupraCorpusArenaMod"
+name = "Thermagnetic Shells"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L27453 (Thermagnetic Shells)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "Enemies explode on death, dealing 80 <DT_MAGNETIC_COLOR>Magnetic Damage (+40% Enemy Max Health) in a 6m radius.", sha256 = "4a4d4af17dba9272bab6a06f08a68331f34d25457cb92aadeff4547551db52c3" }
+ignore_numbers = [
+  { token = "n1", reason = "death explosion damage" },
+  { token = "n2", reason = "health fraction" },
+  { token = "n3", reason = "radius" },
+]
+notes = """Enemies explode on death: damage to other enemies after a kill, out of the single-target metric (04 §5.3 explode-on-death row; kills not modelled, CD-11)."""

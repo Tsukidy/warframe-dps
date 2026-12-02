@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Increase Finisher Damage by 20% against prone enemies.
+#   rank 1: Increase Finisher Damage by 40% against prone enemies.
+#   rank 2: Increase Finisher Damage by 60% against prone enemies.
+#   rank 3: Increase Finisher Damage by 80% against prone enemies.
+#   rank 4: Increase Finisher Damage by 100% against prone enemies.
+#   rank 5: Increase Finisher Damage by 120% against prone enemies.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/RipkasNightwatchMod"
+name = "Hunter's Bonesaw"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L13439 (Hunter's Bonesaw)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "Increase Finisher Damage by 120% against prone enemies.", sha256 = "5062dc11ae590751a79d08ce6bed3f702c9e187e21d76b3bb58745ce8e2a850c" }
+ignore_numbers = [
+  { token = "n1", reason = "finisher damage" },
+]
+notes = """+120 % finisher damage against prone enemies (04 §5.3; finisher mode §7.2): the prone (knocked-down) target state has no condition id; request T29-R11."""

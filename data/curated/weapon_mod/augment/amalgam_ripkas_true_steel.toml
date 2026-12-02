@@ -1,0 +1,25 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +31% Critical Chance (x2 for Heavy Attacks) / +3% Reload Speed on Shotguns / <LINE_SEPARATOR>\n+17% Gore Chance
+#   rank 1: +62% Critical Chance (x2 for Heavy Attacks) / +7% Reload Speed on Shotguns / <LINE_SEPARATOR>\n+33% Gore Chance
+#   rank 2: +93% Critical Chance (x2 for Heavy Attacks) / +10% Reload Speed on Shotguns / <LINE_SEPARATOR>\n+50% Gore Chance
+#   rank 3: +125% Critical Chance (x2 for Heavy Attacks) / +13% Reload Speed on Shotguns / <LINE_SEPARATOR>\n+67% Gore Chance
+#   rank 4: +156% Critical Chance (x2 for Heavy Attacks) / +17% Reload Speed on Shotguns / <LINE_SEPARATOR>\n+84% Gore Chance
+#   rank 5: +187% Critical Chance (x2 for Heavy Attacks) / +20% Reload Speed on Shotguns / <LINE_SEPARATOR>\n+100% Gore Chance
+schema = 1
+id = "/Lotus/Upgrades/Mods/DualSource/Melee/RipkasShotgunMod"
+name = "Amalgam Ripkas True Steel"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L1678 (Amalgam Ripkas True Steel)", "04 §5.1 (\"(x2 for Heavy Attacks)\" scope factor, as True Steel)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+187% Critical Chance (x2 for Heavy Attacks)\n+20% Reload Speed on Shotguns\n<LINE_SEPARATOR>\\n+100% Gore Chance", sha256 = "83c6d8cd464c18a64a6f9059c5772a05dffdd053af1f5f09e776ca0758c64716" }
+ignore_numbers = [
+  { token = "n2", reason = "the heavy-attack doubling (scope_factor)" },
+  { token = "n3", reason = "reload speed on shotguns: cross-weapon, excluded" },
+  { token = "n4", reason = "gore chance (no damage effect)" },
+]
+notes = """+187 % critical chance on the Ripkas, ×2 for heavy attacks (the True Steel line, 04 §5.1), linear in rank. The shotgun reload line acts on another weapon (cross-weapon, no construct: excluded, as T22's Combo Fury) and the gore chance has no damage effect."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.87, bind = "n1%" }
+scope_factor = [{ factor = 2.0, when = { attacks = { any_of = ["heavy"] } } }]

@@ -1,0 +1,36 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L923, footnote 1 L934 (next crit tier), L41 (the balloon is a weak point, not a headshot)",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; the Multis gave only \"Balloon\" (as the default part)."
+enemies = ["scaldra:Scaldra Harbinger"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Gun"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Balloon"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = false
+headcrit = 2.0
+tier_add = 1

@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +50% damage if no enemies are within 10m.
+#   rank 1: +100% damage if no enemies are within 10m.
+#   rank 2: +150% damage if no enemies are within 10m.
+#   rank 3: +200% damage if no enemies are within 10m.
+#   rank 4: +250% damage if no enemies are within 10m.
+#   rank 5: +300% damage if no enemies are within 10m.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveAkjagaraAugmentMod"
+name = "Range Advantage"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L21638 (Range Advantage)", "04 §5.3 (Range Advantage: A +3.00, gate T-27 distance > 10 m)", "W:Range_Advantage L2, L30", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+300% damage if no enemies are within 10m.", sha256 = "52c5641a823e3786f2e05fc41979fd7f4dcfccdb1f28750404896c9d72289637" }
+ignore_numbers = [
+  { token = "n2", reason = "the 10 m gate distance (scope.hit.min_distance)" },
+]
+notes = """+300 % damage (A, additive with Hornet Strike, W:Range_Advantage L30) when no enemy is within 10 m, i.e. the single target's T-27 distance is greater than 10 m (04 §5.3: a gate, never assumed). Linear in rank (50 … 300 %). `draft`: `cargo xtask effect-smoke` cannot prove it (its scenarios set no T-27 distance, so a distance gate matches no attack of the reference weapons; request T29-R13); the encoding follows domain-model.md §16.13."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 3.0, bind = "n1%" }
+scope = { hit = { min_distance = 10.0 } }

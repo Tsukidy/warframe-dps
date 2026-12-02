@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5m Beam Range / +0.3 'Sequence'
+#   rank 1: +10m Beam Range / +0.5 'Sequence'
+#   rank 2: +15m Beam Range / +0.8 'Sequence'
+#   rank 3: +20m Beam Range / +1 'Sequence'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/SpectraMod"
+name = "Sequence Burn"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L23990 (Sequence Burn)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20m Beam Range\n+1 'Sequence'", sha256 = "efd5b7a9d48eedd1d6673a029c49f622e3bbb06c5e3bf3e6b9a7e3eb59b89ff7" }
+ignore_numbers = [
+  { token = "n1", reason = "beam range" },
+  { token = "n2", reason = "Syndicate counter" },
+]
+notes = """+20 m beam range: beam length is a damage-relevant row (06 §8.4) without a stat-registry row (T19 review: Sinister Reach, Ruinous Extension, Sequence Burn unmodelled; T20-R7)."""

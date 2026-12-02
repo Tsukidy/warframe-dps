@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemies explode on death, dealing 75 <DT_CORROSIVE_COLOR>Corrosive Damage (+8% Enemy Max Health) in a 10m radius.
+#   rank 1: Enemies explode on death, dealing 150 <DT_CORROSIVE_COLOR>Corrosive Damage (+15% Enemy Max Health) in a 10m radius.
+#   rank 2: Enemies explode on death, dealing 225 <DT_CORROSIVE_COLOR>Corrosive Damage (+23% Enemy Max Health) in a 10m radius.
+#   rank 3: Enemies explode on death, dealing 300 <DT_CORROSIVE_COLOR>Corrosive Damage (+30% Enemy Max Health) in a 10m radius.
+#   rank 4: Enemies explode on death, dealing 375 <DT_CORROSIVE_COLOR>Corrosive Damage (+38% Enemy Max Health) in a 10m radius.
+#   rank 5: Enemies explode on death, dealing 450 <DT_CORROSIVE_COLOR>Corrosive Damage (+45% Enemy Max Health) in a 10m radius.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/SobekNightwatchMod"
+name = "Acid Shells"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L1042 (Acid Shells)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "Enemies explode on death, dealing 450 <DT_CORROSIVE_COLOR>Corrosive Damage (+45% Enemy Max Health) in a 10m radius.", sha256 = "00049df1e17c85a41adc082dfe64d14ef65cdb6c0b6d813c2d81461b9731f2ba" }
+ignore_numbers = [
+  { token = "n1", reason = "death explosion damage" },
+  { token = "n2", reason = "health fraction" },
+  { token = "n3", reason = "radius" },
+]
+notes = """Enemies explode on death: out of the single-target metric (as the explode-on-death row of 04 §5.3, CD-11)."""

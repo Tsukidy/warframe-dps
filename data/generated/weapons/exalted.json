@@ -390,7 +390,16 @@
         "melee_range": 2.15
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -481,7 +490,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -895,7 +906,16 @@
         "melee_range": 2.15
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -986,7 +1006,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -1121,7 +1143,16 @@
         "melee_range": 4.0
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          200.0,
+          300.0,
+          350.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -1166,7 +1197,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -1302,7 +1335,16 @@
         "melee_range": 4.0
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          200.0,
+          300.0,
+          350.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -1347,7 +1389,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -1509,7 +1553,12 @@
         "compression_eff": null,
         "compression_mode": "multiplies",
         "embed_delay": null,
-        "exalted_s": null,
+        "exalted_s": [
+          750.0,
+          1000.0,
+          1250.0,
+          1500.0
+        ],
         "explosion_delay": null,
         "falloff": null,
         "fire": {
@@ -1575,7 +1624,16 @@
         "trigger": "Auto"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          75.0,
+          100.0,
+          125.0,
+          150.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -1586,7 +1644,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 0.0
     },
     "mastery": 0,
@@ -1601,7 +1659,11 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted",
+        "attacks.alternate_fire.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -1622,7 +1684,8 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo"
     ],
     "trigger": "auto",
     "unique_name": "/Lotus/Powersuits/Choir/ChoirEruptWeapon",
@@ -1735,7 +1798,16 @@
         "trigger": "Auto"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "peacemaker": {
+        "p": [
+          1.0,
+          1.15,
+          1.33,
+          1.5
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -1746,7 +1818,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 0.0
     },
     "mastery": 0,
@@ -1762,7 +1834,10 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -1783,7 +1858,8 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo"
     ],
     "trigger": "auto",
     "unique_name": "/Lotus/Powersuits/Cowgirl/PrimeSlingerPistols",
@@ -1896,7 +1972,16 @@
         "trigger": "Auto"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "peacemaker": {
+        "p": [
+          1.0,
+          1.15,
+          1.33,
+          1.5
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -1907,7 +1992,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 0.0
     },
     "mastery": 0,
@@ -1923,7 +2008,10 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -1944,7 +2032,8 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo"
     ],
     "trigger": "auto",
     "unique_name": "/Lotus/Powersuits/Cowgirl/SlingerPistols",
@@ -2527,7 +2616,16 @@
         "melee_range": 2.8
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -2715,7 +2813,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -3315,7 +3415,16 @@
         "melee_range": 2.8
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -3503,7 +3612,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -4103,7 +4214,16 @@
         "melee_range": 2.8
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -4290,7 +4410,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -4420,7 +4542,16 @@
         "trigger": "Auto"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          50.0,
+          80.0,
+          120.0,
+          160.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -4430,7 +4561,12 @@
     "key": 106,
     "magazine": {
       "ammo_max": 0.0,
-      "battery": null,
+      "battery": {
+        "delay": 0.25,
+        "delay_empty": 0.25,
+        "rate": 50.0,
+        "rs_scales_delay": true
+      },
       "infinite": false,
       "size": 60.0
     },
@@ -4447,7 +4583,10 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -4457,11 +4596,7 @@
       ]
     },
     "release": "23.0",
-    "reload": {
-      "standard": {
-        "time": 0.3
-      }
-    },
+    "reload": "regenerate",
     "riven_class": null,
     "riven_family": null,
     "slot": "exalted",
@@ -4583,7 +4718,16 @@
         "melee_range": 2.5
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          150.0,
+          165.0,
+          180.0,
+          200.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -4629,7 +4773,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -4759,7 +4905,16 @@
         "trigger": "Auto"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          50.0,
+          80.0,
+          120.0,
+          160.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -4769,7 +4924,12 @@
     "key": 108,
     "magazine": {
       "ammo_max": 0.0,
-      "battery": null,
+      "battery": {
+        "delay": 0.25,
+        "delay_empty": 0.25,
+        "rate": 50.0,
+        "rs_scales_delay": true
+      },
       "infinite": false,
       "size": 60.0
     },
@@ -4786,7 +4946,10 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -4796,11 +4959,7 @@
       ]
     },
     "release": "23.0",
-    "reload": {
-      "standard": {
-        "time": 0.3
-      }
-    },
+    "reload": "regenerate",
     "riven_class": null,
     "riven_family": null,
     "slot": "exalted",
@@ -4922,7 +5081,16 @@
         "melee_range": 2.5
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          150.0,
+          165.0,
+          180.0,
+          200.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -4968,7 +5136,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -5191,7 +5361,16 @@
         "trigger": "Semi-Auto"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "mult_in_A": {
+        "m": [
+          1.0,
+          1.08,
+          1.16,
+          1.25
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -5217,7 +5396,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -5458,7 +5639,16 @@
         "melee_range": 12.0
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          250.0,
+          300.0,
+          350.0,
+          400.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -5503,7 +5693,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -5724,7 +5916,16 @@
         "melee_range": 12.0
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          250.0,
+          300.0,
+          350.0,
+          400.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -5769,7 +5970,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -5927,7 +6130,12 @@
         "compression_eff": null,
         "compression_mode": "multiplies",
         "embed_delay": null,
-        "exalted_s": null,
+        "exalted_s": [
+          300.0,
+          600.0,
+          1050.0,
+          1500.0
+        ],
         "explosion_delay": null,
         "falloff": {
           "end": 3.0,
@@ -6093,7 +6301,16 @@
         "trigger": "Charge"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          200.0,
+          350.0,
+          500.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -6104,7 +6321,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 0.0
     },
     "mastery": 0,
@@ -6119,7 +6336,11 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted",
+        "attacks.charged_shot.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -6140,7 +6361,8 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo"
     ],
     "trigger": "charge",
     "unique_name": "/Lotus/Powersuits/IronFrame/BlastWeapon",
@@ -6211,7 +6433,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "burst"
+          "trigger": "charge"
         },
         "forced": [],
         "forced_cond": [],
@@ -6283,7 +6505,12 @@
         "compression_eff": null,
         "compression_mode": "multiplies",
         "embed_delay": null,
-        "exalted_s": null,
+        "exalted_s": [
+          300.0,
+          600.0,
+          1050.0,
+          1500.0
+        ],
         "explosion_delay": null,
         "falloff": {
           "end": 3.0,
@@ -6402,7 +6629,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "charge"
+          "trigger": "burst"
         },
         "forced": [],
         "forced_cond": [],
@@ -6449,7 +6676,16 @@
         "trigger": "Charge"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          200.0,
+          350.0,
+          500.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -6460,7 +6696,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 0.0
     },
     "mastery": 0,
@@ -6475,7 +6711,13 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted",
+        "attacks.uncharged_shot.fire",
+        "attacks.charged_shot.fire",
+        "attacks.alt_fire_shot.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -6496,7 +6738,8 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo"
     ],
     "trigger": "charge",
     "unique_name": "/Lotus/Powersuits/IronFrame/BlastWeaponPrime",
@@ -6614,7 +6857,16 @@
         "melee_range": 10.0
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          112.0,
+          125.0,
+          150.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -6659,7 +6911,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -6795,7 +7049,16 @@
         "melee_range": 10.0
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          112.0,
+          125.0,
+          150.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -6840,7 +7103,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -7256,7 +7521,16 @@
         "melee_range": 3.5
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          200.0,
+          250.0,
+          300.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -7328,7 +7602,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -7742,7 +8018,16 @@
         "melee_range": 3.5
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          200.0,
+          250.0,
+          300.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -7814,7 +8099,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -7947,7 +8234,16 @@
         "melee_range": 50.0
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          562.0,
+          750.0,
+          1125.0,
+          1500.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -7992,7 +8288,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -8126,7 +8424,16 @@
         "melee_range": 50.0
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          562.0,
+          750.0,
+          1125.0,
+          1500.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -8171,7 +8478,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -8678,7 +8987,16 @@
         "melee_range": 1.2
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -8861,7 +9179,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -9366,7 +9686,16 @@
         "melee_range": 1.2
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -9549,7 +9878,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -9700,7 +10031,12 @@
         "compression_eff": null,
         "compression_mode": "multiplies",
         "embed_delay": null,
-        "exalted_s": null,
+        "exalted_s": [
+          2000.0,
+          2250.0,
+          2500.0,
+          2750.0
+        ],
         "explosion_delay": null,
         "falloff": {
           "end": 20.0,
@@ -9767,7 +10103,16 @@
         "trigger": "Auto"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          175.0,
+          200.0,
+          225.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -9778,7 +10123,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 0.0
     },
     "mastery": 10,
@@ -9793,7 +10138,11 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted",
+        "attacks.active_attack.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -9814,7 +10163,8 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo"
     ],
     "trigger": "auto",
     "unique_name": "/Lotus/Powersuits/Pagemaster/ExaltedBook",
@@ -10391,7 +10741,16 @@
         "trigger": "Charge"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          75.0,
+          120.0,
+          180.0,
+          240.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [
@@ -10421,7 +10780,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 1.0
     },
     "mastery": 0,
@@ -10437,7 +10796,10 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -10458,7 +10820,9 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo",
+      "bow"
     ],
     "trigger": "charge",
     "unique_name": "/Lotus/Powersuits/Ranger/ExaltedBow",
@@ -11035,7 +11399,16 @@
         "trigger": "Charge"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          75.0,
+          120.0,
+          180.0,
+          240.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [
@@ -11065,7 +11438,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 1.0
     },
     "mastery": 0,
@@ -11081,7 +11454,10 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -11102,7 +11478,9 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo",
+      "bow"
     ],
     "trigger": "charge",
     "unique_name": "/Lotus/Powersuits/Ranger/PrimeExaltedBow",
@@ -11606,7 +11984,16 @@
         "trigger": "Held"
       }
     },
-    "exalted": null,
+    "exalted": {
+      "mult_in_A": {
+        "m": [
+          1.0,
+          1.08,
+          1.15,
+          1.25
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -11617,7 +12004,7 @@
     "magazine": {
       "ammo_max": 0.0,
       "battery": null,
-      "infinite": false,
+      "infinite": true,
       "size": 275.0
     },
     "mastery": 0,
@@ -11632,7 +12019,10 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "magazine",
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -11654,7 +12044,8 @@
     "traits": [
       "exalted",
       "beam",
-      "strength_scaled"
+      "strength_scaled",
+      "infinite_ammo"
     ],
     "trigger": "held",
     "unique_name": "/Lotus/Powersuits/Temple/ExaltedGuitar",
@@ -12053,7 +12444,16 @@
         "melee_range": 1.5
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -12139,7 +12539,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -12555,7 +12957,16 @@
         "melee_range": 1.5
       }
     },
-    "exalted": null,
+    "exalted": {
+      "base_x_str": {
+        "s": [
+          100.0,
+          125.0,
+          200.0,
+          250.0
+        ]
+      }
+    },
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -12645,7 +13056,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -12774,7 +13187,7 @@
         "melee_range": 3.0
       }
     },
-    "exalted": null,
+    "exalted": "out_of_scope",
     "exilus_polarity": null,
     "family": null,
     "groups": [],
@@ -12794,7 +13207,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",
@@ -13015,7 +13430,7 @@
         "trigger": "Auto"
       }
     },
-    "exalted": null,
+    "exalted": "out_of_scope",
     "exilus_polarity": null,
     "family": null,
     "groups": [
@@ -13050,7 +13465,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "exalted"
+      ],
       "sources": [
         {
           "group": "base",

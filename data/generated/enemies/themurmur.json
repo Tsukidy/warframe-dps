@@ -181,23 +181,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": true,
-        "is_weak_point": true,
-        "name": "Head",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 1.5,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -212,6 +195,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 2.0,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Back",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -300,23 +300,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": true,
-        "is_weak_point": true,
-        "name": "Head",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 1.5,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -331,6 +314,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 1.25,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Back",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -424,23 +424,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": true,
-        "is_weak_point": true,
-        "name": "Head",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 1.5,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -455,6 +438,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 1.25,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Back",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -655,23 +655,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": false,
-        "is_weak_point": true,
-        "name": "Shoulders",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 3.0,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -686,6 +669,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 2.0,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Arm Canisters",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -994,30 +994,13 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": false,
-        "is_weak_point": true,
-        "name": "Block-Thigh",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 2.0,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
         "is_default": true,
         "is_head": false,
         "is_weak_point": false,
-        "name": "Body",
+        "name": "Legs",
         "no_armor": false,
         "no_faction_mod": false,
         "non_body": false,
@@ -1025,6 +1008,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 3.0,
+        "is_default": false,
+        "is_head": false,
+        "is_weak_point": true,
+        "name": "Blocks",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.0,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -1338,23 +1338,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": true,
-        "is_weak_point": true,
-        "name": "Head",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 1.5,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -1369,6 +1352,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 2.0,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Back",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -1453,23 +1453,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": true,
-        "is_weak_point": true,
-        "name": "Head",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 1.5,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -1484,6 +1467,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 2.0,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Back",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -1566,23 +1566,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": false,
-        "is_weak_point": true,
-        "name": "Shoulders",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 3.0,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -1597,6 +1580,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 2.0,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Arm Canisters",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -1681,23 +1681,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": true,
-        "is_weak_point": true,
-        "name": "Head",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 1.5,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -1712,6 +1695,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 2.0,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Back",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -1796,23 +1796,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": true,
-        "is_weak_point": true,
-        "name": "Head",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 1.5,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -1827,6 +1810,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 2.0,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Back",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -1911,23 +1911,6 @@
     "overguard_context": null,
     "parts": [
       {
-        "column": "weak_point",
-        "crit_disabled": false,
-        "headcrit": 1.0,
-        "is_default": false,
-        "is_head": true,
-        "is_weak_point": true,
-        "name": "Head",
-        "no_armor": false,
-        "no_faction_mod": false,
-        "non_body": false,
-        "part_dr": 0.0,
-        "part_mult": 1.5,
-        "status_ok": true,
-        "tier_add": 0,
-        "wp_bonus_ok": true
-      },
-      {
         "column": "general",
         "crit_disabled": false,
         "headcrit": 1.0,
@@ -1942,6 +1925,23 @@
         "part_mult": 1.0,
         "status_ok": true,
         "tier_add": 0,
+        "wp_bonus_ok": true
+      },
+      {
+        "column": "weak_point",
+        "crit_disabled": false,
+        "headcrit": 2.0,
+        "is_default": false,
+        "is_head": true,
+        "is_weak_point": true,
+        "name": "Back",
+        "no_armor": false,
+        "no_faction_mod": false,
+        "non_body": false,
+        "part_dr": 0.0,
+        "part_mult": 1.5,
+        "status_ok": true,
+        "tier_add": 1,
         "wp_bonus_ok": true
       }
     ],
@@ -2974,13 +2974,13 @@
         "wp_bonus_ok": true
       },
       {
-        "column": "general",
+        "column": "weak_point",
         "crit_disabled": false,
         "headcrit": 1.0,
         "is_default": false,
         "is_head": false,
-        "is_weak_point": false,
-        "name": "Hands",
+        "is_weak_point": true,
+        "name": "Arms",
         "no_armor": false,
         "no_faction_mod": false,
         "non_body": false,

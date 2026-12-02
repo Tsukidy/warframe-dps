@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +15% Shield Recharge
+#   rank 1: +30% Shield Recharge
+#   rank 2: +45% Shield Recharge
+#   rank 3: +60% Shield Recharge
+#   rank 4: +75% Shield Recharge
+#   rank 5: +90% Shield Recharge
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Mecha/KubrowMechaRechargeMod"
+name = "Mecha Recharge"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L16237 (Mecha Recharge)", "04 §9 (Mecha: mark uptime by pieces N = 1 … 4; enables Mecha Empowered)", "W:Mecha_Set", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+90% Shield Recharge", sha256 = "524a0316efe50b74f1543d953e400647c9d7ac85c153fd282b2d07933cc892a9" }
+ignore_numbers = [
+  { token = "n1", reason = "companion shield recharge: no weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """+90 % companion shield recharge: no own weapon-damage effect. It is a member of the Mecha set, whose mark uptime (04 §9, Mecha Empowered's `set_piece` table, T24) is a damage effect, so it stays in the optimizer pool as a counting piece: `verified` with no effects (T22's stances, T24's Gladiator members; T20-R12)."""

@@ -1,0 +1,8 @@
+# Landslide Fists Prime: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Landslide (Landslide Fists): model 1, s = 100 / 200 / 300 / 350; W:Landslide lines 9, 15 (UNVERIFIED wording, OQ-123)",
+]
+id = "/Lotus/Powersuits/Brawler/AtlasPunchWeaponPrime"
+exalted = { base_x_str = { s = [100.0, 200.0, 300.0, 350.0] } }

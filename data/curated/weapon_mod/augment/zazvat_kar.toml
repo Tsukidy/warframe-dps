@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +12.5% Ammo Efficiency while Airborne
+#   rank 1: +25% Ammo Efficiency while Airborne
+#   rank 2: +37.5% Ammo Efficiency while Airborne
+#   rank 3: +50% Ammo Efficiency while Airborne
+#   rank 4: +62.5% Ammo Efficiency while Airborne
+#   rank 5: +75% Ammo Efficiency while Airborne
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/Event/AkstilettoEfficiencyWhileAirborneMod"
+name = "Zazvat-Kar"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L30040 (Zazvat-Kar)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "+75% Ammo Efficiency while Airborne", sha256 = "33bb8c5fa17a0f8cb57da9ca5559954170a6356b41573b47c227ce5beb719e6a" }
+ignore_numbers = [
+  { token = "n1", reason = "ammo efficiency" },
+]
+notes = """+75 % ammo efficiency while airborne: no 04 §5.3 row (04 §5.3 data-build rule: a conditional line without a catalogue entry is excluded from every bucket); request T29-R9."""

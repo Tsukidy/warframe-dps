@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: If 5 pellets are headshots, increase reload speed by +20% for 3s.
+#   rank 1: If 5 pellets are headshots, increase reload speed by +40% for 3s.
+#   rank 2: If 5 pellets are headshots, increase reload speed by +60% for 3s.
+#   rank 3: If 5 pellets are headshots, increase reload speed by +80% for 3s.
+#   rank 4: If 5 pellets are headshots, increase reload speed by +100% for 3s.
+#   rank 5: If 5 pellets are headshots, increase reload speed by +120% for 3s.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveTigrisAugmentMod"
+name = "Combat Reload"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L5063 (Combat Reload)", "04 §5.3 (Combat Reload: RL +1.20 for 3 s when 5 pellets of one shot are headshots)", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "If 5 pellets are headshots, increase reload speed by +120% for 3s.", sha256 = "cc52ca21b9b7358cae40332a493683101e7bdbc5dcef1d2a97229890eda59b10" }
+ignore_numbers = [
+  { token = "n1", reason = "the 5-pellet count (count_within.n)" },
+]
+notes = """+120 % reload speed for 3 s when 5 pellets of one shot are headshots (04 §5.3; timing stat), encoded as domain-model.md §16.13 with `count_within` (window 0, pellets of one shot). `draft`: `count_within` is an R-2 construct without a spec vector (pipeline.md §6.2)."""
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 1.2, bind = "n2%" }
+when = { trigger = { count_within = { of = "on_headshot", n = 5, window = 0.0 } }, hit_unit = "pellet" }
+stacks = { max = 1, duration = 3.0, bind_duration = "n3" }

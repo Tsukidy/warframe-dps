@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemies explode on death, dealing 50 <DT_EXPLOSION_COLOR>Blast Damage (+10% Enemy Max Health) in a 6m radius.
+#   rank 1: Enemies explode on death, dealing 100 <DT_EXPLOSION_COLOR>Blast Damage (+20% Enemy Max Health) in a 6m radius.
+#   rank 2: Enemies explode on death, dealing 150 <DT_EXPLOSION_COLOR>Blast Damage (+30% Enemy Max Health) in a 6m radius.
+#   rank 3: Enemies explode on death, dealing 200 <DT_EXPLOSION_COLOR>Blast Damage (+40% Enemy Max Health) in a 6m radius.
+#   rank 4: Enemies explode on death, dealing 250 <DT_EXPLOSION_COLOR>Blast Damage (+50% Enemy Max Health) in a 6m radius.
+#   rank 5: Enemies explode on death, dealing 300 <DT_EXPLOSION_COLOR>Blast Damage (+60% Enemy Max Health) in a 6m radius.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/JatKittagNightwatchMod"
+name = "Vulcan Blitz"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L29582 (Vulcan Blitz)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "Enemies explode on death, dealing 300 <DT_EXPLOSION_COLOR>Blast Damage (+60% Enemy Max Health) in a 6m radius.", sha256 = "f5123b7e59fa320a44117b22a22458c8ae8700f635d6e1b8ee5a50bd4dbb5802" }
+ignore_numbers = [
+  { token = "n1", reason = "death explosion damage" },
+  { token = "n2", reason = "health fraction" },
+  { token = "n3", reason = "radius" },
+]
+notes = """Enemies explode on death: out of the single-target metric (04 §5.3 explode-on-death row, CD-11)."""

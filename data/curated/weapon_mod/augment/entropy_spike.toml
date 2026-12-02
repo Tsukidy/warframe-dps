@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Chance to Explode (Use with Caution) / +0.3 'Entropy'
+#   rank 1: +10% Chance to Explode (Use with Caution) / +0.5 'Entropy'
+#   rank 2: +15% Chance to Explode (Use with Caution) / +0.8 'Entropy'
+#   rank 3: +20% Chance to Explode (Use with Caution) / +1 'Entropy'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/BoltoMod"
+name = "Entropy Spike"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L7930 (Entropy Spike)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% Chance to Explode (Use with Caution)\n+1 'Entropy'", sha256 = "7fba9fb72b4fb3ccbcbb1fa2500d2c8bec4ef7d0b6a02dff77ce64a5d0a6b057" }
+ignore_numbers = [
+  { token = "n1", reason = "explode chance" },
+  { token = "n2", reason = "Syndicate counter" },
+]
+notes = """+20 % chance for bolts to explode: an extra radial hit without data (no explosion attack in the Bolto record) and no 04 row."""

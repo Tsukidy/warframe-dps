@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Shots from less than 2m stun enemies and open them to finishers.\n+50% Status Chance
+#   rank 1: Shots from less than 4m stun enemies and open them to finishers.\n+100% Status Chance
+#   rank 2: Shots from less than 6m stun enemies and open them to finishers.\n+150% Status Chance
+#   rank 3: Shots from less than 8m stun enemies and open them to finishers.\n+200% Status Chance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Nightwave/BroncoNightwaveMod"
+name = "Dizzying Rounds"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L6912 (Dizzying Rounds)", "04 §5.3 (Photon Overcharge, Dizzying Rounds: SC_rel +2.00 unconditional data line; the stun line has no damage effect; D-421)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Shots from less than 8m stun enemies and open them to finishers.\\n+200% Status Chance", sha256 = "cac96115c792bb2c5d3b2d9a6ee50739a08e02ccadabd39efe89e697ea065d5c" }
+ignore_numbers = [
+  { token = "n1", reason = "stun range (no damage effect)" },
+]
+notes = """+200 % status chance (unconditional line, 04 §5.3, linear in rank); the stun within 8 m that opens finishers has no damage effect (the inspiration makes the status chance conditional, D-421)."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 2.0, bind = "n2%" }

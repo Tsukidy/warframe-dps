@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: ON HIT:\n5% Bonus Damage on next Shot for 0.5s.\nStacks up to 80x outside of Conclave.
+#   rank 1: ON HIT:\n10% Bonus Damage on next Shot for 1s.\nStacks up to 40x outside of Conclave.
+#   rank 2: ON HIT:\n15% Bonus Damage on next Shot for 1.5s.\nStacks up to 26x outside of Conclave.
+#   rank 3: ON HIT:\n20% Bonus Damage on next Shot for 2s.\nStacks up to 20x outside of Conclave.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonTripleTapRifleMod"
+name = "Double Tap"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L6932 (Double Tap)", "04 §5.3 (Double Tap: G factor 1 + 0.20·min(20, H − 1), on hit, hit_unit pellet, 2 s, reset on miss)", "04 §3.2, TV-04-25", "W:Double_Tap §Notes", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "ON HIT:\\n20% Bonus Damage on next Shot for 2s.\\nStacks up to 20x outside of Conclave.", sha256 = "433e7dc14955df7f3c7412c31328e3e9a75aaa79755e0a9a648c4dbd982ae5b6" }
+ignore_numbers = [
+  { token = "n1", reason = "the per-stack bonus 20 % (value.add coeff)" },
+  { token = "n2", reason = "the 2 s window (stacks.duration)" },
+  { token = "n3", reason = "the 20-stack cap (stacks.max 21 with the shot itself)" },
+]
+notes = """Its own G factor 1 + 0.20·min(20, H − 1), H counting the shot's own hitting pellets (04 §3.2, TV-04-25), encoded as domain-model.md §16.13. The stack cap and the duration change with rank (80 / 40 / 26 / 20 stacks, 0.5 / 1 / 1.5 / 2 s, value 5 … 20 %): `stacks.max_rank` table 81, 41, 27, 21 (each cap + the shot itself; the X-RANK table that domain-model.md's `StackModel.max_rank` names) and `duration_rank = "linear"`; the value scales linearly. `verified` since the rank tables were added (the max-rank-only cap was the only reason for `draft`; request T29-R7 withdrawn for it)."""
+
+[[effect]]
+mult = "double_tap"
+value = { base = -0.2, add = [{ coeff = 0.2, per = ["stack"] }] }
+when = { trigger = "on_hit", hit_unit = "pellet" }
+stacks = { max = 21, max_rank = { table = [81, 41, 27, 21] }, duration = 2.0, duration_rank = "linear", stack_timer = "shared_lose_all", read = "after_shot", reset_on = { on = "on_miss" } }

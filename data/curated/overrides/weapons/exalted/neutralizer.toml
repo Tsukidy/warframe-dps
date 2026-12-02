@@ -1,9 +1,16 @@
-# Neutralizer (Cyte-09's exalted weapon): the D-104 marker only (manager ruling R-T13-4, CONTRACTS.md "T19").
+# Neutralizer (Cyte-09's exalted weapon): the exalted Strength model of 01 Table 4.3-A (T29) and the D-104 marker
+# (manager ruling R-T13-4, CONTRACTS.md "T19"; kept by T29, ruling 4 on T19-R10).
 # The inspiration applies a separate factor 1.25·strengthMult on every damage type when `strengthType == "cyte"`
 # (min.pretty.js@7bb6 L9359-9362); 01 §7 register row D-104 names Neutralizer as that weapon. The compatibility
-# branch of D-104 (T17) reads `WeaponTraits::CYTE_STRENGTH`; the default profile uses model 2 of 01 E-1.1.
-# T29 adds the `exalted` model of 01 Table 4.3-A to this file (overrides/weapons/exalted/ is T29's directory).
+# branch of D-104 (T17) reads `WeaponTraits::CYTE_STRENGTH`; the default profile uses model 2 of 01 E-1.1 below.
 schema = 1
-sources = ["min.pretty.js@7bb6 L9359-9362", "01 §7 D-104"]
+sources = [
+  "01 §4.3 Table 4.3-A row Neutralize (Neutralizer): model 2, m = 1 / 1.08 / 1.16 / 1.25; base fixed (255, Cryo Grenade 20); W:Neutralize lines 10, 19, 29",
+  "06 §11.3 (Neutralizer: magazine 12, reload 2.25, the one exalted weapon that uses ammunition; W:Exalted_Weapon L8): the data values, no override",
+  "min.pretty.js@7bb6 L9359-9362",
+  "01 §7 D-104",
+]
+notes = "Model 2 (mult_in_A): m_str = 1, A += m_r·Str − 1 (01 E-1.1; the form is UNVERIFIED, OQ-109). The magazine (12) and reload (2.25 s) of 06 §11.3 are the data values (Module:Weapons/data/primary, Neutralizer), so no magazine override is written."
 id = "/Lotus/Powersuits/Frumentarius/ExaltedSniper"
 cyte_strength = true
+exalted = { mult_in_A = { m = [1.0, 1.08, 1.16, 1.25] } }

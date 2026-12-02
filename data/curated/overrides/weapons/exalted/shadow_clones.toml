@@ -1,0 +1,8 @@
+# Shadow Clones: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Blade Storm (Shadow Clones): model 1, s = 562 / 750 / 1125 / 1500; W:Blade_Storm lines 12, 41",
+]
+id = "/Lotus/Powersuits/Ninja/NinjaStormWeapon"
+exalted = { base_x_str = { s = [562.0, 750.0, 1125.0, 1500.0] } }

@@ -1,0 +1,16 @@
+# Balefire Charger: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Balefire (Balefire Charger): model 1, s = 100 / 200 / 350 / 500, charged 300 / 600 / 1050 / 1500 (same ratio); W:Balefire lines 12, 20-22",
+  "06 §11.3 (exalted ammo model), §4.3 hand table \"exalted ammo mode\"",
+  "W:Exalted_Weapon L8 (\"These weapons do not utilize ammunition and instead consume energy (with the exception of Cyte-09's Neutralize which uses both)\")",
+]
+notes = "Infinite: the data AmmoCost = 100 is the shield cost (06 §11.3 Balefire Charger). The charged shot carries its own Table 4.3-A series (the same ratios)."
+id = "/Lotus/Powersuits/IronFrame/BlastWeapon"
+exalted = { base_x_str = { s = [100.0, 200.0, 350.0, 500.0] } }
+magazine = { infinite = true }
+
+[[attack]]
+name = "Charged Shot"
+exalted_s = [300.0, 600.0, 1050.0, 1500.0]

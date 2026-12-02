@@ -1,0 +1,26 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +17.5% Headshot Damage / -7.5% Bodyshot Damage
+#   rank 1: +35% Headshot Damage / -15% Bodyshot Damage
+#   rank 2: +52.5% Headshot Damage / -22.5% Bodyshot Damage
+#   rank 3: +70% Headshot Damage / -30% Bodyshot Damage
+#   rank 4: +87.5% Headshot Damage / -37.5% Bodyshot Damage
+#   rank 5: +105% Headshot Damage / -45% Bodyshot Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnSniperRifleArbitrationMod"
+name = "Meticulous Aim"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L16617 (Meticulous Aim)", "04 §5.3 (Meticulous Aim: sum_hs_mult +1.05 on headshots; bodyshot penalty part_body_pen 0.45)", "02 E-2.10", "W:Meticulous_Aim", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+105% Headshot Damage\n-45% Bodyshot Damage", sha256 = "10ae699be8050c005a90488f20eb61f9f86819ca4cd29e6082216d5feee2224a" }
+ignore_numbers = [
+  { token = "n2", reason = "the −45 % bodyshot line: written as part_body_pen 0.45 (positive registry value of a reduction)" },
+]
+notes = """+105 % headshot damage (ΣHS) and −45 % bodyshot damage (ΣBP; radial instances included, 02 OQ-228), both linear in rank (04 §5.3, domain-model.md §16.13). The penalty is written as the positive registry value 0.45 (`part_body_pen` is a reduction, class Dec)."""
+
+[[effect]]
+stat = "hs_mult"
+value = { max = 1.05, bind = "n1%" }
+
+[[effect]]
+stat = "part_body_pen"
+value = { max = 0.45 }

@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Headshot:\n10% chance for Infinite Ammo for 0.5s
+#   rank 1: On Headshot:\n20% chance for Infinite Ammo for 1s
+#   rank 2: On Headshot:\n30% chance for Infinite Ammo for 2s
+#   rank 3: On Headshot:\n40% chance for Infinite Ammo for 2s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/GrakataUnlimitedAmmo"
+name = "Brain Storm"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L3842 (Brain Storm)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "On Headshot:\\n40% chance for Infinite Ammo for 2s", sha256 = "f84033c3a79407d49c4b44b0e04aeafdf8a94a04508c24b7a72cd82c8e24fb9e" }
+ignore_numbers = [
+  { token = "n1", reason = "chance" },
+  { token = "n2", reason = "duration" },
+]
+notes = """On headshot, 40 % chance of infinite ammo for 2 s (`infinite_ammo` exists, 06 §5.9): no 04 §5.3 row, so the conditional line is excluded (04 §5.3 data-build rule: a conditional line without a catalogue entry is excluded from every bucket); request T29-R9."""

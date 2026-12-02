@@ -1,0 +1,10 @@
+# Arbucep (Atmosphere): hand table of 06 §4.3 (overrides/weapons/archgun/, owner T29; read by T18 derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 volley groups, §6.8 E-6.14b (Arbucep and Arbucep (Atmosphere) \"1st Attack\" ... \"6th Attack\")",
+  "W:Arbucep L7, L11",
+]
+notes = """The six homing rockets are one volley: one schedule (trigger and fire rate of the first member), each pull fires every member at once, cost per pull the sum of the members' costs (6 rounds; Decision, UNVERIFIED, OQ-627); multishot is a damage factor, not more rockets (06 E-6.14b; W:Arbucep L11)."""
+id = "wfd:weapon/arbucep_atmosphere"
+
+volley = [["1st Attack", "2nd Attack", "3rd Attack", "4th Attack", "5th Attack", "6th Attack"]]

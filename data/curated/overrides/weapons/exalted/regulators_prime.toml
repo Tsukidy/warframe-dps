@@ -1,0 +1,12 @@
+# Regulators Prime: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Peacemaker (Regulators): model 3, p = 1.00 / 1.15 / 1.33 / 1.50; W:Peacemaker lines 10, 22-23, 35",
+  "06 §11.3 (exalted ammo model), §4.3 hand table \"exalted ammo mode\"",
+  "W:Exalted_Weapon L8 (\"These weapons do not utilize ammunition and instead consume energy (with the exception of Cyte-09's Neutralize which uses both)\")",
+]
+notes = "Infinite: data Magazine = 0, AmmoCost = 0 (06 §11.3 Regulators). The fire-rate ramp and the burst damage factor are 06 E-6.19 (engine)."
+id = "/Lotus/Powersuits/Cowgirl/PrimeSlingerPistols"
+exalted = { peacemaker = { p = [1.0, 1.15, 1.33, 1.5] } }
+magazine = { infinite = true }

@@ -2356,8 +2356,38 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "on_reload_from_empty"
+        }
+      }
+    ],
     "id": 39,
     "image": "/Lotus/Interface/Cards/Images/ArchwingMods/ArchwingRifle/ArchwingDamageAfterReloadMod.jpg!00_G9dNc+WUcjk31TPcnViK9A",
     "incompat": [
@@ -2377,10 +2407,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L6386 (Deadly Efficiency)",
+      "04 §5.3 (Deadly Efficiency: A +1.20, (b) on reload from empty, 9 s)",
+      "04 §4.3",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingDamageAfterReloadMod",
-    "upstream_text": "On Reload From Empty:\r\n+120% Damage for 9s"
+    "upstream_text": "On Reload From Empty:\\n+120% Damage for 9s"
   },
   {
     "auto_patched": false,
@@ -2935,8 +2970,67 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n1%",
+          "max": 0.5
+        },
+        "when": {
+          "trigger": "on_weak_point_kill"
+        }
+      },
+      {
+        "id": "e1",
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n2%",
+          "max": 1.0
+        },
+        "when": {
+          "trigger": "on_weak_point_kill"
+        }
+      }
+    ],
     "id": 49,
     "image": "/Lotus/Interface/Cards/Images/ArchwingMods/ArchwingRifle/ArchwingHeadshotKillAmmoEfficiencyMod.jpg!00_MKjn+BX1dcHeD7DfN6tFUw",
     "incompat": [],
@@ -2954,8 +3048,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L2181 (Archgun Ace)",
+      "04 §5.3 (Archgun Ace: FR +0.50, RL +1.00 for 9 s, (c) on headshot kill; timing stats; one fire-rate bonus, not also a charge-rate source)",
+      "04 §4.3",
+      "06 E-6.4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingHeadshotKillAmmoEfficiencyMod",
     "upstream_text": "On Headshot Kill:\r\n+50% Fire/Charge Rate\r\n+100% Reload Speed for 9s"
   },
@@ -3140,8 +3240,31 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      },
+      {
+        "id": "e1",
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 53,
     "image": "/Lotus/Interface/Cards/Images/ArchwingMods/ArchwingRifle/ArchwingRifleCritChanceDamageAimingMod.jpg!00_pUMfeov9kCLqq+PWc0-dwA",
     "incompat": [],
@@ -3159,8 +3282,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L5985 (Critical Focus)",
+      "04 §5.3 (Critical Focus: CC_rel +0.60 and CD_rel +0.60 while aiming, class (c))",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleCritChanceDamageAimingMod",
     "upstream_text": "+60% Critical Chance and Damage when Aiming"
   },
@@ -3517,7 +3644,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 60,
     "image": "/Lotus/Interface/Cards/Images/ArchwingMods/ArchwingRifle/ArchwingRifleRangeMod.jpg!00_d3vs402xF8De9bpbmi0HSQ",
@@ -3536,8 +3663,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L2920 (Ballista Measure)",
+      "04 §5.1 (range has no damage effect)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleRangeMod",
     "upstream_text": "+20% Range"
   },
@@ -3612,8 +3743,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 62,
     "image": "/Lotus/Interface/Cards/Images/ArchwingMods/ArchwingRifle/ArchwingRifleStatusChanceAimingMod.jpg!00_kOR08bsUBWCRPiqydk8dyw",
     "incompat": [],
@@ -3631,8 +3774,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L16010 (Marked Target)",
+      "04 §5.3 (Marked Target: SC_rel +1.20 while aiming, class (c))",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleStatusChanceAimingMod",
     "upstream_text": "+120% Status Chance when Aiming"
   },
@@ -4209,8 +4356,38 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 16.5,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 2.2
+        },
+        "when": {
+          "trigger": "on_reload_from_empty"
+        }
+      }
+    ],
     "id": 73,
     "image": null,
     "incompat": [
@@ -4230,8 +4407,13 @@
     "polarity": "madurai",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L20035 (Primed Deadly Efficiency)",
+      "04 §5.3 (Primed Deadly Efficiency: A +2.20 for 16.5 s, (b) on reload from empty)",
+      "04 §4.3",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Archwing/Rifle/PrimedArchwingDamageAfterReloadMod",
     "upstream_text": "On Reload From Empty:\r\n+220% Damage for 16.5s"
   },
@@ -4308,8 +4490,30 @@
         110
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n3%",
+          "max": 1.75,
+          "rank": {
+            "table": [
+              0.5,
+              0.75,
+              1.0,
+              1.25,
+              1.5,
+              1.75
+            ]
+          }
+        },
+        "when": {
+          "trigger": "while_invisible"
+        }
+      }
+    ],
     "id": 75,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveStalkerBowAugmentMod.jpg!00_xMEiPRUhBM21nX5LsjOS+Q",
     "incompat": [],
@@ -4327,8 +4531,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L28279 (Unseen Dread)",
+      "04 §5.3 (Unseen Dread: CD_rel +1.75 while invisible; any invisibility counts)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Bows/Event/Nightwave/NightwaveStalkerBowAugmentMod",
     "upstream_text": "Become invisible for 5 seconds when you strike 3 or more enemies with a single projectile. Deal 175% more Critical Damage with Dread while invisible."
   },
@@ -4423,8 +4631,17 @@
         449
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "combo_dur_flat",
+        "value": {
+          "bind": "n1",
+          "max": 15.0
+        }
+      }
+    ],
     "id": 77,
     "image": "/Lotus/Interface/Cards/Images/DualSource/AmalgamFurax.jpg!00_+8Bfn4WBrAKkAjGkFjSRkQ",
     "incompat": [
@@ -4444,10 +4661,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L1613 (Amalgam Furax Body Count)",
+      "07 E-7.12 (`combo_dur_flat`)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/DualSource/Melee/FuraxLauncherMod",
-    "upstream_text": "+15s Combo Duration\r\n+45% Fire Rate for Secondary Weapons<LINE_SEPARATOR>Melee kills <DT_EXPLOSION_COLOR>Blast and stagger enemies in 15m"
+    "upstream_text": "+15s Combo Duration\\n+45% Fire Rate for Secondary Weapons\\n<LINE_SEPARATOR>\nMelee kills <DT_EXPLOSION_COLOR> Blast and stagger enemies in 15m"
   },
   {
     "auto_patched": false,
@@ -4469,8 +4690,56 @@
         368
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope_factor": [
+          {
+            "factor": 2.0,
+            "when": {
+              "attacks": {
+                "any_of": [
+                  "heavy"
+                ],
+                "none_of": [],
+                "triggers": []
+              },
+              "form": "any",
+              "hit": {
+                "body_part": [],
+                "flags": [],
+                "kinds": [],
+                "min_distance": null,
+                "outcome": null,
+                "pellet": "any"
+              },
+              "layers": [
+                "OG",
+                "SH",
+                "HP"
+              ],
+              "weapon": {
+                "categories": [],
+                "classes": [],
+                "exalted": "any",
+                "melee_classes": [],
+                "none_traits": [],
+                "slots": [],
+                "tags": [],
+                "traits": [],
+                "weapons": []
+              }
+            }
+          }
+        ],
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.87
+        }
+      }
+    ],
     "id": 78,
     "image": "/Lotus/Interface/Cards/Images/DualSource/AmalgamRipkas.jpg!00_b0ppGr5+AYYr902g6AnDlg",
     "incompat": [
@@ -4493,10 +4762,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L1678 (Amalgam Ripkas True Steel)",
+      "04 §5.1 (\"(x2 for Heavy Attacks)\" scope factor, as True Steel)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/DualSource/Melee/RipkasShotgunMod",
-    "upstream_text": "+187% Critical Chance (x2 for Heavy Attacks)\r\n+20% Reload Speed on Shotguns<LINE_SEPARATOR>+100% Gore Chance"
+    "upstream_text": "+187% Critical Chance (x2 for Heavy Attacks)\n+20% Reload Speed on Shotguns\n<LINE_SEPARATOR>\\n+100% Gore Chance"
   },
   {
     "auto_patched": false,
@@ -4579,7 +4852,7 @@
         69
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 80,
     "image": "/Lotus/Interface/Cards/Images/DualSource/AmalgamArgonak.jpg!00_5hm3aQt2DWyVHZUjp0asLA",
@@ -4601,10 +4874,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L1549 (Amalgam Argonak Metal Auger)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/DualSource/Rifle/ArgonakDaggerMod",
-    "upstream_text": "+3 Punch Through\r\nDamage from Daggers reduces Armor by 6.<LINE_SEPARATOR>Enemies are revealed by Punch Through."
+    "upstream_text": "+3 Punch Through\nDamage from Daggers reduces Armor by 6.\\n<LINE_SEPARATOR>\\nEnemies are revealed by Punch Through."
   },
   {
     "auto_patched": false,
@@ -4627,8 +4903,17 @@
         107
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "hs_mult",
+        "value": {
+          "bind": "n1%",
+          "max": 0.75
+        }
+      }
+    ],
     "id": 81,
     "image": "/Lotus/Interface/Cards/Images/DualSource/AmalgamDaikyu.jpg!00_hAuRTLJetOxSnsoZh8EPww",
     "incompat": [],
@@ -4646,10 +4931,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L1592 (Amalgam Daikyu Target Acquired)",
+      "02 E-2.10 (ΣHS, `hs_mult`)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/DualSource/Rifle/DaikyuKatanaMod",
-    "upstream_text": "+75% to Headshot Multiplier\r\n+3% Life Steal on Nikanas<LINE_SEPARATOR>60% chance to pickup used arrows."
+    "upstream_text": "+75% to Headshot Multiplier\n+3% Life Steal on Nikanas\n<LINE_SEPARATOR>\\n60% chance to pickup used arrows."
   },
   {
     "auto_patched": false,
@@ -4671,8 +4960,17 @@
         61
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "magazine",
+        "value": {
+          "bind": "n1%",
+          "max": 0.45
+        }
+      }
+    ],
     "id": 82,
     "image": "/Lotus/Interface/Cards/Images/DualSource/AmalgamJavlok.jpg!00_8Il9u6N4-tGLU997wsUXGg",
     "incompat": [
@@ -4694,10 +4992,15 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L1635 (Amalgam Javlok Magazine Warp)",
+      "04 §5.1 (magazine capacity)",
+      "06 §5.5",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/DualSource/Rifle/JavlokSwordShieldMod",
-    "upstream_text": "+45% Magazine Capacity\r\n+100% Combo Count Chance while Blocking with a Shield"
+    "upstream_text": "+45% Magazine Capacity\n+100% Combo Count Chance while Blocking with a Shield"
   },
   {
     "auto_patched": false,
@@ -7286,7 +7589,7 @@
         352
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 124,
     "image": "/Lotus/Interface/Cards/Images/Melee/ProvaCorpusArenaMod.jpg!00_n9ibcK+-UTYC1p9wHWlhgg",
@@ -7305,7 +7608,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L25915 (Static Discharge)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Melee/Event/CorpusArena/ProvaCorpusArenaMod",
     "upstream_text": "Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to 80% of weapon damage."
@@ -7327,7 +7633,7 @@
         497
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 125,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveStalkerScytheAugmentMod.jpg!00_+KBLqyq-pq8Gsn7zfdw2dQ",
@@ -7346,7 +7652,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L4066 (Burning Hate)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveStalkerScytheAugmentMod",
     "upstream_text": "When Hate damages enemies inflicted with <DT_FIRE_COLOR>Heat Status, they become vulnerable to 120% more Status Damage."
@@ -7465,7 +7775,7 @@
         377
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 127,
     "image": "/Lotus/Interface/Cards/Images/Melee/AckBruntNightwatchMod.jpg!00_M0Znl0RLPap0OQWulfForg",
@@ -7484,8 +7794,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L7341 (Electromagnetic Shielding)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/AckBruntNightwatchMod",
     "upstream_text": "While blocking, redirect 50% of damage taken by allies within 12m to yourself."
   },
@@ -7508,7 +7821,7 @@
         371
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 128,
     "image": "/Lotus/Interface/Cards/Images/Melee/JatKittagNightwatchMod.jpg!00_SxyZ1aWebAcvPvq9MFx45w",
@@ -7527,8 +7840,12 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L29582 (Vulcan Blitz)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/JatKittagNightwatchMod",
     "upstream_text": "Enemies explode on death, dealing 300 <DT_EXPLOSION_COLOR>Blast Damage (+60% Enemy Max Health) in a 6m radius."
   },
@@ -7551,7 +7868,7 @@
         368
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 129,
     "image": "/Lotus/Interface/Cards/Images/Melee/RipkasEventMod.jpg!00_R4jokM9TKyLlniMoI36A2A",
@@ -7570,7 +7887,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L13439 (Hunter's Bonesaw)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/RipkasNightwatchMod",
     "upstream_text": "Increase Finisher Damage by 120% against prone enemies."
@@ -7594,7 +7915,7 @@
         381
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 130,
     "image": "/Lotus/Interface/Cards/Images/Melee/TwinBasolkNightwatchMod.jpg!00_XLC+IBSwMkmUmpqDBBGlBg",
@@ -7613,8 +7934,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L22809 (Rift Strike)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/TwinBasolkNightwatchMod",
     "upstream_text": "Heavy attacks now step through the rift to attack enemies up to 25m away"
   },
@@ -11241,8 +11565,17 @@
         279
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n2%",
+          "max": 2.0
+        }
+      }
+    ],
     "id": 190,
     "image": "/Lotus/Interface/Cards/Images/Pistol/BroncoNightwaveMod.jpg!00_gEEEnLrw2mLyxJVvkMV+hw",
     "incompat": [],
@@ -11260,10 +11593,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L6912 (Dizzying Rounds)",
+      "04 §5.3 (Photon Overcharge, Dizzying Rounds: SC_rel +2.00 unconditional data line; the stun line has no damage effect; D-421)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Nightwave/BroncoNightwaveMod",
-    "upstream_text": "Shots from less than 8m stun enemies and open them to finishers.\r\n+200% Status Chance"
+    "upstream_text": "Shots from less than 8m stun enemies and open them to finishers.\\n+200% Status Chance"
   },
   {
     "auto_patched": false,
@@ -11342,7 +11679,7 @@
         306
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 192,
     "image": "/Lotus/Interface/Cards/Images/Pistol/MagnusNightwaveMod.jpg!00_tbquLldAHHMgQceoYgMSPw",
@@ -11361,7 +11698,11 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L6405 (Deadly Maneuvers)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Nightwave/MagnusNightwaveMod",
     "upstream_text": "On Dodge, gain 400% Headshot Critical Chance for your next 2 shots."
@@ -11384,7 +11725,7 @@
         94
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 193,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveCephPrimaryAugmentMod.jpg!00_W09shkFd9n9xYDfq-6zVYw",
@@ -11403,7 +11744,10 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L25621 (Spontaneous Singularity)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Nightwave/NightwaveCephPrimaryAugmentMod",
     "upstream_text": "Orbs that strike targets will explode immediately with 90% Bonus Damage and a 18% chance of Singularity that pulls in more targets. Orbs do not bounce or combine. "
@@ -11579,8 +11923,56 @@
         324
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": "n3",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 5.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 10,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "wp_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "all": [
+            {
+              "trigger": "on_weak_point_hit"
+            },
+            {
+              "attack": {
+                "roles": {
+                  "any_of": [
+                    "normal"
+                  ],
+                  "none_of": [],
+                  "triggers": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
     "id": 196,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveTnJetTurbinePistolAugmentMod.jpg!00_hmLUQch5v7iJtOQ0Pksvvg",
     "incompat": [],
@@ -11598,10 +11990,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L18360 (Pain Points)",
+      "04 §5.3 (Pain Points: sum_wp_dmg +0.60 per stack × 10, on weak-point hit with primary fire, 5 s; timer Decision)",
+      "domain-model.md §16.13",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Nightwave/NightwaveTnJetTurbinePistolAugmentMod",
-    "upstream_text": "On Weak Point hits with Primary Fire:\r\n+60% Weak Point Damage for 5s. Stacks up to 10x."
+    "upstream_text": "On Weak Point hits with Primary Fire:\\n+60% Weak Point Damage for 5s. Stacks up to 10x."
   },
   {
     "auto_patched": false,
@@ -13928,7 +14325,7 @@
         298
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 235,
     "image": "/Lotus/Interface/Cards/Images/Unique/AkstilettoPrimeAmmoEfficiencyMod.jpg!00_Qu3zMTCzPgSbEu-KoC85VA",
@@ -13947,7 +14344,11 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L30040 (Zazvat-Kar)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/Event/AkstilettoEfficiencyWhileAirborneMod",
     "upstream_text": "+75% Ammo Efficiency while Airborne"
@@ -19650,7 +20051,7 @@
         239
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 331,
     "image": "/Lotus/Interface/Cards/Images/PvP/Pistol/ViperUnlimitedAmmo.jpg!00_afgSlBHu5jygdzZzdY5oHQ",
@@ -19669,10 +20070,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L25007 (Skull Shots)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Pistol/ViperUnlimitedAmmo",
-    "upstream_text": "On Headshot:\r\n40% chance for Infinite Ammo for 2s"
+    "upstream_text": "On Headshot:\\n40% chance for Infinite Ammo for 2s"
   },
   {
     "auto_patched": false,
@@ -19692,8 +20097,50 @@
         107
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "spring_loaded_broadhead",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": 15.0,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.4,
+          "rank": "fixed"
+        }
+      }
+    ],
     "id": 332,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/DaikyuMoreDamageOverDistanceMod.jpg!00_3mxK13CAGO1FyIWzRS27gQ",
     "incompat": [],
@@ -19711,10 +20158,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L25657 (Spring-Loaded Broadhead)",
+      "04 §3.2, §5.3 (G factor 1 + 0.40, gate distance)",
+      "domain-model.md §16.13 (mult spring_loaded_broadhead, min_distance 15)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod",
-    "upstream_text": "Increase damage by +40%\r\nif the target is over 15m away."
+    "upstream_text": "Increase damage by +40%\nif the target is over 15m away."
   },
   {
     "auto_patched": false,
@@ -20372,7 +20824,7 @@
         194
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 344,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/GrakataUnlimitedAmmo.jpg!00_jdChYAamQrHwPefZE8Qskg",
@@ -20391,10 +20843,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L3842 (Brain Storm)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/GrakataUnlimitedAmmo",
-    "upstream_text": "On Headshot:\r\n40% chance for Infinite Ammo for 2s"
+    "upstream_text": "On Headshot:\\n40% chance for Infinite Ammo for 2s"
   },
   {
     "auto_patched": false,
@@ -21154,8 +21610,55 @@
         178
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "double_tap",
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 2.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 21,
+          "max_rank": {
+            "table": [
+              81.0,
+              41.0,
+              27.0,
+              21.0
+            ]
+          },
+          "read": "after_shot",
+          "refresh": "refresh",
+          "reset_on": {
+            "count": 1,
+            "on": "on_miss"
+          },
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "value": {
+          "add": [
+            {
+              "coeff": 0.2,
+              "per": [
+                "stack"
+              ]
+            }
+          ],
+          "base": -0.2
+        },
+        "when": {
+          "trigger": "on_hit"
+        }
+      }
+    ],
     "id": 357,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/LatronThree.jpg!00_5--t81+-x0AR5KcHQbEdTw",
     "incompat": [
@@ -21177,10 +21680,17 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L6932 (Double Tap)",
+      "04 §5.3 (Double Tap: G factor 1 + 0.20·min(20, H − 1), on hit, hit_unit pellet, 2 s, reset on miss)",
+      "04 §3.2, TV-04-25",
+      "W:Double_Tap §Notes",
+      "domain-model.md §16.13",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonTripleTapRifleMod",
-    "upstream_text": "ON HIT:\r\n20% Bonus Damage on next Shot for 2s.\r\nStacks up to 20x outside of Conclave."
+    "upstream_text": "ON HIT:\\n20% Bonus Damage on next Shot for 2s.\\nStacks up to 20x outside of Conclave."
   },
   {
     "auto_patched": false,
@@ -22516,7 +23026,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 382,
     "image": "/Lotus/Interface/Cards/Images/OmegaMod.png!00_ruOfTkt9sdkVr+7q0FwRig",
@@ -22540,8 +23050,12 @@
     "polarity": "any",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L28473 (Archgun Riven Mod)",
+      "W:Riven_Mods",
+      "04 §8"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Randomized/LotusArchgunRandomModRare",
     "upstream_text": "You will need to prove yourself before I reveal the beauty within this work."
   },
@@ -25369,8 +25883,61 @@
         194
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [
+              "alt"
+            ],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n1%",
+          "max": 4.0,
+          "rank": {
+            "table": [
+              2.0,
+              2.22,
+              2.5,
+              2.85,
+              3.33,
+              4.0
+            ]
+          }
+        }
+      }
+    ],
     "id": 427,
     "image": "/Lotus/Interface/Cards/Images/Rifle/GrnAssaultRifleArbitrationMod.jpg!00_TOlqTO+DEmBRW6GN3Rh33g",
     "incompat": [],
@@ -25388,8 +25955,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L29820 (Wild Frenzy)",
+      "04 §5.3 (Wild Frenzy: FR +4.00 on the alt-fire until the magazine is empty; gate alt-fire; timing stat)",
+      "09 X-RANK",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnAssaultRifleArbitrationMod",
     "upstream_text": "Secondary Fire will shoot with +400% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 100% of the ammo."
   },
@@ -25413,8 +25985,61 @@
         64
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 5.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n1%",
+          "max": 1.5,
+          "rank": {
+            "table": [
+              0.37,
+              0.75,
+              1.1,
+              1.5
+            ]
+          }
+        },
+        "when": {
+          "all": [
+            {
+              "trigger": "on_hit"
+            },
+            {
+              "attack": {
+                "roles": {
+                  "any_of": [],
+                  "none_of": [
+                    "radial"
+                  ],
+                  "triggers": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
     "id": 428,
     "image": "/Lotus/Interface/Cards/Images/Rifle/GrnGrenadeLauncherArbitrationMod.jpg!00_waRHfYCJnPEAS+-4KJ+aeg",
     "incompat": [],
@@ -25432,8 +26057,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L19471 (Precision Strike)",
+      "04 §5.3 (Precision Strike: RL +1.50 for 5 s, (b) on a direct grenade hit; timing stat)",
+      "04 §4.3",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnGrenadeLauncherArbitrationMod",
     "upstream_text": "Hitting an enemy directly with the grenade increases Reload Speed by 150% for 5s."
   },
@@ -25456,8 +26086,48 @@
         65
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 15.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 3.0,
+          "rank": {
+            "table": [
+              1.0,
+              1.3,
+              1.6,
+              2.0,
+              2.5,
+              3.0
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_pull"
+        }
+      }
+    ],
     "id": 429,
     "image": "/Lotus/Interface/Cards/Images/Rifle/GrnHarpoonGunArbitrationMod.jpg!00_RhnTu0x6qZjGKCWB0pY2ag",
     "incompat": [],
@@ -25475,8 +26145,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L8326 (Exposing Harpoon)",
+      "04 §5.3 (Exposing Harpoon: CC_rel +3.00 for 15 s, (c) on_pull)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnHarpoonGunArbitrationMod",
     "upstream_text": "Pulling an enemy will give +300% Critical Chance for 15s."
   },
@@ -25500,8 +26174,24 @@
         59
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "hs_mult",
+        "value": {
+          "bind": "n1%",
+          "max": 1.05
+        }
+      },
+      {
+        "id": "e1",
+        "stat": "part_body_pen",
+        "value": {
+          "max": 0.45
+        }
+      }
+    ],
     "id": 430,
     "image": "/Lotus/Interface/Cards/Images/Rifle/GrnSniperRifleArbitrationMod.jpg!00_heSUzqk7dFmjbxI+5y8kww",
     "incompat": [],
@@ -25519,10 +26209,16 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L16617 (Meticulous Aim)",
+      "04 §5.3 (Meticulous Aim: sum_hs_mult +1.05 on headshots; bodyshot penalty part_body_pen 0.45)",
+      "02 E-2.10",
+      "W:Meticulous_Aim",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnSniperRifleArbitrationMod",
-    "upstream_text": "+105% Headshot Damage\r\n-45% Bodyshot Damage"
+    "upstream_text": "+105% Headshot Damage\n-45% Bodyshot Damage"
   },
   {
     "auto_patched": false,
@@ -25543,7 +26239,7 @@
         79
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 431,
     "image": "/Lotus/Interface/Cards/Images/Rifle/InfCrpShockSwarmRifleArbitrationMod.jpg!00_wT7rabvm+opE8+rhJJw9VQ",
@@ -25562,7 +26258,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L4102 (Bursting Mass)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/InfCrpShockSwarmRifleArbitrationMod",
     "upstream_text": "The infested mass accumulates 200% of the damage that goes through it and deals it in 15m radius when it expires. Secondary fire will manually detonate an existing mass."
@@ -25682,8 +26381,20 @@
         12
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n2%",
+          "max": 2.5
+        },
+        "when": {
+          "trigger": "while_firing"
+        }
+      }
+    ],
     "id": 434,
     "image": "/Lotus/Interface/Cards/Images/Rifle/FluxRifleCorpusArenaMod.jpg!00_RyiqQkxiT6VnNoOOQzZhZQ",
     "incompat": [],
@@ -25701,8 +26412,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L11123 (Flux Overdrive)",
+      "04 §5.3 (Flux Overdrive: SC_rel between +1.50 and +2.50 over 5 s while firing; all_max +2.50, simulated the average +2.00)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/FluxRifleCorpusArenaMod",
     "upstream_text": "Status Chance fluctuates between +150% and +250% over 5s while the beam is fired."
   },
@@ -25727,7 +26442,7 @@
         96
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 435,
     "image": "/Lotus/Interface/Cards/Images/Rifle/PentaCorpusArenaMod.jpg!00_HQGn-7-TjcyRi+uaoRmS4A",
@@ -25748,8 +26463,11 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L27396 (Tether Grenades)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/PentaCorpusArenaMod",
     "upstream_text": "Grenades tether up to 5 enemies from 9m away."
   },
@@ -25774,7 +26492,7 @@
         343
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 436,
     "image": "/Lotus/Interface/Cards/Images/Pistol/CorpusArenaDetronMod.jpg!00_-ps2LzmIef8F0cjAK6hJIg",
@@ -25793,8 +26511,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L27453 (Thermagnetic Shells)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/SupraCorpusArenaMod",
     "upstream_text": "Enemies explode on death, dealing 80 <DT_MAGNETIC_COLOR>Magnetic Damage (+40% Enemy Max Health) in a 6m radius."
   },
@@ -25819,7 +26541,7 @@
         20
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 437,
     "image": "/Lotus/Interface/Cards/Images/Rifle/TetraCorpusArenaMod.jpg!00_7y9MtO3MOa9SL0koPvQGeg",
@@ -25838,8 +26560,11 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L14767 (Kinetic Ricochet)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/TetraCorpusArenaMod",
     "upstream_text": "Shots now bounce up to 6x and travel 30% further."
   },
@@ -26231,8 +26956,49 @@
         321
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": 10.0,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 3.0
+        }
+      }
+    ],
     "id": 442,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveAkjagaraAugmentMod.jpg!00_AbyONcBny6UrC6ii+aa4wQ",
     "incompat": [],
@@ -26250,8 +27016,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L21638 (Range Advantage)",
+      "04 §5.3 (Range Advantage: A +3.00, gate T-27 distance > 10 m)",
+      "W:Range_Advantage L2, L30",
+      "domain-model.md §16.13",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveAkjagaraAugmentMod",
     "upstream_text": "+300% damage if no enemies are within 10m."
   },
@@ -26466,7 +27238,7 @@
         251
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 445,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveEmbolistAugmentMod.jpg!00_8F2TegMBFZvUa6WWD1JKWw",
@@ -26485,7 +27257,10 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L29195 (Vile Discharge)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveEmbolistAugmentMod",
     "upstream_text": "Damage is accumulated up to 30,000. Use Alt-fire to launch an explosive vile sac dealing and resetting the accumulated damage."
@@ -26811,8 +27586,94 @@
         144
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": [
+              "burst"
+            ]
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 50,
+          "max_rank": {
+            "table": [
+              200.0,
+              125.0,
+              91.0,
+              71.0,
+              59.0,
+              50.0
+            ]
+          },
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.1,
+          "rank": {
+            "table": [
+              0.025,
+              0.04,
+              0.055,
+              0.07,
+              0.085,
+              0.1
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_headshot"
+        }
+      }
+    ],
     "id": 450,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveTiberonAugmentMod.jpg!00_+H3F-7EdkbNPezd2A4lD2w",
     "incompat": [],
@@ -26830,8 +27691,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L6041 (Critical Precision)",
+      "04 §5.3 (Critical Precision: CC_rel +0.10 per headshot, max +5.00, burst fire only)",
+      "domain-model.md §16.13 (scope attacks.triggers = [burst])",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveTiberonAugmentMod",
     "upstream_text": "Burst Fire Only: Headshots increase Critical Chance by 10% up to 500%. Missing with all shots in a burst removes up to 100% of this bonus Critical Chance."
   },
@@ -26856,8 +27722,44 @@
         145
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 3.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n2%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": {
+            "count_within": {
+              "n": 5,
+              "of": "on_headshot",
+              "window": 0.0
+            }
+          }
+        }
+      }
+    ],
     "id": 451,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveTigrisAugmentMod.jpg!00_N05nhY+qqWwuRZJSzdUZyg",
     "incompat": [],
@@ -26875,8 +27777,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L5063 (Combat Reload)",
+      "04 §5.3 (Combat Reload: RL +1.20 for 3 s when 5 pellets of one shot are headshots)",
+      "domain-model.md §16.13",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveTigrisAugmentMod",
     "upstream_text": "If 5 pellets are headshots, increase reload speed by +120% for 3s."
   },
@@ -26982,8 +27889,17 @@
         109
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n3%",
+          "max": 0.9
+        }
+      }
+    ],
     "id": 453,
     "image": "/Lotus/Interface/Cards/Images/Unique/ParisPrimeStatusHealMod.jpg!00_gRJ3n9ogyq5HcU0N56SFtw",
     "incompat": [],
@@ -27001,10 +27917,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L3188 (Bhisaj-Bal)",
+      "04 §5.1 (unconditional status-chance line)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/ParisHealOnStatusMod",
-    "upstream_text": "Restore 300 Health for every 3 Status effects.\r\n+90% Status Chance"
+    "upstream_text": "Restore 300 Health for every 3 Status effects.\n+90% Status Chance"
   },
   {
     "auto_patched": false,
@@ -27026,7 +27946,7 @@
         45
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 454,
     "image": "/Lotus/Interface/Cards/Images/Rifle/OgrisNightwatchMod.jpg!00_sY5KDT4EfOKKWDAoTrl0xA",
@@ -27045,7 +27965,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L17771 (Nightwatch Napalm)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/OgrisNightwatchMod",
     "upstream_text": "Rockets disperse napalm, inflicting 30% damage over 6s across 90% of the explosion area."
@@ -27073,8 +27997,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sniper_combo_dur",
+        "value": {
+          "bind": "n1",
+          "max": 12.0
+        }
+      }
+    ],
     "id": 455,
     "image": "/Lotus/Interface/Cards/Images/Rifle/VulkarNightwatchMod.jpg!00_9yQDJTjazRidDHCzDBIABA",
     "incompat": [],
@@ -27092,8 +28025,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L12714 (Harkonar Scope)",
+      "06 §7.2 E-6.16 (\"Harkonar Scope adds to D_snp (04 catalogue)\")",
+      "stats registry `sniper_combo_dur` (06 §7.2)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/VulkarNightwatchMod",
     "upstream_text": "+12s Combo Duration"
   },
@@ -27114,7 +28052,7 @@
         138
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 456,
     "image": "/Lotus/Interface/Cards/Images/Unique/SomaPrimeCritChanceMod.jpg!00_p3zurDJ++L1sXItreeg8JA",
@@ -27133,7 +28071,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L12790 (Hata-Satya)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/SomaCritChanceOnHitMod",
     "upstream_text": "Each hit increases Critical Chance by 1.2%. Resets upon reloading or holstering."
@@ -27977,8 +28919,17 @@
         96
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_abs",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        }
+      }
+    ],
     "id": 471,
     "image": "/Lotus/Interface/Cards/Images/Rifle/GrenadeLauncherProjectileMod.jpg!00_GGILOHE3nOMDakYet-jYug",
     "incompat": [
@@ -27998,10 +28949,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L16993 (Napalm Grenades)",
+      "04 §5.3 (Napalm Grenades: the burning patch is a lingering AoE child, multi-target, no single-target value)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/GrenadeLauncherProjectileMod",
-    "upstream_text": "Grenades leave a burning patch on impact.\r\n+30 Final Status Chance"
+    "upstream_text": "+30 Final Status Chance"
   },
   {
     "auto_patched": false,
@@ -32810,7 +33765,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 555,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hunter/HunterCommand.jpg!00_JtGyf7UGiiHk-hjShpDbRw",
@@ -32829,8 +33784,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 8,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L13345 (Hunter Command)",
+      "00 §1.3 (companion AI damage is out of scope)",
+      "04 §9 (Hunter: no weapon-damage set effect; companion only)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hunter/CompanionHunterCommandMod",
     "upstream_text": "Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 6s."
   },
@@ -32851,7 +33811,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 556,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hunter/HunterRecovery.jpg!00_Pt7vD+SEZiNldYYb7W1w1A",
@@ -32870,8 +33830,12 @@
     "polarity": "madurai",
     "rarity": "common",
     "set": 8,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L13382 (Hunter Recovery)",
+      "04 §9 (Hunter: no weapon-damage set effect; companion only)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hunter/CompanionHunterRecoveryMod",
     "upstream_text": "Warframe healed for +30% Companion Damage dealt"
   },
@@ -33103,7 +34067,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 561,
     "image": "/Lotus/Interface/Cards/Images/Sets/Mecha/KubrowMechaRechargeMod.jpg!00_xhqIX4Mqd9mMWMrjQwhHiA",
@@ -33122,8 +34086,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 9,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L16237 (Mecha Recharge)",
+      "04 §9 (Mecha: mark uptime by pieces N = 1 … 4; enables Mecha Empowered)",
+      "W:Mecha_Set",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Mecha/KubrowMechaRechargeMod",
     "upstream_text": "+90% Shield Recharge"
   },
@@ -33917,7 +34886,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 573,
     "image": "/Lotus/Interface/Cards/Images/Sets/Synth/SentinelSynthDeconstructMod.jpg!00_r6UmGvLOqvxucLLU+l5qmA",
@@ -33936,8 +34905,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 15,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L26733 (Synth Deconstruct)",
+      "04 §9 (Synth: reload while holstered, no damage effect)",
+      "W:Synth_Set",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/SentinelSynthDeconstructMod",
     "upstream_text": "Enemies injured by the Companions have 25% chance to drop a Health Orb when killed."
   },
@@ -33958,7 +34932,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 574,
     "image": "/Lotus/Interface/Cards/Images/Sets/Synth/SentinelSynthFibersMod.jpg!00_IawuHAxwm-GsoVeUPoXjuw",
@@ -33977,8 +34951,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 15,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L26751 (Synth Fiber)",
+      "04 §9 (Synth: reload while holstered, no damage effect)",
+      "W:Synth_Set",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/SentinelSynthFibersMod",
     "upstream_text": "Health Orbs increase Armor for Companions by 100% for 12s."
   },
@@ -33999,7 +34978,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 575,
     "image": "/Lotus/Interface/Cards/Images/Sets/Tek/KavatTekAssaultMod.jpg!00_XqIidP+DLVnJZC2eHNP0Ug",
@@ -34018,8 +34997,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 16,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L27120 (Tek Assault)",
+      "04 §9 (Tek: Marked Zone radius and cooldown by pieces; Tek Collateral +1.00 CD inside)",
+      "W:Tek_Set",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Tek/KavatTekAssaultMod",
     "upstream_text": "Kavat has 60% chance to ignore Lethal Damage and be immune for 4s."
   },
@@ -34040,7 +35024,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 576,
     "image": "/Lotus/Interface/Cards/Images/Sets/Tek/KavatTekEnhanceMod.jpg!00_wvRbY7kg5u008BqXfKoHkQ",
@@ -34059,8 +35043,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 16,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L27156 (Tek Enhance)",
+      "04 §9 (Tek: Marked Zone radius and cooldown by pieces; Tek Collateral +1.00 CD inside)",
+      "W:Tek_Set",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Tek/KavatTekEnhanceMod",
     "upstream_text": "+30% Kavat Ability Duration"
   },
@@ -36743,7 +37732,7 @@
         52
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 621,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/DrakgoonNightwatchMod.jpg!00_1ezMt5JvOPbx9J7dSjeJkw",
@@ -36762,8 +37751,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L11259 (Fomorian Accelerant)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/DrakgoonNightwatchMod",
     "upstream_text": "Flak now bounces up to 4x and travels 60% faster."
   },
@@ -36787,7 +37779,7 @@
         185
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 622,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/SobekNightwatchMod.jpg!00_z4uOW0mwmQuCbjIxhqC5iQ",
@@ -36806,8 +37798,12 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L1042 (Acid Shells)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/SobekNightwatchMod",
     "upstream_text": "Enemies explode on death, dealing 450 <DT_CORROSIVE_COLOR>Corrosive Damage (+45% Enemy Max Health) in a 10m radius."
   },
@@ -39818,7 +40814,7 @@
         278
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 674,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Bolto.jpg!00_-0gjF49LLJ3aqm2NR-AQfA",
@@ -39837,10 +40833,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L7930 (Entropy Spike)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/BoltoMod",
-    "upstream_text": "+20% Chance to Explode (Use with Caution)\r\n+1 'Entropy'"
+    "upstream_text": "+20% Chance to Explode (Use with Caution)\n+1 'Entropy'"
   },
   {
     "auto_patched": false,
@@ -40078,7 +41077,7 @@
         275
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 679,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Furis.jpg!00_NU3FulSSq-iNCPRc1pwm1Q",
@@ -40097,10 +41096,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L29857 (Winds of Purity)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/FurisMod",
-    "upstream_text": "+20% Life Steal\r\n+1 'Purity'"
+    "upstream_text": "+20% Life Steal\n+1 'Purity'"
   },
   {
     "auto_patched": false,
@@ -40396,7 +41398,7 @@
         9
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 685,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Lanka.jpg!00_Ed+5+z6+aCDAfSCRKqYYQA",
@@ -40415,10 +41417,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L29469 (Voltage Sequence)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/LankaMod",
-    "upstream_text": "Killing a flying enemy creates a lightning trap from their remains, lasting 8s\r\n+1 'Sequence'"
+    "upstream_text": "Killing a flying enemy creates a lightning trap from their remains, lasting 8s\n+1 'Sequence'"
   },
   {
     "auto_patched": false,
@@ -40536,7 +41541,7 @@
         57
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 688,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Miter.jpg!00_nw8QaGWj-koBrNesiVAg3Q",
@@ -40555,10 +41560,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L17715 (Neutralizing Justice)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/MiterMod",
-    "upstream_text": "Each Miter blade has a +90% chance to immediately destroy a Nullifier field.\r\n+1 'Justice'"
+    "upstream_text": "Each Miter blade has a +90% chance to immediately destroy a Nullifier field.\n+1 'Justice'"
   },
   {
     "auto_patched": false,
@@ -40578,7 +41586,7 @@
         363
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 689,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Obex.jpg!00_qirw91m65YTEq4jrI+oA3g",
@@ -40597,10 +41605,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L7892 (Entropy Detonation)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/ObexMod",
-    "upstream_text": "Lethal ground attacks cause enemies to explode dealing +1,000\r\n(+20% Enemy Max Health) <DT_EXPLOSION_COLOR>Blast Damage\r\nin a 10m radius.\r\n+1 'Entropy'"
+    "upstream_text": "Lethal ground attacks cause enemies to explode dealing +1,000\n(+20% Enemy Max Health) <DT_EXPLOSION_COLOR>Blast Damage\nin a 10m radius.\n+1 'Entropy'"
   },
   {
     "auto_patched": false,
@@ -40620,7 +41632,7 @@
         134
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 690,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Panthera.jpg!00_p3ueNc1cdXnU8pwmhCoAbg",
@@ -40639,10 +41651,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L6759 (Disarming Purity)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/PantheraMod",
-    "upstream_text": "Secondary Fire mode has a 40% chance to disarm enemies.\r\n+1 'Purity'"
+    "upstream_text": "Secondary Fire mode has a 40% chance to disarm enemies.\n+1 'Purity'"
   },
   {
     "auto_patched": false,
@@ -40662,7 +41677,7 @@
         552
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 691,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/SilvaAegis.jpg!00_oDMFqjEq4J8WjmEIrH03Gg",
@@ -40681,10 +41696,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L2827 (Avenging Truth)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/SilvaAegisMod",
-    "upstream_text": "Blocking absorbs 50% of incoming damage, stored as Extra Damage for the next charge attack.\r\n+1 'Truth'"
+    "upstream_text": "Blocking absorbs 50% of incoming damage, stored as Extra Damage for the next charge attack.\n+1 'Truth'"
   },
   {
     "auto_patched": false,
@@ -40815,7 +41833,7 @@
         204
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 694,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Spectra.jpg!00_DBA4ePMc8qUehQB1-EmGeQ",
@@ -40834,10 +41852,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L23990 (Sequence Burn)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/SpectraMod",
-    "upstream_text": "+20m Beam Range\r\n+1 'Sequence'"
+    "upstream_text": "+20m Beam Range\n+1 'Sequence'"
   },
   {
     "auto_patched": false,
@@ -40857,8 +41878,17 @@
         37
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_abs",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2
+        }
+      }
+    ],
     "id": 695,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Supra.jpg!00_hGKLuUcDcXWeR3vJnCgf-Q",
     "incompat": [],
@@ -40876,10 +41906,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L7873 (Entropy Burst)",
+      "04 §1.5 bucket CC_abs analogue (\"applying after mods\"); OQ-443",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/SupraMod",
-    "upstream_text": "+20 Final Status Chance\r\n+1 'Entropy'"
+    "upstream_text": "+20 Final Status Chance\n+1 'Entropy'"
   },
   {
     "auto_patched": false,
@@ -40954,7 +41988,7 @@
         59
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 697,
     "image": "/Lotus/Interface/Cards/Images/Syndicate/Vulkar.jpg!00_+qLKLuKAFlsDof4tgzCP+w",
@@ -40973,10 +42007,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "M:Mods/data@2822705 L14933 (Lasting Purity)",
+      "WFCD Mods.json levelStats (v1.1276.51)",
+      "04 §5.3"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Syndicate/VulkarMod",
-    "upstream_text": "+60% Damage when Aiming\r\n+1 'Purity'"
+    "upstream_text": "+60% Damage when Aiming\n+1 'Purity'"
   },
   {
     "auto_patched": false,
@@ -41044,7 +42082,7 @@
         117
       ]
     },
-    "effect_tier": "stat_line",
+    "effect_tier": "curated",
     "effects": [
       {
         "id": "e0",
@@ -41052,6 +42090,68 @@
         "value": {
           "bind": "n1%",
           "max": 4.5
+        }
+      },
+      {
+        "id": "e1",
+        "mechanic": "proc_on_event",
+        "params": {
+          "count": 1,
+          "on": "hit",
+          "proc": {
+            "random": [
+              "IMP",
+              "PUN",
+              "SLA",
+              "HEA",
+              "COL",
+              "ELE",
+              "TOX",
+              "BLA",
+              "RAD",
+              "GAS",
+              "MAG",
+              "VIR",
+              "COR"
+            ]
+          }
+        },
+        "scope": {
+          "attacks": {
+            "any_of": [
+              "alt"
+            ],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "max": 1.0
         }
       }
     ],
@@ -41078,13 +42178,14 @@
     "rarity": "rare",
     "set": null,
     "sources": [
-      "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
+      "M:Mods/data@2822705 L13110 (Higasa Serration)",
+      "04 §5.3 (Higasa Serration: A +4.50 unconditional; alt-fire hits add one forced proc of a random type, uniform Decision)",
+      "02 E-2.20",
+      "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "auto",
+    "status": "draft",
     "unique_name": "/Lotus/Weapons/Tenno/LongGuns/Gunbrella/ShrineMaidenGunbrellaAugment",
-    "upstream_text": "+450% Damage"
+    "upstream_text": "Alternate Fire applies a random Status Effect to enemies hit.\r\n+450% Damage"
   },
   {
     "auto_patched": false,
@@ -41103,14 +42204,81 @@
         479
       ]
     },
-    "effect_tier": "stat_line",
+    "effect_tier": "curated",
     "effects": [
       {
         "id": "e0",
         "stat": "base_dmg",
         "value": {
-          "bind": "n1%",
+          "bind": "n2%",
           "max": 3.3
+        }
+      },
+      {
+        "id": "e1",
+        "mechanic": "proc_on_event",
+        "params": {
+          "count": 1,
+          "on": "hit",
+          "proc": {
+            "random": [
+              "IMP",
+              "PUN",
+              "SLA",
+              "HEA",
+              "COL",
+              "ELE",
+              "TOX",
+              "BLA",
+              "RAD",
+              "GAS",
+              "MAG",
+              "VIR",
+              "COR"
+            ]
+          }
+        },
+        "scope": {
+          "attacks": {
+            "any_of": [
+              "heavy"
+            ],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "max": 1.0
+        },
+        "when": {
+          "trigger": {
+            "combo": 8
+          }
         }
       }
     ],
@@ -41137,12 +42305,13 @@
     "rarity": "rare",
     "set": null,
     "sources": [
-      "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
+      "M:Mods/data@2822705 L1742 (Amanata Pressure)",
+      "04 §5.3 (Amanata Pressure: A +3.30 unconditional; heavy attacks at M(c) >= 8 add one forced proc of a random type, uniform Decision)",
+      "02 E-2.20",
+      "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "auto",
+    "status": "draft",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/Polearms/Naginata/ShrineMaidenNaginataAugment",
-    "upstream_text": "+330% Melee Damage"
+    "upstream_text": "When Combo Multiplier reaches 8x, Heavy attacks apply a random Status Effect to enemies hit.\r\n+330% Melee Damage"
   }
 ]

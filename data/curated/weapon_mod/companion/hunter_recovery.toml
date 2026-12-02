@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Warframe healed for +5% Companion Damage dealt
+#   rank 1: Warframe healed for +10% Companion Damage dealt
+#   rank 2: Warframe healed for +15% Companion Damage dealt
+#   rank 3: Warframe healed for +20% Companion Damage dealt
+#   rank 4: Warframe healed for +25% Companion Damage dealt
+#   rank 5: Warframe healed for +30% Companion Damage dealt
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hunter/CompanionHunterRecoveryMod"
+name = "Hunter Recovery"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L13382 (Hunter Recovery)", "04 §9 (Hunter: no weapon-damage set effect; companion only)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Warframe healed for +30% Companion Damage dealt", sha256 = "97291af48970383d73fc1452d4e229e8d6e007d7d74ec76f44185aa46b7e8acb" }
+ignore_numbers = [
+  { token = "n1", reason = "warframe healing: no damage effect" },
+]
+notes = """Heals the warframe by 30 % of companion damage: no weapon-damage effect. Member of the Hunter set, whose bonus has no weapon-damage effect either (04 §9 row "Augur, Hunter …"), so it is not kept as a counting piece."""

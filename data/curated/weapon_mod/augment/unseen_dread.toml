@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Become invisible for 5 seconds when you strike 3 or more enemies with a single projectile. Deal 50% more Critical Damage with Dread while invisible.
+#   rank 1: Become invisible for 5 seconds when you strike 3 or more enemies with a single projectile. Deal 75% more Critical Damage with Dread while invisible.
+#   rank 2: Become invisible for 5 seconds when you strike 3 or more enemies with a single projectile. Deal 100% more Critical Damage with Dread while invisible.
+#   rank 3: Become invisible for 5 seconds when you strike 3 or more enemies with a single projectile. Deal 125% more Critical Damage with Dread while invisible.
+#   rank 4: Become invisible for 5 seconds when you strike 3 or more enemies with a single projectile. Deal 150% more Critical Damage with Dread while invisible.
+#   rank 5: Become invisible for 5 seconds when you strike 3 or more enemies with a single projectile. Deal 175% more Critical Damage with Dread while invisible.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Bows/Event/Nightwave/NightwaveStalkerBowAugmentMod"
+name = "Unseen Dread"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L28279 (Unseen Dread)", "04 §5.3 (Unseen Dread: CD_rel +1.75 while invisible; any invisibility counts)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Become invisible for 5 seconds when you strike 3 or more enemies with a single projectile. Deal 175% more Critical Damage with Dread while invisible.", sha256 = "a9a8a247ef69a12a9a5a77b3924ac42b21281391fd6d09516dc88b1145cee052" }
+ignore_numbers = [
+  { token = "n1", reason = "the invisibility duration of its own multi-target trigger (not modelled; any invisibility counts)" },
+  { token = "n2", reason = "the 3-enemy count of its own trigger (multi-target)" },
+]
+notes = """+175 % critical damage with Dread while invisible (04 §5.3, bucket CD_rel UNVERIFIED there); its own invisibility trigger (striking 3 enemies with one projectile) is multi-target, so the condition is `while_invisible` (any invisibility). The rank values (50, 75, 100, 125, 150, 175 %) are linear in rank + 1 plus 25 %: a table."""
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 1.75, bind = "n3%", rank = { table = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75] } }
+when = { trigger = "while_invisible" }

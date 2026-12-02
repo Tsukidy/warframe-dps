@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Secondary Fire mode has a 10% chance to disarm enemies. / +0.3 'Purity'
+#   rank 1: Secondary Fire mode has a 20% chance to disarm enemies. / +0.5 'Purity'
+#   rank 2: Secondary Fire mode has a 30% chance to disarm enemies. / +0.8 'Purity'
+#   rank 3: Secondary Fire mode has a 40% chance to disarm enemies. / +1 'Purity'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/PantheraMod"
+name = "Disarming Purity"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L6759 (Disarming Purity)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Secondary Fire mode has a 40% chance to disarm enemies.\n+1 'Purity'", sha256 = "547fbe1c577ea11df51b3b8509f0e142c4f183c5bdfd9fef4c187604bbf2f310" }
+ignore_numbers = [
+  { token = "n1", reason = "disarm chance" },
+  { token = "n2", reason = "Syndicate counter" },
+]
+notes = """Disarm chance of the secondary fire; "+1 'Purity'" is the Syndicate radial-effect counter: no weapon-damage effect."""

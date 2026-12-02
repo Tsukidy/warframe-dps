@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +0.5 Punch Through / Damage from Daggers reduces Armor by 1.\n<LINE_SEPARATOR>\nEnemies are revealed by Punch Through.
+#   rank 1: +1 Punch Through / Damage from Daggers reduces Armor by 2.\n<LINE_SEPARATOR>\nEnemies are revealed by Punch Through.
+#   rank 2: +1.5 Punch Through / Damage from Daggers reduces Armor by 3.\n<LINE_SEPARATOR>\nEnemies are revealed by Punch Through.
+#   rank 3: +2 Punch Through / Damage from Daggers reduces Armor by 4.\n<LINE_SEPARATOR>\nEnemies are revealed by Punch Through.
+#   rank 4: +2.5 Punch Through / Damage from Daggers reduces Armor by 5.\n<LINE_SEPARATOR>\nEnemies are revealed by Punch Through.
+#   rank 5: +3 Punch Through / Damage from Daggers reduces Armor by 6.\n<LINE_SEPARATOR>\nEnemies are revealed by Punch Through.
+schema = 1
+id = "/Lotus/Upgrades/Mods/DualSource/Rifle/ArgonakDaggerMod"
+name = "Amalgam Argonak Metal Auger"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L1549 (Amalgam Argonak Metal Auger)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+3 Punch Through\nDamage from Daggers reduces Armor by 6.\\n<LINE_SEPARATOR>\\nEnemies are revealed by Punch Through.", sha256 = "c2902f98ff2dffd22b06c27fe3b9fef0ed87e7c5c5edc84c6b015d4cb13b0633" }
+ignore_numbers = [
+  { token = "n1", reason = "punch through" },
+  { token = "n2", reason = "armor strip per dagger hit (cross-weapon)" },
+]
+notes = """+3 punch through (no damage effect) and an armor strip of 6 per dagger hit: the strip acts through the melee daggers, another weapon (domain-model.md §16.13 names `strip_flat_per_hit` 6 on dagger instances, but a primary mod has no scope on a melee weapon's instances; cross-weapon, request T29-R10)."""

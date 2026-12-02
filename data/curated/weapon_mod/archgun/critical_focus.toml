@@ -1,0 +1,25 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Critical Chance and Damage when Aiming
+#   rank 1: +20% Critical Chance and Damage when Aiming
+#   rank 2: +30% Critical Chance and Damage when Aiming
+#   rank 3: +40% Critical Chance and Damage when Aiming
+#   rank 4: +50% Critical Chance and Damage when Aiming
+#   rank 5: +60% Critical Chance and Damage when Aiming
+schema = 1
+id = "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleCritChanceDamageAimingMod"
+name = "Critical Focus"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L5985 (Critical Focus)", "04 §5.3 (Critical Focus: CC_rel +0.60 and CD_rel +0.60 while aiming, class (c))", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+60% Critical Chance and Damage when Aiming", sha256 = "b4a66b6632ba00713cf48d8349287b2877fe5e253fdf977df0ef0d47e6da047c" }
+notes = """+60 % critical chance and critical damage while aiming (04 §5.3), linear in rank (10 … 60 %)."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.6, bind = "n1%" }
+when = { trigger = "while_aiming" }
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 0.6, bind = "n1%" }
+when = { trigger = "while_aiming" }

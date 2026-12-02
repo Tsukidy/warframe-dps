@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Killing a flying enemy creates a lightning trap from their remains, lasting 2s / +0.3 'Sequence'
+#   rank 1: Killing a flying enemy creates a lightning trap from their remains, lasting 4s / +0.5 'Sequence'
+#   rank 2: Killing a flying enemy creates a lightning trap from their remains, lasting 6s / +0.8 'Sequence'
+#   rank 3: Killing a flying enemy creates a lightning trap from their remains, lasting 8s / +1 'Sequence'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/LankaMod"
+name = "Voltage Sequence"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L29469 (Voltage Sequence)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Killing a flying enemy creates a lightning trap from their remains, lasting 8s\n+1 'Sequence'", sha256 = "1d7689e421532f326895329bcef9cd3cc3aad4e2e53e9cf51ef5310370ab9b4d" }
+ignore_numbers = [
+  { token = "n1", reason = "trap duration" },
+  { token = "n2", reason = "Syndicate counter" },
+]
+notes = """A lightning trap from killed flying enemies: a kill effect on other enemies, out of the single-target metric (CD-11); the Syndicate counter has no weapon damage."""

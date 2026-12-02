@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.5s Combo Duration\n+8% Fire Rate for Secondary Weapons\n<LINE_SEPARATOR> / Melee kills <DT_EXPLOSION_COLOR> Blast and stagger enemies in 15m
+#   rank 1: +5s Combo Duration\n+15% Fire Rate for Secondary Weapons\n<LINE_SEPARATOR> / Melee kills <DT_EXPLOSION_COLOR> Blast and stagger enemies in 15m
+#   rank 2: +7.5s Combo Duration\n+23% Fire Rate for Secondary Weapons\n<LINE_SEPARATOR> / Melee kills <DT_EXPLOSION_COLOR> Blast and stagger enemies in 15m
+#   rank 3: +10s Combo Duration\n+30% Fire Rate for Secondary Weapons\n<LINE_SEPARATOR> / Melee kills <DT_EXPLOSION_COLOR> Blast and stagger enemies in 15m
+#   rank 4: +12.5s Combo Duration\n+38% Fire Rate for Secondary Weapons\n<LINE_SEPARATOR> / Melee kills <DT_EXPLOSION_COLOR> Blast and stagger enemies in 15m
+#   rank 5: +15s Combo Duration\n+45% Fire Rate for Secondary Weapons\n<LINE_SEPARATOR> / Melee kills <DT_EXPLOSION_COLOR> Blast and stagger enemies in 15m
+schema = 1
+id = "/Lotus/Upgrades/Mods/DualSource/Melee/FuraxLauncherMod"
+name = "Amalgam Furax Body Count"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L1613 (Amalgam Furax Body Count)", "07 E-7.12 (`combo_dur_flat`)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+15s Combo Duration\\n+45% Fire Rate for Secondary Weapons\\n<LINE_SEPARATOR>\nMelee kills <DT_EXPLOSION_COLOR> Blast and stagger enemies in 15m", sha256 = "a4c0bb01338f2c1791106a5f6c44eefd0df4192ec90608d13f7a09935c6401e5" }
+ignore_numbers = [
+  { token = "n2", reason = "fire rate of secondary weapons: cross-weapon (excluded)" },
+  { token = "n3", reason = "radius of the kill explosion (kills not modelled)" },
+]
+notes = """+15 s combo duration on the Furax (07 E-7.12), linear in rank (2.5 … 15 s). The secondary-weapon fire rate is cross-weapon (excluded, as T22's Combo Fury) and the Blast on melee kills is a kill effect (not modelled, CD-11)."""
+
+[[effect]]
+stat = "combo_dur_flat"
+value = { max = 15.0, bind = "n1" }

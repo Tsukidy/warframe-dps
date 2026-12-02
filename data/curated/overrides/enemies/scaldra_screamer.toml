@@ -1,0 +1,66 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L921 (footnote 1 on Backpack, Abdominal Flask, Propane Tank Hands: next crit tier; footnote 3 on Upper Body)",
+  "05 §4.5 row Scaldra Dedicant, Scaldra Screamer (part_dr 0.30 on Backpack and Abdominal Flask)",
+  "W:Enemy_Body_Parts L905 (Dedicant and Screamer have no 3x head), footnotes L932-938",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; the 05 §4.5 row gives the Screamer the 30 % part_dr of footnote 4, although the table row L921 marks the Screamer's Backpack and Abdominal Flask with footnote 1 only (the spec is followed; request T29-R4). The Screamer's innate 20 % DR is 05 §4.5 (rules/special_dr.toml)."
+enemies = ["scaldra:Scaldra Screamer"]
+replace_parts = true
+default_part = "Arms"
+
+[[part]]
+name = "Upper Body"
+column = "general"
+part_mult = 2.0
+is_weak_point = false
+is_head = false
+headcrit = 2.0
+
+[[part]]
+name = "Arms"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Legs"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Backpack"
+column = "weak_point"
+part_mult = 1.5
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+tier_add = 1
+part_dr = 0.3
+
+[[part]]
+name = "Abdominal Flask"
+column = "weak_point"
+part_mult = 1.5
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+tier_add = 1
+part_dr = 0.3
+
+[[part]]
+name = "Propane Tank Hands"
+column = "weak_point"
+part_mult = 1.5
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+tier_add = 1

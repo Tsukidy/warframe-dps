@@ -1,0 +1,28 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "05 §4.3 rule H (Jordas Golem: Body P = 0, Engines P = 1 with headcrit, table L674, F:core §10; default_part = Engines)",
+  "W:Enemy_Body_Parts L674",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; the Multis part \"Engine\" is replaced by the table's \"Engines\" with the 05 headcrit flag. J3 Jordas Golem (the Jordas Verdict boss) is another record without a table row and keeps its parsed parts."
+enemies = ["infestation:Jordas Golem"]
+replace_parts = true
+default_part = "Engines"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 0.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Engines"
+column = "other"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 2.0

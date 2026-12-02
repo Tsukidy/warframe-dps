@@ -1,0 +1,46 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "05 §4.3 rule H (Demolisher Juggernaut boils P = 0.5, h = 1, status_ok = true; W:Juggernaut L38-39)",
+  "W:Enemy_Body_Parts L672, footnotes L684-685",
+  "W:Juggernaut L37-39",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row (Body with the headcrit bonus, footnote 1 L684; Maw and Belly 10x with h = 4, footnote 2 L685) plus the 05 hand row for the boils. W:Juggernaut L39 says the boils \"allow players to apply status effects to the Demolisher Juggernaut\", which suggests the other parts do not; 05 states status_ok = false only for the 90 % group, so the body keeps status_ok = true here (request T29-R3). The Multis default (Maw) is replaced by Body."
+enemies = ["infestation:Demolisher Juggernaut"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 2.0
+
+[[part]]
+name = "Boils"
+column = "general"
+part_mult = 0.5
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+status_ok = true
+
+[[part]]
+name = "Maw"
+column = "other"
+part_mult = 10.0
+is_weak_point = false
+is_head = false
+headcrit = 4.0
+
+[[part]]
+name = "Belly"
+column = "other"
+part_mult = 10.0
+is_weak_point = false
+is_head = false
+headcrit = 4.0

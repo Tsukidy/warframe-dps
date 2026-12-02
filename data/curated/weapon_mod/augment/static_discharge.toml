@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to 30% of weapon damage.
+#   rank 1: Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to 40% of weapon damage.
+#   rank 2: Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to 50% of weapon damage.
+#   rank 3: Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to 60% of weapon damage.
+#   rank 4: Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to 70% of weapon damage.
+#   rank 5: Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to 80% of weapon damage.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/CorpusArena/ProvaCorpusArenaMod"
+name = "Static Discharge"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L25915 (Static Discharge)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to 80% of weapon damage.", sha256 = "b3f420eedc4c5aab708b1b463028e28b8ca6467baa085b02080e2f5545add392" }
+ignore_numbers = [
+  { token = "n1", reason = "damage fraction" },
+]
+notes = """Heavy attacks electrify nearby enemies for 80 % of weapon damage: an extra Electricity instance without data and without a 04 row (whether the struck target is included is not stated)."""

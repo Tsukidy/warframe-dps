@@ -5238,7 +5238,8 @@
     "stance_polarity": null,
     "traits": [
       "exalted",
-      "strength_scaled"
+      "strength_scaled",
+      "cyte_strength"
     ],
     "trigger": "semi",
     "unique_name": "/Lotus/Powersuits/Frumentarius/ExaltedSniper",

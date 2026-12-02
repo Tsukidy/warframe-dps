@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/Serration"
+name = "Serration"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+150% Damage", sha256 = "73ce5216c7661d4551989abd680b3194ed1626dd1c934aeefb53af74feb80980" }
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.50, bind = "n1%" }

@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/Serration"
+name = "Serrated Thing"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+165% Damage" }
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.65, bind = "n1%" }
+
+[[effect]]
+stat = "cc_rel"
+value = 0.1
+scope = { weapon = { weapons = ["/Lotus/Weapons/Nope"] } }

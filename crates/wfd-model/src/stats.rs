@@ -17,6 +17,10 @@
 //! (07 E-7.36), `tennokai_window` and `tennokai_every` (07 E-7.17), `strip_companion`, `strip_flat_per_hit` and
 //! `strip_points` (05 E-5.10, E-5.11). Rows travel by name ([`StatKey`] is a string in every encoding), so appending
 //! a row changes only [`N_STATS`] and the dense indices, which no persisted document carries.
+//!
+//! Rows added by T19 (CONTRACTS.md "T19", from the rulings on wave 1 and on T13): `co_flat_excluded` (04 E-4.3 row 36),
+//! `fire_mult` (06 E-6.2 ΠM_fr), `multishot_ammo` (06 E-6.7), `combo_decay` (07 E-7.14), `strip_ability_sf` and
+//! `shield_strip_aura` (05 E-5.16); and the `mult` row has 64 slots (was 48: the real bundle declares 57 groups).
 
 use crate::enums::{DamageType, Layer, StatusType, UnknownName};
 use crate::serde_util::string_serde;
@@ -300,8 +304,10 @@ slot_no!(
     MechSlot, 16
 );
 slot_no!(
-    /// Multiplier-group slot `mult.<n>`, allocated from `Rules.mult_groups` (domain-model.md §14), n < 48.
-    MultSlot, 48
+    /// Multiplier-group slot `mult.<n>`, allocated from `Rules.mult_groups` (domain-model.md §14), n < 64. 64 since
+    /// CONTRACTS.md "T19" (was 48): `data/curated/rules/mult_groups.toml` declares 57 groups and L0 allocates one slot
+    /// per group, so every scenario on the real bundle failed with `MissingData { what: "mult.<n> slots" }`.
+    MultSlot, 64
 );
 
 macro_rules! stat_row_len {
@@ -513,6 +519,11 @@ define_stats! {
     "co_per_cold_stack"      CoPerColdStack,           "C coefficient of n_COL",                   Sum,        Inc,     "ST-4",     "04 §2";
     /// CO constant terms.
     "co_flat"                CoFlat,                   "C constant terms",                         Sum,        Inc,     "ST-4",     "04 §2";
+    /// C_x ⊆ C: the constant CO terms whose entries exclude the Incarnon flat on a `cond_flat_excluded` attack (04
+    /// E-4.3 row 36, OQ-442: Dread Incarnon form, Hitman's Opportunity multiplies B_ref). An entry is written here
+    /// only, never also on `co_flat`: L3 adds the slot to `CoResolved.c_flat` (C_x ⊆ C) and copies it into
+    /// `CoResolved.c_x`. Addition, CONTRACTS.md "T19" (R-T13-5).
+    "co_flat_excluded"       CoFlatExcluded,           "C_x (cond_flat_excluded part of C)",       Sum,        Inc,     "ST-4",     "04 E-4.3";
     "cc_base_add"            CcBaseAdd,                "CC0+",                                     Sum,        Inc,     "E-5",      "02";
     "cc_rel"                 CcRel,                    "ΣCC_rel",                                  Sum,        Inc,     "E-5",      "02";
     "cc_abs"                 CcAbs,                    "ΣCC_abs",                                  Sum,        Inc,     "E-5",      "02";
@@ -581,6 +592,11 @@ define_stats! {
     "fire_rate"              FireRate,                 "fire-rate bucket",                         Sum,        Inc,     "06",       "06 §5.1";
     /// Cannonade lock.
     "lock_fire_rate"         LockFireRate,             "Cannonade lock",                           Any,        Dec,     "06",       "06 §5.1";
+    /// ΠM_fr of 06 E-6.2 (`fire_mult`): the static multiplicative fire-rate factors of the 04 catalogue, read as the
+    /// factor `1 + x` (several sources add inside it: no catalogue row gives two; Decision, UNVERIFIED); excludes the
+    /// Peacemaker ramp (E-6.19) and the spool curve (E-6.17); 1 under the Cannonade lock. Addition, CONTRACTS.md "T19"
+    /// (T08a-R2 (h)).
+    "fire_mult"              FireMult,                 "ΠM_fr (fire_mult)",                        SumFactor,  Inc,     "06",       "06 E-6.2";
     "charge_rate"            ChargeRate,               "charge speed",                             Sum,        Inc,     "06",       "06 §5.3";
     /// Magazine percent (downgraded by shot marks).
     "magazine"               Magazine,                 "magazine %",                               Sum,        Inc,     "06",       "06 §5.5";
@@ -590,6 +606,10 @@ define_stats! {
     /// Infinite-ammo state: no ammo consumed while active (Arcane Pistoleer, Athodai and Magnus Prime passives, Brain
     /// Storm, Skull Shots; 06 E-6.7, §5.9, 04 §5.5). Timing stat (04 §4.3).
     "infinite_ammo"          InfiniteAmmo,             "infinite-ammo state",                      Any,        Inc,     "06",       "06 E-6.7";
+    /// Multishot costs ammo (Munitions Grit, Plentiful Mayhem; 06 E-6.7, EC-06-52): in Incarnon form the cost per
+    /// shot is the expected `cost0·MS/MS0` (TV-06-38); in normal form the extra rounds come from the reserve (cost
+    /// unchanged). Addition, CONTRACTS.md "T19" (T08a-R2 (f)).
+    "multishot_ammo"         MultishotAmmo,            "multishot costs ammo (form cost)",         Any,        Dec,     "06",       "06 E-6.7";
     /// ΣPS: scales falloff distances and flight speed (06 E-6.20, E-6.22).
     "projectile_speed"       ProjectileSpeed,          "ΣPS",                                      Sum,        Inc,     "06",       "06 §8.1";
     /// ΣRadius: scales the AoE falloff end distance (06 E-6.20).
@@ -612,6 +632,10 @@ define_stats! {
     "combo_curse"            ComboCurse,               "x_cur",                                    Sum,        Dec,     "07",       "07 E-7.13";
     /// External combo gain rate in points per second (07 §2, class (c), default 0).
     "combo_gain_ext"         ComboGainExt,             "external combo gain rate",                 Sum,        Inc,     "07",       "07 §6.9";
+    /// Power Spike decay δ_PS per combo expiry (20 / 15 / 10 / 5 by rank; 07 E-7.14): at t_x the count falls by δ_PS
+    /// (floor IC) instead of resetting to IC; 0 = no Power Spike. Not monotone (0 is the full reset). Addition,
+    /// CONTRACTS.md "T19" (T08b-4).
+    "combo_decay"            ComboDecay,               "δ_PS (combo_decay)",                       Max,        Unknown, "07",       "07 E-7.14";
     /// Tennokai chance modifiers (07 E-7.17).
     "tennokai_chance"        TennokaiChance,           "p_tk modifiers",                           Sum,        Inc,     "07",       "07 E-7.17";
     /// Tennokai window T_tk in seconds when a mod sets it (Opportunity's Reach 4.0); 0 = the default 2 s of 07 E-7.17.
@@ -640,6 +664,13 @@ define_stats! {
     "strip_flat_per_hit"     StripFlatPerHit,          "s_flat per qualifying hit",                Sum,        Inc,     "E-15",     "05 E-5.11";
     /// Point strips P_pts (`armor_pts_strip`, Polarize 400·Str; 05 E-5.10).
     "strip_points"           StripPoints,              "P_pts (armor_pts_strip)",                  Sum,        Inc,     "E-15",     "05 E-5.10";
+    /// Σ s_j·Str_j of the ability strips that act on the shield first (Pillage 0.25·Str; 05 §9.3, E-5.16): the
+    /// "shields first" argument of `ScaledEnemy::target_strips` and `layered_pools`. Dropped at lowering against
+    /// `ability_debuff_immune = all` like `strip_ability` (05 §13.1). Addition, CONTRACTS.md "T19" (T07-R4).
+    "strip_ability_sf"       StripAbilitySf,           "Σ s_j·Str_j shields-first ability strips", Sum,        Inc,     "E-15",     "05 E-5.16";
+    /// Σ 0.18·aura_str of the build's own Shield Disruption auras (05 E-5.16), joined with the squad's (T-23) under
+    /// the shared cap 0.80 at fight start. Addition, CONTRACTS.md "T19" (T07-R4).
+    "shield_strip_aura"      ShieldStripAura,          "Σ 0.18·aura_str Shield Disruption",        Sum,        Inc,     "E-15",     "05 E-5.16";
     /// p_xh by extra-hit kind.
     "xh"                     Xh(XhSlot),               "p_xh by extra-hit kind",                   Sum,        Inc,     "E-14",     "04 §6";
     /// Mechanic magnitudes (allocated per scenario).
@@ -703,7 +734,7 @@ mod tests {
             STAT_ROWS.iter().map(|m| m.slots as usize).sum::<usize>(),
             N_STATS
         );
-        assert_eq!(N_STATS, 310);
+        assert_eq!(N_STATS, 332);
         assert_eq!(StatKey::BaseDmg.index(), 0);
         assert_eq!(
             StatKey::from_index(N_STATS - 1),
@@ -730,7 +761,7 @@ mod tests {
         // (effect::StatName).
         assert_eq!(StatKey::parse("vuln_add"), None);
         assert_eq!(StatKey::parse("cc_rel.SLA"), None);
-        assert_eq!(StatKey::parse("mult.48"), None);
+        assert_eq!(StatKey::parse("mult.64"), None);
         assert_eq!(StatKey::parse("mult.07"), None);
         assert_eq!(StatKey::CcRel.meta().monotone, Monotone::Inc);
         assert_eq!(StatKey::Forced(StatusType::IMP).meta().toml, "forced");
@@ -739,15 +770,15 @@ mod tests {
 
     #[test]
     fn slot_numbers_are_range_checked() {
-        assert_eq!(MultSlot::new(47).map(MultSlot::get), Some(47));
-        assert_eq!(MultSlot::new(48), None);
+        assert_eq!(MultSlot::new(63).map(MultSlot::get), Some(63));
+        assert_eq!(MultSlot::new(64), None);
         assert_eq!(XhSlot::new(8), None);
         assert_eq!(MechSlot::from_sub(16), None);
         assert_eq!(MechSlot::from_sub(300), None);
         let last = StatKey::Mult(MultSlot::new(MultSlot::N - 1).unwrap());
         assert!(last.index() < N_STATS);
         assert_eq!(serde_json::from_str::<MultSlot>("12").unwrap().get(), 12);
-        assert!(serde_json::from_str::<MultSlot>("48").is_err());
+        assert!(serde_json::from_str::<MultSlot>("64").is_err());
         assert!(serde_json::from_str::<XhSlot>("200").is_err());
         assert_eq!(
             serde_json::to_string(&XhSlot::new(3).unwrap()).unwrap(),

@@ -1,0 +1,17 @@
+schema = 1
+id = "wfd:buff/squad_cp"
+name = "Squad Corrosive Projection"
+kind = "buff"
+status = "verified"
+sources = ["fixture"]
+group = "squad"
+
+[[param]]
+key = "value"
+kind = "percent"
+min = 0.0
+max = 1.0
+default = 0.3
+
+[[effect]]
+stat = "strip_aura"

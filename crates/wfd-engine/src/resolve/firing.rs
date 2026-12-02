@@ -582,8 +582,8 @@ impl ScheduleInputs {
 /// The T08a-R2 data fields (CONTRACTS.md "T18"): `Battery.rs_scales_delay` (the Shedu delay exception),
 /// `FireSpec.reload_delay_zero` (data `ReloadDelay = 0` on a non-battery weapon, Vectis Prime), `Attack.battery`
 /// (attack-level battery fields, Tenet Plinx "Alt-Fire") and `FireSpec.no_first_flag` (the Vadarya Prime strike
-/// exception of E-6.13). Still not expressible: the Munitions Grit form cost `cost0·MS/MS0` (no stat row; L3 would
-/// scale `timing.cost0`).
+/// exception of E-6.13). The registry rows of T19 (CONTRACTS.md "T19"): `fire_mult` is ΠM_fr of E-6.2 and
+/// `multishot_ammo` gives the Munitions Grit form cost `cost0·MS/MS0` of E-6.7 in Incarnon form (TV-06-38).
 pub fn firing_stats(
     ctx: &StageCtx,
     atk: &Attack,
@@ -647,8 +647,9 @@ pub fn firing_stats(
         .map_or((1, 0.0), |b| (b.count.max(1), b.delay));
     let timing = TimingBase {
         fr0,
-        // ΠM_fr: no registry row carries a static multiplicative fire-rate factor (domain-model.md §10; 06 §3).
-        fire_mult: 1.0,
+        // ΠM_fr of 06 E-6.2: the registry row `fire_mult` (a `sum_factor` row, so the slot already reads 1 + Σx;
+        // CONTRACTS.md "T19", T08a-R2 (h)).
+        fire_mult: sv.get(StatKey::FireMult),
         semi_cap,
         fire_locked: locked,
         ct0: fire.charge_time.unwrap_or(0.0),
@@ -657,7 +658,22 @@ pub fn firing_stats(
         mag0,
         mag_fixed,
         // An exalted bow's data AmmoCost is energy (06 §11.3): one arrow of its Mag-1 nock magazine per shot.
-        cost0: if nock_bow { 1.0 } else { atk.ammo_cost },
+        cost0: if nock_bow {
+            1.0
+        } else if form && sv.get(StatKey::MultishotAmmo) != 0.0 && atk.multishot > 0.0 {
+            // 06 E-6.7, EC-06-52 (Munitions Grit, Plentiful Mayhem): in Incarnon form multishot costs ammo from the
+            // form magazine, the expected cost0·MS/MS0 per shot (TV-06-38; row `multishot_ammo`, CONTRACTS.md "T19",
+            // T08a-R2 (f)). The normal form keeps cost0 (the extra rounds come from the reserve).
+            let ms = crate::resolve::multishot(
+                atk.multishot,
+                sv.get(StatKey::MultishotBaseAdd),
+                sv.get(StatKey::Multishot),
+                sv.get(StatKey::LockMultishot) != 0.0,
+            );
+            atk.ammo_cost * ms / atk.multishot
+        } else {
+            atk.ammo_cost
+        },
         sums,
     };
     let tv = timing.eval(&TimingSums::default(), form);
@@ -1352,9 +1368,11 @@ pub(crate) mod testkit {
         panic!("no fixture weapon {key}")
     }
 
-    /// A stat vector with the given slots set (every other slot 0).
+    /// A stat vector with the given slots set (every other slot 0, except the neutral factor 1 of `fire_mult`, a
+    /// `sum→(1+x)` row that `StatVec::to_f64` reads as 1 + x; CONTRACTS.md "T19").
     pub fn sv(entries: &[(StatKey, f64)]) -> StatVecF {
         let mut v = StatVecF([0.0; N_STATS]);
+        v.0[StatKey::FireMult.index()] = 1.0;
         for (k, x) in entries {
             v.0[k.index()] = *x;
         }
@@ -1424,6 +1442,38 @@ mod tests {
         close(f.duty, 0.694733);
         assert_eq!(f.sched.first_mark, FirstMark::Hud);
         assert!(!f.sched.bow);
+    }
+
+    /// The registry rows of T19 (CONTRACTS.md "T19"): ΠM_fr (`fire_mult`, 06 E-6.2: FR = FR0·(1 + ΣFR)·ΠM_fr, 1
+    /// under the Cannonade lock) and the Munitions Grit form cost (`multishot_ammo`, 06 E-6.7, TV-06-38: c =
+    /// cost0·MS/MS0 = 1.2 with +20 % multishot in Incarnon form; the normal form keeps cost0).
+    #[test]
+    fn t19_fire_mult_and_multishot_ammo_rows() {
+        let w = fixture(RIFLE);
+        let f = firing(
+            &w,
+            0,
+            &sv(&[(StatKey::FireRate, 0.60), (StatKey::FireMult, 1.5)]),
+        );
+        close(f.fire_rate, 9.58 * 1.6 * 1.5);
+        let f = firing(
+            &w,
+            0,
+            &sv(&[
+                (StatKey::FireRate, 0.60),
+                (StatKey::FireMult, 1.5),
+                (StatKey::LockFireRate, 1.0),
+            ]),
+        );
+        close(f.fire_rate, 9.58);
+        let form = fixture(PISTOL_FORM);
+        let munitions = [(StatKey::Multishot, 0.2), (StatKey::MultishotAmmo, 1.0)];
+        let f = firing(&form, 1, &sv(&munitions));
+        close(f.ammo_cost, form.attacks[1].ammo_cost * 1.2);
+        let f = firing(&form, 1, &sv(&[(StatKey::Multishot, 0.2)]));
+        close(f.ammo_cost, form.attacks[1].ammo_cost);
+        let f = firing(&form, 0, &sv(&munitions));
+        close(f.ammo_cost, form.attacks[0].ammo_cost);
     }
 
     #[test]

@@ -154,5 +154,18 @@
   "valence.weapon": "This weapon has no progenitor bonus.",
   "valence.element": "{element} is not a progenitor element.",
   "valence.value": "Progenitor bonus {v10} is out of range.",
-  "valence.unset": "The progenitor bonus is not set."
+  "valence.unset": "The progenitor bonus is not set.",
+  "effect.stat": "{value} {stat}",
+  "effect.element": "{value} {element}",
+  "effect.faction": "{value} damage to {factions}",
+  "effect.mult": "{value} {group} multiplier",
+  "effect.mechanic": "{mechanic} ({value})",
+  "effect.vuln": "{value} vulnerability to {types} on {layers}",
+  "effect.param": "value set by {param}",
+  "effect.when": "when {condition}",
+  "effect.per": "per {scalar}",
+  "effect.stacks": "stacks up to {max}, {duration} s",
+  "effect.scope": "only for {scope}",
+  "effect.scope_factor": "x{factor} for {scope}",
+  "effect.set_bonus": "set bonus at {pieces} pieces"
 }

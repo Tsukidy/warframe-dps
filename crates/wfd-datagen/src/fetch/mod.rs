@@ -1135,6 +1135,11 @@ pub(crate) mod tests {
     /// §3.1 "one request at a time per host; at most one request per second per host" across threads and clients:
     /// two threads on one client, and two clients that share the gate (as every `PoliteClient::new` does), are
     /// spaced; a slow answer holds the host until its body is read.
+    ///
+    /// The spacing is read from the gate's own send times (`HostGate::sent`), not from the mock server's receive
+    /// stamps: on a loaded machine the server thread can stamp one request late and the next on time, which made the
+    /// measured gap shorter than the gate's (the flaky run of the T18 rulings; CONTRACTS.md "T19"). Load can only
+    /// lengthen the gate's gaps, so the bounds stay those of §3.1. Every request still reaches the server.
     #[test]
     fn hosts_are_spaced_across_threads_and_clients() {
         let server = MockServer::start(|_| MockResponse::ok("x"));
@@ -1144,10 +1149,10 @@ pub(crate) mod tests {
         };
         let gate = std::sync::Arc::new(client::HostGate::default());
         let a = PoliteClient::for_test_with_gate(opts.clone(), &[server.host()], gate.clone());
-        let b = PoliteClient::for_test_with_gate(opts.clone(), &[server.host()], gate);
+        let b = PoliteClient::for_test_with_gate(opts.clone(), &[server.host()], gate.clone());
         let cancel = AtomicBool::new(false);
-        let gaps = |reqs: Vec<super::mock::MockRequest>| -> Vec<Duration> {
-            let mut at: Vec<Instant> = reqs.iter().map(|r| r.at).collect();
+        let gaps = |g: &client::HostGate| -> Vec<Duration> {
+            let mut at: Vec<Instant> = g.sent.lock().unwrap().iter().map(|(_, t)| *t).collect();
             at.sort();
             at.windows(2).map(|w| w[1] - w[0]).collect()
         };
@@ -1157,20 +1162,23 @@ pub(crate) mod tests {
                 s.spawn(move || c.get(&url, cancel).unwrap());
             }
         });
-        let g = gaps(server.requests());
+        assert_eq!(server.requests().len(), 4);
+        let g = gaps(&gate);
         assert_eq!(g.len(), 3);
-        assert!(g.iter().all(|d| *d >= Duration::from_millis(280)), "{g:?}");
+        assert!(g.iter().all(|d| *d >= Duration::from_millis(300)), "{g:?}");
 
         let slow =
             MockServer::start(|_| MockResponse::ok("abcd").trickled(1, Duration::from_millis(100)));
-        let c = PoliteClient::for_test(fast_options(), &[slow.host()]);
+        let slow_gate = std::sync::Arc::new(client::HostGate::default());
+        let c = PoliteClient::for_test_with_gate(fast_options(), &[slow.host()], slow_gate.clone());
         std::thread::scope(|s| {
             for _ in 0..2 {
                 let (c, url, cancel) = (&c, slow.url("/s"), &cancel);
                 s.spawn(move || c.get(&url, cancel).unwrap());
             }
         });
-        let g = gaps(slow.requests());
+        assert_eq!(slow.requests().len(), 2);
+        let g = gaps(&slow_gate);
         assert!(g[0] >= Duration::from_millis(380), "one at a time: {g:?}");
 
         // Every client of `PoliteClient::new` shares the process's gate.

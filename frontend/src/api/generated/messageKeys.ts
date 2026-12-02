@@ -158,6 +158,19 @@ export const MESSAGE_KEYS = {
   "valence.element": { area: "legality", args: ["element"] },
   "valence.value": { area: "legality", args: ["v10"] },
   "valence.unset": { area: "legality", args: [] },
+  "effect.stat": { area: "effect", args: ["stat", "value"] },
+  "effect.element": { area: "effect", args: ["element", "value"] },
+  "effect.faction": { area: "effect", args: ["factions", "value"] },
+  "effect.mult": { area: "effect", args: ["group", "value"] },
+  "effect.mechanic": { area: "effect", args: ["mechanic", "value"] },
+  "effect.vuln": { area: "effect", args: ["types", "layers", "value"] },
+  "effect.param": { area: "effect", args: ["param"] },
+  "effect.when": { area: "effect", args: ["condition"] },
+  "effect.per": { area: "effect", args: ["scalar"] },
+  "effect.stacks": { area: "effect", args: ["max", "duration"] },
+  "effect.scope": { area: "effect", args: ["scope"] },
+  "effect.scope_factor": { area: "effect", args: ["scope", "factor"] },
+  "effect.set_bonus": { area: "effect", args: ["pieces"] },
 } as const;
 
 /** A message key the server emits. */

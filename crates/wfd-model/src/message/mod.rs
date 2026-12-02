@@ -30,6 +30,7 @@ pub use crate::i18n::{MessageKey, MsgArg};
 mod api;
 mod data;
 mod doc;
+mod effect;
 mod engine;
 mod import;
 mod legality;
@@ -38,6 +39,7 @@ mod opt;
 pub use api::ApiKey;
 pub use data::DataKey;
 pub use doc::{DocIssue, DocKey};
+pub use effect::{EffectKey, effect_messages, scope_text, value_at};
 pub use engine::EngineKey;
 pub use import::ImportKey;
 pub use legality::LegalityKey;
@@ -219,6 +221,8 @@ pub enum KnownKey {
     Import(ImportKey),
     /// Area `legality` (`message/legality.rs`, the rule keys of spec 09).
     Legality(LegalityKey),
+    /// Area `effect` (`message/effect.rs`; T19, ruling T04-R2).
+    Effect(EffectKey),
 }
 
 impl KnownKey {
@@ -232,6 +236,7 @@ impl KnownKey {
         out.extend(DataKey::ALL.iter().copied().map(KnownKey::Data));
         out.extend(ImportKey::ALL.iter().copied().map(KnownKey::Import));
         out.extend(LegalityKey::ALL.iter().copied().map(KnownKey::Legality));
+        out.extend(EffectKey::ALL.iter().copied().map(KnownKey::Effect));
         out
     }
 
@@ -245,6 +250,7 @@ impl KnownKey {
             .or_else(|| DataKey::parse(s).map(KnownKey::Data))
             .or_else(|| ImportKey::parse(s).map(KnownKey::Import))
             .or_else(|| LegalityKey::parse(s).map(KnownKey::Legality))
+            .or_else(|| EffectKey::parse(s).map(KnownKey::Effect))
     }
 
     /// The dotted key string.
@@ -257,6 +263,7 @@ impl KnownKey {
             KnownKey::Data(k) => k.as_str(),
             KnownKey::Import(k) => k.as_str(),
             KnownKey::Legality(k) => k.as_str(),
+            KnownKey::Effect(k) => k.as_str(),
         }
     }
 
@@ -270,6 +277,7 @@ impl KnownKey {
             KnownKey::Data(k) => k.args(),
             KnownKey::Import(k) => k.args(),
             KnownKey::Legality(k) => k.args(),
+            KnownKey::Effect(k) => k.args(),
         }
     }
 
@@ -283,6 +291,7 @@ impl KnownKey {
             KnownKey::Data(_) => DataKey::AREA,
             KnownKey::Import(_) => ImportKey::AREA,
             KnownKey::Legality(_) => LegalityKey::AREA,
+            KnownKey::Effect(_) => EffectKey::AREA,
         }
     }
 }

@@ -1,0 +1,31 @@
+# Curation priority (pipeline.md §6.3 step 1; owner T19): `wfd-datagen curate todo` lists the `parity` items first,
+# then the `meta` items, then the rest by name; the `parity_set` coverage target of `REPORT.md` counts the `parity`
+# items that are modelled (pipeline.md §7 "Coverage": a target, never an error).
+#
+# `parity`: the inputs of the spec's worked example (00 §3.8) and the conditional mods the spec catalogue names with
+# a value (04 §5.2 Galvanized mods, §5.3, §5.4 weapon arcanes, §5.5 warframe arcanes, 02 §4.7 forced-proc mods).
+# The inspiration's own item list is the reference set of T36 (oracle harness); until T36 lists it, this is the
+# spec-cited subset (UNVERIFIED as the inspiration's complete parity set). Names are the catalogue English names
+# (wiki `Name`); a name the catalogue lacks is skipped.
+schema = 1
+sources = ["00 §3.8", "04 §5.2", "04 §5.3", "04 §5.4", "04 §5.5", "02 §4.7"]
+notes = "English names; the parity list grows with T36's oracle item set."
+parity = [
+  "Serration", "Split Chamber", "Point Strike", "Vital Sense", "Infected Clip", "Stormbringer",
+  "Primed Bane of Grineer", "Speed Trigger",
+  "Galvanized Chamber", "Galvanized Diffusion", "Galvanized Hell", "Galvanized Aptitude", "Galvanized Savvy",
+  "Galvanized Shot", "Galvanized Scope", "Galvanized Crosshairs", "Galvanized Acceleration", "Galvanized Steel",
+  "Galvanized Elementalist", "Galvanized Reflex",
+  "Condition Overload", "Blood Rush", "Weeping Wounds", "Berserker Fury", "Argon Scope", "Hydraulic Crosshairs",
+  "Laser Sight", "Bladed Rounds", "Sharpened Bullets", "Shrapnel Shot", "Primed Chamber", "Charged Chamber",
+  "Synth Charge", "Hunter Munitions", "Internal Bleeding", "Hemorrhage", "Magnetic Welt", "Melee Duplicate",
+  "Secondary Encumber", "Primary Debilitate", "Melee Afflictions", "Killing Blow", "Maiming Strike",
+  "Primary Deadhead", "Primary Merciless", "Primary Dexterity", "Secondary Deadhead", "Secondary Merciless",
+  "Secondary Dexterity", "Melee Animosity", "Melee Exposure", "Arcane Avenger", "Arcane Fury", "Arcane Rage",
+]
+meta = [
+  "Hornet Strike", "Barrel Diffusion", "Lethal Torrent", "Pistol Gambit", "Target Cracker", "Primed Pressure Point",
+  "Organ Shatter", "True Steel", "Point Blank", "Blaze", "Vigilante Armaments", "Heavy Caliber", "Critical Delay",
+  "Primed Point Blank", "Primed Target Cracker", "Primed Heated Charge", "Primed Fever Strike", "Primed Reach",
+  "Steel Charge", "Arcane Energize", "Molt Augmented", "Cascadia Flare", "Cascadia Empowered", "Emergence Savior",
+]

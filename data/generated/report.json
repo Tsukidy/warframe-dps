@@ -2793,13 +2793,107 @@
       "unmodelled": 62
     },
     "weapon_mod": {
-      "unmodelled": 701
+      "auto": 400,
+      "no_damage_effect": 79,
+      "unmodelled": 222
     }
   },
   "errors": [],
   "new_items": [],
   "stale": [],
-  "targets": [],
+  "targets": [
+    {
+      "missing": [
+        "/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsSPMod",
+        "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod",
+        "/Lotus/Upgrades/Mods/Shotgun/WeaponFireIterationsSPMod",
+        "/Lotus/Upgrades/Mods/Rifle/WeaponStatusChanceSPMod",
+        "/Lotus/Upgrades/Mods/Shotgun/WeaponStatusChanceSPMod",
+        "/Lotus/Upgrades/Mods/Pistol/WeaponStatusChanceSPMod",
+        "/Lotus/Upgrades/Mods/Rifle/Event/CritChanceWhileAimingRifleSPMod",
+        "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolSPMod",
+        "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
+        "/Lotus/Upgrades/Mods/Melee/Expert/WeaponCritChanceSPMod",
+        "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeStatusChanceSPMod",
+        "/Lotus/Upgrades/Mods/Melee/Expert/WeaponHeavyAttackEfficiencySPMod",
+        "/Lotus/Upgrades/Mods/Melee/WeaponDamageIfVictimProcActive",
+        "/Lotus/Upgrades/Mods/Melee/Event/ComboCritChanceMod",
+        "/Lotus/Upgrades/Mods/Melee/Event/ComboStatusChanceMod",
+        "/Lotus/Upgrades/Mods/Melee/WeaponCritFireRateBonusMod",
+        "/Lotus/Upgrades/Mods/Rifle/Event/CritChanceWhileAimingRifleMod",
+        "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolMod",
+        "/Lotus/Upgrades/Mods/Shotgun/Event/CritChanceWhileAimingShotgunMod",
+        "/Lotus/Upgrades/Mods/Rifle/Event/CritDamageWhileAimingRifleMod",
+        "/Lotus/Upgrades/Mods/Pistol/Event/CritDamageWhileAimingPistolMod",
+        "/Lotus/Upgrades/Mods/Shotgun/Event/CritDamageWhileAimingShotgunMod",
+        "/Lotus/Upgrades/Mods/Rifle/EventSniperReloadDamageMod",
+        "/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod",
+        "/Lotus/Upgrades/Mods/Sets/Synth/PistolSynthChargeMod",
+        "/Lotus/Upgrades/Mods/Sets/Hunter/PrimaryHunterMunitionsMod",
+        "/Lotus/Upgrades/Mods/Rifle/WeaponBleedOnImpactProcRifleMod",
+        "/Lotus/Upgrades/Mods/Pistol/WeaponBleedOnImpactPistolMod",
+        "/Lotus/Upgrades/Mods/Shotgun/WeaponMagneticOnImpactShotgunMod",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ReplayLightCritHits",
+        "/Lotus/Upgrades/CosmeticEnhancers/Utility/ExtraProcOnProc",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SplitStatusProcsOnStackedStatusHit",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/DuplicateStatusOnKnock",
+        "/Lotus/Upgrades/Mods/Melee/WeaponMeleeHeavyDamageMod",
+        "/Lotus/Upgrades/Mods/Melee/Event/SlideAttackCritChanceMod",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnNoMelee",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnMeleeKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnNoMelee",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnMeleeKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HeavyCritOnRegularMelee",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CorrosiveMeleePerAbilityCast",
+        "/Lotus/Upgrades/CosmeticEnhancers/Defensive/CritChanceOnDamage",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcaneMeleeDamageOnCrit",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongGunDamageOnHeadshot"
+      ],
+      "modelled": 8,
+      "target": "parity_set",
+      "total": 54
+    },
+    {
+      "missing": [
+        "/Lotus/Upgrades/CosmeticEnhancers/Defensive/CritChanceOnDamage",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcaneMeleeDamageOnCrit",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcanePistolDamageOnHeadshot",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongGunDamageOnHeadshot",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeDmgOnRifleKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryCritDmgAndMultishotOnColdProc",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnMeleeKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnNoMelee",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDmgOnMeleeKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryCritChancePerBuff",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnHeatProc",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnMeleeKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnNoMelee",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryExtraDamagePerFreezeStack",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryReloadSpeedAndMultishotOnElectricProc",
+        "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ShotgunMultishotAndReloadSpeedOnCloseKill",
+        "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/CriticalChanceOnHeadshot",
+        "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/IncreasedCriticalDamageOnCriticalStrike",
+        "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/IncreasedDamageOnStatusProc",
+        "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToElectricDamage",
+        "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToHeatDamage",
+        "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToPunctureDamage",
+        "/Lotus/Upgrades/CosmeticEnhancers/OperatorAmps/VoidToViralDamage",
+        "/Lotus/Upgrades/CosmeticEnhancers/Utility/GolemArcaneBonusDamageOnWallLatch",
+        "/Lotus/Upgrades/CosmeticEnhancers/Utility/LongGunDamageOnReload",
+        "/Lotus/Upgrades/CosmeticEnhancers/Utility/PistolDamageOnReload",
+        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/OperatorOnOperatorAbilityIncreaseDamage",
+        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnOvershieldCritChance",
+        "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnRollCritChanceOnHeadshot"
+      ],
+      "modelled": 0,
+      "target": "damage_arcanes",
+      "total": 31
+    }
+  ],
   "tiers": {
     "aura": {
       "curated": 0,
@@ -2839,9 +2933,9 @@
     },
     "weapon_mod": {
       "curated": 0,
-      "none": 701,
+      "none": 222,
       "spec_table": 0,
-      "stat_line": 0
+      "stat_line": 479
     }
   },
   "unknown_fields": {},
@@ -7582,6 +7676,148 @@
         "weapon": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipTwo"
       },
       "key": "data.check.cross_source",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Cephalon/Primary/CephPrimary/CephPrimary/orb_launch has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Syndicates/CephalonSuda/LongGuns/CSSimulor/orb_launch has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelBeam/InfModularBarrelBeamPart/normal_attack has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart/normal_attack has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart/explosion has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart/bomblet_impact has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart/bomblet_explosion has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelBPart/explosion has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelCPart/normal_attack has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelDPart/normal_attack has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/gaze_primary/normal_attack has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/gaze_primary/area_of_effect has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/rattleguts_primary/normal_attack has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/sporelacer_primary/normal_attack has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/sporelacer_primary/explosion has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/tombfinger_primary/quick_shot_explosion has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/tombfinger_primary/charged_shot_explosion has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/vermisplicer_primary/normal_attack has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "what": "wfd:weapon/vermisplicer_primary/tendril has no damage type"
+      },
+      "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "count": 0.0,
+        "kind": "exalted (weapons with an `exalted` entry, T29)",
+        "minimum": 0.0
+      },
+      "key": "data.check.coverage",
       "severity": "warning"
     }
   ]

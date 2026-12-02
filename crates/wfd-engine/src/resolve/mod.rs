@@ -145,6 +145,14 @@ pub struct TargetTerms {
     /// Base-armor points removed per qualifying hit (`strip_flat_per_hit`; 05 E-5.11, the qualifying-hit rule of
     /// 05 §9.4 in the evaluator), accumulated into s_flat.
     pub flat_per_hit: f64,
+    /// Σ s_j·Str_j of the ability strips that act on the shield first (`strip_ability_sf`, Pillage; 05 §9.3, E-5.16):
+    /// the `shields_first_ability` argument of `ScaledEnemy::target_strips` and the `shield_ability` argument of
+    /// `ScaledEnemy::layered_pools`. Addition, CONTRACTS.md "T19" (T07-R4).
+    pub shields_first: f64,
+    /// Σ 0.18·aura_str of the build's own Shield Disruption auras (`shield_strip_aura`, 05 E-5.16), joined with the
+    /// squad's under the shared cap 0.80 by `ScaledEnemy::layered_pools_with_aura`. Addition, CONTRACTS.md "T19"
+    /// (T07-R4).
+    pub shield_aura: f64,
 }
 
 /// The CO family of the attack (E-11; 04 §2): C = `c_flat + c_status·n + c_cold·n_COL` (+ condition-stack

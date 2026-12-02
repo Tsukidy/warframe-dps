@@ -1,0 +1,6 @@
+schema = 1
+task = "T20"
+dirs = ["weapon_mod/rifle"]
+
+[min_modelled]
+weapon_mod = 0

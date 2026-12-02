@@ -2,9 +2,14 @@
 
 use crate::DatagenError;
 use crate::cli::CommonArgs;
-use std::path::PathBuf;
+use crate::effects::stat_lines::{LineMap, StatLines};
+use crate::join::{JoinedItem, JoinedItemSource};
+use crate::render::render_effect;
+use crate::validate::PriorityFile;
+use std::path::{Path, PathBuf};
 use wfd_model::api::ItemKindName;
-use wfd_model::curated::CuratedKind;
+use wfd_model::curated::{CuratedItemFile, CuratedKind, StatLineUnit};
+use wfd_model::{Binding, EffectDef, EffectStatus, RankCurve, ValueExpr};
 
 /// The curator tools.
 #[derive(clap::Subcommand, Debug, Clone, PartialEq)]
@@ -129,8 +134,562 @@ impl TodoKind {
 
 /// Runs `wfd-datagen curate <command>`.
 pub fn run(common: &CommonArgs, cmd: &CurateCommand) -> Result<(), DatagenError> {
-    let _ = (common, cmd);
-    todo!("T19: wfd-datagen curate")
+    let cfg = common.config();
+    match cmd {
+        CurateCommand::Todo { kind, limit } => {
+            let (j, _) = catalogue(&cfg)?;
+            let priority = load_priority(&cfg)?;
+            print!(
+                "{}",
+                todo_list(
+                    &j,
+                    priority.as_ref(),
+                    *kind,
+                    *limit as usize,
+                    &stat_lines(&cfg)?
+                )
+            );
+            Ok(())
+        }
+        CurateCommand::Scaffold { item } => {
+            let (j, _) = catalogue(&cfg)?;
+            let it = j
+                .items
+                .iter()
+                .find(|i| i.unique_name.as_str() == item || i.name.eq_ignore_ascii_case(item))
+                .ok_or_else(|| config_error(format!("no catalogue item `{item}`")))?;
+            let rel = scaffold_path(it);
+            let root = match &cfg.curated {
+                crate::InputTree::Dir(d) => d.clone(),
+                crate::InputTree::Embedded(_) => {
+                    return Err(config_error("scaffold needs a curated directory"));
+                }
+            };
+            let path = root.join(&rel);
+            if path.exists() {
+                return Err(config_error(format!(
+                    "{} exists; edit it or run `curate rebind`",
+                    path.display()
+                )));
+            }
+            let text = scaffold(it, &stat_lines(&cfg)?);
+            if let Some(dir) = path.parent() {
+                std::fs::create_dir_all(dir).map_err(|source| DatagenError::Io {
+                    path: dir.to_owned(),
+                    source,
+                })?;
+            }
+            std::fs::write(&path, text).map_err(|source| DatagenError::Io {
+                path: path.clone(),
+                source,
+            })?;
+            println!("wrote {}", path.display());
+            Ok(())
+        }
+        CurateCommand::Rebind { files } => {
+            let (j, curated) = catalogue(&cfg)?;
+            let mut failed = false;
+            for f in files {
+                let path = if f.is_absolute() {
+                    f.clone()
+                } else {
+                    common.root.join(f)
+                };
+                failed |= rebind_file(&path, &j, &curated)?;
+            }
+            if failed {
+                return Err(config_error("binding errors (listed above)"));
+            }
+            Ok(())
+        }
+        CurateCommand::Render { file } => {
+            let (j, _) = catalogue(&cfg)?;
+            let path = if file.is_absolute() {
+                file.clone()
+            } else {
+                common.root.join(file)
+            };
+            let (_, f) = read_item_file(&path)?;
+            let it = j.items.iter().find(|i| i.unique_name == f.id);
+            print!("{}", render_file(&f, it));
+            Ok(())
+        }
+    }
+}
+
+fn config_error(detail: impl Into<String>) -> DatagenError {
+    DatagenError::Config {
+        detail: detail.into(),
+    }
+}
+
+/// The joined catalogue with every effect tier attached (parse, join, effects; no derive, no emit), and the curated
+/// tree it was built with.
+pub fn catalogue(
+    cfg: &crate::PipelineConfig,
+) -> Result<(crate::Joined, wfd_model::curated::CuratedTree), DatagenError> {
+    let mut report = crate::Report::default();
+    let inputs = crate::fetch::read_inputs(cfg)?;
+    let wiki = crate::WikiRecords::parse(&inputs.wiki, &crate::LuaLimits::default(), &mut report)?;
+    let pe = crate::PeRecords::parse(&inputs.pe, &mut report)?;
+    let wfcd = crate::WfcdRecords::parse(
+        inputs.lock.wfcd.as_ref().map(|w| w.tag.as_str()),
+        &inputs.wfcd,
+        &mut report,
+    )?;
+    let mut j = crate::join(&wiki, &pe, &wfcd)?;
+    let curated = cfg.curated.load_curated()?;
+    crate::attach_effects(
+        &mut j,
+        &crate::EffectInputs::from_curated(&curated),
+        &mut report,
+    )?;
+    Ok((j, curated))
+}
+
+fn stat_lines(cfg: &crate::PipelineConfig) -> Result<StatLines, DatagenError> {
+    let t = cfg.curated.load_curated()?;
+    match &t.rules.stat_lines {
+        Some(f) => StatLines::compile(f),
+        None => Ok(StatLines::default()),
+    }
+}
+
+fn load_priority(cfg: &crate::PipelineConfig) -> Result<Option<PriorityFile>, DatagenError> {
+    match cfg.curated.read(Path::new("priority.toml"))? {
+        Some(text) => wfd_model::curated::parse_toml(Path::new("priority.toml"), &text)
+            .map(Some)
+            .map_err(|e| config_error(e.message)),
+        None => Ok(None),
+    }
+}
+
+fn read_item_file(path: &Path) -> Result<(String, CuratedItemFile), DatagenError> {
+    let text = std::fs::read_to_string(path).map_err(|source| DatagenError::Io {
+        path: path.to_owned(),
+        source,
+    })?;
+    let f =
+        wfd_model::curated::parse_curated(path, &text).map_err(|e| config_error(e.to_string()))?;
+    Ok((text, f))
+}
+
+/// The curated directory of a catalogue item (pipeline.md §6.1).
+pub fn todo_kind(it: &JoinedItem) -> TodoKind {
+    match it.source {
+        JoinedItemSource::Shard => TodoKind::Shard,
+        JoinedItemSource::Arcane => {
+            if it.wiki_arcane.as_ref().and_then(|a| a.kind.as_deref()) == Some("Warframe") {
+                TodoKind::FrameArcane
+            } else {
+                TodoKind::WeaponArcane
+            }
+        }
+        JoinedItemSource::Mod => {
+            let u = it.unique_name.as_str();
+            if u.ends_with("MeleeTree") || u.contains("/MeleeTrees/") {
+                return TodoKind::Stance;
+            }
+            match it.wiki_mod.as_ref().and_then(|m| m.kind.as_deref()) {
+                Some("Warframe") => TodoKind::FrameMod,
+                Some("Aura") => TodoKind::Aura,
+                Some("Stance") => TodoKind::Stance,
+                _ => TodoKind::WeaponMod,
+            }
+        }
+    }
+}
+
+/// `curate todo`: items whose status is `unmodelled` or `draft`, parity set first, then meta items, then by name, each
+/// with its upstream text and, for weapon mods, the lines tier 1 does not map.
+pub fn todo_list(
+    j: &crate::Joined,
+    priority: Option<&PriorityFile>,
+    kind: Option<TodoKind>,
+    limit: usize,
+    sl: &StatLines,
+) -> String {
+    let mut v: Vec<&JoinedItem> = j
+        .items
+        .iter()
+        .filter(|i| matches!(i.status, EffectStatus::Unmodelled | EffectStatus::Draft))
+        .filter(|i| kind.is_none_or(|k| todo_kind(i) == k))
+        .collect();
+    let rank = |i: &JoinedItem| priority.map_or(2, |p| p.rank(&i.name));
+    v.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| a.name.cmp(&b.name)));
+    let mut out = String::new();
+    for it in v.into_iter().take(limit) {
+        out.push_str(&format!(
+            "{} {} {:?} {} ({})\n",
+            ["parity", "meta", "-"][usize::from(rank(it).min(2))],
+            todo_kind(it).dir(),
+            it.status,
+            it.name,
+            it.unique_name
+        ));
+        if let Some((f, texts)) = crate::effects::best_texts(it) {
+            for l in crate::effects::text::normalise_lines(texts.last().map_or("", |t| t.as_str()))
+            {
+                let mark = match sl.map_line(&l) {
+                    LineMap::Unmapped => "  ? ",
+                    LineMap::Header => "  : ",
+                    _ => "    ",
+                };
+                out.push_str(&format!("{mark}{l}\n"));
+            }
+            out.push_str(&format!("    ({f})\n"));
+        }
+    }
+    out
+}
+
+/// The path of a new curated file for a catalogue item, relative to `data/curated/` (pipeline.md §6.1).
+pub fn scaffold_path(it: &JoinedItem) -> PathBuf {
+    let slug = crate::derive::names::slugify(&it.name);
+    let k = todo_kind(it);
+    let family = match k {
+        TodoKind::WeaponMod => {
+            let m = it.wiki_mod.as_ref();
+            if m.is_some_and(|m| m.is_weapon_augment) {
+                "augment".to_owned()
+            } else {
+                match m.and_then(|m| m.kind.as_deref()).unwrap_or("") {
+                    "Rifle" | "Assault Rifle" => "rifle".to_owned(),
+                    "Shotgun" => "shotgun".to_owned(),
+                    "Sniper" => "sniper".to_owned(),
+                    "Bow" => "bow".to_owned(),
+                    "Launcher" => "launcher".to_owned(),
+                    "Pistol" => "pistol".to_owned(),
+                    "Secondary" => "secondary".to_owned(),
+                    "Archgun" => "archgun".to_owned(),
+                    "Exalted Weapon" => "exalted".to_owned(),
+                    "Companion" | "Sentinel" | "Kubrow" | "Kavat" | "Beast" | "Robotic" => {
+                        "companion".to_owned()
+                    }
+                    _ => match it.pe_upgrade.as_ref().and_then(|p| p.kind.as_deref()) {
+                        Some("SECONDARY") => "secondary".to_owned(),
+                        Some("MELEE" | "ARCH-MELEE") => "melee".to_owned(),
+                        Some("ARCH-GUN") => "archgun".to_owned(),
+                        Some("PRIMARY") => "primary".to_owned(),
+                        _ => "melee".to_owned(),
+                    },
+                }
+            }
+        }
+        TodoKind::WeaponArcane => crate::derive::names::slugify(
+            it.wiki_arcane
+                .as_ref()
+                .and_then(|a| a.kind.as_deref())
+                .unwrap_or("primary"),
+        ),
+        TodoKind::Shard => it
+            .shard
+            .as_ref()
+            .map(|(c, _)| c.to_string())
+            .unwrap_or_default(),
+        _ => String::new(),
+    };
+    let mut p = PathBuf::from(k.dir());
+    if !family.is_empty() {
+        p.push(family);
+    }
+    p.push(format!("{slug}.toml"));
+    p
+}
+
+/// A TOML basic string on one line (`\n`, `\r`, `\t`, quotes, backslashes and control characters escaped), so an
+/// `upstream = { … }` inline table stays one line.
+fn toml_str(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => out.push_str(&format!("\\u{:04X}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The DSL construct a non-simple line needs (pipeline.md §6.3 step 2: a `# TODO` naming the construct, never a
+/// guess at its value).
+pub fn construct_hint(line: &str) -> &'static str {
+    let l = line.to_lowercase();
+    let rules: [(&str, &str); 16] = [
+        (
+            "tennokai",
+            "scope.hit.flags = [\"tennokai\"] plus a `tennokai_window` entry of 2 s (07 E-7.17)",
+        ),
+        ("fire/charge rate", "one `fire_rate` row only (06 E-6.4)"),
+        ("within", "`count_within` (R-2: status draft)"),
+        (
+            "per status type",
+            "`stat = \"co_per_status\"` (CO family, 04 §2)",
+        ),
+        (
+            "combo multiplier",
+            "`per = [\"combo_tier_above_one\"]` or `combo(n)` (07)",
+        ),
+        (
+            "stacks up to",
+            "`stacks = { max = …, bind_max = … }` (04 §4.2)",
+        ),
+        ("on kill", "`when = { trigger = \"on_kill\" }`"),
+        (
+            "headshot",
+            "`when = { trigger = \"on_headshot\" }` or `scope.hit.body_part = [\"head\"]`",
+        ),
+        (
+            "weak point",
+            "`when = { trigger = \"on_weak_point_hit\" }` or `scope.hit.body_part = [\"weak_point\"]`",
+        ),
+        ("on reload", "`when = { trigger = \"on_reload\" }`"),
+        ("on hit", "`when = { trigger = \"on_hit\" }`"),
+        ("ability cast", "`when = { trigger = \"on_ability_cast\" }`"),
+        ("aiming", "`when = { trigger = \"while_aiming\" }`"),
+        (
+            "heavy attack",
+            "`scope = { attacks = { any_of = [\"heavy\"] } }`",
+        ),
+        ("slide", "`scope = { attacks = { any_of = [\"slide\"] } }`"),
+        (
+            "chance to apply",
+            "`mechanic = \"proc_on_event\"` (02 §4.7.3)",
+        ),
+    ];
+    rules.iter().find(|(k, _)| l.contains(k)).map_or(
+        "no stat-line rule: curate from the spec catalogue (04 §5) and the cited wiki page",
+        |(_, h)| h,
+    )
+}
+
+/// `curate scaffold`: a draft file with the header, every rank text as a comment, draft effects for the lines tier 1
+/// maps (bound to their numbers) and `# TODO` lines naming the construct for the others.
+pub fn scaffold(it: &JoinedItem, sl: &StatLines) -> String {
+    let (field, texts) = crate::effects::best_texts(it)
+        .unwrap_or((crate::effects::field::WIKI_DESCRIPTION, vec![String::new()]));
+    let top = texts.last().cloned().unwrap_or_default();
+    let mut s = format!(
+        "# Scaffolded by `wfd-datagen curate scaffold` from {field} (pipeline.md §6.3). Rank texts:\n"
+    );
+    for (r, t) in texts.iter().enumerate() {
+        s.push_str(&format!(
+            "#   rank {r}: {}\n",
+            t.replace('\n', " / ").replace('\r', "")
+        ));
+    }
+    let k = todo_kind(it);
+    s.push_str(&format!(
+        "schema = 1\nid = {}\nname = {}\nkind = \"{}\"\nstatus = \"draft\"\nsources = []\n\
+         upstream = {{ field = \"{field}\", text = {}, sha256 = \"{}\" }}\nnotes = \"\"\n",
+        toml_str(it.unique_name.as_str()),
+        toml_str(&it.name),
+        k.curated_kind().map_or("weapon_mod", |c| match c {
+            CuratedKind::WeaponMod => "weapon_mod",
+            CuratedKind::WeaponArcane => "weapon_arcane",
+            CuratedKind::FrameMod => "frame_mod",
+            CuratedKind::Aura => "aura",
+            CuratedKind::FrameArcane => "frame_arcane",
+            CuratedKind::Shard => "shard",
+            CuratedKind::Stance => "stance",
+            CuratedKind::Set => "set",
+            CuratedKind::Buff => "buff",
+            CuratedKind::CustomStat => "custom_stat",
+        }),
+        toml_str(&top),
+        crate::effects::text::fingerprint(&top)
+    ));
+    let mut tokens_before = 0usize;
+    let mut n = 0usize;
+    for l in crate::effects::text::normalise_lines(&top) {
+        let toks = crate::effects::text::number_tokens(&l);
+        match sl.map_line(&l) {
+            LineMap::Effect {
+                rule,
+                value,
+                written,
+                factors,
+                ..
+            } => {
+                if let Some(t) = &sl.rules[rule].template {
+                    let mut e = t.clone();
+                    e.id = format!("e{n}").into();
+                    n += 1;
+                    e.scope_factor.extend(factors);
+                    e.value = match written {
+                        Some((_, off)) => {
+                            let k = tokens_before
+                                + toks
+                                    .iter()
+                                    .position(|t| t.span.0 == off)
+                                    .map_or(1, |p| p + 1);
+                            let conv = match sl.rules[rule].unit {
+                                StatLineUnit::Percent => "%",
+                                StatLineUnit::Multiplier => "x",
+                                StatLineUnit::Absolute => "",
+                            };
+                            ValueExpr::Ranked {
+                                max: value,
+                                rank: RankCurve::Linear,
+                                bind: Some(Binding(format!("n{k}{conv}").into())),
+                            }
+                        }
+                        None => ValueExpr::Const(value),
+                    };
+                    #[derive(serde::Serialize)]
+                    struct W<'a> {
+                        effect: [&'a EffectDef; 1],
+                    }
+                    s.push_str(&format!("\n# {l}\n"));
+                    s.push_str(&toml::to_string(&W { effect: [&e] }).unwrap_or_default());
+                }
+            }
+            LineMap::NoEffect { .. } => s.push_str(&format!(
+                "\n# {l}  (no damage effect: list its numbers in ignore_numbers)\n"
+            )),
+            LineMap::Header => s.push_str(&format!("\n# {l}  (condition header)\n")),
+            LineMap::Unmapped => {
+                s.push_str(&format!("\n# TODO: \"{l}\" needs {}\n", construct_hint(&l)))
+            }
+        }
+        tokens_before += toks.len();
+    }
+    s
+}
+
+/// `curate rebind` on one file: stores the current upstream text of its field with its SHA-256 (replacing the
+/// `upstream = …` line, or adding one after `sources`), then prints the binding, unbound-number and rank checks.
+/// Returns `true` when a check reports an error.
+pub fn rebind_file(
+    path: &Path,
+    j: &crate::Joined,
+    curated: &wfd_model::curated::CuratedTree,
+) -> Result<bool, DatagenError> {
+    let (text, f) = read_item_file(path)?;
+    let it = j
+        .items
+        .iter()
+        .find(|i| i.unique_name == f.id)
+        .ok_or_else(|| config_error(format!("{}: no catalogue item `{}`", path.display(), f.id)))?;
+    let field = f
+        .upstream
+        .as_ref()
+        .map(|u| u.field.to_string())
+        .or_else(|| crate::effects::best_texts(it).map(|(f, _)| f.to_owned()))
+        .unwrap_or_else(|| crate::effects::field::WIKI_DESCRIPTION.to_owned());
+    let cur = crate::effects::current_text(it, &field).unwrap_or_default();
+    let line = format!(
+        "upstream = {{ field = {}, text = {}, sha256 = \"{}\" }}",
+        toml_str(&field),
+        toml_str(&cur),
+        crate::effects::text::fingerprint(&cur)
+    );
+    let new = rewrite_upstream(&text, &line);
+    let nf =
+        wfd_model::curated::parse_curated(path, &new).map_err(|e| config_error(e.to_string()))?;
+    std::fs::write(path, &new).map_err(|source| DatagenError::Io {
+        path: path.to_owned(),
+        source,
+    })?;
+    let mut r = crate::Report::default();
+    let weapons: std::collections::BTreeMap<&str, &str> = j
+        .weapons
+        .iter()
+        .map(|w| (w.unique_name.as_str(), &*w.name))
+        .collect();
+    let cx = crate::validate::ItemCtx {
+        path,
+        file: &nf,
+        item: Some(it),
+        rules: &curated.rules,
+        weapons: &weapons,
+        set_exists: false,
+    };
+    crate::validate::check_item(&cx, &mut r);
+    println!(
+        "{}: upstream {field} ({} numbers)",
+        path.display(),
+        crate::effects::text::number_tokens(&cur).len()
+    );
+    for m in r.errors.iter().chain(&r.warnings) {
+        println!("  {} {:?}", m.key.as_str(), m.args);
+    }
+    Ok(!r.errors.is_empty())
+}
+
+/// Replaces the `upstream = …` line of a curated file (or inserts one after `sources = …`, else after `status`).
+pub fn rewrite_upstream(text: &str, line: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    let mut done = false;
+    for l in text.lines() {
+        if !done && l.trim_start().starts_with("upstream") && l.contains('=') {
+            out.push(line.to_owned());
+            done = true;
+        } else {
+            out.push(l.to_owned());
+        }
+    }
+    if !done {
+        let at = out
+            .iter()
+            .position(|l| l.trim_start().starts_with("sources"))
+            .or_else(|| {
+                out.iter()
+                    .position(|l| l.trim_start().starts_with("status"))
+            })
+            .map_or(out.len(), |i| i + 1);
+        out.insert(at, line.to_owned());
+    }
+    let mut s = out.join("\n");
+    s.push('\n');
+    s
+}
+
+/// `curate render`: the upstream text next to the canonical English rendering of every effect at the maximum rank,
+/// and per WFCD rank when the item has rank texts.
+pub fn render_file(f: &CuratedItemFile, it: Option<&JoinedItem>) -> String {
+    let mut s = String::new();
+    if let Some(u) = &f.upstream {
+        s.push_str(&format!(
+            "upstream ({}):\n  {}\n",
+            u.field,
+            u.text.replace('\n', "\n  ")
+        ));
+    }
+    let ranks =
+        it.and_then(|i| crate::effects::rank_texts(i, crate::effects::field::WFCD_LEVEL_STATS));
+    let r_max = ranks.as_ref().map_or(f.max_rank.unwrap_or(0), |v| {
+        (v.len().saturating_sub(1)).min(255) as u8
+    });
+    s.push_str("rendered:\n");
+    for (i, e) in f.effects.iter().enumerate() {
+        let id = if e.id.is_empty() {
+            format!("e{i}")
+        } else {
+            e.id.to_string()
+        };
+        s.push_str(&format!(
+            "  {id}: {}\n",
+            render_effect(e, r_max, r_max).unwrap_or_else(|| "(parameter value)".into())
+        ));
+        if let Some(ranks) = &ranks {
+            for (r, t) in ranks.iter().enumerate() {
+                if let Some(x) = render_effect(e, r as u8, r_max) {
+                    s.push_str(&format!(
+                        "    rank {r}: {x}  |  {}\n",
+                        t.replace('\n', " / ")
+                    ));
+                }
+            }
+        }
+    }
+    s
 }
 
 #[cfg(test)]
@@ -164,6 +723,53 @@ mod tests {
         }
         assert_eq!(parse("set"), Some(TodoKind::Set));
         assert_eq!(TodoKind::Incarnon.curated_kind(), None);
+    }
+
+    /// `curate scaffold` on Galvanized Aptitude: the header, the mapped line as a draft effect bound to n1%, `# TODO`
+    /// naming the constructs of the conditional lines; the file parses. `rewrite_upstream` replaces or adds the line.
+    #[test]
+    fn curate_scaffold_and_rebind_text() {
+        let path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/curated/rules/stat_lines.toml");
+        let f: wfd_model::curated::StatLinesFile =
+            wfd_model::curated::parse_toml(&path, &std::fs::read_to_string(&path).unwrap())
+                .unwrap();
+        let sl = StatLines::compile(&f).unwrap();
+        let it = crate::effects::tests::item(
+            "Galvanized Aptitude",
+            "+80% Status Chance\r\nOn Kill:\r\n+40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.",
+            &[],
+        );
+        let text = scaffold(&it, &sl);
+        assert!(text.contains("status = \"draft\""), "{text}");
+        assert!(text.contains("stat = \"sc_rel\""), "{text}");
+        assert!(text.contains("bind = \"n1%\""), "{text}");
+        assert!(
+            text.contains("# TODO") && text.contains("co_per_status"),
+            "{text}"
+        );
+        let parsed: CuratedItemFile =
+            wfd_model::curated::parse_curated(Path::new("x.toml"), &text).unwrap();
+        assert_eq!(parsed.effects.len(), 1);
+        assert_eq!(
+            scaffold_path(&it),
+            PathBuf::from("weapon_mod/rifle/galvanized_aptitude.toml")
+        );
+        let a = rewrite_upstream(
+            "schema = 1\nsources = []\nstatus = \"draft\"\n",
+            "upstream = { field = \"x\", text = \"y\" }",
+        );
+        assert_eq!(
+            a.lines().nth(2),
+            Some("upstream = { field = \"x\", text = \"y\" }")
+        );
+        let b = rewrite_upstream(&a, "upstream = { field = \"x\", text = \"z\" }");
+        let q = toml_str("a\"b\\c\nd");
+        let v: toml::Value = toml::from_str(&format!("x = {q}")).unwrap();
+        assert_eq!(v["x"].as_str(), Some("a\"b\\c\nd"));
+        assert!(b.contains("\"z\"") && !b.contains("\"y\""));
+        let out = render_file(&parsed, Some(&it));
+        assert!(out.contains("+80% Status Chance"), "{out}");
     }
 
     /// Every item-kind name of the API is accepted too and selects the directory of that kind's files.

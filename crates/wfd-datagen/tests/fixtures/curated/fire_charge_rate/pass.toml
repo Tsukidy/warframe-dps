@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/ArchgunAce"
+name = "Archgun Ace"
+kind = "weapon_mod"
+status = "draft"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "On Headshot Kill:\n+50% Fire/Charge Rate\n+100% Reload Speed for 9s" }
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 0.50, bind = "n1%" }
+when = { trigger = "on_weak_point_kill" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n3" }
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 1.00, bind = "n2%" }
+when = { trigger = "on_weak_point_kill" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n3" }

@@ -13,6 +13,7 @@
 
 mod ci;
 mod doc_check;
+mod effect_smoke;
 mod gen_schema;
 mod gen_ts;
 mod lint_engine;
@@ -88,7 +89,7 @@ pub static COMMANDS: &[XtaskCommand] = &[
         owner: "T19",
         module: "xtask/src/effect_smoke.rs",
         about: "evaluate every curated item on its reference scenario (testing.md §3)",
-        run: None,
+        run: Some(effect_smoke::run),
     },
     XtaskCommand {
         name: "oracle-record",

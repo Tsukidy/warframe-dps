@@ -381,6 +381,15 @@
           "format": "double",
           "default": null
         },
+        "return_time": {
+          "description": "Return time T_ret of a returning projectile (role `returning`, 06 §6.4: the Cedo glaive's \"approximately five\nseconds\", not scaled by reload speed), copied to `Attack.reload_override` after the data and the T18 fallback.\nAddition, CONTRACTS.md \"T19\" (T18-R16).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
         "roles": {
           "description": "Firing roles added to the attack (`reload_triggered`, `whole_magazine`, `returning`; 06 §9.5, §6.4).",
           "$ref": "#/$defs/AttackRoles",
@@ -6733,6 +6742,7 @@
         "co_per_status",
         "co_per_cold_stack",
         "co_flat",
+        "co_flat_excluded",
         "cc_base_add",
         "cc_rel",
         "cc_abs",
@@ -6855,12 +6865,14 @@
         "heat_inherit_faction",
         "fire_rate",
         "lock_fire_rate",
+        "fire_mult",
         "charge_rate",
         "magazine",
         "magazine_flat",
         "reload_speed",
         "ammo_eff",
         "infinite_ammo",
+        "multishot_ammo",
         "projectile_speed",
         "radius",
         "sniper_combo_dur",
@@ -6874,6 +6886,7 @@
         "combo_rc",
         "combo_curse",
         "combo_gain_ext",
+        "combo_decay",
         "tennokai_chance",
         "tennokai_window",
         "tennokai_every",
@@ -6938,6 +6951,8 @@
         "strip_companion",
         "strip_flat_per_hit",
         "strip_points",
+        "strip_ability_sf",
+        "shield_strip_aura",
         "xh.0",
         "xh.1",
         "xh.2",
@@ -7010,6 +7025,22 @@
         "mult.45",
         "mult.46",
         "mult.47",
+        "mult.48",
+        "mult.49",
+        "mult.50",
+        "mult.51",
+        "mult.52",
+        "mult.53",
+        "mult.54",
+        "mult.55",
+        "mult.56",
+        "mult.57",
+        "mult.58",
+        "mult.59",
+        "mult.60",
+        "mult.61",
+        "mult.62",
+        "mult.63",
         "display.range",
         "display.punch_through",
         "display.zoom",
@@ -7040,8 +7071,16 @@
           "default": ""
         },
         "template": {
-          "description": "The effect without value (the line value enters as `{ param = \"value\" }`).",
-          "$ref": "#/$defs/EffectDefRepr"
+          "description": "The effect without value (the line value enters as `{ param = \"value\" }`). Absent: the line has no damage effect\nand is mapped silently (recoil, accuracy, zoom, movement, health, energy, ammo pickups; 04 §5.1 last row, §5.3\n\"Lines without a damage effect … are excluded silently\"), the convention of `rules/riven_traits.toml`. Optional\nsince CONTRACTS.md \"T19\" (was required; no file existed).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EffectDefRepr"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "unit": {
           "$ref": "#/$defs/StatLineUnit"
@@ -7051,8 +7090,7 @@
       "required": [
         "id",
         "pattern",
-        "unit",
-        "template"
+        "unit"
       ]
     },
     "StatLineSuffix": {
@@ -7166,6 +7204,7 @@
         "co_per_status",
         "co_per_cold_stack",
         "co_flat",
+        "co_flat_excluded",
         "cc_base_add",
         "cc_rel",
         "cc_abs",
@@ -7288,12 +7327,14 @@
         "heat_inherit_faction",
         "fire_rate",
         "lock_fire_rate",
+        "fire_mult",
         "charge_rate",
         "magazine",
         "magazine_flat",
         "reload_speed",
         "ammo_eff",
         "infinite_ammo",
+        "multishot_ammo",
         "projectile_speed",
         "radius",
         "sniper_combo_dur",
@@ -7307,6 +7348,7 @@
         "combo_rc",
         "combo_curse",
         "combo_gain_ext",
+        "combo_decay",
         "tennokai_chance",
         "tennokai_window",
         "tennokai_every",
@@ -7371,6 +7413,8 @@
         "strip_companion",
         "strip_flat_per_hit",
         "strip_points",
+        "strip_ability_sf",
+        "shield_strip_aura",
         "xh.0",
         "xh.1",
         "xh.2",
@@ -7443,6 +7487,22 @@
         "mult.45",
         "mult.46",
         "mult.47",
+        "mult.48",
+        "mult.49",
+        "mult.50",
+        "mult.51",
+        "mult.52",
+        "mult.53",
+        "mult.54",
+        "mult.55",
+        "mult.56",
+        "mult.57",
+        "mult.58",
+        "mult.59",
+        "mult.60",
+        "mult.61",
+        "mult.62",
+        "mult.63",
         "display.range",
         "display.punch_through",
         "display.zoom",
@@ -8386,6 +8446,14 @@
           ],
           "default": null
         },
+        "cyte_strength": {
+          "description": "The weapon is one the inspiration treats as `strengthType == \"cyte\"` (Neutralizer; `min.pretty.js@7bb6`\nL9359-9362, 01 §7 D-104); maps onto `WeaponTraits::CYTE_STRENGTH`, the marker of the D-104 compatibility\nbranch. Addition, CONTRACTS.md \"T19\" (R-T13-4).",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
         "exalted": {
           "description": "The exalted Strength model and its per-rank values (01 E-1.1, Table 4.3-A), copied to `Weapon.exalted`;\nabsent = not an exalted weapon (m_str = 1). Authored for every `Class = \"Exalted Weapon\"` entry (the bundle\nfile `exalted`) under `overrides/weapons/exalted/` (T29), citing the Table 4.3-A row in `sources`; no data\nsource states the model (01 §4.3). TOML\n`exalted = { base_x_str = { s = [100.0, 125.0, 200.0, 250.0] } }`. Addition, contract review N-1 (pass 3;\nmanager ruling path (a)).",
           "anyOf": [
@@ -8513,7 +8581,8 @@
           "infinite_ammo",
           "pseudo_exalted",
           "necramech",
-          "bow"
+          "bow",
+          "cyte_strength"
         ]
       },
       "uniqueItems": true

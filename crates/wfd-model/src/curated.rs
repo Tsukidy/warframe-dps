@@ -597,8 +597,12 @@ pub struct StatLineRule {
     /// Anchored regex with a named group `v` for the value.
     pub pattern: Box<str>,
     pub unit: StatLineUnit,
-    /// The effect without value (the line value enters as `{ param = "value" }`).
-    pub template: EffectDef,
+    /// The effect without value (the line value enters as `{ param = "value" }`). Absent: the line has no damage effect
+    /// and is mapped silently (recoil, accuracy, zoom, movement, health, energy, ammo pickups; 04 §5.1 last row, §5.3
+    /// "Lines without a damage effect … are excluded silently"), the convention of `rules/riven_traits.toml`. Optional
+    /// since CONTRACTS.md "T19" (was required; no file existed).
+    #[serde(default)]
+    pub template: Option<EffectDef>,
     #[serde(default)]
     pub source: Box<str>,
 }
@@ -757,6 +761,11 @@ rule_file!(
         /// §11.3); maps onto `WeaponTraits::BOW` (contract review M-6).
         #[serde(default)]
         bow: Option<bool>,
+        /// The weapon is one the inspiration treats as `strengthType == "cyte"` (Neutralizer; `min.pretty.js@7bb6`
+        /// L9359-9362, 01 §7 D-104); maps onto `WeaponTraits::CYTE_STRENGTH`, the marker of the D-104 compatibility
+        /// branch. Addition, CONTRACTS.md "T19" (R-T13-4).
+        #[serde(default)]
+        cyte_strength: Option<bool>,
         /// Volley groups by data `AttackName` (Arbucep "1st Attack" … "6th Attack"; 06 §6.8, E-6.14b).
         #[serde(default)]
         volley: Vec<Vec<Box<str>>>,
@@ -849,6 +858,11 @@ pub struct AttackFireOverride {
     /// `FireSpec.no_first_flag`. Addition, CONTRACTS.md "T18" (T08a-R2 (e)).
     #[serde(default)]
     pub no_first_flag: Option<bool>,
+    /// Return time T_ret of a returning projectile (role `returning`, 06 §6.4: the Cedo glaive's "approximately five
+    /// seconds", not scaled by reload speed), copied to `Attack.reload_override` after the data and the T18 fallback.
+    /// Addition, CONTRACTS.md "T19" (T18-R16).
+    #[serde(default)]
+    pub return_time: Option<f64>,
 }
 
 rule_file!(

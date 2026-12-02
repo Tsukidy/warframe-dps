@@ -1,0 +1,642 @@
+//! The item-level checks of pipeline.md §7 on one curated file and its catalogue item.
+
+use crate::Report;
+use crate::curated::merge::bindings;
+use crate::effects::text::{BindConv, BindingToken, binding_matches, number_tokens};
+use crate::effects::{field, rank_texts};
+use crate::join::{JoinedItem, JoinedItemSource};
+use crate::render::{Written, matches_written_dec, render_effect};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use wfd_model::curated::{CuratedItemFile, CuratedKind, CuratedRules, CuratedTree};
+use wfd_model::message::{DataKey, Message};
+use wfd_model::{
+    BuffGroup, ClassSet, Cond, DamageType, EffectDef, EffectStatus, ElemOrder, ElemSel,
+    InstanceFlags, MultStage, StatKey, Target, ValueExpr,
+};
+
+/// What one item check reads.
+pub struct ItemCtx<'a> {
+    /// The file's path under `data/curated/`.
+    pub path: &'a Path,
+    /// The curated file.
+    pub file: &'a CuratedItemFile,
+    /// The catalogue item of `file.id`, if any.
+    pub item: Option<&'a JoinedItem>,
+    /// The rule tables (multiplier groups).
+    pub rules: &'a CuratedRules,
+    /// Weapon uniqueName → English name of the catalogue.
+    pub weapons: &'a BTreeMap<&'a str, &'a str>,
+    /// `file.id` is a mod set of the catalogue.
+    pub set_exists: bool,
+}
+
+impl ItemCtx<'_> {
+    fn file_name(&self) -> String {
+        self.path.display().to_string()
+    }
+
+    fn effect_name(&self, e: &EffectDef, i: usize) -> String {
+        if e.id.is_empty() {
+            format!("{}#e{i}", self.file.id)
+        } else {
+            format!("{}#{}", self.file.id, e.id)
+        }
+    }
+
+    /// Error for `verified`, warning for the other statuses (pipeline.md §7 "error for verified").
+    fn strict(&self, report: &mut Report, m: Message) {
+        if self.file.status == EffectStatus::Verified {
+            report.error(m);
+        } else {
+            report.warning(m);
+        }
+    }
+}
+
+/// Every item check of one curated file.
+pub fn check_item(cx: &ItemCtx<'_>, report: &mut Report) {
+    check_schema(cx, report);
+    check_references(cx, report);
+    check_class(cx, report);
+    check_element_order(cx, report);
+    check_squad_auras(cx, report);
+    check_binding(cx, report);
+    check_unbound_numbers(cx, report);
+    check_rank_scaling(cx, report);
+    check_ranges(cx, report);
+    check_tennokai(cx, report);
+    check_fire_charge_rate(cx, report);
+}
+
+fn schema_msg(cx: &ItemCtx<'_>, detail: impl Into<String>) -> Message {
+    DataKey::CheckSchema
+        .message()
+        .arg("file", cx.file_name())
+        .arg("detail", detail.into())
+}
+
+/// Schema (beyond deserialization, which the loader does): the schema version, the authoring statuses, multiplier
+/// group names and their `spot` / `vuln` fields (domain-model.md §14), parameter references, unique effect ids.
+pub fn check_schema(cx: &ItemCtx<'_>, report: &mut Report) {
+    let f = cx.file;
+    if f.schema != wfd_model::curated::CURATED_SCHEMA {
+        report.error(schema_msg(
+            cx,
+            format!(
+                "schema = {} (expected {})",
+                f.schema,
+                wfd_model::curated::CURATED_SCHEMA
+            ),
+        ));
+    }
+    if matches!(f.status, EffectStatus::Auto | EffectStatus::Stale) {
+        report.error(schema_msg(
+            cx,
+            "`auto` and `stale` are pipeline states, not authoring statuses",
+        ));
+    }
+    let groups: BTreeMap<&str, &wfd_model::MultGroupDef> = cx
+        .rules
+        .mult_groups
+        .iter()
+        .flat_map(|g| g.group.iter())
+        .map(|g| (&*g.id, g))
+        .collect();
+    let params: BTreeSet<&str> = f.params.iter().map(|p| p.key.as_str()).collect();
+    let mut ids = BTreeSet::new();
+    for (i, e) in f.effects.iter().enumerate() {
+        if !e.id.is_empty() && !ids.insert(e.id.clone()) {
+            report.error(schema_msg(
+                cx,
+                format!("effect id `{}` is used twice", e.id),
+            ));
+        }
+        if let Target::Mult(g) = &e.target {
+            match groups.get(&**g) {
+                None if cx.rules.mult_groups.is_some() => report.error(schema_msg(
+                    cx,
+                    format!("{}: unknown multiplier group `{g}`", cx.effect_name(e, i)),
+                )),
+                Some(def) => {
+                    if e.spot.is_some() != (def.stage == MultStage::Spot) {
+                        report.error(schema_msg(
+                            cx,
+                            format!(
+                                "{}: `spot` belongs exactly to the members of a `spot` group",
+                                cx.effect_name(e, i)
+                            ),
+                        ));
+                    }
+                    if e.vuln.is_some() && def.stage != MultStage::TargetVuln {
+                        report.error(schema_msg(
+                            cx,
+                            format!(
+                                "{}: `vuln` on a group that is not `target_vuln`",
+                                cx.effect_name(e, i)
+                            ),
+                        ));
+                    }
+                }
+                None => {}
+            }
+        }
+        if let ValueExpr::Param(p) = &e.value
+            && !params.contains(p.as_str())
+        {
+            report.error(schema_msg(
+                cx,
+                format!(
+                    "{}: value parameter `{p}` has no `[[param]]`",
+                    cx.effect_name(e, i)
+                ),
+            ));
+        }
+    }
+}
+
+/// References: the id exists in the catalogue (or is a `wfd:` item, or a mod set for `set/` files), the name equals
+/// the catalogue English name, the kind matches the catalogue record, and every weapon a scope names exists.
+pub fn check_references(cx: &ItemCtx<'_>, report: &mut Report) {
+    let f = cx.file;
+    let msg = |id: String| {
+        DataKey::CheckReferences
+            .message()
+            .arg("file", cx.file_name())
+            .arg("id", id)
+    };
+    match (cx.item, f.kind) {
+        (_, CuratedKind::Set) if !cx.set_exists => {
+            report.error(msg(format!("{} (no mod set)", f.id)))
+        }
+        (None, k) if k != CuratedKind::Set && !f.id.as_str().starts_with("wfd:") => {
+            report.error(msg(f.id.to_string()))
+        }
+        (Some(it), k) => {
+            if *it.name != *f.name {
+                report.error(msg(format!(
+                    "{}: name `{}` is `{}` in the catalogue",
+                    f.id, f.name, it.name
+                )));
+            }
+            let ok = match it.source {
+                JoinedItemSource::Mod => matches!(
+                    k,
+                    CuratedKind::WeaponMod
+                        | CuratedKind::FrameMod
+                        | CuratedKind::Aura
+                        | CuratedKind::Stance
+                ),
+                JoinedItemSource::Arcane => {
+                    matches!(k, CuratedKind::WeaponArcane | CuratedKind::FrameArcane)
+                }
+                JoinedItemSource::Shard => k == CuratedKind::Shard,
+            };
+            if !ok {
+                report.error(msg(format!(
+                    "{}: kind `{}` does not match the catalogue record",
+                    f.id,
+                    k.dir()
+                )));
+            }
+        }
+        _ => {}
+    }
+    let scopes = f
+        .scope
+        .iter()
+        .chain(f.effects.iter().map(|e| &e.scope))
+        .chain(
+            f.effects
+                .iter()
+                .flat_map(|e| e.scope_factor.iter().map(|s| &s.when)),
+        );
+    for s in scopes {
+        for w in &s.weapon.weapons {
+            if !cx.weapons.contains_key(w.as_str()) {
+                report.error(msg(format!("weapon {w}")));
+            }
+        }
+    }
+}
+
+/// Class: a declared class equals the derived one (domain-model.md §12.1; class (u) of buffs is the author's).
+pub fn check_class(cx: &ItemCtx<'_>, report: &mut Report) {
+    for (i, e) in cx.file.effects.iter().enumerate() {
+        let Some(declared) = e.class else { continue };
+        let mut derived = e.derived_class();
+        if cx.file.kind == CuratedKind::Buff {
+            derived |= declared & ClassSet::U;
+        }
+        if derived != declared {
+            report.error(
+                DataKey::CheckClass
+                    .message()
+                    .arg("effect", cx.effect_name(e, i))
+                    .arg("derived", format!("{derived:?}"))
+                    .arg("declared", format!("{declared:?}")),
+            );
+        }
+    }
+}
+
+fn combining(t: DamageType) -> bool {
+    matches!(
+        t,
+        DamageType::HEA | DamageType::COL | DamageType::ELE | DamageType::TOX
+    )
+}
+
+/// Element order (domain-model.md §13): `slot` only for primary elements of items in an element-ordered slot (weapon
+/// mods and arcanes), `riven` never in an item file, `warframe_arcane` only on warframe arcanes; a primary element of
+/// an item whose slot has no `element_order` (frame mods, auras, stances, shards, buffs) needs an explicit
+/// non-slot order; `elem_nc` slots take no combining order.
+pub fn check_element_order(cx: &ItemCtx<'_>, report: &mut Report) {
+    let k = cx.file.kind;
+    let slot_kind = matches!(k, CuratedKind::WeaponMod | CuratedKind::WeaponArcane);
+    for (i, e) in cx.file.effects.iter().enumerate() {
+        let bad = match (&e.target, e.order) {
+            (Target::Element(ElemSel::Type(t)), o) => match o {
+                Some(ElemOrder::Slot) => !combining(*t) || !slot_kind,
+                Some(ElemOrder::Riven) => true,
+                Some(ElemOrder::WarframeArcane) => !combining(*t) || k != CuratedKind::FrameArcane,
+                None => combining(*t) && !slot_kind && k != CuratedKind::FrameArcane,
+                Some(ElemOrder::Innate | ElemOrder::NonCombining) => false,
+            },
+            (Target::Stat(StatKey::ElemNc(_)), Some(o)) => o != ElemOrder::NonCombining,
+            (_, Some(_)) if !matches!(e.target, Target::Element(_)) => true,
+            _ => false,
+        };
+        if bad {
+            report.error(
+                DataKey::CheckElementOrder
+                    .message()
+                    .arg("effect", cx.effect_name(e, i)),
+            );
+        }
+    }
+}
+
+/// Squad auras (contract review M-19): a `squad` buff never encodes a squadmate's Corrosive Projection or Shield
+/// Disruption; those are the T-23 options `squad_cp` and `squad_shield_disruption` (05 E-5.10, E-5.16).
+pub fn check_squad_auras(cx: &ItemCtx<'_>, report: &mut Report) {
+    let f = cx.file;
+    if f.kind != CuratedKind::Buff || f.group != Some(BuffGroup::Squad) {
+        return;
+    }
+    let named = ["corrosive projection", "shield disruption"]
+        .iter()
+        .any(|n| f.name.to_lowercase().contains(n));
+    let strips = f.effects.iter().any(|e| {
+        matches!(
+            e.target,
+            Target::Stat(StatKey::StripAura | StatKey::ShieldStripAura)
+        )
+    });
+    if named || strips {
+        report.error(
+            DataKey::CheckApplicability
+                .message()
+                .arg("effect", f.id.to_string())
+                .arg("stat", "squad_cp / squad_shield_disruption (T-23, M-19)"),
+        );
+    }
+}
+
+/// Binding (domain-model.md §15.2): every `bind` names a number token of the upstream text and equals it after
+/// conversion. Error for `verified`, warning for `draft`.
+pub fn check_binding(cx: &ItemCtx<'_>, report: &mut Report) {
+    let Some(up) = &cx.file.upstream else { return };
+    let toks = number_tokens(&up.text);
+    for (i, e) in cx.file.effects.iter().enumerate() {
+        for (what, b, v) in bindings(e) {
+            let ok = BindingToken::parse(&b.0)
+                .and_then(|t| {
+                    toks.get(t.k.wrapping_sub(1))
+                        .map(|n| binding_matches(t, n.value, v))
+                })
+                .unwrap_or(false);
+            if !ok {
+                cx.strict(
+                    report,
+                    DataKey::CheckBinding
+                        .message()
+                        .arg("effect", format!("{}.{what}", cx.effect_name(e, i)))
+                        .arg("token", b.0.as_ref()),
+                );
+            }
+        }
+    }
+}
+
+/// Unbound numbers: every number of the upstream max-rank text is bound, listed in `ignore_numbers`, or inside an
+/// `excluded_lines` line. Error for `verified` (warning for `draft`).
+pub fn check_unbound_numbers(cx: &ItemCtx<'_>, report: &mut Report) {
+    let f = cx.file;
+    let Some(up) = &f.upstream else {
+        if f.status == EffectStatus::Verified && !f.effects.is_empty() {
+            report.warning(
+                DataKey::CheckUnboundNumbers
+                    .message()
+                    .arg("item", f.id.to_string())
+                    .arg("number", "no `upstream` text (run `curate rebind`)"),
+            );
+        }
+        return;
+    };
+    let toks = number_tokens(&up.text);
+    let mut covered: BTreeSet<usize> = BTreeSet::new();
+    for e in &f.effects {
+        for (_, b, _) in bindings(e) {
+            if let Some(t) = BindingToken::parse(&b.0) {
+                covered.insert(t.k);
+            }
+        }
+    }
+    for n in &f.ignore_numbers {
+        if let Some(t) = BindingToken::parse(&n.token) {
+            covered.insert(t.k);
+        }
+    }
+    for l in &f.excluded_lines {
+        if let Some(start) = up.text.find(&*l.line) {
+            let end = start + l.line.len();
+            for t in &toks {
+                if t.span.0 >= start && t.span.1 <= end {
+                    covered.insert(t.k);
+                }
+            }
+        }
+    }
+    for t in &toks {
+        if !covered.contains(&t.k) {
+            cx.strict(
+                report,
+                DataKey::CheckUnboundNumbers
+                    .message()
+                    .arg("item", f.id.to_string())
+                    .arg("number", format!("n{} = {}", t.k, t.value)),
+            );
+        }
+    }
+}
+
+/// Rank scaling: for every rank of WFCD `levelStats`, the bound value at that rank (09 E-9.13), rendered by the
+/// canonical English renderer, matches the rank text's number within the 1-decimal rounding (`DS:wfcd` §3.4). Ranks
+/// whose text has another number structure (rank-gated lines) are skipped. Error for `verified`.
+pub fn check_rank_scaling(cx: &ItemCtx<'_>, report: &mut Report) {
+    let Some(it) = cx.item else { return };
+    let Some(ranks) = rank_texts(it, field::WFCD_LEVEL_STATS) else {
+        return;
+    };
+    let Some(top) = ranks.last() else { return };
+    let r_max = (ranks.len() - 1).min(255) as u8;
+    let top_n = number_tokens(top).len();
+    for (i, e) in cx.file.effects.iter().enumerate() {
+        let ValueExpr::Ranked {
+            max,
+            rank,
+            bind: Some(b),
+        } = &e.value
+        else {
+            continue;
+        };
+        let Some(tok) = BindingToken::parse(&b.0) else {
+            continue;
+        };
+        let form = match tok.conv {
+            BindConv::Percent => Written::Percent,
+            BindConv::Multiplier => Written::Multiplier,
+            BindConv::Raw => Written::Absolute,
+        };
+        for (r, text) in ranks.iter().enumerate() {
+            let toks = number_tokens(text);
+            if toks.len() != top_n {
+                continue;
+            }
+            let Some(w) = toks.get(tok.k - 1) else {
+                continue;
+            };
+            let dec = text[w.span.0..w.span.1]
+                .split_once('.')
+                .map_or(0, |(_, d)| d.len().min(9) as u8);
+            let v = rank.value(*max, r as u8, r_max);
+            if !matches_written_dec(v, form, w.value, dec) {
+                let shown = render_effect(e, r as u8, r_max).unwrap_or_default();
+                cx.strict(
+                    report,
+                    DataKey::CheckRankScaling
+                        .message()
+                        .arg(
+                            "item",
+                            format!("{} ({shown} vs {})", cx.effect_name(e, i), w.value),
+                        )
+                        .arg("rank", r as u32),
+                );
+                break;
+            }
+        }
+    }
+}
+
+/// Ranges and units: finite values of plausible size, stacks ≥ 1 and gain ≥ 1, durations ≥ 0 (0 = no expiry, DC-21),
+/// chances in [0, 1], the Tauforged factor 1.5.
+pub fn check_ranges(cx: &ItemCtx<'_>, report: &mut Report) {
+    let f = cx.file;
+    let msg = |what: String, v: f64| {
+        DataKey::CheckRanges
+            .message()
+            .arg("effect", what)
+            .arg("value", v)
+    };
+    if let Some(t) = f.tauforged_factor
+        && (t - 1.5).abs() > 1e-12
+    {
+        report.error(msg(format!("{}.tauforged_factor", f.id), t));
+    }
+    for (i, e) in f.effects.iter().enumerate() {
+        let name = cx.effect_name(e, i);
+        let mut values: Vec<f64> = Vec::new();
+        match &e.value {
+            ValueExpr::Const(x) => values.push(*x),
+            ValueExpr::Ranked { max, rank, .. } => {
+                values.push(*max);
+                if let wfd_model::RankCurve::Table(t) = rank {
+                    values.extend(t.iter().copied());
+                }
+            }
+            ValueExpr::Variants { by } => values.extend(by.values().copied()),
+            ValueExpr::TableBy { values: v, .. } => values.extend(v.iter().copied()),
+            _ => {}
+        }
+        for v in values {
+            if !v.is_finite() || v.abs() > 1000.0 {
+                report.error(msg(format!("{name}.value"), v));
+            }
+        }
+        if let Cond::Trigger { chance, .. } = &e.when
+            && !(0.0..=1.0).contains(chance)
+        {
+            report.error(msg(format!("{name}.chance"), *chance));
+        }
+        if let Some(s) = &e.stacks {
+            if s.max < 1 && !s.unbounded {
+                report.error(msg(format!("{name}.stacks.max"), f64::from(s.max)));
+            }
+            if s.gain < 1 {
+                report.error(msg(format!("{name}.stacks.gain"), f64::from(s.gain)));
+            }
+            if !(s.duration >= 0.0 && s.duration.is_finite()) {
+                report.error(msg(format!("{name}.stacks.duration"), s.duration));
+            }
+        }
+    }
+}
+
+/// The Tennokai rule (07 E-7.17 as decided by the spec round of 2026-12-01; T08b-3): every Tennokai mod (an effect
+/// gated on the `tennokai` flag, or a text that says "Enables Tennokai") carries a window entry `tennokai_window` of
+/// at least 2 s (Opportunity's Reach 4 s), so a mod without a stat of its own (Mentor's Legacy) still enables it; a
+/// `tennokai_chance` entry of 0 is no substitute.
+pub fn check_tennokai(cx: &ItemCtx<'_>, report: &mut Report) {
+    let f = cx.file;
+    if f.status == EffectStatus::Unmodelled || f.status == EffectStatus::NoDamageEffect {
+        return;
+    }
+    let gated = f
+        .scope
+        .iter()
+        .chain(f.effects.iter().map(|e| &e.scope))
+        .any(|s| s.hit.flags.contains(InstanceFlags::TENNOKAI));
+    let text = f
+        .upstream
+        .as_ref()
+        .map(|u| u.text.to_lowercase())
+        .unwrap_or_default();
+    if !gated && !text.contains("enables tennokai") {
+        return;
+    }
+    let window = f.effects.iter().any(|e| {
+        e.target == Target::Stat(StatKey::TennokaiWindow)
+            && crate::render::max_value(&e.value).is_some_and(|v| v >= 2.0)
+    });
+    if !window {
+        report.error(
+            DataKey::CheckApplicability
+                .message()
+                .arg("effect", f.id.to_string())
+                .arg(
+                    "stat",
+                    "tennokai_window ≥ 2 s (07 E-7.17: every Tennokai mod carries T_tk)",
+                ),
+        );
+    }
+}
+
+/// The "Fire/Charge Rate" rule (06 E-6.4 Decision, spec round; T08a-R1): the line is one bonus through ΣFR, so the
+/// number of such a line is bound by exactly one effect, on `fire_rate`, never also by a `charge_rate` row.
+pub fn check_fire_charge_rate(cx: &ItemCtx<'_>, report: &mut Report) {
+    let f = cx.file;
+    let Some(up) = &f.upstream else { return };
+    let toks = number_tokens(&up.text);
+    let mut ks: BTreeSet<usize> = BTreeSet::new();
+    let mut offset = 0;
+    for line in up.text.split('\n') {
+        if line.contains("Fire/Charge Rate") {
+            for t in &toks {
+                if t.span.0 >= offset && t.span.1 <= offset + line.len() {
+                    ks.insert(t.k);
+                }
+            }
+        }
+        offset += line.len() + 1;
+    }
+    for k in ks {
+        let rows: Vec<&EffectDef> = f
+            .effects
+            .iter()
+            .filter(|e| {
+                matches!(&e.value, ValueExpr::Ranked { bind: Some(b), .. }
+                    if BindingToken::parse(&b.0).is_some_and(|t| t.k == k))
+            })
+            .collect();
+        let bad = rows.len() > 1
+            || rows
+                .iter()
+                .any(|e| e.target != Target::Stat(StatKey::FireRate));
+        if bad {
+            report.error(
+                DataKey::CheckApplicability
+                    .message()
+                    .arg("effect", format!("{} n{k}", f.id))
+                    .arg(
+                        "stat",
+                        "one fire_rate row for a \"Fire/Charge Rate\" line (06 E-6.4)",
+                    ),
+            );
+        }
+    }
+}
+
+/// Incarnon completeness: every curated family has perks for tiers 2-5 (error, the file exists) and its variants name
+/// catalogue weapons (References).
+pub fn check_incarnon(tree: &CuratedTree, weapons: &BTreeMap<&str, &str>, report: &mut Report) {
+    for (path, f) in &tree.incarnon {
+        let tiers: BTreeSet<u8> = f.perks.iter().map(|p| p.tier).collect();
+        for t in 2..=5u8 {
+            if !tiers.contains(&t) {
+                report.error(
+                    DataKey::CheckIncarnon
+                        .message()
+                        .arg("family", format!("{} (tier {t} has no perk)", f.family)),
+                );
+            }
+        }
+        for w in f.variants.values() {
+            if !weapons.contains_key(w.as_str()) {
+                report.error(
+                    DataKey::CheckReferences
+                        .message()
+                        .arg("file", path.display().to_string())
+                        .arg("id", w.to_string()),
+                );
+            }
+        }
+    }
+}
+
+/// Upgrade types (warning): the wiki `UpgradeTypes` of a modelled item map to the expected targets
+/// (`WEAPON_DAMAGE_AMOUNT` → `base_dmg`, `WEAPON_FIRE_ITERATIONS` → `multishot`, `WEAPON_DAMAGE_IF_VICTIM_PROC_ACTIVE`
+/// → the CO family; the tags are sometimes wrong, `DS:wiki` §11).
+pub fn check_upgrade_types(it: &JoinedItem, report: &mut Report) {
+    if it.effects.is_empty() {
+        return;
+    }
+    let Some(m) = &it.wiki_mod else { return };
+    let has = |pred: &dyn Fn(&Target) -> bool| it.effects.iter().any(|e| pred(&e.target));
+    for u in &m.upgrade_types {
+        let ok = match &**u {
+            "WEAPON_DAMAGE_AMOUNT" => has(&|t| *t == Target::Stat(StatKey::BaseDmg)),
+            "WEAPON_FIRE_ITERATIONS" => has(&|t| *t == Target::Stat(StatKey::Multishot)),
+            "WEAPON_DAMAGE_IF_VICTIM_PROC_ACTIVE" => has(&|t| {
+                matches!(
+                    t,
+                    Target::Stat(
+                        StatKey::CoPerStatus
+                            | StatKey::CoFlat
+                            | StatKey::CoPerColdStack
+                            | StatKey::CoFlatExcluded
+                    )
+                )
+            }),
+            _ => true,
+        };
+        if !ok {
+            report.warning(
+                DataKey::CheckUpgradeTypes
+                    .message()
+                    .arg("item", it.unique_name.as_str())
+                    .arg("upgrade_type", u.as_ref()),
+            );
+        }
+    }
+}

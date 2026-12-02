@@ -422,6 +422,11 @@ bitflags::bitflags! {
         const PSEUDO_EXALTED = 1 << 13;
         const NECRAMECH = 1 << 14;
         const BOW = 1 << 15;
+        /// The inspiration's `strengthType == "cyte"` (`min.pretty.js@7bb6` L9359-9362: a separate factor
+        /// `1.25·strengthMult` on every type): Neutralizer, Cyte-09's exalted weapon (01 §7 register row D-104).
+        /// The marker the D-104 compatibility branch reads (T17); the default profile ignores it. Set from
+        /// `WeaponOverrideFile.cyte_strength`. Addition, CONTRACTS.md "T19" (R-T13-4).
+        const CYTE_STRENGTH = 1 << 16;
     }
 }
 flags_serde!(WeaponTraits, u32, Lower);

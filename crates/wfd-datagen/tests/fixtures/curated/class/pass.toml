@@ -1,0 +1,20 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/GalvanizedAptitude"
+name = "Galvanized Aptitude"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+80% Status Chance\nOn Kill:\n+40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x." }
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.80, bind = "n1%" }
+
+[[effect]]
+id = "co"
+stat = "co_per_status"
+value = { max = 0.40, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 2, bind_max = "n4", duration = 20.0, bind_duration = "n3", stack_timer = "shared_lose_one" }
+class = ["a", "c"]

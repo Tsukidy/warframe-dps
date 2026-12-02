@@ -1,0 +1,14 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/FinalTap"
+name = "Final Tap"
+kind = "weapon_mod"
+status = "draft"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "On 4 Hits within 0.05s:\n+100% Damage for 0.2s" }
+ignore_numbers = [{ token = "n1", reason = "count_within count (draft)" }, { token = "n2", reason = "count_within window (draft)" }]
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.00, bind = "n3%" }
+when = { trigger = "on_hit" }
+stacks = { max = 1, duration = 0.2, bind_duration = "n4" }

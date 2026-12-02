@@ -60,7 +60,8 @@ applies them). Multishot (E-10) feeds the instance count of every stage.
 Boundary rules used in this document:
 
 - Values of buffs, arcanes, shards, rivens and their conditions are `04`'s. This document defines only the **bucket**
-  each one enters and any hit-context rule (weak point, radial, heavy) that changes the bucket.
+  each one enters and any hit-context rule (weak point, radial, heavy) that changes the bucket. A term that enters a
+  draw of this document carries no layer mask (section 4.8, "Rolls do not depend on the layer").
 - The **default rules** of sections 4.1, 4.2, 4.3 and 4.6 (bucket of a source line no table lists) cover unconditional
   stat lines only, including the structural hit-context lines of `04` §5.1 ("Weak Point Damage", "Weak Point Critical
   Chance", headshot multiplier, "for Slide Attack", "x2 for Heavy Attacks"). A line whose wording carries a trigger or
@@ -76,7 +77,8 @@ Boundary rules used in this document:
 - Instance kinds (00 §2.3; `08` E-8.0). The rolls of this document (E-2.4 to E-2.18) run for: direct instances
   (pellets, melee hits, Melee Duplicate copies, which are "a full copy of the hit with its own rolls", 00 E-14),
   radial instances (incl. lingering child ticks of `06` E-6.25) and merged beam ticks. Extra hits (E-14) roll no crit
-  (they reuse the parent's k and c_k) and their status rule is E-14's (`04`). DoT ticks (`dot_tick`) and special
+  (they reuse the parent's k and c_k) and their status rule is E-14's (`04`); they are tried for Secondary Encumber as
+  instances of their parent's proc event (E-2.17). DoT ticks (`dot_tick`) and special
   instances (Blast fuse hit, Magnetic break proc) never roll crit, status, Hunter Munitions, Internal Bleeding,
   Hemorrhage, Magnetic Welt, Seeking Talons, Encumber or a proc-triggered arcane here (`W:Seeking_Talons`: "All
   sources of damage except for DoT Status Effects"; DoT inherits crit per E-13).
@@ -945,20 +947,35 @@ The wiki's worked check (crit and Impact certain): fast `1 − 0.7 × 0.65 = 0.5
 E-2.17  Secondary Encumber (per proc event; mechanic ids "enc", "enc_type")
   proc event e (08 §4.2): all instances of one shot that land at the same time (equal times on the integer microsecond
           grid of 00 CD-14, 08 E-8.0a): the pellets j = 0 .. n_pel − 1 (or the
-          merged beam tick), then the zero-delay child instances in (p, q) order; a child with an explosion or embed
-          delay forms its own event
+          merged beam tick), each followed by its extra hits (00 E-14, 04 E-4.13) and its Melee Duplicate copy
+          (04 E-4.15), then the zero-delay child instances in (p, q) order, each followed by its extra hits (the
+          order of 03 §7.1 P4a, 04 E-4.2, 08 §4.2). An extra hit or a copy is tried like any other instance, with
+          its π_any,i below: 1 for an extra hit with a delivered forced proc. This is a Decision (UNVERIFIED): the
+          page names weapon forced procs (L38), OQ-231. A child with an explosion or embed delay forms its own event
+  existence: an instance that does not exist is not tried (pellet n of a random pellet count, E-2.2; an instance
+          that misses under T-41; a Melee Duplicate copy, which exists with p_dup·P(parent k = 1), 04 E-4.15; an
+          extra hit or a copy exists only with its parent). e_i below is conditional on i existing; EV: an earlier
+          instance i' of e that exists with probability w_i' given that i exists (08 E-8.2 w_ι) enters e_i, ω_i
+          (E-2.18) and P_enc,e with the factor (1 − w_i'·a_enc,i'). Existence is independent of every a_enc of the
+          event (the copy's depends on the parent's crit tier only: CD-03, and the on-crit procs of E-2.16 do not
+          count for π_any, OQ-218)
   a_enc,i = c_enc × π_any,i           c_enc = 0.24 at max rank (04); π_any,i = P(instance i delivers ≥ 1 status)
   π_any,i = 0                         if ς_i = 0 (status_ok = false on r_i, or an is_object target; E-2.13)
           = 1                         else if i has ≥ 1 delivered forced proc (φ_s ≥ 1 for some s, E-2.14)
           = 0                         else if every status type is immune (all q⁺_u·[u ∉ Imm] = 0, or Imm = all)
           = 1 − Γ_i(δ_rag)            otherwise (Γ_i(δ_rag) = P(no rolled proc of i is delivered); δ_rag of E-2.13)
           (beams: Γ of the merged tick)
-  the instances of e are tried in order, one draw "enc" each, keyed by the instance's anchor (08 E-8.0), until one
+          (extra hits: their procs are those of 04 E-4.14; Γ_i = 1 for an extra hit that rolls nothing, so one whose
+          forced proc is immune has π_any,i = 0; Xata's Whisper: P(its Void proc is delivered))
+  the instances of e are tried in order, one draw "enc" each, keyed by the instance's anchor (08 E-8.0; an extra hit
+  or a copy: its parent's anchor with the derived prefix of 08 E-8.16), until one
   succeeds; the success adds one proc to that instance, uniform over ENC13 = {IMP, PUN, SLA, HEA, COL, ELE, TOX, BLA,
   COR, MAG, VIR, GAS, RAD} (draw "enc_type"); dropped if immune, and IMP dropped if ragdolled; at most one per event
   e_i     = a_enc,i·Π_{i' before i in e}(1 − a_enc,i')          P(the event's Encumber proc lands on instance i)
-  P_enc,e = 1 − E[ Π_{i ∈ e}(1 − a_enc,i) ]                      expectation over n_pel (E-2.2) and the child counts
-  non-beam shot without zero-delay children, every pellet with the same a = a_enc,j:
+  P_enc,e = 1 − E[ Π_{i ∈ e}(1 − a_enc,i) ]                      expectation over n_pel (E-2.2), the child counts and
+                                                                  the existence of the instances (above)
+  non-beam shot without zero-delay children, extra hits or Melee Duplicate copies, every pellet with the same
+          a = a_enc,j:
           P_enc = 1 − ( (1 − f)·(1 − a)^n + f·(1 − a)^(n + 1) )      n, f of MS
 ```
 
@@ -972,9 +989,18 @@ proc is uniformly chosen from the following and is independent from the weapon's
 13-entry list, exalted weapons since U38.5). This settles the uniform choice of D-021, as 00 D-021 now records. The
 cooldown length is not given; modelling "one instant" as `08`'s proc event (same shot, same time)
 is a Decision (UNVERIFIED, OQ-231): a parent pellet and its zero-delay explosion share one Encumber proc, a delayed
-explosion has its own. The Encumber proc is appended after E-2.15 and E-2.16 and triggers nothing in them, and the
+explosion has its own. Extra hits and Melee Duplicate copies land at their parent's time, so they lie in its proc event
+and are tried in the order of `03` §7.1 P4a (Decision, UNVERIFIED, OQ-231). A copy is a full weapon hit with its own
+rolls (`04` E-4.15). An extra hit is a damage instance of its own whose status is its own forced proc (Toxic Lash's
+Toxin) or roll (Xata's Whisper's Void, `04` E-4.14); counting that proc for π_any as a weapon forced proc counts is a
+Decision (UNVERIFIED, OQ-231): the page's forced-proc example is a weapon's ("Forced procs (Hystrix) can trigger
+Encumber", L38) and it says nothing of extra hits, while its "per instant" rule (L31) makes every simultaneous hit
+share the one proc. `08` E-8.2 (the forward pass over extra hits and copies) and TV-08-35 use this rule. An Encumber
+proc that lands on an extra hit is a proc of that extra hit (its DoT seed is `03`'s, §9.8). The Encumber proc is
+appended after E-2.15 and E-2.16 and triggers nothing in them, and the
 procs of E-2.15 and E-2.16 (Internal Bleeding, Hemorrhage, Magnetic Welt, Hunter Munitions, Seeking Talons) do not count
-as a delivered status for π_any (Decision, UNVERIFIED, OQ-218; the page names weapon forced procs only). The wiki's
+as a delivered status for π_any (Decision, UNVERIFIED, OQ-218; the page names weapon forced procs only; unlike an extra
+hit's proc they are added to an instance by the trigger of another proc, as Encumber's own is). The wiki's
 per-shot formula uses `min(statusChance, 1)` as π_any; E-2.17 uses the exact P(≥ 1 delivered proc), which equals
 `min(SC, 1)` for SC ≤ 1 without forced procs, immunity or ragdoll.
 
@@ -1031,7 +1057,9 @@ E-2.18  Per instance i (non-beam). Beams: condition every line on the merged cou
   e_s,i                   = e_i·d_s / 13                       expected Encumber procs of s on i (e_i of E-2.17)
   ε_s,i                   = ω_i·c_enc·d_s / 13,  ω_i = Π_{i' before i in the event}(1 − a_enc,i')
                             (P(Encumber of s on i | i delivers a status); e_s,i = ε_s,i·π_any,i; ω_i was written r_i
-                            before 2026-11-24, which is the part record)
+                            before 2026-11-24, which is the part record; the instances before i are those of E-2.17,
+                            extra hits and Melee Duplicate copies included, an earlier instance that exists with
+                            probability w_i' < 1 with the factor (1 − w_i'·a_enc,i'))
   E[N_s] (all sources)    = rolled + φ_s + [s = SLA]·(E[X_SLA] + E[x_ST]) + [s = MAG]·E[x_W] + e_s,i
                             + E[x_aug,s] (E-2.20) + E-2.17a and E-2.17b additions + other proc-triggered arcanes (04)
   with an E-2.20 draw on i, every line of this equation is evaluated per outcome o of that draw and averaged (E-2.20)
@@ -1081,7 +1109,9 @@ Encumber).
    8. Forced procs (weapon traits, stance, buffs) (E-2.14), then the random-type and chance procs of E-2.20.
    9. Impact-triggered procs (E-2.15), then Hunter Munitions and Seeking Talons (E-2.16).
 3. Zero-delay child instances of the same proc event (`08` §4.2), in (p, q) order: steps 2.1-2.9 with the radial rules.
-4. Encumber, once per proc event over the instances of steps 2 and 3 in that order (E-2.17); then per instance Archon
+4. Encumber, once per proc event over its instances in the order of E-2.17 (each pellet of step 2 followed by its extra
+   hits, with the procs of `04` E-4.14, and its Melee Duplicate copy, `04` E-4.15, which runs steps 2.1-2.9 itself;
+   then the children of step 3, each followed by its extra hits); then per instance Archon
    Continuity / Vitality (E-2.17a), Primary Debilitate (E-2.17b) and other proc-triggered arcanes (`04`).
 5. Hand over (k, c_k, h, Part, proc list) of every instance to E-12/E-13/E-14; damage is applied before the procs
    (CD-04, `03`).
@@ -1095,6 +1125,32 @@ attack, event index, mechanic id)` (U-6), with the instance anchor of `08` E-8.0
 event "enc" (one draw per instance tried, keyed by that instance's anchor, until one succeeds) and "enc_type" (one
 draw, keyed by the anchor of the instance that succeeded, which receives the proc); then per instance "deb",
 "deb_type", "deb_comp".
+
+**Rolls do not depend on the layer** (Decision; engine request R-T16-4). Every draw listed above belongs to the
+instance (to the shot for "ms_pellets"), not to the layer (OG, SH, HP) its damage is applied to: one instance can damage
+two layers at once (the types of B_SH go to health while the shield absorbs the rest, `05` E-5.15; the overflow of
+CD-08), the layer views and the layered passes use the same draws (00 §4.1, §4.3), and the key of `08` E-8.16 (run,
+anchor, mechanic, ordinal) has no layer component. The inputs of the draws are therefore one value per instance and
+view state:
+
+- MS (E-2.1); CC with every term of E-2.4, CC_set included; p_vig (E-2.6);
+- SC with every term of E-2.11, M_sc,t and SC_set included; the type weights w_s, through the composition q_t of `01`
+  (E-2.13); the forced proc counts φ_s (E-2.14);
+- the procs that E-2.15 to E-2.20 add, with their chances and type draws (p_IB, p_W, p_HM, p_ST, c_enc, p_deb, the
+  chance and type of an E-2.20 effect).
+
+An effect term that enters one of them carries no layer mask (an effect scope limited to some of OG, SH, HP:
+domain-model.md §11.1 `Scope.layers`), and the data build rejects a catalogue row that has one (data-build check). No
+source needs such a mask: `04` defines a layer mask only on vulnerability entries (§4.2 `layer_mask`), which act on the
+damage in E-12 and enter no draw, and the chance lines of the data modules that name shields name the player's
+(Cascadia Overcharge "While Overshields Active: +300% Critical Chance", `M:Arcane` L1032-1046, `04` §5.4 class (c);
+Empowered Blades "lose 90 Shields per hit", `M:Mods` L7473; Styanax's passive "critical chance increases with his
+shields", `Module:Warframes/data` L3806), not the target's layer. Per-layer draws would need keys of their own and a
+rule for an instance that spans layers, and no source gives one. What differs between views is the target state: the
+overguard presence (`og_present`, 00 §4.1) sets the caps of `03` E-3.2 and ρ_RAG of E-2.13a and selects the overguard
+rows of `01` Table 4.10-A, which change q_t and so w_s; both evaluators read it per view with the same draws (`08`
+§4.5). A layer mask on a term that enters no draw (CDM of E-2.5, the damage multipliers of E-12) is outside this rule;
+it leaves the instance's one tier k and one proc list unchanged (EC-02-91).
 
 ### 4.9 Summary of what the EV evaluator uses
 
@@ -1116,6 +1172,7 @@ draw, keyed by the anchor of the instance that succeeded, which receives the pro
 | ragdoll state | every proc quantity of the event at RAG = 0 and RAG = 1, mixed with ρ_RAG,e (`08`) | E-2.13a |
 | random-type or chance forced proc of a `04` effect | every proc quantity of the instance per outcome of the draw, averaged | E-2.20 |
 | crit-disabled part or object target | `E[c] = c_0`, `C1 = 0`, `P(k ≥ 1) = 0`; object or `status_ok = false`: no procs | E-2.6, E-2.13 |
+| layer the damage is applied to (OG, SH, HP) | none: every roll quantity of this table (P_k, Γ, w_s, φ_s, A_s, the E-2.15 to E-2.20 chances) is one value per instance and view state, the same on every layer; no term that enters them carries a layer mask | 4.8 |
 
 ```text
 E-2.19  Tier-dependent multipliers (EV)
@@ -1411,10 +1468,11 @@ Procs
   or weapon-forced proc of their type; Hunter Munitions stacks with a rolled Slash (UNVERIFIED, OQ-204). E-2.15, E-2.16.
 - **EC-02-70** Seeking Talons' forced Slash is suppressed by any Slash on the instance (rolled, HM, IB); its chance
   `0.75·Str` is capped at 1 (134 % Strength). `W:Seeking_Talons` L22-24.
-- **EC-02-71** Secondary Encumber: at most one extra proc per proc event (an "instant": the pellets of a shot and their
-  zero-delay explosions; a delayed explosion is its own event), uniform over 13 statuses, instances tried in order until
-  one succeeds, forced procs can trigger it, no proc on a target where every status is immune, exalted weapons since
-  U38.5. E-2.17; `W:Secondary_Encumber`; OQ-231.
+- **EC-02-71** Secondary Encumber: at most one extra proc per proc event (an "instant": the pellets of a shot with their
+  extra hits and Melee Duplicate copies, and their zero-delay explosions; a delayed explosion is its own event), uniform
+  over 13 statuses, instances tried in order until one succeeds, forced procs can trigger it (an extra hit's forced
+  proc too, Decision), no proc on a target where every status is immune, exalted weapons since U38.5. E-2.17;
+  `W:Secondary_Encumber`; OQ-231.
 - **EC-02-72** Archon Continuity (+1 Corrosive per instance with Toxin) and Archon Vitality (+1 Heat per instance with
   Heat) affect ability procs and exalted-weapon instances only. E-2.17a; `W:Archon_Continuity`; `W:Archon_Vitality`
   (D-204).
@@ -1472,6 +1530,12 @@ Procs
   apply with the part's h; no procs (`status_ok = false`); wp_i follows `is_weak_point` (Efervon growths: ΣCC_WP and
   on-weak-point effects, no ΣWP). With Meticulous Aim a Symbilyst body hit has Part 0.55, its shield Part 1 (TV-02-05;
   `05` TV-05-42: 140.25 vs 170 on health). E-2.10; `W:Enemy_Body_Parts` L37-38.
+- **EC-02-91** An instance's pellets, tier and procs are the same on every layer its damage reaches (overguard,
+  shield, health; the layer views and the layered passes share the draws). A term that enters MS, CC, p_vig, SC, the
+  type weights w_s (through q_t), a forced proc count or a chance of E-2.15 to E-2.20 carries no layer mask, and the
+  data build rejects a row that has one; shield-worded chance lines (Cascadia Overcharge "While Overshields Active")
+  name the player's shields, a `04` condition. Decision: no source names a chance limited to a target layer. Section
+  4.8; `08` E-8.16; `M:Arcane` L1032-1046.
 
 Explicitly out of scope (with reason):
 
@@ -1598,7 +1662,7 @@ exceptions; E-7 has the branch `Part_B = 1` on a `non_body` part; §4.1 lists th
 | OQ-228 | Does the Meticulous Aim bodyshot penalty apply to radial instances ("'Bodyshot' means anything but a headshot")? | yes | Meticulous Aim on a sniper with a radial component (Komorex radial attack) on a body: radial numbers with and without the mod |
 | OQ-229 | (Closed 2026-11-24: adopted as T-03 `part(<name>)`, 00 §6.1.) Let T-03 select any part by name (Juggernaut maw and belly, crit-promotion parts listed after the first head or weak point), not only the first head or first non-head weak point (`05` §4.3) | T-03 `part(<name>)` | none needed (UI decision) |
 | OQ-230 | Torid Incarnon: is "+3 Multishot on last shot" a base addition or an addition after mods; does "all multishot bonuses are increased by 60 %" scale ΣMS or the final MS? | MS0+ = 3 on the last shot; ΣMS' = 1.6·ΣMS | Torid with Split Chamber: projectile count of the last shot (7.6 vs 4.9 expected) and of Incarnon-form ticks |
-| OQ-231 | Encumber "instant": do a projectile pellet and its zero-delay explosion share one Encumber proc; how long is the cooldown; in which order are simultaneous instances tried? | one proc per `08` proc event; pellets then children in (p, q) order | Tonkor (projectile + explosion) with Secondary Encumber on a 0-SC impact: extra statuses per shot vs per instance |
+| OQ-231 | Encumber "instant": do a projectile pellet and its zero-delay explosion share one Encumber proc; how long is the cooldown; in which order are simultaneous instances tried? Do extra hits and Melee Duplicate copies share it, and can an extra hit's forced proc (Toxic Lash) trigger it? | one proc per `08` proc event; each pellet followed by its extra hits and its Melee Duplicate copy, then children in (p, q) order, each followed by its extra hits; an extra hit's forced proc counts (π_any = 1) | Tonkor (projectile + explosion) with Secondary Encumber on a 0-SC impact: extra statuses per shot vs per instance; a 0-SC secondary without forced procs, with Toxic Lash and Secondary Encumber on a non-Toxin-immune target: any non-Toxin status means the extra hit triggers it |
 | OQ-232 | Primary Debilitate: which component of the combined status is added; which type if several combined statuses qualify on one instance; do Magnetic Welt's Magnetic and an Encumber proc of a combined type count as "inflicting the same status again"? | uniform component, uniform qualifying type; yes | Corrosive weapon at 10 Corrosive stacks with Debilitate: Electricity vs Toxin proc counts; Welt shotgun at 10 Magnetic stacks |
 | OQ-233 | Part and target flags of `05`: does a `crit_disabled` part (Scaldra TI-92 turret) or an object target also suppress "on crit" triggers (Hunter Munitions, on-crit arcanes) and beat a Critical Promotion part? On a `wp_bonus_ok = false` part (Efervon growths), does Acuity's weak-point crit chance still apply? | k = 0 for every rule, promotion included; ΣCC_WP still applies, only ΣWP is dropped | Hunter Munitions Slash procs on the TI-92 turret; crit chance shown by hit colours on Efervon growths with Primary Acuity |
 | OQ-234 | Random-type and chance procs of `04` effects (E-2.20): Prototype Shock Coils "shots have a 20% base chance": per pellet or per shot, and is the 0.20 scaled by status-chance bonuses or Tau? Type distribution of Amanata Pressure and Higasa Serration ("a random Status Effect") | per instance (pellet, merged beam tick), fixed 0.20; uniform over ENC13 (`04` Decision) | EFV-8 Mars with Prototype Shock Coils and +200 % status chance on a target immune to nothing: extra Electricity procs per shot vs 0.20; Amanata heavy attacks at 8× on a fresh target: status type counts over 200 heavies |
@@ -1793,6 +1857,9 @@ MS 1.9, SC 0.5, no forced procs, c_enc 0.24: a = 0.12, P_enc = 1 − (0.1 × 0.8
 | launcher, zero-delay explosion in the same proc event | MS 1; pellet SC 0.5 (a 0.12), explosion SC 0.3 (a 0.072) | P_enc,e = 1 − 0.88 × 0.928 = 0.18336; e_pellet 0.12, e_explosion 0.06336 |
 | the same with a delayed explosion (two proc events) | as above | expected Encumber procs per shot 0.12 + 0.072 = 0.192 |
 | MS 1.9 launcher, zero-delay explosions | as above, MS 1.9 | P_enc,e = 1 − (0.1 × 0.81664 + 0.9 × 0.81664²) = 0.31812519936 (without explosions: 0.21504) |
+| pellet with a Toxic Lash extra hit (one proc event) | MS 1; pellet SC 0.3, no forced procs (a 0.072); its extra hit with one delivered forced TOX (π_any 1, a 0.24) | P_enc,e = 1 − 0.928 × 0.76 = 0.29472; e_pellet 0.072, e_extra 0.22272 (an event without the extra hit: 0.072) |
+| two pellets, each with that extra hit | MS 2, as above; order pellet 0, its extra hit, pellet 1, its extra hit | e = 0.072, 0.22272, 0.05078016, 0.1570799616; P_enc,e = 1 − (0.928 × 0.76)² = 0.5025801216 |
+| melee hit with a Melee Duplicate copy | SC 0.5 on the hit and on the copy (a 0.12 each), no forced procs; copy exists with w = p_dup·P(k = 1) = 1 × 0.5 | P_enc,e = 1 − 0.88 × (1 − 0.5 × 0.12) = 0.1728; e_hit 0.12; e_copy 0.88 × 0.12 = 0.1056 given that it exists, 0.0528 per hit |
 
 **TV-02-13 Target-state averaging of crit (E-2.9, CD-13)**
 
@@ -2038,3 +2105,35 @@ all applied:
   entry with current data.
 - Dante passive: named as its own M_sc,t factor (v = 0.5) in E-2.11, the bucket table and `sc_vuln`, as `04` §5.6 and
   00 §2.4 `sc_mult` already have it; E-2.5a's list of excluded target-side terms names it too.
+
+Engine triage round (2026-12-02, request R-T16-4: layer-scoped chance terms), one issue, checked against CONTRACTS.md
+T16 "Layer-scoped terms", `crates/wfd-engine/src/ev/kernel.rs` L666 (EV reads `StateVar::Layers` per layer in
+`var_mean`), `mc/sim.rs` L2186-2188 (MC draws tier and procs once, on the health resolution), `08` E-8.16 (no layer
+component in the key), `04` §4.2 `layer_mask` and `data/curated` (every `layers` entry is a vulnerability mask);
+applied with option (i):
+
+- Section 4.8 gains "Rolls do not depend on the layer": a term that enters a draw of this document carries no layer
+  mask and the data build rejects such a row; section 1 points to it, section 4.9 gains a row and EC-02-91 is new.
+  Option (ii) (one roll, EV aligned) would keep a scope that no source uses, and option (iii) (per-layer rolls) would
+  need new E-8.16 keys and a rule for an instance that spans layers (`05` E-5.15 bypass, CD-08 overflow), which no
+  source gives. Additions beyond the proposed text: the rule covers every input of a draw (MS, p_vig, w_s through
+  q_t, φ_s and the chances of E-2.15 to E-2.20), not only CC and SC rows, because a layer-limited input of any of them
+  splits EV and MC the same way; masks on terms that enter no draw (CDM, E-12 multipliers) stay allowed, as T16
+  implements them; the shield-worded chance lines of the data modules (Cascadia Overcharge, Empowered Blades,
+  Styanax's passive; found by a search of `research/external/cache/wiki-modules/raw/`) are named as player-state
+  conditions so that none is curated as a layer mask. No id, toggle, flag, input or test vector changes.
+
+Tail after the third, of the spec round on the T15a and T16 requests (2026-12-02;
+`docs/project/inputs/spec-tail2-T15a-T16.json`), one issue, checked against `08` §4.2, E-8.0, E-8.2, E-8.16, A-6, G-6
+and TV-08-35, `04` E-4.2, E-4.13 to E-4.15, `03` §7.1 P4a and §9.8, 00 E-14 and the cached `W:Secondary_Encumber`
+(L31-38); applied:
+
+- Encumber over extra hits and Melee Duplicate copies: E-2.17's proc event now lists them in the order of `03` §7.1
+  P4a, an extra hit's forced proc counts for π_any (Decision, UNVERIFIED, OQ-231: the page names a weapon's forced
+  proc, L38), the closed form excludes them and EC-02-71 names them, as proposed. Beyond the proposed text, so that
+  the rule is complete here: π_any of an extra hit (E-4.14 procs; Γ = 1 when it rolls nothing, Xata's Void roll
+  otherwise); the MC key of an extra hit or a copy (the parent's anchor with the prefix of `08` E-8.16); an existence
+  line (a copy exists with p_dup·P(parent k = 1); an absent instance is not tried; EV factor (1 − w·a_enc), as in
+  `08` E-8.2's forward pass), which ω_i of E-2.18 and P_enc,e follow; section 1, section 4.8 step 4 and OQ-231 state
+  the same order; three TV-02-12 rows (python3, exact fractions). An Encumber proc on an extra hit is a proc of that
+  extra hit, whose DoT seed `03` §9.8 must state (it names only the extra hit's forced proc).

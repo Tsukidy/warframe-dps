@@ -269,6 +269,94 @@ pub fn own_no_proc(
     (1.0 - f) * libm::pow(z, n) + f * libm::pow(z, n + 1.0)
 }
 
+/// One instance of a proc event for 02 E-2.17 (Secondary Encumber), in the order of 08 §4.2: each pellet followed by
+/// its extra hits and its Melee Duplicate copy, then the zero-delay children with their extra hits. Addition of T15b.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EncInstance {
+    /// w_ι: its existence probability (08 E-8.2; T-41, frac(MS), p_dup·P(parent k = 1)).
+    pub w: f64,
+    /// a_enc,i = c_enc·π_any,i (02 E-2.17; 1 × c_enc for an extra hit with a delivered forced proc).
+    pub a: f64,
+    /// The earlier instance whose existence this one's implies (its parent: the pellet of an extra hit or a copy, the
+    /// parent projectile of a headshot-only child); `None` for a pellet, a merged tick or an ordinary child.
+    pub parent: Option<usize>,
+}
+
+/// 02 E-2.17 over the instances of one proc event: `e_i = a_enc,i·Π_{i' before i}(1 − w_i'·a_enc,i')`, the probability
+/// that the event's Encumber proc lands on i given that i exists, and `P_enc,e = 1 − Π_i (1 − w_i·a_enc,i)`. w_i' of
+/// an earlier instance is its existence given that i exists: 1 for i's parent chain (a derived instance or a
+/// headshot-only child exists only with its parent) and for the extra hits of that parent before i, otherwise its own
+/// w (taken as independent of i's existence, 08 A-6, G-6). The text names the conditional w_i' "given that i exists"
+/// with 08 E-8.2's w_ι; open item 02 E-2.17 (docs/project/open-items.md §17) proposes exactly this reading (CONTRACTS.md
+/// "T15b"). Addition of T15b.
+pub fn encumber_pass(inst: &[EncInstance]) -> (smallvec::SmallVec<[f64; 8]>, f64) {
+    let mut e = smallvec::SmallVec::new();
+    let ancestors = |i: usize| -> smallvec::SmallVec<[usize; 4]> {
+        let mut out = smallvec::SmallVec::new();
+        let mut cur = inst[i].parent;
+        while let Some(p) = cur {
+            if out.contains(&p) {
+                break;
+            }
+            out.push(p);
+            cur = inst.get(p).and_then(|x| x.parent);
+        }
+        out
+    };
+    for i in 0..inst.len() {
+        let anc = ancestors(i);
+        let mut free = 1.0;
+        for (j, x) in inst.iter().enumerate().take(i) {
+            // The parent chain and the parent's own extra hits before i exist whenever i does.
+            let tied = anc.contains(&j) || x.parent.is_some_and(|p| anc.contains(&p) && x.a > 0.0);
+            let w = if tied { 1.0 } else { x.w.clamp(0.0, 1.0) };
+            free *= 1.0 - w * x.a;
+        }
+        e.push(inst[i].a * free);
+    }
+    let p: f64 = 1.0
+        - inst
+            .iter()
+            .map(|x| 1.0 - x.w.clamp(0.0, 1.0) * x.a)
+            .product::<f64>();
+    (e, p)
+}
+
+/// One step of the forward pass of 08 E-8.2 for status s: an instance with existence w, `y0 = H_s·qnD_s` (no own s and
+/// no delivered status), `y1 = H_s·(q0_s − qnD_s)` (no own s but some delivered status) and `d_s` (1 when a proc of s
+/// added by Encumber would be delivered: s in ENC13 and not immune). Addition of T15b.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PassStep {
+    /// w_ι.
+    pub w: f64,
+    /// y0_ι.
+    pub y0: f64,
+    /// y1_ι.
+    pub y1: f64,
+    /// d_s of the instance.
+    pub d_s: f64,
+}
+
+/// The forward pass of 08 E-8.2 with the event's single Encumber proc (02 E-2.17): the state (z°, z¹) = P(no proc of s
+/// delivered so far, and the Encumber proc still unused / already used on another type), start (1, 0), each step
+/// updated from the values before it:
+/// `z° ← (1 − w)·z° + w·z°·(y0 + y1·(1 − c_enc))`, `z¹ ← (1 − w)·z¹ + w·(z°·y1·c_enc·(1 − d_s/13) + z¹·(y0 + y1))`.
+/// `1 − (z° + z¹)` after the last step is π_{s,e}; with the steps of the instances outside a trigger unit made neutral
+/// (y0 = 1 − π_any, y1 = π_any, d_s = 0) it is the π'_{s,e} of 08 E-8.15 (TV-08-35). Addition of T15b.
+pub fn encumber_presence_pass(steps: &[PassStep], c_enc: f64) -> (f64, f64) {
+    let enc13 = f64::from(crate::spec_constants::ENCUMBER_TYPES);
+    let (mut z0, mut z1) = (1.0, 0.0);
+    for s in steps {
+        let w = s.w.clamp(0.0, 1.0);
+        let n0 = (1.0 - w) * z0 + w * z0 * (s.y0 + s.y1 * (1.0 - c_enc));
+        let n1 =
+            (1.0 - w) * z1 + w * (z0 * s.y1 * c_enc * (1.0 - s.d_s / enc13) + z1 * (s.y0 + s.y1));
+        z0 = n0;
+        z1 = n1;
+    }
+    (z0, z1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -329,5 +417,118 @@ mod tests {
         let mean: f64 = law.iter().enumerate().map(|(r, p)| r as f64 * p).sum();
         assert!(close(mean, expected_n(&present, &sib, &ext), 1e-14));
         assert!(close(mean, 1.5, 1e-14));
+    }
+
+    #[test]
+    fn tv_02_12_encumber_over_extra_hits_and_copies() {
+        // 02 TV-02-12, the rows of extra hits and Melee Duplicate copies (c_enc 0.24):
+        // pellet SC 0.3 (a 0.072) and its Toxic Lash extra hit with a delivered forced TOX (a 0.24): P_enc 0.29472,
+        // e_pellet 0.072, e_extra 0.22272 (without the extra hit 0.072);
+        let one = [
+            EncInstance {
+                w: 1.0,
+                a: 0.072,
+                parent: None,
+            },
+            EncInstance {
+                w: 1.0,
+                a: 0.24,
+                parent: Some(0),
+            },
+        ];
+        let (e, p) = encumber_pass(&one);
+        assert!(
+            close(p, 0.29472, 1e-15) && close(e[0], 0.072, 1e-15) && close(e[1], 0.22272, 1e-15)
+        );
+        assert!(close(encumber_pass(&one[..1]).1, 0.072, 1e-15));
+        // two pellets, each with that extra hit: e 0.072, 0.22272, 0.05078016, 0.1570799616; P_enc 0.5025801216;
+        let two = [
+            EncInstance {
+                w: 1.0,
+                a: 0.072,
+                parent: None,
+            },
+            EncInstance {
+                w: 1.0,
+                a: 0.24,
+                parent: Some(0),
+            },
+            EncInstance {
+                w: 1.0,
+                a: 0.072,
+                parent: None,
+            },
+            EncInstance {
+                w: 1.0,
+                a: 0.24,
+                parent: Some(2),
+            },
+        ];
+        let (e, p) = encumber_pass(&two);
+        for (x, want) in e.iter().zip([0.072, 0.22272, 0.05078016, 0.1570799616]) {
+            assert!(close(*x, want, 1e-15), "{x} {want}");
+        }
+        assert!(close(p, 0.5025801216, 1e-15));
+        // a melee hit (SC 0.5, a 0.12) with a Melee Duplicate copy that exists with w = 1 × 0.5: P_enc 0.1728, e_hit
+        // 0.12, e_copy 0.1056 given that it exists, 0.0528 per hit.
+        let dup = [
+            EncInstance {
+                w: 1.0,
+                a: 0.12,
+                parent: None,
+            },
+            EncInstance {
+                w: 0.5,
+                a: 0.12,
+                parent: Some(0),
+            },
+        ];
+        let (e, p) = encumber_pass(&dup);
+        assert!(close(p, 0.1728, 1e-15) && close(e[0], 0.12, 1e-15));
+        assert!(close(e[1], 0.1056, 1e-15) && close(dup[1].w * e[1], 0.0528, 1e-15));
+    }
+
+    #[test]
+    fn tv_08_35_on_status_shot_unit_with_extra_hits() {
+        // 08 TV-08-35: two pellets (SC 0.5, w_TOX 0.2: y0 0.5, y1 0.4), each followed by a Toxic Lash extra hit (a
+        // neutral step of the π' pass: y0 0, y1 1, d_s 0); c_enc 0.24, d_TOX 1. (z°, z¹) after each step: (0.804,
+        // 0.0886154), (0.61104, 0.2815754), (0.4912762, 0.3075654), (0.3733699, 0.4254717); π' 0.2011584
+        // (4086031/20312500); successes per shot 2.2011584 (the two extra-hit units with w·A_TOX = 1). Without Encumber
+        // 1 − 0.9² = 0.19; the rejected pass that skips the extra hits gives 0.2025834.
+        let pellet = PassStep {
+            w: 1.0,
+            y0: 0.5,
+            y1: 0.4,
+            d_s: 1.0,
+        };
+        let xh = PassStep {
+            w: 1.0,
+            y0: 0.0,
+            y1: 1.0,
+            d_s: 0.0,
+        };
+        let steps = [pellet, xh, pellet, xh];
+        let want = [
+            (0.804, 0.0886154),
+            (0.61104, 0.2815754),
+            (0.4912762, 0.3075654),
+            (0.3733699, 0.4254717),
+        ];
+        for (k, (a, b)) in want.iter().enumerate() {
+            let (z0, z1) = encumber_presence_pass(&steps[..=k], 0.24);
+            assert!(
+                (z0 - a).abs() < 5e-8 && (z1 - b).abs() < 5e-8,
+                "{k}: {z0} {z1}"
+            );
+        }
+        let (z0, z1) = encumber_presence_pass(&steps, 0.24);
+        let pi = 1.0 - z0 - z1;
+        assert!(close(pi, 4086031.0 / 20312500.0, 1e-14), "{pi}");
+        assert!((pi - 0.2011584).abs() < 5e-8);
+        assert!((pi + 2.0 - 2.2011584).abs() < 5e-8);
+        let (a, b) = encumber_presence_pass(&steps, 0.0);
+        assert!(close(1.0 - a - b, 0.19, 1e-15));
+        let (a, b) = encumber_presence_pass(&[pellet, pellet], 0.24);
+        assert!((1.0 - a - b - 0.2025834).abs() < 5e-8);
     }
 }

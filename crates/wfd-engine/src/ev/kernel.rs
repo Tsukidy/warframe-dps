@@ -383,6 +383,74 @@ pub struct InstanceSpec {
     pub radial: bool,
 }
 
+/// One extra hit of an instance as a trigger unit of its own (04 §4.1: "each as one more unit of its effect's
+/// `hit_unit`" under `pellet`, `shot` and `instance`; E-4.9, 08 E-8.15). Addition of T15b.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct XhUnit {
+    /// It has its parent's crit tier for `on_crit` and `on_tier1_crit` (every extra hit but Xata's Whisper's, which
+    /// has k = 0: `W:Extra_Hit` L159; 04 §4.1); never for `on_big_crit`.
+    pub crit: bool,
+    /// The status of its proc: the forced one (Toxic Lash TOX), VOI for Xata's Whisper's roll; `None` without one.
+    pub status: Option<StatusType>,
+    /// P(its proc is delivered) (02 E-2.17 π_any of an extra hit: 1 for a delivered forced proc, Xata's Whisper P(its
+    /// Void proc is delivered)).
+    pub p_proc: f64,
+}
+
+/// The most extra-hit units one instance carries in [`UnitTrig`].
+pub const MAX_XH_UNITS: usize = 2;
+
+/// The trigger-unit quantities of one instance (04 §4.1, E-4.9; 08 E-8.15), every probability given that it exists:
+/// its own unit without the procs of its extra hits, and the extra hits as units of their own. Addition of T15b.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct UnitTrig {
+    /// A_s of its own procs and the mechanics' other than its extra hits' (02 E-2.18, all sources).
+    pub a: [f64; N_ST],
+    /// P(no delivered proc of any source) without its extra hits' procs (`on_status(any)`: d = 1 − this).
+    pub none: f64,
+    /// P(k = 0)·P(no delivered proc | k = 0) without its extra hits' procs (`on_plain_hit`).
+    pub plain: f64,
+    /// Its extra hits.
+    pub xh: [XhUnit; MAX_XH_UNITS],
+    /// Their number.
+    pub xh_n: u8,
+    /// A direct instance on a headshot part (`on_headshot`; radial instances never, 04 E-4.9).
+    pub head: bool,
+    /// A direct instance on a weak point (`on_weak_point_hit`).
+    pub weak_point: bool,
+}
+
+impl Default for UnitTrig {
+    fn default() -> Self {
+        UnitTrig {
+            a: [0.0; N_ST],
+            none: 1.0,
+            plain: 1.0,
+            xh: [XhUnit::default(); MAX_XH_UNITS],
+            xh_n: 0,
+            head: false,
+            weak_point: false,
+        }
+    }
+}
+
+impl UnitTrig {
+    /// The mixture `(1 − r)·a + r·b` of two RAG branches (the extra hits are those of `a`).
+    fn mix(a: &UnitTrig, b: &UnitTrig, r: f64) -> UnitTrig {
+        let m = |x: f64, y: f64| (1.0 - r) * x + r * y;
+        let mut o = *a;
+        for s in 0..N_ST {
+            o.a[s] = m(a.a[s], b.a[s]);
+        }
+        o.none = m(a.none, b.none);
+        o.plain = m(a.plain, b.plain);
+        for (x, y) in o.xh.iter_mut().zip(b.xh) {
+            x.p_proc = m(x.p_proc, y.p_proc);
+        }
+        o
+    }
+}
+
 /// The expected outcome of one instance on one view in one RAG branch (08 E-8.9, E-8.2, E-8.11). Addition of T15a.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InstanceEv {
@@ -414,6 +482,9 @@ pub struct InstanceEv {
     pub p_plain: f64,
     /// P(the instance delivers no proc of any source) (02 E-2.17; hit-outcome gates).
     pub p_none: f64,
+    /// The trigger-unit view of the instance (04 §4.1, E-4.9; 08 E-8.15): its own unit without the procs of its extra
+    /// hits, which are units of their own. Addition of T15b.
+    pub unit: UnitTrig,
     /// E[N_s] of the instance's procs (its own and its mechanics'; 08 E-8.2 η per instance).
     pub eta: [f64; N_ST],
     /// A_s: P(≥ 1 delivered proc of s).
@@ -426,6 +497,9 @@ pub struct InstanceEv {
     pub dots: SmallVec<[DotTerm; 4]>,
     /// v of 08 E-8.2: the expected weapon-side Heat pool value the instance adds (S·X·m of its Heat procs).
     pub heat_v: f64,
+    /// `Σ η_HEA·X_base,HEA` of its Heat procs (own and the mechanics'): the "+1" weight of 08 E-8.8 (`a·X̄`, X̄ of the
+    /// igniting procs without the crit factor, 03 E-3.4, E-3.5). Addition of T15b.
+    pub heat_xeta: f64,
     /// The expected enemy factor of a tick of each DoT status at this state (E[F_s(τ)], view of the instance), for
     /// the point form.
     pub tick_factor: [f64; N_ST],
@@ -1378,13 +1452,13 @@ pub fn instance(
     let rag_branch = rag >= 0.5;
     // Kohm family (06 E-6.18, 02 §4.8 EC-02-08): the listed per-pellet SC of a shot of n_k pellets is the data's
     // fully-spooled value × P_max/n_k (the data already divides by P_max), so the listed procs per shot do not depend
-    // on the spool step. L3 does not split the listed SC from its additions: the whole SC is divided (approximation for
-    // flat SC additions on a Kohm, R-T15a-12(g)).
+    // on the spool step. Only the listed SC0's share of SC is divided (`StatusResolved.sc_listed`, ruling 3 (g) on
+    // R-T15a-12; flat SC additions are not; T15b).
     let p_max = f64::from(ra.firing.sched.kohm_max_pellets);
-    let kohm = if p_max > 0.0 && melee.is_none() && shot.pellets > 0.0 {
-        p_max / shot.pellets
+    let kohm_extra = if p_max > 0.0 && melee.is_none() && shot.pellets > 0.0 {
+        ra.status.sc_listed * (p_max / shot.pellets - 1.0)
     } else {
-        1.0
+        0.0
     };
     // 03 §5.1: nullified procs are not delivered, like those of an immune type (a forced one no longer makes the
     // instance proc).
@@ -1418,7 +1492,14 @@ pub fn instance(
             e_sc += p * sc * b_mean;
             p_none_own += p * z0;
         };
-        let sc_of = |n_t: u32| kohm * crate::status::rules::live_sc(ctx, ra, n8(n_t), None);
+        let sc_of = |n_t: u32| {
+            let base = crate::status::rules::live_sc(ctx, ra, n8(n_t), None);
+            if kohm_extra == 0.0 || ra.status.sc <= 0.0 {
+                base
+            } else {
+                base * (ra.status.sc + kohm_extra) / ra.status.sc
+            }
+        };
         if tau.mu > 0.0 || tau.certain > 0 || tau.n_ext > 0 {
             tau.for_each(|n, p| add(sc_of(n), p));
         } else {
@@ -1786,10 +1867,25 @@ pub fn instance(
         ..EvAcc::default()
     };
     let mut pm = ProcMass::default();
+    // The procs of the mechanics other than extra hits (the instance's own trigger unit, 04 §4.1; T15b).
+    let mut pm_unit = ProcMass::default();
+    let is_xh = |m: &MechInst| matches!(m.mechanic, wfd_model::Mechanic::ExtraHit(_));
     for m in mechs {
         let imp = mechanic_impl(&m.mechanic);
         imp.ev_instance(cx, m, ra, &pt, &out, view, &mut acc);
         imp.ev_procs(cx, m, ra, &pt, &out, &mut pm);
+        if !is_xh(m) {
+            imp.ev_procs(cx, m, ra, &pt, &out, &mut pm_unit);
+        }
+    }
+    let mut a_unit = presence;
+    for ((a, p), c) in a_unit.iter_mut().zip(pm_unit.presence).zip(pm_unit.certain) {
+        if p > 0.0 {
+            *a = 1.0 - (1.0 - *a) * (1.0 - p.clamp(0.0, 1.0));
+        }
+        if c > 0 {
+            *a = 1.0;
+        }
     }
     // The instance's own procs before the mechanics' join them (the E-8.3 form of a DoT registration's own count).
     let own_presence = presence;
@@ -1812,6 +1908,7 @@ pub fn instance(
     };
     // P(k = base + j) and P(no proc | k) per tier of the three-tier form.
     let mut none_k = [p_none_own; 3];
+    let mut none_k_unit = [p_none_own; 3];
     let mech_procs = pm.mass.iter().any(|x| *x > 0.0) || pm.presence.iter().any(|x| *x > 0.0);
     if mech_procs {
         for (j, (pk, ck)) in dist.p.iter().zip(cvals).enumerate() {
@@ -1829,13 +1926,18 @@ pub fn instance(
                 ..out
             };
             let mut pk_mass = ProcMass::default();
+            let mut pk_unit = ProcMass::default();
             for m in mechs {
                 mechanic_impl(&m.mechanic).ev_procs(cx, m, ra, &pt, &o1, &mut pk_mass);
+                if !is_xh(m) {
+                    mechanic_impl(&m.mechanic).ev_procs(cx, m, ra, &pt, &o1, &mut pk_unit);
+                }
             }
             for (m, x) in mass.iter_mut().zip(pk_mass.mass) {
                 *m += pk * ck * x;
             }
             none_k[j] = p_none_own * mech_none(&pk_mass);
+            none_k_unit[j] = p_none_own * mech_none(&pk_unit);
         }
     }
     let p_none: f64 = dist.p.iter().zip(none_k).map(|(p, z)| p * z).sum();
@@ -1843,6 +1945,18 @@ pub fn instance(
         dist.p[0] * none_k[0]
     } else {
         0.0
+    };
+    let mut unit = UnitTrig {
+        a: a_unit,
+        none: dist.p.iter().zip(none_k_unit).map(|(p, z)| p * z).sum(),
+        plain: if dist.base == 0 {
+            dist.p[0] * none_k_unit[0]
+        } else {
+            0.0
+        },
+        head: !spec.radial && part.headshot,
+        weak_point: !spec.radial && part.weak_point,
+        ..UnitTrig::default()
     };
     let p_tier1 = tiers.p_tier(1);
     // Hit-outcome gates (engine.md §7.1, domain-model.md §11.1): the gated term changes the direct damage only on the
@@ -1877,6 +1991,39 @@ pub fn instance(
     let mut per_source: SmallVec<[(SourceKind, f64); 8]> = SmallVec::new();
     let mut copies: SmallVec<[DerivedHit; 1]> = SmallVec::new();
     for h in &acc.hits {
+        if h.kind == InstanceKind::ExtraHit
+            && matches!(h.source, SourceKind::ExtraHit(_))
+            && usize::from(unit.xh_n) < MAX_XH_UNITS
+        {
+            // 04 §4.1: an extra hit is a trigger unit of its own (T15b): Xata's Whisper (a Void roll) has k = 0; a
+            // forced proc is delivered unless its type is immune or nullified.
+            let (crit, status, p_proc) = match h.status {
+                crate::resolve::XhProc::Roll => {
+                    let ok = status_ok && !undelivered.has(StatusType::VOI);
+                    (
+                        false,
+                        Some(StatusType::VOI),
+                        if ok {
+                            (e_sc / b_mean.max(f64::MIN_POSITIVE)).clamp(0.0, 1.0)
+                        } else {
+                            0.0
+                        },
+                    )
+                }
+                crate::resolve::XhProc::Forced(s) => (
+                    true,
+                    Some(s),
+                    f64::from(u8::from(status_ok && !undelivered.has(s))),
+                ),
+                crate::resolve::XhProc::None => (true, None, 0.0),
+            };
+            unit.xh[usize::from(unit.xh_n)] = XhUnit {
+                crit,
+                status,
+                p_proc,
+            };
+            unit.xh_n += 1;
+        }
         if h.kind == InstanceKind::Duplicate {
             // 04 E-4.15: a copy triggers no Melee Duplicate (OQ-419).
             if spec.kind != InstanceKind::Duplicate {
@@ -1910,6 +2057,7 @@ pub fn instance(
     let mut tick_factor = [0.0; N_ST];
     let mut dots: SmallVec<[DotTerm; 4]> = SmallVec::new();
     let mut heat_v = 0.0;
+    let mut heat_xeta = 0.0;
     let gm_dot = gm_with(&gm, co_dot);
     for s in [
         StatusType::SLA,
@@ -1944,6 +2092,7 @@ pub fn instance(
         let y_c = gm_dot.expect(true, false, None, &groups);
         if s == StatusType::HEA {
             heat_v += seed_unit * x * gm_dot.expect(true, false, None, &[]) * n_s;
+            heat_xeta += x * n_s;
             continue;
         }
         let a = dot_acc(ctx);
@@ -2029,7 +2178,9 @@ pub fn instance(
     for d in &acc.dots {
         // The mechanics' procs (an extra hit's forced proc, `proc_on_event` …): their snapshot is final.
         if d.status == StatusType::HEA {
-            heat_v += d.weight * d.snap.seed * tick_mult(ctx, &d.snap, d.status);
+            let x = tick_mult(ctx, &d.snap, d.status);
+            heat_v += d.weight * d.snap.seed * x;
+            heat_xeta += d.weight * x;
             continue;
         }
         let per = if matches!(d.status, StatusType::ELE | StatusType::GAS) {
@@ -2057,6 +2208,21 @@ pub fn instance(
         });
     }
 
+    // 03 §9.4: the second dip M_tick of the `dot = "twice"` groups on every tick, Heat pulse and Blast host hit of the
+    // instance's procs, in the same state as the seed's first dip (the resolution's branch; 08 E-8.9 step 4c, A-12;
+    // ruling 2 on T15a and T16, T15b).
+    let m_tick = ra.twice.m_tick();
+    if (m_tick - 1.0).abs() > 0.0 {
+        for d in &mut dots {
+            d.base *= m_tick;
+            for t in &mut d.tt {
+                t.1 *= m_tick;
+            }
+            d.group_plus_one *= m_tick;
+        }
+        heat_v *= m_tick;
+        heat_xeta *= m_tick;
+    }
     let e_n = det_n.unwrap_or_else(|| expected_n(&present, sib, &ext));
     let p_at_least = |k: u32| -> f64 {
         (0..crate::ev::joint::MAX_TIERS)
@@ -2084,12 +2250,14 @@ pub fn instance(
         p_tier1,
         p_plain,
         p_none,
+        unit,
         eta,
         presence,
         certain,
         mass,
         dots,
         heat_v,
+        heat_xeta,
         tick_factor,
         copies,
     }
@@ -2372,9 +2540,9 @@ pub fn ragdoll_rho(entries: &[(f64, f64)], t: f64) -> f64 {
 /// attack's `ScheduleInputs::children`): `n_inst(parent)·f(a)` with n_inst of the firing attack `pellets` (E[p] = MS for
 /// a projectile parent) or 1 (hitscan, HELD), a grandchild hanging off every instance of its parent link; 0 when the
 /// link needs a headshot part and the root instance's part has none (`head` false); the stun gate (05 `cc_immune` false
-/// and `og_present` false) removes the descendants of the stun-gated attack, not the attack itself: TV-06-27 gives 1
-/// Zymos explosion and 0 spores on an overguarded target (06 E-6.24's wording puts the gate on the explosion; the
-/// vector is followed, request in CONTRACTS.md "T15a"). The T-41 fraction is the caller's.
+/// and `og_present` false) is on the children of the stun-gated attack, never on that attack itself (06 E-6.24 as
+/// revised on 2026-12-02 after R-T15a-1, TV-06-27: 1 Zymos explosion and 0 spores on an overguarded target). The T-41
+/// fraction is the caller's.
 pub fn child_instances(
     links: &[crate::resolve::ChildLink],
     k: usize,
@@ -2433,6 +2601,8 @@ pub struct InstanceSummary {
     pub p_plain: f64,
     /// P(no delivered proc of any source).
     pub p_none: f64,
+    /// Its trigger units (04 §4.1, E-4.9; 08 E-8.15). Addition of T15b.
+    pub unit: UnitTrig,
 }
 
 /// Per-shot trigger probabilities of one event (08 E-8.15, a shot as the hit unit), each formed inside a RAG branch
@@ -2448,6 +2618,164 @@ pub struct ShotTriggers {
     pub tier1: f64,
     /// Π over the instances of P(k = 0)·P(no delivered proc) (`on_plain_hit`, 04 §4.1).
     pub plain: f64,
+}
+
+/// The no-success products of one multi-instance trigger unit (04 §4.1, E-4.9; 08 E-8.15), formed inside one RAG branch
+/// over the unit's instances in one proc event (existence weights w: an instance that does not exist neither crits
+/// nor procs) and mixed over the RAG branches (and the evaluator's gate branches, `mix_events`) after the product:
+/// "the product over the instances of one event is formed inside each RAG branch (E-8.2)" (08 E-8.15; EC-08-61). The
+/// success probability of the unit for a trigger is [`UnitZ::success`]; an input spread over several proc events
+/// multiplies their factors ([`UnitZ::times`]). Addition of T15b.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct UnitZ {
+    /// `Π (1 − w)`: no instance of the unit exists.
+    pub none: f64,
+    /// `Π (1 − w·P(k ≥ 1))`.
+    pub crit: f64,
+    /// `Π (1 − w·P(k = 1))`.
+    pub tier1: f64,
+    /// `Π (1 − w·P(k ≥ 2))`.
+    pub big: f64,
+    /// Per status s: P(no instance of the unit delivers s), the π' pass of 08 E-8.15 over the kernel's E-8.2 pass
+    /// (the instances outside the unit neutral; for an input unit every instance of the event is in it, so this is
+    /// `1 − π_{s,e}`).
+    pub status: [f64; N_ST],
+    /// `Π (1 − w·d)`: no instance delivers a proc of any source (`on_status(any)`).
+    pub any: f64,
+    /// `Π (1 − w·(1 − P(plain)))`: every existing instance is plain (`on_plain_hit` is this minus [`UnitZ::none`]).
+    pub plain: f64,
+    /// `Π (1 − w·[headshot])` over the direct instances.
+    pub head: f64,
+    /// `Π (1 − w·[weak point])` over the direct instances.
+    pub weak: f64,
+}
+
+impl Default for UnitZ {
+    /// The empty unit: every product 1.
+    fn default() -> Self {
+        UnitZ {
+            none: 1.0,
+            crit: 1.0,
+            tier1: 1.0,
+            big: 1.0,
+            status: [1.0; N_ST],
+            any: 1.0,
+            plain: 1.0,
+            head: 1.0,
+            weak: 1.0,
+        }
+    }
+}
+
+impl UnitZ {
+    /// The empty mixture (every product 0), the start of [`UnitZ::add_scaled`].
+    const ZERO: UnitZ = UnitZ {
+        none: 0.0,
+        crit: 0.0,
+        tier1: 0.0,
+        big: 0.0,
+        status: [0.0; N_ST],
+        any: 0.0,
+        plain: 0.0,
+        head: 0.0,
+        weak: 0.0,
+    };
+
+    /// `self += k·o` (the mixture over branches of positive weight k).
+    fn add_scaled(&mut self, o: &UnitZ, k: f64) {
+        self.none += k * o.none;
+        self.crit += k * o.crit;
+        self.tier1 += k * o.tier1;
+        self.big += k * o.big;
+        for (a, b) in self.status.iter_mut().zip(o.status) {
+            *a += k * b;
+        }
+        self.any += k * o.any;
+        self.plain += k * o.plain;
+        self.head += k * o.head;
+        self.weak += k * o.weak;
+    }
+
+    /// The unit over two proc events (an input whose strikes lie in several events, 08 E-8.15): the products
+    /// multiply (the events' RAG states independent, A-13).
+    pub fn times(&self, o: &UnitZ) -> UnitZ {
+        let mut out = *self;
+        out.none *= o.none;
+        out.crit *= o.crit;
+        out.tier1 *= o.tier1;
+        out.big *= o.big;
+        for (a, b) in out.status.iter_mut().zip(o.status) {
+            *a *= b;
+        }
+        out.any *= o.any;
+        out.plain *= o.plain;
+        out.head *= o.head;
+        out.weak *= o.weak;
+        out
+    }
+
+    /// Adds one instance of existence `w` with the success probabilities `p` of its own unit (04 §4.1).
+    #[allow(clippy::too_many_arguments)]
+    fn add(
+        &mut self,
+        w: f64,
+        crit: f64,
+        tier1: f64,
+        big: f64,
+        a: &[f64; N_ST],
+        any: f64,
+        plain: f64,
+        head: bool,
+        weak: bool,
+    ) {
+        let w = w.clamp(0.0, 1.0);
+        self.none *= 1.0 - w;
+        self.crit *= 1.0 - w * crit;
+        self.tier1 *= 1.0 - w * tier1;
+        self.big *= 1.0 - w * big;
+        for (z, x) in self.status.iter_mut().zip(a) {
+            *z *= 1.0 - w * x;
+        }
+        self.any *= 1.0 - w * any;
+        self.plain *= 1.0 - w * (1.0 - plain);
+        if head {
+            self.head *= 1.0 - w;
+        }
+        if weak {
+            self.weak *= 1.0 - w;
+        }
+    }
+
+    /// P(trigger condition at the unit) for `trig` (04 E-4.9, 08 E-8.15), without the effect's chance; 0 for a trigger
+    /// that is not a hit-unit trigger.
+    pub fn success(&self, trig: &wfd_model::TriggerId) -> f64 {
+        use wfd_model::TriggerId as T;
+        let p = match trig {
+            T::OnHit => 1.0 - self.none,
+            T::OnCrit => 1.0 - self.crit,
+            T::OnTier1Crit => 1.0 - self.tier1,
+            T::OnBigCrit => 1.0 - self.big,
+            T::OnStatus(s) => 1.0 - self.status[s.index()],
+            T::OnAnyStatus => 1.0 - self.any,
+            T::OnHeadshot => 1.0 - self.head,
+            T::OnWeakPointHit => 1.0 - self.weak,
+            T::OnPlainHit => self.plain - self.none,
+            T::OnMeleeHitCount(n) => (1.0 - self.none) / f64::from((*n).max(1)),
+            _ => 0.0,
+        };
+        p.clamp(0.0, 1.0)
+    }
+}
+
+/// The trigger-unit factors of one proc event (08 E-8.15): the shot unit (its pellets, merged tick or melee hit; Melee
+/// Duplicate copies, extra hits and zero-delay children are units of their own) and the event's part of an input unit
+/// (every instance, extra hits and children included; on_status(s) from the event's π_{s,e}). Addition of T15b.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct EventUnits {
+    /// The shot unit.
+    pub shot: UnitZ,
+    /// The event's part of its input's unit.
+    pub input: UnitZ,
 }
 
 /// The expected outcome of one proc event on one view (08 E-8.2, E-8.9, E-8.10, E-8.27): every quantity weighted by
@@ -2474,13 +2802,33 @@ pub struct EventEv {
     pub mass: [f64; N_ST],
     /// v_e (E-8.2).
     pub heat_v: f64,
+    /// `Σ w·η_HEA·X_base,HEA` over the event's instances (zero-delay children included): `heat_xeta/η_HEA` is the X̄
+    /// of the "+1" of 08 E-8.8. Addition of T15b.
+    pub heat_xeta: f64,
+    /// `Σ w·P(k = x)` over the event's crit-rolling instances (pellets, merged ticks, melee hits, Melee Duplicate
+    /// copies, zero-delay child instances; not extra hits), x = 0 … 6 and 7 = "7 or more": the window crit-tier
+    /// distribution of 08 §8.4 sums these over the window and divides by the summed weights ([`EventEv::tier_w`]).
+    /// Addition of T15b.
+    pub tiers: [f64; wfd_model::N_TIER_BINS],
+    /// `Σ w` of the instances of [`EventEv::tiers`]. Addition of T15b.
+    pub tier_w: f64,
     /// The DoT registrations of every instance, weights applied, with the later procs of the event filled in
     /// (`DotTerm::later`).
     pub dots: SmallVec<[DotTerm; 8]>,
     /// The instances in order (RAG-mixed).
     pub instances: SmallVec<[InstanceSummary; 4]>,
+    /// The instances of the zero-delay children ([`event_unit`]) in order (RAG-mixed): trigger units of their own
+    /// under `hit_unit` = pellet, shot or instance (04 §4.1, 08 E-8.15), never part of the shot unit. Addition of
+    /// T15b.
+    pub child_units: SmallVec<[InstanceSummary; 2]>,
     /// The shot-level trigger probabilities (RAG-mixed).
     pub shot: ShotTriggers,
+    /// The no-success products of the event's shot unit and input unit, each formed inside a RAG branch and mixed
+    /// after (08 E-8.15; `ev::window_exact::event_units`). Addition of T15b.
+    pub units: EventUnits,
+    /// The expected direct damage of the zero-delay children's instances by final type (with [`EventEv::child`]: the
+    /// children's part of a unit's per-type breakdown, 08 §8.2). Addition of T15b.
+    pub child_per_type: DamageVec,
     /// The expected damage (direct and derived hits) of each zero-delay child's instances ([`event_unit`]), not in
     /// `direct`/`extra`.
     pub child: SmallVec<[f64; 2]>,
@@ -2511,6 +2859,11 @@ impl EventEv {
             self.mass[s] += k * o.mass[s];
         }
         self.heat_v += k * o.heat_v;
+        self.heat_xeta += k * o.heat_xeta;
+        for (a, b) in self.tiers.iter_mut().zip(o.tiers) {
+            *a += k * b;
+        }
+        self.tier_w += k * o.tier_w;
         for d in &o.dots {
             self.dots.push(d.scaled(k));
         }
@@ -2518,6 +2871,9 @@ impl EventEv {
         self.shot.big += k * o.shot.big;
         self.shot.tier1 += k * o.shot.tier1;
         self.shot.plain += k * o.shot.plain;
+        for (a, b) in self.child_per_type.iter_mut().zip(o.child_per_type) {
+            *a += k * b;
+        }
         self.lif += k * o.lif;
         if self.child.len() < o.child.len() {
             self.child.resize(o.child.len(), 0.0);
@@ -2526,6 +2882,33 @@ impl EventEv {
             *a += k * b;
         }
     }
+}
+
+/// The mixture `Σ w_k·U_k` of the trigger-unit factors of weighted parts (their products formed inside each part).
+fn mix_units<'e>(parts: impl Iterator<Item = (f64, &'e EventEv)>) -> EventUnits {
+    let mut out = EventUnits {
+        shot: UnitZ::ZERO,
+        input: UnitZ::ZERO,
+    };
+    let mut total = 0.0;
+    for (w, e) in parts {
+        out.shot.add_scaled(&e.units.shot, w);
+        out.input.add_scaled(&e.units.input, w);
+        total += w;
+    }
+    if total <= 0.0 {
+        return EventUnits::default();
+    }
+    if (total - 1.0).abs() > 1e-12 {
+        let mut n = EventUnits {
+            shot: UnitZ::ZERO,
+            input: UnitZ::ZERO,
+        };
+        n.shot.add_scaled(&out.shot, 1.0 / total);
+        n.input.add_scaled(&out.input, 1.0 / total);
+        return n;
+    }
+    out
 }
 
 /// The mixture `Σ w_k·E_k` of the events of one slot over states the caller enumerates (gate resolutions of engine.md
@@ -2551,17 +2934,29 @@ pub fn mix_events(mut parts: SmallVec<[(f64, EventEv); 4]>) -> EventEv {
             .map(|(_, e)| e.certain[s])
             .fold(f64::INFINITY, f64::min);
     }
-    let n = parts[0].1.instances.len();
-    if parts.iter().all(|(_, e)| e.instances.len() == n) {
+    out.instances = mix_list(&parts, |e| &e.instances);
+    out.child_units = mix_list(&parts, |e| &e.child_units);
+    out.units = mix_units(parts.iter().map(|(w, e)| (*w, e)));
+    out
+}
+
+/// The instance summaries of the parts of [`mix_events`] mixed position by position when every part has the same
+/// instances, else listed with their weights in `w`.
+fn mix_list<const N: usize>(
+    parts: &[(f64, EventEv)],
+    list: impl Fn(&EventEv) -> &SmallVec<[InstanceSummary; N]>,
+) -> SmallVec<[InstanceSummary; N]>
+where
+    [InstanceSummary; N]: smallvec::Array<Item = InstanceSummary>,
+{
+    let mut out: SmallVec<[InstanceSummary; N]> = SmallVec::new();
+    let n = list(&parts[0].1).len();
+    if parts.iter().all(|(_, e)| list(e).len() == n) {
+        let total: f64 = parts.iter().map(|(w, _)| *w).sum();
         for k in 0..n {
-            let mut m = parts[0].1.instances[k];
-            let total: f64 = parts.iter().map(|(w, _)| *w).sum();
+            let mut m = list(&parts[0].1)[k];
             let mix = |f: &dyn Fn(&InstanceSummary) -> f64| -> f64 {
-                parts
-                    .iter()
-                    .map(|(w, e)| w * f(&e.instances[k]))
-                    .sum::<f64>()
-                    / total
+                parts.iter().map(|(w, e)| w * f(&list(e)[k])).sum::<f64>() / total
             };
             m.direct = mix(&|i| i.direct);
             m.extra = mix(&|i| i.extra);
@@ -2574,15 +2969,23 @@ pub fn mix_events(mut parts: SmallVec<[(f64, EventEv); 4]>) -> EventEv {
             m.p_tier1 = mix(&|i| i.p_tier1);
             m.p_plain = mix(&|i| i.p_plain);
             m.p_none = mix(&|i| i.p_none);
+            for st in 0..N_ST {
+                m.unit.a[st] = mix(&|i| i.unit.a[st]);
+            }
+            m.unit.none = mix(&|i| i.unit.none);
+            m.unit.plain = mix(&|i| i.unit.plain);
+            for x in 0..MAX_XH_UNITS {
+                m.unit.xh[x].p_proc = mix(&|i| i.unit.xh[x].p_proc);
+            }
             m.w = mix(&|i| i.w);
-            out.instances.push(m);
+            out.push(m);
         }
     } else {
-        for (w, e) in &parts {
-            for i in &e.instances {
+        for (w, e) in parts {
+            for i in list(e) {
                 let mut m = *i;
                 m.w *= w;
-                out.instances.push(m);
+                out.push(m);
             }
         }
     }
@@ -2670,15 +3073,48 @@ pub fn event_unit(
     view: View,
     children: &[ChildUnit],
 ) -> EventEv {
+    event_mixed(cx, mechs, ra, shot, es, view, children, None)
+}
+
+/// The proc event of a delayed child (06 E-6.24, §9.3; 08 §4.2: "a child instance at a later time forms its own
+/// event"): `n` expected instances of the child attack `ra` (the [`child_instances`] count of the parent shot with
+/// the T-41 fraction and the parent shot's weight applied by the caller) at the shot record `shot` (the parent's,
+/// with `attack` and `hit` of the child), as floor(n) instances of weight 1 and one of weight frac(n), in (p, q)
+/// order; their damage is the event's own (`direct`, `extra`). Lingering ticks (06 E-6.25) are such events, one per
+/// tick time. Addition of T15b (R-T15a-12 (b): delayed children in the evaluators).
+pub fn child_event(
+    cx: &EvalCtx,
+    mechs: &[MechInst],
+    ra: &ResolvedAttack,
+    shot: &ShotRec,
+    es: &EvState,
+    view: View,
+    n: f64,
+) -> EventEv {
+    event_mixed(cx, mechs, ra, shot, es, view, &[], Some(n))
+}
+
+/// [`event_unit`] (`own_n` = `None`) or [`child_event`] (`Some(n)`): the RAG branches mixed with ρ.
+#[allow(clippy::too_many_arguments)]
+fn event_mixed(
+    cx: &EvalCtx,
+    mechs: &[MechInst],
+    ra: &ResolvedAttack,
+    shot: &ShotRec,
+    es: &EvState,
+    view: View,
+    children: &[ChildUnit],
+    own_n: Option<f64>,
+) -> EventEv {
     let rho = es.point.rag.clamp(0.0, 1.0);
     if rho <= 0.0 {
-        return event_branch(cx, mechs, ra, shot, es, view, 0.0, children);
+        return event_branch(cx, mechs, ra, shot, es, view, 0.0, children, own_n);
     }
     if rho >= 1.0 {
-        return event_branch(cx, mechs, ra, shot, es, view, 1.0, children);
+        return event_branch(cx, mechs, ra, shot, es, view, 1.0, children, own_n);
     }
-    let b0 = event_branch(cx, mechs, ra, shot, es, view, 0.0, children);
-    let b1 = event_branch(cx, mechs, ra, shot, es, view, 1.0, children);
+    let b0 = event_branch(cx, mechs, ra, shot, es, view, 0.0, children, own_n);
+    let b1 = event_branch(cx, mechs, ra, shot, es, view, 1.0, children, own_n);
     let mut out = EventEv::default();
     out.scale_add(&b0, 1.0 - rho);
     out.scale_add(&b1, rho);
@@ -2687,23 +3123,13 @@ pub fn event_unit(
         out.certain[s] = b0.certain[s].min(b1.certain[s]);
     }
     for (i0, i1) in b0.instances.iter().zip(&b1.instances) {
-        let mix = |a: f64, b: f64| (1.0 - rho) * a + rho * b;
-        out.instances.push(InstanceSummary {
-            kind: i0.kind,
-            w: i0.w,
-            direct: mix(i0.direct, i1.direct),
-            extra: mix(i0.extra, i1.extra),
-            e_n: mix(i0.e_n, i1.e_n),
-            e_n_col: mix(i0.e_n_col, i1.e_n_col),
-            e_c: mix(i0.e_c, i1.e_c),
-            e_y: mix(i0.e_y, i1.e_y),
-            p_crit: mix(i0.p_crit, i1.p_crit),
-            p_big: mix(i0.p_big, i1.p_big),
-            p_tier1: mix(i0.p_tier1, i1.p_tier1),
-            p_plain: mix(i0.p_plain, i1.p_plain),
-            p_none: mix(i0.p_none, i1.p_none),
-        });
+        out.instances.push(mix_summary(i0, i1, rho));
     }
+    for (i0, i1) in b0.child_units.iter().zip(&b1.child_units) {
+        out.child_units.push(mix_summary(i0, i1, rho));
+    }
+    // 08 E-8.15: the unit products formed inside each branch, then mixed (EC-08-61).
+    out.units = mix_units([(1.0 - rho, &b0), (rho, &b1)].into_iter());
     out
 }
 
@@ -2718,6 +3144,7 @@ fn event_branch(
     view: View,
     rag: f64,
     children: &[ChildUnit],
+    own_n: Option<f64>,
 ) -> EventEv {
     let mut out = EventEv::default();
     let mut pass = SiblingPass::default();
@@ -2725,8 +3152,29 @@ fn event_branch(
     let mut counts: SmallVec<[[ProcCount; N_ST]; 4]> = SmallVec::new();
     let mut dot_owner: SmallVec<[usize; 8]> = SmallVec::new();
     let f_a = ra.hit_fraction.clamp(0.0, 1.0) * shot.weight.max(0.0);
-    for (j, (kind, w_j, radial)) in (0u32..).zip(shot_instances(ra, shot)) {
-        let w = w_j * f_a;
+    // A delayed child's own event (`child_event`): n instances of weight 1 and frac(n), the T-41 fraction and the
+    // parent's weight already in n.
+    let own: SmallVec<[(InstanceKind, f64, bool); 4]> = match own_n {
+        None => shot_instances(ra, shot)
+            .into_iter()
+            .map(|(k, w, r)| (k, w * f_a, r))
+            .collect(),
+        Some(n) => {
+            let n = n.max(0.0);
+            let radial = ra.roles.contains(wfd_model::AttackRoles::RADIAL);
+            let kind = if radial {
+                InstanceKind::Radial
+            } else {
+                InstanceKind::Direct
+            };
+            let whole = n.floor();
+            (0..whole as u32)
+                .map(|_| (kind, 1.0, radial))
+                .chain((n - whole > 0.0).then_some((kind, n - whole, radial)))
+                .collect()
+        }
+    };
+    for (j, (kind, w, radial)) in (0u32..).zip(own) {
         let spec = InstanceSpec {
             kind,
             w,
@@ -2832,6 +3280,7 @@ fn event_branch(
         tier1: 1.0 - z_t1,
         plain,
     };
+    out.units = branch_units(&out);
     // E-8.11: the later procs of each registration's event (the instances after its own).
     for (d, owner) in out.dots.iter_mut().zip(&dot_owner) {
         let s = d.status.index();
@@ -2842,6 +3291,84 @@ fn event_branch(
         d.later = later;
     }
     out
+}
+
+/// The trigger-unit products of one RAG branch of an event (08 E-8.15; 04 §4.1, E-4.9): the shot unit over the
+/// event's own instances other than Melee Duplicate copies (its pellets, merged tick or melee hit), each with its own
+/// unit (the procs of its extra hits, units of their own, left out: `UnitTrig`); the input unit over every instance
+/// (copies and zero-delay children included), an extra hit adding its proc (on_status(any)) and its plain factor
+/// (on_plain_hit) but nothing to the crit-type products (its k is its parent's), and on_status(s) the event's π_{s,e}
+/// (every instance of the event is in the input's unit). Headshot and weak-point hits count on direct instances only.
+/// The kernel calls it inside each RAG branch; a caller that builds an [`EventEv`] by hand (tests) calls it too.
+pub fn branch_units(ev: &EventEv) -> EventUnits {
+    let mut shot = UnitZ::default();
+    let mut input = UnitZ::default();
+    let direct = |i: &InstanceSummary| i.kind != InstanceKind::Radial;
+    for i in ev.instances.iter() {
+        let u = &i.unit;
+        let any = 1.0 - u.none;
+        let (head, weak) = (u.head && direct(i), u.weak_point && direct(i));
+        if i.kind != InstanceKind::Duplicate {
+            shot.add(
+                i.w, i.p_crit, i.p_tier1, i.p_big, &u.a, any, u.plain, head, weak,
+            );
+        }
+        let xh = &u.xh[..usize::from(u.xh_n)];
+        let xh_none: f64 = xh.iter().map(|x| 1.0 - x.p_proc).product();
+        let xh_plain: f64 = xh.iter().map(|x| xh_plain_factor(i, x)).product();
+        input.add(
+            i.w,
+            i.p_crit,
+            i.p_tier1,
+            i.p_big,
+            &[0.0; N_ST],
+            1.0 - u.none * xh_none,
+            u.plain * xh_plain,
+            head,
+            weak,
+        );
+    }
+    for i in ev.child_units.iter() {
+        let u = &i.unit;
+        let xh = &u.xh[..usize::from(u.xh_n)];
+        let xh_none: f64 = xh.iter().map(|x| 1.0 - x.p_proc).product();
+        let xh_plain: f64 = xh.iter().map(|x| xh_plain_factor(i, x)).product();
+        input.add(
+            i.w,
+            i.p_crit,
+            i.p_tier1,
+            i.p_big,
+            &[0.0; N_ST],
+            1.0 - u.none * xh_none,
+            u.plain * xh_plain,
+            u.head && direct(i),
+            u.weak_point && direct(i),
+        );
+    }
+    for (z, p) in input.status.iter_mut().zip(ev.pi) {
+        *z = (1.0 - p).clamp(0.0, 1.0);
+    }
+    EventUnits { shot, input }
+}
+
+/// The plain factor of an extra hit inside its parent's input unit (04 §4.1, E-4.9; 08 E-8.15 on_plain_hit): 1 for a
+/// Xata's Whisper extra hit (no crit of its own, its Void proc does not count, 04 §5.12; open item 04 E-4.9 under
+/// Secondary Encumber, docs/project/open-items.md §17), else P(no delivered proc) (its crit is its parent's, already
+/// in the parent's factor).
+fn xh_plain_factor(_i: &InstanceSummary, x: &XhUnit) -> f64 {
+    if x.crit { 1.0 - x.p_proc } else { 1.0 }
+}
+
+/// `out[x] += w·P(k = x)` for x = 0 … 6 and `out[7] += w·P(k ≥ 7)` (08 §8.4 bins).
+fn add_tiers(out: &mut [f64; wfd_model::N_TIER_BINS], t: &TierMarginal, w: f64) {
+    let last = wfd_model::N_TIER_BINS - 1;
+    for (i, p) in t.p.iter().enumerate() {
+        if *p == 0.0 {
+            continue;
+        }
+        let k = (t.base as usize + i).min(last);
+        out[k] += w * p;
+    }
 }
 
 /// Adds one instance of weight `spec.w` to the event and the forward pass.
@@ -2858,10 +3385,18 @@ fn absorb(
     child: Option<usize>,
 ) {
     let w = spec.w;
+    // 08 §8.4: the window crit-tier distribution over the crit-rolling instances (every instance the kernel rolls;
+    // extra hits are derived hits inside `ie.extra`, never instances here).
+    add_tiers(&mut out.tiers, &ie.tiers, w);
+    out.tier_w += w;
+    out.heat_xeta += w * ie.heat_xeta;
     if let Some(k) = child {
         // A zero-delay child's damage is its own unit's (08 E-8.14: D_per holds only a unit's own instances).
         if let Some(c) = out.child.get_mut(k) {
             *c += w * (ie.direct + ie.extra);
+        }
+        for (a, b) in out.child_per_type.iter_mut().zip(ie.per_type) {
+            *a += w * b;
         }
         for s in 0..N_ST {
             out.mass[s] += w * ie.mass[s];
@@ -2884,6 +3419,7 @@ fn absorb(
             dot_owner.push(idx);
         }
         pass.add(w, &ie.presence, &ie.eta, &ie.certain);
+        out.child_units.push(summary(spec, w, ie));
         return;
     }
     if copy {
@@ -2925,7 +3461,12 @@ fn absorb(
         dot_owner.push(idx);
     }
     pass.add(w, &ie.presence, &ie.eta, &ie.certain);
-    out.instances.push(InstanceSummary {
+    out.instances.push(summary(spec, w, ie));
+}
+
+/// The summary of one instance of weight `w`.
+fn summary(spec: &InstanceSpec, w: f64, ie: &InstanceEv) -> InstanceSummary {
+    InstanceSummary {
         kind: spec.kind,
         w,
         direct: ie.direct,
@@ -2939,7 +3480,29 @@ fn absorb(
         p_tier1: ie.p_tier1,
         p_plain: ie.p_plain,
         p_none: ie.p_none,
-    });
+        unit: ie.unit,
+    }
+}
+
+/// The RAG mixture of two branches' summaries of one instance.
+fn mix_summary(i0: &InstanceSummary, i1: &InstanceSummary, rho: f64) -> InstanceSummary {
+    let mix = |a: f64, b: f64| (1.0 - rho) * a + rho * b;
+    InstanceSummary {
+        kind: i0.kind,
+        w: i0.w,
+        direct: mix(i0.direct, i1.direct),
+        extra: mix(i0.extra, i1.extra),
+        e_n: mix(i0.e_n, i1.e_n),
+        e_n_col: mix(i0.e_n_col, i1.e_n_col),
+        e_c: mix(i0.e_c, i1.e_c),
+        e_y: mix(i0.e_y, i1.e_y),
+        p_crit: mix(i0.p_crit, i1.p_crit),
+        p_big: mix(i0.p_big, i1.p_big),
+        p_tier1: mix(i0.p_tier1, i1.p_tier1),
+        p_plain: mix(i0.p_plain, i1.p_plain),
+        p_none: mix(i0.p_none, i1.p_none),
+        unit: UnitTrig::mix(&i0.unit, &i1.unit, rho),
+    }
 }
 
 #[cfg(test)]

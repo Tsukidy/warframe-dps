@@ -825,6 +825,30 @@ pending = "T17v"
 name = "MS 1.9 launcher, zero-delay explosions"
 expect = { "attack[normal_attack].enc.p" = 0.31812519936 }
 
+[[vector."TV-02-12".case]]
+name = "pellet with a Toxic Lash extra hit"
+pending = "T16b"
+note = "EV: `ev::distinct::encumber_pass` computes 02 E-2.17 over the event's instances (its unit test checks these values), but the kernel's E-8.2 pass does not call it: it takes the Encumber proc per instance as independent (T14's approximation) and lands none on extra hits; wiring the event's single Encumber proc into `ev::kernel` waits on the 03 §9.8 seed of an Encumber proc on an extra hit (open item, docs/project/open-items.md §17) and is proposed with T16b's Encumber work on derived instances (CONTRACTS.md \"T15b\", R-T15b-1, manager ruling)"
+expect = { "attack[normal_attack].enc.p" = 0.29472, "attack[normal_attack].enc.e_pellet" = 0.072, "attack[normal_attack].enc.e_extra" = 0.22272 }
+
+[[vector."TV-02-12".case]]
+name = "two pellets, each with that extra hit"
+pending = "T16b"
+note = "EV: `ev::distinct::encumber_pass` computes 02 E-2.17 over the event's instances (its unit test checks these values), but the kernel's E-8.2 pass does not call it: it takes the Encumber proc per instance as independent (T14's approximation) and lands none on extra hits; wiring the event's single Encumber proc into `ev::kernel` waits on the 03 §9.8 seed of an Encumber proc on an extra hit (open item, docs/project/open-items.md §17) and is proposed with T16b's Encumber work on derived instances (CONTRACTS.md \"T15b\", R-T15b-1, manager ruling)"
+expect = { "attack[normal_attack].enc.e[0]" = 0.072, "attack[normal_attack].enc.e[1]" = 0.22272, "attack[normal_attack].enc.e[2]" = 0.05078016, "attack[normal_attack].enc.e[3]" = 0.1570799616, "attack[normal_attack].enc.p" = 0.5025801216 }
+
+[[vector."TV-02-12".case]]
+name = "melee hit with a Melee Duplicate copy"
+pending = "T16b"
+note = "EV: `ev::distinct::encumber_pass` computes 02 E-2.17 over the event's instances (its unit test checks these values), but the kernel's E-8.2 pass does not call it: it takes the Encumber proc per instance as independent (T14's approximation) and lands none on extra hits; wiring the event's single Encumber proc into `ev::kernel` waits on the 03 §9.8 seed of an Encumber proc on an extra hit (open item, docs/project/open-items.md §17) and is proposed with T16b's Encumber work on derived instances (CONTRACTS.md \"T15b\", R-T15b-1, manager ruling)"
+expect = { "attack[normal_attack].enc.p" = 0.1728, "attack[normal_attack].enc.e_hit" = 0.12, "attack[normal_attack].enc.e_copy" = 0.1056, "attack[normal_attack].enc.e_copy_per_hit" = 0.0528 }
+
+[[vector."TV-02-12".case]]
+name = "extra hits and copies in MC"
+pending = "T16b"
+note = "the MC side (02 E-2.17 in `mechanics/proc_on_event.rs`: the event's Encumber proc tries extra hits and Melee Duplicate copies with the 08 E-8.16 derived keys) is T16b's (work-breakdown.md T16b)"
+expect = { "attack[normal_attack].enc.mc.p" = 0.29472 }
+
 [vector."TV-02-13"]
 source = "02 §9"
 title = "Target-state averaging of crit (E-2.9, CD-13)"
@@ -1278,7 +1302,7 @@ expect = { "attack[normal_attack].enc.pi_any" = 0.6, "attack[normal_attack].enc.
 
 [[vector."TV-02-26".case]]
 name = "Monte Carlo cross-check"
-pending = "T14"
-note = "a defect of T14's `mechanics::call_order` (request R-T16-2): 02 E-2.20 makes the added procs forced procs of the instance for E-2.15 and E-2.17, but a `proc_on_event` on `hit` runs after Internal Bleeding and Encumber, so they do not see it. Computed by T16's simulator (mc::tests::tv_02_26_mc_random_type_and_chance_procs, ignored until then): E[x_IB] 0.0349 against the expected 0.0525"
+kind = "external"
+executor = "T16 (un-ignored by T15b after R-T16-2: `mechanics::call_order` runs a `proc_on_event` on `hit` before Internal Bleeding and Encumber, 02 §4.8 steps 8-9): cargo test -p wfd-engine --lib -- mc::tests::tv_02_26_mc_random_type_and_chance_procs (10^6 shots per case through the simulator; the probe paths are T17's)"
 tolerance = { abs = 0.002 }
 expect = { "attack[normal_attack].mc.x_ib" = 0.0525, "attack[normal_attack].mc.any[SLA]" = 0.2678846154, "attack[normal_attack].mc.e_n[SLA]" = 0.2794230769, "attack[normal_attack].mc.any[ELE]" = 0.3251692308, "attack[normal_attack].mc.e_n[ELE]" = 0.3610769231, "attack[normal_attack].mc.enc.p" = 0.144 }

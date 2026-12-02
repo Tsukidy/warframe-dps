@@ -241,17 +241,21 @@ pub fn call_order(m: &Mechanic) -> u8 {
         Mechanic::ConvertDamage(_) => 1,
         Mechanic::ExtraHit(_) => 2,
         Mechanic::RepeatHit(_) => 3,
+        // 02 §4.8 steps 8-9 and 4 (R-T16-2, T15b): a hit's forced, random-type and chance procs (E-2.20) before the
+        // Impact-triggered procs (E-2.15), then Hunter Munitions (E-2.16), then Encumber (E-2.17), then the
+        // proc-triggered additions (E-2.17a, E-2.17b).
         Mechanic::ProcOnEvent(p) => match (p.on, p.on_status) {
-            (wfd_model::ProcEvent::Proc, Some(StatusType::IMP)) => 4,
-            (wfd_model::ProcEvent::CritInstance | wfd_model::ProcEvent::Tier1Crit, _) => 5,
-            (wfd_model::ProcEvent::Proc, None) => 6,
-            _ => 7,
+            (wfd_model::ProcEvent::Hit, _) => 4,
+            (wfd_model::ProcEvent::Proc, Some(StatusType::IMP)) => 5,
+            (wfd_model::ProcEvent::CritInstance | wfd_model::ProcEvent::Tier1Crit, _) => 6,
+            (wfd_model::ProcEvent::Proc, None) => 7,
+            _ => 8,
         },
-        Mechanic::ProcAfterTicks(_) => 8,
-        Mechanic::FlatDamageOnProc(_) => 9,
-        Mechanic::StackPresentStatuses(_) => 10,
-        Mechanic::CounterBonus(_) => 11,
-        Mechanic::SpawnAttack(_) => 12,
+        Mechanic::ProcAfterTicks(_) => 9,
+        Mechanic::FlatDamageOnProc(_) => 10,
+        Mechanic::StackPresentStatuses(_) => 11,
+        Mechanic::CounterBonus(_) => 12,
+        Mechanic::SpawnAttack(_) => 13,
     }
 }
 

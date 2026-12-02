@@ -616,3 +616,16 @@ pub const MC_SHIELD_GATE_FACTOR: f64 = 0.05;
 /// The gap of 05 §10.5 after which MC TTK raises `shield_regen_possible`: more than 3 s between two consecutive
 /// instances that reach a damaged shield with no live Magnetic stack (EC-05-44).
 pub const MC_SHIELD_REGEN_GAP_S: f64 = 3.0;
+
+// ---- 08 EV window walk (T15b) --------------------------------------------------------------------------------------
+
+/// The Heat pulse period on the grid: pulses at t_ign + m·1 s (03 E-3.7; 08 E-8.8 "pulses g = t_k + m"; T-43 external
+/// episode g = 1, 2, …).
+pub const EV_HEAT_PULSE_STEP_US: i64 = 1_000_000;
+
+/// Ignitions with ι_k below this are skipped (08 E-8.8: "An implementation MAY skip ignitions with ι_k < 1e-15").
+pub const EV_HEAT_IGNITION_EPS: f64 = 1e-15;
+
+/// |ENC13|: the statuses Secondary Encumber's proc is drawn from uniformly (02 E-2.17: IMP, PUN, SLA, HEA, COL, ELE, TOX,
+/// BLA, COR, MAG, VIR, GAS, RAD); the `d_s/13` of 08 E-8.2's forward pass.
+pub const ENCUMBER_TYPES: u8 = 13;

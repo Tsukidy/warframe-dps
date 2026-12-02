@@ -39,9 +39,10 @@ pub struct GateCase {
 ///
 /// - a switch: its on-probability `PointState.switch_on` of the build's condition (u_e when free, 1 or 0 in a branch
 ///   of 08 E-8.9 step 4c, an explicit 0 included), else u_e = on/period;
-/// - a class (b) stack gate: the mean-preserving binary state `E[stacks]/m` (exact for a single stack, `P(active)`; the
-///   on state of a split gate is the full stack count, `resolve::point` `gate_on_value`, so E[value] is kept for
-///   several stacks; the E-8.15 state distribution is not split further: request R-T15a-6);
+/// - a class (b) stack gate: the binary form of 01 E-1.14 (`binary`, adopted on R-T15a-6): on at its full count m_e
+///   with probability `E[stacks]/m` (exact for a single stack, `P(active)`; the on state of a split gate is the full
+///   stack count, `resolve::point` `gate_on_value`, so E[value] is kept for several stacks; 08 gap class G-25: the
+///   position probability of a combining primary is understated, no `comp_approx`);
 /// - a target predicate in the non-depleting views (08 §4.5): `HasStatus(s)` P(present_s) (the Heat episode for
 ///   HEA), `StatusCountAtLeast(k)` and `DistinctBelow(k)` from the law of the distinct count n (E-8.10, external
 ///   stacks counted, KND and LIF one group), `Frozen` P(n_COL = 10) on a freezable target (cap ≥ 10, no

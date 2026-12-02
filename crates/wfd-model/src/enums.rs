@@ -484,9 +484,10 @@ bitflags::bitflags! {
     /// parent instance's part record, 02 E-2.8, E-2.10; Zymos "Headshot Explosion"), `TORSO_ONLY` (T-03 ignored,
     /// every direct instance hits the body part, 02 E-2.10; Peacemaker), `DOT_DETONATE` (03 E-3.14 DoT detonation;
     /// Harmony heavy attacks). `STUN_GATED` is an addition of the contract review (CONTRACTS.md "Contract review
-    /// fixes (model-records)", M-9): a `HEADSHOT_ONLY` child that also needs a stunnable target (06 E-6.24: 05
-    /// `cc_immune` false and no overguard; Zymos "Headshot Explosion", `W:Zymos` L33); its own children inherit the
-    /// gate through the chain. `HEADSHOT_ONLY` alone (Vectis "Incarnon Form Headshot AoE") has no stun gate.
+    /// fixes (model-records)", M-9): a `HEADSHOT_ONLY` attack whose children (inherited down the chain) need a
+    /// stunnable target; the attack itself does not (06 E-6.24, TV-06-27: 05 `cc_immune` false and no overguard;
+    /// Zymos "Headshot Explosion", whose spores `W:Zymos` L33 removes; domain-model.md §2). `HEADSHOT_ONLY` alone
+    /// (Vectis "Incarnon Form Headshot AoE") has no stun gate.
     /// `RELOAD_FROM_EMPTY` is an addition of T08a (CONTRACTS.md "T08a"): the `RELOAD_TRIGGERED` attack fired at a
     /// reload from empty (06 §9.5, Catabolyst "Reload From Empty …"); a `RELOAD_TRIGGERED` attack without it is the
     /// one fired at a partial reload ("Partial Reload …"). The pipeline derives it from the attack name.

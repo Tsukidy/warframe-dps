@@ -381,6 +381,7 @@ edit the same file.
 | Check | Rule | Severity |
 |---|---|---|
 | Duplicate curated ids | two curated files with one id (T19b, T22-R2) | error |
+| Layer scope on draw inputs | a `Scope.layers` mask on a term that feeds a 02 draw (MS, CC, vigilante chance, SC, status weights, φ_s, the procs and chances of 02 E-2.15-E-2.20): rolls do not depend on the layer (02 §4.8, EC-02-91); vulnerability, CDM and E-12 masks stay allowed | error |
 | Incarnon perks | each perk gets the per-effect checks of an item; tiers within 2..=T(W), 09 E-9.60 (T18b, T19b) | error |
 | Rank-scaled durations | the rank-scaling check compares durations as well as values (T19b, T20-R17) | warning |
 | Schema | TOML deserializes into the authoring types; unknown keys rejected; stat, scalar, trigger, mechanic and group names exist | error |

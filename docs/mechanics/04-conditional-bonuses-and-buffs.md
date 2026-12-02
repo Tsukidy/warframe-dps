@@ -146,7 +146,7 @@ rank-gated lines, for mods and arcanes alike) are `09`'s table X-RANK, the singl
 Every effect that X-RANK names carries the matching `rank_rule` (§4.2) in the curated effects data; this document keeps
 no exception list of its own. Values quoted below at another rank (Melee Duplicate `0.25 + 0.15·r`, Secondary
 Enervate's `r + 1` big crits, Secondary Surge's cap `2.00 + 1.00·r`, Melee Doughty's `0.5 + 0.1·r`) restate X-RANK.
-Proportional cases that only look special: Primary Frostbite's stack cap (40 procs) is the same at every rank, so only
+Proportional cases that only look special: Primary Frostbite's stack cap (40 stacks) is the same at every rank, so only
 the per-stack values scale; Arcane Bellicose's cap is `12·(r + 1)` % (proportional).
 
 "× Str" means the listed value is multiplied by the **caster's** Ability Strength (§4.4). "UNVERIFIED" follows
@@ -981,7 +981,7 @@ trigger.
 | Class | Trigger ids (examples) | Event source |
 |---|---|---|
 | (a) target state | `status_count` (n), `cold_stacks`, `target_frozen` (10 Cold stacks or Frozen state, `03`), `target_health_below(f)`, `target_incapacitated`, `target_marked`, `target_affected_by(s)` | target state before the instance |
-| (b) own events | `on_hit`, `on_crit`, `on_tier1_crit`, `on_big_crit` (k ≥ 2), `on_weak_point_hit`, `on_headshot`, `on_status(s)`, `on_reload`, `on_reload_from_empty`, `on_fire`, `on_miss`, `while_aiming`, `first_shot`, `last_shot`, `combo(c)`, `on_melee_hit_count`, `next_shot_after(x)`, `hits_within(k, Δt)` (k hit units within Δt s), `while_firing`, `on_plain_hit` (a hit unit in which no instance crits (k = 0) and no instance delivers a status proc, `03` §6.4; probability per unit Π over its instances of P(k = 0)·P(no delivered proc | k = 0): crit and status rolls are independent (CD-03), and procs that need k ≥ 1 (Hunter Munitions, `02` E-2.16) cannot occur on such an instance; the per-instance form is `08` E-8.15) | the attack's own schedule and rolls (`06`, `07`, `02`) |
+| (b) own events | `on_hit`, `on_crit`, `on_tier1_crit`, `on_big_crit` (k ≥ 2), `on_weak_point_hit`, `on_headshot`, `on_status(s)` (a hit unit some instance of which delivers ≥ 1 proc of s, one event however many it delivers, E-4.9; `on_status(any)`: ≥ 1 delivered proc of any type and source, `03` §6.4, the procs of `02` E-2.15 and E-2.16 included; E-4.9), `on_reload`, `on_reload_from_empty`, `on_fire`, `on_miss`, `while_aiming`, `first_shot`, `last_shot`, `combo(c)`, `on_melee_hit_count(n)`, `next_shot_after(x)`, `hits_within(k, Δt)` (k hit units within Δt s; `count_within(of, k, Δt)`: k successes of the trigger `of`), `while_firing`, `on_melee_input` (an input start, `07` §7.5 `input_start`), `on_throw` (`07` §9.4), `on_plain_hit` (a hit unit in which no instance crits (k = 0) and no instance delivers a status proc, `03` §6.4; probability per unit Π over its instances of P(k = 0)·P(no delivered proc | k = 0): crit and status rolls are independent (CD-03), and procs that need k ≥ 1 (Hunter Munitions, `02` E-2.16) cannot occur on such an instance; the per-instance form is `08` E-8.15) | the attack's own schedule and rolls (`06`, `07`, `02`); EV rates E-4.9 |
 | (c) external | `on_kill`, `on_weak_point_kill`, `on_melee_kill`, `on_primary_kill`, `on_ability_cast`, `while_invisible`, `on_wall_latch`, `on_holster`, `on_damaged`, `on_roll`, `on_dodge`, `while_overshields`, `on_shield_break`, `in_zone`, `ally_buffs`, `energy_level`, `shield_level`, `armor_level`, `health_level`, `while_airborne`, `while_crouching`, `while_moving`, `on_pull` | user uptime `u_e` and stack count `m_e` |
 | (u) user-enabled buff | the scenario's buff list: ability buffs and Helminth values (§5.6), target vulnerabilities and debuff abilities (§5.7), squadmates' auras (§5.8), focus nodes (§5.10), companion, squad and environment buffs (§5.11), weapon-made buffing fields, T-13 … T-19 | the user enabling the entry; user value, stacks `m_e` and uptime `u_e` |
 
@@ -1017,14 +1017,32 @@ weak-point hits (overview T-03; E-7 radial branch: the body part, or the parent 
 (§4.2): `pellet` (each pellet instance, the default; Double Tap: "Additional hits caused by … Multishot will allow
 each bullet to trigger multiple stacks"), `shot` (all pellets of one shot on one target count once; Secondary
 Enervate, whose page says hitscan multishot and shotgun-sidearm pellets count once and projectiles of one shot
-register once within a grace period), `instance` (every damage instance including extra hits; Arcane Strike and
-other melee "on hit" arcanes: one per melee hit instance), `input` (one per melee input, whatever its number of
-strikes, extra hits or enemies hit: the first strike of each input carries `07`'s flag `input_start`; Melee
-Animosity: "Only provides 1 stack per melee input, regardless of how many enemies are hit", `W:Melee_Animosity`
-§Notes). Extra hits count as hits for on-hit effects (`W:Extra_Hit`
+register once within a grace period), `instance` (every damage instance including extra hits and child instances;
+Arcane Strike and other melee "on hit" arcanes: one per melee hit instance), `input` (one per melee input,
+whatever its number of strikes, extra hits or enemies hit: the first strike of each input carries `07`'s flag
+`input_start`; Melee Animosity: "Only provides 1 stack per melee input, regardless of how many enemies are hit",
+`W:Melee_Animosity` §Notes). Extra hits count as hits for on-hit effects (`W:Extra_Hit`
 §Interactions: "Extra Hits can trigger "on-hit" effects like Secondary Enervate and Double Tap"), each as one more
-unit of its effect's `hit_unit` (Decision; whether an extra hit in the same game tick as its parent merges with it
-for one-per-tick effects is UNVERIFIED, OQ-436).
+unit of its effect's `hit_unit` under `pellet`, `shot` and `instance`; under `input` an extra hit is an instance of
+its parent's input unit and adds no unit (the `input` definition above: "whatever its number of strikes, extra hits
+or enemies hit"; `on_melee_input` counts input starts only, E-4.9). An instance of a child attack (`06` E-6.24,
+E-6.25: an AoE explosion, zero-delay or delayed, a spore, a lingering tick) counts the same way: it is one more unit
+under `pellet` and `shot` (a `shot` unit holds only the pellets of one shot, or its merged beam tick), a unit of its
+own under `instance` (a damage instance), and an instance of its input's unit under `input`. Sources: Secondary
+Enervate counts "one per AoE explosion" (E-4.21); `W:Secondary_Enervate` L44-45 and L80: delayed explosions and
+Zymos spores register as hits of their own ("Each of the spores also count as a weapon hit"); `W:Cascadia_Flare`
+L33: one stack "per damage instance". (Decision; lingering ticks as hits UNVERIFIED; whether an extra hit or a
+zero-delay child in the same game tick as its parent merges with it for one-per-tick effects, and whether
+simultaneous children of one shot merge with each other, is UNVERIFIED, OQ-436.) For `on_crit` and `on_tier1_crit`
+an extra hit has its parent's crit tier k (`02` §1: extra hits "reuse the parent's k and c_k"). The exception is a
+Xata's Whisper extra hit, which has k = 0 (`W:Extra_Hit` L159, §Bugs: "Xata's Whisper's Extra Hits cannot crit";
+§6.2). Whether the game counts a Toxic Lash-type extra hit for an on-crit effect is UNVERIFIED. Melee Duplicate, the
+only tier-1 crit effect of §5, is E-4.15's copy of a parent melee instance with k = 1, which an extra hit never
+triggers (`W:Extra_Hit` L158: a critical hit "creates two Xata's Whisper or Toxic Lash instances but no
+Duplicate"). For `on_big_crit`, whose only user is Secondary Enervate's reset counter, an extra hit never counts: its
+big crit is its parent's, in the parent's game tick (Decision, UNVERIFIED, OQ-436), and "Multiple big critical hits
+registered within 1 game tick only count as 1 stack for the reset counter" (`W:Secondary_Enervate` L69; E-4.21).
+TV-04-56.
 
 ### 4.2 Effect state machine
 
@@ -1084,7 +1102,7 @@ Stack timers per family (sources: `F:mods` §6.1, §11; `W:Galvanized_Shot` §No
 |---|---|
 | `shared_lose_one` | Galvanized Aptitude, Savvy, Shot, Chamber, Diffusion, Hell, Steel, Elementalist, Reflex ("when the buff times out, one stack is lost and the timer resets"); Primary and Secondary Merciless (4 s, full decay 48 s); Primary and Secondary Deadhead (24 s, full decay 72 s) and Primary and Secondary Dexterity (20 s) (`W:Primary_Deadhead` line 32, `W:Secondary_Deadhead` line 32, `W:Primary_Dexterity` line 31, `W:Secondary_Dexterity` line 31: "When the buff times out, one stack is lost and the buff duration resets"; `W:Primary_Merciless` §Tips: Deadhead "can last for a total of 72 seconds") |
 | `independent` | Galvanized Scope, Galvanized Crosshairs (each stack its own 12 s timer) |
-| `shared_lose_all` | Primary Frostbite and Primary Blight (12 s; `W:Primary_Frostbite` §Notes: "If the 12 second timer expires without applying a fresh Cold status effect, all stacks are removed … consistent with … Primary Blight and Cascadia Flare"), Cascadia Flare (10 s; `W:Cascadia_Flare` line 55), Arcane Hot Shot (10 s; `W:Arcane_Hot_Shot` line 60: "All stacks of the buff expire simultaneously"); UNVERIFIED for Conjunction Voltage (12 s, by analogy with the other status-triggered arcanes), Primary Crux (10 s), Melee Exposure (25 s shared timer), Split Flights (2 s) |
+| `shared_lose_all` | Primary Frostbite and Primary Blight (12 s; `W:Primary_Frostbite` §Notes: "If the 12 second timer expires without applying a fresh Cold status effect, all stacks are removed … consistent with … Primary Blight and Cascadia Flare"), Cascadia Flare (10 s; `W:Cascadia_Flare` line 55), Arcane Hot Shot (10 s; `W:Arcane_Hot_Shot` line 60: "All stacks of the buff expire simultaneously"), Conjunction Voltage (12 s; `W:Conjunction_Voltage` (fetched 2026-12-02) L48: "If the 12 second timer expires without applying a fresh Electricity status effect, all stacks are removed"; `W:Cascadia_Flare` L56); UNVERIFIED for Primary Crux (10 s), Melee Exposure (25 s shared timer), Split Flights (2 s) |
 | single stack, `refresh` | most chance-on-event arcanes (Fury, Rage, Rise, Awakening, Strike, Velocity, Acceleration, Tempo, Avenger …) (`M:Arcane` `IsRefreshable = true`) |
 | single stack, `no_refresh_while_active` | Arcane Arachne, Arcane Precision, Melee Influence, Secondary Encumber-type effects with `IsRefreshable = false` (`M:Arcane`; `W:Arcane_Precision` "not refreshed by further hits"); Death's Harvest vulnerability ("cannot be refreshed … has to fully expire") |
 
@@ -1173,19 +1191,99 @@ partial value in those modes switches T-02 to `simulated`, or pins the effect on
 point masses in every mode (TV-04-51, EC-04-100).
 
 ```text
-E-4.9  EV steady state of a class (b) effect under `simulated` (Poisson trigger approximation)
-  λ = p · (rate of trigger events)       on_hit: hit units/s of the effect's hit_unit (pellets/s, shots/s,
-                                            instances/s incl. extra hits, or melee inputs/s, §4.1);
-                                            on_crit: pellets/s·P(k ≥ 1);
-                                            on_big_crit: P(k ≥ 2) per unit; on_status(s): λ_s (02);
-                                            on_headshot: hit units/s of direct instances with hs_i = 1, else 0;
-                                            on_weak_point_hit: hit units/s of direct instances with wp_i = 1
-                                            (02 E-2.4, E-2.10; §4.1), else 0;
-                                            on_plain_hit: hit units/s · Π over the unit's instances of
-                                            P(k = 0)·P(no delivered proc | k = 0) (CD-03; 08 E-8.15);
-                                            each Xata's Whisper extra hit counts with probability 1 (§5.12);
-                                            on_reload: reloads/s; radial instances, DoT ticks and extra hits never
-                                            count for on_headshot or on_weak_point_hit
+E-4.9  EV steady state of a class (b) effect under `simulated` (Poisson trigger approximation; the rate of
+       hits_within and the uses of next_shot_after are exact over the units of the steady period, below)
+  λ = p · (rate of trigger events), for every class (b) trigger of §4.1. A rate is the count per steady period times
+  r_per of 08 E-8.13 (the period repeated from an infinite past; 1/T_per, or ρ/T_per for dps_sustained). Hit units
+  are those of the effect's hit_unit (§4.1), each weighted by its existence (T-41 f_a, 08 §4.1); the successes of
+  different units are taken as independent (an approximation; 08 A-6 and G-6 name the cases in which the game
+  correlates them, such as the single Encumber proc that the units of one proc event share for on_status(s),
+  02 E-2.17; an extra-hit unit also shares its parent's crit tier for on_crit and on_tier1_crit, §4.1); p_j is the
+  success probability of unit j.
+    on_hit             hit units/s: pellets/s or shots/s plus one unit per extra hit and per child instance (§4.1);
+                         instances/s, extra hits and child instances included; or melee inputs/s, to which neither
+                         adds a unit (TV-04-56)
+    on_crit,           hit units/s · P(some instance of the unit has k ≥ 1, k = 1, k ≥ 2); a pellet or instance
+    on_tier1_crit,       unit has its own P. An extra-hit unit has its parent's P for on_crit and on_tier1_crit (0
+    on_big_crit          for a Xata's Whisper extra hit) and 0 for on_big_crit (§4.1; TV-04-56)
+    on_status(s)       hit units/s · P(some instance of the unit delivers ≥ 1 proc of s) (03 §6.4; the units of the
+                         effect's hit_unit, §4.1: an extra hit or a child instance is a unit of its own, except
+                         under hit_unit = input, where it is an instance of its input's unit): an instance is one
+                         trigger event however many procs of s it delivers (rolled and forced procs, the procs of
+                         02 E-2.15 to E-2.17b, a merged beam tick with b·SC_r > 1; `W:Cascadia_Flare` §Notes L33
+                         "Only one stack can be added per damage instance", `W:Arcane_Hot_Shot` §Notes L49 "stacks
+                         are created per infliction of Heat status, not per proc"). A unit of one instance ι:
+                         w_ι·A_s,ι (02 E-2.18, all sources); a unit of several instances (hit_unit = shot or input):
+                         the form of 08 E-8.15; both inside each RAG branch (08 E-8.2). Not the proc rate λ_s of
+                         02 E-2.18 (08 E-8.15b; TV-04-55). MC: one E-4.8 trigger event, with one chance draw, per
+                         such unit
+    on_status(any)     hit units/s · P(some instance of the unit delivers ≥ 1 proc of any type and source): rolled
+                         and forced procs and the procs of 02 E-2.15 and E-2.16 such as Hunter Munitions, which
+                         on_status(SLA) also counts (03 §6.4; §4.1). Per unit 1 − Π over its instances ι of
+                         (1 − w_ι·(1 − P_ι(no delivered proc))), w_ι the existence weight of 08 E-8.2, and
+                           P_ι(no delivered proc) = P_ι(no delivered proc | k = 0) · (1 − P_ι(k ≥ 1)·p_HM·h_ι)
+                         the first factor that of on_plain_hit (08 E-8.15), p_HM of 02 E-2.16 (0 without the mod),
+                         h_ι = ς_i·[SLA ∉ Imm], the [delivered] factor of 02 E-2.18 for s = SLA (03 §6.4): 1 when a
+                         Slash proc added to the instance would be delivered, whether or not the instance carries a
+                         forced Slash proc of its own, else 0. Exact:
+                         Hunter Munitions is the only proc source that needs k ≥ 1 (02 E-2.16); with k ≥ 1 and no
+                         delivered Hunter Munitions proc the instance's delivered procs are distributed as at k = 0
+                         (CD-03; at h_ι = 0 no Slash of the instance is delivered, so the Seeking Talons draw that
+                         Hunter Munitions suppresses changes nothing). π_any of 02 E-2.17 equals 1 − P_ι(no delivered
+                         proc) only for an instance without E-2.15/E-2.16 procs: it leaves them out for Encumber
+                         (02 OQ-218). Several statuses of one instance count once (§5.12 Gotva Prime); whether the
+                         game counts a Hunter Munitions proc for Gotva Prime is UNVERIFIED (`W:Gotva_Prime` L10:
+                         "Status Effects")
+    on_headshot        hit units/s of direct instances with hs_i = 1, else 0
+    on_weak_point_hit  hit units/s of direct instances with wp_i = 1 (02 E-2.4, E-2.10; §4.1), else 0; radial
+                         instances, DoT ticks and extra hits never count for these two
+    on_plain_hit       hit units/s · Π over the unit's instances of P(k = 0)·P(no delivered proc | k = 0) (CD-03;
+                         08 E-8.15); each Xata's Whisper extra hit counts with probability 1 (§5.12)
+    on_fire            shots/s: every shot of the schedule with probability 1, whether or not it hits; hit_unit is
+                         not read (Strun Incarnon Blazing Barrel "On Firing", §5.12)
+    on_miss            shots/s · P(no direct instance of the shot hits) = shots/s · E[(1 − f_a)^n_p], n_p the
+                         shot's pellet count (02 multishot pmf; T-41, 06 E-6.24); 0 at the default f_a = 1 (08 §4.1).
+                         A shot misses when none of its pellets hits (`W:Double_Tap` §Notes: "When a shot hits at
+                         least one enemy it will not reset the bonus"); hit_unit is not read (TV-04-53)
+    on_reload, on_reload_from_empty, first_shot, last_shot
+                       reloads/s, reloads from an empty magazine/s, first and last shots of a magazine/s of the
+                         schedule (one per magazine cycle, 06 §6.5, §10.2): deterministic, probability 1
+    on_melee_input     input starts/s of the light, slide, aerial and wall inputs (07 §7.5 flag input_start; slams
+                         and heavies add none), each counted when a strike of the input hits: the events of on_hit
+                         with hit_unit = input (Melee Animosity, §5.4)
+    on_throw           glaive and thrown-weapon throws/s of the melee schedule (07 §9.4); Power Throw reads 07's
+                         throw index n_thr instead (§3.4)
+    on_melee_hit_count(n)
+                       hit units/s / n: a counter that fires on every n-th hit unit (no effect of §5 uses it)
+    hits_within(k, Δt) = count_within(on_hit, k, Δt); in general count_within(of, k, Δt), k successes of `of`:
+                       per period Σ over the units i of `of` in one steady period of
+                         p_i · P(at least k − 1 successes among the earlier units j of `of`, earlier periods
+                         included, with t_i − t_j ≤ Δt), a Poisson-binomial of their p_j;
+                       t = hit times (08 §4.2), compared on the time grid (CD-14) and inclusive, so Δt = 0 counts
+                         the earlier pellets of the same shot. Every success that is the k-th or a later one within
+                         Δt fires: a firing does not consume its hits (Decision, UNVERIFIED, OQ-443). Firings that
+                         share earlier units are correlated; E-4.9 and 08 E-8.15 take them as independent (08 G-6).
+                         Not the Poisson form λ_of·P(Poisson(λ_of·Δt) ≥ k − 1) at the mean rate, which ignores
+                         bursts (TV-04-52)
+    next_shot_after(x) trigger x with consume_on = next_shot (§4.2), x a trigger of this list (Sentient Barrage's
+                         "full charge" is none: that row is not modelled); λ = p · (rate of x). A shot uses the
+                         effect with probability 1 − Π_j (1 − p·p_j) over the units j of x that land after the
+                         previous shot's use (that shot's own hits included) and before this shot, and within D of
+                         it: exact for a single `refresh` stack (§4.2) or one without a duration, whose uses split
+                         the units (`W:Longbow_Sharpshot` §Notes: "As long as every consecutive shot is a weak point
+                         hit, the buff is always active"). The same per-use probability holds for every such
+                         single-stack consume_on = next_shot effect (Longbow Sharpshot, `M:Arcane` `IsRefreshable =
+                         true`; Sagek Prime and Gotva Prime, whose rows give no duration). A `no_refresh_while_active`
+                         stack with a finite D keeps the expiry of the success that activated it after the previous
+                         use (E-4.8), so the product can overstate its use probability; it takes 08's E-8.15 chain (08
+                         E-8.15b). Shots carrying the effect: shots/s times that probability, at most min(rate of x,
+                         shot rate) (TV-04-54)
+    not events         while_aiming (a condition with the user uptime, §4.3); while_firing (true at every instance
+                         of the attack's own shots; Flux Overdrive's §5.3 row gives its value per mode); combo(c)
+                         (the predicate M(c) ≥ x of the instance, c its combo count and x the row's multiplier
+                         threshold, 8 for Amanata Pressure (§5.3), read from 07's combo model like the combo-scaled
+                         bonuses: EV M(c̄) on the expected path, 07 §6.9, 08 G-11; MC the live count). None of the
+                         three has a rate, timer or stack chain
   q = exp(−λ·D)
   single stack (m = 1, refresh):         E[value] = v·(1 − q)
   independent timers:                     E[stacks] = E[min(N, m)],  N ~ Poisson(λ·D)
@@ -1375,7 +1473,7 @@ the source does not state is a Decision (UNVERIFIED, OQ-443). Timing stats follo
 | Proton Jet (rifle) | CC_rel +1.20 and SC_rel +1.20 | (c) `on_wall_latch` (during the latch) | "During a Wall Latch gain +120% Status Chance and Critical Chance"; inspiration `WITH_COND` (JS L594) |
 | Clip Delegation (Sobek) | SC_rel and MS +0.15 per shot landed with the previous magazine, max 15 stacks (+2.25 each), for the next magazine | (b) `on_reload`; stacks = min(15, shots of the previous magazine that hit; on a single target every shot) | "On Reload: Next Magazine has Status Chance and Multishot increased by 15% per shot landed with current Magazine. Max 15 stacks"; inspiration `WITH_COND` 2.25 (JS L1174) |
 | Primed Deadly Efficiency (archgun) | A +2.20 for 16.5 s | (b) `on_reload_from_empty` (as Deadly Efficiency; the two are exclusive, JS L2426 `uncomp`) | "On Reload From Empty: +220% Damage for 16.5s"; inspiration unconditional `base: 2.2` (JS L2426; D-422) |
-| Sentient Barrage (Battacor) | CC_rel and CD_rel +3.00 on the next alt-fire discharge after a full recharge (bucket UNVERIFIED) | (b) `next_shot_after(full charge)`, gate alt-fire; each enemy hit refills one charge | "reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 300%"; not in the inspiration |
+| Sentient Barrage (Battacor) | CC_rel and CD_rel +3.00 on the next alt-fire discharge after a full recharge (bucket UNVERIFIED) | (b) `next_shot_after(full charge)`, gate alt-fire; each enemy hit refills one charge; not modelled: a full charge is no trigger of §4.1, so E-4.9 has no rate for it | "reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 300%"; not in the inspiration |
 | Volatile Variant (Sporothrix) | SC_rel +0.50 on barbs that strike enemies directly | gate: direct barb hits (not the explosions) | "Barbs that strike enemies directly have +4m radius and +50% Status Chance"; `09` X-RANK |
 | Amanata Pressure (Amanata) | A (melee) +3.30 (unconditional line, data); heavy attacks at M(c) ≥ 8 add one forced proc of a random status type | (b) `combo(c)` with M(c) ≥ 8, gate heavy; type distribution not stated (Decision: uniform over `02`'s ENC13, as Secondary Encumber; UNVERIFIED); rolls `02` | "When Combo Multiplier reaches 8x, Heavy attacks apply a random Status Effect to enemies hit. +330% Melee Damage"; not in the inspiration |
 | Higasa Serration (Higasa) | A +4.50 (unconditional line, data); alt-fire hits add one forced proc of a random status type | gate alt-fire; distribution as Amanata Pressure (UNVERIFIED) | "Alternate Fire applies a random Status Effect to enemies hit. +450% Damage" |
@@ -1420,7 +1518,7 @@ weapon classes its description names.
 | Primary / Secondary Dexterity | A +0.60 per stack × 6 (+3.60); combo duration +7.5 s | (c) on melee kill, 20 s, `shared_lose_one` | `W:Primary_Dexterity` (line 31 timer) |
 | Primary Frostbite | CD_rel +0.03 and MS +0.0225 per stack × 40 (+1.20, +0.90) | (b) on Cold status, 12 s, `shared_lose_all`; Cold procs from **any** source add stacks, even while the primary is holstered (external Cold procs, T-06-like inputs and allies, enter as a class (c) proc-rate input); no stack from a Cold proc on a fully Frozen target (10 stacks), which cannot receive one | `W:Primary_Frostbite` §Notes ("does not require the Cold proc to come from the attached primary weapon. It can come from any source"; "fully Frozen enemies … do not have any interaction with Frostbite") |
 | Primary Blight | CD_rel +0.036 and MS +0.018 per stack × 40 | (b) on Toxin status from the primary weapon only, 12 s, `shared_lose_all` | `M:Arcane`; `W:Primary_Frostbite` §Notes (Blight "can only be stacked from primary weapon Toxin status effects") |
-| Conjunction Voltage (secondary) | MS +0.03 and RL +0.015 per stack × 40 | (b) on Electricity status, 12 s | `M:Arcane` |
+| Conjunction Voltage (secondary) | MS +0.03 and RL +0.015 per stack × 40 | (b) on Electricity status, 12 s, `shared_lose_all`; Electricity procs created by Magnetic status give no stack (the Magnetic-break proc of `03` §13 belongs to no instance, so it is no `on_status(ELE)` event) | `M:Arcane`; `W:Conjunction_Voltage` (fetched 2026-12-02) L46, L48 |
 | Primary Crux | SC_rel +0.30 and AE +0.06 per stack × 10 | (b) on weak-point hit, 10 s | `M:Arcane` |
 | Primary Bulwark | A +0.01 per armor point above 1000, max +5.00 (A, `W:Primary_Bulwark` L32) | (c) `armor_level` | `M:Arcane`; `W:Primary_Bulwark` L32 ("additive to other base damage buffs like Serration") |
 | Primary Overcharge | MS +0.0035·E_max, cap +3.50 | (c) while energy ≥ 90 % | `M:Arcane` ("35 % of Max Energy as Multishot") |
@@ -1440,7 +1538,7 @@ weapon classes its description names.
 | Secondary Fortifier | `M_OG` ×8 vs overguard (×3 at rank 0) | – | overview E-12; `W:Secondary_Fortifier` |
 | Secondary Surge | G `1 + min(2.00 + 1.00·rank, Σ_casts 0.005·E_after)` on the next shot (§3.2) | (c) on ability cast, `consume_on = next_shot` | `W:Secondary_Surge` §Notes |
 | Secondary Irradiate | 180 % of the hit to *other* enemies within 7 m vs 10 Radiation stacks | multi-target only | `M:Arcane` |
-| Cascadia Flare | +0.12 per stack, up to +4.80 (A, `W:Cascadia_Flare` L54) | (b) on Heat status from any source, 10 s, `shared_lose_all` | `M:Arcane`; `W:Cascadia_Flare` lines 34, 54 ("additive with base damage mods"), 55 |
+| Cascadia Flare | +0.12 per stack, up to +4.80 (A, `W:Cascadia_Flare` L54) | (b) `on_status(HEA)` from any source, `hit_unit = shot`: one stack per shot however many of its pellets deliver Heat (Decision, UNVERIFIED, OQ-445), 10 s, `shared_lose_all` | `M:Arcane`; `W:Cascadia_Flare` lines 33 ("Only one stack can be added per damage instance; applying multiple Heat status effects, such as via Multishot or Archon Vitality in a single hit will not generate multiple stacks"), 34, 54 ("additive with base damage mods"), 55 |
 | Cascadia Accuracy | CC_rel +3.00 on weak-point hits | (c) on roll, 4 s | `M:Arcane` |
 | Cascadia Overcharge | CC_rel +3.00 | (c) while overshields | `M:Arcane` |
 | Cascadia Empowered | +750 flat damage of the status's type per status proc (no crit; scaled by faction, type modifier, Viral or Magnetic; UNVERIFIED, inspiration model JS L10240-10253) | (b) on status | `M:Arcane` |
@@ -1465,15 +1563,16 @@ E-4.21  Secondary Enervate (rank r; W:Secondary_Enervate §Effect, §Notes)
   state   : h = hit units since the last reset, b = big-crit units since the last reset (both 0 at t = 0)
   hit unit: one per shot on the target (hitscan multishot pellets and the pellets of a shotgun sidearm count once;
             projectiles of one shot register once within the game's grace period), one per AoE explosion, one per
-            expiring Blast proc (not detonations at the stack cap or on death), one per extra hit (§4.1, OQ-436);
-            at most 30 units per second
+            other child instance (Zymos spores, W:Secondary_Enervate L80; §4.1), one per expiring Blast proc (not
+            detonations at the stack cap or on death), one per extra hit (§4.1, OQ-436); at most 30 units per second
   each unit at time τ: every pellet of the unit uses CC = CC_E-5 + 0.10·h  (h before this unit; ΣCC_abs)
             then h ← h + 1; if any pellet of the unit has k ≥ 2: b ← b + 1 (big crits within one game tick count
-            once); if b = r + 1: h ← 0, b ← 0
+            once; an extra-hit unit has no pellet and never raises b, §4.1); if b = r + 1: h ← 0, b ← 0
   MC      : exactly as above, with the unit list of the schedule (06) and the rolled tiers (02 E-6)
   EV      : the per-unit expected bonus is the renewal-reward ratio over reset cycles
             CC̄_E = E[Σ_cycle 0.10·h] / E[units per cycle],  with P(unit is big) = 1 − Π_pellets (1 − P(k ≥ 2 | CC))
-            computed by recursion over (h, b) (08); the direct-damage EV uses CC̄_E in E[c], which is linear in CC
+            (an empty product, so 0, for an extra-hit unit) computed by recursion over (h, b) (08); the direct-damage
+            EV uses CC̄_E in E[c], which is linear in CC
   all_max : the same as simulated (no maximum exists, §4.3); none: 0
 ```
 
@@ -2260,7 +2359,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-42 | Toxic Lash ×2 on melee; Resupply ×2 on sniper rifles, not battery weapons, not Incarnon forms, not archguns; Silken Stride ×2 while wall latching, not Incarnon forms, not archguns; Demonium, Gastroparesis and Sangodae primary and secondary normal forms only; only Xata's Whisper and Toxic Lash reach melee, Incarnon forms and archguns. | §6.1; `W:Extra_Hit` §Sources |
 | EC-04-43 | Toxic Lash ticks are multiplied by every Toxin mod of the weapon, also when combined into a secondary; Nourish Viral does not count. | E-4.14 |
 | EC-04-44 | Extra hits: one per multishot pellet; Acid Shells, Concealed Explosives and Nightwatch Napalm hits and the radial damage of slams and explosions trigger them (overview E-14 as amended from OQ-412); Bursting Mass and Pathocyst maggots do not; a lethal parent prevents them. | `W:Extra_Hit` §Interactions; `W:Toxic_Lash` §Tips; D-412 |
-| EC-04-45 | Extra hits trigger on-hit effects (Secondary Enervate, Double Tap; each counts as one unit of the effect's `hit_unit`), give no melee or sniper combo; Toxic Lash gives no Incarnon charge. | `W:Extra_Hit` §Interactions, §Notes; §4.1 |
+| EC-04-45 | Extra hits trigger on-hit effects (Secondary Enervate, Double Tap; each counts as one unit of the effect's `hit_unit`, except under `hit_unit = input`, where it belongs to its input's unit, §4.1), give no melee or sniper combo; Toxic Lash gives no Incarnon charge. | `W:Extra_Hit` §Interactions, §Notes; §4.1 |
 | EC-04-46 | Melee Duplicate: tier-1 crits only, chance 0.25-1.00 by rank, own crit and status rolls, faction once, forced weapon procs repeat (not Seeking Talons), its CO count includes the parent's procs while its debuffs are those before the parent's shot (`03` §7.1), slams and Exodia Contagion (not its embed DoT) trigger it; with Toxic Lash or Xata's Whisper it duplicates the extra hit instead, with the copied extra hit's value, type and proc. | E-4.15 |
 | EC-04-47 | Primary Debilitate procs come from a 0-damage extra hit and triple-dip faction (D-073 as amended: three times). | §6.5; OQ-414 |
 | EC-04-48 | Reconifex Active Reload is a 25 % Heat extra hit with a forced Heat proc. | `W:Extra_Hit` |
@@ -2402,7 +2501,7 @@ and the other `multiple` keys are D-403.
 | OQ-424 | Riven: does a spliced trait use the layout L? Can Damage roll negative? Is W computed in f32 before the product? | yes; yes; yes | riven range readouts from the in-game Riven Splicer and trait locking |
 | OQ-425 | Vulcax split of the CO base between attack and AoE; Mausolon alt-fire "5× UI" note | ρ_co 2.0 on the hitscan attack; ratio 0.33 | per-instance damage numbers |
 | OQ-426 | Primary Compression: per-attack effectiveness data, modded radius used, "Doesn't Work" rows | page table imported; modded radius | arsenal radius vs damage numbers with Primed Firestorm |
-| OQ-427 | Accuracy of E-4.9, and the stack-timer kind of Conjunction Voltage, Primary Crux, Melee Exposure and Split Flights (`shared_lose_all`, UNVERIFIED) | as §4.2 | MC vs EV comparison (`08`); arcane timer observations |
+| OQ-427 | Accuracy of E-4.9, and the stack-timer kind of Primary Crux, Melee Exposure and Split Flights (`shared_lose_all`, UNVERIFIED) | as §4.2 | MC vs EV comparison (`08`); arcane timer observations |
 | OQ-428 | (Closed: overview E-11 adopted both, 2026-11-24.) (a) `multiplying: Y = B'(1 + A)(1 + ρ_co·C)G_F` for multiplying rows with ρ_co ≠ 1 (Tenet Agendus waves 0.2); (b) `adding: … + κ·B_co·C` with κ = co_ms_factor on multishot-created pellets (Tenet Detron 0.65). In-game numbers would still confirm the catalogue values | adopted (E-4.3; TV-04-34, TV-04-35) | Tenet Agendus heavy wave numbers with CO on 1 and 2 statuses; Tenet Detron pellet numbers |
 | OQ-429 | Default for uncatalogued hitscan explosions: adding with the parent hitscan base. The catalogued Incarnon radials (rows 11, 14, 148) scale off their own base instead (row 148: Zylok Prime 700, not the hitscan's 500), so an uncatalogued Incarnon-form radial (Onos "Incarnon Form Charge Radial Attack", 1100 under a 2200 hitscan) may follow them (alternative: own base, ρ_co = 1) | yes (D4, parent base) | any uncatalogued hitscan-explosion weapon with Galvanized Aptitude; the Onos Incarnon charged radial with Galvanized Shot on the directly hit target |
 | OQ-430 | Sonar on DoT: `W:Damage_over_Time` line 171 ("only increase damage of the initial hit, not the resulting proc damage") vs `W:Sonar` line 25 ("DoTs … will have their damage calculated on the resulting damage if proc'd from a hit that hits a Sonar weakspot"); `F:buffs` §1.16 sides with `W:Sonar`. Owner of the rule: `03` / overview E-13 | (Closed 2026-11-24: overview D-095 adopts `W:Sonar` L25-26; Part_dot = Part, DoTs inherit Sonar spots; Detect Vulnerability by analogy, `03` OQ-312.) | Slash tick from a hit on a Sonar spot vs on the same part without Sonar |
@@ -2411,15 +2510,16 @@ and the other `multiple` keys are D-403.
 | OQ-433 | Do earlier pellets' Cold procs count for a later pellet's Secondary Shiver term (CO rule) or not (sibling-debuff rule of CD-04)? | they count (E-4.1, E-4.2) | Shiver shotgun pellet numbers on a fresh target |
 | OQ-434 | (Closed: adopted in the register.) Change register row D-060's Toggle from `—` to `Compat` (compatibility profile n_COL = 10), so oracle tests may use Secondary Shiver | adopted | – |
 | OQ-435 | Ripper's Wail: decay rate of the Heat bonus (page: "?%/s") and whether the bonus raises Heat DoT | user value; raises DoT (U38 rule for elemental augments) | timed Heat readouts after the last Backbeat; Heat tick with and without the buff |
-| OQ-436 | Secondary Enervate hit units: does an extra hit in the same game tick as its parent count as a separate hit? Do projectiles of one shot always register once on a single target? | separate hit; once per shot | Enervate stack counter with Xata's Whisper on and off; shotgun-sidearm projectile weapon |
+| OQ-436 | Secondary Enervate hit units: does an extra hit in the same game tick as its parent count as a separate hit? Do projectiles of one shot always register once on a single target? Does a zero-delay child instance (an AoE explosion on impact) count as a hit separate from its parent pellet? Do simultaneous children of one shot merge (`W:Secondary_Enervate` L45: Kompressa's delayed explosions "if the explosions happen to overlap they will register as one hit"; the game varies that delay over 0.6-0.8 s, while the data's fixed delay (0.6 s, `D:Kompressa Prime` `explosion_delay`) makes the engine's explosions of one shot simultaneous, so merging them would undercount)? | separate hit; once per shot; separate hit; each child one unit (§4.1) | Enervate stack counter with Xata's Whisper on and off; shotgun-sidearm projectile weapon |
 | OQ-437 | Proposed toggle "finisher mode" (off / stealth / back / front / universal); is q'_t quantized on the 1/32 grid with halved bonuses? | proposal; quantized | manager decision; finisher numbers with one elemental mod |
 | OQ-438 | Deadly Maneuvers: factor ×5 (rank table "+400%", inspiration `mult_crit_chance: 4`) or ×6 (page example 108.14 % → 648.84 %)? Overview 6.3 now names Deadly Maneuvers as the game source of `mult_crit_chance` | ×5 | Magnus headshot crit numbers after a dodge |
 | OQ-439 | Does the Mecha Empowered aura count towards the Mecha set count? | no (page bug note) | arsenal set count vs mark interval in mission |
 | OQ-440 | Grave Spirit vs Doomed targets: does +1.00 × Str replace or add to the +0.50 × Str? | replaces | Dagath crit numbers on a Doomed and a non-Doomed target |
 | OQ-441 | Melee Afflictions seed: does the Proc MBD include the source hit's CO term and `G` members? Is the trigger table (Overguard, frozen) current? | no; yes | Afflictions tick numbers with Condition Overload on and off |
 | OQ-442 | Dread Incarnon form (row 36, `multiplying`) below 50 % health: does Hitman's Opportunity multiply `B_ref` (perk note "ignores the base damage increase from the same perk", read as covering both forms), is the flat excluded from the whole CO factor, or does the general multiplying rule (flat included, from the Kunai GunCO measurement) apply? | `cond_flat_excluded`: only Hitman's Opportunity multiplies `B_ref` (E-4.3; TV-04-44) | Dread Incarnon form hits on a target below and above 50 % health, with and without Galvanized Aptitude and 2 external statuses |
-| OQ-443 | Forms the sources leave open for the entries added in review (§5.3, §5.6): Hata-Satya bucket and cap; Necrophagic Vigor duration; Dreadful Killshot steps and which health; Pain Points stack timer; Flux Overdrive waveform; Sentient Surge maximum tendrils; random-status distribution of Amanata Pressure and Higasa Serration; Final Tap and Triple Tap hit unit; Styanax rounding; Mesa additivity; Banshee Puncture uptime | as stated in each row (UNVERIFIED) | page updates; arsenal and in-mission readouts |
+| OQ-443 | Forms the sources leave open for the entries added in review (§5.3, §5.6): Hata-Satya bucket and cap; Necrophagic Vigor duration; Dreadful Killshot steps and which health; Pain Points stack timer; Flux Overdrive waveform; Sentient Surge maximum tendrils; random-status distribution of Amanata Pressure and Higasa Serration; Final Tap and Triple Tap hit unit; whether a `hits_within` firing consumes its hits, so that the next firing needs k new ones (E-4.9); Styanax rounding; Mesa additivity; Banshee Puncture uptime | as stated in each row (UNVERIFIED); `hits_within` does not consume (every k-th or later hit within Δt fires) | page updates; arsenal and in-mission readouts; Sudden Justice with hits at 0, 0.15 and 0.25 s: the buff ends at 2.25 s if the third hit fires, at 2.15 s if the second hit consumed the first |
 | OQ-444 | Exalted Blade family waves (rows 188-189, `07` OQ-741): (a) the page measured "Light Waves" (adding, 2.0) and "Heavy Waves" (multiplying) on Exalted Umbra Blade only; do they hold for Exalted Blade and Exalted Prime Blade, whose data is identical, or do those take the page's default (D6)? (b) Does the stance r_in (Exalted Blade 1.22-1.30) also multiply the CO term of a light wave that has its own row? | (a) all three (rows list them; Decision, UNVERIFIED); (b) no, r_in = 1 on a row-covered wave (`07` E-7.21) | Neutral input 1 wave (300 %) with Condition Overload and 2 external statuses, Str 1, no other mods, point blank, on Exalted Blade and on Exalted Umbra Blade: 3,150 (rows, r_in 1), 3,822 (r_in·ρ_co), 2,286 (D6 with r_in 1.28) (TV-04-46, `07` TV-07-22) |
+| OQ-445 | `on_status(s)` stacking arcanes and multishot: do the pellets of one shot that each deliver a proc of s add one stack (`W:Cascadia_Flare` L33: "via Multishot … in a single hit will not generate multiple stacks"; `W:Arcane_Hot_Shot` L49: "two or more procs of Heat at once to one enemy grants only one stack") or one per pellet (L33: "Only one stack can be added per damage instance")? The Primary Frostbite, Primary Blight and Conjunction Voltage pages say neither | Cascadia Flare `hit_unit = shot`; Primary Frostbite, Primary Blight, Conjunction Voltage `pellet` (the default) | stack count after one shot of a multishot weapon whose every pellet delivers Heat (Cold, Toxin, Electricity) |
 
 ---
 
@@ -2708,6 +2808,56 @@ SC = 0.28·(1 + SC_rel):
 factor **2.50**, DoT seed × tick **6.25**; `none`: **1.00** and **1.00**; `simulated`: **1.45** and **2.575**
 (TV-04-41). Rejected reading (iii) under `all_max`: 1.45 and 2.1025.
 
+**TV-04-52: `hits_within` rate on a burst schedule (E-4.9).** Illustrative Final Tap, `hits_within(4, 0.05)`,
+`hit_unit = pellet`: a steady period of T_per = 0.5 s (r_per = 2 /s) holding one burst of 5 single-pellet hitscan
+shots at offsets 0, 0.0125, 0.025, 0.0375 and 0.05 s. f_a = 1: units 4 and 5 fire (unit 5 counts unit 1 at exactly
+Δt = 0.05 s, inclusive), 2 firings per period, **λ = 4.0 /s**. f_a = 0.8: unit 4 `0.8 × 0.8³` = 0.4096, unit 5
+`0.8 × P(≥ 3 of 4)` = `0.8 × 0.8192` = 0.65536, per period **1.06496**, **λ = 2.12992 /s**. Units 1 to 3 never fire
+(fewer than 3 earlier units within 0.05 s; the previous burst ends 0.45 s earlier). Rejected forms: the Poisson form
+at the mean rate (λ_of = 10 /s and 8 /s, λ_of·Δt = 0.5 and 0.4) gives 0.143877 /s and 0.063411 /s; a firing that
+consumes its hits fires at most once per burst, at its 4th hit (unit 4 when units 1 to 4 all hit, else unit 5):
+2.0 /s at f_a = 1 and 1.47456 /s at f_a = 0.8 (P(≥ 4 of 5 hits) = 0.73728 per period; exact over the 32 hit
+patterns of a burst).
+
+**TV-04-53: `on_miss` rate (E-4.9).** Illustrative Double Tap reset: 4 shots/s, MS 2.4 (2 pellets with probability
+0.6, 3 with 0.4, `02`), T-41 f_a = 0.5: P(miss) = `0.6 × 0.5² + 0.4 × 0.5³` = **0.2**, rate **0.8 /s**; at f_a = 1
+the rate is **0**. Rejected per-pellet reading `pellets/s × (1 − f_a)`: 4.8 /s.
+
+**TV-04-54: next shot after a trigger (E-4.9).** (a) Longbow Sharpshot (G_F `1 + 3.00`), one arrow per shot, every
+arrow a weak-point hit (wp = 1): every shot after the first uses it, P = **1.000000**, mean factor **4.000000**
+(`W:Longbow_Sharpshot` §Notes); the Poisson use form `1 − e^{−λ·T_u}` with λ·T_u = 1 would give 0.632121
+(factor 2.896362). (b) x = `on_crit` with chance 1 (illustrative), CC 0.30 on each of 2 pellets per shot:
+P = `1 − 0.7²` = **0.51**; the bound min(rate of x, shot rate) / shot rate = 0.60; Poisson `1 − e^{−0.6}` =
+0.451188. (c) Sagek Prime's chance 0.06 with the inputs of (b): P = `1 − (1 − 0.06 × 0.30)²` = **0.035676**
+(Poisson 0.035360).
+
+**TV-04-55: `on_status(s)` rate per hit unit (E-4.9, OQ-445).** Illustrative: 0.25 shots/s, 2 pellets per shot
+(n_p = 2 certain), each pellet one instance with SC 1.5 (N = 1 or 2 with probability 0.5 each, `02` E-2.12) and Cold
+weight w = 0.5 in the rolled type draw, no forced or triggered procs, ς = 1, no immunity, f_a = 1, chance 1, g = 1,
+m = 40. Per pellet A_COL = `1 − Γ(0.5)` = `1 − (0.5 × 0.5 + 0.5 × 0.25)` = **0.625** (E[N_COL] = 0.75); per shot
+`1 − 0.375²` = **0.859375**. (a) `hit_unit = pellet` (Primary Frostbite form): **1.25** trigger events per shot,
+λ = **0.3125 /s**; with D = 12, the Poisson steady state of `08` E-8.15b `shared_lose_all` gives p = `1 − e^{−3.75}` =
+0.976482 and E[stacks] **25.494428**. (b) `hit_unit = shot` (Cascadia Flare form, OQ-445): **0.859375** per shot,
+λ = **0.21484375 /s**; with D = 10, p = 0.883334 and E[stacks] **7.518468** (per pellet instead: λ = 0.3125 /s,
+18.153125). Rejected proc-rate reading, λ_s = `0.25 × 2 × 0.75` = 0.375 /s (1.5 procs per shot): E[stacks] 32.078027
+at D = 12 and 25.494428 at D = 10. A simulation of 10^6 shots gives 1.2502, 0.8595 and 1.5000 per shot.
+
+**TV-04-56: hit units of extra hits and child instances (§4.1, E-4.9, E-4.21).** Illustrative, f_a = 1, chance 1. (a) One
+secondary shot of 2 projectiles (n_p = 2 certain), each with one zero-delay AoE explosion (`06` E-6.24: n_child = 2),
+Toxic Lash on (one extra hit per pellet of a direct or radial instance, §6.2: 4 extra hits): 8 instances; `on_hit`
+trigger units per shot: `pellet` **8**, `shot` **7** (1 for both projectiles, 2 explosions, 4 extra hits; Secondary
+Enervate's units, E-4.21), `instance` **8**. (b) One light melee input of 2 strikes with Toxic Lash: 4 instances;
+`instance` **4** units, `input` **1** (Melee Animosity gains 1 stack, not 3). (c) `on_crit` with `hit_unit = shot`,
+CC 0.30 on each projectile and each explosion, no extra hits, 0.5 shots/s: per shot `1 − 0.7² + 2 × 0.30` = **1.11**
+trigger events, λ = **0.555 /s**; the explosions counted inside the shot unit would give `1 − 0.7⁴` = 0.7599 per shot
+(0.37995 /s). (d) Secondary Enervate at rank 0 (reset after 1 big crit), CC_E-5 = 1.00, no Vigilante, one hitscan
+pellet per shot, Toxic Lash on, fewer than 30 units per second. Per shot there are two units: the shot unit, then its
+extra-hit unit. Shot 1: CC 1.00, so k = 1 is certain; h = 2 after both units. Shot 2: CC 1.20, P(k ≥ 2) = 0.2. The
+shot unit sets h to 3, and on a big crit b = 1 = r + 1 resets the state to (0, 0). The extra-hit unit carries its
+parent's k ≥ 2 but raises only h. Before shot 3: P(h = 1) = 0.2, P(h = 4) = 0.8, E[h] = **3.4**, E[CC] = **1.34**.
+Rejected: an extra-hit unit that raised b with its parent's tier would reset again, giving E[h] = 3.2 and E[CC] =
+1.32 (python3, exact fractions; a simulation of 4·10^5 runs gives 3.3988 and 3.1966).
+
 ---
 
 ## Review notes
@@ -2942,3 +3092,98 @@ Spec round tail on R-T13b-4 (2026-12-02; after `01` E-1.14's `state` line was re
   buff's contributions to the composition with 0 < u_e < 1 (non-combining elements, and P_t entries such as the
   Mandonel field's) enter ST-2 and ST-3 as the on/off mixture in every mode, since "adds no gate" read as if only
   combining elements were nonlinear. No result of TV-04-51 changes.
+
+Spec round on the engine requests of T15a and T16 (2026-12-02; CONTRACTS.md T15a request R-T15a-12 (f),
+`docs/project/inputs/engine-triage-T15a-T16.json`). One issue: E-4.9 gave no EV rate for several class (b) triggers of
+§4.1. Checked against §4.1-§4.3, the §3.2, §5.3, §5.4 and §5.12 rows that use them, `08` E-8.13, E-8.15, E-8.15b
+and §4.1, `07` §6.9, §7.5, §9.4, domain-model.md §12.1 (DC-24: `combo(n)` is a combo-state predicate),
+`W:Double_Tap` §Notes, `W:Longbow_Sharpshot` §Notes, `W:Strun_Incarnon_Genesis` L61-72, `W:Final_Tap`, WFCD
+`levelStats` of Final Tap, Triple Tap and Sudden Justice, and the provisional code (`ev/steady.rs`
+`trigger_per_period`, `mc/sim.rs` `trigger_fires`, `mechanics/conditions.rs` `count_within`), and applied in a form
+that departs from the issue's examples where they were inexact:
+
+- E-4.9 now lists a rate, or "not an event", for every class (b) trigger of §4.1, plus `on_status(any)`,
+  `on_melee_input` and `on_throw` (the domain model's ids, now named in §4.1); the crit triggers are per hit unit,
+  as `08` E-8.15 already had them. TV-04-52 to TV-04-54 (python3).
+- `on_miss` is per shot, P(no pellet of the shot hits) = E[(1 − f_a)^n_p], not "units/s·(1 − f_a)": the page resets
+  the bonus only when the whole shot misses.
+- `hits_within`: the issue's Poisson count at the mean rate (T15a's form) ignores bursts (TV-04-52: 0.14 /s instead
+  of 4.0 /s); the rate is the exact Poisson-binomial over the steady period's units. A firing does not consume its
+  hits (Decision, UNVERIFIED, OQ-443); `mechanics/conditions.rs` currently consumes them (T14's Decision, made while
+  04 was silent).
+- `next_shot_after(x)`: min(rate of x, shot rate) is only an upper bound; the trigger is x with `consume_on =
+  next_shot`, and a shot uses it with the exact per-use probability (TV-04-54: 1.0 for Longbow Sharpshot on
+  every-shot weak-point hits, where the Poisson use form gives 0.632).
+- `combo(c)` and `while_firing` are not events (no rate); `combo(c)` reads 07's combo model, as DC-24 implemented it.
+
+Spec round tail on T15a/T16 (2026-12-02; `docs/project/inputs/spec-tail-T15a-T16.json`). Three issues, checked
+against `02` E-2.15 to E-2.18 and OQ-218, `03` §6.4, `08` E-8.2, E-8.15 and E-8.15b, `M:Arcane` (Longbow Sharpshot
+`IsRefreshable = true`), `W:Gotva_Prime` L10-15, `min.pretty.js@7bb6` L10681-10685 and L10771, `07` §6.9,
+domain-model.md §12.1 and the provisional code (`ev/steady.rs` `trigger_per_period`, `mc/sim.rs` `any_delivered`),
+and applied:
+
+- E-4.9 and §4.1 `on_status(any)`: every delivered proc counts, the procs of `02` E-2.15 and E-2.16 included (§4.1's
+  definition and `03` §6.4 over the pointer to π_any, which `02` narrows for Encumber). Beyond the checker's text,
+  E-4.9 now gives the per-instance form P(no delivered proc | k = 0)·(1 − P(k ≥ 1)·p_HM·h), which reuses
+  `on_plain_hit`'s factor; a `python3` enumeration over rolled, IB, Welt, Hunter Munitions and Seeking Talons draws
+  with ragdoll and immunity matched it to 5e-16 (no test vector changes).
+- E-4.9 `next_shot_after`: the per-use product is exact for a `refresh` stack or one without a duration; a
+  `no_refresh_while_active` stack with a finite D takes `08`'s E-8.15 chain, as `08` E-8.15b says.
+- E-4.9 `combo(c)`: the threshold is x, not c (M(c) ≥ x, 8 for Amanata Pressure).
+
+Third tail of the spec round on T15a/T16 (2026-12-02; `docs/project/inputs/spec-issues-T15a-T16.json`). Four checker
+issues, checked against `02` E-2.12 and E-2.15 to E-2.18, `03` §6.4 and §13 E-3.10, `08` E-8.2, E-8.15, E-8.15b and
+its review note "Second tail …", the cached `W:Cascadia_Flare` (L33, L55-56) and `W:Arcane_Hot_Shot` (L49, L60),
+`W:Primary_Frostbite` (L29, L50), `W:Primary_Blight` (L29, L36) and `W:Conjunction_Voltage` (L28, L46, L48-50), fetched
+2026-12-02, and `min.pretty.js@7bb6` L4515-4520 and L4611-4616; all four applied:
+
+- E-4.9 `on_status(s)`: the entry pointed to the proc rate λ_s of `02` E-2.18, while `08` E-8.15 and E-8.15b count one
+  event per instance however many procs of s it delivers. The sources count per instance: `W:Cascadia_Flare` L33
+  "Only one stack can be added per damage instance; applying multiple Heat status effects, such as via Multishot or
+  Archon Vitality in a single hit will not generate multiple stacks", `W:Arcane_Hot_Shot` L49 "stacks are created per
+  infliction of Heat status, not per proc". The Frostbite, Blight and Voltage pages say only "40 … procs to reach the
+  maximum", which does not address several procs in one instance, and the inspiration has only `WITH_COND` maxima. The
+  entry now gives the per-unit probability (w_ι·A_s,ι for a unit of one instance, `08` E-8.15's form for a shot or
+  input unit), which both evaluators implement exactly; the §4.1 class (b) row and §1.5 ("40 stacks") follow. New
+  TV-04-55 (python3; a simulation of 10^6 shots agrees).
+- Cascadia Flare: `hit_unit = shot` (Decision, UNVERIFIED, OQ-445), reading L33's "via Multishot … in a single hit"
+  and Hot Shot's "at once" over L33's "per damage instance"; `W:Gotva_Prime` L11 ("triggered separately for each
+  bullet when using Multishot") shows that the hit unit is a property of each row. Frostbite, Blight and Voltage keep
+  the default `pellet`.
+- E-4.9 `on_status(any)`: h_ι is now the [delivered] factor ς_i·[SLA ∉ Imm] of `02` E-2.18. "A forced Slash proc of
+  the instance is delivered", read literally, set h_ι = 0 on every instance without a forced Slash proc of its own and
+  dropped the Hunter Munitions factor. A python3 enumeration over rolled, Internal Bleeding, Hunter Munitions and
+  Seeking Talons draws, with ragdoll and immunity, matched the factorization to 8e-16.
+- Conjunction Voltage: `shared_lose_all` is now sourced (`W:Conjunction_Voltage` L48, `W:Cascadia_Flare` L56) and
+  leaves OQ-427. The row records that Electricity procs created by Magnetic status give no stack (L46), which the
+  per-unit form already gives: the break proc of `03` §13 belongs to no instance.
+
+Spec round tail 2 on T15a/T16 (2026-12-02; `docs/project/inputs/spec-tail2-T15a-T16.json`). One checker
+issue, checked against §4.1, E-4.9, E-4.21, EC-04-45, OQ-436, `08` E-8.15 (this round's preamble and π' pass) and
+4.2, `06` E-6.24, E-6.25 and §9.3, the cached `W:Secondary_Enervate` (L42-47, L80), `W:Melee_Animosity` (L40),
+`W:Extra_Hit` (L47) and `W:Cascadia_Flare` (L33), and the generated data (Kompressa Prime `explosion_delay` 0.6);
+applied:
+
+- §4.1 made every extra hit one more unit of its `hit_unit`, which contradicted its own `input` definition and `08`
+  E-8.15 for Melee Animosity with Toxic Lash or Xata's Whisper. Under `input` an extra hit now belongs to its
+  parent's input unit and adds none.
+- Child instances (zero-delay and delayed AoE explosions, spores, lingering ticks) had no stated unit. They now count
+  like extra hits: one more unit under `pellet`, `shot` and `instance`, and part of the input's unit under `input`. A
+  `shot` unit holds only the pellets of one shot, as E-4.21's "one per AoE explosion" and the Enervate page's spores
+  and delayed explosions already implied. E-4.9 `on_hit` and `on_status(s)`, E-4.21 (spores), EC-04-45 and OQ-436
+  follow. OQ-436 also records the page's merging of overlapping delayed explosions (L45): with the data's fixed delay
+  the engine's explosions of one shot are simultaneous, so they stay one unit each. New TV-04-56 (python3).
+
+Spec round tail 2 on T15a/T16, follow-up check (2026-12-02). Two checker issues, checked against §4.1, §6.2, E-4.9,
+E-4.15, E-4.21, `02` §1, `08` A-6, G-6 and E-8.15 (crit lines and the Enervate line), the cached `W:Extra_Hit`
+(L158-159) and `W:Secondary_Enervate` (L69); both applied:
+
+- Crit tier of an extra-hit unit (§4.1, E-4.9, E-4.21, TV-04-56 (d)): an extra hit has its parent's k for `on_crit`
+  and `on_tier1_crit` (`02` §1), k = 0 for Xata's Whisper (`W:Extra_Hit` L159), and never counts for `on_big_crit`
+  (Enervate's one-per-tick reset counter, L69). Beyond the checker's text: §4.1 states that Melee Duplicate, the only
+  tier-1 crit effect, is E-4.15's copy of a parent melee instance, which no extra hit triggers (L158: "two ...
+  instances", not more), so the parent-k rule cannot add duplicates; the E-4.9 preamble names the crit tier an
+  extra-hit unit shares with its parent among the correlations taken as independent. TV-04-56 (d) recomputed with
+  python3 (exact fractions and a simulation of 4·10^5 runs).
+- E-4.9 preamble: unit independence is now stated as an approximation (`08` A-6, G-6: the Encumber proc shared by the
+  units of one proc event), not as a fact sourced to CD-03, which covers only the crit and status rolls of one instance.

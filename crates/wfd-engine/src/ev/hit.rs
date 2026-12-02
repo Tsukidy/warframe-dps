@@ -81,10 +81,17 @@ pub fn hit_fresh_unit(
     shot: &ShotRec,
     view: View,
 ) -> HitOut {
-    let ctx = &cx.stage;
-    let en = &cx.cs.enemy;
     let fresh = EvState::fresh(ra, view);
     let ev = event_unit(cx, mechs, ra, shot, &fresh, view, children);
+    hit_fresh_event(cx, ra, &ev, view)
+}
+
+/// [`hit_fresh_unit`] for a given event at the fresh state (its own instances and zero-delay children evaluated by
+/// the caller; a child-only unit's first child event, `ev::kernel::child_event`): its damage plus the credited DoT of
+/// its procs alone. Addition of T15b.
+pub fn hit_fresh_event(cx: &EvalCtx, ra: &ResolvedAttack, ev: &EventEv, view: View) -> HitOut {
+    let ctx = &cx.stage;
+    let en = &cx.cs.enemy;
     let d_us = durations_us(cx, ra);
     let caps = if view == View::Overguard {
         ra.status.caps_og

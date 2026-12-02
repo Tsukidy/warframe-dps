@@ -1274,3 +1274,107 @@ kind = "scenario"
 pending = "T17v"
 note = "G and dot_factor are the EV kernel's (T15a: the mixture of 04 §4.3 over the switch, seed and tick in one state) read through the probe (T17); resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes checks the compiled `mecha` mult row and switch per mode and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
 expect = { "attack[normal_attack].G" = 1.45, "attack[normal_attack].dot_factor" = 2.575 }
+
+[vector."TV-04-52"]
+source = "04 §7"
+title = "`hits_within` rate on a burst schedule (E-4.9)."
+kind = "external"
+setup = "Illustrative Final Tap, hits_within(4, 0.05), hit_unit = pellet: a steady period of T_per = 0.5 s holding one burst of 5 single-pellet hitscan shots at offsets 0, 0.0125, 0.025, 0.0375 and 0.05 s; f_a = 1 and 0.8"
+executor = "T15b: cargo test -p wfd-engine --lib -- ev::window_exact::tests::tv_04_52_hits_within_on_a_burst (`count_within_period`, the exact Poisson-binomial over the period's units with earlier periods included, as `ev::steady` forms the rate; the rejected Poisson and consuming forms; the probe paths are T17's)"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+
+[[vector."TV-04-52".case]]
+name = "f_a = 1"
+expect = { "attack[normal_attack].cond.firings_per_period" = 2, "attack[normal_attack].cond.lambda" = 4.0 }
+
+[[vector."TV-04-52".case]]
+name = "f_a = 0.8"
+expect = { "attack[normal_attack].cond.unit4" = 0.4096, "attack[normal_attack].cond.unit5" = 0.65536, "attack[normal_attack].cond.firings_per_period" = 1.06496, "attack[normal_attack].cond.lambda" = 2.12992 }
+
+[[vector."TV-04-52".case]]
+name = "rejected forms"
+expect = { "attack[normal_attack].cond.poisson_lambda[fa1]" = 0.143877, "attack[normal_attack].cond.poisson_lambda[fa0.8]" = 0.063411, "attack[normal_attack].cond.consuming_lambda[fa1]" = 2.0, "attack[normal_attack].cond.consuming_lambda[fa0.8]" = 1.47456, "attack[normal_attack].cond.p_four_of_five" = 0.73728 }
+
+[vector."TV-04-53"]
+source = "04 §7"
+title = "`on_miss` rate (E-4.9)."
+kind = "external"
+setup = "Illustrative Double Tap reset: 4 shots/s, MS 2.4 (2 pellets with probability 0.6, 3 with 0.4), T-41 f_a = 0.5"
+executor = "T15b: cargo test -p wfd-engine --lib -- ev::window_exact::tests::tv_04_53_on_miss_rate (`p_miss`, the per-shot on_miss unit of `event_units`; the probe paths are T17's)"
+tolerance = { rel = 1.0e-12 }
+
+[[vector."TV-04-53".case]]
+name = "f_a = 0.5"
+expect = { "attack[normal_attack].cond.p_miss" = 0.2, "attack[normal_attack].cond.rate" = 0.8 }
+
+[[vector."TV-04-53".case]]
+name = "f_a = 1 and the rejected per-pellet reading"
+expect = { "attack[normal_attack].cond.rate[fa1]" = 0, "attack[normal_attack].cond.rate_per_pellet" = 4.8 }
+
+[vector."TV-04-54"]
+source = "04 §7"
+title = "Next shot after a trigger (E-4.9)."
+kind = "external"
+setup = "(a) Longbow Sharpshot (G_F 1 + 3.00), one arrow per shot, every arrow a weak-point hit; (b) x = on_crit with chance 1, CC 0.30 on each of 2 pellets per shot; (c) Sagek Prime's chance 0.06 with the inputs of (b)"
+executor = "T15b: cargo test -p wfd-engine --lib -- ev::cond_stacks::tests::tv_04_54_next_shot_after_per_use (`consume_units`, the per-use product of 08 E-8.15b that `ev::steady` uses for a single refresh stack consumed by the next shot; the probe paths are T17's)"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+
+[[vector."TV-04-54".case]]
+name = "(a) Longbow Sharpshot"
+expect = { "attack[normal_attack].cond.p_use" = 1.0, "attack[normal_attack].cond.factor" = 4.0 }
+
+[[vector."TV-04-54".case]]
+name = "(b) on_crit, chance 1"
+expect = { "attack[normal_attack].cond.p_use" = 0.51 }
+
+[[vector."TV-04-54".case]]
+name = "(c) chance 0.06"
+expect = { "attack[normal_attack].cond.p_use" = 0.035676 }
+
+[vector."TV-04-55"]
+source = "04 §7"
+title = "`on_status(s)` rate per hit unit (E-4.9, OQ-445)."
+kind = "external"
+setup = "0.25 shots/s, 2 pellets per shot, each one instance with SC 1.5 (N = 1 or 2) and Cold weight 0.5, no forced or triggered procs, f_a = 1, chance 1, g = 1, m = 40, shared_lose_all"
+executor = "T15b: cargo test -p wfd-engine --lib -- ev::window_exact::tests::tv_04_55_on_status_per_hit_unit (the kernel event of the shot, its trigger units per pellet and per shot through `event_units`, the rates and the shared_lose_all steady state of 08 E-8.15b; the probe paths are T17's)"
+tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
+
+[[vector."TV-04-55".case]]
+name = "per unit"
+expect = { "attack[normal_attack].proc.any_col" = 0.625, "attack[normal_attack].cond.per_shot_unit" = 0.859375 }
+
+[[vector."TV-04-55".case]]
+name = "(a) hit_unit = pellet, D 12"
+expect = { "attack[normal_attack].cond.per_shot" = 1.25, "attack[normal_attack].cond.lambda" = 0.3125, "attack[normal_attack].cond.p" = 0.976482, "attack[normal_attack].cond.mean" = 25.494428 }
+
+[[vector."TV-04-55".case]]
+name = "(b) hit_unit = shot, D 10"
+expect = { "attack[normal_attack].cond.per_shot" = 0.859375, "attack[normal_attack].cond.lambda" = 0.21484375, "attack[normal_attack].cond.p" = 0.883334, "attack[normal_attack].cond.mean" = 7.518468, "attack[normal_attack].cond.mean_per_pellet" = 18.153125 }
+
+[[vector."TV-04-55".case]]
+name = "rejected proc-rate reading"
+expect = { "attack[normal_attack].cond.lambda_procs" = 0.375, "attack[normal_attack].cond.mean[d12]" = 32.078027 }
+
+[vector."TV-04-56"]
+source = "04 §7"
+title = "Hit units of extra hits and child instances (§4.1, E-4.9, E-4.21)."
+kind = "external"
+setup = "Illustrative, f_a = 1, chance 1: (a) a secondary shot of 2 projectiles, each with a zero-delay AoE explosion, Toxic Lash on; (b) one light melee input of 2 strikes with Toxic Lash; (c) on_crit with hit_unit = shot, CC 0.30 on each projectile and explosion, 0.5 shots/s; (d) Secondary Enervate rank 0, CC_E-5 1.00, one hitscan pellet per shot, Toxic Lash on"
+executor = "T15b: cargo test -p wfd-engine --lib -- ev::window_exact::tests::tv_04_56_hit_units_of_extra_hits_and_children (`event_units` on the events of (a)-(c), extra hits and child instances as units of their own, none under input; (d) `enervate_forward` over the units shot, extra hit, shot, extra hit; the probe paths are T17's)"
+tolerance = { rel = 1.0e-12 }
+
+[[vector."TV-04-56".case]]
+name = "(a) units per shot"
+expect = { "attack[normal_attack].cond.units[pellet]" = 8, "attack[normal_attack].cond.units[shot]" = 7, "attack[normal_attack].cond.units[instance]" = 8 }
+
+[[vector."TV-04-56".case]]
+name = "(b) melee input"
+expect = { "attack[normal_attack].cond.units[instance]" = 4, "attack[normal_attack].cond.units[input]" = 1 }
+
+[[vector."TV-04-56".case]]
+name = "(c) on_crit per shot"
+expect = { "attack[normal_attack].cond.per_shot" = 1.11, "attack[normal_attack].cond.lambda" = 0.555, "attack[normal_attack].cond.per_shot_rejected" = 0.7599 }
+
+[[vector."TV-04-56".case]]
+name = "(d) Secondary Enervate before shot 3"
+expect = { "attack[normal_attack].enervate.e_h" = 3.4, "attack[normal_attack].enervate.e_cc" = 1.34 }

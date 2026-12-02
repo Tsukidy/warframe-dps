@@ -50,3 +50,7 @@ unsafe_code = "forbid"
 
 [lints.clippy]
 float_cmp = "warn"
+
+[[bench]]
+name = "window"
+harness = false

@@ -29,7 +29,8 @@ use wfd_engine::stage_registry::{self, StageError};
 
 /// Engine tasks that make vectors pass, each with an ignored runner below.
 const RUNNERS: &[&str] = &[
-    "T06", "T07", "T08a", "T08b", "T13", "T14", "T15a", "T15b", "T15c", "T16", "T17", "T17v",
+    "T06", "T07", "T08a", "T08b", "T13", "T14", "T15a", "T15b", "T15c", "T16", "T16b", "T17",
+    "T17v",
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -624,6 +625,7 @@ pending_runners! {
     pending_t15b => "T15b",
     pending_t15c => "T15c",
     pending_t16 => "T16",
+    pending_t16b => "T16b",
     pending_t17 => "T17",
     pending_t17v => "T17v",
 }

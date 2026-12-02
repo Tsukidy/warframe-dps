@@ -90,6 +90,23 @@ pub struct CompiledScenario {
     /// The weapon's slot layout followed by the warframe's (`Rules.slot_layouts`, 09 E-9.1): the element positions
     /// of 01 §4.10.1 and the `SourceIndex` order at L2. Addition (CONTRACTS.md T06, review fixes).
     pub slot_layout: Vec<SlotDef>,
+    /// The weak-spot sources of the scenario's buffs (02 E-2.10, T-32; T06 request 4, carried to T13): one entry per
+    /// `Spot`-stage effect with a `spot` field (`EffectDef.spot`), its `mult.<n>` slot, the location L_σ and the node
+    /// count ν_σ read from the buff's params (the item's defaults when the pick leaves them out). L3 reads them in
+    /// M_son = Π_σ s_σ^(ν_σ·spot_σ); a spot group without an entry takes the T-32 defaults (`hit_part`, ν = 1).
+    /// Addition (CONTRACTS.md T13, review fixes).
+    pub spots: SmallVec<[SpotParams; 2]>,
+}
+
+/// One weak-spot source of T-32 (02 E-2.10; `CompiledScenario.spots`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SpotParams {
+    /// The `mult.<n>` slot of the source's `Spot`-stage group.
+    pub slot: wfd_model::MultSlot,
+    /// L_σ = `torso` (the body part; reaches radial instances); `false` = `hit_part` (the T-03 part), the default.
+    pub torso: bool,
+    /// ν_σ ≥ 1, the exponent of s_σ (Sonar's node count; 1 without a `nodes` param, Detect Vulnerability).
+    pub nodes: f64,
 }
 
 /// One set bonus at one count, lowered (`CompiledScenario.set_bonuses`).

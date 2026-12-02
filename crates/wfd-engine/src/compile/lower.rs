@@ -1233,10 +1233,21 @@ fn emit(
             }
         }
         Target::Mult(g) => {
-            let Some((gi, _)) = mult_group(env, g) else {
+            let Some((gi, def)) = mult_group(env, g) else {
                 unsupported(raw, "unknown multiplier group");
                 return;
             };
+            // A `target_vuln` group whose types come from the source's parameter: the `mult.<n>` slot holds one
+            // factor per group and L3 one type set per group (`MultGroupDef.vuln`), so the parameter's type has no
+            // carrier (CONTRACTS.md T13, review fixes; request).
+            if def
+                .vuln
+                .as_ref()
+                .is_some_and(|m| matches!(m.types, TypeSel::Param(_)))
+            {
+                unsupported(raw, "target_vuln group with a parameter type");
+                return;
+            }
             let Some(n) = env
                 .mult_slots
                 .groups

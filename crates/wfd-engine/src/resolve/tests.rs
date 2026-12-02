@@ -222,7 +222,7 @@ fn twin_input(file: &str) -> CalcInput {
     input(&format!("crates/wfd-engine/tests/spec_vectors/{file}"))
 }
 
-/// Y of 04 E-4.3 at C for a resolved attack whose data CO spec is the record's, with the resolved behaviour (T-04).
+/// Y of 04 E-4.3 at C for a resolved attack, from its resolved CO terms (`base_scalar_resolved`: T-04 and T-02 applied).
 fn y_at(gd: &wfd_data::GameData, ra: &ResolvedAttack, c: f64) -> f64 {
     let ctx = crate::StageCtx::new(&gd.bundle().rules, CompatFlags::empty());
     let base = crate::resolve::BaseVector {
@@ -231,20 +231,12 @@ fn y_at(gd: &wfd_data::GameData, ra: &ResolvedAttack, c: f64) -> f64 {
         b_ref: ra.base_ref,
         x: [0.0; wfd_model::N_DT],
     };
-    let w = gd
-        .bundle()
-        .weapons
-        .iter()
-        .find(|w| w.attacks.iter().any(|a| a.base == ra.base))
-        .expect("the weapon record");
-    let mut co = w.attacks[ra.attack.idx()].co.clone();
-    co.behaviour = ra.co.behaviour;
-    base_scalar(
+    crate::resolve::scalar::base_scalar_resolved(
         &ctx,
         &base,
         crate::resolve::point::a_buckets(ra),
         ra.g_f,
-        &co,
+        &ra.co,
     )
     .at(c)
 }
@@ -379,6 +371,16 @@ fn resolve_tv_07_08_stance_strike_composition() {
         assert!(close(ys, ye, 1e-12));
         let w: f64 = comp.ratio_q.iter().map(|q| q * ys).sum();
         assert!(close(w, sum, 1e-12), "{w}");
+        // W per type: 98.38125, 98.38125, 5361.778125 (GL1); 65.5875, 65.5875, 1803.65625 (GL3).
+        let wt = |t: DamageType| comp.ratio_q[t.index()] * ys;
+        let want = if s == 3.0 {
+            [98.38125, 98.38125, 5361.778125]
+        } else {
+            [65.5875, 65.5875, 1803.65625]
+        };
+        for (t, x) in DamageType::IPS.iter().zip(want) {
+            assert!(close(wt(*t), x, 1e-12), "{t:?} {}", wt(*t));
+        }
     }
 }
 
@@ -437,6 +439,23 @@ fn resolve_tv_07_30_gunblade_stance_physical() {
     ] {
         let comp = compose(&ctx, &c, [sphys; 3], false, wfd_model::StatusSet::empty());
         assert_eq!(DamageType::IPS.map(|t| comp.ratio_q[t.index()] * 32.0), q);
+        if sphys > 0.0 {
+            // r = 0.1625, 0.1875, 0.9 (Σ q 1.25); B' = 69 × 1.25 = 86.25 per pellet.
+            for (t, r) in [
+                (DamageType::IMP, 0.1625),
+                (DamageType::PUN, 0.1875),
+                (DamageType::SLA, 0.9),
+            ] {
+                assert!(close(comp.ratio[t.index()], r, 1e-12), "{t:?}");
+            }
+            assert_eq!(comp.ratio_q.iter().sum::<f64>(), 1.25);
+            assert!(close(1.25 * base.total, 86.25, 1e-12));
+            let w: Vec<f64> = DamageType::IPS
+                .iter()
+                .map(|t| comp.ratio_q[t.index()] * 1.25 * y.at(0.0))
+                .collect();
+            assert_eq!(w, vec![13.4765625, 16.171875, 78.1640625]);
+        }
         let per_pellet: f64 = comp.ratio_q.iter().map(|q| q * 1.25 * y.at(0.0)).sum();
         assert!(close(per_pellet * 9.0, shot, 1e-12), "{per_pellet}");
     }

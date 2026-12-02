@@ -11,17 +11,17 @@ kind = "scenario"
 setup = "B' = B_ref = 100, A = 1.65, b_co = 0.8, n = 3 (C = 2.4), G_F = 1, ρ_co = 1"
 
 [[vector."TV-04-01".case]]
-pending = "T17"
+pending = "T13"
 name = "[adding]"
 expect = { "attack[normal_attack].Y" = 505.0 }
 
 [[vector."TV-04-01".case]]
-pending = "T17"
+pending = "T13"
 name = "[multiplying]"
 expect = { "attack[normal_attack].Y" = 901.0 }
 
 [[vector."TV-04-01".case]]
-pending = "T17"
+pending = "T13"
 name = "[none]"
 expect = { "attack[normal_attack].Y" = 265.0 }
 
@@ -32,12 +32,12 @@ kind = "scenario"
 setup = "As TV-04-01 with Eclipse 2.0 at Str 1 (G_F = 3)"
 
 [[vector."TV-04-02".case]]
-pending = "T17"
+pending = "T13"
 name = "[adding]"
 expect = { "attack[normal_attack].Y" = 1035.0 }
 
 [[vector."TV-04-02".case]]
-pending = "T17"
+pending = "T13"
 name = "[multiplying]"
 expect = { "attack[normal_attack].Y" = 2703.0 }
 
@@ -48,12 +48,12 @@ kind = "scenario"
 setup = "B_ref = 100, X = 28 (B' = 128), A = 2.2, b_co = 1.2 (Galvanized Shot, 3 stacks), n = 3 (C = 3.6)"
 
 [[vector."TV-04-03".case]]
-pending = "T17"
+pending = "T13"
 name = "[adding]"
 expect = { "attack[normal_attack].Y" = 769.6 }
 
 [[vector."TV-04-03".case]]
-pending = "T17"
+pending = "T13"
 name = "[multiplying]"
 expect = { "attack[normal_attack].Y" = 1884.16 }
 
@@ -64,12 +64,12 @@ kind = "scenario"
 setup = "Paris \"Charged Shot\": B' = B_ref = 320, ρ_co = 0.5, A = 1.65, b_co = 0.8, n = 2 (C = 1.6)"
 
 [[vector."TV-04-04".case]]
-pending = "T17"
+pending = "T13"
 name = "Charged Shot"
 expect = { "attack[charged_shot].Y" = 1104.0 }
 
 [[vector."TV-04-04".case]]
-pending = "T17"
+pending = "T13"
 name = "Uncharged Shot"
 expect = { "attack[uncharged_shot].Y" = 680.0 }
 
@@ -80,7 +80,7 @@ kind = "scenario"
 setup = "Kuva Zarr child bomb: B' = B_ref = 15, ρ_co = 50/15, A = 1.65, C = 1.6"
 
 [[vector."TV-04-05".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[child_bomb].Y" = 119.75 }
 
 [vector."TV-04-06"]
@@ -90,12 +90,12 @@ kind = "scenario"
 setup = "Opticor charged radial: B' = B_ref = 400, ρ_co = 2.5, A = 1.65, C = 1.6"
 
 [[vector."TV-04-06".case]]
-pending = "T17"
+pending = "T13"
 name = "[direct]"
 expect = { "attack[charged_radial].Y" = 2660.0 }
 
 [[vector."TV-04-06".case]]
-pending = "T17"
+pending = "T13"
 name = "[other]"
 expect = { "attack[charged_radial].Y" = 1060.0 }
 
@@ -107,7 +107,7 @@ setup = "B' = B_ref = 100, A = 1.65, b_co = 0.8 (Aptitude, 2 stacks), one shot o
 note = "MC rule (sequential pellets); the per-pellet values are the MC timeline's"
 
 [[vector."TV-04-07".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].y_pellet[0]" = 265.0, "attack[normal_attack].y_pellet[1]" = 345.0, "attack[normal_attack].y_pellet[2]" = 425.0, "attack[normal_attack].y_shot" = 1035.0 }
 
 [vector."TV-04-08"]
@@ -178,22 +178,22 @@ kind = "scenario"
 setup = "B' = B_ref = 200, S_j = 1.5, A = 1.65, b_co = 0.8, n = 4 (C = 3.2)"
 
 [[vector."TV-04-10".case]]
-pending = "T17"
+pending = "T13"
 name = "[r_in0.36]"
 expect = { "attack[stance_strike].Y" = 1140.6 }
 
 [[vector."TV-04-10".case]]
-pending = "T17"
+pending = "T13"
 name = "[r_in1]"
 expect = { "attack[stance_strike].Y" = 1755.0 }
 
 [[vector."TV-04-10".case]]
-pending = "T17"
+pending = "T13"
 name = "[r_in2.33]"
 expect = { "attack[stance_strike].Y" = 3031.8 }
 
 [[vector."TV-04-10".case]]
-pending = "T17"
+pending = "T13"
 name = "[r_in0.40]"
 expect = { "attack[stance_strike].Y" = 1179.0 }
 
@@ -264,27 +264,32 @@ kind = "scenario"
 setup = "CDM = 3.0, h = 1. Rank 30: SDB = 7, c_0 = **8**, c_1 = **10**, c_2 = **12**; rank 15: SDB = 4, c_0 = 5, c_1 = 7; rank 0: SDB = 1, c_0 = 2. Proposed rank-40 form (OQ-407) at rank 30: SDB = **5.5**, at rank 40: **7.0**."
 
 [[vector."TV-04-12".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_12_stealth_bonus_by_maximum_rank (04 E-4.16 and 00 §2.4 on `stealth_sdb` and `crit_factor`; the probe is T17's)"
 name = "[rank30]"
 expect = { "attack[normal_attack].stealth.sdb" = 7, "attack[normal_attack].stealth.c[0]" = 8, "attack[normal_attack].stealth.c[1]" = 10, "attack[normal_attack].stealth.c[2]" = 12 }
 
 [[vector."TV-04-12".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_12_stealth_bonus_by_maximum_rank (04 E-4.16 and 00 §2.4 on `stealth_sdb` and `crit_factor`; the probe is T17's)"
 name = "[rank15]"
 expect = { "attack[normal_attack].stealth.sdb" = 4, "attack[normal_attack].stealth.c[0]" = 5, "attack[normal_attack].stealth.c[1]" = 7 }
 
 [[vector."TV-04-12".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_12_stealth_bonus_by_maximum_rank (04 E-4.16 and 00 §2.4 on `stealth_sdb` and `crit_factor`; the probe is T17's)"
 name = "[rank0]"
 expect = { "attack[normal_attack].stealth.sdb" = 1, "attack[normal_attack].stealth.c[0]" = 2 }
 
 [[vector."TV-04-12".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_12_stealth_bonus_by_maximum_rank (04 E-4.16 and 00 §2.4 on `stealth_sdb` and `crit_factor`; the probe is T17's)"
 name = "proposed rank-40 form (OQ-407) [rank30]"
 expect = { "attack[normal_attack].stealth.sdb_oq407" = 5.5 }
 
 [[vector."TV-04-12".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_12_stealth_bonus_by_maximum_rank (04 E-4.16 and 00 §2.4 on `stealth_sdb` and `crit_factor`; the probe is T17's)"
 name = "proposed rank-40 form (OQ-407) [rank40]"
 expect = { "attack[normal_attack].stealth.sdb_oq407" = 7.0 }
 
@@ -384,16 +389,16 @@ kind = "scenario"
 setup = "R_mod = 4.0 m, rank 5: bonus = 0.8 × 4.0 × 1.00 = **3.20** (with Primed Firestorm R_mod = 5.76: **4.608**). B' = 35, B_co = 26, A = 1.65, C = 1.6, G_F = 1 + 3.2: Y = `35 × 2.65 × 4.2 + 26 × 1.6` = **431.15** (without Compression **134.35**)."
 
 [[vector."TV-04-15".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].compression.bonus" = 3.2, "attack[normal_attack].Y" = 431.15 }
 
 [[vector."TV-04-15".case]]
-pending = "T17"
+pending = "T13"
 name = "[firestorm]"
 expect = { "attack[normal_attack].compression.bonus" = 4.608 }
 
 [[vector."TV-04-15".case]]
-pending = "T17"
+pending = "T13"
 name = "[no_compression]"
 expect = { "attack[normal_attack].Y" = 134.35 }
 
@@ -447,16 +452,16 @@ kind = "scenario"
 setup = "Pistol B' = B_ref = 100, Hornet Strike A = 2.2, 10 Cold stacks, Galvanized Shot 3 stacks, n = 4: C = 0.45 × 10 + 1.2 × 4 = **9.3**; adding Y = **1250.0**; multiplying (Cyanex-type) **3296.0**."
 
 [[vector."TV-04-17".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].co.c" = 9.3 }
 
 [[vector."TV-04-17".case]]
-pending = "T17"
+pending = "T13"
 name = "[adding]"
 expect = { "attack[normal_attack].Y" = 1250.0 }
 
 [[vector."TV-04-17".case]]
-pending = "T17"
+pending = "T13"
 name = "[multiplying]"
 expect = { "attack[normal_attack].Y" = 3296.0 }
 
@@ -501,7 +506,7 @@ expect = { "attack[normal_attack].violet_ele" = 4.0 }
 
 [[vector."TV-04-18".case]]
 name = "two-bucket melee projectile (Exodia Contagion)"
-pending = "T17"
+pending = "T13"
 expect = { "attack[exodia_contagion].Y" = 10395.0 }
 
 [vector."TV-04-19"]
@@ -527,25 +532,25 @@ kind = "scenario"
 setup = "Rank 3, Intensify (Str 1.3), Hornet Strike A = 2.2, Convulsion E = 0.9, 8th burst: `50 × (1 + 1.5 × 8/20) × (1 + 1.5 × 1.3 + 2.2) × 1.9` = **782.8**; burst ≥ 20: **1223.125**. Ramp factor of the first burst **1.075**; shot index i = 2 (0-based, third shot) is burst 2: **1.15**."
 
 [[vector."TV-04-20".case]]
-pending = "T17"
+pending = "T13"
 name = "[burst8]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].hit.w_total" = 782.8 }
 
 [[vector."TV-04-20".case]]
-pending = "T17"
+pending = "T13"
 name = "[burst20]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].hit.w_total" = 1223.125 }
 
 [[vector."TV-04-20".case]]
-pending = "T17"
+pending = "T13"
 name = "[burst1]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].G" = 1.075 }
 
 [[vector."TV-04-20".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].G@shot(2)" = 1.15 }
 
@@ -626,22 +631,22 @@ kind = "scenario"
 setup = "300 energy left after each cast, rank 5: one cast **×2.5**; three casts **×5.5**; five casts **×8.0** (capped at +7.00). Rank 0, three casts: **×3.0** (cap +2.00). The factor applies to every pellet of the next shot and is then consumed."
 
 [[vector."TV-04-24".case]]
-pending = "T17"
+pending = "T13"
 name = "[1cast]"
 expect = { "attack[normal_attack].surge.factor" = 2.5 }
 
 [[vector."TV-04-24".case]]
-pending = "T17"
+pending = "T13"
 name = "[3casts]"
 expect = { "attack[normal_attack].surge.factor" = 5.5 }
 
 [[vector."TV-04-24".case]]
-pending = "T17"
+pending = "T13"
 name = "[5casts]"
 expect = { "attack[normal_attack].surge.factor" = 8.0 }
 
 [[vector."TV-04-24".case]]
-pending = "T17"
+pending = "T13"
 name = "[rank0_3casts]"
 expect = { "attack[normal_attack].surge.factor" = 3.0 }
 
@@ -652,11 +657,11 @@ kind = "scenario"
 setup = "Multishot 3, every pellet hits: shot 1 (H = 3) **×1.4**, shot 2 (H = 6) **×2.0**, shot 3 (H = 9) **×2.6** (the page's +40 %, +100 %, +160 %); H ≥ 21 and `all_max`: **×5.0**."
 
 [[vector."TV-04-25".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].double_tap.factor@shot(1)" = 1.4, "attack[normal_attack].double_tap.factor@shot(2)" = 2.0, "attack[normal_attack].double_tap.factor@shot(3)" = 2.6 }
 
 [[vector."TV-04-25".case]]
-pending = "T17"
+pending = "T13"
 name = "[all_max]"
 expect = { "attack[normal_attack].double_tap.factor" = 5.0 }
 
@@ -785,7 +790,7 @@ kind = "scenario"
 setup = "Noctua primary fire, Str 2.0 (B' = 250 × 2 = 500), A = 0, C = 2.4: adding with B_co^abs = 200: **980.0** (a Strength-scaled base `0.8 × 500` would give 1460.0)."
 
 [[vector."TV-04-29".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[primary_fire].base_total" = 500, "attack[primary_fire].Y" = 980.0 }
 
 [vector."TV-04-30"]
@@ -795,7 +800,7 @@ kind = "scenario"
 setup = "Argo & Vel \"Heavy Attack Glaive\": B' = 200, ρ_co = 1/3, A = 1.2, A_w = 0, M(c) = 12, C = 1.6: `200 × 2.2 × 12 + (200/3) × 1.6` = **5386.666667** (with M(c) in G instead: 6560.0)."
 
 [[vector."TV-04-30".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[heavy_attack_glaive].Y" = 5386.666667 }
 
@@ -806,7 +811,7 @@ kind = "scenario"
 setup = "Kuva Bramma \"Cluster Bomb Contact\": B_ref = 49, ρ_co = 187/49 = 3.816327, A = 1.65, C = 1.6: `49 × 2.65 + 187 × 1.6` = **429.05** (D6 would give 208.25)."
 
 [[vector."TV-04-31".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[cluster_bomb_contact].Y" = 429.05 }
 
 [vector."TV-04-32"]
@@ -816,12 +821,12 @@ kind = "scenario"
 setup = "Tysis normal attack: B' = 49, A = 2.2, C = 1.6: hit Y = **235.2**; status-DoT seed (exclude, F = 0, G = 1) = **156.8**. Pox \"Poison Cloud\" tick (row 130, `per_tick`): B' = 20, B_co = 2.5 × 20 = 50, A = 2.2, C at the tick 1.6: Y = **144.0**."
 
 [[vector."TV-04-32".case]]
-pending = "T17"
+pending = "T13"
 name = "Tysis normal attack"
 expect = { "attack[normal_attack].Y" = 235.2, "attack[normal_attack].dot_seed_y" = 156.8 }
 
 [[vector."TV-04-32".case]]
-pending = "T17"
+pending = "T13"
 name = "Pox Poison Cloud tick"
 expect = { "attack[poison_cloud].Y" = 144.0 }
 
@@ -832,7 +837,7 @@ kind = "scenario"
 setup = "B' = B_co = 200, A_m = 1.2, A_w = 1.5, G_F = 1, C = 1.6: `(200 × 2.2 + 200 × 1.6) × 2.5` = **1900.0**."
 
 [[vector."TV-04-33".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].Y" = 1900.0 }
 
 [vector."TV-04-34"]
@@ -842,7 +847,7 @@ kind = "scenario"
 setup = "Tenet Agendus \"Energy Disk\": B' = 2880, A = 1.2, C = 1.6. Engine (E-11, `(1 + ρ_co·C)`): **8363.52**; the superseded form `(1 + C)`: 16473.6."
 
 [[vector."TV-04-34".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[energy_disk].Y" = 8363.52 }
 
 [vector."TV-04-35"]
@@ -852,7 +857,7 @@ kind = "scenario"
 setup = "Tenet Detron normal attack, 2 pellets, B' = B_ref = 26, A = 1.2, C = 1.6. Engine (E-11, κ = 0.65 on pellet 1): 98.8 + 84.24 = **183.04**; the superseded form (full term on every pellet): 98.8 per pellet, shot 197.6."
 
 [[vector."TV-04-35".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].y_pellet[0]" = 98.8, "attack[normal_attack].y_pellet[1]" = 84.24, "attack[normal_attack].y_shot" = 183.04 }
 
 [vector."TV-04-36"]
@@ -862,12 +867,12 @@ kind = "scenario"
 setup = "B_ref = 40, X = 70 (B' = 110), Hornet Strike A = 2.2, Galvanized Shot 3 stacks with n = 3 (3.6), Swift Conclusion 2.00: target below 50 % health `110 × 3.2 × 6.6` = **2323.2**; above 50 % `110 × 3.2 × 4.6` = **1619.2**."
 
 [[vector."TV-04-36".case]]
-pending = "T17"
+pending = "T13"
 name = "[below50]"
 expect = { "attack[incarnon_form].Y" = 2323.2 }
 
 [[vector."TV-04-36".case]]
-pending = "T17"
+pending = "T13"
 name = "[above50]"
 expect = { "attack[incarnon_form].Y" = 1619.2 }
 
@@ -878,17 +883,17 @@ kind = "scenario"
 setup = "Braton Prime normal attack (B' = 35), Serration A = 1.65, Galvanized Aptitude (2 stacks, class (c)), T-05 `manual(2)`, Arcane Rage (A +1.80, class (b) on headshot), Roar 0.30 (T-13, class (u)), T-03 `body`; output `Y·(1 + F)`: - `all_max`: C = 1.6, Arcane Rage on (triggers are not gates): `(35 × 4.45 + 35 × 1.6) × 1.3` = **275.275** - `none`: C = 0, Arcane Rage off, Roar on: `35 × 2.65 × 1.3` = **120.575** - `simulated` (EV): Galvanized at default uptime 1 and 2 stacks, Arcane Rage rate 0 (T-03 = body, no weak spot: hs_i = 0), Roar on: `(92.75 + 56) × 1.3` = **193.375**"
 
 [[vector."TV-04-37".case]]
-pending = "T17"
+pending = "T13"
 name = "[all_max]"
 expect = { "attack[normal_attack].y_f" = 275.275 }
 
 [[vector."TV-04-37".case]]
-pending = "T17"
+pending = "T13"
 name = "[none]"
 expect = { "attack[normal_attack].y_f" = 120.575 }
 
 [[vector."TV-04-37".case]]
-pending = "T17"
+pending = "T13"
 name = "[simulated]"
 expect = { "attack[normal_attack].y_f" = 193.375 }
 
@@ -909,7 +914,7 @@ kind = "scenario"
 setup = "Own Strength 1.3, Nidus Strength 1.0: Str_new = `1.3 × 1.25` = **1.625**; damage factor in G_F **1.25**."
 
 [[vector."TV-04-39".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].strength" = 1.625, "attack[normal_attack].g_f" = 1.25 }
 
 [vector."TV-04-40"]
@@ -930,12 +935,12 @@ kind = "scenario"
 setup = "Mecha Empowered v = 1.50, uptime u = 0.30: direct factor **1.45**; DoT seed × tick factor (mixture) `1 + 0.3 × (2.5² − 1)` = **2.575** (the forbidden `(1.45)²` = 2.1025)."
 
 [[vector."TV-04-41".case]]
-pending = "T17"
+pending = "T13"
 name = "[direct]"
 expect = { "attack[normal_attack].G" = 1.45 }
 
 [[vector."TV-04-41".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].dot_factor" = 2.575 }
 
 [vector."TV-04-42"]
@@ -945,7 +950,7 @@ kind = "scenario"
 setup = "Illustrative M_class = 4 (not a data value): Slash-only base 100, A = 1.65, Heat mod +0.9 (halved 0.45 → q'_HEA = 14/32 = **0.4375**, q'_SLA = 1), Finishing Touch + Covert Lethality 1.60, stealth rank 30 (SDB = 7), k = 0, F = 0, G = 1, M_valence = 1: `(1 + 0.4375) × 265 × 2.6 × 4 × 8` = **31694.0** (FIN)."
 
 [[vector."TV-04-42".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[finisher].ratio_q[HEA]" = 0.4375, "attack[finisher].hit.w_total[FIN]" = 31694.0 }
 
 [vector."TV-04-43"]
@@ -955,12 +960,12 @@ kind = "scenario"
 setup = "T-27 distance 20 m: G factor **1.40**; 10 m: **1.00** in every T-02 mode (a gate is never assumed)."
 
 [[vector."TV-04-43".case]]
-pending = "T17"
+pending = "T13"
 name = "[20m]"
 expect = { "attack[normal_attack].G" = 1.4 }
 
 [[vector."TV-04-43".case]]
-pending = "T17"
+pending = "T13"
 name = "[10m]"
 expect = { "attack[normal_attack].G" = 1.0 }
 
@@ -971,12 +976,12 @@ kind = "scenario"
 setup = "Illustrative B_ref = 400, X = 70 (B' = 470), Serration A = 1.65, Galvanized Aptitude 2 stacks with n = 2 (C_GA = 1.6), Hitman's Opportunity C_x = 1.00, G_F = 1. Target below 50 %: engine (Decision) `470 × 2.65 × 2.6 + 400 × 2.65 × 1.0` = **4298.3**; alternative (i), flat excluded from the whole CO factor, `470 × 2.65 + 400 × 2.65 × 2.6` = 4001.5; alternative (ii), general rule, `470 × 2.65 × 3.6` = 4483.8. Target above 50 %: engine and (ii) **3238.3**, (i) 2941.5."
 
 [[vector."TV-04-44".case]]
-pending = "T17"
+pending = "T13"
 name = "[below50]"
 expect = { "attack[incarnon_form].Y" = 4298.3 }
 
 [[vector."TV-04-44".case]]
-pending = "T17"
+pending = "T13"
 name = "[above50]"
 expect = { "attack[incarnon_form].Y" = 3238.3 }
 
@@ -987,17 +992,17 @@ kind = "scenario"
 setup = "Synthetic buckets below −100 %, B' = B_co = 200, G_F = 1, C = 1.6. (a) Adding `two_bucket`, A_m = −1.2, A_w = 0.5: `(200 × max(0, −0.2) + 200 × 1.6) × 1.5` = **480.0** (without the clamp of the melee factor: 420.0). (b) Multiplying `two_bucket`, ρ_co = 1, A_m = −1.2, A_w = −1.5: Y0 = 0, Y = **0.0** (the unclamped product `200 × (−0.2) × (−0.5)` would give 20.0 and Y = 52.0). (c) Adding `two_bucket`, A_m = 1.2, A_w = −1.5: **0.0** (the final clamp alone gives the same 0 from −380.0)."
 
 [[vector."TV-04-45".case]]
-pending = "T17"
+pending = "T13"
 name = "[a]"
 expect = { "attack[melee_projectile].Y" = 480.0 }
 
 [[vector."TV-04-45".case]]
-pending = "T17"
+pending = "T13"
 name = "[b]"
 expect = { "attack[melee_projectile].Y" = 0.0 }
 
 [[vector."TV-04-45".case]]
-pending = "T17"
+pending = "T13"
 name = "[c]"
 expect = { "attack[melee_projectile].Y" = 0.0 }
 
@@ -1008,22 +1013,22 @@ kind = "scenario"
 setup = "Str 1, Normal Attack 250, d = 0 (Φ_w = 1), Condition Overload with 2 statuses (C = 1.6), Neutral input r_in = 1.28. Light wave of Neutral input 1 (Dmg 300 %, B'_j = B_ref,j = 750), A = 0, on Exalted Blade, Exalted Prime Blade or Exalted Umbra Blade (row 188: adding, ρ_co = 2, r_in = 1): `750 + 2 × 750 × 1.6` = **3150.0**; at d = 35 m (Φ_w = 0.5 in G_F, not on the CO term): **2775.0**. Alternatives: r_in·ρ_co, `750 + 1.28 × 2 × 750 × 1.6` = 3822.0; the page's default for the two unlisted blades (D6 with the input's r_in) `750 + 1.28 × 750 × 1.6` = 2286.0. Heavy wave (row 189, multiplying, B'_j = 5 × 250 = 1250, Killing Blow A = 1.2): `1250 × 2.2 × 2.6` = **7150.0**, at d = 35 m **3575.0**; the D6 alternative (adding, Heavy column blank, r_in = 1) `1250 × 2.2 + 1250 × 1.6` = 4750.0."
 
 [[vector."TV-04-46".case]]
-pending = "T17"
+pending = "T13"
 name = "[light_wave]"
 expect = { "attack[wave].Y" = 3150.0 }
 
 [[vector."TV-04-46".case]]
-pending = "T17"
+pending = "T13"
 name = "[light_wave_35m]"
 expect = { "attack[wave].Y" = 2775.0 }
 
 [[vector."TV-04-46".case]]
-pending = "T17"
+pending = "T13"
 name = "[heavy_wave]"
 expect = { "attack[wave].Y" = 7150.0 }
 
 [[vector."TV-04-46".case]]
-pending = "T17"
+pending = "T13"
 name = "[heavy_wave_35m]"
 expect = { "attack[wave].Y" = 3575.0 }
 
@@ -1061,17 +1066,17 @@ kind = "scenario"
 setup = "Illustrative slam instance B' = 200 (the data attack, already 2 ×), Pressure Point A = 1.20, Seismic Wave M_slam = 3.00, non-crit, Part = 1: 5 charges (`all_max`) `200 × (1 + 1.20 + 12.50) × 3` = **8820.0**; m_e = 2 (`simulated` user value) `200 × (1 + 1.20 + 5.00) × 3` = **4320.0**; `none` `200 × 2.20 × 3` = **1320.0**. Wrong bucket for comparison (charges as Slam Damage, `W:Melee` L183 rules it out): `200 × 2.20 × (1 + 2.00 + 12.50)` = 6820.0."
 
 [[vector."TV-04-48".case]]
-pending = "T17"
+pending = "T13"
 name = "[all_max]"
 expect = { "attack[slam].Y" = 8820.0 }
 
 [[vector."TV-04-48".case]]
-pending = "T17"
+pending = "T13"
 name = "[simulated_m2]"
 expect = { "attack[slam].Y" = 4320.0 }
 
 [[vector."TV-04-48".case]]
-pending = "T17"
+pending = "T13"
 name = "[none]"
 expect = { "attack[slam].Y" = 1320.0 }
 
@@ -1082,17 +1087,17 @@ kind = "scenario"
 setup = "Adding, B' = B_ref = 100 (Slash 50, Corrosive 50), A = 1.65, b_co = 0.8, G_F = 1, ρ_co = 1, T-05 `weapon_types`, T-06 on; live before the instance: Corrosive and Heat (no Viral stack); the instance applies one Slash proc. Compat profile: hit n = 2 + 1 = 3, Y = **505.0**; Slash seed n = |{COR, HEA, SLA}| + 1 = 4, seed Y = **585.0** (inspiration `100 × (4 × 0.8 + 2.65)`). T-05 `manual(5)`: hit and seed **665.0**. Game profile (D-056 compat off): the seed takes the instance's n, 3 under T-05 `weapon_types` and |{COR, HEA, VIR (T-06)}| = 3 under T-05 `"
 
 [[vector."TV-04-49".case]]
-pending = "T17"
+pending = "T13"
 name = "compat profile"
 profile = "compat"
 expect = { "attack[normal_attack].Y" = 505.0, "attack[normal_attack].dot_seed_y[SLA]" = 585.0 }
 
 [[vector."TV-04-49".case]]
-pending = "T17"
+pending = "T13"
 name = "T-05 manual(5) [manual5]"
 expect = { "attack[normal_attack].Y" = 665.0, "attack[normal_attack].dot_seed_y[SLA]" = 665.0 }
 
 [[vector."TV-04-49".case]]
-pending = "T17"
+pending = "T13"
 name = "game profile (D-056 off)"
 expect = { "attack[normal_attack].dot_seed_y[SLA]" = 505.0 }

@@ -269,7 +269,8 @@ pub fn compose(
     }
 }
 
-/// The set of physical types a conversion converts (`ConvFrom` resolved).
+/// The set of types a conversion names (`ConvFrom` resolved; `All` is every type). Both readers restrict it to the
+/// physical types, as E-1.9 and E-1.13 convert only IPS ("Bw_c += Σ_{t∈IPS} Bw_t").
 pub fn conv_from_set(from: &wfd_model::ConvFrom) -> DamageTypeSet {
     match from {
         wfd_model::ConvFrom::All => DamageTypeSet::all(),

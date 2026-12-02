@@ -429,7 +429,17 @@ proptest! {
         let r2 = wfd_engine::ratios(&ctx, &bv(scale), &sv, [0.0; 3], &el, &[], &tw);
         let q1 = wfd_engine::quantize(&ctx, &r1);
         let q2 = wfd_engine::quantize(&ctx, &r2);
-        for (a, b) in q1.iter().zip(q2.iter()) { prop_assert!((a - b).abs() <= 1.0 / 32.0); }
+        // The shares B'_t·k / (B'·k) equal B'_t / B' up to the f64 rounding of the products (a few ulps), so q is
+        // identical except where r·32 sits within that rounding of a tie k + 0.5.
+        for (x, y) in r1.iter().zip(r2.iter()) { prop_assert!((x - y).abs() <= 1e-12 * x.abs().max(1.0), "{x} vs {y}"); }
+        for ((a, b), x) in q1.iter().zip(q2.iter()).zip(r1.iter()) {
+            let near_tie = ((x.abs() * 32.0).fract() - 0.5).abs() < 1e-9;
+            if !near_tie { prop_assert_eq!(a, b, "r {}", x); }
+        }
+        // A power-of-two scale is exact in binary: the same ratios and the same q, bit for bit.
+        let r4 = wfd_engine::ratios(&ctx, &bv(4.0), &sv, [0.0; 3], &el, &[], &tw);
+        prop_assert_eq!(r4, r1);
+        prop_assert_eq!(wfd_engine::quantize(&ctx, &r4), q1);
         prop_assert!((q1.iter().sum::<f64>() - 1.0).abs() <= 3.0 / 64.0);
     }
 }

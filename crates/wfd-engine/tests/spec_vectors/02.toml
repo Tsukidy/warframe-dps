@@ -276,58 +276,58 @@ input = { cc0 = 0.12, cc_rel = 5.0 }
 expect = { cc = 0.72 }
 
 [[vector."TV-02-05".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_02_05_caller_rules (02 E-2.10 caller rules on `part_factors`, h and c_k with `crit_factor`; the probe paths are T17's)"
 name = "caller rules of E-2.10 (one scenario per row) [head_1x_weapon]"
-kind = "scenario"
 setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
 expect = { "attack[normal_attack].view[health].part" = 1.3 }
 
 [[vector."TV-02-05".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_02_05_caller_rules (02 E-2.10 caller rules on `part_factors`, h and c_k with `crit_factor`; the probe paths are T17's)"
 name = "caller rules of E-2.10 (one scenario per row) [cernos_prime_head]"
-kind = "scenario"
 setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
 expect = { "attack[normal_attack].view[health].part" = 5.85 }
 
 [[vector."TV-02-05".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_02_05_caller_rules (02 E-2.10 caller rules on `part_factors`, h and c_k with `crit_factor`; the probe paths are T17's)"
 name = "caller rules of E-2.10 (one scenario per row) [meticulous_body]"
-kind = "scenario"
 setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
 expect = { "attack[normal_attack].view[health].part" = 0.55 }
 
 [[vector."TV-02-05".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_02_05_caller_rules (02 E-2.10 caller rules on `part_factors`, h and c_k with `crit_factor`; the probe paths are T17's)"
 name = "caller rules of E-2.10 (one scenario per row) [sonar_limb_1x_attack]"
-kind = "scenario"
 setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
 expect = { "attack[normal_attack].view[health].part" = 5 }
 
 [[vector."TV-02-05".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_02_05_caller_rules (02 E-2.10 caller rules on `part_factors`, h and c_k with `crit_factor`; the probe paths are T17's)"
 name = "caller rules of E-2.10 (one scenario per row) [symbilyst_body]"
-kind = "scenario"
 setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
 expect = { "attack[normal_attack].view[health].part" = 0.55 }
 
 [[vector."TV-02-05".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_02_05_caller_rules (02 E-2.10 caller rules on `part_factors`, h and c_k with `crit_factor`; the probe paths are T17's)"
 name = "caller rules of E-2.10 (one scenario per row) [zymos_head_radial]"
-kind = "scenario"
 setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
 expect = { "attack[normal_attack].view[health].part_crit" = 13.784615993499756, "attack[normal_attack].view[health].part_ec" = 3.5392307996749874 }
 
 [[vector."TV-02-05".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_02_05_caller_rules (02 E-2.10 caller rules on `part_factors`, h and c_k with `crit_factor`; the probe paths are T17's)"
 name = "caller rules of E-2.10 (one scenario per row) [juggernaut_maw]"
-kind = "scenario"
 setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
 expect = { "attack[normal_attack].view[health].part_crit" = 80.01954078674316 }
 
 [[vector."TV-02-05".case]]
-pending = "T17"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_02_05_caller_rules (02 E-2.10 caller rules on `part_factors`, h and c_k with `crit_factor`; the probe paths are T17's)"
 name = "caller rules of E-2.10 (one scenario per row) [acuity_head]"
-kind = "scenario"
 setup = "the rows of the table that need the attack's flags or the part's rules: 1×-headshot weapon head, Cernos Prime (M_hsu 1.5), Meticulous Aim body (ΣBP), 1×-headshot attack on a Sonar limb, Symbilyst body, Zymos Headshot Explosion, Juggernaut maw, Acuity head-crit hit factor"
 expect = { "attack[normal_attack].view[health].hit_factor" = 72.61773326396943 }
 
@@ -488,7 +488,7 @@ input = { sc0 = 0.2, sc_rel = 1.0, m_sc = 3 }
 expect = { sc = 1.2 }
 
 [[vector."TV-02-07".case]]
-pending = "T17"
+pending = "T13"
 name = "Kohm E[procs per shot]"
 kind = "scenario"
 setup = "Kohm full spool: SC 0.16875 per pellet, MS 26.4"
@@ -507,7 +507,7 @@ input = { q = { IMP = 0.0625, PUN = 0.34375, SLA = 0.59375, COR = 1.8125 } }
 expect = { w = { IMP = 0.022222, PUN = 0.122222, SLA = 0.211111, COR = 0.644444 } }
 
 [[vector."TV-02-08".case]]
-pending = "T17"
+pending = "T13"
 name = "SC 2.5"
 kind = "scenario"
 setup = "one instance with the weights above and SC 2.5"
@@ -515,7 +515,7 @@ tolerance = { abs = 5.0e-07 }
 expect = { "attack[normal_attack].proc.p_n[2]" = 0.5, "attack[normal_attack].proc.p_n[3]" = 0.5, "attack[normal_attack].proc.e_n[IMP]" = 0.055556, "attack[normal_attack].proc.e_n[PUN]" = 0.305556, "attack[normal_attack].proc.e_n[SLA]" = 0.527778, "attack[normal_attack].proc.e_n[COR]" = 1.611111, "attack[normal_attack].proc.any[IMP]" = 0.054573388, "attack[normal_attack].proc.any[PUN]" = 0.276591907, "attack[normal_attack].proc.any[SLA]" = 0.443346365, "attack[normal_attack].proc.any[COR]" = 0.914315501 }
 
 [[vector."TV-02-08".case]]
-pending = "T17"
+pending = "T13"
 name = "SC 0.26"
 kind = "scenario"
 setup = "one instance with the weights above and SC 0.26"
@@ -530,7 +530,7 @@ input = { q = { IMP = 0.5, SLA = 0.25, TRU = 0.25 } }
 expect = { w = { IMP = 0.666667, SLA = 0.333333 } }
 
 [[vector."TV-02-08".case]]
-pending = "T17"
+pending = "T13"
 name = "Evensong direct hit"
 kind = "scenario"
 setup = "SC 0.5, w_PUN 0.2, 7 forced PUN"
@@ -556,7 +556,7 @@ input = { q = { IMP = 20, PUN = 5, SLA = 10, HEA = 25, COR = 50 }, immune = ["CO
 expect = { w = { IMP = 0.333333, PUN = 0.083333, SLA = 0.166667, HEA = 0.416667 } }
 
 [[vector."TV-02-09".case]]
-pending = "T17"
+pending = "T13"
 name = "ragdolled target, SC 1.0 [ragdolled]"
 kind = "scenario"
 setup = "damage 20 IMP, 5 PUN, 10 SLA, 25 HEA, 50 COR on a ragdolled target, SC 1.0"
@@ -571,70 +571,70 @@ setup = "per-pellet EV inputs of the bullets of TV-02-10 (Hunter Munitions, Inte
 tolerance = { abs = 5.0e-05 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "wiki check, crit and Impact certain [fast]"
 tolerance = { abs = 0.0005 }
 expect = { "attack[normal_attack].proc.p_slash" = 0.545 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "wiki check, crit and Impact certain [slow]"
 tolerance = { abs = 0.0005 }
 expect = { "attack[normal_attack].proc.p_slash" = 0.79 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "EV per pellet, FR ≥ 2.5"
 expect = { "attack[normal_attack].proc.pi_ib" = 0.12, "attack[normal_attack].proc.x_sla" = 0.1857, "attack[normal_attack].proc.cx_sla" = 0.5151 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "the same with FR 2.0 [fr2]"
 expect = { "attack[normal_attack].proc.x_sla" = 0.2214 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "Hunter Munitions alone"
 tolerance = { abs = 0.005 }
 expect = { "attack[normal_attack].proc.hm" = 0.15 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "Hunter Munitions alone, compatibility profile (D-016)"
 profile = "compat"
 tolerance = { abs = 0.0005 }
 expect = { "attack[normal_attack].proc.hm" = 0.075 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "SC 1.5"
 tolerance = { abs = 0.0005 }
 expect = { "attack[normal_attack].proc.gamma_09" = 0.855, "attack[normal_attack].proc.gamma_05" = 0.375, "attack[normal_attack].proc.pi_ib" = 0.48 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "Seeking Talons and Magnetic Welt"
 expect = { "attack[normal_attack].proc.x_st" = 0.5916, "attack[normal_attack].proc.cx_st" = 1.0788, "attack[normal_attack].proc.pi_w" = 0.12, "attack[normal_attack].proc.x_w" = 0.042, "attack[normal_attack].proc.any[SLA]" = 0.8028 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "Seeking Talons at Str 2.0 [str2]"
 expect = { "attack[normal_attack].proc.x_st" = 0.7888, "attack[normal_attack].proc.any[SLA]" = 1 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "beam MS 2.5 [b2]"
 tolerance = { abs = 5.0e-06 }
 expect = { "attack[normal_attack].proc.pi_ib" = 0.24, "attack[normal_attack].proc.x_sla" = 0.2214, "attack[normal_attack].proc.cx_sla" = 0.5802 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "beam MS 2.5 [b3]"
 tolerance = { abs = 5.0e-06 }
 expect = { "attack[normal_attack].proc.pi_ib" = 0.36, "attack[normal_attack].proc.x_sla" = 0.2571, "attack[normal_attack].proc.cx_sla" = 0.6453 }
 
 [[vector."TV-02-10".case]]
-pending = "T17"
+pending = "T13"
 name = "beam MS 2.5"
 tolerance = { abs = 5.0e-06 }
 expect = { "attack[normal_attack].proc.x_sla" = 0.23925, "attack[normal_attack].proc.bcx_sla" = 1.54815 }
@@ -701,63 +701,63 @@ input = { ms0 = 1, sum_ms = 1.44 }
 expect = { ms = 2.44 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "Lex pellet distribution"
 kind = "scenario"
 setup = "Lex, MS 2.8"
 expect = { "attack[normal_attack].pellets.p[2]" = 0.2, "attack[normal_attack].pellets.p[3]" = 0.8, "attack[normal_attack].pellets.e_sq" = 8.0 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "Hek pellet distribution"
 kind = "scenario"
 setup = "Hek + Hell's Chamber, MS 15.4"
 expect = { "attack[normal_attack].pellets.p[15]" = 0.6, "attack[normal_attack].pellets.p[16]" = 0.4 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "speargun throw"
 kind = "scenario"
 setup = "MS0 1, ΣMS 0.9, ms_applies false"
 expect = { "attack[normal_attack].ms" = 1 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "launcher child (Tonkor + Split Chamber)"
 kind = "scenario"
 setup = "MS0 1, ΣMS 0.9; child Grenade Explosion"
 expect = { "attack[normal_attack].children_per_shot" = 1.9 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "hitscan explosion child"
 kind = "scenario"
 setup = "parent MS 1.9; child K_c 1"
 expect = { "attack[normal_attack].children_per_shot" = 1 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "multishot-generated pellets"
 kind = "scenario"
 setup = "MS 1.9"
 expect = { "attack[normal_attack].pellets.extra" = 0.9 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "Amprex beam"
 kind = "scenario"
 setup = "MS 2.5, SC 0.4"
 expect = { "attack[normal_attack].beam.e_b" = 2.5, "attack[normal_attack].beam.e_b_sq" = 6.5, "attack[normal_attack].beam.procs_per_tick" = 1.0, "attack[normal_attack].beam.b_procs" = 2.6 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "Amprex beam [b2]"
 kind = "scenario"
 setup = "MS 2.5, SC 0.4"
 expect = { "attack[normal_attack].beam.sc_tick" = 0.8 }
 
 [[vector."TV-02-11".case]]
-pending = "T17"
+pending = "T13"
 name = "Amprex beam [b3]"
 kind = "scenario"
 setup = "MS 2.5, SC 0.4"
@@ -771,57 +771,57 @@ setup = "Secondary Encumber c_enc 0.24 on the instances of the cases (no forced 
 tolerance = { abs = 5.0e-10 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "MS 1.9, SC 0.5"
 expect = { "attack[normal_attack].enc.a" = 0.12, "attack[normal_attack].enc.p" = 0.21504, "attack[normal_attack].enc.per_type" = 0.0165415385 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "integer-pellet check (wiki formula, 2 pellets) [pellets2]"
 expect = { "attack[normal_attack].enc.p" = 0.2256 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "MS 1, SC 2.0"
 expect = { "attack[normal_attack].enc.p" = 0.24 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "MS 7, SC 0.107"
 expect = { "attack[normal_attack].enc.p" = 0.166489026 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "ragdolled target"
 expect = { "attack[normal_attack].enc.pi_any" = 0.3, "attack[normal_attack].enc.p" = 0.072 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "ragdolled target [not_ragdolled]"
 expect = { "attack[normal_attack].enc.p" = 0.12 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "every type immune"
 expect = { "attack[normal_attack].enc.pi_any" = 0, "attack[normal_attack].enc.p" = 0 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "forced proc only"
 expect = { "attack[normal_attack].enc.pi_any" = 1, "attack[normal_attack].enc.p" = 0.24 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "launcher, zero-delay explosion"
 expect = { "attack[normal_attack].enc.p" = 0.18336, "attack[normal_attack].enc.e_pellet" = 0.12, "attack[normal_attack].enc.e_explosion" = 0.06336 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "launcher, delayed explosion"
 expect = { "attack[normal_attack].enc.per_shot" = 0.192 }
 
 [[vector."TV-02-12".case]]
-pending = "T17"
+pending = "T13"
 name = "MS 1.9 launcher, zero-delay explosions"
 expect = { "attack[normal_attack].enc.p" = 0.31812519936 }
 
@@ -844,7 +844,7 @@ input = { cc = 0.9988756003857825, p_vig = 0.3, cdm = 2.000488519668579 }
 expect = { ec = 2.2991726419919454 }
 
 [[vector."TV-02-13".case]]
-pending = "T17"
+pending = "T13"
 name = "target-state average over n = min(N, 5), N ~ Poisson(2)"
 kind = "scenario"
 setup = "CC 0.9 + 0.05·n, n = min(N, 5), N ~ Poisson(2); p_vig 0.3; CDM0 2.0 quantized, no mods, h 1"
@@ -936,21 +936,21 @@ input = { cdm0 = 2.0, cdm0c = 3.0 }
 expect = { x = 5.0, code = 640, q = 5.001221179962158 }
 
 [[vector."TV-02-15".case]]
-pending = "T17"
+pending = "T13"
 name = "the condition CC_i > θ_P per instance [cc0.45]"
 kind = "scenario"
 setup = "CDM0 2.0, Prelude of Might X 3.4, threshold 0.5"
 expect = { "attack[normal_attack].view[health].crit_q" = 5.399755954742432 }
 
 [[vector."TV-02-15".case]]
-pending = "T17"
+pending = "T13"
 name = "the condition CC_i > θ_P per instance [cc0.50]"
 kind = "scenario"
 setup = "CDM0 2.0, Prelude of Might X 3.4, threshold 0.5"
 expect = { "attack[normal_attack].view[health].crit_q" = 2.000488519668579 }
 
 [[vector."TV-02-15".case]]
-pending = "T17"
+pending = "T13"
 name = "the condition CC_i > θ_P per instance [cc0.55]"
 kind = "scenario"
 setup = "CDM0 2.0, Prelude of Might X 3.4, threshold 0.5"
@@ -988,7 +988,7 @@ kind = "scenario"
 setup = "melee stealth hit, SDB 7 (rank 30), CC 0.3, CDM 4.401074743270875, h 1"
 
 [[vector."TV-02-17".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].view[health].e_c" = 9.020322422981263, "attack[normal_attack].view[health].c1" = 3.420322422981263 }
 
 [vector."TV-02-18"]
@@ -998,11 +998,11 @@ kind = "scenario"
 setup = "Braton Incarnon, θ_P 0.50, X 3.4, CDM0 2.0, no mods, h 1, p_vig 0; CC 0.40 + 0.05·n, n = min(N, 5), N ~ Poisson(2)"
 
 [[vector."TV-02-18".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].view[health].e_c" = 2.097172378388273, "attack[normal_attack].view[health].e_k" = 0.49887560038578255 }
 
 [[vector."TV-02-18".case]]
-pending = "T17"
+pending = "T13"
 name = "[mean_state]"
 expect = { "attack[normal_attack].view[health].e_c" = 3.1949308934730523 }
 
@@ -1028,7 +1028,7 @@ kind = "scenario"
 setup = "Devouring Attrition g(0) = 11, g(k ≥ 1) = 1; CC 0.3, CDM 4.401074743270875, h 1"
 
 [[vector."TV-02-19".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].view[health].c1" = 1.3203224229812627, "attack[normal_attack].view[health].ecg" = 9.020322422981263 }
 
 [[vector."TV-02-19".case]]
@@ -1045,33 +1045,33 @@ kind = "scenario"
 setup = "rows of the TV-02-20 table"
 
 [[vector."TV-02-20".case]]
-pending = "T17"
+pending = "T13"
 name = "Continuity, exalted weapon"
 expect = { "attack[normal_attack].proc.any[TOX]" = 0.15, "attack[normal_attack].proc.extra[COR]" = 0.15, "attack[normal_attack].proc.any[COR]" = 0.1, "attack[normal_attack].proc.any_after[COR]" = 0.25 }
 
 [[vector."TV-02-20".case]]
-pending = "T17"
+pending = "T13"
 name = "the same at SC 1.5"
 expect = { "attack[normal_attack].proc.any[TOX]" = 0.405, "attack[normal_attack].proc.any_after[COR]" = 0.625 }
 
 [[vector."TV-02-20".case]]
-pending = "T17"
+pending = "T13"
 name = "Continuity on a non-exalted weapon"
 expect = { "attack[normal_attack].proc.extra[COR]" = 0 }
 
 [[vector."TV-02-20".case]]
-pending = "T17"
+pending = "T13"
 name = "Vitality, exalted weapon, 3 HEA procs"
 expect = { "attack[normal_attack].proc.extra[HEA]" = 1 }
 
 [[vector."TV-02-20".case]]
-pending = "T17"
+pending = "T13"
 name = "Debilitate, 10 COR stacks"
 tolerance = { abs = 5.0e-07 }
 expect = { "attack[normal_attack].proc.any[COR]" = 0.167556, "attack[normal_attack].proc.extra[ELE]" = 0.083778, "attack[normal_attack].proc.extra[TOX]" = 0.083778 }
 
 [[vector."TV-02-20".case]]
-pending = "T17"
+pending = "T13"
 name = "Debilitate, 9 COR stacks"
 expect = { "attack[normal_attack].proc.extra[ELE]" = 0 }
 
@@ -1083,16 +1083,16 @@ setup = "per-pellet inputs of TV-02-10 with w_MAG 0.2, target marked (p_ST 0.75)
 tolerance = { abs = 5.0e-11 }
 
 [[vector."TV-02-21".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].enc.eps[SLA]" = 0.0184615385, "attack[normal_attack].enc.e" = 0.072, "attack[normal_attack].proc.q0[SLA]" = 0.928, "attack[normal_attack].proc.qnd" = 0.7, "attack[normal_attack].proc.any[SLA]" = 0.8036944615, "attack[normal_attack].proc.any[MAG]" = 0.1056553846, "attack[normal_attack].proc.e_n[SLA]" = 0.8128384615 }
 
 [[vector."TV-02-21".case]]
-pending = "T17"
+pending = "T13"
 name = "correlation check, c_enc 1.0"
 expect = { "attack[normal_attack].proc.any[SLA]" = 0.0895384615 }
 
 [[vector."TV-02-21".case]]
-pending = "T17"
+pending = "T13"
 name = "correlation check, ragdolled [ragdolled]"
 expect = { "attack[normal_attack].proc.qnd" = 0.778, "attack[normal_attack].proc.any[SLA]" = 0.0835384615 }
 
@@ -1134,38 +1134,38 @@ setup = "headshot crit, unquantized CM' 2.0, no weak-point bonus (Part_A 3 under
 profile = "compat"
 
 [[vector."TV-02-23".case]]
-pending = "T17"
+pending = "T13"
 name = "Part_B 1, x 0, no Cold"
 expect = { "attack[normal_attack].view[health].compat_crit_factor" = 30.0 }
 
 [[vector."TV-02-23".case]]
-pending = "T17"
+pending = "T13"
 name = "Part_B 1, game profile"
 profile = "game"
 expect = { "attack[normal_attack].view[health].part_crit" = 30.002931118011475 }
 
 [[vector."TV-02-23".case]]
-pending = "T17"
+pending = "T13"
 name = "Deadhead Part_B 1.3, 5 Cold stacks"
 expect = { "attack[normal_attack].view[health].compat_crit_factor" = 39.325 }
 
 [[vector."TV-02-23".case]]
-pending = "T17"
+pending = "T13"
 name = "with custom p.i x 0.5"
 expect = { "attack[normal_attack].view[health].compat_crit_factor" = 58.825 }
 
 [[vector."TV-02-23".case]]
-pending = "T17"
+pending = "T13"
 name = "non-crit (k = 0)"
 expect = { "attack[normal_attack].view[health].compat_crit_factor" = 3.9 }
 
 [[vector."TV-02-23".case]]
-pending = "T17"
+pending = "T13"
 name = "body crit, k 2"
 expect = { "attack[normal_attack].view[health].compat_crit_factor" = 9.0 }
 
 [[vector."TV-02-23".case]]
-pending = "T17"
+pending = "T13"
 name = "body crit, k 2, game profile"
 profile = "game"
 expect = { "attack[normal_attack].view[health].part_crit" = 9.000977039337158 }
@@ -1184,20 +1184,20 @@ title = "Crit-disabled part and object target (E-2.6, E-2.13; Decision OQ-233)"
 kind = "scenario"
 
 [[vector."TV-02-24".case]]
-pending = "T17"
+pending = "T13"
 name = "Scaldra TI-92 turret (crit_disabled part)"
 setup = "P 0.667, crit_disabled; CC 1.2, CDM 4.401074743270875; SC 0.3, w_IMP 0.4, w_SLA 0.1, p_HM 0.3, p_IB 0.35"
 expect = { "attack[normal_attack].view[health].e_k" = 0, "attack[normal_attack].view[health].e_c" = 1, "attack[normal_attack].view[health].c1" = 0, "attack[normal_attack].view[health].part_ec" = 0.667, "attack[normal_attack].proc.x_sla" = 0.042 }
 
 [[vector."TV-02-24".case]]
-pending = "T17"
+pending = "T13"
 name = "on a part that can crit, P_c = 1"
 setup = "the same inputs on a part that can crit"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[normal_attack].proc.x_sla" = 0.3294 }
 
 [[vector."TV-02-24".case]]
-pending = "T17"
+pending = "T13"
 name = "object target (is_object)"
 setup = "same inputs plus one forced IMP and Secondary Encumber on an object target"
 expect = { "attack[normal_attack].view[health].e_c" = 1, "attack[normal_attack].proc.e_n[IMP]" = 0, "attack[normal_attack].proc.any[IMP]" = 0, "attack[normal_attack].proc.pi_any" = 0, "attack[normal_attack].enc.p" = 0, "attack[normal_attack].proc.x_sla" = 0 }
@@ -1209,17 +1209,17 @@ kind = "scenario"
 setup = "MS 2.0, SC 0.5 per pellet, w_IMP 0.4, no forced procs, c_enc 0.24, ρ_RAG = 0.5 at the event"
 
 [[vector."TV-02-25".case]]
-pending = "T17"
+pending = "T13"
 name = "[rag0]"
 expect = { "attack[normal_attack].enc.a" = 0.12, "attack[normal_attack].enc.p" = 0.2256, "attack[normal_attack].proc.any[IMP]" = 0.2, "attack[normal_attack].proc.shot_any[IMP]" = 0.36 }
 
 [[vector."TV-02-25".case]]
-pending = "T17"
+pending = "T13"
 name = "[rag1]"
 expect = { "attack[normal_attack].enc.a" = 0.072, "attack[normal_attack].enc.p" = 0.138816, "attack[normal_attack].proc.any[IMP]" = 0 }
 
 [[vector."TV-02-25".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].enc.p" = 0.182208, "attack[normal_attack].proc.shot_any[IMP]" = 0.18, "attack[normal_attack].proc.e_n[IMP]" = 0.1 }
 
 [[vector."TV-02-25".case]]
@@ -1236,22 +1236,22 @@ setup = "one instance (MS 1, non-beam, not ragdolled, nothing immune), SC 0.5, p
 tolerance = { abs = 5.0e-11 }
 
 [[vector."TV-02-26".case]]
-pending = "T17"
+pending = "T13"
 name = "Amanata Pressure, no Internal Bleeding"
 expect = { "attack[normal_attack].proc.e_n[SLA]" = 0.2269230769, "attack[normal_attack].proc.any[SLA]" = 0.2153846154 }
 
 [[vector."TV-02-26".case]]
-pending = "T17"
+pending = "T13"
 name = "with Internal Bleeding"
 expect = { "attack[normal_attack].proc.x_ib" = 0.0525, "attack[normal_attack].proc.any[SLA]" = 0.2678846154, "attack[normal_attack].proc.e_n[SLA]" = 0.2794230769 }
 
 [[vector."TV-02-26".case]]
-pending = "T17"
+pending = "T13"
 name = "Prototype Shock Coils, no Encumber"
 expect = { "attack[normal_attack].proc.e_n[ELE]" = 0.35, "attack[normal_attack].proc.any[ELE]" = 0.32 }
 
 [[vector."TV-02-26".case]]
-pending = "T17"
+pending = "T13"
 name = "with Secondary Encumber"
 expect = { "attack[normal_attack].enc.pi_any" = 0.6, "attack[normal_attack].enc.p" = 0.144, "attack[normal_attack].proc.any[ELE]" = 0.3251692308, "attack[normal_attack].proc.e_n[ELE]" = 0.3610769231 }
 

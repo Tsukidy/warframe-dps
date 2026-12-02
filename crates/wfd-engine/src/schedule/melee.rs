@@ -3163,9 +3163,9 @@ mod tests {
             &t,
             3.0,
         );
-        // FR 1.08 (the attack's data) × 1.25 = 1.35/s.
+        // FR_w 65/60 (the Normal Attack's data FireRate 1.08, snapped by E-7.1 in the fixture) × 1.25 = 1.3541667/s.
         assert!(s.shots.iter().all(|r| kind(r) == MeleeKind::Cycle));
-        assert!(close(s.shots[1].fire, 1.0 / 1.35, 1e-12));
+        assert!(close(s.shots[1].fire, 1.0 / (65.0 / 60.0 * 1.25), 1e-12));
         assert_eq!(s.shots.len(), 5);
     }
 
@@ -3683,7 +3683,7 @@ mod tests {
         let b = mini_bundle();
         let w = weapon_by_slug(&b, "AHBoltace");
         let t = resolve_combo_tables(&b, w, None);
-        // cycle_loop: one 100 % strike every 1/AS of the Normal Attack's FireRate (1.08), gain 1.
+        // cycle_loop: one 100 % strike every 1/AS of the Normal Attack's FireRate (FR_w 65/60, E-7.1), gain 1.
         let s = run(
             0,
             mr(),
@@ -3692,7 +3692,7 @@ mod tests {
             2.0,
         );
         assert_eq!(s.shots.len(), 3);
-        assert!(close(s.shots[1].fire, 1.0 / 1.08, 1e-12));
+        assert!(close(s.shots[1].fire, 60.0 / 65.0, 1e-12));
         assert_eq!(
             s.shots[0].melee.map(|m| (m.kind, m.gain)),
             Some((MeleeKind::Cycle, 1.0))
@@ -4369,7 +4369,8 @@ mod tests {
             s.shots[1].fire - s.shots[0].fire,
             1e-12
         ));
-        assert!(close(s.cycle.t_loop, 1.0 / 1.08, 1e-12));
+        // FR_w 65/60 of the Normal Attack (E-7.1); the slide attack's data_attack_loop keeps its data rate 1.08.
+        assert!(close(s.cycle.t_loop, 60.0 / 65.0, 1e-12));
         let s = run(
             1,
             mr(),

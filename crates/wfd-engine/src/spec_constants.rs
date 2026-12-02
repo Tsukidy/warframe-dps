@@ -63,19 +63,26 @@ pub const DOUGHTY_ROUND: f64 = 10.0;
 /// E-7, 02 E-2.10).
 pub const WP_HEAD_FACTOR: f64 = 1.5;
 
-/// The stealth damage bonus per weapon rank, `SDB = 1 + 0.2·min(rank, 30)` (04 E-4.16, `W:Stealth` L37-49).
+/// The stealth damage bonus per weapon rank, `SDB = 1 + 0.2·min(rank, 30)` for weapons with maximum rank 30 (04
+/// E-4.16, 00 §2.4 `stealth_bonus`, `W:Stealth` L37-49).
 pub const STEALTH_SDB_PER_RANK: f64 = 0.2;
 
-/// The rank cap of 04 E-4.16 (`min(rank, 30)`).
+/// The rank cap of 04 E-4.16 (`min(rank, 30)`) on weapons with maximum rank 30.
 pub const STEALTH_SDB_RANK_CAP: u8 = 30;
+
+/// The stealth damage bonus per weapon rank on weapons with maximum rank 40 (Paracesis, Kuva and Tenet melee),
+/// `SDB = 1 + 0.15·rank` (00 §2.4 `stealth_bonus`, 00 §6.1 T-08, `W:Finisher` L103-104): 7 at rank 40.
+pub const STEALTH_SDB_PER_RANK_R40: f64 = 0.15;
+
+/// The maximum weapon rank that selects [`STEALTH_SDB_PER_RANK_R40`] (00 §2.4).
+pub const STEALTH_SDB_MAX_RANK_R40: u8 = 40;
 
 /// The inspiration's fixed head multiplier `headShotMultInitial = 3` on every headshot (JS L5456, L9070-9076;
 /// register row D-211, 02 §7), with h = 2 (D-013).
 pub const COMPAT_D211_HEAD_MULT: f64 = 3.0;
 
-/// Phoenix Talons compatibility factor: the inspiration multiplies the physical types by ×1.3 inside its per-type maps
-/// and skips exalted weapons (`Madurai`, JS L9254-9256, L9495-9498; register row D-007, 01 §7).
-pub const COMPAT_D007_TALONS_FACTOR: f64 = 1.3;
+/// The inspiration's head-crit factor on every headshot under D-211 (with D-013): h = 2 (JS L9070-9076; 02 §7).
+pub const COMPAT_D211_HEAD_CRIT: f64 = 2.0;
 
 /// The inspiration's Neutralizer factor `1.25·Str` on every type (JS L9356-9358, L9513; register row D-104, 01 §7).
 pub const COMPAT_D104_CYTE_FACTOR: f64 = 1.25;
@@ -86,6 +93,13 @@ pub const ZAW_PLAGUE_SPLIT_TYPES: f64 = 4.0;
 
 /// The synthesized zaw heavy slam, `Heavy Slam Attack = 3·B_zaw` Blast (07 §9.9, Decision, UNVERIFIED, OQ-719).
 pub const ZAW_HEAVY_SLAM_FACTOR: f64 = 3.0;
+
+/// The status chance of the synthesized zaw slam and heavy slam, SC 0.10 (07 §9.9, Decision, UNVERIFIED, OQ-719).
+pub const ZAW_SLAM_SC: f64 = 0.10;
+
+/// The zaw slam multiplier `Z_s.Multi[τ].Leap = 2` (07 E-7.42, §9.2 synthesis): the value the `zaw_assemble` stage
+/// adapter fills in for a strike given by numbers.
+pub const ZAW_LEAP: f64 = 2.0;
 
 /// v of 01 E-1.2 from the build's `ProgenitorPick.v10`, in tenths of a percent (v = v10/1000; 09 §5.6).
 pub const PROGENITOR_V10_SCALE: f64 = 1000.0;

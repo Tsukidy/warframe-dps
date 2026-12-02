@@ -4,14 +4,15 @@
 
 use smallvec::SmallVec;
 use wfd_model::{
-    Attack, AttackRoles, Build, Bundle, DamageType, ExaltedScaling, KitgunChamber, MeleeClass,
-    ModularKind, ModularPart, ReloadSpec, StatusType, StrengthMode, Toggles, Weapon, WeaponId,
-    ZawHand, ZawStrike,
+    Attack, AttackKey, AttackRoles, Build, Bundle, CoBehaviour, DamageType, ExaltedScaling,
+    KitgunChamber, MeleeClass, ModularKind, ModularPart, NameKey, ReloadSpec, ShotType, StatusType,
+    StrengthMode, Toggles, Weapon, WeaponId, ZawHand, ZawStrike,
 };
 
 use crate::error::EngineError;
 use crate::spec_constants::{
     MELEE_FR_TOL_WIKI, PROGENITOR_V10_SCALE, ZAW_HEAVY_SLAM_FACTOR, ZAW_PLAGUE_SPLIT_TYPES,
+    ZAW_SLAM_SC,
 };
 
 /// The weapon a scenario evaluates, with its modular parts and scenario-level base modifiers applied.
@@ -82,6 +83,10 @@ pub fn assemble(
         .weapons
         .get(build.weapon.idx())
         .ok_or_else(|| missing("weapon"))?;
+    // L3 resolves an attack record of every build attack (`resolve::point`): a weapon without one is missing data.
+    if src.attacks.is_empty() {
+        return Err(missing("weapon attacks"));
+    }
     let mut weapon = src.clone();
     if let Some(m) = &src.modular {
         match m.kind {
@@ -123,7 +128,7 @@ pub fn assemble(
                     .get(usize::from(l))
                     .ok_or_else(|| missing("zaw link"))?;
                 let z = zaw_assemble(strike, grip, link);
-                apply_zaw(&mut weapon, strike, &z);
+                apply_zaw(&mut weapon, &z);
             }
         }
     }
@@ -271,10 +276,51 @@ pub fn zaw_assemble(strike: &ZawStrike, grip: &ModularPart, link: &ModularPart) 
     }
 }
 
-/// Writes a zaw assembly into the strike's weapon record.
-fn apply_zaw(w: &mut Weapon, strike: &ZawStrike, z: &ZawAssembly) {
-    // E-7.1: FR_w is the snapped FR_src (the zaw sum takes the wiki tolerance 0.005); `MeleeData.fr_base` holds FR_w.
+/// Writes a zaw assembly into the strike's weapon record. The zaw slam and heavy slam are not in the data (07 §9.9):
+/// a record without them gets them appended (the next attack indices, slugs `slam_attack` and `heavy_slam_attack`,
+/// cloned from the Normal Attack, radial (`ShotType::Aoe`), CO `none` as every slam, 04 D2); a record that has them
+/// (a pipeline that synthesizes them) is rewritten. Either way: `Slam Attack` = Leap·B_zaw Impact with forced Impact,
+/// `Heavy Slam Attack` = 3·B_zaw Blast with forced Lifted, the strike's CC and CDM, SC 0.10 (Decision, UNVERIFIED,
+/// OQ-719). The class falloff radius is not a data field: the synthesized slams carry no falloff record, which the
+/// single-target evaluation at the epicentre does not need (d_aoe = 0, Φ = 1; 07 E-7.32, 06 §8.2).
+fn apply_zaw(w: &mut Weapon, z: &ZawAssembly) {
+    // E-7.1: FR_w is the snapped FR_src (the zaw sum takes the wiki tolerance 0.005); `MeleeData.fr_base` holds FR_w,
+    // and so does every attack's `fire.rate` (the strike record's own rates are the strike's alone).
     let fr_w = crate::resolve::melee::snap_base_speed(z.fr_src, MELEE_FR_TOL_WIKI);
+    let normal = w
+        .attacks
+        .iter()
+        .position(|a| a.roles.contains(AttackRoles::NORMAL))
+        .unwrap_or(0);
+    for (role, slug) in [
+        (AttackRoles::SLAM, "slam_attack"),
+        (AttackRoles::HEAVY_SLAM, "heavy_slam_attack"),
+    ] {
+        if w.attacks.iter().any(|a| a.roles.contains(role)) {
+            continue;
+        }
+        let (Some(src), Ok(idx)) = (w.attacks.get(normal), u8::try_from(w.attacks.len())) else {
+            continue;
+        };
+        let mut a = src.clone();
+        a.key = AttackKey {
+            slug: slug.into(),
+            idx,
+        };
+        a.name = NameKey::new(format!("{}#{slug}", w.unique_name.as_str()));
+        a.roles = role;
+        a.shot = ShotType::Aoe;
+        a.parent = None;
+        a.multishot = 1.0;
+        a.falloff = None;
+        a.radius = None;
+        a.range = None;
+        a.co.behaviour = CoBehaviour::None;
+        a.synthesized = None;
+        a.is_heavy = None;
+        a.passives.clear();
+        w.attacks.push(a);
+    }
     for a in w.attacks.iter_mut() {
         if a.roles.contains(AttackRoles::HEAVY_SLAM) {
             // 07 §9.9: `Heavy Slam Attack` = 3·B_zaw Blast with forced Lifted (Decision, OQ-719).
@@ -282,12 +328,14 @@ fn apply_zaw(w: &mut Weapon, strike: &ZawStrike, z: &ZawAssembly) {
             v[DamageType::BLA.index()] = ZAW_HEAVY_SLAM_FACTOR * z.b_zaw;
             a.base = v;
             a.forced = SmallVec::from_slice(&[StatusType::LIF]);
+            a.sc = ZAW_SLAM_SC;
         } else if a.roles.contains(AttackRoles::SLAM) {
             // 07 §9.9: `Slam Attack` = Leap·B_zaw Impact with forced Impact (Decision, OQ-719).
             let mut v = [0.0; wfd_model::N_DT];
             v[DamageType::IMP.index()] = z.leap * z.b_zaw;
             a.base = v;
             a.forced = SmallVec::from_slice(&[StatusType::IMP]);
+            a.sc = ZAW_SLAM_SC;
         } else {
             a.base = z.base;
             a.sc = z.sc0;
@@ -296,7 +344,6 @@ fn apply_zaw(w: &mut Weapon, strike: &ZawStrike, z: &ZawAssembly) {
         a.cd = z.cdm0;
         a.fire.rate = fr_w;
     }
-    let _ = strike;
     if let Some(md) = w.melee.as_mut() {
         md.class = z.class;
         md.fr_base = fr_w;
@@ -342,6 +389,49 @@ mod tests {
         assert_eq!(md.class, MeleeClass::Dagger);
         // The heavy attack synthesized from the normal attack takes the same base.
         assert_eq!(a.weapon.attacks[1].base, atk.base);
+        // Every attack runs at FR_w (E-7.1 on the zaw sum).
+        assert!(
+            a.weapon
+                .attacks
+                .iter()
+                .all(|x| close(x.fire.rate * 60.0, 70.0))
+        );
+        // 07 §9.9: the record has no slams, so assembly appends them: Slam Attack = Leap·B_zaw = 2 × 216 Impact with
+        // forced Impact, Heavy Slam Attack = 3 × 216 Blast with forced Lifted, the strike's CC and CDM, SC 0.10, radial,
+        // CO `none`; m_str covers them.
+        assert_eq!(a.weapon.attacks.len(), 4);
+        assert_eq!(a.m_str.len(), 4);
+        for (i, role, ty, total, forced) in [
+            (
+                2,
+                AttackRoles::SLAM,
+                DamageType::IMP,
+                432.0,
+                StatusType::IMP,
+            ),
+            (
+                3,
+                AttackRoles::HEAVY_SLAM,
+                DamageType::BLA,
+                648.0,
+                StatusType::LIF,
+            ),
+        ] {
+            let s = &a.weapon.attacks[i];
+            assert_eq!((s.key.idx, s.roles), (i as u8, role));
+            assert!(close(s.base[ty.index()], total) && close(s.base.iter().sum::<f64>(), total));
+            assert_eq!(s.forced.as_slice(), &[forced]);
+            assert!(close(s.cc, 0.18) && close(s.cd, atk.cd) && close(s.sc, 0.10));
+            assert_eq!(s.shot, wfd_model::ShotType::Aoe);
+            assert_eq!(s.co.behaviour, CoBehaviour::None);
+        }
+        // A record that already has its slams (a pipeline that synthesizes them) is rewritten, not extended.
+        let mut b2 = b.clone();
+        let wi = b2.weapons.iter().position(|x| x.id == w.id).expect("index");
+        b2.weapons[wi] = a.weapon.clone();
+        let again = assemble(&b2, &bd, &Toggles::default()).expect("zaw assembles");
+        assert_eq!(again.weapon.attacks.len(), 4);
+        assert!(close(again.weapon.attacks[2].sc, 0.10));
         // Without its parts the zaw cannot be assembled.
         bd.variant.zaw = None;
         assert!(matches!(

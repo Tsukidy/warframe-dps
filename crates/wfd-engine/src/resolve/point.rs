@@ -7,25 +7,28 @@
 //! T-08, T-11, T-34, T-27). Owner: T13.
 //!
 //! Dynamic terms (`BuildPoint.coeffs`) stay the evaluators' (engine.md §4: target-state terms are applied by the
-//! kernel and the simulator), except the terms of the gates split by [`GateAssign::Fixed`]: the coefficients on the
-//! composition rows (`phys.*`, `elem_nc.*`, `phoenix_talons`) and on the set-override rows (`cc_set`, `sc_set`)
-//! whose condition is a split gate are folded in with the condition on (its full stack count) or left out with it
-//! off, so the composition, the quantization, the proc weights and the CC threshold are re-resolved per gate state
-//! (01 E-1.14, engine.md §7.4). Under [`GateAssign::Mean`] nothing dynamic is folded in: the constant build is resolved
-//! and `gates` lists the conditions an exact EV evaluation splits.
+//! kernel and the simulator), except the terms on the composition rows (`phys.*`, `elem_nc.*`, `phoenix_talons`) and
+//! on the set-override rows (`cc_set`, `sc_set`), which feed nonlinear stages (01 E-1.14, engine.md §7.4). Those are
+//! folded in per gate resolution ([`fold_gates`]): a gate split by [`GateAssign::Fixed`] with its condition on (its
+//! full stack count) or off; every other gate at its mean where L3 knows it (a switch at u_e = on/period). A stack or
+//! target gate has no mean at L3 (its mean is the evaluators', 08 E-8.15, E-8.9), so it stays out unless split, and
+//! `gates` lists the conditions an exact EV evaluation splits.
 
 use smallvec::SmallVec;
 use wfd_model::{
     Attack, AttackIdx, AttackRoles, Bundle, CoBehaviour, ConditionMode, DamageType, ElemSel,
-    HeadshotRule, Layer, LayerSet, Mechanic, MprojMode, MultSlot, MultStage, N_DT, N_ST, StatKey,
-    StatusSet, StatusType, TriggerId, XhPart, XhStatus, XhTrigger,
+    HeadshotRule, HitLocation, Layer, LayerSet, Mechanic, MprojMode, MultSlot, MultStage, N_DT,
+    N_ST, ShotType, StatKey, StatusSet, StatusType, Synthesized, TriggerId, XhPart, XhStatus,
+    XhTrigger,
 };
 
 use crate::StageCtx;
-use crate::compile::conditions::CondKind;
+use crate::compile::conditions::{CompiledCondition, CondKind};
 use crate::compile::scenario::CompiledScenario;
 use crate::elements::ElemOutcome;
-use crate::enemy::ArmorStrips;
+use crate::enemy::{
+    ArmorStrips, EnemyNotes, PartFlags, ScaledPart, body_part, faction_default_parts, select_part,
+};
 use crate::ev::BuildPoint;
 use crate::resolve::base::base_vector_converted;
 use crate::resolve::composition::{
@@ -33,7 +36,8 @@ use crate::resolve::composition::{
 };
 use crate::resolve::crit::{CritMult, crit_chance, crit_multiplier_terms, doughty};
 use crate::resolve::firing::{
-    TimingBuff, TimingSums, TimingTrigger, firing_stats, flight_time, out_of_range,
+    TimingBuff, TimingSums, TimingTrigger, falloff, falloff_eff, falloff_progenitor, firing_stats,
+    flight_time, out_of_range,
 };
 use crate::resolve::scalar::ABuckets;
 use crate::resolve::weapon_mult::weapon_mult_for;
@@ -43,7 +47,9 @@ use crate::resolve::{
     multishot, status_chance,
 };
 use crate::spec_constants::{
-    COMPAT_D104_CYTE_FACTOR, STEALTH_SDB_PER_RANK, STEALTH_SDB_RANK_CAP, WP_HEAD_FACTOR,
+    COMPAT_D104_CYTE_FACTOR, COMPAT_D211_HEAD_CRIT, COMPAT_D211_HEAD_MULT,
+    STEALTH_SDB_MAX_RANK_R40, STEALTH_SDB_PER_RANK, STEALTH_SDB_PER_RANK_R40, STEALTH_SDB_RANK_CAP,
+    WP_HEAD_FACTOR,
 };
 use crate::state::StateVar;
 use crate::stats::{Coeff, StatVec, StatVecF};
@@ -62,12 +68,25 @@ pub fn resolve_point(
 ) -> ResolvedAttack {
     let ctx = StageCtx::new(&b.rules, cs.profile);
     let w = &cs.weapon;
-    let atk = w
-        .weapon
-        .attacks
-        .get(attack.idx())
-        .or_else(|| w.weapon.attacks.first())
-        .expect("an assembled weapon has at least one attack");
+    // `assemble` rejects a weapon without attacks (`EngineError::MissingData`), so `first()` exists for every compiled
+    // scenario. An index the weapon lacks is a caller error: it resolves the first attack's record as a neutral attack
+    // (no base, no pellets: zero damage and no procs) under the requested index (debug builds assert).
+    debug_assert!(
+        attack.idx() < w.weapon.attacks.len(),
+        "resolve_point: attack {} of {}",
+        attack.idx(),
+        w.weapon.attacks.len()
+    );
+    let (atk, neutral) = match w.weapon.attacks.get(attack.idx()) {
+        Some(a) => (a, false),
+        None => (
+            w.weapon
+                .attacks
+                .first()
+                .expect("assemble rejects a weapon without attacks"),
+            true,
+        ),
+    };
     let k = x.attacks.iter().position(|a| *a == attack);
     let empty_el = ElemOutcome::default();
     let (raw_sv, el, coeffs, mech) = match k {
@@ -80,12 +99,30 @@ pub fn resolve_point(
         None => (StatVec::ZERO, &empty_el, &[][..], &[][..]),
     };
     let mut sv = raw_sv.to_f64();
-    // engine.md §7.4: the conditions of the nonlinear rows, the split gates, and the fold of a fixed assignment.
-    let gate_set = split_gates(cs, coeffs);
-    if let GateAssign::Fixed(bits) = gates {
-        fold_gates(cs, coeffs, &gate_set, bits, &mut sv);
+    // engine.md §7.4: the conditions of the nonlinear rows, the split gates, and their fold for this assignment.
+    let gate_set = split_gates(&cs.conditions, coeffs);
+    fold_gates(&cs.conditions, coeffs, &gate_set, gates, &mut sv);
+    let mut ra = resolve_with(b, &ctx, cs, atk, attack, &sv, el, coeffs, mech, gate_set);
+    if neutral {
+        neutralize(&mut ra);
     }
-    resolve_with(b, &ctx, cs, atk, attack, &sv, el, coeffs, mech, gate_set)
+    ra
+}
+
+/// A resolved attack that deals nothing: no base, no pellets, no proc weights, no forced or extra-hit procs.
+fn neutralize(ra: &mut ResolvedAttack) {
+    ra.base = [0.0; N_DT];
+    ra.base_total = 0.0;
+    ra.base_ref = 0.0;
+    ra.ratio = [0.0; N_DT];
+    ra.ratio_q = [0.0; N_DT];
+    ra.ratio_q_og = None;
+    ra.ms = 0.0;
+    ra.status.w = [0.0; N_ST];
+    ra.status.w_og = None;
+    ra.status.forced = [0.0; N_ST];
+    ra.xh = [ExtraHitResolved::default(); N_XH];
+    ra.mask = StatusSet::empty();
 }
 
 /// The rows whose dynamic terms feed a nonlinear stage of L3 (01 E-1.14: the composition; 02 E-2.4, E-2.11: the
@@ -113,12 +150,12 @@ fn cond_ids(c: &Coeff) -> impl Iterator<Item = u16> + '_ {
 }
 
 /// engine.md §7.4: the conditions of the nonlinear rows (ascending), at most [`MAX_SPLIT_GATES`]; more are
-/// linearized (`ev.approx.gate_split_limit`).
-fn split_gates(cs: &CompiledScenario, coeffs: &[Coeff]) -> GateSet {
+/// linearized (`GateSet.linearized`; the evaluator warns `ev.approx.gate_split_limit`).
+pub(crate) fn split_gates(conds: &[CompiledCondition], coeffs: &[Coeff]) -> GateSet {
     let mut ids: SmallVec<[u16; 8]> = SmallVec::new();
     for c in coeffs.iter().filter(|c| nonlinear_row(c.slot)) {
         for id in cond_ids(c) {
-            if usize::from(id) < cs.conditions.len() && !ids.contains(&id) {
+            if usize::from(id) < conds.len() && !ids.contains(&id) {
                 ids.push(id);
             }
         }
@@ -135,42 +172,93 @@ fn split_gates(cs: &CompiledScenario, coeffs: &[Coeff]) -> GateSet {
 
 /// The value of a condition variable when its gate is on: the full stack count of a stacking condition (the
 /// `all_max` state), 1 for a single stack or a switch.
-fn gate_on_value(cs: &CompiledScenario, id: u16) -> f64 {
-    match cs.conditions.get(usize::from(id)).map(|c| &c.kind) {
+fn gate_on_value(conds: &[CompiledCondition], id: u16) -> f64 {
+    match conds.get(usize::from(id)).map(|c| &c.kind) {
         Some(CondKind::Stacks(s)) => s.stacks.as_ref().map_or(1.0, |m| f64::from(m.max.max(1))),
         _ => 1.0,
     }
 }
 
-/// Folds the nonlinear-row terms of the split gates into `sv` for the assignment `bits` (bit k: gate `ids[k]` on).
-/// A term on a gate that is off, or on a variable that is not a split gate, stays out. On a `max` row (`cc_set`,
-/// `sc_set`) the term is a gated override (`stats::Coeff` doc): the row becomes `max(sv, coef)`.
-fn fold_gates(cs: &CompiledScenario, coeffs: &[Coeff], g: &GateSet, bits: u8, sv: &mut StatVecF) {
-    let on = |id: u16| -> Option<bool> {
-        g.ids[..usize::from(g.len)]
-            .iter()
-            .position(|x| *x == id)
-            .map(|k| bits & (1 << k) != 0)
-    };
+/// The mean of a condition variable that L3 knows: u_e = on/period of a switch (08 E-8.9 step 4c, 04 §4.3). The mean
+/// stack count of a class (b) condition (08 E-8.15) and the probability of a target predicate (08 E-8.9 step 4a)
+/// come from the evaluators' schedule and target state, which L3 does not have: `None`.
+fn gate_mean(conds: &[CompiledCondition], id: u16) -> Option<f64> {
+    match conds.get(usize::from(id)).map(|c| &c.kind) {
+        Some(CondKind::Switch { on, period }) if *period > 0.0 => {
+            Some((on / period).clamp(0.0, 1.0))
+        }
+        _ => None,
+    }
+}
+
+/// Folds the nonlinear-row terms (01 E-1.14, engine.md §7.4) into `sv` for the gate resolution `assign`:
+///
+/// - a split gate (`GateSet::ids[k]`, k < `len`) under [`GateAssign::Fixed`]: on (bit k set) at [`gate_on_value`],
+///   off: the term stays out;
+/// - every other gate (all of them under [`GateAssign::Mean`], the gates beyond the split limit under `Fixed`): at its
+///   mean, linearized, where L3 knows the mean ([`gate_mean`]: a switch at u_e). A stack or target gate, whose mean
+///   is the evaluators' (08 E-8.15, E-8.9), stays out: the evaluators split it (≤ 4 gates) or apply its mean
+///   themselves (CONTRACTS.md T13, review fixes: request on the `GateAssign::Mean` text).
+///
+/// On a `max` row (`cc_set`, `sc_set`) a term is a gated override (`stats::Coeff` doc): the row becomes `max(sv,
+/// coef)` when every gate of the term is fixed on; a mean cannot be folded into an override, so such a term stays
+/// out unless all of its gates are split and on.
+pub(crate) fn fold_gates(
+    conds: &[CompiledCondition],
+    coeffs: &[Coeff],
+    g: &GateSet,
+    assign: GateAssign,
+    sv: &mut StatVecF,
+) {
+    let split =
+        |id: u16| -> Option<usize> { g.ids[..usize::from(g.len)].iter().position(|x| *x == id) };
     for c in coeffs.iter().filter(|c| nonlinear_row(c.slot)) {
+        let slot = usize::from(c.slot);
+        let max_row = matches!(
+            StatKey::from_index(slot),
+            Some(StatKey::CcSet | StatKey::ScSet)
+        );
         let mut v = c.coef;
+        let mut all_fixed_on = true;
         let mut ok = !c.vars.is_empty();
         for var in &c.vars {
-            match var {
-                StateVar::CondStacks(id) | StateVar::Switch(id) => match on(*id) {
-                    Some(true) => v *= gate_on_value(cs, *id),
-                    _ => ok = false,
-                },
-                _ => ok = false,
+            let id = match var {
+                StateVar::CondStacks(id) | StateVar::Switch(id) => *id,
+                _ => {
+                    ok = false;
+                    break;
+                }
+            };
+            match (assign, split(id)) {
+                (GateAssign::Fixed(bits), Some(k)) => {
+                    if bits & (1 << k) != 0 {
+                        v *= gate_on_value(conds, id);
+                    } else {
+                        ok = false;
+                        break;
+                    }
+                }
+                _ => {
+                    all_fixed_on = false;
+                    match gate_mean(conds, id) {
+                        Some(u) => v *= u,
+                        None => {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
             }
         }
         if !ok {
             continue;
         }
-        let slot = usize::from(c.slot);
-        match StatKey::from_index(slot) {
-            Some(StatKey::CcSet | StatKey::ScSet) => sv.0[slot] = sv.0[slot].max(c.coef),
-            _ => sv.0[slot] += v,
+        if max_row {
+            if all_fixed_on {
+                sv.0[slot] = sv.0[slot].max(c.coef);
+            }
+        } else {
+            sv.0[slot] += v;
         }
     }
 }
@@ -232,7 +320,18 @@ fn resolve_with(
 
     // ---- ST-2, ST-3 composition per layer (01 E-1.9, E-1.10, Table 4.10-A) ----
     let layers = weakness_layers(b, cs);
-    let compose_in = ComposeInputs::new(&base, sv, el, &after_conv, layers);
+    let mut compose_in = ComposeInputs::new(&base, sv, el, &after_conv, layers);
+    if compose_in.pt != 0.0
+        && w.weapon.exalted.is_some()
+        && ctx
+            .compat
+            .contains(wfd_model::CompatFlags::D007_PHOENIX_TALONS)
+    {
+        // D-007 (compat): the inspiration's Madurai factor is off for `POWER_WEAPON` (exalted weapons; JS L9258,
+        // L9498); the game applies E-1.7 to them (`W:Focus/Madurai` lines 28-36). The row is touched either way.
+        ctx.trace.touch_row("D-007");
+        compose_in.pt = 0.0;
+    }
     let main = compose(ctx, &compose_in, [0.0; 3], false, en.immune);
     let og_differs = layers[0] != layers[1]
         && (compose_in.weakness != 0.0 || compose_in.n_conv > 0)
@@ -271,23 +370,37 @@ fn resolve_with(
     // ---- ST-5 weapon-side multipliers (01 E-1.12, 04 §3) ----
     let two_bucket = atk.co.mproj == MprojMode::TwoBucket;
     let wm = weapon_mult_for(ctx, sv, &cs.mult_slots, two_bucket);
+    // G_F "range falloff" members (00 §2.4 `mult_final_omitted`): the T-27 falloff Φ_eff of 06 E-6.20, E-6.21 (an AoE
+    // or radial instance is evaluated at the epicentre of the single target, d_aoe = 0, 06 §8.2) and the Exalted Blade
+    // wave falloff Φ_w of 07 E-7.43 on the wave attacks.
+    let mut g_f = wm.g_f * range_falloff(w, atk, &base, sv, t.distance_m);
+    if matches!(
+        atk.synthesized,
+        Some(Synthesized::LightWavesFrom { .. } | Synthesized::HeavyWavesFrom { .. })
+    ) {
+        g_f *= crate::resolve::melee::wave_falloff(t.distance_m);
+    }
     let g_extra_pellets = extra_pellet_g(ctx, cs, sv, coeffs);
 
     // ---- CO family (04 §2; T-02, T-04, T-05) ----
     let mut behaviour = atk.co.behaviour;
+    let mut rho = atk.co.ratio;
+    let mut b_co = match (atk.co.co_ref, atk.co.fixed_abs) {
+        (wfd_model::CoRef::Fixed, Some(abs)) => abs,
+        _ => atk.co.ratio * base.b_ref,
+    };
     if t.co_multiplicative && behaviour == CoBehaviour::Adding {
+        // 00 §6.1 T-04: "every attack whose CO behaviour is `adding` uses `multiplying` with ρ_co = 1".
         behaviour = CoBehaviour::Multiplying;
+        rho = 1.0;
+        b_co = base.b_ref;
     }
     if cs.mode == ConditionMode::None {
         behaviour = CoBehaviour::None;
     }
-    let b_co = match (atk.co.co_ref, atk.co.fixed_abs) {
-        (wfd_model::CoRef::Fixed, Some(abs)) => abs,
-        _ => atk.co.ratio * base.b_ref,
-    };
     let co = CoResolved {
         behaviour,
-        rho: atk.co.ratio,
+        rho,
         b_co,
         kappa: atk.co.ms_proj_factor.unwrap_or(1.0),
         c_flat: sv.get(StatKey::CoFlat),
@@ -305,7 +418,7 @@ fn resolve_with(
     };
 
     // ---- ST-6 body part (02 E-2.10; T-03, T-32) ----
-    let part = part_terms(ctx, cs, atk, sv);
+    let part = part_terms(ctx, b, cs, atk, sv);
 
     // ---- status chance (02 E-2.11) ----
     let sc_w = status_chance(
@@ -316,6 +429,10 @@ fn resolve_with(
         sv.get(StatKey::ScMul),
     );
     let mut m_sc_t = 1.0;
+    let mut n_sc_vuln = 0;
+    let d212 = ctx
+        .compat
+        .contains(wfd_model::CompatFlags::D212_STATUS_CHANCE_MULTIPLIERS);
     for (n, g) in cs.mult_slots.groups.iter().enumerate() {
         if let (Some(def), Some(slot)) = (
             b.rules.mult_groups.get(g.idx()),
@@ -323,16 +440,20 @@ fn resolve_with(
         ) && def.stage == MultStage::ScVuln
         {
             let f = sv.get(StatKey::Mult(slot));
-            if ctx
-                .compat
-                .contains(wfd_model::CompatFlags::D212_STATUS_CHANCE_MULTIPLIERS)
-            {
+            if (f - 1.0).abs() > 0.0 {
+                n_sc_vuln += 1;
+            }
+            if d212 {
                 // D-212: the inspiration adds the multipliers into one factor (JS L9891-9895).
                 m_sc_t += f - 1.0;
             } else {
                 m_sc_t *= f;
             }
         }
+    }
+    if n_sc_vuln >= 2 {
+        // D-212 is exercised where the sum and the product differ: two or more factors other than 1.
+        ctx.trace.touch_row("D-212");
     }
     let sc_set = sv.get(StatKey::ScSet);
     let sc = if sc_set > 0.0 { sc_set } else { sc_w * m_sc_t };
@@ -412,7 +533,7 @@ fn resolve_with(
         a,
         a_w,
         co,
-        g_f: wm.g_f,
+        g_f,
         faction: wm.faction,
         g: wm.g * cyte_factor,
         g_extra_pellets,
@@ -432,6 +553,30 @@ fn resolve_with(
         mask,
         hit_fraction: cs.hit_fraction.get(attack.idx()).copied().unwrap_or(1.0),
     }
+}
+
+/// Φ_eff of 06 E-6.21 at the T-27 distance `d`: Φ(d) of E-6.20 on the listed base (× m_str), Φ_v(d) on the
+/// progenitor part V, the Incarnon flat X exempt; d_s and d_e scaled by 1 + ΣPS (`projectile_speed`). An AoE attack
+/// or a radial instance is hit at its epicentre (d_aoe = 0, 06 §8.2): Φ = 1. 1 without a falloff record.
+fn range_falloff(
+    w: &crate::assemble::AssembledWeapon,
+    atk: &Attack,
+    base: &crate::resolve::BaseVector,
+    sv: &StatVecF,
+    d: f64,
+) -> f64 {
+    if atk.falloff.is_none() || atk.shot == ShotType::Aoe || atk.roles.contains(AttackRoles::RADIAL)
+    {
+        return 1.0;
+    }
+    let ps = sv.get(StatKey::ProjectileSpeed);
+    let phi = falloff(atk.falloff.as_ref(), d, false, ps, 0.0);
+    let phi_v = falloff_progenitor(atk.falloff.as_ref(), d, false, ps, 0.0);
+    let x: f64 = base.x.iter().sum();
+    let v = w
+        .progenitor
+        .map_or(0.0, |p| p.v * atk.base.iter().sum::<f64>());
+    falloff_eff(base.b_ref - v, v, x, phi, phi_v)
 }
 
 /// The A buckets of a resolved attack (01 E-1.11; `base_scalar`'s input).
@@ -496,24 +641,223 @@ fn extra_pellet_g(ctx: &StageCtx, cs: &CompiledScenario, sv: &StatVecF, coeffs: 
     out
 }
 
-/// ST-6 (02 E-2.10): the direct-hit part (the T-03 part, `ScaledEnemy.parts[0]`; the body part for `torso_only`
-/// attacks) and the radial part (the body part, `parts[1]`; the parent's part for `radial_parent_part` attacks,
-/// which the evaluator substitutes, so here the T-03 part with wp = hs = 0).
-fn part_terms(ctx: &StageCtx, cs: &CompiledScenario, atk: &Attack, sv: &StatVecF) -> PartResolved {
+/// One weak-spot source as ST-6 reads it (02 E-2.10): the factor s_σ of one node (the `spot` group's `mult.<n>` − 1),
+/// its location L_σ (`torso` or `hit_part`) and its node count ν_σ.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SpotTerm {
+    /// s_σ.
+    pub s: f64,
+    /// L_σ = `torso`; `false` = `hit_part` (the T-03 part).
+    pub torso: bool,
+    /// ν_σ (≥ 1).
+    pub nodes: f64,
+}
+
+/// The inputs of ST-6 (02 E-2.10) for one attack: the two scaled parts of `ScaledEnemy.parts` (`[T-03 part, body]`),
+/// their flags, the T-03 selection, the attack's part rules and the build's part sums.
+#[derive(Debug, Clone, Copy)]
+pub struct PartInputs<'a> {
+    /// `ScaledEnemy.parts`: index 0 the T-03 part, index 1 the body part.
+    pub parts: &'a [ScaledPart],
+    /// `ScaledEnemyExt.part_flags`, index for index.
+    pub flags: &'a [PartFlags],
+    /// T-03 selects the body part (`body`, or a fallback to it: `NO_HEAD_PART`, `NO_WEAK_POINT`, `PART_UNKNOWN`, or a
+    /// `part(<name>)` naming the body part).
+    pub t03_body: bool,
+    /// `is_object` target (02 E-2.6: no crit tiers).
+    pub is_object: bool,
+    /// `torso_only` attack (or `HeadshotRule::NoBodyPart`): every direct instance hits the body part.
+    pub torso_only: bool,
+    /// 1×-headshot attack (`HeadshotRule::OneX`).
+    pub one_x: bool,
+    /// The part index of the attack's radial instances: 1 (the body part), or for a `radial_parent_part` attack the
+    /// parent's direct part (0, the T-03 part, unless the parent is `torso_only`).
+    pub radial_part: usize,
+    /// M_hsu (Cernos Prime 1.5; 1 elsewhere).
+    pub m_hsu: f64,
+    /// ΣWP, ΣHS, ΣBP.
+    pub wp: f64,
+    /// ΣHS.
+    pub hs: f64,
+    /// ΣBP.
+    pub bp: f64,
+    /// The weak-spot sources with s_σ > 0.
+    pub spots: &'a [SpotTerm],
+}
+
+/// ST-6, 02 E-2.10: Part = Part_A·Part_B·M_son of the direct hit (part `parts[0]`, the body part `parts[1]` for a
+/// `torso_only` attack) and of the radial instances (`P_r·(1 − ΣBP)·M_son` on `parts[radial_part]`, wp = hs = 0).
+/// spot_σ: on the direct hit 1 when L_σ = `hit_part` and the hit part is the T-03 part, or L_σ = `torso` and it is
+/// the body part; on a radial instance 1 when L_σ = `torso`, or L_σ = `hit_part` and T-03 selects the body (UNVERIFIED,
+/// OQ-224). A direct hit with any spot_σ = 1 is a weak-point hit; the part keeps its multiplier, h and headshot flag
+/// (OQ-227). D-211 (compat): P 3, h 2 on headshot parts (touched on every headshot part, flag or not). T13.
+pub fn part_factors(ctx: &StageCtx, x: &PartInputs) -> PartResolved {
+    let hit_i = usize::from(x.torso_only);
+    // The direct part is the T-03 part unless a torso-only attack hits the body; it is the body part when T-03 selects
+    // the body or the attack is torso-only.
+    let direct_is_t03 = !x.torso_only || x.t03_body;
+    let direct_is_body = x.torso_only || x.t03_body;
+    let mut m_son_direct = 1.0;
+    let mut m_son_radial = 1.0;
+    let mut spot_direct = false;
+    for sp in x.spots.iter().filter(|s| s.s > 0.0) {
+        let on_direct = if sp.torso {
+            direct_is_body
+        } else {
+            direct_is_t03
+        };
+        let on_radial = sp.torso || x.t03_body;
+        if on_direct {
+            m_son_direct *= sp.s.powf(sp.nodes);
+            spot_direct = true;
+        }
+        if on_radial {
+            m_son_radial *= sp.s.powf(sp.nodes);
+        }
+    }
+    let d211 = ctx
+        .compat
+        .contains(wfd_model::CompatFlags::D211_HEAD_MULTIPLIER_PER_ENEMY);
+    let none = HitPart {
+        factor: 1.0,
+        h: 1.0,
+        tier_add: 0,
+        weak_point: false,
+        headshot: false,
+        crit_disabled: x.is_object,
+    };
+    // Radial: P_r·(1 − ΣBP)·M_son (wp_i = hs_i = 0; ΣBP on radial instances, OQ-228).
+    let radial = x.parts.get(x.radial_part).map_or(none, |p| HitPart {
+        factor: p.multiplier * (1.0 - x.bp) * m_son_radial,
+        h: p.headcrit,
+        tier_add: p.tier_add,
+        weak_point: false,
+        headshot: false,
+        crit_disabled: p.crit_disabled || x.is_object,
+    });
+    let direct = x.parts.get(hit_i).map_or(none, |p| {
+        let flags = x.flags.get(hit_i).copied().unwrap_or_default();
+        let wpt = p.weak_point || spot_direct;
+        let mut p_p = p.multiplier;
+        let mut h = p.headcrit;
+        if p.headshot {
+            // D-211: exercised on every headshot part; the compat profile takes the inspiration's fixed head
+            // multiplier 3 and head-crit 2.
+            ctx.trace.touch_row("D-211");
+            if d211 {
+                p_p = COMPAT_D211_HEAD_MULT;
+                h = COMPAT_D211_HEAD_CRIT;
+            }
+        }
+        let k_wp = if p.headshot { WP_HEAD_FACTOR } else { 1.0 };
+        let part_a = if x.one_x && wpt {
+            1.0
+        } else if wpt && flags.wp_bonus_ok {
+            p_p + k_wp * x.wp
+        } else {
+            p_p
+        };
+        let part_b = if p.headshot {
+            (1.0 + x.hs) * x.m_hsu
+        } else if p.non_body {
+            1.0
+        } else {
+            1.0 - x.bp
+        };
+        if x.one_x && wpt {
+            h = 1.0;
+        }
+        HitPart {
+            factor: part_a * part_b * m_son_direct,
+            h,
+            tier_add: p.tier_add,
+            weak_point: wpt,
+            headshot: p.headshot,
+            crit_disabled: p.crit_disabled || x.is_object,
+        }
+    });
+    let hp = x.parts.get(hit_i);
+    PartResolved {
+        p_part: hp.map_or(1.0, |p| p.multiplier),
+        k_wp: if hp.is_some_and(|p| p.headshot) {
+            WP_HEAD_FACTOR
+        } else {
+            1.0
+        },
+        wp: x.wp,
+        hs: x.hs,
+        bp: x.bp,
+        m_son: m_son_direct,
+        direct,
+        radial,
+    }
+}
+
+/// Whether T-03 selects the body part (02 E-2.10 "T-03 = body"): the `body` location, a fallback to the body
+/// (`NO_HEAD_PART`, `NO_WEAK_POINT`, `PART_UNKNOWN`, 05 §4.3), or a `part(<name>)` that names the body part of the
+/// record's part list (the 05 §4.3 F faction default for a record without parts).
+fn t03_selects_body(b: &Bundle, cs: &CompiledScenario) -> bool {
+    let notes = cs.enemy.ext.notes;
+    if [
+        EnemyNotes::NO_HEAD_PART,
+        EnemyNotes::NO_WEAK_POINT,
+        EnemyNotes::PART_UNKNOWN,
+    ]
+    .into_iter()
+    .any(|n| notes.contains(n))
+    {
+        return true;
+    }
+    let loc = &cs.toggles.hit_location;
+    match loc {
+        HitLocation::Body => true,
+        HitLocation::Head | HitLocation::WeakPoint => false,
+        HitLocation::Part(_) => {
+            let Some(e) = b.enemies.get(cs.enemy.enemy.idx()) else {
+                return false;
+            };
+            let is_body = |list: &[wfd_model::BodyPart]| {
+                let (hit, _) = select_part(list, loc);
+                hit.is_some() && hit == body_part(list)
+            };
+            if e.parts.is_empty() {
+                let slug = b
+                    .rules
+                    .factions
+                    .get(e.faction.idx())
+                    .map_or("", |f| &*f.slug);
+                is_body(&faction_default_parts(&b.rules, slug))
+            } else {
+                is_body(&e.parts)
+            }
+        }
+    }
+}
+
+/// ST-6 of an attack in a compiled scenario: [`part_factors`] with the scenario's parts, T-03 selection, the spot
+/// sources of `CompiledScenario.spots` (T-32 defaults for a spot group without one) and the attack's part rules.
+fn part_terms(
+    ctx: &StageCtx,
+    b: &Bundle,
+    cs: &CompiledScenario,
+    atk: &Attack,
+    sv: &StatVecF,
+) -> PartResolved {
     let en = &cs.enemy;
-    let wp = sv.get(StatKey::WpDmg);
-    let hs = sv.get(StatKey::HsMult);
-    let bp = sv.get(StatKey::PartBodyPen);
-    let torso =
-        atk.roles.contains(AttackRoles::TORSO_ONLY) || atk.headshot == HeadshotRule::NoBodyPart;
-    let one_x = atk.headshot == HeadshotRule::OneX;
-    let m_hsu = atk.hs_unique.unwrap_or(1.0);
-    let body_i = usize::from(en.parts.len() > 1);
-    let hit_i = if torso { body_i } else { 0 };
-    // M_son: the `spot` groups, Σ s_σ per group (`get − 1`), each a factor where it is set (T-32 default location:
-    // the hit part, ν = 1).
-    let mut m_son = 1.0;
-    let mut spot = false;
+    let torso_of = |a: &Attack| {
+        a.roles.contains(AttackRoles::TORSO_ONLY) || a.headshot == HeadshotRule::NoBodyPart
+    };
+    let radial_part = if atk.roles.contains(AttackRoles::RADIAL_PARENT_PART) {
+        // 02 E-2.10, 06 §9.6: the parent instance's part (the parent's direct part).
+        let parent_torso = atk
+            .parent
+            .and_then(|p| cs.weapon.weapon.attacks.get(p.idx()))
+            .is_some_and(torso_of);
+        usize::from(parent_torso)
+    } else {
+        1
+    };
+    let mut spots: SmallVec<[SpotTerm; 2]> = SmallVec::new();
     for (n, g) in cs.mult_slots.groups.iter().enumerate() {
         if let (Some(def), Some(slot)) = (
             ctx.rules.mult_groups.get(g.idx()),
@@ -522,98 +866,33 @@ fn part_terms(ctx: &StageCtx, cs: &CompiledScenario, atk: &Attack, sv: &StatVecF
         {
             let s = sv.get(StatKey::Mult(slot)) - 1.0;
             if s > 0.0 {
-                m_son *= s;
-                spot = true;
+                let src = cs.spots.iter().find(|p| p.slot == slot);
+                spots.push(SpotTerm {
+                    s,
+                    torso: src.is_some_and(|p| p.torso),
+                    nodes: src.map_or(1.0, |p| p.nodes),
+                });
             }
         }
     }
-    let d211 = ctx
-        .compat
-        .contains(wfd_model::CompatFlags::D211_HEAD_MULTIPLIER_PER_ENEMY);
-    let hit = |i: usize, radial: bool| -> HitPart {
-        let Some(p) = en.parts.get(i) else {
-            return HitPart {
-                factor: 1.0,
-                h: 1.0,
-                tier_add: 0,
-                weak_point: false,
-                headshot: false,
-                crit_disabled: en.is_object,
-            };
-        };
-        let flags = en.ext.part_flags.get(i).copied().unwrap_or_default();
-        let crit_disabled = p.crit_disabled || en.is_object;
-        if radial {
-            // Radial: P_r·(1 − ΣBP)·M_son (spot on a radial instance only with T-03 = body, the default location).
-            let spot_r = if hit_i == body_i { m_son } else { 1.0 };
-            return HitPart {
-                factor: p.multiplier * (1.0 - bp) * spot_r,
-                h: p.headcrit,
-                tier_add: p.tier_add,
-                weak_point: false,
-                headshot: false,
-                crit_disabled,
-            };
-        }
-        let wpt = p.weak_point || spot;
-        let mut p_p = p.multiplier;
-        let mut h = p.headcrit;
-        if d211 && p.headshot {
-            // D-211: the inspiration's fixed head multiplier 3 and head-crit 2 on every headshot.
-            p_p = HEAD_MULT_COMPAT;
-            h = HEADCRIT_COMPAT;
-            ctx.trace.touch_row("D-211");
-        }
-        let k_wp = if p.headshot { WP_HEAD_FACTOR } else { 1.0 };
-        let part_a = if one_x && wpt {
-            1.0
-        } else if wpt && flags.wp_bonus_ok {
-            p_p + k_wp * wp
-        } else {
-            p_p
-        };
-        let part_b = if p.headshot {
-            (1.0 + hs) * m_hsu
-        } else if p.non_body {
-            1.0
-        } else {
-            1.0 - bp
-        };
-        if one_x && wpt {
-            h = 1.0;
-        }
-        HitPart {
-            factor: part_a * part_b * if spot { m_son } else { 1.0 },
-            h,
-            tier_add: p.tier_add,
-            weak_point: wpt,
-            headshot: p.headshot,
-            crit_disabled,
-        }
-    };
-    let direct = hit(hit_i, false);
-    let radial = hit(body_i, true);
-    let hp = en.parts.get(hit_i);
-    PartResolved {
-        p_part: hp.map_or(1.0, |p| p.multiplier),
-        k_wp: if hp.is_some_and(|p| p.headshot) {
-            WP_HEAD_FACTOR
-        } else {
-            1.0
+    part_factors(
+        ctx,
+        &PartInputs {
+            parts: &en.parts,
+            flags: &en.ext.part_flags,
+            t03_body: t03_selects_body(b, cs),
+            is_object: en.is_object,
+            torso_only: torso_of(atk),
+            one_x: atk.headshot == HeadshotRule::OneX,
+            radial_part,
+            m_hsu: atk.hs_unique.unwrap_or(1.0),
+            wp: sv.get(StatKey::WpDmg),
+            hs: sv.get(StatKey::HsMult),
+            bp: sv.get(StatKey::PartBodyPen),
+            spots: &spots,
         },
-        wp,
-        hs,
-        bp,
-        m_son,
-        direct,
-        radial,
-    }
+    )
 }
-
-/// The compat head multiplier of D-211 (`headShotMultInitial = 3`, JS L5456).
-const HEAD_MULT_COMPAT: f64 = crate::spec_constants::COMPAT_D211_HEAD_MULT;
-/// The compat head-crit factor of D-211 (with D-013).
-const HEADCRIT_COMPAT: f64 = 2.0;
 
 /// ST-7 static crit terms (02 E-2.4, E-2.5, E-2.5a) at zero Puncture and Cold stacks.
 fn crit_terms(
@@ -835,13 +1114,12 @@ fn target_terms(b: &Bundle, cs: &CompiledScenario, sv: &StatVecF) -> TargetTerms
             continue;
         }
         let (types, layers) = match &def.vuln {
-            Some(m) => (
-                match &m.types {
-                    wfd_model::TypeSel::Set(s) => *s,
-                    wfd_model::TypeSel::Param(_) => wfd_model::DamageTypeSet::all(),
-                },
-                m.layers,
-            ),
+            Some(m) => match &m.types {
+                wfd_model::TypeSel::Set(s) => (*s, m.layers),
+                // A parameter type has no carrier: L2 rejects a source of such a group (`UnsupportedMechanic`,
+                // `compile/lower.rs`), so the group is never set here; it applies to no type rather than to all.
+                wfd_model::TypeSel::Param(_) => continue,
+            },
             None => (wfd_model::DamageTypeSet::all(), LayerSet::HP),
         };
         for l in Layer::ALL {
@@ -975,7 +1253,7 @@ fn timing_buffs(cs: &CompiledScenario, coeffs: &[Coeff], f: &mut crate::resolve:
             Some(TriggerId::LastShot) => TimingTrigger::LastShot,
             _ => continue,
         };
-        let full = c.coef * gate_on_value(cs, *id);
+        let full = c.coef * gate_on_value(&cs.conditions, *id);
         let mut add = TimingSums::default();
         match StatKey::from_index(usize::from(c.slot)) {
             Some(StatKey::FireRate) => add.fire = full,
@@ -1014,6 +1292,17 @@ fn gain_trigger(c: &wfd_model::Cond) -> Option<&TriggerId> {
     }
 }
 
+/// SDB of 04 E-4.16 at a weapon rank (00 §2.4 `stealth_bonus`, 00 §6.1 T-08): `1 + 0.2·min(rank, 30)` on a weapon
+/// with maximum rank 30, `1 + 0.15·rank` on a weapon with maximum rank 40 (Paracesis, Kuva and Tenet melee; 7 at
+/// rank 40 in both). T13.
+pub fn stealth_sdb(max_rank: u8, rank: u8) -> f64 {
+    if max_rank >= STEALTH_SDB_MAX_RANK_R40 {
+        1.0 + STEALTH_SDB_PER_RANK_R40 * f64::from(rank.min(STEALTH_SDB_MAX_RANK_R40))
+    } else {
+        1.0 + STEALTH_SDB_PER_RANK * f64::from(rank.min(STEALTH_SDB_RANK_CAP))
+    }
+}
+
 /// `melee_resolved` (T08b) plus the scenario fields of L3: T-08 SDB (04 E-4.16), T-11 M_ab, T-34, T-27 d.
 fn melee_l3(
     b: &Bundle,
@@ -1027,10 +1316,10 @@ fn melee_l3(
     let tables = cm.tables.tables_for(b, w)?;
     let mut m = crate::resolve::melee_resolved(ctx, md, sv, &tables);
     let t = &cs.toggles;
-    m.stealth_sdb = t.stealth.as_ref().map(|st| {
-        let rank = st.rank.unwrap_or(w.max_rank).min(STEALTH_SDB_RANK_CAP);
-        1.0 + STEALTH_SDB_PER_RANK * f64::from(rank)
-    });
+    m.stealth_sdb = t
+        .stealth
+        .as_ref()
+        .map(|st| stealth_sdb(w.max_rank, st.rank.unwrap_or(w.max_rank)));
     if m.m_ab.is_some() {
         m.m_ab = Some(t.ability_combo.map_or(1.0, f64::from));
     }

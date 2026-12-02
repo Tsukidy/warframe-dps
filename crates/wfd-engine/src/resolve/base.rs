@@ -50,7 +50,8 @@ pub fn base_vector_converted(
     for c in conv {
         let ConvTo::Type(to) = c.to else { continue };
         let mut moved = 0.0;
-        for t in DamageType::ALL {
+        // E-1.13: a base conversion moves the physical types only (`from = all` is IPS).
+        for t in DamageType::IPS.iter() {
             if c.from.has(*t) && *t != to {
                 let m = c.fraction * bw[t.index()];
                 bw[t.index()] -= m;

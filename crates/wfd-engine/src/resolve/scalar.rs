@@ -5,6 +5,7 @@
 use wfd_model::{CoBehaviour, CoFlags, CoRef, CoSpec, CompatFlags, MprojMode};
 
 use crate::StageCtx;
+use crate::resolve::CoResolved;
 use crate::resolve::base::BaseVector;
 
 /// The base-damage buckets of 01 E-1.11 (contract review ENG-6): A, or on a melee-projectile attack the melee bucket
@@ -56,6 +57,10 @@ impl ScalarY {
 
 /// E-11 / 04 E-4.3, E-4.5: the base scalar from the base vector, the A buckets, G_F and the attack's CO spec (its
 /// `mproj` mode and flags). The `a: ABuckets` parameter replaces `a: f64` (contract review ENG-6). T13.
+///
+/// `co` is the attack's data spec: an evaluator that has a [`crate::resolve::ResolvedAttack`] passes its
+/// `CoResolved` to [`base_scalar_resolved`] instead, which carries the scenario's overrides (T-04: `adding` →
+/// `multiplying` with ρ_co = 1; T-02 `none`).
 pub fn base_scalar(
     ctx: &StageCtx,
     base: &BaseVector,
@@ -63,6 +68,61 @@ pub fn base_scalar(
     g_f: f64,
     co: &CoSpec,
 ) -> ScalarY {
+    // 04 §2.6: B_co = B_co^abs on `fixed` rows, else ρ_co·B_ref (Incarnon flat excluded).
+    let b_co = match (co.co_ref, co.fixed_abs) {
+        (CoRef::Fixed, Some(abs)) => abs,
+        _ => co.ratio * base.b_ref,
+    };
+    scalar_of(
+        ctx,
+        base,
+        a,
+        g_f,
+        CoTerms {
+            behaviour: co.behaviour,
+            rho: co.ratio,
+            b_co,
+            flags: co.flags,
+            mproj: co.mproj,
+        },
+    )
+}
+
+/// [`base_scalar`] on the resolved CO terms of L3 (`ResolvedAttack.co`): the behaviour, ρ_co and B_co after T-02 and
+/// T-04 (00 §6.1 T-04: an `adding` attack uses `multiplying` with ρ_co = 1), the flags and the bucket mode. The form
+/// the evaluators use (contract review ENG-6). Addition (CONTRACTS.md T13, review fixes). T13.
+pub fn base_scalar_resolved(
+    ctx: &StageCtx,
+    base: &BaseVector,
+    a: ABuckets,
+    g_f: f64,
+    co: &CoResolved,
+) -> ScalarY {
+    scalar_of(
+        ctx,
+        base,
+        a,
+        g_f,
+        CoTerms {
+            behaviour: co.behaviour,
+            rho: co.rho,
+            b_co: co.b_co,
+            flags: co.flags,
+            mproj: co.mproj,
+        },
+    )
+}
+
+/// The CO terms E-11 reads.
+struct CoTerms {
+    behaviour: CoBehaviour,
+    rho: f64,
+    b_co: f64,
+    flags: CoFlags,
+    mproj: MprojMode,
+}
+
+fn scalar_of(ctx: &StageCtx, base: &BaseVector, a: ABuckets, g_f: f64, co: CoTerms) -> ScalarY {
     let fa = a_factor(co.mproj, a);
     let y0 = base.total * fa;
     let y_const = y0 * g_f;
@@ -75,14 +135,10 @@ pub fn base_scalar(
             } else {
                 0.0
             };
-            (y0 * co.ratio * g_f, cx)
+            (y0 * co.rho * g_f, cx)
         }
         CoBehaviour::Adding => {
-            // 04 §2.6: B_co = B_co^abs on `fixed` rows, else ρ_co·B_ref (Incarnon flat excluded).
-            let b_co = match (co.co_ref, co.fixed_abs) {
-                (CoRef::Fixed, Some(abs)) => abs,
-                _ => co.ratio * base.b_ref,
-            };
+            let b_co = co.b_co;
             // 04 E-4.5: on a two_bucket attack the adding term sits inside the melee bucket, × max(0, 1 + A_w).
             let mut beta = match co.mproj {
                 MprojMode::TwoBucket => b_co * (1.0 + a.a_w).max(0.0),

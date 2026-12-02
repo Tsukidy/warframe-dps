@@ -148,7 +148,7 @@ pub fn stage_zaw_assemble(v: &Value) -> R<Value> {
     let multi = |i: usize| -> R<wfd_model::ZawMulti> {
         Ok(wfd_model::ZawMulti {
             base: crate::stage_registry::as_num(&mb[i], "multi_base")?,
-            leap: 2.0,
+            leap: crate::spec_constants::ZAW_LEAP,
             slide: 1.0,
             wall: 1.0,
         })

@@ -16,8 +16,13 @@ pub fn quantize(ctx: &StageCtx, ratio: &DamageVec) -> DamageVec {
     let d103 = ctx
         .compat
         .contains(CompatFlags::D103_NEGATIVE_PER_TYPE_VALUES);
-    if d001 {
+    // D-001 (the grid) is exercised by every quantization; D-103 by a negative per-type value (engine.md §10: a row
+    // is touched whether or not its flag is set).
+    if q.iter().any(|x| *x != 0.0) {
         ctx.trace.touch_row("D-001");
+    }
+    if q.iter().any(|x| *x < 0.0) {
+        ctx.trace.touch_row("D-103");
     }
     for x in q.iter_mut() {
         let r = if d103 { x.max(0.0) } else { *x };

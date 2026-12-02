@@ -52,7 +52,7 @@
           "kohm": null,
           "partial_charge": null,
           "peacemaker": null,
-          "rate": 0.917,
+          "rate": 0.9166666666666666,
           "semi_cap": null,
           "spool": null,
           "trigger": "melee"
@@ -516,7 +516,7 @@
           "kohm": null,
           "partial_charge": null,
           "peacemaker": null,
-          "rate": 1.08,
+          "rate": 1.0833333333333333,
           "semi_cap": null,
           "spool": null,
           "trigger": "melee"
@@ -1673,7 +1673,7 @@
           "kohm": null,
           "partial_charge": null,
           "peacemaker": null,
-          "rate": 1.08,
+          "rate": 1.0833333333333333,
           "semi_cap": null,
           "spool": null,
           "trigger": "melee"

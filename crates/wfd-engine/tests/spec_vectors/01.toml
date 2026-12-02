@@ -68,12 +68,12 @@ input = { r = { IMP = 0.3, PUN = 0.3, SLA = 0.4, HEA = 0.9 } }
 expect = { sum_q = 1.875 }
 
 [[vector."TV-01-02".case]]
-pending = "T17"
+pending = "T13"
 name = "hit"
 expect = { "attack[normal_attack].base_total" = 100, "attack[normal_attack].hit.w_total" = 667.46875 }
 
 [[vector."TV-01-02".case]]
-pending = "T17"
+pending = "T13"
 name = "compatibility profile, hit"
 profile = "compat"
 expect = { "attack[normal_attack].hit.w_total" = 645.9375 }
@@ -84,7 +84,7 @@ kind = "scenario"
 setup = "Nagantaka Prime IMP 1.73, PUN 15.57, SLA 155.7 (wiki values; module values 1.7/15.6/155.7 give the same q); slots: Cryo Rounds, Malignant Force, Hellfire; Piercing Caliber (PUN 1.2); Valence Formation Gas 2.0 (non-combining); A = 0"
 
 [[vector."TV-01-03".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 0, "attack[normal_attack].ratio_q32[PUN]" = 6, "attack[normal_attack].ratio_q32[SLA]" = 29, "attack[normal_attack].ratio_q32[HEA]" = 29, "attack[normal_attack].ratio_q32[VIR]" = 48, "attack[normal_attack].ratio_q32[GAS]" = 64, "attack[normal_attack].hit.w[PUN]" = 32.4375, "attack[normal_attack].hit.w[SLA]" = 156.78125, "attack[normal_attack].hit.w[HEA]" = 156.78125, "attack[normal_attack].hit.w[VIR]" = 259.5, "attack[normal_attack].hit.w[GAS]" = 346, "attack[normal_attack].hit.w_total" = 951.5 }
 
@@ -94,18 +94,18 @@ kind = "scenario"
 setup = "Zhuge Prime Arrow Impact IMP 10, PUN 22.5, SLA 17.5 (B' = 50); no mods; then CO adding with C = 0.8, ρ_co = 1"
 
 [[vector."TV-01-04".case]]
-pending = "T17"
+pending = "T13"
 name = "no mods"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[arrow_impact].base_total" = 50, "attack[arrow_impact].ratio_q32[IMP]" = 6, "attack[arrow_impact].ratio_q32[PUN]" = 14, "attack[arrow_impact].ratio_q32[SLA]" = 11, "attack[arrow_impact].ratio_q32_sum" = 31, "attack[arrow_impact].hit.w_total" = 48.4375 }
 
 [[vector."TV-01-04".case]]
-pending = "T17"
+pending = "T13"
 name = "CO adding, C = 0.8"
 expect = { "attack[arrow_impact].co_part" = 38.75 }
 
 [[vector."TV-01-04".case]]
-pending = "T17"
+pending = "T13"
 name = "compatibility profile (1/16 grid)"
 profile = "compat"
 expect = { "attack[arrow_impact].hit.w_total" = 50.0 }
@@ -116,13 +116,13 @@ kind = "scenario"
 setup = "Kuva Nukor RAD 21; valence HEA v = 0.60; Convulsion slot 0; A = 1.65"
 
 [[vector."TV-01-05".case]]
-pending = "T17"
+pending = "T13"
 name = "Convulsion slot 0"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base[HEA]" = 12.6, "attack[normal_attack].base_total" = 33.6, "attack[normal_attack].ratio[RAD]" = 1.9, "attack[normal_attack].ratio_q32[RAD]" = 61, "attack[normal_attack].hit.w_total" = 169.7325 }
 
 [[vector."TV-01-05".case]]
-pending = "T17"
+pending = "T13"
 name = "without mods"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[HEA]" = 12, "attack[normal_attack].ratio_q32[RAD]" = 20 }
@@ -133,13 +133,13 @@ kind = "scenario"
 setup = "Tenet Detron RAD 26 per pellet; valence ELE v = 0.60; (a) no mods, (b) Heated Charge"
 
 [[vector."TV-01-06".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) no mods"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base[ELE]" = 15.6, "attack[normal_attack].base_total" = 41.6, "attack[normal_attack].ratio_q32[ELE]" = 12, "attack[normal_attack].ratio_q32[RAD]" = 20 }
 
 [[vector."TV-01-06".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) Heated Charge"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[RAD]" = 1.9, "attack[normal_attack].ratio_q32[RAD]" = 61, "attack[normal_attack].hit.w[RAD]" = 79.3 }
@@ -165,19 +165,19 @@ expect = { combined = ["GAS"], types = ["COL", "GAS"] }
 
 [[vector."TV-01-07".case]]
 name = "with Violet"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base[HEA]" = 20.4, "attack[normal_attack].base_total" = 54.4, "attack[normal_attack].ratio_q32[GAS]" = 41, "attack[normal_attack].ratio_q32[MAG]" = 39, "attack[normal_attack].hit.w[GAS]" = 69.7, "attack[normal_attack].hit.w[MAG]" = 66.3 }
 
 [[vector."TV-01-07".case]]
 name = "without Violet"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[GAS]" = 41, "attack[normal_attack].ratio_q32[COL]" = 20 }
 
 [[vector."TV-01-07".case]]
 name = "no mods, no Violet"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[BLA]" = 32, "attack[normal_attack].hit.w[BLA]" = 54.4 }
 
@@ -202,19 +202,19 @@ expect = { combined = ["MAG"], sums = { MAG = 1.8 } }
 
 [[vector."TV-01-08".case]]
 name = "(a)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].ratio[BLA]" = 1.7, "attack[normal_attack].ratio_q32[BLA]" = 54, "attack[normal_attack].ratio_q32[ELE]" = 32, "attack[normal_attack].ratio_q32_sum" = 118 }
 
 [[vector."TV-01-08".case]]
 name = "(b)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].ratio[MAG]" = 1.8, "attack[normal_attack].ratio_q32[MAG]" = 58, "attack[normal_attack].ratio_q32[HEA]" = 29, "attack[normal_attack].ratio_q32_sum" = 119 }
 
 [[vector."TV-01-08".case]]
 name = "(c) riven alone"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[MAG]" = 58 }
 
@@ -246,19 +246,19 @@ expect = { combined = ["VIR", "RAD"] }
 
 [[vector."TV-01-09".case]]
 name = "(a)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[RAD]" = 2.8, "attack[normal_attack].ratio_q32[RAD]" = 90, "attack[normal_attack].ratio_q32[COL]" = 29, "attack[normal_attack].hit.w_total" = 81.8125 }
 
 [[vector."TV-01-09".case]]
 name = "(b)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[BLA]" = 58, "attack[normal_attack].ratio_q32[ELE]" = 32, "attack[normal_attack].hit.w_total" = 61.875 }
 
 [[vector."TV-01-09".case]]
 name = "(c)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[RAD]" = 61, "attack[normal_attack].hit.w_total" = 41.9375 }
 
@@ -275,7 +275,7 @@ input = { entries = [{ slot = 0, type = "HEA", v = 0.9 }, { slot = 7, type = "TO
 expect = { combined = ["GAS"], sums = { GAS = 1.8 } }
 
 [[vector."TV-01-10".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].ratio[GAS]" = 1.8, "attack[normal_attack].ratio_q32[GAS]" = 58, "attack[normal_attack].ratio_q32[COL]" = 29, "attack[normal_attack].ratio_q32_sum" = 119 }
 
@@ -292,7 +292,7 @@ input = { entries = [{ slot = 0, type = "TOX", v = 0.9 }, { slot = 1, type = "HE
 expect = { combined = ["GAS"], sums = { GAS = 2.4 } }
 
 [[vector."TV-01-11".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].ratio[GAS]" = 2.4, "attack[normal_attack].ratio_q32[GAS]" = 77, "attack[normal_attack].ratio_q32[COL]" = 29, "attack[normal_attack].ratio_q32_sum" = 138, "attack[normal_attack].hit.w_total" = 150.9375 }
 
@@ -302,19 +302,19 @@ kind = "scenario"
 setup = "Dual Ichor IMP 19, PUN 11, SLA 45, TOX 47 (B' = 122); Phoenix Talons pt = 0.30. (b) plus Jagged Edge (SLA 0.9)"
 
 [[vector."TV-01-12".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) Phoenix Talons"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base_total" = 122, "attack[normal_attack].ratio_q32[IMP]" = 7, "attack[normal_attack].ratio_q32[PUN]" = 4, "attack[normal_attack].ratio_q32[SLA]" = 18, "attack[normal_attack].ratio_q32[TOX]" = 12, "attack[normal_attack].hit.w_total" = 156.3125 }
 
 [[vector."TV-01-12".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) unquantized"
 tolerance = { rel = 1.0e-09, abs = 0.0005 }
 expect = { "attack[normal_attack].hit_unquantized.w[IMP]" = 28.272, "attack[normal_attack].hit_unquantized.w[PUN]" = 16.368, "attack[normal_attack].hit_unquantized.w[SLA]" = 66.96, "attack[normal_attack].hit_unquantized.w[TOX]" = 47, "attack[normal_attack].hit_unquantized.w_total" = 158.6 }
 
 [[vector."TV-01-12".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) plus Jagged Edge"
 tolerance = { rel = 1e-09, abs = 5e-07, exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[IMP]" = 0.205088, "attack[normal_attack].ratio[PUN]" = 0.118735, "attack[normal_attack].ratio[SLA]" = 0.922898, "attack[normal_attack].ratio[TOX]" = 0.385246, "attack[normal_attack].ratio_q32[IMP]" = 7, "attack[normal_attack].ratio_q32[PUN]" = 4, "attack[normal_attack].ratio_q32[SLA]" = 30, "attack[normal_attack].ratio_q32[TOX]" = 12, "attack[normal_attack].hit.w_total" = 202.0625 }
@@ -325,13 +325,13 @@ kind = "scenario"
 setup = "Exalted Blade IMP 37.5, PUN 37.5, SLA 175; rank 3, Str 1.5 (model 1). (a) Phoenix Talons 0.30; (b) Chromatic Blade HEA + Fever Strike (TOX 0.9) + Jagged Edge + Phoenix Talons"
 
 [[vector."TV-01-13".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) Phoenix Talons 0.30"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base_total" = 375, "attack[normal_attack].ratio[IMP]" = 0.195, "attack[normal_attack].ratio[PUN]" = 0.195, "attack[normal_attack].ratio[SLA]" = 0.91, "attack[normal_attack].ratio_q32[IMP]" = 6, "attack[normal_attack].ratio_q32[PUN]" = 6, "attack[normal_attack].ratio_q32[SLA]" = 29, "attack[normal_attack].hit.w_total" = 480.46875 }
 
 [[vector."TV-01-13".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) Chromatic Blade HEA, Fever Strike, Jagged Edge, Phoenix Talons"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base[HEA]" = 375, "attack[normal_attack].ratio[GAS]" = 1.9, "attack[normal_attack].ratio_q32[GAS]" = 61, "attack[normal_attack].hit.w_total" = 714.84375 }
@@ -342,24 +342,24 @@ kind = "scenario"
 setup = "Furis Normal Attack IMP 3, PUN 14, SLA 3; Primed Heated Charge (HEA 1.65); Hornet Strike A = 2.2; (a) X = 0, (b) X = 28"
 
 [[vector."TV-01-14".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) X = 0"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].base_total" = 20, "attack[normal_attack].ratio_q32[IMP]" = 5, "attack[normal_attack].ratio_q32[PUN]" = 22, "attack[normal_attack].ratio_q32[SLA]" = 5, "attack[normal_attack].ratio_q32[HEA]" = 53, "attack[normal_attack].ratio_q32_sum" = 85, "attack[normal_attack].Y" = 64, "attack[normal_attack].hit.w_total" = 170.0 }
 
 [[vector."TV-01-14".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) X = 28"
 expect = { "attack[normal_attack].base_x[IMP]" = 4.2, "attack[normal_attack].base_x[PUN]" = 19.6, "attack[normal_attack].base_x[SLA]" = 4.2, "attack[normal_attack].base_total" = 48, "attack[normal_attack].b_ref" = 20, "attack[normal_attack].Y" = 153.6, "attack[normal_attack].hit.w[IMP]" = 24, "attack[normal_attack].hit.w[PUN]" = 105.6, "attack[normal_attack].hit.w[SLA]" = 24, "attack[normal_attack].hit.w[HEA]" = 254.4, "attack[normal_attack].hit.w_total" = 408.0 }
 
 [[vector."TV-01-14".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) compatibility profile"
 profile = "compat"
 expect = { "attack[normal_attack].hit.w_total" = 393.6 }
 
 [[vector."TV-01-14".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) compatibility profile"
 profile = "compat"
 expect = { "attack[normal_attack].hit.w_total" = 164.0 }
@@ -370,7 +370,7 @@ kind = "scenario"
 setup = "Synthetic: B0 IMP 10, PUN 30; valence TOX v = 0.5; X = 12"
 
 [[vector."TV-01-15".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].base[TOX]" = 24, "attack[normal_attack].b_ref" = 60, "attack[normal_attack].base_x[IMP]" = 2, "attack[normal_attack].base_x[PUN]" = 6, "attack[normal_attack].base_x[TOX]" = 4, "attack[normal_attack].base[IMP]" = 12, "attack[normal_attack].base[PUN]" = 36, "attack[normal_attack].base_total" = 72 }
 
 [vector."TV-01-16"]
@@ -387,11 +387,11 @@ input = { r = { IMP = 0.025, PUN = 0.025, SLA = 0.95 } }
 expect = { q32 = { IMP = 1, PUN = 1, SLA = 30 }, sum_q = 1 }
 
 [[vector."TV-01-16".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].base_total" = 182, "attack[normal_attack].hit.w[IMP]" = 5.6875, "attack[normal_attack].hit.w[PUN]" = 5.6875, "attack[normal_attack].hit.w[SLA]" = 170.625 }
 
 [[vector."TV-01-16".case]]
-pending = "T17"
+pending = "T13"
 name = "compatibility profile (1/16 grid)"
 profile = "compat"
 expect = { "attack[normal_attack].hit.w[IMP]" = 0, "attack[normal_attack].hit.w_total" = 170.625 }
@@ -410,7 +410,7 @@ input = { r = { IMP = 0.015625, SLA = 0.984375 } }
 expect = { q32 = { IMP = 1, SLA = 32 }, sum_q32 = 33 }
 
 [[vector."TV-01-17".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].base_total" = 64, "attack[normal_attack].hit.w_total" = 66 }
 
 [vector."TV-01-18"]
@@ -427,7 +427,7 @@ input = { r = { IMP = -0.06, PUN = 0.04, SLA = 0.56 } }
 expect = { q32 = { IMP = -2, PUN = 1, SLA = 18 }, sum_q32 = 17 }
 
 [[vector."TV-01-18".case]]
-pending = "T17"
+pending = "T13"
 expect = { "attack[incarnon_form].base_total" = 70, "attack[incarnon_form].ratio[IMP]" = -0.06, "attack[incarnon_form].hit.w[IMP]" = -4.375, "attack[incarnon_form].hit.w_total" = 37.1875 }
 
 [vector."TV-01-19"]
@@ -451,25 +451,25 @@ expect = { combined = [], types = ["ELE", "TOX"] }
 
 [[vector."TV-01-19".case]]
 name = "(a)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 32, "attack[normal_attack].ratio_q32[TOX]" = 29, "attack[normal_attack].ratio_q32[COR]" = 35, "attack[normal_attack].hit.w[IMP]" = 100, "attack[normal_attack].hit.w[TOX]" = 90.625, "attack[normal_attack].hit.w[COR]" = 109.375 }
 
 [[vector."TV-01-19".case]]
 name = "(b)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 32, "attack[normal_attack].ratio_q32[HEA]" = 29, "attack[normal_attack].ratio_q32[RAD]" = 35 }
 
 [[vector."TV-01-19".case]]
 name = "(c)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 32, "attack[normal_attack].ratio_q32[TOX]" = 29, "attack[normal_attack].ratio_q32[VIR]" = 31, "attack[normal_attack].hit.w[IMP]" = 265, "attack[normal_attack].hit.w[TOX]" = 240.15625, "attack[normal_attack].hit.w[VIR]" = 256.71875, "attack[normal_attack].hit.w_total" = 761.875 }
 
 [[vector."TV-01-19".case]]
 name = "(d)"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 32, "attack[normal_attack].ratio_q32[ELE]" = 16, "attack[normal_attack].ratio_q32[TOX]" = 29 }
 
@@ -479,7 +479,7 @@ kind = "scenario"
 setup = "Amprex ELE 22; Unairu Initiative 1 order (IMP +1.0); Rupture (IMP 0.9)"
 
 [[vector."TV-01-20".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[IMP]" = 1.0, "attack[normal_attack].ratio[ELE]" = 1.0, "attack[normal_attack].ratio_q32[IMP]" = 32, "attack[normal_attack].ratio_q32[ELE]" = 32, "attack[normal_attack].hit.w_total" = 44 }
 
@@ -497,35 +497,36 @@ expect = { combined = [], types = ["TOX"] }
 
 [[vector."TV-01-21".case]]
 name = "(a) Infested"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[HEA]" = 2.65, "attack[normal_attack].ratio_q32[HEA]" = 85, "attack[normal_attack].hit.w[HEA]" = 664.0625, "attack[normal_attack].ratio_q32[TOX]" = 29, "attack[normal_attack].hit.w[TOX]" = 226.5625, "attack[normal_attack].hit.w_total" = 890.625 }
 
 [[vector."TV-01-21".case]]
 name = "(b) Corpus"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[MAG]" = 85, "attack[normal_attack].ratio_q32[TOX]" = 29 }
 
 [[vector."TV-01-21".case]]
 name = "(c) overguard present"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].view[overguard].ratio_q32[IMP]" = 85, "attack[normal_attack].view[overguard].ratio_q32[TOX]" = 29 }
 
 [[vector."TV-01-21".case]]
 name = "(d) Thrax"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[COR]" = 85, "attack[normal_attack].ratio_q32[TOX]" = 29, "attack[normal_attack].hit.w_total" = 890.625 }
 
 [vector."TV-01-22"]
 source = "01 §8"
 kind = "scenario"
+note = "`faction` stage cases: the bane relations of Table 4.15-C come from the mini rules (`$ctx`) for the factions they hold (grineer, kuva_grineer, corpus, orokin, murmur); Corpus Amalgam, Narmer and Techrot are not in the mini rules, so those cases state their `bane_of` list"
 setup = "Faction F (values): Primed Bane of Corpus vs Corpus Amalgam → 0.55; vs Narmer → 0; Primed Bane of Grineer vs Orokin → 0; Primed Smite Infested vs Techrot → 0; Primed Bane of the Murmur vs Murmur → 0.55 (inspiration 0); Primed Bane of Grineer + riven Grineer ×1.5 + Roar 0.3 vs Kuva Grineer → 1.35; riven Corpus ×0.73 vs Corpus → −0.27. Roar example: 100 Impact, Serration, Bane of Grineer 0.30, Roar 0.50 × Str 1.3, Grineer target"
 
 [[vector."TV-01-22".case]]
-pending = "T17"
+pending = "T13"
 name = "Roar example"
 expect = { "attack[normal_attack].hit.w_total" = 516.75 }
 
@@ -547,7 +548,7 @@ expect = { f = 0 }
 name = "F: Primed Bane of Grineer vs Orokin"
 kind = "stage"
 stage = "faction"
-input = { target = "orokin", bane_of = ["orokin"], sources = [{ value = 0.55, faction = ["grineer"] }] }
+input = { target = "orokin", sources = [{ value = 0.55, faction = ["grineer"] }] }
 expect = { f = 0 }
 
 [[vector."TV-01-22".case]]
@@ -561,21 +562,21 @@ expect = { f = 0 }
 name = "F: Primed Bane of the Murmur vs Murmur"
 kind = "stage"
 stage = "faction"
-input = { target = "murmur", bane_of = ["murmur"], sources = [{ value = 0.55, faction = ["murmur"] }] }
+input = { target = "murmur", sources = [{ value = 0.55, faction = ["murmur"] }] }
 expect = { f = 0.55 }
 
 [[vector."TV-01-22".case]]
 name = "F: Primed Bane of Grineer + riven Grineer ×1.5 + Roar 0.3 vs Kuva Grineer"
 kind = "stage"
 stage = "faction"
-input = { target = "kuva_grineer", bane_of = ["kuva_grineer", "grineer"], sources = [{ value = 0.55, faction = ["grineer"] }, { value = 0.5, faction = ["grineer"] }, { value = 0.3, faction = "any" }] }
+input = { target = "kuva_grineer", sources = [{ value = 0.55, faction = ["grineer"] }, { value = 0.5, faction = ["grineer"] }, { value = 0.3, faction = "any" }] }
 expect = { f = 1.35 }
 
 [[vector."TV-01-22".case]]
 name = "F: riven Corpus ×0.73 vs Corpus"
 kind = "stage"
 stage = "faction"
-input = { target = "corpus", bane_of = ["corpus"], sources = [{ value = -0.27, faction = ["corpus"] }] }
+input = { target = "corpus", sources = [{ value = -0.27, faction = ["corpus"] }] }
 expect = { f = -0.27 }
 
 [vector."TV-01-23"]
@@ -831,23 +832,23 @@ kind = "scenario"
 setup = "Neutralizer Normal Attack IMP 12.75, PUN 216.75, SLA 25.5 (B' = 255); model 2. (a) rank 3 (m 1.25), Str 1.5, Serration; (b) rank 3, Str 1.0, no mods; (c) rank 0 (m 1), Str 1.0; (d) Lizzie-style m 1.15 (rank 2), Str 1.3, Serration on the same base"
 
 [[vector."TV-01-24".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) rank 3, Str 1.5, Serration"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 2, "attack[normal_attack].ratio_q32[PUN]" = 27, "attack[normal_attack].ratio_q32[SLA]" = 3, "attack[normal_attack].ratio_q_sum" = 1, "attack[normal_attack].A" = 2.525, "attack[normal_attack].Y" = 898.875, "attack[normal_attack].hit.w_total" = 898.875 }
 
 [[vector."TV-01-24".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) rank 3, Str 1.0, no mods"
 expect = { "attack[normal_attack].A" = 0.25, "attack[normal_attack].hit.w_total" = 318.75 }
 
 [[vector."TV-01-24".case]]
-pending = "T17"
+pending = "T13"
 name = "(c) rank 0, Str 1.0"
 expect = { "attack[normal_attack].A" = 0, "attack[normal_attack].hit.w_total" = 255 }
 
 [[vector."TV-01-24".case]]
-pending = "T17"
+pending = "T13"
 name = "(d) m 1.15 (rank 2), Str 1.3, Serration"
 expect = { "attack[normal_attack].A" = 2.145, "attack[normal_attack].hit.w_total" = 801.975 }
 
@@ -857,25 +858,25 @@ kind = "scenario"
 setup = "Regulators (Peacemaker) IMP 25, PUN 12.5, SLA 12.5; rank 3 (p 1.50), Str 1.3; Hornet Strike; Convulsion slot 0; 8th burst: Peacemaker ramp `G = 1 + 1.5·8/20 = 1.6` (`04` §3.2)"
 
 [[vector."TV-01-25".case]]
-pending = "T17"
+pending = "T13"
 name = "8th burst"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].A" = 4.15, "attack[normal_attack].ratio_q32[IMP]" = 16, "attack[normal_attack].ratio_q32[PUN]" = 8, "attack[normal_attack].ratio_q32[SLA]" = 8, "attack[normal_attack].ratio_q32[ELE]" = 29, "attack[normal_attack].ratio_q32_sum" = 61, "attack[normal_attack].Y" = 257.5, "attack[normal_attack].G" = 1.6, "attack[normal_attack].hit.w[IMP]" = 206, "attack[normal_attack].hit.w[PUN]" = 103, "attack[normal_attack].hit.w[SLA]" = 103, "attack[normal_attack].hit.w[ELE]" = 373.375, "attack[normal_attack].hit.w_total" = 785.375 }
 
 [[vector."TV-01-25".case]]
-pending = "T17"
+pending = "T13"
 name = "rank 0, 1, 2 (A) [rank0]"
 note = "the exalted rank is the scenario's T-31; the `@rankN` suffix stands for three scenarios"
 expect = { "attack[normal_attack].A" = 3.5 }
 
 [[vector."TV-01-25".case]]
-pending = "T17"
+pending = "T13"
 name = "rank 0, 1, 2 (A) [rank1]"
 note = "the exalted rank is the scenario's T-31; the `@rankN` suffix stands for three scenarios"
 expect = { "attack[normal_attack].A" = 3.695 }
 
 [[vector."TV-01-25".case]]
-pending = "T17"
+pending = "T13"
 name = "rank 0, 1, 2 (A) [rank2]"
 note = "the exalted rank is the scenario's T-31; the `@rankN` suffix stands for three scenarios"
 expect = { "attack[normal_attack].A" = 3.929 }
@@ -886,13 +887,13 @@ kind = "scenario"
 setup = "Stance strike on Nikana Prime IMP 9.9, PUN 9.9, SLA 178.2 (B' = 198): stance multiplier S = 2 (ST-1 base factor, `07` E-7.20: B'_j = 396), stance bonus S^phys_IMP = 1.0 (synthetic strike), Jagged Edge (SLA 0.9), A = 1.65, Phoenix Talons 0.30"
 
 [[vector."TV-01-26".case]]
-pending = "T17"
+pending = "T13"
 name = "stance strike"
 tolerance = { rel = 1e-09, abs = 5e-07, exact = ["ratio_q32"] }
 expect = { "attack[stance_strike].base_total" = 396, "attack[stance_strike].omega[IMP]" = 39.6, "attack[stance_strike].omega[PUN]" = 19.8, "attack[stance_strike].omega[SLA]" = 677.16, "attack[stance_strike].ratio[IMP]" = 0.116129, "attack[stance_strike].ratio[PUN]" = 0.058065, "attack[stance_strike].ratio[SLA]" = 1.985806, "attack[stance_strike].ratio_q32[IMP]" = 4, "attack[stance_strike].ratio_q32[PUN]" = 2, "attack[stance_strike].ratio_q32[SLA]" = 64, "attack[stance_strike].Y" = 1049.4, "attack[stance_strike].hit.w[IMP]" = 131.175, "attack[stance_strike].hit.w[PUN]" = 65.5875, "attack[stance_strike].hit.w[SLA]" = 2098.8, "attack[stance_strike].hit.w_total" = 2295.5625 }
 
 [[vector."TV-01-26".case]]
-pending = "T17"
+pending = "T13"
 name = "without Phoenix Talons"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[stance_strike].ratio_q32[IMP]" = 3, "attack[stance_strike].ratio_q32[PUN]" = 2, "attack[stance_strike].ratio_q32[SLA]" = 55, "attack[stance_strike].hit.w_total" = 1967.625 }
@@ -903,31 +904,31 @@ kind = "scenario"
 setup = "Sentient Incision on Venato Normal Attack IMP 33, PUN 110, SLA 77 (B' = 220), no other mods. (a) Thrax (`damage_faction` Zariman), with or without overguard; (b) Corrupted Jackal (`damage_faction` Corpus); (c) neutral target; (d) Venato Slam Attack IMP 440 vs Grineer; (e) vs Infested with North Wind slot 0"
 
 [[vector."TV-01-27".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) Thrax"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].base_total" = 220, "attack[normal_attack].ratio_q32[IMP]" = 5, "attack[normal_attack].ratio_q32[PUN]" = 16, "attack[normal_attack].ratio_q32[SLA]" = 11, "attack[normal_attack].ratio_q32[COR]" = 38, "attack[normal_attack].ratio_q32_sum" = 70, "attack[normal_attack].hit.w_total" = 481.25 }
 
 [[vector."TV-01-27".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) Corrupted Jackal"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[MAG]" = 38 }
 
 [[vector."TV-01-27".case]]
-pending = "T17"
+pending = "T13"
 name = "(c) neutral target"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 5, "attack[normal_attack].ratio_q32[PUN]" = 16, "attack[normal_attack].ratio_q32[SLA]" = 11, "attack[normal_attack].hit.w_total" = 220 }
 
 [[vector."TV-01-27".case]]
-pending = "T17"
+pending = "T13"
 name = "(d) Slam Attack vs Grineer"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[slam_attack].ratio_q32[IMP]" = 32, "attack[slam_attack].hit.w_total" = 440 }
 
 [[vector."TV-01-27".case]]
-pending = "T17"
+pending = "T13"
 name = "(e) Infested with North Wind"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].ratio_q32[COL]" = 29, "attack[normal_attack].ratio_q32[HEA]" = 38, "attack[normal_attack].ratio_q32_sum" = 99, "attack[normal_attack].hit.w_total" = 680.625 }
@@ -939,19 +940,19 @@ setup = "Nikana Prime (B' = 198); Proton Snap (TOX 1.0, class (c)) slot 0, North
 
 [[vector."TV-01-28".case]]
 name = "(a) active"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 2, "attack[normal_attack].ratio_q32[PUN]" = 2, "attack[normal_attack].ratio_q32[SLA]" = 29, "attack[normal_attack].ratio_q32[VIR]" = 61, "attack[normal_attack].ratio_q32[HEA]" = 29, "attack[normal_attack].hit.w_total" = 761.0625 }
 
 [[vector."TV-01-28".case]]
 name = "(b) inactive"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[BLA]" = 58, "attack[normal_attack].hit.w_total" = 563.0625 }
 
 [[vector."TV-01-28".case]]
 name = "(c) EV, u = 0.5 under simulated"
-pending = "T17"
+pending = "T13"
 expect = { "attack[normal_attack].ratio_q32_mean[VIR]" = 30.5, "attack[normal_attack].ratio_q32_mean[HEA]" = 14.5, "attack[normal_attack].ratio_q32_mean[BLA]" = 29, "attack[normal_attack].hit.w_total_mean" = 662.0625 }
 
 [[vector."TV-01-28".case]]
@@ -974,19 +975,19 @@ kind = "scenario"
 setup = "Synthetic IMP 100; A = −1.2, −1.0, −0.5"
 
 [[vector."TV-01-29".case]]
-pending = "T17"
+pending = "T13"
 name = "[a=-1.2]"
 note = "three scenarios with A = −1.2, −1.0, −0.5 (custom base-damage stat)"
 expect = { "attack[normal_attack].Y" = 0 }
 
 [[vector."TV-01-29".case]]
-pending = "T17"
+pending = "T13"
 name = "[a=-1.0]"
 note = "three scenarios with A = −1.2, −1.0, −0.5 (custom base-damage stat)"
 expect = { "attack[normal_attack].Y" = 0 }
 
 [[vector."TV-01-29".case]]
-pending = "T17"
+pending = "T13"
 name = "[a=-0.5]"
 note = "three scenarios with A = −1.2, −1.0, −0.5 (custom base-damage stat)"
 expect = { "attack[normal_attack].Y" = 50 }
@@ -997,13 +998,13 @@ kind = "scenario"
 setup = "Kuva Nukor RAD 21 with IMP valence 0.60; (a) no mods; (b) Concussion Rounds (IMP 0.9) and Phoenix Talons 0.30"
 
 [[vector."TV-01-30".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) no mods"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base[IMP]" = 12.6, "attack[normal_attack].base_total" = 33.6, "attack[normal_attack].ratio_q32[IMP]" = 12, "attack[normal_attack].ratio_q32[RAD]" = 20, "attack[normal_attack].hit.w_total" = 33.6 }
 
 [[vector."TV-01-30".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) Concussion Rounds and Phoenix Talons"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[IMP]" = 1.0125, "attack[normal_attack].ratio_q32[IMP]" = 32, "attack[normal_attack].ratio_q32[RAD]" = 20, "attack[normal_attack].hit.w_total" = 54.6 }
@@ -1014,13 +1015,13 @@ kind = "scenario"
 setup = "Tenet Glaxion COL 34 with MAG valence 0.60; (a) no mods; (b) Stormbringer slot 0"
 
 [[vector."TV-01-31".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) no mods"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base[MAG]" = 20.4, "attack[normal_attack].base_total" = 54.4, "attack[normal_attack].ratio_q32[COL]" = 20, "attack[normal_attack].ratio_q32[MAG]" = 12 }
 
 [[vector."TV-01-31".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) Stormbringer slot 0"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[MAG]" = 1.9, "attack[normal_attack].ratio_q32[MAG]" = 61, "attack[normal_attack].hit.w_total" = 103.7 }
@@ -1031,7 +1032,7 @@ kind = "scenario"
 setup = "Braton Prime; Infected Clip slot 0; one Tauforged and one normal Violet shard with the Electricity bonus plus one Crimson shard (N = 3)"
 
 [[vector."TV-01-32".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].violet_ele" = 1.5, "attack[normal_attack].ratio[COR]" = 2.4, "attack[normal_attack].ratio_q32[COR]" = 77, "attack[normal_attack].ratio_q32_sum" = 109, "attack[normal_attack].hit.w_total" = 119.21875 }
 
@@ -1041,13 +1042,13 @@ kind = "scenario"
 setup = "100 Impact base; Infected Clip; Thermal Transfer at Str 1.0. (a) both fields; (b) Heat field only"
 
 [[vector."TV-01-33".case]]
-pending = "T17"
+pending = "T13"
 name = "(a) both fields"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[BLA]" = 1.5, "attack[normal_attack].ratio_q32[IMP]" = 32, "attack[normal_attack].ratio_q32[TOX]" = 29, "attack[normal_attack].ratio_q32[BLA]" = 48, "attack[normal_attack].hit.w_total" = 340.625 }
 
 [[vector."TV-01-33".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) Heat field only"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio[HEA]" = 0.75, "attack[normal_attack].ratio_q32[HEA]" = 24, "attack[normal_attack].hit.w_total" = 265.625 }
@@ -1058,7 +1059,7 @@ kind = "scenario"
 setup = "Bronco Prime Incarnon Form IMP 27.2, PUN 3.4, SLA 3.4 per pellet (7 pellets); X = 30 per pellet"
 
 [[vector."TV-01-34".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[incarnon_form].base_x[IMP]" = 24, "attack[incarnon_form].base_x[PUN]" = 3, "attack[incarnon_form].base_x[SLA]" = 3, "attack[incarnon_form].base_total" = 64, "attack[incarnon_form].ratio_q32[IMP]" = 26, "attack[incarnon_form].ratio_q32[PUN]" = 3, "attack[incarnon_form].ratio_q32[SLA]" = 3, "attack[incarnon_form].hit.w[IMP]" = 52, "attack[incarnon_form].hit.w[PUN]" = 6, "attack[incarnon_form].hit.w[SLA]" = 6, "attack[incarnon_form].hit.w_total" = 64, "attack[incarnon_form].hit.per_shot" = 448 }
 
@@ -1075,7 +1076,7 @@ tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 2, "attack[normal_attack].ratio_q32[PUN]" = 11, "attack[normal_attack].ratio_q32[SLA]" = 19, "attack[normal_attack].ratio_q32[ELE]" = 29, "attack[normal_attack].hit.w_total" = 66.71875 }
 
 [[vector."TV-01-35".case]]
-pending = "T17"
+pending = "T13"
 name = "(b) Incarnon Form AoE"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[incarnon_form_aoe].ratio[RAD]" = 1.9, "attack[incarnon_form_aoe].ratio_q32[RAD]" = 61, "attack[incarnon_form_aoe].hit.w_total" = 133.4375 }
@@ -1086,7 +1087,7 @@ kind = "scenario"
 setup = "TV-01-18 setup plus Phoenix Talons 0.30"
 
 [[vector."TV-01-36".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[incarnon_form].omega[IMP]" = 0, "attack[incarnon_form].omega[PUN]" = 2.8, "attack[incarnon_form].omega[SLA]" = 39.2, "attack[incarnon_form].ratio[IMP]" = -0.06, "attack[incarnon_form].ratio[PUN]" = 0.06, "attack[incarnon_form].ratio[SLA]" = 0.84, "attack[incarnon_form].ratio_q32[IMP]" = -2, "attack[incarnon_form].ratio_q32[PUN]" = 2, "attack[incarnon_form].ratio_q32[SLA]" = 27, "attack[incarnon_form].ratio_q32_sum" = 27, "attack[incarnon_form].hit.w_total" = 59.0625 }
 
@@ -1096,7 +1097,7 @@ kind = "scenario"
 setup = "Exalted Blade at ability rank 2 (s = 200 / 250), Str 1.0, no mods"
 
 [[vector."TV-01-37".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].m_str" = 0.8, "attack[normal_attack].base[IMP]" = 30, "attack[normal_attack].base[PUN]" = 30, "attack[normal_attack].base[SLA]" = 140, "attack[normal_attack].base_total" = 200, "attack[normal_attack].ratio_q32[IMP]" = 5, "attack[normal_attack].ratio_q32[PUN]" = 5, "attack[normal_attack].ratio_q32[SLA]" = 22, "attack[normal_attack].hit.w_total" = 200 }
 
@@ -1107,13 +1108,13 @@ setup = "Battacor Normal Attack MAG 42, PUN 24 (B' = 66); Serration; (a) Cryo Ro
 
 [[vector."TV-01-38".case]]
 name = "(a) Cryo Rounds slot 0 + Theorem Demulcent Toxin"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].base_total" = 66, "attack[normal_attack].ratio[VIR]" = 2.7, "attack[normal_attack].ratio_q32[PUN]" = 12, "attack[normal_attack].ratio_q32[MAG]" = 20, "attack[normal_attack].ratio_q32[VIR]" = 86, "attack[normal_attack].Y" = 174.9, "attack[normal_attack].hit.w_total" = 644.94375 }
 
 [[vector."TV-01-38".case]]
 name = "(b) Hellfire slot 0, Cryo Rounds slot 1, Theorem Toxin"
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[BLA]" = 58, "attack[normal_attack].ratio_q32[TOX]" = 58, "attack[normal_attack].hit.w_total" = 808.9125 }
 
@@ -1130,6 +1131,6 @@ kind = "scenario"
 setup = "Braton Prime; Infected Clip slot 0, Stormbringer slot 1; Fireball Frenzy HEA 1.0; Electric Shield ELE 0.5"
 
 [[vector."TV-01-39".case]]
-pending = "T17"
+pending = "T13"
 tolerance = { exact = ["ratio_q32", "ratio_q32_sum"] }
 expect = { "attack[normal_attack].ratio_q32[COR]" = 58, "attack[normal_attack].ratio_q32[HEA]" = 32, "attack[normal_attack].ratio_q32[ELE]" = 16, "attack[normal_attack].ratio_q32_sum" = 138, "attack[normal_attack].hit.w_total" = 150.9375, "attack[normal_attack].elem_dot_sum[TOX]" = 0.9, "attack[normal_attack].elem_dot_sum[ELE]" = 0.9, "attack[normal_attack].elem_dot_sum[HEA]" = 1.0 }

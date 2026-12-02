@@ -913,6 +913,7 @@ define_stats! {
     tennokai_every           1    "n_tk (0 = chance)"          max            Unknown   07       "07 E-7.17";  // Discipline's Merit 4
     glaive_volatile_chance   1    "p_vol"                      sum            Inc       07       "07 E-7.36";  // Volatile Rebound / Quick Return
     strength                 1    "Str sources (04 §4.4)"      sum            Inc       scenario "04 §4.4";
+    aura_strength            1    "Σaura_str (04 E-4.11)"      sum            Inc       scenario "04 E-4.11";  // Coaction Drift; L2 scales the aura picks (T13d)
     vuln_add                54    "V additive group, per (layer ℓ, type t)" sum   Inc       ST-8     "05 E-5.19, vuln[ℓ][t]";
     strip_ability            1    "E-15 ability strip"         sum            Inc       E-15     "05 §9.3";  // gate at lowering (N-2)
     strip_aura               1    "E-15 Corrosive Projection"  sum            Inc       E-15     "05 §9.3";
@@ -964,13 +965,29 @@ define_stats! {
   CC is below θ_P, so the row reads the final CC (a reader, below). `strip_flat_per_hit` is the
   per-hit amount; the stage counts the qualifying hits of 05 §9.4 into s_flat. `tennokai_window` and `tennokai_every`
   are 0 when no mod sets them (the 2 s window and the chance p_tk of 07 E-7.17 apply).
+- Row added by T13d (CONTRACTS.md "2026-12-02 · T13d · Effect constructs follow-up", T24-R4): `aura_strength` is
+  Σaura_str of 04 E-4.11 (Coaction Drift +0.15, a frame mod). It is read at L2 only (engine.md §3, "Aura picks"):
+  Σ is the row's constant in the build's sum after the set bonuses (the scenario's fixed contributions, the set
+  bonuses and every pick outside the aura slots; an aura pick's own entries wait with it and do not count), and each
+  pick in an aura slot (`SlotId::Aura`) is added scaled by `(1 + Σ)²` (an aura that buffs players, worn by the
+  build's own frame: Steel Charge 0.60 → 0.7935) or `1 + Σ` on `strip_aura` and `shield_strip_aura` (enemy debuffs:
+  Corrosive Projection 0.18 → 0.207; 04 E-4.11, EC-04-60, 05 E-5.10, E-5.16). A dynamic or L2-static term on the
+  row is `UnsupportedMechanic` (no carrier: the factor is applied once, before the static finalizers). Squad auras
+  entered as buffs (`data/curated/buff/squad/`) are scenario contributions and are not scaled by the receiver's
+  aura strength (R-T13d-5). The class `Inc` is per slot; a bound that sums per-pick slot maxima does not see the
+  factor `aura_strength` puts on another pick (R-T13d-2).
 - `mech` slots are allocated at scenario compile time, one per distinct `(mechanic kind, event, status, exclusive
   group)` signature present in the candidate pool (Hunter Munitions and Internal Bleeding get two slots in one
   exclusive group). L0 sees no pool, so "the candidate pool" is the scenario's fixed sources plus the build's picks
   (calculator) or every bundle item legal in some position of the build's search (the weapon's slots, Incarnon tiers
   and modular parts, plus the build frame's mods, aura, arcanes and shards, by 09 legality), at every rank the
   optimizer may pick (optimizer), a superset of any pool; at most 16 (`N_MECH`; engine.md §3, contract review ENG-R8,
-  P3-1).
+  P3-1). The signature is taken with the per-rank rules as authored, so every rank of one item shares one slot: a
+  `proc_on_event` `count_rank` is applied to the instance after the signature (T13d, T23-R2, T23-R7). An `extra_hit`
+  with `element = { param = "<key>" }` has the parameter resolved before its signature, so two element choices never
+  share an `xh` slot (T13d, T25-R4).
+- `vuln_add.<ℓ>.<t>` also carries the members of a `target_vuln` group whose `vuln.types` is a parameter, folded at
+  L2 as `(1 + Σadd)·x` on the slot of the chosen type (section 12.3, R-T13-6; 05 E-5.19).
 - `mult` slots are allocated from `Rules.mult_groups` (section 14).
 - `display` stats feed only the weapon panel; the optimizer drops items whose contributions are all `display`,
   except members of a set whose bonus or `member_scale` has effects: they stay as counting pieces (optimizer.md, coupled
@@ -1129,8 +1146,10 @@ pub struct Scope {                                       // static; resolved per
     pub hit: HitFilter,                                  // kinds: Direct | Radial | DotTick | ExtraHit;
                                                          // body_part: Body | Head | WeakPoint (T-03); pellet: Any | ExtraOnly;
                                                          // outcome: Option<OutcomeFilter> (below); flags: InstanceFlags
-                                                         // (`tennokai`, 07 §7.5); min_distance: T-27 d > x m
-                                                         // (Spring-Loaded Broadhead 15, Range Advantage 10); all gates
+                                                         // (`tennokai`, `slide`, 07 §7.5); min_distance: T-27 d > x m
+                                                         // (Spring-Loaded Broadhead 15, Range Advantage 10), per rank
+                                                         // with min_distance_rank; all gates; mproj_mode: static
+                                                         // selector on Attack.co.mproj (04 §3.4); section 12.3
     pub layers: LayerSet,                                // default all; e.g. overguard only; never on a 02 draw
                                                          // input (02 §4.8: rolls do not depend on the layer)
 }
@@ -1155,8 +1174,8 @@ per-item hooks (I-2).
 
 | Kind | Parameters | Magnitude slot | Used by | Spec |
 |---|---|---|---|---|
-| `extra_hit` | `element` (type), `part` (`once` \| `twice`), `status` (`roll_weapon_sc` \| `forced` \| `none`), `melee_factor`, `status_duration_add` (default 0; no catalogue user: Saryn's passive is a frame passive, `Frame.passives`, 04 E-4.14), `triggers` (`pellet_hit`, `blast_detonation`) | `xh.<kind index>` (value = p_xh) | Xata's Whisper, Toxic Lash, Resupply, Silken Stride, Demonium, Sangodae, Gastroparesis | E-14, 04 §6 |
-| `proc_on_event` | `on` (`crit_instance` \| `tier1_crit` \| `proc` (+ `on_status`; without it any delivered status, π_any of 02 E-2.17) \| `hit`), `proc` (status \| `random` + set \| `component_of_combined`), `count`, `chance_if` (list of `{ fire_rate_below, factor }`), `exclusive_group`, `limit` (`per_instance` default \| `per_event`: at most one success per proc event, instances tried in order) | `mech.<n>` (value = chance) | Hunter Munitions, Internal Bleeding, Hemorrhage, Magnetic Welt, Secondary Encumber (`on = "proc"`, `limit = "per_event"`), Secondary Cryogenic, Archon Continuity | 02 §4.7.3-4.7.5, E-2.17 |
+| `extra_hit` | `element` (type, or `{ param = "<key>" }`: a damage-type choice resolved at L1, section 12.3), `part` (`once` \| `twice`), `status` (`roll_weapon_sc` \| `forced` \| `none`), `melee_factor`, `status_duration_add` (default 0; no catalogue user: Saryn's passive is a frame passive, `Frame.passives`, 04 E-4.14), `triggers` (`pellet_hit`, `blast_detonation`) | `xh.<kind index>` (value = p_xh) | Xata's Whisper, Toxic Lash, Resupply, Silken Stride, Demonium, Sangodae, Gastroparesis | E-14, 04 §6 |
+| `proc_on_event` | `on` (`crit_instance` \| `tier1_crit` \| `proc` (+ `on_status`; without it any delivered status, π_any of 02 E-2.17) \| `hit`), `proc` (status \| `random` + set \| `component_of_combined`), `count`, `count_rank` (per-rank count, section 12.3), `chance_if` (list of `{ fire_rate_below, factor }`), `exclusive_group`, `limit` (`per_instance` default \| `per_event`: at most one success per proc event, instances tried in order) | `mech.<n>` (value = chance) | Hunter Munitions, Internal Bleeding, Hemorrhage, Magnetic Welt, Secondary Encumber (`on = "proc"`, `limit = "per_event"`), Secondary Cryogenic, Archon Continuity | 02 §4.7.3-4.7.5, E-2.17 |
 | `convert_damage` | `from` (types \| `all`), `to` (type \| `param` \| `target_weakness`), `fraction` | — (composition) | Impact-to-Puncture, Chromatic Blade, Reactive Storm | 01 §4.4, D-009 |
 | `repeat_hit` | `on` (`crit_tier_eq` k \| `crit_tier_at_least` k), `chance` | `mech.<n>` | Melee Duplicate (`crit_tier_eq = 1`) | 04 E-4.15, 08 E-8.12 |
 | `flat_damage_on_proc` | `statuses`, `amount`, `scaling` (`none` \| `strength`) | `mech.<n>` | Cascadia Empowered | 04 §5.4 |
@@ -1192,7 +1211,8 @@ The T-02 class (spec 00 §6.2) of an effect is computed, never trusted from the 
 | `mechanic = "counter_bonus"` | the class of its `per_event` (own hits, inputs, throws: (b)) |
 | `Cond::Attack` | formula: evaluated on the resolved attack in every mode (`StatBelow`, `StatAtLeast` on a resolved stat; `Roles`, the attack-role filter of Pain Points' gain event) |
 | `Scope.hit.body_part` | gate bound to T-03, never assumed |
-| `Scope.hit.flags` (`tennokai`), `Scope.hit.min_distance` (T-27) | gate, never assumed, in every mode (04 §4.3) |
+| `Scope.hit.flags` (`tennokai`, `slide`), `Scope.hit.min_distance` (T-27; per rank with `min_distance_rank`) | gate, never assumed, in every mode (04 §4.3, 07 §7.5); a `slide` gate is unsupported until the evaluators read it (section 12.2, R-T13d-1) |
+| `Scope.hit.mproj_mode` | static selector per attack, like the weapon filter (no class, no state variable; 04 §3.4) |
 | `Per::SetPiece`, `ShardCount`, `Strength`, `Resolved`, `AbilityDuration`, `CompressionEff` | static |
 
 An effect with several classes (Galvanized Aptitude's CO: stacks gained on kill (c), multiplied by distinct statuses
@@ -1227,6 +1247,10 @@ The scenario compiler (engine L1) turns each effect into a constant or a coeffic
 | `Shot` | schedule-driven | schedule-driven | schedule-driven |
 | `Per::ReloadedFraction` (with its `on_reload` trigger) | 1 (full reloads under continuous fire, 06 EC-06-50) | 0 | from the latest `ReloadRec` while its duration lasts; 0 before the first reload (fresh magazine) |
 | `Scope.hit.outcome` gate | gated per instance (EV branch weight, MC live) | same | same |
+| `Scope.hit.flags` gate: `tennokai` (07 §7.5) | gated per instance (`StateVar::InstanceFlag`) | same | same |
+| `Scope.hit.flags` gate: `slide` (07 §7.5, T22-R6) | unsupported: L1 reports the effect (`compile::lower::unread_gate`), L2 rejects the build with `UnsupportedMechanic`, the pick is `has_unknown` (R-T13d-1; T16b wires the gate into EV and MC and removes the guard) | same | same |
+| `Scope.hit.min_distance` (T-27), `min_distance_rank` | static per attack: applies when d > x m, x at the pick's rank | same | same |
+| `Scope.hit.mproj_mode` | static per attack: applies when `Attack.co.mproj` is listed | same | same |
 | `counter_bonus` | counter at `max` | 0 | coefficient on `Counter(mech)`: expected path (EV) / live (MC) |
 | `Attack` | evaluated on the resolved attack | same | same |
 | `Per::ComboTier*` | coefficient on `ComboTier` (T-10 fixes it) | same | same |
@@ -1253,6 +1277,31 @@ at the picked rank; class (c)/(u) on/off switches; dynamic target predicates), a
 slots; a contribution names the ids it brings (`SparseContrib.conditions`), the compiled build lists its active ids,
 and the slot and coefficient a condition feeds are the `Coeff` terms that read it. EV reads expectations over their
 distributions (engine.md §7), MC reads live values.
+
+### 12.3 Rank, parameter and selector forms (T13d)
+
+The readable forms added by T13d (CONTRACTS.md "2026-12-02 · T13d · Effect constructs follow-up", R-T13d-6), beside
+the scope gates above. Each round-trips through TOML, JSON and postcard
+(`crates/wfd-model/tests/domain_examples.rs`, `t13d_constructs_round_trip`). A rank curve (`RankCurve`) is written
+`"linear"`, `"fixed"` or `{ table = [v0, …, vR] }` next to the field's rank-R value and evaluated at the pick's rank
+by `RankCurve::value`, the one evaluator of 09 E-9.13; L1 applies it and clears it, so nothing after L1 reads a curve.
+The data build's rank-scaling check (`crates/wfd-datagen/src/validate/checks.rs`, `check_rank_scaling`) reports
+errors on `verified` items and skips the curve shapes of an unranked item.
+
+| Form | Model field | Lowering | Checked by the data build | Source |
+|---|---|---|---|---|
+| `scope = { hit = { flags = ["slide"] } }`, beside `flags = ["tennokai"]`; also in a `scope_factor` `when` and a `counter_bonus` `applies_to` | `InstanceFlags::SLIDE` (bit 1) in `HitFilter.flags` | `StateVar::InstanceFlag(SLIDE)`, a per-instance gate like `tennokai`; the melee schedule marks the strikes of the shared Slide combo (`ShotFlags::SLIDE`) and `schedule::melee::instance_flags` maps a record's flags to `InstanceFlags`. **Guard:** until the EV kernel and MC read that mapping, L1 reports any effect whose scope, scope factor or `applies_to` carries `slide` as unsupported (`compile::lower::unread_gate`, `SLIDE_GATE_UNREAD`): L2 rejects the build, the pick is `has_unknown` (section 12.2) | — | 07 §7.5, EC-07-39; T22-R6, R-T13d-1 (T16b removes the guard) |
+| `scope = { hit = { mproj_mode = ["two_bucket", "universal_only"] } }`; names `standard`, `two_bucket`, `single_bucket`, `universal_only` (`MprojMode`); empty = any | `HitFilter.mproj_mode` | static per attack: the scope applies when the attack's `Attack.co.mproj` is listed (`compile::scope::applies_with`), so one item puts `base_dmg` on `standard` attacks and `base_dmg_universal` on the others (Shooting Gallery) | — | 04 §3.4; T25-R10 |
+| `scope = { hit = { min_distance = 15.0, min_distance_rank = { table = [45.0, 39.0, 33.0, 27.0, 21.0, 15.0] } } }` (`min_distance` is the rank-R value); in the effect scope, scope factors and `counter_bonus.applies_to` | `HitFilter.min_distance_rank` | `compile::scope::at_rank` replaces `min_distance` by the curve at the pick's rank before the scope is resolved (then d > x, T-27); a curve without `min_distance` is ignored | rank-scaling check: a table has R + 1 entries, rank R gives `min_distance`, every rank ≥ 0; a `min_distance_rank` without `min_distance` is reported | 09 E-9.13, 04 §3.2; T29-R7 (Spring-Loaded Broadhead) |
+| `[effect.params] count_rank = { table = [1, 1, 2, 2, 3, 3] }` on `proc_on_event` (`count` is the rank-R value) | `ProcOnEventParams.count_rank` | `compile::lower` `mechanic`: `count` = the curve at the pick's rank, rounded, at least 1; the slot signature is taken before, so every rank shares one `mech.<n>` slot (section 10) | rank-scaling check: table length, rank R gives `count`, ≥ 1 at every rank; the per-rank count is compared with the WFCD rank texts when every rank text has the top rank's number structure and exactly one of its numbers is the count | 09 E-9.13; T23-R7 (Secondary Cryogenic) |
+| `when = { trigger = "…", chance = 0.6, bind_chance = "n1%", chance_rank = { table = [ … ] } }`, in `when` and `stacks.gain_on`, inside `all` / `any` too | `Cond::Trigger.chance_rank` (T01a) | `compile::conditions`: the gain event's chance at the pick's rank | rank-scaling check (since T13d): with `bind_chance`, the chance at every rank against the WFCD `levelStats` text, like `value` and `stacks.duration` | 09 E-9.13, 09 §5.3; T23-R7 (Arcane Pistoleer) |
+| `[effect.params] element = { param = "element" }` on `extra_hit` (the `ElemSel::Param` form of `convert_damage.to`); `"target_weakness"` is rejected when the mechanic is parsed | `ExtraHitParams.element_param`; `element` holds `TRU` until L1 | `compile::lower` `mechanic` replaces `element` by the item parameter's damage-type choice and clears `element_param` before the signature, so `mechanics/`, `resolve/` and `mc/` read `element` only; a missing choice is unsupported | — | 04 §6.1; T25-R4 (Resupply) |
+| a `mult = "<group>"` member of a `target_vuln` group whose `vuln = { types = { param = "element" } }` (the group in `rules/mult_groups.toml`, section 14; the parameter on the member's item) | `RawVulnFold` (L1), `VulnFold` in `SparseContrib.vuln_folds` | L1 folds the member into `vuln_add.<ℓ>.<t>` of the chosen type for every layer of the group's mask; L2, after the static finalizers, adds `(1 + Σadd)·x` with Σadd the slot's final constant, the exact product V = (1 + Σadd)·Π(1 + x_g); a dynamic member keeps its variables (coefficient `(1 + Σadd)·x`). **Limits**, else `UnsupportedMechanic`: one parameter-typed group per (ℓ, t) per build attack (two would need their cross term); no dynamic term on that slot's Σadd; no L2 static scalar (set count, shard count, derived Strength, resolved stat) on the member | — | 05 E-5.19; R-T13-6, T23-R10 |
+| `[[param]]` `helper = { formula = "rank_value * strength", rank_values = [0.10, 0.15, 0.25, 0.50], subsumed_rank_values = [0.02, 0.09, 0.15, 0.30] }` (serde default empty) | `ParamHelper.subsumed_rank_values` | none: the UI offers them beside `rank_values` (T30); the engine never reads them (the parameter holds the value) | — | `W:Helminth`, `W:Roar`; T25-R1 |
+
+`stat = "aura_strength"` (section 10) and Primary Compression's radius term (`per = [{ resolved = { stat = "radius",
+… } }, { compression_eff = "…" }]`, section 16.13; the resolved radius is 0 on an attack without AoE and a
+`compression_eff` of 0 drops the term, engine.md §3) need no new form.
 
 ---
 

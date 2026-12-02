@@ -339,6 +339,21 @@ pub struct StackCond { pub gain: Cond /* gain event with filters, chance at rank
 The slot and coefficient a condition feeds are the `Coeff` terms that read it (domain-model.md §18), which the
 evaluators receive through `EvalCtx.coeffs`.
 
+**Rank and parameter rules at L1** (T13d; domain-model.md §12.3). L1 lowers a pick at its rank r of R (09 E-9.13,
+`RankCurve::value`) and with its item parameters, so nothing after L1 reads a curve or a parameter-typed field:
+`compile::scope::at_rank` replaces `hit.min_distance` by its `min_distance_rank` value before the effect scope, each
+scope factor and a `counter_bonus.applies_to` are resolved (T29-R7); `compile::conditions` gives a trigger its
+`chance_rank` value (T23-R7); `compile::lower` `mechanic` resolves an `extra_hit` `element = { param }` before the
+slot signature (two choices, two `xh` slots; T25-R4) and applies a `proc_on_event` `count_rank` after it (rounded, at
+least 1; every rank shares one `mech.<n>` slot, T23-R2, T23-R7). A `mult` member of a `target_vuln` group typed by a
+parameter becomes a fold on `vuln_add.<ℓ>.<t>` of the chosen type (`RawVulnFold`, finalized at L2, below; R-T13-6).
+A scope, scope factor or `applies_to` that gates on the `slide` instance flag (07 §7.5) is reported unsupported
+(`compile::lower::unread_gate`): L2 rejects the build with `UnsupportedMechanic` and the pick is `has_unknown`, because
+the EV kernel and MC read only `tennokai` from the records so far (R-T13d-1; T16b wires `slide` through
+`schedule::melee::instance_flags` and removes the guard). A `Per::CompressionEff` term that is 0 on the attack
+(another compression mode, or "Doesn't Work") is dropped at L1, so it names no condition and leaves no L2 static (04
+§3.1; T23-R6).
+
 **Finalizers (L2).** Static scalars are resolved once all picks are known: set-piece counts
 (`wfd_model::sets::set_counts`, 09 E-9.40, the one implementation that wfd-data's legality also uses; API-6), shard
 counts (Violet scaling), Strength, and `Per::Resolved` terms (the stage order guarantees the referenced stat is final,
@@ -346,7 +361,39 @@ and the compiler rejects cycles: an effect cannot change a stat its own conditio
 a `Per::Resolved` term: its rank factor is the row `doughty_rank` and the crit stage computes 02 E-2.5a per instance
 (ruling C-37). Locks (`lock_multishot`, `lock_fire_rate`) are applied at L3. Rows with the `max` aggregate (`cc_floor`,
 `external.*`) travel in `SparseContrib.max_entries` and are applied with `StatVec::raise_max` (no inverse: the
-optimizer recomputes such a slot when it removes a contribution).
+optimizer recomputes such a slot when it removes a contribution). `ResolvedStat::Radius` is the attack's modded AoE
+radius `radius × (1 + ΣRadius)` (06 E-6.20), the first radial child's (06 §9, `Attack.parent`; TV-04-15) when the
+attack has no radius, and 0 on an attack with neither: Primary Compression's radius-scaled terms (the metres lost,
+its `ammo_eff` line) are then 0 instead of failing the build, since the arcane is legal on every primary (04 §3.1, 09
+E-9.30; T13d, T23-R6). The aimed radius 0.2·R_mod of 04 §3.1 is not carried yet (no multiplicative radius carrier):
+single-target numbers do not read it (R-T13d-4).
+
+**Order of the L2 finalizer** (`compile::build::finalize`, from the build's `BuildSum`): (1) an unsupported construct
+of a part fails the build (`EngineError::UnsupportedMechanic`); (2) the set bonuses of the build's counts are added;
+(3) the aura picks are added at the build's aura strength (below); (4) the static scalars above are resolved; (5) the
+parameter-typed `target_vuln` folds are added: `(1 + Σadd)·x` on `vuln_add.<ℓ>.<t>`, Σadd that slot's constant after
+step 4, the exact product of 05 E-5.19; a second parameter-typed group on the same (ℓ, t) of a build attack, or a
+dynamic term on the slot, is `UnsupportedMechanic` (R-T13-6, limits in domain-model.md §12.3); (6) the element outcome
+per attack (below).
+
+**Aura picks (L2; 04 E-4.11)** (T13d, T24-R4). `BuildSum::add` keeps a pick placed in an aura slot (`SlotId::Aura`)
+out of `BuildSum.attacks`, in `BuildSum.auras` (`AuraPart`: its per-attack contribution and slot position). Step 3
+reads Σaura_strength per build attack: the constant of the row `aura_strength` (domain-model.md §10) after the set
+bonuses, so the scenario's fixed contributions, the set bonuses and the picks outside the aura slots count and an
+aura pick's own entries do not; a pending static or a dynamic term on the row is `UnsupportedMechanic`. Each aura
+part is then added with every value multiplied by `compile::build::aura_factor`: `(1 + Σ)²` (an aura that buffs
+players, worn by the build's own frame), `1 + Σ` on `strip_aura` and `shield_strip_aura` (enemy debuffs; 04 E-4.11,
+EC-04-60, 05 E-5.10, E-5.16); constants, `max` entries, coefficients, static terms, folds and element values (at the
+player factor) are scaled, the provenance rows are re-summed so they still sum to the slot (ENG-19), and mechanic
+parameters are unchanged. With Σ = 0 the part is added as compiled. Squad auras entered as buffs are part of
+`CompiledScenario.fixed` and are not scaled (R-T13d-5).
+
+**Partial sums** (R-T13d-2). Before `finalize`, `BuildSum.attacks` holds neither the set bonuses nor the aura picks,
+so it is not a partial sum of every pick. A consumer that reads a `BuildSum` before `finalize` (bounds, dominance,
+incremental scoring; T15c, T32) adds `BuildSum.auras` itself: at factor 1 for a lower bound (Σaura_strength ≥ 0) or at
+the largest factor the pool allows, `(1 + Σ max aura_strength)²`, for an upper bound. Like Strength under T-33
+`derive`, `aura_strength` changes the value of other picks at L2, which a bound summing per-pick slot maxima does not
+see.
 
 **Element outcome.** `elements::combine(entries: &[OrderedElem]) -> ElemOutcome` (`OrderedElem = (OrderKey,
 DamageType, f64)`; `resolve::combine_elements` is the same function) implements 01 §4.11 (slot order, exilus after

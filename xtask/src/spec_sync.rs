@@ -966,7 +966,7 @@ mod tests {
             ("02", 27, 10),
             ("03", 28, 16),
             ("04", 42, 9),
-            ("05", 33, 18),
+            ("05", 34, 19),
             ("06", 24, 8),
             ("07", 14, 9),
             ("08", 16, 7),
@@ -986,23 +986,23 @@ mod tests {
             .map(|(d, r, c)| ((*d).to_owned(), *r, *c))
             .collect();
         assert_eq!(got, expected, "register rows / Compat rows per document");
-        assert_eq!(got.iter().map(|g| g.1).sum::<usize>(), 308);
+        assert_eq!(got.iter().map(|g| g.1).sum::<usize>(), 309);
         let ids: BTreeSet<&str> = registers
             .iter()
             .flat_map(|(_, rows)| rows.iter().map(|r| r.id.as_str()))
             .collect();
-        assert_eq!(ids.len(), 198, "distinct register ids");
+        assert_eq!(ids.len(), 199, "distinct register ids");
         // 05: the second register table (rows after the first table's last line + 1) has 13 rows.
         let r05 = &registers[5].1;
         let lines: Vec<usize> = r05.iter().map(|r| r.line).collect();
         let gap = lines.windows(2).position(|w| w[1] > w[0] + 1).unwrap();
         let second: BTreeSet<usize> = lines[gap + 1..].iter().copied().collect();
-        assert_eq!(second.len(), 13, "05 second register table");
+        assert_eq!(second.len(), 14, "05 second register table");
         let (flags, _) = compat_rows(&registers).unwrap();
         assert_eq!(
             flags.len(),
-            75,
-            "Compat flags (74 when T01d landed, ruling C-20; 75 since D-056 became Compat on 2026-11-27)"
+            76,
+            "Compat flags (74 when T01d landed, ruling C-20; 75 since D-056 on 2026-11-27; 76 since D-514 on 2026-12-01)"
         );
     }
 

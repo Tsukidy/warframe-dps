@@ -129,19 +129,15 @@ pub fn consume(st: &mut CondState, m: &StackModel) {
 /// Reload's "5 pellets of one shot are headshots" with Δt = 0, 04 §5.3, contract review DC-10): called at each event
 /// of `of` (one per hit unit of the condition's `hit_unit`) at grid time `t_us`; the trigger fires when the event
 /// makes `n` events within the last `window` seconds (inclusive: events at `t − Δt` count, so pellets of one shot,
-/// which land at one time, count together with Δt = 0). A firing consumes its events, so the next firing needs `n`
-/// new ones (Decision, UNVERIFIED: 04 states only "k hit units within Δt"). The simulator then calls [`gain`] (with
-/// the effect's chance draw) for the condition.
+/// which land at one time, count together with Δt = 0). A firing does not consume its events: every event that is the
+/// n-th or a later one within Δt fires (04 E-4.9, OQ-443, Decision UNVERIFIED; changed by T15b from T14's consuming
+/// reading, made while 04 was silent, CONTRACTS.md "T15b"). The simulator then calls [`gain`] (with the effect's
+/// chance draw) for the condition.
 pub fn count_within(st: &mut CondState, t_us: i64, n: u8, window: f64) -> bool {
     let from = t_us - grid(window.max(0.0));
     st.window.retain(|t| *t >= from);
     st.window.push(t_us);
-    if st.window.len() >= usize::from(n.max(1)) {
-        st.window.clear();
-        true
-    } else {
-        false
-    }
+    st.window.len() >= usize::from(n.max(1))
 }
 
 /// The read value factor `stacks(τ⁻)·decay(τ)` of 04 E-4.8 (multiply by v): decay 1, `linear`
@@ -186,7 +182,11 @@ mod tests {
         assert!(!count_within(&mut st, ms(20), 4, 0.05));
         assert!(!count_within(&mut st, ms(40), 4, 0.05));
         assert!(count_within(&mut st, ms(50), 4, 0.05));
-        assert!(st.window.is_empty());
+        // A firing keeps its hits (04 E-4.9, OQ-443): a 5th hit at 60 ms is the 4th within 50 ms and fires again; one
+        // at 115 ms has only the 60 ms hit with it.
+        assert_eq!(st.window.len(), 4);
+        assert!(count_within(&mut st, ms(60), 4, 0.05));
+        assert!(!count_within(&mut st, ms(115), 4, 0.05));
         // Triple Tap `hits_within(2, 0.02)`: hits 30 ms apart never fire; 10 ms apart do.
         let mut st = CondState::default();
         assert!(!count_within(&mut st, ms(0), 2, 0.02));

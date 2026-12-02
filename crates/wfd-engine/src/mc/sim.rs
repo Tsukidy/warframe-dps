@@ -4034,10 +4034,9 @@ impl ShotCtx {
 
 /// 06 E-6.24's gates of a child link in a run (T08a-R5): a headshot-only link (`needs_head`, inherited through the
 /// chain) exists only when the root instance hit a part with the headshot flag; the stun gate (05 `cc_immune` false
-/// and `og_present` false) removes the descendants of the stun-gated attack, not the attack itself (`needs_stun` of
-/// the link and of its parent link): TV-06-27 gives 1 Zymos "Headshot Explosion" and 0 spores on an overguarded
-/// target, where E-6.24's wording puts the gate on the explosion. The vector is followed, as T15a's
-/// `ev::kernel::child_instances` does (CONTRACTS.md "T15a", "T16").
+/// and `og_present` false) is on the children of the stun-gated attack, not on the attack itself (`needs_stun` of the
+/// link and of its parent link; 06 E-6.24 as revised on 2026-12-02, TV-06-27: 1 Zymos "Headshot Explosion" and 0
+/// spores on an overguarded target), as `ev::kernel::child_instances` does.
 pub(crate) fn child_gate(
     needs_head: bool,
     needs_stun: bool,

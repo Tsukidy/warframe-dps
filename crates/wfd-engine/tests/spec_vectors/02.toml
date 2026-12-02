@@ -1302,7 +1302,7 @@ expect = { "attack[normal_attack].enc.pi_any" = 0.6, "attack[normal_attack].enc.
 
 [[vector."TV-02-26".case]]
 name = "Monte Carlo cross-check"
-pending = "T14"
-note = "a defect of T14's `mechanics::call_order` (request R-T16-2): 02 E-2.20 makes the added procs forced procs of the instance for E-2.15 and E-2.17, but a `proc_on_event` on `hit` runs after Internal Bleeding and Encumber, so they do not see it. Computed by T16's simulator (mc::tests::tv_02_26_mc_random_type_and_chance_procs, ignored until then): E[x_IB] 0.0349 against the expected 0.0525"
+kind = "external"
+executor = "T16 (un-ignored by T15b after R-T16-2: `mechanics::call_order` runs a `proc_on_event` on `hit` before Internal Bleeding and Encumber, 02 §4.8 steps 8-9): cargo test -p wfd-engine --lib -- mc::tests::tv_02_26_mc_random_type_and_chance_procs (10^6 shots per case through the simulator; the probe paths are T17's)"
 tolerance = { abs = 0.002 }
 expect = { "attack[normal_attack].mc.x_ib" = 0.0525, "attack[normal_attack].mc.any[SLA]" = 0.2678846154, "attack[normal_attack].mc.e_n[SLA]" = 0.2794230769, "attack[normal_attack].mc.any[ELE]" = 0.3251692308, "attack[normal_attack].mc.e_n[ELE]" = 0.3610769231, "attack[normal_attack].mc.enc.p" = 0.144 }

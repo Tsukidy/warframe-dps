@@ -645,7 +645,7 @@ pub fn steady_metrics(
     };
     let n_mag = st.cycle.shots_per_mag;
     let per_mag =
-        (n_mag.is_finite() && n_mag > 0.0 && ua.ra.melee.is_none()).then(|| per_shot * n_mag);
+        (n_mag.is_finite() && n_mag > 0.0 && ua.ra.melee.is_none()).then_some(per_shot * n_mag);
     let hit_infight = crate::ev::hit::hit_infight(&st.burst).map(|h| h.value);
     // 08 §8.3: the arrival states of the period's hits, averaged.
     let mut stacks = Vec::new();
@@ -956,5 +956,119 @@ mod tests {
         let tiers: f64 = v.crit_tiers.iter().sum();
         assert!(close(tiers, 1.0, 1e-12));
         assert!(!v.uptime.is_empty());
+    }
+
+    /// The first event of the Mecha Empowered scenario of `resolve::tests_l3` (Nikana Prime, a level-1 target, the
+    /// Mecha buff) on the fixture bundle with the buff's effect changed by `f`, under T-02 `mode` and a user uptime u:
+    /// its direct damage and the summed weapon-side base of its Slash DoT registrations.
+    fn mecha_first_event(
+        mode: &str,
+        u: Option<f64>,
+        f: impl FnOnce(&mut wfd_model::EffectDef),
+    ) -> (f64, f64) {
+        let gd = crate::resolve::tests::game_data();
+        let mut b = gd.bundle().clone();
+        let it = b
+            .items
+            .iter_mut()
+            .find(|i| i.unique_name.as_str() == "wfd:buff/mecha_empowered")
+            .expect("Mecha buff");
+        f(&mut it.effects[0]);
+        let input: wfd_model::CalcInput = serde_json::from_value(serde_json::json!({
+            "v": 1,
+            "build": { "weapon": 1400, "slots": [] },
+            "scenario": {
+                "enemy": { "enemy": 9001, "level": 1 },
+                "buffs": [{ "buff": 3613 }],
+                "conditions": { "mode": mode }
+            }
+        }))
+        .expect("input");
+        let (mut r, _) = gd.resolve(&input).expect("resolves");
+        if let Some(u) = u {
+            r.scenario.conditions.overrides.insert(
+                wfd_model::EffectKey("wfd:buff/mecha_empowered#e0".into()),
+                wfd_model::CondOverride::Uptime { u, stacks: None },
+            );
+        }
+        let e = Engine::new(&b);
+        let cs = e.compile_scenario(&r.build, &r.scenario, None).expect("L0");
+        let cb = e.compile_build(&cs, &r.build).expect("L2");
+        // One shot record (the Nikana's melee schedule needs combo data the fixture lacks; the factors do not depend
+        // on it).
+        let mut ua = unit_attack(&e, &cs, &cb, cb.attacks[0], &cb.conditions);
+        ua.member = true;
+        let shot = crate::ev::kernel::tests::shot_at(ua.attack, 0, 0.0);
+        let sched = crate::schedule::Schedule {
+            shots: vec![shot],
+            ..crate::schedule::Schedule::default()
+        };
+        let p = UnitPrep::assemble(e, &cs, &cb.conditions, vec![ua], vec![(0, sched)]);
+        let mut ws = Workspace::new();
+        let w = crate::ev::window_exact::window_exact(
+            &p,
+            &crate::ev::window_exact::WindowReq {
+                view: View::Health,
+                t_win: cs.window,
+                bin_s: 1.0,
+                keep: true,
+            },
+            &mut ws,
+        );
+        let ev = &w.events[0].ev;
+        let dot: f64 = ev
+            .dots
+            .iter()
+            .filter(|d| d.status == wfd_model::StatusType::SLA)
+            .map(|d| d.base)
+            .sum();
+        (ev.direct, dot)
+    }
+
+    #[test]
+    fn m_tick_and_a_class_u_switch_in_every_mode() {
+        // 03 §9.4, ruling 2 on T15a and T16: M_tick(τ) of a `dot = "twice"` group multiplies the tick, the "+1"
+        // included, in the state of the seed. A Slash registration's base is `n·X·(S·G + a)·M_tick`: from the plain event
+        // (factor 1) and the T-02-governed Vauban form under all_max (v = 0.25 pinned on: G = M = 1.25, the second dip
+        // the evaluators missed before the carrier) the seed part S_x and the "+1" part a_x follow; every other case is
+        // then predicted. The class (u) buff's own uptime (`when = always`, u = 0.30, v = 1.50) is a switch in every
+        // T-02 mode (08 E-8.9 step 4c, A-12; TV-08-33 (d)), split by the evaluator under all_max and none too: direct
+        // 1.45 and seed × tick 0.3·2.5² + 0.7 = 2.575 on the seed part (linearized it would be 1.45² = 2.1025). The
+        // Vauban form under simulated: 1.075 and 1.16875; under none 1 and 1 (TV-08-33 (f), TV-04-41).
+        use wfd_model::{Cond, TargetPred, ValueExpr};
+        let (d0, t0) = mecha_first_event("none", None, |e| e.value = ValueExpr::Const(0.0));
+        assert!(
+            d0 > 0.0 && t0 > 0.0,
+            "the Nikana event has Slash DoT: {d0} {t0}"
+        );
+        let vauban = |e: &mut wfd_model::EffectDef| {
+            e.value = ValueExpr::Const(0.25);
+            e.when = Cond::Target(TargetPred::Incapacitated);
+        };
+        let (dv, tv) = mecha_first_event("all_max", Some(0.3), vauban);
+        assert!(close(dv / d0, 1.25, 1e-9), "all_max direct {}", dv / d0);
+        // tv = 1.5625·S_x + 1.25·a_x, t0 = S_x + a_x.
+        let s_x = (tv - 1.25 * t0) / 0.3125;
+        let a_x = t0 - s_x;
+        assert!(s_x > 0.0 && a_x > 0.0, "{s_x} {a_x}");
+        let mix = |p: f64, g: f64| p * (g * g * s_x + g * a_x) + (1.0 - p) * t0;
+        for mode in ["all_max", "none", "simulated"] {
+            let (d, t) = mecha_first_event(mode, Some(0.3), |e| e.when = Cond::Always);
+            assert!(close(d / d0, 1.45, 1e-9), "{mode} direct {}", d / d0);
+            assert!(
+                close(t, mix(0.3, 2.5), 1e-9),
+                "{mode} dot {t} {}",
+                mix(0.3, 2.5)
+            );
+            // On the seed part the factor is the vector's 2.575.
+            let seed_part = 0.3 * 2.5 * 2.5 + 0.7;
+            assert!(close(seed_part, 2.575, 1e-15));
+        }
+        for (mode, direct, p) in [("simulated", 1.075, 0.3), ("none", 1.0, 0.0)] {
+            let (d, t) = mecha_first_event(mode, Some(0.3), vauban);
+            assert!(close(d / d0, direct, 1e-9), "{mode} direct {}", d / d0);
+            assert!(close(t, mix(p, 1.25), 1e-9), "{mode} dot {t}");
+        }
+        assert!(close(0.3 * 1.25 * 1.25 + 0.7, 1.16875, 1e-15));
     }
 }

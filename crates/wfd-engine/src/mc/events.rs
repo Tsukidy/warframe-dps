@@ -223,6 +223,9 @@ pub struct McSink {
     /// after `random_multiplier` apply it themselves to the derived hits and procs they derive from the instance's H_w
     /// or seed (00 E-14), so `hits` and `procs` are final (contract of `crate::instance`, CONTRACTS.md "T14").
     pub g_mult: f64,
+    /// The range `[start, end)` of `procs` added by `proc_on_event` members on `hit` (02 E-2.20: forced procs of the
+    /// instance, which E-2.15 and E-2.17 count as its own; 02 §4.8 steps 8-9). Addition of T15b (R-T16-2).
+    pub forced: (u8, u8),
 }
 
 impl Default for McSink {
@@ -232,6 +235,7 @@ impl Default for McSink {
             hits: SmallVec::new(),
             procs: SmallVec::new(),
             g_mult: 1.0,
+            forced: (0, 0),
         }
     }
 }

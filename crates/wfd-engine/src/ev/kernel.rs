@@ -1452,13 +1452,13 @@ pub fn instance(
     let rag_branch = rag >= 0.5;
     // Kohm family (06 E-6.18, 02 §4.8 EC-02-08): the listed per-pellet SC of a shot of n_k pellets is the data's
     // fully-spooled value × P_max/n_k (the data already divides by P_max), so the listed procs per shot do not depend
-    // on the spool step. L3 does not split the listed SC from its additions: the whole SC is divided (approximation for
-    // flat SC additions on a Kohm, R-T15a-12(g)).
+    // on the spool step. Only the listed SC0's share of SC is divided (`StatusResolved.sc_listed`, ruling 3 (g) on
+    // R-T15a-12; flat SC additions are not; T15b).
     let p_max = f64::from(ra.firing.sched.kohm_max_pellets);
-    let kohm = if p_max > 0.0 && melee.is_none() && shot.pellets > 0.0 {
-        p_max / shot.pellets
+    let kohm_extra = if p_max > 0.0 && melee.is_none() && shot.pellets > 0.0 {
+        ra.status.sc_listed * (p_max / shot.pellets - 1.0)
     } else {
-        1.0
+        0.0
     };
     // 03 §5.1: nullified procs are not delivered, like those of an immune type (a forced one no longer makes the
     // instance proc).
@@ -1492,7 +1492,14 @@ pub fn instance(
             e_sc += p * sc * b_mean;
             p_none_own += p * z0;
         };
-        let sc_of = |n_t: u32| kohm * crate::status::rules::live_sc(ctx, ra, n8(n_t), None);
+        let sc_of = |n_t: u32| {
+            let base = crate::status::rules::live_sc(ctx, ra, n8(n_t), None);
+            if kohm_extra == 0.0 || ra.status.sc <= 0.0 {
+                base
+            } else {
+                base * (ra.status.sc + kohm_extra) / ra.status.sc
+            }
+        };
         if tau.mu > 0.0 || tau.certain > 0 || tau.n_ext > 0 {
             tau.for_each(|n, p| add(sc_of(n), p));
         } else {
@@ -1872,12 +1879,12 @@ pub fn instance(
         }
     }
     let mut a_unit = presence;
-    for s in 0..N_ST {
-        if pm_unit.presence[s] > 0.0 {
-            a_unit[s] = 1.0 - (1.0 - a_unit[s]) * (1.0 - pm_unit.presence[s].clamp(0.0, 1.0));
+    for ((a, p), c) in a_unit.iter_mut().zip(pm_unit.presence).zip(pm_unit.certain) {
+        if p > 0.0 {
+            *a = 1.0 - (1.0 - *a) * (1.0 - p.clamp(0.0, 1.0));
         }
-        if pm_unit.certain[s] > 0 {
-            a_unit[s] = 1.0;
+        if c > 0 {
+            *a = 1.0;
         }
     }
     // The instance's own procs before the mechanics' join them (the E-8.3 form of a DoT registration's own count).
@@ -2201,6 +2208,21 @@ pub fn instance(
         });
     }
 
+    // 03 §9.4: the second dip M_tick of the `dot = "twice"` groups on every tick, Heat pulse and Blast host hit of the
+    // instance's procs, in the same state as the seed's first dip (the resolution's branch; 08 E-8.9 step 4c, A-12;
+    // ruling 2 on T15a and T16, T15b).
+    let m_tick = ra.twice.m_tick();
+    if (m_tick - 1.0).abs() > 0.0 {
+        for d in &mut dots {
+            d.base *= m_tick;
+            for t in &mut d.tt {
+                t.1 *= m_tick;
+            }
+            d.group_plus_one *= m_tick;
+        }
+        heat_v *= m_tick;
+        heat_xeta *= m_tick;
+    }
     let e_n = det_n.unwrap_or_else(|| expected_n(&present, sib, &ext));
     let p_at_least = |k: u32| -> f64 {
         (0..crate::ev::joint::MAX_TIERS)
@@ -2518,9 +2540,9 @@ pub fn ragdoll_rho(entries: &[(f64, f64)], t: f64) -> f64 {
 /// attack's `ScheduleInputs::children`): `n_inst(parent)·f(a)` with n_inst of the firing attack `pellets` (E[p] = MS for
 /// a projectile parent) or 1 (hitscan, HELD), a grandchild hanging off every instance of its parent link; 0 when the
 /// link needs a headshot part and the root instance's part has none (`head` false); the stun gate (05 `cc_immune` false
-/// and `og_present` false) removes the descendants of the stun-gated attack, not the attack itself: TV-06-27 gives 1
-/// Zymos explosion and 0 spores on an overguarded target (06 E-6.24's wording puts the gate on the explosion; the
-/// vector is followed, request in CONTRACTS.md "T15a"). The T-41 fraction is the caller's.
+/// and `og_present` false) is on the children of the stun-gated attack, never on that attack itself (06 E-6.24 as
+/// revised on 2026-12-02 after R-T15a-1, TV-06-27: 1 Zymos explosion and 0 spores on an overguarded target). The T-41
+/// fraction is the caller's.
 pub fn child_instances(
     links: &[crate::resolve::ChildLink],
     k: usize,

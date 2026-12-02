@@ -497,8 +497,8 @@ mod tests {
             let n = b.iter().filter(|(t, _)| *t < g).count();
             let fast = track.strip(n, g);
             let direct = strip_counter(&b[..n], g, d, up, dn);
-            for x in 0..5 {
-                assert!(close(fast.strip()[x], want[x], 5e-9), "{tau} {x}");
+            for (x, w) in want.iter().enumerate() {
+                assert!(close(fast.strip()[x], *w, 5e-9), "{tau} {x}");
                 assert!(close(fast.live[x], direct.live[x], 1e-12), "{tau} live {x}");
                 assert!(close(fast.dead[x], direct.dead[x], 1e-12), "{tau} dead {x}");
             }

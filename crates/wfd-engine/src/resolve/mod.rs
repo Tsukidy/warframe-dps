@@ -136,6 +136,32 @@ pub struct ResolvedAttack {
     /// T-41 pellet hit fraction f_a (06 E-6.24, 08 E-8.2, E-8.17; 1 = every instance hits). Addition to engine.md §4
     /// (CONTRACTS.md T02a).
     pub hit_fraction: f64,
+    /// The carrier of M_tick(τ) (03 §9.4; engine.md §4 as amended by ruling 2 on T15a and T16): the factors of the
+    /// build's `dot = "twice"` multiplier groups (Mecha Empowered, Vauban passive) in this resolution. Addition of T15b
+    /// (CONTRACTS.md "T15b").
+    pub twice: TwiceTicks,
+}
+
+/// The `dot = "twice"` groups of an attack in one resolution (03 §9.4: the second dip M_tick(τ) of Mecha Empowered and
+/// Vauban's passive; at most two): each group's `mult.<n>` row value as L3 resolved it. A pin and the T-02 point
+/// masses of `all_max` and `none` are in the row (its constant part); a gating switch or target predicate is a gate of
+/// the evaluators (08 E-8.9 step 4c, A-12): each of their on/off branches re-resolves the attack, so the row and this
+/// carrier hold the branch's factor, read for the seed (through G) and for every tick of the same state. `Copy`,
+/// heap-free. Addition of T15b (ruling 2 on T15a and T16).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct TwiceTicks {
+    /// The groups held.
+    pub n: u8,
+    /// The factor of each group (its `mult.<n>` row, 1 = neutral).
+    pub factor: [f64; 2],
+}
+
+impl TwiceTicks {
+    /// M_tick of this resolution: the product of the groups' factors (1 without a group). EV multiplies every DoT tick
+    /// group, Heat pulse and Blast host hit by it, never the Magnetic-break proc (03 §9.4).
+    pub fn m_tick(&self) -> f64 {
+        self.factor[..usize::from(self.n).min(2)].iter().product()
+    }
 }
 
 /// The target-side terms a build contributes (05 E-5.10, E-5.11, E-5.19), from the `vuln_add`, `mult` (stage
@@ -257,6 +283,10 @@ pub struct CritResolved {
     pub cc_final_mul: f64,
     /// CC at zero Puncture stacks (E-5).
     pub cc: f64,
+    /// The crit-chance set-override CC_set when one is active (02 E-2.4: it replaces every other term, Puncture
+    /// included; `cc` then holds it); `None` otherwise. The evaluators read it instead of comparing `cc` with the
+    /// formula (R-T15a-10). Addition of T15b (CONTRACTS.md "T15b").
+    pub cc_set: Option<f64>,
     /// The quantized base crit multiplier without the Prelude term (NP-1; [`crit_multiplier_terms`] with
     /// `cdm0c` = 0).
     pub q: CritMult,
@@ -292,6 +322,10 @@ pub struct StatusResolved {
     /// SC_w, the weapon side of 02 E-2.11 (without M_sc,t), which 02 E-2.5a (`doughty`) reads. Addition, contract
     /// review ENG-19.
     pub sc_w: f64,
+    /// The part of `sc` proportional to the listed SC0 of the attack data, `SC0·(1 + ΣSC_rel)·M_sc·M_sc,t` (0 under a
+    /// set-override): the Kohm family divides only this part by n_k/P_max (02 E-6.18, EC-02-08; ruling 3 (g) on
+    /// R-T15a-12, flat SC additions are not divided). Addition of T15b (CONTRACTS.md "T15b").
+    pub sc_listed: f64,
     /// Proc weights w_s (E-9), as `ResolvedAttack.ratio_q`.
     pub w: [f64; N_ST],
     /// Proc weights on the overguard layer, from `ResolvedAttack.ratio_q_og`; `None` = `w`. Addition, contract

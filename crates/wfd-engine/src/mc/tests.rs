@@ -1197,11 +1197,9 @@ fn spawned_lingering_ticks_land_at_their_own_times() {
 /// with Internal Bleeding E[x_IB] 0.0525, A_SLA 0.2678846154, E[N_SLA] 0.2794230769; with Encumber A_ELE
 /// 0.3251692308, E[N_ELE] 0.3610769231, P_enc 0.144 (abs 0.002).
 ///
-/// Ignored until request R-T16-2 (CONTRACTS.md "T16") is settled: 02 E-2.20 makes the added proc a forced proc of the
-/// instance for E-2.15 (an added IMP sets I) and E-2.17 (π_any), but `mechanics::call_order` (T14's) runs a
-/// `proc_on_event` on `hit` after Internal Bleeding and Encumber, so they do not see it (E[x_IB] 0.0349 here).
+/// R-T16-2 (ruled 2026-12-02, done by T15b): `mechanics::call_order` runs a `proc_on_event` on `hit` before Internal
+/// Bleeding and Encumber (02 §4.8 steps 8-9), so the added proc is a forced proc of the instance for E-2.15 and E-2.17.
 #[test]
-#[ignore = "R-T16-2: 02 E-2.20 procs run after E-2.15/E-2.17 in mechanics::call_order (T14's file); see CONTRACTS.md T16"]
 fn tv_02_26_mc_random_type_and_chance_procs() {
     use wfd_model::StatusType;
     let fx = Fx::mini();
@@ -1253,7 +1251,8 @@ fn tv_02_26_mc_random_type_and_chance_procs() {
     let n2 = d2.n as f64;
     let any_ele = d2.any[StatusType::ELE.index()] as f64 / n2;
     let e_ele = d2.procs[StatusType::ELE.index()] as f64 / n2;
-    let p_enc = d2.mech_shots.iter().find(|x| x.0 == 2).map_or(0, |x| x.1) as f64 / d2.shots as f64;
+    // The Encumber member is the second of the set (`MechInst.index` 1; the test, ignored until R-T16-2, read 2).
+    let p_enc = d2.mech_shots.iter().find(|x| x.0 == 1).map_or(0, |x| x.1) as f64 / d2.shots as f64;
     for (what, got, want) in [
         ("x_ib", x_ib, 0.0525),
         ("any[SLA]", any_sla, 0.2678846154),

@@ -218,9 +218,13 @@ pub struct EventCounts {
 impl EventCounts {
     /// The quantities of `ev` evaluated at the arrival state `st` (r_e reads P_LIF there, E-8.27; 0 when the target
     /// cannot be ragdolled: `rag_ok` false on `cc_immune` targets and in the `overguard` view, 03 E-3.13).
-    fn of(ev: &EventEv, st: &EvState, rag_ok: bool) -> EventCounts {
+    fn of(cx: &EvalCtx, shot: &ShotRec, ev: &EventEv, st: &EvState, rag_ok: bool) -> EventCounts {
+        // E-8.27: r = 1 − (1 − r_forced)·(1 − A_LIF·P_LIF), the forced part from the strike's `MeleeHit.cc` (R-T15a-8,
+        // `ev::window_exact::forced_ragdoll`; T15b).
         let rag_in = if rag_ok {
-            (ev.lif * st.presence(StatusType::LIF)).clamp(0.0, 1.0)
+            let lif = (ev.lif * st.presence(StatusType::LIF)).clamp(0.0, 1.0);
+            let forced = crate::ev::window_exact::forced_ragdoll(cx, shot, ev);
+            1.0 - (1.0 - forced) * (1.0 - lif)
         } else {
             0.0
         };
@@ -1376,7 +1380,8 @@ pub fn steady_view(cx: &EvalCtx, inp: &SteadyIn, ws: &mut Workspace) -> SteadyVi
     }
     let mut x: Vec<EventCounts> = events
         .iter()
-        .map(|e| EventCounts::of(e, &fresh, rag_ok))
+        .zip(&shots)
+        .map(|(e, s)| EventCounts::of(cx, s, e, &fresh, rag_ok))
         .collect();
     let mut dx: Vec<EventCounts> = vec![EventCounts::ZERO; n];
     let mut arrivals: Vec<Arrival> = Vec::with_capacity(n);
@@ -1408,7 +1413,7 @@ pub fn steady_view(cx: &EvalCtx, inp: &SteadyIn, ws: &mut Workspace) -> SteadyVi
         let damp = it >= EV_STEADY_DAMP_FROM;
         for i in 0..n {
             let ev = br.event(cx, inp, i, &shots[i], &arrivals[i].state, Some(&events[i]));
-            let next = EventCounts::of(&ev, &arrivals[i].state, rag_ok);
+            let next = EventCounts::of(cx, &shots[i], &ev, &arrivals[i].state, rag_ok);
             change = change.max(x[i].max_change(&next));
             x[i].step(&next, &mut dx[i], damp);
             events[i] = ev;
@@ -1505,9 +1510,9 @@ pub fn steady_view(cx: &EvalCtx, inp: &SteadyIn, ws: &mut Workspace) -> SteadyVi
 /// The expected flat strips s_flat(t_i) before the shots of [0, t_win] with their weights (08 E-8.13; 05 E-5.11):
 /// `strip_flat_per_hit`·(qualifying hits before t_i) + r_flat·t_i, the qualifying hits being the direct (non-radial)
 /// instances of every earlier shot with their existence weights (05 §9.4 as the simulator counts them). The shots are
-/// the steady period repeated from t = 0, stretched by 1/ρ for `dps_sustained` (the uninterrupted schedule of a
-/// constant-rate attack; the ρ-stretched period stands for the real schedule's reloads, Decision of T15a, R-T15a-9). Equal f_flat
-/// values merge; `[(0, 1)]` when no strip applies (another view, no armor, `flat_only` immune, no source).
+/// the steady period repeated from t = 0 for `dps_burst` (the uninterrupted schedule) and the real schedule of 06
+/// E-6.11 with its reloads for `dps_sustained` (R-T15a-9, T15b). Equal f_flat values merge; `[(0, 1)]` when no strip
+/// applies (another view, no armor, `flat_only` immune, no source).
 fn s_flat_points(
     cx: &EvalCtx,
     inp: &SteadyIn,
@@ -1538,25 +1543,39 @@ fn s_flat_points(
         return out;
     }
     let per = inp.period;
-    let stretch = if rho > 0.0 { 1.0 / rho } else { 1.0 };
-    // The shots of [0, t_win] in time order.
+    // The shots of [0, t_win] in time order: the uninterrupted schedule (the steady period repeated from t = 0) for
+    // `dps_burst`, the real schedule of 06 E-6.11 with its reloads for `dps_sustained` (08 E-8.13; R-T15a-9, T15b), each
+    // shot with the slot whose per-event quantities it takes (shot k of the schedule: slot k mod the period's slots).
     let mut times: Vec<(f64, usize)> = Vec::new();
-    let t_per = per.t_per * stretch;
-    let mut k = 0u32;
-    loop {
-        let base = f64::from(k) * t_per;
-        if base > t_win {
-            break;
+    let n_slots = per.slots.len().max(1);
+    if rho < 1.0 && inp.ra.melee.is_none() {
+        let sched = crate::schedule::ranged_schedule(&cx.stage, inp.ra, t_win);
+        for (k, s) in sched
+            .shots
+            .iter()
+            .filter(|s| s.attack == inp.ra.attack && grid(s.fire) <= grid(t_win))
+            .enumerate()
+        {
+            times.push((s.hit, k % n_slots));
         }
-        for (j, s) in per.slots.iter().enumerate() {
-            let t = base + s.offset * stretch;
-            if grid(t) <= grid(t_win) {
-                times.push((t, j));
+    } else {
+        let t_per = per.t_per;
+        let mut k = 0u32;
+        loop {
+            let base = f64::from(k) * t_per;
+            if base > t_win {
+                break;
             }
-        }
-        k += 1;
-        if times.len() > 1_000_000 {
-            break;
+            for (j, s) in per.slots.iter().enumerate() {
+                let t = base + s.offset;
+                if grid(t) <= grid(t_win) {
+                    times.push((t, j));
+                }
+            }
+            k += 1;
+            if times.len() > 1_000_000 {
+                break;
+            }
         }
     }
     times.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));

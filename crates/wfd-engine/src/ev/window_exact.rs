@@ -191,6 +191,14 @@ struct AttackConst {
     class: crate::enemy::InstanceClass,
 }
 
+/// A cached re-resolution: (branch mask, dynamic deltas, resolution, mechanics).
+type CachedRes = (
+    usize,
+    SmallVec<[(u16, i64); 4]>,
+    ResolvedAttack,
+    SmallVec<[MechInst; 4]>,
+);
+
 /// One split gate of a window evaluation (engine.md §7.4; 08 E-8.9 step 4c).
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Gate {
@@ -205,12 +213,7 @@ struct Branching {
     gates: SmallVec<[Gate; 4]>,
     l3: usize,
     deltas: bool,
-    cache: Vec<(
-        usize,
-        SmallVec<[(u16, i64); 4]>,
-        ResolvedAttack,
-        SmallVec<[MechInst; 4]>,
-    )>,
+    cache: Vec<CachedRes>,
 }
 
 impl Branching {
@@ -1028,8 +1031,7 @@ impl CondWalk {
                 s.tl = i64::MIN;
             }
         }
-        self.states
-            .sort_by(|a, b| (a.k, a.tl, a.c, a.r).cmp(&(b.k, b.tl, b.c, b.r)));
+        self.states.sort_by_key(|a| (a.k, a.tl, a.c, a.r));
         let mut out: Vec<ChainState> = Vec::with_capacity(self.states.len());
         for s in self.states.drain(..) {
             match out.last_mut() {
@@ -1358,8 +1360,8 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
         .collect();
     let mut dmax = [0i64; N_ST];
     for c in &consts {
-        for s in 0..N_ST {
-            dmax[s] = dmax[s].max(c.dur[s]);
+        for (m, d) in dmax.iter_mut().zip(c.dur) {
+            *m = (*m).max(d);
         }
     }
     // Heat (08 §5.4): one D for the unit, the largest D_HEA of its Heat sources, and the strip intervals of that
@@ -1601,8 +1603,8 @@ pub fn window_exact(unit: &UnitPrep, req: &WindowReq, ws: &mut Workspace) -> Win
         let mut dur = w.consts[pos].dur;
         // A zero-delay child's procs carry their own durations; the event takes the longest per status.
         for cp in &children_pos {
-            for s in 0..N_ST {
-                dur[s] = dur[s].max(w.consts[*cp].dur[s]);
+            for (m, d) in dur.iter_mut().zip(w.consts[*cp].dur) {
+                *m = (*m).max(d);
             }
         }
         if req.keep {
@@ -1651,8 +1653,7 @@ fn last_reload_before(
     let g = grid(fire);
     reloads
         .iter()
-        .filter(|r| r.attack == attack && grid(r.end) <= g)
-        .next_back()
+        .rfind(|r| r.attack == attack && grid(r.end) <= g)
         .map(|r| r.reloaded_fraction)
 }
 
@@ -1810,7 +1811,7 @@ fn dot_ticks(w: &Walk, bins: &Bins, t_win_us: i64, out: &mut WindowOut) {
         }
     }
     // ELE, GAS: the "+1" of each tick group (E-8.11; cap ∞ on ordinary targets).
-    groups.sort_by(|a, b| (a.0.index(), a.1, a.2).cmp(&(b.0.index(), b.1, b.2)));
+    groups.sort_by_key(|a| (a.0.index(), a.1, a.2));
     let mut k = 0;
     while k < groups.len() {
         let (s, u) = (groups[k].0, groups[k].1);

@@ -421,9 +421,23 @@ impl MechanicMc for ProcOnEvent {
         {
             return; // the event's proc already landed (02 E-2.17)
         }
-        let own = |s: StatusType| match out.procs {
-            crate::instance::ProcOutcome::Rolled(x) => x[s.index()],
-            crate::instance::ProcOutcome::Expected(_) => 0,
+        // The instance's own procs: rolled, plus the forced procs of 02 E-2.20 that `proc_on_event` members on `hit`
+        // added before (02 §4.8 steps 8-9: E-2.15 and E-2.17 count them; R-T16-2).
+        let (f0, f1) = (usize::from(sink.forced.0), usize::from(sink.forced.1));
+        let own = |s: StatusType| -> u32 {
+            let rolled = match out.procs {
+                crate::instance::ProcOutcome::Rolled(x) => u32::from(x[s.index()]),
+                crate::instance::ProcOutcome::Expected(_) => 0,
+            };
+            let forced: u32 = sink
+                .procs
+                .get(f0..f1.min(sink.procs.len()))
+                .unwrap_or(&[])
+                .iter()
+                .filter(|q| q.status == s && q.anchor == out.inst.anchor)
+                .map(|q| u32::from(q.stacks))
+                .sum();
+            rolled + forced
         };
         let triggered = match (p.on, p.on_status) {
             (ProcEvent::CritInstance, _) => k >= 1,
@@ -486,6 +500,13 @@ impl MechanicMc for ProcOnEvent {
         );
         sink.procs
             .push(proc_apply(cx, ra, out, s, p.count.max(1), Some(snap), 0.0));
+        if p.on == ProcEvent::Hit {
+            let end = u8::try_from(sink.procs.len()).unwrap_or(u8::MAX);
+            if sink.forced.1 == 0 {
+                sink.forced.0 = end.saturating_sub(1);
+            }
+            sink.forced.1 = end;
+        }
     }
 
     /// The main draw (`"ib"`, `"welt"`, `"hm"`, `"enc"` or `"eff/<effect key>"`) and the type draw when the status is

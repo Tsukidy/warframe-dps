@@ -737,7 +737,13 @@ fn resolve_with(
     };
 
     // ---- status terms (02 E-2.13, 03 E-3.2, E-3.4) ----
-    let status = status_terms(b, cs, atk, sv, el, &main, og.as_ref(), sc, sc_w);
+    let mut status = status_terms(b, cs, atk, sv, el, &main, og.as_ref(), sc, sc_w);
+    // The listed SC0's share of SC (ruling 3 (g) on R-T15a-12: the Kohm division applies to it only).
+    status.sc_listed = if sc_set > 0.0 {
+        0.0
+    } else {
+        atk.sc * (1.0 + sv.get(StatKey::ScRel)) * sv.get(StatKey::ScMul) * m_sc_t
+    };
 
     // ---- extra hits and mechanic magnitudes (E-14, 04 §6) ----
     let is_melee = w.weapon.melee.is_some();
@@ -812,7 +818,30 @@ fn resolve_with(
         gates,
         mask,
         hit_fraction: cs.hit_fraction.get(attack.idx()).copied().unwrap_or(1.0),
+        twice: twice_ticks(b, cs, sv),
     }
+}
+
+/// The `dot = "twice"` multiplier groups of the build (03 §9.4): each group's row value in this resolution (ruling 2
+/// on T15a and T16; T15b). At most two groups (Mecha Empowered, Vauban passive).
+fn twice_ticks(b: &Bundle, cs: &CompiledScenario, sv: &StatVecF) -> crate::resolve::TwiceTicks {
+    let mut t = crate::resolve::TwiceTicks::default();
+    for (n, g) in cs.mult_slots.groups.iter().enumerate() {
+        let Some(def) = b.rules.mult_groups.get(g.idx()) else {
+            continue;
+        };
+        if def.dot != wfd_model::DotInheritance::Twice {
+            continue;
+        }
+        let Some(slot) = u8::try_from(n).ok().and_then(MultSlot::new) else {
+            continue;
+        };
+        if usize::from(t.n) < t.factor.len() {
+            t.factor[usize::from(t.n)] = sv.get(StatKey::Mult(slot));
+            t.n += 1;
+        }
+    }
+    t
 }
 
 /// Φ_eff of 06 E-6.21 at the T-27 distance `d`: Φ(d) of E-6.20 on the listed base (× m_str), Φ_v(d) on the
@@ -1212,6 +1241,7 @@ fn crit_terms(
     let b_r = sv.get(StatKey::DoughtyRank);
     CritResolved {
         cc0: atk.cc,
+        cc_set: (cc_set > 0.0).then_some(cc_set),
         cc_base_add,
         cc_rel,
         cc_abs,
@@ -1297,6 +1327,7 @@ fn status_terms(
     StatusResolved {
         sc,
         sc_w,
+        sc_listed: 0.0,
         w: main.w,
         w_og: og.map(|c| c.w),
         forced,

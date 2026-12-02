@@ -94,21 +94,9 @@ impl CritModel {
         deltas: CritDeltas,
     ) -> CritModel {
         let c = &ra.crit;
-        let base = crit_chance(
-            c.cc0,
-            c.cc_base_add,
-            c.cc_rel,
-            c.cc_abs,
-            c.cc_floor,
-            c.cc_final_mul,
-        );
-        // L3 stores `cc` = CC_set when a set-override is active (E-2.4); a resolved CC that differs from the formula
-        // is that override (a CC_set equal to the formula value is misread: R-T15a-10, an explicit field of T13's).
-        let cc_set = if (c.cc - base).abs() > f64::EPSILON * base.abs().max(1.0) {
-            Some(c.cc)
-        } else {
-            None
-        };
+        // L3's explicit set-override (02 E-2.4; R-T15a-10: `CritResolved.cc_set`, replacing the comparison of `cc`
+        // with the formula).
+        let cc_set = c.cc_set;
         let cdm_of =
             |q: f64| (q * (1.0 + c.cd_rel + deltas.cd_rel) + c.cd_abs + deltas.cd_abs) * c.m_cdf;
         CritModel {

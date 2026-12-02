@@ -19,7 +19,7 @@ import type {
   WeaponDetail,
   WeaponSlot,
 } from "../../api/generated";
-import { calcReport, catalog, digest, encodeMock, itemDetail, weaponDetail } from "../fixtures";
+import { catalog, digest, itemDetail, weaponDetail } from "../fixtures";
 import { rivenRole } from "../../features/loadout/model";
 
 const A = "/api";
@@ -221,10 +221,6 @@ export const handlers: RequestHandler[] = [
       factions: c.factions.map((f) => (WEAKNESS[f.slug] ? { ...f, weakness: WEAKNESS[f.slug] } : f)),
     });
   }),
-  http.get(`${A}/weapons/:key`, ({ params }) => {
-    const d = weaponDetailT30(Number(params.key));
-    return d ? HttpResponse.json(d) : undefined;
-  }),
   http.get(`${A}/items/:key`, ({ params }) => {
     const key = Number(params.key);
     const d = itemDetail(key);
@@ -236,8 +232,4 @@ export const handlers: RequestHandler[] = [
     return HttpResponse.json(out);
   }),
   http.post(`${A}/candidates`, async ({ request }) => HttpResponse.json(candidatesT30((await request.json()) as CandidatesRequest))),
-  http.post(`${A}/calc`, async ({ request }) => {
-    const req = (await request.json()) as CalcRequest;
-    return HttpResponse.json(withLoadoutReport(calcReport(req, encodeMock(req.input)), req));
-  }),
 ];

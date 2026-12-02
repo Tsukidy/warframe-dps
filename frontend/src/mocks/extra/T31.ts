@@ -39,7 +39,8 @@ import type {
   ViewReport,
   WeaponDetail,
 } from "../../api/generated";
-import { calcReport, digest, encodeMock, enemyDetail, schema, weaponDetail } from "../fixtures";
+import { calcReport, digest, encodeMock, enemyDetail, schema } from "../fixtures";
+import { weaponDetailT30, withLoadoutReport } from "./T30";
 import togglesJson from "./T31.toggles.json";
 
 const A = "/api";
@@ -83,7 +84,7 @@ export function mockGroups(w: WeaponDetail): AttackGroupView[] {
 }
 
 export function mockWeapon(key: number): WeaponDetail | undefined {
-  const w = weaponDetail(key);
+  const w = weaponDetailT30(key);
   if (!w) return undefined;
   return {
     ...w,
@@ -364,7 +365,10 @@ export const handlers: RequestHandler[] = [
       ATTENUATION_ENEMIES.has(key) ? { ...d, special_dr: { kind: "attenuation", note: { key: "enemy.special_dr.attenuation", args: {} } } } : d,
     );
   }),
-  http.post(`${A}/calc`, async ({ request }) => HttpResponse.json(mockCalc((await request.json()) as CalcRequest))),
+  http.post(`${A}/calc`, async ({ request }) => {
+    const req = (await request.json()) as CalcRequest;
+    return HttpResponse.json(withLoadoutReport(mockCalc(req), req));
+  }),
   http.post(`${A}/timeline`, async ({ request }) => {
     const r = mockTimeline((await request.json()) as TimelineRequest);
     return "error" in r ? HttpResponse.json(r, { status: 422 }) : HttpResponse.json(r);

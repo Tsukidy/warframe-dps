@@ -411,18 +411,18 @@ setup = "R_mod = 4.0 m, rank 5: bonus = 0.8 × 4.0 × 1.00 = **3.20** (with Prim
 
 [[vector."TV-04-15".case]]
 kind = "external"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (R_mod of Rocket Impact from its radial child: bonus 3.2 and, with ΣRadius 0.44, 4.608 at L2; Y 431.15 and 134.35 by base_scalar from the stated inputs; the probe paths are T17's)"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (the `multiplies` form on Rocket Impact, R_mod from its radial child's modded radius: the compiled G_F factor 1 + bonus = 4.2 and, with ΣRadius 0.44, 5.608 at L2; Y 431.15 and 134.35 through resolve (A, G_F, B_co of the compiled build; C = 1.6 the stage input, ρ_co 26/35 as stated); the probe paths are T17's)"
 expect = { "attack[normal_attack].compression.bonus" = 3.2, "attack[normal_attack].Y" = 431.15 }
 
 [[vector."TV-04-15".case]]
 kind = "external"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (R_mod of Rocket Impact from its radial child: bonus 3.2 and, with ΣRadius 0.44, 4.608 at L2; Y 431.15 and 134.35 by base_scalar from the stated inputs; the probe paths are T17's)"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (the `multiplies` form on Rocket Impact, R_mod from its radial child's modded radius: the compiled G_F factor 1 + bonus = 4.2 and, with ΣRadius 0.44, 5.608 at L2; Y 431.15 and 134.35 through resolve (A, G_F, B_co of the compiled build; C = 1.6 the stage input, ρ_co 26/35 as stated); the probe paths are T17's)"
 name = "[firestorm]"
 expect = { "attack[normal_attack].compression.bonus" = 4.608 }
 
 [[vector."TV-04-15".case]]
 kind = "external"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (R_mod of Rocket Impact from its radial child: bonus 3.2 and, with ΣRadius 0.44, 4.608 at L2; Y 431.15 and 134.35 by base_scalar from the stated inputs; the probe paths are T17's)"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (the `multiplies` form on Rocket Impact, R_mod from its radial child's modded radius: the compiled G_F factor 1 + bonus = 4.2 and, with ΣRadius 0.44, 5.608 at L2; Y 431.15 and 134.35 through resolve (A, G_F, B_co of the compiled build; C = 1.6 the stage input, ρ_co 26/35 as stated); the probe paths are T17's)"
 name = "[no_compression]"
 expect = { "attack[normal_attack].Y" = 134.35 }
 
@@ -1175,15 +1175,21 @@ expect = { "attack[normal_attack].ratio_q32_mean[VIR]" = 30.5, "attack[normal_at
 
 [[vector."TV-04-51".case]]
 name = "(b) all_max"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes (Mecha Empowered of the fixture with the user's uptime 0.30: the compiled mult row and switch per mode, the direct factor and the seed × tick mixture of 04 §4.3; the probe paths are T17's)"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a: the mixture of 04 §4.3 over the switch, seed and tick in one state) read through the probe (T17); resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes checks the compiled `mecha` mult row and switch per mode and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
 expect = { "attack[normal_attack].G" = 2.5, "attack[normal_attack].dot_factor" = 6.25 }
 
 [[vector."TV-04-51".case]]
 name = "(b) none"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes (Mecha Empowered of the fixture with the user's uptime 0.30: the compiled mult row and switch per mode, the direct factor and the seed × tick mixture of 04 §4.3; the probe paths are T17's)"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a: the mixture of 04 §4.3 over the switch, seed and tick in one state) read through the probe (T17); resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes checks the compiled `mecha` mult row and switch per mode and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
 expect = { "attack[normal_attack].G" = 1.0, "attack[normal_attack].dot_factor" = 1.0 }
 
 [[vector."TV-04-51".case]]
 name = "(b) simulated"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes (Mecha Empowered of the fixture with the user's uptime 0.30: the compiled mult row and switch per mode, the direct factor and the seed × tick mixture of 04 §4.3; the probe paths are T17's)"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a: the mixture of 04 §4.3 over the switch, seed and tick in one state) read through the probe (T17); resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes checks the compiled `mecha` mult row and switch per mode and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
 expect = { "attack[normal_attack].G" = 1.45, "attack[normal_attack].dot_factor" = 2.575 }

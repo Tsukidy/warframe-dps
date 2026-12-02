@@ -811,12 +811,18 @@ fn resolved_stat(
         }
         // 04 §3.1 (TV-04-15; the T18 engine note, T13c): a direct impact attack without a radius of its own (Acceltra's
         // Rocket Impact, a "X + AoE" row of the Primary Compression table) takes R_mod from its radial child (06 §9:
-        // `Attack.parent`), the first child with a radius in the weapon's attack order, scaled by this attack's
-        // ΣRadius (radius mods act on the weapon).
-        ResolvedStat::Radius => atk
-            .radius
-            .or_else(|| radial_child_radius(w, attacks[k]))
-            .map(|r| r * (1.0 + fixed_to_f64(sv[k].raw(StatKey::Radius)))),
+        // `Attack.parent`), the first child with a radius in the weapon's attack order: the child's modded radius
+        // (04 §3.1: "R_mod is the attack's modded radius", and the page's radius is the explosion's), so the child's
+        // own ΣRadius scales it (a radius effect filtered to AoE attacks reaches it). A child that is not a build
+        // attack has no stat vector here; its unmodded radius is then scaled by this attack's ΣRadius.
+        ResolvedStat::Radius => match atk.radius {
+            Some(r) => Some(r * (1.0 + fixed_to_f64(sv[k].raw(StatKey::Radius)))),
+            None => {
+                let (c, r) = radial_child_radius(w, attacks[k])?;
+                let kc = attacks.iter().position(|a| *a == c).unwrap_or(k);
+                Some(r * (1.0 + fixed_to_f64(sv[kc].raw(StatKey::Radius))))
+            }
+        },
         ResolvedStat::BaseTotal => {
             let m = cs.weapon.m_str_of(atk);
             let b0: f64 = atk.base.iter().sum();
@@ -828,12 +834,14 @@ fn resolved_stat(
     }
 }
 
-/// The unmodded radius of the first radial child (06 §9, `Attack.parent == attack`) of `attack` that has one.
-fn radial_child_radius(w: &Weapon, attack: AttackIdx) -> Option<f64> {
+/// The first radial child (06 §9, `Attack.parent == attack`) of `attack` that has a radius: its index and unmodded
+/// radius.
+fn radial_child_radius(w: &Weapon, attack: AttackIdx) -> Option<(AttackIdx, f64)> {
     w.attacks
         .iter()
-        .filter(|c| c.parent == Some(attack))
-        .find_map(|c| c.radius)
+        .enumerate()
+        .filter(|(_, c)| c.parent == Some(attack))
+        .find_map(|(i, c)| Some((AttackIdx(u8::try_from(i).ok()?), c.radius?)))
 }
 
 /// 06 E-6.6, the modded magazine of one attack for the L2 finalizer: T08a's [`crate::resolve::firing::modded_magazine`],

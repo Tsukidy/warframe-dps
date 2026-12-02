@@ -1952,6 +1952,46 @@ fn compile_partial_uptime_on_composition_rows_is_a_switch() {
 }
 
 #[test]
+fn compile_user_uptime_on_a_buffs_aiming_condition_follows_t02() {
+    // 04 §4.3 "User uptime outside `simulated`" (first item) and 08 E-8.9 step 4c (T13c review): "while aiming" is a
+    // T-02-governed uptime also on a class (u) buff, so the user's uptime 0.5 on it is read under `simulated` only
+    // (all_max: on at v; none: off); the uptime of the buff itself (an external trigger) is read in every mode.
+    let mut b = mini();
+    let it = item_mut(&mut b, "buff/mecha_empowered");
+    it.effects = vec![
+        eff(
+            r#"{"id": "aim", "stat": "base_dmg", "value": 0.4, "when": {"trigger": "while_aiming"}}"#,
+        ),
+        eff(r#"{"id": "own", "stat": "sc_rel", "value": 0.6, "when": {"trigger": "on_kill"}}"#),
+    ];
+    let unique = it.unique_name.clone();
+    let buff_id = it.id;
+    let w = weapon(&b, BRATON).clone();
+    for (mode, aim, own) in [
+        (ConditionMode::AllMax, 0.4, 0.3),
+        (ConditionMode::None, 0.0, 0.3),
+        (ConditionMode::Simulated, 0.2, 0.3),
+    ] {
+        let mut s = scenario(&b, enemy_suffix(&b), mode);
+        buff(&mut s, buff_id, None, Caster::SelfCast);
+        for id in ["aim", "own"] {
+            s.conditions.overrides.insert(
+                EffectKey::of(&unique, id),
+                CondOverride::Uptime {
+                    u: 0.5,
+                    stacks: None,
+                },
+            );
+        }
+        let c = cs(&b, &build(&w), &s);
+        let f = &c.fixed[0];
+        assert_eq!(entry(f, "base_dmg"), fx(aim), "{mode:?}");
+        assert_eq!(entry(f, "sc_rel"), fx(own), "{mode:?}");
+        assert!(f.coeffs.is_empty() && f.conditions.is_empty(), "{mode:?}");
+    }
+}
+
+#[test]
 fn compile_finish_leaves_no_orphan_condition() {
     // T13b's note on `lower::finish` (T13c): a coefficient or static term whose second variable names a condition
     // outside the L0 allocation is dropped and reported; the condition id its first variable resolved must not stay

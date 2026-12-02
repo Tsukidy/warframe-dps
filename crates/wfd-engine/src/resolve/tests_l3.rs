@@ -1757,7 +1757,9 @@ fn mecha_bundle(
 /// (the row starts at its neutral 1) and at most one switch term (v_s on `Switch(id)`, cycle (on, period), u =
 /// on/period). Direct factor `f_c + u·v_s`; DoT seed × tick, the mixture with one state for the seed and every tick
 /// (04 §4.3, 08 E-8.9 step 4c, A-12; TV-04-41): `u·(f_c + v_s)² + (1 − u)·f_c²`. Returns them with the switch's
-/// (on, period).
+/// (on, period). The two factors are this helper's re-derivation of 04 §4.3 from the compiled row and switch, not an
+/// engine computation: the twins' `G` and `dot_factor` cases are the EV kernel's (T15a) through the probe, pending
+/// T17v (T13c review).
 fn twice_factors(
     b: &wfd_model::Bundle,
     mode: &str,
@@ -1820,7 +1822,8 @@ fn twice_factors(
 /// on Mecha Empowered (v = 1.50), whose uptime (the Mecha mark, a target state the engine does not simulate) T-02
 /// governs. `all_max`: not read, fully on: direct **2.50**, seed × tick **6.25**, no switch; `none`: off, **1.00** and
 /// **1.00**; `simulated`: the mixture of a switch at u_e = 0.30, **1.45** and **2.575** (TV-04-41), never the
-/// constant: the rejected reading (iii) would give 1.45 and 1.45² = 2.1025 under `all_max`.
+/// constant: the rejected reading (iii) would give 1.45 and 1.45² = 2.1025 under `all_max`. What is checked is the
+/// compiled row and switch per mode; the factors are [`twice_factors`]' formula (the twin's cases are pending T17v).
 #[test]
 fn tv_04_51_dot_twice_user_uptime_in_three_modes() {
     let gd = game_data();
@@ -1851,8 +1854,9 @@ fn tv_04_51_dot_twice_user_uptime_in_three_modes() {
 /// class (u) buff itself): (0.3, 1). (f) Under `all_max` and `none` the class (c) uptimes of (a) to (c) have no
 /// process (no switch, no condition); (d) keeps (0.3, 1) in every mode; Vauban passive (v = 0.25 on the copy, a class
 /// (u) buff whose uptime is its class (a) incapacitated target) has (0.3, 1) under `simulated` only (direct 1.075,
-/// seed × tick 1.16875), `all_max` 1.25 and 1.5625 with no process, `none` 1.00 and 1.00. Case (e), the phase of the
-/// process in an MC run, is T16's.
+/// seed × tick 1.16875), `all_max` 1.25 and 1.5625 with no process, `none` 1.00 and 1.00 (the factors by
+/// [`twice_factors`]' formula; the twin's (f) cases are pending T17v). Case (e), the phase of the process in an MC
+/// run, is T16's.
 #[test]
 fn tv_08_33_on_off_cycles_of_partial_uptimes() {
     use wfd_model::{Cond, TargetPred, UptimeSpec, ValueExpr};
@@ -1935,17 +1939,31 @@ fn tv_08_33_on_off_cycles_of_partial_uptimes() {
 }
 
 /// 04 TV-04-15 (§3.1; the T18 engine note, T13c): Primary Compression on Acceltra's Rocket Impact, a direct attack
-/// without a radius of its own, reads R_mod from its radial child (Rocket Explosion, 4.0 m): rank 5, eff_a 1.00,
-/// bonus `0.8 × 4.0 × 1.00` = **3.20**; with Primed Firestorm (ΣRadius 0.44) R_mod = 5.76: **4.608**. The fixture has
-/// no Primary Compression record, so its `adds` form of domain-model.md §16.13 (`stat = "base_dmg"`, `per = [resolved
-/// radius, compression_eff "adds"]`, value 0.8·dpm) sits on a copy of the fixture's Serration with the attack's mode
-/// set to `adds` (the finalizer under test is the same for the `multiplies` form). Y of the vector from the bonus as
-/// G_F (04 E-4.3, adding, B' = 35, B_co = 26, A = 1.65, C = 1.6): `35 × 2.65 × 4.2 + 26 × 1.6` = **431.15**, without
-/// Compression **134.35**.
+/// without a radius of its own and marked "Multiplies" (the fixture's default mode; the curated table's Acceltra row),
+/// reads R_mod from its radial child (Rocket Explosion, 4.0 m): rank 5, eff_a 1.00, G_F factor `1 + 0.8 × 4.0 × 1.00`
+/// = **4.2**; with Primed Firestorm (ΣRadius 0.44) R_mod = 5.76: **5.608**. The fixture has no Primary Compression
+/// record, no `primary_compression` group and no effectiveness table, so the test adds the group of
+/// `data/curated/rules/mult_groups.toml`, eff_a = 1.00 on Rocket Impact, and the `multiplies` form of domain-model.md
+/// §16.13 (`mult = "primary_compression"`, `per = [resolved radius, compression_eff "multiplies"]`, value 0.8·dpm,
+/// `when = while_aiming`) on the fixture's Serration (A = 1.65 at rank 10). Y of the vector through L3 (04 E-4.3,
+/// adding, B' = 35, the vector's ρ_co = 26/35, which the fixture rounds to 0.7429, C = 1.6 as the stage input): A,
+/// G_F and B_co from `resolve`, `35 × 2.65 × 4.2 + 26 × 1.6` = **431.15**, without Compression **134.35**. The radius
+/// is the child's modded radius (04 §3.1 "the attack's modded radius"; the page measures the explosion): a radius
+/// effect that only AoE attacks receive reaches R_mod, one that only the impact receives does not.
 #[test]
 fn tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child() {
     use crate::compile::testkit::{id, put};
     let mut b = mini();
+    b.rules.mult_groups.push(
+        serde_json::from_value(serde_json::json!({
+            "id": "primary_compression",
+            "stage": "GF",
+            "dot": "inherit",
+            "sources": ["04 §3.1", "W:Primary_Compression"]
+        }))
+        .expect("group"),
+    );
+    let gi = b.rules.mult_groups.len() - 1;
     let wi = b
         .weapons
         .iter()
@@ -1954,23 +1972,38 @@ fn tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child() {
     {
         let w = &mut b.weapons[wi];
         assert_eq!(w.attacks[0].radius, None, "Rocket Impact has no radius");
+        assert_eq!(
+            w.attacks[0].compression_mode,
+            wfd_model::CompressionMode::Multiplies
+        );
+        assert_eq!(w.attacks[0].co.behaviour, CoBehaviour::Adding);
         assert_eq!(w.attacks[1].parent, Some(AttackIdx(0)));
         assert_eq!(w.attacks[1].radius, Some(4.0));
         w.attacks[0].compression_eff = Some(1.0);
-        w.attacks[0].compression_mode = wfd_model::CompressionMode::Adds;
+        w.attacks[0].co.ratio = 26.0 / 35.0;
     }
     let compression: wfd_model::EffectDef = serde_json::from_value(serde_json::json!({
-        "stat": "base_dmg",
+        "mult": "primary_compression",
         "value": 0.8,
         "per": [
             { "resolved": { "stat": "radius", "curve": { "pow": { "scale": 1.0, "exp": 1.0 } } } },
-            { "compression_eff": "adds" }
-        ]
+            { "compression_eff": "multiplies" }
+        ],
+        "when": { "trigger": "while_aiming" }
     }))
     .expect("Primary Compression form");
-    let firestorm: wfd_model::EffectDef =
-        serde_json::from_value(serde_json::json!({ "stat": "radius", "value": 0.44 }))
-            .expect("radius");
+    let radius = |roles: Option<AttackRoles>| -> wfd_model::EffectDef {
+        let mut e: wfd_model::EffectDef =
+            serde_json::from_value(serde_json::json!({ "stat": "radius", "value": 0.44 }))
+                .expect("radius");
+        if let Some(r) = roles {
+            e.when = wfd_model::Cond::Attack(wfd_model::AttackPred::Roles(wfd_model::RoleFilter {
+                any_of: r,
+                ..Default::default()
+            }));
+        }
+        e
+    };
     let ser = b
         .items
         .iter()
@@ -1980,15 +2013,31 @@ fn tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child() {
                 .ends_with("Rifle/WeaponDamageAmountMod")
         })
         .expect("Serration");
+    let serration = b.items[ser].effects.clone();
     let w = b.weapons[wi].clone();
     let enemy = b.enemies[0].unique_name.as_str().to_owned();
     let s = scenario(&b, &enemy, ConditionMode::AllMax);
-    for (effects, bonus) in [
-        (vec![compression.clone()], 3.2),
-        (vec![compression.clone(), firestorm], 4.608),
+    let ctx = StageCtx::new(&b.rules, CompatFlags::empty());
+    for (extra, g_f, y) in [
+        (vec![], 1.0, Some(134.35)),
+        (vec![compression.clone()], 4.2, Some(431.15)),
+        (vec![compression.clone(), radius(None)], 5.608, None),
+        // Primed Firestorm on the AoE child only: R_mod 5.76 all the same.
+        (
+            vec![compression.clone(), radius(Some(AttackRoles::RADIAL))],
+            5.608,
+            None,
+        ),
+        // A radius bonus that only the direct impact receives leaves the explosion's radius at 4.0.
+        (
+            vec![compression.clone(), radius(Some(AttackRoles::NORMAL))],
+            4.2,
+            None,
+        ),
     ] {
+        let n_extra = extra.len();
         let mut b = b.clone();
-        b.items[ser].effects = effects;
+        b.items[ser].effects = serration.iter().cloned().chain(extra).collect();
         let mut bd = build(&w);
         put(&mut bd, 0, id(&b, "Rifle/WeaponDamageAmountMod"), 10);
         let c = cs(&b, &bd, &s);
@@ -1996,32 +2045,24 @@ fn tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child() {
         let k = cb
             .position(AttackIdx(0))
             .expect("Rocket Impact is a build attack");
-        let a = cb.sv[k].to_f64().get(StatKey::BaseDmg);
-        assert!(close(a, bonus, 1e-9), "bonus {a}");
+        assert!(cb.position(AttackIdx(1)).is_some(), "the child too");
+        let n = c
+            .mult_slots
+            .groups
+            .iter()
+            .position(|g| g.idx() == gi)
+            .expect("a mult slot for primary_compression");
+        let row =
+            StatKey::Mult(wfd_model::MultSlot::new(u8::try_from(n).expect("slot")).expect("slot"));
+        let f = cb.sv[k].to_f64().get(row);
+        assert!(close(f, g_f, 1e-9), "{n_extra}: G_F factor {f}");
+        let ra = Engine::new(&b).resolve(&c, &cb, AttackIdx(0));
+        assert!(close(ra.a, 1.65, 1e-12), "A {}", ra.a);
+        assert!(close(ra.g_f, g_f, 1e-9), "{n_extra}: g_f {}", ra.g_f);
+        if let Some(y_exp) = y {
+            let yv =
+                base_scalar_resolved(&ctx, &base_of(&ra), a_buckets(&ra), ra.g_f, &ra.co).at(1.6);
+            assert!(close(yv, y_exp, 1e-9), "{n_extra}: Y {yv}");
+        }
     }
-    // Y of the vector (04 E-4.3, adding): the bonus as G_F with the stated A, B_co and C.
-    let ctx = StageCtx::new(&b.rules, CompatFlags::empty());
-    let base = BaseVector {
-        b: {
-            let mut v = [0.0; wfd_model::N_DT];
-            v[DamageType::IMP.index()] = 35.0;
-            v
-        },
-        total: 35.0,
-        b_ref: 35.0,
-        x: [0.0; wfd_model::N_DT],
-    };
-    let co = CoSpec {
-        behaviour: CoBehaviour::Adding,
-        ratio: 26.0 / 35.0,
-        ..CoSpec::default()
-    };
-    let a = ABuckets {
-        a: 1.65,
-        ..ABuckets::default()
-    };
-    let y = base_scalar(&ctx, &base, a, 1.0 + 3.2, &co).at(1.6);
-    assert!(close(y, 431.15, 1e-12), "{y}");
-    let y0 = base_scalar(&ctx, &base, a, 1.0, &co).at(1.6);
-    assert!(close(y0, 134.35, 1e-12), "{y0}");
 }

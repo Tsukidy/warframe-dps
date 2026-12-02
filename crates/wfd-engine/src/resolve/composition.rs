@@ -83,10 +83,6 @@ pub struct ComposeInputs {
     /// of the attack ([`crate::elements::final_type`]): E-1.9 adds an innate primary's base share B'_p/B' to the
     /// final type of its group. Addition (CONTRACTS.md T13): `elem` alone cannot say where an innate base goes.
     pub innate_to: [DamageType; 4],
-    /// E_all of 04 E-4.13a: Σ of the attack's elemental **mod** bonuses, combined into a secondary element or not
-    /// ([`elemental_mod_sum`]; `status::extra_hit::elemental_bonus_total` reads it for Xata's Whisper on a Blast
-    /// detonation). Addition (CONTRACTS.md T13c, request R-T14-7).
-    pub elem_mod: f64,
 }
 
 /// 04 E-4.13a E_all (request R-T14-7; T13c): Σ of the elemental **mod** bonuses of the attack, combined into a
@@ -132,7 +128,6 @@ impl Default for ComposeInputs {
             n_conv: 0,
             layers: [TargetWeakness::default(); 2],
             innate_to: DamageType::PRIMARY_ELEMENTS,
-            elem_mod: 0.0,
         }
     }
 }
@@ -171,8 +166,6 @@ impl ComposeInputs {
             weakness: el.weakness,
             layers,
             innate_to: DamageType::PRIMARY_ELEMENTS.map(|p| final_type(el, p)),
-            // The constant mod entries (every gated entry off); L3 sets the gate state's value.
-            elem_mod: elemental_mod_sum(el, |_| None),
             ..ComposeInputs::default()
         };
         for (slot, cv) in c.conv.iter_mut().zip(conv.iter()) {

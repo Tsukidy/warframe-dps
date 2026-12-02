@@ -436,6 +436,7 @@ fn resolve_gated_elements(
     let mut acc: Option<ResolvedAttack> = None;
     let mut og = Mix::default();
     let mut best = -1.0;
+    let mut e_mean = 0.0;
     for sigma in 0..n_states {
         let sigma = sigma as u8;
         let p: f64 = u
@@ -444,6 +445,7 @@ fn resolve_gated_elements(
             .map(|(i, ui)| if sigma & (1 << i) != 0 { *ui } else { 1.0 - ui })
             .product();
         let (o, e_mod) = outcome(sigma);
+        e_mean += p * e_mod;
         let ra = resolve_with(b, ctx, cs, atk, attack, sv, &o, e_mod, coeffs, mech, gates);
         let a = acc.get_or_insert_with(|| {
             let mut z = ra;
@@ -472,6 +474,10 @@ fn resolve_gated_elements(
         og.add(&ra, p);
     }
     let mut a = acc.expect("at least one state");
+    // E_all (04 E-4.13a) is linear in the gate states, and no stage recomposes from it: the mixture holds its mean
+    // E[E_all] = Σ_σ P(σ)·E_all(σ), not the most probable state's like `compose` (review of T13c; a consumer of one
+    // live state takes `elemental_mod_sum` of that state).
+    a.e_all = e_mean;
     a.ratio_q_og = og.has_q.then_some(og.q);
     a.status.w_og = og.has_w.then_some(og.w);
     a
@@ -513,7 +519,7 @@ impl Mix {
 }
 
 /// The body of [`resolve_point`] after the stat vector is fixed; `elem_mod` is E_all of 04 E-4.13a for the element
-/// state `el` ([`elemental_mod_sum`], `ComposeInputs.elem_mod`).
+/// state `el` ([`elemental_mod_sum`], `ResolvedAttack.e_all`).
 #[allow(clippy::too_many_arguments)]
 fn resolve_with(
     b: &Bundle,
@@ -572,7 +578,6 @@ fn resolve_with(
     // ---- ST-2, ST-3 composition per layer (01 E-1.9, E-1.10, Table 4.10-A) ----
     let layers = weakness_layers(b, cs);
     let mut compose_in = ComposeInputs::new(&base, sv, el, &after_conv, layers);
-    compose_in.elem_mod = elem_mod;
     if compose_in.pt != 0.0
         && w.weapon.exalted.is_some()
         && ctx
@@ -782,6 +787,7 @@ fn resolve_with(
         ratio_q: main.ratio_q,
         ratio_q_og: og.map(|c| c.ratio_q),
         compose: compose_in,
+        e_all: elem_mod,
         a,
         a_w,
         co,

@@ -167,11 +167,9 @@ pub struct DecideIn<'a> {
     pub attack: &'a Attack,
     /// The weapon (base magazine of `last_of_magazine`).
     pub weapon: &'a Weapon,
-    /// The target is used nonlinearly (04 §4.3: a `dot = "twice"` group, a combining element of 01 E-1.14).
+    /// The target is used nonlinearly (04 §4.3: a `dot = "twice"` group, a combining element of 01 E-1.14, 01 §4.10.1;
+    /// T13b's `combining` field, which only fed this one, is gone since T13c).
     pub nonlinear: bool,
-    /// The target is a combining element (01 §4.10.1, E-1.14; T13b). Informational since T13c: [`decide`] reads
-    /// `nonlinear` (which includes it) and `composition`.
-    pub combining: bool,
     /// The target enters the composition ST-2/ST-3 (01 E-1.14 `S`: an element contribution of 01 §4.10, combining
     /// or not, a P_t entry `phys.*`, Phoenix Talons). A partial uptime there is a nonlinear use: a class (u) uptime
     /// 0 < u_e < 1 is the on/off mixture in every T-02 mode, a class (c) one under `simulated` (04 §4.3 "User uptime
@@ -288,7 +286,8 @@ fn roles_match(a: &Attack, f: &wfd_model::RoleFilter) -> bool {
 ///
 /// A user `Uptime` override (04 §4.3 "User uptime outside `simulated`", EC-04-100, TV-04-51): on an effect whose
 /// uptime T-02 governs (every conditional effect that is not a class (u) buff; on a class (u) buff, a class (a)
-/// target state the engine does not simulate, the Mecha mark or Vauban passive's incapacitated target) it is a
+/// target state the engine does not simulate, the Mecha mark or Vauban passive's incapacitated target, and "while
+/// aiming" / "while invisible", 08 E-8.9 step 4c) it is a
 /// `simulated` input: under `all_max` and `none` it is not read and the effect follows the ordinary T-02 path (on at
 /// its `all_max` value, off under `none`), in linear and nonlinear uses alike. A class (u) buff's own uptime is read
 /// in every mode. `Force` and `Stacks` are point masses in every mode.
@@ -343,13 +342,23 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
     let mode = d.mode;
     // 04 §4.3, 01 E-1.14, 08 §5.10: the uses in which a partial uptime is the on/off mixture.
     let mixes = d.nonlinear || d.composition;
-    // 04 §4.3 "User uptime outside `simulated`", first item: the uptime of a conditional effect that is not a class
-    // (u) buff (class (c), the (a) target states, "while aiming", timing stats with random triggers), and on a class
-    // (u) buff the uptime of a class (a) sub-condition the engine does not simulate (Marked, Incapacitated,
-    // Debuffed), is the one T-02 governs. A class (u) buff's own uptime is the second item's (every mode).
+    // 04 §4.3 "User uptime outside `simulated`", first item, and 08 E-8.9 step 4c: the user's u_e and m_e "are read
+    // only where the table above reads those inputs". On an effect that is not a class (u) buff that is `simulated`
+    // only: the class (c) column reads them under `simulated` alone, and the class (a) and (b) columns read no user
+    // uptime under `all_max` (every threshold true, `stacks = m`) or `none` (0); the item's list (class (c) uptimes,
+    // unsimulated target states, "while aiming", "while invisible", timing stats with random triggers) are such
+    // effects. On a class (u) buff, the uptime of a sub-condition that T-02 governs: a class (a) target state the
+    // engine does not simulate (Marked, Incapacitated, Debuffed; Vauban passive), "while aiming" and "while
+    // invisible" (08 E-8.9 step 4c names them without restriction). A class (u) buff's own uptime (its external
+    // trigger, or none) is the second item's (every mode).
     let governed = if d.user {
-        rest.iter().any(|(c, _)| {
-            matches!(c, Cond::Target(p) if !matches!(p, TargetPred::Eximus) && target_var(p).is_none())
+        rest.iter().any(|(c, _)| match c {
+            Cond::Target(p) => !matches!(p, TargetPred::Eximus) && target_var(p).is_none(),
+            Cond::Trigger {
+                trigger: TriggerId::WhileAiming | TriggerId::WhileInvisible,
+                ..
+            } => true,
+            _ => false,
         })
     } else {
         class.intersects(ClassSet::A | ClassSet::B | ClassSet::C)
@@ -457,7 +466,12 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                     return Factor::Off;
                 }
                 if state_trigger(t) {
-                    if mode == ConditionMode::None && !d.user {
+                    // "While aiming" and "while invisible" are T-02-governed conditions also on a class (u) buff (04
+                    // §4.3 "User uptime outside `simulated`", first item: off under `none`; 08 E-8.9 step 4c; T13c
+                    // review); "while firing" on a class (u) buff keeps the user's inputs (T06).
+                    let governed_state =
+                        matches!(t, TriggerId::WhileAiming | TriggerId::WhileInvisible);
+                    if mode == ConditionMode::None && (!d.user || governed_state) {
                         t02_off = true;
                     }
                 } else {

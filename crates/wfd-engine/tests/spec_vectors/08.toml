@@ -924,15 +924,21 @@ expect = { "attack[normal_attack].mc.p_on_at_5" = 0.5 }
 
 [[vector."TV-08-33".case]]
 name = "(f) Vauban passive under simulated"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a) read through the probe (T17); resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes checks the compiled Vauban row, its switch under simulated and no process under all_max and none, and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
 expect = { "attack[normal_attack].G" = 1.075, "attack[normal_attack].dot_factor" = 1.16875 }
 
 [[vector."TV-08-33".case]]
 name = "(f) Vauban passive under all_max (no process)"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a) read through the probe (T17); resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes checks the compiled Vauban row, its switch under simulated and no process under all_max and none, and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
 expect = { "attack[normal_attack].G" = 1.25, "attack[normal_attack].dot_factor" = 1.5625 }
 
 [[vector."TV-08-33".case]]
 name = "(f) Vauban passive under none (no process)"
-executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a) read through the probe (T17); resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes checks the compiled Vauban row, its switch under simulated and no process under all_max and none, and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
 expect = { "attack[normal_attack].G" = 1.0, "attack[normal_attack].dot_factor" = 1.0 }

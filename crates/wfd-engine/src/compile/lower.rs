@@ -839,7 +839,6 @@ fn lower_effect(
             return;
         }
     };
-    let combining = combining_element_target(cx, eff);
     let fin = conditions::decide(&conditions::DecideIn {
         eff,
         key: &cx.key,
@@ -854,8 +853,7 @@ fn lower_effect(
         eximus: env.eximus,
         attack: cx.attack,
         weapon: env.weapon,
-        nonlinear: nonlinear_target(env, &eff.target) || combining,
-        combining,
+        nonlinear: nonlinear_target(env, &eff.target) || combining_element_target(cx, eff),
         composition: composition_target(&eff.target),
         timing: timing_target(&eff.target),
         target_count: matches!(&eff.target, Target::Stat(k) if k.is_target_state_count()),

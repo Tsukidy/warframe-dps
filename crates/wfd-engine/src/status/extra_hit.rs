@@ -77,12 +77,12 @@ pub fn extra_hit(ctx: &StageCtx, parent: &HitWeaponSide, xh: &ExtraHitResolved) 
 
 /// E_all of 04 E-4.13a: Σ of every elemental **mod** bonus of the attack, combined into a secondary element or not
 /// (combination keeps the sum); non-mod elemental additions (arcanes, buffs, custom stats, shards, innate elements)
-/// are excluded (04's Decision, UNVERIFIED). Reads `ComposeInputs.elem_mod`, which L3 fills
-/// (`resolve::composition::elemental_mod_sum`; request R-T14-7, CONTRACTS.md T13c). Under `GateSet.elem_mixed`
-/// `compose` holds the most probable element state's inputs; MC, which recombines the live state, takes E_all of that
-/// state from `elemental_mod_sum` with the same gate factors.
+/// are excluded (04's Decision, UNVERIFIED). Reads `ResolvedAttack.e_all`, which L3 fills
+/// (`resolve::composition::elemental_mod_sum`; request R-T14-7, CONTRACTS.md T13c). Under `GateSet.elem_mixed` (a
+/// `Mean` resolution) it is the mean E[E_all] over the element gate states, not one state's value; MC, which
+/// recombines the live state, takes E_all of that state from `elemental_mod_sum` with the same gate factors.
 pub fn elemental_bonus_total(ra: &ResolvedAttack) -> f64 {
-    ra.compose.elem_mod
+    ra.e_all
 }
 
 /// 04 E-4.13a: Xata's Whisper on a Blast detonation host hit, `XH_det = H_det·p_xh·(1 + F)·(1 + E_all)` (faction a
@@ -247,7 +247,7 @@ mod tests {
         // 04 E-4.13a (R-T14-7): E_all is Σ of the elemental mod bonuses (1.00 + 0.90 + 0.90 = 2.80, combined into
         // Viral and Heat or not); the buff's 0.50 Electricity is excluded (the whole elemental sum would be 3.30).
         // A gated mod element counts in the gate states where it is active (01 E-1.14): Proton Snap on 2.80, off
-        // 1.80; the mixed resolution holds the most probable state's (the off state on the tie at u = 0.5).
+        // 1.80; the mixed resolution holds the mean over the gate states, 0.5·2.80 + 0.5·1.80 = 2.30.
         let gd = crate::resolve::tests::game_data();
         let e = crate::Engine::new(gd.bundle());
         let (cs, cb) = xata_build("all_max", None);
@@ -268,7 +268,7 @@ mod tests {
         assert!((elemental_bonus_total(&on) - 2.8).abs() < 1e-12);
         assert!((elemental_bonus_total(&off) - 1.8).abs() < 1e-12);
         assert!(mean.gates.elem_mixed);
-        assert!((elemental_bonus_total(&mean) - 1.8).abs() < 1e-12);
+        assert!((elemental_bonus_total(&mean) - 2.3).abs() < 1e-12);
         // The helper with the gate factors MC uses for a live state.
         let el = &x.elements[0];
         use crate::resolve::composition::elemental_mod_sum;

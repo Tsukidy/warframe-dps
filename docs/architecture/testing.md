@@ -206,7 +206,15 @@ TV-08-16 is the known-answer test of the comparison function (`wfd-engine::mc::s
 | C2 statistical | compat | ours n_runs ≥ 1000 (seed 0), inspiration R ≥ 200 | no touched row has Toggle `—` |
 | C3 game profile | game | as C2 | `touched_rows` is empty |
 
-Oracle-safety is decided automatically from the engine's trace (engine.md §10), never by hand. The scenario corpus
+Oracle-safety is decided automatically from the engine's trace (engine.md §10), never by hand, with one explicit
+exclusion. The inert rows D-501, D-502 and D-510 (engine.md §10, ruling on T07-R2) are per-enemy data only the
+inspiration has: `scale_enemy` does not detect D-501 and D-510 at all, and its D-502 test sees only the innate DR the
+bundle carries, so `touched_rows` cannot mark a scenario whose enemy has inspiration-only data for them (00 §4.6: such
+a scenario is not valid for the compat profile, like one that touches a `—` row). Until T36's option (a) exists (an
+oracle-only table of that data), the harness excludes these enemies from C1-C3 by a list it builds from the oracle's
+own enemy data (`enemies-min.json` of the local inspiration copy: the D-501 Corpus crewman units, the records with
+`innateDR`, the D-510 partial status immunities), at record time and in the comparison; the list is never bundled and
+never committed as game data (CLAUDE.md: the inspiration is a test oracle, not a data source; W1F-V4). The scenario corpus
 covers rifle, shotgun, pistol, bow, sniper, beam, launcher, melee with stance, Incarnon, kitgun, zaw, Kuva, exalted,
 and every option of spec 00 §6 at least once; T36 records at least 30 oracle-safe scenarios.
 

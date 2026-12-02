@@ -18,7 +18,7 @@ tolerance = { rel = 1e-9 }
 
 [[vector."TV-00-01".case]]
 name = "step 1, enemy"
-pending = "T07"
+pending = "T17"
 tolerance = { rel = 1e-09, exact = ["enemy.pool.HP", "enemy.armor0", "q", "armor0"], keys = { "enemy.f1.HP" = 5e-06, "enemy.f2.HP" = 5e-05, "enemy.armor_dr" = 5e-07, "enemy.armor_factor" = 5e-07 } }
 expect = { "enemy.q" = 99, "enemy.s_lvl" = 1, "enemy.f1.HP" = 256.17474, "enemy.f2.HP" = 294.4855, "enemy.pool.HP" = 73621.375, "enemy.armor0" = 1355, "enemy.armor_dr" = 0.637574, "enemy.armor_factor" = 0.362426 }
 
@@ -48,7 +48,7 @@ expect = { "attack[normal_attack].Y" = 92.75, "attack[normal_attack].hit.w[IMP]"
 
 [[vector."TV-00-01".case]]
 name = "step 5, enemy side on armored health, state A (per type)"
-pending = "T07"
+pending = "T13"
 tolerance = { abs = 5e-7 }
 expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 4.884688, "attack[normal_attack].view[armor].hit.k0[PUN]" = 17.910522, "attack[normal_attack].view[armor].hit.k0[SLA]" = 30.936356, "attack[normal_attack].view[armor].hit.k0[COR]" = 141.655945, "attack[normal_attack].view[armor].hit.k0.total" = 195.387510, "attack[normal_attack].view[armor].hit.k1[IMP]" = 21.497876, "attack[normal_attack].view[armor].hit.k1[PUN]" = 78.825545, "attack[normal_attack].view[armor].hit.k1[SLA]" = 136.153214, "attack[normal_attack].view[armor].hit.k1[COR]" = 623.438402, "attack[normal_attack].view[armor].hit.k1.total" = 859.915037 }
 

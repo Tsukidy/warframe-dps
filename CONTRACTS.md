@@ -4164,3 +4164,53 @@ Checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D
 `cargo xtask spec-sync --check`, `gen-ts --check`, `gen-schema --check`, `doc-check` (4 earlier warnings, unchanged),
 `lint-engine`, `cargo xtask spec-vectors --check`; `npm --prefix frontend ci`, `run lint`, `run typecheck`,
 `test -- --run` (103 tests).
+
+---
+
+## 2026-12-02 · Wave-1 recheck fixes
+
+Applies the open items of `docs/project/inputs/wave1-followup-recheck.json` (W1F-V1 … V6; V3 was the spec round's,
+done in 34fc395; V7 is the spec agent's) and the code follow-ups of the spec round of 2026-12-01, each checked against
+the tree at 34fc395 first. `docs/mechanics/` not touched. Files of other owners edited, as the manager's brief allows:
+the twins 00, 04, 05, 07, 09 and `tests/spec_vectors.rs` (T09), `enemy/scaling.rs` (T07), `legality/rules.rs` and
+`tests/spec_vectors_09.rs` (T04). Interface: none changed (`companion_tags_ok` became the private `companion_type_ok`
+with the private `companion_nodes`).
+
+- W1F-V1: the 252 scenario cases pending on finished wave-1 tasks (T06 38, T07 129, T08b 85; T08a 0) are re-pointed in
+  twins 00, 04, 05 and 07 (91 `pending` lines, 6 case-level lines added where a vector's cases split): T17 159 (enemy-side
+  05 probes, the 04 compile values of TV-04-13/-16/-18/-23/-27/-47, the 07 combo, timing, plan, glaive, wave and table
+  cases), T13 83 (per-type hits, routing, attenuation, X_dps, part radial factor, L3-fed strips of T07-R4, G_F of
+  TV-04-39, the 07 heavy/slam/gunblade/Blood Rush damage; TV-00-01 step 5, TV-04-09 "armored health"; TV-07-08's inert
+  vector-level line follows its T13 cases), T14 10 (DoT ticks, the Heat decay tail, Cold and boss caps). Each new owner
+  writes the case's scenario file with its pair, or restates it as a stage case (T13, T14, T17 Carried lines;
+  engine.md §14). `spec-vectors --check` pending lines: before T06 8, T07 61, T08b 22, T13 146, T14 58, T17 10; after
+  T13 183, T14 68, T17 60 (T15a 35, T15b 10, T15c 2, T16 18 unchanged). Runners (cases): T06 38 → 0, T07 129 → 0, T08a
+  0 → 0, T08b 85 → 0 (all four now pass), T13 408 → 491, T14 161 → 171, T17 10 → 169.
+- W1F-V2: T08b-2's open fixture parts (PE drains of the 7 mods with the Braton Forma check, Torid and Glory
+  categories, the Durations note) are T13's, through a fixture history script: work-breakdown.md T13 "Carried from wave
+  1", open-items.md §7.
+- W1F-V4: work-breakdown.md T36 "Carried from wave 1" and testing.md §5.2: until option (a), the oracle harness excludes
+  the D-501, D-502 and D-510 enemies explicitly, by a list built from the oracle's own enemy data (`enemies-min.json`)
+  and never bundled, because `touched_rows` cannot see them; open-items.md T07-R2 row.
+- W1F-V5: open-items.md §7: R-T09-7's counts corrected (T06 38, T07 129, T08a 0, T08b 85) and re-pointed per V1; T06
+  req 9, T07-R5 and R-T09-1 marked done (3dab962); the T07 observation (D-514), T08b-3 and T08b-8 rows updated.
+- W1F-V6: `tests/spec_vectors.rs` `quiet_todo_panics` silences a `todo!` panic only when it is raised outside this test
+  file (`is_quiet_todo`, by `PanicHookInfo::location`), so the runners' final assertion prints its per-case failure
+  list again; test `only_todo_panics_outside_this_file_are_silenced`. `pending_t07` before: "T07: 129 pending cases,
+  0 pass" and no list; after V6: the 129 failing cases listed (28 "panicked: not yet implemented: T17", 101 "scenario
+  case without a scenario file"); after V1: "T07: 0 pending cases".
+- D-514 (05 §22, `D514_SQUAD_SIZE_FACTOR_ROUNDING`): `enemy/scaling.rs` `scale_enemy` multiplies P_party into B_H
+  (E-5.6) only without the flag; with it, the health pool after E-5.3 and after D-045's (D-043's) rounding; `touch_rows`
+  records D-514 when P_party ≠ 1; `others_unchanged` lists the flag as read. Test
+  `enemy_compat_d514_squad_size_factor_rounding`: the row's example B·Λ = 100.5, P_party = 3 gives 303 with D-514 and
+  D-045, 302 with D-045 alone, 301.5 without D-045; the D-043 Eximus path 3·54747; only the health pool changes; touched rows.
+- 09 E-9.41: `legality/rules.rs` `companion_rules` tests a companion piece's `Type` (its compatibility categories)
+  against `cnodes(k)` (`companion_nodes`, `companion_type_ok`), no longer its `CompatibilityTags`; a robotic-weapon piece
+  (PE PRIMARY or SECONDARY) fits sentinel or moa, not hound. `tv_09_09_set_counting` gives the Mecha pieces their Types
+  (Mecha Overdrive `Kubrow Claws` under PE MELEE) and adds the new cases (predasite 3 and legal; Vigilante Armaments on
+  moa legal, on hound illegal; Tek Assault on vulpaphyla legal; Hunter Command on sentinel illegal; Gladiator Might on
+  every kind illegal); twin 09 TV-09-09 gains the six cases and the new setup text. The real data needs the companion
+  tree as category rows: T18's Carried line.
+- Carried lines (work-breakdown.md): T19, every Tennokai mod has a T_tk = 2 s entry and a `tennokai_chance` entry of 0
+  does not enable Tennokai (07 E-7.17); T18 and T03c (new line), the combo-specials marks Desert Wind slam gain 0 and
+  Hysteria heavy 1 (07 §4.4, 9.8).

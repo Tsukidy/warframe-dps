@@ -722,7 +722,7 @@ fn compat_eximus_lambda(
 ///
 /// Order (05 E-5.4, the wiki gadget's): Eximus overrides, Steel Path flat bonuses, the Archimedea bonus, the Eximus
 /// base increase (E-5.5), Steel Path ×2.5, the Empowered / Archon Hunt and Icebind factors, the squad factor
-/// P_party (E-5.6); one binary32 rounding of B in E-5.3; armor floored and clamped (E-5.8); overguard E-5.7 with
+/// P_party (E-5.6; under D-514 the health pool after E-5.3 instead); one binary32 rounding of B in E-5.3; armor floored and clamped (E-5.8); overguard E-5.7 with
 /// `bolstered_belligerents`; the T-23 shield strips (E-5.16).
 pub fn scale_enemy(
     ctx: &StageCtx,
@@ -802,7 +802,12 @@ pub fn scale_enemy(
         bs *= m;
         ba *= m;
     }
-    bh *= party_factor(e, n); // E-5.6
+    let p_party = party_factor(e, n);
+    // D-514: the inspiration multiplies its rounded health pool by the party factor instead (below, after E-5.3).
+    let compat_party = compat.contains(CompatFlags::D514_SQUAD_SIZE_FACTOR_ROUNDING);
+    if !compat_party {
+        bh *= p_party; // E-5.6
+    }
     if e.flags.contains(EnemyFlags::SQUAD_SCALING_UNMODELLED) {
         notes.insert(EnemyNotes::SQUAD_SCALING_UNMODELLED);
     }
@@ -853,6 +858,14 @@ pub fn scale_enemy(
             a.floor()
         };
         (pool_value(ctx, bh, kh, q), pool_value(ctx, bs, ks, q), a)
+    };
+
+    // D-514: P_party multiplies the health pool after E-5.3, after the integer rounding of D-045 (of D-043 on the
+    // Eximus path) where that flag is on (`Math.round(Math.round(B·Λ·100)/100)·P`, min.pretty.js@7bb6 L8112-8114).
+    let hp_max = if compat_party {
+        hp_max * p_party
+    } else {
+        hp_max
     };
 
     // ---- E-5.8 initial armor ----
@@ -1154,7 +1167,7 @@ pub fn scale_enemy(
 /// the record's data (with T-28 on or off), D-050 `toxin_blocked`, D-051 T-07 on an armored enemy, D-052 type
 /// resistances, D-055 Steel Path flat bonuses, D-502 innate DR in the record's data, D-503 an armored target (A0 > 0)
 /// with a hit or body part that has armor (the `armor` view floors on it), D-506 strip immunity on an armored enemy,
-/// D-507 a mission modifier, D-508 shield-weapon or ability-debuff immunity. D-501 and D-510 need the inspiration's
+/// D-507 a mission modifier, D-508 shield-weapon or ability-debuff immunity, D-514 a squad factor P_party ≠ 1. D-501 and D-510 need the inspiration's
 /// per-enemy lists and are not detected (T07-R2, ruled option (b): inert; an oracle-only table is T36's option (a));
 /// the per-instance rows D-038, D-039, D-040 are
 /// [`crate::enemy::instance_on_layer_types_with`]'s, D-048 and D-049 [`crate::enemy::route_layered`]'s.
@@ -1218,6 +1231,8 @@ fn touch_rows(
         "D-506",
     );
     touch(setup.mission.is_some(), "D-507");
+    let party = party_factor(e, setup.party.max(1)) != 1.0;
+    touch(party, "D-514");
     touch(
         flags.intersects(
             EnemyFlags::SHIELD_WEAPON_IMMUNE
@@ -2315,7 +2330,8 @@ pub(crate) mod tests {
             | CompatFlags::D043_EXIMUS_SCALING
             | CompatFlags::D044_FACTION_SCALING_CURVES
             | CompatFlags::D045_SCALING_ARITHMETIC
-            | CompatFlags::D051_ARMOR_STRIP_OPTION_CORROSIVE;
+            | CompatFlags::D051_ARMOR_STRIP_OPTION_CORROSIVE
+            | CompatFlags::D514_SQUAD_SIZE_FACTOR_ROUNDING;
         for f in (CompatFlags::INSPIRATION - read).iter() {
             assert_eq!(with(r, f, e, s, t), base, "{f:?} changed scale_enemy");
         }
@@ -2518,5 +2534,79 @@ pub(crate) mod tests {
         let en = with(&r, f, &lancer, &s, &t);
         assert_eq!(en.target_strips(&ctx, &own, 0.0, false).toggle, 0.0);
         others_unchanged(&r, &lancer, &s, &t);
+    }
+
+    /// D-514 (05 §22, 7.1): the inspiration multiplies its health pool by the party factor after its roundings
+    /// (`Math.round(Math.round(B·Λ·100)/100)·P`), the engine puts P_party into B_H before E-5.3 (E-5.6). The row's
+    /// example: B·Λ = 100.5 and P_party = 3 (a Demolisher-family record, party 4) give 303 against 302 with D-045 on
+    /// (at q = 0, Λ = 1: round(100.5)·3 = 303; round(301.5) = 302). Without D-045 the two orders agree here (binary32
+    /// 301.5 either way); on the Eximus path of D-043 P multiplies its rounded health (TV-05-05: 54747).
+    #[test]
+    fn enemy_compat_d514_squad_size_factor_rounding() {
+        let r = rules();
+        let f = CompatFlags::D514_SQUAD_SIZE_FACTOR_ROUNDING;
+        let arith = CompatFlags::D045_SCALING_ARITHMETIC;
+        let t = Toggles::default();
+        let mut demo = custom(100.5, 0.0, 0.0, 1);
+        demo.party_scaling = Some(vec![1.0, 1.5, 2.0, 3.0]);
+        let mut s = setup(&demo, 1);
+        s.party = 4;
+        assert_eq!(hp(&with(&r, arith, &demo, &s, &t)), 302.0);
+        assert_eq!(hp(&with(&r, f | arith, &demo, &s, &t)), 303.0);
+        assert_eq!(hp(&with(&r, CompatFlags::empty(), &demo, &s, &t)), 301.5);
+        assert_eq!(hp(&with(&r, f, &demo, &s, &t)), 301.5);
+        // The bound (P_party + 1)/2 of the row: |303 − 302| ≤ 2.
+        assert!((303.0_f64 - 302.0).abs() <= (3.0 + 1.0) / 2.0);
+        // P_party = 1 (party 1, or a record without a squad table): the flag changes nothing.
+        s.party = 1;
+        assert_eq!(
+            with(&r, f | arith, &demo, &s, &t),
+            with(&r, arith, &demo, &s, &t)
+        );
+        // D-043 Eximus path: P multiplies `Math.round(B·enemyEximusHealth(L))`.
+        let mut gunner = enemy("grineer", "heavy_gunner");
+        gunner.party_scaling = Some(vec![1.0, 1.5, 2.0, 3.0]);
+        let mut ex = setup(&gunner, 58);
+        ex.eximus = true;
+        ex.party = 4;
+        let exi = CompatFlags::D043_EXIMUS_SCALING;
+        assert_eq!(hp(&with(&r, exi | f, &gunner, &ex, &t)), 54747.0 * 3.0);
+        // Only the health pool changes.
+        let (a, b) = (
+            with(&r, f | arith, &demo, &setup_party(&demo, 4), &t),
+            with(&r, arith, &demo, &setup_party(&demo, 4), &t),
+        );
+        assert_eq!(
+            (
+                a.pools[Layer::SH.index()],
+                a.pools[Layer::OG.index()],
+                a.armor0
+            ),
+            (
+                b.pools[Layer::SH.index()],
+                b.pools[Layer::OG.index()],
+                b.armor0
+            )
+        );
+        others_unchanged(&r, &demo, &setup_party(&demo, 4), &t);
+        // Touched when P_party ≠ 1, in both profiles (engine.md §10).
+        let touched = |fl: CompatFlags, p: u8| {
+            let rows = Rows::default();
+            scale_enemy(
+                &StageCtx::traced(&r, fl, &rows),
+                &demo,
+                &setup_party(&demo, p),
+                &t,
+            );
+            rows.sorted().contains(&"D-514")
+        };
+        assert!(touched(CompatFlags::empty(), 4) && touched(CompatFlags::INSPIRATION, 2));
+        assert!(!touched(CompatFlags::INSPIRATION, 1));
+    }
+
+    fn setup_party(e: &Enemy, party: u8) -> EnemyInstance {
+        let mut s = setup(e, 1);
+        s.party = party;
+        s
     }
 }

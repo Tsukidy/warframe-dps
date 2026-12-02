@@ -28,7 +28,7 @@ source = "07 §14"
 title = "Combo ramp of a light loop (E-7.13, E-7.30)."
 kind = "scenario"
 setup = "Inputs of TV-07-01, gains [3, 2, 2, 2, 2, 2, 2, 4], IC = 0, p_acc = 0, D_cb = 5, first strike at t = 0, window [0, 20] closed. | ΣAS | strikes | c at 20 s | M at 20 s | first time M ≥ 2, 3, 4, 8, 12 (after the strike at) | time-average M on [0, 20] | strike-average M_b(c⁻) | |---|---|---|---|---|---|---| | 0 | 67 | 159 | 8 | 2.4, 4.8, 7.2, 17.4, – | 4.550000 | 4.462687 | | 1.45 | 164 | 389 | 12 | 0.979592, 1.959184, 2.938776, 7.102041, 11.265306 | 8.644898 | 8.591463 | Time average: M(c) right after each strike, held until the next strike (until 20 s after the last). Blood Rush check (CC0 0.28, True Steel 1.20, Blood Rush 0.40): strike-average crit chance 1.003821 (ΣAS 0) and 1.466244 (ΣAS 1.45)."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-02".case]]
 name = "ΣAS 0"
@@ -57,7 +57,7 @@ source = "07 §14"
 title = "Heavy damage, crit doubling, E-4 quantization (E-7.20b, 7.5)."
 kind = "scenario"
 setup = "Fragor Prime IMP 189, PUN 40.5, SLA 40.5; H = 6; A = 2.85; no elements; q = (22, 5, 5)/32; F = 0, G = M only, Part = 1 (P_body = 1, no ΣBP, no Sonar spot; body h = 1). Y = 6237. M = 8: per type 34,303.5 / 7,796.25 / 7,796.25, total 49,896; M = 12: total 74,844. CC = 0.40 × (1 + 1.20 + 1.20) = 1.36; code = 320, Q = 2.5006105900 (f32), CDM = Q × 1.9 = 4.7511601210; E[c] = 6.1015777645; E[damage] at M = 8: 304,444.3241, k = 1: 237,063.8854, k = 2: 424,231.7708; at M = 12: E 456,666.4862. CC without doubling: 0.88."
-pending = "T08b"
+pending = "T13"
 
 [[vector."TV-07-03".case]]
 name = "heavy damage and crit doubling"
@@ -108,7 +108,7 @@ source = "07 §14"
 title = "Incarnon flat on a heavy (E-7.20b)."
 kind = "scenario"
 setup = "B_ref = 200 (one type), X = 30, A = 1.65, H = 6, M = 4, no CO: Y_heavy = (6·200 + 30) × 2.65 = 3,259.5; ×M = 13,038.0 (the inspiration's form `(B + X)·H·(1 + A)·M` gives 14,628.0, D-702). A 300 % light strike of the same weapon: Y = 3 × 230 × 2.65 = 1,828.5 (Decision S_j·X); the alternative of OQ-725, `S_j·(Bw + V) + X`, gives (3 × 200 + 30) × 2.65 = 1,669.5."
-pending = "T08b"
+pending = "T13"
 
 [[vector."TV-07-04".case]]
 expect = { "attack[melee].heavy.Y" = 3259.5 }
@@ -126,7 +126,7 @@ source = "07 §14"
 title = "Heavy loop (E-7.16, E-7.30)."
 kind = "scenario"
 setup = "c(0) = 220 (T-09 12×), IC = 140 (an input: the rounded in-game value of 30 + 30 + 4 × 20; the exact 141.84 is worked in 10.3), η = 0.5, WU = 0.75, T_sw = 1.95, D_cb = 2.5, ρ_IC = 40, FR_w = 48/60, window 20 s, executions emitted while τ_ex ≤ 20. | ΣAS | policy | executions (time, c⁻, M) | count | ΣM | |---|---|---|---|---| | 0.55 (AS 1.24) | full_regen and back_to_back | (0.75, 220, 12), (3.072581, 140, 8), (5.395161, 140, 8), (7.717742, 140, 8) … last (19.330645, 140, 8) | 9 | 76 | | 2.0 (AS 2.4) | full_regen | (0.75, 220, 12), (2.3125, 140, 8), (4.0625, 140, 8), (5.8125, 140, 8) … last (19.8125, 140, 8) | 12 | 100 | | 2.0 (AS 2.4) | back_to_back | (0.75, 220, 12), (2.3125, 140, 8), (3.875, 132.5, 7), (5.4375, 128.75, 7) … last (19.5, 125.0073242, 7) | 13 | 97 | | 0.55, η = 0.9 | back_to_back | (0.75, 220, 12), (3.072581, 198, 10), (5.395161, 178.2, 9), (7.717742, 160.38, 9), (10.040323, 144.342, 8), (12.362903, 140, 8) … | 9 | 80 |"
-pending = "T08b"
+pending = "T17"
 note = "ΣAS 0.55 lists two policies with one result: the full_regen case stands for both"
 
 [[vector."TV-07-05".case]]
@@ -154,7 +154,7 @@ source = "07 §14"
 title = "Combo duration and Power Spike (E-7.12, E-7.14)."
 kind = "scenario"
 setup = "(D0, Σpct, Σflat) → D_cb: (5, 0, 0) → 5; (5, −0.5, 12) → 14.5; (5, −1.0, 0) → undefined (no gain); (5, −1.0, 10) → 10; (5, 0, 28) → 33; (6, 0, 0) → 6; (5, −1.0, 0.05) → 0.1. Power Spike δ = 5, D_cb = 5, IC 0, c = 220 after a gain at t = 0 that started the timer (t_x = 5), then idle: at 4.99 s 220 (12×); 5 s 215 (11×); 100 s 120 (7×); 219.99 s 5; 220 s 0 (44 expiries); with D_cb = 17 the count reaches 0 at 748 s. Without that gain (a T-09 start count and no action) the timer never starts and the count stays at 220 (6.1)."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-06".case]]
 name = "D_cb [5_0_0]"
@@ -221,7 +221,7 @@ source = "07 §14"
 title = "Stance strike with physical bonus (E-7.20, `01` E-1.9)."
 kind = "scenario"
 setup = "Nikana Prime (IMP 9.9, PUN 9.9, SLA 178.2), A = 1.65, P_SLA = 0.90. | Strike | S | S^phys_SLA | r (IMP, PUN, SLA) | q | Y | W per type (non-crit, F = 0) | Σ | |---|---|---|---|---|---|---|---| | Guiding Light 1 | 3 | 1.0 | 0.05, 0.05, 3.42 | 2/32, 2/32, 109/32 | 1574.1 | 98.38125, 98.38125, 5361.778125 | 5558.540625 | | Guiding Light 3 | 2 | 0 | 0.05, 0.05, 1.71 | 2/32, 2/32, 55/32 | 1049.4 | 65.5875, 65.5875, 1803.65625 | 1934.83125 |"
-pending = "T08b"
+pending = "T13"
 
 [[vector."TV-07-08".case]]
 name = "Guiding Light 1"
@@ -240,7 +240,7 @@ source = "07 §14"
 title = "Gunblade loop (E-7.45)."
 kind = "scenario"
 setup = "Redeemer Prime, no stance: stanceless Gunblade Neutral (D = 2.5; inputs [100 % Ranged], [200 % × 2], [100 % Ranged × 2]); FR 0.917 → 55/60; Ranged Attack 80 Blast × MS 10; Normal Attack IMP 21.2, PUN 42.4, SLA 148.4 (q = 3/32, 6/32, 22/32, Σ = 31/32); no mods, d = 0. T_loop = 2.7272727 s; per loop: 3 shots × 800 = 2400 and 2 melee strikes × 410.75 = 821.5, total 3221.5 HP (1181.2167 HP/s); combo gain 34 per loop (30 pellets + 2 + 2); Tennokai events per loop 4 (input 1 shot, input 2, two shots of input 3)."
-pending = "T08b"
+pending = "T13"
 
 [[vector."TV-07-09".case]]
 tolerance = { abs = 5e-05, exact = ["ratio_q32_sum"] }
@@ -382,7 +382,7 @@ source = "07 §14"
 title = "Build and spend (E-7.30, build_spend(12))."
 kind = "scenario"
 setup = "TV-07-02 inputs with ΣAS 1.45, Nikana heavy 500 % (Bleed, Knockdown), η = 0, IC = 0, WU = 0.5, T_sw = 1.95 (→ 0.734694 s). The 93rd strike (index 92, t = 11.265306) brings c̄ to 220; heavy input at 11.387755, execution at 11.887755 with c̄⁻ = 220, M_h = 12, n_anim = 10 (59 light inputs); light restarts at 12.622449; strikes in [0, 20]: 154 (93 + 61), ΣS = 364; one heavy; c̄ at 20 s = 144."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-13".case]]
 tolerance = { abs = 5e-07, exact = ["m", "n_anim", "strikes", "combo"] }
@@ -393,7 +393,7 @@ source = "07 §14"
 title = "Tennokai plan (E-7.17, E-7.30)."
 kind = "scenario"
 setup = "TV-07-02 inputs with ΣAS 1.45 (Δ = 0.122449), Discipline's Merit (n_tk = 4), Nikana heavy, WU_tk = WU0 = 0.5 (s_tk = 0), T_sw/AS = 0.734694, IC 0. After strikes 0-5 (inputs 1-4; the 4th qualifying event is input 4's first strike at 0.489796) the heavy input is at 0.734694, execution 1.234694 ≤ 0.489796 + 2 (inside the window) with c̄ = 13 (M 1), no spending; light restarts at 1.969388. Executions (time, c̄, M): (1.234694, 13, 1), (3.204082, 26, 2), (5.173469, 39, 2), (7.142857, 52, 3), (9.112245, 65, 4), (11.081633, 78, 4), (13.051020, 91, 5), (15.020408, 104, 6), (16.989796, 117, 6), (18.959184, 130, 7); 63 light strikes; c̄ at 20 s = 137."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-14".case]]
 tolerance = { abs = 5e-07, exact = ["m", "light_strikes", "combo"] }
@@ -404,7 +404,7 @@ source = "07 §14"
 title = "Fallback durations (E-7.3, E-7.5)."
 kind = "scenario"
 setup = "f_sl = median of the 11 stanceless ratios = 2.55 / 2.2 = 1.1590909 (Two-Handed Nikana). Stanceless Nikana Neutral (2 strikes): D_K = 2 × 0.4625 × 1.1590909 = 1.0721591 s; stanceless Sword Neutral (4 strikes): 4 × 0.45 × 1.1590909 = 2.0863636 s; stanceless Polearm (4 strikes): 4 × 0.24375 × 1.1590909 = 1.1301136 s; stanceless Hammer (4 strikes): 2.5094318 s. Gleaming Talon Block (a stance combo, f_K = 1; 4 strikes): 4 × 0.425 = 1.7 s. Heavy swing fallback τ_heavy = median(2.2, 1.65, 3.3, 1.0, 2.1, 1.8) = 1.95 s."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-15".case]]
 tolerance = { abs = 5.0e-08 }
@@ -440,7 +440,7 @@ source = "07 §14"
 title = "Exalted Blade wave falloff (E-7.43)."
 kind = "scenario"
 setup = "Φ_w at d = 0, 2.5, 35, 70, 80 m: 1.0, 0.9642857, 0.5, 0, 0."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-16".case]]
 name = "[0m]"
@@ -472,7 +472,7 @@ source = "07 §14"
 title = "Paracesis heavy, the wiki's anchor (E-7.20b, `W:Melee` lines 650-656)."
 kind = "scenario"
 setup = "Paracesis IMP 48.8, PUN 17.8, SLA 155.4 (B = 222), Pressure Point 1.20 (the page's value), Fever Strike 0.90 Toxin, H = 6, M = 7, non-crit, F = 0. Without quantization: 222 × 2.2 × 1.9 × 6 × 7 = **38,974.32** (the page's number). With E-3: r = (0.2198198, 0.0801802, 0.7000000, TOX 0.9), q = (7, 3, 22, 29)/32, Σq = 1.90625; per type IMP 4,487.175, PUN 1,923.075, SLA 14,102.55, TOX 18,589.725; total **39,102.525** (+0.33 %)."
-pending = "T08b"
+pending = "T13"
 
 [[vector."TV-07-17".case]]
 tolerance = { abs = 5e-07, exact = ["ratio_q32"] }
@@ -514,7 +514,7 @@ source = "07 §14"
 title = "Slam and heavy slam (E-7.32, E-7.20c)."
 kind = "scenario"
 setup = "Fragor Prime `Slam Attack` 540 Impact, `Heavy Slam Attack` 810 Blast (CC0 0.40, CDM0 2.5), Primed Pressure Point 1.65, Killing Blow 1.20 (heavy slam only), Seismic Wave ΣSlam 2.00 (M_slam = 3), True Steel 1.20, Organ Shatter 0.90, epicentre (Φ = 1), Part = 1 (P_body = 1, no ΣBP, no Sonar spot; body h = 1), CO none. Slam: Y = 540 × 2.65 = 1,431; × M_slam = **4,293** non-crit; gain +1; no spending. Heavy slam at c⁻ = 220 (M_h = 12): Y = 810 × 3.85 = 3,118.5; × 3 × 12 = **112,266** non-crit; CC = 0.40 × (1 + 2 × 1.20) = 1.36 (doubled, OQ-712); E[c] = 6.1015777645; E[damage] = **684,999.7293**; gain 0; c⁺ = η·220. Incarnon flat X = 30 on the heavy slam: (810 + 30) × 3.85 × 36 = **116,424** (Decision); the alternative X × 3 gives 124,740 (OQ-725)."
-pending = "T08b"
+pending = "T13"
 
 [[vector."TV-07-19".case]]
 name = "Slam"
@@ -540,7 +540,7 @@ source = "07 §14"
 title = "Glaive cycle (E-7.36, E-7.6)."
 kind = "scenario"
 setup = "Glaive Prime `Charged Throw` ChargeTime 1.192, Killing Blow ΣWU 0.60 → CT_g = 0.745 s; window [0, 20], D_cb 5. IC 0, η 0: releases (= throw hits = detonations) at 0.745·k, k = 1 … 26 (last 19.37); each detonation sees c⁻ = 1 (the throw's own gain), M_h = 1; n_thr = 1 … 26. IC 140, η 0: regeneration wait 3.5 s, τ_{n+1} = r_n + 3.5: releases at 0.745, 4.99, 9.235, 13.48, 17.725 (5 cycles); each detonation sees c⁻ = 140 + 1 = 141, M_h = 8. Volatile Rebound rank 1 (p_vol = 0.5): one `Charged Throw Bounce Explosion` (592 Blast, no M, no spending) per throw with weight 0.5, after the throw hit and before the detonation."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-20".case]]
 name = "IC 0, η 0"
@@ -561,7 +561,7 @@ source = "07 §14"
 title = "Combo-table resolution (E-7.0b, E-7.40)."
 kind = "scenario"
 setup = "the rows of the TV-07-21 table"
-pending = "T08b"
+pending = "T17"
 note = "the table names (Four Riders Neutral, Keratinos unique, Tonfa stanceless …) are the `combo_table` probe's value labels; T08b refines the probe"
 
 [[vector."TV-07-21".case]]
@@ -637,7 +637,7 @@ source = "07 §14"
 title = "Gunblade heavy shots (E-7.45, 9.5)."
 kind = "scenario"
 setup = "Redeemer Prime `Ranged Attack` 80 Blast per pellet, Multishot 10, CC 0.24, CDM0 2.2 (code 282, Q = 2.2036631107), heavy 1 = 2 shots at 400 % (s_j = 4), heavy 2 = 1 shot; Killing Blow A = 1.20, True Steel 1.20, M_h = 12, d = 0, CO none. Per pellet Y = 320 × 2.2 = 704, × 12 = 8,448 non-crit; CC = 0.24 × 3.40 = 0.816; E[c] = 1.9821890984; E per pellet 16,745.5335; heavy 1 (20 pellets) **334,910.6701**, heavy 2 (10 pellets) 167,455.3350; gain 0; the two Slam AoE children of heavy 1 deal nothing. Under the 9-C default (no heavy bonus): pellet 3,840 non-crit; True Steel still applies once (CC = 0.24 × 2.20 = 0.528), E[c] = 1.6355341225, heavy 1 **125,609.0206** (OQ-717)."
-pending = "T08b"
+pending = "T13"
 
 [[vector."TV-07-23".case]]
 name = "CDM0 2.2"
@@ -668,7 +668,7 @@ source = "07 §14"
 title = "Blood Rush read before consumption (E-7.18)."
 kind = "scenario"
 setup = "Heavy at c⁻ = 220 (M_b 12), η = 0, CC0 0.28, True Steel 1.20 (doubled), Blood Rush 0.40·(M_b − 1): CC = 0.28 × (1 + 2.40 + 4.40) = **2.184** (Decision); after-consumption reading (OQ-724): 0.28 × 3.40 = 0.952. The next light strike (c⁻ = 0): 0.28 × 2.20 = 0.616."
-pending = "T08b"
+pending = "T13"
 
 [[vector."TV-07-24".case]]
 name = "[c220]"
@@ -699,7 +699,7 @@ source = "07 §14"
 title = "Expected gains (E-7.13, E-7.13b, 6.9)."
 kind = "scenario"
 setup = "A 300 % strike (g = 3), p_acc = 0.20: expected gain 3.2; with the curse x_cur = 0.561: 0.439 × 3.2 = 1.4048; x_cur = 0.685: 1.008; x_cur = 1.038: **0** (p_gain = max(0, −0.038) = 0; heavies still spend). Redeemer Prime shot (10 pellets) with p_acc 0.20: 12.0. Relentless Combination: one instance at t = 0 with π = 0.6, p_RC = 1.00, p_acc = 0.20, SD = 0 (N_SLA = 6, δ_SLA = 1): events at t = 0, 1, …, 6 of 0.72 each, **5.04** by t = 6; rank 0 (p_RC = 0.25): 0.18 each, 1.26; with x_cur = 0.561: 0.31608 each, 2.21256."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-25".case]]
 name = "expected gains [300]"
@@ -738,7 +738,7 @@ source = "07 §14"
 title = "Combo tiers (E-7.10, E-7.11)."
 kind = "scenario"
 setup = "Default (k_tier 20, M_cap 12): c = 19, 20, 219, 220, 1000 → M = 1, 2, 11, 12, 12. Venka Prime (M_cap 13): c = 219, 220, 239, 240, 400 → 11, 12, 12, 13, 13; M_b = 11, 12, 12, 12, 12. Dex Nikana (k_tier 11, M_cap 11, M_bcap 11): c = 10, 11, 109, 110, 300 → 1, 2, 10, 11, 11; M_b = M."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-26".case]]
 name = "default [c19]"
@@ -820,7 +820,7 @@ source = "07 §14"
 title = "Expiry during regeneration (E-7.14, OQ-728)."
 kind = "scenario"
 setup = "Timing of TV-07-05 with ΣAS 0.55 (AS 1.24, WU 0.75, T_sw 1.95), IC = 220, η = 0, D_cb = 2.5 (Corrupt Charge), c(0) = 220. After the first heavy (execution 0.75, c⁻ = 220, c⁺ = 0, t_x = 3.25): c(3.0) = 90; at the expiry 3.25, c = 100 and the regeneration continues (Decision): c(3.5) = 110, c(6.25) = 220. The snap alternative would give c(3.25⁺) = 220. `full_regen`: executions 0.75, 6.25, 11.75, 17.25 (all c⁻ = 220, M 12; 4 heavies, ΣM 48). `back_to_back`: 0.75 (220, 12), then every 2.322581 s with c⁻ = 92.903226 (M 5); 9 heavies, ΣM 52; each next wind-up starts before t_x and freezes the timer, so no expiry occurs and both rules agree."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-27".case]]
 name = "regeneration across the expiry"
@@ -842,7 +842,7 @@ source = "07 §14"
 title = "Steady state of a heavy plan (E-7.37)."
 kind = "scenario"
 setup = "TV-07-05 inputs, ΣAS 2.0, `back_to_back`: c̄⁻ of heavy n ≥ 2 is 125 + 15 · 2^−(n−2); at every execution from heavy 2 on the regeneration deficit is IC − c̄⁻ and the timer remaining is 1.6875 s (1,687,500 µs on the grid). With c̄ rounded to 1e-9, the key of heavy 39 (τ = 60.125, h = 1) is the first to equal an earlier one, heavy 37 (τ = 57.0, h = 1, c̄⁻ → 125.0): period 3.125 s with heavies 37 (h = 1) and 38 (h = 2), both M_h = 7. With TV-07-03's expected damage per heavy at M = 7 (6,237 × 7 × 6.1015777645 = 266,388.7836): dps_burst = 2 × 266,388.7836 / 3.125 = **170,488.8215**."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-28".case]]
 name = "period and keys"
@@ -902,7 +902,7 @@ source = "07 §14"
 title = "Light-loop steady state with sparse gains (E-7.37)."
 kind = "scenario"
 setup = "Fragor Prime (FR_w 48/60) stanceless Hammer Neutral: strikes 400 % Slam, 300 % Sweep, 300 % Slam, 400 % Slam; only the Sweep gains (g = 3), so gap_max = T_loop; D_K = 2.5094318 s (TV-07-15); IC 0. ΣAS 0 (AS 0.8): T_loop = 3.1367898 s, Δ = 0.7841974 s. With D_cb = 2.5 (Corrupt Charge) gap_max ≥ D_cb, so the periodic rule applies: the count is 3 for 2.5 s after each gain and 0 otherwise, the key repeats from the second loop start (period T_loop), steady M_b = **1** (the old test Δ < D_cb would have given 12). With D_cb = 5: closed form, steady M_b = 12 (the 74th gain, at 229.770 s, reaches 222). ΣAS 0.6 (AS 1.28): T_loop = 1.9604936 s < 2.5, closed form, 12."
-pending = "T08b"
+pending = "T17"
 
 [[vector."TV-07-31".case]]
 name = "ΣAS 0"

@@ -349,7 +349,7 @@ expect = { legal = true }
 source = "09 §19"
 title = "Set counting (E-9.40, E-9.41)."
 kind = "external"
-setup = "Warframe mods: Vigilante Pursuit, Vigilante Vigor. Primary: Vigilante Armaments, Offense, Fervor, Supplies. Declared robotic-weapon pieces: Vigilante Armaments (companion_kind sentinel). | Evaluated attack on | Expected N_Vigilante | |---|---| | the primary | 6 | | the primary, robotic piece removed | 6 | | the primary, warframe mods removed | 4 | | the melee weapon (primary holstered) | 2 | | the primary, Vigilante Armaments entered twice through a link (illegal duplicate) | 6 (identities counted once) | Gladiator: Might, Vice, Rush on the melee weapon and Aegis, Finesse, Resolve on the warframe → 6 on a melee attack, 3 on a primary attack. Gladiator Rush and Gladiator Might on Exalted Blade, Gladiator Vice on the regular melee weapon, Aegis and Finesse on the warframe: an Exalted Blade attack → 4; a regular melee attack → 3. Sacrificial Steel and Pressure on the melee weapon → 2. Mecha: Mecha Empowered in `aura0` and Mecha Pulse → N_Mecha = 1; plus declared Mecha Recharge and Mecha Overdrive with companion_kind kubrow → 3; the same declared pieces with companion_kind sentinel → illegal (`set.companion`, Kubrow mods on a sentinel)."
+setup = "Warframe mods: Vigilante Pursuit, Vigilante Vigor. Primary: Vigilante Armaments, Offense, Fervor, Supplies. Declared robotic-weapon pieces: Vigilante Armaments (companion_kind sentinel). | Evaluated attack on | Expected N_Vigilante | |---|---| | the primary | 6 | | the primary, robotic piece removed | 6 | | the primary, warframe mods removed | 4 | | the melee weapon (primary holstered) | 2 | | the primary, Vigilante Armaments entered twice through a link (illegal duplicate) | 6 (identities counted once) | Gladiator: Might, Vice, Rush on the melee weapon and Aegis, Finesse, Resolve on the warframe → 6 on a melee attack, 3 on a primary attack. Gladiator Rush and Gladiator Might on Exalted Blade, Gladiator Vice on the regular melee weapon, Aegis and Finesse on the warframe: an Exalted Blade attack → 4; a regular melee attack → 3. Sacrificial Steel and Pressure on the melee weapon → 2. Mecha: Mecha Empowered in `aura0` and Mecha Pulse → N_Mecha = 1; plus declared Mecha Recharge and Mecha Overdrive with companion_kind kubrow → 3; the same declared pieces with companion_kind sentinel → illegal (`set.companion`, Kubrow mods on a sentinel); with companion_kind predasite → 3, legal (the Kubrow class node covers the Predasite). Declared Vigilante Armaments with companion_kind moa → legal; with hound → illegal (`set.companion`: a hound's weapons are melee); declared Tek Assault with companion_kind vulpaphyla → legal; declared Hunter Command with companion_kind sentinel → illegal (`set.companion`); declared Gladiator Might (a melee weapon mod) with any companion_kind → illegal (`set.companion`)."
 executor = "T04: crates/wfd-data/tests/spec_vectors_09.rs (legality functions of wfd-data; work-breakdown.md T04)"
 note = "through wfd_model::sets::set_counts (T04 acceptance)"
 
@@ -372,6 +372,30 @@ expect = { n_mecha = 1, "n_mecha@kubrow" = 3 }
 
 [[vector."TV-09-09".case]]
 name = "Mecha pieces declared on a sentinel"
+expect = { legal = false, rule = "set.companion" }
+
+[[vector."TV-09-09".case]]
+name = "Mecha pieces declared on a predasite"
+expect = { "n_mecha@predasite" = 3, legal = true }
+
+[[vector."TV-09-09".case]]
+name = "Vigilante Armaments declared on a moa"
+expect = { legal = true }
+
+[[vector."TV-09-09".case]]
+name = "Vigilante Armaments declared on a hound"
+expect = { legal = false, rule = "set.companion" }
+
+[[vector."TV-09-09".case]]
+name = "Tek Assault declared on a vulpaphyla"
+expect = { legal = true }
+
+[[vector."TV-09-09".case]]
+name = "Hunter Command declared on a sentinel"
+expect = { legal = false, rule = "set.companion" }
+
+[[vector."TV-09-09".case]]
+name = "Gladiator Might declared with any companion_kind"
 expect = { legal = false, rule = "set.companion" }
 
 [vector."TV-09-10"]

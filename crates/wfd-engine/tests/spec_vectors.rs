@@ -68,19 +68,30 @@ fn stage_input(c: &Case) -> Value {
 }
 
 /// Silences the panic messages of `todo!` bodies reached on purpose (pending cases, adapter checks); every other panic
-/// prints as usual.
+/// prints as usual. Only a panic raised outside this file counts as such a body: the assertions of the runners below
+/// quote the `todo!` text in their per-case failure lists, and those messages must still print.
 fn quiet_todo_panics() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
         let default = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
-            let msg = panic_text(info.payload());
-            if !msg.contains("not yet implemented") {
+            if !is_quiet_todo(
+                &panic_text(info.payload()),
+                info.location().map(|l| l.file()),
+            ) {
                 default(info);
             }
         }));
     });
 }
+
+/// A `todo!` panic of a skeleton body: its message is the `todo!` text and it was raised outside this test file.
+fn is_quiet_todo(msg: &str, file: Option<&str>) -> bool {
+    msg.contains("not yet implemented") && file.is_some_and(|f| !f.ends_with(THIS_FILE))
+}
+
+/// The tail of this file's path as `Location::file` reports it.
+const THIS_FILE: &str = "spec_vectors.rs";
 
 fn panic_text(p: &(dyn std::any::Any + Send)) -> String {
     p.downcast_ref::<String>()
@@ -762,6 +773,26 @@ fn compare_reads_indexed_and_nested_keys_and_infinity() {
         &mut d,
     );
     assert_eq!(d.len(), 4, "{d:?}");
+}
+
+#[test]
+fn only_todo_panics_outside_this_file_are_silenced() {
+    let here = std::panic::Location::caller().file();
+    assert!(here.ends_with(THIS_FILE), "{here}");
+    assert!(is_quiet_todo(
+        "not yet implemented: T17",
+        Some("crates/wfd-engine/src/probe.rs")
+    ));
+    // A runner's final assertion quotes the todo! text of its failing cases: it must print.
+    assert!(!is_quiet_todo(
+        "1 of 1 pending T07 cases fail:\nTV-05-01: panicked: not yet implemented: T17",
+        Some(here)
+    ));
+    assert!(!is_quiet_todo(
+        "index out of bounds",
+        Some("crates/wfd-engine/src/probe.rs")
+    ));
+    assert!(!is_quiet_todo("not yet implemented", None));
 }
 
 #[test]

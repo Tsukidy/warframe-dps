@@ -1298,12 +1298,33 @@ fn tv_09_09_set_counting() {
     set.bonus.clear();
     let empowered = fx.aura("mecha_empowered", -2, 5, M);
     let pulse = fx.frame_mod("mecha_pulse", 4, 5, M);
-    let kubrow_tag = fx.tags(&["KUBROW_MOD"]);
+    // E-9.41 reads `Type` (the categories): Mecha Recharge `Kubrow`; Mecha Overdrive `Kubrow Claws`, a beast-claw mod
+    // that PE files under MELEE. Tek Assault (`Kavat`) and Hunter Command (`Beast`) for the companion-kind cases.
     let mut companion = Vec::new();
-    for n in ["mecha_recharge", "mecha_overdrive"] {
-        let id = fx.wmod(n, ModSlotType::Companion, &[], 4, 5, Some(M));
-        fx.b.items[id.idx()].compat.tags = kubrow_tag.iter().copied().collect();
-        companion.push(id);
+    for (n, slot, ty) in [
+        ("mecha_recharge", ModSlotType::Companion, "Kubrow"),
+        ("mecha_overdrive", ModSlotType::Melee, "Kubrow Claws"),
+    ] {
+        companion.push(fx.wmod(n, slot, &[ty], 4, 5, Some(M)));
+    }
+    let tek_assault = fx.wmod(
+        "tek_assault",
+        ModSlotType::Companion,
+        &["Kavat"],
+        4,
+        5,
+        Some(M),
+    );
+    let hunter_command = fx.wmod(
+        "hunter_command",
+        ModSlotType::Companion,
+        &["Beast"],
+        4,
+        5,
+        Some(M),
+    );
+    for id in [tek_assault, hunter_command] {
+        fx.b.items[id.idx()].set = Some(mecha_set);
     }
     for id in [empowered, pulse, companion[0], companion[1]] {
         fx.b.items[id.idx()].set = Some(mecha_set);
@@ -1394,8 +1415,53 @@ fn tv_09_09_set_counting() {
         has(&check(&gd, &mb, &scenario(&gd)), "set.companion"),
         "Kubrow mods on a sentinel"
     );
+    mb.companion_kind = CompanionKind::Predasite;
+    assert!(
+        !has(&check(&gd, &mb, &scenario(&gd)), "set.companion"),
+        "the Kubrow class node covers the Predasite"
+    );
+    assert_eq!(set_count(&gd, &mb, mecha_set.0), 3);
     mb.companion_kind = CompanionKind::None;
     assert!(has(&check(&gd, &mb, &scenario(&gd)), "set.companion"));
+    // E-9.41 companion kinds: one declared piece each.
+    let declared = |piece: ItemId, k: CompanionKind| {
+        let mut x = build(&gd, fx.weapon_id("Rifle/BratonPrime"));
+        x.companion_set_mods = [piece].into_iter().collect();
+        x.companion_kind = k;
+        !has(&check(&gd, &x, &scenario(&gd)), "set.companion")
+    };
+    let armaments = it("PrimaryVigilanteArmamentsMod");
+    assert!(
+        declared(armaments, CompanionKind::Moa),
+        "MOAs use robotic weapons"
+    );
+    assert!(
+        !declared(armaments, CompanionKind::Hound),
+        "a hound's weapons are melee"
+    );
+    assert!(declared(tek_assault, CompanionKind::Vulpaphyla));
+    assert!(!declared(tek_assault, CompanionKind::Kubrow));
+    assert!(
+        !declared(hunter_command, CompanionKind::Sentinel),
+        "Hunter mods are not for sentinels"
+    );
+    assert!(declared(hunter_command, CompanionKind::Kavat));
+    assert!(!declared(hunter_command, CompanionKind::Moa));
+    for k in [
+        CompanionKind::Sentinel,
+        CompanionKind::Kubrow,
+        CompanionKind::Kavat,
+        CompanionKind::Predasite,
+        CompanionKind::Vulpaphyla,
+        CompanionKind::Moa,
+        CompanionKind::Hound,
+        CompanionKind::None,
+    ] {
+        assert!(
+            !declared(might, k),
+            "Gladiator Might (a melee weapon mod) as {k:?}"
+        );
+    }
 }
 
 /// The riven traits of TV-09-10 and TV-09-11 (b of 04 §8.3 as the vectors give them).

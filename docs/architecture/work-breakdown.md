@@ -526,6 +526,11 @@ heavy factors κ_w (E-7.41 members), 9-C melee attack triggers (07 §9.7), 9-D s
 04 §2.12), 9-E finisher class multipliers (07 §9.11), combo specials (07 §6: k_tier, M_cap, M_bcap, D0_cb overrides,
 innate Initial Combo); each row cites its source line.
 
+**Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1" and "2026-12-02 · Wave-1 recheck
+fixes"; `docs/project/open-items.md` §7): T08b-8, with T18, the combo-specials marks of 07 §4.4 and 9.8: Desert Wind
+(family) slam gain 0 (E-7.13; `W:Serene_Storm` line 41) and Hysteria heavy 1, the opening heavy's Slam entry that is an
+instance (9.8); T18 adds the `MeleeData` field they fill.
+
 **Acceptance**:
 
 ```text
@@ -826,7 +831,18 @@ landed it; T07-R4, the registry rows `strip_ability_sf` and `shield_strip_aura` 
 `target_strips` and `layered_pools`; T07-R5, `compile_scenario` calls `try_scale_enemy`, unless the engine follow-up fix
 already did; T08b-4, `melee_resolved` reads the `combo_decay` row (07 E-7.14) in place of 0 once T19 adds it; T08b-2,
 the fixture's `fr_base` snapped by E-7.1 (Nikana Prime 65/60, Machete 55/60) through a fixture history script, with
-T08b's unit tests that assert 1/1.08 on the fixture value; the `combine_elements` cases of TV-01-28 and TV-01-38 still
+T08b's unit tests that assert 1/1.08 on the fixture value; the rest of T08b-2 (W1F-V2; T13 owns these fixture edits
+and makes them through a history script under `data/fixtures/tools/history/`, approved as an edit of T03's files):
+the PE drains of `ExportUpgrades` on the 7 mods that differ (Point Strike 4, Vital Sense 4, Infected Clip 6, Barrel
+Diffusion 6, Split Chamber 10, Rupture 4, Rifle Aptitude 4; EC-09-73, PE wins), with a check of the Braton scenario's
+Forma count and the tests that read it; Torid's `Rifle` / `Assault Rifle` categories (a new `Assault Rifle` category
+row) and Glory's categories; and the wiki Durations note: the cached `Module:Stances/data` has no Duration for any
+fixture stanceless Neutral or heavy combo, so a melee scenario that needs one adds a table that has one through its
+`extra/T13` pair; the 83 scenario cases the wave-1 recheck re-pointed to T13 (W1F-V1, CONTRACTS.md "2026-12-02 ·
+Wave-1 recheck fixes": cases that need a resolved attack, among them TV-00-01 step 5 and TV-04-09 "armored health",
+the 05 per-type hit, routing and strip cases, and the 07 heavy, slam, gunblade and Blood Rush damage cases): T13 writes
+each case's scenario file with its fixture pair, or restates the case as a stage case (§2.2), when it removes the
+marker; the `combine_elements` cases of TV-01-28 and TV-01-38 still
 pending after the follow-up (R-T09-6); the `spec_constants.rs` section rule (§2.2).
 
 **Acceptance**:
@@ -857,7 +873,10 @@ the stage-registry entry of `heat_strip` (03 E-3.8).
 
 **Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): T06
 req 6, the `MechanicMc::mechanic_ids` registration loop in `compile/sources.rs` step 6 (T06's edits of `mc/keys.rs` and
-`tests/properties.rs` were approved after the fact; T16, T15c and T17 keep their ownership).
+`tests/properties.rs` were approved after the fact; T16, T15c and T17 keep their ownership); the 10 scenario cases the wave-1 recheck re-pointed to T14
+(W1F-V1, CONTRACTS.md "2026-12-02 · Wave-1 recheck fixes": DoT ticks, the Heat strip decay tail and the Cold and boss
+caps of TV-05-25, -26, -29, -33, -34, -35, -39): T14 writes each case's scenario file with its fixture pair, or
+restates the case as a stage case (§2.2), when it removes the marker.
 
 **Acceptance**:
 
@@ -1005,9 +1024,10 @@ R-T09-4 (the selectors above); T07-R2, D-501, D-502 and D-510 stay in `CompatFla
 their test, the exception to one targeted fixture per flag (testing.md §2.2); T07-R5, `compile_scenario` calls
 `try_scale_enemy`, unless the engine follow-up fix or T13 already did; the 05 §22 party-factor D-row once the spec round
 adds it (implement or list it); T08b-12, a report note on exalted talons if 07 E-7.4 decides Valkyr Talons' ΣWU is not
-modelled; the scenario cases still pending on the finished wave-1 tasks T06, T07, T08a and T08b (R-T09-7's lists) fall
-under "no pending entry left for T06-T17" unless the manager reassigns them; each is written as a scenario with its
-fixture pair or restated as a stage case (§2.2).
+modelled; the 159 scenario cases the wave-1 recheck re-pointed to T17 from the finished tasks T06, T07 and T08b
+(W1F-V1, CONTRACTS.md "2026-12-02 · Wave-1 recheck fixes": cases that need only the probe or a scenario file; the 05
+enemy-side and the 04 compile-value cases, the 07 combo, timing and plan cases): T17 writes each case's scenario file
+with its fixture pair, or restates the case as a stage case (§2.2), when it removes the marker.
 
 **Acceptance**:
 
@@ -1058,8 +1078,15 @@ domain-model.md §2 (T29 adds the `[enemies]` aliases); T08a-R2 (a), (b), (c), (
 defaults and a one-line reader each in `resolve/firing.rs` through CONTRACTS.md: `FireSpec.reload_delay` (or
 `reload_delay_zero`), `rs_scales_delay`, attack-level battery fields, the Vadarya exception flag (they unblock
 TV-06-21(b) beyond RS = 0); T08b-1, no fields for τ_class, f_sl or τ_heavy (the engine computes them at E-7.0b, 07
-§5.2); T08b-8, with T03c, a `MeleeData` flag (or a 9-C-like row) for Desert Wind's slam gain of 0 and Hysteria's opening
-heavy as a slam (the engine reader is approved in T08b's files); T08b-13, `StanceCoRow.stance_id: Option<StanceId>`
+§5.2); T08b-8, with T03c, the combo-specials marks of 07 §4.4 and 9.8 (spec round 2026-12-01): the slam-gain override
+(Desert Wind family: slam gain 0, E-7.13) and the heavy Slam entries that are instances (Hysteria heavy 1, the opening
+heavy as a slam); T18 adds the `MeleeData` field and its pipeline reader, T03c the `combo_specials.toml` rows (the
+engine reader is approved in T08b's files); 09 E-9.41 (CONTRACTS.md "2026-12-02 · Wave-1 recheck fixes"): the companion
+and beast-claw nodes of `W:Mod/Compatibility` L203-253 (Companion, Beast, Kubrow, Kavat, Predasite, Vulpaphyla,
+Helminth Charger, Claws, Kubrow Claws, Kavat Claws, Predasite Claws, Vulpaphyla Claws, Helminth Claws, Robotic,
+Sentinel, MOA, Hound) are `Rules.categories` rows, and a companion set mod's `compat.categories` carry
+`norm_type(Type)` whatever its PE type (Mecha Overdrive `Kubrow Claws`, PE MELEE), which
+`wfd-data::legality` `companion_type_ok` reads; T08b-13, `StanceCoRow.stance_id: Option<StanceId>`
 (serde default) filled by the pipeline and by T03c for the fixture, read by `compile/melee.rs` `stance_co_row` before
 the name fallback, with the one literal of `crates/wfd-model/tests/documents.rs` fixed; T06 req 8,
 `Frame.compat_category` only if T32 adopts it.
@@ -1094,8 +1121,11 @@ with passing and failing fixtures, coverage files with ratcheting minimums,
 `curate todo|scaffold|rebind|render`, and `cargo xtask effect-smoke` (testing.md §3).
 
 **Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
-T08b-3, a curation rule and validator: every Tennokai mod (an effect gated on the `tennokai` flag) carries a
-`tennokai_*` row (`tennokai_chance += 0` allowed); T08b-4, the registry row `combo_decay` (Max, δ_PS 20/15/10/5, 07
+T08b-3, a curation rule and validator (07 E-7.17 as decided by the spec round 2026-12-01): every Tennokai mod (an
+effect gated on the `tennokai` flag, or a mod whose text says "Enables Tennokai.") carries a window entry T_tk = 2 s
+(Opportunity's Reach 4 s; the larger value wins), so a mod with no stat of its own (Mentor's Legacy) still enables it;
+a `tennokai_chance` entry of 0 does not enable Tennokai (the enable test is a chance sum above 0, or a T_tk or n_tk
+entry), so it is no substitute for the T_tk entry; T08b-4, the registry row `combo_decay` (Max, δ_PS 20/15/10/5, 07
 E-7.14; T13 reads it); T08a-R2 (f) and (h), the registry rows `multishot_ammo` (Munitions Grit; unblocks TV-06-38's form
 cost) and `fire_mult` (ΠM_fr, replacing `fire_mult: 1.0` in `resolve/firing.rs`); T08a-R1, a validator that makes a
 "Fire/Charge Rate" line (Archgun Ace) author one row only (06 E-6.4, spec round); T04-R2, the effect message area
@@ -1314,7 +1344,9 @@ T17's `golden_oracle.rs` (E-8.25 through `oracle_compare`).
 **Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
 T07-R2 option (a), an oracle-only table of the per-enemy data behind D-501, D-502 and D-510, generated by the harness
 and never bundled (CLAUDE.md: the inspiration is not a data source); until then the three rows are inert (engine.md
-§10).
+§10), and the harness excludes the D-501, D-502 and D-510 enemies from oracle comparison explicitly, by a list it builds
+from the oracle's own enemy data (`enemies-min.json`) and never bundles: `touched_rows` cannot see them (`scale_enemy`
+does not detect D-501 or D-510), so the automatic filter alone would accept them (testing.md §5.2; W1F-V4).
 
 **Acceptance**:
 

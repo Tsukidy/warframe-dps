@@ -19,21 +19,21 @@ expect = { f = 1212.544921875 }
 
 [[vector."TV-05-01".case]]
 name = "Steel Path"
-pending = "T07"
+pending = "T17"
 scenario = "data/fixtures/scenarios/furis_incarnon_corrupted_heavy_gunner_l1000_sp.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.HP", "enemy.lambda.HP", "q", "enemy.q", "enemy.f1.HP", "enemy.f2.HP", "enemy.s_lvl", "enemy.base.HP"] }
 expect = { "enemy.q" = 992, "enemy.f1.HP" = 29429.3203125, "enemy.f2.HP" = 1212.5455322265625, "enemy.s_lvl" = 1.0, "enemy.lambda.HP" = 1212.544921875, "enemy.base.HP" = 1750, "enemy.pool.HP" = 2121953.5 }
 
 [[vector."TV-05-01".case]]
 name = "normal path"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_corrupted_heavy_gunner_l1000.json"
 tolerance = { rel = 0, exact = ["enemy.pool.HP"] }
 expect = { "enemy.pool.HP" = 848781.4375 }
 
 [[vector."TV-05-01".case]]
 name = "inspiration path (compatibility profile)"
-pending = "T07"
+pending = "T17"
 scenario = "data/fixtures/scenarios/furis_incarnon_corrupted_heavy_gunner_l1000_sp.json"
 tolerance = { exact = ["enemy.pool.HP"] }
 profile = "compat"
@@ -87,7 +87,7 @@ expect = { factor = 0.22579072596616356 }
 
 [[vector."TV-05-02".case]]
 name = "armor at the cap"
-pending = "T07"
+pending = "T17"
 tolerance = { rel = 0, exact = ["enemy.lambda.ARMOR", "enemy.armor_raw", "armor0", "enemy.armor0"] }
 expect = { "enemy.lambda.ARMOR" = 71.7039794921875, "enemy.armor_raw" = 35851.98828125, "enemy.armor0" = 2700 }
 
@@ -114,7 +114,7 @@ input = { a = 1355 }
 expect = { dr = 0.6375735251718033, factor = 0.3624264748281967 }
 
 [[vector."TV-05-03".case]]
-pending = "T07"
+pending = "T17"
 scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
 tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.s_lvl", "enemy.f1.HP", "enemy.f2.HP", "enemy.lambda.HP", "enemy.pool.HP", "enemy.lambda.ARMOR", "enemy.armor_raw", "armor0", "enemy.armor0"] }
 expect = { "enemy.q" = 99, "enemy.s_lvl" = 1, "enemy.f1.HP" = 256.17474365234375, "enemy.f2.HP" = 294.4855041503906, "enemy.lambda.HP" = 294.4855041503906, "enemy.pool.HP" = 73621.375, "enemy.lambda.ARMOR" = 13.554122924804688, "enemy.armor_raw" = 1355.412353515625, "enemy.armor0" = 1355, "enemy.armor_dr" = 0.6375735251718033, "enemy.armor_factor" = 0.3624264748281967 }
@@ -143,13 +143,13 @@ expect = { f = 191.98114013671875 }
 
 [[vector."TV-05-04".case]]
 name = "(a) q = 72"
-pending = "T07"
+pending = "T17"
 tolerance = { rel = 1e-12, exact = ["enemy.s_lvl", "enemy.pool.HP"] }
 expect = { "enemy.s_lvl" = 0.10400000214576721, "enemy.pool.HP" = 14166.6015625 }
 
 [[vector."TV-05-04".case]]
 name = "(b) q = 75"
-pending = "T07"
+pending = "T17"
 tolerance = { rel = 1e-12, exact = ["enemy.s_lvl", "enemy.pool.HP"] }
 expect = { "enemy.s_lvl" = 0.5, "enemy.pool.HP" = 19198.11328125 }
 
@@ -169,14 +169,14 @@ expect = { f = 9892.466796875 }
 
 [[vector."TV-05-05".case]]
 name = "Eximus, L 58"
-pending = "T07"
+pending = "T17"
 scenario = "data/fixtures/scenarios/rubico_eximus_heavy_gunner_l58_overguard.json"
 tolerance = { rel = 1e-12, exact = ["enemy.base.HP", "enemy.lambda.HP", "enemy.pool.HP", "enemy.armor_raw", "armor0", "enemy.armor0", "enemy.pool.OG"] }
 expect = { "enemy.eximus.k" = 4.5, "enemy.base.HP" = 1350, "enemy.lambda.HP" = 60.96632766723633, "enemy.pool.HP" = 82304.5390625, "enemy.armor_raw" = 2850.376953125, "enemy.armor0" = 2700, "enemy.pool.OG" = 118709.6015625 }
 
 [[vector."TV-05-05".case]]
 name = "non-Eximus"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_heavy_gunner_l58.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.HP"] }
 expect = { "enemy.pool.HP" = 18289.8984375 }
@@ -197,35 +197,35 @@ expect = { f = 7670.92431640625 }
 
 [[vector."TV-05-06".case]]
 name = "[q44]"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l45.json"
 tolerance = { rel = 1e-12, exact = ["enemy.lambda.OG", "enemy.pool.OG"] }
 expect = { "enemy.lambda.OG" = 5623.14404296875, "enemy.pool.OG" = 67477.7265625 }
 
 [[vector."TV-05-06".case]]
 name = "[q45]"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l46.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 73823.25 }
 
 [[vector."TV-05-06".case]]
 name = "[q46]"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l47.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 82402.5859375 }
 
 [[vector."TV-05-06".case]]
 name = "[q47]"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l48.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 92051.09375 }
 
 [[vector."TV-05-06".case]]
 name = "[q50]"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_heavy_gunner_eximus_l51.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 105505.953125 }
@@ -254,14 +254,14 @@ expect = { f = 1048576.0 }
 
 [[vector."TV-05-07".case]]
 name = "(a) Corrupted Heavy Gunner Eximus, L 1000, SP"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_corrupted_heavy_gunner_eximus_l1000_sp.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.HP", "enemy.pool.OG"] }
 expect = { "enemy.pool.HP" = 7275269.5, "enemy.pool.OG" = 1562112.0 }
 
 [[vector."TV-05-07".case]]
 name = "(b) q_OG = 9998"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_corrupted_heavy_gunner_eximus_l9999_sp.json"
 tolerance = { rel = 1e-12, exact = ["enemy.pool.OG"] }
 expect = { "enemy.pool.OG" = 12582912.0 }
@@ -273,7 +273,7 @@ kind = "scenario"
 setup = "Inputs: Elite Crewman: Corpus, health 110, shield 150, L0 1, L 200, SP"
 
 [[vector."TV-05-08".case]]
-pending = "T07"
+pending = "T17"
 scenario = "data/fixtures/scenarios/amprex_elite_crewman_l200_sp.json"
 tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.lambda.HP", "enemy.pool.HP", "enemy.lambda.SH", "enemy.pool.SH"] }
 expect = { "enemy.q" = 199, "enemy.lambda.HP" = 247.6087646484375, "enemy.pool.HP" = 68092.4140625, "enemy.lambda.SH" = 112.72704315185547, "enemy.pool.SH" = 42272.640625 }
@@ -291,7 +291,7 @@ source = "05 §24"
 title = "Steel Path flat bonus order."
 kind = "scenario"
 setup = "Inputs: Juggernaut: Infested health class (C2 16.0998), health 900, armor 200, L0 15, L 115, SP, sp_health_bonus 1800"
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-09".case]]
 tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.lambda.HP", "enemy.base.HP", "enemy.pool.HP", "enemy.armor_raw", "armor0", "enemy.armor0"] }
@@ -385,19 +385,19 @@ expect = { factor = 0.28 }
 
 [[vector."TV-05-10".case]]
 name = "Hydroid and armor_strip_immune rows [hydroid_cor1]"
-pending = "T07"
+pending = "T13"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 1350, "enemy.armor_dr" = 0.6363961030678928 }
 
 [[vector."TV-05-10".case]]
 name = "Hydroid and armor_strip_immune rows [hydroid_cor10]"
-pending = "T07"
+pending = "T13"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 0, "enemy.armor_dr" = 0 }
 
 [[vector."TV-05-10".case]]
 name = "Hydroid and armor_strip_immune rows [strip_immune]"
-pending = "T07"
+pending = "T13"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 2700, "enemy.armor_dr" = 0.9 }
 
@@ -433,7 +433,7 @@ expect = { total = 350 }
 
 [[vector."TV-05-11".case]]
 name = "(c) Corpus shield"
-pending = "T07"
+pending = "T13"
 expect = { "attack[normal_attack].view[shield].hit.k0.total" = 1600, "attack[normal_attack].view[layered].hit.hp_bypass" = 200 }
 
 [vector."TV-05-12"]
@@ -471,7 +471,7 @@ source = "05 §24"
 title = "Full health chain."
 kind = "scenario"
 setup = "Inputs: Grineer, A_eff = 540, 10 Viral stacks (Vir = 4.25), Molecular Prime (+1.0, multiplicative, all layers), innate_dr[HP] = 0.2, W = IMP 100, SLA 50"
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-13".case]]
 tolerance = { rel = 1.0e-12 }
@@ -515,12 +515,12 @@ expect = { pools = { hp = 4200 } }
 
 [[vector."TV-05-14".case]]
 name = "T-32 weak spot and torso_only rows [weak_spot]"
-pending = "T07"
+pending = "T13"
 expect = { "attack[normal_attack].view[layered].hp_after" = 4200 }
 
 [[vector."TV-05-14".case]]
 name = "T-32 weak spot and torso_only rows [torso_only_head]"
-pending = "T07"
+pending = "T13"
 expect = { "attack[normal_attack].view[layered].hp_after" = 4770 }
 
 [vector."TV-05-15"]
@@ -528,7 +528,7 @@ source = "05 §24"
 title = "Attenuation (Hemocyte example)."
 kind = "scenario"
 setup = "Inputs: incoming X = 12000 (1000 × crit 3 × 2 crit bonus × 2 weak point), ms = 2, p_att = 0.05. (a) HP_max = 2,472,207 (the page's value): C_att = 123610.35, Att = 12000·123610.35 / (24000 + 123610.35) = **10048.917301530684** (page: 10,049). (b) HP_max from E-5.3 with C2 16.0998 at L 117 (L0 1): 2472176.75 → C_att = 123608.8375, Att = 10048.897309417533. With C2 16.1: HP_max = 2472207.75."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-15".case]]
 name = "(a) HP_max 2,472,207"
@@ -545,7 +545,7 @@ source = "05 §24"
 title = "DPS-scaled DR (Orphix)."
 kind = "scenario"
 setup = "M_dps(800) = 1; M_dps(1000) = 1; M_dps(2500) = 0.82; M_dps(4000) = **0.7**; M_dps(5000) = 0.66; M_dps(10000) = 0.43; M_dps(12000) = 0.3616666666666667; M_dps(100000) = 0.061. A non-crit direct instance of 500 health damage from an attack with X_dps = 4000 deals 350; a yellow crit of the same instance (CDM 2) deals 700."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-16".case]]
 name = "[800]"
@@ -596,7 +596,7 @@ source = "05 §24"
 title = "Adaptation multipliers (Sentient, health, Cold weapon)."
 kind = "scenario"
 setup = "Sentient φ_COL = 1.5. After the first adaptation to Cold: φ' = 1.5·(1 − 0.9)·(1 − 0.4) = **0.09**. After a Xata's Whisper reset: 1.5·(1 − 0.4) = **0.9**. Second adaptation to Radiation: φ'_RAD = 1.5·(1 − 0.8)·(1 − 0.4) = 0.18. Shadow Stalker (neutral) after adapting to Slash: 1·(1 − 0.95) = 0.05. Per-instance cap at full health with HP_max = 100,000: at most 25,000 removed by one instance."
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-17".case]]
 name = "[first]"
@@ -628,7 +628,7 @@ source = "05 §24"
 title = "Squad scaling."
 kind = "scenario"
 setup = "Demolisher-family enemy, health 1000, any class, q = 0 (Λ_H = 1): n_party = 1 → 1000; 2 → 1500; 3 → 2000; 4 → **3000**. A regular enemy with n_party = 4: 1000. Archon Hunt mission modifier, n_party = 4, health 1000: B_H ×4 → 4000 (also on the Archon itself; 7.4). Icebind, n_party = 6, Demolisher-family enemy, health 1000, q = 0: ×(3 + 6) then P_party = P_4 = 3 → **27000**."
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-18".case]]
 name = "[party1]"
@@ -670,7 +670,7 @@ source = "05 §24"
 title = "Eximus with shields, and a unit without shield or armor."
 kind = "scenario"
 setup = "(a) Elite Crewman (Corpus, health 110, shield 150, no armor, L0 1), L 50, Eximus, normal path: d_exi = 49, k_exi = 4.366666666666667, c_exi = 0.25 (shielded); B_H = max(121, 0.25·1010·4.366666666666667) = 1102.5833333333335; B_S = 150·max(1.1, 4.366666666666667) = 655.0000000000001 (f32 655); q = 49: Λ_H = 58.45220947265625, Λ_S = 19.87013816833496; HP_max = **64448.43359375**, SH_max = **13014.9404296875** (non-Eximus: 6429.7431640625 and 2980.520751953125). At L 11 (d_exi = 10): B_H = max(121, 252.5) = 252.5, B_S = 150·1.1 = 165. (b) Charger (Infested, health 80, no shield, no armor, L0 1), L 30, Eximus: d_exi = 29, k_exi = 1.75, c_exi = 0.375; B_H = max(88, 0.375·980·1.75) = 643.125; q = 29: Λ_H = 29.344324111938477; HP_max = **18872.068359375** (non-Eximus 2347.5458984375)."
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-19".case]]
 name = "(a) Elite Crewman, L 50, Eximus"
@@ -699,7 +699,7 @@ source = "05 §24"
 title = "Steel Path flat health and shield bonuses (Commandeered Ash Prime)."
 kind = "scenario"
 setup = "Inputs: Anarchs (health class Orokin per module, shield key Anarchs 0.02/1.75/2.0/0.75), health 15000, shield 1750, armor 50, L0 1, L 170, SP, sp_health_bonus = sp_shield_bonus = 10000; not Eximus-capable (`boss`)"
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-20".case]]
 tolerance = { rel = 1e-12, exact = ["q", "enemy.q", "enemy.lambda.HP", "enemy.lambda.SH", "enemy.base.HP", "enemy.base.SH", "enemy.pool.HP", "enemy.pool.SH", "enemy.lambda.ARMOR", "enemy.armor_raw", "armor0", "enemy.armor0"] }
@@ -710,7 +710,7 @@ source = "05 §24"
 title = "Armor floor and absent armor."
 kind = "scenario"
 setup = "Scaldra Flayer (armor 10, L0 1): q = 0 → A_raw 10 → A0 = **200**; q = 99 → A_raw 135.54122924804688 → **200**; q = 173 → 200.80711364746094 → 200; q = 174 → 201.63372802734375 → **201**. Elite Crewman (armor absent): A0 = **0** at every level, no armor reduction, no minimum of 1. Lancer (armor 100) at q = 0: 100 → **200**."
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-21".case]]
 name = "Scaldra Flayer [q0]"
@@ -744,7 +744,7 @@ source = "05 §24"
 title = "FactionDamageOverride."
 kind = "scenario"
 setup = "W = PUN 100, IMP 100, VIR 100 (non-crit, `health` view). Corrupted Jackal (Faction Orokin, override `\"Corpus\"`): 150 + 100 + 100 = **350** (with its own Orokin table it would be 400). Jordas Golem (override `\"\"` → Neutral): **300**. An override that is an internal path (Errant Specter): Neutral, 300, with a data warning."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-22".case]]
 name = "[corrupted_jackal]"
@@ -766,12 +766,12 @@ setup = "(a) Hyekka (Grineer, type_res[HEA] = 0.8), `health` view, W = HEA 100, 
 
 [[vector."TV-05-23".case]]
 name = "(a) Hyekka"
-pending = "T07"
+pending = "T13"
 expect = { "attack[normal_attack].view[health].hit.k0.total" = 170 }
 
 [[vector."TV-05-23".case]]
 name = "(b) Demolisher Juggernaut"
-pending = "T07"
+pending = "T13"
 tolerance = { rel = 1.0e-12 }
 expect = { "attack[normal_attack].view[armor].hit.k0[HEA]" = 113.25765385825233, "attack[normal_attack].view[armor].hit.k0.total" = 90.60612308660187 }
 
@@ -810,7 +810,7 @@ source = "05 §24"
 title = "Toxin-blocking shields."
 kind = "scenario"
 setup = "(a) Treasurer (`nullify`, innate_dr[SH] 0.99, Corpus φ = 1 for these types), SH > 0, instance TOX 200, TRU 100, IMP 300: B_SH = ∅, D^SH = 600·0.01 = **6**, health receives **0**; a Toxin tick while SH > 0 deals **0**. (b) A record with `toxin_blocked = absorb` (Hound row; no Hound record exists, so the vector uses a Corpus record with the flag), same instance, no DR: D^SH = 200 + 300 = **500**, health receives TRU **100**."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-25".case]]
 name = "(a) Treasurer"
@@ -818,6 +818,7 @@ expect = { "attack[normal_attack].view[shield].hit.k0.total" = 6, "attack[normal
 
 [[vector."TV-05-25".case]]
 name = "(a) Treasurer [shield_up]"
+pending = "T14"
 expect = { "attack[normal_attack].view[layered].dot_tick[TOX]" = 0 }
 
 [[vector."TV-05-25".case]]
@@ -873,12 +874,12 @@ expect = { total = 400 }
 
 [[vector."TV-05-26".case]]
 name = "Entropic Eximus [rifle]"
-pending = "T07"
+pending = "T14"
 expect = { "attack[normal_attack].view[health].dot_tick[TOX]" = 100 }
 
 [[vector."TV-05-26".case]]
 name = "Entropic Eximus [melee]"
-pending = "T07"
+pending = "T14"
 expect = { "attack[normal_attack].view[health].dot_tick[TOX]" = 1000 }
 
 [vector."TV-05-27"]
@@ -937,19 +938,19 @@ expect = { factor = 0.46656771751233506 }
 
 [[vector."TV-05-27".case]]
 name = "(b) shield strips [disruption]"
-pending = "T07"
+pending = "T13"
 tolerance = { exact = ["enemy.pool.SH"] }
 expect = { "enemy.pool.SH" = 2000 }
 
 [[vector."TV-05-27".case]]
 name = "(b) shield strips [disruption_strip]"
-pending = "T07"
+pending = "T13"
 tolerance = { exact = ["enemy.pool.SH"] }
 expect = { "enemy.pool.SH" = 1000 }
 
 [[vector."TV-05-27".case]]
 name = "(b) shield strips [strip_immune]"
-pending = "T07"
+pending = "T13"
 tolerance = { exact = ["enemy.pool.SH"] }
 expect = { "enemy.pool.SH" = 10000 }
 
@@ -958,7 +959,7 @@ source = "05 §24"
 title = "Icebind and Empowered."
 kind = "scenario"
 setup = "Lancer base armor 100: q = 10: Λ_A = 1.2811706066131592; no mission: A_raw 128.1170654296875 → **200**; icebind n_party = 1 (×4): 512.46826171875 → **512**; n_party = 4 (×7): 896.8193969726562 → **896**; n_party = 6 (×9): 1153.0535888671875 → **1153**; q = 99, n_party = 1: 5421.6494140625 → **2700**. Empowered, health 1000, q = 0, no Archimedea bonus: n_party = 1..4 → **2500, 3000, 3500, 4000**. n_party = 5 is rejected unless mission = icebind."
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-28".case]]
 name = "[q10]"
@@ -1015,7 +1016,7 @@ source = "05 §24"
 title = "Attenuation on a multi-type instance."
 kind = "scenario"
 setup = "HP_max = 2,000,000, p_att = 0.05 → C_att = 100000. Instance on HP: IMP 30000, HEA 10000 (X_att = 40000). Direct, ms = 2: Att = 22222.222222222223; IMP **16666.666666666664**, HEA **5555.555555555556**. The same X_att as a DoT tick or merged beam tick (MS_att = 1): Att = **28571.428571428572** (IMP 21428.57142857143, HEA 7142.857142857143). X_att = 0: Att = 0."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-29".case]]
 tolerance = { rel = 1.0e-12 }
@@ -1023,6 +1024,7 @@ expect = { "enemy.attenuation.c" = 100000, "enemy.attenuation.att" = 22222.22222
 
 [[vector."TV-05-29".case]]
 name = "[tick]"
+pending = "T14"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.attenuation.att" = 28571.428571428572, "enemy.attenuation.att[IMP]" = 21428.57142857143, "enemy.attenuation.att[HEA]" = 7142.857142857143 }
 
@@ -1042,14 +1044,14 @@ expect = { f = 8142.0 }
 
 [[vector."TV-05-30".case]]
 name = "[q0]"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_lancer_l1.json"
 tolerance = { rel = 1e-12, exact = ["enemy.lambda.HP"] }
 expect = { "enemy.lambda.HP" = 1.0 }
 
 [[vector."TV-05-30".case]]
 name = "[q9998]"
-pending = "T07"
+pending = "T17"
 scenario = "scenarios/enemy_lancer_l9999.json"
 tolerance = { rel = 1e-12, exact = ["enemy.lambda.HP", "enemy.pool.HP"] }
 expect = { "enemy.lambda.HP" = 8142.0, "enemy.pool.HP" = 814200.0 }
@@ -1059,7 +1061,7 @@ source = "05 §24"
 title = "Sentient gate crossing and per-instance cap (layered pass, T-28 on)."
 kind = "scenario"
 setup = "HP_max = 100000. HP = 76000 (24 % lost), a Cold instance with D^HP = 5000: cap at HP/HP_max = 0.76 is 25000 (not binding); HP → 71000 (29 % lost): gate 0.25 crossed after the instance, which deals its full **5000**; a[1] = COL. The next Cold instance with the same pre-adaptation 5000 deals 5000·(1 − 0.9)·(1 − 0.4) = **300**. Caps at band edges: HP/HP_max = 0.75 → 25000; 0.7499 → 20000; 0.35 → 20000; 0.3499 → 15000; 0.20 → 15000; 0.1999 → none. At full health an instance of 40000 removes **25000**."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-31".case]]
 name = "[first_cold]"
@@ -1103,7 +1105,7 @@ source = "05 §24"
 title = "Part selection."
 kind = "scenario"
 setup = "Nox (table: Body 1x; Weak Point Helmet 2x, Head 3x): `head` = Helmet (first headshot part), P 2, h 2; `part(Head)` = Head, P 3, h 2. MOA (table: Legs 1x, Gun 0.5x; Head 1x*, Fanny Pack 3x*†): `head` = Head, P 1, h 1; `weak_point` = Fanny Pack, P 3, h 1, k_wp = 1.0; `body` = Legs, P 1. Juggernaut: `head` → body (flag `no_head_part`); `weak_point` → body (flag `no_weak_point`); `part(Maw)` → P 10, h 4, a bodyshot (no ΣWP, ΣHS; Meticulous Aim's ΣBP applies). Jordas Golem: `body` = Engines, P 1 (not Body 0x). Isolator Bursa: `body` = Front, P 0.4. Radial hit on an Eidolon body (P 2, h 2): non-crit ×**2**; yellow crit with CDM 2: c = 1 + (2·2 − 1) = 4, ×**8**."
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-32".case]]
 name = "[nox_head]"
@@ -1131,10 +1133,12 @@ expect = { "enemy.part.p" = 0.4 }
 
 [[vector."TV-05-32".case]]
 name = "[eidolon_k0]"
+pending = "T13"
 expect = { "attack[normal_attack].view[health].radial_factor" = 2 }
 
 [[vector."TV-05-32".case]]
 name = "[eidolon_k1]"
+pending = "T13"
 expect = { "attack[normal_attack].view[health].radial_factor" = 8 }
 
 [vector."TV-05-33"]
@@ -1226,13 +1230,13 @@ expect = { factor = 0.1 }
 
 [[vector."TV-05-33".case]]
 name = "decay tail over time [t_exp+1.5]"
-pending = "T07"
+pending = "T14"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 1605.4296052536733 }
 
 [[vector."TV-05-33".case]]
 name = "decay tail over time [t_exp+6]"
-pending = "T07"
+pending = "T14"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 2700.0 }
 
@@ -1241,7 +1245,7 @@ source = "05 §24"
 title = "Overguard-dependent Cold cap in the views (03 E-3.2, 00 §4.1)."
 kind = "scenario"
 setup = "Eximus Heavy Gunner (OG_max > 0), pure Cold weapon applying 10 Cold procs within their duration: in the `overguard` view (MC and EV) n_COL is capped at **4**, cold_cd = 0.10 + 0.05·3 = **0.25**, never Frozen; in the `shield`, `armor` and `health` views `og_present` is false, the cap is **10** and the 10th proc freezes. In the layered pass the cap is 4 while OG > 0 and 10 after the overguard breaks. The same unit without Eximus: cap 10 in every view."
-pending = "T07"
+pending = "T14"
 
 [[vector."TV-05-34".case]]
 tolerance = { exact = ["cap"] }
@@ -1252,7 +1256,7 @@ source = "05 §24"
 title = "Boss caps."
 kind = "scenario"
 setup = "Councilor Vay Hek (`boss`, not listed): VIR cap **10**, COR cap 10, COL cap **4**, Blast detonates at **4**. Angst (Acolyte): every status 4, IMP 3. Kuva Lich: no record (data gap)."
-pending = "T07"
+pending = "T14"
 
 [[vector."TV-05-35".case]]
 name = "[vay_hek]"
@@ -1264,7 +1268,7 @@ source = "05 §24"
 title = "Orphix DPS input for beams and melee."
 kind = "scenario"
 setup = "Beam attack, per-beam non-crit damage after φ 100, merged tick of b = 2 beams (W = 200), FR 12, ms 2: X_dps = (200/2)·12·2 = **2400**, M_dps = **0.825** (counting multishot twice would give 4800 and 0.6666666666666666). Melee attack, 500 per hit, 2 hits/s: X_dps = **1000**, M_dps = 1."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-36".case]]
 name = "[beam]"
@@ -1293,7 +1297,7 @@ source = "05 §24"
 title = "Ability-debuff immunity."
 kind = "scenario"
 setup = "Molecular Prime (+1.00, multiplicative) on an Eidolon (`ability_debuff_immune = all`): V = **1**; on a Lancer: V_HP = 2. Terrify (0.60) plus one Corrosive Projection (0.18) on an Eidolon with A0 = A: Σ_add = **0.18** (only the aura), A_eff = 0.82·A; on a Lancer Σ_add = 0.78."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-38".case]]
 name = "[eidolon]"
@@ -1308,7 +1312,7 @@ source = "05 §24"
 title = "T-28 off."
 kind = "scenario"
 setup = "Juggernaut melee hit, health damage after armor 1000: T-28 on **50**, off **1000**. Archon Slash tick 1000: on **400**, off **1000**. Hemocyte instance X_att = 12000, ms 2, HP_max 2,472,207: on 10048.917301530684, off **12000**. Hyekka Heat (type_res) is unchanged by T-28: 20 from W = HEA 100."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-39".case]]
 name = "[juggernaut_melee_t28_on]"
@@ -1322,11 +1326,13 @@ expect = { "attack[normal_attack].view[health].hit.k0.total" = 1000 }
 
 [[vector."TV-05-39".case]]
 name = "[archon_t28_on]"
+pending = "T14"
 tolerance = { rel = 1.0e-12 }
 expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 400 }
 
 [[vector."TV-05-39".case]]
 name = "[archon_t28_off]"
+pending = "T14"
 tolerance = { rel = 1.0e-12 }
 expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 1000 }
 
@@ -1350,7 +1356,7 @@ source = "05 §24"
 title = "Shields that weapons cannot damage."
 kind = "scenario"
 setup = "Eidolon Teralyst (`shield_weapon_immune = all`): every weapon instance has D^SH = 0; the `shield` view shows \"immune\"; the layered pass starts with SH = 0 by default (flag `shield_phase_skipped`). Profit-Taker Orb with `pt_shield_type = MAG`: only the Magnetic part damages the shield (Corpus φ_MAG 1.5); with the default (none): 0."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-40".case]]
 name = "[teralyst]"
@@ -1365,7 +1371,7 @@ source = "05 §24"
 title = "Hemocyte."
 kind = "scenario"
 setup = "Status immunity ALL: proc weights are empty, no procs, no DoT, no Viral or Corrosive; Corrosive Projection and ability strips still reduce its armor (L89). `body` → head weak spot (P 1, h 2); the outer skin (P 0) is never selected."
-pending = "T07"
+pending = "T17"
 
 [[vector."TV-05-41".case]]
 name = "[hemocyte_body]"
@@ -1376,7 +1382,7 @@ source = "05 §24"
 title = "Non-body hitbox (`non_body`, Symbilyst shield)."
 kind = "scenario"
 setup = "Symbilyst (Sentient: φ_COL = φ_RAD = 1.5; innate_dr[HP] 0.15), A_eff = 0 (illustrative), W before the part factor = COL 100, RAD 100 (non-crit), Meticulous Aim ΣBP 0.45, T-28 on. Body hit: Part = 1 − 0.45 = 0.55 (`02` E-2.10), D^HP = (55 + 55)·1.5 = 165, after R_HP **140.25**. `part(Shield)` (`non_body`, P 1): Part_B = 1 (no ΣBP), φ' = 1, D^HP = 200, after R_HP **170**; no proc of any type is applied (`status_ok = false`); a crit still multiplies (h = 1)."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-42".case]]
 name = "[body]"
@@ -1393,7 +1399,7 @@ source = "05 §24"
 title = "Auras of nearby enemies (E-5.27)."
 kind = "scenario"
 setup = "Grineer target, `health` view (no armor), W = IMP 100, HEA 100, COR 100, VOI 100, TOX 100 (non-crit, no V, no DR): no aura 150 + 100 + 150 + 100 + 100 = **600**. One Heat Prosecutor aura: IMP 0, HEA 200, COR 150·0.15 = 22.5, VOI 100, TOX 0 → **322.5**. Two Heat auras: HEA 400, COR 150·0.0225 = 3.375, VOI 100 → **503.375**. Guardian aura instead: 600·0.1 = **60** on health (also with T-28 off); on overguard the aura changes nothing; on a `boss` target: 600."
-pending = "T07"
+pending = "T13"
 
 [[vector."TV-05-43".case]]
 expect = { "attack[normal_attack].view[health].hit.k0.total" = 600 }

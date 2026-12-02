@@ -1,4 +1,4 @@
-Status: living (project management; updated 2026-12-01)
+Status: living (project management; updated 2026-12-02)
 
 # Open items at the pause
 
@@ -196,11 +196,11 @@ Source: `docs/project/inputs/wave1-followup-review.json` (key `requests`) and th
 | T06 req 4 | Spot parameters L_σ, ν_σ as an additive `CompiledScenario` field (E-2.10) | T13 |
 | T06 req 6 | the `MechanicMc::mechanic_ids` registration loop in `compile/sources.rs` step 6 | T14 |
 | T06 req 8 | `Frame.compat_category`, only if pool size measurably matters | T32 (decision); T18 data and T04 switch if adopted |
-| T06 req 9 | one `resolve::firing::modded_magazine` (06 E-6.6) | engine follow-up fix; else T13 |
-| T07-R2 | option (a): an oracle-only table for D-501, D-502, D-510 (option (b), inert rows, is in effect) | T36; T17 keeps the inert test |
+| T06 req 9 | one `resolve::firing::modded_magazine` (06 E-6.6) | done (3dab962, engine follow-up fix) |
+| T07-R2 | option (a): an oracle-only table for D-501, D-502, D-510 (option (b), inert rows, is in effect); until then the oracle harness excludes the D-501, D-502 and D-510 enemies explicitly, by a list built from the oracle's own enemy data and never bundled (W1F-V4, testing.md §5.2) | T36; T17 keeps the inert test |
 | T07-R4 | registry rows `strip_ability_sf`, `shield_strip_aura` and their lowering | T13 |
-| T07-R5 | `compile_scenario` → `try_scale_enemy` | engine follow-up fix; else T13 or T17 |
-| T07 observation | 05 §22 D-row for the party factor after the roundings; then implement or list it | spec round; T17 |
+| T07-R5 | `compile_scenario` → `try_scale_enemy` | done (3dab962, engine follow-up fix) |
+| T07 observation | 05 §22 D-row for the party factor after the roundings; then implement or list it | done: D-514 (spec round 34fc395) and its branch and touched row in `enemy/scaling.rs` (wave-1 recheck fixes, 2026-12-02); T17's compat suite keeps the test |
 | T08a-R1 | 06 E-6.4 charge-rate term; the "Fire/Charge Rate" curation validator | spec round; T19 |
 | T08a-R2 | (a) reload delay, (b) `rs_scales_delay`, (c) attack-level battery fields, (e) Vadarya flag; (f) `multishot_ammo`, (h) `fire_mult` rows; (g) 06 EC-06-84 known gap | T18 (a-c, e); T19 (f, h); spec round and T40 (g) |
 | T08a-R3 | 06 §5.9 Decisions (schedule choices) | spec round |
@@ -208,21 +208,21 @@ Source: `docs/project/inputs/wave1-followup-review.json` (key `requests`) and th
 | T08a-R6 | 06 E-6.26 bow row in an infinite-ammo state (UNVERIFIED) | spec round |
 | T08b-1 | 07 §5.2: τ_class, f_sl, τ_heavy computed by the engine; no model fields | spec round; T18 |
 | T08b-2 (rest) | `fr_base` snapped by E-7.1 (Nikana Prime 65/60, Machete 55/60): T08b's unit tests assert 1/1.08 on the fixture value, so the snap goes with those tests | T13 (approved edits of T08b's files), fixture history script |
-| T08b-2 (rest) | PE drains: `ExportUpgrades` differs from the fixture on 7 mods, not 3 (Point Strike 4, Vital Sense 4, Infected Clip 6, plus Barrel Diffusion 6, Split Chamber 10, Rupture 4, Rifle Aptitude 4; EC-09-73: PE wins); the fixture's Braton scenario then needs more than its 4 Forma (T04's note), so the change goes with a check of the scenario and the tests that read it | next fixture fix run (T03 files), before T32 |
-| T08b-2 (rest) | Torid's `Rifle` / `Assault Rifle` categories (needs a new `Assault Rifle` category row) and Glory's categories | next fixture fix run (T03 files) |
-| T08b-2 (rest) | a stanceless Neutral and a heavy combo with a wiki Duration: the cached `Module:Stances/data` has no Duration for any fixture stanceless Neutral or heavy combo (only Blind Justice's five stance combos and the Slides carry one), so the fixture's tables cannot get one | the task that needs it (T13 or T15a melee scenarios) adds a table that has one through its `extra/<task>` pair |
-| T08b-3 | Tennokai curation rule and validator; 07 E-7.17 Decision | T19; spec round |
+| T08b-2 (rest) | PE drains: `ExportUpgrades` differs from the fixture on 7 mods, not 3 (Point Strike 4, Vital Sense 4, Infected Clip 6, plus Barrel Diffusion 6, Split Chamber 10, Rupture 4, Rifle Aptitude 4; EC-09-73: PE wins); the fixture's Braton scenario then needs more than its 4 Forma (T04's note), so the change goes with a check of the scenario and the tests that read it | T13, through a fixture history script (W1F-V2; work-breakdown.md T13 "Carried from wave 1") |
+| T08b-2 (rest) | Torid's `Rifle` / `Assault Rifle` categories (needs a new `Assault Rifle` category row) and Glory's categories | T13, through a fixture history script (W1F-V2) |
+| T08b-2 (rest) | a stanceless Neutral and a heavy combo with a wiki Duration: the cached `Module:Stances/data` has no Duration for any fixture stanceless Neutral or heavy combo (only Blind Justice's five stance combos and the Slides carry one), so the fixture's tables cannot get one | T13 (W1F-V2; T13's Carried line): a melee scenario that needs one adds a table that has one through its `extra/T13` pair |
+| T08b-3 | Tennokai curation rule and validator (every Tennokai mod has a T_tk = 2 s entry; a `tennokai_chance` entry of 0 does not enable Tennokai); 07 E-7.17 Decision (done, spec round 34fc395) | T19 |
 | T08b-4 | registry row `combo_decay` (07 E-7.14); `melee_resolved` reads it | T19 (row), T13 (reader) |
 | T08b-5 | the `SlashProcs` provider | T13 |
 | T08b-6, -7, -9, -10, -14 | 07 Decisions | spec round |
-| T08b-8 | Desert Wind slam gain, Hysteria opening heavy as a slam (`MeleeData` flag) | T03c with T18; spec round documents the gap |
+| T08b-8 | combo-specials marks of 07 §4.4 and 9.8: Desert Wind slam gain 0, Hysteria heavy 1 (`MeleeData` field) | T18 (field, reader) and T03c (rows); the spec round documented them (34fc395) |
 | T08b-12 | 07 E-7.4 Valkyr Talons' ΣWU | spec round; T17 note; T40 |
 | T08b-13 | `StanceCoRow.stance_id` (model field, reader, `documents.rs` literal); fixture and T03c tables fill it | T18; T03c |
-| R-T09-1 | the `schedule` stage adapter | engine follow-up fix |
+| R-T09-1 | the `schedule` stage adapter | done (3dab962, engine follow-up fix) |
 | R-T09-3 | testing.md §2.1 vector count | T41 |
 | R-T09-4 | `@t(<s>)`, `@shot(<n>)` probe selectors | T17 |
 | R-T09-5 | `crit_factor`, `mc_stats` registry entries | T13, T16 |
-| R-T09-7 | the scenario cases still pending on the finished wave-1 tasks (T06 38, T07 101, T08a 24, T08b 85 cases; R-T09-7's lists) need a new owner; the pair rule applies to whoever removes a marker | manager (reassign); otherwise T17 ("no pending entry left for T06-T17") |
+| R-T09-7 | the 252 scenario cases that were pending on the finished wave-1 tasks (T06 38, T07 129: 101 without a scenario file and 28 with one that wait on T17's probe, T08a 0, T08b 85; the recheck's counts) are re-pointed (W1F-V1, 2026-12-02): T17 159 (probe or scenario file only), T13 83 (resolve), T14 10 (status); the pair rule applies to whoever removes a marker | T17, T13, T14 (their "Carried from wave 1" lines) |
 | T04-R1 | `_TooltipAttackDisplay` attack first | T18 |
 | T04-R2 | effect message area and renderer; fill `effects_text`, `bonus_text`, `scope_text` | T19; T35 |
 | T04-5, T10-3 | shard uniqueNames `wfd:shard/<colour>/<bonus>` for all 18 bonuses; `[[shard]]` alias rows | T18 |

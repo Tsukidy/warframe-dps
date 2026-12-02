@@ -1182,7 +1182,11 @@ the vectors `pending = "Txx"` with that task. This table and the acceptance line
 one assignment; T09's `pending` values follow it, and the task that removes a marker edits T09's twin (R-T09-6). No
 case stays pending on a finished task: a case that needs records the mini fixture lacks gets its scenario file and an
 extension pair from the task that removes the marker, or becomes a stage case of its own function
-(work-breakdown.md §2.2; R-T09-7; CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1").
+(work-breakdown.md §2.2; R-T09-7; CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"). The wave-1 recheck
+(W1F-V1, CONTRACTS.md "2026-12-02 · Wave-1 recheck fixes") re-pointed the scenario cases still marked T06, T07 or T08b,
+whose stage code had landed: to T17 where only the probe or a scenario file is missing, to T13 where the value needs a
+resolved attack, to T14 where it needs status; the "Executed by" column above names the task whose functions compute a
+vector, the `pending` marker the task the case still waits on.
 
 Compatibility-profile values stated by a document (01 §8 "Compatibility-profile values") are twin entries with
 `profile = "compat"`. Mechanics without a numeric vector get ordinary `#[test]`s named after the rule

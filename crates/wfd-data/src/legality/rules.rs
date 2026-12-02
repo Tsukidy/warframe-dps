@@ -633,51 +633,79 @@ fn names_ability(gd: &GameData, a: &wfd_model::FrameAbility, r: &str) -> bool {
     a.name.as_str() == r || gd.name(&a.name).eq_ignore_ascii_case(r)
 }
 
-/// 09 E-9.41: a declared piece must be a set mod a companion or robotic weapon of `companion_kind` can equip.
+/// 09 E-9.41: a declared piece must be a set mod a companion or robotic weapon of `companion_kind` can equip. A
+/// companion piece fits when its `Type` (`norm_type(m.Type)`, the mod's compatibility categories) is a node of
+/// `cnodes(k)` ([`companion_type_ok`]); a robotic-weapon piece (PE type PRIMARY or SECONDARY, E-9.4) fits a sentinel or
+/// a MOA, the companions with ranged robotic weapons (a hound's weapons are melee and cannot hold set mods); any other
+/// piece, and any piece with `companion_kind = none`, never fits. The PE type is not the companion test: PE files the
+/// beast-claw pieces (Hunter Synergy, Mecha Overdrive, Strain Fever) under MELEE.
 fn companion_rules(gd: &GameData, b: &Build, out: &mut Vec<Violation>) {
     let items = &gd.bundle().items;
     for id in &b.companion_set_mods {
         let Some(it) = items.get(id.idx()) else {
             continue;
         };
+        let k = b.companion_kind;
         let ok = it.set.is_some()
-            && match (b.companion_kind, it.compat.slot_type) {
-                (CompanionKind::None, _) => false,
-                (k, Some(ModSlotType::Companion)) => companion_tags_ok(gd, it, k),
-                // Robotic weapons (ranged only: melee robotic weapons cannot equip set mods) belong to sentinels and
-                // hounds, the companions with weapons of M:Weapons slot Robotic or Hound.
-                (
-                    CompanionKind::Sentinel | CompanionKind::Hound,
-                    Some(ModSlotType::Primary | ModSlotType::Secondary),
-                ) => true,
-                _ => false,
-            };
+            && k != CompanionKind::None
+            && (companion_type_ok(gd, it, k)
+                || (matches!(k, CompanionKind::Sentinel | CompanionKind::Moa)
+                    && matches!(
+                        it.compat.slot_type,
+                        Some(ModSlotType::Primary | ModSlotType::Secondary)
+                    )));
         if !ok {
             out.push(v(K::SetCompanion, &[]).arg("item", key_arg(it)).done());
         }
     }
 }
 
-/// A companion mod's `CompatibilityTags` (any of) name the companion kind (`KUBROW_MOD`, `SENTINEL_MOD` …); a mod
-/// without tags fits every companion (Hunter mods carry the beast tags, so they never fit a sentinel).
-fn companion_tags_ok(gd: &GameData, it: &Item, k: CompanionKind) -> bool {
-    if it.compat.tags.is_empty() {
-        return true;
+/// The companion and beast-claw nodes of companion kind `k` (09 E-9.41 `cnodes(k)`; `W:Mod/Compatibility` L203-253): a
+/// Helminth Charger is entered as `kubrow`.
+fn companion_nodes(k: CompanionKind) -> &'static [&'static str] {
+    match k {
+        CompanionKind::None => &[],
+        CompanionKind::Kubrow => &[
+            "Companion",
+            "Beast",
+            "Kubrow",
+            "Helminth Charger",
+            "Claws",
+            "Kubrow Claws",
+            "Helminth Claws",
+        ],
+        CompanionKind::Predasite => &[
+            "Companion",
+            "Beast",
+            "Kubrow",
+            "Predasite",
+            "Claws",
+            "Kubrow Claws",
+            "Predasite Claws",
+        ],
+        CompanionKind::Kavat => &["Companion", "Beast", "Kavat", "Claws", "Kavat Claws"],
+        CompanionKind::Vulpaphyla => &[
+            "Companion",
+            "Beast",
+            "Kavat",
+            "Vulpaphyla",
+            "Claws",
+            "Kavat Claws",
+            "Vulpaphyla Claws",
+        ],
+        CompanionKind::Sentinel => &["Companion", "Robotic", "Sentinel"],
+        CompanionKind::Moa => &["Companion", "Robotic", "MOA"],
+        CompanionKind::Hound => &["Companion", "Robotic", "Hound"],
     }
-    let word = match k {
-        CompanionKind::None => return false,
-        CompanionKind::Sentinel => "SENTINEL",
-        CompanionKind::Kubrow => "KUBROW",
-        CompanionKind::Kavat => "KAVAT",
-        CompanionKind::Predasite => "PREDASITE",
-        CompanionKind::Vulpaphyla => "VULPAPHYLA",
-        CompanionKind::Moa => "MOA",
-        CompanionKind::Hound => "HOUND",
-    };
-    it.compat
-        .tags
+}
+
+/// 09 E-9.41, companion piece: `norm_type(m.Type) ∈ cnodes(k)`, read from the mod's compatibility categories (the
+/// companion set pieces carry no companion `CompatibilityTags` in `M:Mods` or PE, so tags are not the test).
+fn companion_type_ok(gd: &GameData, it: &Item, k: CompanionKind) -> bool {
+    let nodes = companion_nodes(k);
+    category_names(gd, it.compat.categories)
         .iter()
-        .any(|t| tag_name(gd, *t).to_ascii_uppercase().contains(word))
+        .any(|c| nodes.iter().any(|n| n.eq_ignore_ascii_case(c)))
 }
 
 /// Every rule of `scope` over `b` (and `s` for the scenario-dependent ones), in canonical order.

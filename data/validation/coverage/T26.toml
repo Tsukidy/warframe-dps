@@ -22,8 +22,8 @@ and Racking Wrath (Felarx: the form's status share, UNVERIFIED), Devastating Att
 Laetum only, T26-R11), Lingering Judgement (Phenmor: count_within, R-2).
 
 Boltor Crimson Overture is verified: its 2 effect-smoke problems are the tool's (it probes Telos Boltor, X = 0;
-T26-R1, T19b). The `report --coverage` acceptance is blocked by T19b (the flag does not exist yet); `check` enforces
-these minimums meanwhile.
+T26-R1, T19b). `report --coverage` exists since T19b and passes with this minimum (T26b, 2026-12-02: the perks' numbers
+bound to their upstream text, no status changed, so the minimum stays 140).
 
 Order of work: data/curated/priority.toml lists no Incarnon perk (its parity set is the inspiration's modsProps; the
 inspiration's Incarnon data are per-weapon files), so the families were done alphabetically, all of them.

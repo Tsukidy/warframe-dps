@@ -7637,3 +7637,78 @@ T13d, T18c, T19d, T29b (work-breakdown.md).
    §16.4 (Deadhead `shared_lose_one`, 04 §4.2, T23-R13).
 8. **Later**: T29-R2 (a reader for the W:Enemy_Body_Parts tables) and T23-R8 (Exodia Contagion and Epidemic attacks on
    assembled zaws) wait for a later data batch; T23-R3 (Laetum's Attrition encodings) is checked at T27's merge.
+
+---
+
+## 2026-12-02 · T26b · Incarnon perk bindings
+
+Manager-assigned fix (no work-breakdown.md section). T26's perks were written before T19b ran the per-effect item checks
+on Incarnon perks (T18b-R1); on the merged tree (54575a6) `wfd-datagen check` stopped with 75
+`data.check.unbound_numbers` errors on `verified` perks, so `build --offline` failed and `data/generated/` was still
+T25's build. T26b changes data only: `data/curated/incarnon/primary/` (all 17 family files: 16 with errors, felarx with warnings only),
+`data/validation/coverage/T26.toml` (notes only) and the regenerated `data/generated/` (now with T26's 161 perks). No
+code, no frozen interface, no other batch's file.
+
+**Form of a bound perk value** (an addition to T26's conventions, the form T27 uses): a number the page states once for
+every column (a `colspan` row, or a single-variant family) is written `value = { max = v, rank = "fixed", bind = "nK" }`
+(`nK%` for a percentage, `nK` for a bare number or a "+0.5x" CDM addition); a perk has no rank, `fixed` gives `max` at
+any rank. Per-column `X`/`Y` values keep `{ variants = … }` (convention 3); the page text keeps the placeholder, so they
+have no token. A stack count or duration in the text binds through `stacks.bind_max` / `stacks.bind_duration`. Every
+other number goes to `ignore_numbers` with its reason (a trigger or condition parameter, a mechanic parameter such as
+`factor`, the form's own attack data, an unmodelled part with its T26-R request, a stat with no damage effect).
+
+| File | errors cleared (verified) | perks changed (verified) | numbers bound | numbers in `ignore_numbers` |
+|---|---|---|---|---|
+| boar | 10 | 7 (5) | 11 | 1 |
+| boltor | 3 | 3 (3) | 3 | 0 |
+| braton | 2 | 4 (2) | 4 | 2 |
+| burston | 4 | 6 (4) | 6 | 0 |
+| dera | 2 | 4 (2) | 2 | 3 |
+| dread | 6 | 8 (5) | 10 | 1 |
+| felarx | 0 | 9 (0) | 8 | 5 |
+| gorgon | 2 | 3 (2) | 3 | 0 |
+| latron | 4 | 6 (3) | 5 | 2 |
+| miter | 5 | 7 (4) | 6 | 3 |
+| paris | 5 | 4 (3) | 6 | 0 |
+| phenmor | 11 | 10 (7) | 13 | 5 |
+| soma | 7 | 8 (6) | 9 | 0 |
+| strun | 4 | 3 (3) | 4 | 0 |
+| sybaris | 1 | 3 (1) | 3 | 1 |
+| torid | 6 | 7 (5) | 10 | 0 |
+| vectis | 3 | 6 (3) | 5 | 2 |
+| **total** | **75** | **98 (58)** | **108** | **25** |
+
+("numbers bound" counts `bind` fields: Dread Hitman's Opportunity binds n2 twice, normal-form and form C.) Besides the 75
+errors on the 58 verified perks, the same check gave 57 warnings on 40 `draft`, `no_damage_effect` and `unmodelled`
+perks; they are bound or ignored the same way, so no primary perk carries an unbound-number or binding warning now
+(`REPORT.md` keeps the 17 `fingerprint` lines of T18b-R1 and the 36 `conditional_line_excluded` lines).
+
+- **Values corrected**: none. Every bound value equals its token after conversion (the Binding check), and every failing
+  perk's text was re-read against its cited lines of the cached page (`research/external/cache/wiki/`): all equal.
+- **Status changes**: none; no perk moved to `draft`. `T26.toml` keeps `min_modelled.incarnon = 140` (its notes updated).
+- **Ignored numbers of verified perks** (the rest are on non-verified perks): Latron Swift Punishment n1 (the sprint-speed
+  threshold 1.2 of the unencoded condition, T26-R5), Phenmor Devouring Attrition n2 (+2000 % = `params.factor` 21),
+  Phenmor Spiteful Defilement n1 (`distinct_below = 3`), Sybaris Incarnon Form n1 (the form's 4-round burst, weapon data).
+- Felarx Brutal Edge and Racking Wrath bind their status-chance number to the form's undivided value; the normal form's
+  value (÷ 4, `W:Felarx` L125, L140) stays a constant (T26-R12). Miter Plentiful Mayhem's flat +20 (n2) is ignored with
+  T26-R15 as its reason: the perk is `draft` for exactly that.
+
+### Acceptance
+
+`cargo run -p wfd-datagen -- check`: exit 0 (522 warnings; 579 before the 57 perk warnings were cleared).
+`report --coverage data/validation/coverage/T26.toml`: exit 0 (incarnon 140 modelled, minimum 140).
+`build --offline` into `data/generated/` and `--out target/gen`, `diff -r`: identical.
+`cargo xtask effect-smoke --dir incarnon/primary`: exit 1, 161 ids, 98 perks evaluated, 138 effects probed in and out of
+scope, 0 not probed, 38 problems, all known tool gaps: 2 Crimson Overture on Telos Boltor (X = 0, T26-R1, not fixed by
+T19b) and 36 "17 mechanic signatures (N_MECH 16)" lines (Higasa, Arquebex, Ironbride and the exalted weapons, none of
+which takes a primary Incarnon perk: the smoke's pool, T26b-R1 on top of T23-R2). DoD: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
+-- -D warnings` and `cargo xtask spec-sync --check` pass; `cargo test --workspace --no-fail-fast` passes except 5 xtask
+tests on the committed data (`smoke_serration_passes_and_conditions_are_forced`, `smoke_dynamic_terms_and_counters_pass`,
+`smoke_equips_an_exalted_augment`, `smoke_evaluates_a_placed_item_of_each_kind`, `smoke_probes_banes_on_their_faction`),
+which fail on the same 36 N_MECH lines (T26b-R1). Licence: AD-11 interim rule (wiki values, CC BY-NC-SA).
+
+| # | Point | State |
+|---|---|---|
+| T26b-R1 | The 36 "17 mechanic signatures (N_MECH 16)" lines and the 5 xtask smoke tests above appear with the regenerated `data/generated/`: before T26b it held no perk (`items/incarnon.json` was `[]`, the T25 build), now it holds T26's 161 perks, and the smoke's superset pool (`xtask/src/effect_smoke.rs` step 3, also in T19c's worktree) puts every item that is neither a weapon mod nor a frame item, Incarnon perks included, into the `"any"` pool of every weapon. Devouring Attrition (Phenmor) and Devastating Attrition (Felarx) add the `random_multiplier` signature to Valkyr Talons, Higasa and the other weapons already at 16 (T23-R2), although only Phenmor and Felarx can take those perks (09 E-9.60: a weapon's Incarnon perks are its own line's) | left failing (not T26b's file; the perks' encoding is the spec's, 04 §3.2, §5.12). Request T19c (owner of `effect_smoke.rs`) or the manager: key an Incarnon perk's signatures by its family's variant weapons (`WeaponDef.incarnon`), not `"any"`; then rerun the smoke tests and `effect-smoke --dir incarnon/primary` (expected: the 2 T26-R1 lines only). Confirmed by the review (`cargo test --workspace --no-fail-fast`: 5 failed in `-p xtask --bin xtask`; T19c's worktree still pools them as `"any"`, its `effect_smoke.rs` L1770). **Merge order**: do not merge T26b alone onto the dev branch, which would turn its `cargo test` red; merge it together with, or after, the `effect_smoke.rs` step 3 fix (added to T19c or a small fix task) |
+| T26b-R2 | Encoded damage numbers with no binding: a mechanic parameter or a condition/trigger parameter has no binding field (domain-model.md §15.2 binds only `value`, `stacks.max`, `stacks.duration` and the trigger chance), so these go to `ignore_numbers` and the Binding check does not verify them: Phenmor Devouring Attrition n2% (`params.factor` 21, verified), Phenmor Spiteful Defilement n1 (`when.target.distinct_below` 3, verified), Felarx Devastating Attrition n2% (`params.factor` 21, draft), Phenmor Lingering Judgement n1, n2 (`count_within` n 2, window 2 s, draft). The auto-patch (pipeline.md §7, `curated/merge.rs` `auto_patch_values`) rewrites bound fields only: if one of these numbers drifts, the perk becomes `stale` with `auto_patched` and the bound chance updated, but the factor or threshold keeps its old value, labelled "auto-updated" (T18b-R1: no fingerprint check runs on perk text yet, so nothing patches perks today). T27's `laetum.toml` uses the same workaround | open; request to the datagen/model owner (T19b's `validate/`, `curated/merge.rs`; T01a's `wfd-model` for a field): either binding fields for mechanic and condition parameters (e.g. `params.bind_factor`, `bind` inside `when.target`, `count_within.bind_n`/`bind_window`), or make `auto_patch` refuse (stale without patching) when a token listed in `ignore_numbers` changes value |
+| T26b-R3 | Felarx Brutal Edge and Racking Wrath: the normal form's status chance is the page number ÷ 4 (`W:Felarx` L125, L140; 0.025 = n2%/4, 0.05 = n1%/4), a constant, because a binding must equal its token; the token binds the form's undivided value (UNVERIFIED, T26-R12). An auto-patch of n1/n2 would rewrite the form's value and leave the normal form's constant, the documented one, inconsistent | open, low impact (both perks `draft`); a comment beside each constant in `felarx.toml` says to re-curate it with the token. Remove the constant once a binding can carry a scale factor (a request on the same owner as T26b-R2, e.g. `bind = "n2%"` with `bind_scale = 0.25`) |

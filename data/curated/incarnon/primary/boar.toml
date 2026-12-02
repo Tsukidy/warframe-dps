@@ -39,11 +39,11 @@ reloads from empty only (06)."""
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { boar = 10.0, boar_prime = 10.0 } }
+  value = { max = 10.0, rank = "fixed", bind = "n1" }
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = 14.0
+  value = { max = 14.0, rank = "fixed", bind = "n2" }
   when = { trigger = "on_reload_from_empty" }
   stacks = { max = 1, duration = 0.0 }
 
@@ -61,7 +61,7 @@ excluded_lines = [
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { boar = 16.0, boar_prime = 16.0 } }
+  value = { max = 16.0, rank = "fixed", bind = "n1" }
 
 [[perk]]
 id = "wfd:perk/boar/ready_retaliation"
@@ -84,6 +84,9 @@ index = 1
 status = "no_damage_effect"
 sources = ["W:Boar_Incarnon_Genesis L76-80"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Ammo Capacity to 195." }
+ignore_numbers = [
+  { token = "n1", reason = "the base ammo reserve (\"to N\"): no damage effect (06's reserve is unlimited) and no display key of that form (CONTRACTS T26 convention 8)" },
+]
 notes = """Ammo reserve 120 → 195: no damage effect (the reserve is unlimited in 06's schedule). No
 `display.ammo_max` effect: that key is a summed percentage of the base ("+N% Ammo Maximum", stat_lines.toml
 `ammo_maximum`, Metamorphic Magazine), and "to 195" sets the base itself, so a converted percentage (195/120 − 1)
@@ -101,7 +104,7 @@ notes = "Accuracy: a weapon-panel stat without damage effect."
 
   [[perk.effect]]
   stat = "display.accuracy"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/boar/elemental_balance"
@@ -114,12 +117,12 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +12%
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { boar = 0.12, boar_prime = 0.12 } }
+  value = { max = 0.12, rank = "fixed", bind = "n1%" }
   scope = { form = "normal" }
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { boar = 0.96, boar_prime = 0.96 } }
+  value = { max = 0.96, rank = "fixed", bind = "n2%" }
   scope = { form = "incarnon" }
 
 [[perk]]
@@ -133,11 +136,11 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +2
 
   [[perk.effect]]
   stat = "cc_base_add"
-  value = { variants = { boar = 0.2, boar_prime = 0.2 } }
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "cd_base_add"
-  value = { variants = { boar = 0.5, boar_prime = 0.5 } }
+  value = { max = 0.5, rank = "fixed", bind = "n2" }
 
 [[perk]]
 id = "wfd:perk/boar/survivors_edge"
@@ -150,14 +153,14 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +1
 
   [[perk.effect]]
   stat = "cc_base_add"
-  value = { variants = { boar = 0.1, boar_prime = 0.1 } }
+  value = { max = 0.1, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { boar = 0.06, boar_prime = 0.06 } }
+  value = { max = 0.06, rank = "fixed", bind = "n2%" }
   scope = { form = "normal" }
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { boar = 0.48, boar_prime = 0.48 } }
+  value = { max = 0.48, rank = "fixed", bind = "n3%" }
   scope = { form = "incarnon" }

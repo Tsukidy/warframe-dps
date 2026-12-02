@@ -39,7 +39,7 @@ excluded_lines = [
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { soma = 12.0, soma_prime = 12.0 } }
+  value = { max = 12.0, rank = "fixed", bind = "n1" }
 
 [[perk]]
 id = "wfd:perk/soma/fortifying_bloodshed"
@@ -55,7 +55,7 @@ excluded_lines = [
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = { variants = { soma = 10.0, soma_prime = 10.0 } }
+  value = { max = 10.0, rank = "fixed", bind = "n1" }
 
 [[perk]]
 id = "wfd:perk/soma/kinetic_battle"
@@ -69,7 +69,7 @@ notes = "Recoil: a weapon-panel stat without damage effect."
 
   [[perk.effect]]
   stat = "display.recoil"
-  value = -0.5
+  value = { max = -0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/soma/practiced_grip"
@@ -83,7 +83,7 @@ notes = "Accuracy: a weapon-panel stat without damage effect."
 
   [[perk.effect]]
   stat = "display.accuracy"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/soma/rapid_reinforcement"
@@ -96,7 +96,7 @@ upstream = { field = "wiki.Genesis", text = "+50% Reload Speed." }
 
   [[perk.effect]]
   stat = "reload_speed"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/soma/fresh_havoc"
@@ -111,10 +111,10 @@ mission but is lost on death": no expiry (duration 0, DC-21)."""
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = 6.0
+  value = { max = 6.0, rank = "fixed", bind = "n1" }
   per = ["stack"]
   when = { trigger = "on_reload_from_empty" }
-  stacks = { max = 2, duration = 0.0 }
+  stacks = { max = 2, bind_max = "n2", duration = 0.0 }
 
 [[perk]]
 id = "wfd:perk/soma/fatal_affliction"
@@ -127,7 +127,7 @@ upstream = { field = "wiki.Genesis", text = "+40% Direct Damage per Status Type 
 
   [[perk.effect]]
   stat = "co_per_status"
-  value = 0.4
+  value = { max = 0.4, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/soma/zeroed_in"
@@ -140,4 +140,4 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Critical Damage Multi
 
   [[perk.effect]]
   stat = "cd_base_add"
-  value = { variants = { soma = 0.6, soma_prime = 0.6 } }
+  value = { max = 0.6, rank = "fixed", bind = "n1" }

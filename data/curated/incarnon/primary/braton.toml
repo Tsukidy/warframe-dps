@@ -67,7 +67,7 @@ multishot mods such as Split Chamber" (ΣMS); the ammo cost is `multishot_ammo` 
 
   [[perk.effect]]
   stat = "multishot"
-  value = 0.2
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "multishot_ammo"
@@ -99,11 +99,11 @@ notes = "Accuracy and recoil: weapon-panel stats without damage effect."
 
   [[perk.effect]]
   stat = "display.accuracy"
-  value = 0.6
+  value = { max = 0.6, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
   stat = "display.recoil"
-  value = -0.6
+  value = { max = -0.6, rank = "fixed", bind = "n2%" }
 
 [[perk]]
 id = "wfd:perk/braton/gunsmoke_pick_up"
@@ -113,6 +113,10 @@ index = 2
 status = "no_damage_effect"
 sources = ["W:Braton_Incarnon_Genesis L97-102"]
 upstream = { field = "wiki.Genesis", text = "On Punch Through Hit: 20% chance for 10% Ammo restored." }
+ignore_numbers = [
+  { token = "n1%", reason = "chance of the ammo restoration: no damage effect" },
+  { token = "n2%", reason = "ammo restored: no damage effect" },
+]
 notes = "Ammo restoration: no damage effect."
 
 [[perk]]
@@ -151,7 +155,7 @@ Primary Acuity"; a patch fixed it "always applying", L164)."""
 
   [[perk.effect]]
   stat = "cd_base_cond_thr"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/braton/survivors_edge"

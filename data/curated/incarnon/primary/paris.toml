@@ -91,7 +91,7 @@ notes = """Zoom: a weapon-panel stat. The page spells the row "Markman's Focus" 
 
   [[perk.effect]]
   stat = "display.zoom"
-  value = -0.3
+  value = { max = -0.3, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/paris/swift_deliverance"
@@ -104,7 +104,7 @@ upstream = { field = "wiki.Genesis", text = "+60% Projectile Speed." }
 
   [[perk.effect]]
   stat = "projectile_speed"
-  value = 0.6
+  value = { max = 0.6, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/paris/vicious_promise"
@@ -131,7 +131,7 @@ upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +60%
 
   [[perk.effect]]
   stat = "sc_base_add"
-  value = { variants = { paris = 0.6, mk1_paris = 0.6, paris_prime = 0.6 } }
+  value = { max = 0.6, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/paris/striking_succession"
@@ -148,7 +148,7 @@ puts it on every attack (04 §2.14 notes). Request T26-R18."""
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = 15.0
+  value = { max = 15.0, rank = "fixed", bind = "n1" }
   per = ["stack"]
   when = { trigger = "on_hit" }
-  stacks = { max = 4, duration = 3.0, stack_timer = "shared_lose_one" }
+  stacks = { max = 4, bind_max = "n3", duration = 3.0, bind_duration = "n2", stack_timer = "shared_lose_one" }

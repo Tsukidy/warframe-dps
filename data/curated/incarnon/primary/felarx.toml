@@ -34,7 +34,7 @@ notes = """Accuracy: a weapon-panel stat without damage effect; "when Aiming" is
 
   [[perk.effect]]
   stat = "display.accuracy"
-  value = 0.4
+  value = { max = 0.4, rank = "fixed", bind = "n1%" }
   when = { trigger = "while_aiming" }
 
 [[perk]]
@@ -49,7 +49,7 @@ notes = "Recoil: a weapon-panel stat without damage effect."
 
   [[perk.effect]]
   stat = "display.recoil"
-  value = -0.5
+  value = { max = -0.5, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/felarx/frictionless_flight"
@@ -64,7 +64,7 @@ with the (b) trigger `while_aiming`. Draft: a bug-dependent condition without a 
 
   [[perk.effect]]
   stat = "projectile_speed"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
   when = { trigger = "while_aiming" }
 
 [[perk]]
@@ -75,6 +75,10 @@ index = 0
 status = "unmodelled"
 sources = ["W:Felarx L88-95", "04 §5.3 (uncatalogued conditional lines are excluded)"]
 upstream = { field = "wiki.Evolutions", text = "Reload toggles the weapon between +100% Projectile Speed and +4m Punch Through." }
+ignore_numbers = [
+  { token = "n1%", reason = "unmodelled: the projectile-speed state of the reload toggle (no construct)" },
+  { token = "n2", reason = "unmodelled: the punch-through state of the reload toggle (no construct)" },
+]
 notes = """Toggles per loaded shell between projectile speed and punch through: no construct (a reload-parity state) and no 04 row: unmodelled."""
 
 [[perk]]
@@ -85,6 +89,9 @@ index = 1
 status = "no_damage_effect"
 sources = ["W:Felarx L97-100"]
 upstream = { field = "wiki.Evolutions", text = "+50% Magazine Reloaded/s when Holstered" }
+ignore_numbers = [
+  { token = "n1%", reason = "reload rate while holstered: no display key, no damage effect (06's schedule never holsters)" },
+]
 notes = "Reload while holstered: the single-weapon schedule never holsters (06)."
 
 [[perk]]
@@ -114,16 +121,18 @@ multishot 1) gets the undivided 0.10 by the same rule (UNVERIFIED: the page does
 
   [[perk.effect]]
   stat = "cc_abs"
-  value = 0.1
+  value = { max = 0.1, rank = "fixed", bind = "n1%" }
 
   [[perk.effect]]
+  # n2% / 4 (L125), not bound: a binding equals its token, so only the form's undivided value can carry `bind`. An
+  # auto-patch of n2 (pipeline.md §7) rewrites the form's value only; re-curate this constant with it (T26b-R3, T26-R12).
   stat = "sc_abs"
   value = 0.025
   scope = { form = "normal" }
 
   [[perk.effect]]
   stat = "sc_abs"
-  value = 0.1
+  value = { max = 0.1, rank = "fixed", bind = "n2%" }
   scope = { form = "incarnon" }
 
 [[perk]]
@@ -134,6 +143,9 @@ index = 1
 status = "no_damage_effect"
 sources = ["W:Felarx L127-132"]
 upstream = { field = "wiki.Evolutions", text = "Headshots Build +50% more Incarnon Transmutation charge." }
+ignore_numbers = [
+  { token = "n1%", reason = "charge gain of the form's gauge: no damage effect (06 §6.6)" },
+]
 notes = """Charge gain of the form's gauge: the form's uptime is the user's choice of attack (06 §6.6), no damage effect."""
 
 [[perk]]
@@ -148,18 +160,20 @@ notes = """Added after mods as flat values (L139): ΣSC_abs +0.20 (+0.05 per pel
 0.20 on the form, UNVERIFIED) and ΣCC_abs −0.10: draft."""
 
   [[perk.effect]]
+  # n1% / 4 (L140), not bound: a binding equals its token, so only the form's undivided value can carry `bind`. An
+  # auto-patch of n1 (pipeline.md §7) rewrites the form's value only; re-curate this constant with it (T26b-R3, T26-R12).
   stat = "sc_abs"
   value = 0.05
   scope = { form = "normal" }
 
   [[perk.effect]]
   stat = "sc_abs"
-  value = 0.2
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
   scope = { form = "incarnon" }
 
   [[perk.effect]]
   stat = "cc_abs"
-  value = -0.1
+  value = { max = -0.1, rank = "fixed", bind = "n2%" }
 
 [[perk]]
 id = "wfd:perk/felarx/devastating_attrition"
@@ -169,13 +183,16 @@ index = 0
 status = "draft"
 sources = ["W:Felarx L146-151", "04 §3.2, §5.12 (Devouring Attrition: G, 0.50 chance of ×21 on non-crit instances, class (b))", "domain-model.md §16.13 (random_multiplier)"]
 upstream = { field = "wiki.Evolutions", text = "50% chance to deal +2000% damage on non-critical hits" }
+ignore_numbers = [
+  { token = "n2%", reason = "the multiplier +2000 %: `params.factor` = 1 + 20.00 = 21 (04 §5.12; a mechanic parameter carries no binding)" },
+]
 notes = """The Phenmor and Laetum Devouring Attrition mechanic under another name ("Affects both forms"; "Damage bonus is
 multiplicative to base damage bonuses such as Serration"): `random_multiplier` 0.50, ×21 on crit tier 0. Draft: 04's rows
 name Phenmor and Laetum only (request T26-R11)."""
 
   [[perk.effect]]
   mechanic = "random_multiplier"
-  value = 0.5
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
   params = { factor = 21.0, on = { crit_tier_eq = 0 } }
 
 [[perk]]

@@ -23,6 +23,9 @@ index = 0
 status = "verified"
 sources = ["W:Sybaris_Incarnon_Genesis L36-42"]
 upstream = { field = "wiki.Genesis", text = "Weakpoint hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nFire 4-round bursts and gain Blast Status" }
+ignore_numbers = [
+  { token = "n1", reason = "the form's 4-round burst: weapon data of the form's attack (role `incarnon_form`), not an effect of the perk (09 E-9.60, T18b-R2)" },
+]
 notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form …" attacks, role `incarnon_form`) are
 weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
 
@@ -44,10 +47,10 @@ reloads here (UNVERIFIED)."""
 
   [[perk.effect]]
   stat = "incarnon_flat"
-  value = 5.0
+  value = { max = 5.0, rank = "fixed", bind = "n1" }
   per = ["stack"]
   when = { trigger = "on_weak_point_hit" }
-  stacks = { max = 3, duration = 0.0, reset_on = { on = "on_reload" } }
+  stacks = { max = 3, bind_max = "n2", duration = 0.0, reset_on = { on = "on_reload" } }
 
 [[perk]]
 id = "wfd:perk/sybaris/blazing_barrel"
@@ -106,7 +109,7 @@ notes = "Recoil: a weapon-panel stat without damage effect."
 
   [[perk.effect]]
   stat = "display.recoil"
-  value = -0.6
+  value = { max = -0.6, rank = "fixed", bind = "n1%" }
 
 [[perk]]
 id = "wfd:perk/sybaris/elemental_dominance"

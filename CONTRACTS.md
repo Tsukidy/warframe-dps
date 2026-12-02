@@ -5171,3 +5171,208 @@ first; the T16 and T32 statements above are corrected; the tests listed above co
 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
 `cargo xtask spec-sync --check`, `cargo xtask spec-vectors --check`; acceptance `cargo test -p wfd-engine -- resolve
 elements compile` and `cargo test -p wfd-engine --test spec_vectors`.
+
+---
+
+## 2026-12-02 · T14 · Status effects and mechanics
+
+Implements work-breakdown.md T14: the status functions of T02a (`status/`: rules and caps E-3.1-E-3.3, DoT ticks
+E-13/E-3.4-E-3.6 with the "+1" of D-025, Heat §10 with the strip counter E-3.8 and the inherit rule of §10.3, Blast
+§11, the Magnetic break §13, the distinct count and σ_S^{<j} of §14, Frozen E-3.11, ragdoll E-3.13, DoT detonation
+E-3.14, negative SD §5.1, extra hits E-14 and 04 E-4.13a) plus a new `status::apply` (03 §6.2-§6.4 insertion,
+replacement and external stacks, the ragdoll entry and the end of Lifted, applied to T16's `McState`); every mechanic kind of domain-model.md §11.2 in
+`mechanics/` implementing `MechanicEv` and `MechanicMc` with `mechanic_impl`; the instance contract of `instance.rs`
+(module doc "Who does what"); the stage-registry entry `heat_strip`; T06 request 6 (carried) and the 10 carried TV-05
+scenario cases. Affected tasks: T15a and T16 (they call the mechanics and the status functions and build
+`InstanceOutcome`s), T17 (probe path of the `external` cases and of the 5 cases with a scenario file), T17v (5 carried
+TV-05 cases), T09 (twins, `stage_registry.rs`), T06 (`compile/sources.rs` step 6), T08a/T08b (request R-T14-4).
+
+### Additions (backward compatible unless marked)
+
+| Item | Where | Why |
+|---|---|---|
+| `InstanceOutcome.{seed, sc, class, v_sd}`; `InstanceOutcome::{mean_c, p_tier, p_tier_at_least, c_at, c_mass_at_least}` | `instance.rs` (T14's) | the procs a mechanic creates read the instance's DoT seed base `Y·(1+F)·G·b·Part_dot` at c = 1 (03 E-3.4; × c_k or E[c] by the mechanic), its SC_r (Xata's Whisper's Void roll 04 E-4.14, the Γ of 02 E-2.15-E-2.17), its class (05 E-5.20; derived instances inherit it) and V_sd,p (03 §9.4). **New fields of a public struct**: a struct literal of `InstanceOutcome` needs them (only T14's tests build one today; T15a and T16 fill them) |
+| `ProcOutcome::Rolled` semantics, `DerivedHit` doc | `instance.rs` | immune types are dropped from the rolled procs; an IMP on a ragdolled target is kept (it still counts for Internal Bleeding, Hemorrhage, Magnetic Welt, 02 E-2.13/E-2.15) and dropped at application (`ApplyCtx::rag_before`, RAG of σ_S). The Melee Duplicate copy (`InstanceKind::Duplicate`) is the one derived hit the evaluator evaluates as a full instance with its own crit, status roll, forced procs and CO count, drawn with the `"dup/…"` ids at the parent's anchor (E-8.18, TV-08-28); `repeat_hit` only decides that it exists (MC) or its weight (EV); the mechanics draw on it with the `"dup/"` form of their ids (`mechanics::draw_id`). `DerivedHit.gate_factor`: the mechanic emits 1, the evaluator sets a copy's to its parent's. `McSink.g_mult`: the mechanics apply it to what they derive from H_w or the seed; the simulator to the instance's own weapon side and own procs only (module doc "Who does what"). No other field of `DerivedHit` or `ProcApply` changed |
+| `MechInst.{index, mech_slot, xh_slot, group}`, `GroupMember` | `mechanics/mod.rs` | position in the `MechSet`, the `mech.<n>` slot (counters, `McState.mech`, `StateVar::Counter`), the `xh.<k>` slot, the earlier members of an exclusive `proc_on_event` group (02 E-2.16: `P = 1 − Π(1 − p_i)`, at most one proc per instance). **New fields of a public struct** (no literal outside `mechanics/` and T14's tests) |
+| `MechanicEv::ev_tier_factor(cx, inst, ra, k) -> f64` (provided, default 1) | `mechanics/mod.rs` | 02 E-2.19 (Devouring Attrition): the kernel forms `E[c·Π g(k)]`, never `E[c]·E[g]` (TV-02-19, TV-04-38) for the direct damage, DoT seeds and crit-scaled derived hits. T15a calls it |
+| `MechanicMc::mc_before(cx, inst, ra, st, shot)` (provided, no-op) | `mechanics/mod.rs` | state the instance itself reads, updated before its damage (P4a): `counter_bonus` resets by reload, the schedule counters n_anim/n_thr (07 §7.5), the commit of a hit unit of 04 E-4.21. T16 calls it for every mechanic before the instance's rolls, then `mc_instance` after |
+| `mechanics::{instances, call_order, effect_key, bare_inst, fill_ids, MechScratch}` | `mechanics/mod.rs` | `instances(b, cs, &MechSet, ra)` builds an attack's `MechInst`s once per resolved attack (magnitudes from `ResolvedAttack.xh`/`mech`, ids hashed from the strings L0 registered), in `call_order` (random_multiplier, convert_damage, extra_hit, repeat_hit, proc_on_event (IMP-triggered, crit-triggered, any-proc, others), proc_after_ticks, flat_damage_on_proc, stack_present_statuses, counter_bonus, spawn_attack). `MechScratch.last_kind` is the last melee kind a hit counter saw. The evaluator protocol is in the module doc |
+| `ProcSnapshot.mbd: f64`, `status::dot::mbd_base` | `status/dot.rs` (T14's file; T02a's frozen type) | MBD_p of 04 E-4.20, `B'·(1 + A)·(1 + F)·(1 + A_sd)·c_k·Part_dot` of the proc's source, without the CO term, G and b that the seed holds (04 Decision, OQ-441). `dot::snapshot` fills it from `ra` and the `InducingHit`; the mechanics' procs from the instance (`NewProc`). **New field of a public struct**: a literal needs it (T14's files and T09's `stage_registry.rs` `a_dot_tick`, `mbd: 0.0`); T15a and T16 build snapshots through `dot::snapshot` |
+| `McState.frozen_thaw_us: i64`, `McState.mech: [MechScratch; N_MECH]`, `CondState.window: SmallVec<[i64; 4]>` | `mc/state.rs` (T16's) | the D̂ of the Cold stacks inserted at thaw (03 E-3.11 "fresh timers", OQ-305); per-`mech.<n>` scratch of the mechanics (04 E-4.21 reset events and hit units, the `per_event` limit of 02 E-2.17); the event times of a `count_within` trigger. `McState` and `CondState` are `Default`; no struct literal exists |
+| `mechanics::gates::{outcome_gate, p_no_proc, crit_matches}` (new file) | `mechanics/gates.rs` | hit-outcome gates (`StateVar::Outcome { crit, status }`, domain-model.md §11.1, R-2): MC 1/0 from the instance's own rolls, EV `P(crit part)·P(status part)` with P(no proc) = Γ(1 − Σm/SC) of 02 E-2.12 (0 with a certain proc). T15a and T16 call it for the `Outcome` variable; tested on the 04 §5.12 Overwhelming Attrition `{ crit = none, status = none }` form |
+| `mechanics::conditions::{stacks, gain, next_expiry, expire, advance, reset_event, consume, value, count_within}` | `mechanics/conditions.rs` | the 04 E-4.8 condition state machine on `CondState` for T16 (TV-04-14), and `TriggerId::CountWithin` (04 `hits_within`, R-2): fires when an event makes n events within the window (inclusive), consuming them; tested on the Final Tap, Triple Tap, Sudden Justice and Combat Reload rows |
+| `mechanics::counter_bonus::{schedule_count, input_reset, enervate_mean}` | `mechanics/counter_bonus.rs` | input and throw counters read the schedule's n_anim / n_thr (Melee Animosity `reset_on = heavy`, Power Throw `reset_on = other_input`, 07 §7.5); a hit counter with `reset_on = heavy \| other_input` (R-2, no catalogue member) resets at a change of melee kind after a heavy, or at any change of kind; E-4.21 renewal-reward mean (TV-04-21) |
+| `status::apply::{ApplyCtx, Applied, apply_one, apply, thaw, expire, dot_inst_tick, magnetic_break, detonate, init_external, ragdoll, ragdoll_immune, crowd_control, end_lifted}` | `status/apply.rs` (new) | 03 §6-§9 on T16's run state: what each application did (delivered, replaced entry, DoT slab index, Frozen, Blast detonation/fuse, Heat join, ragdoll) so the simulator schedules the events of 03 §7.1 (P1-P4). `ApplyCtx.rag_before` (RAG of σ_S: an IMP proc is discarded, not delivered, 02 E-2.13, 03 §6.4); `thaw(.., source)` (the freezing proc's attack); `init_external(.., t_end_us)` (the horizon end, where external Heat stops keeping its episode live); `ragdoll` / `crowd_control` (03 E-3.13 entry from a forced "Ragdoll" proc, cc_immune and overguard checked, D_RAG restart); `end_lifted` (03 §8.9: a non-melee direct, radial or extra-hit instance ends Lifted in P4b) |
+| Status functions beyond the T02a stubs | `status/{rules,dot,heat,blast,magnetic_break,distinct,extra_hit}.rs` | `rules::{cap, cap_for, CapInputs, is_evensong, heat_strip, cold_cd, punc_cc, tau_sc, viral_mult, corr_strip, live_sc, first_tick, frozen_duration, heat_up_interval, heat_down_interval, lifted_duration}`, `dot::{dot_acc, proc_seed, tick_mult, dot_tick_on_overguard, group_tick, tick_time_us, snapshot, InducingHit, detonation_value, mbd_base}`, `heat::{inherit, inherit_external, join (.., external), pulse_value(_on_overguard), remaining_pulses, step_strip, strip_value, end, external (.., t_end_us) …}`, `blast::{stack_value, host_hit, insert, expire}`, `magnetic_break::{break_proc, BreakSource (with its `attack`), MagBreak}`, `distinct::{present, count, stacks, SeqCount, n_col_reported, co_count …}`, `extra_hit::{elemental_bonus_total, detonation_extra_hit}`. The frozen T02a signatures are unchanged |
+| Stage `heat_strip` `{ k_h }` → `{ strip }`; `{ k_h, sd, dt }` → `{ k_h, strip }` (the E-3.8 decay tail after an episode end) | `stage_registry.rs` (T09's, C-21 rule; the adapter is `status::heat::stage_heat_strip`) | engine.md §14, 03 E-3.3/E-3.8; TV-05-33's decay-tail cases |
+| `dot_tick` adapter output `{ tick, tick_og }` | `stage_registry.rs` | `tick_og` = the tick on overguard (× M_OG,p, 03 §9.4); TV-03-38 case 1 ("tick on overguard (M_OG 8)") now expects `tick_og = 282.8`: `tick` stays the weapon-side tick before the enemy side (35.35), as 00 E-13 places M_OG,p on the OG layer |
+| Spec constants | `spec_constants.rs`, section `// ---- 03 status effects, 04 extra hits and mechanics (T14) ----` | `DOT_ACC`, `HEAT_STRIP_BASE`, `HEAT_STRIP_STEPS`, `HEAT_UP_INTERVAL`, `HEAT_DOWN_INTERVAL`, `COLD_CD_FIRST`, `COLD_CD_PER_STACK`, `COLD_CD_MAX_STACKS`, `COLD_CD_FROZEN`, `COLD_FREEZE_STACKS`, `FROZEN_DURATION`, `FROZEN_THAW_STACKS`, `PUNC_CC_PER_STACK`, `TAU_SC_PER_STACK`, `EVENSONG_PUNCTURE_CAP`, `EVENSONG_PUNCTURE_CAP_LOW`, `BLAST_HIT_MIN`, `MAG_BREAK_FRACTION`, `RAGDOLL_DURATION`, `LIFTED_NON_MELEE`, `BLAST_RADIAL_FACTOR`, each with its E-number |
+
+### Edits in other owners' files (to confirm)
+
+- `mc/rng.rs` (T16's): `philox4x32_10`, `McRng::set_anchor` and `McRng::next_u` implemented exactly per 08
+  E-8.16/E-8.17 (the mechanics' MC side draws through them; T16 keeps ownership; request R-T14-5). The `mc::rng` unit
+  tests (TV-08-01, TV-08-02, block overflow, anchor ranges) run. `tests/spec_vectors/08.toml` is unchanged (the
+  review round restored T16's vector-level `pending = "T16"` of TV-08-01 and TV-08-02).
+- `mc/state.rs` (T16's): the three fields above (`McState.frozen_thaw_us`, `McState.mech`, `CondState.window`).
+- `mc/events.rs` (T16's): the doc of `McSink.g_mult` (who applies the factor: the mechanics to what they derive, the
+  simulator to the instance's own weapon side and procs); no code change.
+- `compile/sources.rs` (T06's; T06 request 6, carried): step 3 collects each allocated mechanic with its effect; step
+  6 registers the strings of `mechanic_impl(m).mechanic_ids(&inst)` ("xh/…", "dup/…", "xd/…", "eff/…") in
+  `CompiledScenario.mech_ids`, collision-checked like the rest (08 E-8.17). `tests/mechanics.rs`
+  `derived_mc_ids_are_registered_at_l0` checks it.
+- `stage_registry.rs` (T09's): the `heat_strip` entry and the `dot_tick` output above; `mbd: 0.0` in `a_dot_tick`'s
+  snapshot literal.
+- Twins (T09's) `tests/spec_vectors/{00,03,04,05,07}.toml`: every `pending = "T14"` removed (0 remain; `cargo
+  xtask spec-vectors --check` reports no T14 line). Stage cases run on the registered adapters (the `03` stage cases
+  pass in `non_pending_vectors_pass`). The 5 scenario cases with a scenario file (TV-00-01 steps 6 and 7, TV-03-01's
+  Slash proc, TV-04-09's Slash DoT and Xata cases) are `kind = "scenario"`, `pending = "T17"` (only the probe is
+  missing, the W1F-V1 rule and T13's precedent), with a `note` naming the T14 unit test that checks their values now.
+  The 110 scenario cases without a scenario file (03 83, 04 25, 07 2) became `kind = "external"` with an `executor`
+  naming the T14 unit test that checks every expected value of the case (the precedent of T08a's TV-06 cases, ruling
+  R-T09-1, and of T13's 36; request R-T14-6); the executor text says that the probe path is T17's. TV-03-28's
+  executor names both cap tests (`rules::cap` per row and `cap_for` on the resolved caps). TV-03-38 `[og]` reads
+  `view[overguard]` (T09's transcription read `view[health]`). The 03.toml header comment says so.
+- The 10 carried TV-05 cases (W1F-V1): TV-05-25 case 1, TV-05-26 cases 5-6 and TV-05-39 `[archon_t28_on]` restated as
+  `stage = "instance_on_layer"` cases (a `note` names the restatement; the tick flags `tick`, `status_instance` and the
+  inherited `melee` class are inputs: no T14 function computes the enemy side); TV-05-33's two decay-tail cases
+  restated as `heat_strip` stage cases of T14's own adapter (`{ k_h = 4, sd = 0, dt }` → k_h 3 and 0; A_eff follows
+  from the vector's `effective_armor` cases). Not restatable as a stage case of a T14 function and without the
+  fixture records a scenario file needs, so re-pointed to T17v beside the vectors' other cases (request R-T14-6),
+  each with a note naming the T14 unit test that checks its values now: TV-05-29 `[tick]` (T07's attenuation),
+  TV-05-34 (per-view caps of T07's `scale_enemy`), TV-05-35 `[vay_hek]` (T07's boss caps on a record the fixture
+  lacks), TV-05-39 `[archon_t28_off]` (T-28 is applied by `scale_enemy`; a stage case with the Archon's DR inputs
+  would still give 400, one without them tests nothing).
+
+### Choices where the spec leaves room (documented in the code)
+
+- EV of the mechanics reads target-state probabilities as the Poisson tail of `PointState.mu` with the certain and
+  external stacks (`p_at_least`, `p_present`), the shape 08 E-8.3 gives the kernel; T15a may replace them with its
+  exact state model without changing the trait.
+- `proc_after_ticks` EV (02 E-2.17b): the carried types of one instance are taken as independent, which is exact for
+  one qualifying type (every catalogue user today) and an approximation of the multinomial enumeration otherwise.
+- `stack_present_statuses` (Melee Afflictions, 04 E-4.20): MBD_p is the proc's `ProcSnapshot.mbd` (the page's formula
+  without the CO term and G, as the Decision says); the Magnetic break proc (no weapon source) is left out of
+  avg_ELE and an added stack's own MBD is its H_aff (Decisions, UNVERIFIED). The ragdoll trigger: a LIF proc on a
+  Lifted target (03 E-3.13), never on `cc_immune` or overguarded targets; a forced "Ragdoll" proc is not visible
+  yet (R-T14-4). EV mixes the instance's KND and LIF presence with the Lifted probability of `PointState`; the
+  Frozen rule ("only Ragdoll") is not applied in EV (no Frozen probability in the point state).
+- 04 E-4.13a: E_all includes the non-mod elemental bonuses of the source: provisional, against the spec's Decision
+  (request R-T14-7; documented in `status/extra_hit.rs`).
+- `proc_on_event` EV of a fixed status added on a carried status (Archon Continuity, 02 E-2.17a): the presence of the
+  added status gains P(t ∧ ¬s) of E-2.18's `A_{t,s}` union (exact for the rolled and forced procs); the part of A_t
+  from other sources (Encumber, triggered procs) is taken as independent of the rolled s and the Encumber correction
+  ε_S is left out (approximation for the manager to accept).
+- DoT detonation with external Heat (03 E-3.14 with §6.3, not covered by the spec): the own procs' pulses up to the
+  horizon end are detonated and the procs leave the pool; the episode stays live with k_h = 4 (request R-T14-3).
+- `enervate_mean` with a step ≤ 0 or a cycle longer than 10^7 units: the constant-chance closed form (E[L] =
+  resets/p, mean x; p = 0: no cycle ends).
+- The `limit = per_event` of `proc_on_event` in EV (02 E-2.17): pellet j of a shot of identical pellets succeeds only
+  if none of the j earlier pellets did, `ω = (1 − p)^j` with p the marginal success chance of one pellet.
+- `count_within` consumes its events at a firing and `reset_on = heavy | other_input` of a hit counter resets at a
+  change of melee kind (both Decision, UNVERIFIED; no catalogue member is a hit counter with an input reset, and 04
+  states only "k hit units within Δt").
+
+### Requests
+
+- **R-T14-1 (T16, `spawn_attack` timing).** `McEventKind::Child` names schedule records, so a spawned lingering
+  attack (06 E-6.25) has no event carrier for its ticks: the mechanic emits every tick as a derived instance at the
+  parent's time (EV: one derived hit weighted by chance × ticks). The totals are right; the timing within the window
+  is not. No catalogue item of the bundle uses the kind yet. T16 adds a carrier (e.g. a `Spawned { effect, tick }`
+  kind) when it builds the event loop, or rules the shortcut acceptable.
+- **R-T14-2 (T06/L1, `counter_bonus` ranks).** `max_rank` and `reset_after_rank` need the pick's rank, which a
+  compiled `MechanicInst` does not carry: the counter uses `max` and `reset_after` at the maximum rank. A rank field on
+  `MechanicInst` (or the magnitude slot carrying it) would close the gap for a build below max rank (Secondary
+  Enervate below max rank resets after r + 1 big crits, X-RANK). Needs a ruling before T15a and T16 depend on it.
+- **R-T14-3 (spec, 03 E-3.14 with external Heat).** E-3.14 ends the Heat episode at a detonation; with T-43 external
+  Heat (§6.3) the external source keeps the episode live until the window ends. Provisional (Decision, UNVERIFIED):
+  the own procs deal their pulses up to the horizon end at once and leave the pool, the episode stays live, k_h stays
+  4, no ramp-down. `heat::external` now takes the horizon end as t̂_exp, so pulses and N_rem are finite (before, t̂_exp
+  = i64::MAX made the detonation count loop overflow). Proposed: add this to 03 §9.7.
+- **R-T14-4 (T08b/T08a/T06, crowd-control procs on the schedule records).** 03 E-3.13's first entry, a forced
+  crowd-control proc named "Ragdoll" (02 §4.7.2; `HeavyStrike.cc`, `ComboStrike.cc`, weapon ForcedProcs), never
+  reaches the evaluators: `MeleeHit` (and `ShotRec` for weapon ForcedProcs) carries no crowd-control field.
+  Proposed: an additive `MeleeHit.cc: SmallVec<[CrowdControl; 1]>` (T08b, from the strike's and heavy's `cc`) and the
+  weapon's forced crowd control on the attack (T06/T13); T14's `stack_present_statuses::forced_ragdoll` then reads it
+  (today false), and T16 calls `status::apply::crowd_control` in P4b. Until then Melee Afflictions misses the
+  "ragdolling heavies" of 04 E-4.20 except by a LIF proc on a Lifted target.
+- **R-T14-5 (T16, approval of the edits in `mc/rng.rs` and `mc/state.rs`).** T14's acceptance ("every mechanic kind in
+  EV and MC") needs keyed draws, so T14 implemented `philox4x32_10`, `McRng::set_anchor`, `McRng::next_u` (the
+  `mc::rng` tests TV-08-01, TV-08-02, block overflow and anchor ranges pass) and added the three `McState`/`CondState`
+  fields the status functions and mechanics keep state in. Requested: approval after the fact (T16 keeps ownership
+  and its TV-08-01/02 vector markers, restored in this round). T16 should replace `next_u`'s linear search of the
+  never-pruned `OrdinalTable` (quadratic in a run's (anchor, mechanic) pairs) by a hashed or per-anchor table.
+- **R-T14-6 (vector routing).** (a) The 110 `external` cases without a scenario file follow the R-T09-1 / T13
+  precedent; nothing makes T17 run their probe. Proposed: confirm, or let T17v write their scenario files (with
+  fixture pairs) when it writes its own, so the probes run too. (b) The 4 carried TV-05 cases re-pointed to T17v
+  (TV-05-29 `[tick]`, TV-05-34, TV-05-35 `[vay_hek]`, TV-05-39 `[archon_t28_off]`): confirm the re-pointing (the
+  carried line allowed only a scenario file or a stage case).
+- **R-T14-7 (T13/T06, mod-only elemental sum).** 04 E-4.13a sums the elemental **mod** bonuses only; the resolved
+  attack holds one elemental sum per type with arcane, buff and custom-stat bonuses in it. Proposed: an additive
+  mod-only sum (e.g. `ComposeInputs.elem_mod`, lowered from the `Mod` item sources) that
+  `status::extra_hit::elemental_bonus_total` reads. Until then Xata's detonation extra hit is overstated with
+  non-mod elemental sources (documented in the function).
+- **R-T14-8 (breaking changes of frozen interfaces, engine.md §2.1).** New required fields of public structs frozen by
+  T02a: `InstanceOutcome.{seed, sc, class, v_sd}`, `MechInst.{index, mech_slot, xh_slot, group}`,
+  `ProcSnapshot.mbd`. No literal exists outside T14's files and tests except `stage_registry.rs`'s one snapshot
+  (updated); T15a and T16 build them. Requested: approval, and the engine.md §2.1 amendment of the struct listings
+  (`InstanceOutcome { inst, part, w, tier, procs, seed, sc, class, v_sd }`, `MechInst { mechanic, magnitude, source,
+  key, ids, index, mech_slot, xh_slot, group }`, `ProcSnapshot` with `mbd`) and of the `McSink.g_mult` text (the
+  mechanics apply it to what they derive; the simulator to the instance's own weapon side and procs).
+
+### Acceptance and checks
+
+`cargo test -p wfd-engine -- status mechanics` (lib tests incl. every TV-03 vector test, TV-07-18, 00 §3.8 steps 6-7,
+the TV-04 extra-hit and mechanic vectors and the R-2 construct tests: hit-outcome gates, `count_within`,
+`counter_bonus.reset_on = heavy | other_input`; the review-round tests below), `cargo test -p wfd-engine --test
+mechanics` (11: every kind in EV and MC on the 00 §3.8 Braton Prime scenario of the mini fixture and the fixture
+Nikana Prime, and the L0 id registration), `cargo test -p wfd-engine --test spec_vectors` (and `-- --ignored --exact
+pending_t14`: zero cases), `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo
+test --workspace`, `cargo xtask spec-sync --check`, `cargo xtask spec-vectors --check`, `cargo xtask lint-engine`.
+
+### Review fixes (2026-12-02, second round)
+
+An independent review raised 20 issues; each was checked against the code, work-breakdown.md T14 and the spec.
+
+- **IMP on a ragdolled target** (02 E-2.13, 03 §6.4, EC-03-78): `ApplyCtx.rag_before` (RAG of σ_S) discards the proc
+  (not inserted, not delivered); `SeqCount` mirrors it. Test `status::apply::tests::impact_on_a_ragdolled_target_is_not_delivered`.
+- **External Heat** (03 §6.3): `heat::join(.., external)` keeps t̂_exp (the horizon end) and inherits from the external
+  first source (`inherit_external`: E^dot = v, F_tick = F_inh, 0 when unset); `init_external` / `heat::external` take
+  the horizon end; `detonate` counts the remaining pulses in closed form (`heat::remaining_pulses`, checked
+  arithmetic), never ends an external episode and only detonates the own pool (R-T14-3). Test
+  `status::apply::tests::external_heat_keeps_its_episode_and_detonates_finitely`.
+- **Melee Afflictions MBD** (04 E-4.20 Decision): `ProcSnapshot.mbd` without the CO term, G and b; EV from
+  `mbd_base(ra)·E[c]·Part`. TV-04-26's test now builds the live procs through `dot::snapshot` and repeats with a CO
+  term and the combo multiplier M(c) = 3 in G (seed ≠ MBD, same H_aff and ticks).
+- **Ragdoll and Lifted** (03 E-3.13, §8.9): `status::apply::{ragdoll, ragdoll_immune, crowd_control, end_lifted}`; the
+  LIF-on-Lifted branch uses `ragdoll`; Melee Afflictions' MC and EV triggers use `ragdoll_immune` and
+  `forced_ragdoll` (R-T14-4), and a LIF proc on a Lifted target counts as a ragdoll, not as Lifted. Test
+  `status::apply::tests::ragdoll_entry_and_the_end_of_lifted`.
+- **"dup/" ids** (08 E-8.16, E-8.17): every kind that draws per instance lists its plain ids, then their `"dup/"` forms
+  (`mechanics::with_dup`; L0 registers both), and draws with `mechanics::draw_id`, which picks the `"dup/"` form on a
+  Melee Duplicate copy. Test `mechanics::vector_tests::a_duplicate_copy_draws_with_the_dup_ids` (HM and IB: the copy's
+  draws are ordinal 0 of `"dup/hm"` / `"dup/ib"` and leave the parent's ordinals alone).
+- **`g_mult`**: the mechanics apply `sink.g_mult` to the extra hits (and the bug path's duplicated extra hit) and to
+  the seeds of `proc_on_event` and `proc_after_ticks` procs; the contract text (instance.rs, mechanics/mod.rs,
+  `McSink.g_mult`) says the simulator applies it to the instance's own weapon side and procs only.
+- **Proc time and spawned ticks**: a mechanic's proc takes t_p from the event (MC `McEvent.t`) or the point (EV
+  `PointState.t`), not the parent shot's hit time (`mechanics::NewProc`); a spawned template proc with a
+  `proc_duration` override ticks `floor(D_s + ε)` times, matching its `ProcApply` duration.
+- **`enervate_mean`**: bottom-up over h (no recursion), closed form for step ≤ 0 or very long cycles. Test
+  `mechanics::counter_bonus::tests::enervate_mean_without_a_usable_step`.
+- **Sources**: the thaw stacks take the freezing proc's attack (`thaw(.., source)`), the Magnetic break proc the
+  attack of the newest Magnetic stack (`BreakSource.attack`). Test
+  `status::apply::tests::thaw_and_break_entries_carry_their_source`.
+- **`SeqCount`**: a LIF proc on a Lifted target ends Lifted; a Blast detonation keeps the external stacks; an IMP proc
+  on a ragdolled target adds nothing. Test `status::distinct::tests::sequential_count_mirrors_apply_one`.
+- **Archon Continuity EV** (02 E-2.18): see "Choices". Test
+  `mechanics::vector_tests::archon_continuity_presence_is_the_union_of_e_2_18`.
+- **`cap_for`**: test `mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps` (the fixture enemy's resolved
+  caps equal TV-03-28's normal row; every row through `cap_for` with Evensong; normal 7, OG 5, capped 5; D-305).
+- **`DerivedHit.gate_factor`**: doc corrected (the evaluator sets a copy's factor).
+- **Vectors**: see "Edits in other owners' files" (5 cases to T17, TV-05-33 as `heat_strip` stage cases, 4 TV-05
+  cases to T17v, TV-03-38 `[og]` probe, 08.toml restored).
+- Not changed: the `counter_bonus` rank gap (R-T14-2 awaits a ruling); E_all (R-T14-7, provisional, documented);
+  the breaking struct changes (R-T14-8 requests approval); TV-05-25 case 1 and TV-05-26 cases 5-6 stay
+  `instance_on_layer` stage cases (they check the enemy side of a tick with its inherited class; no T14 function
+  computes the enemy side and the scenario route needs fixture records the mini fixture lacks).

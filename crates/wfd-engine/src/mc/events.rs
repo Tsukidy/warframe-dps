@@ -198,8 +198,9 @@ pub struct McSink {
     pub procs: SmallVec<[ProcApply; 4]>,
     /// Factor on the current instance's G (Devouring Attrition's `random_multiplier`, 04 §3.2: G × factor on a
     /// successful draw); 1 when no mechanic sets one. The simulator multiplies the factors of every mechanic of the
-    /// instance into its weapon side, its DoT seeds (00 E-13 seed includes G) and the derived hits that read its H_w
-    /// (00 E-14).
+    /// instance into its own weapon side and the seeds of its own procs (00 E-13 seed includes G); the mechanics called
+    /// after `random_multiplier` apply it themselves to the derived hits and procs they derive from the instance's H_w
+    /// or seed (00 E-14), so `hits` and `procs` are final (contract of `crate::instance`, CONTRACTS.md "T14").
     pub g_mult: f64,
 }
 

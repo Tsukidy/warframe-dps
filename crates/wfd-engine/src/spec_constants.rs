@@ -477,3 +477,73 @@ pub const MELEE_STEADY_MAX_TIME: f64 = 3600.0;
 
 /// E-7.37 without a period: `dps_burst` = damage landed in the last 60 s of the run / 60.
 pub const MELEE_STEADY_TAIL: f64 = 60.0;
+
+// ---- 03 status effects, 04 extra hits and mechanics (T14) ----------------------------------------------------------
+
+/// The "+1" accumulator `a = dot_acc` of a tick group in the game profile (03 E-3.5, 00 E-13, D-025); the
+/// compatibility profile uses 0 (`D025_DOT_1_ACCUMULATOR`).
+pub const DOT_ACC: f64 = 1.0;
+
+/// Heat strip base: `heat_strip(k_h) = 1 − 0.5^(k_h/4)` (03 E-3.3, E-3.8).
+pub const HEAT_STRIP_BASE: f64 = 0.5;
+
+/// Heat strip steps to the full strip: `k_h ∈ {0 … 4}`, `1 − 0.5^(k_h/4)` (03 E-3.3, E-3.8).
+pub const HEAT_STRIP_STEPS: u8 = 4;
+
+/// Heat strip up-step interval `h_up = 0.5·(1 + SD*)` (03 E-3.1, E-3.8).
+pub const HEAT_UP_INTERVAL: f64 = 0.5;
+
+/// Heat strip down-step interval `h_dn = 1.5·(1 + SD*)` (03 E-3.1, E-3.8).
+pub const HEAT_DOWN_INTERVAL: f64 = 1.5;
+
+/// `cold_cd(n) = 0.10 + 0.05·(min(n, 9) − 1)` for n ≥ 1: the value of the first stack (03 E-3.3).
+pub const COLD_CD_FIRST: f64 = 0.10;
+
+/// `cold_cd(n)`: the increase per further stack (03 E-3.3).
+pub const COLD_CD_PER_STACK: f64 = 0.05;
+
+/// `cold_cd(n)`: the stack count at which the table stops, `min(n, 9)` (03 E-3.3, E-3.11 "no_freeze targets:
+/// cold_cd(10) = 0.50").
+pub const COLD_CD_MAX_STACKS: u8 = 9;
+
+/// `cold_cd` while Frozen: 1.0 (03 E-3.3, E-3.11).
+pub const COLD_CD_FROZEN: f64 = 1.0;
+
+/// The Cold stack count that freezes (cap 10, the 10th stack; 03 E-3.11).
+pub const COLD_FREEZE_STACKS: u8 = 10;
+
+/// Frozen duration base `D_frz = 3·(1 + SD_p)` (03 E-3.1, E-3.11); the bundle's `frozen_duration` parameter of the
+/// COL row wins when present.
+pub const FROZEN_DURATION: f64 = 3.0;
+
+/// Cold stacks inserted at thaw (03 E-3.11: "3 Cold stacks will remain").
+pub const FROZEN_THAW_STACKS: u8 = 3;
+
+/// `punc_cc(n) = 0.05·n` (03 E-3.3); the bundle's `punc_cc` parameter of the PUN row wins when present.
+pub const PUNC_CC_PER_STACK: f64 = 0.05;
+
+/// `tau_sc(n) = 1 + 0.10·n` (03 E-3.3, 02 E-2.11); the bundle's `per_stack` parameter of the TAU row wins when
+/// present.
+pub const TAU_SC_PER_STACK: f64 = 0.10;
+
+/// Evensong Puncture cap (03 E-3.2: `cap0 = 5 if (ecap_PUN < 5 or og_present) else 7`).
+pub const EVENSONG_PUNCTURE_CAP: u8 = 7;
+
+/// Evensong Puncture cap on enemies capped below 5 and on overguarded enemies (03 E-3.2).
+pub const EVENSONG_PUNCTURE_CAP_LOW: u8 = 5;
+
+/// Blast host hit floor `H_det = max(1, 0.3·H_p)` (03 E-3.9; Decision, OQ-306).
+pub const BLAST_HIT_MIN: f64 = 1.0;
+
+/// Magnetic break: 3 % of the broken layer's maximum per Magnetic stack (03 E-3.10:
+/// `T_brk = (0.03·n·P_max/6)·…`).
+pub const MAG_BREAK_FRACTION: f64 = 0.03;
+
+/// Ragdoll duration D_RAG = 3 s, not scaled by SD (03 E-3.13; Decision, UNVERIFIED, OQ-326).
+pub const RAGDOLL_DURATION: f64 = 3.0;
+
+/// Lifted duration from a non-melee source: 1 s (03 §8.9).
+pub const LIFTED_NON_MELEE: f64 = 1.0;
+
+/// Blast detonation radial to other enemies: one instance `3·Σ_q H_q` (03 E-3.9; multi-target, not evaluated).
+pub const BLAST_RADIAL_FACTOR: f64 = 3.0;

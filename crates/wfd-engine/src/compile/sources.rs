@@ -554,6 +554,8 @@ pub(crate) fn compile_scenario(
     let mut conds: Vec<CompiledCondition> = Vec::new();
     let mut mech: Vec<MechSignature> = Vec::new();
     let mut xh: Vec<MechSignature> = Vec::new();
+    // The mechanics of the allocation with their effects, for the MC ids of step 6 (T14, T06 request 6).
+    let mut mech_srcs: Vec<(wfd_model::Mechanic, crate::stats::EffectRef)> = Vec::new();
     {
         let env = cs.env(b, &attacks);
         let mut add = |raws: &[Raw]| {
@@ -562,6 +564,9 @@ pub(crate) fn compile_scenario(
                 c.into_iter().for_each(|c| push_unique(&mut conds, c));
                 m.into_iter().for_each(|m| push_unique(&mut mech, m));
                 x.into_iter().for_each(|x| push_unique(&mut xh, x));
+                for m in &raw.mechanics {
+                    push_unique(&mut mech_srcs, (m.mechanic.clone(), m.source));
+                }
             }
         };
         for s in &fixed_srcs {
@@ -654,6 +659,15 @@ pub(crate) fn compile_scenario(
         ids.insert(&base)?;
         if matches!(c.kind, CondKind::Switch { .. }) {
             ids.insert(&format!("{base}/phase"))?;
+        }
+    }
+    // The derived ids of every mechanic instance of the allocation (`MechanicMc::mechanic_ids`: "xh/…", "dup/…",
+    // "xd/…", "eff/…"; T14, T06 request 6), collision-checked like the rest (08 E-8.17).
+    for (m, src) in &mech_srcs {
+        let key = crate::mechanics::effect_key(b, &cs, *src);
+        let inst = crate::mechanics::bare_inst(m.clone(), 0.0, *src, key);
+        for name in crate::mechanics::mechanic_impl(m).mechanic_ids(&inst) {
+            ids.insert(&name)?;
         }
     }
     cs.mech_ids = ids;

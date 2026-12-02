@@ -59,15 +59,19 @@ tolerance = { rel = 1e-9, keys = { "e_c" = 5e-8, "per_pellet" = 5e-5, "per_shot"
 expect = { "attack[normal_attack].view[armor].e_c" = 2.0203224, "attack[normal_attack].view[armor].per_pellet" = 394.7458, "attack[normal_attack].view[armor].per_shot" = 750.0170 }
 
 [[vector."TV-00-01".case]]
+kind = "scenario"
+pending = "T17"
+note = "the scenario file exists and only the probe is missing (W1F-V1 rule): T14's unit test checks every expected value now on the status and mechanic functions (cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_00_01_steps_6_and_7_slash_dot_and_xata: the Slash seed and ticks of step 6 on the resolved scenario attack)"
 name = "step 6, Slash DoT from one pellet"
-pending = "T14"
 tolerance = { rel = 1e-9, keys = { "dot_tick[SLA].k0" = 5e-7, "dot_tick[SLA].k1" = 5e-7 } }
 expect = { "attack[normal_attack].view[armor].dot_seed[SLA].k0" = 143.7625, "attack[normal_attack].view[armor].dot_tick[SLA].k0" = 78.533656, "attack[normal_attack].view[armor].dot_tick[SLA].k1" = 343.787408 }
 
 [[vector."TV-00-01".case]]
+kind = "scenario"
+pending = "T17"
+note = "the scenario file exists and only the probe is missing (W1F-V1 rule): T14's unit test checks every expected value now on the status and mechanic functions (cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_00_01_steps_6_and_7_slash_dot_and_xata: Xata's Whisper through the `extra_hit` mechanic on the scenario, with the enemy side on armored health)"
 name = "step 7, Xata's Whisper 0.26 on the same pellet"
 scenario = "scenarios/braton_prime_lancer_l100_sp_xata.json"
-pending = "T14"
 tolerance = { abs = 5e-7 }
 expect = { "attack[normal_attack].xh.k0" = 162.945809, "attack[normal_attack].xh.k1" = 717.136683, "attack[normal_attack].view[armor].xh.k0" = 59.055875, "attack[normal_attack].view[armor].xh.k1" = 259.909320 }
 

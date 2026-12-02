@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemies killed explode, dealing 100 Damage shortly after death.
+#   rank 1: Enemies killed explode, dealing 200 Damage shortly after death.
+#   rank 2: Enemies killed explode, dealing 300 Damage shortly after death.
+#   rank 3: Enemies killed explode, dealing 400 Damage shortly after death.
+#   rank 4: Enemies killed explode, dealing 500 Damage shortly after death.
+#   rank 5: Enemies killed explode, dealing 600 Damage shortly after death.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponBeamExplodeOnDeath"
+name = "Combustion Beam"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Combustion_Beam", "04 §5.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Enemies killed explode, dealing 600 Damage shortly after death.", sha256 = "e82d7f3b399e635f11ca16e2c26698c5f1bf770f19201ab440e9ab27370e0b54" }
+ignore_numbers = [
+  { token = "n1", reason = "explosion damage to other enemies after a kill: outside the single-target metric" },
+]
+notes = """Killed enemies explode for 600 damage: damage to other enemies after a kill, outside the single-target metric (04 §5.3 row "Explode-on-death mods": kills are not modelled, CD-11)."""

@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Miter (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 Incarnon form magazine without data, §6.6 E-6.14 (Miter: Mag_inc 20)",
+  "W:Miter_Incarnon_Genesis L21 (\"each charge producing 5 rounds to a maximum of 20\")",
+]
+notes = """Incarnon form magazine Mag_inc = 20 (the data attack has no IncarnonCharges; 06 §6.6)."""
+id = "/Lotus/Weapons/Grineer/LongGuns/GrineerSawbladeGun/SawBladeGun"
+
+[[attack]]
+name = "Incarnon Form"
+magazine_override = 20.0

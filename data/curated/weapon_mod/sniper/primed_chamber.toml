@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +25% Damage on first shot in Magazine
+#   rank 1: +50% Damage on first shot in Magazine
+#   rank 2: +75% Damage on first shot in Magazine
+#   rank 3: +100% Damage on first shot in Magazine
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/EventSniperReloadDamageMod"
+name = "Primed Chamber"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Primed_Chamber", "04 §3.2", "domain-model.md §16.13", "rules/mult_groups.toml chamber", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+100% Damage on first shot in Magazine", sha256 = "9b1f04420078951688426ba2a173074b670754a5c7a6d1a37e673443f9877da2" }
+notes = """G factor 1 + 1.00 on the first shot of a magazine, additive with Charged Chamber inside one factor (group `chamber`), multiplicative with everything else; it applies to every multishot hit and to status damage (W:Primed_Chamber §Notes; 04 §3.2). Schedule-driven in every mode (first-shot flag, 06 §6.5). Known bugs not modelled: no effect on the Vulklok and on Vadarya Prime lightning strikes (W:Primed_Chamber §Bugs)."""
+
+[[effect]]
+mult = "chamber"
+value = { max = 1.00, bind = "n1%" }
+when = { shot = "first_of_magazine" }

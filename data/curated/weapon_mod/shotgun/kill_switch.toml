@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Kill:\n+12.5% Reload Speed for 0.75s
+#   rank 1: On Kill:\n+25% Reload Speed for 2s
+#   rank 2: On Kill:\n+37.5% Reload Speed for 2s
+#   rank 3: On Kill:\n+50% Reload Speed for 3s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Shotgun/FasterReloadOnKillShotgunMod"
+name = "Kill Switch"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Kill_Switch", "04 §5.3", "04 §4.3", "06 §5.9", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Kill:\\n+50% Reload Speed for 3s", sha256 = "52eccfca659bee3090a44901f9077991f5347c09f37fdc7189bac4ecdbade0a8" }
+notes = """On kill, +50 % reload speed for 3 s (04 §5.3). Class (c) timing stat: on at the maximum under all_max, u_e × max under simulated (04 §4.3 timing stats, 06 §5.9). The duration scales proportionally with rank, the 09 E-9.13 default (0.75 / 1.5 / 2.25 / 3 s, W:Kill_Switch stats table; the card shows 0.75, 2, 2, 3 s). The item is not in 09 X-RANK, although Gorgon Frenzy, with the identical PE series, is listed there as the table 0.75, 2, 2, 3 s (request T20-R16). Conclave mod usable in PvE."""
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 0.5, bind = "n1%" }
+when = { trigger = "on_kill" }
+stacks = { max = 1, duration = 3.0, bind_duration = "n2", refresh = "refresh", duration_rank = "linear" }

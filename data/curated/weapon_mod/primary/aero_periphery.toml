@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: -12.5% Zoom while Aim Gliding
+#   rank 1: -25% Zoom while Aim Gliding
+#   rank 2: -37.5% Zoom while Aim Gliding
+#   rank 3: -50% Zoom while Aim Gliding
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModC"
+name = "Aero Periphery"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Aero_Periphery", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "-50% Zoom while Aim Gliding", sha256 = "fad91722b94afa6792be6e5e4a34f6c4d3ab93bb5659752bb10c890b34d27f68" }
+notes = """−50 % zoom during an aim glide: a weapon-panel stat without damage effect (04 §5.1), kept as a display effect so the item stays a member of the Aero set for the set bonus (set/, T23). Condition as Aero Agility (while_airborne for the aim glide; Decision, UNVERIFIED)."""
+
+[[effect]]
+stat = "display.zoom"
+value = { max = -0.50, bind = "n1%" }
+when = { trigger = "while_airborne" }

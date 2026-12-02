@@ -1,0 +1,14 @@
+# Hand table of 06 §4.3 for Kuva Kohm (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 Kohm family, §7.4 E-6.18, §7.3 table (Kohm, Kuva Kohm row)",
+  "W:Kohm L8, L25-30",
+  "D:Kuva Kohm (Single Pellet FireRate 0.8333, Fully Spooled 4.17)",
+]
+notes = """One spooling attack (06 E-6.18): pellets n_k = min(12, 1 + k), fire rate from the Fully Spooled rate with s_sp = FR0(single)/FR0(full) = 0.8333/4.17 = 0.1998; spool length S_sp = 5 with the fallback step (1 − s_sp)/4 (06 §7.3 row: no page step). The data attack \"Single Pellet\" only feeds these numbers (06 §7.4: it is not evaluated on its own); no attack role or override field marks such a feeder attack, so it stays an ordinary firing attack in the data (gap, request T20-R14: a role or an AttackFireOverride field for "not evaluated on its own", owner T18 / T19)."""
+id = "/Lotus/Weapons/Grineer/KuvaLich/LongGuns/Kohm/KuvaKohm"
+
+[[attack]]
+name = "Fully Spooled"
+kohm = { max_pellets = 12, start_frac = 0.1998 }
+spool = { shots = 5, start_frac = 0.1998 }

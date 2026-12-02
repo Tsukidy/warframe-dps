@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +3m Beam Range
+#   rank 1: +6m Beam Range
+#   rank 2: +9m Beam Range
+#   rank 3: +12m Beam Range
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod"
+name = "Sinister Reach"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Sinister_Reach", "06 §8.4", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+12m Beam Range", sha256 = "1f47d5c2519eebffef56c8cdff1d24907071e0ff423b823646913017fed89baf" }
+notes = """+12 m beam length on continuous weapons (W:Sinister_Reach). Beam length bounds the range of HELD attacks (06 §8.4) but the stat registry has no row for it (T19 left it unmodelled for that reason). Request: a `beam_range` registry row (flat metres, added after percentage bonuses: W:Galvanized_Acceleration §Notes)."""

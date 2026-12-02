@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Tenora Prime (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 spool cadence, §7.3 table and E-6.17 (F:weapon §6 table)",
+  "06 §7.3 (Tenora, Tenora Prime row)",
+]
+notes = """Auto-Spool cadence of the primary fire: S_sp = 9 shots, start s_sp = 0.4, step Δ_sp = 0.075 (06 §7.3 table; r_k = FR·min(1, s_sp + k·Δ_sp), reset at reload, Decision UNVERIFIED, D-079, OQ-603). The Incarnon form does not spool (06 §4.2, OQ-624)."""
+id = "/Lotus/Weapons/Tenno/LongGuns/PrimeTenora/TenoraPrimeWeapon"
+
+[[attack]]
+name = "Fully Spooled"
+spool = { shots = 9, start_frac = 0.4, step = 0.075 }

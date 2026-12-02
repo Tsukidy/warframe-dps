@@ -1,0 +1,15 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Discharge from Alt-Fire now has infinite Body Punch Through but no longer explodes on contact. Each enemy hit will refill one charge, and reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 50%.
+#   rank 1: Discharge from Alt-Fire now has infinite Body Punch Through but no longer explodes on contact. Each enemy hit will refill one charge, and reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 100%.
+#   rank 2: Discharge from Alt-Fire now has infinite Body Punch Through but no longer explodes on contact. Each enemy hit will refill one charge, and reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 150%.
+#   rank 3: Discharge from Alt-Fire now has infinite Body Punch Through but no longer explodes on contact. Each enemy hit will refill one charge, and reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 200%.
+#   rank 4: Discharge from Alt-Fire now has infinite Body Punch Through but no longer explodes on contact. Each enemy hit will refill one charge, and reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 250%.
+#   rank 5: Discharge from Alt-Fire now has infinite Body Punch Through but no longer explodes on contact. Each enemy hit will refill one charge, and reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 300%.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveBattacorAugmentMod"
+name = "Sentient Barrage"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Sentient_Barrage", "04 §5.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Discharge from Alt-Fire now has infinite Body Punch Through but no longer explodes on contact. Each enemy hit will refill one charge, and reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 300%.", sha256 = "c21eb6e8aeb65ec28eeddd2ddecd0f94d7e1d35b8f1a71c445f1d973c9617c30" }
+notes = """Battacor: the alt-fire discharge gets infinite body punch through and no explosion; each enemy hit refills a charge, and a full charge gives +300 % critical chance and damage to the next discharge (04 §5.3: CC_rel and CD_rel, bucket UNVERIFIED, next_shot_after(full charge)). Not encoded: the mod removes the data attack "Secondary Fire AoE" (an attack-set change no effect can express) and "full charge" is not a trigger id."""

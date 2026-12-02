@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Trumna Prime (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 gauge-gated attacks, §6.7 E-6.14a",
+  "W:Trumna L46-51 (\"Does not use ammo\", \"Requires 5 primary fire kills to charge a gauge and cannot fire without a full gauge\")",
+]
+notes = """The alt-fire grenade is gauge-gated: no magazine cost, one full gauge in the fresh state, further uses only from T-42 (06 §6.7). Primary Compression: the alt-fire's \"127 %*\", \"Both\", \"Merged\" row has no CompressionMode and is not imported (T18-R1, known gap)."""
+id = "/Lotus/Weapons/Tenno/LongGuns/PrimeTrumna/PrimeTrumnaWeapon"
+
+[[attack]]
+name = "Grenade Impact"
+gauge = { charges = 1 }

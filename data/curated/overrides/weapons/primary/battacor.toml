@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Battacor (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 gauge-gated attacks, §6.7 E-6.14a (Battacor: 3 charges)",
+  "W:Battacor L9, L29-31, L38-39",
+]
+notes = """The alt-fire is gauge-gated with up to 3 charges from primary-fire kills; the fresh state holds a full gauge (06 §6.7). The damage multiplier equal to the stored charges (\"3 charges does 3x damage\", W:Battacor L38) is named by 06 §6.7 as a 04 passive, but 04 has no row and rules/mult_groups.toml no group for it: not authored (reported as a spec gap)."""
+id = "/Lotus/Weapons/Corpus/LongGuns/CrpSentExperimentRifle/CrpSentExperimentRifle"
+
+[[attack]]
+name = "Secondary Fire"
+gauge = { charges = 3 }

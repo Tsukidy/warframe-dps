@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Damage on first shot in Magazine
+#   rank 1: +20% Damage on first shot in Magazine
+#   rank 2: +30% Damage on first shot in Magazine
+#   rank 3: +40% Damage on first shot in Magazine
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod"
+name = "Charged Chamber"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Charged_Chamber", "04 §3.2", "domain-model.md §16.13", "rules/mult_groups.toml chamber", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+40% Damage on first shot in Magazine", sha256 = "b1f4eae2f51a150cd6aecbcfc40835cec476cbcfea2c27591ab3c40d38556d6a" }
+notes = """G factor 1 + 0.40 on the first shot of a magazine, additive with Primed Chamber inside one factor (group `chamber`; W:Charged_Chamber §Notes, 04 §3.2). Schedule-driven (06 §6.5). Not modelled: no effect on sentinel weapons, the Vulklok and Vadarya Prime lightning strikes (W:Charged_Chamber §Notes, §Bugs)."""
+
+[[effect]]
+mult = "chamber"
+value = { max = 0.40, bind = "n1%" }
+when = { shot = "first_of_magazine" }

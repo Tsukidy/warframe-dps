@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9.1% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 1: +18.2% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 2: +27.3% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 3: +36.4% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 4: +45.5% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 5: +54.5% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 6: +63.6% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 7: +72.7% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 8: +81.8% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 9: +90.9% chance to reduce the Stagger effect from self-imposed Radial Attacks
+#   rank 10: +100% chance to reduce the Stagger effect from self-imposed Radial Attacks
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponResistSelfDamageMod"
+name = "Cautious Shot"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Cautious_Shot", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+100% chance to reduce the Stagger effect from self-imposed Radial Attacks", sha256 = "440d9e446bbc087a3253269238725581b3ed2f0e71754f0609e2a0eec25f2d51" }
+ignore_numbers = [
+  { token = "n1", reason = "self-stagger reduction: utility" },
+]
+notes = """Reduces self-stagger from own radial attacks: utility, no damage effect (04 §5.1)."""

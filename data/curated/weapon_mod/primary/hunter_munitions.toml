@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% chance to apply <DT_SLASH_COLOR> on Critical
+#   rank 1: +10% chance to apply <DT_SLASH_COLOR> on Critical
+#   rank 2: +15% chance to apply <DT_SLASH_COLOR> on Critical
+#   rank 3: +20% chance to apply <DT_SLASH_COLOR> on Critical
+#   rank 4: +25% chance to apply <DT_SLASH_COLOR> on Critical
+#   rank 5: +30% chance to apply <DT_SLASH_COLOR> on Critical
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hunter/PrimaryHunterMunitionsMod"
+name = "Hunter Munitions"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Hunter_Munitions", "04 §5.3", "02 §4.7.4", "D-016", "domain-model.md §16.5", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+30% chance to apply <DT_SLASH_COLOR> on Critical", sha256 = "f6c389a4ef04d5085d79cc661e008634a291edff4518f8bd585c819239d71cdc" }
+notes = """Forced Slash proc with chance 0.30 on every critical instance, one exclusive group with Internal Bleeding (at most one forced Slash per instance, 1 − Π(1 − p); D-016, D-070). WFCD's text drops the word "Slash" ("apply <DT_SLASH_COLOR> on Critical"); the wiki description names it."""
+
+[[effect]]
+mechanic = "proc_on_event"
+value = { max = 0.30, bind = "n1%" }
+
+[effect.params]
+on = "crit_instance"
+proc = "SLA"
+exclusive_group = "forced_slash"

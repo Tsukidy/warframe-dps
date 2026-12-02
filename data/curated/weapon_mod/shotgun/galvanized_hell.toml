@@ -1,0 +1,32 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Multishot / On Kill:\n+2.7% Multishot for 20s. Stacks up to 4x.
+#   rank 1: +20% Multishot / On Kill:\n+5.5% Multishot for 20s. Stacks up to 4x.
+#   rank 2: +30% Multishot / On Kill:\n+8.2% Multishot for 20s. Stacks up to 4x.
+#   rank 3: +40% Multishot / On Kill:\n+10.9% Multishot for 20s. Stacks up to 4x.
+#   rank 4: +50% Multishot / On Kill:\n+13.6% Multishot for 20s. Stacks up to 4x.
+#   rank 5: +60% Multishot / On Kill:\n+16.4% Multishot for 20s. Stacks up to 4x.
+#   rank 6: +70% Multishot / On Kill:\n+19.1% Multishot for 20s. Stacks up to 4x.
+#   rank 7: +80% Multishot / On Kill:\n+21.8% Multishot for 20s. Stacks up to 4x.
+#   rank 8: +90% Multishot / On Kill:\n+24.5% Multishot for 20s. Stacks up to 4x.
+#   rank 9: +100% Multishot / On Kill:\n+27.3% Multishot for 20s. Stacks up to 4x.
+#   rank 10: +110% Multishot / On Kill:\n+30% Multishot for 20s. Stacks up to 4x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Shotgun/WeaponFireIterationsSPMod"
+name = "Galvanized Hell"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Galvanized_Hell", "04 §5.2", "04 §4.2", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+110% Multishot\nOn Kill:\\n+30% Multishot for 20s. Stacks up to 4x.", sha256 = "52a087232bf7876985e6ab4a8bf03cc6417d46b3267d70d08f05071deae8562a" }
+notes = """Wiki stats table and WFCD levelStats agree (+110 % multishot; +30 % per stack, 4 stacks, 20 s at rank 10). Stacks on kills with this weapon (status kills included), one stack lost per timeout (W:Galvanized_Hell §Notes; 04 §4.2 shared_lose_one)."""
+
+[[effect]]
+stat = "multishot"
+value = { max = 1.10, bind = "n1%" }
+
+[[effect]]
+id = "stack"
+stat = "multishot"
+value = { max = 0.30, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 4, bind_max = "n4", duration = 20.0, bind_duration = "n3", stack_timer = "shared_lose_one" }

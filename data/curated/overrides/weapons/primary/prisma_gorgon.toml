@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Prisma Gorgon (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 spool cadence, §7.3 table and E-6.17 (F:weapon §6 table)",
+  "W:Prisma_Gorgon L9 (7 shots)",
+]
+notes = """Auto-Spool cadence of the primary fire: S_sp = 7 shots, start s_sp = 0.2, step Δ_sp = 0.1333 (06 §7.3 table; r_k = FR·min(1, s_sp + k·Δ_sp), reset at reload, Decision UNVERIFIED, D-079, OQ-603). The Incarnon form does not spool (06 §4.2, OQ-624)."""
+id = "/Lotus/Weapons/Grineer/LongGuns/VoidTraderGorgon/VTGorgon"
+
+[[attack]]
+name = "Fully Spooled"
+spool = { shots = 7, start_frac = 0.2, step = 0.1333 }

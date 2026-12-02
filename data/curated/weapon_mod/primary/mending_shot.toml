@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Shoot Health Orbs to obtain them with +10% extra effect.
+#   rank 1: Shoot Health Orbs to obtain them with +20% extra effect.
+#   rank 2: Shoot Health Orbs to obtain them with +30% extra effect.
+#   rank 3: Shoot Health Orbs to obtain them with +40% extra effect.
+#   rank 4: Shoot Health Orbs to obtain them with +50% extra effect.
+#   rank 5: Shoot Health Orbs to obtain them with +60% extra effect.
+#   rank 6: Shoot Health Orbs to obtain them with +70% extra effect.
+#   rank 7: Shoot Health Orbs to obtain them with +80% extra effect.
+#   rank 8: Shoot Health Orbs to obtain them with +90% extra effect.
+#   rank 9: Shoot Health Orbs to obtain them with +100% extra effect.
+#   rank 10: Shoot Health Orbs to obtain them with +110% extra effect.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/ShootPickUpRifleMod"
+name = "Mending Shot"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Mending_Shot", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Shoot Health Orbs to obtain them with +110% extra effect.", sha256 = "86ab3e0de87fb0d9a5af894c71dd5aeb245301c2b2fce73796ab1e3ecd3ede7a" }
+ignore_numbers = [
+  { token = "n1", reason = "health-orb effect: utility" },
+]
+notes = """Shooting health orbs collects them with +110 % effect: utility, no damage effect (04 §5.1)."""

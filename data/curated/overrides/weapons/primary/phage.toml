@@ -1,0 +1,13 @@
+# Hand table of 06 §4.3 for Phage (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 beam ramp start, §7.1 E-6.15 (Phage 0.7)",
+  "W:Continuous_Weapon L127-128 (U22.14)",
+  "W:Phage L22",
+]
+notes = """Beam damage ramp start s_rmp = 70 % (06 §7.1)."""
+id = "/Lotus/Weapons/Infested/LongGuns/Tentacluster/InfestedShotgun"
+
+[[attack]]
+name = "Normal Attack"
+ramp_start = 0.7

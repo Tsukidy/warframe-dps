@@ -1,0 +1,32 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7.3% Status Chance / On Kill:\n+3.6% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 1: +14.5% Status Chance / On Kill:\n+7.3% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 2: +21.8% Status Chance / On Kill:\n+10.9% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 3: +29.1% Status Chance / On Kill:\n+14.5% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 4: +36.4% Status Chance / On Kill:\n+18.2% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 5: +43.6% Status Chance / On Kill:\n+21.8% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 6: +50.9% Status Chance / On Kill:\n+25.5% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 7: +58.2% Status Chance / On Kill:\n+29.1% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 8: +65.5% Status Chance / On Kill:\n+32.7% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 9: +72.7% Status Chance / On Kill:\n+36.4% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+#   rank 10: +80% Status Chance / On Kill:\n+40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponStatusChanceSPMod"
+name = "Galvanized Aptitude"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Galvanized_Aptitude", "04 §5.2", "04 §4.2", "domain-model.md §16.2", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+80% Status Chance\nOn Kill:\\n+40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x.", sha256 = "ccae3a9c5619682540ce0e6abf2fb4119f53b15d87c6cec860b9706a4ff37a55" }
+notes = """Wiki stats table and WFCD levelStats agree (+80 % status chance; +40 % per status type per stack at rank 10). Stacks: on kill with this weapon, 20 s, up to 2, one stack lost per timeout (W:Galvanized_Aptitude §Notes, 04 §4.2 shared_lose_one). The bonus is the CO family (C, 04 §2): the per-attack CO behaviour (04 §2.4, §2.14) decides whether it adds or multiplies, and AoE attacks get none ("direct hit damage")."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.80, bind = "n1%" }
+
+[[effect]]
+id = "co"
+stat = "co_per_status"
+value = { max = 0.40, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 2, bind_max = "n4", duration = 20.0, bind_duration = "n3", stack_timer = "shared_lose_one" }

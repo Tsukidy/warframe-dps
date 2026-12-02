@@ -1,0 +1,13 @@
+# Hand table of 06 §4.3 for Cedo (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 returning projectiles, §6.4 (T_ret = 5 s, not scaled by reload speed)",
+  "W:Cedo L67 (\"approximately five seconds or 11 bounces to return\")",
+  "CONTRACTS.md T18-R16, T19 (AttackFireOverride.return_time)",
+]
+notes = """The alt-fire glaive returns after T_ret = 5 s (06 §6.4; Decision, UNVERIFIED, OQ-626). The role `returning` is in T18's overrides/attacks/ file; this file owns the value that replaces the derive::weapons::CEDO_GLAIVE_RETURN fallback."""
+id = "/Lotus/Weapons/Tenno/LongGuns/TnAlchemistShotgun/TnAlchemistShotgun"
+
+[[attack]]
+name = "Alt-Fire Glaive"
+return_time = 5.0

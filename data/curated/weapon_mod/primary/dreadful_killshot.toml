@@ -1,0 +1,33 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Increased Damage and Status Chance by +10% for every 75 Warframe Health. Capped at 360%
+#   rank 1: Increased Damage and Status Chance by +12% for every 75 Warframe Health. Capped at 360%
+#   rank 2: Increased Damage and Status Chance by +14% for every 75 Warframe Health. Capped at 360%
+#   rank 3: Increased Damage and Status Chance by +16% for every 75 Warframe Health. Capped at 360%
+#   rank 4: Increased Damage and Status Chance by +18% for every 75 Warframe Health. Capped at 360%
+#   rank 5: Increased Damage and Status Chance by +20% for every 75 Warframe Health. Capped at 360%
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveBasmuAugmentMod"
+name = "Dreadful Killshot"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Dreadful_Killshot", "04 §5.3", "D-422", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Increased Damage and Status Chance by +20% for every 75 Warframe Health. Capped at 360%", sha256 = "c040354993d5066d072c8bd6731445b8b32008cba3739aa7ab6fcd80b1339dcf" }
+ignore_numbers = [
+  { token = "n2", reason = "75 health per step: the user count m_e" },
+  { token = "n3", reason = "cap 360 %: stacks.max 18 = 360 / 20" },
+]
+notes = """+20 % base damage and +20 % status chance per 75 Warframe health, capped at +360 % each (18 steps at rank 5). Class (c) health_level with the step count as the user count m_e (default 18, the cap; 04 §5.3). Discrepancy: 04 §5.3 reads maximum health (Decision, UNVERIFIED); W:Dreadful_Killshot §Notes says current health. The user count covers both. Per rank the step is 10 / 12 / 14 / 16 / 18 / 20 % and the cap 360 % at every rank, so the encoded step count is 36 / 30 / 25 / 22 / 20 / 18 (floor(360 / step)). Two readings of "Capped at 360%" at ranks 2 and 3, where 360 is not a multiple of the step (UNVERIFIED, no source decides): (a) the cap clamps the sum, min(step · n, 3.60), so one more step reaches 3.60 (rank 2: 26 · 0.14 = 3.64 → 3.60; rank 3: 23 · 0.16 = 3.68 → 3.60); (b) only whole steps under the cap count, maximum 25 · 0.14 = 3.50 and 22 · 0.16 = 3.52. The encoding is (b), because the stack model has no value cap; reading (a) needs a capped-sum construct (request T20-R15). Ranks 0, 1, 4 and 5 are the same under both. The inspiration applies the cap unconditionally (D-422)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.20, rank = { table = [0.10, 0.12, 0.14, 0.16, 0.18, 0.20] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "health_level" }
+stacks = { max = 18, max_rank = { table = [36.0, 30.0, 25.0, 22.0, 20.0, 18.0] } }
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.20, rank = { table = [0.10, 0.12, 0.14, 0.16, 0.18, 0.20] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "health_level" }
+stacks = { max = 18, max_rank = { table = [36.0, 30.0, 25.0, 22.0, 20.0, 18.0] } }

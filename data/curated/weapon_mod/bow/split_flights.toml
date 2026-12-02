@@ -1,0 +1,25 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Hit:\n+16.7% Multishot\n-30% Accuracy for 0.333s. Stacks up to 4x.\n(Non-AOE Bows)
+#   rank 1: On Hit:\n+33.3% Multishot\n-60% Accuracy for 0.666s. Stacks up to 4x.\n(Non-AOE Bows)
+#   rank 2: On Hit:\n+50% Multishot\n-90% Accuracy for 0.999s. Stacks up to 4x.\n(Non-AOE Bows)
+#   rank 3: On Hit:\n+66.7% Multishot\n-120% Accuracy for 1s. Stacks up to 4x.\n(Non-AOE Bows)
+#   rank 4: On Hit:\n+83.3% Multishot\n-150% Accuracy for 2s. Stacks up to 4x.\n(Non-AOE Bows)
+#   rank 5: On Hit:\n+100% Multishot\n-180% Accuracy for 2s. Stacks up to 4x.\n(Non-AOE Bows)
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/BowMultiShotOnHitMod"
+name = "Split Flights"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Split_Flights", "04 §5.3", "04 §4.2", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Hit:\\n+100% Multishot\\n-180% Accuracy for 2s. Stacks up to 4x.\\n(Non-AOE Bows)", sha256 = "28f758950eb9134dc33805ed705fb84f148d377e5e9752d6f3cbe6c724a0a428" }
+ignore_numbers = [
+  { token = "n2", reason = "accuracy: no damage effect (04 §5.1)" },
+]
+notes = """+100 % multishot per stack on hit, up to 4 stacks; every hit (each multishot projectile, each punch-through hit) adds a stack and refreshes all stacks, which expire together 2 s after the last hit (W:Split_Flights §Notes; 04 §4.2 shared_lose_all). The duration scales with rank: the wiki table gives 0.33 / 0.67 / 1 / 1.33 / 1.67 / 2 s (linear); WFCD's rank texts (0.333, 0.666, 0.999, 1, 2, 2 s) are rounded displays. The accuracy line has no damage effect; "Non-AOE Bows" is the mod's compatibility (W:Split_Flights §Notes list), not an effect gate."""
+
+[[effect]]
+stat = "multishot"
+value = { max = 1.00, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_hit" }
+stacks = { max = 4, bind_max = "n4", duration = 2.0, bind_duration = "n3", stack_timer = "shared_lose_all", duration_rank = "linear" }

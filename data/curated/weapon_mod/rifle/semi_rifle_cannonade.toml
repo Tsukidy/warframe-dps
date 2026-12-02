@@ -1,0 +1,27 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +40% Damage / +0.25 Punch Through
+#   rank 1: +80% Damage / +0.5 Punch Through
+#   rank 2: +120% Damage / +0.75 Punch Through
+#   rank 3: +160% Damage / +1 Punch Through
+#   rank 4: +200% Damage / +1.25 Punch Through
+#   rank 5: +240% Damage / +1.5 Punch Through
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/RifleSemiAutoFantasyMod"
+name = "Semi-Rifle Cannonade"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Semi-Rifle_Cannonade", "04 §5.1", "domain-model.md §16.13 (Semi-Rifle Cannonade)", "06 E-6.1 (lock)", "wiki.Description (Module:Mods/data)", "DS:wfcd levelStats"]
+upstream = { field = "wiki.Description", text = "Only compatible with Semi-Auto Trigger. Fire Rate cannot be modified.\r\n+240% Damage\r\n+1.5 Punch Through", sha256 = "82c079fb9fb110b9979312c51a753bb22fcb30faeb187a0c3baac0577e02b148" }
+notes = """+240 % damage (bucket A), +1.5 punch through (weapon-panel stat), and the fire-rate lock: "Fire Rate cannot be modified" sets ΣFR := 0 and ΠM_fr := 1 for every attack of the weapon (06 E-6.1; W:Semi-Rifle_Cannonade §Notes, U36). The semi-auto requirement is the item's compatibility (compat.trigger = semi). Tier-1 review: WFCD's levelStats text omits the first line "Only compatible with Semi-Auto Trigger. Fire Rate cannot be modified." that the wiki description carries, so the automatic import missed the lock; this file follows the wiki text (the numbers of both sources agree)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 2.40, bind = "n1%" }
+
+[[effect]]
+stat = "display.punch_through"
+value = { max = 1.5, bind = "n2" }
+
+[[effect]]
+stat = "lock_fire_rate"
+value = 1.0

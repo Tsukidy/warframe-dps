@@ -1,0 +1,10 @@
+# Hand table of 06 §4.3 for Felarx (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 per-shell reload, §5.7 E-6.9 (by_round: T_rel = (t_se + t_sh·n_load)/(1 + RS))",
+  "W:Reload §Weapons that reload per shell",
+  "W:Felarx L8-9 (0.4 s per shell, 0.8 s to begin, 0.5 s to end)",
+]
+notes = """Per-shell reload split t_se = 1.3 s, t_sh = 0.4 s. The data hold only the total (the pipeline's fallback t_se = 0, t_sh = R0/Mag0 gives the same full reload of the unmodded magazine); the split matters once magazine mods change n_load (06 §5.7)."""
+id = "/Lotus/Weapons/Tenno/Zariman/LongGuns/PumpShotgun/ZarimanPumpShotgun"
+reload = { per_shell = { start_end = 1.3, per_shell = 0.4 } }

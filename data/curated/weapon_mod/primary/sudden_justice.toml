@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On 2 Hits within 0.2s:\n+7.5% Fire Rate for 0.5s
+#   rank 1: On 2 Hits within 0.2s:\n+15% Fire Rate for 1s
+#   rank 2: On 2 Hits within 0.2s:\n+22.5% Fire Rate for 2s
+#   rank 3: On 2 Hits within 0.2s:\n+30% Fire Rate for 2s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/SybarisIncreaseRoFonHit"
+name = "Sudden Justice"
+kind = "weapon_mod"
+status = "draft"
+sources = ["W:Sudden_Justice", "04 §5.3", "domain-model.md §16.13 (Final Tap)", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On 2 Hits within 0.2s:\\n+30% Fire Rate for 2s", sha256 = "c309caf7ccdadc48b096c17b272e916a32640811ea1a19a8f50a81c51d2b902a" }
+ignore_numbers = [
+  { token = "n1", reason = "hit count n of count_within (trigger parameter)" },
+  { token = "n2", reason = "window of count_within (trigger parameter)" },
+]
+notes = """On 2 hits within 0.2 s: +30 % fire rate (timing stat, 04 §4.3) for 2 s (04 §5.3): `count_within` of on_hit, hit_unit pellet (UNVERIFIED, 04 §5.3). `count_within` has no spec vector yet (overview R-2), so the item is draft (pipeline.md §6.2). The duration scales linearly with rank. Wiki stats table and WFCD agree (7.5-30 %, 0.5-2 s)."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 0.3, bind = "n3%" }
+when = { trigger = { count_within = { of = "on_hit", n = 2, window = 0.2 } }, hit_unit = "pellet" }
+stacks = { max = 1, duration = 2.0, bind_duration = "n4", refresh = "refresh", duration_rank = "linear" }

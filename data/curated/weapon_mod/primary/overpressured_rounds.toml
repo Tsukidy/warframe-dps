@@ -1,0 +1,15 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Rifle kills add 20% Falloff Distance and decrease Spread for next attack with Buckshot. Buckshot kills restore 25% of the current Magazine.
+#   rank 1: Rifle kills add 40% Falloff Distance and decrease Spread for next attack with Buckshot. Buckshot kills restore 30% of the current Magazine.
+#   rank 2: Rifle kills add 60% Falloff Distance and decrease Spread for next attack with Buckshot. Buckshot kills restore 35% of the current Magazine.
+#   rank 3: Rifle kills add 80% Falloff Distance and decrease Spread for next attack with Buckshot. Buckshot kills restore 40% of the current Magazine.
+#   rank 4: Rifle kills add 100% Falloff Distance and decrease Spread for next attack with Buckshot. Buckshot kills restore 45% of the current Magazine.
+#   rank 5: Rifle kills add 120% Falloff Distance and decrease Spread for next attack with Buckshot. Buckshot kills restore 50% of the current Magazine.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveLasGooAKAugmentMod"
+name = "Overpressured Rounds"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Overpressured_Rounds", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Rifle kills add 120% Falloff Distance and decrease Spread for next attack with Buckshot. Buckshot kills restore 50% of the current Magazine.", sha256 = "4126ac09e53f60033ca80d7950cb9d650039f54eb2658d6be774fa26844deb8d" }
+notes = """EFV-5 Jupiter: rifle kills add +120 % falloff distance and less spread to the next Buckshot; Buckshot kills restore 50 % of the magazine. Kill-driven, and falloff distance has no stat-registry row (06 E-6.20 reads the data falloff); no 04 catalogue row. Left unmodelled."""

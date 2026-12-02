@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Tenet Tetra (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 whole-magazine attacks, §6.4 E-6.12 (Tenet Tetra \"Grenade Impact\")",
+  "U32 \"Total damage is now based on ammo in mag on fire\" (F:weapon §8.2)",
+]
+notes = """The alt-fire grenade spends the whole current magazine (06 §6.4; detection by hand list only, Decision). Its AoE child follows the parent shot."""
+id = "/Lotus/Weapons/Corpus/BoardExec/Primary/CrpBETetra/CrpBETetra"
+
+[[attack]]
+name = "Grenade Impact"
+roles = ["whole_magazine"]

@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On <DT_FREEZE_COLOR>Cold Status Effect: 17% chance to spread that status to other enemies within 6m.
+#   rank 1: On <DT_FREEZE_COLOR>Cold Status Effect: 33% chance to spread that status to other enemies within 6m.
+#   rank 2: On <DT_FREEZE_COLOR>Cold Status Effect: 50% chance to spread that status to other enemies within 6m.
+#   rank 3: On <DT_FREEZE_COLOR>Cold Status Effect: 67% chance to spread that status to other enemies within 6m.
+#   rank 4: On <DT_FREEZE_COLOR>Cold Status Effect: 84% chance to spread that status to other enemies within 6m.
+#   rank 5: On <DT_FREEZE_COLOR>Cold Status Effect: 100% chance to spread that status to other enemies within 6m.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponSpreadFreezeProcsMod"
+name = "Shivering Contagion"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Shivering_Contagion", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On <DT_FREEZE_COLOR>Cold Status Effect: 100% chance to spread that status to other enemies within 6m.", sha256 = "7d4d198ef9593e6ba682fa94c90fc5635c50ffba330f2f4dc49e4c1845650e94" }
+ignore_numbers = [
+  { token = "n1", reason = "spread chance: affects other enemies only" },
+  { token = "n2", reason = "spread radius: affects other enemies only" },
+]
+notes = """On a Cold proc of this weapon the same Cold stacks spread to other enemies within 6 m: an effect on other enemies only, none on the single target the calculator evaluates (00 §1.3 single-target metric). The page's bugs (spreading procs of other sources, interaction with Primary Frostbite) are not modelled."""

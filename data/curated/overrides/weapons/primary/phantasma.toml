@@ -1,0 +1,13 @@
+# Hand table of 06 §4.3 for Phantasma (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 fixed charge time, §5.3 E-6.4 (Phantasma: charge time not affected by mods; W:Fire_Rate charge-time list)",
+  "06 §7.1 E-6.15 (ramp start per weapon)",
+  "W:Phantasma L31 (ramp from 15 %)",
+]
+notes = """The alt-fire plasma bomb's charge time is not affected by mods (06 §5.3). Beam ramp start: not authored, so the 06 §7.1 E-6.15 default s_rmp = 0.2 applies. W:Phantasma L31 says \"Damage ramps up from 15% to 100% over 0.6 seconds\" (and W:Phantasma_Prime L29 the same for the Prime), but 06 §7.1 lists only Convectrix, Phage and Embolist as exceptions (U22.14); the spec value stays until 06 §7.1 is amended (request T20-R5 to the manager, with both sources)."""
+id = "/Lotus/Weapons/Tenno/LongGuns/RevenantShotgun/RevenantShotgun"
+
+[[attack]]
+name = "Plasma Bomb Impact"
+charge_fixed = true

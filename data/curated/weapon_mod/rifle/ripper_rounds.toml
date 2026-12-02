@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: 5% of Damage converted into <DT_PUNCTURE_COLOR>Puncture
+#   rank 1: 10% of Damage converted into <DT_PUNCTURE_COLOR>Puncture
+#   rank 2: 15% of Damage converted into <DT_PUNCTURE_COLOR>Puncture
+#   rank 3: 20% of Damage converted into <DT_PUNCTURE_COLOR>Puncture
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasPunctureRifleMod"
+name = "Ripper Rounds"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Ripper_Rounds", "01 §4.4", "01 EC-01-40", "D-009", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "20% of Damage converted into <DT_PUNCTURE_COLOR>Puncture", sha256 = "e07b1b06ec387d8b3ed4c65426f4927d64ec42f511eb2a1e83690206b8399ebe" }
+notes = """Conclave-exclusive rifle mod converting 20 % of physical damage into Puncture (W:Ripper_Rounds; Module:Mods/data Conclave = true, path /PvPMods/). 01 §4.4 and EC-01-40 put physical-to-physical conversion mods out of scope (no in-scope PvE conversion mod; the generic convert_damage rule is D-009, UNVERIFIED). Left unmodelled until the spec brings Conclave conversion into scope."""

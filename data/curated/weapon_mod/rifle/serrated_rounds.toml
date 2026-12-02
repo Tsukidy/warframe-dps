@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: 5% of Damage converted into <DT_SLASH_COLOR>Slash
+#   rank 1: 10% of Damage converted into <DT_SLASH_COLOR>Slash
+#   rank 2: 15% of Damage converted into <DT_SLASH_COLOR>Slash
+#   rank 3: 20% of Damage converted into <DT_SLASH_COLOR>Slash
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasSlashRifleMod"
+name = "Serrated Rounds"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Serrated_Rounds", "01 §4.4", "01 EC-01-40", "D-009", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "20% of Damage converted into <DT_SLASH_COLOR>Slash", sha256 = "ca22bb6e6c1fdfcc501fdd1aac9ec970372b3b8e839cd397633c6a646a8c76e4" }
+notes = """Conclave-exclusive rifle mod converting 20 % of physical damage into Slash (W:Serrated_Rounds; Module:Mods/data Conclave = true, path /PvPMods/). 01 §4.4 and EC-01-40 put physical-to-physical conversion mods out of scope (no in-scope PvE conversion mod; the generic convert_damage rule is D-009, UNVERIFIED). Left unmodelled until the spec brings Conclave conversion into scope."""

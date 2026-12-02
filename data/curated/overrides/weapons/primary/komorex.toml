@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Komorex (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 semi-cap overrides, §5.2 E-6.3 (Komorex 8.0)",
+  "W:Komorex §Notes L74 (fire rate hard-capped around 8.0)",
+]
+notes = """Semi-auto cap FR_cap = 8.0 instead of 10 (06 §5.2; value UNVERIFIED, measured at 60 FPS, OQ-012). Its 3.5x zoom radial child follows the parent's schedule."""
+id = "/Lotus/Weapons/Corpus/LongGuns/CrpSentAmlgSniper/CrpSentAmlgSniper"
+
+[[attack]]
+name = "Normal Attack"
+semi_cap = 8.0

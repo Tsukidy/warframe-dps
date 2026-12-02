@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Weak Point Hit:\n+20% Critical Chance when Aiming for 2s
+#   rank 1: On Weak Point Hit:\n+40% Critical Chance when Aiming for 3s
+#   rank 2: On Weak Point Hit:\n+60% Critical Chance when Aiming for 5s
+#   rank 3: On Weak Point Hit:\n+80% Critical Chance when Aiming for 6s
+#   rank 4: On Weak Point Hit:\n+100% Critical Chance when Aiming for 8s
+#   rank 5: On Weak Point Hit:\n+120% Critical Chance when Aiming for 9s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Shotgun/Event/CritChanceWhileAimingShotgunMod"
+name = "Laser Sight"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Laser_Sight", "04 §5.3", "04 §4.3", "domain-model.md §12.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Weak Point Hit:\\n+120% Critical Chance when Aiming for 9s", sha256 = "9b045d6383df1cf13f4fbf6f3b4514a67f91f475858b1f9672c31e708539245e" }
+notes = """While aiming, for 9 s (at rank 5; the duration scales with rank, 9·(r + 1)/6 s, 09 E-9.13 default: the card shows 2, 3, 5, 6, 8, 9 s, rounded) after the gain event (on_weak_point_hit): the buff is gained on the event and used only while aiming (stacks.gain_on, domain-model.md §12.1; "while aiming" is a condition, true under all_max, a user uptime under simulated, 04 §4.3). Re-triggering refreshes the timer. Additive with other critical-chance mods (W:Laser_Sight §Notes)."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.2, bind = "n1%" }
+when = { trigger = "while_aiming" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n2", duration_rank = "linear", refresh = "refresh", gain_on = { trigger = "on_weak_point_hit" } }

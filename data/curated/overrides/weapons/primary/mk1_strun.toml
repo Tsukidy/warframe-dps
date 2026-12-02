@@ -1,0 +1,10 @@
+# Hand table of 06 §4.3 for Mk1-Strun (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 per-shell reload, §5.7 E-6.9 (by_round: T_rel = (t_se + t_sh·n_load)/(1 + RS))",
+  "W:Reload §Weapons that reload per shell",
+  "W:Mk1-Strun L12-13, L35 (0.75 s + 0.5 s per round)",
+]
+notes = """Per-shell reload split t_se = 0.75 s, t_sh = 0.5 s. The data hold only the total (the pipeline's fallback t_se = 0, t_sh = R0/Mag0 gives the same full reload of the unmodded magazine); the split matters once magazine mods change n_load (06 §5.7)."""
+id = "/Lotus/Weapons/MK1Series/MK1Strun"
+reload = { per_shell = { start_end = 0.75, per_shell = 0.5 } }

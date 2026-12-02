@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: During a Wall Latch gain +30% Status Chance and Critical Chance.
+#   rank 1: During a Wall Latch gain +60% Status Chance and Critical Chance.
+#   rank 2: During a Wall Latch gain +90% Status Chance and Critical Chance.
+#   rank 3: During a Wall Latch gain +120% Status Chance and Critical Chance.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModB"
+name = "Proton Jet"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Proton_Jet", "04 §5.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "During a Wall Latch gain +120% Status Chance and Critical Chance.", sha256 = "91b650862b11384e5a0299912eb73ca32f21bcd2e83977e1254a8108cf4173b3" }
+notes = """+120 % critical and status chance (relative, additive with other mods: W:Proton_Jet §Notes) during a wall latch, class (c) on_wall_latch (04 §5.3). The one number of the text binds both effects. The Proton set bonus is the set's (set/, T23)."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.20, bind = "n1%" }
+when = { trigger = "on_wall_latch" }
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 1.20, bind = "n1%" }
+when = { trigger = "on_wall_latch" }

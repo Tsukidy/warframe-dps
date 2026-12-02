@@ -1,0 +1,27 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +15% Magazine Capacity / +15% Ammo Maximum / Inflicting 20 cumulative attacks on an enemy will petrify them for 5s.
+#   rank 1: +30% Magazine Capacity / +30% Ammo Maximum / Inflicting 20 cumulative attacks on an enemy will petrify them for 5s.
+#   rank 2: +45% Magazine Capacity / +45% Ammo Maximum / Inflicting 20 cumulative attacks on an enemy will petrify them for 5s.
+#   rank 3: +60% Magazine Capacity / +60% Ammo Maximum / Inflicting 20 cumulative attacks on an enemy will petrify them for 5s.
+#   rank 4: +75% Magazine Capacity / +75% Ammo Maximum / Inflicting 20 cumulative attacks on an enemy will petrify them for 5s.
+#   rank 5: +90% Magazine Capacity / +90% Ammo Maximum / Inflicting 20 cumulative attacks on an enemy will petrify them for 5s.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveGorgonAugmentMod"
+name = "Metamorphic Magazine"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Metamorphic_Magazine", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+90% Magazine Capacity\n+90% Ammo Maximum\nInflicting 20 cumulative attacks on an enemy will petrify them for 5s.", sha256 = "4ae09ee106038f83c7d2d1d32d24c0c6817ad07b89ea5ec8709dd2e0541ea6df" }
+ignore_numbers = [
+  { token = "n3", reason = "petrify hit count: crowd control, no damage effect" },
+  { token = "n4", reason = "petrify duration: crowd control, no damage effect" },
+]
+notes = """+90 % magazine (timing stat, 06) and +90 % ammo maximum (weapon-panel stat). The petrify line (20 cumulative hits solidify the target for 5 s) is crowd control without a damage effect."""
+
+[[effect]]
+stat = "magazine"
+value = { max = 0.90, bind = "n1%" }
+
+[[effect]]
+stat = "display.ammo_max"
+value = { max = 0.90, bind = "n2%" }

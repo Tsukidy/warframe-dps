@@ -247,6 +247,8 @@ static NO_SPECIALS: ComboSpecials = ComboSpecials {
     m_bcap: None,
     combo_dur: None,
     initial_combo: None,
+    slam_gain: None,
+    heavy_slam_entries: Vec::new(),
 };
 
 /// Where a resolved combo came from (E-7.0b rules; E-7.21 reads it).
@@ -371,12 +373,16 @@ pub fn resolve_combo_refs(b: &Bundle, w: &Weapon, stance: Option<StanceId>) -> M
     out
 }
 
-/// The 9-D row of a stance: the row whose `stance` is the stance item's English name (the class breaks a tie).
+/// The 9-D row of a stance: the row whose resolved `stance_id` is the stance (T08b-13, CONTRACTS.md "T18"); else the
+/// row whose `stance` is the stance item's English name (the class breaks a tie).
 fn stance_co_row(b: &Bundle, s: StanceId) -> Option<u16> {
+    let rows = &b.rules.melee.stance_co;
+    if let Some(pos) = rows.iter().position(|r| r.stance_id == Some(s)) {
+        return u16::try_from(pos).ok();
+    }
     let stance = b.stances.get(s.idx())?;
     let item = b.items.get(stance.item.idx())?;
     let name = b.names.get("en", &item.name)?.trim();
-    let rows = &b.rules.melee.stance_co;
     let named = |i: &usize| rows[*i].stance.trim().eq_ignore_ascii_case(name);
     let pos = (0..rows.len())
         .filter(named)

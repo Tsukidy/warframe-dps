@@ -1,0 +1,170 @@
+---
+source: crates/wfd-datagen/src/spec_tables/mod.rs
+expression: t.co_defaults
+---
+[
+  {
+    "id": "D1",
+    "kind": "named in the `Data attack` column of §2.14 (resolution rule there)",
+    "spec": {
+      "behaviour": "adding",
+      "ratio": 1.0,
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": null
+  },
+  {
+    "id": "D2",
+    "kind": "melee slam, heavy slam, glaive heavy-attack explosion, any radial melee explosion",
+    "spec": {
+      "behaviour": "none",
+      "ratio": 1.0,
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": null
+  },
+  {
+    "id": "D3",
+    "kind": "radial child (`ShotType = AoE`) of a **projectile** parent (rocket explosion, grenade, embedded explosion)",
+    "spec": {
+      "behaviour": "none",
+      "ratio": 1.0,
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": null
+  },
+  {
+    "id": "D4",
+    "kind": "radial child of a **hitscan** parent (hitscan explosion)",
+    "spec": {
+      "behaviour": "adding",
+      "ratio": 1.0,
+      "co_ref": "parent",
+      "fixed_abs": null,
+      "flags": [
+        "direct_target_only",
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": "parent_over_self"
+  },
+  {
+    "id": "D4a",
+    "kind": "beam AoE (no separate data attack today; Glaxion Vandal row 45)",
+    "spec": {
+      "behaviour": "adding",
+      "ratio": 1.0,
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": null
+  },
+  {
+    "id": "D5",
+    "kind": "embedded cloud: the directly embedded target",
+    "spec": {
+      "behaviour": "adding",
+      "ratio": 1.0,
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "direct_target_only",
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": null
+  },
+  {
+    "id": "D5a",
+    "kind": "non-radial child projectile (`ShotType = Projectile`) whose `parent(a)` is a projectile attack (cluster bomblets, child bombs)",
+    "spec": {
+      "behaviour": "adding",
+      "ratio": 1.0,
+      "co_ref": "parent",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": "parent_over_self"
+  },
+  {
+    "id": "D5b",
+    "kind": "standalone AoE attack with no parent (06 EC-06-73: Glory, Talons, Neutralizer grenade) and data attacks with `ShotType = DoT` (lingering damage such as Tysis \"Corrosive DoT\", Cryotra \"Cold Field\")",
+    "spec": {
+      "behaviour": "none",
+      "ratio": 1.0,
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": null
+  },
+  {
+    "id": "D6",
+    "kind": "everything else (hitscan, projectile, beam, melee hit, thrown)",
+    "spec": {
+      "behaviour": "adding",
+      "ratio": 1.0,
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "ms_proj_factor": null,
+      "off_with": [],
+      "row": null,
+      "mproj": "standard"
+    },
+    "ratio_formula": null
+  }
+]

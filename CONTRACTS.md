@@ -4516,3 +4516,147 @@ confirm"). New manager-added tasks: T13b, T03d and T17v (work-breakdown.md §1 t
     `compile/{scenario,sources,buffs,lower,conditions}.rs`, T08b's `schedule/melee.rs` tests, T15c's
     `tests/properties.rs`, T09's twins and `tests/spec_vectors.rs`, T11's `crates/wfd-server/tests/routes.rs`, T03's
     fixture through `t13_2026_12_02.py`). The owners keep their ownership.
+
+---
+
+## 2026-12-02 · T18 · Data pipeline: join, derive, spec tables, emit, bundle
+
+T18 implements every body of its T02c skeleton files (`crates/wfd-datagen/src/{join,derive,spec_tables,emit,report}/**`,
+`main.rs`), writes `data/spec_tables.toml`, `data/validation/base.toml`, `data/curated/rules/attack_roles.toml`,
+`data/curated/overrides/{attacks/*.toml,co_names.toml}`, `data/NOTICE.md` and the first committed `data/generated/`
+(effects empty, every item `unmodelled`; tier 2: the CO data on attacks and `Rules` from the spec tables). No frozen
+signature of T02c changed (`join`, `normalise_stances`, `heavy_def`, `ingest_spec_tables`, `build`, `diff`, the CLI);
+the record types created empty by T02c got their fields (`Joined`, `JoinedWeapon`, `SpecTables`).
+
+### Interface additions (additive, serde defaults; work-breakdown.md §2.1)
+
+| Addition | File | Why |
+|---|---|---|
+| `Battery.rs_scales_delay: bool` (default `true`), `FireSpec.reload_delay_zero: bool`, `FireSpec.no_first_flag: bool`, `Attack.battery: Option<Battery>` | `wfd-model/src/weapon.rs` (T01a's) | T08a-R2 (b), (a), (e), (c): the Shedu delay exception, data `ReloadDelay = 0` on a non-battery weapon, the Vadarya Prime `first` exception (06 E-6.13), attack-level battery fields (Tenet Plinx "Alt-Fire"). One-line readers in `wfd-engine/src/resolve/firing.rs` (T08a's): `no_lead`, `first_mark`, `reload_style` (attack battery first), `rs_scales_delay`; test `t08a_r2_data_fields_reach_the_schedule_inputs`. The pipeline fills `reload_delay_zero` and `Attack.battery` from data; the other two are hand values (`MagazineOverride.battery`, `AttackFireOverride.no_first_flag`) |
+| `AttackFireOverride.no_first_flag: Option<bool>` | `wfd-model/src/curated.rs` (T01a's) | authoring field of `FireSpec.no_first_flag` (T22/T20 write the Vadarya Prime row) |
+| `StanceCoRow.stance_id: Option<StanceId>` | `weapon.rs` | T08b-13: the pipeline resolves each 9-D row's stance by the stance item's English name (case-insensitive); `wfd-engine/src/compile/melee.rs` `stance_co_row` (T08b's) reads the id first and the name only when it is absent. The fixture and T03c's table may fill it too |
+| `ComboSpecials.slam_gain: Option<u8>`, `ComboSpecials.heavy_slam_entries: Vec<u8>` and the same fields on `ComboSpecialsRow` (`specials()` copies them) | `weapon.rs`, `curated.rs` | T08b-8 (07 §4.4 "combo specials", 9.8, E-7.13): the Desert Wind slam gain 0 and the heavies whose `Slam` entries are instances (Hysteria heavy 1). Pipeline reader: `heavy_def` keeps the `Slam` strikes of the listed heavies (E-7.40 rule 1). T03c adds the rows; the engine reader (E-7.13 slam gain, 7.1 slam-type heavy instance) is still to be written in T08b's files (unassigned; open-items.md T08b-8) |
+| `DataKey::Correction` = `data.correction` [what, detail] | `wfd-model/src/message/data.rs` (T01b's) | pipeline.md §5.3 "one data-report line per correction" (07 E-7.0, 06 §4.2 compound triggers, E-6.23 rule 3, enemy parts); English string in `frontend/src/i18n/en/server.json` (T12's), `messageKeys.ts` regenerated (`cargo xtask gen-ts`) |
+
+`BUNDLE_SCHEMA_VERSION` stays 1: these fields change the postcard layout, but no bundle had been built before this
+one (the reasoning of API-5 under the T01d ruling). Literal fixes for the new fields: `crates/wfd-model/tests/documents.rs`
+(T01a's; the one `StanceCoRow` literal T08b-13 names, and the `FireSpec`, `Battery`, `Attack`, `ComboSpecials`
+literals), the `Battery` literals of `firing.rs` and `schedule/ranged.rs` tests, `compile/melee.rs` `NO_SPECIALS`.
+`data/curated/schema.json` regenerated (`cargo xtask gen-schema`).
+
+### Edits of other owners' data files
+
+- `data/curated/rules/categories.toml` (T03b): the 17 companion and beast-claw nodes of 09 E-9.41 (`W:Mod/Compatibility`
+  L203-253: Companion, Beast, Kubrow, Kavat, Predasite, Vulpaphyla, Helminth Charger, Claws, Kubrow Claws, Kavat Claws,
+  Predasite Claws, Vulpaphyla Claws, Helminth Claws, Robotic, Sentinel, MOA, Hound) are category bits 43-59, so a
+  companion set mod's `compat.categories` carry `norm_type(Type)` (Mecha Overdrive `Kubrow Claws` under PE MELEE) for
+  `wfd-data::legality::companion_type_ok`. Companion mods enter the bundle only as members of a mod set (the model has
+  no companion-mod kind: `ItemKind::WeaponMod` with `compat.slot_type = companion`).
+- `data/curated/aliases/inspiration.toml` (T10): the `[[shard]]` table now maps all 18 inspiration shard names (9
+  bonuses, plain and tauforged, min.pretty.js@7bb6 L5266-5427) to the bundle's `wfd:shard/<colour>/<bonus>` items
+  (T04-5, T10-3); the fixture's three uniqueNames are unchanged.
+
+### Library contract (for T19, T34, T29)
+
+- Build driver `emit::run_build`: parse (the wiki modules are evaluated once; `Module:Stances/data`'s raw value goes to
+  `normalise_stances`), join, curated tree + override files (`derive::overrides::load_overrides`: the authoring types
+  of M-6/DC-18 plus `CoNamesFile`), spec tables, `data/validation/base.toml` (`join::base::BaseValidation`: join
+  thresholds, cross-source allow-list), derive, cross-source check, emit. **T19**: `effects::attach_effects` and
+  `validate::validate` are not called yet (their bodies are `todo!`); T19 adds the two calls at the comment in
+  `run_build` before `derive_bundle` (an approved edit of T18's file) and fills `EffectInputs`/`ValidationConfig`.
+  The item records carry what T19 needs: `JoinedItem { wiki_mod, wiki_arcane, pe_upgrade, pe_arcane, wfcd, effects,
+  status, effect_tier, auto_patched, sources, upstream_text, inspiration_name }`, copied into `Item` by
+  `derive::items::derive_item`.
+- Validation errors (unresolved CO rows, unknown proc names, bad references in override files, join thresholds) fail
+  the build with `DatagenError::Validation`; everything else is a warning, conflict, correction or unmatched line of
+  `REPORT.md` / `report.json`.
+- `heavy_def(w, tables, rules, report)`: `tables` are the combo tables E-7.0b may draw a heavy from (the bundle's, or
+  for an exalted weapon a slice holding its fixed stance's table: the only `ComboSource::Stance` table); κ_w is table
+  9-B; the E-7.41 computation over a class is `derive::melee::check_kappa`, which reports disagreements with 9-B.
+  `HeavyDef.attack` is the number of data attacks (the synthesized heavy follows them).
+- `normalise_stances` orders the tables: stance tables by `StanceId`, stanceless tables by `MeleeClass`, unique tables
+  by key; stances without a module table (beast postures, Conclave-only stances) get an empty table (reported).
+- Stable keys: `data/generated/stable_keys.json` (live) and `retired_keys.json` (when not empty) are the previous
+  tables of the next developer build; `StableKeySource::File` names `stable_keys.json` and the build reads the
+  sibling `retired_keys.json`. New keys in uniqueName order; property test `derive::keys::tests::keys_are_never_reused`.
+- `wfd-datagen build --out DIR` reads the keys from `ROOT/data/generated/` and writes only `DIR`; `data/NOTICE.md` is
+  rewritten only by a build into the default directory.
+
+### Decisions where the documents leave room (provisional; requests to the manager, work-breakdown.md §2.4)
+
+| # | Point | Choice |
+|---|---|---|
+| T18-R1 | pipeline.md §5.3 "Primary Compression" names `W:Primary_Compression` (a wiki page), but no wiki page is a pipeline source (§1, §11 list Lua modules only) and its attack names ("Primary Fire + AoE") are not data `AttackName`s | imported as a T18 curated transcription: `data/curated/overrides/attacks/compression/primary_compression.toml` (`derive::overrides::CompressionFile`, read by `derive::compression::assign_compression`; an unresolved weapon or attack name is a build error). Each page row lists the data attacks it means (for "X + AoE" the direct attack and its radial children; TV-04-15 applies the bonus to Acceltra's Rocket Impact). Decisions: a conditional second value (Mausolon 444 % aiming during alt-fire, Quanta 8 % for the player-shot cube, Simulor by multishot, Sporothrix with Volatile Variant) is not modelled, the unconditional value is imported (Quanta's player-shot cube takes the 8 %); Vectis Incarnon (4 %, behaviour "N/A") is `multiplies` (UNVERIFIED); Trumna alt-fire ("127 %*", "Both", "Merged") has no `CompressionMode` and is not imported; "Doesn't Work", "Unequippable" and "Untested" rows are left out (`None`). Engine note (T13, `compile/build.rs` `ResolvedStat::Radius`): R_mod is read from the attack's own `radius`, which a direct attack ("Rocket Impact") does not have, so TV-04-15's bonus on the impact needs the radius of its radial child |
+| T18-R2 | 05 §4.3 source T (the `W:Enemy_Body_Parts` tables) is likewise not a pipeline source | parts from rule M (`Multis`) and rule F (`rules/body_parts.toml` faction heads), patched by `overrides/enemies/` (T29); unparsable `Multis` strings are reported |
+| T18-R3 | pipeline.md §5.1 puts WFCD first for names; WFCD title-cases names ("Primed Bane Of Grineer", "Ax-52") unlike the game, the wiki and the spec (00 §3.8, 04 §2.14 use the wiki spelling, and the CO catalogue resolves by it) | English names are the wiki `Name`; a WFCD name that differs other than in letter case is a reported conflict. `join::PRECEDENCE` (printed in `REPORT.md`) says so; pipeline.md §5.1 should follow |
+| T18-R4 | testing.md §4 thresholds (WFCD→PE 668/668, wiki weapons→PE ≥ 825/872, wiki mods→PE ≥ 1,451/1,635) were counted over other module sets (Railjack included, T05-R2) | `data/validation/base.toml` holds the counts measured on the pinned inputs (`full_cache` test): WFCD 668/668, wiki weapons 711/743 (records with a DE-path InternalName, T18-R8), wiki mods 1,438/1,530, frames 119/119 (126 in testing.md: 119 records in `Warframes/data` at the pinned revision). **Open: needs the manager's ruling**; until then the acceptance's "join thresholds" check the measured minimums, and testing.md §4 and pipeline.md §5.1 should cite them once ruled |
+| T18-R5 | 05 §4.1 `eximus_capable` reads `W:Eximus/Compatibilities` (not a source) | the stated fallback for every record (false for bosses, Sentient and Stalker, else true; `eximus.kinds` empty = every kind) plus the `eximus_capable`/`eximus_og` hand rows of `rules/special_dr.toml` |
+| T18-R6 | 04 §2.14 rows 27 and 28 (`parent_variant`) give one data attack ("Toxin Cloud") two CO behaviours; `Attack.co` holds one | the attack keeps row 27 (reported); a per-parent CO needs a model field |
+| T18-R7 | Weapons outside the bundle (amps, beast claws, gear, emplacements, vehicles, Parazon, Railjack; overview §1.3) | not emitted, listed as unmatched with their slot; 04 §2.14 rows 199-201 (amps) are reported as "outside the bundle's scope", not as unresolved rows |
+| T18-R8 | uniqueNames: wiki records sharing one `InternalName` (archgun "(Atmosphere)" variants, the kitgun chambers' "(Primary)"/"(Secondary)" records), a weapon without one | the record without a parenthesised suffix keeps the PE uniqueName; when all have one, the record in the slot of the PE `productCategory`; the others `wfd:weapon/<slug of the wiki name>`. Modular parts (no `InternalName` in `Module:Modular/data`): the PE uniqueName of the one modular-part record of that name (handles, clips, tips, links), else `wfd:modular/<group>/<slug>` (a name join, reported) An `InternalName` that is not a DE path (`/Lotus/…`; the wiki's Enkaus `"Enkaus"`, Hand Grenade `"NpcThrowGrenadeWeapon"`) counts as missing (synthetic name, warning). A synthetic-name clash takes the suffix of the record's slot, then of its module and key (never the record's list position) |
+| T18-R9 | Enemy slug rule (T10-2); domain-model.md §2 says `wfd:enemy/<wiki sub-module>/<slug of the wiki Name>` | `derive::names::slugify`: ASCII-lowercase, diacritics folded, every run of other characters one `_`, trimmed; `wfd:enemy/<sub-module>/<slug of the wiki key>`, the key of 05 §4.1's id `<sub-module>:<key>`: on the pinned data the `Name` slugs clash 10 times inside a sub-module (Hollow Thrax Centurion Duviri/Lua, Senta Turret Corpus/Orb Vallis, Cannon Battery …) and the keys never, so the key gives stable, readable names without suffixes; 23 of 1,020 differ from the `Name` slug. A slug clash gets the smallest free suffix `_2`, `_3` … (reported). **Request**: domain-model.md §2 should say "slug of the wiki key" |
+| T18-R10 | Shard items (T04-5) | all 27 bonuses of 09 §9 E-9.31 as `wfd:shard/<colour>/<bonus>` (no effects); the inspiration's 18 names map to 9 of them |
+| T18-R11 | 04 §2.5 defaults | every default carries `co_tested = false` (04 §2.14 "Data attacks that no row names receive the §2.5 defaults, with `co_tested = false`"); D4 and D5a ratios are computed per attack (total base of the parent / of the attack); `Rules.co_default` holds ρ_co = 1 for them |
+| T18-R12 | E-7.1 tolerance on the Public Export rate | PE values are rounded to 6 significant digits on import (pipeline.md §4.2), so the snap tolerance is 1e-5 (spec: 1e-6 on the f32 value); a zaw's `fr_base` is its strike's data rate (E-7.42 assembles it); zaws get D0_cb = 5 (07 E-7.42) |
+| T18-R13 | Spool cadences, Kohm, exalted ammo modes, trigger overrides are hand tables of `overrides/weapons/` (T20-T22, T29), none authored yet | until they exist, data `Spool` gives no `FireSpec.spool` (the engine schedules AUTO at the full rate, the Deth Machine Rifle rule of 06 §7.3) and exalted weapons keep their data magazine |
+| T18-R14 | `math.huge` punch-through has no JSON form in a plain f64 field | written as `f64::MAX` ("unlimited"; display and multi-target only) |
+| T18-R15 | 04 §2.6 (`co_ref = parent`: "for a weapon family row ... the pipeline recomputes ρ_co = B_listed(parent of this variant)/B_listed(a of this variant)") against 04 §2.14's column-note Decision ("the ratio is kept unchanged", naming the Braton family among its examples) | §2.14 is applied: every variant of a family row keeps the row's ρ_co. The data report lists each resolved row whose `B listed` differs from the data attack's total base (tolerance 0.5 or 1 %), and for a family row with `co_ref = parent` also the §2.6 per-variant ratio (rows 11, 14, 148: Zylok 0.6667 and Zylok Prime 0.7143 against 0.9021; Braton and Burston variants 1.0 against 0.9459 and 0.2364). **Request**: reconcile §2.6 and §2.14 |
+| T18-R16 | 06 §4.3 hand list "returning projectiles" (speargun throws; Cedo glaive) and §6.4's T_ret = 5 s for the Cedo glaive; the model has no override field for T_ret (`AttackFireOverride` has none; CONTRACTS.md "T08a" data conventions put it in `Attack.reload_override`) | the roles are data in T18's `overrides/attacks/`: `returning` + `speargun_throw` on the seven speargun throws (Ferrox, Tenet Ferrox, Javlok, Scourge, Scourge Prime, Afentis, Afentis Prime; their T_ret is the data `Reload`), `returning` on the Cedo and Cedo Prime glaive. The 5 s is the constant `derive::weapons::CEDO_GLAIVE_RETURN`, written into `reload_override` of a `returning` attack that is not a speargun throw and has no data `Reload` (no weapon path in code). **Request**: an `AttackFireOverride` field for T_ret would let T20 own the value in `overrides/weapons/primary/cedo*.toml` |
+
+Reproducibility: `created_at` is the newest input timestamp of the lock, `curated_rev` a SHA-256 of the curated TOML
+files, `data_version` `<PePin::label()>+<8 hex of SHA-256(lock, curated_rev, spec_rev)>` (T05-R1), so two
+`build --offline` runs write identical files.
+
+### Review fixes (2026-12-02, independent review of T18)
+
+- 07 E-7.40 rule 1: `heavy_def` keeps a unique or stance-defined heavy's `Ranged` entries as strikes with
+  `HeavyStrike.spawns` = the bundle index of the data attack of the weapon's table 9-C row for that heavy
+  (`heavy::heavy_spawn`: first row with trigger `heavy` h or every heavy, by bundle order; the synthesized `Heavy Waves`
+  attack for a wave row); an entry without a row deals no damage and writes one warning per heavy (07 §9.7, OQ-727).
+  Edun, Syam and Argo & Vel now have a `HeavyDef` (Edun's one-attack heavy spawns Polearm Throw for h = 1 and 2), Tenet
+  Agendus heavy 1 spawns Energy Disk, and the Ranged entries of Arum Spinosa, Quassus, Caustacyst, Zenistar spawn their
+  rows at their strike time. Quassus Prime's daggers stay unmapped (reported): the wiki record's InternalName
+  `…/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon` is not the Public Export path of the 9-C row
+  (`…/PrimeQuassus/PrimeQuassusWeapon`), a join gap listed as unmatched. `add_melee` checks every spawn against the resolved `MeleeData.triggers` and that
+  `HeavyDef.attack` equals the number of data attacks (build errors; no `debug_assert`). Tests:
+  `spec_vectors_07::rule_1_ranged_entries_spawn_their_9c_attacks`, and the `full_cache` test asserts that every
+  weapon with a 9-C heavy row (gunblades excepted, 07 §9.5) has a `HeavyDef` whose spawns name its rows.
+- Primary Compression (T18-R1): `derive::compression`, `overrides/attacks/compression/primary_compression.toml`
+  (a T18 file under its own `overrides/attacks/` directory; the `overrides/attacks/<weapon>.toml` reader skips the
+  subdirectory), test `derive::compression::tests::rows_set_effectiveness_and_mode`.
+- 04 §2.14 column notes: `co::assign_co` writes one warning per resolved row, weapon and attack whose `B listed`
+  differs from the data total base, with the §2.6 family ratio where it differs (T18-R15).
+- pipeline.md §5.1 "faction damage-type table": `derive::rules::check_faction_table` compares the wiki
+  `DamageTypes/data` `Health` entries with `Introduced` ≥ 31.5 (05 §5.1) cell by cell with the ingested 05 §5.1 table;
+  a difference is a build error unless `rules/factions.toml` lists the 05 value under the faction's `exceptions`; a wiki
+  entry without a 05 row (`Indifferent Facade`) or a 05 row without a wiki entry is a warning. Test
+  `derive::rules::faction_table_tests`.
+- `report::UnmatchedReason::OutOfScope` (new variant; the enum is `#[non_exhaustive]` for T18): wiki weapons the bundle
+  does not place (overview §1.3; `derive::weapons::placement_of`) and items outside the item catalogue;
+  `UnmatchedReason::InnateUpgrade` for records of `Mods/data.DefaultUpgrades` (T05-R4). `Unexplained` now lists only
+  join gaps (wiki records with a DE path the Public Export lacks, WFCD records without a PE partner, enemy rows).
+- Returning projectiles in data (T18-R16): `overrides/attacks/{ferrox,tenet_ferrox,javlok,scourge,scourge_prime,
+  afentis,afentis_prime,cedo,cedo_prime}.toml`; the weapon-path table `RETURNING_HAND_TABLE` is gone.
+- `frames::derive_frames` takes the report: a `rules/helminth.toml` host whose frame or ability item is not in the
+  bundle is a warning (the nine host buffs are `wfd:buff/*` items of the buff curation; until it lands no frame has
+  `helminth_host`). Duplicate frame records dropped by the join are reported as conflicts.
+- `GeneratedJson::write` removes only stale files of the generated layout (`emit::GENERATED_TOP_FILES`, `*.json`
+  directly under `emit::GENERATED_DIRS`); test `emit::tests::write_removes_only_stale_generated_files`.
+- Not changed (kept as requests): T18-R4 (join minimums) and T18-R12 (E-7.1 snap tolerance 1e-5 on the
+  6-significant-digit Public Export rate) await the manager's ruling.
+
+### Checks
+
+`cargo run -p wfd-datagen -- fetch --from-lock` (17 downloads, 26 MB); `build --offline --out target/gen1`, `--out
+target/gen2`, `diff -r target/gen1 target/gen2 && diff -r target/gen1 data/generated` (identical);
+`spec-tables --check`; `cargo test -p wfd-datagen` (spec-table snapshots, anchors of 00 §3.8, stable-key property test,
+diff snapshot, TV-07-10, TV-07-12); `cargo test -p wfd-datagen -- --ignored full_cache` (join thresholds,
+reproducible build, every melee weapon resolves a Neutral table except the spec's exceptions, all 1,200 kitgun combos
+reproduced on damage and fire rate); `WFD_DATA_DIR=data/generated cargo test -p wfd-data`.
+
+Measured on the pinned inputs (index-20261028T171419Z, WFCD v1.1276.51): 703 weapons (2,010 attacks), 1,366 items,
+19 sets, 95 stances, 145 combo tables, 12 kitgun chambers, 11 zaw strikes, 119 frames, 1,020 enemies, 3,282 stable
+keys (1 retired: Enkaus, T18-R8). Joins (the minimums of `data/validation/base.toml`): WFCD weapons → PE 668/668, wiki weapons → PE 711/743, wiki
+mods → PE 1,438/1,530, wiki warframes → PE 119/119. Report: 273 warnings, 207 corrections, 529 unmatched records (after the review fixes; 183 attacks carry a Primary Compression value).
+`data/generated/` 13 MB of canonical JSON; the encoded bundle (postcard + zstd) 745,540 bytes; `cargo bench -p
+wfd-data --bench load -- --quick` 14.7 ms (target < 100 ms, pipeline.md §8.2).

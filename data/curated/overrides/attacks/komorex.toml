@@ -1,0 +1,14 @@
+# Attack overrides of Komorex (pipeline.md §5.3; owner T18): the hand-authored rows of 06 §9.1 (E-6.23 parent
+# overrides) and 02 §4.10 attack records.
+schema = 1
+sources = [
+  "docs/mechanics/06-ranged-firing-model.md §9.1 hand-authored parent overrides (zoom-only explosion of the 3.5x level (Zoom entry 2 of D:Komorex, index 1; EC-06-13, TV-06-32; W:Sniper_Rifle L74-80))",
+  "docs/mechanics/02-crit-status-multishot.md §4.10 (attack records)",
+]
+weapon = "/Lotus/Weapons/Corpus/LongGuns/CrpSentAmlgSniper/CrpSentAmlgSniper"
+
+[[attack]]
+name = "3.5x Zoom Radial Attack"
+parent = "Normal Attack"
+roles = ["zoom_only", "radial"]
+zoom_level = 1

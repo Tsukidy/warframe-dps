@@ -68,6 +68,9 @@ message_keys! {
         CheckSpecAnchors = "data.check.spec_anchors" [item],
         /// A conflict between sources that the join resolved by precedence (pipeline.md §5.1).
         Conflict = "data.conflict" [path, chosen, other],
+        /// A correction the data build made while deriving (07 E-7.0 stance normalisation, 06 §4.2 trigger resolution,
+        /// enemy part parsing …; pipeline.md §5.3 "one data-report line per correction"). Addition, CONTRACTS.md "T18".
+        Correction = "data.correction" [what, detail],
         /// The refresh failed (the step and the reason are arguments).
         RefreshFailed = "data.refresh_failed" [step, detail],
     }

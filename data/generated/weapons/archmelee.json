@@ -1,0 +1,1138 @@
+[
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          360.0,
+          67.5,
+          22.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.2,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.917,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchHammer/ArchHammer#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.12,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      40
+    ],
+    "class": "arch_melee",
+    "compat_tags": [],
+    "display": {
+      "values": {
+        "melee_range": 142.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 613,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Archwing/Weapons/Rathbone.png!00_GeYyMbpHQqOURce0jDS5cg",
+    "incarnon": null,
+    "key": 1799,
+    "magazine": null,
+    "mastery": 6,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchHammer/ArchHammer",
+    "passives": [],
+    "polarities": [
+      "madurai"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2822807",
+          "source": "wiki:Module:Weapons/data/archwing#Rathbone"
+        }
+      ]
+    },
+    "release": "15.2",
+    "reload": "none",
+    "riven_class": null,
+    "riven_family": null,
+    "slot": "arch_melee",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchHammer/ArchHammer",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          19.7,
+          313.6,
+          58.7,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.15,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchScythe/ArchScythe#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.2,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      40
+    ],
+    "class": "arch_melee",
+    "compat_tags": [],
+    "display": {
+      "values": {
+        "melee_range": 142.5
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 614,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Archwing/Weapons/Kaszas.png!00_S9mN0AxQjj0tRBe+JsxoMg",
+    "incarnon": null,
+    "key": 1800,
+    "magazine": null,
+    "mastery": 4,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchScythe/ArchScythe",
+    "passives": [],
+    "polarities": [
+      "vazarin"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2822807",
+          "source": "wiki:Module:Weapons/data/archwing#Kaszas"
+        }
+      ]
+    },
+    "release": "17.5",
+    "reload": "none",
+    "riven_class": null,
+    "riven_family": null,
+    "slot": "arch_melee",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchScythe/ArchScythe",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          65.4,
+          305.2,
+          65.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.05,
+        "cd": 1.5,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchSwordHook/ArchHookSwordWeapon#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.15,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      40
+    ],
+    "class": "arch_melee",
+    "compat_tags": [],
+    "display": {
+      "values": {
+        "melee_range": 142.5
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 615,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Archwing/Weapons/Agkuza.png!00_NLLKhltv2LnISULEtHm6XQ",
+    "incarnon": null,
+    "key": 1801,
+    "magazine": null,
+    "mastery": 3,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchSwordHook/ArchHookSwordWeapon",
+    "passives": [],
+    "polarities": [
+      "vazarin"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2822807",
+          "source": "wiki:Module:Weapons/data/archwing#Agkuza"
+        }
+      ]
+    },
+    "release": "Specters of the Rail 0.0",
+    "reload": "none",
+    "riven_class": null,
+    "riven_family": null,
+    "slot": "arch_melee",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Tenno/Archwing/Melee/ArchSwordHook/ArchHookSwordWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          123.6,
+          82.4,
+          206.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.15,
+        "cd": 1.3,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archaxe/ArchAxeWeapon#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.05,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      40
+    ],
+    "class": "arch_melee",
+    "compat_tags": [],
+    "display": {
+      "values": {
+        "melee_range": 142.5
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 616,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Archwing/Weapons/Onorix.png!00_yjVsUJYuW-AXb+6z2zIY2A",
+    "incarnon": null,
+    "key": 1802,
+    "magazine": null,
+    "mastery": 1,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archaxe/ArchAxeWeapon",
+    "passives": [],
+    "polarities": [
+      "madurai"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2822807",
+          "source": "wiki:Module:Weapons/data/archwing#Onorix"
+        }
+      ]
+    },
+    "release": "15.0",
+    "reload": "none",
+    "riven_class": null,
+    "riven_family": null,
+    "slot": "arch_melee",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archaxe/ArchAxeWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          70.5,
+          70.5,
+          329.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.05,
+        "cd": 1.5,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.833,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archsword/ArchSwordWeapon#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.1,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      40
+    ],
+    "class": "arch_melee",
+    "compat_tags": [],
+    "display": {
+      "values": {
+        "melee_range": 143.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 617,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Archwing/Weapons/Veritux.png!00_j9v3H7ptdHuPjxGej5mfnA",
+    "incarnon": null,
+    "key": 1803,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archsword/ArchSwordWeapon",
+    "passives": [],
+    "polarities": [
+      "vazarin"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2822807",
+          "source": "wiki:Module:Weapons/data/archwing#Veritux"
+        }
+      ]
+    },
+    "release": "15.0",
+    "reload": "none",
+    "riven_class": null,
+    "riven_family": null,
+    "slot": "arch_melee",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archsword/ArchSwordWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          37.6,
+          75.2,
+          263.2,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.25,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.08,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archswordandshield/ArchSwordShield#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.2,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      40
+    ],
+    "class": "arch_melee",
+    "compat_tags": [],
+    "display": {
+      "values": {
+        "melee_range": 142.5
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 618,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Archwing/Weapons/Centaur.png!00_hjZYT0TMmqm2oYcsrHvgCA",
+    "incarnon": null,
+    "key": 1804,
+    "magazine": null,
+    "mastery": 8,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archswordandshield/ArchSwordShield",
+    "passives": [],
+    "polarities": [
+      "madurai"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2822807",
+          "source": "wiki:Module:Weapons/data/archwing#Centaur"
+        }
+      ]
+    },
+    "release": "15.7.2",
+    "reload": "none",
+    "riven_class": null,
+    "riven_family": null,
+    "slot": "arch_melee",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Tenno/Archwing/Melee/Archswordandshield/ArchSwordShield",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          400.5,
+          22.25,
+          22.25,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.13,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Archwing/Melee/GrnArchHand/GrnArchHandWeapon#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.3,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      40
+    ],
+    "class": "arch_melee",
+    "compat_tags": [],
+    "display": {
+      "values": {
+        "melee_range": 142.5
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 619,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Archwing/Weapons/Knux.png!00_-sWztsoAH-t9KatghYkaOg",
+    "incarnon": null,
+    "key": 1806,
+    "magazine": null,
+    "mastery": 7,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Weapons/Tenno/Archwing/Melee/GrnArchHand/GrnArchHandWeapon",
+    "passives": [],
+    "polarities": [
+      "vazarin"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2822807",
+          "source": "wiki:Module:Weapons/data/archwing#Knux"
+        }
+      ]
+    },
+    "release": "17.2",
+    "reload": "none",
+    "riven_class": null,
+    "riven_family": null,
+    "slot": "arch_melee",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Tenno/Archwing/Melee/GrnArchHand/GrnArchHandWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          59.1,
+          59.1,
+          275.8,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.3,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Tenno/Archwing/Melee/VoidTraderArchsword/VTArchSwordWeapon#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.2,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      40
+    ],
+    "class": "arch_melee",
+    "compat_tags": [],
+    "display": {
+      "values": {
+        "melee_range": 143.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 620,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Archwing/Weapons/PrismaVeritux.png!00_aMxI1ju3-ePIRi1Ilfw-cg",
+    "incarnon": null,
+    "key": 1808,
+    "magazine": null,
+    "mastery": 8,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Weapons/Tenno/Archwing/Melee/VoidTraderArchsword/VTArchSwordWeapon",
+    "passives": [],
+    "polarities": [
+      "vazarin"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2822807",
+          "source": "wiki:Module:Weapons/data/archwing#Prisma Veritux"
+        }
+      ]
+    },
+    "release": "15.13.3",
+    "reload": "none",
+    "riven_class": null,
+    "riven_family": null,
+    "slot": "arch_melee",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Tenno/Archwing/Melee/VoidTraderArchsword/VTArchSwordWeapon",
+    "zoom": []
+  }
+]

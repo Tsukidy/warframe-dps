@@ -1,0 +1,12 @@
+# Attack overrides of Battacor (pipeline.md §5.3; owner T18): the hand-authored rows of 06 §9.1 (E-6.23 parent
+# overrides) and 02 §4.10 attack records.
+schema = 1
+sources = [
+  "docs/mechanics/06-ranged-firing-model.md §9.1 hand-authored parent overrides (the alt-fire beam explodes on impact (W:Battacor L10, L29))",
+  "docs/mechanics/02-crit-status-multishot.md §4.10 (attack records)",
+]
+weapon = "/Lotus/Weapons/Corpus/LongGuns/CrpSentExperimentRifle/CrpSentExperimentRifle"
+
+[[attack]]
+name = "Secondary Fire AoE"
+parent = "Secondary Fire"

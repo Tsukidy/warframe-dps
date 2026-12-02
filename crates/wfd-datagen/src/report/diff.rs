@@ -1,7 +1,7 @@
 //! Field-level bundle diff (pipeline.md §2 `wfd-datagen diff`, §9). Owner: T18.
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use wfd_model::Bundle;
 use wfd_model::api::{DataDiffSummary, DiffSample};
@@ -115,10 +115,211 @@ impl DataDiff {
     }
 }
 
-/// [`crate::diff()`]: compares two bundles record by record (matched by uniqueName, never by dense id).
+/// Flattens a JSON value into `path → text` (objects by key, arrays by index), skipping the dense ids and keys that
+/// differ between bundles without a data change.
+fn flatten(v: &serde_json::Value, prefix: &str, out: &mut BTreeMap<String, String>) {
+    use serde_json::Value;
+    match v {
+        Value::Object(m) => {
+            for (k, x) in m {
+                if prefix.is_empty() && matches!(k.as_str(), "id" | "key" | "name" | "attacks") {
+                    continue;
+                }
+                let p = if prefix.is_empty() {
+                    k.clone()
+                } else {
+                    format!("{prefix}.{k}")
+                };
+                flatten(x, &p, out);
+            }
+        }
+        Value::Array(a) => {
+            if a.is_empty() {
+                out.insert(prefix.to_owned(), "[]".into());
+            }
+            for (i, x) in a.iter().enumerate() {
+                flatten(x, &format!("{prefix}[{i}]"), out);
+            }
+        }
+        Value::String(s) => {
+            out.insert(prefix.to_owned(), s.clone());
+        }
+        other => {
+            out.insert(prefix.to_owned(), other.to_string());
+        }
+    }
+}
+
+/// The flattened fields of a record; a weapon's attacks are keyed by attack slug (`normal_attack cc`).
+fn fields(v: &serde_json::Value) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    flatten(v, "", &mut out);
+    if let Some(serde_json::Value::Array(atts)) = v.get("attacks") {
+        for a in atts {
+            let slug = a
+                .get("key")
+                .and_then(|k| k.get("slug"))
+                .and_then(|s| s.as_str())
+                .unwrap_or("?")
+                .to_owned();
+            let mut f = BTreeMap::new();
+            flatten(a, "", &mut f);
+            for (k, x) in f {
+                out.insert(format!("{slug} {k}"), x);
+            }
+        }
+    }
+    out
+}
+
+fn stance_key(b: &Bundle, s: &wfd_model::Stance) -> String {
+    b.items
+        .get(s.item.0 as usize)
+        .map(|i| i.unique_name.to_string())
+        .unwrap_or_default()
+}
+
+fn english(b: &Bundle, key: &str) -> Box<str> {
+    b.names
+        .get("en", &wfd_model::NameKey::new(key))
+        .unwrap_or(key)
+        .into()
+}
+
+fn records<T: Serialize>(
+    list: &[T],
+    id: impl Fn(&T) -> String,
+) -> BTreeMap<String, serde_json::Value> {
+    list.iter()
+        .map(|r| {
+            (
+                id(r),
+                serde_json::to_value(r).unwrap_or(serde_json::Value::Null),
+            )
+        })
+        .collect()
+}
+
+fn compare(
+    d: &mut DataDiff,
+    section: DiffSection,
+    old: BTreeMap<String, serde_json::Value>,
+    new: BTreeMap<String, serde_json::Value>,
+    name_of: impl Fn(&str) -> Box<str>,
+) {
+    for k in old.keys().filter(|k| !new.contains_key(*k)) {
+        d.removed.push(DiffRecord {
+            section,
+            id: k.as_str().into(),
+        });
+    }
+    for (k, nv) in &new {
+        let Some(ov) = old.get(k) else {
+            d.added.push(DiffRecord {
+                section,
+                id: k.as_str().into(),
+            });
+            continue;
+        };
+        if ov == nv {
+            continue;
+        }
+        let (fo, fnew) = (fields(ov), fields(nv));
+        let paths: BTreeSet<&String> = fo.keys().chain(fnew.keys()).collect();
+        for p in paths {
+            let (a, b) = (fo.get(p), fnew.get(p));
+            if a != b {
+                d.changed.push(FieldChange {
+                    section,
+                    id: k.as_str().into(),
+                    name: name_of(k),
+                    path: p.as_str().into(),
+                    old: a.map(|s| s.as_str()).unwrap_or("–").into(),
+                    new: b.map(|s| s.as_str()).unwrap_or("–").into(),
+                });
+            }
+        }
+    }
+}
+
+/// [`crate::diff()`]: compares two bundles record by record (matched by uniqueName, never by dense id). Dense ids and
+/// stable keys are not compared; a weapon's attacks are matched by attack slug.
 pub fn diff_bundles(old: &Bundle, new: &Bundle) -> DataDiff {
-    let _ = (old, new);
-    todo!("T18: field-level bundle diff")
+    let mut d = DataDiff::default();
+    let nm = |k: &str| english(new, k);
+    compare(
+        &mut d,
+        DiffSection::Weapon,
+        records(&old.weapons, |w| w.unique_name.to_string()),
+        records(&new.weapons, |w| w.unique_name.to_string()),
+        nm,
+    );
+    compare(
+        &mut d,
+        DiffSection::Item,
+        records(&old.items, |w| w.unique_name.to_string()),
+        records(&new.items, |w| w.unique_name.to_string()),
+        nm,
+    );
+    compare(
+        &mut d,
+        DiffSection::Set,
+        records(&old.sets, |w| w.unique_name.to_string()),
+        records(&new.sets, |w| w.unique_name.to_string()),
+        nm,
+    );
+    compare(
+        &mut d,
+        DiffSection::Stance,
+        records(&old.stances, |s| stance_key(old, s)),
+        records(&new.stances, |s| stance_key(new, s)),
+        nm,
+    );
+    let table_key =
+        |t: &wfd_model::ComboTable| serde_json::to_string(&t.source).unwrap_or_default();
+    compare(
+        &mut d,
+        DiffSection::ComboTable,
+        records(&old.combo_tables, table_key),
+        records(&new.combo_tables, table_key),
+        |k| k.into(),
+    );
+    compare(
+        &mut d,
+        DiffSection::Modular,
+        records(std::slice::from_ref(&old.modular), |_| "modular".into()),
+        records(std::slice::from_ref(&new.modular), |_| "modular".into()),
+        |k| k.into(),
+    );
+    compare(
+        &mut d,
+        DiffSection::Frame,
+        records(&old.frames, |w| w.unique_name.to_string()),
+        records(&new.frames, |w| w.unique_name.to_string()),
+        nm,
+    );
+    compare(
+        &mut d,
+        DiffSection::Enemy,
+        records(&old.enemies, |w| w.unique_name.to_string()),
+        records(&new.enemies, |w| w.unique_name.to_string()),
+        nm,
+    );
+    compare(
+        &mut d,
+        DiffSection::Rules,
+        records(std::slice::from_ref(&old.rules), |_| "rules".into()),
+        records(std::slice::from_ref(&new.rules), |_| "rules".into()),
+        |k| k.into(),
+    );
+    compare(
+        &mut d,
+        DiffSection::Names,
+        records(std::slice::from_ref(&old.names), |_| "names".into()),
+        records(std::slice::from_ref(&new.names), |_| "names".into()),
+        |k| k.into(),
+    );
+    d
 }
 
 #[cfg(test)]
@@ -209,5 +410,45 @@ mod tests {
         assert_eq!(s.samples.len(), 2);
         assert_eq!(&*s.samples[1].path, "Furis/normal_attack cd");
         assert_eq!((&*s.samples[1].old, &*s.samples[1].new), ("1.5", "1.7"));
+    }
+
+    /// testing.md §4 "Diff": the diff of two fixture versions (the mini fixture and a copy with one changed attack
+    /// field, one changed enemy field, one removed and one added item), as `wfd-datagen diff` prints it.
+    #[test]
+    fn diff_snapshot_on_two_fixture_versions() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/fixtures/mini");
+        let old = wfd_data::GameData::from_json_dir(&dir)
+            .unwrap()
+            .bundle()
+            .clone();
+        let mut new = old.clone();
+        let w = new
+            .weapons
+            .iter_mut()
+            .find(|w| w.unique_name.as_str() == "/Lotus/Weapons/Tenno/Rifle/BratonPrime")
+            .unwrap();
+        w.attacks[0].cc = 0.14;
+        w.attacks[0].fire.rate = 10.0;
+        let e = new
+            .enemies
+            .iter_mut()
+            .find(|e| e.unique_name.as_str() == "wfd:enemy/grineer/lancer")
+            .unwrap();
+        e.armor = 150.0;
+        let removed = new.items.pop().unwrap();
+        let mut added = removed.clone();
+        added.unique_name = wfd_model::UniqueName::from("/Lotus/Upgrades/Mods/Test/NewMod");
+        new.items.push(added);
+        let d = diff_bundles(&old, &new);
+        let mut lines: Vec<String> = Vec::new();
+        for r in &d.added {
+            lines.push(format!("+ {:?} {}", r.section, r.id));
+        }
+        for r in &d.removed {
+            lines.push(format!("- {:?} {}", r.section, r.id));
+        }
+        lines.extend(d.changed.iter().map(ToString::to_string));
+        insta::assert_snapshot!("fixture_diff", lines.join("\n"));
+        assert!(diff_bundles(&old, &old).is_empty());
     }
 }

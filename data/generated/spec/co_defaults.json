@@ -1,0 +1,166 @@
+[
+  {
+    "id": "D1",
+    "kind": "named in the `Data attack` column of §2.14 (resolution rule there)",
+    "ratio_formula": null,
+    "spec": {
+      "behaviour": "adding",
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  },
+  {
+    "id": "D2",
+    "kind": "melee slam, heavy slam, glaive heavy-attack explosion, any radial melee explosion",
+    "ratio_formula": null,
+    "spec": {
+      "behaviour": "none",
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  },
+  {
+    "id": "D3",
+    "kind": "radial child (`ShotType = AoE`) of a **projectile** parent (rocket explosion, grenade, embedded explosion)",
+    "ratio_formula": null,
+    "spec": {
+      "behaviour": "none",
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  },
+  {
+    "id": "D4",
+    "kind": "radial child of a **hitscan** parent (hitscan explosion)",
+    "ratio_formula": "parent_over_self",
+    "spec": {
+      "behaviour": "adding",
+      "co_ref": "parent",
+      "fixed_abs": null,
+      "flags": [
+        "direct_target_only",
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  },
+  {
+    "id": "D4a",
+    "kind": "beam AoE (no separate data attack today; Glaxion Vandal row 45)",
+    "ratio_formula": null,
+    "spec": {
+      "behaviour": "adding",
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  },
+  {
+    "id": "D5",
+    "kind": "embedded cloud: the directly embedded target",
+    "ratio_formula": null,
+    "spec": {
+      "behaviour": "adding",
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "direct_target_only",
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  },
+  {
+    "id": "D5a",
+    "kind": "non-radial child projectile (`ShotType = Projectile`) whose `parent(a)` is a projectile attack (cluster bomblets, child bombs)",
+    "ratio_formula": "parent_over_self",
+    "spec": {
+      "behaviour": "adding",
+      "co_ref": "parent",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  },
+  {
+    "id": "D5b",
+    "kind": "standalone AoE attack with no parent (06 EC-06-73: Glory, Talons, Neutralizer grenade) and data attacks with `ShotType = DoT` (lingering damage such as Tysis \"Corrosive DoT\", Cryotra \"Cold Field\")",
+    "ratio_formula": null,
+    "spec": {
+      "behaviour": "none",
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  },
+  {
+    "id": "D6",
+    "kind": "everything else (hitscan, projectile, beam, melee hit, thrown)",
+    "ratio_formula": null,
+    "spec": {
+      "behaviour": "adding",
+      "co_ref": "self",
+      "fixed_abs": null,
+      "flags": [
+        "untested"
+      ],
+      "mproj": "standard",
+      "ms_proj_factor": null,
+      "off_with": [],
+      "ratio": 1.0,
+      "row": null
+    }
+  }
+]

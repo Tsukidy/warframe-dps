@@ -708,6 +708,12 @@ pub struct ComboSpecialsRow {
     pub combo_dur: Option<f64>,
     #[serde(default)]
     pub initial_combo: Option<f64>,
+    /// `ComboSpecials.slam_gain` (07 E-7.13; Desert Wind family 0). Addition, CONTRACTS.md "T18" (T08b-8).
+    #[serde(default)]
+    pub slam_gain: Option<u8>,
+    /// `ComboSpecials.heavy_slam_entries` (07 §9.8; Hysteria `[1]`). Addition, CONTRACTS.md "T18" (T08b-8).
+    #[serde(default)]
+    pub heavy_slam_entries: Vec<u8>,
     #[serde(default)]
     pub source: Box<str>,
 }
@@ -721,6 +727,8 @@ impl ComboSpecialsRow {
             m_bcap: self.m_bcap,
             combo_dur: self.combo_dur,
             initial_combo: self.initial_combo,
+            slam_gain: self.slam_gain,
+            heavy_slam_entries: self.heavy_slam_entries.clone(),
         }
     }
 }
@@ -837,6 +845,10 @@ pub struct AttackFireOverride {
     /// (pass 3).
     #[serde(default)]
     pub exalted_s: Option<[f64; 4]>,
+    /// The attack's shots never carry the `first` flag (06 E-6.13 exception: Vadarya Prime lightning strikes), copied to
+    /// `FireSpec.no_first_flag`. Addition, CONTRACTS.md "T18" (T08a-R2 (e)).
+    #[serde(default)]
+    pub no_first_flag: Option<bool>,
 }
 
 rule_file!(

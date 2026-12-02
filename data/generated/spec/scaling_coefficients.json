@@ -1,0 +1,126 @@
+{
+  "armor": {
+    "c1": 0.005,
+    "c2": 0.4,
+    "e1": 1.75,
+    "e2": 0.75
+  },
+  "bounds": [
+    70.0,
+    80.0
+  ],
+  "health": [
+    {
+      "class": "Grineer",
+      "curve": {
+        "c1": 0.015,
+        "c2": 10.7332,
+        "e1": 2.12,
+        "e2": 0.72
+      },
+      "factions": "Grineer, Kuva Grineer, Scaldra"
+    },
+    {
+      "class": "Corpus",
+      "curve": {
+        "c1": 0.015,
+        "c2": 13.4165,
+        "e1": 2.12,
+        "e2": 0.55
+      },
+      "factions": "Corpus, Corpus Amalgam"
+    },
+    {
+      "class": "Infested",
+      "curve": {
+        "c1": 0.0225,
+        "c2": 16.0998,
+        "e1": 2.12,
+        "e2": 0.72
+      },
+      "factions": "Infested, Infested Deimos"
+    },
+    {
+      "class": "Orokin",
+      "curve": {
+        "c1": 0.015,
+        "c2": 10.7332,
+        "e1": 2.1,
+        "e2": 0.685
+      },
+      "factions": "Orokin, Anarchs"
+    },
+    {
+      "class": "Techrot",
+      "curve": {
+        "c1": 0.02,
+        "c2": 15.0998,
+        "e1": 2.12,
+        "e2": 0.7
+      },
+      "factions": "Techrot"
+    },
+    {
+      "class": "Default",
+      "curve": {
+        "c1": 0.015,
+        "c2": 10.7332,
+        "e1": 2.0,
+        "e2": 0.5
+      },
+      "factions": "every other faction (Sentient, Murmur, Narmer, Zariman, Stalker, Tenno, Neutral)"
+    }
+  ],
+  "overguard": {
+    "c1": 0.0015,
+    "c2": 260.0,
+    "e1": 4.0,
+    "e2": 0.9
+  },
+  "overguard_bounds": [
+    45.0,
+    50.0
+  ],
+  "shield": [
+    {
+      "class": "Corpus",
+      "curve": {
+        "c1": 0.02,
+        "c2": 2.0,
+        "e1": 1.76,
+        "e2": 0.76
+      },
+      "factions": "Corpus, Corpus Amalgam"
+    },
+    {
+      "class": "Corrupted",
+      "curve": {
+        "c1": 0.02,
+        "c2": 2.0,
+        "e1": 1.75,
+        "e2": 0.75
+      },
+      "factions": "Orokin, Anarchs"
+    },
+    {
+      "class": "Techrot",
+      "curve": {
+        "c1": 0.02,
+        "c2": 3.5,
+        "e1": 1.76,
+        "e2": 0.76
+      },
+      "factions": "Techrot"
+    },
+    {
+      "class": "Default",
+      "curve": {
+        "c1": 0.02,
+        "c2": 1.6,
+        "e1": 1.75,
+        "e2": 0.75
+      },
+      "factions": "every other faction, including Grineer and Sentient"
+    }
+  ]
+}

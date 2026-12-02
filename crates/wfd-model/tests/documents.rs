@@ -899,10 +899,13 @@ fn attack(slug: &str, idx: u8) -> Attack {
                 max_bursts: 20,
             }),
             gauge: Some(GaugeSpec { charges: 3 }),
+            reload_delay_zero: true,
+            no_first_flag: true,
         },
         ammo_cost: 1.0,
         magazine_override: Some(20.0),
         reload_override: None,
+        battery: None,
         falloff: Some(Falloff {
             start: 10.0,
             end: 30.0,
@@ -1033,6 +1036,7 @@ fn weapon() -> Weapon {
                 delay: 0.25,
                 delay_empty: 0.5,
                 rate: 50.0,
+                rs_scales_delay: false,
             }),
         }),
         reload: ReloadSpec::PerShell {
@@ -1090,6 +1094,8 @@ fn weapon() -> Weapon {
                 m_bcap: Some(11),
                 combo_dur: Some(5.0),
                 initial_combo: Some(30.0),
+                slam_gain: Some(0),
+                heavy_slam_entries: vec![1],
             },
             ability_combo: true,
         }),
@@ -1496,6 +1502,7 @@ fn rules() -> Rules {
             attack_triggers: vec![trigger_row()],
             stance_co: vec![StanceCoRow {
                 stance: "Blind Justice".into(),
+                stance_id: Some(StanceId(0)),
                 class: MeleeClass::Sword,
                 first_of_class: true,
                 cells: stance_cells,

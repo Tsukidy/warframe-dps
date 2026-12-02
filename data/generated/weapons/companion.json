@@ -1,0 +1,4660 @@
+[
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          10.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.1,
+        "cd": 1.75,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 191
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.667,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [
+          "COL"
+        ],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "direct_hit"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/CryoxionWeapon#direct_hit",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 20.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.1,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          20.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.1,
+        "cd": 1.75,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 1.5,
+          "min_factor": 0.30000000000000004,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "cold_field"
+        },
+        "lingering": {
+          "effect_duration": 5.0,
+          "tick_rate": 1.0
+        },
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/CryoxionWeapon#cold_field",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "child"
+        ],
+        "sc": 0.3,
+        "shot": "discharge",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      0,
+      50,
+      55,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Semi"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 656,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Cryotra.png!00_fGlyEHn2jat9ZMKjeynM1Q",
+    "incarnon": null,
+    "key": 382,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 3.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/CryoxionWeapon",
+    "passives": [],
+    "polarities": [
+      "madurai"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Cryotra"
+        }
+      ]
+    },
+    "release": "24.0",
+    "reload": {
+      "standard": {
+        "time": 5.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Cryotra",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "semi",
+    "unique_name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/CryoxionWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.15,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": 1.5,
+        "falloff": {
+          "end": 3.5,
+          "min_factor": 0.5,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 2.5,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "burst"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "radial_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/HextraWeapon#radial_attack",
+        "parent": 1,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 3.5,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "radial",
+          "child"
+        ],
+        "sc": 0.22,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          10.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.15,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 195
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": {
+            "count": 3,
+            "delay": 0.4
+          },
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 2.5,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "burst"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "projectile_impact"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/HextraWeapon#projectile_impact",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.22,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      50,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Burst"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          1,
+          0
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 657,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Multron.png!00_r-NH7lr2FAAPyAl0wPT2iw",
+    "incarnon": null,
+    "key": 383,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 3.0
+    },
+    "mastery": 3,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/HextraWeapon",
+    "passives": [],
+    "polarities": [
+      "madurai"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Multron"
+        }
+      ]
+    },
+    "release": "24.0",
+    "reload": {
+      "standard": {
+        "time": 3.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Multron",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "burst",
+    "unique_name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/HextraWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          4.95,
+          4.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.05,
+        "cd": 1.5,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 192
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": {
+            "count": 4,
+            "delay": 0.1
+          },
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.25,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "burst"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/SwarmerWeapon#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 10.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.3,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          6.0,
+          0.0,
+          0.0,
+          24.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.05,
+        "cd": 1.5,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.25,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "burst"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "explosion"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/SwarmerWeapon#explosion",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 3.0,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "radial",
+          "child"
+        ],
+        "sc": 0.3,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      0,
+      50,
+      57,
+      59
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Burst"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 658,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Helstrum.png!00_GyJBJM2VdAmxnHUO3pdYNg",
+    "incarnon": null,
+    "key": 384,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 80.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/SwarmerWeapon",
+    "passives": [],
+    "polarities": [
+      "madurai"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Helstrum"
+        }
+      ]
+    },
+    "release": "28",
+    "reload": {
+      "standard": {
+        "time": 2.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Helstrum",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "burst",
+    "unique_name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/SwarmerWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 0.5,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          5.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.05,
+        "cd": 1.5,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 12.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 12.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/TazronWeapon#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 20.0,
+        "reload_override": null,
+        "roles": [
+          "normal",
+          "beam"
+        ],
+        "sc": 0.25,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      5,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Held"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 659,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Tazicor.png!00_PZ06mkUzMgf6MKU2y-h0IQ",
+    "incarnon": null,
+    "key": 385,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 40.0
+    },
+    "mastery": 3,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/TazronWeapon",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Tazicor"
+        }
+      ]
+    },
+    "release": "24.0",
+    "reload": {
+      "standard": {
+        "time": 2.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Tazicor",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "beam",
+      "sentinel"
+    ],
+    "trigger": "held",
+    "unique_name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/TazronWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          500.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.2,
+        "cd": 2.5,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 2.0,
+          "row": 197
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "charge"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "impact"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/ThermocorMoaWeapon#impact",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 2.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.1,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.2,
+        "cd": 2.5,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "parent",
+          "fixed_abs": null,
+          "flags": [
+            "direct_target_only",
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 5.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 5.0,
+          "min_factor": 0.5,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "charge"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "radial_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/ThermocorMoaWeapon#radial_attack",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 5.0,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "radial",
+          "child"
+        ],
+        "sc": 0.2,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      0,
+      1,
+      57,
+      58
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Charge"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 660,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Vulcax.png!00_OeLB84CPna7aMBKrvoDo0g",
+    "incarnon": null,
+    "key": 386,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 1.0
+    },
+    "mastery": 14,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/ThermocorMoaWeapon",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Vulcax"
+        }
+      ]
+    },
+    "release": "24.0",
+    "reload": {
+      "standard": {
+        "time": 3.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Vulcax",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "charge",
+    "unique_name": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/ThermocorMoaWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          150.0,
+          150.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.1,
+        "cd": 3.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponIP#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.15,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      10
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      26
+    ],
+    "display": {
+      "values": {
+        "block_angle": 90.0,
+        "disposition": 1.2
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 661,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Companions/Zanukas/ZanukaPetMeleeWeaponIP.png!00_kLRbtOl0OEC4g3gL8nLWNQ",
+    "incarnon": null,
+    "key": 387,
+    "magazine": {
+      "ammo_max": null,
+      "battery": null,
+      "infinite": false,
+      "size": 6.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponIP",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Batoten"
+        }
+      ]
+    },
+    "release": "30.5",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Batoten",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponIP",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          150.0,
+          0.0,
+          150.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.1,
+        "cd": 3.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponIS#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.15,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      10
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      26
+    ],
+    "display": {
+      "values": {
+        "block_angle": 90.0,
+        "disposition": 1.2
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 662,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Companions/Zanukas/ZanukaPetMeleeWeaponIS.png!00_94o4GQNVhm3Qybf9-DJGDQ",
+    "incarnon": null,
+    "key": 388,
+    "magazine": {
+      "ammo_max": null,
+      "battery": null,
+      "infinite": false,
+      "size": 6.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponIS",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Lacerten"
+        }
+      ]
+    },
+    "release": "30.5",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Lacerten",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponIS",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          150.0,
+          150.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.1,
+        "cd": 3.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponPS#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.15,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      10
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      26
+    ],
+    "display": {
+      "values": {
+        "block_angle": 90.0,
+        "disposition": 1.2
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 663,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Companions/Zanukas/ZanukaPetMeleeWeaponPS.png!00_Y5HFQqMKmrIIGpVeHza1fQ",
+    "incarnon": null,
+    "key": 389,
+    "magazine": {
+      "ammo_max": null,
+      "battery": null,
+      "infinite": false,
+      "size": 6.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponPS",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Akaten"
+        }
+      ]
+    },
+    "release": "30.5",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Akaten",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetMeleeWeaponPS",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          2.0,
+          17.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.15,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 190
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": {
+            "count": 3,
+            "delay": 0.4
+          },
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.5,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "burst"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/BurstLaserPistol#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.1,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Burst"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 664,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/BurstLaser.png!00_l5xbOlg85LxS3rtuZ7DiUw",
+    "incarnon": null,
+    "key": 391,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 15.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/BurstLaserPistol",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Burst Laser"
+        }
+      ]
+    },
+    "release": "7.0",
+    "reload": {
+      "standard": {
+        "time": 0.01
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Burst Laser",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "burst",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/BurstLaserPistol",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          160.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 1.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.33,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "first_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/DeconstructorPrime/PrimeHeliosGlaiveWeapon#first_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.25,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          160.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 1.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.33,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "second_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/DeconstructorPrime/PrimeHeliosGlaiveWeapon#second_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.25,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          160.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 1.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.33,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 2,
+          "slug": "third_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/DeconstructorPrime/PrimeHeliosGlaiveWeapon#third_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.25,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      10,
+      11,
+      20
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 665,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/DeconstructorPrime.png!00_RpL11m-WYVz3RC1LCZ1A-A",
+    "incarnon": null,
+    "key": 392,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 6.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/DeconstructorPrime/PrimeHeliosGlaiveWeapon",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Deconstructor Prime"
+        }
+      ]
+    },
+    "release": "19.11.5",
+    "reload": {
+      "standard": {
+        "time": 3.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Deconstructor",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "prime",
+      "sentinel"
+    ],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/DeconstructorPrime/PrimeHeliosGlaiveWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          1.5,
+          0.75,
+          12.75,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.05,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 8.33,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto_spool"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/DethMachineRifle#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.01,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto-Spool"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 666,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/DethMachineRifle.png!00_YggXZ3F8ToRm3MtdT4iZ-w",
+    "incarnon": null,
+    "key": 393,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 100.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/DethMachineRifle",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Deth Machine Rifle"
+        }
+      ]
+    },
+    "release": "8.0",
+    "reload": {
+      "standard": {
+        "time": 2.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Deth Machine Rifle",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "auto_spool",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/DethMachineRifle",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 0.5,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          5.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.02,
+        "cd": 1.5,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 16.67
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 16.67,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/Gremlin#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 24.0,
+        "reload_override": null,
+        "roles": [
+          "normal",
+          "beam"
+        ],
+        "sc": 0.35,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      5,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Held"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 667,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Artax.png!00_2evcCWjOnUmDFCeuygw--w",
+    "incarnon": null,
+    "key": 394,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 100.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/Gremlin",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Artax"
+        }
+      ]
+    },
+    "release": "19.10",
+    "reload": {
+      "standard": {
+        "time": 1.5
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Artax",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "beam",
+      "sentinel"
+    ],
+    "trigger": "held",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/Gremlin",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          4.5,
+          36.0,
+          4.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.17,
+        "cd": 1.75,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 194
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 5.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/LaserRifle#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.075,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      50,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 668,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/LaserRifle.png!00_2y4A1lO7jZGx7iLebB4AjQ",
+    "incarnon": null,
+    "key": 395,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 20.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/LaserRifle",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Laser Rifle"
+        }
+      ]
+    },
+    "release": "7.0",
+    "reload": {
+      "standard": {
+        "time": 1.2
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Laser Rifle",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/LaserRifle",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          2.5,
+          21.25,
+          1.25,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.2,
+        "cd": 2.3,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 190
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": {
+            "count": 5,
+            "delay": 0.2
+          },
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.5,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "burst"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeBurstLaserPistol#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.15,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Burst"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 669,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/PrimeLaserRifle.png!00_SrvTGmj4a0hqBqNlV7DjRg",
+    "incarnon": null,
+    "key": 396,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 15.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeBurstLaserPistol",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Burst Laser Prime"
+        }
+      ]
+    },
+    "release": "32.3.6",
+    "reload": {
+      "standard": {
+        "time": 0.01
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Burst Laser",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "burst",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeBurstLaserPistol",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          2.0,
+          1.0,
+          17.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.1,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 10.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto_spool"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeDethMachineRifle#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.04,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto-Spool"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 670,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/DethMachineRiflePrime.png!00_RvZ1zgtpkaDoCt5RsYrb0w",
+    "incarnon": null,
+    "key": 397,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 100.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeDethMachineRifle",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Deth Machine Rifle Prime"
+        }
+      ]
+    },
+    "release": "25.8",
+    "reload": {
+      "standard": {
+        "time": 2.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Deth Machine Rifle",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "prime",
+      "sentinel"
+    ],
+    "trigger": "auto_spool",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeDethMachineRifle",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          5.5,
+          38.5,
+          11.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.2,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 193
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 5.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeLaserRifle#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.1,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      50,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 671,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/PrimeLaserRifle.png!00_SrvTGmj4a0hqBqNlV7DjRg",
+    "incarnon": null,
+    "key": 398,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 20.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeLaserRifle",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Prime Laser Rifle"
+        }
+      ]
+    },
+    "release": "13.7",
+    "reload": {
+      "standard": {
+        "time": 1.2
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Laser Rifle",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "prime",
+      "sentinel"
+    ],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeLaserRifle",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          38.25,
+          2.25,
+          4.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.1,
+        "cd": 2.25,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 300.0,
+          "min_factor": 1.0,
+          "start": 200.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 6.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeSentShotgun#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.05,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      5
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 672,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/SweeperPrime.png!00_xHrD4Hf5rBfmFrSe9DkjNg",
+    "incarnon": null,
+    "key": 399,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 20.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeSentShotgun",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Sweeper Prime"
+        }
+      ]
+    },
+    "release": "16.11",
+    "reload": {
+      "standard": {
+        "time": 2.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Sweeper",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "prime",
+      "sentinel"
+    ],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/PrimeSentShotgun",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          2.2,
+          18.7,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.15,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 190
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": {
+            "count": 4,
+            "delay": 0.3
+          },
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.5,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "burst"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrismaBurstLaserPistol#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.1,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Burst"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 673,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/PrismaBurstLaser.png!00_aEtPKW35lMy1jwy1+3-wEQ",
+    "incarnon": null,
+    "key": 400,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 15.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/PrismaBurstLaserPistol",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Prisma Burst Laser"
+        }
+      ]
+    },
+    "release": "17.2.2",
+    "reload": {
+      "standard": {
+        "time": 0.01
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Burst Laser",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "burst",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/PrismaBurstLaserPistol",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          15.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.025,
+        "cd": 1.5,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "no_dot_co"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 196
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 3.33,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [
+          "TOX"
+        ],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentBioWeapon#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 65.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.2,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          15.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.025,
+        "cd": 1.5,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "toxin_embed"
+        },
+        "lingering": {
+          "effect_duration": 3.0,
+          "tick_rate": 1.0
+        },
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentBioWeapon#toxin_embed",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "child"
+        ],
+        "sc": 0.2,
+        "shot": "discharge",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      50,
+      55,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Semi-Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 674,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Stinger.png!00_CznS4dUsqTJzV5Df+ZXdAA",
+    "incarnon": null,
+    "key": 401,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 4.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentBioWeapon",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Stinger"
+        }
+      ]
+    },
+    "release": "10.0",
+    "reload": {
+      "standard": {
+        "time": 1.2
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Stinger",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "semi",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/SentBioWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          175.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.35,
+        "cd": 2.5,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 198
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.15,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentElecRailgun#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 100.0,
+        "punch_through": 1.5,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.25,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      4
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      50,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 675,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Vulklok.png!00_go7PkF9Yoy0qGFmRvs5rGw",
+    "incarnon": null,
+    "key": 402,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 10.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentElecRailgun",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Vulklok"
+        }
+      ]
+    },
+    "release": "17.3",
+    "reload": {
+      "standard": {
+        "time": 2.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Vulklok",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/SentElecRailgun",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          130.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 1.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.33,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "first_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentGlaiveWeapon#first_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.25,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          130.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 1.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.33,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "second_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentGlaiveWeapon#second_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.25,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          130.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 1.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.33,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 2,
+          "slug": "third_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentGlaiveWeapon#third_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 40.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [],
+        "sc": 0.25,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      10,
+      11,
+      20
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 676,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Deconstructor.png!00_JaSev5vYeEn3+5tWOmnXKQ",
+    "incarnon": null,
+    "key": 403,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 6.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentGlaiveWeapon",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Deconstructor"
+        }
+      ]
+    },
+    "release": "12.5",
+    "reload": {
+      "standard": {
+        "time": 3.0
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Deconstructor",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/SentGlaiveWeapon",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          29.75,
+          1.75,
+          3.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.1,
+        "cd": 1.75,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 300.0,
+          "min_factor": 1.0,
+          "start": 200.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 6.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentShotgun#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.045,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      5
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 677,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/Sweeper.png!00_nyVrdTUSzx+V-qjw6P-vxQ",
+    "incarnon": null,
+    "key": 404,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 10.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentShotgun",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Sweeper"
+        }
+      ]
+    },
+    "release": "10.0",
+    "reload": {
+      "standard": {
+        "time": 2.3
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Sweeper",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "sentinel"
+    ],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/SentShotgun",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          32.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.14,
+        "cd": 2.2,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 12.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 12.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentinelFreezeRayPrimeRifle#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 24.0,
+        "reload_override": null,
+        "roles": [
+          "normal",
+          "beam"
+        ],
+        "sc": 0.36,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      5,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Held"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 678,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/VerglasPrime.png!00_xcW0oszgMO9k5B6IL7XxyQ",
+    "incarnon": null,
+    "key": 405,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 80.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentinelFreezeRayPrimeRifle",
+    "passives": [],
+    "polarities": [
+      "naramon"
+    ],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Verglas Prime"
+        }
+      ]
+    },
+    "release": "36.1",
+    "reload": {
+      "standard": {
+        "time": 1.6
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Verglas",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "prime",
+      "beam",
+      "sentinel"
+    ],
+    "trigger": "held",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/SentinelFreezeRayPrimeRifle",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          26.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.08,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 12.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 12.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentinelFreezeRayRifle#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 24.0,
+        "reload_override": null,
+        "roles": [
+          "normal",
+          "beam"
+        ],
+        "sc": 0.34,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "companion_weapon",
+    "compat_tags": [
+      1,
+      5,
+      57
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "trigger": "Held"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 679,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SentinelWeapons/SentinelFreezeRayRifle.png!00_nv7jgkpcXjxXQKAgohj+OA",
+    "incarnon": null,
+    "key": 406,
+    "magazine": {
+      "ammo_max": "Infinity",
+      "battery": null,
+      "infinite": false,
+      "size": 80.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": null,
+    "name": "/Lotus/Types/Sentinels/SentinelWeapons/SentinelFreezeRayRifle",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2820921",
+          "source": "wiki:Module:Weapons/data/companion#Verglas"
+        }
+      ]
+    },
+    "release": "29.10",
+    "reload": {
+      "standard": {
+        "time": 2.2
+      }
+    },
+    "riven_class": "companion",
+    "riven_family": "Verglas",
+    "slot": "companion",
+    "stance_polarity": null,
+    "traits": [
+      "beam",
+      "sentinel"
+    ],
+    "trigger": "held",
+    "unique_name": "/Lotus/Types/Sentinels/SentinelWeapons/SentinelFreezeRayRifle",
+    "zoom": []
+  }
+]

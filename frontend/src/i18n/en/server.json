@@ -109,6 +109,7 @@
   "data.check.coverage": "Only {count} {kind} items covered (minimum {minimum}).",
   "data.check.spec_anchors": "{item}: missing reference to the specification.",
   "data.conflict": "{path}: kept {chosen}, other source says {other}.",
+  "data.correction": "{what}: {detail}",
   "data.refresh_failed": "Refresh failed at step {step}: {detail}",
   "import.unrecognized": "This is not a build code or a supported link.",
   "import.corrupt": "The code is damaged ({stage}).",

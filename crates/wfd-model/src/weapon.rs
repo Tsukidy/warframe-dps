@@ -139,6 +139,11 @@ pub struct Battery {
     pub delay_empty: f64,
     /// Recharge rate ρ_rech (rounds/s, `ReloadRate`).
     pub rate: f64,
+    /// Reload speed scales the recharge delay (06 E-6.9 `δ_rech' = max(min(δ0, 0.5), δ0 / (1 + RS))`); `false` for the
+    /// Shedu exception (`δ_rech' = δ0`), authored in `overrides/weapons/` (`MagazineOverride.battery`). Default `true`.
+    /// Addition, CONTRACTS.md "T18" (T08a-R2 (b)).
+    #[serde(default = "crate::serde_util::default_true")]
+    pub rs_scales_delay: bool,
 }
 
 /// Reload model (06 §5.7).
@@ -199,6 +204,11 @@ pub struct Attack {
     pub magazine_override: Option<f64>,
     /// Attack-level `Reload` (18 attacks; speargun throw retrieval time, 06 §6.4; addition, CONTRACTS.md T01a).
     pub reload_override: Option<f64>,
+    /// Attack-level battery fields (`ReloadDelay`, `ReloadRate` of the attack: Tenet Plinx "Alt-Fire", 06 §4.1, §5.7):
+    /// the attack recharges by 06 E-6.9's battery rule instead of the weapon's reload; `None` = the weapon's. Addition,
+    /// CONTRACTS.md "T18" (T08a-R2 (c)).
+    #[serde(default)]
+    pub battery: Option<Battery>,
     /// 06 §8.
     pub falloff: Option<Falloff>,
     /// AoE radius (m).
@@ -288,6 +298,15 @@ pub struct FireSpec {
     pub peacemaker: Option<PeacemakerSpec>,
     /// Kill-charged gauge instead of ammo (06 E-6.14a; addition).
     pub gauge: Option<GaugeSpec>,
+    /// Data `ReloadDelay = 0` on a non-battery weapon (Vectis, Vectis Prime, Exergis): no reload lead, δ_rel = 0 (06
+    /// E-6.10). Default `false`. Addition, CONTRACTS.md "T18" (T08a-R2 (a)).
+    #[serde(default)]
+    pub reload_delay_zero: bool,
+    /// The attack's shots never carry the `first` flag (06 E-6.13 exception: Vadarya Prime lightning strikes),
+    /// authored in `overrides/weapons/` (`AttackFireOverride.no_first_flag`). Default `false`. Addition, CONTRACTS.md
+    /// "T18" (T08a-R2 (e)).
+    #[serde(default)]
+    pub no_first_flag: bool,
 }
 
 /// Partial-charge release threshold of quick-shot weapons (Lanka 0.33, Opticor 0.40). Display only: the data models
@@ -1093,6 +1112,11 @@ pub enum TriggerScaling {
 pub struct StanceCoRow {
     /// Stance name as on the wiki page (the pipeline maps it to the stance item).
     pub stance: Box<str>,
+    /// The stance the row belongs to, resolved by the pipeline from `stance` (and by T03c for the fixture); the engine
+    /// joins a stance to its row by this id first and by the name only when it is absent (07 E-7.21). Addition,
+    /// CONTRACTS.md "T18" (T08b-13).
+    #[serde(default)]
+    pub stance_id: Option<StanceId>,
     pub class: MeleeClass,
     /// The class's first row, which carries the shared columns (E-7.21).
     #[serde(default)]
@@ -1152,6 +1176,15 @@ pub struct ComboSpecials {
     /// Innate Initial Combo.
     #[serde(default)]
     pub initial_combo: Option<f64>,
+    /// Combo gain g of a normal slam's radial hits (07 E-7.13: 1 by default; Desert Wind family 0, `W:Serene_Storm`
+    /// L41); `None` = the default. Addition, CONTRACTS.md "T18" (T08b-8; 07 §4.4 "combo specials").
+    #[serde(default)]
+    pub slam_gain: Option<u8>,
+    /// The heavies h (1, 2) whose `Slam` entries are slam-type damage instances instead of being excluded (07 E-7.40
+    /// rule 1, §9.8: the Hysteria opening heavy, `heavy_slam_entries = [1]`); empty = none. Addition, CONTRACTS.md "T18"
+    /// (T08b-8; 07 §4.4 "combo specials").
+    #[serde(default)]
+    pub heavy_slam_entries: Vec<u8>,
 }
 
 // ---------------------------------------------------------------------------------------------------------------

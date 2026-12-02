@@ -1,0 +1,199 @@
+[
+  {
+    "factions": [
+      "Grineer"
+    ],
+    "label": "Grineer",
+    "mods": {
+      "COR": 1.5,
+      "IMP": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Kuva Grineer"
+    ],
+    "label": "Kuva Grineer",
+    "mods": {
+      "COR": 1.5,
+      "HEA": 0.5,
+      "IMP": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Corpus"
+    ],
+    "label": "Corpus",
+    "mods": {
+      "MAG": 1.5,
+      "PUN": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Corpus Amalgam"
+    ],
+    "label": "Corpus Amalgam",
+    "mods": {
+      "BLA": 0.5,
+      "ELE": 1.5,
+      "MAG": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Infested"
+    ],
+    "label": "Infested",
+    "mods": {
+      "HEA": 1.5,
+      "SLA": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Infested Deimos"
+    ],
+    "label": "Infested Deimos",
+    "mods": {
+      "BLA": 1.5,
+      "GAS": 1.5,
+      "VIR": 0.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Orokin"
+    ],
+    "label": "Orokin (Corrupted)",
+    "mods": {
+      "PUN": 1.5,
+      "RAD": 0.5,
+      "VIR": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Sentient"
+    ],
+    "label": "Sentient",
+    "mods": {
+      "COL": 1.5,
+      "COR": 0.5,
+      "RAD": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Narmer"
+    ],
+    "label": "Narmer",
+    "mods": {
+      "MAG": 0.5,
+      "SLA": 1.5,
+      "TOX": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36 (Archon Hunt Archons: U36.0.8)"
+  },
+  {
+    "factions": [
+      "Murmur"
+    ],
+    "label": "Murmur",
+    "mods": {
+      "ELE": 1.5,
+      "RAD": 1.5,
+      "VIR": 0.5
+    },
+    "overguard_layer": false,
+    "update": "U35.5"
+  },
+  {
+    "factions": [
+      "Zariman"
+    ],
+    "label": "Zariman",
+    "mods": {
+      "VOI": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U36"
+  },
+  {
+    "factions": [
+      "Scaldra"
+    ],
+    "label": "Scaldra",
+    "mods": {
+      "COR": 1.5,
+      "GAS": 0.5,
+      "IMP": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U38"
+  },
+  {
+    "factions": [
+      "Techrot"
+    ],
+    "label": "Techrot",
+    "mods": {
+      "COL": 0.5,
+      "GAS": 1.5,
+      "MAG": 1.5
+    },
+    "overguard_layer": false,
+    "update": "U38"
+  },
+  {
+    "factions": [
+      "Anarchs"
+    ],
+    "label": "Anarchs",
+    "mods": {
+      "ELE": 1.5,
+      "IMP": 1.5,
+      "RAD": 0.5
+    },
+    "overguard_layer": false,
+    "update": "U41"
+  },
+  {
+    "factions": [
+      "Stalker",
+      "Tenno",
+      "Neutral"
+    ],
+    "label": "Stalker, Tenno, Neutral",
+    "mods": {},
+    "overguard_layer": false,
+    "update": "`W:Damage/Tenno`; Acolytes neutral since U36 (`W:Acolytes` L61)"
+  },
+  {
+    "factions": [],
+    "label": "Overguard layer (any faction)",
+    "mods": {
+      "VOI": 1.5
+    },
+    "overguard_layer": true,
+    "update": "U31.5 (`W:Overguard`)"
+  }
+]

@@ -16,7 +16,8 @@
 //! check's error (validate); a catalogue kind with an unknown `wfd:` id is a References error of the placement (the
 //! check accepts every `wfd:` id). Placement errors (a buff without a group, a custom stat without `inspiration_key`,
 //! a duplicate id, a perk outside tiers 1..=5 or above the line's T(W) of 09 E-9.60) fail the build. The status of
-//! every placed set bonus goes into [`Report::set_bonuses`] (`SetDef` has no status; CONTRACTS.md T18b-R3).
+//! every placed set bonus goes into [`JoinedSet::status`], which derive writes into `SetDef.status` (T19b, CONTRACTS.md
+//! T18b-R3), and into [`Report::set_bonuses`].
 
 use super::{Joined, JoinedIncarnon, JoinedItem, JoinedItemSource, JoinedSet, PlacedItem};
 use crate::Report;
@@ -558,7 +559,7 @@ mod tests {
         assert_eq!(s.noncounting.len(), 1);
         assert_eq!(s.member_scale.as_deref(), Some(&[1.0, 2.0][..]));
         assert_eq!(&*s.sources, &["W:S".into()]);
-        // The status reaches the report (`SetDef` has no status, T18b-R3).
+        // The status reaches the report (and, through `JoinedSet.status`, `SetDef.status`: T18b-R3, T19b).
         assert_eq!(
             r.set_bonuses
                 .get(&UniqueName::from("/Lotus/Upgrades/Mods/Sets/S")),

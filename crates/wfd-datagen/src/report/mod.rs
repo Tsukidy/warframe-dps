@@ -48,8 +48,8 @@ pub struct Report {
     /// Stale curated items whose numbers were patched from the new text (pipeline.md §7).
     pub auto_patched: Vec<UniqueName>,
     /// The effect status of every set bonus placed from a `set/` file (domain-model.md §15.3), by the set's
-    /// uniqueName: `SetDef` has no status field, so a `draft` or `stale` bonus is visible here only (T18b; CONTRACTS.md
-    /// T18b-R3). Absent from a `report.json` without set files.
+    /// uniqueName (T18b). The bundle carries it too, as `SetDef.status` (T19b; CONTRACTS.md T18b-R3). Absent from a
+    /// `report.json` without set files.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub set_bonuses: BTreeMap<UniqueName, EffectStatus>,
 }

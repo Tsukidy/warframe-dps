@@ -115,12 +115,16 @@ fn report_takes_a_coverage_file() {
 }
 
 /// `report --coverage <file>` on the committed data: T20's minimums hold (exit 0); a candidate file that raises
-/// T20's minimum above the batch's count fails with `data.check.coverage` (exit 1) and writes nothing.
+/// T20's minimum above the batch's count fails with `data.check.coverage` (exit 1). Neither run writes into
+/// `data/generated/` (every file keeps its length and modification time).
 #[test]
 #[ignore = "full_cache: needs `wfd-datagen fetch --from-lock` (the pipeline runs on the source cache)"]
 fn report_coverage_full_cache() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let root_s = root.to_str().unwrap();
+    let generated = root.join("data/generated");
+    let before = snapshot(&generated);
+    assert!(!before.is_empty(), "{}", generated.display());
     let out = datagen(&[
         "--root",
         root_s,
@@ -129,6 +133,11 @@ fn report_coverage_full_cache() {
         "data/validation/coverage/T20.toml",
     ]);
     assert!(out.status.success(), "{out:?}");
+    assert_eq!(
+        snapshot(&generated),
+        before,
+        "report --coverage wrote into data/generated"
+    );
     assert!(String::from_utf8_lossy(&out.stdout).contains("minimums of T20 hold"));
     let dir = std::env::temp_dir().join(format!("wfd-coverage-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -146,6 +155,31 @@ fn report_coverage_full_cache() {
     std::fs::remove_dir_all(&dir).ok();
     assert_eq!(out.status.code(), Some(1), "{out:?}");
     assert!(String::from_utf8_lossy(&out.stderr).contains("data.check.coverage"));
+    assert_eq!(
+        snapshot(&generated),
+        before,
+        "a failing report --coverage wrote into data/generated"
+    );
+}
+
+/// Every file under `dir` with its length and modification time (a rewrite, even with the same bytes, changes it).
+fn snapshot(
+    dir: &std::path::Path,
+) -> std::collections::BTreeMap<std::path::PathBuf, (u64, std::time::SystemTime)> {
+    let mut out = std::collections::BTreeMap::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).unwrap_or_else(|e| panic!("{}: {e}", d.display())) {
+            let e = e.unwrap();
+            let m = e.metadata().unwrap();
+            if m.is_dir() {
+                stack.push(e.path());
+            } else {
+                out.insert(e.path(), (m.len(), m.modified().unwrap()));
+            }
+        }
+    }
+    out
 }
 
 /// The coverage file with every `<kind> = <n>` minimum raised to 100000.

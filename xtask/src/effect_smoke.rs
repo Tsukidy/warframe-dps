@@ -648,14 +648,21 @@ struct Delta {
     mechanics: bool,
 }
 
+/// The distinct-status count n of the probe state.
+const PROBE_DISTINCT: u8 = 2;
+
 /// The value of a state variable at the smoke's probe state, where the direction of a dynamic change is read: every
 /// indicator (gates, predicates, flags, the reloaded fraction) at 1 and every count or multiplier at 2 (the combo
 /// tier M(c̄) ≥ 1, 07 §6, so `Per::ComboTierAboveOne`'s M − 1 is positive there; the distinct-status count, stacks of
-/// a status or a conditional effect, a `counter_bonus` counter, the sniper combo).
+/// a status or a conditional effect, a `counter_bonus` counter, the sniper combo). The distinct-status predicates are
+/// read at that same count: 1{n ≥ k} and 1{n < k} with n = [`PROBE_DISTINCT`].
 fn probe_state_value(v: &StateVar) -> f64 {
     match v {
-        StateVar::Distinct
-        | StateVar::Stacks(_)
+        // The distinct-status predicates read the same n = PROBE_DISTINCT as `Distinct` (08 E-8.9 step 4a).
+        StateVar::DistinctAtLeast(k) => f64::from(u8::from(PROBE_DISTINCT >= *k)),
+        StateVar::DistinctBelow(k) => f64::from(u8::from(PROBE_DISTINCT < *k)),
+        StateVar::Distinct => f64::from(PROBE_DISTINCT),
+        StateVar::Stacks(_)
         | StateVar::ComboTier
         | StateVar::SniperCombo
         | StateVar::CondStacks(_)
@@ -830,6 +837,21 @@ enum Equip {
     Set { members: Vec<ItemId> },
     /// A warframe mod in the frame's first general slot at its maximum rank (an exalted-weapon augment, T22-R13).
     Frame { item: ItemId, rank: u8 },
+}
+
+/// The frame that casts an exalted weapon: the base frame (no `variant_of`) whose Public Export uniqueName shares the
+/// weapon's directory (`/Lotus/Powersuits/Excalibur/DoomSword` → `/Lotus/Powersuits/Excalibur/Excalibur`), else any
+/// frame there; `None` when no frame shares it.
+fn own_frame(b: &Bundle, w: &Weapon) -> Option<wfd_model::FrameId> {
+    let dir = |u: &str| u.rsplit_once('/').map(|(d, _)| d.to_owned());
+    let wd = dir(w.unique_name.as_str())?;
+    let mut there: Vec<&wfd_model::Frame> = b
+        .frames
+        .iter()
+        .filter(|f| dir(f.unique_name.as_str()).as_deref() == Some(wd.as_str()))
+        .collect();
+    there.sort_by_key(|f| (f.variant_of.is_some(), f.id));
+    there.first().map(|f| f.id)
 }
 
 /// The exalted weapons an item's effects name, when every effect names only exalted weapons (a frame-slot augment
@@ -1007,6 +1029,8 @@ fn probe_item(
         match &subject.equip {
             Equip::Perk { .. } => base.genesis_installed = true,
             Equip::Set { members } => equip_members(b, &mut base, members),
+            // The augment's exalted weapon is cast by its own frame (T22-R13): that frame is equipped in both builds.
+            Equip::Frame { .. } => base.frame.frame = own_frame(b, w),
             _ => {}
         }
         let mut with = base.clone();
@@ -1753,11 +1777,18 @@ mod tests {
         };
         assert_eq!(moved(&k, &d), (true, true));
         assert_eq!(moved(&k, &Delta::default()), (false, false));
+        // The distinct-status predicates read the probe's own count n = 2.
+        assert_eq!(probe_state_value(&StateVar::Distinct), 2.0);
+        assert_eq!(probe_state_value(&StateVar::DistinctAtLeast(2)), 1.0);
+        assert_eq!(probe_state_value(&StateVar::DistinctAtLeast(3)), 0.0);
+        assert_eq!(probe_state_value(&StateVar::DistinctBelow(3)), 1.0);
+        assert_eq!(probe_state_value(&StateVar::DistinctBelow(2)), 0.0);
     }
 
     /// T22-R13: the exalted-weapon augments (warframe mods in the bundle) are equipped in the frame's general slots
-    /// and evaluated on the exalted weapons their effects name: Reactive Storm on Desert Wind, Chromatic Blade (its
-    /// conversion parameter now in the bundle, T22-R3) on the three Exalted Blades. A mis-scoped copy still fails.
+    /// and evaluated on the exalted weapons their effects name, the weapon's own frame equipped: Reactive Storm on
+    /// Desert Wind (Baruuk), Chromatic Blade (its conversion parameter now in the bundle, T22-R3) on the three Exalted
+    /// Blades (Excalibur). A mis-scoped copy still fails.
     #[test]
     fn smoke_equips_an_exalted_augment() {
         let (mut b, refs) = bundle();
@@ -1768,6 +1799,31 @@ mod tests {
         assert!(o.problems.is_empty(), "{:?}", o.problems);
         assert_eq!(o.evaluated_by_kind.get("frame_mod"), Some(&2));
         assert!(o.probed >= 4, "{}", o.probed);
+        // Each exalted weapon is probed with its own frame equipped (the base frame of its directory).
+        let frame_of = |weapon: &str| {
+            let w = b
+                .weapons
+                .iter()
+                .find(|w| w.unique_name.as_str() == weapon)
+                .unwrap_or_else(|| panic!("{weapon}"));
+            own_frame(&b, w).map(|f| b.frames[f.idx()].unique_name.as_str().to_owned())
+        };
+        for (weapon, frame) in [
+            (
+                "/Lotus/Powersuits/Excalibur/DoomSword",
+                "/Lotus/Powersuits/Excalibur/Excalibur",
+            ),
+            (
+                "/Lotus/Powersuits/Excalibur/DoomSwordPrime",
+                "/Lotus/Powersuits/Excalibur/Excalibur",
+            ),
+            (
+                "/Lotus/Powersuits/Pacifist/PacifistFist",
+                "/Lotus/Powersuits/Pacifist/Pacifist",
+            ),
+        ] {
+            assert_eq!(frame_of(weapon).as_deref(), Some(frame), "{weapon}");
+        }
         let rs = item_mut(&mut b, "/Lotus/Powersuits/Pacifist/PacifistFistAugmentCard");
         let e = rs
             .effects

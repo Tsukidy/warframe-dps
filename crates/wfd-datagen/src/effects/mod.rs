@@ -57,7 +57,8 @@ pub mod field {
     pub const WFCD_DESCRIPTION: &str = "wfcd.description";
     /// The Public Export `description` of the ability whose `abilityName` is the record's English name
     /// (`ExportWarframes` abilities and `ExportAbilities`): the upstream text of an ability buff (`buff/ability/`,
-    /// T18b-R1, T19b). Not a tier-1 field.
+    /// T18b-R1, T19b). Not a tier-1 field. The texts are prose without numbers, so the field is a fingerprint
+    /// (stale detection) only: a buff that binds numbers cannot use it (CONTRACTS.md T19b).
     pub const PE_ABILITY_DESCRIPTION: &str = "pe.ability.description";
     /// Every field, in the order the importer tries them.
     pub const ALL: [&str; 4] = [

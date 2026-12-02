@@ -4522,10 +4522,15 @@ confirm"). New manager-added tasks: T13b, T03d and T17v (work-breakdown.md §1 t
 Implements work-breakdown.md T13b (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13", ruling 8): a combining element
 value gated by a dynamic condition no longer fails L2 with `UnsupportedMechanic`; L2 carries it at its position and L3
 recombines the elements with `elements::combine` for every gate assignment. Affected tasks: T15a (`ev::gates` splits the
-element gates named in `ResolvedAttack.gates` like any other gate), T16 (MC re-resolves per live gate state with
-`GateAssign::Fixed`, or recombines `ElemOutcome.gated` itself), T17 (traces may show `ElemOutcome.gated`), T32 (the
-`ElementSolver` and `BuildSum` ignore gated entries: under `all_max`, the optimizer's default, there are none), T17v
-(TV-01-28 (c)), T41 (engine.md §3, §4, §7.4 and domain-model.md §12.2, §13, §18 do not describe the new fields yet).
+element gates named in `ResolvedAttack.gates` like any other gate; `GateSet.elem_mixed` / `elem_approx` below), T16 (MC
+needs the exact live state, E-1.14 "no averaging": it recombines `ElemOutcome.gated` itself with
+`ElemOutcome::recombine` from the live condition states; `GateAssign::Fixed` expresses only the first
+`MAX_SPLIT_GATES` gates of `GateSet.ids` and mixes the rest, so it is not the MC path), T17 (traces may show
+`ElemOutcome.gated`), T32 (the `ElementSolver` and `BuildSum` ignore gated entries: they exist only under `simulated`,
+so under `all_max` and `none`, the optimizer's modes, there are none, user uptime overrides included), T14 and other
+consumers of `ResolvedAttack.compose` (per-strike and per-layer recomposition: not valid when `gates.elem_mixed` is
+set), T17v (TV-01-28 (c)), T41 (engine.md §3, §4, §7.4 and domain-model.md §12.2, §13, §18 do not describe the new
+fields yet).
 
 ### Additions (backward compatible unless marked)
 
@@ -4535,7 +4540,9 @@ element gates named in `ResolvedAttack.gates` like any other gate), T16 (MC re-r
 | `SparseContrib.gated_elements: Vec<ElemGated>`, `stats::ElemGated { entry: ElemEntry, conds: SmallVec<[u16; 2]> }` | `stats.rs` (T06's) | the L1 carrier of a gated combining element (value per unit of the gate: per stack of a stacking condition, else the full value). Every literal of `SparseContrib` uses `..Default::default()` |
 | `compile::lower::{Raw.gated_elements, RawGatedElem}`; `finish` resolves the gate variables to condition ids | `compile/lower.rs` (T06's) | lowering before allocation; `Raw::requests` names their conditions for the L0 allocation |
 | `AttackSum.gated_elements: Vec<(OrderKey, ElemGated)>` | `compile/build.rs` (T06's) | positions at L2 (slot key, riven lines bottom-up with the constant lines); `finalize` fills `ElemOutcome.entries` and `.gated` |
-| `resolve::point::split_gates(conds, coeffs, gated)` (third argument), `resolve::point::MAX_MEAN_ELEMENT_SWITCHES = 6` | `resolve/point.rs` (T13's; `pub(crate)` / `pub`) | `GateSet.ids` names the element gates too (engine.md §7.4); 2^6 = 64 joint states, E-1.14's exact limit |
+| `resolve::point::split_gates(conds, coeffs, gated)` (third argument), `resolve::point::MAX_MEAN_ELEMENT_SWITCHES = 6` | `resolve/point.rs` (T13's; `pub(crate)` / `pub`) | `GateSet.ids` names the element gates too (engine.md §7.4), after the row gates (priority below); 2^6 = 64 joint states of the switches L3 mixes (not E-1.14's count, which includes class (b) stack states L3 does not enumerate) |
+| `GateSet.elem_mixed: bool`, `GateSet.elem_approx: bool` (review fixes) | `resolve/mod.rs` (T13's) | `elem_mixed`: the composition outputs are a mixture over unsplit element switch states, so `ResolvedAttack.compose` does not compose to them; `elem_approx`: 01 `comp_approx`, a switch beyond `MAX_MEAN_ELEMENT_SWITCHES` was left off. **New fields of a public `Copy` struct**: no literal outside `Default` |
+| `compile::conditions::DecideIn.combining: bool` (review fixes) | `compile/conditions.rs` (T06's) | the user-uptime rule below applies to combining elements only; the one literal is in `compile/lower.rs` |
 
 ### Rules (documented in the code)
 
@@ -4548,23 +4555,36 @@ element gates named in `ResolvedAttack.gates` like any other gate), T16 (MC re-r
   variable names a condition of the table. Still `UnsupportedMechanic` (no carrier, no fixture or catalogue user):
   a gate variable that is not a condition (a shot mark, a per-instance scope gate, `combo(n)`), a gated value that
   also needs a static scalar (set count, shard count, Strength under `derive`), a dynamic `target_weakness` value.
-- **User uptime on a nonlinear target** (`compile/conditions.rs` `decide`, T06's file). `CondOverride::Uptime { u }`
-  with 0 < u < 1 on a nonlinear target (a combining element, a `dot = "twice"` group) is a `Switch` with u_e = u
-  (on = u·period with the effect's default period; else on = its stack duration D and period D/u; else a unit cycle),
-  not the constant u·v·m. Spec conflict recorded (work-breakdown.md §2.4): domain-model.md §12.2's T-02 table row
-  "Uptime → constant `u·value·m`" contradicts 04 §4.3 "Nonlinear use of a partial uptime" and 01 E-1.14 for these
-  targets; the spec wins. TV-01-28's u = 0.5 is such a user uptime (Proton Snap has no default uptime; 00 §6.2 row (c)).
-  The Mecha/Vauban `dot = "twice"` groups take the same rule (no test or fixture scenario used an uptime override on
-  them).
+- **User uptime on a combining element under `simulated`** (`compile/conditions.rs` `decide`, T06's file; review
+  fixes narrowed it). `CondOverride::Uptime { u }` with 0 < u < 1 on a combining element under `simulated` is a
+  `Switch` with u_e = u (on = u·period with the effect's default period; else on = its stack duration D and period D/u;
+  else a unit cycle), not the constant u·v·m. TV-01-28's u = 0.5 is such a user uptime (Proton Snap has no default
+  uptime; 00 §6.2 row (c)). Only under `simulated` (domain-model.md §9.4: Uptime is the class (c) input under
+  `simulated`; 01 E-1.14: "all_max and none: point masses"; engine.md §7.4: no gate under `all_max` and `none`):
+  there the override keeps the constant `u·v·m` of domain-model.md §12.2 (request R-T13b-4). Only on a combining
+  element: a `dot = "twice"` group (Mecha, Vauban) keeps the constant as before T13b (request R-T13b-3).
+- **External activity condition on a nonlinear target** (`decide`, review fixes). A class (c) external activity
+  condition that is not the effect's trigger (`(External, Simulated) if !ext_trigger`) applies the effect's default
+  uptime as a `Switch` on a nonlinear target (u_e < 1), as the not-simulated target predicates already did, instead
+  of multiplying u_e into the term (01 E-1.14; 04 §4.3). This also covers a `dot = "twice"` group, like the existing
+  predicate arm.
+- **Split priority** (`split_gates`, review fixes). Row gates (the conditions of the nonlinear rows: CC thresholds,
+  proc weights, `cc_set`/`sc_set`) first, ascending, as before T13b, so an element gate never displaces a gate T13
+  split; then the conditions only element entries name: their stack and target gates ascending (unsplit, L3 leaves the
+  entry off), then their switches ascending (unsplit, L3 still mixes them at the attack level). `GateSet.ids` is no
+  longer globally ascending.
 - **L3 (`resolve/point.rs` `resolve_gated_elements`, engine.md §7.4, R-T13-2).** Per gated entry and assignment: a
   split gate under `Fixed` is on (bit set; a stacking condition at its full stack count, as T13's fold) or off (the
   entry holds no position, EC-01-53); an unsplit **switch** (all of them under `Mean`, those beyond the split limit
   under `Fixed`) is mixed at its u_e: the attack is resolved in each joint state of the unsplit switches (independent,
   08 A-6) and `ratio`, `ratio_q`, `ratio_q_og`, `status.w`, `status.w_og`, `status.dot_k`, `crit.doughty` are the
-  probability-weighted mixtures (E-1.14: E[q_t] = Σ P(σ)·q_t(σ), Σ P(σ)·w(σ)), `mask` the union, `compose` the inputs
-  of the most probable state; an unsplit stack or target gate is off (no mean at L3, R-T13-2). Without gated entries
-  L3 is unchanged (no extra work). This is the R-T13-2 "switch at u_e" for a combining element: the point value is
-  forbidden by E-1.14, so the fold is the mixture (request R-T13b-2).
+  probability-weighted mixtures (E-1.14: E[q_t] = Σ P(σ)·q_t(σ), Σ P(σ)·w(σ)), `mask` the union, `gates.elem_mixed`
+  set and `compose` the inputs of the most probable state, documented as not valid for recomposition (a per-strike or
+  per-layer recomposition resolves each state with `GateAssign::Fixed` and mixes after composing; EC-01-53); an unsplit
+  stack or target gate is off (no mean at L3, R-T13-2); a switch beyond `MAX_MEAN_ELEMENT_SWITCHES` is off with
+  `gates.elem_approx` (01 `comp_approx`; E-1.14's fallback keeps a two-state enumeration per combining primary, so it is
+  not smaller). Without gated entries L3 is unchanged (no extra work). This is the R-T13-2 "switch at u_e" for a
+  combining element: the point value is forbidden by E-1.14, so the fold is the mixture (request R-T13b-2).
 
 ### Fixture (`data/fixtures/mini/extra/T13b.json` + `T13b.SOURCES.md`, work-breakdown.md §2.2)
 
@@ -4592,14 +4612,20 @@ on the case, but it is not the case's path. The `combine_elements` stage cases o
 `elements::tests::elements_recombine_per_gate_state`; `resolve::tests_l3::{tv_01_28_fixed_masks_active_and_inactive,
 tv_01_28_point_mass_modes_match_the_masks, gated_element_under_mean_mixes_the_switch_at_u_e (u = 0.5 and 0.25: every
 mixed output, mask, compose), gated_element_stack_and_target_gates (a class (b) stacking element: Fixed at the full
-stack count, out under Mean; a `Target` gate; a shot-mark gate stays UnsupportedMechanic),
-compile_pick_lowers_a_gated_combining_element (L1: the gated entry, its switch 20 s / 40 s, `has_unknown`)}`.
+stack count, out under Mean; a `Target` gate on, off and under Mean, split before the switch; a shot-mark gate stays
+UnsupportedMechanic), compile_pick_lowers_a_gated_combining_element (L1: the gated entry, its switch 20 s / 40 s,
+`has_unknown`)}`; review fixes: `resolve::tests_l3::{gated_element_default_uptime_under_simulated (the spec's main
+path: a default uptime 10/40 under `simulated`, E[q]·32 VIR 15.25, HEA 7.25, BLA 43.5),
+uptime_override_outside_simulated_is_no_gate (`all_max` and `none`), gated_element_recombines_with_an_innate_element,
+gated_element_external_activity_condition_is_a_switch, gated_element_switches_beyond_the_mean_limit_set_elem_approx}`,
+`compile::build::tests::riven_lines_bottom_up_count_gated_lines`; the Mean test asserts `elem_mixed`.
 
 ### Edits in other owners' files
 
 - T06's `compile/{lower,build}.rs`, `stats.rs`, `elements.rs` (named by the T13b section), and also
-  `compile/conditions.rs` (the user-uptime rule above, one match arm of `decide`) and `compile/pick.rs` (`merge` carries
-  `gated_elements`; `has_unknown` counts them): the L1 carrier cannot reach L2 without them.
+  `compile/conditions.rs` (the user-uptime arm and the external-activity arm of `decide`, `DecideIn.combining`) and
+  `compile/pick.rs` (`merge` carries `gated_elements`; `has_unknown` counts them): the L1 carrier cannot reach L2
+  without them. **Not named by the Owns line: approval asked in R-T13b-3.**
 - T13's `resolve/{point,mod,tests_l3}.rs`; T09's `tests/spec_vectors/01.toml` (TV-01-28). `stage_registry.rs` needed no
   change (its `ElemOutcome` literal already ends in `..Default::default()`).
 - T03's fixture: only the new pair under `data/fixtures/mini/extra/` (no base file changed, no `data_version` bump).
@@ -4612,11 +4638,40 @@ compile_pick_lowers_a_gated_combining_element (L1: the gated entry, its switch 2
   Proposed: a spec sentence in 04 §4.3 / 08 E-8.18 for user uptimes, or an optional `period` on
   `CondOverride::Uptime` (T01a's model, a T16 concern).
 - **R-T13b-2 (`GateAssign::Mean` for element switches).** Confirm the mixture reading of R-T13-2 for combining
-  elements (engine.md L39 and §7.4 say "every switch gate at its u_e"; 01 E-1.14 forbids the point value). The
-  per-strike recomposition of melee strikes (`compose`) under `Mean` uses the most probable state's inputs; the exact
-  path is the gate split.
-- **R-T13b-3 (docs for T41).** engine.md §3 (L2 element order), §4 (`ElemOutcome` fields) and §7.4 (element gates),
-  domain-model.md §12.2 (the Uptime row for nonlinear targets) and §13, §18 (`gated_elements`).
+  elements (engine.md L39 and §7.4 say "every switch gate at its u_e"; 01 E-1.14 forbids the point value). A mixture
+  has no single `ComposeInputs`: under `Mean` `compose` holds the most probable state's inputs and `gates.elem_mixed`
+  marks it invalid for per-strike recomposition (`Engine::resolve` uses `Mean`, so a stance strike recomposed from it
+  would see one state: for u ≤ 0.5 no gated element at all). Proposed alternatives for the manager: (a) keep the flag
+  (consumers re-resolve per state; the exact path is the gate split), (b) carry the per-state inputs (not possible in
+  the `Copy`, heap-free `ResolvedAttack`; would need a side table), (c) T14/T15a recompose per gate state themselves.
+- **R-T13b-3 (spec conflict, work-breakdown.md §2.4; and approval of the edits in T06's files).** domain-model.md
+  §12.2's row "`CondOverride` present … Uptime → constant `u·value·m`" contradicts 04 §4.3 "Nonlinear use of a partial
+  uptime" (a class (c) or (u) value with u_e < 1 in a nonlinear use is the mixture) and 01 E-1.14 for combining
+  elements and `dot = "twice"` groups under `simulated`. Provisional choice: the spec wins for combining elements (the
+  arm above, TV-01-28 needs it); a `dot = "twice"` group keeps the constant (no test or fixture covers the switch
+  there; the class (u) default-uptime path of `decide` also keeps the constant for user buffs, T06's design). Asked:
+  rule on the dot-twice groups and approve the edits of `compile/conditions.rs` (the override arm, `DecideIn.combining`,
+  the external-activity arm) and `compile/pick.rs` (`merge` carries `gated_elements`, `has_unknown` counts them), which
+  the T13b section's Owns line does not name. Docs for T41: engine.md §3 (L2 element order), §4 (`ElemOutcome` and
+  `GateSet` fields) and §7.4 (element gates, split priority), domain-model.md §12.2 and §13, §18 (`gated_elements`).
+- **R-T13b-4 (user uptime outside `simulated`).** Under `all_max` and `none` a `CondOverride::Uptime` with u < 1 on a
+  combining element keeps the constant `u·v·m` (domain-model.md §12.2; provisional, pinned by
+  `uptime_override_outside_simulated_is_no_gate`), which is the point value E-1.14 rejects for a combining primary; a
+  mixture there would put a gate in a point-mass mode (engine.md §7.4, the optimizer's default, T32). 04 §4.3's
+  T-02 table applies no u_e to class (c) under `all_max` (stacks = m) or `none` (0); domain-model.md §9.4 names Uptime
+  the class (c) input under `simulated`. Proposed: outside `simulated` an Uptime override on a combining element is
+  the point mass of the mode (active at v·m under `all_max`, off under `none`) or a document issue; or the manager
+  accepts gates in those modes and T32 handles them.
+
+### Review fixes
+
+An independent review raised eight issues; all were checked against the code, the T13b section and the spec and
+fixed: the uptime-override arm now applies only under `simulated` and only to combining elements (no gate under
+`all_max`/`none`; R-T13b-3, R-T13b-4); `GateSet.elem_mixed` marks a mixed `compose` (R-T13b-2); the external
+activity condition is a switch on a nonlinear target; `GateSet.elem_approx` flags a dropped switch, and the
+`MAX_MEAN_ELEMENT_SWITCHES` doc no longer claims E-1.14's limit; `lower::finish` adds a gated entry's condition ids
+only after every gate variable resolved (no orphan ids from a dropped entry); the split priority keeps row gates
+first; the T16 and T32 statements above are corrected; the tests listed above cover the missing cases.
 
 ### Checks
 

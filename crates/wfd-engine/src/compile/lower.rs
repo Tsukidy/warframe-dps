@@ -559,7 +559,6 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
             };
             match t.cond_id(c) {
                 Some(id) => {
-                    push_sorted(&mut out.conditions, id);
                     if let Err(i) = conds.binary_search(&id) {
                         conds.insert(i, id);
                     }
@@ -569,6 +568,11 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
                     continue 'gated;
                 }
             }
+        }
+        // The entry's condition ids join the contribution only once every gate variable resolved: a dropped entry
+        // leaves no orphan condition (MAX_COND_VARS, the build's condition list).
+        for &id in &conds {
+            push_sorted(&mut out.conditions, id);
         }
         out.gated_elements.push(crate::stats::ElemGated {
             entry: g.entry,
@@ -824,6 +828,7 @@ fn lower_effect(
             return;
         }
     };
+    let combining = combining_element_target(cx, eff);
     let fin = conditions::decide(&conditions::DecideIn {
         eff,
         key: &cx.key,
@@ -838,7 +843,8 @@ fn lower_effect(
         eximus: env.eximus,
         attack: cx.attack,
         weapon: env.weapon,
-        nonlinear: nonlinear_target(env, &eff.target) || combining_element_target(cx, eff),
+        nonlinear: nonlinear_target(env, &eff.target) || combining,
+        combining,
         timing: timing_target(&eff.target),
         target_count: matches!(&eff.target, Target::Stat(k) if k.is_target_state_count()),
         uptime,

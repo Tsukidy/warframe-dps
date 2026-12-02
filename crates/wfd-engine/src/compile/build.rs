@@ -873,4 +873,69 @@ mod tests {
         assert_eq!(cb.position(AttackIdx(3)), Some(1));
         assert_eq!(cb.position(AttackIdx(1)), None);
     }
+
+    /// Riven lines bottom-up (01 E-1.8) count a gated combining line with the constant ones (T13b): lines 0 (ELE,
+    /// constant), 1 (TOX, gated by condition 3) and 2 (COL, constant) of a riven in slot 5 take the sub-indices 2, 1
+    /// and 0; a non-combining line (IMP, line 3) is not counted. The gated entry's condition joins the sum's list.
+    #[test]
+    fn riven_lines_bottom_up_count_gated_lines() {
+        let entry = |line: u8, ty: DamageType| ElemEntry {
+            order: ElemOrder::Riven,
+            line,
+            ty,
+            weakness: false,
+            dot_scaling: true,
+            value: 1_000_000_000,
+        };
+        let mut s = BuildSum {
+            attacks: smallvec::smallvec![AttackSum {
+                sv: StatVec::ZERO,
+                coeffs: SmallVec::new(),
+                mechanics: MechSet::default(),
+                statics: Vec::new(),
+                elements: Vec::new(),
+                elem_statics: Vec::new(),
+                gated_elements: Vec::new(),
+            }],
+            conditions: SmallVec::new(),
+            sources: Vec::new(),
+            unsupported: None,
+        };
+        let c = SparseContrib {
+            elements: smallvec::smallvec![
+                entry(0, DamageType::ELE),
+                entry(2, DamageType::COL),
+                entry(3, DamageType::IMP)
+            ],
+            gated_elements: vec![ElemGated {
+                entry: entry(1, DamageType::TOX),
+                conds: smallvec::smallvec![3],
+            }],
+            conditions: smallvec::smallvec![3],
+            ..Default::default()
+        };
+        let key = OrderKey {
+            class_rank: 0,
+            slot_index: 5,
+            sub_index: 0,
+        };
+        s.add_contribs(std::slice::from_ref(&c), Some(key), 5, true);
+        let a = &s.attacks[0];
+        let sub_of = |ty: DamageType| -> u8 {
+            a.elements
+                .iter()
+                .find(|(_, e)| e.ty == ty)
+                .map(|(k, _)| k.sub_index)
+                .expect("entry")
+        };
+        assert_eq!(sub_of(DamageType::ELE), 2);
+        assert_eq!(sub_of(DamageType::COL), 0);
+        assert_eq!(a.gated_elements.len(), 1);
+        let (k, g) = &a.gated_elements[0];
+        assert_eq!(
+            (g.entry.ty, k.class_rank, k.slot_index, k.sub_index),
+            (DamageType::TOX, 0, 5, 1)
+        );
+        assert_eq!(s.conditions.as_slice(), &[3]);
+    }
 }

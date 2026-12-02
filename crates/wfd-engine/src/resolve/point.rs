@@ -158,9 +158,15 @@ fn cond_ids(c: &Coeff) -> impl Iterator<Item = u16> + '_ {
     })
 }
 
-/// engine.md §7.4: the conditions of the nonlinear rows and of the gated element entries (01 E-1.14, T13b), ascending,
-/// at most [`MAX_SPLIT_GATES`]; more are linearized (`GateSet.linearized`; the evaluator warns
-/// `ev.approx.gate_split_limit`).
+/// engine.md §7.4: the gates split exactly, at most [`MAX_SPLIT_GATES`]; more are linearized (`GateSet.linearized`;
+/// the evaluator warns `ev.approx.gate_split_limit`). Priority (T13b, review fixes):
+///
+/// 1. the conditions of the nonlinear rows (CC thresholds, proc weights, `cc_set`/`sc_set`), ascending, as before
+///    T13b: an element gate never displaces a row gate (an unsplit row switch is linearized at u_e, an unsplit row
+///    stack or target gate is left out);
+/// 2. the conditions only gated element entries name (01 E-1.14): their stack and target gates ascending (unsplit,
+///    L3 leaves the entry off, R-T13-2), then their switch gates ascending (unsplit, L3 still mixes them exactly at
+///    the attack level, losing only their correlation with other outputs, 08 A-6).
 pub(crate) fn split_gates(
     conds: &[CompiledCondition],
     coeffs: &[Coeff],
@@ -174,14 +180,21 @@ pub(crate) fn split_gates(
             }
         }
     }
+    ids.sort_unstable();
+    let mut elem: SmallVec<[(bool, u16); 4]> = SmallVec::new();
     for g in gated {
         for &id in &g.conds {
-            if usize::from(id) < conds.len() && !ids.contains(&id) {
-                ids.push(id);
+            if usize::from(id) < conds.len()
+                && !ids.contains(&id)
+                && !elem.iter().any(|(_, x)| *x == id)
+            {
+                let switch = matches!(conds[usize::from(id)].kind, CondKind::Switch { .. });
+                elem.push((switch, id));
             }
         }
     }
-    ids.sort_unstable();
+    elem.sort_unstable();
+    ids.extend(elem.iter().map(|(_, id)| *id));
     let mut g = GateSet::default();
     for (slot, id) in g.ids.iter_mut().zip(ids.iter()) {
         *slot = *id;
@@ -284,8 +297,12 @@ pub(crate) fn fold_gates(
     }
 }
 
-/// The most switch gates of gated element entries that one resolution mixes at their u_e (2^6 = 64 joint states, the
-/// exact limit of 01 E-1.14); a further unsplit switch gate is left off (no current item reaches it).
+/// The most switch gates of gated element entries that one resolution mixes at their u_e: 2^6 = 64 joint states of
+/// those switches. 01 E-1.14's limit of 64 counts the joint states of every member of S (class (b) stack counts
+/// included); L3 enumerates only the unsplit switches (it leaves stack and target gates off, R-T13-2), so this is the
+/// same bound on the part L3 enumerates, not E-1.14's count. A further unsplit switch gate is left off and the
+/// resolution sets `GateSet.elem_approx` (01 `comp_approx`; E-1.14's fallback, E[v | active] for the combining
+/// primaries, is still a two-state enumeration per switch and so not smaller). No current item reaches it.
 pub const MAX_MEAN_ELEMENT_SWITCHES: usize = 6;
 
 /// How a gated element entry's gate stands in one resolution (01 E-1.14, engine.md §7.4; T13b).
@@ -307,11 +324,13 @@ enum ElemGate {
 ///   attack is resolved in both states of each such switch (their joint states, independent, 08 A-6) and the
 ///   composition-dependent outputs are their mixture with the probabilities u_e = on/period: `ratio`, `ratio_q`,
 ///   `ratio_q_og`, `status.w`, `status.w_og` (E-1.14: E[q_t] = Σ_σ P(σ)·q_t(σ), and Σ_σ P(σ)·w(σ) for the proc
-///   weights), `status.dot_k` and `crit.doughty`; `mask` is the union; `compose` holds the inputs of the most probable
-///   state (ties: the first in enumeration order, all switches off first). Never the point value u_e·v (01 E-1.14);
-///   the mixture is the R-T13-2 fold of a switch at u_e for a combining element. Quantities that read several of
+///   weights), `status.dot_k` and `crit.doughty`; `mask` is the union; `gates.elem_mixed` is set, and `compose`
+///   holds the inputs of the most probable state (ties: the first in enumeration order, all switches off first),
+///   which do not compose to the mixture (the `GateSet.elem_mixed` doc; R-T13b-2). Never the point value u_e·v (01
+///   E-1.14); the mixture is the R-T13-2 fold of a switch at u_e for a combining element. Quantities that read several of
 ///   these outputs jointly lose their correlation (A-6): the exact EV path splits the gates (`ev::gates`, T15a);
-/// - an unsplit stack or target gate: off (no mean at L3, R-T13-2; the evaluators split it).
+/// - an unsplit stack or target gate: off (no mean at L3, R-T13-2; the evaluators split it);
+/// - an unsplit switch beyond [`MAX_MEAN_ELEMENT_SWITCHES`]: off, and `gates.elem_approx` is set.
 #[allow(clippy::too_many_arguments)]
 fn resolve_gated_elements(
     b: &Bundle,
@@ -334,6 +353,7 @@ fn resolve_gated_elements(
     };
     let mut switches: SmallVec<[u16; MAX_MEAN_ELEMENT_SWITCHES]> = SmallVec::new();
     let mut state: SmallVec<[ElemGate; 4]> = SmallVec::new();
+    let mut approx = false;
     for g in &el.gated {
         let mut f = 1.0;
         let mut mask = 0u8;
@@ -359,7 +379,10 @@ fn resolve_gated_elements(
                         };
                         match i {
                             Some(i) => mask |= 1 << i,
-                            None => on = false,
+                            None => {
+                                on = false;
+                                approx = true;
+                            }
                         }
                     }
                     _ => on = false,
@@ -384,10 +407,13 @@ fn resolve_gated_elements(
             r
         })
     };
+    let mut gates = gates;
+    gates.elem_approx = approx;
     if switches.is_empty() {
         let o = outcome(0);
         return resolve_with(b, ctx, cs, atk, attack, sv, &o, coeffs, mech, gates);
     }
+    gates.elem_mixed = true;
     // The joint states of the unsplit switches (independent, 08 A-6) with P(σ) = Π u or (1 − u).
     let u: SmallVec<[f64; MAX_MEAN_ELEMENT_SWITCHES]> = switches
         .iter()

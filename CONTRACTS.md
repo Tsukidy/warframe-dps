@@ -7594,3 +7594,46 @@ T22's 34, T26-R14's 2, T26-R1's 2). T26 stays open on these two items until then
 failed (embedded file count differed from `data/curated/` right after the 17 new files appeared; a rebuild passes it, and
 so did the full rerun): a stale embedded tree, likely the compile cache; noted for T11's owner, no change made.
 Licence: AD-11 interim rule (wiki values, CC BY-NC-SA, as for every curated file).
+
+---
+
+## 2026-12-02 · Manager · Rulings on the curation batches T20-T25 and T29
+
+Input: the requests of T20, T21, T22, T23, T24, T25 and T29 (sections above) and a read-only triage of them against the
+merged data and code (`docs/project/inputs/curation-triage-T20-T29.json`, run wf_a14a59d0-2fe; 92 requests, 84 claims
+verified, the evidence per request there). T26-T28's requests are ruled after their merge. New manager-added tasks:
+T13d, T18c, T19d, T29b (work-breakdown.md).
+
+1. **Accepted, no work** (resolved by later merges or correct as encoded): T20-R2, T21-R1, T22-R1, R8, R11, T23-R17,
+   T24-R1, R5, R7, R16, R21, T25-R2, R8, R9, T29-R10, R14, R15, R16. **Rejected**: T20-R9 (Triple Tap is
+   Conclave-exclusive: ruling 2 decides whether it exists), T23-R14 (the engine already treats Secondary Enervate as
+   `simulated` under `all_max`, 04 E-4.21).
+2. **To the next spec round** (after T15b merges, with `docs/project/open-items.md` §17; input: the triage's 27
+   `spec_questions`): T20-R5, R6, R7, R8, R10 (04 reads current health, W:Dreadful_Killshot L29), R11, R13, R15;
+   T21-R3, R4, R6, R8, R9; T22-R7; T23-R5, R9, R11, R12 (the Sacrificial `member_scale`), R16; T24-R2, R3, R6, R8, R9,
+   R12, R17 (04 §13 D-rows for the four inspiration differences), R18, R19 (the 16 frame augments without a row);
+   T25-R3, R5, R6, R7; T29-R1, R3, R4, R5, R6, R9 and R11 (the rows not encodable now), R17. Two of them change common
+   builds. T21-R3: 00 §1.3 keeps Conclave out of scope, so the round writes a 09 legality row: a mod the wiki marks
+   Conclave-exclusive (the page marker, not `Conclave = true` in Module:Mods/data, which Double Tap also carries) is not
+   legal in a build unless a source shows it can be equipped outside Conclave; otherwise the optimizer picks Conclave
+   fire-rate and reload mods under `all_max`. T20-R6: 04 §5.12 gets the Battacor passive (alt-fire damage × charges,
+   W:Battacor L38) that 06 E-6.14a delegates to it; today every full-gauge alt-fire deals a third of its damage.
+3. **To T19d** (after the T26b, T19c, T27, T28 merge): T23-R15, T29-R13, T19c-R1 (every kind with effect-bearing items
+   shows a non-zero count), the `N_MECH` superset from `allocation_pool` (T23-R2, T27-R7, T28-R10) if the merge leaves
+   it, T20-R1, the layer-scope validator (open-items §17), T29-R12, T24-R14, T24-R20.
+4. **To T18c**: T21-R2 (`AttackFireOverride.burst_delay`, a T01a field), T21-R5, T21-R7 (an `unsupported` role; T17
+   skips feeder and unsupported attacks in its attack lists, carried to T17), T25-R11 (the inspiration's `p.l` is in
+   percent points: import ÷100, export ×100; confirmed: a link with `l = 50` gives `sc_abs = 50`), T24-R10 (augment
+   buffs are squadmates' casts; a scenario warning for the double count).
+5. **To T13d**: T23-R6 (Primary Compression at L2; common builds: a standard arcane for AoE primaries, never in the
+   pool today), T22-R6, T24-R4, T23-R7, T29-R7, T25-R4, T25-R10, T23-R10 (R-T13-6), T25-R1, and the domain-model.md
+   §16.10 and §16.13 examples with their tests (T27-R8, T23-R13). T23-R4 (an external proc-rate input) and T29-R8 (a
+   value keyed by T-02 mode) wait for the spec round.
+6. **To T29b** (after T13d, T18c, T19d and the spec round): the data fixes of the triage (Aero Periphery, Lasting
+   Purity, Hata-Satya, Deadly Maneuvers, Furious Javelin, Piercing Navigator, the Gorgon Frenzy note, Chromatic Blade and
+   Reactive Storm, Thermal Transfer as a parameter choice, Athodai, Secondary Cryogenic), the encodings T13d enables, the
+   items of open-items §17 and the spec round's curated changes.
+7. **Applied by the manager**: domain-model.md §10 (members of a set with effects stay as counting pieces, T20-R12) and
+   §16.4 (Deadhead `shared_lose_one`, 04 §4.2, T23-R13).
+8. **Later**: T29-R2 (a reader for the W:Enemy_Body_Parts tables) and T23-R8 (Exodia Contagion and Epidemic attacks on
+   assembled zaws) wait for a later data batch; T23-R3 (Laetum's Attrition encodings) is checked at T27's merge.

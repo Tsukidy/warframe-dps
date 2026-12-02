@@ -1,0 +1,1169 @@
+{
+ "requests": [
+  {
+   "id": "T20-R1",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "Semi-Rifle/Semi-Shotgun/Semi-Pistol Cannonade and Measured Burst carry upstream.field = \"wiki.Description\" in data/curated/weapon_mod/*/; T29's tier-1 review found the same WFCD loss for Amanata Pressure and Higasa Serration (CONTRACTS.md T29 'What the data hold'), so it recurs. T19b's 'What changed' list (CONTRACTS.md L6942-6996) adds no such check; crates/wfd-datagen/src/validate/ has none.",
+   "recommendation": "defer",
+   "owner": "new tools task (T19's crates/wfd-datagen/src/validate/; T19c owns only xtask/src/effect_smoke.rs)",
+   "change": "A validator warning on tier-1 (auto) items: when the pinned wiki Description has a line, number or condition prefix ('When Aiming:', 'cannot be modified') that WFCD levelStats lacks, report the item so a batch curates it from wiki.Description. Include a test with the Cannonade fixture.",
+   "damage_effect": "edge case: an uncaught tier-1 mod would apply a conditional line unconditionally or drop a lock. The five known cases are already fixed by curated files."
+  },
+  {
+   "id": "T20-R2",
+   "task": "T20",
+   "claim_verified": false,
+   "evidence": "Resolved since the request: `xtask effect-smoke --help` on the dev branch lists `--dir <DIRS>` (repeatable) and `--data`. T21, T23, T24, T25 and T29 used it for their acceptance.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change. The per-slug run that T20 used is superseded by --dir.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T20-R5",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "06 L834: 's_rmp: 0.2 default; Convectrix 0.6 (alt 0.8); Phage 0.7; Embolist 0.3', with no Phantasma row. research/external/cache/wiki/Phantasma.wiki L31: 'Damage ramps up from 15% to 100% over 0.6 seconds'. L172 'Introduced' with L184 [[Category:Update 23]]: Phantasma came after the U22.14 note (Continuous_Weapon.wiki L120-129), so that list could not name it. phantasma.toml authors no ramp_start.",
+   "recommendation": "spec_question",
+   "owner": "06 owner (spec round), then curation fix batch (data/curated/overrides/weapons/primary/phantasma.toml and phantasma_prime.toml: ramp_start = 0.15)",
+   "change": "",
+   "damage_effect": "edge case: the primary fire of Phantasma and Phantasma Prime during the first 0.6 s of each ramp starts at 0.20 instead of 0.15, which overstates ramp damage by up to about 6 %."
+  },
+  {
+   "id": "T20-R6",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "06 §6.7 E-6.14a: 'Battacor: the 3-charge damage multiplier is a `04` passive'. 04 has no Battacor passive row: grep finds only the Sentient Barrage augment at L1378 and the CO table at L642. rules/mult_groups.toml has no battacor group. Battacor.wiki L38: 'Damage multiplier of the charges is equal to the amount of charges stored (e.g. 3 charges does 3x damage)'.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.12 weapon passives), then T03b (a rules/mult_groups.toml group) and curation fix batch (overrides/weapons/primary/battacor.toml passive)",
+   "change": "",
+   "damage_effect": "common builds of Battacor: every alt-fire use with the fresh full gauge deals 1/3 of its damage (×3 missing)."
+  },
+  {
+   "id": "T20-R7",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "04 L1328, Motus Setup: '(c) after a double / bullet jump landing, 4 s'. The class (c) trigger list (04 L985) has no landing trigger, so the row has no trigger id. Beam range: crates/wfd-model/src/stats.rs L187 has `range` only as a DisplayStat and no beam-length stat. 06 §8.4 (L1028) says 'Beam-length bonuses (Sinister Reach) extend HELD ranges per the `04` catalogue', but 04 has no Sinister Reach row (grep). galvanized_acceleration.toml is unmodelled for this reason.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§4.1 trigger ids, §5.1/§5.2 beam length) and 06 owner (§8.4); a stat-registry row after that (T01a through CONTRACTS.md)",
+   "change": "",
+   "damage_effect": "edge case: Motus Setup is never in the pool. Beam weapons evaluated at a T-27 distance beyond the unmodded beam length lose all damage that Sinister Reach or Galvanized Acceleration would keep."
+  },
+  {
+   "id": "T20-R8",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "04 L1379: 'SC_rel +0.50 on barbs that strike enemies directly | gate: direct barb hits (not the explosions)'. Volatile_Variant.wiki L2: 'direct hits gain increased explosion radius and Status Chance'. L35: 'Status Chance bonus is additive … and only applies to the explosion'.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.3)",
+   "change": "",
+   "damage_effect": "edge case: Sporothrix and Coda Sporothrix with Volatile Variant. The +50 % SC lands on the barb instead of on its explosion child."
+  },
+  {
+   "id": "T20-R9",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "WFCD (triple_tap.toml header): 'On 2 Hits within 0.02s: +40% Damage for 0.2s'. Triple_Tap.wiki table L21: 0.5 s at rank 3, and L4: 'Triple Tap is [[Conclave]]-exclusive'. The id is /Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonMultiHitRifleMod; status draft.",
+   "recommendation": "reject",
+   "owner": "none (folded into the T21-R3 spec question)",
+   "change": "Do not rule the duration on its own. Triple Tap is Conclave-exclusive, so the T21-R3 ruling decides whether it exists in PvE builds. Only if it stays legal does the 0.2 s vs 0.5 s question go to 04 §5.3.",
+   "damage_effect": "none (draft; moot if T21-R3 excludes Conclave-exclusive mods)"
+  },
+  {
+   "id": "T20-R10",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "Dreadful_Killshot.wiki L2 and L29: 'Buff is based on current health, including bonuses, not maximum health'. 04 L1363 says maximum health (Decision, UNVERIFIED). The file encodes the steps as a user count (health_level), default the cap, so either reading can be entered.",
+   "recommendation": "accept_with_change",
+   "owner": "04 owner (spec round)",
+   "change": "Keep the encoding. 04 §5.3 replaces 'maximum health' with 'current health' and cites W:Dreadful_Killshot L29.",
+   "damage_effect": "none (user input; the default is the cap)"
+  },
+  {
+   "id": "T20-R11",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "Aero_Agility.wiki L2 ('increases reload speed during Aim Glide'), table +25…+100 %. grep 'Aero Agility' in 04 returns 0. The 04 class (c) list (L985) has no aim-glide trigger, only `while_airborne`.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.3 row, §4.1 trigger)",
+   "change": "",
+   "damage_effect": "edge case: reload speed during aim glide, class (c) timing stat."
+  },
+  {
+   "id": "T20-R12",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "aero_periphery.toml: verified, one display.zoom effect. data/curated/set/aero_set.toml status no_damage_effect (T23), so the Aero set has no damage bonus. domain-model.md L974: 'the optimizer drops items whose contributions are all `display`'. optimizer.md L185-186: set members are 'coupled candidates' bounded by the reachable count. The two rules conflict for Vigilante Offense and Vigilante Supplies.",
+   "recommendation": "accept_with_change",
+   "owner": "curation fix batch (weapon_mod/primary/aero_periphery.toml); architecture owner (domain-model.md §10 L974 and §15.3) and T32 (wfd-opt pool)",
+   "change": "Set aero_periphery.toml to no_damage_effect and drop its display effect (its set has no damage effect). Keep Vigilante Offense and Supplies (T20), Gladiator, Tek and Mecha members (T22/T24/T29) as verified counting pieces. domain-model.md L974 gains: 'except members of a set whose bonus or member_scale has effects'.",
+   "damage_effect": "none (pool composition only)"
+  },
+  {
+   "id": "T20-R13",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "Biotic_Rounds.wiki L2: 'grants Viral and Magnetic damage and Status Chance for 15 seconds on weak point kills'. Table +150 % at rank 5. Notes: each of the three gets the full value, the elements 'additive to similar mods like Cryo Rounds', SC additive. 04 has only the generic §5.1 row L1267 (non-combining E[t]) and no §5.3 row.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.3)",
+   "change": "",
+   "damage_effect": "edge case: the AX-52 augment is never in the pool."
+  },
+  {
+   "id": "T20-R15",
+   "task": "T20",
+   "claim_verified": true,
+   "evidence": "dreadful_killshot.toml L26/L33: stacks max_rank [36,30,25,22,20,18] (whole steps). At rank 2 that gives 25·0.14 = 3.50 and at rank 3 22·0.16 = 3.52. Dreadful_Killshot.wiki L11-21, column 'Minimum Max Health needed to reach cap': 1929 at rank 2 = 75·3.60/0.14 and 1688 at rank 3 = 75·3.60/0.16. The page therefore implies the cap 3.60 is reached, i.e. a clamped or continuous form. 04 L1363 says floor(H/75) (Decision, UNVERIFIED, OQ-443).",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.3, OQ-443); a capped-sum construct (new tools task) only if (b) or (c) is chosen",
+   "change": "",
+   "damage_effect": "edge case: Dreadful Killshot and Necrophagic Vigor at ranks 2-3 only (3.50 / 3.52 instead of 3.60). Ranks 0, 1, 4 and 5 divide exactly."
+  },
+  {
+   "id": "T20-R16",
+   "task": "T20",
+   "claim_verified": false,
+   "evidence": "The claim is wrong for Gorgon Frenzy: the cached Gorgon_Frenzy.wiki table L13-19 gives 0.75/2/2/3 s, the same as WFCD (gorgon_frenzy.toml header) and 09 L649. Kill Switch (Kill_Switch.wiki L13-19) and Emergent Aftermath (table) do give 0.75/1.5/2.25/3 against WFCD 0.75/2/2/3, and are encoded duration_rank = \"linear\". All three are Conclave-exclusive ({{PvPItem}}, pages L1-3; ids under /PvPMods/).",
+   "recommendation": "accept_with_change",
+   "owner": "curation fix batch (weapon_mod/primary/gorgon_frenzy.toml notes); 09 owner only if T21-R3 keeps these mods legal",
+   "change": "Correct the gorgon_frenzy.toml note (the wiki agrees with 09). For Kill Switch and Emergent Aftermath: wiki proportional vs game text 0.75/2/2/3 goes to 09 X-RANK only if T21-R3 keeps Conclave-exclusive mods legal.",
+   "damage_effect": "edge case (ranks 1-2 of Conclave reload-speed mods; timing stats only)"
+  },
+  {
+   "id": "T22-R1",
+   "task": "T22",
+   "claim_verified": true,
+   "evidence": "Resolved by T23: data/curated/weapon_arcane/melee/melee_animosity.toml and melee_duplicate.toml (encodings of domain-model.md §16.13).",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T22-R6",
+   "task": "T22",
+   "claim_verified": true,
+   "evidence": "crates/wfd-model/src/effect.rs L1722-1728: InstanceFlags has only TENNOKAI. 07 §7.5 L866 defines the instance flag `slide` ('slide-only crit chance (Maiming Strike family, riven)'). AttackRoles::SLIDE (enums.rs L509) is an attack role, but slide strikes are Normal Attack instances. maiming_strike.toml is unmodelled. 04 L1342 has the row (CC_rel +1.50, gate slide, D-414).",
+   "recommendation": "defer",
+   "owner": "new engine follow-up (T01a InstanceFlags through CONTRACTS.md; T08b schedule/melee.rs; T06 compile/scope.rs), then curation fix batch (weapon_mod/melee/maiming_strike.toml)",
+   "change": "Add InstanceFlags::SLIDE. Set it on slide-strike instances in schedule/melee.rs (07 §7.5). Match `scope.hit.flags = [\"slide\"]` in compile/scope.rs. Then encode Maiming Strike as stat cc_rel 1.50 (bind n1%) with that scope, status draft until the smoke shows it.",
+   "damage_effect": "edge case: slide-attack melee builds (Maiming Strike, and riven slide crit chance) get no slide crit bonus."
+  },
+  {
+   "id": "T22-R7",
+   "task": "T22",
+   "claim_verified": true,
+   "evidence": "Truth%27s_Flame.wiki L27: 'The damage bonus is only active following the first kill'. 04 §5.3 has a plain Tennokai gate (+1.20). truths_flame.toml follows 04.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.3)",
+   "change": "",
+   "damage_effect": "edge case: under simulated and none only. Under all_max a class (c) on-kill condition is on, so the number does not change."
+  },
+  {
+   "id": "T22-R8",
+   "task": "T22",
+   "claim_verified": false,
+   "evidence": "No longer holds. Bundle data/generated/items/weapon_mod.json, Sentient Incision (NightwaveVenatoAugmentMod): compat.weapons = [417 SentJointedScytheWeapon (Venato), 495 PrimeVentoScythe], categories []. Legality restricts it through wfd-data legality/ctx.rs L445 (`c.weapons.contains(&w.id)`) and wfd-engine compile/sources.rs L198-199.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T22-R11",
+   "task": "T22",
+   "claim_verified": true,
+   "evidence": "No 06 §4.3 or 07 §4.4 row names a melee hand table outside T03c's rules/melee/. overrides/weapons/melee/ is empty.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T21-R1",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "Resolved by T23: data/curated/weapon_arcane/secondary/secondary_enervate.toml.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T21-R2",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "crates/wfd-model/src/curated.rs L813-851: AttackFireOverride has trigger, spool, kohm, ramp_start, semi_cap, charge_time, charge_fixed, magazine_override, gauge, sniper_combo, roles, passives, and no burst field. overrides/weapons/secondary/athodai.toml carries notes only. 06 §4.2 row: MAG_BURST with BD0 = 1/FR0.",
+   "recommendation": "defer",
+   "owner": "new tools task (T01a field through CONTRACTS.md; T18's derive::weapons), then curation fix batch (overrides/weapons/secondary/athodai.toml, athodai_prime.toml)",
+   "change": "Add AttackFireOverride.burst_delay (s), copied into FireSpec.burst by derive::weapons. Then the Athodai files set trigger = \"mag_burst\" and burst_delay = 1/12.",
+   "damage_effect": "edge case: Athodai alt-fire under negative ΣFR or a multiplicative fire-rate factor ≠ 1."
+  },
+  {
+   "id": "T21-R3",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "The batches handle Conclave-exclusive mods three different ways. verified: Kill Switch, Emergent Aftermath, Gorgon Frenzy, Lie In Wait, Soaring Strike (T20), Secondary Wind (T21). draft: Triple Tap, Final Tap, Sudden Justice (T20). unmodelled: Impaler, Meteor, Razor Munitions, Draining Gloom (T21). no_damage_effect: T22's seven. Each verified/draft one has a wiki page marked {{PvPItem}} / 'Conclave-exclusive' at L1-4 (Kill_Switch, Emergent_Aftermath, Secondary_Wind, Gorgon_Frenzy, Lie_In_Wait, Soaring_Strike, Triple_Tap, Final_Tap, Sudden_Justice). Module:Mods/data `Conclave = true` is NOT the discriminator: Double Tap has Conclave = true but its page L1 says 'a PvE and Conclave … Augment'; Measured Burst also has Conclave = true (Mods_data.lua L16159-16177), page not cached. 09 has no rule on Conclave items (grep). 00 §1.3 L122 puts Conclave/PvP out of scope.",
+   "recommendation": "spec_question",
+   "owner": "09 owner (legality; 00 §1.3 scope), then T04 (wfd-data legality) or curation fix batch for statuses",
+   "change": "",
+   "damage_effect": "common builds in the optimizer: under all_max the class (c) fire-rate and reload bonuses of Soaring Strike (+50 % FR, bows), Lie In Wait (snipers), Kill Switch (shotguns), Emergent Aftermath, Secondary Wind and Gorgon Frenzy are pickable, though the game forbids them in PvE."
+  },
+  {
+   "id": "T21-R4",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "06 §7.3 L919: 'Aksomati Prime | 11 | – | fallback | no page values (UNVERIFIED)'. Spool.start_frac is required, so no file can be written. Aksomati_Prime.wiki has no spool values (L5 only mentions accuracy during spool-up).",
+   "recommendation": "spec_question",
+   "owner": "06 owner (§7.3)",
+   "change": "",
+   "damage_effect": "edge case: Aksomati Prime fires at the full rate from the first shot after each reload (about 10 shots of spool missing)."
+  },
+  {
+   "id": "T21-R5",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "data/generated/weapons/secondary.json, Coda Catabolyst: the reload-triggered attacks partial_reload_impact/explosion and reload_from_empty_impact/explosion carry roles [..,'beam','reload_triggered'] and fire.held {ramp_start 0.2, ramp_time 0.6}. crates/wfd-datagen/src/derive/weapons.rs L556-558: `if held { roles |= AttackRoles::BEAM; }`, applied before the override. 06 §7.1: reload-triggered attacks are not HELD and get no ramp. 04 §3.2 L881: Synth Charge applies to the Catabolyst reload grenade, yet synth_charge's `none_of = [\"beam\"]` scope excludes it.",
+   "recommendation": "defer",
+   "owner": "new tools task (T18's derive::weapons); a pending test by T17v or T18",
+   "change": "In derive::weapons, attacks with the reload_triggered role (or an override trigger that is not HELD) get no BEAM role and no held spec. Add a pending test 'Catabolyst + Synth Charge: the reload grenade gets ×3'.",
+   "damage_effect": "edge case: Catabolyst and Coda Catabolyst. The grenade misses the Synth Charge ×3 and gets a spurious 0.2→1 ramp."
+  },
+  {
+   "id": "T21-R6",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "Embolist.wiki L11: 'Damage ramps up from 45%'. Patch history L72-75 (U22.14): 'Embolist starts at 30%'. No later patch note in the page. 06 L834 and EC-06-16 give 0.3. embolist.toml sets ramp_start = 0.3.",
+   "recommendation": "spec_question",
+   "owner": "06 owner (§7.1)",
+   "change": "",
+   "damage_effect": "edge case: Embolist during the first 0.6 s of each ramp (0.30 vs 0.45 start)."
+  },
+  {
+   "id": "T21-R7",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "06 L676-682: 'The data build MUST report every attack with cost0 ≥ Mag0 > 1 …; Azima \"Turret Expiry\" … not scheduled, flagged unsupported'. data/generated/weapons/secondary.json, Azima turret_expiry: roles [] and ammo_cost 75, an ordinary firing attack. REPORT.md has no such line. The FEEDER role exists (T19b) but nothing in crates/wfd-engine/src reads it (grep 'FEEDER|feeder' → none).",
+   "recommendation": "defer",
+   "owner": "new tools task (T18 report/ and rules/attack_roles.toml) and an engine follow-up for the attack lists (T17's lib.rs/outputs.rs; the T19b note asks T15a/T16/T17 owners)",
+   "change": "REPORT.md lists the cost0 ≥ Mag0 > 1 attacks. A name rule marks Azima 'Turret Expiry' and the Quanta cube as not scheduled (a role such as `unsupported`, or reuse `feeder`). The calculator and objective attack lists skip feeder and unsupported attacks.",
+   "damage_effect": "edge case: per-attack outputs of Azima's turret expiry and the Kohm-family 'Single Pellet' feeders, which are evaluated as ordinary attacks."
+  },
+  {
+   "id": "T21-R8",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "grep in 04: Jahu 0, Lohk 0. Concealed Explosives appears only in the extra-hit text (L1841-1845, EC-04-44), with no §5.3 value row. The three files are unmodelled with notes.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.3) or 00 §1.3 (out of scope)",
+   "change": "",
+   "damage_effect": "edge case: Concealed Explosives (Sonicor-type explosions, 80 % × 250 Blast), Lohk Canticle (+30 % FR on kill) and Jahu Canticle (armor strip per kill)."
+  },
+  {
+   "id": "T21-R9",
+   "task": "T21",
+   "claim_verified": true,
+   "evidence": "04 §5.3 rows: Eximus Advantage on_headshot, Leaded Gas value read before the instance (E-4.8), Prototype Shock Coils fixed 0.20 (02 OQ-234, 02 L827/L842). The cited pages (W:Eximus_Advantage L32, W:Leaded_Gas L34, W:Prototype_Shock_Coils L29) are not in the cached set research/external/cache/wiki. The quotes are taken from the curated files' notes and were not re-read.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.3) and 02 owner (OQ-234)",
+   "change": "",
+   "damage_effect": "edge case: Eximus Advantage vs Eximus weak points, Leaded Gas's first proc, Prototype Shock Coils with SC mods."
+  },
+  {
+   "id": "T24-R1",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "Shard files bind numbers to upstream.field = \"W:Archon_Shard\", which no reader resolves. Same class as T18b-R1, which 'Rulings on T19b' item 6 leaves 'no owner until a curation batch needs it'.",
+   "recommendation": "accept",
+   "owner": "none now (a wiki page-text reader if one is added later)",
+   "change": "No change. Recorded as known: shard values are not fingerprint-checked.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T24-R2",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "crates/wfd-model/src/stats.rs L650 has 'strength' (Str sources, 04 §4.4) and no duration row. 00 §6.1 T-33 (L1067): Dur_e is a manual input, default 1.0. 04 §5.9 gives the Crimson Duration bonus the bucket 'duration'. Crimson Ability Duration and 7 Duration-only mods are unmodelled.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§4.4) and the manager for 00 §6.1 T-33",
+   "change": "",
+   "damage_effect": "edge case: duration-scaled self-cast buffs (Prismatic Gem …) under T-33 = derive. Under manual nothing changes."
+  },
+  {
+   "id": "T24-R3",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "04 §5.9 table: Crimson rows say 'exalted melee / primaries / secondaries too'. The Violet primary Electricity row (E-4.12) does not say whether exalted primaries or arch-guns get it. domain-model.md §16.9 scopes the Violet example to primary and arch_gun. The inspiration tags shards 'primary-archgun' (min.pretty.js@7bb6 L2414-2441). compile/sources.rs item_legal treats shards as legal on every weapon, so every shard and aura file now carries `slots`.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.9, §5.8 Rifle/Shotgun Amp scopes, §13 inspiration row); architecture owner (domain-model.md §16.9)",
+   "change": "",
+   "damage_effect": "edge case: arch-guns, exalted primaries (Artemis Bow, Exalted Sniper), and shotgun sidearms with Shotgun Amp."
+  },
+  {
+   "id": "T24-R4",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "04 §5.8 E-4.11: own aura ×1.15², enemy-debuff auras ×1.15. No stat-registry row and no lowering factor scales aura-slot effects (stats.rs has no aura_strength). coaction_drift is unmodelled.",
+   "recommendation": "defer",
+   "owner": "new engine/DSL task (T01a registry row through CONTRACTS.md; T06 compile/lower.rs multiplies aura-slot effects), then curation fix batch (frame_mod/coaction_drift.toml)",
+   "change": "Add a registry row aura_strength (Sum, Inc). L1 multiplies effects lowered from Pick::Aura by (1 + Σaura_strength)². Corrosive Projection's strip goes through the 05 E-15 strip path, so 04 E-4.11 already states both factors. Then encode Coaction Drift.",
+   "damage_effect": "edge case: builds with Coaction Drift lose ×1.3225 on their own aura (e.g. Steel Charge +60 % → +79 %; Corrosive Projection 18 % → 23.8 % armor strip)."
+  },
+  {
+   "id": "T24-R5",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "Resolved: data/curated/set/mecha_set.toml L23 noncounting = [WarframeAuraMechaEmpowerMod] (09 E-9.40).",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T24-R6",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "crates/wfd-engine/src/compile/build.rs L526-536 (finalize_pending, pass 2): a pending term on the strength slot, or a dynamic strength coefficient with a Strength reader, returns EngineError::UnsupportedMechanic. 04 §4.4 E-4.10 says only 'Str = 1 + the build's §5 Strength sources' and is silent on conditional (class b/c) Strength sources under simulated.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§4.4), then T06 (compile/build.rs)",
+   "change": "",
+   "damage_effect": "edge case: T-33 = derive with Growing Power (or another conditional Strength source) and a Strength-reading effect. The build fails with an error; no number is wrong."
+  },
+  {
+   "id": "T24-R7",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "Resolved by T23: data/curated/set/umbral_set.toml L9 member_scale = [1.0, 1.25, 1.75], status draft.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T24-R8",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "Strength is one build-wide value (04 §4.4 E-4.10; stats.rs L650 'strength'). Precision Intensify is unmodelled and has no 04 row (grep 0).",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§4.4)",
+   "change": "",
+   "damage_effect": "edge case: self-cast fourth-ability buffs under T-33 = derive."
+  },
+  {
+   "id": "T24-R9",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "04 L1749: 'Provoked | A +1.10 | (u)'. 04 §4.1 L990-999 says class (u) exists only for entries the user puts in the buff list, but Provoked is a frame mod of the build. No trigger id exists for bleedout.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§4.1, §5.11)",
+   "change": "",
+   "damage_effect": "edge case: Provoked builds. If a class (c) trigger were chosen, all_max would apply +110 % to every build that carries it."
+  },
+  {
+   "id": "T24-R10",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "T25 applied it: buff/ability/{fireball_frenzy,shock_trooper,freeze_force,venom_dose,smite_infusion,thermal_transfer,smoke_shadow,shadow_haze,empowered_quiver,rift_torrent}.toml are named '… (squadmate)' with default_caster = \"ally\". The build's own augment stays T24's frame mod (class (c) on_ability_cast, Per::Strength).",
+   "recommendation": "accept_with_change",
+   "owner": "T04's successor for crates/wfd-data/src/validate.rs (new tools task)",
+   "change": "Rule: augment buffs are squadmates' casts. Add a scenario warning when a '(squadmate)' augment buff with caster = self sits next to the same augment in the build's frame (a double count).",
+   "damage_effect": "edge case: double counting if the user sets caster = self on a squadmate augment buff while wearing the augment."
+  },
+  {
+   "id": "T24-R11",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "thermal_transfer.toml: one element by the item parameter `element`. The DSL has no construct for 'Heat and Cold both up → Blast with the sum' (W:Thermal_Transfer L25-27 per the file). Item parameters now reach the bundle (T19b, T22-R3).",
+   "recommendation": "defer",
+   "owner": "new engine/DSL task (wfd-model ElemSel, T06 lower)",
+   "change": "Add an element form 'both fields' that replaces the two buffs by one combining element with the summed value, or let the user pick Blast with the summed value as a third parameter choice (data only, no engine change). The parameter choice is the cheaper option.",
+   "damage_effect": "edge case: Thermal Transfer with both fields."
+  },
+  {
+   "id": "T24-R12",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "Biting_Frost.wiki L14-20: rank 0 +130 % / +130 %, rank 3 +200 % / +200 %. WFCD Mods.json levelStats (research/external/cache/wfcd/Mods.json): +29/50/75/100 % critical damage with +130…200 % critical chance. 04 §5.11 gives +2.00 (UNVERIFIED).",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.11)",
+   "change": "",
+   "damage_effect": "edge case: Frost with Biting Frost vs frozen targets (CD +2.00 vs +1.00)."
+  },
+  {
+   "id": "T24-R14",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "crates/wfd-datagen/src/curated/cli.rs L278-303: todo_kind classifies Mod sources by wiki_mod.kind only. Without a wiki record it falls to TodoKind::WeaponMod. There is no PE-type fallback.",
+   "recommendation": "defer",
+   "owner": "new tools task (T19's curated/cli.rs; not in T19c's Provides)",
+   "change": "Fall back to the PE type (WARFRAME → FrameMod, AURA → Aura) or the bundle kind. scaffold_path follows the same classification. Add a test with a /Lotus/Powersuits/ augment.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T24-R15",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "data/curated/set/aero_set.toml status = \"no_damage_effect\" (T23). aero_periphery.toml is verified with display.zoom.",
+   "recommendation": "accept_with_change",
+   "owner": "curation fix batch (weapon_mod/primary/aero_periphery.toml)",
+   "change": "As T20-R12: Aero Periphery becomes no_damage_effect.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T24-R16",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "Resolved at T24's merge. The current issue is different: the committed data/generated/items/incarnon.json holds 0 perks while a build of the merged tree holds 161 (T26). That is T26b's known build failure (75 unbound_numbers errors).",
+   "recommendation": "accept",
+   "owner": "none (T26b regenerates)",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T24-R17",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "04 §13 already has D-413 (Enraged, inspiration +2 on every weapon). grep of §13 finds no row for arch-guns on Crimson/Topaz/Violet, the Violet ability bonus on exalted weapons, Holster Amp/Vigorous Swap guns-only, or Violet melee CD always doubled. Inspiration: shard tags 'primary-archgun' min.pretty.js@7bb6 L2414-2441; Holster Amp L4873; Vigorous Swap L5037.",
+   "recommendation": "accept_with_change",
+   "owner": "04 owner (spec round)",
+   "change": "Add D-rows to 04 §13 for the four differences not yet recorded (CLAUDE.md convention), citing the inspiration lines in the T24 files' notes.",
+   "damage_effect": "none (documentation)"
+  },
+  {
+   "id": "T24-R18",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "The 10+ augment frame mods are unmodelled with allow_unmodelled. T25 authored their debuffs as class (u) entries 'X (squadmate)' with default_caster = \"ally\" (buff/debuff/savage_silence.toml, radiant_finish.toml, beguiling_lantern.toml, prey_of_dynar.toml, fracturing_crush.toml, seeking_shuriken.toml, temporal_erosion.toml, abating_link.toml; buff/ability/conductive_sphere.toml).",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.7, §4.1)",
+   "change": "",
+   "damage_effect": "edge case: the optimizer never values a debuff augment. The user can still enter the debuff by hand."
+  },
+  {
+   "id": "T24-R19",
+   "task": "T24",
+   "claim_verified": false,
+   "evidence": "Partly wrong. Piercing Navigator has a 04 row (L1347, class (u), user count default 0). Furious Javelin has a 04 §3.1 G_F row (L852, class (u), user value) and a mult group (rules/mult_groups.toml L70 'furious_javelin'). T25 excluded both as 'self-only augments are T24's frame mods', so nobody encodes them. The other 16 have no 04 row (grep 0 each: Surging Dash, Razorwing Blitz, Blood Forge, Tharros Lethality, Teeming Virulence, Elusive Retribution, Thrall Pact, Airburst Rounds, Critical Surge, Peaceful Provocation, Rubble Heap, Blending Talons, Aegis Gale, Accumulating Whipclaw, Kumihimo; Concentrated Arrow only as a CO exclusion, L415, L819).",
+   "recommendation": "accept_with_change",
+   "owner": "curation fix batch (buff/ for the two class (u) rows; frame_mod/furious_javelin.toml and piercing_navigator.toml notes); 04 owner for the rest",
+   "change": "Author 'Furious Javelin' (group furious_javelin, user value) and 'Piercing Navigator' (CC_abs 0.50 per counted enemy, cap 2.50, user count default 0) as class (u) buffs. Correct the two frame-mod notes. The other 16 go to the 04 §5.6 spec question.",
+   "damage_effect": "edge case (Furious Javelin melee builds; Piercing Navigator's default count 0 changes nothing)"
+  },
+  {
+   "id": "T24-R20",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "Three files carry the catalogue name in `name` and the current name in notes (Curative Undertow/Rousing Plunder, Fatal Teleport/Teleport Rush, Corroding Barrage/Viral Tempest), as reported.",
+   "recommendation": "defer",
+   "owner": "new tools task (T18 join / T19 references)",
+   "change": "For duplicate Module:Mods/data records of one InternalName, prefer the record whose Description matches the PE levelStats. Then rename the three files.",
+   "damage_effect": "none (names only)"
+  },
+  {
+   "id": "T24-R21",
+   "task": "T24",
+   "claim_verified": true,
+   "evidence": "Ruling 3 of 'Rulings on T18b, T20 and T22' keeps Chromatic Blade and Reactive Storm in weapon_mod/exalted/. The bundle kind of every exalted augment is frame_mod. T19b's smoke equips frame-slot augments on their exalted weapon (Equip::Frame).",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "Enraged, Primal Rage and the 5 unmodelled exalted augments stay in frame_mod/. No move.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T23-R1",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "Full `xtask effect-smoke` on the dev branch: 'not probed: 136 (item kind the smoke cannot equip yet)'. T19c's Provides names weapon and frame arcanes. Of T23's sub-findings: (a) the counter_bonus probe defect was fixed by T19b; (b) Exodia Triumph and Valor need an assembled zaw, which T19c's 'a build that can hold it' must include.",
+   "recommendation": "defer",
+   "owner": "T19c",
+   "change": "T19c's arcane equip path includes a zaw reference build (for Exodia Triumph and Valor) and a kitgun one. Then the curation triage raises T23's arcanes from draft.",
+   "damage_effect": "none (status marks only)"
+  },
+  {
+   "id": "T23-R2",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "See follow-up (c). Rebuilt with Cryogenic uncommented and draft: the smoke reports 237 N_MECH problems, at most 18 (xtask/src/effect_smoke.rs L1302-1390 puts weapon arcanes and Incarnon perks in the 'any' pool and gives exalted weapons all three mod slots). The engine's own allocation (compile/sources.rs allocation_pool, item_legal, arcane_fits for E-9.30) gives at most 11 (12 with every buff and custom stat), below N_MECH 16.",
+   "recommendation": "defer",
+   "owner": "T19c (xtask/src/effect_smoke.rs), then curation fix batch (weapon_arcane/secondary/secondary_cryogenic.toml) after T23-R7",
+   "change": "Compute the smoke's N_MECH superset per weapon from wfd_engine::compile::sources::allocation_pool (09 legality: E-9.30 arcane families, the weapon's own Incarnon perks), plus every buff and custom stat, instead of 'any'. Then restore Cryogenic as draft with the per-rank count of T23-R7.",
+   "damage_effect": "edge case: Secondary Cryogenic (Puncture → 3 Cold stacks) is missing from every pool."
+  },
+  {
+   "id": "T23-R3",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "Devouring Attrition is authored for Phenmor (data/curated/incarnon/primary/phenmor.toml L158-171, random_multiplier 0.5 ×21) and as the Felarx perk. Overwhelming Attrition is not found in data/curated (grep) beyond mult_groups.toml. incarnon/secondary/ (Laetum, T27) does not exist yet. The committed bundle has 0 perks (T26b).",
+   "recommendation": "defer",
+   "owner": "T27 (Laetum), T26b (regeneration)",
+   "change": "T27 authors Laetum's Devouring/Overwhelming Attrition with the domain-model.md §16.13 encodings. Check that Phenmor's Overwhelming Attrition is covered if 04 §5.12 lists it for Phenmor.",
+   "damage_effect": "none until the perks are in the bundle"
+  },
+  {
+   "id": "T23-R4",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "cascadia_flare.toml L17: `when = { trigger = { on_status = \"HEA\" } }` (own procs only). 04 L1443: 'on Heat status from any source'. 04 §5.4 says external procs enter as a class (c) proc-rate input, which has no construct. The wip/T15b revision of 04 rewrites the Cascadia Flare row (one stack per shot, hit_unit = shot, OQ-445). Once merged, the file needs hit_unit = \"shot\".",
+   "recommendation": "defer",
+   "owner": "new engine/DSL task (external proc-rate input, a T-06-like class (c) rate); curation fix batch after wip/T15b lands (cascadia_flare.toml hit_unit)",
+   "change": "An external proc-rate input per status (or reuse T-06/T-43 external statuses as trigger events) read by on_status triggers. After the 04 revision merges, align Cascadia Flare's hit_unit.",
+   "damage_effect": "edge case: simulated mode only. Frostbite, Conjunction Voltage and Cascadia Flare miss stacks from other sources. Under all_max the stacks are at the cap."
+  },
+  {
+   "id": "T23-R5",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "arcane_bellicose.toml: per = stack, stacks.max 12, 0.06 per whole step, deviating from TV-04-23 (04 L2557: 2,480 health → +0.60; the encoding gives +0.54). 04 L1513 defines round((r+1)·MaxHealth/250), which needs a health input the scenario lacks. Overcharge below its cap needs E_max.",
+   "recommendation": "spec_question",
+   "owner": "the manager for 00 §6.1 (frame-stat inputs); 04 owner (§5.5)",
+   "change": "",
+   "damage_effect": "edge case: Arcane Bellicose / Primary Overcharge with a user-entered health or energy below the cap (default = cap is exact)."
+  },
+  {
+   "id": "T23-R6",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "primary_compression.toml is unmodelled with its encoding commented out. compile/build.rs finalize_pending splits `reads_resolved` terms (L515-517) and rejects unsupported ones. The domain-model.md §16.13 form uses Per::Resolved(radius) and Per::CompressionEff.",
+   "recommendation": "defer",
+   "owner": "new engine follow-up (T06's compile/build.rs L2 finalizer)",
+   "change": "Finalize the primary_compression term at L2 from the resolved radius and the per-attack compression effectiveness (01 L370, 04 L862, EC-04-32). The ammo-efficiency line and the ×0.2 radius need a radius-scaling construct. Then curation fix batch sets it draft.",
+   "damage_effect": "common builds: Primary Compression is a standard arcane for AoE primaries and is never in the pool."
+  },
+  {
+   "id": "T23-R7",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "Cond::Trigger.chance and proc_on_event params.count have no rank curve. Arcane Pistoleer (10…60 %) and Secondary Cryogenic (1/1/2/2/3/3) are encoded at rank 5.",
+   "recommendation": "defer",
+   "owner": "new tools/engine task (T01a model fields through CONTRACTS.md; T19 rank-scaling check; T06 lowering)",
+   "change": "Add `chance_rank` and `count_rank` (RankCurve: linear or table) beside the existing duration_rank/max_rank, applied at L1 with the pick's rank and checked by the rank-scaling validator.",
+   "damage_effect": "edge case: ranks below max of Arcane Pistoleer and Secondary Cryogenic overstate."
+  },
+  {
+   "id": "T23-R8",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "Exodia Contagion and Epidemic add 07 attacks (04 §2.14 row 155) that no bundle zaw carries. Both files are unmodelled.",
+   "recommendation": "defer",
+   "owner": "new data task (07 zaw attack data in T18/T03c rules/melee) plus T19c's zaw reference build",
+   "change": "Add the Exodia Contagion/Epidemic projectile attacks to assembled zaws (07 data), then encode them.",
+   "damage_effect": "edge case: zaws with Exodia Contagion or Epidemic."
+  },
+  {
+   "id": "T23-R9",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "grep in 04: Truculence 0, Theorem Infection 0.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.5)",
+   "change": "",
+   "damage_effect": "edge case"
+  },
+  {
+   "id": "T23-R10",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "Item parameters now reach the bundle (T19b, derive/mod.rs). R-T13-6 is still UnsupportedMechanic at L2 (CONTRACTS.md L4504-4506: 'an engine follow-up implements it' once the smoke lists users). The smoke prints 'needs target_vuln group with a parameter type (R-T13-6): none' only because both encodings are commented out.",
+   "recommendation": "defer",
+   "owner": "new engine follow-up (R-T13-6, T06/T13)",
+   "change": "Implement parameter-typed target_vuln. Then curation fix batch uncomments Theorem Demulcent and Theorem Contagion as draft.",
+   "damage_effect": "edge case"
+  },
+  {
+   "id": "T23-R11",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "crates/wfd-model/src/effect.rs L1543-1549: ConsumeOn {None, NextShot, NextHeavy, NextShots(u8)}, with no ability-cast value. 04 L1051 lists 'Molt Vigor next cast' under consume_on. The 04 class (c) list (L985) has no operator-ability, ability-status, frozen-enemy or summon-attack trigger.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§4.1, §4.2), then T01a (ConsumeOn) through CONTRACTS.md",
+   "change": "",
+   "damage_effect": "edge case: Strength sources under T-33 = derive. Molt Vigor (+0.45) and Camisado count as lasting, which overstates every cast after the first."
+  },
+  {
+   "id": "T23-R12",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "aero_set.toml no_damage_effect; aero_periphery.toml verified with display.zoom. sacrificial_set.toml L8-9: member_scale [1.0, 1.25] scales the ×1.32 Sentient part to ×1.40 while the game shows ×1.65 (W:Sacrificial_Steel L40, OQ-415).",
+   "recommendation": "accept_with_change",
+   "owner": "curation fix batch (aero_periphery.toml); 04 owner (OQ-415)",
+   "change": "Aero Periphery → no_damage_effect. Sacrificial: 04 §9 / OQ-415 states how member_scale reaches the Sentient multiplier (scale (m−1) or the whole factor).",
+   "damage_effect": "edge case: Sacrificial set vs Sentients (×1.40 vs ×1.65)."
+  },
+  {
+   "id": "T23-R13",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "domain-model.md §16.4 L1491: Primary Deadhead `stack_timer = \"shared_lose_all\"`. 04 L1085 and L1419: Deadhead shared_lose_one. domain-model.md L1778: Secondary Shiver `scope = { weapon = { slots = [\"secondary\"] } }`.",
+   "recommendation": "accept_with_change",
+   "owner": "architecture owner (domain-model.md §16.4, §16.13; manager or T41)",
+   "change": "Change the §16.4 example to shared_lose_one. Drop the slot scope from the §16.13 Secondary Shiver example (the T22-R12 reasoning for exalted secondaries).",
+   "damage_effect": "edge case (Deadhead decay under simulated; Shiver on exalted secondaries)"
+  },
+  {
+   "id": "T23-R14",
+   "task": "T23",
+   "claim_verified": false,
+   "evidence": "The engine does what E-4.21 asks. crates/wfd-engine/src/compile/lower.rs L1587: `ConditionMode::AllMax if !p.unbounded` makes the counter a constant only when it is bounded. Secondary Enervate is `unbounded = true` (secondary_enervate.toml), so every mode takes the Counter(mech) coefficient path (L1602-1613), as 04 L1112 and E-4.21 require. The '+0.10 constant' came from T23's local pre-T19b smoke reading.",
+   "recommendation": "reject",
+   "owner": "none",
+   "change": "No engine change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T23-R15",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "The full smoke on the dev branch prints 20 set-member lines: Gladiator Might/Rush/Vice ×4 each, Nira's Contempt ×2, Vigilante Armaments/Fervor ×3 each ('changes … which no effect in scope declares'). T19c's Provides equips set bonuses but does not name member attribution.",
+   "recommendation": "defer",
+   "owner": "T19c (extend Provides)",
+   "change": "When probing a set member, count the effects of its set bonus at the member's count as declared by the member (or hold the set count fixed between the two builds).",
+   "damage_effect": "none (tool)"
+  },
+  {
+   "id": "T23-R16",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "Hunter_Set.wiki L17-35 per the file. 04 §5.11/§9 class it as 'companion only (out of scope)', written before companion robotic weapons were in scope (00 §1.2). hunter_set.toml is no_damage_effect.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§9)",
+   "change": "",
+   "damage_effect": "edge case: robotic companion weapons vs Slash-affected targets."
+  },
+  {
+   "id": "T23-R17",
+   "task": "T23",
+   "claim_verified": true,
+   "evidence": "Resolved by commit 6107751: crates/wfd-datagen/tests/generated_fields.rs now requires 'bonus empty and no member_scale'.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T29-R1",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "05 L369, rule M: '… else the first part in table order'. Records left without a table row: Auditor, Tarask Bursa, Ancient Protector, Corrupted Ancient, Desert Skate, the three Nexifera.",
+   "recommendation": "spec_question",
+   "owner": "05 owner (§4.3)",
+   "change": "",
+   "damage_effect": "edge case: body and radial hits on those 8 records land on a weak point (×3 with weak-point flags)."
+  },
+  {
+   "id": "T29-R2",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "Rule T is not a pipeline source (05 OQ-530, L1669). About 45 of 227 rows are transcribed by hand in overrides/enemies/.",
+   "recommendation": "defer",
+   "owner": "new tools task (T18 reader for the W:Enemy_Body_Parts tables, docs/data source row)",
+   "change": "Parse the table (column flags, footnotes, headcrit marks), or schedule a later transcription batch.",
+   "damage_effect": "edge case: head-crit flags and extra parts on untranscribed enemies."
+  },
+  {
+   "id": "T29-R3",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "05 L335: Demolisher Juggernaut boils status_ok = true. W:Juggernaut L39 per the file implies the other parts take no status.",
+   "recommendation": "spec_question",
+   "owner": "05 owner (§4.3 H)",
+   "change": "",
+   "damage_effect": "edge case"
+  },
+  {
+   "id": "T29-R4",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "05 §4.5 gives the Screamer Backpack and Abdominal Flask part_dr 0.30 via footnote 4. The table row L921 (per the file) carries footnote 1 only.",
+   "recommendation": "spec_question",
+   "owner": "05 owner (§4.5)",
+   "change": "",
+   "damage_effect": "edge case"
+  },
+  {
+   "id": "T29-R5",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "05 L336-338 state is_weak_point only for the Hemocyte and Lephantis weak spots. The files set is_head = false (Decision, UNVERIFIED).",
+   "recommendation": "spec_question",
+   "owner": "05 owner (§4.3)",
+   "change": "",
+   "damage_effect": "edge case: headshot-only bonuses vs Hemocyte and Lephantis."
+  },
+  {
+   "id": "T29-R6",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "04 L1385: Archgun Ace '(c) on headshot kill'. The class (c) list (L985) has on_kill and on_weak_point_kill, no headshot kill.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§4.1)",
+   "change": "",
+   "damage_effect": "none under all_max (class (c) on). Under simulated the uptime input is the same either way."
+  },
+  {
+   "id": "T29-R7",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "09 L650 already gives the per-rank distance `45 − 6·r` m. The DSL has no rank curve on scope.hit.min_distance (spring_loaded_broadhead.toml draft at 15 m). Spring-Loaded Broadhead also has Conclave = true in Module:Mods/data (page not cached), so it may fall under T21-R3.",
+   "recommendation": "defer",
+   "owner": "new tools/engine task (wfd-model min_distance rank curve; T06 scope)",
+   "change": "Add `min_distance_rank` (RankCurve), applied at L1.",
+   "damage_effect": "edge case: Spring-Loaded Broadhead below max rank with a T-27 distance between 15 and 45 m."
+  },
+  {
+   "id": "T29-R8",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "04 L1369: all_max +2.50, simulated time average +2.00. ValueExpr has no mode-dependent form.",
+   "recommendation": "defer",
+   "owner": "new engine/DSL task (wfd-model ValueExpr; T06 lower by ConditionMode)",
+   "change": "Add a value form keyed by T-02 mode (or a class (b) while_firing effect with a fixed waveform factor 0.8 under simulated). Keep +2.50 draft meanwhile.",
+   "damage_effect": "edge case: Flux Rifle with Flux Overdrive under simulated overstates SC_rel by +0.50."
+  },
+  {
+   "id": "T29-R9",
+   "task": "T29",
+   "claim_verified": false,
+   "evidence": "Wrong for Lasting Purity: 04 §3.2 L883 'Lasting Purity | 1.6 while aiming | (b)' and rules/mult_groups.toml L108 `lasting_purity` exist, yet lasting_purity.toml is unmodelled and its planned encoding uses base_dmg (wrong bucket). Brain Storm, Skull Shots, Zazvat-Kar and the Entropy Burst / Napalm Grenades SC line have no 04 row (grep).",
+   "recommendation": "accept_with_change",
+   "owner": "curation fix batch (weapon_mod/augment/lasting_purity.toml); 04 owner for the rest",
+   "change": "Encode Lasting Purity as `mult = \"lasting_purity\"` value 0.60, `when = { trigger = \"while_aiming\" }`, draft or verified after the smoke. The others go to the 04 §5.3 spec question.",
+   "damage_effect": "edge case: Vulkar with Lasting Purity misses ×1.6 while aiming."
+  },
+  {
+   "id": "T29-R10",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "Same treatment as T22's Combo Fury (04 §5.3 row exists but acts on another weapon). The build model holds one weapon.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "edge case (cross-weapon lines ignored)"
+  },
+  {
+   "id": "T29-R11",
+   "task": "T29",
+   "claim_verified": false,
+   "evidence": "Partly wrong. Hata-Satya has a construct: domain-model.md L1160 lists counter_bonus reset_on `reload` with Hata-Satya as its example, and crates/wfd-engine/src/mechanics/counter_bonus.rs L274 implements it. Deadly Maneuvers has one too: ConsumeOn::NextShots(u8) (effect.rs L1548), stat cc_final_mul (stats.rs L531), on_dodge class (c), headshot hit gate. OQ-438's ×5 is 04's default. Burning Hate (a condition that persists after a Heat-gated hit) and Hunter's Bonesaw (prone/ground finisher; 04 L1344 only says 'gate finisher') do lack constructs.",
+   "recommendation": "accept_with_change",
+   "owner": "curation fix batch (weapon_mod/augment/hata_satya.toml, deadly_maneuvers.toml); 04 owner for Burning Hate and Hunter's Bonesaw",
+   "change": "Encode Hata-Satya as counter_bonus stat cc_rel 0.012, per_event hit, hit_unit pellet, unbounded, reset_on reload (draft). Encode Deadly Maneuvers as cc_final_mul 4.00, when on_dodge, consume_on next_shots(2), scope headshot (draft, OQ-438). Burning Hate and Hunter's Bonesaw go to the spec question.",
+   "damage_effect": "edge case: Soma Prime with Hata-Satya, Magnus with Deadly Maneuvers."
+  },
+  {
+   "id": "T29-R12",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "crates/wfd-datagen/src/validate/checks.rs L616: `for line in up.text.split('\\n')` splits on real newlines only, but WFCD texts carry a literal backslash-n.",
+   "recommendation": "defer",
+   "owner": "new tools task (T19's validate/checks.rs)",
+   "change": "Split on both '\\n' and the literal two characters, with a test on Archgun Ace's WFCD text.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T29-R13",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "The full smoke on the dev branch reports exactly these 7: Pain Points#e0 and Precision Strike#e0 'no change … (in scope)'; Spring-Loaded Broadhead, Wild Frenzy, Range Advantage, Critical Precision and Higasa Serration#e1 'scope matches no attack of the reference weapons'. Correction: the engine does evaluate Cond::Attack(Roles) (crates/wfd-engine/src/compile/conditions.rs L452-456); only attack predicates on resolved stats are unsupported. The smoke counts an attack excluded by the `when` role filter as in scope. T19c's Provides names none of this.",
+   "recommendation": "defer",
+   "owner": "T19c (extend Provides)",
+   "change": "The smoke probes an augment on its own weapons (compat.weapons / augment_of), uses a T-27 distance scenario for distance-gated scopes, and intersects scope with the Cond::Attack role filter of `when`.",
+   "damage_effect": "none (tool)"
+  },
+  {
+   "id": "T29-R14",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "The overrides in overrides/weapons/secondary/balefire_charger_prime.toml (T29) correct the wiki trigger typo.",
+   "recommendation": "accept",
+   "owner": "none (optional upstream report)",
+   "change": "No change.",
+   "damage_effect": "none (fixed by the override)"
+  },
+  {
+   "id": "T29-R15",
+   "task": "T29",
+   "claim_verified": false,
+   "evidence": "Resolved: T19b added `wfd-datagen report --coverage` (CONTRACTS.md T19b interface table), merged before T29.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T29-R16",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "Resolved by commit 6107751: validate::tests::validate_exalted_gate removes one entry from its input so the warning is still asserted.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T29-R17",
+   "task": "T29",
+   "claim_verified": true,
+   "evidence": "05 L341-342: hand row H adds Front (P 0.4, general) for the Isolator Bursa only. overrides/enemies/denial_drover_bursa.toml extends it to the Denial and Drover Bursa.",
+   "recommendation": "spec_question",
+   "owner": "05 owner (§4.3 H)",
+   "change": "",
+   "damage_effect": "edge case: Denial and Drover Bursa body and radial hits at 0.4x (with the file) vs 3x Console (rule M without it)."
+  },
+  {
+   "id": "T25-R1",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "Roar, Eclipse, Nourish, Warcry and Wrathful Advance are one item each with parameter `value`. Notes give the subsumed values (e.g. Roar 0.50 → 0.30).",
+   "recommendation": "accept_with_change",
+   "owner": "T01a (ParamHelper field through CONTRACTS.md), T30 (frontend)",
+   "change": "Keep one item. Add ParamHelper.subsumed_rank_values so the UI offers the Helminth value.",
+   "damage_effect": "edge case: a subsumed cast entered with the native default overstates (Roar +0.50 vs +0.30)."
+  },
+  {
+   "id": "T25-R2",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "As T24-R10: buff/*/… '(squadmate)' files with default_caster = \"ally\"; self-only augments have no buff.",
+   "recommendation": "accept",
+   "owner": "none (validator under T24-R10)",
+   "change": "No change.",
+   "damage_effect": "edge case (double count only if misused)"
+  },
+  {
+   "id": "T25-R3",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "00 §6.1 T-18 (L1052) defines mode `covenant` (min(v, 0.50) off weak points, min(4v, 2.00) on them). The T-18 buff is flat only. buff/ability/covenant.toml (draft) takes `body` and `weak_point_extra` parameters.",
+   "recommendation": "spec_question",
+   "owner": "the manager (00 §6.1 T-18)",
+   "change": "",
+   "damage_effect": "edge case: T-18 in covenant mode."
+  },
+  {
+   "id": "T25-R4",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "ExtraHitParams.element is a fixed DamageType. resupply.toml is unmodelled.",
+   "recommendation": "defer",
+   "owner": "new engine/DSL task (wfd-model ExtraHitParams; T06 lower)",
+   "change": "Let `element` accept `{ param = \"element\" }` as ElemSel does (Chromatic Blade form).",
+   "damage_effect": "edge case: Helminth Resupply extra hits."
+  },
+  {
+   "id": "T25-R5",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "The files take these values as the user parameter `value` with page defaults (Demonium, Prey of Dynar, Savage Silence, Radiant Finish, Lull, Beguiling Lantern). 04 §5.7 says 'value not researched' / 'user value'. Smite has no value.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.6-§5.7)",
+   "change": "",
+   "damage_effect": "none (user values with defaults)"
+  },
+  {
+   "id": "T25-R6",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "04 L1000-1003: 'Conditions inside a class (u) effect … target-state conditions … are class (a) sub-conditions … gates apply as gates'. It says nothing about class (c) states inside a class (u) buff (Elemental Ward's 3 s after holster, Zephyr airborne, Cat's Eye, Seeking Shuriken).",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§4.1)",
+   "change": "",
+   "damage_effect": "edge case: differs only under none and simulated (u defaults to 1)."
+  },
+  {
+   "id": "T25-R7",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "04 §5.7 lists Theorem Contagion as user-enabled. The bundle has it as a frame arcane (frame_arcane/theorem_contagion.toml, unmodelled, T23-R10). R-T13-6 is unsupported.",
+   "recommendation": "spec_question",
+   "owner": "04 owner (§5.5/§5.7)",
+   "change": "",
+   "damage_effect": "edge case"
+  },
+  {
+   "id": "T25-R8",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "Informational: the mini fixture is T03's data.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T25-R9",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "pipeline.md §7: binding and unbound-number findings are warnings for draft items.",
+   "recommendation": "accept",
+   "owner": "none",
+   "change": "No change.",
+   "damage_effect": "none"
+  },
+  {
+   "id": "T25-R10",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "shooting_gallery.toml is one base_dmg effect. 04 §3.4 needs base_dmg_universal on two_bucket/universal_only melee projectiles. The scope DSL has no mproj_mode selector.",
+   "recommendation": "defer",
+   "owner": "new engine/DSL task (wfd-model HitFilter/RoleFilter; T06 compile/scope.rs)",
+   "change": "Add an mproj_mode selector so one item can put W on standard melee and A_w on the right melee-projectile modes.",
+   "damage_effect": "edge case: Shooting Gallery on two_bucket and universal_only melee projectiles."
+  },
+  {
+   "id": "T25-R11",
+   "task": "T25",
+   "claim_verified": true,
+   "evidence": "See follow-up (b). Running the dev branch's import_inspiration on a link with p = {\"l\":50,\"j\":0.5,\"q\":0.5} gives scenario.custom {absolute_status_chance: 50.0, status_chance: 0.5, multishot: 0.5}. The site applies p.l = 50 as +50 status-chance points (min.pretty.js@7bb6 L9940-9945), i.e. +0.50 in model units.",
+   "recommendation": "defer",
+   "owner": "new tools task (T10's crates/wfd-buildcode: import.rs custom(), export.rs custom(); a test in inspiration/tests.rs)",
+   "change": "Divide p.l by 100 on import and multiply by 100 on export (export.rs L554-559 writes the model value unchanged today). Correct the import.rs L644 doc comment ('already in model units') to name the exception.",
+   "damage_effect": "edge case: imported inspiration links that set custom 'Status Chance (absolute bonus after mods)'. Status chance is overstated ×100 (+5000 % for +50 %)."
+  }
+ ],
+ "followups": [
+  {
+   "item": "(a) Harkonar Scope: T20 deferred it to T29; is it curated, and is its effect correct against the wiki?",
+   "status": "done",
+   "evidence": "data/curated/weapon_mod/augment/harkonar_scope.toml (T29): verified. Effect `sniper_combo_dur` max 12.0 s with the default linear rank curve (2/4/6/8/10/12 s). That matches research/external/cache/wiki/Harkonar_Scope.wiki L4-20 (+2s … +12s) and WFCD levelStats. Bundle data/generated/items/weapon_mod.json: categories [Sniper] (bit 4), forbid_tags [POWER_WEAPON], one effect on sniper_combo_dur. The engine adds it to D_snp: crates/wfd-engine/src/resolve/firing.rs L750 `reset: sc.reset + sv.get(StatKey::SniperComboDur)` (06 E-6.16), giving 2 + 12 = 14 s and Lanka 6 + 12 = 18 s, as the page's notes say. The page's patch note for v38 (description no longer says 'when Aiming') agrees with applying it unconditionally.",
+   "remaining": "Nits only. The file's note calls it a 'Vulkar augment' (the wiki calls it a Sniper Mod: Type = \"Sniper\" and IsWeaponAugment = true, Mods_data.lua). 06 L875 says 'Harkonar Scope adds to D_snp (`04` catalogue)' but 04 has no Harkonar row (grep). The page's older note that the extension needs the player to be scoped matches 06's scoped assumption (OQ-607)."
+  },
+  {
+   "item": "(b) T25-R11: does wfd-buildcode import the inspiration's p.l with a ×100 unit error?",
+   "status": "not_done",
+   "evidence": "Yes, the error is real and unfixed. Code path: crates/wfd-buildcode/src/inspiration/table.rs L32 maps (\"l\", \"absolute_status_chance\"). import.rs L644-690 `custom()` inserts the raw number (`doc.scenario.custom.insert((*stat).into(), x)`) on the premise 'already in model units in the link (percent fields /100)'. crates/wfd-data/src/resolve.rs L425-449 passes it through unchanged. data/curated/custom/absolute_status_chance.toml declares `value` as kind percent (a fraction) feeding `sc_abs`. The inspiration stores p.l in percent points: index.html L1175 `data-type=\"absolute_status_chance\" data-d=\"0\"`. Its form handler min.pretty.js@7bb6 L15237-15250 stores `1 == z ? K/100 : K`, so data-d=0 keeps 50. reCalc L9739 writes it to p.l. getStatusChance L9940-9945 adds it outside the `100·` term to a status chance kept in percent, i.e. +50 points = +0.50. Concrete input: I built a scratch binary against the dev crates calling wfd_buildcode::import_inspiration on 'https://warframe-damage.com/?p=' + base64('{\"w\":\"Braton Prime\",\"e\":\"Lancer\",\"l\":\"100\",\"p\":{\"l\":50,\"j\":0.5,\"q\":0.5}}'). Output: scenario.custom = {\"absolute_status_chance\": 50.0, \"multishot\": 0.5, \"status_chance\": 0.5}, no unmapped fields. So sc_abs = 50 (+5000 %) where the site applies +0.50. The export is the mirror image: export.rs L554-559 writes a model 0.5 as p.l 0.5, which the site reads as +0.5 points. multishot (p.q, data-d=0) is right because the site types a raw fraction.",
+   "remaining": "The import should divide p.l by 100 and the export should multiply it by 100, with a round-trip test. Owner: wfd-buildcode (T10's crate) through a new tools task."
+  },
+  {
+   "item": "(c) T23-R2: the N_MECH pool limit for exalted weapons (e.g. Secondary Cryogenic): what does the merged code do and what does the spec say?",
+   "status": "partly",
+   "evidence": "Spec: domain-model.md L967-972 and engine.md L315-322 (also compile/scenario.rs L206-213) define the mech-slot allocation over 'every bundle item legal in some position of the build's search (the weapon's slots, Incarnon tiers …, plus the build frame's mods, aura, arcanes and shards, by 09 legality)', at most N_MECH = 16 (resolve/mod.rs L49). 09 E-9.30 (L871-879) gives exalted weapons the arcanes 'as their slot class'. Engine: compile/sources.rs allocation_pool / item_legal / arcane_fits (L237-268) implement that. Exalted melee get Melee arcanes only, exalted ranged get primary and secondary families, and Incarnon perks join only their own weapon. The smoke (xtask/src/effect_smoke.rs L1302-1390) instead puts every weapon arcane, Incarnon perk, buff and custom stat in an 'any' pool joined by every weapon. It gives exalted weapons the union of primary, secondary and melee mods. Commit 40836ff only moved weapon-named augments to their weapons. Measured on the dev data: the committed bundle gives smoke max 16 (Higasa). Rebuilding the merged curated tree with T26's perks (statuses set to draft only to pass the T26 errors) gives smoke max 17 and 36 N_MECH problems (Higasa plus 35 exalted weapons). Adding Secondary Cryogenic as draft gives max 18 and 237 problems. A scratch count with the engine's own allocation_pool and lower::signature gives at most 10 (committed), 10 (with perks) and 11 (with Cryogenic: Neutralizer, Lizzie, Artemis Bow), and 12 when every buff and custom stat is also added. So the spec's limit is not binding for Cryogenic; the smoke's superset is wider than the spec's set.",
+   "remaining": "T19c (owner of effect_smoke.rs; not in its Provides) computes the per-weapon superset from wfd_engine::compile::sources::allocation_pool plus all buffs and custom stats. Then the curation fix batch restores Secondary Cryogenic as draft after T23-R7's per-rank count. Until the smoke changes, T26b's regeneration will turn the full smoke red with 36 N_MECH lines even without Cryogenic."
+  },
+  {
+   "item": "(d) The effect-smoke known problems on the dev branch, by source, and which ones T19c's section covers",
+   "status": "partly",
+   "evidence": "`xtask effect-smoke` (release build) on the committed data/generated: exit 1, 664 items evaluated, 29 problems. (1) T21 Eximus Advantage, 2 lines ('no change of its target on Furis / normal_attack' and '/ incarnon_form'): COVERED by T19c's Provides (gated-target items run against a matching target, T21-R10a). (2) T23-R15 set members, 20 lines: Gladiator Might ×4, Rush ×4, Vice ×4 ('cc_rel by 0.1'); Nira's Contempt ×2 (mult.19 ×1.5); Vigilante Armaments ×3, Fervor ×3 (tier_raise 0.05). NOT covered: T19c equips set bonuses but does not attribute a set's effects to the probed member. (3) T29-R13 augments, 7 lines: Pain Points#e0 and Precision Strike#e0 (role filter in `when` counted as in scope; the engine supports Cond::Attack(Roles), conditions.rs L452); Spring-Loaded Broadhead#e0 and Range Advantage#e0 (no T-27 distance); Wild Frenzy#e0, Critical Precision#e0, Higasa Serration#e1 (probed on slot reference weapons, not the augment's own). NOT covered by any task. Also uncovered: 136 items 'not probed (item kind the smoke cannot equip yet)', covered by T19c (T24-R13, T23-R1). A latent problem no task covers: once T26b regenerates the bundle with the 161 Incarnon perks, the smoke's 'any' pool gives 36 N_MECH problems (Higasa and the 35 exalted weapons at 17), measured on a scratch build of the merged tree.",
+   "remaining": "Extend T19c's Provides with T23-R15 (member attribution), T29-R13 (own-weapon probing, T-27 distance scenario, `when` role filter) and the legal N_MECH superset of follow-up (c). Otherwise T19c's acceptance '0 problems on the committed data' cannot be met."
+  }
+ ],
+ "spec_questions": [
+  {
+   "doc": "09-build-rules.md (legality; 00 §1.3 scope)",
+   "severity": "major",
+   "location": "09 §3-§4 (mod compatibility, E-9.8), 00 §1.3 L122",
+   "problem": "The spec does not say whether Conclave-exclusive mods are legal in PvE builds. The batches treat them in three ways: verified with effects, unmodelled, or no_damage_effect (T21-R3, T20-R9, T20-R16).",
+   "evidence": "Pages marked {{PvPItem}} / '…is [[Conclave]]-exclusive…' at L1-4: Kill_Switch, Emergent_Aftermath, Secondary_Wind, Gorgon_Frenzy, Lie_In_Wait, Soaring_Strike, Triple_Tap, Final_Tap, Sudden_Justice, Impaler_Munitions, Draining_Gloom. Of these, 04 §5.3 catalogues Kill Switch, Emergent Aftermath and Secondary Wind (L1393), Lie In Wait and Soaring Strike (L1391), and Gorgon Frenzy (L1389). T20 verified 6 and drafted 3; T21 left 4 unmodelled; T22 set 7 to no_damage_effect. Module:Mods/data `Conclave = true` is not the discriminator: Double Tap has it but its page L1 says 'a PvE and Conclave … Augment'; Measured Burst has it too (Mods_data.lua L16159-16177; page not cached). 09 never mentions Conclave (grep); 00 §1.3 puts Conclave/PvP out of scope.",
+   "fix": "Options. (a) 09 adds a legality rule: an item whose wiki page carries {{PvPItem}} ('Conclave-exclusive') is illegal in every build (severity illegal; T04 implements it from a pipeline flag), and 04 §5.3 drops or marks those rows. (b) Statuses only: all Conclave-exclusive items become no_damage_effect (out of the pool; still selectable without effect). (c) Keep them as now. Damage effect: under (c) the optimizer can pick illegal timing mods under all_max (Soaring Strike +50 % FR on bows, Lie In Wait on snipers, Kill Switch on shotguns). Recommend (a)."
+  },
+  {
+   "doc": "06-ranged-firing-model.md",
+   "severity": "minor",
+   "location": "06 §7.1 E-6.15 s_rmp list (L834), EC-06-16",
+   "problem": "The ramp start of Phantasma and Phantasma Prime is missing (T20-R5), and Embolist's value conflicts between sources (T21-R6).",
+   "evidence": "Phantasma.wiki L31: 'Damage ramps up from 15% to 100% over 0.6 seconds'. Phantasma came in Update 23 (L172, L184), after the U22.14 list (Continuous_Weapon.wiki L120-129) that 06 quotes. Embolist.wiki L11: 'ramps up from 45%'. Its patch history L72-75 (U22.14): 'Embolist starts at 30%', with no later patch note.",
+   "fix": "Phantasma: add 'Phantasma, Phantasma Prime 0.15' with W:Phantasma L31 and W:Phantasma_Prime L29 as sources (the U22.14 default 0.2 cannot apply to a later weapon). Embolist: keep 0.3 (patch note, precedence 2) or adopt 0.45 (current page, precedence 3); record the loser in the register. Damage: the first 0.6 s of each ramp."
+  },
+  {
+   "doc": "06-ranged-firing-model.md",
+   "severity": "minor",
+   "location": "06 §7.3 table row 'Aksomati Prime | 11 | – | fallback' (L919)",
+   "problem": "s_sp is missing and Spool.start_frac is required, so no file can be written. The bundle fires Aksomati Prime at the full rate (T21-R4).",
+   "evidence": "06 L918-919; Aksomati.wiki L13 ('spool-up of 6 shots'); Aksomati_Prime.wiki has no spool values.",
+   "fix": "Options: (a) s_sp = 0.25 (Aksomati's) with the fallback step (1 − 0.25)/10; (b) state that the full-rate reading applies (Decision). Damage: about the first 10 shots after each reload."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "major",
+   "location": "04 §5.12 (weapon passives); 06 §6.7 E-6.14a refers to it",
+   "problem": "06 delegates Battacor's alt-fire multiplier ('the 3-charge damage multiplier is a `04` passive') to 04, but 04 has no row and rules/mult_groups.toml has no group (T20-R6).",
+   "evidence": "Battacor.wiki L38: 'Damage multiplier of the charges is equal to the amount of charges stored (e.g. 3 charges does 3x damage)'. 06 §6.7 L19 of the section. grep 04: only L642 (CO) and L1378 (Sentient Barrage).",
+   "fix": "Add a 04 §5.12 row: Battacor 'Secondary Fire', G factor = stored charges (3 with the fresh full gauge, E-6.14a), class: schedule state. Then T03b adds a mult group and the curation fix batch adds it to overrides/weapons/primary/battacor.toml passives. Damage: Battacor alt-fire ×3."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "major",
+   "location": "04 §4.1 class (c) trigger list (L985) and §4.2 consume_on (L1051)",
+   "problem": "Several catalogued or encoded conditions have no trigger id: double/bullet-jump landing (Motus Setup, L1328), aim glide (Aero Agility), headshot kill (Archgun Ace, L1385), operator ability / status from an ability / enemy frozen / summon attack (T23-R11). §4.2 names 'Molt Vigor next cast' under consume_on, but the value list and ConsumeOn (effect.rs L1543-1549) have no ability-cast value (T20-R7, T20-R11, T29-R6, T23-R11).",
+   "evidence": "04 L985 lists on_kill, on_weak_point_kill, …, while_airborne, while_crouching, while_moving, on_pull. ConsumeOn = {None, NextShot, NextHeavy, NextShots(u8)}. Molt Vigor and Camisado are therefore lasting buffs and overstate every cast after the first; Archgun Ace uses on_weak_point_kill as a stand-in.",
+   "fix": "Add class (c) ids on_landing, while_aim_gliding (or define aim glide as while_airborne), on_headshot_kill, on_operator_ability, on_ability_status, and add consume_on next_cast. Damage: none under all_max (class (c) on). Under simulated, the uptime inputs. The Molt Vigor overstatement matters only under T-33 = derive."
+  },
+  {
+   "doc": "06-ranged-firing-model.md",
+   "severity": "minor",
+   "location": "06 §8.4 (L1024-1030) and 04 §5.1/§5.2",
+   "problem": "06 says beam-length bonuses (Sinister Reach) 'extend HELD ranges per the `04` catalogue', but 04 has no Sinister Reach row and the stat registry has no beam-range stat (`range` is a display stat, stats.rs L187). Galvanized Acceleration and Sinister Reach are unmodelled (T20-R7).",
+   "evidence": "grep 'Sinister Reach' in 04: 0. 04 L1301 and L2788 route projectile speed and beam length to 06 but list no value row for beam length.",
+   "fix": "04 adds rows (Sinister Reach +60 % beam length; Galvanized Acceleration +30 % plus 2 × 30 % on kill), and 06 §8.4 states range = Range0·(1 + Σbeam_range) for HELD attacks. Then add a registry row beam_range. Damage: only beam weapons at a T-27 distance beyond the base range."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.3 Volatile Variant row (L1379)",
+   "problem": "04 gates +50 % SC on direct barb hits; the wiki says the bonus applies only to the explosion of a barb that hit directly (T20-R8).",
+   "evidence": "04 L1379 'gate: direct barb hits (not the explosions)'. Volatile_Variant.wiki L2 ('direct hits gain increased explosion radius and Status Chance'), L35 ('only applies to the explosion').",
+   "fix": "Options: (a) the explosion child of a barb that struck an enemy directly (wiki); (b) the barb instance (current). Damage: Sporothrix SC on its main damage instance."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.3 Dreadful Killshot / Necrophagic Vigor rows (L1363-1364), OQ-443",
+   "problem": "The cap form and the health reading are open (T20-R15, T20-R10).",
+   "evidence": "Dreadful_Killshot.wiki L11-21: 'Minimum Max Health needed to reach cap' 2700/2250/1929/1688/1500/1350. These equal 75·3.60/v exactly (rank 2: 1928.6, rank 3: 1687.5), so the cap 3.60 is reached at ranks 2-3, which whole steps (3.50 / 3.52) cannot do. L29: 'Buff is based on current health … not maximum health'.",
+   "fix": "Options: (a) whole steps floor(H/75)·v (current Decision); (b) min(ceil-steps·v, 3.60); (c) continuous min(v·H/75, 3.60) as the page's table implies. Also replace 'maximum health' by 'current health'. Damage: ranks 2-3 only (−0.10/−0.08 at the default cap under (a))."
+  },
+  {
+   "doc": "09-build-rules.md",
+   "severity": "minor",
+   "location": "09 X-RANK table (L640-650)",
+   "problem": "Kill Switch and Emergent Aftermath have no X-RANK row; their game text (WFCD) gives 0.75/2/2/3 s while their wiki tables give the proportional 0.75/1.5/2.25/3 s. Gorgon Frenzy has the X-RANK row 0.75/2/2/3, which its wiki table confirms (T20-R16).",
+   "evidence": "Kill_Switch.wiki L13-19; Emergent_Aftermath.wiki table; WFCD rank texts in the files' headers; Gorgon_Frenzy.wiki L13-19.",
+   "fix": "Only if T21-R3 keeps these mods: add both to X-RANK with the game text 0.75, 2, 2, 3 s (the in-game text outranks the wiki table), or record the wiki reading. Damage: ranks 1-2 of reload-speed timing mods."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "major",
+   "location": "04 §5.3 (and §5.1 for the SC lines)",
+   "problem": "Weapon mods with damage-relevant conditional lines have no 04 row, so the data-build rule excludes them (T20-R11, T20-R13, T21-R8, T29-R9).",
+   "evidence": "grep 04 = 0 for Aero Agility, Jahu, Lohk. Biotic Rounds only in the generic §5.1 L1267. Concealed Explosives only in the extra-hit text L1841-1845. Sources: Aero_Agility.wiki L2 (+100 % reload during aim glide); Biotic_Rounds.wiki L2 and notes (+150 % Viral, +150 % Magnetic and +150 % SC for 15 s on weak-point kill, each in full, additive with Cryo Rounds and Rifle Aptitude, refresh on kill). T21 files: Concealed Explosives (80 % per projectile, 250 Blast, 10 m, faction only), Jahu (−5 % armor and shields per kill), Lohk (+30 % FR to allies for 15 s on kill). T29 files: Brain Storm and Skull Shots (40 % infinite ammo on headshot, 2 s), Zazvat-Kar (ammo efficiency airborne), Entropy Burst and Napalm Grenades unconditional 'Final Status Chance' (04's Napalm row omits it). Lasting Purity is NOT in this list: 04 §3.2 L883 already has it.",
+   "fix": "Add a row for each, with trigger class, bucket and value from the cited pages; or list the multi-target ones (Concealed Explosives, Jahu) as out of scope in 00 §1.3. For 'Final Status Chance' decide the bucket (sc_abs, as the CC_abs analogue). Damage: each is an edge case."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.3 Truth's Flame row",
+   "problem": "04 has a plain Tennokai gate; the page makes the bonus conditional on a first kill (T22-R7).",
+   "evidence": "Truth%27s_Flame.wiki L27: 'The damage bonus is only active following the first kill'.",
+   "fix": "Add class (c) after a Tennokai kill (on_kill with Tennokai scope), or record the plain gate as a Decision. Damage: simulated mode only."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.3 Eximus Advantage, Leaded Gas, Prototype Shock Coils rows; 02 OQ-234 (L827, L842)",
+   "problem": "Three page readings differ from the spec (T21-R9): Eximus weak-point hits also trigger Eximus Advantage; the triggering weak-point hit already rolls Leaded Gas's Gas; the extra ELE proc chance scales with SC bonuses.",
+   "evidence": "Pages cited by the T21 files (W:Eximus_Advantage L32, W:Leaded_Gas L34, W:Prototype_Shock_Coils L29). Not in the cached set, so the quotes were not re-read here.",
+   "fix": "Fetch the three pages. Adopt the page readings or record them as register rows. Damage: edge cases."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §4.4 E-4.10; 00 §6.1 T-33 (L1067)",
+   "problem": "Three Strength/Duration gaps. (1) Dur_e has no derive mode, so Duration sources (Crimson Duration shard, 7 mods) are unmodelled (T24-R2). (2) Conditional Strength sources (Growing Power, class (b)) under T-33 = derive make L2 fail (compile/build.rs L526-536; T24-R6). (3) Per-ability Strength (Precision Intensify +90 % on the fourth ability) cannot be expressed (T24-R8).",
+   "evidence": "stats.rs has 'strength' (L650) and no duration row. 04 §4.4 says Str = 1 + Σ §5 Strength sources and does not say how a class (b)/(c) Strength source enters under simulated.",
+   "fix": "(1) T-33 derive also sums Duration sources into Dur_e (needs a duration registry row). (2) State that a conditional Strength source enters Str as u·v (expected) under simulated and in full under all_max, or as a switch. (3) Either Str per ability slot (a buff carries its ability slot) or Precision Intensify stays out of scope. Damage: T-33 = derive only."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.9 shard table, §5.8 Amp auras; 04 §13",
+   "problem": "Scopes are not stated for Violet Electricity on exalted primaries and arch-guns, Rifle Amp on exalted primaries, or Shotgun Amp on shotgun sidearms. The inspiration tags shards for arch-guns (T24-R3, T24-R17).",
+   "evidence": "04 §5.9 says 'exalted … too' only on the Crimson rows. domain-model.md §16.9 lists arch_gun for Violet. min.pretty.js@7bb6 L2414-2441 'primary-archgun'. W:Crimson_Archon_Shard L54-57 (U32.1.4 slot restriction), per T24.",
+   "fix": "State per bonus: primary-slot only, or also exalted primaries and arch-guns. Add §13 D-rows for the inspiration's arch-gun tags, the Violet ability bonus on exalted weapons, Holster Amp/Vigorous Swap guns-only and Violet melee CD always doubled (D-413 already covers Enraged). Align domain-model.md §16.9. Damage: arch-guns and exalted primaries."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.11 Provoked row (L1749); §4.1 class (u) definition (L990-999)",
+   "problem": "Provoked is catalogued as class (u), but it is a frame mod of the build, and class (u) is defined only for scenario buff-list entries (T24-R9).",
+   "evidence": "04 L1749 'Provoked | A +1.10 | (u)'. 04 L994-996: class (u) 'exists only because the user put it in the scenario's buff list'.",
+   "fix": "Options: (a) a class (c) trigger while_downed (all_max would then apply +110 % to every build wearing it, wrong for normal play); (b) the frame mod carries no effect and a T25 buff 'Provoked (bleedout)' is class (u); (c) allow a user-switch condition on a frame mod. Recommend (b). Damage: Provoked builds."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.11 Biting Frost row",
+   "problem": "The critical-damage value conflicts: wiki +200 % vs game text +100 % at max rank (T24-R12).",
+   "evidence": "Biting_Frost.wiki L14-20 (+130/+130 … +200/+200). WFCD Mods.json levelStats: 'Frost gains +200% Critical Chance and +100% Critical Damage against frozen enemies' (+29/50/75/100). 00 §1.4 ranks wiki pages above data modules but has no rule for the game's own text vs a wiki table.",
+   "fix": "Choose +1.00 (game text, the PE-derived string) or +2.00 (wiki table), mark UNVERIFIED and record the loser. Damage: Frost vs frozen targets."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "major",
+   "location": "04 §5.7 (debuff augments), §5.5/§5.7 (Theorem Contagion), §4.1",
+   "problem": "The spec does not say whether the build's own augment debuffs (armor strips, vulnerabilities, fields) are effects of the frame mod or only class (u) debuff entries, nor where Theorem Contagion lives (T24-R18, T25-R7). For buffs T24-R10/T25-R2 settled it: own cast = frame mod, squadmates = '(squadmate)' buff.",
+   "evidence": "T24's Fracturing Crush, Seeking Shuriken, Temporal Erosion, Abating Link, Wrecking Wall, Savage Silence, Radiant Finish, Beguiling Lantern, Prey of Dynar, Untime Rift, Conductive Sphere, Assimilate frame mods are unmodelled. T25 authored the debuffs as class (u) '(squadmate)' entries with default_caster = \"ally\" (buff/debuff/*.toml). Theorem Contagion is a frame arcane in the bundle (T23) but a user-enabled debuff in 04 §5.7.",
+   "fix": "Options: (a) mirror the buff rule: the build's own augment and arcane debuffs are frame-item effects (class (c) on_ability_cast, Per::Strength, ability_source) and need target-debuff constructs on frame items; (b) debuffs stay class (u) entries only: the user sets caster = self for their own cast and the frame mod never carries an effect (the optimizer never values it). Damage: edge case."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "major",
+   "location": "04 §5.6 (augments), §5.5 (warframe arcanes)",
+   "problem": "Warframe augments and arcanes with weapon-damage lines have no 04 row, so they are unmodelled (T24-R19, T23-R9).",
+   "evidence": "grep 04 = 0 for Surging Dash, Razorwing Blitz, Blood Forge, Tharros Lethality, Teeming Virulence, Elusive Retribution, Thrall Pact, Airburst Rounds, Critical Surge, Peaceful Provocation, Rubble Heap, Blending Talons, Aegis Gale, Accumulating Whipclaw, Kumihimo, Arcane Truculence, Theorem Infection. Concentrated Arrow appears only as a CO exclusion (L415, L819). Not in this list: Piercing Navigator (row L1347) and Furious Javelin (§3.1 L852, mult group furious_javelin), which have rows and only need T25 class (u) buffs.",
+   "fix": "Add rows (trigger class, bucket, value from each wiki page), or mark the ability-only or companion-only ones out of scope (00 §1.3). Damage: edge cases (each augment's frame)."
+  },
+  {
+   "doc": "00-overview.md (manager edits 00) and 04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "00 §6.1 (inputs); 04 §5.5 Arcane Bellicose (L1513), Primary Overcharge; TV-04-23 (L2557)",
+   "problem": "04 defines Bellicose by MaxHealth and Overcharge by maximum energy, but the scenario has no frame-stat inputs. The encoding (whole 250-health steps) gives +0.54 where TV-04-23 says +0.60 at 2,480 health (T23-R5).",
+   "evidence": "arcane_bellicose.toml notes. 04 L1513: 0.01·min(72, round(6·MaxHealth/250)).",
+   "fix": "Add scenario inputs MaxHealth and MaxEnergy (T-33-like, default: the cap), and a value form round(k·x)/100 over a user number. Or state that the user count is round((r+1)·MaxHealth/250)/(r+1) and accept the 0.5 %-step error. Damage: user values below the cap only."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §9 (Hunter set, Sacrificial set, OQ-415)",
+   "problem": "(1) Hunter set: whether robotic companion weapons (in scope since 00 §1.2) get '+X % damage to Slash-affected targets' (T23-R16). (2) Sacrificial member_scale reaches the members' ×1.32 Sentient factor as ×1.40, while the game shows ×1.65 (T23-R12).",
+   "evidence": "Hunter_Set.wiki L17-35. 04 §5.11/§9 'companion only (out of scope)'. sacrificial_set.toml L8 (W:Sacrificial_Steel L40).",
+   "fix": "(1) State companion weapons in or out. (2) State whether member_scale multiplies (m − 1) or the whole Sentient factor, or that the set scales the factor to ×1.65 directly. Damage: edge cases."
+  },
+  {
+   "doc": "05-enemies.md",
+   "severity": "major",
+   "location": "05 §4.3 rule M (L369)",
+   "problem": "'… else the first part in table order' makes a weak point the body part when the Multis have no 1x general part (T29-R1).",
+   "evidence": "Eight records without a table row are still affected: Auditor, Tarask Bursa, Ancient Protector, Corrupted Ancient, Desert Skate, and the Amethyst, Scarlet and Viridian Nexifera. T29 fixed 53 others with table rows.",
+   "fix": "Rule M adds `{Body, 1x, general}` when the Multis have no P = 1 general part (as rule F does), or T18 parses rule T (OQ-530). Damage: body and radial hits on those 8 at ×3 with weak-point flags."
+  },
+  {
+   "doc": "05-enemies.md",
+   "severity": "minor",
+   "location": "05 §4.3 hand rows H (L335-342) and §4.5 footnotes",
+   "problem": "Four unsourced or conflicting part rules: (1) Demolisher Juggernaut: only the boils take status (W:Juggernaut L39) vs 05's status_ok only on the 90 % group (T29-R3). (2) Scaldra Screamer part_dr 0.30 by footnote 4 vs table L921 footnote 1 (T29-R4). (3) Hemocyte and Lephantis weak spots: is_head unsourced (T29-R5). (4) The Isolator Bursa Front part (P 0.4) extended to the Denial and Drover Bursa, which have the same Multis (T29-R17).",
+   "evidence": "Files under data/curated/overrides/enemies/ (T29) cite the rows. 05 L335-342.",
+   "fix": "Decide each: (1) status_ok = false on non-boil parts or keep; (2) cite or drop the Screamer part_dr; (3) is_head false (Decision) or true; (4) extend H to the Denial and Drover Bursa (same Multis: Console 3x, Front 0.4x, Gun 0.5x, Shield 0x). Damage: edge cases."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.3 Burning Hate (L1343), Hunter's Bonesaw (L1344); §7.2 E-4.17 finisher kinds",
+   "problem": "Burning Hate needs a target state that persists after a Heat-gated hit, which has no construct. Hunter's Bonesaw is 'vs prone enemies', but the finisher kinds (stealth, back, front, universal) have no prone/ground kind (T29-R11). Deadly Maneuvers and Hata-Satya are not spec gaps: their constructs exist.",
+   "evidence": "04 L1343-1344; 04 L2019 E-4.17. counter_bonus reset_on reload exists (domain-model.md L1160); ConsumeOn::NextShots (effect.rs L1548).",
+   "fix": "(1) Burning Hate: class (a) 'target was hit by Hate while Heat-affected', latched for the rest of the view (a sticky target-state flag). (2) Add a ground finisher kind to §7.2 for prone targets, or treat Hunter's Bonesaw as applying to every finisher. Damage: edge cases."
+  },
+  {
+   "doc": "00-overview.md (manager edits 00)",
+   "severity": "minor",
+   "location": "00 §6.1 T-18 (L1052)",
+   "problem": "T-18 mode `covenant` has no encoding on the one-parameter T-18 buff. T25 made buff/ability/covenant.toml (draft) with `body` and `weak_point_extra` parameters instead (T25-R3).",
+   "evidence": "00 L1052; covenant.toml notes (the engine's body and weak-point gates overlap on non-head weak points, compile/scope.rs part_of).",
+   "fix": "Drop the covenant mode from T-18 in favour of the Covenant buff, or add a `min` value form and a non-weak-point gate. Damage: T-18 covenant users."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §5.6-§5.7 (values 'not researched' / 'user value')",
+   "problem": "The default values of the user parameters are researched but not recorded in 04 (T25-R5).",
+   "evidence": "T25 files: Demonium vulnerability 0.50×Str and rune +30 %×Str fire rate (W:Demonium L9, L28); Prey of Dynar 1.50×Str (L20); Savage Silence and Radiant Finish 3.00×Str; Lull 1.00; Beguiling Lantern 1.00×Str; Elemental Ward Toxin +35 % reload (L22); Smite's strip value missing from 04 and the cached pages.",
+   "fix": "Record these defaults in 04 §5.6-§5.7 and add rows for the rune fire rate and the Elemental Ward reload, or exclude them. Damage: none (defaults of user values)."
+  },
+  {
+   "doc": "04-conditional-bonuses-and-buffs.md",
+   "severity": "minor",
+   "location": "04 §4.1 L1000-1003 (conditions inside class (u) effects)",
+   "problem": "Only class (a) sub-conditions and gates are defined inside class (u) buffs. T25 folded class (c) states into the buff's own uptime: Elemental Ward 3 s after holster, Zephyr airborne, Yareli moving, Cat's Eye 10/20 s, Seeking Shuriken 8 s (T25-R6).",
+   "evidence": "04 L1000-1003.",
+   "fix": "Options: (a) a class (c) state inside a class (u) buff folds into the buff's u_e and applies in every T-02 mode (T25's choice); (b) it follows T-02 like a class (a) sub-condition (off under none, u·v under simulated). Damage: none or simulated modes only."
+  },
+  {
+   "doc": "docs/architecture/domain-model.md (architecture owner)",
+   "severity": "minor",
+   "location": "domain-model.md §10 L974; optimizer.md L185-186; §16.4 L1491; §16.13 L1778; §16.9",
+   "problem": "(1) 'the optimizer drops items whose contributions are all display' conflicts with set members kept as counting pieces (Vigilante Offense/Supplies display-only; T20-R12). (2) The examples disagree with 04: Deadhead's shared_lose_all vs 04's shared_lose_one; Secondary Shiver slot-scoped vs exalted secondaries; Violet with arch_gun (T23-R13, T24-R3).",
+   "evidence": "04 L1085, L1419 (Deadhead shared_lose_one); domain-model.md L1491, L1778.",
+   "fix": "(1) Except members of a set whose bonus or member_scale has effects. (2) Align the examples with 04 (shared_lose_one; Shiver without a slot scope; Violet per the 04 §5.9 ruling). Damage: none (documentation and pool rules)."
+  }
+ ],
+ "overall": "I triaged every unruled request of T20, T21, T22, T23, T24, T25 and T29: 92 requests, including the T20/T22 items the 'Rulings on T18b, T20 and T22' item 5 collected for this triage. The work was read-only. I ran xtask, wfd-datagen and a scratch binary in /tmp/claude-0/engine-review-target, which I deleted afterwards, along with the scratch builds.\n\nAlready resolved by later merges (accept, no work): T20-R2, T21-R1, T22-R1, T22-R8 (the bundle restricts Sentient Incision to Venato/Venato Prime), T24-R5, T24-R7, T24-R16, T23-R17, T29-R15, T29-R16.\n\nClaims that do not hold:\n- T20-R16: the cached Gorgon Frenzy wiki table agrees with 09.\n- T23-R14: the engine treats Secondary Enervate as `simulated` under all_max, as E-4.21 asks.\n- T24-R19, partly: Piercing Navigator and Furious Javelin have 04 rows.\n- T29-R9, partly: Lasting Purity is in 04 §3.2 and has a mult group.\n- T29-R11, partly: Hata-Satya and Deadly Maneuvers can be encoded with existing constructs.\n- T29-R13: Cond::Attack(Roles) is supported by the engine; the problem is the smoke's scope check.\n\nReal defects:\n- Primary Compression is unmodelled because L2 rejects it (T23-R6). This is the only request with a common-build effect apart from the Battacor ×3 spec gap (T20-R6) and the Conclave legality question (T21-R3).\n- T25-R11 is confirmed: an imported p.l of 50 becomes sc_abs 50, i.e. +5000 %.\n\nCuration fix batch:\n- Aero Periphery → no_damage_effect.\n- Encode Lasting Purity, Hata-Satya and Deadly Maneuvers.\n- Furious Javelin and Piercing Navigator as T25 class (u) buffs.\n- Correct the Gorgon Frenzy note.\n- Raise Chromatic Blade and Reactive Storm to verified: the smoke now passes both with 0 problems (a ruled item, T22-R3/R13).\n\nCode work outside T19c:\n- Burst-delay override (T21-R2).\n- Catabolyst roles (T21-R5).\n- Unsupported/feeder attacks skipped by the attack lists (T21-R7; the T19b feeder note has no engine owner yet, so the T20-R14 ruling is only half delivered).\n- Slide instance flag (T22-R6).\n- R-T13-6 (now has users).\n- Rank curves for chance, count and min_distance.\n- Aura strength (T24-R4).\n- The p.l unit fix in wfd-buildcode.\n- Small tool fixes (T20-R1, T24-R14, T24-R20, T29-R12).\n\nThe spec_questions list collects the rest for a spec round. The biggest are Conclave-exclusive legality (09), missing 04 §5.3/§5.6 rows, 04 §4.1 trigger ids, 05 rule M, and the Battacor passive.\n\nEffect-smoke on the dev branch: 29 problems.\n- 2 Eximus Advantage lines: T19c covers them.\n- 20 set-member lines (T23-R15) and 7 augment lines (T29-R13): no task covers them.\n- Latent: the smoke's 'any' N_MECH pool will report 36 problems once T26b regenerates the bundle with the Incarnon perks. The engine's legal allocation peaks at 10-12 signatures, so T19c should compute the superset from allocation_pool. That also lets Secondary Cryogenic return (after T23-R7).\n\nwip/T15b changes one answer: its revised Cascadia Flare row (hit_unit = shot, OQ-445) needs a follow-up in cascadia_flare.toml once it merges."
+}

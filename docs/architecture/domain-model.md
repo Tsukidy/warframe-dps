@@ -971,7 +971,9 @@ define_stats! {
   optimizer may pick (optimizer), a superset of any pool; at most 16 (`N_MECH`; engine.md §3, contract review ENG-R8,
   P3-1).
 - `mult` slots are allocated from `Rules.mult_groups` (section 14).
-- `display` stats feed only the weapon panel; the optimizer drops items whose contributions are all `display`.
+- `display` stats feed only the weapon panel; the optimizer drops items whose contributions are all `display`,
+  except members of a set whose bonus or `member_scale` has effects: they stay as counting pieces (optimizer.md, coupled
+  candidates; T20-R12).
 - `faction` is resolved at L1 for the scenario's target (`Faction.bane_of`), so it is one slot, not one per faction.
 
 ---
@@ -1488,8 +1490,8 @@ stat = "base_dmg"
 value = { max = 1.20, rank = "linear", bind = "n1%" }
 per = ["stack"]
 when = { trigger = "on_weak_point_kill" }
-stacks = { max = 3, bind_max = "n3", duration = 24.0, bind_duration = "n2", stack_timer = "shared_lose_all" }
-note = "UNVERIFIED: stack timer kind (04 §4.2)"
+stacks = { max = 3, bind_max = "n3", duration = 24.0, bind_duration = "n2", stack_timer = "shared_lose_one" }
+note = "stack timer: 04 §4.2 shared_lose_one (W:Primary_Deadhead line 32; T23-R13)"
 
 [[effect]]
 stat = "hs_mult"

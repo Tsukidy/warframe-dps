@@ -388,3 +388,18 @@ target-state variables at their marginal expectations): list them as gap classes
 | `data/curated/weapon_arcane/secondary/cascadia_flare.toml`: `hit_unit = shot` (04 OQ-445); `conjunction_voltage.toml`: drop the "by analogy" note (the timer is now sourced) | curation triage (T21's files) |
 | wiki pins for W:Conjunction_Voltage and W:Primary_Blight in `research/tools/wiki-pins.tsv` | curation triage |
 | pre-existing, seen by the rounds: Gotva/Sagek misses not consuming; the MC `ExtraHit` early return; the 04 §3.2 Double Tap `reset_on` form | T16b (MC), T15b (EV), next spec round (04) |
+
+## 18. Curation requests T20-T25 and T29 (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on the curation batches T20-T25 and T29" (triage
+`docs/project/inputs/curation-triage-T20-T29.json`).
+
+| Item | Owner |
+|---|---|
+| 34 requests as 27 spec questions (04 17, 06 3, 05 2, 09 2, 00 2, domain-model 1); common builds: Conclave-exclusive mods (T21-R3), Battacor's passive (T20-R6) | next spec round, after T15b merges |
+| effect-smoke set members, augments, N_MECH superset, per-kind counts; validators; curated CLI | T19d |
+| burst delay, reload-triggered attacks, `unsupported` role, inspiration `p.l` unit (an imported +50 % absolute SC becomes +5,000 %), squadmate augment warning | T18c |
+| Primary Compression at L2 (common builds), slide flag, aura strength, rank curves, element param, mproj mode, typed target_vuln, ParamHelper | T13d |
+| data fixes and the encodings the above enable | T29b |
+| T17 skips feeder and unsupported attacks in its attack lists | T17 (add to its section when T15b's branch has merged) |
+| W:Enemy_Body_Parts reader (T29-R2), Exodia zaw attacks (T23-R8) | later data batch |

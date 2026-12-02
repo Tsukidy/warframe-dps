@@ -63,6 +63,7 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T13b | Gated element outcomes (manager-added) | T13 |
 | T03d | Fixture round (manager-added) | T13 |
 | T13c | L2/L3 follow-ups (manager-added) | T13b, T14 |
+| T13d | Effect constructs follow-up (manager-added) | T13c, T19c |
 | T14 | Status effects and mechanics | T13, T07 |
 | T15a | EV kernel and steady metrics | T13, T14, T07, T08a, T08b |
 | T15b | EV window walk | T15a |
@@ -74,9 +75,12 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T18 | Data pipeline: join, derive, spec tables, emit, bundle | T04, T05, T03b, T03c |
 | T19 | Effects machinery, validators, curation tools, effect smoke | T18 |
 | T18b | Bundle placement of curated buffs, custom stats, sets and Incarnon families (manager-added) | T19 |
+| T18c | Derive and import follow-up (manager-added) | T19c |
 | T19b | Curation tools follow-up (manager-added) | T18b, T20, T22 |
 | T19c | Effect-smoke coverage (manager-added) | T19b |
+| T19d | Curation tools follow-up 2 (manager-added) | T19c, T27, T28 |
 | T20-T29 | Curation batches | T19 (authoring may start after T01a against `data/curated/schema.json`) |
+| T29b | Curation fixes (manager-added) | T13d, T18c, T19d; the spec round after T15b |
 | T30 | Frontend loadout | T12 (MSW mocks; live API once T34 is accepted) |
 | T31 | Frontend target and results | T12 (as T30) |
 | T32 | Optimizer core | T15c, T04 |
@@ -941,6 +945,40 @@ cargo test -p wfd-engine -- compile resolve status::extra_hit   # the tests name
 cargo test -p wfd-engine --test spec_vectors --test spec_conformance
 ```
 
+### T13d Effect constructs follow-up (manager-added)
+
+**Depends**: T13c, T19c. **Owns**: nothing new; it changes T01a's `wfd-model` (fields and registry rows, with the
+`BUNDLE_SCHEMA_VERSION` bump and the generated TypeScript and schema where a bundle type changes), T06's
+`crates/wfd-engine/src/compile/**`, T08b's `schedule/melee.rs`, T19's validators for the new fields and the
+domain-model.md §16 examples named below with `crates/wfd-model/tests/domain_examples.rs`, through its CONTRACTS.md
+entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on the curation batches T20-T25 and T29", ruling 5).
+
+**Spec**: 01 §4.10 and 04 §3.1, EC-04-32 (Primary Compression), 04 E-4.11 (aura strength), 07 §7.5 (slide strikes),
+09 E-9.13 (rank scaling), 04 §5.3 and §5.6-§5.7 (the rows of the items named below).
+
+**Provides**: T23-R6, Primary Compression finalized at L2 (`compile/build.rs` `finalize_pending`) from the resolved
+radius and the per-attack compression effectiveness, with the radius-scaling lines as far as the spec defines them
+(a standard arcane for AoE primaries, never in the pool today); T22-R6, `InstanceFlags::SLIDE` set on slide-strike
+instances in `schedule/melee.rs` and matched by `scope.hit.flags = ["slide"]`; T24-R4, an `aura_strength` registry row
+(Sum, Inc) by which L1 multiplies the effects lowered from the aura pick by (1 + Σaura_strength)² (04 E-4.11); T23-R7,
+`chance_rank` and `count_rank`, and T29-R7, `min_distance_rank` (rank curves applied at L1 with the pick's rank and
+checked by the rank-scaling validator); T25-R4, `element = { param = "element" }` in `ExtraHitParams`; T25-R10, an
+`mproj_mode` selector in the hit filter (one item puts W on standard melee and A_w on the melee-projectile modes);
+T23-R10 (R-T13-6), a parameter-typed `target_vuln`; T25-R1, `ParamHelper.subsumed_rank_values` (the UI reads it later,
+T30); T27-R8, the §16.10 Haven Foray example without `form = "normal"` (01 §4.6, 04 §2.14 row 119: the flat reaches
+both forms) and T23-R13, the §16.13 Secondary Shiver row without the slot scope, each with its `domain_examples.rs`
+assertion. Each construct with a unit test and a fixture item; data/generated regenerated where the bundle changes.
+Stay out of `resolve/`, `ev/`, `mc/` and `mechanics/` (T15b and T16b work there).
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-model --features curated
+cargo test -p wfd-engine -- compile schedule::melee
+cargo test -p wfd-datagen
+cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
+```
+
 ### T14 Status effects and mechanics
 
 **Depends**: T13, T07. **Owns**: `crates/wfd-engine/src/{status/,mechanics/,instance.rs}` (`instance.rs` changed by T15a
@@ -1370,6 +1408,32 @@ cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/g
 cargo xtask effect-smoke                                     # a placed test item of each kind is evaluated
 ```
 
+### T18c Derive and import follow-up (manager-added)
+
+**Depends**: T19c. **Owns**: nothing new; it changes T18's `crates/wfd-datagen/src/{derive,report}/**` and the
+attack-role rules, T01a's `wfd-model` (one field), T10's `crates/wfd-buildcode` and T04's `crates/wfd-data/src/
+validate.rs` through its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on the curation batches T20-T25 and T29", ruling 4).
+
+**Spec**: 06 §5 (bursts), 06 §8 (held and beam attacks), pipeline.md §5 and §9 (derive, report), domain-model.md §12
+(scenario buffs), the inspiration import of T10 (`min.pretty.js@7bb6` L9940-9945, L15237-15250).
+
+**Provides**: T21-R2, `AttackFireOverride.burst_delay` (s) copied into `FireSpec.burst` by `derive::weapons` (the
+Athodai files use it in T29b); T21-R5, attacks with the reload-triggered role (or a non-HELD override trigger) get no
+BEAM role and no held spec, with a test that Catabolyst's reload grenade keeps its Synth Charge ×3 (pending on T17v if
+it needs the probe path); T21-R7, `REPORT.md` lists the attacks with cost0 ≥ Mag0 > 1, and an `unsupported` role marks
+attacks the engine does not schedule (Azima's turret expiry, the Quanta cube), so T17's attack lists can skip feeder
+and unsupported attacks; T25-R11, `wfd-buildcode` imports the inspiration's `p.l` (absolute status chance, percent
+points) divided by 100 and exports it multiplied by 100, with a round-trip test (today an imported +50 % becomes
++5,000 %); T24-R10, a scenario warning when a squadmate augment buff with `caster = self` sits next to the same augment
+in the build's frame (a double count). Each with a test; data/generated regenerated.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-datagen -p wfd-buildcode -p wfd-data
+cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
+```
+
 ### T19b Curation tools follow-up (manager-added)
 
 **Depends**: T18b, T20, T22. **Owns**: nothing new; it changes T19's `crates/wfd-datagen/src/{effects,curated,validate,
@@ -1426,6 +1490,35 @@ cargo xtask effect-smoke                       # 0 problems on the committed dat
 cargo xtask effect-smoke --dir shard --dir aura --dir frame_mod --dir overrides/weapons/secondary   # items evaluated
 ```
 
+### T19d Curation tools follow-up 2 (manager-added)
+
+**Depends**: T19c, T27, T28. **Owns**: nothing new; it changes T19's `xtask/src/effect_smoke.rs` and
+`crates/wfd-datagen/src/{validate,curated,join}/**` through its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on the curation batches T20-T25 and T29", ruling 3).
+
+**Spec**: testing.md §3 (effect smoke), pipeline.md §6-§7, 02 §4.8 and EC-02-91 (rolls do not depend on the layer),
+09 E-9.30 (arcane slots), domain-model.md §10 (`N_MECH`).
+
+**Provides**: effect-smoke: T23-R15, a set member is probed with its set's bonus counted at the member's count (or the
+set count held fixed between the two builds), so set members stop showing as out of scope; T29-R13, an augment is
+probed on its own weapons, distance-gated scopes run in a T-27 distance scenario, and the scope check intersects the
+`when` role filter; T23-R2, T27-R7, T28-R10, the per-weapon `N_MECH` superset computed from
+`wfd_engine::compile::sources::allocation_pool` (09 legality) plus every buff and custom stat, unless the merge of T27
+and T28 already did it; T19c-R1, every item kind with effect-bearing items on the committed data shows a non-zero
+evaluated count. Validators: T20-R1, a warning for a tier-1 item whose pinned wiki Description has a line, number or
+condition prefix ("When Aiming:", "cannot be modified") that WFCD `levelStats` lacks; the pipeline.md §7 row "Layer
+scope on draw inputs" as an error (open-items §17); T29-R12, WFCD lines split on both a newline and the literal
+two-character `\n`. Curated CLI: T24-R14, `scaffold` classifies an item from the Public Export type when the wiki
+`Type` is missing (a `/Lotus/Powersuits/` augment); T24-R20, of duplicate Module:Mods/data records of one InternalName
+the one whose Description matches the Public Export `levelStats` wins. Each with a test.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-datagen -p xtask
+cargo xtask effect-smoke                    # 0 problems on the committed data; every kind with items evaluated
+cargo run -p wfd-datagen -- check           # exit 0
+```
+
 ### T20-T29 Curation batches
 
 **Depends**: T19 (authoring may start after T01a against `data/curated/schema.json`). Each batch **owns** its
@@ -1470,6 +1563,27 @@ cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/g
 cargo run -p wfd-datagen -- report --coverage data/validation/coverage/<task>.toml   # exit 0: the batch's raised minimums hold
 cargo xtask effect-smoke --dir <each owned directory>     # every item of the batch reaches its declared stats in scope
 ```
+
+### T29b Curation fixes (manager-added)
+
+**Depends**: T13d, T18c, T19d, and the spec round after T15b. **Owns**: nothing new; it changes the curated files of
+T20-T29 it names, through its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on the curation batches T20-T25 and T29", ruling 6).
+
+**Spec**: the 04, 05, 06 and 09 rows the spec round settles; 04 §5.3, §5.6-§5.7, §5.11.
+
+**Provides**: Aero Periphery → `no_damage_effect` (T20-R12, T24-R15, T23-R12); Lasting Purity (`mult =
+"lasting_purity"` 0.60 while aiming), Hata-Satya and Deadly Maneuvers encoded (T29-R9, T29-R11); Furious Javelin and
+Piercing Navigator as class (u) buffs (T24-R19); the Gorgon Frenzy note (T20-R16); Chromatic Blade and Reactive Storm
+raised to verified (T22-R3, T22-R13); Thermal Transfer's both-fields case as a third parameter choice (T24-R11); Athodai
+with `burst_delay` (T21-R2); Cascadia Flare `hit_unit = "shot"`, the Conjunction Voltage note and the wiki pins of
+open-items §17; Secondary Cryogenic restored as draft with T13d's per-rank count (T23-R2, T23-R7); the encodings T13d
+enables (Maiming Strike, Coaction Drift, Primary Compression, Theorem Demulcent and Contagion, Resupply's element,
+Shooting Gallery); T23's arcanes raised from draft where T19c/T19d's smoke now proves them (T23-R1); every curated
+change the spec round decides (Phantasma's ramp start, Battacor's passive, Conclave-exclusive mods, the 04 §5.3 rows,
+05 §4.3 part rules); and the T26-T28 requests the manager rules after their merge. Each item with its status and
+sources; coverage minimums never lowered without a reason.
+
+**Acceptance**: the Acceptance (each) of T20-T29 for every directory it changes.
 
 ### T30 Frontend loadout
 

@@ -1,0 +1,38 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L762, footnote 2 L769 (non-body hitbox)",
+  "05 §4.3 (non_body: Symbilyst shield L769)",
+  "W:Enemy_Body_Parts L268 (\"Stats apply to all variants unless stated otherwise, including Corrupted and Narmer versions\")",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; Anu Symbilyst (link Symbilyst#Anu) takes it (L268). The 15 % innate DR is 05 §4.5."
+enemies = ["sentient:Symbilyst", "sentient:Anu Symbilyst"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Head"
+column = "weak_point"
+part_mult = 3.0
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+
+[[part]]
+name = "Shield"
+column = "other"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+non_body = true

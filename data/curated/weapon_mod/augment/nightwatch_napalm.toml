@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Rockets disperse napalm, inflicting 5% damage over 1s across 15% of the explosion area.
+#   rank 1: Rockets disperse napalm, inflicting 10% damage over 2s across 30% of the explosion area.
+#   rank 2: Rockets disperse napalm, inflicting 15% damage over 3s across 45% of the explosion area.
+#   rank 3: Rockets disperse napalm, inflicting 20% damage over 4s across 60% of the explosion area.
+#   rank 4: Rockets disperse napalm, inflicting 25% damage over 5s across 75% of the explosion area.
+#   rank 5: Rockets disperse napalm, inflicting 30% damage over 6s across 90% of the explosion area.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/OgrisNightwatchMod"
+name = "Nightwatch Napalm"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L17771 (Nightwatch Napalm)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "Rockets disperse napalm, inflicting 30% damage over 6s across 90% of the explosion area.", sha256 = "e976a8450632f117eb8b7a7ba34f4fa8cc8cc1d770d51524b1fb8b460a28b184" }
+ignore_numbers = [
+  { token = "n1", reason = "napalm damage fraction" },
+  { token = "n2", reason = "duration" },
+  { token = "n3", reason = "area fraction" },
+]
+notes = """Rockets disperse napalm (30 % damage over 6 s): a lingering AoE child the Ogris data do not carry (as Napalm Grenades' patch, 04 §5.3)."""

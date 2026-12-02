@@ -1,0 +1,28 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "05 §4.3 rule H (Eidolons: body P = 2, h = 2; head P = 3, h = 2; W:Eidolon_Teralyst L77; EC-05-49)",
+  "W:Eidolon_Teralyst L77",
+  "W:Enemy_Body_Parts L807 (Body 1x, Head 1x, Synovia 1x: the conflict EC-05-49)",
+]
+notes = "05 follows the per-enemy page over the table row L807 (Decision, UNVERIFIED, EC-05-49). The body is a bodyshot with P > 1 (Other column). The table's Synovia (1x) is not added: its multiplier belongs to the table row that 05 sets aside. Radial instances use the body part (05 §4.3, W:Eidolon_Teralyst L77)."
+enemies = ["sentient:Eidolon Teralyst", "sentient:Eidolon Gantulyst", "sentient:Eidolon Hydrolyst"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "other"
+part_mult = 2.0
+is_weak_point = false
+is_head = false
+headcrit = 2.0
+
+[[part]]
+name = "Head"
+column = "weak_point"
+part_mult = 3.0
+is_weak_point = true
+is_head = true
+headcrit = 2.0

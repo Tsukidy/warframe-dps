@@ -1,0 +1,21 @@
+# Wiki enemy renames (`EnemyAliasFile`; owner T29, read by T18 `derive::mod`; pipeline.md §5.3 "Enemy body parts",
+# §6.1; contract review DC-18). An enemy's uniqueName is synthetic, `wfd:enemy/<wiki sub-module>/<slug of the wiki
+# key>` (T18-R9), so a wiki record whose key is renamed keeps its stable key only through a row here:
+#
+#   [[alias]]
+#   unique_name = "wfd:enemy/grineer/old_slug"     # the uniqueName the enemy keeps
+#   wiki = "grineer:New Key"                        # the current wiki record (05 §4.1 id)
+#   source = "Module:Enemies/data/grineer rev …, rename of …"
+#
+# No row yet: data/generated/stable_keys.json was first written from the pinned modules of data/sources.lock.toml
+# (1,020 enemy records, every one under its current key) and data/generated/retired_keys.json holds no enemy, so no
+# wiki enemy has been renamed since the keys were assigned. Rows are added when a refresh retires an enemy key whose
+# record reappears under a new wiki key.
+#
+# The inspiration's enemy names that differ from the wiki names (T10-2) are link-import names, not wiki renames: they
+# are the `[enemies]` table of aliases/inspiration.toml (T10's file; CONTRACTS.md "T29").
+schema = 1
+sources = [
+  "data/generated/stable_keys.json, data/generated/retired_keys.json (no retired enemy key)",
+  "CONTRACTS.md T18 Library contract (T18-R9: slug of the wiki key)",
+]

@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Reload From Empty:\n+20% Damage for 2s
+#   rank 1: On Reload From Empty:\n+40% Damage for 3s
+#   rank 2: On Reload From Empty:\n+60% Damage for 5s
+#   rank 3: On Reload From Empty:\n+80% Damage for 6s
+#   rank 4: On Reload From Empty:\n+100% Damage for 8s
+#   rank 5: On Reload From Empty:\n+120% Damage for 9s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingDamageAfterReloadMod"
+name = "Deadly Efficiency"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L6386 (Deadly Efficiency)", "04 §5.3 (Deadly Efficiency: A +1.20, (b) on reload from empty, 9 s)", "04 §4.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Reload From Empty:\\n+120% Damage for 9s", sha256 = "1ca6aa0fd7ebc9f52664dc4bc5e16a2c1776e1d8d5d221f6f338ed93bf31c541" }
+notes = """On reload from empty, +120 % damage (A, additive with the base-damage mods, 04 §5.1) for 9 s (04 §5.3). Class (b): the schedule's reload-from-empty event drives it. The duration scales proportionally with rank, the 09 E-9.13 default (2, 3, 5, 6, 8, 9 s on the card, 9·(r + 1)/6 s). Exclusive with Primed Deadly Efficiency (data incompatibility)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.2, bind = "n1%" }
+when = { trigger = "on_reload_from_empty" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n2", refresh = "refresh", duration_rank = "linear" }

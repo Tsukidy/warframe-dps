@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Secondary Fire will shoot with +200% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 25% of the ammo.
+#   rank 1: Secondary Fire will shoot with +222% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 40% of the ammo.
+#   rank 2: Secondary Fire will shoot with +250% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 55% of the ammo.
+#   rank 3: Secondary Fire will shoot with +285% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 70% of the ammo.
+#   rank 4: Secondary Fire will shoot with +333% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 85% of the ammo.
+#   rank 5: Secondary Fire will shoot with +400% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 100% of the ammo.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnAssaultRifleArbitrationMod"
+name = "Wild Frenzy"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L29820 (Wild Frenzy)", "04 §5.3 (Wild Frenzy: FR +4.00 on the alt-fire until the magazine is empty; gate alt-fire; timing stat)", "09 X-RANK", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Secondary Fire will shoot with +400% Fire Rate until the magazine is empty. Killing 2 or more enemies will refund 100% of the ammo.", sha256 = "a4bfc3bda8b946f5322b568f403f501c3d13718b92e819c6211a05a851bba826" }
+ignore_numbers = [
+  { token = "n2", reason = "kill count of the ammo refund (kills not modelled, CD-11)" },
+  { token = "n3", reason = "ammo refund on kills (not modelled)" },
+]
+notes = """+400 % fire rate on the secondary fire (gate: attacks with the role `alt`), 04 §5.3. The rank values (200, 222, 250, 285, 333, 400 %) are a table (09 X-RANK). The ammo refund on 2 kills is a kill effect (not modelled, CD-11). `draft`: `cargo xtask effect-smoke` cannot prove it (it probes the slot's reference weapons, not the augment's own weapon, and none of them has an `alt` attack (the Grakata's secondary fire); request T29-R13); the encoding follows 04 §5.3."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 4.0, bind = "n1%", rank = { table = [2.0, 2.22, 2.5, 2.85, 3.33, 4.0] } }
+scope = { attacks = { any_of = ["alt"] } }

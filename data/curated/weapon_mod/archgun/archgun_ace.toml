@@ -1,0 +1,27 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Headshot Kill:\n+8% Fire/Charge Rate\n+17% Reload Speed for 2s
+#   rank 1: On Headshot Kill:\n+17% Fire/Charge Rate\n+33% Reload Speed for 3s
+#   rank 2: On Headshot Kill:\n+25% Fire/Charge Rate\n+50% Reload Speed for 5s
+#   rank 3: On Headshot Kill:\n+33% Fire/Charge Rate\n+67% Reload Speed for 6s
+#   rank 4: On Headshot Kill:\n+42% Fire/Charge Rate\n+83% Reload Speed for 8s
+#   rank 5: On Headshot Kill:\n+50% Fire/Charge Rate\n+100% Reload Speed for 9s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingHeadshotKillAmmoEfficiencyMod"
+name = "Archgun Ace"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L2181 (Archgun Ace)", "04 §5.3 (Archgun Ace: FR +0.50, RL +1.00 for 9 s, (c) on headshot kill; timing stats; one fire-rate bonus, not also a charge-rate source)", "04 §4.3", "06 E-6.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "On Headshot Kill:\r\n+50% Fire/Charge Rate\r\n+100% Reload Speed for 9s", sha256 = "2d07d44eedfb73fc3ab760a1b0df99983bdfc7964be0a58dc3425ea5147aed9d" }
+notes = """On headshot kill, +50 % fire rate and +100 % reload speed for 9 s (04 §5.3). The "Fire/Charge Rate" line is one `fire_rate` row (it reaches the charge time through ΣFR, 06 E-6.4; T08a-R1). Class (c) timing stats: at the maximum under all_max, u_e × max under simulated (04 §4.3). `draft`: 04 §4.1 has no headshot-kill trigger id, so the external trigger is written as `on_weak_point_kill` (the closest id; a class (c) trigger only names the event for the user's uptime); request T29-R6. Upstream is the wiki Description: the WFCD text writes its line breaks as a literal backslash-n, so the Fire/Charge-Rate check (T19) reads the whole text as one line and counts the reload number as part of the fire-rate line (request T29-R12). Durations proportional with rank (2 … 9 s on the card, 09 E-9.13)."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 0.5, bind = "n1%" }
+when = { trigger = "on_weak_point_kill" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n3", refresh = "refresh", duration_rank = "linear" }
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 1.0, bind = "n2%" }
+when = { trigger = "on_weak_point_kill" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n3", refresh = "refresh", duration_rank = "linear" }

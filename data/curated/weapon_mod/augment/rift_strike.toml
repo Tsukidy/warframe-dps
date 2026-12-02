@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Heavy attacks now step through the rift to attack enemies up to 5m away
+#   rank 1: Heavy attacks now step through the rift to attack enemies up to 9m away
+#   rank 2: Heavy attacks now step through the rift to attack enemies up to 13m away
+#   rank 3: Heavy attacks now step through the rift to attack enemies up to 17m away
+#   rank 4: Heavy attacks now step through the rift to attack enemies up to 21m away
+#   rank 5: Heavy attacks now step through the rift to attack enemies up to 25m away
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/TwinBasolkNightwatchMod"
+name = "Rift Strike"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L22809 (Rift Strike)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Heavy attacks now step through the rift to attack enemies up to 25m away", sha256 = "6a780a3cb741463fc198cdf9965e76d84d4c7283cef055b4b6349bb87692724a" }
+ignore_numbers = [
+  { token = "n1", reason = "reach distance" },
+]
+notes = """Heavy attacks reach enemies 25 m away: reach, no damage effect on the single target."""

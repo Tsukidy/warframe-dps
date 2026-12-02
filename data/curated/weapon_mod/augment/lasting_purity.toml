@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +15% Damage when Aiming / +0.3 'Purity'
+#   rank 1: +30% Damage when Aiming / +0.5 'Purity'
+#   rank 2: +45% Damage when Aiming / +0.8 'Purity'
+#   rank 3: +60% Damage when Aiming / +1 'Purity'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/VulkarMod"
+name = "Lasting Purity"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L14933 (Lasting Purity)", "WFCD Mods.json levelStats (v1.1276.51)", "04 §5.3"]
+upstream = { field = "wfcd.levelStats", text = "+60% Damage when Aiming\n+1 'Purity'", sha256 = "59ca655ae99b43ed971ef914316103feb54f8281a5ffaf5f8e460d8d47a45797" }
+ignore_numbers = [
+  { token = "n1", reason = "damage while aiming" },
+  { token = "n2", reason = "Syndicate counter" },
+]
+notes = """+60 % damage when aiming: a conditional line without a 04 §5.3 row (04 §5.3 data-build rule: a conditional line without a catalogue entry is excluded from every bucket); request T29-R9 (encoding when the row exists: base_dmg 0.60 while_aiming)."""

@@ -1,0 +1,62 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "05 §4.3 rule H (Isolator Bursa adds Front 0.4 from its Multis and makes it the default part)",
+  "W:Enemy_Body_Parts L500, L41 (U44 Bursa rear ends non-headshot weak points)",
+  "W:Isolator_Bursa L14 (specialbodyparts)",
+  "05 §4.5 row Isolator Bursa",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row \"Bursa\" (L500) plus the 05 hand row: the part Front (P = 0.4, general) from the Multis \"Front: 0.4x\" (W:Isolator_Bursa L14) is added and is the default part; it expresses the row's \"60% damage reduction from sources in front of it\" (Decision, UNVERIFIED). Back Console is a non-headshot weak point since U44 (L41: Bursa rear ends). Without this file the Multis parts made Console (3x weak point) the body part."
+enemies = ["corpus:Isolator Bursa"]
+replace_parts = true
+default_part = "Front"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Gun"
+column = "general"
+part_mult = 0.5
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Riot Shield"
+column = "general"
+part_mult = 0.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Front"
+column = "general"
+part_mult = 0.4
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Head"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = true
+headcrit = 1.0
+
+[[part]]
+name = "Back Console"
+column = "weak_point"
+part_mult = 3.0
+is_weak_point = true
+is_head = false
+headcrit = 1.0

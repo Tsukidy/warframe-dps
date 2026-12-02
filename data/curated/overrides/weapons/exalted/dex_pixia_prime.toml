@@ -1,0 +1,14 @@
+# Dex Pixia Prime: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Razorwing (Dex Pixia): model 1, s = 50 / 80 / 120 / 160; W:Razorwing lines 9, 35-36",
+  "06 §11.3 (exalted ammo model), §4.3 hand table \"exalted ammo mode\"",
+  "W:Dex_Pixia L15-17",
+  "W:Razorwing L38",
+  "Module:Weapons/data/secondary rev 2820918 L3226-3240 (Dex Pixia Prime: BATTERY tag, Magazine 60, ReloadDelay 0.25, ReloadRate 50)",
+]
+notes = "Battery (06 §11.3, E-6.9): magazine 60 (data), recharge delay 0.25 s and rate 50 rounds/s from the data fields ReloadDelay = 0.25, ReloadRate = 50 and the BATTERY tag (Module:Weapons/data/secondary, Dex Pixia L3187-3193), which carry no ReloadStyle, so the data build makes no battery by itself. W:Dex_Pixia L16 says 0.3 s (D-610: the data value is used). The data has no ReloadDelayEmpty: delay_empty = delay (Decision, UNVERIFIED)."
+id = "/Lotus/Powersuits/Fairy/PrimeFlightPistols"
+exalted = { base_x_str = { s = [50.0, 80.0, 120.0, 160.0] } }
+magazine = { battery = { delay = 0.25, delay_empty = 0.25, rate = 50.0 } }

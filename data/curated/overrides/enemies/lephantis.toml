@@ -1,0 +1,37 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "05 §4.3 rule H (Lephantis: h = 2 on every part, W:Lephantis L29; Body P = 0, Mouths P = 1, table L676; default_part = Mouths)",
+  "W:Enemy_Body_Parts L676",
+  "W:Lephantis L29 (2x damage from critical hits), L30 (Grineer head's chest weakpoint 2x)",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row with the 05 hand row (h = 2 on every part). The Grineer head's chest weak point (2x, W:Lephantis L30) is added from the page; 05's hand row does not list it, and is_head = false is a Decision (UNVERIFIED) as for the Hemocyte."
+enemies = ["infestation:Lephantis"]
+replace_parts = true
+default_part = "Mouths"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 0.0
+is_weak_point = false
+is_head = false
+headcrit = 2.0
+
+[[part]]
+name = "Mouths"
+column = "other"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 2.0
+
+[[part]]
+name = "Grineer Head Chest Weak Spot"
+column = "weak_point"
+part_mult = 2.0
+is_weak_point = true
+is_head = false
+headcrit = 2.0

@@ -1,0 +1,28 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +75% Damage
+#   rank 1: +150% Damage
+#   rank 2: +225% Damage
+#   rank 3: +300% Damage
+#   rank 4: +375% Damage
+#   rank 5: +450% Damage
+schema = 1
+id = "/Lotus/Weapons/Tenno/LongGuns/Gunbrella/ShrineMaidenGunbrellaAugment"
+name = "Higasa Serration"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L13110 (Higasa Serration)", "04 §5.3 (Higasa Serration: A +4.50 unconditional; alt-fire hits add one forced proc of a random type, uniform Decision)", "02 E-2.20", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "Alternate Fire applies a random Status Effect to enemies hit.\r\n+450% Damage", sha256 = "4759a5e9ce56599a173bc55d803b691e076f1c37f8110fca92e3c8a6dd0f8a92" }
+notes = """+450 % damage (A, linear in rank) and one forced proc of a type uniform over ENC13 per instance of the alternate-fire attack (02 E-2.20, 04 §5.3; uniform type Decision, UNVERIFIED). WFCD levelStats drop the wiki's first line ("Alternate Fire applies a random Status Effect to enemies hit."), the T20-R1 case, so the upstream is the wiki Description. `draft`: no effect-smoke proof of the forced proc on the alt-fire."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 4.5, bind = "n1%" }
+
+[[effect]]
+mechanic = "proc_on_event"
+value = { max = 1.0 }
+scope = { attacks = { any_of = ["alt"] } }
+
+[effect.params]
+on = "hit"
+proc = { random = ["IMP", "PUN", "SLA", "HEA", "COL", "ELE", "TOX", "BLA", "COR", "MAG", "VIR", "GAS", "RAD"] }

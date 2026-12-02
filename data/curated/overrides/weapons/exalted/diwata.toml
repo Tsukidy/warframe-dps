@@ -1,0 +1,8 @@
+# Diwata: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Razorwing (Diwata): model 1, s = 150 / 165 / 180 / 200; W:Razorwing lines 9, 48",
+]
+id = "/Lotus/Powersuits/Fairy/FlightSword"
+exalted = { base_x_str = { s = [150.0, 165.0, 180.0, 200.0] } }

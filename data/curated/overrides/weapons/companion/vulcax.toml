@@ -1,0 +1,14 @@
+# Vulcax: hand table of 06 §4.3 (overrides/weapons/companion/, owner T29; read by T18 derive::weapons).
+schema = 1
+sources = [
+  "06 §4.2 hand-authored trigger overrides (Vulcax \"Impact\": CHARGE, CT0 1.0), §4.3 fixed or missing charge time",
+  "W:Fire_Rate L118 (robotic charge list: \"Vulcax (1.00 sec)\")",
+  "06 §11.4 (companion robotic weapons)",
+]
+notes = """The data give Vulcax the weapon trigger Charge but no ChargeTime on "Impact"; 06 §4.2 sets CHARGE with CT0 = 1.0 s (W:Fire_Rate L118)."""
+id = "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetComponents/ThermocorMoaWeapon"
+
+[[attack]]
+name = "Impact"
+trigger = "charge"
+charge_time = 1.0

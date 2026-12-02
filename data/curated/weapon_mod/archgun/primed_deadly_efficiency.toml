@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: On Reload From Empty: / +220% Damage for 16.5s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Archwing/Rifle/PrimedArchwingDamageAfterReloadMod"
+name = "Primed Deadly Efficiency"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L20035 (Primed Deadly Efficiency)", "04 §5.3 (Primed Deadly Efficiency: A +2.20 for 16.5 s, (b) on reload from empty)", "04 §4.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "On Reload From Empty:\r\n+220% Damage for 16.5s", sha256 = "f201b81a1267d79d4c91ad22875af2debc4adfb7e6416b45ec62113dfd8f5024" }
+notes = """As Deadly Efficiency with +220 % damage for 16.5 s at rank 10 (04 §5.3; the inspiration's unconditional value is D-422). The duration scales with rank by 09 E-9.13 (WFCD lists only the max rank)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 2.2, bind = "n1%" }
+when = { trigger = "on_reload_from_empty" }
+stacks = { max = 1, duration = 16.5, bind_duration = "n2", refresh = "refresh", duration_rank = "linear" }

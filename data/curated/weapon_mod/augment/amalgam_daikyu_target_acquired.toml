@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +12.5% to Headshot Multiplier / +0.5% Life Steal on Nikanas / <LINE_SEPARATOR>\n10% chance to pickup used arrows.
+#   rank 1: +25% to Headshot Multiplier / +1% Life Steal on Nikanas / <LINE_SEPARATOR>\n20% chance to pickup used arrows.
+#   rank 2: +37.5% to Headshot Multiplier / +1.5% Life Steal on Nikanas / <LINE_SEPARATOR>\n30% chance to pickup used arrows.
+#   rank 3: +50% to Headshot Multiplier / +2% Life Steal on Nikanas / <LINE_SEPARATOR>\n40% chance to pickup used arrows.
+#   rank 4: +62.5% to Headshot Multiplier / +2.5% Life Steal on Nikanas / <LINE_SEPARATOR>\n50% chance to pickup used arrows.
+#   rank 5: +75% to Headshot Multiplier / +3% Life Steal on Nikanas / <LINE_SEPARATOR>\n60% chance to pickup used arrows.
+schema = 1
+id = "/Lotus/Upgrades/Mods/DualSource/Rifle/DaikyuKatanaMod"
+name = "Amalgam Daikyu Target Acquired"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L1592 (Amalgam Daikyu Target Acquired)", "02 E-2.10 (ΣHS, `hs_mult`)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+75% to Headshot Multiplier\n+3% Life Steal on Nikanas\n<LINE_SEPARATOR>\\n60% chance to pickup used arrows.", sha256 = "fe8a3142c71b962d5df2ad18cf1c9acd13124868132e56d16dd7641bf6a6b69f" }
+ignore_numbers = [
+  { token = "n2", reason = "Nikana life steal (no damage effect)" },
+  { token = "n3", reason = "arrow pickup chance (no damage effect)" },
+]
+notes = """+75 % headshot multiplier on the Daikyu (ΣHS, the bucket of Meticulous Aim's headshot line, 02 E-2.10), linear in rank. The Nikana life steal and the arrow pickup have no damage effect."""
+
+[[effect]]
+stat = "hs_mult"
+value = { max = 0.75, bind = "n1%" }

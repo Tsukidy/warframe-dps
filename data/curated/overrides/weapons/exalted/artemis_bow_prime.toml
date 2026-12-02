@@ -1,0 +1,15 @@
+# Artemis Bow Prime: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Artemis Bow: model 1, s = 75 / 120 / 180 / 240; W:Artemis_Bow lines 11, 16",
+  "06 §11.3 (exalted ammo model), §4.3 hand table \"exalted ammo mode\"",
+  "W:Exalted_Weapon L8 (\"These weapons do not utilize ammunition and instead consume energy (with the exception of Cyte-09's Neutralize which uses both)\")",
+  "W:Artemis_Bow L24, L29",
+  "06 §5.1, §11.3",
+]
+notes = "As Artemis Bow: infinite energy with the Mag-1 nock cycle kept; a bow by the 06 §4.3 hand list."
+id = "/Lotus/Powersuits/Ranger/PrimeExaltedBow"
+exalted = { base_x_str = { s = [75.0, 120.0, 180.0, 240.0] } }
+bow = true
+magazine = { infinite = true }

@@ -39,6 +39,38 @@ sources = [
 [weapons]
 
 [enemies]
+# T10-2 (carried to T29; rows written by T29 through CONTRACTS.md "T29"): the site's enemy names (`e` of a link;
+# research/external/inspiration/samples/enemies-min.json, 498 names) that the English-name lookup does not find, mapped
+# to the record they mean when exactly one wiki record is that unit: the name differs only by the site's page
+# disambiguation ("(Enemy)", "Executioner/<Name>", "The Grustrag Three/<Name>"), by a short form of the wiki Name
+# ("Lt"), or names the wiki record's Link page (Module:Enemies/data/* `Link`, revisions of data/sources.lock.toml),
+# with the variant whose base stats equal the site entry where the page holds several (Raptors). Names only, no data
+# (CLAUDE.md). Not mapped (the name names no single record; the import reports `import.unmapped`): site names of record
+# groups ("Acolytes", "Hyena Pack", "The Grustrag Three", "Captain Vor & Lieutenant Lech Kril"), generic names of
+# variants the wiki splits into several records ("Basilisk", "Cutter", "Comba", "Tech", "Manic", "Bursa", "Drudge" …:
+# Axio/Orm/Taro/Vorac, Exo/Gyre/Kosma, Fog/Nul/Sap/Slo, Grineer/Nightwatch/Drekar), adversaries without a module record
+# ("Kuva Lich", "Sisters of Parvos", "Hound"), and names no wiki record carries ("Arcane Machine", "Maroo", "Necramech",
+# "Mawbound Director", "Specter (Enemy)", "Hukin", "Spark", "Ven" …).
+"Carrier (Enemy)" = "wfd:enemy/corpus/carrier"                       # Link "Carrier" (Enemies/data/corpus L2037)
+"Dargyn (Enemy)" = "wfd:enemy/grineer/dargyn"                         # Link "Dargyn" (Enemies/data/grineer L923)
+"Executioner/Dhurnam" = "wfd:enemy/grineer/executioner_dhurnam"
+"Executioner/Dok Thul" = "wfd:enemy/grineer/executioner_dok_thul"
+"Executioner/Garesh" = "wfd:enemy/grineer/executioner_garesh"
+"Executioner/Gorth" = "wfd:enemy/grineer/executioner_gorth"
+"Executioner/Harkonar" = "wfd:enemy/grineer/executioner_harkonar"
+"Executioner/Nok" = "wfd:enemy/grineer/executioner_nok"
+"Executioner/Reth" = "wfd:enemy/grineer/executioner_reth"
+"Executioner/Vay Molta" = "wfd:enemy/grineer/executioner_vay_molta"
+"Executioner/Zura" = "wfd:enemy/grineer/executioner_zura"
+"Feral Kavat" = "wfd:enemy/unaffiliated/kavat"                        # Name "Kavat", Link "Feral Kavat"
+"Feral Kubrow" = "wfd:enemy/unaffiliated/kubrow"                      # Name "Kubrow", Link "Feral Kubrow"
+"Fire Prosecutor" = "wfd:enemy/grineer/prosecutor"                    # the wiki's one Prosecutor record (Link "Prosecutor")
+"Infested Chroma" = "wfd:enemy/infestation/chroma"                    # Name "Chroma" in Enemies/data/infestation
+"Lieutenant Lech Kril" = "wfd:enemy/grineer/lieutenant_lech_kril"     # Name "Lt Lech Kril", Link "Lieutenant Lech Kril"
+"Raptors" = "wfd:enemy/corpus/raptor_ns"                              # Link "Raptors#NS"; Raptors#MT and #RV differ in base health
+"The Grustrag Three/Leekter" = "wfd:enemy/grineer/leekter"
+"The Grustrag Three/Shik Tal" = "wfd:enemy/grineer/shik_tal"
+"The Grustrag Three/Vem Tabook" = "wfd:enemy/grineer/vem_tabook"
 
 [items]
 # Names the Public Export gives several records (the Beginner, Intermediate, Expert and Flawed variants share the

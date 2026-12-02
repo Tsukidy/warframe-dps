@@ -1,0 +1,22 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7.5% Magazine Capacity / +16.7% Combo Count Chance while Blocking with a Shield
+#   rank 1: +15% Magazine Capacity / +33.3% Combo Count Chance while Blocking with a Shield
+#   rank 2: +22.5% Magazine Capacity / +50% Combo Count Chance while Blocking with a Shield
+#   rank 3: +30% Magazine Capacity / +66.7% Combo Count Chance while Blocking with a Shield
+#   rank 4: +37.5% Magazine Capacity / +83.3% Combo Count Chance while Blocking with a Shield
+#   rank 5: +45% Magazine Capacity / +100% Combo Count Chance while Blocking with a Shield
+schema = 1
+id = "/Lotus/Upgrades/Mods/DualSource/Rifle/JavlokSwordShieldMod"
+name = "Amalgam Javlok Magazine Warp"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L1635 (Amalgam Javlok Magazine Warp)", "04 §5.1 (magazine capacity)", "06 §5.5", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+45% Magazine Capacity\n+100% Combo Count Chance while Blocking with a Shield", sha256 = "ca2d290decb7010fdee1e195260cd75de2006121bbc5c72f373991bec7366d98" }
+ignore_numbers = [
+  { token = "n2", reason = "melee combo count chance while blocking: cross-weapon, conditional without a 04 row (excluded)" },
+]
+notes = """+45 % magazine capacity on the Javlok (06 §5.5), linear in rank. The combo-count line acts on the melee weapon while blocking with a shield (cross-weapon and conditional without a 04 row): excluded."""
+
+[[effect]]
+stat = "magazine"
+value = { max = 0.45, bind = "n1%" }

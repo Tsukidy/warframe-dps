@@ -1,0 +1,8 @@
+# Shattered Lash Prime: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Shattered Lash: model 1, s = 250 / 300 / 350 / 400; W:Shattered_Lash lines 9, 17 (UNVERIFIED wording, OQ-123)",
+]
+id = "/Lotus/Powersuits/Glass/GaraShankWeaponPrime"
+exalted = { base_x_str = { s = [250.0, 300.0, 350.0, 400.0] } }

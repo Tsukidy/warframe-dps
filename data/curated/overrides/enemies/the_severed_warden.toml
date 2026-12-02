@@ -1,0 +1,27 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L870, L41 (the Severed Warden's arms are weak points, not headshots)",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; replaces the Multis \"Hands\". The body part (0x) stays the default part (05 §4.3: the general part named Body)."
+enemies = ["themurmur:The Severed Warden"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 0.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Arms"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = false
+headcrit = 1.0

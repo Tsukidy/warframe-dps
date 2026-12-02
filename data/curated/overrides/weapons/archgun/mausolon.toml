@@ -1,0 +1,12 @@
+# Mausolon: hand table of 06 §4.3 (overrides/weapons/archgun/, owner T29; read by T18 derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 gauge-gated attacks, §5.6 AmmoCost = 0 table (\"Mausolon and Mausolon (Atmosphere) \\\"Charged Shot Laser\\\"\"), §6.7 E-6.14a",
+  "W:Mausolon L17-20, L32 (kill gauge; consumes no ammo)",
+]
+notes = """The alt-fire "Charged Shot Laser" is gauge-gated: no ammo, one use per full kill gauge (06 §5.6 table, §6.7 E-6.14a; first use at its first possible time, further uses only from T-42)."""
+id = "/Lotus/Weapons/Tenno/Archwing/Primary/ThanoTechArchLongGun/ThanoTechLongGun"
+
+[[attack]]
+name = "Charged Shot Laser"
+gauge = { charges = 1 }

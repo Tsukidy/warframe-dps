@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +20% Status Chance when Aiming
+#   rank 1: +40% Status Chance when Aiming
+#   rank 2: +60% Status Chance when Aiming
+#   rank 3: +80% Status Chance when Aiming
+#   rank 4: +100% Status Chance when Aiming
+#   rank 5: +120% Status Chance when Aiming
+schema = 1
+id = "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleStatusChanceAimingMod"
+name = "Marked Target"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L16010 (Marked Target)", "04 §5.3 (Marked Target: SC_rel +1.20 while aiming, class (c))", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+120% Status Chance when Aiming", sha256 = "dd1899c1d02b43a135f74d58feb0de9e98cecdad53c7e0f0d5eae8de1cfa017a" }
+notes = """+120 % status chance while aiming (04 §5.3), linear in rank (20 … 120 %)."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 1.2, bind = "n1%" }
+when = { trigger = "while_aiming" }

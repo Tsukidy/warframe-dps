@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: The infested mass accumulates 50% of the damage that goes through it and deals it in 15m radius when it expires. Secondary fire will manually detonate an existing mass.
+#   rank 1: The infested mass accumulates 80% of the damage that goes through it and deals it in 15m radius when it expires. Secondary fire will manually detonate an existing mass.
+#   rank 2: The infested mass accumulates 110% of the damage that goes through it and deals it in 15m radius when it expires. Secondary fire will manually detonate an existing mass.
+#   rank 3: The infested mass accumulates 140% of the damage that goes through it and deals it in 15m radius when it expires. Secondary fire will manually detonate an existing mass.
+#   rank 4: The infested mass accumulates 170% of the damage that goes through it and deals it in 15m radius when it expires. Secondary fire will manually detonate an existing mass.
+#   rank 5: The infested mass accumulates 200% of the damage that goes through it and deals it in 15m radius when it expires. Secondary fire will manually detonate an existing mass.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/InfCrpShockSwarmRifleArbitrationMod"
+name = "Bursting Mass"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L4102 (Bursting Mass)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "The infested mass accumulates 200% of the damage that goes through it and deals it in 15m radius when it expires. Secondary fire will manually detonate an existing mass.", sha256 = "1a9c2fc6113f5169d4e3b0494928baca45365fc5206ccab4883c5784834f76f8" }
+ignore_numbers = [
+  { token = "n1", reason = "accumulated fraction" },
+  { token = "n2", reason = "radius" },
+]
+notes = """The infested mass accumulates damage and releases it: an accumulator attack without data or construct."""

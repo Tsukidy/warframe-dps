@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: While blocking, redirect 25% of damage taken by allies within 2m to yourself.
+#   rank 1: While blocking, redirect 30% of damage taken by allies within 4m to yourself.
+#   rank 2: While blocking, redirect 35% of damage taken by allies within 6m to yourself.
+#   rank 3: While blocking, redirect 40% of damage taken by allies within 8m to yourself.
+#   rank 4: While blocking, redirect 45% of damage taken by allies within 10m to yourself.
+#   rank 5: While blocking, redirect 50% of damage taken by allies within 12m to yourself.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/AckBruntNightwatchMod"
+name = "Electromagnetic Shielding"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L7341 (Electromagnetic Shielding)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "While blocking, redirect 50% of damage taken by allies within 12m to yourself.", sha256 = "4920407f0fc3ed27545d346122915eb0ad0f5598dd7b799111ebd72614ad2e97" }
+ignore_numbers = [
+  { token = "n1", reason = "damage redirect (defensive)" },
+  { token = "n2", reason = "radius" },
+]
+notes = """Redirects allies' damage while blocking: defensive, no weapon-damage effect."""

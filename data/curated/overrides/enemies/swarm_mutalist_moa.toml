@@ -1,0 +1,36 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L636, footnote 2 L644",
+  "W:Enemy_Body_Parts L268 (\"Stats apply to all variants unless stated otherwise, including Corrupted and Narmer versions\")",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; replaces the Multis (\"Tail: 3.0x\", \"Face: 0.5x\"), which made the tail the body part."
+enemies = ["infestation:Swarm Mutalist MOA", "infestation:Deimos Swarm Mutalist MOA"]
+replace_parts = true
+default_part = "Legs"
+
+[[part]]
+name = "Legs"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Tail"
+column = "general"
+part_mult = 0.5
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Head"
+column = "weak_point"
+part_mult = 4.5
+is_weak_point = true
+is_head = true
+headcrit = 2.0

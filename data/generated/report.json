@@ -2808,11 +2808,11 @@
       "unmodelled": 62
     },
     "weapon_mod": {
-      "auto": 397,
-      "draft": 4,
-      "no_damage_effect": 98,
-      "unmodelled": 137,
-      "verified": 65
+      "auto": 394,
+      "draft": 18,
+      "no_damage_effect": 122,
+      "unmodelled": 70,
+      "verified": 97
     }
   },
   "errors": [],
@@ -2821,50 +2821,16 @@
   "targets": [
     {
       "missing": [
-        "/Lotus/Upgrades/Mods/Nightwave/NightwaveTnJetTurbinePistolAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponStatusChanceSPMod",
-        "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveStalkerScytheAugmentMod",
-        "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/RipkasNightwatchMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveOcucorAugmentMod",
-        "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonTripleTapRifleMod",
-        "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod",
-        "/Lotus/Upgrades/Mods/Nightwave/MagnusNightwaveMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolSPMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnHarpoonGunArbitrationMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/SomaCritChanceOnHitMod",
-        "/Lotus/Upgrades/Mods/Bows/Event/Nightwave/NightwaveStalkerBowAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/CritDamageWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveCatabolystAugmentMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/FireRateWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/DualSource/Rifle/DaikyuKatanaMod",
-        "/Lotus/Upgrades/Mods/Rifle/GrenadeLauncherProjectileMod",
-        "/Lotus/Upgrades/Mods/Syndicate/SupraMod",
         "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/SobekNightwatchMod",
         "/Lotus/Upgrades/Mods/Syndicate/FurisMod",
-        "/Lotus/Upgrades/Mods/Nightwave/BroncoNightwaveMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/FluxRifleCorpusArenaMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnGrenadeLauncherArbitrationMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveTigrisAugmentMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveAkjagaraAugmentMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveZylokAugmentMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/ParisHealOnStatusMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponBlockingTauntMod",
-        "/Lotus/Upgrades/Mods/DualSource/Rifle/JavlokSwordShieldMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/AkstilettoEfficiencyWhileAirborneMod",
-        "/Lotus/Upgrades/Mods/PvPMods/Pistol/ViperUnlimitedAmmo",
-        "/Lotus/Upgrades/Mods/PvPMods/Rifle/GrakataUnlimitedAmmo",
         "/Lotus/Upgrades/Mods/Rifle/WeaponAmmoMaxMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/StatusProcWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponBleedOnImpactPistolMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeRangeIncModExpert",
         "/Lotus/Upgrades/Mods/Syndicate/MeleeRangeOnProcMod",
-        "/Lotus/Upgrades/Mods/Nightwave/NightwaveLasSilencedPistolAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponPunctureDepthMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponPunctureDepthMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponPunctureDepthMod",
@@ -2875,31 +2841,22 @@
         "/Lotus/Upgrades/Mods/Rifle/WeaponSnipersConvertAmmoMod",
         "/Lotus/Upgrades/Mods/Rifle/Expert/WeaponSnipersConvertAmmoModExpert",
         "/Lotus/Upgrades/Mods/Rifle/EnergyOnHeadshotRifle",
-        "/Lotus/Upgrades/Mods/Sets/Synth/PistolSynthChargeMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponRecoilReductionModExpert",
-        "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponNoiseReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponNoiseReductionMod",
         "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/WeaponNoiseReductionMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveReflectionDecreaseMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveReflectionIncreaseMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/VulkarNightwatchMod",
         "/Lotus/Upgrades/Mods/Melee/Channel/ChannelVampireMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponPistolZoomFovMod",
         "/Lotus/Upgrades/Mods/Shotgun/Event/AccuracyWhileAimingShotgunMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponHealOnHitEnemyWithProc",
-        "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/OgrisNightwatchMod",
-        "/Lotus/Upgrades/Mods/Archwing/Rifle/PrimedArchwingDamageAfterReloadMod",
-        "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleCritChanceDamageAimingMod",
-        "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingDamageAfterReloadMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/Expert/ArchwingRifleAmmoMaxModExpert",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleRangeMod",
-        "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingHeadshotKillAmmoEfficiencyMod",
-        "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleStatusChanceAimingMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingCCImmunityIfAimingMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponSpreadFreezeProcsMod",
         "/Lotus/Upgrades/Mods/Warframe/AvatarParryMeleeMod",
@@ -2970,7 +2927,7 @@
         "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HeavyAttackDamageAndShieldOnShieldBreak",
         "wfd:shard/violet/electricity_ability_damage"
       ],
-      "modelled": 430,
+      "modelled": 464,
       "target": "parity_set",
       "total": 584
     },
@@ -3051,10 +3008,10 @@
       "stat_line": 0
     },
     "weapon_mod": {
-      "curated": 132,
-      "none": 97,
+      "curated": 227,
+      "none": 5,
       "spec_table": 0,
-      "stat_line": 472
+      "stat_line": 469
     }
   },
   "unknown_fields": {},
@@ -5738,6 +5695,14 @@
     },
     {
       "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod#e0 (+6.7% spring_loaded_broadhead multiplier [hit={\"body_part\":[],\"flags\":[],\"kinds\":[],\"min_distance\":15.0,\"outcome\":null,\"pellet\":\"any\"}] vs 40)",
+        "rank": 0.0
+      },
+      "key": "data.check.rank_scaling",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod",
         "number": "n1 = 20"
       },
@@ -5756,6 +5721,38 @@
       "args": {
         "item": "/Lotus/Upgrades/Mods/Rifle/BowExplosionChanceMod",
         "number": "n1 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasPuncturePistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasImpactPistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DamageBiasSlashPistolMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Pistol/WeaponBeamDistanceMod",
+        "number": "n1 = 8"
       },
       "key": "data.check.unbound_numbers",
       "severity": "warning"
@@ -5876,6 +5873,62 @@
       "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasSlashRifleMod",
         "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Pistol/ThrowingExplosionChanceMod",
+        "number": "n1 = 80"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n1 = 100"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n2 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n3 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/JahuAuraMod",
+        "number": "n1 = 5"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+        "number": "n1 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+        "number": "n2 = 15"
       },
       "key": "data.check.unbound_numbers",
       "severity": "warning"
@@ -7748,22 +7801,6 @@
     },
     {
       "args": {
-        "field": "reload: wiki 0.3, PE 1.45",
-        "weapon": "/Lotus/Powersuits/Fairy/FlightPistols"
-      },
-      "key": "data.check.cross_source",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "field": "reload: wiki 0.3, PE 1.45",
-        "weapon": "/Lotus/Powersuits/Fairy/PrimeFlightPistols"
-      },
-      "key": "data.check.cross_source",
-      "severity": "warning"
-    },
-    {
-      "args": {
         "field": "reload: wiki 0, PE 1",
         "weapon": "/Lotus/Powersuits/IronFrame/BlastWeapon"
       },
@@ -8165,15 +8202,6 @@
         "what": "wfd:weapon/vermisplicer_primary/tendril has no damage type"
       },
       "key": "data.check.rule_invariants",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "count": 0.0,
-        "kind": "exalted (weapons with an `exalted` entry, T29)",
-        "minimum": 0.0
-      },
-      "key": "data.check.coverage",
       "severity": "warning"
     }
   ]

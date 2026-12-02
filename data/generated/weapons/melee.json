@@ -5364,7 +5364,20 @@
     "name": "/Lotus/Weapons/Corpus/Melee/CrpBriefcase2HKatana/CrpBriefcase2HKatana",
     "passives": [],
     "polarities": [],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -5977,7 +5990,20 @@
     "polarities": [
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -12537,7 +12563,20 @@
     "name": "/Lotus/Weapons/Corpus/Melee/ShieldAndSword/CrpHammerShield/CrpHammerShield",
     "passives": [],
     "polarities": [],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -23643,7 +23682,20 @@
       "madurai",
       "naramon"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -24651,7 +24703,20 @@
     "polarities": [
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -28923,7 +28988,20 @@
     "polarities": [
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -29440,7 +29518,20 @@
     "polarities": [
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -29935,7 +30026,20 @@
     "polarities": [
       "vazarin"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -30869,7 +30973,20 @@
       "madurai",
       "vazarin"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -31362,7 +31479,20 @@
     "polarities": [
       "naramon"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -90619,7 +90749,20 @@
     "name": "/Lotus/Weapons/Tenno/Melee/Swords/CrpBigSlash/CrpBigSlash",
     "passives": [],
     "polarities": [],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [

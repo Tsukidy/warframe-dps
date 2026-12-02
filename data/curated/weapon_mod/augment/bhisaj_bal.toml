@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Restore 50 Health for every 3 Status effects. / +15% Status Chance
+#   rank 1: Restore 100 Health for every 3 Status effects. / +30% Status Chance
+#   rank 2: Restore 150 Health for every 3 Status effects. / +45% Status Chance
+#   rank 3: Restore 200 Health for every 3 Status effects. / +60% Status Chance
+#   rank 4: Restore 250 Health for every 3 Status effects. / +75% Status Chance
+#   rank 5: Restore 300 Health for every 3 Status effects. / +90% Status Chance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/ParisHealOnStatusMod"
+name = "Bhisaj-Bal"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L3188 (Bhisaj-Bal)", "04 §5.1 (unconditional status-chance line)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Restore 300 Health for every 3 Status effects.\n+90% Status Chance", sha256 = "e75cd32f0ac128428cb116526aaa653a6d5fadef68ec0ff2d61c0f0bb71ede4e" }
+ignore_numbers = [
+  { token = "n1", reason = "health restore (no damage effect)" },
+  { token = "n2", reason = "status-effect count of the heal (no damage effect)" },
+]
+notes = """+90 % status chance (unconditional, 04 §5.1, linear in rank). The health restore per 3 status effects has no damage effect."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.9, bind = "n3%" }

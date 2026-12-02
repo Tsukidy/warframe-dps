@@ -1,0 +1,22 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Weak Point hits with Primary Fire:\n+10% Weak Point Damage for 5s. Stacks up to 10x.
+#   rank 1: On Weak Point hits with Primary Fire:\n+20% Weak Point Damage for 5s. Stacks up to 10x.
+#   rank 2: On Weak Point hits with Primary Fire:\n+30% Weak Point Damage for 5s. Stacks up to 10x.
+#   rank 3: On Weak Point hits with Primary Fire:\n+40% Weak Point Damage for 5s. Stacks up to 10x.
+#   rank 4: On Weak Point hits with Primary Fire:\n+50% Weak Point Damage for 5s. Stacks up to 10x.
+#   rank 5: On Weak Point hits with Primary Fire:\n+60% Weak Point Damage for 5s. Stacks up to 10x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Nightwave/NightwaveTnJetTurbinePistolAugmentMod"
+name = "Pain Points"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L18360 (Pain Points)", "04 §5.3 (Pain Points: sum_wp_dmg +0.60 per stack × 10, on weak-point hit with primary fire, 5 s; timer Decision)", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Weak Point hits with Primary Fire:\\n+60% Weak Point Damage for 5s. Stacks up to 10x.", sha256 = "63fd927e57d030261ed07ba7372fdc9d8ae927a1f8e7d4b0e524e126c21fd0d5" }
+notes = """+60 % weak-point damage per stack for 5 s, up to 10 stacks, gained on weak-point hits of the primary fire (04 §5.3; the stack timer `shared_lose_all` is 04's Decision, UNVERIFIED, OQ-443). Value linear in rank (10 … 60 %). `draft`: `cargo xtask effect-smoke` cannot prove it (the gain event's attack-role condition is a `Cond::Attack`, which the engine does not evaluate yet (T06 request 3), so no stack is gained; request T29-R13); the encoding follows domain-model.md §16.13."""
+
+[[effect]]
+stat = "wp_dmg"
+value = { max = 0.6, bind = "n1%" }
+per = ["stack"]
+when = { all = [{ trigger = "on_weak_point_hit" }, { attack = { roles = { any_of = ["normal"] } } }] }
+stacks = { max = 10, bind_max = "n3", duration = 5.0, bind_duration = "n2", stack_timer = "shared_lose_all" }

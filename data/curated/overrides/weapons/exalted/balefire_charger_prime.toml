@@ -1,0 +1,27 @@
+# Balefire Charger Prime: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Balefire (Balefire Charger): model 1, s = 100 / 200 / 350 / 500, charged 300 / 600 / 1050 / 1500 (same ratio); W:Balefire lines 12, 20-22",
+  "06 §11.3 (exalted ammo model), §4.3 hand table \"exalted ammo mode\"",
+  "W:Exalted_Weapon L8 (\"These weapons do not utilize ammunition and instead consume energy (with the exception of Cyte-09's Neutralize which uses both)\")",
+  "Module:Weapons/data/secondary rev 2820918 L1693-1778 (Balefire Charger: attack Trigger \"Burst\" on \"Alt Fire Shot\", L1755) and L1779-1866 (Balefire Charger Prime: Trigger \"Burst\" on \"Uncharged Shot\", L1803)",
+  "W:Balefire L22 (shots charged up to 2 s), L31 (the alternate fire burst-fires a volley with no charge time)",
+  "06 §4.2 (a hand-authored trigger override wins over the attack's own Trigger)",
+]
+notes = "Infinite as Balefire Charger. Trigger overrides (06 §4.2 step 1): the Prime record carries the attack Trigger \"Burst\" on \"Uncharged Shot\" instead of \"Alt Fire Shot\" (the base record has it on the alt fire; W:Balefire L31 describes the burst alt fire), so the bundle scheduled the Prime's uncharged shot as a burst and its alt fire as a charge. The overrides restore the base record's classes: \"Uncharged Shot\" CHARGE (the weapon string \"Charge\"), \"Alt Fire Shot\" BURST (Decision from the base record; the wiki data error is reported in CONTRACTS.md T29)."
+id = "/Lotus/Powersuits/IronFrame/BlastWeaponPrime"
+exalted = { base_x_str = { s = [100.0, 200.0, 350.0, 500.0] } }
+magazine = { infinite = true }
+
+[[attack]]
+name = "Uncharged Shot"
+trigger = "charge"
+
+[[attack]]
+name = "Charged Shot"
+exalted_s = [300.0, 600.0, 1050.0, 1500.0]
+
+[[attack]]
+name = "Alt Fire Shot"
+trigger = "burst"

@@ -1,0 +1,45 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L514 (MOA \"and most variants, Railgun, Shockwave, Glaxion etc\": Legs 1x, Gun 0.5x; Head 1x*, Fanny Pack 3x* dagger)",
+  "W:Enemy_Body_Parts L41 (U44: MOA rear ends non-headshot weak points except Anti, Disc and Fusion)",
+  "W:Enemy_Body_Parts L268 (\"Stats apply to all variants unless stated otherwise, including Corrupted and Narmer versions\")",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row \"MOA (and most variants ...)\" (L514) for the records the row names and for the MOA variants whose Multis (\"Fanny Pack: 3.0x\", \"Gun: 0.5x\") match it; without it the Fanny Pack (3x weak point) was the body part of every one of them (the Multis carry no 1x part). Which variants \"most\" covers is a Decision (UNVERIFIED): every MOA record without its own row except the Anti, Disc and Fusion variants (L41, rows L496, L506, L508)."
+enemies = ["corpus:MOA", "corpus:Railgun MOA", "corpus:Shockwave MOA", "corpus:Juno Glaxion MOA", "corpus:Juno Sapper MOA", "corpus:Terra MOA", "corpus:Terra Railgun MOA", "corpus:Terra Shockwave MOA", "corpus:Terra Embattor MOA", "corpus:Terra Elite Embattor MOA", "corpus:Vapos MOA", "corpus:Vapos Railgun MOA", "corpus:Vapos Shockwave MOA", "narmer:Narmer Dera MOA", "narmer:Narmer Geminex MOA", "narmer:Narmer Glaxion MOA"]
+replace_parts = true
+default_part = "Legs"
+
+[[part]]
+name = "Legs"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Gun"
+column = "general"
+part_mult = 0.5
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Head"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = true
+headcrit = 1.0
+
+[[part]]
+name = "Fanny Pack"
+column = "weak_point"
+part_mult = 3.0
+is_weak_point = true
+is_head = false
+headcrit = 1.0

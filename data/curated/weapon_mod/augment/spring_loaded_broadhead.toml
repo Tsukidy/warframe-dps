@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Increase damage by +40% / if the target is over 45m away.
+#   rank 1: Increase damage by +40% / if the target is over 39m away.
+#   rank 2: Increase damage by +40% / if the target is over 33m away.
+#   rank 3: Increase damage by +40% / if the target is over 27m away.
+#   rank 4: Increase damage by +40% / if the target is over 21m away.
+#   rank 5: Increase damage by +40% / if the target is over 15m away.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod"
+name = "Spring-Loaded Broadhead"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L25657 (Spring-Loaded Broadhead)", "04 §3.2, §5.3 (G factor 1 + 0.40, gate distance)", "domain-model.md §16.13 (mult spring_loaded_broadhead, min_distance 15)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Increase damage by +40%\nif the target is over 15m away.", sha256 = "22d46f157421179ea1b0b01c998829cf5cdf9847fb9d178270886c85e408894e" }
+ignore_numbers = [
+  { token = "n2", reason = "the gate distance (scope.hit.min_distance), max rank only" },
+]
+notes = """×1.40 damage (its own G factor, 04 §3.2) when the target is over 15 m away at max rank (T-27 distance gate). `draft`: the gate distance depends on the rank (45, 39, 33, 27, 21, 15 m) and a scope distance has no rank curve, so only the max-rank distance is encoded (lower ranks need a rank table on the gate; request T29-R7)."""
+
+[[effect]]
+mult = "spring_loaded_broadhead"
+value = { max = 0.4, bind = "n1%" }
+scope = { hit = { min_distance = 15.0 } }

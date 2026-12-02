@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Flak now bounces up to 1x and travels 15% faster.
+#   rank 1: Flak now bounces up to 2x and travels 30% faster.
+#   rank 2: Flak now bounces up to 3x and travels 45% faster.
+#   rank 3: Flak now bounces up to 4x and travels 60% faster.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/DrakgoonNightwatchMod"
+name = "Fomorian Accelerant"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L11259 (Fomorian Accelerant)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Flak now bounces up to 4x and travels 60% faster.", sha256 = "5ce443a535dab7053811d06fdefe9aba45f0ec5f6e48f90e4f50491dc35fcc3a" }
+ignore_numbers = [
+  { token = "n1", reason = "bounce count" },
+  { token = "n2", reason = "projectile speed" },
+]
+notes = """Flak bounces and travels faster: no effect on the single-target damage (projectile speed and bounces, 04 §5.1)."""

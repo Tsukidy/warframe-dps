@@ -6862,3 +6862,97 @@ exist (exit 2; item 8). `cargo xtask effect-smoke --dir shard`, `--dir aura`, `-
 0 items evaluated (10, 20 and 34 not probed): **not met** (T24-R13). DoD list of work-breakdown.md §2.3: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace` and `cargo xtask spec-sync --check` pass. Coverage: `frame_mod = 330` fails `check` with
 `data.check.coverage`.
+
+---
+
+## 2026-12-02 · T29 · Curation batch: enemy overrides, progenitor, arch-gun, companion and augment mods, hand tables
+
+T29 writes data only: `data/curated/overrides/enemies/` (45 files, 91 enemy records), `overrides/progenitor.toml`,
+`aliases/enemies.toml` (header, no row), `weapon_mod/archgun/` (6), `weapon_mod/augment/` (53), `weapon_mod/companion/`
+(3), `overrides/weapons/exalted/` (35, `neutralizer.toml` keeps the D-104 marker), `overrides/weapons/archgun/` (14),
+`overrides/weapons/companion/` (1), `data/validation/coverage/T29.toml` (`weapon_mod = 45`, `exalted = 27`; 46 and 28
+fail `check`), the `[enemies]` table of T10's `aliases/inspiration.toml` (carried item T10-2, below) and the regenerated
+`data/generated/`. Order of work: `data/curated/priority.toml` (parity items first). No interface or code changed.
+
+### What the data hold
+
+- **Enemy parts** (05 §4.3, §4.5; T18-R2: the `W:Enemy_Body_Parts` table, rule T, is not parsed by the pipeline). Each
+  file transcribes table rows (cached page of 2026-11-24, line cited per row, the column semantics of L259-266) and the
+  hand rows H of 05 §4.3: Juggernauts (Body h = 2, `status_ok = false`; Maw and Belly 10x, h = 4, Other column, D-509),
+  Demolisher Juggernaut, Ropalolyst (Head h = 0.2, a non-weak-point head), Hemocyte, Lephantis, Jordas Golem, Eidolons
+  (body 2x, head 3x, EC-05-49), Isolator / Denial / Drover Bursa (Front 0.4 as body part), H-09 Efervon Tank (Techrot)
+  (proboscis, growths), Scaldra Dedicant and Screamer (`part_dr` 0.30, crit promotion), Scaldra TI-92 turret; the
+  footnote rows 05 names (Nox helmet, Leaping Thrasher back skull, Ghoul Expired bombs, Aerolyst canisters, Symbilyst
+  shield, Rogue Culverin canisters, Archon shards, Rogue and Demolisher Necramechs, Severed Warden, Lumbering Fragment,
+  Amalgam Heqet, Scaldra Harbinger, Jaeger, Barbican, H-09 Efervon Tank, Deimos Charger, Bailiff family); and the rows
+  that fix a wrong body part (the Multis of 61 records carry no 1x general part, so 05 §4.3's "first part in table
+  order" made a 3x head, fanny pack or console the body part of every MOA, Bailiff, Ancient …): MOA family (L514),
+  Narmer Disc MOA, Terra Anti MOA (Legs only), Ambulas, Ancients, Deimos Therid, Undying Flyers, Mutalist MOAs, Gokstad
+  Crewships, Techrot Skuzzi, Condrix, Demolisher Devourer. Variants without an own row take the base row by L268
+  ("Stats apply to all variants"); each such use is named in the file.
+- **Progenitor** (09 E-9.70, 01 E-1.2): elements IMP, HEA, COL, ELE, TOX, MAG, RAD, 0.25-0.60, default 0.60, for the 53
+  adversary weapons (Kuva arch-guns included; `W:Kuva_Weapons` L41, L47, L96); a row keeps Kuva Ghoulsaw (EC-09-51).
+- **Exalted weapons** (01 Table 4.3-A; 06 §11.3): the model and per-rank values of all 35 records (27 counted; the 8
+  pseudo-exalted ones also carry their row), `exalted_s` of Noctua's active attack, Glory's alternate fire and Balefire's
+  charged shot; infinite ammo for Regulators, Balefire Charger, Glory, Noctua, Lizzie, Artemis Bow (with `bow = true`);
+  Dex Pixia (Prime) battery 60 / 0.25 s / 50 per s from the data fields the derive did not turn into a battery;
+  Ironbride and Arquebex `out_of_scope`. Every value passes T19's exalted gate.
+- **Arch-gun and companion hand tables** (06 §4.2, §4.3): spool cadences of Grattler, Imperator Vandal, Phaedra (06 §7.3);
+  gauges of the Mausolon, Morgha and Cortege alt-fires (06 §5.6, §6.7); the Arbucep volley (06 §6.8); each also on its
+  Atmosphere record (06 §11.2; Decision); Vulcax "Impact" CHARGE with CT0 1.0. `overrides/weapons/archmelee/` has no
+  file: no 06 §4.3 row names an arch-melee weapon.
+- **Mods**: arch-gun 4 verified (Deadly Efficiency, Primed Deadly Efficiency, Critical Focus, Marked Target), 1 draft
+  (Archgun Ace), 1 no_damage_effect (Ballista Measure); companion Mecha Recharge and Tek Enhance verified without effects
+  (counting set pieces, T20-R12 precedent), Hunter Recovery no_damage_effect (04 §9: Hunter has no weapon-damage set
+  effect); augments (every `IsWeaponAugment` mod the tier-1 import left unmodelled, plus Amanata Pressure and Higasa
+  Serration): 10 verified (Harkonar Scope, Meticulous Aim, Exposing Harpoon, Unseen Dread, Dizzying Rounds, Bhisaj-Bal,
+  four Amalgam augments with their cross-weapon lines ignored), 13 draft, 13 no_damage_effect (utility, Syndicate
+  counters, explode-on-death mods out of the single-target metric, 04 §5.3, CD-11), 17 unmodelled with the reason in
+  `notes` and `allow_unmodelled`.
+- Tier-1 review (ruling 5 on T19): the 25 tier-1 arch-gun mods and 20 tier-1 augments compared with the wiki
+  Description: numbers identical for all; Amanata Pressure and Higasa Serration lose the wiki's random-proc line in WFCD
+  (the T20-R1 case) and are curated from the wiki text (02 E-2.20).
+- `[enemies]` of `aliases/inspiration.toml` (T10's file; carried T10-2): 20 site names that the English-name lookup
+  misses and that name exactly one wiki record (the Executioners and Grustrag Three members, "(Enemy)" pages, Lt Lech
+  Kril, Feral Kavat / Kubrow, Fire Prosecutor, Infested Chroma, Raptors). The rest of the 83 unmatched site names name
+  groups or variant families (Basilisk, Cutter, Comba …) or no wiki record; they stay unmapped (listed in the file).
+  `aliases/enemies.toml` has no row: no enemy key has been retired since the keys were assigned.
+
+### Requests and findings for the manager (provisional choices in the files; nothing edited outside T29's files)
+
+| # | Point | State |
+|---|---|---|
+| T29-R1 | 05 §4.3 rule M with no 1x general part: "else the first part in table order" makes a weak point the body part (body hits and every radial instance at 3x with weak-point flags). Fixed by table rows for 53 records; left: Auditor, Tarask Bursa, Ancient Protector, Corrupted Ancient, Desert Skate, Amethyst / Scarlet / Viridian Nexifera (no table row) | spec owner: rule M adds `{Body, 1x, general}` when the Multis have no P = 1 general part (as rule F does), or T18 parses rule T (OQ-530) |
+| T29-R2 | Rule T is not a pipeline source (T18-R2): T29 transcribed about 45 of the table's 227 rows (those 05 names and those that fix a body part); the other rows (mostly headcrit `*` and `†` flags and extra parts on records whose Multis give the same multipliers) are not transcribed | remaining work: a T18 reader for the table, or a later transcription batch |
+| T29-R3 | Demolisher Juggernaut: `W:Juggernaut` L39 says its boils "allow players to apply status effects", implying the other parts do not; 05 §4.3 H states `status_ok = false` only for the 90 % group | spec followed (body `status_ok` true); 05 should decide |
+| T29-R4 | Scaldra Screamer: 05 §4.5 gives Backpack and Abdominal Flask `part_dr` 0.30 (footnote 4), but table row L921 marks them with footnote 1 only | spec followed; 05 should cite or drop the Screamer part |
+| T29-R5 | Hemocyte and Lephantis weak spots: 05 states `is_weak_point` only; whether they are headshots is not sourced | `is_head = false` (Decision, UNVERIFIED) |
+| T29-R6 | Archgun Ace "On Headshot Kill": 04 §4.1 has no headshot-kill trigger id | `on_weak_point_kill` written (class (c), names the event only), `draft` |
+| T29-R7 | Rank-dependent gates and caps: Spring-Loaded Broadhead's distance (45 … 15 m) and Double Tap's stack cap (80 … 20) change with rank; a scope distance and `stacks.max` have no rank curve | max-rank values, `draft` |
+| T29-R8 | Flux Overdrive: 04 gives +2.50 under all_max and the average +2.00 under simulated; one effect value cannot carry both | +2.50, `draft` |
+| T29-R9 | Damage lines without a 04 row: Brain Storm and Skull Shots (40 % infinite ammo on headshot, 2 s), Zazvat-Kar (ammo efficiency while airborne), Lasting Purity (+60 % damage when aiming); the unconditional "+N Final Status Chance" of Entropy Burst and Napalm Grenades has no §5.1 bucket (encoded as `sc_abs`, the CC_abs analogue, `draft`), and 04 §5.3's Napalm Grenades row omits that line | the four `unmodelled`; spec owner: 04 rows |
+| T29-R10 | Cross-weapon lines: Amalgam Argonak Metal Auger (armor strip by the melee daggers), Amalgam Ripkas True Steel (shotgun reload), Amalgam Furax Body Count (secondary fire rate), Amalgam Javlok Magazine Warp (melee combo count while blocking) | ignored with reasons (Metal Auger `unmodelled`: its only damage line is cross-weapon), as T22's Combo Fury |
+| T29-R11 | Constructs missing for 04 §5.3 rows: Burning Hate (a vulnerability that persists after the Heat-gated hit), Deadly Maneuvers (`next_shots(2)` with a headshot gate; OQ-438), Hunter's Bonesaw (prone target state), Hata-Satya (unbounded per-hit counter with a reload reset) | `unmodelled`, allow-listed |
+| T29-R12 | Tool (T19's `check_fire_charge_rate`): it splits the upstream text on real newlines, but WFCD texts carry a literal backslash-n, so every number of an Archgun Ace WFCD text counts as part of the "Fire/Charge Rate" line | Archgun Ace bound to `wiki.Description`; T19b: split on both |
+| T29-R13 | Tool (effect-smoke): it probes a slot's reference weapons, not an augment's own weapon (Wild Frenzy's Grakata alt-fire, Critical Precision's Tiberon burst, Higasa Serration's alt-fire), sets no T-27 distance (Range Advantage, Spring-Loaded Broadhead) and cannot evaluate `Cond::Attack` (Pain Points, Precision Strike; T06 request 3) | these 7 items `draft`; `effect-smoke --dir weapon_mod/augment` reports these 7 problems and nothing else |
+| T29-R14 | Wiki data error: `Module:Weapons/data/secondary` rev 2820918 L1803 puts `Trigger = "Burst"` on Balefire Charger Prime's "Uncharged Shot" (the base record L1755 has it on "Alt Fire Shot"), so the bundle scheduled the Prime's uncharged shot as a burst and its alt fire as a charge | trigger overrides in `balefire_charger_prime.toml`; worth reporting upstream |
+| T29-R15 | `wfd-datagen report --coverage` still does not exist | `check` used as the gate (T20-R3) |
+| T29-R16 | Test `validate::tests::validate_exalted_gate` (T19's `crates/wfd-datagen/src/validate/tests.rs` L582-622) builds on the committed `data/generated/` and asserts the `data.check.coverage` warning "missing entries are counted"; T29 gives every exalted weapon its `exalted` entry, so the warning (emitted only while one is missing) no longer exists and the test fails | left failing (not T29's file; manager note (6)); T19b: assert the count on a bundle with one entry removed, or accept the warning's absence when none is missing |
+
+### Remaining (not done by this batch)
+
+17 augments `unmodelled` (Amalgam Argonak Metal Auger, Avenging Truth, Brain Storm, Burning Hate, Bursting Mass, Deadly
+Maneuvers, Entropy Spike, Hata-Satya, Hunter's Bonesaw, Lasting Purity, Nightwatch Napalm, Sequence Burn, Skull Shots,
+Spontaneous Singularity, Static Discharge, Vile Discharge, Zazvat-Kar; reasons in the files); about 180 table rows of
+`W:Enemy_Body_Parts` (T29-R2) and the 8 records of T29-R1; 62 site enemy names without an alias.
+
+### Acceptance
+
+`cargo run -p wfd-datagen -- check`: exit 0 (331 warnings); coverage minimums enforced (`weapon_mod = 46` or
+`exalted = 28` fail with `data.check.coverage`). `build --offline` into `data/generated/` and `build --offline --out
+target/gen`, `diff -r`: identical. `report --coverage`: does not exist (T29-R15). `cargo xtask effect-smoke --dir`:
+`weapon_mod/archgun` 5 items evaluated, 0 problems; `weapon_mod/companion` 0 evaluated (no effects); `weapon_mod/augment`
+23 evaluated, 7 problems, all T29-R13 tool gaps on `draft` items; `overrides/weapons/{exalted,archgun,companion}` and
+`overrides/enemies` evaluate nothing (no item files; T21-R10 (b)). DoD list of work-breakdown.md §2.3: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D
+warnings` and `cargo xtask spec-sync --check` pass; `cargo test --workspace --no-fail-fast`: every test passes except
+`wfd-datagen` `validate::tests::validate_exalted_gate` (T29-R16, left failing).

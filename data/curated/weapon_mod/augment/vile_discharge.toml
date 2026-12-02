@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Damage is accumulated up to 5,000. Use Alt-fire to launch an explosive vile sac dealing and resetting the accumulated damage.
+#   rank 1: Damage is accumulated up to 10,000. Use Alt-fire to launch an explosive vile sac dealing and resetting the accumulated damage.
+#   rank 2: Damage is accumulated up to 15,000. Use Alt-fire to launch an explosive vile sac dealing and resetting the accumulated damage.
+#   rank 3: Damage is accumulated up to 20,000. Use Alt-fire to launch an explosive vile sac dealing and resetting the accumulated damage.
+#   rank 4: Damage is accumulated up to 25,000. Use Alt-fire to launch an explosive vile sac dealing and resetting the accumulated damage.
+#   rank 5: Damage is accumulated up to 30,000. Use Alt-fire to launch an explosive vile sac dealing and resetting the accumulated damage.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveEmbolistAugmentMod"
+name = "Vile Discharge"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L29195 (Vile Discharge)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Damage is accumulated up to 30,000. Use Alt-fire to launch an explosive vile sac dealing and resetting the accumulated damage.", sha256 = "49a7f6385978138a8c2add76a0849cee3229a41d4cf37d5e8bc19dd92b08bcfe" }
+ignore_numbers = [
+  { token = "n1", reason = "accumulation cap" },
+]
+notes = """Accumulates damage up to 30,000 for an alt-fire sac: an accumulator without data or construct."""

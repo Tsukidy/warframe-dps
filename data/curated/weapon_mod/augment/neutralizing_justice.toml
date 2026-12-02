@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Each Miter blade has a +22.5% chance to immediately destroy a Nullifier field. / +0.3 'Justice'
+#   rank 1: Each Miter blade has a +45% chance to immediately destroy a Nullifier field. / +0.5 'Justice'
+#   rank 2: Each Miter blade has a +67.5% chance to immediately destroy a Nullifier field. / +0.8 'Justice'
+#   rank 3: Each Miter blade has a +90% chance to immediately destroy a Nullifier field. / +1 'Justice'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/MiterMod"
+name = "Neutralizing Justice"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L17715 (Neutralizing Justice)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Each Miter blade has a +90% chance to immediately destroy a Nullifier field.\n+1 'Justice'", sha256 = "e6809501e3db119f8e9ec37e5db7a2ca2cc31ae20462e90bd043dd19a8c2efb8" }
+ignore_numbers = [
+  { token = "n1", reason = "Nullifier destroy chance" },
+  { token = "n2", reason = "Syndicate counter" },
+]
+notes = """Destroys Nullifier fields; "+1 'Justice'" is the Syndicate radial-effect counter: no weapon-damage effect."""

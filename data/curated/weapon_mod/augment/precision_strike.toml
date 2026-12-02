@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Hitting an enemy directly with the grenade increases Reload Speed by 37% for 5s.
+#   rank 1: Hitting an enemy directly with the grenade increases Reload Speed by 75% for 5s.
+#   rank 2: Hitting an enemy directly with the grenade increases Reload Speed by 110% for 5s.
+#   rank 3: Hitting an enemy directly with the grenade increases Reload Speed by 150% for 5s.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnGrenadeLauncherArbitrationMod"
+name = "Precision Strike"
+kind = "weapon_mod"
+status = "draft"
+sources = ["M:Mods/data@2822705 L19471 (Precision Strike)", "04 §5.3 (Precision Strike: RL +1.50 for 5 s, (b) on a direct grenade hit; timing stat)", "04 §4.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Hitting an enemy directly with the grenade increases Reload Speed by 150% for 5s.", sha256 = "d48206ac92af74e08fa7a88a1d4d78a3dcd8b214abfb3fb4366522dc4ad711e4" }
+notes = """A direct grenade hit (the Tonkor's non-radial attack) gives +150 % reload speed for 5 s (04 §5.3). Class (b) timing stat. Rank values 37, 75, 110, 150 % (a table: 09 E-9.13 gives 37.5, 75, 112.5, 150); the 5 s is constant. `draft`: `cargo xtask effect-smoke` cannot prove it (the gain event's attack-role condition is a `Cond::Attack` (T06 request 3); request T29-R13); the encoding follows 04 §5.3."""
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 1.5, bind = "n1%", rank = { table = [0.37, 0.75, 1.1, 1.5] } }
+when = { all = [{ trigger = "on_hit" }, { attack = { roles = { none_of = ["radial"] } } }] }
+stacks = { max = 1, duration = 5.0, bind_duration = "n2", refresh = "refresh" }

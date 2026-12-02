@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Orbs that strike targets will explode immediately with 15% Bonus Damage and a 3% chance of Singularity that pulls in more targets. Orbs do not bounce or combine. 
+#   rank 1: Orbs that strike targets will explode immediately with 30% Bonus Damage and a 6% chance of Singularity that pulls in more targets. Orbs do not bounce or combine. 
+#   rank 2: Orbs that strike targets will explode immediately with 45% Bonus Damage and a 9% chance of Singularity that pulls in more targets. Orbs do not bounce or combine. 
+#   rank 3: Orbs that strike targets will explode immediately with 60% Bonus Damage and a 12% chance of Singularity that pulls in more targets. Orbs do not bounce or combine. 
+#   rank 4: Orbs that strike targets will explode immediately with 75% Bonus Damage and a 15% chance of Singularity that pulls in more targets. Orbs do not bounce or combine. 
+#   rank 5: Orbs that strike targets will explode immediately with 90% Bonus Damage and a 18% chance of Singularity that pulls in more targets. Orbs do not bounce or combine. 
+schema = 1
+id = "/Lotus/Upgrades/Mods/Nightwave/NightwaveCephPrimaryAugmentMod"
+name = "Spontaneous Singularity"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L25621 (Spontaneous Singularity)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Orbs that strike targets will explode immediately with 90% Bonus Damage and a 18% chance of Singularity that pulls in more targets. Orbs do not bounce or combine. ", sha256 = "638f41079085db399020f0cdda3ea24d156a423ea07c79f23ec38ca6e6114615" }
+ignore_numbers = [
+  { token = "n1", reason = "bonus damage" },
+  { token = "n2", reason = "singularity chance" },
+]
+notes = """Orbs explode on impact with 90 % bonus damage and an 18 % singularity chance: changes the orb attacks' behaviour (no bounce, immediate explosion) without data for the new attack, no 04 row."""

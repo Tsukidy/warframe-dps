@@ -1,0 +1,44 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L958, footnotes L969-973",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; replaces the Multis (CRT Screen 4.5x, Speakers 1.5x, Tail 0.5x), which made the CRT screen the body part. Footnote 3 (the tail \"seems to take 1.4x damage sometimes\") is not modelled."
+enemies = ["techrot:Techrot Skuzzi"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Tail"
+column = "general"
+part_mult = 0.5
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Glowing Speakers"
+column = "weak_point"
+part_mult = 1.0
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+tier_add = 1
+
+[[part]]
+name = "Monitor"
+column = "weak_point"
+part_mult = 4.5
+is_weak_point = true
+is_head = true
+headcrit = 1.0

@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Grenades tether up to 2 enemies from 4m away.
+#   rank 1: Grenades tether up to 3 enemies from 5m away.
+#   rank 2: Grenades tether up to 3 enemies from 6m away.
+#   rank 3: Grenades tether up to 4 enemies from 7m away.
+#   rank 4: Grenades tether up to 4 enemies from 8m away.
+#   rank 5: Grenades tether up to 5 enemies from 9m away.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/PentaCorpusArenaMod"
+name = "Tether Grenades"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L27396 (Tether Grenades)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Grenades tether up to 5 enemies from 9m away.", sha256 = "9f5efc6f20405c29d5f3dd8cc097d95605a08ef070342752d9c256dd9c697a09" }
+ignore_numbers = [
+  { token = "n1", reason = "tethered enemies" },
+  { token = "n2", reason = "tether range" },
+]
+notes = """Grenades tether enemies: crowd control, no damage effect."""

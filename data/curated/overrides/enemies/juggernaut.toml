@@ -1,0 +1,42 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "05 §4.3 rule H (Juggernauts: body h = 2 and status_ok = false except maw and belly; maw and belly P = 10, h = 4, status_ok = true; D-509: the table's bodyshot flags)",
+  "05 §4.1 group Juggernauts (90 %)",
+  "05 §4.4 (ALL on every part except maw and belly)",
+  "W:Enemy_Body_Parts L670 (Juggernaut), L697 (Deimos Juggernaut), footnotes L684-685, L711-712",
+  "W:Juggernaut L31-36",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row with the hand flags of 05 §4.3 H. The Multis parts (Maw, Belly as weak points with h = 1) are replaced: the table puts maw and belly in the Other column (\"Bodyshot, but applies critical headshot bonus at 4x\", L685), which 05 adopts (D-509, UNVERIFIED; W:Juggernaut L32-33 calls them weakpoints). Maw status_ok = true is the Decision of EC-05-84 (the maw accepts status only while open). The table lists no head."
+enemies = ["infestation:Juggernaut", "infestation:Juggernaut Behemoth", "infestation:Deimos Juggernaut"]
+replace_parts = true
+default_part = "Body"
+
+[[part]]
+name = "Body"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 2.0
+status_ok = false
+
+[[part]]
+name = "Maw"
+column = "other"
+part_mult = 10.0
+is_weak_point = false
+is_head = false
+headcrit = 4.0
+status_ok = true
+
+[[part]]
+name = "Belly"
+column = "other"
+part_mult = 10.0
+is_weak_point = false
+is_head = false
+headcrit = 4.0
+status_ok = true

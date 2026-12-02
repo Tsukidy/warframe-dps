@@ -1,0 +1,16 @@
+# Noctua: hand table of 06 §4.3 and 01 Table 4.3-A (overrides/weapons/exalted/, owner T29;
+# read by T18 derive::weapons, checked by T19's exalted gate against the cited Table 4.3-A row).
+schema = 1
+sources = [
+  "01 §4.3 Table 4.3-A row Noctua: model 1, s = 175 / 200 / 225 / 250 (normal), 2000 / 2250 / 2500 / 2750 (active attack); W:Noctua lines 10, 20, 26, 55",
+  "06 §11.3 (exalted ammo model), §4.3 hand table \"exalted ammo mode\"",
+  "W:Exalted_Weapon L8 (\"These weapons do not utilize ammunition and instead consume energy (with the exception of Cyte-09's Neutralize which uses both)\")",
+]
+notes = "Infinite: data Magazine = 0 (06 §11.3 Glory, Noctua; energy per shot, W:Noctua L19, L24, is out of scope). The active attack has its own Table 4.3-A series (2000 … 2750, ratio 0.727 … 1, not the normal attack's)."
+id = "/Lotus/Powersuits/Pagemaster/ExaltedBook"
+exalted = { base_x_str = { s = [175.0, 200.0, 225.0, 250.0] } }
+magazine = { infinite = true }
+
+[[attack]]
+name = "Active Attack"
+exalted_s = [2000.0, 2250.0, 2500.0, 2750.0]

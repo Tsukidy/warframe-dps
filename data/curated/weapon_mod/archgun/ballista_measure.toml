@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Range
+#   rank 1: +10% Range
+#   rank 2: +15% Range
+#   rank 3: +20% Range
+schema = 1
+id = "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleRangeMod"
+name = "Ballista Measure"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L2920 (Ballista Measure)", "04 §5.1 (range has no damage effect)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% Range", sha256 = "ca38aeacc9bc504e08d6717ba96bde5c978a2b689e2ac24087371b8d44becdb8" }
+ignore_numbers = [
+  { token = "n1", reason = "range: no damage effect (04 §5.1)" },
+]
+notes = """+20 % range: no damage effect on the single target (04 §5.1: range lines are excluded silently)."""

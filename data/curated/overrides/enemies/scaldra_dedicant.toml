@@ -1,0 +1,58 @@
+# Enemy part overrides (05 §4.3 rules T and H, §4.5; owner T29, read by T18 derive::enemies). Generated
+# from the T29 transcription; each value cites its table row or hand row in `sources`.
+schema = 1
+sources = [
+  "W:Enemy_Body_Parts L919 (Upper Body footnote 3: not a weak point or headshot, grants headcrit; Backpack and Abdominal Flask footnotes 1 and 4: next crit tier, 30 % damage reduction)",
+  "05 §4.5 row Scaldra Dedicant (part_dr 0.30 on Backpack and Abdominal Flask, footnote 4 L937)",
+  "05 §4.3 Part selection (Dedicant: Arms, the first P = 1 general part)",
+  "W:Enemy_Body_Parts L905 (Dedicant and Screamer have no 3x head), footnotes L932-938",
+  "W:Enemy_Body_Parts L259-266 (column semantics: General = bodyshot P <= 1; Weak Point = weak point and headshot with headcrit unless * or dagger; Other = bodyshot P > 1)",
+]
+notes = "Rule T row; replaces the Multis parts (Efervon mat, Ampule, Backpack intact/damaged). Breaking the parts is out of scope (EC-05-83). The default part is Arms (05 §4.3: the first general part with P = 1; Decision, UNVERIFIED)."
+enemies = ["scaldra:Scaldra Dedicant"]
+replace_parts = true
+default_part = "Arms"
+
+[[part]]
+name = "Upper Body"
+column = "general"
+part_mult = 2.0
+is_weak_point = false
+is_head = false
+headcrit = 2.0
+
+[[part]]
+name = "Arms"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Legs"
+column = "general"
+part_mult = 1.0
+is_weak_point = false
+is_head = false
+headcrit = 1.0
+
+[[part]]
+name = "Backpack"
+column = "weak_point"
+part_mult = 1.5
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+tier_add = 1
+part_dr = 0.3
+
+[[part]]
+name = "Abdominal Flask"
+column = "weak_point"
+part_mult = 1.5
+is_weak_point = true
+is_head = true
+headcrit = 2.0
+tier_add = 1
+part_dr = 0.3

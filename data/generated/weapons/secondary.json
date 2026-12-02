@@ -454,7 +454,20 @@
       "naramon",
       "naramon"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -699,7 +712,20 @@
     "name": "/Lotus/Weapons/Corpus/BoardExec/Secondary/CrpBEDetron/CrpBEDetron",
     "passives": [],
     "polarities": [],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -1062,7 +1088,20 @@
       "madurai",
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [
         "attacks.alt_fire.fire"
@@ -2282,7 +2321,20 @@
     "polarities": [
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -3861,7 +3913,20 @@
       "madurai",
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -5466,7 +5531,20 @@
       "naramon",
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -5711,7 +5789,20 @@
     "name": "/Lotus/Weapons/Grineer/KuvaLich/Secondaries/Kraken/KuvaKraken",
     "passives": [],
     "polarities": [],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -5871,7 +5962,20 @@
     "name": "/Lotus/Weapons/Grineer/KuvaLich/Secondaries/Nukor/KuvaNukor",
     "passives": [],
     "polarities": [],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -6128,7 +6232,20 @@
     "name": "/Lotus/Weapons/Grineer/KuvaLich/Secondaries/Seer/KuvaSeer",
     "passives": [],
     "polarities": [],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -6283,7 +6400,20 @@
     "polarities": [
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -10372,7 +10502,20 @@
     "polarities": [
       "naramon"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -10948,7 +11091,20 @@
     "polarities": [
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [
         "attacks.primary.fire",
@@ -11219,7 +11375,20 @@
       "madurai",
       "madurai"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [
@@ -11479,7 +11648,20 @@
     "polarities": [
       "vazarin"
     ],
-    "progenitor": null,
+    "progenitor": {
+      "default": 0.6,
+      "elements": [
+        "IMP",
+        "HEA",
+        "COL",
+        "ELE",
+        "TOX",
+        "MAG",
+        "RAD"
+      ],
+      "max": 0.6,
+      "min": 0.25
+    },
     "provenance": {
       "overridden": [],
       "sources": [

@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Blocking absorbs 20% of incoming damage, stored as Extra Damage for the next charge attack. / +0.3 'Truth'
+#   rank 1: Blocking absorbs 30% of incoming damage, stored as Extra Damage for the next charge attack. / +0.5 'Truth'
+#   rank 2: Blocking absorbs 40% of incoming damage, stored as Extra Damage for the next charge attack. / +0.8 'Truth'
+#   rank 3: Blocking absorbs 50% of incoming damage, stored as Extra Damage for the next charge attack. / +1 'Truth'
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/SilvaAegisMod"
+name = "Avenging Truth"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["M:Mods/data@2822705 L2827 (Avenging Truth)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Blocking absorbs 50% of incoming damage, stored as Extra Damage for the next charge attack.\n+1 'Truth'", sha256 = "58584b9327b75edfe7ae6b601115def5a73f0b73838a9d4c6e37392ff792aa11" }
+ignore_numbers = [
+  { token = "n1", reason = "absorbed fraction" },
+  { token = "n2", reason = "Syndicate counter" },
+]
+notes = """Blocking stores 50 % of the incoming damage as extra damage of the next charge attack: depends on incoming damage, which the model does not have (no construct, no 04 row)."""

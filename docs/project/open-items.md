@@ -350,3 +350,41 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T19b".
 | effect-smoke for every item kind, target-class scenarios, override directories; Cedo override citations | T19c |
 | bound buff values without an upstream reader with numbers (T18b-R1) | open, no owner until needed |
 
+
+## 17. Spec round on the T15a and T16 requests (2026-12-02)
+
+Three spec-converge runs (xhigh, approved) on the spec questions of the T15a/T16 triage (inputs:
+`docs/project/inputs/spec-issues-T15a-T16.json`, `spec-tail-T15a-T16.json`, `spec-tail2-T15a-T16.json`). The open
+count went 5 → 6 → 9, 9 → 6 → 3, 3 → 4 → 8: each round's new text opened finer edge cases. Manager ruling: stop the
+loop. The revised 01, 02, 04, 06 and 08 land on `wip/T15b` with T15b's twins and code (they add TV-02-12 rows,
+TV-04-52 to TV-04-56, TV-08-34, TV-08-35 and gap classes G-20 to G-25).
+
+**Open spec items** (`docs/project/inputs/spec-open-after-T15a-T16-rounds.json`, each with a proposed fix): the next
+spec round settles them after T15b merges, together with the curation spec questions. Until then T15b and T16b
+implement the text as written; where an item shows the text has no rule for a case, they use the item's proposed fix
+and record it as a request in CONTRACTS.md.
+
+| Doc | Severity | Item |
+|---|---|---|
+| 04 | major | §5.4 E-4.21 Secondary Enervate per-unit rules: extra-hit and expiring-Blast units use no Enervate CC; child-instance units; EV mean CC over crit-rolling instances only (TV-04-56) |
+| 08 | major | §5.10 E-8.15 restatement of E-4.21 with the same gaps; E-8.15b reset_on and Enervate |
+| 03 | major | §9.8 the DoT seed of the event's Secondary Encumber proc on an extra hit (S_p = XH, no "+1"; UNVERIFIED) |
+| 08 | minor | E-8.2 η, E-8.10 a_{s,j}, E-8.11, E-8.15 on_plain_hit: an extra hit's procs belong to its own instance, not its parent's |
+| 04 | minor | E-4.9 on_plain_hit: a Xata's Whisper extra hit counts with probability 1 − Σ_s e_s,i under Secondary Encumber |
+| 02 | minor | E-2.17 w_i' is conditional on i existing; 1 for i's parent and earlier siblings |
+| 00 | minor | §4.2 "Live stacks": EV presence exact up to 08 A-6's derived-instance tie (G-6) |
+| 08 | minor | E-8.16 draw keys of the duplicated extra hit of 04 E-4.15's bug path (`dup/xh/<source>/…`) |
+
+Also for that round or T40: the 08 fixer named two EV approximations no request lists (ev/kernel.rs takes predicates
+and outcome gates at their probability outside the direct damage: DoT seeds, extra hits, the tier law; `var_mean` takes
+target-state variables at their marginal expectations): list them as gap classes or show they are exact.
+
+**Code** (from the fixers' reports; the work-breakdown sections carry them): EV → T15b; MC and T14's
+`mechanics/proc_on_event.rs` → T16b; the deviation flag's G-20 to G-25 → T17.
+
+| Item | Owner |
+|---|---|
+| the validator row "Layer scope on draw inputs" (pipeline.md §7; 02 §4.8, EC-02-91) in `wfd-datagen check` | next datagen tools task after T19c |
+| `data/curated/weapon_arcane/secondary/cascadia_flare.toml`: `hit_unit = shot` (04 OQ-445); `conjunction_voltage.toml`: drop the "by analogy" note (the timer is now sourced) | curation triage (T21's files) |
+| wiki pins for W:Conjunction_Voltage and W:Primary_Blight in `research/tools/wiki-pins.tsv` | curation triage |
+| pre-existing, seen by the rounds: Gotva/Sagek misses not consuming; the MC `ExtraHit` early return; the 04 §3.2 Double Tap `reset_on` form | T16b (MC), T15b (EV), next spec round (04) |

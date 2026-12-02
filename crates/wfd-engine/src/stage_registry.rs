@@ -93,6 +93,8 @@ pub fn stage_registry() -> &'static [(&'static str, StageFn)] {
         ("faction", crate::resolve::stages::stage_faction),
         ("zaw_assemble", crate::resolve::stages::stage_zaw_assemble),
         ("crit_factor", crate::resolve::stages::stage_crit_factor),
+        // T14 (03 E-3.3, E-3.8; engine.md §14, CONTRACTS.md "T14").
+        ("heat_strip", crate::status::heat::stage_heat_strip),
     ]
 }
 
@@ -1001,7 +1003,8 @@ fn a_route_layered(v: &Value) -> R<Value> {
 // 03: DoT ticks
 
 /// `dot_tick` (00 E-13, 03 E-3.5): `{ status, seed, elem_dot, f_tick, a_sd, a_sd_type, v_sd (default 1), m_og
-/// (default 1), t_proc, ticks (default 6), plus_one (default true) }` → `{ tick }`.
+/// (default 1), t_proc, ticks (default 6), plus_one (default true) }` → `{ tick, tick_og }` (`tick_og`: the tick on
+/// overguard, × M_OG,p, 03 §9.4; added by T14, CONTRACTS.md "T14").
 fn a_dot_tick(v: &Value) -> R<Value> {
     only(
         v,
@@ -1038,8 +1041,11 @@ fn a_dot_tick(v: &Value) -> R<Value> {
         ticks,
         plus_one: bool_or(v, "plus_one", true)?,
     };
-    let tick = crate::status::dot_tick(&ctx, &snap, stype(str_field(v, "status")?)?);
-    Ok(json!({ "tick": tick }))
+    let s = stype(str_field(v, "status")?)?;
+    let tick = crate::status::dot_tick(&ctx, &snap, s);
+    // `tick_og`: the same tick landing on overguard, × M_OG,p (03 §9.4; T14, TV-03-38).
+    let tick_og = crate::status::dot::dot_tick_on_overguard(&ctx, &snap, s);
+    Ok(json!({ "tick": tick, "tick_og": tick_og }))
 }
 
 // ---------------------------------------------------------------------------------------------------------------

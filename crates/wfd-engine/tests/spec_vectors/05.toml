@@ -830,8 +830,11 @@ expect = { "attack[normal_attack].view[shield].hit.k0.total" = 6, "attack[normal
 
 [[vector."TV-05-25".case]]
 name = "(a) Treasurer [shield_up]"
-pending = "T14"
-expect = { "attack[normal_attack].view[layered].dot_tick[TOX]" = 0 }
+kind = "stage"
+stage = "instance_on_layer"
+note = "restated by T14 as a stage case (R-T09-7): a Toxin tick on health while the Treasurer's shield is up (05 E-5.24 toxin_nullify)"
+input = { w = { TOX = 1000 }, layer = "HP", enemy = { flags = ["toxin_blocked", "toxin_nullify"] }, state = { melee = false, tick = true, status_instance = true, shield_up = true } }
+expect = { total = 0 }
 
 [[vector."TV-05-25".case]]
 pending = "T17v"
@@ -887,13 +890,19 @@ expect = { total = 400 }
 
 [[vector."TV-05-26".case]]
 name = "Entropic Eximus [rifle]"
-pending = "T14"
-expect = { "attack[normal_attack].view[health].dot_tick[TOX]" = 100 }
+kind = "stage"
+stage = "instance_on_layer"
+note = "restated by T14 as a stage case (R-T09-7): a Toxin tick of 1000 inherits the rifle class (non_melee DR 0.90 of the Entropic Eximus, 05 §4.5)"
+input = { w = { TOX = 1000 }, layer = "HP", enemy = { dr_class = { non_melee = 0.9 } }, state = { melee = false, tick = true, status_instance = true } }
+expect = { total = 100 }
 
 [[vector."TV-05-26".case]]
 name = "Entropic Eximus [melee]"
-pending = "T14"
-expect = { "attack[normal_attack].view[health].dot_tick[TOX]" = 1000 }
+kind = "stage"
+stage = "instance_on_layer"
+note = "restated by T14 as a stage case (R-T09-7): a Toxin tick of 1000 inherits the melee class"
+input = { w = { TOX = 1000 }, layer = "HP", enemy = { dr_class = { non_melee = 0.9 } }, state = { melee = true, tick = true, status_instance = true } }
+expect = { total = 1000 }
 
 [vector."TV-05-27"]
 source = "05 §24"
@@ -1036,8 +1045,9 @@ tolerance = { rel = 1.0e-12 }
 expect = { "enemy.attenuation.c" = 100000, "enemy.attenuation.att" = 22222.222222222223, "enemy.attenuation.att[IMP]" = 16666.666666666664, "enemy.attenuation.att[HEA]" = 5555.555555555556 }
 
 [[vector."TV-05-29".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (E-5.21 with MS_att = 1; the probe path is T17's)"
 name = "[tick]"
-pending = "T14"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.attenuation.att" = 28571.428571428572, "enemy.attenuation.att[IMP]" = 21428.57142857143, "enemy.attenuation.att[HEA]" = 7142.857142857143 }
 
@@ -1249,14 +1259,16 @@ input = { a = 2700.0 }
 expect = { factor = 0.1 }
 
 [[vector."TV-05-33".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (the E-3.8 down-steps into E-5.10; the probe path is T17's)"
 name = "decay tail over time [t_exp+1.5]"
-pending = "T14"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 1605.4296052536733 }
 
 [[vector."TV-05-33".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (the E-3.8 down-steps into E-5.10; the probe path is T17's)"
 name = "decay tail over time [t_exp+6]"
-pending = "T14"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.armor_eff" = 2700.0 }
 
@@ -1265,9 +1277,10 @@ source = "05 §24"
 title = "Overguard-dependent Cold cap in the views (03 E-3.2, 00 §4.1)."
 kind = "scenario"
 setup = "Eximus Heavy Gunner (OG_max > 0), pure Cold weapon applying 10 Cold procs within their duration: in the `overguard` view (MC and EV) n_COL is capped at **4**, cold_cd = 0.10 + 0.05·3 = **0.25**, never Frozen; in the `shield`, `armor` and `health` views `og_present` is false, the cap is **10** and the 10th proc freezes. In the layered pass the cap is 4 while OG > 0 and 10 after the overguard breaks. The same unit without Eximus: cap 10 in every view."
-pending = "T14"
 
 [[vector."TV-05-34".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (the overguard-dependent Cold cap of E-3.2 and cold_cd; the probe path is T17's)"
 tolerance = { exact = ["cap"] }
 expect = { "attack[normal_attack].view[overguard].cap[COL]" = 4, "attack[normal_attack].view[overguard].cold_cd" = 0.25, "attack[normal_attack].view[health].cap[COL]" = 10 }
 
@@ -1276,9 +1289,10 @@ source = "05 §24"
 title = "Boss caps."
 kind = "scenario"
 setup = "Councilor Vay Hek (`boss`, not listed): VIR cap **10**, COR cap 10, COL cap **4**, Blast detonates at **4**. Angst (Acolyte): every status 4, IMP 3. Kuva Lich: no record (data gap)."
-pending = "T14"
 
 [[vector."TV-05-35".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (the boss caps of E-3.2; the probe path is T17's)"
 name = "[vay_hek]"
 tolerance = { exact = ["cap"] }
 expect = { "enemy.cap[VIR]" = 10, "enemy.cap[COL]" = 4, "enemy.cap[BLA]" = 4 }
@@ -1349,15 +1363,21 @@ expect = { "attack[normal_attack].view[health].hit.k0.total" = 1000 }
 
 [[vector."TV-05-39".case]]
 name = "[archon_t28_on]"
-pending = "T14"
 tolerance = { rel = 1.0e-12 }
-expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 400 }
+kind = "stage"
+stage = "instance_on_layer"
+note = "restated by T14 as a stage case (R-T09-7): an Archon Slash tick with T-28 on (innate 0.2, status DR 0.5)"
+input = { w = { SLA = 1000 }, layer = "HP", enemy = { innate_dr = { HP = 0.2 }, status_dr = 0.5 }, state = { melee = false, tick = true, status_instance = true } }
+expect = { total = 400 }
 
 [[vector."TV-05-39".case]]
 name = "[archon_t28_off]"
-pending = "T14"
 tolerance = { rel = 1.0e-12 }
-expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 1000 }
+kind = "stage"
+stage = "instance_on_layer"
+note = "restated by T14 as a stage case (R-T09-7): with T-28 off scale_enemy removes the innate and status DR (05 §15.5), so the tick lands whole"
+input = { w = { SLA = 1000 }, layer = "HP", enemy = { unique_dr = false }, state = { melee = false, tick = true, status_instance = true } }
+expect = { total = 1000 }
 
 [[vector."TV-05-39".case]]
 pending = "T17v"

@@ -13,9 +13,32 @@ pub const PHILOX_W: [u32; 2] = [0x9E37_79B9, 0xBB67_AE85];
 
 /// 08 E-8.16: Philox4x32-10 of counter `ctr` under key `key`. T16.
 pub fn philox4x32_10(ctr: [u32; 4], key: [u32; 2]) -> [u32; 4] {
-    let _ = (ctr, key);
-    todo!("T16")
+    // Implemented by T14 for the MC side of the mechanics (CONTRACTS.md T14; T16 keeps ownership): the round of
+    // E-8.16, the key bumped by the Weyl constants before rounds 2..10.
+    fn mulhilo(a: u32, b: u32) -> (u32, u32) {
+        let p = u64::from(a) * u64::from(b);
+        ((p >> 32) as u32, p as u32)
+    }
+    let mut c = ctr;
+    let mut k = key;
+    for round in 0..10 {
+        if round > 0 {
+            k[0] = k[0].wrapping_add(PHILOX_W[0]);
+            k[1] = k[1].wrapping_add(PHILOX_W[1]);
+        }
+        let (hi0, lo0) = mulhilo(PHILOX_M[0], c[0]);
+        let (hi1, lo1) = mulhilo(PHILOX_M[1], c[2]);
+        c = [hi1 ^ c[1] ^ k[0], lo1, hi0 ^ c[3] ^ k[1], lo0];
+    }
+    c
 }
+
+/// a < 4096 (08 E-8.16 counter word c2).
+const ANCHOR_A_LIMIT: u16 = 1 << 12;
+/// i < 2^20 (08 E-8.16 counter word c2).
+const ANCHOR_I_LIMIT: u32 = 1 << 20;
+/// 2^−53, the unit of the 53-bit uniform of E-8.16.
+const UNIT_53: f64 = 1.0 / (1u64 << 53) as f64;
 
 /// The next ordinal per (anchor, mechanic) of one run: reusable scratch of a worker thread.
 #[derive(Debug, Clone, Default)]
@@ -83,8 +106,21 @@ impl<'r> McRng<'r> {
     /// Moves to another anchor; an index outside the E-8.16 ranges is `EngineError::RngIndexRange`, never wrapped.
     /// T16.
     pub fn set_anchor(&mut self, anchor: Anchor) -> Result<(), EngineError> {
-        let _ = (anchor, &self.ordinals);
-        todo!("T16")
+        // Implemented by T14 (CONTRACTS.md T14; T16 keeps ownership): a < 4096, i < 2^20 (j < 65536 by its type).
+        if anchor.a >= ANCHOR_A_LIMIT {
+            return Err(EngineError::RngIndexRange {
+                what: "attack index a".into(),
+                value: u64::from(anchor.a),
+            });
+        }
+        if anchor.i >= ANCHOR_I_LIMIT {
+            return Err(EngineError::RngIndexRange {
+                what: "shot index i".into(),
+                value: u64::from(anchor.i),
+            });
+        }
+        self.anchor = anchor;
+        Ok(())
     }
 
     /// The next uniform u ∈ [0, 1) of mechanic `mech` at the current anchor (E-8.16 draw rule: ordinal k uses block
@@ -92,8 +128,50 @@ impl<'r> McRng<'r> {
     /// `EngineError::RngIndexRange { what: "block", .. }` (the first error is kept), draws nothing and returns 0.0;
     /// the run's results are then discarded through [`McRng::check`]. T16.
     pub fn next_u(&mut self, mech: MechanicId) -> f64 {
-        let _ = mech;
-        todo!("T16")
+        // Implemented by T14 (CONTRACTS.md T14; T16 keeps ownership): ordinal k of (anchor, mechanic), block b = k >> 1,
+        // half k & 1; m = ((x_hi << 32) | x_lo) >> 11, u = m·2^−53.
+        if self.error.is_some() {
+            return 0.0;
+        }
+        let anchor = self.anchor;
+        let k = match self
+            .ordinals
+            .entries
+            .iter_mut()
+            .find(|(a, m, _)| *a == anchor && *m == mech)
+        {
+            Some((_, _, k)) => {
+                let x = *k;
+                *k += 1;
+                x
+            }
+            None => {
+                self.ordinals.entries.push((anchor, mech, 1));
+                0
+            }
+        };
+        let b = k >> 1;
+        if b > u32::from(u16::MAX) {
+            self.error = Some(EngineError::RngIndexRange {
+                what: "block".into(),
+                value: u64::from(b),
+            });
+            return 0.0;
+        }
+        let ctr = [
+            self.run,
+            mech.0,
+            (u32::from(anchor.a) << 20) | anchor.i,
+            (u32::from(anchor.j) << 16) | b,
+        ];
+        let x = philox4x32_10(ctr, self.key);
+        let (lo, hi) = if k & 1 == 0 {
+            (x[0], x[1])
+        } else {
+            (x[2], x[3])
+        };
+        let m = ((u64::from(hi) << 32) | u64::from(lo)) >> 11;
+        m as f64 * UNIT_53
     }
 
     /// The first range error of this run, if any (08 E-8.16; engine.md §8.2).
@@ -123,7 +201,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "T16"]
     fn tv_08_01_philox_known_answers() {
         assert_eq!(
             philox4x32_10([0; 4], [0; 2]),
@@ -143,7 +220,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "T16"]
     fn tv_08_02_keyed_draws() {
         // (a) seed 0, run 3, anchor (a = 1, i = 5, j = 2), "crit_roll", ordinals 0 and 1
         let mut ord = OrdinalTable::new();
@@ -174,7 +250,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "T16"]
     fn block_index_overflow_is_a_sticky_error() {
         // E-8.16: 131,072 draws of one mechanic at one anchor use blocks 0 … 65535; the next needs b = 65536, an
         // error with no wrap-around. The draw source records it and the run reports it through `check`.
@@ -195,7 +270,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "T16"]
     fn anchors_out_of_range_are_errors() {
         let mut ord = OrdinalTable::new();
         let mut rng = McRng::new(0, 0, &mut ord);

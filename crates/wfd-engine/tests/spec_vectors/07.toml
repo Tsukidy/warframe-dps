@@ -498,14 +498,17 @@ source = "07 §14"
 title = "Reaper Prime heavy Bleed, the wiki's anchor (E-7.20b, overview E-13, `W:Melee` lines 660-677)."
 kind = "scenario"
 setup = "B = 200, Pressure Point 1.20, Smite Grineer F = 0.30, H = 6, M = 5, non-crit: seed = 200 × 6 × 2.2 × 1.3 × 5 = 17,160; tick without the \"+1\" = 17,160 × 0.35 × 1.3 = 7,807.8, × 6 ticks = **46,846.8** (the page's number); with the overview's \"+1\" (D-025) 7,808.255 per tick, **46,849.53** in total."
-pending = "T14"
 
 [[vector."TV-07-18".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_07_18_reaper_prime_heavy_bleed (the heavy's Slash seed and ticks with and without the +1; the probe path is T17's)"
 name = "[m5]"
 tolerance = { abs = 0.005 }
 expect = { "attack[melee].heavy.dot_seed[SLA]" = 17160, "attack[melee].heavy.dot_tick[SLA]" = 7808.255, "attack[melee].heavy.dot_total[SLA]" = 46849.53 }
 
 [[vector."TV-07-18".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_07_18_reaper_prime_heavy_bleed (the heavy's Slash seed and ticks with and without the +1; the probe path is T17's)"
 name = "without the +1 (compat, D-025) [m5]"
 profile = "compat"
 tolerance = { abs = 0.005 }

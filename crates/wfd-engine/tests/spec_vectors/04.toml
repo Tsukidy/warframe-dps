@@ -142,16 +142,18 @@ tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 7.833933, "attack[normal_attack].view[armor].hit.k0[PUN]" = 28.724422, "attack[normal_attack].view[armor].hit.k0[SLA]" = 49.61491, "attack[normal_attack].view[armor].hit.k0[COR]" = 227.184063, "attack[normal_attack].view[armor].hit.k0.total" = 313.357328, "attack[normal_attack].view[armor].hit.k1.total" = 1379.109021 }
 
 [[vector."TV-04-09".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_09_slash_dot_and_xata_with_co (the Slash seed with the adding CO term and its ticks on the scenario attack; the probe path is T17's)"
 name = "Slash DoT"
 scenario = "scenarios/braton_prime_galvanized_co2_lancer_l100_sp.json"
-pending = "T14"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[armor].dot_seed[SLA].k0" = 230.5625, "attack[normal_attack].view[armor].dot_tick[SLA].k0" = 125.622656, "attack[normal_attack].view[armor].dot_tick[SLA].k1" = 551.029617 }
 
 [[vector."TV-04-09".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_09_slash_dot_and_xata_with_co (Xata's Whisper through the mechanic with the enemy side on armored health; the probe path is T17's)"
 name = "Xata's Whisper 0.26"
 scenario = "scenarios/braton_prime_galvanized_co2_lancer_l100_sp_xata.json"
-pending = "T14"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].xh.k0" = 261.328184, "attack[normal_attack].view[armor].xh.k0" = 94.712252 }
 
@@ -166,7 +168,6 @@ expect = { "attack[normal_attack].Y" = 241.15, "attack[normal_attack].hit.w_tota
 name = "Slash tick k = 0"
 kind = "stage"
 stage = "dot_tick"
-pending = "T14"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 input = { status = "SLA", seed = 230.5625, f_tick = 0.55 }
 expect = { tick = 125.622656 }
@@ -202,21 +203,28 @@ source = "04 §15"
 title = ": extra hits (E-4.13, E-4.14)."
 kind = "scenario"
 setup = "- Toxic Lash 0.30 on a gun hit of 100 base with Infected Clip (E_TOX = 0.9, F = 0): XH = **57.0**; Toxin tick `57 × 0.5 × 1.9` = **54.15** (`W:Extra_Hit` §Notes). The same proc created after a Burning Hate hit (V_sd,p = 1 + 1.20, `03` §9.8, E-3.4): tick `57 × 0.5 × 1.9 × 2.2` = **119.13**. Tick count with SD = 0 and Saryn as the frame (passive counted once in SD = 0.25): `floor(6 × 1.25 + ε)` = **7** (counting the passive twice would give 9). - Toxic Lash on melee (p = 0.60), H_w = 1000, F = 0.3: XH = **780.0**; tick (E = 0, A_sd = 0) `780 × 0.5 × 1.3` = **507.0**. - Xata's Whisper 0.26, parent 100 base, A = 1.65, k = 1 with CDM 2.0, F = 0.3: body H_w = 689, XH = **232.882**; head (Part = 2): H_w = 1378, XH = `1378 × 0.26 × 1.3 × 2` = **931.528**."
-pending = "T14"
 
 [[vector."TV-04-11".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_11_toxic_lash_and_xata_extra_hits (the `extra_hit` mechanic in EV and MC; the probe path is T17's)"
 name = "Toxic Lash on a gun hit"
 expect = { "attack[normal_attack].xh.toxic_lash" = 57.0 }
 
 [[vector."TV-04-11".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_11_toxic_lash_and_xata_extra_hits (the `extra_hit` mechanic in EV and MC; the probe path is T17's)"
 name = "Toxic Lash on a gun hit [xh]"
 expect = { "attack[normal_attack].dot_tick[TOX]" = 54.15 }
 
 [[vector."TV-04-11".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_11_toxic_lash_and_xata_extra_hits (the `extra_hit` mechanic in EV and MC; the probe path is T17's)"
 name = "Toxic Lash on a gun hit [xh_burning_hate]"
 expect = { "attack[normal_attack].dot_tick[TOX]" = 119.13 }
 
 [[vector."TV-04-11".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_11_toxic_lash_and_xata_extra_hits (the `extra_hit` mechanic in EV and MC; the probe path is T17's)"
 name = "Toxic Lash on a gun hit [saryn]"
 expect = { "attack[normal_attack].dot_ticks[TOX]" = 7 }
 
@@ -235,10 +243,14 @@ input = { status = "TOX", seed = 57, elem_dot = 0.9, v_sd = 2.2, plus_one = fals
 expect = { tick = 119.13 }
 
 [[vector."TV-04-11".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_11_toxic_lash_and_xata_extra_hits (the `extra_hit` mechanic in EV and MC; the probe path is T17's)"
 name = "Toxic Lash on melee"
 expect = { "attack[melee].xh.toxic_lash" = 780.0 }
 
 [[vector."TV-04-11".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_11_toxic_lash_and_xata_extra_hits (the `extra_hit` mechanic in EV and MC; the probe path is T17's)"
 name = "Toxic Lash on melee [xh]"
 expect = { "attack[melee].dot_tick[TOX]" = 507.0 }
 
@@ -250,10 +262,14 @@ input = { status = "TOX", seed = 780, f_tick = 0.3, plus_one = false }
 expect = { tick = 507.0 }
 
 [[vector."TV-04-11".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_11_toxic_lash_and_xata_extra_hits (the `extra_hit` mechanic in EV and MC; the probe path is T17's)"
 name = "Xata's Whisper, k = 1"
 expect = { "attack[normal_attack].hit.w_total" = 689, "attack[normal_attack].xh.xatas_whisper.k1" = 232.882 }
 
 [[vector."TV-04-11".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_11_toxic_lash_and_xata_extra_hits (the `extra_hit` mechanic in EV and MC; the probe path is T17's)"
 name = "Xata's Whisper, k = 1 [head]"
 expect = { "attack[normal_attack].hit.w_total" = 1378, "attack[normal_attack].xh.xatas_whisper.k1" = 931.528 }
 
@@ -350,18 +366,21 @@ pending = "T15a"
 note = "the time-walk cases are the MC condition state machine (T14's mechanics); the stationary EV forms of E-4.9 are T15a's (ev/cond_stacks.rs); engine.md §14 names no task for this vector"
 
 [[vector."TV-04-14".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::conditions::tests::tv_04_14_galvanized_shot_shared_lose_one (the E-4.8 state machine; the probe path is T17's)"
 name = "Galvanized Shot, shared_lose_one, D 14 s"
-pending = "T14"
 expect = { "attack[normal_attack].cond.stacks@t(0)" = 3, "attack[normal_attack].cond.stacks@t(14)" = 2, "attack[normal_attack].cond.stacks@t(28)" = 1, "attack[normal_attack].cond.stacks@t(42)" = 0 }
 
 [[vector."TV-04-14".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::conditions::tests::tv_04_14_galvanized_scope_independent (the E-4.8 state machine; the probe path is T17's)"
 name = "Galvanized Scope, independent 12 s"
-pending = "T14"
 expect = { "attack[normal_attack].cond.stacks@t(12.5)" = 4 }
 
 [[vector."TV-04-14".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::conditions::tests::tv_04_14_galvanized_scope_independent (the E-4.8 state machine with the weak-point part; the probe path is T17's)"
 name = "Galvanized Scope, independent 12 s [weak_point]"
-pending = "T14"
 expect = { "attack[normal_attack].cc_rel" = 2.8 }
 
 [[vector."TV-04-14".case]]
@@ -514,13 +533,16 @@ source = "04 §15"
 title = ": Xata's Whisper on a Blast detonation (E-4.13a; `W:Xata's_Whisper` line 48)."
 kind = "scenario"
 setup = "Gun 100 base, Thermite Rounds 0.6, Rime Rounds 0.6, Stormbringer 0.9, Primed Bane F = 0.55, p_xh = 0.26. Hit `100 × 3.1 × 1.55` = **480.5**; Xata on the hit `0.26 × 480.5 × 1.55` = **193.6415**; detonation H_det = `0.3 × 100 × 1.55²` = **72.075**; Xata on the detonation `0.26 × 72.075 × 1.55 × 3.1` = **90.043298** (the superseded Blast-only factor 1 + 1.2 gave 63.901695)."
-pending = "T14"
 
 [[vector."TV-04-19".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- status::extra_hit::tests::tv_04_19_xata_on_a_blast_detonation (E-4.13 and E-4.13a; the probe path is T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].hit.w_total" = 480.5, "attack[normal_attack].xh.xatas_whisper" = 193.6415, "attack[normal_attack].blast.h_det" = 72.075 }
 
 [[vector."TV-04-19".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- status::extra_hit::tests::tv_04_19_xata_on_a_blast_detonation (E-4.13 and E-4.13a; the probe path is T17's)"
 name = "[blast]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].xh.xatas_whisper" = 90.043298 }
@@ -559,24 +581,31 @@ source = "04 §15"
 title = ": Secondary Enervate (E-4.21)."
 kind = "scenario"
 setup = "Rank 5, hitscan, one pellet per shot, no Vigilante, no extra hits, x = modded CC before Enervate. Long-run mean CC per hit `E[S]/E[L]` (engine), mean units per reset cycle `E[L]`, and the wiki AFCC (`E[S/L]`): | x | engine `E[S]/E[L]` | `E[L]` | `E[S/L]` | wiki AFCC | |---|---|---|---|---| | 0.5 | **1.279708** | 16.491691 | 1.274585 | 1.2745 | | 1.0 | **1.531938** | 11.491691 | 1.524585 | 1.5245 | | 1.5 | **1.831333** | 7.5 | 1.825000 | 1.8250 | | 2.0 | **2.250000** | 6.0 | 2.250000 | 2.2500 |"
-pending = "T14"
 
 [[vector."TV-04-21".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::counter_bonus::tests::tv_04_21_secondary_enervate_renewal_reward (the renewal-reward mean of E-4.21; the probe path is T17's)"
 name = "x = 0.5"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].enervate.cc_mean" = 1.279708, "attack[normal_attack].enervate.cycle_len" = 16.491691 }
 
 [[vector."TV-04-21".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::counter_bonus::tests::tv_04_21_secondary_enervate_renewal_reward (the renewal-reward mean of E-4.21; the probe path is T17's)"
 name = "x = 1.0"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].enervate.cc_mean" = 1.531938, "attack[normal_attack].enervate.cycle_len" = 11.491691 }
 
 [[vector."TV-04-21".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::counter_bonus::tests::tv_04_21_secondary_enervate_renewal_reward (the renewal-reward mean of E-4.21; the probe path is T17's)"
 name = "x = 1.5"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].enervate.cc_mean" = 1.831333, "attack[normal_attack].enervate.cycle_len" = 7.5 }
 
 [[vector."TV-04-21".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::counter_bonus::tests::tv_04_21_secondary_enervate_renewal_reward (the renewal-reward mean of E-4.21; the probe path is T17's)"
 name = "x = 2.0"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].enervate.cc_mean" = 2.25, "attack[normal_attack].enervate.cycle_len" = 6.0 }
@@ -670,12 +699,15 @@ source = "04 §15"
 title = ": Melee Afflictions (E-4.20)."
 kind = "scenario"
 setup = "Single-source melee weapon, B' = 100, A = 1.65, F = 0.30, A_sd = 0, non-crit body procs; SLA and TOX present; E_TOX = 0.9 on the melee weapon; rank 5. MBD per proc **344.5**; H_aff = `(344.5 + 344.5) × 1.3` = **895.7**; new Slash tick `895.7 × 0.35 × 1.3` = **407.5435**; new Toxin tick `895.7 × 0.5 × 1.3 × 1.9` = **1106.1895**; 6 new stacks of each."
-pending = "T14"
 
 [[vector."TV-04-26".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_26_melee_afflictions (the `stack_present_statuses` mechanic in MC; the probe path is T17's)"
 expect = { "attack[melee].afflictions.mbd" = 344.5, "attack[melee].afflictions.h" = 895.7, "attack[melee].afflictions.stacks" = 6 }
 
 [[vector."TV-04-26".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_26_melee_afflictions (the `stack_present_statuses` mechanic in MC; the probe path is T17's)"
 name = "[afflictions]"
 expect = { "attack[melee].dot_tick[SLA]" = 407.5435, "attack[melee].dot_tick[TOX]" = 1106.1895 }
 
@@ -745,7 +777,6 @@ source = "04 §15"
 title = ": Melee Duplicate EV (E-4.15)."
 kind = "scenario"
 setup = "Instances per parent `1 + p_dup·P(k = 1)`, p_vig = 0: rank 5, CC 0.6 → **1.6**; rank 5, CC 1.4 (P(k = 1) = 0.6) → **1.6**; rank 5, CC 2.5 → **1.0**; rank 0, CC 0.6 → **1.15**. Bug path (E-4.15, OQ-419; same inputs as `08` TV-08-28): melee hit with H_w = 100 at k = 0, F = 0, CC 0.6 (k ∈ {0, 1}), CDM 2.0 (E[c] = 1.6), rank 5, Toxic Lash on melee p_xh = 0.60: melee copies **0**; Toxic Lash extra hits and forced Toxin procs per parent **1.6**; the parent's extra hit `0.6 × 100 × 1.6` = **96.0**; the duplicated extra hit `0.6 × (0.6 × 100 × 2.0)` = **72.0**"
-pending = "T14"
 
 [[vector."TV-04-28".case]]
 name = "instances per parent [r5_cc0.6]"
@@ -768,18 +799,26 @@ pending = "T15a"
 expect = { "attack[normal_attack].dup.instances" = 1.15 }
 
 [[vector."TV-04-28".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_28_melee_duplicate_bug_path (the `repeat_hit` bug path in EV; the probe path is T17's)"
 name = "bug path (OQ-419)"
 expect = { "attack[melee].dup.melee_copies" = 0, "attack[melee].dup.xh_per_parent" = 1.6 }
 
 [[vector."TV-04-28".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_28_melee_duplicate_bug_path (the `repeat_hit` bug path in EV; the probe path is T17's)"
 name = "bug path (OQ-419) [parent]"
 expect = { "attack[melee].xh.toxic_lash" = 96.0 }
 
 [[vector."TV-04-28".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_28_melee_duplicate_bug_path (the `repeat_hit` bug path in EV; the probe path is T17's)"
 name = "bug path (OQ-419) [duplicate]"
 expect = { "attack[melee].xh.toxic_lash" = 72.0 }
 
 [[vector."TV-04-28".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_28_melee_duplicate_bug_path (the `repeat_hit` bug path in EV; the probe path is T17's)"
 name = "bug path (OQ-419) [expected]"
 expect = { "attack[melee].xh.toxic_lash" = 168.0 }
 
@@ -902,9 +941,10 @@ source = "04 §15"
 title = ": Devouring Attrition EV (§3.2)."
 kind = "scenario"
 setup = "CC = 0.3, CDM = 2.0, k ≤ 1: `E[c·DA] = 0.7 × (1 + 0.5 × 20) + 0.3 × 2.0` = **8.3** (without the perk 1.3)."
-pending = "T14"
 
 [[vector."TV-04-38".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_38_devouring_attrition_tier_factor (E[c·g(k)] with the `random_multiplier` tier factor; the probe path is T17's)"
 expect = { "attack[normal_attack].view[health].ec_da" = 8.3, "attack[normal_attack].view[health].e_c" = 1.3 }
 
 [vector."TV-04-39"]
@@ -922,9 +962,10 @@ source = "04 §15"
 title = ": extra hit on a merged beam tick (§6.2, CD-10)."
 kind = "scenario"
 setup = "Two beams merged per tick, 100 weapon-side each (H_w = 200), Toxic Lash 0.30, F = 0: one extra hit of **60.0** and **1** forced Toxin proc per tick (not two hits of 30 and two procs)."
-pending = "T14"
 
 [[vector."TV-04-40".case]]
+kind = "external"
+executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_40_extra_hit_on_a_merged_beam_tick (one extra hit and one forced proc per merged tick; the probe path is T17's)"
 name = "[beam_tick]"
 expect = { "attack[beam].xh.toxic_lash" = 60.0, "attack[beam].xh.forced[TOX]" = 1 }
 

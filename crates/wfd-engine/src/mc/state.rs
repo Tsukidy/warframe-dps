@@ -43,6 +43,10 @@ pub struct McState {
     pub blast_fuses: Vec<BlastFuse>,
     /// Frozen until (µs grid), when frozen (03 §8.6).
     pub frozen_until: Option<i64>,
+    /// The duration D̂ = 6·(1 + SD_p) (µs) of the Cold stacks inserted at thaw: the freezing proc's own duration
+    /// (03 E-3.11: "fresh timers", Decision, UNVERIFIED, OQ-305). Set with `frozen_until` by
+    /// `status::apply::apply_one`. Addition of T14 (CONTRACTS.md "T14").
+    pub frozen_thaw_us: i64,
     /// Ragdoll state RAG until (µs grid), when ragdolled (03 E-3.13, §8.10).
     pub ragdoll_until: Option<i64>,
     /// The single-instance statuses VOI, KND, LIF, MIC (03 §8.7-§8.9), indexed by [`SingleStatus`].
@@ -68,6 +72,10 @@ pub struct McState {
     pub switches: Vec<SwitchState>,
     /// `counter_bonus` counters per `mech.<n>` slot.
     pub counters: [f64; N_MECH],
+    /// Per-`mech.<n>` scratch of the mechanics (reset-event counts and hit units of `counter_bonus`, the proc event
+    /// of a `per_event` success of `proc_on_event`): read and written only by `crate::mechanics`. Addition of T14
+    /// (CONTRACTS.md "T14").
+    pub mech: [crate::mechanics::MechScratch; N_MECH],
 }
 
 /// One live own stack or DoT instance of a status (08 §6.2: `(t_apply, t_expire, source attack, seq)`).
@@ -199,6 +207,9 @@ pub struct CondState {
     pub uses: u32,
     /// Resets seen (`reset_on`).
     pub resets: u32,
+    /// Times (µs grid) of the counted events of a `count_within` trigger still inside its window (04 `hits_within`;
+    /// `crate::mechanics::conditions::count_within`). Addition of T14 (CONTRACTS.md "T14").
+    pub window: SmallVec<[i64; 4]>,
 }
 
 /// An on/off process of a class (c)/(u) effect with u_e < 1 (A-12; 08 E-8.18): on during

@@ -83,6 +83,13 @@ fn listed_base(cell: &str) -> Option<f64> {
         .filter(|v| *v > 0.0)
 }
 
+/// The tolerance of "differs from the listed one" (04 §2.6, report lines of family `parent` rows): half a unit in the
+/// fourth decimal, the most the 04 §2.14 ρ_co column lists (0.7143, 3.3333, 3.8163), so a recomputed ratio that
+/// rounds to the listed value is the listed ratio and any larger difference is reported (Decision; 04 §2.6 gives no
+/// tolerance). A family row listing fewer decimals (as the single-weapon row 181 lists 0.33 for 1000/3000) would have
+/// each variant reported against its data ratio.
+const LISTED_RATIO_ROUNDING: f64 = 5e-5;
+
 /// `true` for a weapon family row with `co_ref = parent` (04 §2.6 "Family rows with `co_ref = parent`"): its ratio is
 /// recomputed for every variant. The catalogue has no such row today (rows 11, 14 and 148 are `self` rows, 04 §2.14
 /// "Incarnon radial rows"); the rule applies to any row the catalogue gains.
@@ -108,7 +115,7 @@ fn family_parent_ratio(w: &Weapon, ai: usize) -> Result<f64, String> {
 
 /// The `CoSpec` of the row on attack `ai` of `w`, and the report line it needs. On a family row with `co_ref = parent`
 /// the ratio is the variant's (04 §2.6, the one exception to the kept ratio of the 04 §2.14 column notes): a ratio
-/// that differs from the listed one is reported, and where the parent link is missing or a base is 0 the listed
+/// that differs from the listed one by more than the column's rounding ([`LISTED_RATIO_ROUNDING`]) is reported, and where the parent link is missing or a base is 0 the listed
 /// ratio is kept and reported (Decision). On every other row the listed ratio is kept, and where the page's `B listed`
 /// differs from the data attack's total base the line says so ("the data-build report lists every such row"; the
 /// tolerance covers the page's rounding to whole numbers: 0.5 or 1 %, whichever is larger).
@@ -126,7 +133,7 @@ fn variant_spec(
         let what = match family_parent_ratio(w, ai) {
             Ok(r) => {
                 s.ratio = r;
-                ((r - row.ratio).abs() > 1e-3).then(|| {
+                ((r - row.ratio).abs() > LISTED_RATIO_ROUNDING).then(|| {
                     format!(
                         "04 §2.14 row {} {wname} `{attack}`: family row with co_ref = parent, ρ_co = {r:.4} \
                          = B(parent)/B(a) of this variant, listed {} (04 §2.6)",
@@ -310,14 +317,18 @@ mod tests {
     use super::*;
     use wfd_model::{AttackIdx, CoRef, DamageType};
 
-    /// A weapon of the committed bundle with two attacks: a hitscan parent of total base `parent` and its radial child
-    /// of total base `child` (`parent` link set when `linked`).
+    /// The weapon of the hand-authored mini fixture (`data/fixtures/mini`, T03; not the build output) with two
+    /// attacks: a hitscan parent of total base `parent` and its radial child of total base `child` (`parent` link set
+    /// when `linked`).
     fn weapon(parent: f64, child: f64, linked: bool) -> Weapon {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../data/generated/weapons/secondary.json");
-        let list: Vec<Weapon> =
-            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-        let mut w = list.into_iter().next().unwrap();
+            .join("../../data/fixtures/mini/weapons/secondary.json");
+        let text = std::fs::read_to_string(&path).expect("mini fixture secondary.json");
+        let list: Vec<Weapon> = serde_json::from_str(&text).expect("mini fixture weapons");
+        let mut w = list
+            .into_iter()
+            .find(|w| !w.attacks.is_empty())
+            .expect("a mini fixture secondary with an attack");
         let mut p = w.attacks[0].clone();
         p.parent = None;
         p.shot = ShotType::HitScan;
@@ -402,6 +413,23 @@ mod tests {
         assert_eq!(r.warnings.len(), 1, "{lines}");
         assert!(
             lines.contains("Testgun `Radial`") && lines.contains("ρ_co = 0.6667"),
+            "{lines}"
+        );
+    }
+
+    /// 04 §2.6 with [`LISTED_RATIO_ROUNDING`] (Decision): a variant ratio within the 4-decimal rounding of the listed
+    /// 0.7143 (500/700) is not reported; one that differs by less than 1e-3 but more than the rounding (500/699.5 =
+    /// 0.71480) is applied and reported.
+    #[test]
+    fn family_parent_ratio_report_tolerance_is_the_listed_rounding() {
+        let mut ws = vec![weapon(500.0, 699.5, true), weapon(500.0, 700.0, true)];
+        let r = run(&mut ws, family_parent_row());
+        assert!(r.errors.is_empty(), "{:?}", r.errors);
+        assert!((ws[0].attacks[1].co.ratio - 500.0 / 699.5).abs() < 1e-12);
+        let lines = format!("{:?}", r.warnings);
+        assert_eq!(r.warnings.len(), 1, "{lines}");
+        assert!(
+            lines.contains("Testgun `Radial`") && lines.contains("ρ_co = 0.7148"),
             "{lines}"
         );
     }

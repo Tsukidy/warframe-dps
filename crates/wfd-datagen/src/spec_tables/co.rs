@@ -95,7 +95,9 @@ impl CoCatalogueRow {
     /// The row's `CoSpec` (04 §2.4-2.6): behaviour, ρ_co, co_ref, B_co^abs and the engine flags; `off_with` is
     /// resolved to items by derive. `flat_excluded` and `cond_flat_excluded` both set `CoFlags::FLAT_EXCLUDED`: on an
     /// `adding` row it documents E-4.3 (B_co from B_ref), on the `multiplying` row 36 it selects E-4.3's
-    /// `cond_flat_excluded` form.
+    /// `cond_flat_excluded` form. The two never meet on one behaviour: [`parse_catalogue`] rejects `flat_excluded` on
+    /// a `multiplying` row and `cond_flat_excluded` on any other ([`check_flat_flags`]), so a `multiplying` spec
+    /// carries `FLAT_EXCLUDED` only from `cond_flat_excluded`.
     pub fn co_spec(&self) -> CoSpec {
         let mut flags = CoFlags::empty();
         for (name, bit) in [
@@ -179,6 +181,32 @@ fn co_ref(cell: &str, id: &str, row: &str) -> Result<CoRef, DatagenError> {
         "fixed" => Ok(CoRef::Fixed),
         c => Err(err(id, format!("row {row}: unknown co_ref `{c}`"))),
     }
+}
+
+/// 04 E-4.3 and the §2.14 flag list: `flat_excluded` documents the adding form (B_co from B_ref, the flat excluded),
+/// while a `multiplying` row includes the Incarnon flat in B' unless it carries `cond_flat_excluded` (row 36,
+/// OQ-442), which E-4.3 defines for `multiplying` only. Both map to `CoFlags::FLAT_EXCLUDED`
+/// ([`CoCatalogueRow::co_spec`]), and the engine reads that bit on a `multiplying` attack as the `cond_flat_excluded`
+/// form, so `flat_excluded` on a `multiplying` row, or `cond_flat_excluded` on another behaviour, contradicts E-4.3
+/// and fails the ingestion (Decision: a spec contradiction is an error, like an unresolved row).
+pub fn check_flat_flags(
+    row: u16,
+    behaviour: CoBehaviour,
+    flags: &[Box<str>],
+) -> Result<(), String> {
+    let has = |n: &str| flags.iter().any(|f| &**f == n);
+    if behaviour == CoBehaviour::Multiplying && has("flat_excluded") {
+        return Err(format!(
+            "row {row}: `flat_excluded` on a multiplying row (04 E-4.3: a multiplying row includes the Incarnon \
+             flat; its flat-excluded form is `cond_flat_excluded`)"
+        ));
+    }
+    if behaviour != CoBehaviour::Multiplying && has("cond_flat_excluded") {
+        return Err(format!(
+            "row {row}: `cond_flat_excluded` on a {behaviour:?} row (04 E-4.3 defines it for multiplying rows only)"
+        ));
+    }
+    Ok(())
 }
 
 /// The weapons of a `Weapon(s)` cell (04 §2.14 "Family rows").
@@ -283,6 +311,8 @@ pub fn parse_catalogue(t: &MdTable, id: &str) -> Result<Vec<CoCatalogueRow>, Dat
                 .map(Into::into)
                 .collect()
         };
+        let behaviour = behaviour(&r[5], id, &r[0])?;
+        check_flat_flags(row, behaviour, &flags).map_err(|m| err(id, m))?;
         let data_attacks = parse_data_attacks(&r[4], &r[3], &weapons);
         let co_ref = co_ref(&r[9], id, &r[0])?;
         let fixed_abs = if co_ref == CoRef::Fixed {
@@ -300,7 +330,7 @@ pub fn parse_catalogue(t: &MdTable, id: &str) -> Result<Vec<CoCatalogueRow>, Dat
             weapons,
             attack: r[3].as_str().into(),
             data_attacks,
-            behaviour: behaviour(&r[5], id, &r[0])?,
+            behaviour,
             b_listed: r[6].as_str().into(),
             b_co_wiki: r[7].as_str().into(),
             ratio: first_number(&r[8])
@@ -435,43 +465,105 @@ mod tests {
         assert_eq!(d.len(), 2);
     }
 
-    /// 04 §2.14 row 36 (`cond_flat_excluded`, E-4.3, OQ-442) reaches the engine as `CoFlags::FLAT_EXCLUDED` on its
-    /// `multiplying` spec, the flag `resolve::scalar` reads for the C_x term; the Incarnon radial rows 11, 14 and 148
-    /// carry `direct_target_only` and `flat_excluded` on an `adding` `self` spec at ρ_co = 1.
+    /// The 04 §2.14 catalogue as ingested from `docs/mechanics` (the build's input, not constructed rows).
+    fn ingested_catalogue() -> Vec<CoCatalogueRow> {
+        let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let cfg = crate::spec_tables::SpecTablesConfig::load(&repo.join(crate::SPEC_TABLES_FILE))
+            .expect("data/spec_tables.toml");
+        crate::spec_tables::ingest_spec_tables(&crate::SpecSource::Docs(repo), &cfg)
+            .expect("spec tables ingest")
+            .co_catalogue
+    }
+
+    /// On the ingested catalogue: row 36 (`cond_flat_excluded`, E-4.3, OQ-442) reaches the engine as
+    /// `CoFlags::FLAT_EXCLUDED` on its `multiplying` spec, the flag `resolve::scalar` reads for the C_x term, and no
+    /// other `multiplying` spec carries the bit (the plain `flat_excluded` of rows 91, 101, … sits on `adding` rows
+    /// only). The Incarnon radial rows 11, 14 and 148 (04 §2.14 "Incarnon radial rows") are `adding`, ρ_co = 1,
+    /// `co_ref = self`, `direct_target_only` and `flat_excluded`.
     #[test]
     fn catalogue_flags_reach_the_co_spec() {
-        let row = |no: u16, behaviour, flags: &[&str]| CoCatalogueRow {
-            row: no,
-            class: "Primary".into(),
-            weapon_cell: "x".into(),
-            weapons: vec!["x".into()],
-            attack: "a".into(),
-            data_attacks: Vec::new(),
-            behaviour,
-            b_listed: "400".into(),
-            b_co_wiki: "400".into(),
-            ratio: 1.0,
-            co_ref: CoRef::SelfAttack,
-            fixed_abs: None,
-            flags: flags.iter().map(|f| (*f).into()).collect(),
+        let rows = ingested_catalogue();
+        let by_no = |no: u16| {
+            rows.iter()
+                .find(|r| r.row == no)
+                .unwrap_or_else(|| panic!("04 §2.14 row {no}"))
         };
-        let dread = row(36, CoBehaviour::Multiplying, &["cond_flat_excluded"]).co_spec();
-        assert_eq!(dread.flags, CoFlags::FLAT_EXCLUDED);
+        let dread = by_no(36).co_spec();
         assert_eq!(dread.behaviour, CoBehaviour::Multiplying);
-        let radial = row(
-            148,
-            CoBehaviour::Adding,
-            &["direct_target_only", "flat_excluded"],
-        )
-        .co_spec();
-        assert_eq!(
-            radial.flags,
-            CoFlags::DIRECT_TARGET_ONLY | CoFlags::FLAT_EXCLUDED
+        assert_eq!(dread.flags, CoFlags::FLAT_EXCLUDED);
+        assert_eq!((dread.ratio, dread.co_ref), (1.0, CoRef::SelfAttack));
+        let multiplying_flat: Vec<u16> = rows
+            .iter()
+            .filter(|r| {
+                let s = r.co_spec();
+                s.behaviour == CoBehaviour::Multiplying && s.flags.contains(CoFlags::FLAT_EXCLUDED)
+            })
+            .map(|r| r.row)
+            .collect();
+        assert_eq!(multiplying_flat, vec![36]);
+        for no in [11, 14, 148] {
+            let s = by_no(no).co_spec();
+            assert_eq!(s.behaviour, CoBehaviour::Adding, "row {no}");
+            assert_eq!((s.ratio, s.co_ref), (1.0, CoRef::SelfAttack), "row {no}");
+            assert_eq!(
+                s.flags,
+                CoFlags::DIRECT_TARGET_ONLY | CoFlags::FLAT_EXCLUDED,
+                "row {no}"
+            );
+            assert_eq!(s.row, Some(no));
+        }
+        let plain = rows
+            .iter()
+            .find(|r| r.flags.is_empty() && r.flag_value("co_tested").is_none())
+            .expect("a row without flags");
+        assert_eq!(plain.co_spec().flags, CoFlags::empty());
+    }
+
+    /// [`check_flat_flags`]: `flat_excluded` on a `multiplying` row and `cond_flat_excluded` on an `adding` row fail
+    /// the ingestion; the catalogue's own pairs pass.
+    #[test]
+    fn flat_flags_contradicting_e_4_3_fail() {
+        let f = |v: &[&str]| v.iter().map(|s| (*s).into()).collect::<Vec<Box<str>>>();
+        assert!(
+            check_flat_flags(36, CoBehaviour::Multiplying, &f(&["cond_flat_excluded"])).is_ok()
         );
-        assert_eq!((radial.ratio, radial.co_ref), (1.0, CoRef::SelfAttack));
-        assert_eq!(
-            row(1, CoBehaviour::Adding, &[]).co_spec().flags,
-            CoFlags::empty()
+        assert!(check_flat_flags(91, CoBehaviour::Adding, &f(&["flat_excluded"])).is_ok());
+        let e = check_flat_flags(7, CoBehaviour::Multiplying, &f(&["flat_excluded"])).unwrap_err();
+        assert!(
+            e.contains("row 7") && e.contains("cond_flat_excluded"),
+            "{e}"
         );
+        assert!(check_flat_flags(8, CoBehaviour::Adding, &f(&["cond_flat_excluded"])).is_err());
+        assert!(check_flat_flags(9, CoBehaviour::None, &f(&["cond_flat_excluded"])).is_err());
+        let t = MdTable {
+            header: CO_CATALOGUE_COLUMNS
+                .iter()
+                .map(|c| (*c).to_owned())
+                .collect(),
+            rows: vec![
+                [
+                    "7",
+                    "Primary",
+                    "Testgun",
+                    "Normal Attack",
+                    "=",
+                    "multiplying",
+                    "100",
+                    "100",
+                    "1",
+                    "self",
+                    "–",
+                    "flat_excluded",
+                ]
+                .iter()
+                .map(|c| (*c).to_owned())
+                .collect(),
+            ],
+            line: 1,
+        };
+        assert!(matches!(
+            parse_catalogue(&t, "co_catalogue"),
+            Err(DatagenError::SpecTable { detail, .. }) if detail.contains("row 7")
+        ));
     }
 }

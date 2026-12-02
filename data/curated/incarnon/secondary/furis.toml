@@ -1,0 +1,152 @@
+# Furis Incarnon Genesis (T27; conventions in CONTRACTS.md "T26" and "T27"). Perk order, names and values: the evolution
+# table of W:Furis_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Furis_Incarnon_Genesis.wiki, pinned in
+# research/tools/wiki-pins.tsv: revision 2814461, 2026-09-29T21:53:10Z). Every `L<a>-<b>` below is a line of that
+# revision. The perk table is the example of domain-model.md §16.10 and 09 TV-09-15.
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "furis"
+native = false
+sources = ["W:Furis_Incarnon_Genesis L27-111", "W:Incarnon L66 (variants)", "09 E-9.60, TV-09-15", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "domain-model.md §16.10"]
+notes = """Variant columns Furis / Mk1-Furis (L32-33; Afuris and Dex Furis are Akimbo weapons without the Genesis, W:Incarnon
+L11, 09 TV-09-15). The base-damage perks apply to every attack, the Incarnon form included (01 §4.6: the catalogue row
+"Furis 100 / 128"; 04 §2.14 row 119), so the flat is not scoped to the normal form (the domain-model.md §16.10 sketch
+scopes it to the normal form; 01 §4.6 and the catalogue row win)."""
+
+[variants]
+furis = "/Lotus/Weapons/Tenno/Pistol/AutoPistol"
+mk1_furis = "/Lotus/Weapons/MK1Series/MK1Furis"
+
+[[perk]]
+id = "wfd:perk/furis/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Furis_Incarnon_Genesis L36-45"]
+upstream = { field = "wiki.Genesis", text = "Weakpoint hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nFire a wide Heat Damage beam." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon …" attacks, role `incarnon_form`) are weapon
+data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/furis/haven_foray"
+name = "Haven Foray"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Furis_Incarnon_Genesis L49-56", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §5.13 (conditional Incarnon flat perks: \"+X while Overshields\", class (c) while_overshields)", "04 §2.14 row 119"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nWith Overshields: Increase Base Damage by +30." }
+notes = """X = 28 / 34; +30 more while the Warframe has overshields (04 §5.13; a U33.6 fix made it apply, L129)."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { furis = 28.0, mk1_furis = 34.0 } }
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { max = 30.0, rank = "fixed", bind = "n1" }
+  when = { trigger = "while_overshields" }
+
+[[perk]]
+id = "wfd:perk/furis/stormburst"
+name = "Stormburst"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Furis_Incarnon_Genesis L58-64", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §2.14 row 119"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn hitting enemies affected by Electricity Status: +0.4 Multishot for 2s. Stacks up to 3x." }
+excluded_lines = [
+  { line = "On hitting enemies affected by Electricity Status: +0.4 Multishot for 2s. Stacks up to 3x.", reason = "conditional multishot (hits on Electricity-affected targets) without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "X = 28 / 34."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { furis = 28.0, mk1_furis = 34.0 } }
+
+[[perk]]
+id = "wfd:perk/furis/practiced_grip"
+name = "Practiced Grip"
+tier = 3
+index = 0
+status = "no_damage_effect"
+sources = ["W:Furis_Incarnon_Genesis L68-73"]
+upstream = { field = "wiki.Genesis", text = "Increase Accuracy by +50%" }
+notes = "Accuracy: a weapon-panel stat without damage effect."
+
+  [[perk.effect]]
+  stat = "display.accuracy"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/furis/extended_volley"
+name = "Extended Volley"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Furis_Incarnon_Genesis L75-80", "06 §5.5", "domain-model.md §16.10 (Extended Volley: normal form only)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Magazine Capacity by +25." }
+notes = "\"The bonus does not apply to the Incarnon form\" (L80): normal form only."
+
+  [[perk.effect]]
+  stat = "magazine_flat"
+  value = { max = 25.0, rank = "fixed", bind = "n1" }
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/furis/executioners_fortune"
+name = "Executioner's Fortune"
+tier = 3
+index = 2
+status = "unmodelled"
+sources = ["W:Furis_Incarnon_Genesis L82-86", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "On Headshot: 10% chance for Instant Reload" }
+excluded_lines = [
+  { line = "On Headshot: 10% chance for Instant Reload", reason = "conditional instant reload without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "Its only line is conditional and has no 04 row (the T26 Phenmor Executioner's Fortune precedent): unmodelled."
+
+[[perk]]
+id = "wfd:perk/furis/headcracker"
+name = "Headcracker"
+tier = 4
+index = 0
+status = "unmodelled"
+sources = ["W:Furis_Incarnon_Genesis L90-96", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "On Headshot: +5% Fire Rate for 2s. Stacks up to 10x." }
+excluded_lines = [
+  { line = "On Headshot: +5% Fire Rate for 2s. Stacks up to 10x.", reason = "conditional fire rate (50 % activation chance, L96) without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "Its only line is conditional and has no 04 row: unmodelled."
+
+[[perk]]
+id = "wfd:perk/furis/prelude_of_might"
+name = "Prelude of Might"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Furis_Incarnon_Genesis L98-103", "04 §5.12 (Prelude of Might-type perks, Furis θ_P 0.40)", "02 E-2.5 (CDM0c), OQ-210", "domain-model.md §16.10"]
+upstream = { field = "wiki.Genesis", text = "With Critical Chance below 40%: Increase Base Critical Damage Multiplier by +3x." }
+notes = """CDM0c = 3.0 with θ_P = 0.40 on the instance's final critical chance ("Condition is affected by the critical
+chance increase effect of Puncture status", L103; 02 E-2.5)."""
+
+  [[perk.effect]]
+  stat = "cd_base_cond"
+  value = { max = 3.0, rank = "fixed", bind = "n2" }
+
+  [[perk.effect]]
+  stat = "cd_base_cond_thr"
+  value = { max = 0.4, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/furis/elemental_balance"
+name = "Elemental Balance"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Furis_Incarnon_Genesis L105-110", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +X%." }
+notes = "X = 28 % / 39 %."
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { furis = 0.28, mk1_furis = 0.39 } }

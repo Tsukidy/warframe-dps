@@ -1,0 +1,151 @@
+# Angstrum Incarnon Genesis (T27; conventions in CONTRACTS.md "T26" and "T27"). Perk order, names and values: the
+# evolution table of W:Angstrum_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/
+# Angstrum_Incarnon_Genesis.wiki, fetched 2026-12-02). Revision 2814454 (2026-09-29T21:51:14Z), sha1
+# d2657c5073badb8c28e6f2d56b6c5154ff972457 (the API's revision sha1 = sha1 of the cached file); every `L<a>-<b>` below is
+# a line of that revision (index.php?oldid=2814454&action=raw). Not yet pinned in research/tools/wiki-pins.tsv (T27-R1).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "angstrum"
+native = false
+sources = ["W:Angstrum_Incarnon_Genesis L28-109 (rev 2814454)", "W:Incarnon L59 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = "Variant columns Angstrum / Prisma Angstrum (L31-32)."
+
+[variants]
+angstrum = "/Lotus/Weapons/Corpus/Pistols/CrpHandRL/CorpusHandRocketLauncher"
+prisma_angstrum = "/Lotus/Weapons/Corpus/Pistols/CrpHandRL/PrismaAngstrum"
+
+[[perk]]
+id = "wfd:perk/angstrum/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Angstrum_Incarnon_Genesis L35-42 (rev 2814454)"]
+upstream = { field = "wiki.Genesis", text = "Direct hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nLaunches target-seeking fireballs that ricochet towards enemies." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon …" attacks, role `incarnon_form`) are weapon
+data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/angstrum/haven_foray"
+name = "Haven Foray"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Angstrum_Incarnon_Genesis L47-52 (rev 2814454)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §5.13 (conditional Incarnon flat perks: \"+X while Overshields\", class (c) while_overshields)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +50.\nWith Overshields: Increase Base Damage by +50." }
+notes = "X = 50 for both variants (one column, L51); the second +50 adds while the Warframe has overshields (04 §5.13)."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { max = 50.0, rank = "fixed", bind = "n1" }
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { max = 50.0, rank = "fixed", bind = "n2" }
+  when = { trigger = "while_overshields" }
+
+[[perk]]
+id = "wfd:perk/angstrum/paladin_virtue"
+name = "Paladin Virtue"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Angstrum_Incarnon_Genesis L54-59 (rev 2814454)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +75.\nWith Energy Max Over 700: Increase Base Critical Damage Multiplier by +0.5x." }
+excluded_lines = [
+  { line = "With Energy Max Over 700: Increase Base Critical Damage Multiplier by +0.5x.", reason = "a Warframe maximum-energy condition: no trigger id (04 §4.1), no 04 row; excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "X = 75 for both variants (one column, L58)."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { max = 75.0, rank = "fixed", bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/angstrum/swift_deliverance"
+name = "Swift Deliverance"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Angstrum_Incarnon_Genesis L64-69 (rev 2814454)", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Genesis", text = "+30% Projectile Speed." }
+notes = "\"Bonus stacks additively with Terminal Velocity\" (L69): ΣPS."
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = { max = 0.3, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/angstrum/rapid_reinforcement"
+name = "Rapid Reinforcement"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Angstrum_Incarnon_Genesis L71-76 (rev 2814454)", "06 §5.7"]
+upstream = { field = "wiki.Genesis", text = "+50% Reload Speed." }
+notes = "\"Bonus stacks additively with reload speed mods such as Fast Hands\" (L76)."
+
+  [[perk.effect]]
+  stat = "reload_speed"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/angstrum/hitmans_hoard"
+name = "Hitman's Hoard"
+tier = 3
+index = 2
+status = "no_damage_effect"
+sources = ["W:Angstrum_Incarnon_Genesis L78-83 (rev 2814454)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Ammo Capacity by +9." }
+ignore_numbers = [{ token = "n1", reason = "ammo reserve: no damage effect (06's reserve is unlimited)" }]
+notes = """Ammo reserve +9 ("does not apply to the Incarnon form", L83): no damage effect. No `display.ammo_max` effect:
+that key is a summed percentage of the base ("+N% Ammo Maximum"), not a flat count (CONTRACTS.md T26 convention 8)."""
+
+[[perk]]
+id = "wfd:perk/angstrum/critical_parallel"
+name = "Critical Parallel"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Angstrum_Incarnon_Genesis L88-94 (rev 2814454)", "02 E-2.4 (CC0+)", "02 E-2.5 (CDM0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%.\nIncrease Base Critical Damage Multiplier by +0.2x." }
+notes = "X = 14 % / 10 % (L92-93; raised from 10 % / 6 %, L129)."
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { angstrum = 0.14, prisma_angstrum = 0.1 } }
+
+  [[perk.effect]]
+  stat = "cd_base_add"
+  value = { max = 0.2, rank = "fixed", bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/angstrum/survivors_edge"
+name = "Survivor's Edge"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Angstrum_Incarnon_Genesis L96-102 (rev 2814454)", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%.\nIncrease Base Status Chance by +Y%." }
+notes = "X = 9 % / 6 %, Y = 9 % / 6 % (L100-101; raised from 6 % / 4 %, L130)."
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { angstrum = 0.09, prisma_angstrum = 0.06 } }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { angstrum = 0.09, prisma_angstrum = 0.06 } }
+
+[[perk]]
+id = "wfd:perk/angstrum/fatal_affliction"
+name = "Fatal Affliction"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Angstrum_Incarnon_Genesis L104-108 (rev 2814454)", "04 §5.12 (CO-type Incarnon perks, C of §2.1, class (a))", "04 §2.1 (Angstrum Incarnon \"Fatal Affliction\" 0.40·n)"]
+upstream = { field = "wiki.Genesis", text = "+40% Direct Damage per Status Type affecting the target." }
+
+  [[perk.effect]]
+  stat = "co_per_status"
+  value = { max = 0.4, rank = "fixed", bind = "n1%" }

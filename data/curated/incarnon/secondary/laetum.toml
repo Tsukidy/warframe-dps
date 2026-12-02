@@ -1,0 +1,194 @@
+# Laetum, a native (Zariman) Incarnon weapon (T27; conventions in CONTRACTS.md "T26" and "T27"). Perk order, names and
+# values: the evolution table of W:Laetum (raw wikitext, research/external/cache/wiki/Laetum.wiki, pinned in
+# research/tools/wiki-pins.tsv: revision 2824141, 2026-11-13T03:07:48Z). Every `L<a>-<b>` below is a line of that
+# revision. A later revision (2826140, 2026-11-29, after the kit's cut-off) adds only a note to Overwhelming Attrition
+# ("May not trigger against Bosses"); no value changed.
+# A native line: 5 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "laetum"
+native = true
+sources = ["W:Laetum L48-152", "W:Incarnon L22 (native Zariman weapon)", "09 E-9.60", "04 §5.12, §5.13", "02 §4.3 (ΣHS: Laetum Caput Mortuum)"]
+notes = "One variant (Laetum). No perk of this line adds a base-damage flat."
+
+[variants]
+laetum = "/Lotus/Weapons/Tenno/Zariman/Pistols/HeavyPistol/ZarimanHeavyPistol"
+
+[[perk]]
+id = "wfd:perk/laetum/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Laetum L59-64"]
+upstream = { field = "wiki.Evolutions", text = "Weakpoint Hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form" attacks, role `incarnon_form`; 04 §2.14
+row 126) are weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/laetum/marksmans_hand"
+name = "Marksman's Hand"
+tier = 2
+index = 0
+status = "no_damage_effect"
+sources = ["W:Laetum L69-72"]
+upstream = { field = "wiki.Evolutions", text = "-40% Recoil" }
+notes = "Recoil: a weapon-panel stat without damage effect."
+
+  [[perk.effect]]
+  stat = "display.recoil"
+  value = { max = -0.4, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/laetum/rapid_wrath"
+name = "Rapid Wrath"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Laetum L74-77", "06 §5.1 (fire-rate bucket)"]
+upstream = { field = "wiki.Evolutions", text = "+20% Fire Rate" }
+notes = "Fire-rate bucket +0.20, both forms (the page names no form)."
+
+  [[perk.effect]]
+  stat = "fire_rate"
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/laetum/raptors_chase"
+name = "Raptor's Chase"
+tier = 2
+index = 2
+status = "no_damage_effect"
+sources = ["W:Laetum L79-82"]
+upstream = { field = "wiki.Evolutions", text = "+50% Movement Speed while Aiming" }
+ignore_numbers = [{ token = "n1%", reason = "movement speed while aiming: no damage effect" }]
+notes = "Movement speed: no damage effect."
+
+[[perk]]
+id = "wfd:perk/laetum/lethal_rearmament"
+name = "Lethal Rearmament"
+tier = 3
+index = 0
+status = "unmodelled"
+sources = ["W:Laetum L87-92", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Headshot: +30% Reload Speed for 12 seconds. Stacks up to 3 times." }
+excluded_lines = [
+  { line = "On Headshot: +30% Reload Speed for 12 seconds. Stacks up to 3 times.", reason = "conditional reload speed (trigger on_headshot, `shared_lose_one`, L92) without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines; request T27-R4)" },
+]
+notes = "Its only line is conditional and has no 04 row: unmodelled."
+
+[[perk]]
+id = "wfd:perk/laetum/awakened_readiness"
+name = "Awakened Readiness"
+tier = 3
+index = 1
+status = "no_damage_effect"
+sources = ["W:Laetum L94-98"]
+upstream = { field = "wiki.Evolutions", text = "30% Magazine Reloaded per second while Holstered" }
+ignore_numbers = [{ token = "n1%", reason = "holster reload: no damage effect (06 reloads the drawn weapon)" }]
+notes = "Holster reload: no damage effect on the drawn weapon; no display key (CONTRACTS.md T26 convention 8)."
+
+[[perk]]
+id = "wfd:perk/laetum/feather_of_justice"
+name = "Feather of Justice"
+tier = 3
+index = 2
+status = "unmodelled"
+sources = ["W:Laetum L100-104", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Gain 60% Ammo Efficiency while Aim Gliding or Sliding." }
+excluded_lines = [
+  { line = "Gain 60% Ammo Efficiency while Aim Gliding or Sliding.", reason = "ammo efficiency while aim gliding or sliding: conditional line without a 04 row; excluded (04 §5.3)" },
+]
+notes = "Its only line is conditional and has no 04 row (the T26 Felarx Agile Executor precedent): unmodelled. Not on the Incarnon form (L104)."
+
+[[perk]]
+id = "wfd:perk/laetum/caput_mortuum"
+name = "Caput Mortuum"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Laetum L109-113", "02 §4.3 (ΣHS: Laetum \"Caput Mortuum\" +0.5)"]
+upstream = { field = "wiki.Evolutions", text = "+50% Headshot damage" }
+notes = "ΣHS +0.50, both forms (\"Affects both modes\", L113)."
+
+  [[perk.effect]]
+  stat = "hs_mult"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/laetum/incarnon_efficiency"
+name = "Incarnon Efficiency"
+tier = 4
+index = 1
+status = "no_damage_effect"
+sources = ["W:Laetum L115-120"]
+upstream = { field = "wiki.Evolutions", text = "Headshots Build +50% more Incarnon Transmutation charge." }
+ignore_numbers = [{ token = "n1%", reason = "transmutation charge gain: no damage effect" }]
+notes = "Transmutation gauge charge: no damage effect (the form's uptime is a scenario input)."
+
+[[perk]]
+id = "wfd:perk/laetum/elemental_excess"
+name = "Elemental Excess"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Laetum L122-127", "02 E-2.4 (ΣCC_abs), E-2.11 (ΣSC_abs)"]
+upstream = { field = "wiki.Evolutions", text = "+20% Status Chance\n-10% Critical Chance" }
+notes = "The page: \"Bonuses are added after mods as a flat value\" (L127): ΣSC_abs +0.20, ΣCC_abs −0.10 (the T26 Phenmor Elemental Excess encoding)."
+
+  [[perk.effect]]
+  stat = "sc_abs"
+  value = { max = 0.2, rank = "fixed", bind = "n1%" }
+
+  [[perk.effect]]
+  stat = "cc_abs"
+  value = { max = -0.1, rank = "fixed", bind = "n2%" }
+
+[[perk]]
+id = "wfd:perk/laetum/devouring_attrition"
+name = "Devouring Attrition"
+tier = 5
+index = 0
+status = "verified"
+sources = ["W:Laetum L132-137", "04 §3.2, §5.12 (Phenmor and Laetum Devouring Attrition)", "04 EC-04-81", "domain-model.md §16.13 (random_multiplier)"]
+upstream = { field = "wiki.Evolutions", text = "50% chance to deal +2000% damage on non-critical hits" }
+ignore_numbers = [{ token = "n2%", reason = "+2000 % is the factor 1 + 20.00 = 21 of `params.factor` (a parameter, not a bindable value)" }]
+notes = """`random_multiplier` 0.50, factor 1 + 20.00 = 21 on crit tier 0 (04 §5.12); "Affects both forms", "multiplicative
+to base damage bonuses such as Hornet Strike" (L136-137)."""
+
+  [[perk.effect]]
+  mechanic = "random_multiplier"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+  params = { factor = 21.0, on = { crit_tier_eq = 0 } }
+
+[[perk]]
+id = "wfd:perk/laetum/reapers_plenty"
+name = "Reaper's Plenty"
+tier = 5
+index = 1
+status = "unmodelled"
+sources = ["W:Laetum L139-143", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Headshot: +40% Ammo Efficiency for 6 seconds." }
+excluded_lines = [
+  { line = "On Headshot: +40% Ammo Efficiency for 6 seconds.", reason = "conditional ammo efficiency without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "Its only line is conditional and has no 04 row: unmodelled. Not on the Incarnon form (L143)."
+
+[[perk]]
+id = "wfd:perk/laetum/overwhelming_attrition"
+name = "Overwhelming Attrition"
+tier = 5
+index = 2
+status = "verified"
+sources = ["W:Laetum L145-150", "04 §5.12 (Laetum Overwhelming Attrition: A +4.00 per stack, 3 stacks, 10 s, shared_lose_one, on_plain_hit, hit_unit pellet)", "04 D-410, EC-04-81", "01 Table 4.8-A (A: additive to base damage)"]
+upstream = { field = "wiki.Evolutions", text = "On Hit that is neither Critical nor applies a Status Effect: +400% damage for 10 seconds. Stacks up to 3 times." }
+notes = """04 §5.12: an on-hit buff in the base-damage bucket A (additive to Hornet Strike, L149): +4.00 per stack, 3
+stacks, 10 s, "When the buff times out, one stack is lost and the buff duration resets" (L150): `shared_lose_one`;
+gained on a pellet that neither crits nor applies a status (`on_plain_hit`, `hit_unit` pellet), used by every later
+instance whatever its own rolls."""
+
+  [[perk.effect]]
+  stat = "base_dmg"
+  value = { max = 4.0, rank = "fixed", bind = "n1%" }
+  per = ["stack"]
+  when = { trigger = "on_plain_hit", hit_unit = "pellet" }
+  stacks = { max = 3, bind_max = "n3", duration = 10.0, bind_duration = "n2", stack_timer = "shared_lose_one" }

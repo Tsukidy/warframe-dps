@@ -1,0 +1,170 @@
+# Ballistica Incarnon Genesis (T27; conventions in CONTRACTS.md "T26" and "T27"). Perk order, names and values: the
+# evolution table of W:Ballistica_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/
+# Ballistica_Incarnon_Genesis.wiki, fetched 2026-12-02). Revision 2814456 (2026-09-29T21:51:46Z), sha1
+# 6e192e2763155a514821f0e6e893f2c76dad43b5 (the API's revision sha1 = sha1 of the cached file); every `L<a>-<b>` below is
+# a line of that revision (index.php?oldid=2814456&action=raw). Not yet pinned in research/tools/wiki-pins.tsv (T27-R1).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "ballistica"
+native = false
+sources = ["W:Ballistica_Incarnon_Genesis L28-122 (rev 2814456)", "W:Incarnon L61 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = """Variant columns Ballistica / Rakta Ballistica / Ballistica Prime (L33-35). The base-damage perks apply to every
+attack, the Incarnon form included (04 §2.14 row 99 lists the Ballistica Prime form)."""
+
+[variants]
+ballistica = "/Lotus/Weapons/Tenno/Pistols/AutomaticHandCrossbow/AutoCrossBow"
+rakta_ballistica = "/Lotus/Weapons/Syndicates/RedVeil/Pistols/RVBallistica"
+ballistica_prime = "/Lotus/Weapons/Tenno/Pistols/PrimeBallistica/PrimeBallistica"
+
+[[perk]]
+id = "wfd:perk/ballistica/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Ballistica_Incarnon_Genesis L38-44 (rev 2814456)"]
+upstream = { field = "wiki.Genesis", text = "Weakpoint hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge. Fire cross-shaped projectiles that punch through enemies" }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon …" attacks, role `incarnon_form`) are weapon
+data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/ballistica/headcracker"
+name = "Headcracker"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Ballistica_Incarnon_Genesis L48-58 (rev 2814456)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn Headshot: +7.5% Fire Rate for 4s. Stacks up to 10x." }
+excluded_lines = [
+  { line = "On Headshot: +7.5% Fire Rate for 4s. Stacks up to 10x.", reason = "conditional fire rate (50 % activation chance per headshot, L57) without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "X = 30 / 10 / 3."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { ballistica = 30.0, rakta_ballistica = 10.0, ballistica_prime = 3.0 } }
+
+[[perk]]
+id = "wfd:perk/ballistica/prolific_perforation"
+name = "Prolific Perforation"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Ballistica_Incarnon_Genesis L60-68 (rev 2814456)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn Punch Through Hit: +10% Critical Chance for 3s. Stacks up to 8x." }
+excluded_lines = [
+  { line = "On Punch Through Hit: +10% Critical Chance for 3s. Stacks up to 8x.", reason = "no trigger id for a punch-through hit (04 §4.1) and no 04 row for the line: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "X = 30 / 10 / 3."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { ballistica = 30.0, rakta_ballistica = 10.0, ballistica_prime = 3.0 } }
+
+[[perk]]
+id = "wfd:perk/ballistica/rapid_reinforcement"
+name = "Rapid Reinforcement"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Ballistica_Incarnon_Genesis L73-77 (rev 2814456)", "06 §5.7"]
+upstream = { field = "wiki.Genesis", text = "+50% Reload Speed" }
+
+  [[perk.effect]]
+  stat = "reload_speed"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/ballistica/swift_deliverance"
+name = "Swift Deliverance"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Ballistica_Incarnon_Genesis L79-83 (rev 2814456)", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Genesis", text = "+50% Projectile Speed" }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/ballistica/voids_guidance"
+name = "Void's Guidance"
+tier = 3
+index = 2
+status = "no_damage_effect"
+sources = ["W:Ballistica_Incarnon_Genesis L85-90 (rev 2814456)"]
+upstream = { field = "wiki.Genesis", text = "+40% Accuracy\n-40% Weapon Recoil" }
+notes = "Accuracy and recoil: weapon-panel stats without damage effect."
+
+  [[perk.effect]]
+  stat = "display.accuracy"
+  value = { max = 0.4, rank = "fixed", bind = "n1%" }
+
+  [[perk.effect]]
+  stat = "display.recoil"
+  value = { max = -0.4, rank = "fixed", bind = "n2%" }
+
+[[perk]]
+id = "wfd:perk/ballistica/elemental_balance"
+name = "Elemental Balance"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Ballistica_Incarnon_Genesis L95-102 (rev 2814456)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status by +X per projectile.\nIncrease Base Status by +Y for Incarnon Form." }
+notes = """X = 20 % / 20 % / 18 % (per projectile, normal form), Y = 20 % / 20 % / 72 % (Incarnon form). The page writes
+"Base Status" for "Base Status Chance" (every other Elemental Balance row; CONTRACTS.md T26 convention 4)."""
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { ballistica = 0.2, rakta_ballistica = 0.2, ballistica_prime = 0.18 } }
+  scope = { form = "normal" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { ballistica = 0.2, rakta_ballistica = 0.2, ballistica_prime = 0.72 } }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/ballistica/survivors_edge"
+name = "Survivor's Edge"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Ballistica_Incarnon_Genesis L104-112 (rev 2814456)", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X.\nIncrease Base Status by +Y per projectile.\nIncrease Base Status by +Z for Incarnon Form" }
+notes = """X = 10 % / 8 % / 7 % (both forms), Y = 10 % / 8 % / 7 % (per projectile, normal form), Z = 10 % / 8 % / 28 %
+(Incarnon form). "Base Status" read as "Base Status Chance" (as Elemental Balance)."""
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { ballistica = 0.1, rakta_ballistica = 0.08, ballistica_prime = 0.07 } }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { ballistica = 0.1, rakta_ballistica = 0.08, ballistica_prime = 0.07 } }
+  scope = { form = "normal" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { ballistica = 0.1, rakta_ballistica = 0.08, ballistica_prime = 0.28 } }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/ballistica/critical_parallel"
+name = "Critical Parallel"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Ballistica_Incarnon_Genesis L114-121 (rev 2814456)", "02 E-2.4 (CC0+)", "02 E-2.5 (CDM0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X.\nIncrease Base Critical Damage Multiplier by +Y." }
+notes = "X = 15 % / 14 % / 12 %, Y = 1.0x for every variant."
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { ballistica = 0.15, rakta_ballistica = 0.14, ballistica_prime = 0.12 } }
+
+  [[perk.effect]]
+  stat = "cd_base_add"
+  value = { variants = { ballistica = 1.0, rakta_ballistica = 1.0, ballistica_prime = 1.0 } }

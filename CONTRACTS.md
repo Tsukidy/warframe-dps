@@ -7329,3 +7329,107 @@ The DoD is not met until the manager rules on T29-R16; T29 must not be merged wi
   "linear"` (now `verified`); T29-R7 narrowed to Spring-Loaded Broadhead's distance.
 - `overrides/weapons/archmelee/README.md` so the owned directory exists (T29.toml keeps it in `dirs`).
 - T29-R17 added (Denial and Drover Bursa Front part); T29-R16 restated as a merge blocker.
+
+---
+
+## 2026-12-02 · T27 · Curation batch: Incarnon families of secondary weapons
+
+T27 writes data only: `data/curated/incarnon/secondary/` (18 family files, 170 perks), `data/validation/coverage/T27.toml`
+(`min_modelled.incarnon = 145`) and the regenerated `data/generated/`. No frozen interface, no code and no other owner's
+file changed. It follows the conventions of the T26 section (on T26's branch, not merged yet when T27 ran) and adds the
+binding convention below, which T19b's perk checks require. Every number cites a wiki page: the raw wikitext under
+`research/external/cache/wiki/` (Furis, Kunai, Lex, Stug, Laetum, Onos pinned in `research/tools/wiki-pins.tsv`; the
+twelve Genesis pages of Angstrum, Atomos, Ballistica, Bronco, Cestra, Despair, Dual Toxocyst, Gammacor, Lato, Sicarus,
+Vasto, Zylok fetched with `index.php?oldid=<rev>&action=raw` at the latest revision before the kit's cut-off
+2026-11-24T23:59:59Z, none newer exists; their revision ids are in the family headers and first sources, T27-R1) and a
+spec row. The inspiration was not read.
+
+### Families and statuses
+
+Every secondary Incarnon line of `W:Incarnon` L57-74 and the two native secondaries of 09 E-9.60 (Laetum, Onos): no
+secondary family remains. `data/curated/priority.toml` names no Incarnon perk, so the families were done alphabetically.
+
+| Family | Variants (columns) | Perks | verified | draft | no_damage_effect | unmodelled |
+|---|---|---|---|---|---|---|
+| angstrum | angstrum, prisma_angstrum | 9 | 8 | 0 | 1 | 0 |
+| atomos | atomos | 9 | 6 | 0 | 1 | 2 |
+| ballistica | ballistica, rakta_ballistica, ballistica_prime | 9 | 8 | 0 | 1 | 0 |
+| bronco | bronco, bronco_prime | 9 | 6 | 0 | 2 | 1 |
+| cestra | cestra | 9 | 7 | 0 | 1 | 1 |
+| despair | despair | 9 | 6 | 2 | 1 | 0 |
+| dual_toxocyst | dual_toxocyst | 9 | 4 | 0 | 3 | 2 |
+| furis | furis, mk1_furis | 9 | 6 | 0 | 1 | 2 |
+| gammacor | gammacor, synoid_gammacor | 9 | 7 | 0 | 1 | 1 |
+| kunai | kunai, mk1_kunai | 9 | 7 | 0 | 0 | 2 |
+| laetum (native) | laetum | 13 | 6 | 0 | 4 | 3 |
+| lato | lato, lato_vandal, lato_prime | 9 | 5 | 0 | 1 | 3 |
+| lex | lex, lex_prime | 9 | 6 | 0 | 1 | 2 |
+| onos (native) | onos | 13 | 6 | 0 | 4 | 3 |
+| sicarus | sicarus, sicarus_prime | 9 | 6 | 1 | 1 | 1 |
+| stug | stug | 9 | 8 | 0 | 0 | 1 |
+| vasto | vasto, vasto_prime | 9 | 6 | 0 | 2 | 1 |
+| zylok | zylok, zylok_prime | 9 | 8 | 0 | 1 | 0 |
+| **total** | 31 weapons | **170** | **116** | **3** | **26** | **25** |
+
+The 116 verified perks include the 18 evolution-I forms (no effects). Each `draft` and `unmodelled` perk states its
+reason in `notes` (and the unmodelled ones in T27.toml's `allow_unmodelled`). Drafts: Despair Elemental Balance and
+Survivor's Edge (the page omits "Base" on the chance lines; T26's Sybaris precedent), Sicarus King's Gambit (T27-R2).
+
+### Conventions added for T28 (and for T26 on its merge)
+
+1. **Binding** (T19b: `check_perks` runs `check_item`, so the Binding and Unbound-numbers checks apply to every perk,
+   errors for `verified`): a constant value whose number the `upstream` text writes is
+   `value = { max = v, rank = "fixed", bind = "nK" | "nK%" | "nKx" }` (perks have no ranks, so `rank = "fixed"`); a
+   stack count and duration bind with `bind_max`, `bind_duration`. A per-variant value keeps the page's `X`/`Y`
+   placeholder in the text (no number token) and the `{ variants = … }` table. A number of a line with no effect
+   (accuracy on hit, ammo reserve, punch through, holster reload, a capped cross-stat curve, Devouring Attrition's
+   "+2000 %" that is `params.factor` 21) goes to `ignore_numbers` with its reason; numbers inside an `excluded_lines`
+   line are covered. T26's files, written before T19b, have unbound literal numbers ("+70", "+30%") in verified perks
+   and fail `check` on T19b's base: `wfd-datagen --curated <copy of this tree plus T26's incarnon/primary/> check`
+   reports 75 `data.check.unbound_numbers` errors (Boar Reified Bane "n1 = 10" …); they need the same binds before
+   T26 merges (manager).
+2. **Nested bullets**: a header bullet ("With Dread and Hate equipped:", "On equip from Primary:", "With No Primary
+   Equipped:") and its sub-bullets are separate lines of `upstream.text`, each in `excluded_lines` when the header is a
+   condition without a 04 row.
+3. **Per-form status chance**: a page note that the status bonus "is divided by the innate multishot" / "divided among the
+   N projectiles" in the Incarnon form (Kunai L115, Vasto L110) gives two `sc_base_add` effects, the page value with
+   `form = "normal"` and value/N with `form = "incarnon"`; "Effect doubles in Incarnon Form" (Stug) likewise ×2.
+4. **"Increase Damage by +X"** without "Base" is read as the Incarnon base flat when a 04 §2.14 catalogue row shows it
+   entering the form's base (Despair row 112) or 04 §5.12 says so (Kunai); "Increase Status / Critical Chance by" without
+   "Base" stays `draft` (T26 Sybaris).
+5. **Beam range** ("+N Range" on beam weapons, Moonrise Velocity) is `unmodelled` like Ruinous Extension (no beam-length
+   registry row, T20-R7).
+
+### Requests and findings for the manager (provisional choices in the files; nothing edited outside T27's directories)
+
+| # | Point | State |
+|---|---|---|
+| T27-R1 | The twelve Genesis pages fetched by hand (and Zylok, cited by 04 L79 and T26-R17) are not in `research/tools/wiki-pins.tsv` / `manifest.tsv`, so a container rebuilt with the kit lacks them and the families' `W:<Page> L<a>-<b> (rev …)` citations cannot be re-checked. Every revision predates the cut-off 2026-11-24T23:59:59Z and is the page's latest (checked 2026-12-02); each cached file's `sha1sum` equals the API's revision sha1 | revision ids in the family headers and first sources. Request to the kit's owner (`research/tools/`), with T26-R17: add rows (kind `page`, file `cache/wiki/<Name>_Incarnon_Genesis.wiki`, status `ok`); order revid, timestamp, sha1, size, sha256: Angstrum 2814454 2026-09-29T21:51:14Z d2657c5073badb8c28e6f2d56b6c5154ff972457 8619 569c20945d698eb4ff41829463cdd4a6feea0f9d145f2a534057ad20e29f3177; Atomos 2814455 2026-09-29T21:51:31Z c8d227da88b75ef6e0d090855b3719ccec6dce48 8092 10279447b2371c36c33ec6c88680537053513ede5389d6593d7ad79682680ed4; Ballistica 2814456 2026-09-29T21:51:46Z 6e192e2763155a514821f0e6e893f2c76dad43b5 7954 455980bf402f46485e9914b69769365d3b372b9252f98da26f297b39d8817d48; Bronco 2820960 2026-10-22T19:27:17Z dc7879fe6d20147482564daee5bbcb8219ca289b 8158 126155e538967619335ad0f18177ed379eb137920dd98efc96b94caef7cac698; Cestra 2814458 2026-09-29T21:52:21Z fa8db4edbecd562ba4e60fd0bc81a174f02c4f42 6613 fc619ffdac1c69aa72be655b9e71978c5e3e0f8c8e2c12d12b49281f367ee4f8; Despair 2814459 2026-09-29T21:52:36Z e9e34085d3351279bd462f1e91cf4c1e4a8e3b3b 7702 6358c65787f7919712e7bf52191028e8e8640892c4a4efca7caa4959fb13c54d; Dual_Toxocyst 2814460 2026-09-29T21:52:51Z c8780ccfaf08a1eccad9d5e98f5d8f52495876e6 9174 d3d3481d7779e5c186f2107b2e8bf15d2946fa159f37d7213d68a55f34aae9a6; Gammacor 2814462 2026-09-29T21:53:44Z cafa17a219c244de3d8ecb0870e88ad95d7b9475 8247 dc2a420778b0d3e37973899d2af581d74f51beb58171197fc7b4adf6a82d9cca; Lato 2814464 2026-09-29T21:54:20Z 39ab6cac28637976121ee38d4b2e792880590959 8353 4030cb705d13c401a390e8db69b983526c3fc653e7bf59a7e803429afdd9da4d; Sicarus 2822006 2026-10-27T12:52:27Z a3a12e87c47df68c1aa0a33b55bce5a8378a221b 9975 7f17ac7ebaab38a52a75fd930c0caf375caab2a165be1d58a3e078f9f91448fd; Vasto 2822051 2026-10-27T21:09:45Z 4f3b7abc4f2fc3e91edb06fd9a305737b2c7ac91 7831 707bd59531dffc6c17bc1952d2cd37f5589b4dd9c500d571234469226409b3a8; Zylok 2814468 2026-09-29T21:55:52Z 4250a91bba0cb46ab1602f9a3288d312e8f5eea3 8422 8d9684f32cd211b1bc17ddc389a8c82e1654d87b98aeed5d8be45d01bb2e8bb9. `W:Laetum` has a newer revision (2826140, 2026-11-29) that only adds a note ("May not trigger against Bosses") |
+| T27-R2 | Sicarus King's Gambit: "x0 Critical Chance on Bodyshots, +150% Critical Chance on Weakpoint Hits" (`W:Sicarus_Incarnon_Genesis` L61-67). The weak-point part is ΣCC_WP (`cc_rel` on `weak_point` hits, 02's "Incarnon Critical Chance on Weakpoint Hits"); the bodyshot part has no 04 row, so it is encoded as `cc_final_mul` −1 (M_cc factor 0, the custom-stat p.d row) on `body` hits | perk `draft`. Spec owner: a 04 §5.12 row (bucket and hit-part rule: is a head a "bodyshot"? T-03's body / head / weak_point), then the perk goes `verified` |
+| T27-R3 | Dual Toxocyst Carnage Reign: the page notes an "unlisted requirement of 'With Energy Max ≥ 200'" for the CO part (L58); 04 §2.1 lists 0.33·n unconditionally | the spec followed (unconditional, `verified`), as T26-R5 (Latron). Spec owner: record the condition, or a Warframe-energy gate (with T26-R3) |
+| T27-R4 | Conditional lines whose construct exists (or nearly) but which have no 04 row, so they are excluded (extends T26-R9): Kunai Accelerating Volley (`on_fire` +20 % FR, 0.5 s, ×5), Zylok Mauler's Magazine (`on_reload_from_empty` CDM0+ +1, ×2), Sicarus Feigned Retreat (`base_dmg` +0.40 on targets below half health, excluding the perk's own flat), Vasto Reaper's Plenty (`infinite_ammo` 2 s on headshot), Laetum Lethal Rearmament (reload +30 % on headshot, ×3, `shared_lose_one`), Cestra Steadfast Grit (×3 critical damage for 6 s on the Warframe's shield/overguard break), Furis Stormburst (+0.4 MS on hits on Electricity-affected targets, 2 s, ×3), Dual Toxocyst Fevered Frenzy (+5 % MS per ability cast, ×20, mission-long), Stug Blazing Barrel (ΣMS +0.05 per shot, ×10, reset on reload), Onos Sequential Skullbuster / Impaler's Ferocity / Devastation Cascade | excluded (or `unmodelled` when the perk's only line); request: 04 §5.12 rows in the spec round, then the batch encodes them |
+| T27-R5 | 01 §4.6 cites the Lato Vandal Incarnon form, "76 × 2 = 152 reads 174", as evidence that X is per pellet; but `W:Lato_Incarnon_Genesis` L50-55 gives Haven Foray X = 22 for the Vandal, so per pellet the form reads 2 × (76 + 22) = 196, and 174 = 152 + 22 (`W:Condition_Overload_(Mechanic)` L463) is X once per shot (or 11 per pellet). The Bronco Prime and Vasto Prime examples agree with per pellet | X = 22 encoded per page (per pellet, the 01 rule); spec owner: re-check the Lato Vandal example (base per pellet, the perk value, or the catalogue figure) |
+| T27-R6 | The Cestra Incarnon form's critical-chance ramp ("Shots gain an increasing Critical Chance bonus while the trigger is held, up to +200%", additive to Pistol Gambit; `W:Cestra_Incarnon_Genesis` L40-41) is a property of the form's attack, not a perk; the data's `incarnon_form` attack has CC 0.5 and no spool (`data/generated/weapons/secondary.json`) | not encoded (a weapon-data gap): owner of the weapon overrides (T21, `overrides/weapons/secondary/`) or a spool-like CC ramp construct (06/02 spec round) |
+| T27-R7 | `cargo xtask effect-smoke` puts every Incarnon perk's mechanics into the "any" pool of every weapon (`xtask/src/effect_smoke.rs` step 3: only weapon mods are keyed by slot), so Laetum's Devouring Attrition (`random_multiplier`) raises the 35 pre-existing "N_MECH 16" problems of the exalted weapons (T23-R2: 17 signatures on the base) to 18; a perk can only sit on its own family's weapons (09 E-9.60) | not T27's file; for T19c (which changes `effect_smoke.rs`): key perks by their family's weapons in the superset pool (and arcanes by `ArcaneClass`, T23-R2). T26's Phenmor/Felarx `random_multiplier` and Phenmor's `count_within` will add to the same "any" pool |
+
+### Acceptance
+
+`cargo run -p wfd-datagen -- check`: **passed**, exit 0 (401 warnings; T27 adds 18 `fingerprint` lines, one per family,
+T18b-R1, and the `conditional_line_excluded` lines of its excluded lines). `build --offline` into `data/generated/` and
+`--out target/gen`, `diff -r`: **passed**, identical (a second build into `data/generated/` reproduces it).
+`cargo run -p wfd-datagen -- report --coverage data/validation/coverage/T27.toml`: **passed**, exit 0 (145 modelled,
+minimum 145; 146 fails with exit 1). `cargo xtask effect-smoke --dir incarnon/secondary`: 170 ids, 101 perks evaluated
+(every perk with damage effects), 135 effects probed in and out of scope, 2 not probed (King's Gambit, scope decided by
+T-03), **0 problems from T27's perks**; the command exits 1 on the 35 pre-existing N_MECH problems of the exalted
+weapons (T23-R2, T27-R7), which every `--dir` run reports on the base branch too. Licence: AD-11 interim rule (wiki
+values, CC BY-NC-SA, as for every curated file).
+
+DoD list of work-breakdown.md §2.3: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`
+and `cargo xtask spec-sync --check` pass. `cargo test --workspace --no-fail-fast`: 42 test binaries ok, two fail on
+the base branch already, unrelated to T27's data: (a) `wfd-engine` `spec_conformance::every_document_id_has_a_twin…`
+and `xtask` `spec_vectors::tests::the_workspace_twins_are_in_sync` (TV-04-52, TV-04-53, TV-04-54 are defined in 04
+with no twin in `crates/wfd-engine/tests/spec_vectors/04.toml`); (b) five `xtask` `effect_smoke::tests` on the
+committed data (`smoke_serration_passes_and_conditions_are_forced`, `smoke_probes_banes_on_their_faction`,
+`smoke_evaluates_a_placed_item_of_each_kind`, `smoke_dynamic_terms_and_counters_pass`,
+`smoke_equips_an_exalted_augment`) fail on the N_MECH lines of the exalted weapons, 17 signatures with the base's
+`data/generated/` (checked by stashing T27's regenerated files) and 18 with T27's (T23-R2, T27-R7). No test was changed.

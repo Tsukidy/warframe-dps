@@ -2796,6 +2796,12 @@
       "unmodelled": 50,
       "verified": 11
     },
+    "incarnon_perk": {
+      "draft": 3,
+      "no_damage_effect": 26,
+      "unmodelled": 25,
+      "verified": 116
+    },
     "shard": {
       "draft": 9,
       "no_damage_effect": 17,
@@ -2934,6 +2940,12 @@
     },
     "frame_mod": {
       "curated": 381,
+      "none": 0,
+      "spec_table": 0,
+      "stat_line": 0
+    },
+    "incarnon_perk": {
+      "curated": 170,
       "none": 0,
       "spec_table": 0,
       "stat_line": 0
@@ -5640,6 +5652,556 @@
         "line": "On Kill with Secondary Weapon:"
       },
       "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/angstrum/paladin_virtue",
+        "line": "With Energy Max Over 700: Increase Base Critical Damage Multiplier by +0.5x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "angstrum (incarnon/secondary/angstrum.toml): the `upstream` text of perks wfd:perk/angstrum/incarnon_form, wfd:perk/angstrum/haven_foray, wfd:perk/angstrum/paladin_virtue, wfd:perk/angstrum/swift_deliverance, wfd:perk/angstrum/rapid_reinforcement, wfd:perk/angstrum/hitmans_hoard, wfd:perk/angstrum/critical_parallel, wfd:perk/angstrum/survivors_edge, wfd:perk/angstrum/fatal_affliction is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/atomos/paladin_virtue",
+        "line": "With Energy Max over 700: Increase Base Critical Damage Multiplier by +1x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/atomos/resonant_restore",
+        "line": "On Reload From Empty: Increase Base Magazine Capacity by +5. Stacks up to 7x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "atomos (incarnon/secondary/atomos.toml): the `upstream` text of perks wfd:perk/atomos/incarnon_form, wfd:perk/atomos/paladin_virtue, wfd:perk/atomos/hoplite_virtue, wfd:perk/atomos/moonrise_velocity, wfd:perk/atomos/mercenary_chamber, wfd:perk/atomos/resonant_restore, wfd:perk/atomos/elemental_balance, wfd:perk/atomos/commodores_fortune, wfd:perk/atomos/survivors_edge is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ballistica/headcracker",
+        "line": "On Headshot: +7.5% Fire Rate for 4s. Stacks up to 10x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ballistica/prolific_perforation",
+        "line": "On Punch Through Hit: +10% Critical Chance for 3s. Stacks up to 8x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "ballistica (incarnon/secondary/ballistica.toml): the `upstream` text of perks wfd:perk/ballistica/incarnon_form, wfd:perk/ballistica/headcracker, wfd:perk/ballistica/prolific_perforation, wfd:perk/ballistica/rapid_reinforcement, wfd:perk/ballistica/swift_deliverance, wfd:perk/ballistica/voids_guidance, wfd:perk/ballistica/elemental_balance, wfd:perk/ballistica/survivors_edge, wfd:perk/ballistica/critical_parallel is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/bronco/speeding_bullet",
+        "line": "With Sprint Speed 1.2 or Higher: +60% Projectile Speed."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/bronco/infused_shots",
+        "line": "On 50 Energy Spent: Increase Base Damage by +Y for 10s. Stacks up to 4x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/bronco/enough_for_everyone",
+        "line": "+75% Ammo efficiency when 6 enemies are within 6m."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "bronco (incarnon/secondary/bronco.toml): the `upstream` text of perks wfd:perk/bronco/incarnon_form, wfd:perk/bronco/speeding_bullet, wfd:perk/bronco/infused_shots, wfd:perk/bronco/kinetic_battle, wfd:perk/bronco/practised_grip, wfd:perk/bronco/extended_volley, wfd:perk/bronco/enough_for_everyone, wfd:perk/bronco/commodores_fortune, wfd:perk/bronco/rain_of_lead is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/cestra/steadfast_grit",
+        "line": "On Shield/Overguard break: x3 Critical Damage for 6s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/cestra/fortress_salvo",
+        "line": "With Armor Over 450: +80% Multishot."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "cestra (incarnon/secondary/cestra.toml): the `upstream` text of perks wfd:perk/cestra/incarnon_form, wfd:perk/cestra/steadfast_grit, wfd:perk/cestra/fortress_salvo, wfd:perk/cestra/rapid_reinforcement, wfd:perk/cestra/slayers_nerve, wfd:perk/cestra/swift_deliverance, wfd:perk/cestra/survivors_edge, wfd:perk/cestra/deathtrap_trigger, wfd:perk/cestra/wisemans_regard is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/despair/stalkers_vendetta",
+        "line": "With Dread and Hate equipped:"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/despair/stalkers_vendetta",
+        "line": "Multishot consumes ammo directly from Capacity and increases Damage by +100%."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/despair/stalkers_vendetta",
+        "line": "+30% Multishot."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "despair (incarnon/secondary/despair.toml): the `upstream` text of perks wfd:perk/despair/incarnon_form, wfd:perk/despair/fatal_affliction, wfd:perk/despair/stalkers_vendetta, wfd:perk/despair/marksmans_focus, wfd:perk/despair/swift_deliverance, wfd:perk/despair/rapid_reinforcement, wfd:perk/despair/elemental_balance, wfd:perk/despair/survivors_edge, wfd:perk/despair/critical_parallel is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dual_toxocyst/fevered_frenzy",
+        "line": "On Ability Cast: +5% Multishot. Stacks up to 20x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dual_toxocyst/ready_retaliation",
+        "line": "On Reload from Empty: +100% Reload Speed."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dual_toxocyst/neurotoxin",
+        "line": "On Headshot: +70% Toxin for 3s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "dual_toxocyst (incarnon/secondary/dual_toxocyst.toml): the `upstream` text of perks wfd:perk/dual_toxocyst/incarnon_form, wfd:perk/dual_toxocyst/carnage_reign, wfd:perk/dual_toxocyst/fevered_frenzy, wfd:perk/dual_toxocyst/ready_retaliation, wfd:perk/dual_toxocyst/evolved_autoloader, wfd:perk/dual_toxocyst/marksmans_hand, wfd:perk/dual_toxocyst/commodores_fortune, wfd:perk/dual_toxocyst/neurotoxin, wfd:perk/dual_toxocyst/ripper_rounds is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/furis/stormburst",
+        "line": "On hitting enemies affected by Electricity Status: +0.4 Multishot for 2s. Stacks up to 3x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/furis/executioners_fortune",
+        "line": "On Headshot: 10% chance for Instant Reload"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/furis/headcracker",
+        "line": "On Headshot: +5% Fire Rate for 2s. Stacks up to 10x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "furis (incarnon/secondary/furis.toml): the `upstream` text of perks wfd:perk/furis/incarnon_form, wfd:perk/furis/haven_foray, wfd:perk/furis/stormburst, wfd:perk/furis/practiced_grip, wfd:perk/furis/extended_volley, wfd:perk/furis/executioners_fortune, wfd:perk/furis/headcracker, wfd:perk/furis/prelude_of_might, wfd:perk/furis/elemental_balance is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/gammacor/sages_resolve",
+        "line": "With Channeled Ability Active: +25% Multishot."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/gammacor/infused_shots",
+        "line": "On 50 Energy Spent: Increase Base Damage by +5 for 10s. Stacks up to 4x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "gammacor (incarnon/secondary/gammacor.toml): the `upstream` text of perks wfd:perk/gammacor/incarnon_form, wfd:perk/gammacor/sages_resolve, wfd:perk/gammacor/infused_shots, wfd:perk/gammacor/evolved_autoloader, wfd:perk/gammacor/moonrise_velocity, wfd:perk/gammacor/extended_volley, wfd:perk/gammacor/critical_parallel, wfd:perk/gammacor/survivors_edge, wfd:perk/gammacor/elemental_balance is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/kunai/sages_resolve",
+        "line": "With Channeled Ability active: +100% Multishot."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/kunai/deathtrap_trigger",
+        "line": "On equip from Primary:"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/kunai/deathtrap_trigger",
+        "line": "Increase Base Critical Chance by +X% for 4s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/kunai/deathtrap_trigger",
+        "line": "Increase Base Critical Damage Multiplier by +Y for 4s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/kunai/accelerating_volley",
+        "line": "On Fire: +20% Fire Rate for 0.5s. Stacks up to 5x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "kunai (incarnon/secondary/kunai.toml): the `upstream` text of perks wfd:perk/kunai/incarnon_form, wfd:perk/kunai/swift_conclusion, wfd:perk/kunai/sages_resolve, wfd:perk/kunai/swift_deliverance, wfd:perk/kunai/extended_volley, wfd:perk/kunai/rapid_reinforcement, wfd:perk/kunai/deathtrap_trigger, wfd:perk/kunai/accelerating_volley, wfd:perk/kunai/survivors_edge is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/laetum/lethal_rearmament",
+        "line": "On Headshot: +30% Reload Speed for 12 seconds. Stacks up to 3 times."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/laetum/feather_of_justice",
+        "line": "Gain 60% Ammo Efficiency while Aim Gliding or Sliding."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/laetum/reapers_plenty",
+        "line": "On Headshot: +40% Ammo Efficiency for 6 seconds."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "laetum (incarnon/secondary/laetum.toml): the `upstream` text of perks wfd:perk/laetum/incarnon_form, wfd:perk/laetum/marksmans_hand, wfd:perk/laetum/rapid_wrath, wfd:perk/laetum/raptors_chase, wfd:perk/laetum/lethal_rearmament, wfd:perk/laetum/awakened_readiness, wfd:perk/laetum/feather_of_justice, wfd:perk/laetum/caput_mortuum, wfd:perk/laetum/incarnon_efficiency, wfd:perk/laetum/elemental_excess, wfd:perk/laetum/devouring_attrition, wfd:perk/laetum/reapers_plenty, wfd:perk/laetum/overwhelming_attrition is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/lato/marksmans_gain",
+        "line": "On Headshot: 20% chance for +50% Ammo Efficiency for 6s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/lato/exact_penance",
+        "line": "On Kill: 50% chance for Instant Reload."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/lato/deathtrap_trigger",
+        "line": "On Equip from Primary:"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/lato/deathtrap_trigger",
+        "line": "Increase Base Critical Chance by +X% for 4s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/lato/deathtrap_trigger",
+        "line": "Increase Base Critical Damage Multiplier by +Y for 4s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "lato (incarnon/secondary/lato.toml): the `upstream` text of perks wfd:perk/lato/incarnon_form, wfd:perk/lato/haven_foray, wfd:perk/lato/reified_bane, wfd:perk/lato/voids_guidance, wfd:perk/lato/marksmans_gain, wfd:perk/lato/exact_penance, wfd:perk/lato/survivors_edge, wfd:perk/lato/deathtrap_trigger, wfd:perk/lato/carnage_reign is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/lex/trusty_sidearm",
+        "line": "With Channeled Ability active: +60% Ammo Efficiency."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/lex/ready_retaliation",
+        "line": "On Reload From Empty: +100% Reload Speed."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/lex/executioners_dawn",
+        "line": "On Equip: +100% Headshot Damage for 4s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "lex (incarnon/secondary/lex.toml): the `upstream` text of perks wfd:perk/lex/incarnon_form, wfd:perk/lex/hoplite_virtue, wfd:perk/lex/trusty_sidearm, wfd:perk/lex/lex_talionis, wfd:perk/lex/extended_volley, wfd:perk/lex/ready_retaliation, wfd:perk/lex/executioners_dawn, wfd:perk/lex/elemental_balance, wfd:perk/lex/critical_parallel is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/onos/sequential_skullbuster",
+        "line": "On Consecutive Weakpoint Hits: +30% Headshot Damage. Stacks up to 4x"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/onos/impalers_ferocity",
+        "line": "On Punch Through Hit: +200% Damage for 10s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/onos/devastation_cascade",
+        "line": "Hitting enemies in Incarnon Form increases the Critical Chance and Critical Damage of the fully charged blast by +5%. Stacks up to 50 times."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "onos (incarnon/secondary/onos.toml): the `upstream` text of perks wfd:perk/onos/incarnon_form, wfd:perk/onos/marksmans_hand, wfd:perk/onos/rapid_wrath, wfd:perk/onos/swift_deliverance, wfd:perk/onos/extended_volley, wfd:perk/onos/rapid_reinforcement, wfd:perk/onos/hunters_rearmament, wfd:perk/onos/lethal_lance, wfd:perk/onos/incarnon_efficiency, wfd:perk/onos/elemental_excess, wfd:perk/onos/sequential_skullbuster, wfd:perk/onos/impalers_ferocity, wfd:perk/onos/devastation_cascade is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/sicarus/feigned_retreat",
+        "line": "+40% Damage to enemies below half Health."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "sicarus (incarnon/secondary/sicarus.toml): the `upstream` text of perks wfd:perk/sicarus/incarnon_form, wfd:perk/sicarus/feigned_retreat, wfd:perk/sicarus/kings_gambit, wfd:perk/sicarus/voids_guidance, wfd:perk/sicarus/rapid_reinforcement, wfd:perk/sicarus/extended_volley, wfd:perk/sicarus/commodores_fortune, wfd:perk/sicarus/survivors_edge, wfd:perk/sicarus/wisemans_regard is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/stug/blazing_barrel",
+        "line": "On Firing: +5% Multishot. Stacks up to 10x"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/stug/overcharge_blast",
+        "line": "With Energy Max above 700: +50% Blast Radius"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/stug/resonant_restore",
+        "line": "On Reload From Empty: Increase Base Magazine Capacity by +10. Stacks up to 3x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "stug (incarnon/secondary/stug.toml): the `upstream` text of perks wfd:perk/stug/incarnon_form, wfd:perk/stug/blazing_barrel, wfd:perk/stug/overcharge_blast, wfd:perk/stug/rapid_reinforcement, wfd:perk/stug/swift_deliverance, wfd:perk/stug/resonant_restore, wfd:perk/stug/survivors_edge, wfd:perk/stug/deathtrap_trigger, wfd:perk/stug/elemental_dominance is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vasto/lone_gun",
+        "line": "With No Primary Equipped:"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vasto/lone_gun",
+        "line": "Increase Base Damage by +40"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vasto/lone_gun",
+        "line": "Increase Base Magazine Capacity by +14."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vasto/deathtrap_trigger",
+        "line": "On Equip From Primary:"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vasto/deathtrap_trigger",
+        "line": "Increase Base Critical Chance by +30% for 3s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vasto/deathtrap_trigger",
+        "line": "Increase Base Critical Damage Multiplier by +Y for 3s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/vasto/reapers_plenty",
+        "line": "On Headshot: Infinite Ammo for 2s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "vasto (incarnon/secondary/vasto.toml): the `upstream` text of perks wfd:perk/vasto/incarnon_form, wfd:perk/vasto/lone_gun, wfd:perk/vasto/deathtrap_trigger, wfd:perk/vasto/extended_volley, wfd:perk/vasto/marksmans_hand, wfd:perk/vasto/awakened_readiness, wfd:perk/vasto/commodores_fortune, wfd:perk/vasto/survivors_edge, wfd:perk/vasto/reapers_plenty is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/zylok/precisions_payoff",
+        "line": "On Burst Headshots: Increase Base Damage by +20. Stacks up to 3x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/zylok/maulers_magazine",
+        "line": "On Reload From Empty: Increase Base Critical Damage Multiplier by +1x. Stacks up to 2x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "zylok (incarnon/secondary/zylok.toml): the `upstream` text of perks wfd:perk/zylok/incarnon_form, wfd:perk/zylok/precisions_payoff, wfd:perk/zylok/maulers_magazine, wfd:perk/zylok/extended_volley, wfd:perk/zylok/rapid_reinforcement, wfd:perk/zylok/voids_guidance, wfd:perk/zylok/survivors_edge, wfd:perk/zylok/commodores_fortune, wfd:perk/zylok/fatal_affliction is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
       "severity": "warning"
     },
     {

@@ -1,0 +1,166 @@
+# Sicarus Incarnon Genesis (T27; conventions in CONTRACTS.md "T26" and "T27"). Perk order, names and values: the
+# evolution table of W:Sicarus_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/
+# Sicarus_Incarnon_Genesis.wiki, fetched 2026-12-02). Revision 2822006 (2026-10-27T12:52:27Z), sha1
+# a3a12e87c47df68c1aa0a33b55bce5a8378a221b (the API's revision sha1 = sha1 of the cached file); every `L<a>-<b>` below is
+# a line of that revision (index.php?oldid=2822006&action=raw). Not yet pinned in research/tools/wiki-pins.tsv (T27-R1).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "sicarus"
+native = false
+sources = ["W:Sicarus_Incarnon_Genesis L28-122 (rev 2822006)", "W:Incarnon L71 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = """Variant columns Sicarus / Sicarus Prime (L31-32). The base-damage perks apply to every attack, the Incarnon form
+included; Galvanized Shot ignores them (L125, E-4.3)."""
+
+[variants]
+sicarus = "/Lotus/Weapons/Tenno/Pistol/BurstPistol"
+sicarus_prime = "/Lotus/Weapons/Tenno/Pistols/PrimeSicarus/PrimeSicarusPistol"
+
+[[perk]]
+id = "wfd:perk/sicarus/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Sicarus_Incarnon_Genesis L35-43 (rev 2822006)"]
+upstream = { field = "wiki.Genesis", text = "Bullets ricochet." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon …" attacks, role `incarnon_form`) are weapon
+data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/sicarus/feigned_retreat"
+name = "Feigned Retreat"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Sicarus_Incarnon_Genesis L49-56 (rev 2822006)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\n+40% Damage to enemies below half Health." }
+excluded_lines = [
+  { line = "+40% Damage to enemies below half Health.", reason = "a conditional base-damage bonus (\"additive with mods such as Hornet Strike but does not take into account the Base Damage increase from this perk\", L56) on targets below half health: 04 §5.12 has rows for the Kunai and Dread low-health terms only; excluded (04 §5.3; request T27-R4)" },
+]
+notes = "X = 50 / 40. The low-health line would be a class (a) `base_dmg` term +0.40 under `{ target = { health_below = 0.5 } }` once 04 has a row."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { sicarus = 50.0, sicarus_prime = 40.0 } }
+
+[[perk]]
+id = "wfd:perk/sicarus/kings_gambit"
+name = "King's Gambit"
+tier = 2
+index = 1
+status = "draft"
+sources = ["W:Sicarus_Incarnon_Genesis L58-67 (rev 2822006)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "02 E-2.4 and §4.1 (ΣCC_WP: Incarnon \"Critical Chance on Weakpoint Hits\"; M_cc)", "domain-model.md §16 (Primary Acuity: cc_rel on weak_point hits)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nx0 Critical Chance on Bodyshots, +150% Critical Chance on Weakpoint Hits." }
+notes = """X = 50 / 40. "+150% Critical Chance on Weakpoint Hits" is ΣCC_WP ("additive with mods such as Pistol Gambit",
+L67): `cc_rel` 1.50 scoped to weak-point hits (02 lists Incarnon "Critical Chance on Weakpoint Hits" there; the Primary
+Acuity encoding). "x0 Critical Chance on Bodyshots" is "multiplicative with all sources of Critical Chance" (L65): the
+final crit-chance factor M_cc of 02 E-2.4, `cc_final_mul` −1 (factor 0) on body hits. Draft: `cc_final_mul` is the
+registry row of custom stat p.d, no 04 row names this perk, and the split body / weak point follows T-03's body parts
+(a head hit counts as a weak-point hit, not a bodyshot; UNVERIFIED). Request T27-R2."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { sicarus = 50.0, sicarus_prime = 40.0 } }
+
+  [[perk.effect]]
+  stat = "cc_final_mul"
+  value = { max = -1.0, rank = "fixed", bind = "n1x" }
+  scope = { hit = { body_part = ["body"] } }
+
+  [[perk.effect]]
+  stat = "cc_rel"
+  value = { max = 1.5, rank = "fixed", bind = "n2%" }
+  scope = { hit = { body_part = ["weak_point"] } }
+
+[[perk]]
+id = "wfd:perk/sicarus/voids_guidance"
+name = "Void's Guidance"
+tier = 3
+index = 0
+status = "no_damage_effect"
+sources = ["W:Sicarus_Incarnon_Genesis L73-77 (rev 2822006)"]
+upstream = { field = "wiki.Genesis", text = "+40% Accuracy." }
+notes = "Accuracy: a weapon-panel stat without damage effect."
+
+  [[perk.effect]]
+  stat = "display.accuracy"
+  value = { max = 0.4, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/sicarus/rapid_reinforcement"
+name = "Rapid Reinforcement"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Sicarus_Incarnon_Genesis L79-83 (rev 2822006)", "06 §5.7"]
+upstream = { field = "wiki.Genesis", text = "+50% Reload Speed." }
+
+  [[perk.effect]]
+  stat = "reload_speed"
+  value = { max = 0.5, rank = "fixed", bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/sicarus/extended_volley"
+name = "Extended Volley"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Sicarus_Incarnon_Genesis L85-90 (rev 2822006)", "06 §5.5", "domain-model.md §16.10 (Extended Volley: normal form only)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Magazine Capacity by +X." }
+notes = """X = 9 / 12. Normal form only: the Incarnon form's magazine is its charge gauge, which magazine modifiers do not
+change (domain-model.md §16.10 Extended Volley)."""
+
+  [[perk.effect]]
+  stat = "magazine_flat"
+  value = { variants = { sicarus = 9.0, sicarus_prime = 12.0 } }
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/sicarus/commodores_fortune"
+name = "Commodore's Fortune"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Sicarus_Incarnon_Genesis L96-101 (rev 2822006)", "02 E-2.4 (CC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%." }
+notes = "X = 18 % / 14 % (L99-100, written without the % sign)."
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { sicarus = 0.18, sicarus_prime = 0.14 } }
+
+[[perk]]
+id = "wfd:perk/sicarus/survivors_edge"
+name = "Survivor's Edge"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Sicarus_Incarnon_Genesis L103-111 (rev 2822006)", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by X%.\nIncrease Base Status Chance to Y%." }
+notes = """X = 12 % / 9 %, Y = 12 % / 9 % (L107-110). The page writes "Status Chance to Y%": read as "by" (an obvious
+template slip: every other Survivor's Edge adds X and Y to the base, and "to 9 %" would lower the Prime's own status
+chance; CONTRACTS.md T26 convention 4)."""
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { sicarus = 0.12, sicarus_prime = 0.09 } }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { sicarus = 0.12, sicarus_prime = 0.09 } }
+
+[[perk]]
+id = "wfd:perk/sicarus/wisemans_regard"
+name = "Wiseman's Regard"
+tier = 4
+index = 2
+status = "unmodelled"
+sources = ["W:Sicarus_Incarnon_Genesis L113-121 (rev 2822006)", "02 SC0+ (cross-stat hook, OQ-220)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by 30% of current Critical Chance, up to 40%" }
+ignore_numbers = [
+  { token = "n1%", reason = "SC0+ = 0.30 · resolved CC: capped Per::Resolved curve (R-2) without a 04 row; unmodelled (T26-R4)" },
+  { token = "n2%", reason = "the cap 0.40 of the same curve" },
+]
+notes = """SC0+ = min(0.40, 0.30 · CC) of the current (resolved) critical chance, Incarnon form included (L118-121 list the
+critical-chance sources it reads): a capped `Per::Resolved` curve (R-2) that 04 has no row for. Unmodelled, as the T26
+Vectis Survivor's Edge and the Cestra Wiseman's Regard (request T26-R4)."""

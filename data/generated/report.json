@@ -2803,9 +2803,9 @@
     },
     "weapon_mod": {
       "auto": 394,
-      "draft": 16,
+      "draft": 17,
       "no_damage_effect": 126,
-      "unmodelled": 66,
+      "unmodelled": 65,
       "verified": 99
     }
   },
@@ -8519,22 +8519,6 @@
     },
     {
       "args": {
-        "field": "the wiki.Description line \"Improves the Blast Radius of weapons with Radial Attacks\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
-        "weapon": "Primed Fulmination (/Lotus/Upgrades/Mods/Pistol/Event/AmbulasEvent/Expert/SecondaryExplosionRadiusModExpert)"
-      },
-      "key": "data.check.cross_source",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "field": "the wiki.Description line \"Improves the Blast Radius of weapons with Radial Attacks\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
-        "weapon": "Fulmination (/Lotus/Upgrades/Mods/Pistol/Event/AmbulasEvent/SecondaryExplosionRadiusMod)"
-      },
-      "key": "data.check.cross_source",
-      "severity": "warning"
-    },
-    {
-      "args": {
         "field": "the wiki.Description condition prefix \"With Melee Equipped:\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
         "weapon": "Sword Alone (/Lotus/Upgrades/Mods/PvPMods/Melee/IncreasedMobilityEquipped)"
       },
@@ -8569,22 +8553,6 @@
       "args": {
         "field": "the wiki.Description condition prefix \"On Hit:\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
         "weapon": "Bounty Hunter (/Lotus/Upgrades/Mods/PvPMods/Shotgun/MarkTargetShotgunMod)"
-      },
-      "key": "data.check.cross_source",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "field": "the wiki.Description line \"Improves the Blast Radius of weapons with Radial Attacks\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
-        "weapon": "Primed Firestorm (/Lotus/Upgrades/Mods/Rifle/Expert/WeaponIncreaseRadialExplosionModExpert)"
-      },
-      "key": "data.check.cross_source",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "field": "the wiki.Description line \"Improves the Blast Radius of weapons with Radial Attacks\" (absent from wfcd.levelStats, which tier 1 imports: curate the item from wiki.Description; T20-R1)",
-        "weapon": "Firestorm (/Lotus/Upgrades/Mods/Rifle/WeaponIncreaseRadialExplosionMod)"
       },
       "key": "data.check.cross_source",
       "severity": "warning"

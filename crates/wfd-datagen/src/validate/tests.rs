@@ -338,7 +338,7 @@ fn validate_fire_charge_rate_on_wfcd_text() {
 fn validate_layer_scope() {
     pair(
         "layer_scope",
-        "data.check.applicability",
+        "data.check.schema",
         true,
         checks::check_layer_scope,
     );
@@ -368,11 +368,33 @@ fn validate_layer_scope() {
     };
     let mut r = Report::default();
     checks::check_layer_scope(&cx, &mut r);
-    assert_eq!(
-        keys(&r, true),
-        ["data.check.applicability"],
-        "{:?}",
-        r.errors
+    assert_eq!(keys(&r, true), ["data.check.schema"], "{:?}", r.errors);
+    // The message names the effect, its draw input and the mask's layers (not a `Debug` dump of the set).
+    let text = format!("{:?}", r.errors[0]);
+    assert!(
+        text.contains("cc_rel") && text.contains("layers to HP"),
+        "{text}"
+    );
+    assert!(!text.contains("LayerSet"), "{text}");
+    // A layer-masked `scope_factor` sub-scope on a draw input fails as well: L0 gates the factor through the same
+    // scope test (a `Layers` gate), so the roll would depend on the layer.
+    let f = load("layer_scope", "fail_scope_factor");
+    let path = PathBuf::from("layer_scope/fail_scope_factor.toml");
+    let cx = ItemCtx {
+        path: &path,
+        file: &f,
+        item: None,
+        rules: &rules,
+        weapons: &weapons,
+        set_exists: false,
+    };
+    let mut r = Report::default();
+    checks::check_layer_scope(&cx, &mut r);
+    assert_eq!(keys(&r, true), ["data.check.schema"], "{:?}", r.errors);
+    let text = format!("{:?}", r.errors[0]);
+    assert!(
+        text.contains("#e0") && text.contains("scope_factor") && text.contains("layers to SH"),
+        "{text}"
     );
     assert!(checks::enters_draw(&Target::Mechanic(
         Mechanic::RandomMultiplier(wfd_model::RandomMultiplierParams {
@@ -441,6 +463,22 @@ fn validate_tier1_text_loss() {
             ("Only compatible with Semi-Auto Trigger".to_owned(), "line"),
             ("Fire Rate cannot be modified".to_owned(), "line"),
         ]
+    );
+    // Descriptive prose that restates the numeric line WFCD keeps (Fulmination, Firestorm) is not a loss; a line
+    // with a condition word (Efficient Beams) is.
+    assert!(
+        checks::wfcd_text_loss(
+            "Improves the Blast Radius of weapons with Radial Attacks\r\n+24% Blast Radius",
+            "+24% Blast Radius"
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        checks::wfcd_text_loss(
+            "Only consume ammo when dealing damage\r\n+50% Ammo Efficiency",
+            "+50% Ammo Efficiency"
+        ),
+        [("Only consume ammo when dealing damage".to_owned(), "line")]
     );
     let loss = checks::wfcd_text_loss("+60% Damage for 5s", "+60% Damage");
     assert_eq!(loss, [("+60% Damage for 5s".to_owned(), "number")]);

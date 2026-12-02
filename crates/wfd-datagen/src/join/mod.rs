@@ -1169,6 +1169,78 @@ mod tests {
         assert!(preferred_mod_records(&mods, &pe_up).is_empty());
     }
 
+    /// T24-R20 through [`join`]: two `Module:Mods/data` records of one InternalName, the one matching the Public
+    /// Export text second in key order (Rousing Plunder after Curative Undertow). The joined item takes the matching
+    /// record (name and wiki record), the other is skipped with a conflict line that names both; one item results.
+    /// Failing case (the behaviour before T24-R20): when no record matches, the first in key order stays the item's.
+    #[test]
+    fn join_takes_the_duplicate_wiki_mod_record_that_matches_the_pe_text() {
+        let liquify = "/Lotus/Powersuits/Pirate/LiquifyAugmentCard";
+        let wm = |name: &str, desc: &str| -> WikiMod {
+            serde_json::from_value(serde_json::json!({
+                "Name": name, "InternalName": liquify, "Description": desc
+            }))
+            .unwrap()
+        };
+        let plunder = "Plunder Augment: Plunder gains 50% max <DT_CORROSIVE_COLOR>Corrosive Damage and Armor.";
+        let mut w = WikiRecords::default();
+        w.mods.insert(
+            "Curative Undertow".into(),
+            wm(
+                "Curative Undertow",
+                "Undertow Augment: Allies can stand in the pool to regain 30% Health every 1.5s.",
+            ),
+        );
+        w.mods
+            .insert("Rousing Plunder".into(), wm("Rousing Plunder", plunder));
+        let pe_with = |text: &str| PeRecords {
+            upgrades: vec![
+                serde_json::from_value(serde_json::json!({
+                    "uniqueName": liquify,
+                    "levelStats": [{ "stats": [text] }]
+                }))
+                .unwrap(),
+            ],
+            ..Default::default()
+        };
+        let j = join(&w, &pe_with(plunder), &WfcdRecords::default()).unwrap();
+        let items: Vec<&JoinedItem> = j
+            .items
+            .iter()
+            .filter(|i| i.unique_name.as_str() == liquify)
+            .collect();
+        assert_eq!(items.len(), 1);
+        assert_eq!(&*items[0].name, "Rousing Plunder");
+        assert_eq!(
+            items[0]
+                .wiki_mod
+                .as_ref()
+                .and_then(|m| m.description.as_deref()),
+            Some(plunder)
+        );
+        let lines: Vec<String> = j
+            .report
+            .conflicts
+            .iter()
+            .map(|m| format!("{m:?}"))
+            .filter(|m| m.contains(liquify))
+            .collect();
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert!(
+            lines[0].contains("the wiki record Rousing Plunder")
+                && lines[0].contains("the duplicate wiki record Curative Undertow"),
+            "{lines:?}"
+        );
+        // Failing case: no record matches the PE text, so the first record in key order stays the item's.
+        let j = join(&w, &pe_with("Something else"), &WfcdRecords::default()).unwrap();
+        let it = j
+            .items
+            .iter()
+            .find(|i| i.unique_name.as_str() == liquify)
+            .unwrap();
+        assert_eq!(&*it.name, "Curative Undertow");
+    }
+
     #[test]
     fn enemy_names_and_shards() {
         assert_eq!(

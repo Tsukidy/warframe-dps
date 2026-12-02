@@ -1234,11 +1234,12 @@ fn needs_eximus(e: &EffectDef) -> bool {
         .any(|c| matches!(c, Cond::Target(TargetPred::Eximus)))
 }
 
-/// The attack-role filters of an effect's `when` (`Cond::Attack(Roles)`, at the top level or inside an `all`; an
-/// `any` is not lowered yet, the list of step 4). L0 reads such a filter as a static gate per attack that
-/// `CondOverride::Force` does not lift (`compile/conditions.rs`, `roles_match`; 04 §4.3: attack roles are gates), so
-/// the effect's scope is the intersection of its `scope` and these filters (T29-R13: Pain Points gains on the primary
-/// fire only, Precision Strike on the non-radial grenade hit).
+/// The attack-role filters of an effect's `when` and `stacks.gain_on` (`Cond::Attack(Roles)`, at the top level or
+/// inside an `all`; an `any` is not lowered yet, the list of step 4). L0 reads such a filter as a static gate per
+/// attack that `CondOverride::Force` does not lift (`compile/conditions.rs`, `roles_match`; 04 §4.3: attack roles are
+/// gates), in the gain event's conjuncts as in the activity condition's, so the effect's scope is the intersection of
+/// its `scope` and these filters (T29-R13: Pain Points gains on the primary fire only, Precision Strike on the
+/// non-radial grenade hit).
 fn when_role_filters(e: &EffectDef) -> Vec<&RoleFilter> {
     fn walk<'c>(c: &'c Cond, out: &mut Vec<&'c RoleFilter>) {
         match c {
@@ -1249,6 +1250,9 @@ fn when_role_filters(e: &EffectDef) -> Vec<&RoleFilter> {
     }
     let mut out = Vec::new();
     walk(&e.when, &mut out);
+    if let Some(g) = e.stacks.as_ref().and_then(|s| s.gain_on.as_ref()) {
+        walk(g, &mut out);
+    }
     out
 }
 
@@ -1260,8 +1264,9 @@ fn roles_match(a: &Attack, f: &RoleFilter) -> bool {
         && (f.triggers.is_empty() || f.triggers.contains(&a.fire.trigger))
 }
 
-/// The T-27 distance gates of an effect (`scope.hit.min_distance`, also on a `counter_bonus.applies_to`): the
-/// effect applies only when the target is farther (04 §3.2, §5.3; Range Advantage 10 m, Spring-Loaded Broadhead 15 m).
+/// The T-27 distance gates of an effect (`scope.hit.min_distance`, also on a `counter_bonus.applies_to` and on the
+/// sub-scope `when` of a `scope_factor`, which L0 tests through the same scope function): the effect, or its factor,
+/// applies only when the target is farther (04 §3.2, §5.3; Range Advantage 10 m, Spring-Loaded Broadhead 15 m).
 fn distance_gates(e: &EffectDef) -> Vec<f64> {
     let mut v: Vec<f64> = e.scope.hit.min_distance.into_iter().collect();
     if let Target::Mechanic(Mechanic::CounterBonus(p)) = &e.target
@@ -1269,6 +1274,11 @@ fn distance_gates(e: &EffectDef) -> Vec<f64> {
     {
         v.extend(at.hit.min_distance);
     }
+    v.extend(
+        e.scope_factor
+            .iter()
+            .filter_map(|f| f.when.hit.min_distance),
+    );
     v
 }
 
@@ -3979,6 +3989,25 @@ mod tests {
             "{:?}",
             o.problems
         );
+        // A role filter in `stacks.gain_on` is a gate per attack as well (L0 lowers the gain event's conjuncts with the
+        // same `roles_match`): moved there, Pain Points' filter still narrows its scope.
+        let mut gain = e.clone();
+        let filter = when_role_filters(e)[0].clone();
+        gain.when = Cond::Always;
+        let mut sm = gain.stacks.clone().unwrap_or_else(|| {
+            serde_json::from_value(serde_json::json!({ "max": 1 })).expect("a stack model")
+        });
+        sm.gain_on = Some(Cond::Attack(AttackPred::Roles(filter)));
+        gain.stacks = Some(sm);
+        assert_eq!(when_role_filters(&gain).len(), 1);
+        for a in furis.attacks.iter() {
+            assert_eq!(
+                effect_scope(&b, &sc, furis, a, &gain) == InScope::No,
+                !a.roles.contains(AttackRoles::NORMAL),
+                "{}",
+                a.key.slug
+            );
+        }
     }
 
     /// T29-R13 on the committed data: an effect gated on the T-27 distance (`scope.hit.min_distance`) is also run with
@@ -4006,6 +4035,14 @@ mod tests {
             .unwrap();
         assert_eq!(gate_distance(&ra.effects), Some(11.0));
         assert_eq!(gate_distance(&sl.effects), Some(16.0));
+        // A gate on a `scope_factor` sub-scope also gets the run beyond it.
+        let mut sf = ra.effects[0].clone();
+        let mut when = sf.scope.clone();
+        sf.scope.hit.min_distance = None;
+        when.hit.min_distance = Some(20.0);
+        sf.scope_factor
+            .push(wfd_model::ScopeFactor { when, factor: 2.0 });
+        assert_eq!(gate_distance(std::slice::from_ref(&sf)), Some(21.0));
         assert_eq!(scenario(&b).unwrap().toggles.distance_m, 0.0);
         // Failing fixture: the gate on a weapon slot no tried weapon has.
         let mut mis = b.clone();
@@ -4064,29 +4101,33 @@ mod tests {
         );
     }
 
-    /// T29-R13 data check on the committed data: Higasa Serration's forced proc is scoped to the Higasa's alternate
-    /// fire, its `charged` "Charged Shot" (W:Higasa L7, L11; the bundle gives that attack no `alt` role), and passes on
-    /// the Higasa; the former scope `alt` matched no attack. Wild Frenzy is `unmodelled` (the Grakata has no alt-fire
-    /// attack) and is not evaluated.
+    /// T29-R13: an augment's effects are probed on its own weapon's attacks (the Higasa for Higasa Serration). Scoped to
+    /// the Higasa's alternate fire as the bundle encodes that attack ("Charged Shot", roles `charged` and
+    /// `gauge_gated`; W:Higasa L7, L11), the forced proc passes; scoped to `alt`, a role no Higasa attack carries, it
+    /// is reported as doing nothing. The committed file (T29's) keeps `alt` and so fails the full run: a data finding
+    /// for T29b (T19d-R1: the Charged Shot gets the `alt` role, or the file's scope changes), not changed here.
     #[test]
-    fn smoke_proves_higasa_serration_on_its_alt_fire() {
+    fn smoke_probes_higasa_serration_on_the_higasa_attacks() {
         let (b, refs) = bundle();
-        let o = smoke(&b, &refs, &["higasa_serration".into()], false).unwrap();
+        let mut charged = b.clone();
+        item_mut(&mut charged, HIGASA_SERRATION).effects[1]
+            .scope
+            .attacks
+            .any_of = AttackRoles::CHARGED;
+        let o = smoke(&charged, &refs, &["higasa_serration".into()], false).unwrap();
         assert!(o.problems.is_empty(), "{:?}", o.problems);
         assert_eq!((o.evaluated, o.probed), (1, 2), "{o:?}");
-        let mut old = b.clone();
-        item_mut(&mut old, HIGASA_SERRATION).effects[1]
+        let mut alt = b.clone();
+        item_mut(&mut alt, HIGASA_SERRATION).effects[1]
             .scope
             .attacks
             .any_of = AttackRoles::ALT;
-        let o = smoke(&old, &refs, &["higasa_serration".into()], false).unwrap();
+        let o = smoke(&alt, &refs, &["higasa_serration".into()], false).unwrap();
         assert!(
             has_nothing_problem(&o, "Higasa Serration#e1"),
             "{:?}",
             o.problems
         );
-        let o = smoke(&b, &refs, &["wild_frenzy".into()], false).unwrap();
-        assert_eq!(o.evaluated, 0, "{o:?}");
     }
 
     /// T23-R15 on the committed data: a member of a set with a bonus is probed with that bonus held fixed (both builds
@@ -4254,11 +4295,12 @@ mod tests {
     /// and Incarnon evolution I. A kind whose equip path were missing would fall short here, and every kind with
     /// effect-bearing pool items shows a non-zero evaluated count (T19c-R1). The kinds without such items yet
     /// (stances) are covered by the placed-item tests above.
+    ///
+    /// The zero-problem assertion of the full run is [`smoke_full_run_has_no_problems`] (ignored until T29b).
     #[test]
     fn smoke_full_run_evaluates_every_kind() {
         let (b, refs) = bundle();
         let o = smoke(&b, &refs, &[], false).unwrap();
-        assert!(o.problems.is_empty(), "{:?}", o.problems);
         let mut expected: BTreeMap<String, usize> = BTreeMap::new();
         for it in b.items.iter().filter(|it| {
             matches!(
@@ -4317,6 +4359,20 @@ mod tests {
         for kind in ["weapon_mod", "frame_mod", "aura", "shard"] {
             assert!(expected.get(kind).is_some_and(|n| *n > 0), "{kind}");
         }
+    }
+
+    /// testing.md §3 on the committed data: the full run reports no problem. Ignored, not weakened (T19d-R1): two
+    /// T29 files fail it, and their fixes are T29b's data work (CONTRACTS.md "Rulings on the curation batches
+    /// T20-T25 and T29", ruling 6): Higasa Serration's forced proc is scoped to `alt`, which no Higasa attack carries
+    /// (its alternate fire is the `charged` "Charged Shot"), and Wild Frenzy's `fire_rate` is gated on an `alt` attack
+    /// the Grakata record lacks (the mod grants the alt-fire; no construct adds a mod-granted attack). Run it with
+    /// `cargo test -p xtask -- --ignored smoke_full_run_has_no_problems`.
+    #[test]
+    #[ignore = "T19d-R1: Higasa Serration and Wild Frenzy (T29 files) fail the full smoke run; their data fixes are T29b's (ruling 6)"]
+    fn smoke_full_run_has_no_problems() {
+        let (b, refs) = bundle();
+        let o = smoke(&b, &refs, &[], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
     }
 
     fn overrides_dir(rel: &str) -> std::path::PathBuf {

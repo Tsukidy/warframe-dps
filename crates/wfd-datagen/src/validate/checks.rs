@@ -711,44 +711,78 @@ pub fn enters_draw(t: &Target) -> bool {
 
 /// Layer scope on draw inputs (error; pipeline.md §7 row "Layer scope on draw inputs", 02 §4.8, EC-02-91, open-items
 /// §17): an effect whose target enters a draw ([`enters_draw`]) carries no layer mask (`Scope.layers` other than all
-/// three, on the effect's scope, the file's default scope it inherits, or a `counter_bonus.applies_to`): pellets, tier
-/// and procs of an instance are the same on every layer its damage reaches. Vulnerability, CDM and E-12 masks stay
-/// allowed.
+/// three) on any scope the engine evaluates for it: the effect's scope, the file's default scope it inherits, the
+/// sub-scope `when` of each `scope_factor` (L0 gates a scope factor through the same scope test, a non-full layer set
+/// becoming a `Layers` gate) and a `counter_bonus.applies_to`. Pellets, tier and procs of an instance are the same on
+/// every layer its damage reaches. Vulnerability, CDM and E-12 masks stay allowed. Reported with the schema key
+/// (`{file}: {detail}`), the effect, its target and the mask's layer names in the detail.
 pub fn check_layer_scope(cx: &ItemCtx<'_>, report: &mut Report) {
     let f = cx.file;
     for (i, e) in f.effects.iter().enumerate() {
         if !enters_draw(&e.target) {
             continue;
         }
-        let mut scopes: Vec<&wfd_model::Scope> = vec![&e.scope];
+        let mut scopes: Vec<(&str, &wfd_model::Scope)> = vec![("scope", &e.scope)];
         if e.scope == wfd_model::Scope::default()
             && let Some(s) = &f.scope
         {
-            scopes.push(s);
+            scopes.push(("the file's default scope", s));
+        }
+        for sf in &e.scope_factor {
+            scopes.push(("a scope_factor sub-scope", &sf.when));
         }
         if let Target::Mechanic(wfd_model::Mechanic::CounterBonus(p)) = &e.target
             && let Some(at) = &p.applies_to
         {
-            scopes.push(at);
+            scopes.push(("counter_bonus.applies_to", at));
         }
-        if let Some(s) = scopes
-            .iter()
-            .find(|s| s.layers != wfd_model::LayerSet::all())
-        {
-            report.error(
-                DataKey::CheckApplicability
-                    .message()
-                    .arg("effect", cx.effect_name(e, i))
-                    .arg(
-                        "stat",
-                        format!(
-                            "no layer mask ({:?}) on a draw input: rolls do not depend on the layer (02 §4.8, \
-                             EC-02-91; pipeline.md §7 \"Layer scope on draw inputs\")",
-                            s.layers
-                        ),
-                    ),
-            );
+        for (place, s) in scopes {
+            if s.layers == wfd_model::LayerSet::all() {
+                continue;
+            }
+            report.error(schema_msg(
+                cx,
+                format!(
+                    "effect {}: {} enters a draw, but {place} masks the layers to {}; a draw input takes no layer \
+                     mask, its rolls do not depend on the layer (02 §4.8, EC-02-91; pipeline.md §7 \"Layer scope on \
+                     draw inputs\")",
+                    cx.effect_name(e, i),
+                    draw_target_name(&e.target),
+                    layer_names(s.layers),
+                ),
+            ));
         }
+    }
+}
+
+/// The readable name of a draw input ([`enters_draw`]) as the curated TOML writes it: `cc_rel`, `forced.SLA`,
+/// `element`, `proc_on_event`, `counter_bonus on cc_rel`.
+fn draw_target_name(t: &Target) -> String {
+    match t {
+        Target::Stat(k) => k.to_string(),
+        Target::Element(_) => "element".into(),
+        Target::Mechanic(wfd_model::Mechanic::CounterBonus(p)) => {
+            format!("counter_bonus on {}", p.stat)
+        }
+        Target::Mechanic(m) => serde_json::to_value(m.kind())
+            .ok()
+            .and_then(|v| v.as_str().map(str::to_owned))
+            .unwrap_or_else(|| format!("{:?}", m.kind())),
+        _ => "this target".into(),
+    }
+}
+
+/// The layer names of a mask, in spec order (`OG, SH`; `none` for the empty set).
+fn layer_names(s: wfd_model::LayerSet) -> String {
+    let v: Vec<&str> = wfd_model::Layer::ALL
+        .iter()
+        .filter(|l| s.has(**l))
+        .map(|l| l.name())
+        .collect();
+    if v.is_empty() {
+        "none".into()
+    } else {
+        v.join(", ")
     }
 }
 
@@ -795,7 +829,10 @@ fn line_key(line: &str) -> String {
 
 /// What a tier-1 item's WFCD text lacks of its wiki Description (T20-R1): every normalised wiki line (pipeline.md
 /// §6.2 line rules, `normalise_lines`) without an equal WFCD line, as (line, what it carries: a condition prefix
-/// "When Aiming:", a number the WFCD text does not have, or a line "Fire Rate cannot be modified").
+/// "When Aiming:", a number the WFCD text does not have, or a line "Fire Rate cannot be modified"). A line with
+/// neither a prefix nor a lost number is reported only when it carries a lock, a condition or a damage-model term
+/// ([`carries_rule`]); descriptive prose ("Improves the Blast Radius of weapons with Radial Attacks", which restates
+/// the numeric line WFCD keeps) loses nothing the model reads.
 pub fn wfcd_text_loss(wiki: &str, wfcd: &str) -> Vec<(String, &'static str)> {
     let have: BTreeSet<String> = normalise_lines(wfcd).iter().map(|l| line_key(l)).collect();
     let mut numbers: Vec<f64> = number_tokens(wfcd).iter().map(|t| t.value).collect();
@@ -821,12 +858,55 @@ pub fn wfcd_text_loss(wiki: &str, wfcd: &str) -> Vec<(String, &'static str)> {
             "condition prefix"
         } else if !lost.is_empty() {
             "number"
-        } else {
+        } else if carries_rule(&l) {
             "line"
+        } else {
+            continue;
         };
         out.push((l, what));
     }
     out
+}
+
+/// Whether a wiki line without a number or condition prefix still says something the damage model reads: a lock or
+/// a condition word ("cannot be modified", "Only compatible with …", "when dealing damage") or a damage-model term
+/// (damage, critical, status, multishot, fire rate, …). Whole words, case ignored.
+pub fn carries_rule(line: &str) -> bool {
+    const WORDS: &[&str] = &[
+        "cannot",
+        "can't",
+        "only",
+        "not",
+        "unless",
+        "except",
+        "when",
+        "while",
+        "if",
+        "after",
+        "until",
+        "during",
+        "instead",
+        "damage",
+        "critical",
+        "status",
+        "proc",
+        "procs",
+        "multishot",
+        "headshot",
+        "headshots",
+        "combo",
+        "reload",
+        "magazine",
+    ];
+    const PHRASES: &[&str] = &["fire rate", "attack speed", "weak point", "charge rate"];
+    let lower = line.to_lowercase();
+    let words: Vec<&str> = lower
+        .split(|c: char| !(c.is_alphanumeric() || c == '\''))
+        .filter(|w| !w.is_empty())
+        .collect();
+    let joined = format!(" {} ", words.join(" "));
+    words.iter().any(|w| WORDS.contains(w))
+        || PHRASES.iter().any(|p| joined.contains(&format!(" {p} ")))
 }
 
 /// Tier-1 text loss (warning; T20-R1): a tier-1 (`auto`) item reads WFCD `levelStats` first (pipeline.md §5.1,

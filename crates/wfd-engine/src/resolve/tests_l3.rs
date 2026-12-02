@@ -1326,30 +1326,86 @@ fn gated_element_default_uptime_under_simulated() {
     assert!(close(w, 563.0625, 1e-12), "{w}");
 }
 
-/// A user uptime override outside `simulated` (domain-model.md §9.4: the class (c) input under `simulated`; 01
-/// E-1.14: "all_max and none: point masses"; engine.md §7.4: no gate under `all_max` and `none`): no gate and no
-/// gated entry, so `BuildSum` and the `ElementSolver` see every element (CONTRACTS.md T13b, T32). The override keeps
-/// its constant `u·v·m` (domain-model.md §12.2): Toxin 0.5 at slot 0 in both modes. Pinned as the provisional choice of
-/// request R-T13b-4 (that constant is the point value E-1.14 rejects for a combining primary).
+/// 04 TV-04-51 (a) (§4.3 "User uptime outside `simulated`", EC-04-100; settles R-T13b-4): the user's uptime u = 0.5
+/// on Proton Snap (both effects, its Toxin and its SC_rel; class (c), an uptime T-02 governs) is a `simulated` input.
+/// Under `all_max` it is not read and the effect is active (TV-01-28 (a): IMP 2, PUN 2, SLA 29, VIR 61, HEA 29 /32,
+/// W(0) 761.0625, SC 0.42); under `none` it is off (TV-01-28 (b): BLA 58, W(0) 563.0625, SC 0.28): no gate, no gated
+/// entry and no condition in either mode, so `BuildSum` and the `ElementSolver` see point masses (CONTRACTS.md T13b,
+/// T32). Under `simulated` the mixture at u = 0.5: E[q]·32 IMP 2, PUN 2, SLA 29, VIR 30.5, HEA 14.5, BLA 29, E[W(0)]
+/// 662.0625 (L3's `Mean` mixture of the switch), E[SC] 0.35. The rejected reading (iii), the constant (Toxin 0.5 at
+/// slot 0 in both point-mass modes), no longer occurs.
 #[test]
 fn uptime_override_outside_simulated_is_no_gate() {
     let gd = game_data();
-    for mode in ["all_max", "none"] {
-        let (cs, cb) = compiled(gd.bundle(), &gd, &tv_01_28_input(mode, Some(0.5)));
+    let input = |mode: &str| {
+        let mut inp = tv_01_28_input(mode, Some(0.5));
+        let key = |id: &str| wfd_model::EffectKey(format!("{PROTON_SNAP}#{id}").into());
+        inp.scenario.conditions.overrides.insert(
+            key("sc"),
+            wfd_model::CondOverride::Uptime {
+                u: 0.5,
+                stacks: None,
+            },
+        );
+        assert!(inp.scenario.conditions.overrides.contains_key(&key("tox")));
+        inp
+    };
+    let a = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::VIR, 61.0),
+        (DamageType::HEA, 29.0),
+    ]);
+    let b = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::BLA, 58.0),
+    ]);
+    for (mode, want, w_want, sc, tox) in [
+        ("all_max", a, 761.0625, 0.42, Some(1.0)),
+        ("none", b, 563.0625, 0.28, None),
+    ] {
+        let (cs, cb) = compiled(gd.bundle(), &gd, &input(mode));
         let el = &cb.elements[0];
         assert!(el.gated.is_empty(), "{mode}");
         assert!(cb.conditions.is_empty(), "{mode}");
-        assert!(
-            el.entries.iter().any(|(k, t, v)| *t == DamageType::TOX
-                && k.class_rank == 0
-                && close(*v, 0.5, 1e-9)),
-            "{mode}: {:?}",
-            el.entries
-        );
+        let t = el
+            .entries
+            .iter()
+            .find(|(_, t, _)| *t == DamageType::TOX)
+            .map(|(k, _, v)| (k.class_rank, *v));
+        assert_eq!(t.map(|(_, v)| v), tox, "{mode}: {:?}", el.entries);
+        if let Some((rank, _)) = t {
+            assert_eq!(rank, 0, "{mode}: slot 0");
+        }
         let ra = Engine::new(gd.bundle()).resolve(&cs, &cb, cb.attacks[0]);
         assert_eq!(ra.gates.len, 0, "{mode}");
         assert!(!ra.gates.elem_mixed, "{mode}");
+        let (q, w) = q32_and_w_total(&ra);
+        assert_eq!(q, want, "{mode}");
+        assert!(close(w, w_want, 1e-12), "{mode} {w}");
+        assert!(close(ra.status.sc, sc, 1e-12), "{mode} {}", ra.status.sc);
     }
+    // simulated: the mixture (the switch's Mean at L3; the EV probe is T17v's, TV-01-28 (c)).
+    let (cs, cb) = compiled(gd.bundle(), &gd, &input("simulated"));
+    assert_eq!(cb.elements[0].gated.len(), 1);
+    let ra = Engine::new(gd.bundle()).resolve(&cs, &cb, cb.attacks[0]);
+    let (q, w) = q32_and_w_total(&ra);
+    let c = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::VIR, 30.5),
+        (DamageType::HEA, 14.5),
+        (DamageType::BLA, 29.0),
+    ]);
+    for t in 0..wfd_model::N_DT {
+        assert!(close(q[t], c[t], 1e-12), "E[q] {t}: {} {}", q[t], c[t]);
+    }
+    assert!(close(w, 662.0625, 1e-12), "E[w_total] {w}");
+    assert!(close(ra.status.sc, 0.35, 1e-12), "E[SC] {}", ra.status.sc);
 }
 
 /// A gated primary recombined with an innate element (01 E-1.8, E-1.14): Nikana Prime with an innate Electricity of
@@ -1660,4 +1716,353 @@ fn compile_pick_lowers_a_gated_combining_element() {
             .iter()
             .any(|(s, v)| *s == sc_rel && *v == 500_000_000)
     );
+}
+
+// ---- T13c: partial uptimes in nonlinear uses (04 §4.3, 01 E-1.14, 08 E-8.9 step 4c, E-8.18) ----
+
+/// The Mecha Empowered buff of the fixture (key 3613, `wfd:buff/mecha_empowered`: `mult = "mecha"` 1.50, a
+/// `dot = "twice"` group, class (u) with the class (a) sub-condition `marked`) on Nikana Prime against the level-1
+/// Lancer, T-02 `mode`.
+fn mecha_input(mode: &str) -> wfd_model::CalcInput {
+    serde_json::from_value(serde_json::json!({
+        "v": 1,
+        "build": { "weapon": 1400, "slots": [] },
+        "scenario": {
+            "enemy": { "enemy": 9001, "level": 1 },
+            "buffs": [{ "buff": 3613 }],
+            "conditions": { "mode": mode }
+        }
+    }))
+    .expect("Mecha input")
+}
+
+/// The fixture bundle with the Mecha buff's effect changed by `f` (a default uptime, Vauban passive's form).
+fn mecha_bundle(
+    gd: &wfd_data::GameData,
+    f: impl FnOnce(&mut wfd_model::EffectDef),
+) -> wfd_model::Bundle {
+    let mut b = gd.bundle().clone();
+    let it = b
+        .items
+        .iter_mut()
+        .find(|i| i.unique_name.as_str() == "wfd:buff/mecha_empowered")
+        .expect("Mecha buff");
+    f(&mut it.effects[0]);
+    b
+}
+
+/// The `dot = "twice"` factors of the first attack of [`mecha_input`] on bundle `b` with an optional user uptime u on
+/// the buff's effect (`wfd:buff/mecha_empowered#e0`, inserted after `GameData::resolve`, which accepts overrides
+/// only for effects with an explicit id): the constant factor f_c = 1 + Σ v of the `mecha` group's `mult.<n>` row
+/// (the row starts at its neutral 1) and at most one switch term (v_s on `Switch(id)`, cycle (on, period), u =
+/// on/period). Direct factor `f_c + u·v_s`; DoT seed × tick, the mixture with one state for the seed and every tick
+/// (04 §4.3, 08 E-8.9 step 4c, A-12; TV-04-41): `u·(f_c + v_s)² + (1 − u)·f_c²`. Returns them with the switch's
+/// (on, period). The two factors are this helper's re-derivation of 04 §4.3 from the compiled row and switch, not an
+/// engine computation: the twins' `G` and `dot_factor` cases are the EV kernel's (T15a) through the probe, pending
+/// T17v (T13c review).
+fn twice_factors(
+    b: &wfd_model::Bundle,
+    mode: &str,
+    u: Option<f64>,
+) -> (f64, f64, Option<(f64, f64)>) {
+    let gd = game_data();
+    let (mut r, _) = gd.resolve(&mecha_input(mode)).expect("resolves");
+    if let Some(u) = u {
+        r.scenario.conditions.overrides.insert(
+            wfd_model::EffectKey("wfd:buff/mecha_empowered#e0".into()),
+            wfd_model::CondOverride::Uptime { u, stacks: None },
+        );
+    }
+    let e = Engine::new(b);
+    let cs = e
+        .compile_scenario(&r.build, &r.scenario, None)
+        .expect("L0 compiles");
+    let cb = e.compile_build(&cs, &r.build).expect("L2 compiles");
+    let gi = b
+        .rules
+        .mult_groups
+        .iter()
+        .position(|g| &*g.id == "mecha")
+        .expect("mecha group");
+    let n = cs
+        .mult_slots
+        .groups
+        .iter()
+        .position(|g| g.idx() == gi)
+        .expect("a mult slot for the mecha group");
+    let row =
+        StatKey::Mult(wfd_model::MultSlot::new(u8::try_from(n).expect("slot")).expect("slot"))
+            .index();
+    let x = cb.point();
+    let f_c = x.sv[0].to_f64().0[row];
+    let mut sw = None;
+    let mut v_s = 0.0;
+    for c in x.coeffs[0].iter().filter(|c| usize::from(c.slot) == row) {
+        assert!(sw.is_none(), "one switch term");
+        let [StateVar::Switch(id)] = c.vars[..] else {
+            panic!("{:?}", c.vars)
+        };
+        assert!(cb.conditions.contains(&id));
+        let CondKind::Switch { on, period } = cs.conditions[usize::from(id)].kind else {
+            panic!("a switch condition")
+        };
+        sw = Some((on, period));
+        v_s = c.coef;
+    }
+    if sw.is_none() {
+        assert!(cb.conditions.is_empty(), "no condition without a process");
+    }
+    let u = sw.map_or(0.0, |(on, period)| on / period);
+    let direct = f_c + u * v_s;
+    let dot = u * (f_c + v_s).powi(2) + (1.0 - u) * f_c.powi(2);
+    (direct, dot, sw)
+}
+
+/// 04 TV-04-51 (b) (§4.3 "User uptime outside `simulated`", EC-04-100; R-T13b-3, R-T13b-4): the user sets u = 0.30
+/// on Mecha Empowered (v = 1.50), whose uptime (the Mecha mark, a target state the engine does not simulate) T-02
+/// governs. `all_max`: not read, fully on: direct **2.50**, seed × tick **6.25**, no switch; `none`: off, **1.00** and
+/// **1.00**; `simulated`: the mixture of a switch at u_e = 0.30, **1.45** and **2.575** (TV-04-41), never the
+/// constant: the rejected reading (iii) would give 1.45 and 1.45² = 2.1025 under `all_max`. What is checked is the
+/// compiled row and switch per mode; the factors are [`twice_factors`]' formula (the twin's cases are pending T17v).
+#[test]
+fn tv_04_51_dot_twice_user_uptime_in_three_modes() {
+    let gd = game_data();
+    let b = gd.bundle();
+    for (mode, direct, dot, switch) in [
+        ("all_max", 2.50, 6.25, false),
+        ("none", 1.00, 1.00, false),
+        ("simulated", 1.45, 2.575, true),
+    ] {
+        let (d, t, sw) = twice_factors(b, mode, Some(0.30));
+        assert!(close(d, direct, 1e-12), "{mode} direct {d}");
+        assert!(close(t, dot, 1e-12), "{mode} dot {t}");
+        assert_eq!(sw.is_some(), switch, "{mode}");
+        // A user uptime states no period; without a default uptime or stack duration the unit cycle (08 E-8.18).
+        if let Some((on, period)) = sw {
+            assert!(close(on, 0.30, 1e-12) && period == 1.0, "{on} {period}");
+        }
+    }
+    assert!(close(1.45f64.powi(2), 2.1025, 1e-12));
+}
+
+/// 08 TV-08-33 (E-8.18; 04 §4.3): the on-time and period of a class (c)/(u) on/off process as L1 compiles them
+/// (`CondKind::Switch { on, period }`), in s and on the µs grid (08 E-8.0a, `schedule::grid`), and where no process
+/// exists. (a) Mecha's default uptime 6 s every 45 s (04 §9, N = 2; set on a copy of the fixture buff): (6, 45),
+/// u_e = 0.1333333333. (b) The same with a user uptime 0.5: (22.5, 45); a user uptime equal to the default, (6, 45).
+/// (c) Proton Snap (stack duration D = 20 s, no default uptime): u = 0.5 → (20, 40), u = 0.25 → (20, 80). (d) A user
+/// uptime 0.3 on an effect with neither (the fixture Mecha buff with its `marked` condition removed: the uptime of a
+/// class (u) buff itself): (0.3, 1). (f) Under `all_max` and `none` the class (c) uptimes of (a) to (c) have no
+/// process (no switch, no condition); (d) keeps (0.3, 1) in every mode; Vauban passive (v = 0.25 on the copy, a class
+/// (u) buff whose uptime is its class (a) incapacitated target) has (0.3, 1) under `simulated` only (direct 1.075,
+/// seed × tick 1.16875), `all_max` 1.25 and 1.5625 with no process, `none` 1.00 and 1.00 (the factors by
+/// [`twice_factors`]' formula; the twin's (f) cases are pending T17v). Case (e), the phase of the process in an MC
+/// run, is T16's.
+#[test]
+fn tv_08_33_on_off_cycles_of_partial_uptimes() {
+    use wfd_model::{Cond, TargetPred, UptimeSpec, ValueExpr};
+    let gd = game_data();
+    let grid = crate::schedule::grid;
+    let cycle = |b: &wfd_model::Bundle, mode: &str, u: Option<f64>| twice_factors(b, mode, u).2;
+    let eq = |x: Option<(f64, f64)>, on: f64, period: f64| {
+        let (a, p) = x.expect("a process");
+        close(a, on, 1e-12) && close(p, period, 1e-12)
+    };
+    // (a), (b): Mecha with its default uptime (6, 45).
+    let default = mecha_bundle(&gd, |e| {
+        e.uptime = Some(UptimeSpec {
+            on: ValueExpr::Const(6.0),
+            period: ValueExpr::Const(45.0),
+        });
+    });
+    let a = cycle(&default, "simulated", None);
+    assert!(eq(a, 6.0, 45.0), "{a:?}");
+    let (on, period) = a.unwrap();
+    assert!(close(on / period, 0.1333333333, 1e-9));
+    assert_eq!((grid(on), grid(period)), (6_000_000, 45_000_000));
+    let b5 = cycle(&default, "simulated", Some(0.5));
+    assert!(eq(b5, 22.5, 45.0), "{b5:?}");
+    assert_eq!(
+        (grid(b5.unwrap().0), grid(b5.unwrap().1)),
+        (22_500_000, 45_000_000)
+    );
+    assert!(eq(
+        cycle(&default, "simulated", Some(6.0 / 45.0)),
+        6.0,
+        45.0
+    ));
+    // (c): Proton Snap's Toxin (a gated combining element; its switch condition).
+    for (u, period) in [(0.5, 40.0), (0.25, 80.0)] {
+        let (cs, cb) = compiled(gd.bundle(), &gd, &tv_01_28_input("simulated", Some(u)));
+        let id = cb.elements[0].gated[0].conds[0];
+        assert!(
+            matches!(cs.conditions[usize::from(id)].kind, CondKind::Switch { on, period: p }
+                if close(on, 20.0, 1e-12) && close(p, period, 1e-12)),
+            "{u}: {:?}",
+            cs.conditions[usize::from(id)].kind
+        );
+    }
+    // (d): the uptime of a class (u) buff itself, neither a default uptime nor a stack duration.
+    let own = mecha_bundle(&gd, |e| e.when = Cond::Always);
+    // (f): no process for the class (c) uptimes under all_max and none; the class (u) buff's own uptime keeps it.
+    for mode in ["all_max", "none"] {
+        assert_eq!(cycle(&default, mode, None), None, "{mode}");
+        assert_eq!(cycle(&default, mode, Some(0.5)), None, "{mode}");
+        let (cs, cb) = compiled(gd.bundle(), &gd, &tv_01_28_input(mode, Some(0.5)));
+        assert!(
+            cs.conditions.is_empty() && cb.conditions.is_empty(),
+            "{mode}"
+        );
+    }
+    for mode in ["all_max", "none", "simulated"] {
+        let d = cycle(&own, mode, Some(0.3));
+        assert!(eq(d, 0.3, 1.0), "{mode}: {d:?}");
+        assert_eq!((grid(0.3), grid(1.0)), (300_000, 1_000_000));
+    }
+    // Vauban passive: v = 0.25 while the target is incapacitated, user uptime 0.3.
+    let vauban = mecha_bundle(&gd, |e| {
+        e.value = ValueExpr::Const(0.25);
+        e.when = Cond::Target(TargetPred::Incapacitated);
+    });
+    for (mode, direct, dot, process) in [
+        ("simulated", 1.075, 1.16875, true),
+        ("all_max", 1.25, 1.5625, false),
+        ("none", 1.00, 1.00, false),
+    ] {
+        let (d, t, sw) = twice_factors(&vauban, mode, Some(0.3));
+        assert!(close(d, direct, 1e-12), "{mode} direct {d}");
+        assert!(close(t, dot, 1e-12), "{mode} dot {t}");
+        assert_eq!(sw.is_some(), process, "{mode}");
+        if process {
+            assert!(eq(sw, 0.3, 1.0));
+        }
+    }
+}
+
+/// 04 TV-04-15 (§3.1; the T18 engine note, T13c): Primary Compression on Acceltra's Rocket Impact, a direct attack
+/// without a radius of its own and marked "Multiplies" (the fixture's default mode; the curated table's Acceltra row),
+/// reads R_mod from its radial child (Rocket Explosion, 4.0 m): rank 5, eff_a 1.00, G_F factor `1 + 0.8 × 4.0 × 1.00`
+/// = **4.2**; with Primed Firestorm (ΣRadius 0.44) R_mod = 5.76: **5.608**. The fixture has no Primary Compression
+/// record, no `primary_compression` group and no effectiveness table, so the test adds the group of
+/// `data/curated/rules/mult_groups.toml`, eff_a = 1.00 on Rocket Impact, and the `multiplies` form of domain-model.md
+/// §16.13 (`mult = "primary_compression"`, `per = [resolved radius, compression_eff "multiplies"]`, value 0.8·dpm,
+/// `when = while_aiming`) on the fixture's Serration (A = 1.65 at rank 10). Y of the vector through L3 (04 E-4.3,
+/// adding, B' = 35, the vector's ρ_co = 26/35, which the fixture rounds to 0.7429, C = 1.6 as the stage input): A,
+/// G_F and B_co from `resolve`, `35 × 2.65 × 4.2 + 26 × 1.6` = **431.15**, without Compression **134.35**. The radius
+/// is the child's modded radius (04 §3.1 "the attack's modded radius"; the page measures the explosion): a radius
+/// effect that only AoE attacks receive reaches R_mod, one that only the impact receives does not.
+#[test]
+fn tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child() {
+    use crate::compile::testkit::{id, put};
+    let mut b = mini();
+    b.rules.mult_groups.push(
+        serde_json::from_value(serde_json::json!({
+            "id": "primary_compression",
+            "stage": "GF",
+            "dot": "inherit",
+            "sources": ["04 §3.1", "W:Primary_Compression"]
+        }))
+        .expect("group"),
+    );
+    let gi = b.rules.mult_groups.len() - 1;
+    let wi = b
+        .weapons
+        .iter()
+        .position(|w| w.unique_name.as_str().ends_with("SapientPrimaryWeapon"))
+        .expect("Acceltra");
+    {
+        let w = &mut b.weapons[wi];
+        assert_eq!(w.attacks[0].radius, None, "Rocket Impact has no radius");
+        assert_eq!(
+            w.attacks[0].compression_mode,
+            wfd_model::CompressionMode::Multiplies
+        );
+        assert_eq!(w.attacks[0].co.behaviour, CoBehaviour::Adding);
+        assert_eq!(w.attacks[1].parent, Some(AttackIdx(0)));
+        assert_eq!(w.attacks[1].radius, Some(4.0));
+        w.attacks[0].compression_eff = Some(1.0);
+        w.attacks[0].co.ratio = 26.0 / 35.0;
+    }
+    let compression: wfd_model::EffectDef = serde_json::from_value(serde_json::json!({
+        "mult": "primary_compression",
+        "value": 0.8,
+        "per": [
+            { "resolved": { "stat": "radius", "curve": { "pow": { "scale": 1.0, "exp": 1.0 } } } },
+            { "compression_eff": "multiplies" }
+        ],
+        "when": { "trigger": "while_aiming" }
+    }))
+    .expect("Primary Compression form");
+    let radius = |roles: Option<AttackRoles>| -> wfd_model::EffectDef {
+        let mut e: wfd_model::EffectDef =
+            serde_json::from_value(serde_json::json!({ "stat": "radius", "value": 0.44 }))
+                .expect("radius");
+        if let Some(r) = roles {
+            e.when = wfd_model::Cond::Attack(wfd_model::AttackPred::Roles(wfd_model::RoleFilter {
+                any_of: r,
+                ..Default::default()
+            }));
+        }
+        e
+    };
+    let ser = b
+        .items
+        .iter()
+        .position(|i| {
+            i.unique_name
+                .as_str()
+                .ends_with("Rifle/WeaponDamageAmountMod")
+        })
+        .expect("Serration");
+    let serration = b.items[ser].effects.clone();
+    let w = b.weapons[wi].clone();
+    let enemy = b.enemies[0].unique_name.as_str().to_owned();
+    let s = scenario(&b, &enemy, ConditionMode::AllMax);
+    let ctx = StageCtx::new(&b.rules, CompatFlags::empty());
+    for (extra, g_f, y) in [
+        (vec![], 1.0, Some(134.35)),
+        (vec![compression.clone()], 4.2, Some(431.15)),
+        (vec![compression.clone(), radius(None)], 5.608, None),
+        // Primed Firestorm on the AoE child only: R_mod 5.76 all the same.
+        (
+            vec![compression.clone(), radius(Some(AttackRoles::RADIAL))],
+            5.608,
+            None,
+        ),
+        // A radius bonus that only the direct impact receives leaves the explosion's radius at 4.0.
+        (
+            vec![compression.clone(), radius(Some(AttackRoles::NORMAL))],
+            4.2,
+            None,
+        ),
+    ] {
+        let n_extra = extra.len();
+        let mut b = b.clone();
+        b.items[ser].effects = serration.iter().cloned().chain(extra).collect();
+        let mut bd = build(&w);
+        put(&mut bd, 0, id(&b, "Rifle/WeaponDamageAmountMod"), 10);
+        let c = cs(&b, &bd, &s);
+        let cb = crate::compile::build::compile_build(&b, &c, &bd).expect("L2 compiles");
+        let k = cb
+            .position(AttackIdx(0))
+            .expect("Rocket Impact is a build attack");
+        assert!(cb.position(AttackIdx(1)).is_some(), "the child too");
+        let n = c
+            .mult_slots
+            .groups
+            .iter()
+            .position(|g| g.idx() == gi)
+            .expect("a mult slot for primary_compression");
+        let row =
+            StatKey::Mult(wfd_model::MultSlot::new(u8::try_from(n).expect("slot")).expect("slot"));
+        let f = cb.sv[k].to_f64().get(row);
+        assert!(close(f, g_f, 1e-9), "{n_extra}: G_F factor {f}");
+        let ra = Engine::new(&b).resolve(&c, &cb, AttackIdx(0));
+        assert!(close(ra.a, 1.65, 1e-12), "A {}", ra.a);
+        assert!(close(ra.g_f, g_f, 1e-9), "{n_extra}: g_f {}", ra.g_f);
+        if let Some(y_exp) = y {
+            let yv =
+                base_scalar_resolved(&ctx, &base_of(&ra), a_buckets(&ra), ra.g_f, &ra.co).at(1.6);
+            assert!(close(yv, y_exp, 1e-9), "{n_extra}: Y {yv}");
+        }
+    }
 }

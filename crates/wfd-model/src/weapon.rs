@@ -481,7 +481,9 @@ bitflags::bitflags! {
         const NO_DOT_CO = 1 << 2;
         /// `co_dot_mode = per_tick`.
         const DOT_RECALC_PER_TICK = 1 << 3;
-        /// Documentation of E-4.3.
+        /// On an `adding` attack, documentation of E-4.3 (B_co from B_ref); on a `multiplying` attack, the
+        /// `cond_flat_excluded` form of E-4.3 (the C_x entries multiply B_ref; 04 §2.14 row 36, OQ-442). The
+        /// pipeline sets it on a `multiplying` attack only from `cond_flat_excluded`.
         const FLAT_EXCLUDED = 1 << 4;
         /// Documentation of E-4.3.
         const FLAT_INCLUDED = 1 << 5;

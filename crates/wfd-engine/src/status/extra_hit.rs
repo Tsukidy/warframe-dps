@@ -75,16 +75,14 @@ pub fn extra_hit(ctx: &StageCtx, parent: &HitWeaponSide, xh: &ExtraHitResolved) 
     }
 }
 
-/// E_all of 04 E-4.13a: Σ of the attack's elemental bonuses, combined into a secondary element or not (combination
-/// keeps the sum, so it is Σ_t E_t of the composition).
-///
-/// Provisional, against the spec: 04 E-4.13a sums the elemental **mod** bonuses only (Decision: non-mod elemental
-/// additions excluded, UNVERIFIED). The resolved attack holds one elemental sum per type (`ComposeInputs.elem`) with
-/// the arcane, buff and custom-stat bonuses in it, so this total includes them and overstates Xata's detonation extra
-/// hit when such sources are present. Request R-T14-7 (CONTRACTS.md "T14"): T13/T06 carry a mod-only elemental sum
-/// in the resolved attack; this function then reads it.
+/// E_all of 04 E-4.13a: Σ of every elemental **mod** bonus of the attack, combined into a secondary element or not
+/// (combination keeps the sum); non-mod elemental additions (arcanes, buffs, custom stats, shards, innate elements)
+/// are excluded (04's Decision, UNVERIFIED). Reads `ResolvedAttack.e_all`, which L3 fills
+/// (`resolve::composition::elemental_mod_sum`; request R-T14-7, CONTRACTS.md T13c). Under `GateSet.elem_mixed` (a
+/// `Mean` resolution) it is the mean E[E_all] over the element gate states, not one state's value; MC, which
+/// recombines the live state, takes E_all of that state from `elemental_mod_sum` with the same gate factors.
 pub fn elemental_bonus_total(ra: &ResolvedAttack) -> f64 {
-    ra.compose.elem.iter().sum()
+    ra.e_all
 }
 
 /// 04 E-4.13a: Xata's Whisper on a Blast detonation host hit, `XH_det = H_det·p_xh·(1 + F)·(1 + E_all)` (faction a
@@ -204,5 +202,77 @@ mod tests {
         assert!((h_det - 72.075).abs() < 1e-9);
         let det = detonation_extra_hit(h_det, &xata(0.26), 0.55, 0.6 + 0.6 + 0.9);
         assert!((det.damage - 90.043298).abs() < 5e-7);
+    }
+    /// The TV-01-28 build (Nikana Prime; Proton Snap TOX 1.00 slot 0, North Wind COL 0.90 slot 1, Molten Impact HEA
+    /// 0.90 slot 2) with Electric Shield (a buff, non-combining ELE 0.50) and the user's uptime u on Proton Snap's
+    /// Toxin, in T-02 `mode`, compiled on the fixture.
+    fn xata_build(
+        mode: &str,
+        u: Option<f64>,
+    ) -> (
+        crate::compile::scenario::CompiledScenario,
+        crate::compile::CompiledBuild,
+    ) {
+        let gd = crate::resolve::tests::game_data();
+        let mut overrides = serde_json::Map::new();
+        if let Some(u) = u {
+            overrides.insert(
+                "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModC#tox".into(),
+                serde_json::json!({ "uptime": { "u": u } }),
+            );
+        }
+        let inp: wfd_model::CalcInput = serde_json::from_value(serde_json::json!({
+            "v": 1,
+            "build": { "weapon": 1400, "slots": [
+                { "slot": "gen0", "content": { "item": { "item": 3960 } } },
+                { "slot": "gen1", "content": { "item": { "item": 3961 } } },
+                { "slot": "gen2", "content": { "item": { "item": 3962 } } }
+            ] },
+            "scenario": {
+                "enemy": { "enemy": 9001, "level": 1 },
+                "buffs": [{ "buff": 3609 }],
+                "conditions": { "mode": mode, "overrides": overrides }
+            }
+        }))
+        .expect("input");
+        let (r, _) = gd.resolve(&inp).expect("resolves");
+        let e = crate::Engine::new(gd.bundle());
+        let cs = e.compile_scenario(&r.build, &r.scenario, None).expect("L0");
+        let cb = e.compile_build(&cs, &r.build).expect("L2");
+        (cs, cb)
+    }
+
+    #[test]
+    fn elemental_bonus_total_sums_the_mod_bonuses_only() {
+        // 04 E-4.13a (R-T14-7): E_all is Σ of the elemental mod bonuses (1.00 + 0.90 + 0.90 = 2.80, combined into
+        // Viral and Heat or not); the buff's 0.50 Electricity is excluded (the whole elemental sum would be 3.30).
+        // A gated mod element counts in the gate states where it is active (01 E-1.14): Proton Snap on 2.80, off
+        // 1.80; the mixed resolution holds the mean over the gate states, 0.5·2.80 + 0.5·1.80 = 2.30.
+        let gd = crate::resolve::tests::game_data();
+        let e = crate::Engine::new(gd.bundle());
+        let (cs, cb) = xata_build("all_max", None);
+        let ra = e.resolve(&cs, &cb, cb.attacks[0]);
+        let all: f64 = ra.compose.elem.iter().sum();
+        assert!((all - 3.3).abs() < 1e-12, "{all}");
+        assert!((elemental_bonus_total(&ra) - 2.8).abs() < 1e-12);
+        // TV-04-19's E_all is the same kind of sum: three mods, 0.6 + 0.6 + 0.9.
+        let (cs, cb) = xata_build("none", None);
+        let ra = e.resolve(&cs, &cb, cb.attacks[0]);
+        assert!((elemental_bonus_total(&ra) - 1.8).abs() < 1e-12);
+        let (cs, cb) = xata_build("simulated", Some(0.5));
+        let x = cb.point();
+        let atk = cb.attacks[0];
+        let on = e.resolve_point(&cs, &x, atk, crate::resolve::GateAssign::Fixed(1));
+        let off = e.resolve_point(&cs, &x, atk, crate::resolve::GateAssign::Fixed(0));
+        let mean = e.resolve_point(&cs, &x, atk, crate::resolve::GateAssign::Mean);
+        assert!((elemental_bonus_total(&on) - 2.8).abs() < 1e-12);
+        assert!((elemental_bonus_total(&off) - 1.8).abs() < 1e-12);
+        assert!(mean.gates.elem_mixed);
+        assert!((elemental_bonus_total(&mean) - 2.3).abs() < 1e-12);
+        // The helper with the gate factors MC uses for a live state.
+        let el = &x.elements[0];
+        use crate::resolve::composition::elemental_mod_sum;
+        assert!((elemental_mod_sum(el, |_| Some(1.0)) - 2.8).abs() < 1e-12);
+        assert!((elemental_mod_sum(el, |_| None) - 1.8).abs() < 1e-12);
     }
 }

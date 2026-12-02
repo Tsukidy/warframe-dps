@@ -878,3 +878,67 @@ expect = { "attack[normal_attack].view[health].arrivals" = 23, "attack[normal_at
 [[vector."TV-08-32".case]]
 tolerance = { rel = 1.0e-09, abs = 5.0e-11 }
 expect = { "attack[normal_attack].view[health].dps_burst" = 1257.0085166978 }
+
+[vector."TV-08-33"]
+source = "08 §17"
+title = "On/off process of a class (c)/(u) effect (E-8.18)."
+kind = "external"
+setup = "(T_on, T_period) in s, grid values in µs. (a) Mecha N = 2 default uptime 6 s every 45 s; (b) the same with a user uptime 0.5, and one equal to the default; (c) Proton Snap (stack duration 20 s) with a user uptime 0.5 and 0.25; (d) a user uptime 0.3 on the uptime of a class (u) buff itself, neither a default uptime nor a stack duration; (e) process (c) at u = 0.5 with phase 30 in an MC run; (f) the T-02 modes; Vauban passive v = 0.25, user uptime 0.3."
+
+[[vector."TV-08-33".case]]
+name = "(a) default uptime"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+expect = { "condition.u_e" = 0.1333333333, "condition.t_on" = 6, "condition.t_period" = 45, "condition.t_on_grid" = 6000000, "condition.t_period_grid" = 45000000 }
+
+[[vector."TV-08-33".case]]
+name = "(b) user uptime 0.5 with the default period"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+expect = { "condition.t_on" = 22.5, "condition.t_period" = 45, "condition.t_on_grid" = 22500000, "condition.t_period_grid" = 45000000 }
+
+[[vector."TV-08-33".case]]
+name = "(b) user uptime equal to the default"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+expect = { "condition.t_on" = 6, "condition.t_period" = 45 }
+
+[[vector."TV-08-33".case]]
+name = "(c) stack duration 20, u = 0.5"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+expect = { "condition.t_on" = 20, "condition.t_period" = 40 }
+
+[[vector."TV-08-33".case]]
+name = "(c) stack duration 20, u = 0.25"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+expect = { "condition.t_on" = 20, "condition.t_period" = 80 }
+
+[[vector."TV-08-33".case]]
+name = "(d) unit cycle"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes (the CondKind::Switch { on, period } L1 compiles, its grid values by schedule::grid, and no switch or condition where no process exists; the MC process itself is T16's)"
+expect = { "condition.t_on" = 0.3, "condition.t_period" = 1, "condition.t_on_grid" = 300000, "condition.t_period_grid" = 1000000 }
+
+[[vector."TV-08-33".case]]
+name = "(e) phase and P(on) over runs"
+kind = "scenario"
+pending = "T16"
+note = "the per-run phase φ and the on/off state at t = 0, 9.999999, 10, 29.999999, 30, 49.999999, 50, 70 (on, on, off, off, on, on, off, on) and P(on at t = 5) over φ ~ U[0, 40) are the MC process of mc/sim.rs (T16, running now); no unit test outside mc/ checks them yet"
+expect = { "attack[normal_attack].mc.p_on_at_5" = 0.5 }
+
+[[vector."TV-08-33".case]]
+name = "(f) Vauban passive under simulated"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a) read through the probe (T17); resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes checks the compiled Vauban row, its switch under simulated and no process under all_max and none, and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
+expect = { "attack[normal_attack].G" = 1.075, "attack[normal_attack].dot_factor" = 1.16875 }
+
+[[vector."TV-08-33".case]]
+name = "(f) Vauban passive under all_max (no process)"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a) read through the probe (T17); resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes checks the compiled Vauban row, its switch under simulated and no process under all_max and none, and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
+expect = { "attack[normal_attack].G" = 1.25, "attack[normal_attack].dot_factor" = 1.5625 }
+
+[[vector."TV-08-33".case]]
+name = "(f) Vauban passive under none (no process)"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a) read through the probe (T17); resolve::tests_l3::tv_08_33_on_off_cycles_of_partial_uptimes checks the compiled Vauban row, its switch under simulated and no process under all_max and none, and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
+expect = { "attack[normal_attack].G" = 1.0, "attack[normal_attack].dot_factor" = 1.0 }

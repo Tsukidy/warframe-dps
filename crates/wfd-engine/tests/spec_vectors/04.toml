@@ -410,16 +410,19 @@ kind = "scenario"
 setup = "R_mod = 4.0 m, rank 5: bonus = 0.8 × 4.0 × 1.00 = **3.20** (with Primed Firestorm R_mod = 5.76: **4.608**). B' = 35, B_co = 26, A = 1.65, C = 1.6, G_F = 1 + 3.2: Y = `35 × 2.65 × 4.2 + 26 × 1.6` = **431.15** (without Compression **134.35**)."
 
 [[vector."TV-04-15".case]]
-pending = "T17v"
+kind = "external"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (the `multiplies` form on Rocket Impact, R_mod from its radial child's modded radius: the compiled G_F factor 1 + bonus = 4.2 and, with ΣRadius 0.44, 5.608 at L2; Y 431.15 and 134.35 through resolve (A, G_F, B_co of the compiled build; C = 1.6 the stage input, ρ_co 26/35 as stated); the probe paths are T17's)"
 expect = { "attack[normal_attack].compression.bonus" = 3.2, "attack[normal_attack].Y" = 431.15 }
 
 [[vector."TV-04-15".case]]
-pending = "T17v"
+kind = "external"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (the `multiplies` form on Rocket Impact, R_mod from its radial child's modded radius: the compiled G_F factor 1 + bonus = 4.2 and, with ΣRadius 0.44, 5.608 at L2; Y 431.15 and 134.35 through resolve (A, G_F, B_co of the compiled build; C = 1.6 the stage input, ρ_co 26/35 as stated); the probe paths are T17's)"
 name = "[firestorm]"
 expect = { "attack[normal_attack].compression.bonus" = 4.608 }
 
 [[vector."TV-04-15".case]]
-pending = "T17v"
+kind = "external"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_04_15_compression_radius_of_a_direct_impact_from_its_radial_child (the `multiplies` form on Rocket Impact, R_mod from its radial child's modded radius: the compiled G_F factor 1 + bonus = 4.2 and, with ΣRadius 0.44, 5.608 at L2; Y 431.15 and 134.35 through resolve (A, G_F, B_co of the compiled build; C = 1.6 the stage input, ρ_co 26/35 as stated); the probe paths are T17's)"
 name = "[no_compression]"
 expect = { "attack[normal_attack].Y" = 134.35 }
 
@@ -1210,3 +1213,49 @@ pending = "T17v"
 note = "pending: no engine function applies `direct_target_only` yet (the `none` CO term on the other targets of a multi-target AoE); the unit test of the direct cases checks only the arithmetic of the `none` form B'·2.65 on the bundle attack, not its selection"
 name = "other target [burston_prime_x42_other]"
 expect = { "attack[incarnon_form_radial_attack].Y" = 145.75 }
+
+[vector."TV-04-51"]
+source = "04 §15"
+title = ": a user uptime under the three T-02 modes (§4.3 \"User uptime outside `simulated`\", EC-04-100)."
+kind = "external"
+setup = "(a) TV-01-28's Nikana Prime normal attack (B' = 198, SC 0.28) with Proton Snap slot 0 (Toxin +1.00 and SC_rel +0.50, class (c)), North Wind slot 1, Molten Impact slot 2, A = 0, the user's uptime u = 0.5 on Proton Snap: `all_max` not read (active), `none` off, `simulated` the mixture. (b) Mecha Empowered v = 1.50 with the user's uptime u = 0.30 (TV-04-41's inputs)."
+
+[[vector."TV-04-51".case]]
+name = "(a) all_max"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::uptime_override_outside_simulated_is_no_gate (the user's uptime 0.5 on both Proton Snap effects: no gate and no condition under all_max and none, every ratio_q32, W(0) and SC asserted; the probe paths are T17's)"
+tolerance = { exact = ["ratio_q32"] }
+expect = { "attack[normal_attack].ratio_q32[IMP]" = 2, "attack[normal_attack].ratio_q32[PUN]" = 2, "attack[normal_attack].ratio_q32[SLA]" = 29, "attack[normal_attack].ratio_q32[VIR]" = 61, "attack[normal_attack].ratio_q32[HEA]" = 29, "attack[normal_attack].hit.w_total" = 761.0625, "attack[normal_attack].sc" = 0.42 }
+
+[[vector."TV-04-51".case]]
+name = "(a) none"
+executor = "T13c: cargo test -p wfd-engine --lib -- resolve::tests_l3::uptime_override_outside_simulated_is_no_gate (the user's uptime 0.5 on both Proton Snap effects: no gate and no condition under all_max and none, every ratio_q32, W(0) and SC asserted; the probe paths are T17's)"
+tolerance = { exact = ["ratio_q32"] }
+expect = { "attack[normal_attack].ratio_q32[IMP]" = 2, "attack[normal_attack].ratio_q32[PUN]" = 2, "attack[normal_attack].ratio_q32[SLA]" = 29, "attack[normal_attack].ratio_q32[BLA]" = 58, "attack[normal_attack].hit.w_total" = 563.0625, "attack[normal_attack].sc" = 0.28 }
+
+[[vector."TV-04-51".case]]
+name = "(a) simulated, EV"
+kind = "scenario"
+pending = "T17v"
+note = "the EV mean of the evaluators (the gate split of ev::gates, T15a) read through the probe (T17); the L3 mixture of the switch under GateAssign::Mean gives the same E[q], E[W(0)] and E[SC] (resolve::tests_l3::uptime_override_outside_simulated_is_no_gate), which is not this case's EV path (TV-01-28 (c) precedent)"
+expect = { "attack[normal_attack].ratio_q32_mean[VIR]" = 30.5, "attack[normal_attack].ratio_q32_mean[HEA]" = 14.5, "attack[normal_attack].ratio_q32_mean[BLA]" = 29, "attack[normal_attack].hit.w_total_mean" = 662.0625, "attack[normal_attack].sc_mean" = 0.35 }
+
+[[vector."TV-04-51".case]]
+name = "(b) all_max"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a: the mixture of 04 §4.3 over the switch, seed and tick in one state) read through the probe (T17); resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes checks the compiled `mecha` mult row and switch per mode and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
+expect = { "attack[normal_attack].G" = 2.5, "attack[normal_attack].dot_factor" = 6.25 }
+
+[[vector."TV-04-51".case]]
+name = "(b) none"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a: the mixture of 04 §4.3 over the switch, seed and tick in one state) read through the probe (T17); resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes checks the compiled `mecha` mult row and switch per mode and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
+expect = { "attack[normal_attack].G" = 1.0, "attack[normal_attack].dot_factor" = 1.0 }
+
+[[vector."TV-04-51".case]]
+name = "(b) simulated"
+kind = "scenario"
+pending = "T17v"
+note = "G and dot_factor are the EV kernel's (T15a: the mixture of 04 §4.3 over the switch, seed and tick in one state) read through the probe (T17); resolve::tests_l3::tv_04_51_dot_twice_user_uptime_in_three_modes checks the compiled `mecha` mult row and switch per mode and re-derives the factors from them (a test-side formula, not this case's path; T13c review)"
+expect = { "attack[normal_attack].G" = 1.45, "attack[normal_attack].dot_factor" = 2.575 }

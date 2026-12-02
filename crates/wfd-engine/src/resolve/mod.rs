@@ -78,6 +78,12 @@ pub struct ResolvedAttack {
     /// the most probable state only and must not be recomposed as the attack's: resolve each state with
     /// `GateAssign::Fixed` instead (EC-01-53: never a point value).
     pub compose: ComposeInputs,
+    /// E_all of 04 E-4.13a: Σ of the attack's elemental **mod** bonuses, combined into a secondary element or not
+    /// ([`composition::elemental_mod_sum`] of the element state; `status::extra_hit::elemental_bonus_total` reads it
+    /// for Xata's Whisper on a Blast detonation, MC only). Under `gates.elem_mixed` it is the mean
+    /// Σ_σ P(σ)·E_all(σ) over the element switch states (E_all is linear in them and no stage recomposes from it),
+    /// not the most probable state's like `compose`. Addition (CONTRACTS.md T13c, request R-T14-7).
+    pub e_all: f64,
     /// A, the base-damage bucket (E-11); on melee-projectile attacks the melee-damage bucket A_m (04 §3.4).
     pub a: f64,
     /// A_w, the universal weapon-damage bucket of melee-projectile attacks (`base_dmg_universal`; 04 §3.4, E-4.5,
@@ -376,10 +382,11 @@ pub struct GateSet {
     /// More gates existed and were linearized (`ev.approx.gate_split_limit`).
     pub linearized: bool,
     /// The composition outputs (`ratio`, `ratio_q`, `ratio_q_og`, `status.w`, `status.w_og`, `status.dot_k`,
-    /// `crit.doughty`) are the mixture over the joint states of unsplit switches gating combining element entries (01
-    /// E-1.14; `point::resolve_gated_elements`). `ResolvedAttack.compose` is then **not** the composition of these
-    /// outputs (no single input set composes to a mixture): a per-strike or per-layer recomposition (07 §7.2,
-    /// EC-01-34) resolves each state with [`GateAssign::Fixed`] and mixes after composing (request R-T13b-2).
+    /// `crit.doughty`; and `e_all`, T13c) are the mixture over the joint states of unsplit switches gating combining
+    /// element entries (01 E-1.14; `point::resolve_gated_elements`). `ResolvedAttack.compose` is then **not** the
+    /// composition of these outputs (no single input set composes to a mixture): a per-strike or per-layer
+    /// recomposition (07 §7.2, EC-01-34) resolves each state with [`GateAssign::Fixed`] and mixes after composing
+    /// (request R-T13b-2).
     /// Addition, CONTRACTS.md T13b (review fixes).
     pub elem_mixed: bool,
     /// 01 `comp_approx`: a switch gating a combining element entry was beyond

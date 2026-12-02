@@ -148,7 +148,8 @@ pub fn next_pulse_time(h: &HeatState) -> Option<i64> {
 }
 
 /// 03 E-3.14: the pulses of the live episode with `τ̂_m ≤ t̂_exp` not yet landed (m ≥ `next_pulse`), counted in closed
-/// form (no loop: an external episode ends at the horizon end); 0 when no episode is live.
+/// form; 0 when no episode is live. Not the count of a detonation of the external episode of T-43 (03 E-3.15:
+/// [`external_detonation_pulses`]).
 pub fn remaining_pulses(h: &HeatState) -> u32 {
     if !h.live {
         return 0;
@@ -162,6 +163,25 @@ pub fn remaining_pulses(h: &HeatState) -> u32 {
     } else {
         (last - h.next_pulse).saturating_add(1)
     }
+}
+
+/// 03 E-3.15: N_rem of a DoT detonation at grid time `t_us` (P4d) of the episode of T-43 external Heat (03 §6.3):
+/// the pulses of the pool's shared timer just reset at τ, `#{m ≥ 1 : τ̂ < t̂_ign + m·10^6 ≤ τ̂ + D̂_det}` =
+/// `floor((τ̂ + D̂_det − t̂_ign)/10^6) − floor((τ̂ − t̂_ign)/10^6)`, with D̂_det the largest D̂_HEA of the own procs in
+/// the pool (the external source has no duration input). The pulse at τ landed in P2; the count is not capped at
+/// t̂_exp (the instance lands at τ). 0 for an empty pool or no live episode.
+pub fn external_detonation_pulses(h: &HeatState, t_us: i64) -> u32 {
+    if !h.live {
+        return 0;
+    }
+    let Some(d_det) = h.pool.iter().map(|q| q.dur_us).max() else {
+        return 0;
+    };
+    let unit = TIME_GRID_PER_S as i64;
+    let rel = t_us.saturating_sub(h.t_ign);
+    let hi = rel.saturating_add(d_det.max(0)).div_euclid(unit);
+    let lo = rel.div_euclid(unit);
+    u32::try_from(hi.saturating_sub(lo)).unwrap_or(0)
 }
 
 /// 03 E-3.7 / E-3.5: the weapon-side value of the pulse at grid time `t_us` (P2):
@@ -279,7 +299,8 @@ pub fn own_timers(ctx: &StageCtx) -> bool {
 /// anchored at t = 0 and the episode never ends inside the window (own procs join it and stay in the pool, cap_HEA
 /// still applying; [`join`] with `external`). Sets the state at the start of a run; `t_end_us` is the end of the
 /// pass's horizon (view pass: t̂_win; layered pass: t̂_ttk_max), where the external source stops keeping the episode
-/// live: t̂_exp = `t_end_us`, so its pulses and a DoT detonation's N_rem (03 E-3.14) are finite.
+/// live: t̂_exp = `t_end_us`, so its pulses are finite. A DoT detonation does not end this episode and its N_rem does
+/// not read t̂_exp (03 E-3.15: [`external_detonation_pulses`]).
 pub fn external(h: &mut HeatState, t_end_us: i64) {
     h.live = true;
     h.t_ign = 0;

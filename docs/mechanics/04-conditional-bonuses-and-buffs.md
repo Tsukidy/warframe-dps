@@ -1092,8 +1092,8 @@ Stack timers per family (sources: `F:mods` §6.1, §11; `W:Galvanized_Shot` §No
 
 | T-02 | Class (a) | Class (b) | Class (c) | Class (u) |
 |---|---|---|---|---|
-| `all_max` | count-based terms use n per T-05 and n_COL from the state; every threshold true | `stacks = m` from t = 0 | `stacks = m` from t = 0 | user inputs (default `m_e` max, `u_e` = 1) |
-| `none` | 0 | 0 | 0 | user inputs (unchanged) |
+| `all_max` | count-based terms use n per T-05 and n_COL from the state; every threshold true | `stacks = m` from t = 0 | `stacks = m` from t = 0; a user's `u_e` and `m_e` are not read ("User uptime outside `simulated`" below) | user inputs (default `m_e` max, `u_e` = 1) |
+| `none` | 0 | 0 | 0; a user's `u_e` and `m_e` are not read (below) | user inputs (unchanged) |
 | `simulated` | from the target state: expected (EV) or live (MC); health thresholds only in the `layered` pass, false in the non-depleting views (the target stays at full health) | E-4.8 driven by the attack's own events from the fresh state (stacks 0) | `u_e·v·m_e` over the window (default u = 1, m = max) (Decision: external events are not simulated) | user inputs (unchanged) |
 
 Overview 6.2 lists no user-enabled buff among its class (c) examples (on kill, on ability cast, while invisible,
@@ -1123,14 +1123,54 @@ Berserker Fury, Merulina Guardian, Combo Fury) enter as `u_e × max value` with 
 in both evaluators. An alternative (iterating E-4.9 to a fixed point between the fire rate and the trigger rate) is
 recorded in OQ-432; `06` OQ-621 owns the conflict with overview 6.2.
 
-**Nonlinear use of a partial uptime.** A class (c) or (u) value with uptime `u_e < 1` enters linear uses (a bucket
-whose contribution to the expected damage is linear) as `u_e·v·m_e`. Where the effect enters a product of two of its
+**Nonlinear use of a partial uptime.** A class (c) or (u) value with uptime `u_e < 1`, in a mode that reads that
+uptime (next paragraph), enters linear uses (a bucket whose contribution to the expected damage is linear) as
+`u_e·v·m_e`. Where the effect enters a product of two of its
 own factors, or any nonlinear function, the EV evaluator uses the **mixture** (on with probability `u_e`, off with
 `1 − u_e`, correlated for an instance and the DoT it seeds), never `f(E[x])` (overview CD-13). The case that matters:
 Mecha Empowered and Vauban passive, which multiply a DoT twice (seed through G, tick through `M_tick` of E-13):
 `E = 1 + u·((1 + v)² − 1)`, not `(1 + u·v)²` (TV-04-41). MC draws on/off intervals: an alternating process with the
-effect's on-time (Mecha: the mark duration) and period (the mark interval), random phase per run, so that the uptime
-is `u_e` and an instance and its DoT ticks see correlated states.
+effect's on-time (Mecha: the mark duration) and period (the mark interval; a user's uptime states neither, and `08`
+E-8.18 gives its on-time and period), random phase per run, so that the uptime is `u_e` and an instance and its DoT
+ticks see correlated states.
+
+**User uptime outside `simulated` (Decision; CONTRACTS.md request R-T13b-4).** An uptime `u_e` and stack count `m_e`
+that the user sets for one effect (the scenario's per-effect uptime override) take the place of the effect's default
+inputs (`u_e` = 1, `m_e` = max, or a catalogued default uptime such as the Mecha mark's, §9) and are read only where
+the table above reads those inputs:
+
+- On an effect that T-02 governs they are `simulated` inputs. Such effects are class (c) effects; the uptime of a
+  target state the engine does not simulate (the Mecha mark, §9; Vauban passive's incapacitated target, §3.2), also
+  when it is the class (a) sub-condition of a class (u) buff (§4.1); "while aiming" and "while invisible"; and timing
+  stats with random triggers (above). Under `all_max` the effect is active at its `all_max` value (`stacks = m` from
+  t = 0; Theorem Demulcent: its user value, §5.5) and under `none` it is off, whatever the user's uptime, in linear
+  and nonlinear uses alike. A combining primary holds its combine position under `all_max` and none under `none`
+  (`01` E-1.14: "classes (a) to (c) under all_max and none, a user's uptime included (…): point masses"; TV-01-28
+  (a), (b)); a `dot = "twice"` group (Mecha Empowered, Vauban passive) is fully on or off for an instance and the DoT
+  it seeds. Under `simulated` the user's values apply as the table and "Nonlinear use of a partial uptime" state:
+  `u_e·v·m_e` in linear uses, the mixture in nonlinear uses (TV-01-28 (c)).
+- On a class (u) buff, the uptime of the buff itself is a user input in every mode (§4.1; the table's class (u)
+  column), so "Nonlinear use of a partial uptime" applies to it in every mode. No class (u) effect of §5 is a
+  combining primary (the class (u) element sources are non-combining: `01` EC-01-29, EC-04-49) or a `dot = "twice"`
+  group (the Mecha mark and Vauban's incapacitated target belong to the first item), so a class (u) uptime adds no
+  gate of either kind outside `simulated`. With 0 < u_e < 1, its contributions to the composition (its element
+  contributions, which are non-combining, and P_t entries such as the Mandonel field's, §5.6) still enter ST-2 and
+  ST-3 as the on/off mixture in every mode, never as the point value `u_e·v·m_e`, and the buff's other buckets are
+  taken from the same state (`01` §4.16 and E-1.14, `08` §5.10: composition and quantization are a nonlinear use for
+  every conditional contribution that enters them).
+
+Three readings were considered for the first item: (i) the mode's point mass, chosen; (ii) the mixture in every
+mode; (iii) the constant `u_e·v·m_e` in linear uses. The class (c) column above and overview §6.2 give the user's
+uptime and stack inputs only under `simulated` (`all_max`: active at max stacks from t = 0; `none`: inactive), and a
+user's uptime replaces the default uptime, which those two modes do not read either. (ii) would put gates into modes that
+`01` E-1.14 and `08` §5.10 ("`all_max` and `none` need no walk (point masses)") treat as point masses, and that the
+optimizer's default evaluation (T-02 `all_max`) relies on. (iii) is the point value E-1.14 forbids for a combining
+primary (Proton Snap at u = 0.5 would give VIR 45/32 + HEA 29/32), gives the rejected `(1 + u·v)²` on a
+`dot = "twice"` group (TV-04-41), and would split one effect between its uses (Proton Snap's SC_rel at `0.5 × 0.50`
+while its Toxin is fully on or fully off). The UI marks such an uptime as not applied under `all_max` and `none` (a
+notice on the effect's condition entry that names the mode and the value used, not an error); a user who wants a
+partial value in those modes switches T-02 to `simulated`, or pins the effect on, off or at a stack count, which are
+point masses in every mode (TV-04-51, EC-04-100).
 
 ```text
 E-4.9  EV steady state of a class (b) effect under `simulated` (Poisson trigger approximation)
@@ -2275,6 +2315,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-97 | Secondary Enervate: the wiki's AFCC table is the mean of per-cycle averages; the long-run mean per hit is slightly higher below CC 2.0 (1.531938 vs 1.5245 at CC 1.0). | E-4.21 |
 | EC-04-98 | Xata's Whisper on a Blast detonation is scaled by the weapon's whole elemental bonus (Electricity included in the page example). | E-4.13a |
 | EC-04-99 | Arbucep's six burst projectiles are `multiplying`; only the 228-damage AoE gets no CO. Stinger is `adding` with its embedded DoT excluded. | rows 170, 196 |
+| EC-04-100 | A user's uptime and stack count on an effect that T-02 governs are read only under `simulated`: under `all_max` the effect is active at its `all_max` value and under `none` it is off, in linear and nonlinear uses alike (a combining primary holds its position or none; a `dot = "twice"` group is fully on or off); the UI marks the uptime as not applied. A class (u) buff's own uptime applies in every mode. | §4.3 "User uptime outside `simulated`"; TV-04-51 |
 
 ---
 
@@ -2650,6 +2691,23 @@ ratio of §2.6 (Zylok 400/600, Zylok Prime 500/700) gives 2230.0, 2655.0 and 273
 same values as above on Braton Prime and Burston Prime; the withdrawn listed ratios (0.9021, 0.9459, 0.2364) give
 2456.016, 2865.352, 2944.852, 302.0408 and 150.6671.
 
+**TV-04-51: a user uptime under the three T-02 modes (§4.3 "User uptime outside `simulated`", EC-04-100).**
+(a) Combining primary, inputs of `01` TV-01-28: Nikana Prime normal attack (IMP 9.9, PUN 9.9, SLA 178.2, B' = 198,
+SC 0.28), Proton Snap slot 0 (Toxin +1.00 and SC_rel +0.50, class (c)), North Wind slot 1 (COL 0.9), Molten Impact
+slot 2 (HEA 0.9), A = 0; the user sets u = 0.5 on Proton Snap. Quantized ratios q (/32), total `Σq·B'/32`, and
+SC = 0.28·(1 + SC_rel):
+- `all_max` (the uptime is not read; active): IMP 2, PUN 2, SLA 29, VIR 61, HEA 29, total **761.0625** (TV-01-28
+  (a)); SC **0.42**.
+- `none` (off): IMP 2, PUN 2, SLA 29, BLA 58, total **563.0625** (TV-01-28 (b)); SC **0.28**.
+- `simulated` (EV, the mixture at u = 0.5): IMP 2, PUN 2, SLA 29, VIR 30.5, HEA 14.5, BLA 29, total **662.0625**
+  (TV-01-28 (c)); E[SC] **0.35** (0.42 and 0.28 per state, `01` E-1.14).
+- Rejected reading (iii), the constant in `all_max` and `none`: Toxin 0.5 at slot 0, IMP 2, PUN 2, SLA 29, VIR 45,
+  HEA 29, SC 0.35 in both modes (its total, 662.0625, equals the mixture's only by coincidence; the types differ).
+
+(b) `dot = "twice"` group, inputs of TV-04-41: Mecha Empowered v = 1.50, the user sets u = 0.30. `all_max`: direct
+factor **2.50**, DoT seed × tick **6.25**; `none`: **1.00** and **1.00**; `simulated`: **1.45** and **2.575**
+(TV-04-41). Rejected reading (iii) under `all_max`: 1.45 and 2.1025.
+
 ---
 
 ## Review notes
@@ -2854,3 +2912,33 @@ L9375-9420, L13206-13218; applied in a form the issue did not foresee:
   CO on AoE" without a flat is D-059. D4's default (parent base) is unchanged; D4 and OQ-429 now say that the
   Incarnon radials do not follow it and record their own-base reading as the alternative for an uncatalogued
   Incarnon radial (Onos).
+
+Spec round on the engine requests of T14 and T13b (2026-12-02; CONTRACTS.md T13b request R-T13b-4, manager ruling 7).
+One issue, checked against §4.3, overview §6.2, `01` E-1.14 and TV-01-28, `08` §5.10 and E-8.9 step 4c,
+domain-model.md §9.4, §12.2 and §16 (its Galvanized Aptitude example already keeps the `all_max` value under an
+uptime override), engine.md §7.4, and the provisional code (`compile/conditions.rs` `decide`, test
+`uptime_override_outside_simulated_is_no_gate`), and applied:
+
+- User uptime outside `simulated` (§4.3 new paragraph, class (c) cells of the table, EC-04-100, TV-04-51): reading
+  (i). On an effect that T-02 governs, a user's `u_e` and `m_e` are `simulated` inputs; `all_max` and `none` keep their
+  point masses in linear and nonlinear uses; a class (u) buff's own uptime applies in every mode. Reading (ii) (the
+  mixture in every mode) was rejected because it puts gates into the point-mass modes; reading (iii) (the constant
+  `u·v·m` in linear uses) because it is E-1.14's forbidden point value on a combining primary, the rejected
+  `(1 + u·v)²` on a `dot = "twice"` group, and splits one effect between its uses. The UI marks the uptime as not
+  applied in those modes. The on-time and period of a user uptime in MC (request R-T13b-1) are not decided here.
+
+Spec round follow-up on R-T13b-1 (2026-12-02). One issue, checked against `08` E-8.18 (its user-uptime rows and the
+Decision paragraph after it) and TV-08-33, and applied:
+
+- §4.3 "Nonlinear use of a partial uptime": the MC sentence named only an effect's own on-time and period, which a
+  user's uptime lacks; it now points to `08` E-8.18, which owns that rule (Decision, UNVERIFIED). No change to what
+  the engine computes.
+
+Spec round tail on R-T13b-4 (2026-12-02; after `01` E-1.14's `state` line was revised). One issue, checked against
+`01` §4.16, E-1.14 and its review note of that date, `08` §5.10, EC-04-49 and EC-04-94, and applied:
+
+- §4.3 "User uptime outside `simulated`": the first item quoted E-1.14's old "all_max and none: point masses"; it now
+  quotes the revised text (classes (a) to (c), a user's uptime included). The second item now says that a class (u)
+  buff's contributions to the composition with 0 < u_e < 1 (non-combining elements, and P_t entries such as the
+  Mandonel field's) enter ST-2 and ST-3 as the on/off mixture in every mode, since "adds no gate" read as if only
+  combining elements were nonlinear. No result of TV-04-51 changes.

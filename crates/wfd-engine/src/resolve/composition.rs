@@ -9,7 +9,7 @@ use wfd_model::{
 };
 
 use crate::StageCtx;
-use crate::elements::{ElemOutcome, final_type};
+use crate::elements::{ElemOutcome, GatedElem, OrderKey, POS_ARCANE_PERK, final_type};
 use crate::resolve::base::BaseVector;
 use crate::resolve::quantize::quantize;
 use crate::resolve::status_chance::proc_weights;
@@ -83,6 +83,36 @@ pub struct ComposeInputs {
     /// of the attack ([`crate::elements::final_type`]): E-1.9 adds an innate primary's base share B'_p/B' to the
     /// final type of its group. Addition (CONTRACTS.md T13): `elem` alone cannot say where an innate base goes.
     pub innate_to: [DamageType; 4],
+}
+
+/// 04 E-4.13a E_all (request R-T14-7; T13c): Σ of the elemental **mod** bonuses of the attack, combined into a
+/// secondary element or not (combination keeps the sum); the non-mod elemental additions (weapon arcanes, Incarnon
+/// perks, warframe arcanes, shards, buffs, custom stats, innate elements) are excluded (04's Decision, UNVERIFIED).
+/// A mod entry is a positioned entry of `el.entries` (L2) at a main-slot or exilus position, 01 §4.10.1 positions
+/// 0-8 (`OrderKey.class_rank` < [`POS_ARCANE_PERK`]): only mods and rivens sit there (the weapon arcane and perk
+/// slots are position 9, the other sources sit at 10 and after). Gated entries (`el.gated`, 01 E-1.14) count at the
+/// factor `active` returns for them (`None`: off). Limits: an outcome without `entries` (one [`crate::elements::combine`]
+/// or the optimizer's `ElementSolver` built directly) gives 0, and a non-combining element of a mod (none in the
+/// catalogue) sits with the non-combining additions and is not counted.
+pub fn elemental_mod_sum(
+    el: &ElemOutcome,
+    mut active: impl FnMut(&GatedElem) -> Option<f64>,
+) -> f64 {
+    let is_mod = |k: &OrderKey| k.class_rank < POS_ARCANE_PERK;
+    let mut s: f64 = el
+        .entries
+        .iter()
+        .filter(|(k, _, _)| is_mod(k))
+        .map(|(_, _, v)| *v)
+        .sum();
+    for g in &el.gated {
+        if is_mod(&g.elem.0)
+            && let Some(f) = active(g)
+        {
+            s += g.elem.2 * f;
+        }
+    }
+    s
 }
 
 impl Default for ComposeInputs {

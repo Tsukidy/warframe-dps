@@ -60,7 +60,8 @@ applies them). Multishot (E-10) feeds the instance count of every stage.
 Boundary rules used in this document:
 
 - Values of buffs, arcanes, shards, rivens and their conditions are `04`'s. This document defines only the **bucket**
-  each one enters and any hit-context rule (weak point, radial, heavy) that changes the bucket.
+  each one enters and any hit-context rule (weak point, radial, heavy) that changes the bucket. A term that enters a
+  draw of this document carries no layer mask (section 4.8, "Rolls do not depend on the layer").
 - The **default rules** of sections 4.1, 4.2, 4.3 and 4.6 (bucket of a source line no table lists) cover unconditional
   stat lines only, including the structural hit-context lines of `04` §5.1 ("Weak Point Damage", "Weak Point Critical
   Chance", headshot multiplier, "for Slide Attack", "x2 for Heavy Attacks"). A line whose wording carries a trigger or
@@ -1096,6 +1097,31 @@ event "enc" (one draw per instance tried, keyed by that instance's anchor, until
 draw, keyed by the anchor of the instance that succeeded, which receives the proc); then per instance "deb",
 "deb_type", "deb_comp".
 
+**Rolls do not depend on the layer** (Decision; engine request R-T16-4). Every draw of this list belongs to the
+instance (to the shot for "ms_pellets"), not to the layer (OG, SH, HP) its damage is applied to: one instance can damage
+two layers at once (the types of B_SH go to health while the shield absorbs the rest, `05` E-5.15; the overflow of
+CD-08), the layer views and the layered passes use the same draws (00 §4.1, §4.3), and the key of `08` E-8.16 (run,
+anchor, mechanic, ordinal) has no layer component. The inputs of the draws are therefore one value per instance and
+view state:
+
+- MS (E-2.1); CC with every term of E-2.4, CC_set included; p_vig (E-2.6);
+- SC with every term of E-2.11, M_sc,t and SC_set included; the type weights w_s, through the composition q_t of `01`
+  (E-2.13); the forced proc counts φ_s (E-2.14);
+- the procs that E-2.15 to E-2.20 add, with their chances and type draws (p_IB, p_W, p_HM, p_ST, c_enc, p_deb, the
+  chance and type of an E-2.20 effect).
+
+An effect term that enters one of them carries no layer mask (an effect scope limited to some of OG, SH, HP:
+domain-model.md §11.1 `Scope.layers`), and the data build rejects a catalogue row that has one (data-build check). No
+source needs such a mask: `04` defines a layer mask only on vulnerability entries (§4.2 `layer_mask`), which act on the
+damage in E-12 and enter no draw, and the one shield-worded chance line, Cascadia Overcharge ("While Overshields
+Active: +300% Critical Chance", `M:Arcane` L1032-1046; `04` §5.4, class (c)), conditions on the player's overshields,
+not on the target's layer. Per-layer draws would need keys of their own and a rule for an instance that spans layers,
+and no source gives one. What differs between views is the target state: the overguard presence (`og_present`, 00
+§4.1) sets the caps of `03` E-3.2 and ρ_RAG of E-2.13a and selects the overguard rows of `01` Table 4.10-A, which change
+q_t and so w_s; both evaluators read it per view with the same draws (`08` §4.5). A layer mask on a term that enters no
+draw (CDM of E-2.5, the damage multipliers of E-12) is outside this rule; it leaves the instance's one tier k and one
+proc list unchanged (EC-02-91).
+
 ### 4.9 Summary of what the EV evaluator uses
 
 | Quantity | EV form | Where |
@@ -1116,6 +1142,7 @@ draw, keyed by the anchor of the instance that succeeded, which receives the pro
 | ragdoll state | every proc quantity of the event at RAG = 0 and RAG = 1, mixed with ρ_RAG,e (`08`) | E-2.13a |
 | random-type or chance forced proc of a `04` effect | every proc quantity of the instance per outcome of the draw, averaged | E-2.20 |
 | crit-disabled part or object target | `E[c] = c_0`, `C1 = 0`, `P(k ≥ 1) = 0`; object or `status_ok = false`: no procs | E-2.6, E-2.13 |
+| layer the damage is applied to (OG, SH, HP) | none: every roll quantity of this table (P_k, Γ, w_s, φ_s, A_s, the E-2.15 to E-2.20 chances) is one value per instance and view state, the same on every layer; no term that enters them carries a layer mask | 4.8 |
 
 ```text
 E-2.19  Tier-dependent multipliers (EV)
@@ -1472,6 +1499,12 @@ Procs
   apply with the part's h; no procs (`status_ok = false`); wp_i follows `is_weak_point` (Efervon growths: ΣCC_WP and
   on-weak-point effects, no ΣWP). With Meticulous Aim a Symbilyst body hit has Part 0.55, its shield Part 1 (TV-02-05;
   `05` TV-05-42: 140.25 vs 170 on health). E-2.10; `W:Enemy_Body_Parts` L37-38.
+- **EC-02-91** An instance's pellets, tier and procs are the same on every layer its damage reaches (overguard,
+  shield, health; the layer views and the layered passes share the draws). A term that enters MS, CC, p_vig, SC, the
+  type weights w_s (through q_t), a forced proc count or a chance of E-2.15 to E-2.20 carries no layer mask, and the
+  data build rejects a row that has one; Cascadia Overcharge's "While Overshields Active" is the player's overshields,
+  a `04` condition. Decision: no source names a layer-limited chance. Section 4.8; `08` E-8.16; `M:Arcane`
+  L1032-1046.
 
 Explicitly out of scope (with reason):
 
@@ -2038,3 +2071,20 @@ all applied:
   entry with current data.
 - Dante passive: named as its own M_sc,t factor (v = 0.5) in E-2.11, the bucket table and `sc_vuln`, as `04` §5.6 and
   00 §2.4 `sc_mult` already have it; E-2.5a's list of excluded target-side terms names it too.
+
+Engine triage round (2026-12-02, request R-T16-4: layer-scoped chance terms), one issue, checked against CONTRACTS.md
+T16 "Layer-scoped terms", `crates/wfd-engine/src/ev/kernel.rs` L666 (EV reads `StateVar::Layers` per layer in
+`var_mean`), `mc/sim.rs` L2186-2188 (MC draws tier and procs once, on the health resolution), `08` E-8.16 (no layer
+component in the key), `04` §4.2 `layer_mask` and `data/curated` (every `layers` entry is a vulnerability mask);
+applied with option (i):
+
+- Section 4.8 gains "Rolls do not depend on the layer": a term that enters a draw of this document carries no layer
+  mask and the data build rejects such a row; section 1 points to it, section 4.9 gains a row and EC-02-91 is new.
+  Option (ii) (one roll, EV aligned) would keep a scope that no source uses, and option (iii) (per-layer rolls) would
+  need new E-8.16 keys and a rule for an instance that spans layers (`05` E-5.15 bypass, CD-08 overflow), which no
+  source gives. Additions beyond the proposed text: the rule covers every input of a draw (MS, p_vig, w_s through
+  q_t, φ_s and the chances of E-2.15 to E-2.20), not only CC and SC rows, because a layer-limited input of any of them
+  splits EV and MC the same way; masks on terms that enter no draw (CDM, E-12 multipliers) stay allowed, as T16
+  implements them; Cascadia Overcharge, the one shield-worded crit chance line (`M:Arcane` L1032-1046), is named as
+  a player-state condition so that it is not curated as a layer mask. No id, toggle, flag, input or test vector
+  changes.

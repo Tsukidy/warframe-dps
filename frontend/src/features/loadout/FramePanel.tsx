@@ -1,10 +1,12 @@
 // The warframe part of the build (frontend.md §4 FramePanel, §6 row 13, PAR-13; 09 §2, §9, §10): collapsible (the
 // state is remembered in prefs), with the optional frame identity (`Catalog.frames`: polarities, aura count, Helminth
-// host), Reactor and "complete frame" switches, 8 frame mod slots plus exilus, the aura (two on Jade), two warframe
-// arcanes, five archon shards (colour, bonus, Tauforged) and the subsumed Helminth ability.
+// host), Reactor and "complete frame" switches (with the warframe capacity of the report while on, E-9.18), 8 frame
+// mod slots plus exilus, the aura (two on Jade), two warframe arcanes, five archon shards (colour, bonus, Tauforged),
+// the subsumed Helminth ability, and the frame's slot polarities after Forma (`WarframeDoc.polarities`).
 import { Button as AriaButton, Disclosure, DisclosurePanel, Heading } from "react-aria-components";
 import type { FrameSummary, Polarity } from "../../api/generated";
-import { useCatalogIndex } from "./useLoadout";
+import { useCatalogIndex, useReport } from "./useLoadout";
+import { FrameCapacityBar, PolaritySelect, afterForma, withPolarity, type PolarityMap } from "./PolarityEditor";
 import { useT } from "../../i18n/I18nProvider";
 import { ComboBox, ItemImage, Toggle, cx } from "../../design/primitives";
 import { INTERACTIVE } from "../../design/primitives/cx";
@@ -20,8 +22,8 @@ import { SelectField } from "./ItemParamEditor";
 export const FRAME_PANEL_ID = "loadout.frame";
 const NO_FRAME = 0;
 
-/** Innate polarity of a warframe slot from the frame identity (general slots, exilus, aura). */
-export function framePolarity(frame: FrameSummary | undefined, slot: SlotId): Polarity | null | undefined {
+/** Innate polarity of a warframe slot from the frame identity (general slots, exilus, aura); undefined = unknown. */
+export function frameInnatePolarity(frame: FrameSummary | undefined, slot: SlotId): Polarity | null | undefined {
   if (!frame) return undefined;
   if (slot === "fexilus") return frame.exilus_polarity ?? null;
   const g = (FRAME_GEN_SLOTS as readonly string[]).indexOf(slot);
@@ -29,6 +31,47 @@ export function framePolarity(frame: FrameSummary | undefined, slot: SlotId): Po
   const a = (AURA_SLOTS as readonly string[]).indexOf(slot);
   if (a >= 0) return frame.aura_polarities[a] ?? null;
   return undefined;
+}
+
+/** A warframe slot's polarity: after Forma (`WarframeDoc.polarities`, M-8) first, else the frame's innate one. */
+export function framePolarity(
+  frame: FrameSummary | undefined,
+  slot: SlotId,
+  polarities?: PolarityMap,
+): Polarity | null | undefined {
+  return afterForma(polarities, slot, frameInnatePolarity(frame, slot));
+}
+
+/** Sets the frame slot polarities after Forma (`build.warframe.polarities`; one undo step). */
+function setFramePolarities(next: PolarityMap | undefined) {
+  useAppStore.getState().edit("setWarframe.polarities", (d) => {
+    const wf = (d.build.warframe ??= {});
+    if (next === undefined) delete wf.polarities;
+    else wf.polarities = next;
+    if (Object.keys(wf).length === 0) delete d.build.warframe;
+  });
+}
+
+/** The warframe's slot polarities after Forma (frontend.md §4 PolarityEditor; 09 §6.1, E-9.17 warframe form). */
+export function FramePolarityEditor({ frame, auras }: { frame: FrameSummary | undefined; auras: readonly SlotId[] }) {
+  const t = useT();
+  const polarities = useAppStore((s) => s.doc.build.warframe?.polarities);
+  return (
+    <section aria-label={t("loadout.frame.polarities")} className="flex flex-col gap-1" data-testid="frame-polarity-editor">
+      <h4 className="m-0 text-xs font-semibold text-fg-2">{t("loadout.frame.polarities")}</h4>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {[...FRAME_GRID_SLOTS, ...auras].map((slot) => (
+          <PolaritySelect
+            key={slot}
+            slot={slot}
+            map={polarities}
+            innate={frameInnatePolarity(frame, slot)}
+            onChange={(v) => setFramePolarities(withPolarity(polarities, slot, v))}
+          />
+        ))}
+      </div>
+    </section>
+  );
 }
 
 /** Sets (or with `undefined` removes, so the default applies) one field of `build.warframe`. */
@@ -112,6 +155,8 @@ function FrameBody() {
   const wf = useAppStore((s) => s.doc.build.warframe);
   const frame = wf?.frame !== undefined ? index?.frames.get(wf.frame) : undefined;
   const auras = frame && frame.aura_slots >= 2 ? AURA_SLOTS : AURA_SLOTS.slice(0, 1);
+  const complete = wf?.frame_complete ?? false;
+  const report = useReport();
   return (
     <div className="flex flex-col gap-3 pt-2" data-testid="frame-body">
       <FramePicker />
@@ -119,19 +164,20 @@ function FrameBody() {
         <Toggle label={t("loadout.frame.reactor")} isSelected={wf?.reactor ?? true} onChange={(on) => setFrameField("reactor", on ? undefined : false)} />
         <Toggle
           label={t("loadout.frame.complete")}
-          isSelected={wf?.frame_complete ?? false}
+          isSelected={complete}
           onChange={(on) => setFrameField("frame_complete", on ? true : undefined)}
         />
       </div>
+      {complete && <FrameCapacityBar capacity={report?.capacity} />}
       <ModGrid
         label={t("loadout.frame.mods")}
         slots={FRAME_GRID_SLOTS}
-        polarityOf={(s) => framePolarity(frame, s)}
+        polarityOf={(s) => framePolarity(frame, s, wf?.polarities)}
         testId="frame-mod-grid"
       />
       <section aria-label={t("loadout.frame.auraSection")} className="grid grid-cols-2 gap-1.5" data-testid="aura-slots">
         {auras.map((s) => (
-          <SingleSlot key={s} slot={s} polarity={framePolarity(frame, s)} />
+          <SingleSlot key={s} slot={s} polarity={framePolarity(frame, s, wf?.polarities)} />
         ))}
       </section>
       <section aria-label={t("loadout.frame.arcaneSection")} className="grid grid-cols-2 gap-1.5" data-testid="frame-arcanes">
@@ -145,6 +191,7 @@ function FrameBody() {
         ))}
       </section>
       <SubsumedSelect frame={frame} />
+      <FramePolarityEditor frame={frame} auras={auras} />
     </div>
   );
 }

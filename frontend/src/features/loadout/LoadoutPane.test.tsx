@@ -3,7 +3,7 @@
 // with reasons, set badges, rank), variant controls, stance and combo, Incarnon perks, arcanes, the riven editor and
 // the warframe panel.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { mockServer } from "../../mocks/node";
@@ -11,14 +11,16 @@ import { renderWithProviders } from "../../test/render";
 import { useAppStore } from "../../state/store";
 import { newDocument } from "../../state/defaults";
 import { usePrefsStore } from "../../state/prefs";
-import type { CalcInput, WeaponDetail } from "../../api/generated";
-import { weaponDetailT30 } from "../../mocks/extra/T30";
+import type { CalcInput, CandidatesRequest, RivenTraitSchema, WeaponDetail } from "../../api/generated";
+import { candidatesT30, weaponDetailT30 } from "../../mocks/extra/T30";
 import { LoadoutPane } from "./LoadoutPane";
-import { searchWeapons } from "./WeaponPicker";
+import { searchWeapons, usePickWeapon } from "./WeaponPicker";
+import { IncarnonTrack, isNativeIncarnon } from "./IncarnonTrack";
+import { useCatalogIndex } from "./useLoadout";
 import { ArcaneSlots } from "./ArcaneSlots";
 import { rowsToTraits, traitChoices } from "./RivenEditor";
 import { legalKeep } from "./weaponSwitch";
-import { catalog } from "../../mocks/fixtures";
+import { catalog, schema } from "../../mocks/fixtures";
 import { renderWithProviders as render } from "../../test/render";
 
 // MSW 3 names the strict option `onUnhandledFrame` (as src/mocks/handlers.test.ts uses it).
@@ -29,6 +31,16 @@ afterEach(() => mockServer.resetHandlers());
 function start(doc: CalcInput) {
   useAppStore.getState().replaceDoc(doc, { record: false });
   useAppStore.getState().setUi({ autoMc: false });
+}
+
+/** Adds a riven stat row, chooses the stat and types the card value. */
+async function addTrait(editor: HTMLElement, stat: RegExp, value: string) {
+  await userEvent.click(within(editor).getByRole("button", { name: "Add a stat" }));
+  const choose = within(editor).getAllByRole("button", { name: /Choose a stat/ });
+  await userEvent.click(choose[choose.length - 1] as HTMLElement);
+  await userEvent.click(await screen.findByRole("option", { name: stat }));
+  const values = within(editor).getAllByRole("textbox", { name: "Value on the card" });
+  await userEvent.type(values[values.length - 1] as HTMLElement, `${value}{Tab}`);
 }
 
 const BRATON = 1204;
@@ -84,6 +96,20 @@ describe("weapon search", () => {
     ];
     const keep = await legalKeep(doc, catalog().weapons.find((w) => w.key === BRATON) as never);
     expect(doc.build.slots.map((e) => keep(e))).toEqual([false, true, false]);
+  });
+
+  it("keeps a rifle riven bound to no family and drops one bound to another weapon's family (09 E-9.51)", async () => {
+    const doc = newDocument(BRATON, LANCER);
+    doc.build.slots = [
+      { slot: "gen0", content: { riven: { class: "rifle", traits: [] } } },
+      { slot: "gen1", content: { riven: { class: "rifle", traits: [], family: "Braton" } } },
+    ];
+    const paris = catalog().weapons.find((w) => w.key === 1206) as never;
+    const keep = await legalKeep(doc, paris);
+    expect(doc.build.slots.map((e) => keep(e))).toEqual([true, false]);
+    // Re-picking the same weapon keeps the bound riven.
+    const same = await legalKeep(doc, catalog().weapons.find((w) => w.key === BRATON) as never);
+    expect(same(doc.build.slots[1] as never)).toBe(true);
   });
 });
 
@@ -262,7 +288,7 @@ describe("riven editor", () => {
     expect(rowsToTraits([{ trait: "heat", shown: 90 }, { trait: "", shown: 1 }], byId)).toEqual([{ trait: "heat", value: 0.9 }]);
   });
 
-  it("builds a riven from card values and shows the legal ranges of the report", async () => {
+  it("builds a legal riven from card values and shows the legal ranges of the report", async () => {
     const doc = newDocument(BRATON, LANCER);
     start(doc);
     renderWithProviders(<LoadoutPane />);
@@ -271,22 +297,82 @@ describe("riven editor", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Add a riven" }));
     const editor = await screen.findByTestId("riven-editor");
     expect(editor.textContent).toContain("Riven class: Rifle");
-    await userEvent.click(within(editor).getByRole("button", { name: "Add a stat" }));
-    await userEvent.click(within(editor).getByRole("button", { name: /Choose a stat/ }));
-    await userEvent.click(await screen.findByRole("option", { name: /Critical damage/ }));
-    const value = within(editor).getByRole("textbox", { name: "Value on the card" });
-    await userEvent.type(value, "120{Tab}");
+    await addTrait(editor, /Critical damage/, "120");
     expect(within(screen.getByTestId("riven-card")).getByText("+120%")).toBeTruthy();
+    // One positive stat is no riven layout (09 E-9.54: 2 or 3 positives): the error shows and Save is off.
+    expect(within(editor).getByRole("alert").textContent).toContain("1 positive and 0 negative");
+    expect(within(editor).getByRole("button", { name: "Save riven" }).hasAttribute("disabled")).toBe(true);
+    await addTrait(editor, /Multishot/, "90");
+    expect(within(editor).queryByRole("alert")).toBeNull();
     await userEvent.click(within(editor).getByRole("button", { name: "Save riven" }));
     const e = useAppStore.getState().doc.build.slots.find((s) => s.slot === "gen0");
-    expect(e?.content).toEqual({ riven: { class: "rifle", traits: [{ trait: "critical_damage", value: 1.2 }] } });
+    expect(e?.content).toEqual({
+      riven: { class: "rifle", traits: [{ trait: "critical_damage", value: 1.2 }, { trait: "multishot", value: 0.9 }] },
+    });
 
     // Reopen: the report's legal range (synthetic in the mock) is shown in card units.
     const row = await within(grid).findByRole("row", { name: /Riven/ });
     await userEvent.click(within(row).getByText("Riven"));
     await userEvent.click(await screen.findByRole("button", { name: "Edit the riven" }));
-    const range = await screen.findByTestId("riven-range");
-    expect(range.textContent).toMatch(/Legal range: \+108% to \+132%/);
+    const ranges = await screen.findAllByTestId("riven-range");
+    expect(ranges[0]?.textContent).toMatch(/Legal range: \+108% to \+132%/);
+  });
+
+  it("rejects a 1+1 layout", async () => {
+    start(newDocument(BRATON, LANCER));
+    renderWithProviders(<LoadoutPane />);
+    const grid = await screen.findByRole("grid", { name: "Mods of Braton Prime" });
+    await userEvent.click(within((await within(grid).findAllByRole("row"))[0] as HTMLElement).getByText("Empty"));
+    await userEvent.click(await screen.findByRole("button", { name: "Add a riven" }));
+    const editor = await screen.findByTestId("riven-editor");
+    await addTrait(editor, /Critical damage/, "120");
+    await addTrait(editor, /Zoom/, "-30");
+    expect(within(editor).getByRole("alert").textContent).toContain("1 positive and 1 negative");
+    expect(within(editor).getByRole("button", { name: "Save riven" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("counts +Ammo Efficiency and −Recoil as positive stats (sgn(v/b), 09 E-9.54)", async () => {
+    const base = schema();
+    const extra = (id: string): RivenTraitSchema => ({
+      id,
+      label: `riven.trait.${id}`,
+      unit: "percent",
+      classes: ["rifle", "shotgun", "pistol", "kitgun", "archgun"],
+    });
+    mockServer.use(http.get("/api/schema", () => HttpResponse.json({ ...base, riven_traits: [...base.riven_traits, extra("recoil"), extra("ammo_efficiency")] })));
+    start(newDocument(BRATON, LANCER));
+    renderWithProviders(<LoadoutPane />);
+    const grid = await screen.findByRole("grid", { name: "Mods of Braton Prime" });
+    await userEvent.click(within((await within(grid).findAllByRole("row"))[0] as HTMLElement).getByText("Empty"));
+    await userEvent.click(await screen.findByRole("button", { name: "Add a riven" }));
+    const editor = await screen.findByTestId("riven-editor");
+    await addTrait(editor, /Critical damage/, "120");
+    await addTrait(editor, /Ammo efficiency/, "33.1");
+    await addTrait(editor, /Recoil/, "-90");
+    await addTrait(editor, /Zoom/, "-30");
+    // A legal 3+1: no layout error; only Zoom carries the negative badge.
+    expect(within(editor).queryByRole("alert")).toBeNull();
+    const card = screen.getByTestId("riven-card");
+    expect(within(card).getAllByText("negative")).toHaveLength(1);
+    expect(within(card).getByText("negative").closest("li")?.textContent).toContain("Zoom");
+    await userEvent.click(within(editor).getByRole("button", { name: "Save riven" }));
+    const e = useAppStore.getState().doc.build.slots.find((s) => s.slot === "gen0");
+    const traits = e && "riven" in e.content ? e.content.riven.traits : [];
+    expect(traits.map((x) => x.trait)).toEqual(["critical_damage", "ammo_efficiency", "recoil", "zoom"]);
+    expect(traits[1]?.value).toBeCloseTo(-0.331, 12);
+    expect(traits[2]?.value).toBeCloseTo(-0.9, 12);
+  });
+
+  it("offers only Madurai, Naramon and Vazarin as riven polarities (09 §12.2)", async () => {
+    start(newDocument(BRATON, LANCER));
+    renderWithProviders(<LoadoutPane />);
+    const grid = await screen.findByRole("grid", { name: "Mods of Braton Prime" });
+    await userEvent.click(within((await within(grid).findAllByRole("row"))[0] as HTMLElement).getByText("Empty"));
+    await userEvent.click(await screen.findByRole("button", { name: "Add a riven" }));
+    const editor = await screen.findByTestId("riven-editor");
+    await userEvent.click(within(editor).getByRole("button", { name: /Polarity/ }));
+    const options = (await screen.findAllByRole("option")).map((o) => o.textContent);
+    expect(options).toEqual(["Unknown", "Madurai", "Naramon", "Vazarin"]);
   });
 });
 
@@ -346,5 +432,145 @@ describe("warframe panel", () => {
     renderWithProviders(<LoadoutPane />);
     const grid = await screen.findByRole("grid", { name: "Mods of Braton Prime" });
     await waitFor(() => expect(within(grid).getByText("Serration is equipped twice.")).toBeTruthy(), { timeout: 3000 });
+  });
+});
+
+describe("weakness element (PAR-11; 01 §4.10.4 Table 4.10-A)", () => {
+  const SENTIENT_INCISION = 3344;
+  const WEAK: Record<string, string> = { grineer: "COR", kuva_grineer: "COR", corpus: "MAG", orokin: "VIR" };
+
+  function catalogWith(damageFaction: (e: { key: number; faction: string }) => string | undefined) {
+    const c = catalog();
+    return {
+      ...c,
+      enemies: c.enemies.map((e) => {
+        const df = damageFaction(e);
+        return df === undefined ? e : { ...e, damage_faction: df };
+      }),
+      factions: c.factions.map((f) => (WEAK[f.slug] ? { ...f, weakness: WEAK[f.slug] } : f)),
+    };
+  }
+
+  async function weaknessText(enemy: number): Promise<HTMLElement> {
+    const doc = newDocument(NIKANA, enemy);
+    doc.build.slots = [{ slot: "gen0", content: { item: { item: SENTIENT_INCISION } } }];
+    start(doc);
+    renderWithProviders(<LoadoutPane />);
+    const grid = await screen.findByRole("grid", { name: /Mods of Nikana Prime/ });
+    const row = await within(grid).findByRole("row", { name: /Sentient Incision/ });
+    return within(row).findByTestId("weakness-element");
+  }
+
+  it("reads the table with the damage faction, not the affiliation", async () => {
+    // A Corrupted unit: affiliation Orokin, damage faction Corpus (05 §5.2): Magnetic, not Viral.
+    mockServer.use(http.get("/api/catalog", () => HttpResponse.json(catalogWith((e) => (e.key === 9004 ? "corpus" : e.faction)))));
+    const line = await weaknessText(9004);
+    await waitFor(() => expect(line.textContent).toBe("Magnetic (weakness of Corpus)"));
+  });
+
+  it("says the element is approximate when the catalogue has no damage faction", async () => {
+    mockServer.use(http.get("/api/catalog", () => HttpResponse.json(catalogWith(() => undefined))));
+    const line = await weaknessText(LANCER);
+    await waitFor(() => expect(line.textContent).toContain("Corrosive (weakness of Grineer; by affiliation"));
+  });
+
+  it("adds Corrosive on an Overguard layer", async () => {
+    // Kuva Trokarian has an Overguard pool in the (synthetic) report's enemy panel.
+    const line = await weaknessText(9003);
+    await waitFor(() => expect(within(line).getByTestId("weakness-overguard").textContent).toBe("Corrosive on Overguard"), { timeout: 3000 });
+    expect(line.textContent).toContain("Corrosive (weakness of Kuva Grineer)");
+  });
+});
+
+describe("Incarnon Genesis switch (09 E-9.60)", () => {
+  it("is offered for a Genesis weapon (4 evolutions) and not for a native one (5)", () => {
+    const furis = weaponDetailT30(1300) as WeaponDetail;
+    const { unmount } = render(<IncarnonTrack detail={furis} />);
+    expect(screen.getByRole("switch", { name: "Incarnon Genesis installed" })).toBeTruthy();
+    unmount();
+    const tiers = furis.incarnon?.tiers ?? [];
+    const native: WeaponDetail = { ...furis, incarnon: { tiers: [...tiers, { tier: 5, perks: tiers[0]?.perks ?? [] }] } };
+    expect(isNativeIncarnon(native)).toBe(true);
+    render(<IncarnonTrack detail={native} />);
+    expect(screen.queryByRole("switch", { name: "Incarnon Genesis installed" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Evolution V/ })).toBeTruthy();
+  });
+});
+
+describe("warframe polarities and capacity", () => {
+  it("edits the frame's slot polarities after Forma and shows the warframe capacity of a complete frame", async () => {
+    const doc = newDocument(BRATON, LANCER);
+    doc.build.warframe = { frame: 8000 };
+    doc.build.slots = [{ slot: "fgen1", content: { item: { item: 3325 } } }];
+    start(doc);
+    usePrefsStore.getState().setPrefs({ collapsed: { "loadout.frame": false } });
+    renderWithProviders(<LoadoutPane />);
+    const editor = await screen.findByTestId("frame-polarity-editor");
+    // Excalibur's first slot is Vazarin by nature.
+    const first = within(editor).getByRole("button", { name: /Warframe mod slot 1/ });
+    await waitFor(() => expect(first.textContent).toContain("Innate (Vazarin)"));
+    await userEvent.click(first);
+    await userEvent.click(await screen.findByRole("option", { name: "Naramon" }));
+    expect(useAppStore.getState().doc.build.warframe?.polarities).toEqual({ fgen0: "naramon" });
+    const grid = screen.getByRole("grid", { name: "Warframe mods" });
+    // The (empty) first frame slot now shows the Forma'd polarity instead of the innate one.
+    const firstRow = within(grid).getAllByRole("row")[0] as HTMLElement;
+    expect(within(firstRow).getByRole("img", { name: "Naramon" })).toBeTruthy();
+    expect(within(firstRow).queryByRole("img", { name: "Vazarin" })).toBeNull();
+
+    expect(screen.queryByTestId("frame-capacity-bar")).toBeNull();
+    await userEvent.click(screen.getByRole("switch", { name: "Check warframe capacity" }));
+    expect(useAppStore.getState().doc.build.warframe?.frame_complete).toBe(true);
+    // The placeholder first, then the bar of the next report (a different element).
+    await screen.findByTestId("frame-capacity-bar");
+    await waitFor(() => expect(screen.getByTestId("frame-capacity-bar").textContent).toMatch(/\d+ \/ 60/), { timeout: 3000 });
+    expect(screen.getByRole("meter", { name: "Warframe capacity" })).toBeTruthy();
+  });
+});
+
+describe("weapon pick ordering and undo", () => {
+  function Harness({ onPick }: { onPick: (pick: (key: number) => Promise<void>) => void }) {
+    const index = useCatalogIndex();
+    const pick = usePickWeapon(index);
+    if (index) onPick(pick);
+    return null;
+  }
+
+  it("applies only the latest pick when an earlier pick's candidates answer last", async () => {
+    mockServer.use(
+      http.post("/api/candidates", async ({ request }) => {
+        const req = (await request.json()) as CandidatesRequest;
+        if (req.input.build.weapon === NIKANA) await new Promise((r) => setTimeout(r, 300));
+        return HttpResponse.json(candidatesT30(req));
+      }),
+    );
+    const doc = newDocument(BRATON, LANCER);
+    doc.build.slots = [{ slot: "gen0", content: { item: { item: 3301 } } }];
+    start(doc);
+    let pick: ((key: number) => Promise<void>) | undefined;
+    renderWithProviders(<Harness onPick={(p) => (pick = p)} />);
+    await waitFor(() => expect(pick).toBeDefined());
+    const first = (pick as (key: number) => Promise<void>)(NIKANA);
+    await (pick as (key: number) => Promise<void>)(1206);
+    await first;
+    expect(useAppStore.getState().doc.build.weapon).toBe(1206);
+  });
+
+  it("offers Undo only while the switch is the last change", async () => {
+    const doc = newDocument(BRATON, LANCER);
+    doc.build.slots = [{ slot: "gen0", content: { item: { item: 3301 } } }];
+    start(doc);
+    renderWithProviders(<LoadoutPane />);
+    const input = await screen.findByRole("combobox", { name: "Weapon" });
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe("Braton Prime"));
+    await userEvent.clear(input);
+    await userEvent.type(input, "nikana");
+    await screen.findByRole("option", { name: /Nikana Prime/ });
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    const toast = await screen.findByTestId("loadout-toast");
+    expect(within(toast).getByRole("button", { name: "Undo" })).toBeTruthy();
+    act(() => useAppStore.getState().setEval({ window_s: 7 }));
+    await waitFor(() => expect(within(toast).queryByRole("button", { name: "Undo" })).toBeNull());
+    expect(useAppStore.getState().doc.build.weapon).toBe(NIKANA);
   });
 });

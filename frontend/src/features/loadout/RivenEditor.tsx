@@ -10,20 +10,24 @@ import type { MessageId } from "../../i18n/messages";
 import { Badge, Button, Dialog, IconButton, NumberField, Skeleton, cx } from "../../design/primitives";
 import { useAppStore, type SlotId } from "../../state/store";
 import { SelectField } from "./ItemParamEditor";
-import { POLARITIES, PolarityGlyph, polarityLabel } from "./PolarityGlyph";
+import { PolarityGlyph, polarityLabel } from "./PolarityGlyph";
 import {
   BASE_ELEMENTS,
   MAX_RIVEN_BASE_ELEMENTS,
   MAX_RIVEN_TRAITS,
   rivenClassOf,
   rivenDisplayToModel,
+  rivenLayout,
   rivenModelToDisplay,
+  rivenRole,
 } from "./model";
 import { humanize, slotName } from "./names";
 import { useCurrentWeapon, useReport } from "./useLoadout";
 
 const NO_TRAIT = "";
 const UNKNOWN = "unknown";
+/** A riven's polarity is one of madurai, naramon, vazarin or unknown (09 §12.2). */
+export const RIVEN_POLARITIES: readonly Polarity[] = ["madurai", "naramon", "vazarin"];
 
 export interface DraftRow {
   trait: string;
@@ -111,16 +115,18 @@ function RivenForm({ slot, onClose }: { slot: SlotId; onClose: () => void }) {
     })),
   );
   const [rank, setRank] = useState<number>(existing?.rank ?? 8);
-  const [polarity, setPolarity] = useState<string>(existing?.polarity ?? UNKNOWN);
+  const [polarity, setPolarity] = useState<string>(
+    existing?.polarity !== undefined && RIVEN_POLARITIES.includes(existing.polarity) ? existing.polarity : UNKNOWN,
+  );
   const [drain, setDrain] = useState<number>(existing?.drain ?? Number.NaN);
 
   const traitLabel = (id: string) => dt(byId.get(id)?.label ?? `riven.trait.${id}`, undefined, humanize(id));
   const isBow = weapon.summary?.class === "bow" || weapon.summary?.traits.includes("bow");
   const ranges = (report?.riven ?? []).filter((r) => r.slot === slot);
   const traitsOut = rowsToTraits(rows, byId);
-  const negatives = traitsOut.filter((x) => x.value < 0).length;
-  const positives = traitsOut.length - negatives;
-  const layoutBad = positives > 3 || negatives > 1;
+  // Roles by sgn(v/b) and the full layout rule of 09 E-9.54 (2 or 3 positives, at most 1 negative; v = 0 has no role).
+  const layout = rivenLayout(traitsOut);
+  const layoutBad = !layout.legal;
 
   const update = (i: number, patch: Partial<DraftRow>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const save = () => {
@@ -193,13 +199,17 @@ function RivenForm({ slot, onClose }: { slot: SlotId; onClose: () => void }) {
             {t("loadout.riven.addTrait")}
           </Button>
         )}
-        {layoutBad && <p className="m-0 text-xs text-danger" role="alert">{t("riven.layout", { positive: positives, negative: negatives })}</p>}
+        {layoutBad && traitsOut.length > 0 && (
+          <p className="m-0 text-xs text-danger" role="alert">
+            {t("loadout.riven.layout", { positive: layout.positive, negative: layout.negative })}
+          </p>
+        )}
         <div className="grid grid-cols-3 gap-2">
           <NumberField label={t("loadout.riven.rank")} minValue={0} maxValue={8} step={1} value={rank} onChange={(v) => !Number.isNaN(v) && setRank(v)} />
           <SelectField
             label={t("loadout.riven.polarity")}
             value={polarity}
-            options={[{ id: UNKNOWN, label: t("loadout.riven.polarityUnknown") }, ...POLARITIES.filter((p) => p !== "any" && p !== "umbra").map((p) => ({ id: p, label: t(polarityLabel(p)) }))]}
+            options={[{ id: UNKNOWN, label: t("loadout.riven.polarityUnknown") }, ...RIVEN_POLARITIES.map((p) => ({ id: p, label: t(polarityLabel(p)) }))]}
             onChange={setPolarity}
           />
           <NumberField label={t("loadout.riven.drain")} minValue={0} maxValue={30} step={1} value={drain} placeholder={t("common.default")} onChange={setDrain} />
@@ -265,7 +275,8 @@ function RivenCard({
           .filter((r) => r.trait !== NO_TRAIT && !Number.isNaN(r.shown))
           .map((r) => {
             const sch = byId.get(r.trait);
-            const negative = rivenDisplayToModel(sch?.unit ?? "percent", r.trait, r.shown) < 0;
+            // A curse by its role sgn(v/b) (09 E-9.54), not by the sign of v: +Ammo Efficiency and −Recoil are bonuses.
+            const negative = rivenRole(r.trait, rivenDisplayToModel(sch?.unit ?? "percent", r.trait, r.shown)) < 0;
             return (
               <li key={r.trait} className={cx("flex items-baseline gap-1", negative ? "text-danger" : "text-fg-1")}>
                 <span className="num font-semibold">{formatShown(sch, r.shown)}</span>

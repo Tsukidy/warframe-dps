@@ -151,8 +151,38 @@ function round(x: number, digits: number): number {
 /** Base (single) elements: a riven offers at most three of them (frontend.md §6 row 16). */
 export const BASE_ELEMENTS: readonly DamageType[] = ["HEA", "COL", "ELE", "TOX"];
 export const MAX_RIVEN_BASE_ELEMENTS = 3;
-/** A riven has at most 4 traits: 3 positive and 1 negative (09 E-9.53a, `riven.layout`). */
+/** A riven has at most 4 traits: 3 positive and 1 negative (09 E-9.54, `riven.layout`). */
 export const MAX_RIVEN_TRAITS = 4;
+
+/**
+ * Traits whose coefficient b is negative (09 E-9.54: "b < 0 for Weapon Recoil, Ammo Efficiency and Chance to Gain
+ * Combo Count"; `data/curated/rules/riven_traits.toml` coeff < 0 for exactly these three). `RivenTraitSchema` carries
+ * no coefficient sign (CONTRACTS.md T30-R7), so the client keeps this list.
+ */
+export const NEGATIVE_COEFF_TRAITS: ReadonlySet<string> = new Set(["recoil", "ammo_efficiency", "chance_to_gain_combo_count"]);
+
+/**
+ * The role of a trait (09 E-9.54): sgn_i = sign(v_i / b_i) of the model value v; +1 = positive (bonus), −1 = negative
+ * (curse), 0 = no role (v = 0). A beneficial Ammo Efficiency (`+33.1 %` → v = −0.331) or Recoil (`−90 %` → v = −0.9)
+ * is positive.
+ */
+export function rivenRole(trait: string, value: number): -1 | 0 | 1 {
+  if (value === 0 || Number.isNaN(value)) return 0;
+  const s = value > 0 ? 1 : -1;
+  return NEGATIVE_COEFF_TRAITS.has(trait) ? (-s as -1 | 1) : s;
+}
+
+/** Layout of a riven's traits (09 E-9.54): counts by role; legal iff n_pos ∈ {2, 3} and n_neg ∈ {0, 1}. */
+export function rivenLayout(traits: readonly { trait: string; value: number }[]): { positive: number; negative: number; legal: boolean } {
+  let positive = 0;
+  let negative = 0;
+  for (const t of traits) {
+    const r = rivenRole(t.trait, t.value);
+    if (r > 0) positive += 1;
+    else if (r < 0) negative += 1;
+  }
+  return { positive, negative, legal: (positive === 2 || positive === 3) && negative <= 1 };
+}
 
 /** Number of equipped pieces per set id (09 E-9.40: one per equipped member). */
 export function setCounts(doc: CalcInput, items: ReadonlyMap<number, ItemSummary>): Map<number, number> {
@@ -182,16 +212,4 @@ export function neighbourSlot(slots: readonly SlotId[], slot: SlotId, dir: "left
   if ((dir === "left" && i % columns === 0) || (dir === "right" && (i + 1) % columns === 0)) return null;
   const j = i + step;
   return j >= 0 && j < slots.length ? (slots[j] as SlotId) : null;
-}
-
-/** The slot entries a weapon switch would drop, given the legality predicate (frontend.md §5). */
-export function partitionForSwitch(
-  slots: readonly SlotEntry[],
-  keep: (e: SlotEntry) => boolean,
-  cleared: ReadonlySet<SlotId> = new Set(["inc2", "inc3", "inc4", "inc5", "arcane1"]),
-): { kept: SlotEntry[]; dropped: SlotEntry[] } {
-  const kept: SlotEntry[] = [];
-  const dropped: SlotEntry[] = [];
-  for (const e of slots) (cleared.has(e.slot) || !keep(e) ? dropped : kept).push(e);
-  return { kept, dropped };
 }

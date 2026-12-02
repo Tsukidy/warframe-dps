@@ -2,7 +2,7 @@
 // fuzzy matching (fuse.js) over localized names, slots and classes, keyboard navigation (arrows, Enter, Escape),
 // slot and class filter chips, and item images (glyph tiles when there is none). Picking a weapon keeps the mods that
 // stay legal and offers Undo for the rest (frontend.md §5).
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Fuse from "fuse.js";
 import {
   Button as AriaButton,
@@ -25,6 +25,7 @@ import { INTERACTIVE } from "../../design/primitives/cx";
 import { useAppStore } from "../../state/store";
 import { useCatalogIndex, type CatalogIndex } from "./useLoadout";
 import { legalKeep } from "./weaponSwitch";
+import { isAbortError } from "../../api/client";
 import { useToast } from "./Toast";
 import { slotItemName } from "./names";
 
@@ -209,22 +210,48 @@ function FilterChips({ label, value, options, onChange }: { label: string; value
 
 /**
  * Switches to a weapon: asks the server which installed items stay legal, switches, and shows the undoable toast
- * listing what was dropped (frontend.md §5).
+ * listing what was dropped (frontend.md §5). Only the latest pick applies: a new pick aborts the previous one's
+ * candidate requests, and an answer that arrives after a newer pick is ignored. An edit made while the server is
+ * asked makes the legality stale, so it is asked again against the current document (at most `MAX_PICK_ROUNDS`).
+ * The toast's Undo only reverts the switch while the switch is the last change (`revision` unchanged).
  */
+export const MAX_PICK_ROUNDS = 3;
+
 export function usePickWeapon(index: CatalogIndex | undefined) {
   const t = useT();
   const toast = useToast();
+  const latest = useRef<{ seq: number; ctl: AbortController | null }>({ seq: 0, ctl: null });
   return async (key: number) => {
     const w = index?.weapons.get(key);
     if (!w) return;
-    const store = useAppStore.getState();
-    const keep = await legalKeep(store.doc, w);
+    latest.current.ctl?.abort();
+    const ctl = new AbortController();
+    const seq = latest.current.seq + 1;
+    latest.current = { seq, ctl };
+    let keep: Awaited<ReturnType<typeof legalKeep>> | undefined;
+    for (let round = 0; round < MAX_PICK_ROUNDS; round += 1) {
+      const before = useAppStore.getState();
+      try {
+        keep = await legalKeep(before.doc, w, ctl.signal);
+      } catch (e) {
+        if (isAbortError(e)) return;
+        throw e;
+      }
+      if (latest.current.seq !== seq) return;
+      if (useAppStore.getState().revision === before.revision) break;
+    }
+    if (latest.current.seq !== seq || !keep) return;
+    latest.current.ctl = null;
     const { dropped } = useAppStore.getState().setWeapon(key, keep);
+    const revision = useAppStore.getState().revision;
     if (dropped.length > 0) {
       toast({
         text: t("loadout.weapon.dropped", { count: dropped.length, weapon: w.name }),
         details: dropped.map((e) => slotItemName(e.content, index, t)),
-        onUndo: () => useAppStore.getState().undo(),
+        undoRevision: revision,
+        onUndo: () => {
+          if (useAppStore.getState().revision === revision) useAppStore.getState().undo();
+        },
       });
     }
   };

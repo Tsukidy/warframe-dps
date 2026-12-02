@@ -26,11 +26,20 @@ test("PAR-16 riven builder", async ({ page }) => {
   await expect(card).toContainText("+120%");
   await expect(card).toContainText("-30%");
   await expect(card).toContainText("negative");
+  // One positive and one negative is no riven layout (09 E-9.54: 2 or 3 positives, at most 1 negative).
+  await expect(editor.getByRole("alert")).toContainText("1 positive and 1 negative");
+  await expect(editor.getByRole("button", { name: "Save riven" })).toBeDisabled();
+  await editor.getByRole("button", { name: "Add a stat" }).click();
+  await editor.getByRole("button", { name: /Choose a stat/ }).last().click();
+  await page.getByRole("option", { name: "Multishot" }).click();
+  await editor.getByRole("textbox", { name: "Value on the card" }).nth(2).fill("90");
+  await editor.getByRole("textbox", { name: "Value on the card" }).nth(2).press("Tab");
+  await expect(editor.getByRole("alert")).toHaveCount(0);
   await expectAxeClean(page, "riven editor");
   await editor.getByRole("button", { name: "Save riven" }).click();
   await expectUrlDoc(page, (d) => {
     const r = d.build.slots.find((s) => s.slot === "gen0");
-    return r !== undefined && "riven" in r.content && r.content.riven.class === "rifle" && r.content.riven.traits.length === 2;
+    return r !== undefined && "riven" in r.content && r.content.riven.class === "rifle" && r.content.riven.traits.length === 3;
   });
 
   // The legal ranges of the report (synthetic in the mock) appear in card units.

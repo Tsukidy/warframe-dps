@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useT } from "../../i18n/I18nProvider";
 import { Button, IconButton } from "../../design/primitives";
 import { Icon } from "../../design/Icon";
+import { useAppStore } from "../../state/store";
 
 export const TOAST_MS = 10_000;
 
@@ -12,6 +13,11 @@ export interface ToastSpec {
   /** Detail lines (the dropped items). */
   details?: string[];
   onUndo?: () => void;
+  /**
+   * The store `revision` right after the change Undo reverts: Undo is offered only while the document is still at
+   * that revision (a later edit, undo or redo would make the global undo revert something else).
+   */
+  undoRevision?: number;
 }
 
 type Show = (t: ToastSpec) => void;
@@ -26,6 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const t = useT();
   const [toast, setToast] = useState<(ToastSpec & { id: number }) | null>(null);
   const seq = useRef(0);
+  const revision = useAppStore((s) => s.revision);
   const show = useCallback<Show>((spec) => setToast({ ...spec, id: ++seq.current }), []);
   useEffect(() => {
     if (!toast) return;
@@ -48,7 +55,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <p className="m-0 mt-0.5 truncate text-xs text-fg-2">{toast.details.join(", ")}</p>
               )}
             </div>
-            {toast.onUndo && (
+            {toast.onUndo && (toast.undoRevision === undefined || toast.undoRevision === revision) && (
               <Button
                 size="sm"
                 variant="ghost"

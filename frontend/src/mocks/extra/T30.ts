@@ -20,6 +20,7 @@ import type {
   WeaponSlot,
 } from "../../api/generated";
 import { calcReport, catalog, digest, encodeMock, itemDetail, weaponDetail } from "../fixtures";
+import { rivenRole } from "../../features/loadout/model";
 
 const A = "/api";
 
@@ -172,12 +173,20 @@ export function withLoadoutReport(report: CalcReport, req: CalcRequest): CalcRep
     } else if ("riven" in s.content) used += s.content.riven.drain ?? 18;
   }
   const capacity = (doc.build.weapon_item?.catalyst ?? true ? 60 : 30);
+  // The warframe (E-9.17 warframe form), only for a complete frame (E-9.18): frame mods add, the aura subtracts.
+  let frameUsed = 0;
+  for (const s of doc.build.slots) {
+    if (!/^(fgen|fexilus|aura)/.test(s.slot) || !("item" in s.content)) continue;
+    const it = items.get(s.content.item.item);
+    if (it) frameUsed += it.drain + (it.drain < 0 ? -1 : 1) * (s.content.item.rank ?? it.max_rank);
+  }
+  const frameCapacity = doc.build.warframe?.reactor ?? true ? 60 : 30;
   const riven: RivenTraitRange[] = doc.build.slots.flatMap((s) =>
     "riven" in s.content
       ? s.content.riven.traits.map((t): RivenTraitRange => {
           const lo = Math.min(t.value * 0.9, t.value * 1.1);
           const hi = Math.max(t.value * 0.9, t.value * 1.1);
-          return { slot: s.slot, trait_id: t.trait, role: t.value < 0 ? "negative" : "positive", range: { min: lo, max: hi } };
+          return { slot: s.slot, trait_id: t.trait, role: rivenRole(t.trait, t.value) < 0 ? "negative" : "positive", range: { min: lo, max: hi } };
         })
       : [],
   );
@@ -189,6 +198,9 @@ export function withLoadoutReport(report: CalcReport, req: CalcRequest): CalcRep
       forma: used <= capacity ? 0 : used <= capacity * 1.5 ? 2 : null,
       umbra_forma: used <= capacity * 1.5 ? 0 : null,
       mode: doc.scenario.toggles.capacity ?? "any_forma",
+      ...(doc.build.warframe?.frame_complete
+        ? { warframe: { used: frameUsed, capacity: frameCapacity, forma: frameUsed <= frameCapacity ? 0 : null, umbra_forma: frameUsed <= frameCapacity ? 0 : null } }
+        : {}),
     },
     ...(riven.length > 0 ? { riven } : {}),
     violations:
@@ -203,6 +215,9 @@ export const handlers: RequestHandler[] = [
     const c = catalog();
     return HttpResponse.json({
       ...c,
+      // `damage_faction` (T30-R2): equal to the affiliation for every enemy of the mini fixture
+      // (data/fixtures/mini/enemies/*.json `damage_faction` = `faction`).
+      enemies: c.enemies.map((e) => ({ ...e, damage_faction: e.faction })),
       factions: c.factions.map((f) => (WEAKNESS[f.slug] ? { ...f, weakness: WEAKNESS[f.slug] } : f)),
     });
   }),

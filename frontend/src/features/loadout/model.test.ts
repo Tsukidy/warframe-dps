@@ -1,17 +1,20 @@
 // Pure loadout helpers: slot kinds (09 §2.2), riven class (09 E-9.50), riven units (04 §8.2, TV-04-27), set counts
-// (09 E-9.40), grid neighbours (frontend.md §11 Ctrl+Arrow), weapon-switch partition (frontend.md §5).
+// (09 E-9.40), grid neighbours (frontend.md §11 Ctrl+Arrow), the store's weapon switch with a keep predicate
+// (frontend.md §5), riven roles and layout (09 E-9.54).
 import { describe, expect, it } from "vitest";
 import type { ItemSummary, SlotEntry, WeaponSummary } from "../../api/generated";
 import { newDocument } from "../../state/defaults";
+import { createAppStore } from "../../state/store";
 import {
   GRID_SLOTS,
   contentItemKey,
   isFrameSlot,
   neighbourSlot,
-  partitionForSwitch,
   rivenClassOf,
   rivenDisplayToModel,
+  rivenLayout,
   rivenModelToDisplay,
+  rivenRole,
   setCounts,
   slotKind,
   tileDrain,
@@ -136,17 +139,48 @@ describe("set counts (09 E-9.40)", () => {
   });
 });
 
-describe("weapon switch partition (frontend.md §5)", () => {
-  it("always drops Incarnon perks and the second arcane and drops what the predicate rejects", () => {
-    const slots: SlotEntry[] = [
+describe("weapon switch through the store (frontend.md §5)", () => {
+  it("always drops Incarnon perks and the second arcane and drops what the keep predicate rejects", () => {
+    const doc = newDocument(1, 9001);
+    doc.build.slots = [
       { slot: "gen0", content: { item: { item: 1 } } },
       { slot: "gen1", content: { item: { item: 2 } } },
       { slot: "inc2", content: { perk: { index: 0 } } },
       { slot: "arcane1", content: { item: { item: 3 } } },
       { slot: "fgen0", content: { item: { item: 4 } } },
     ];
-    const { kept, dropped } = partitionForSwitch(slots, (e) => contentItemKey(e.content) !== 2);
-    expect(kept.map((e) => e.slot)).toEqual(["gen0", "fgen0"]);
+    const store = createAppStore({ doc });
+    const { dropped } = store.getState().setWeapon(2, (e: SlotEntry) => contentItemKey(e.content) !== 2);
+    expect(store.getState().doc.build.slots.map((e) => e.slot)).toEqual(["gen0", "fgen0"]);
     expect(dropped.map((e) => e.slot)).toEqual(["gen1", "inc2", "arcane1"]);
+  });
+});
+
+describe("riven roles and layout (09 E-9.54)", () => {
+  it("takes the role from sgn(v/b): b < 0 for Recoil, Ammo Efficiency and Chance to Gain Combo Count", () => {
+    expect(rivenRole("critical_damage", 1.2)).toBe(1);
+    expect(rivenRole("zoom", -0.3)).toBe(-1);
+    // +33.1 % Ammo Efficiency is stored as −0.331 (TV-04-27) and is a bonus.
+    expect(rivenRole("ammo_efficiency", rivenDisplayToModel("percent", "ammo_efficiency", 33.1))).toBe(1);
+    // −90 % Weapon Recoil is a bonus; +90 % is the curse.
+    expect(rivenRole("recoil", rivenDisplayToModel("percent", "recoil", -90))).toBe(1);
+    expect(rivenRole("recoil", rivenDisplayToModel("percent", "recoil", 90))).toBe(-1);
+    expect(rivenRole("damage", 0)).toBe(0);
+  });
+
+  it("accepts 2 or 3 positives with at most one negative and ignores zero-valued traits", () => {
+    const tr = (trait: string, value: number) => ({ trait, value });
+    // A legal 3+1: +Ammo Efficiency counts as a positive, +Recoil is the negative.
+    expect(rivenLayout([tr("critical_damage", 1.2), tr("multishot", 0.9), tr("ammo_efficiency", -0.331), tr("recoil", 0.6)])).toEqual({
+      positive: 3,
+      negative: 1,
+      legal: true,
+    });
+    expect(rivenLayout([tr("critical_damage", 1.2), tr("multishot", 0.9)]).legal).toBe(true);
+    expect(rivenLayout([tr("critical_damage", 1.2), tr("zoom", -0.3)])).toEqual({ positive: 1, negative: 1, legal: false });
+    expect(rivenLayout([tr("critical_damage", 1.2)]).legal).toBe(false);
+    expect(rivenLayout([tr("zoom", -0.3)]).legal).toBe(false);
+    expect(rivenLayout([tr("damage", 1), tr("multishot", 1), tr("zoom", -0.3), tr("recoil", 0.5)]).legal).toBe(false);
+    expect(rivenLayout([tr("damage", 1), tr("multishot", 1), tr("zoom", 0)])).toEqual({ positive: 2, negative: 0, legal: true });
   });
 });

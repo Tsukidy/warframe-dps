@@ -4221,7 +4221,7 @@ T30 adds the loadout and share features (`frontend/src/features/{loadout,share}/
 {loadout,share}.json`), the parity specs PAR-01, PAR-03, PAR-05 … PAR-16 and PAR-30 … PAR-32 (`frontend/e2e/parity/`)
 and `frontend/e2e/keyboard.spec.ts`. No Rust type, generated file, message key or document changed. Frontend checks:
 `npm --prefix frontend run lint`, `typecheck`, `test -- --run` and the T30 acceptance specs (both themes, against MSW)
-pass; PAR-05 skips with the reason of T30-R1.
+pass; PAR-05 skips while the results feature is not registered (T30-R1).
 
 ### Interfaces (for T31, T35, T38)
 
@@ -4230,18 +4230,31 @@ pass; PAR-05 skips with the reason of T30-R1.
   shell's `bootDecode` report.
 - Store use: `setWeapon(key, keep)` with `keep` from `loadout/weaponSwitch.ts` `legalKeep(doc, weapon)` (one
   `/api/candidates` request per occupied weapon slot against the document with the new weapon; warframe slots always
-  stay; a riven stays when its class is the new weapon's riven class, 09 E-9.50); the dropped items go to an undoable
-  toast (`loadout/Toast.tsx`, local to the pane). Every other edit is a named store action or `edit(label, recipe)`
+  stay; a riven stays when its class is the new weapon's riven class, 09 E-9.50, and it has no `family` or the weapon
+  does not change, E-9.51 and T30-R8); the dropped items go to an undoable toast (`loadout/Toast.tsx`, local to the
+  pane), whose Undo is offered only while the switch is still the last change (store `revision`). Only the latest
+  weapon pick applies (`usePickWeapon` aborts the previous pick's candidate requests and re-asks when the document
+  changed meanwhile). Every other edit is a named store action or `edit(label, recipe)`
   (warframe flags, clearing the frame identity: one undo step each).
 - Controls of the loadout for custom toggles (spec 00 §6.1; the generic OptionsPanel does not render `custom` controls):
   T-24 and T-25 (`VariantControls`), T-30 (`MeleePlanSelect` under the stance: `toggles.melee_plan` with the 07 §8.1
   parameters), T-35 (`CapacityModeSelect` and `FormaTypes` in "Polarities and capacity"). T-38 (zoom, group `weapon`)
   is left to the target feature (frontend.md §4 OptionsPanel).
+- Warframe polarities and capacity: `FramePanel` edits `build.warframe.polarities` (one select per frame slot, as the
+  weapon's `PolarityEditor`), the frame grid shows the after-Forma polarity first, and with `frame_complete` on it
+  renders `CalcReport.capacity.warframe` (`FrameCapacityBar`, E-9.17/E-9.18).
+- Riven roles: `loadout/model.ts` `rivenRole(trait, v)` = sgn(v/b) and `rivenLayout(traits)` (09 E-9.54: 2 or 3
+  positives, at most one negative, v = 0 has no role) drive the editor's layout check, its Save button and the card's
+  "negative" badge (T30-R7). Riven polarity choices are Madurai, Naramon, Vazarin or unknown (09 §12.2).
+- Share: the dialog takes the code of the EV report only when that report is the settled report of the current
+  document (not `keepPreviousData` placeholder data); otherwise it encodes the current document through
+  `/api/build/encode` (AD-18).
 - Mocks: `src/mocks/extra/T30.ts` exports `weaponDetailT30`, `candidatesT30`, `withLoadoutReport` and `handlers`. It
-  overrides `GET /api/catalog` (faction `weakness`, T30-R2), `GET /api/weapons/:key` (the fixture's Incarnon tiers,
+  overrides `GET /api/catalog` (faction `weakness` and enemy `damage_faction`, T30-R2), `GET /api/weapons/:key` (the fixture's Incarnon tiers,
   stance and combos, kitgun/zaw parts, progenitor and melee views), `GET /api/items/:key` (Sentient Incision's
   `target_weakness` effect), `POST /api/candidates` (slot-aware, blocked reasons) and `POST /api/calc` (adds synthetic
-  `capacity` and `riven` ranges to the base placeholder report). **T31**: a T31 calc override would shadow this one
+  `capacity`, `capacity.warframe` for a complete frame, and `riven` ranges with roles by `rivenRole` to the base
+  placeholder report). **T31**: a T31 calc override would shadow this one
   (extras are tried in file-name order, first match answers); compose `withLoadoutReport(report, req)` into it, or
   return nothing from its resolver so the request falls through to this one. All of it is synthetic, never engine
   output.
@@ -4252,9 +4265,10 @@ pass; PAR-05 skips with the reason of T30-R1.
 
 ### Edits outside the Owns line
 
-- `frontend/e2e/shell.spec.ts` (T12): the narrow-layout test asserted the loadout placeholder text ("Weapon, mods,
-  arcanes and warframe will appear here."), which the real pane replaces; it now asserts that the Loadout tab panel
-  shows "Weapon" (true of the placeholder and of the pane). T31 will meet the same assertion for the Target tab.
+- `frontend/e2e/shell.spec.ts` (T12, request T30-R10): the narrow-layout test asserted the loadout placeholder text
+  ("Weapon, mods, arcanes and warframe will appear here."), which the real pane replaces; it now asserts that the
+  Loadout tab panel holds the weapon picker (a combobox named "Weapon"), which only the real pane has. T31 will meet
+  the same kind of assertion for the Target tab.
 - `frontend/src/mocks/extra/T30.ts`: the extension point T12 defined for feature tasks.
 - `frontend/e2e/keyboard.spec.ts`: named in the T30 acceptance but not in work-breakdown.md §8 (request T30-R4).
 
@@ -4262,9 +4276,13 @@ pass; PAR-05 skips with the reason of T30-R1.
 
 | # | Conflict or gap | Source | Provisional choice |
 |---|---|---|---|
-| T30-R1 | PAR-05 (weapon info panel) is T30's by §8, but its component `WeaponStatsPanel` is in `features/results` (frontend.md §4, T31) | work-breakdown.md §8, T31 Provides | `PAR-05-weapon-info.spec.ts` waits for a region named /weapon stats/i in the results pane and skips with the reason while there is none; it then checks that the panel changes when a mod is added. T31 should give the panel that accessible name, or the manager moves PAR-05 to T31 |
-| T30-R2 | PAR-11 needs the weakness element of the target's faction (01 Table 4.10-A); the API has none (`FactionSummary { slug, name }`; `rules/factions.toml` has a `weakness` column) | frontend.md §6 row 11, 01 §4.10.4 | the tile reads an optional `weakness` on the catalogue's factions (`FactionWithWeakness`, `loadout/useLoadout.ts`) and otherwise says "none known"; the mock supplies it. Proposed additive DTO change: `FactionSummary.weakness?: DamageType` (T01b's DTO, filled by `wfd-data` `catalog.rs`, T04's successor), keyed as the table is (05's `damage_faction`) |
+| T30-R1 | PAR-05 (weapon info panel) is T30's by §8, but its component `WeaponStatsPanel` is in `features/results` (frontend.md §4, T31) | work-breakdown.md §8, T31 Provides | **Binding interface for T31**: `WeaponStatsPanel` is a `region` whose accessible name matches /weapon stats/i ("Weapon stats"). `PAR-05-weapon-info.spec.ts` skips only while the shell's results placeholder ("Damage results will appear here.") shows, i.e. while no results feature is registered; once one is, a missing panel fails the spec (no silent skip). It then checks that the panel changes when a mod is added. Alternative: the manager moves PAR-05 to T31 |
+| T30-R2 | PAR-11 needs the weakness element of the target (01 Table 4.10-A), keyed on 05's `damage_faction` (`FactionDamageOverride`, else the affiliation), not the affiliation `faction`, plus the Overguard row (Sentient Incision: COR on an Overguard layer). The API has neither the weakness (`FactionSummary { slug, name }`; `rules/factions.toml` has a `weakness` column) nor the damage faction (`EnemySummary.faction` is the affiliation) | frontend.md §6 row 11, 01 §4.10.4, EC-01-39, TV-01-27 | the tile reads an optional `weakness` on the catalogue's factions (`FactionWithWeakness`) and an optional `damage_faction` on its enemies (`EnemyWithDamageFaction`, `loadout/useLoadout.ts`); without `damage_faction` it falls back to the affiliation and labels the element "by affiliation, the damage faction may differ"; without a weakness it says "none known". Overguard presence is read from the report's enemy panel (`enemy.pools.OG > 0`, engine-resolved) and adds "Corrosive on Overguard". The mock supplies both fields. Proposed additive DTO changes: `FactionSummary.weakness?: DamageType` and `EnemySummary.damage_faction?: string` (slug; T01b's DTOs, filled by `wfd-data` `catalog.rs`, T04's successor); or, instead, an engine-resolved `target_weakness` element per layer in the report |
 | T30-R3 | Data label keys the catalogue lacks: `riven.trait.<id>`, `param.<key>`, `stat.<key>` (CONTRACTS.md T04 "Label keys the frontend catalogue does not have yet": T35 adds them) | frontend.md §8 | rendered through `useDynamicT` with a readable fallback from the id (`loadout/names.ts` `humanize`); choice values that are damage types use the `damage.<T>.label` messages |
 | T30-R4 | Owner of `frontend/e2e/keyboard.spec.ts` | work-breakdown.md T30 acceptance; §8 lists `e2e/{a11y,visual,pseudo-locale,share,import}.spec.ts` for T38 but not `keyboard` | created by T30 (loadout keyboard editing); add it to §8 under T30, or to T38 with the loadout cases kept |
 | T30-R5 | The T12 `ComboBox` primitive with a controlled `inputValue` and caller-filtered `items` reopens its list on Escape: react-stately resolves the reverted text from `items`, which no longer holds the selected item | frontend.md §6 row 1 (Escape) | `WeaponPicker` uses React Aria's `ComboBox` directly: all weapons of the chip filters stay in the collection, the fuzzy search orders them and filters through `defaultFilter`. Proposed for T12/T38: the primitive takes a `defaultFilter` instead of a pre-filtered list |
 | T30-R6 | Mod grid columns | frontend.md §3 (420 px pane), §10 tiles | two columns of tiles (name, polarity, drain, rank pips, set and curation badges, drag handle, menu, info) instead of four, which left about 60 px per name; Ctrl+Arrow moves by the visual grid (`GRID_COLUMNS` = 2) |
+| T30-R7 | Riven trait role needs the sign of the coefficient b (09 E-9.54 sgn(v/b); b < 0 for Weapon Recoil, Ammo Efficiency and Chance to Gain Combo Count, `data/curated/rules/riven_traits.toml`); `RivenTraitSchema` has no coefficient sign | 09 E-9.54, 04 E-4.18 | the client keeps the three ids with b < 0 (`NEGATIVE_COEFF_TRAITS`, `loadout/model.ts`, sourced to E-9.54). Proposed additive change: `RivenTraitSchema.negated?: boolean` (true iff b < 0), filled from `riven_traits.toml` |
+| T30-R8 | A weapon switch must drop a riven whose family is not the new weapon's (09 E-9.51 `riv.family = riv_family(W)`); the catalogue has no weapon riven family | 09 E-9.51, frontend.md §5 | `legalKeep` keeps a riven without `family` (bound to the weapon it sits on) and drops one with a `family` whenever the weapon changes (listed in the undoable toast). Proposed additive change: `WeaponSummary.riven_family?: string` (`riv_family(W)` normalised), so a family-bound riven survives a switch within its family |
+| T30-R9 | The stance slot's innate polarity: `Weapon.stance_polarity` exists in the model (`crates/wfd-model/src/weapon.rs`, used by the capacity DP) but not in `WeaponDetail` | 09 §6.1, frontend.md §4 PolarityEditor | the stance slot's "innate" option reads "Innate (not known)" instead of a polarity. Proposed additive change: `WeaponDetail.stance_polarity?: Polarity` |
+| T30-R10 | `frontend/e2e/shell.spec.ts` is T12's; its narrow-layout assertion named the loadout placeholder text that T30 replaces | work-breakdown.md §8 | edited by T30 (see "Edits outside the Owns line"); T12/T38 to accept the edit |

@@ -1,7 +1,8 @@
 // Share (frontend.md §6 row 32, §9; PAR-32): the bare build code `wfd1-…` with Copy as the default action (the local
 // server's port can change between runs, so the code is what travels), and the current page URL for this machine.
-// The code is the one the last report carries (AD-18: Rust is the only codec); before the first report it is encoded
-// through `/api/build/encode`.
+// The code is the one the report of the current document carries (AD-18: Rust is the only codec); while that report
+// is not there yet (debounce, calc in flight, incomplete document) it is encoded through `/api/build/encode`, never
+// taken from the previous document's report.
 import { useEffect, useState } from "react";
 import { Input, Label, TextField } from "react-aria-components";
 import type { DialogSlotProps } from "../registry";
@@ -13,6 +14,8 @@ import { withBuildCode } from "../../state/urlSync";
 import { api, ApiError } from "../../api/client";
 import type { Message } from "../../api/generated";
 import { useCalcSession } from "../shell/useCalcSession";
+import { useCalcEv } from "../../api/queries";
+import { stableHash } from "../../api/stableHash";
 
 /** Copies text to the clipboard; false when the browser refuses (no permission, insecure context). */
 export async function copyText(text: string): Promise<boolean> {
@@ -25,24 +28,32 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** The share code of the current document: the report's, else a fresh encode. */
+/**
+ * The share code of the current document. The EV report's code is used only when that report is the one of exactly
+ * this document: the query for the current document (same key as `useCalcEv`, no debounce, never fetched here) has
+ * settled data that is not a placeholder. During the debounce and while a new calc runs, the session's report is
+ * still the previous document's (`keepPreviousData`), so the code is encoded through `/api/build/encode` instead.
+ */
 function useShareCode(): { code?: string; error?: Message } {
-  const { report } = useCalcSession();
   const doc = useAppStore((s) => s.doc);
-  const [encoded, setEncoded] = useState<{ code?: string; error?: Message }>({});
-  const fromReport = report?.code;
+  useCalcSession();
+  const exact = useCalcEv(doc, { enabled: false, debounceMs: 0 });
+  const fromReport = exact.data !== undefined && !exact.isPlaceholderData ? exact.data.code : undefined;
+  const hash = stableHash(doc);
+  const [encoded, setEncoded] = useState<{ hash: string; code?: string; error?: Message } | null>(null);
   useEffect(() => {
     if (fromReport || !isComplete(doc)) return;
     const ctl = new AbortController();
     api
       .encode(doc, { signal: ctl.signal })
-      .then((r) => setEncoded({ code: r.code }))
+      .then((r) => setEncoded({ hash, code: r.code }))
       .catch((e: unknown) => {
-        if (e instanceof ApiError) setEncoded({ error: e.msg });
+        if (e instanceof ApiError) setEncoded({ hash, error: e.msg });
       });
     return () => ctl.abort();
-  }, [fromReport, doc]);
-  return fromReport ? { code: fromReport } : encoded;
+  }, [fromReport, doc, hash]);
+  if (fromReport) return { code: fromReport };
+  return encoded?.hash === hash ? { code: encoded.code, error: encoded.error } : {};
 }
 
 export function ShareDialog({ isOpen, onOpenChange }: DialogSlotProps) {

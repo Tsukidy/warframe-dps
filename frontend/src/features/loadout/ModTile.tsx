@@ -2,7 +2,8 @@
 // equipped piece count, curation badge, the resolved weakness element of `target_weakness` mods for the current
 // enemy (PAR-11), parameter values, and for rivens a compact card. Empty slots show what they accept.
 import type { ItemSummary, Polarity, Rarity, SlotContent } from "../../api/generated";
-import { useItemDetail, useCatalog } from "../../api/queries";
+import { useItemDetail } from "../../api/queries";
+import { useIntl } from "react-intl";
 import { useT, useDynamicT } from "../../i18n/I18nProvider";
 import type { MessageId } from "../../i18n/messages";
 import { Badge, StatusBadge, cx } from "../../design/primitives";
@@ -10,7 +11,7 @@ import { DamageGlyph } from "../../design/Icon";
 import { DAMAGE_TYPES, type TypeId } from "../../design/damageTypes";
 import { useAppStore, type SlotId } from "../../state/store";
 import { PolarityGlyph } from "./PolarityGlyph";
-import { useCatalogIndex, type CatalogIndex } from "./useLoadout";
+import { useCatalogIndex, useReport, type CatalogIndex } from "./useLoadout";
 import { humanize } from "./names";
 import { slotKind, tileDrain } from "./model";
 
@@ -40,27 +41,60 @@ export function RankPips({ rank, max }: { rank: number; max: number }) {
   );
 }
 
-/** The weakness element of the current enemy's faction, when the catalogue knows it (01 Table 4.10-A). */
-function useWeaknessElement(index: CatalogIndex | undefined): TypeId | null {
-  const enemyKey = useAppStore((s) => s.doc.scenario.enemy.enemy);
-  const catalog = useCatalog().data;
-  const enemy = catalog?.enemies.find((e) => e.key === enemyKey);
-  const w = enemy ? index?.factions.get(enemy.faction)?.weakness : undefined;
-  return w && (DAMAGE_TYPES as readonly string[]).includes(w) ? (w) : null;
+export interface WeaknessResolution {
+  /** Element on the layers other than Overguard (Table 4.10-A by damage faction); null = none listed. */
+  element: TypeId | null;
+  /** The faction the table was read with (display name). */
+  faction: string | undefined;
+  /** True when the catalogue gave no `damage_faction` and the affiliation was used (CONTRACTS.md T30-R2). */
+  approximate: boolean;
+  /** The target has an Overguard layer: Sentient Incision is Corrosive on it (01 Table 4.10-A, EC-01-39). */
+  overguard: boolean;
+}
+
+/**
+ * The element a `target_weakness` element entry (Sentient Incision) takes for the current enemy (01 §4.10.4, Table
+ * 4.10-A): keyed on the enemy's `damage_faction` (not the affiliation), Corrosive on an Overguard layer. Overguard
+ * presence is read from the report's enemy panel (`pools.OG > 0`, engine-resolved: Eximus and context Overguard
+ * included).
+ */
+export function resolveWeakness(
+  index: CatalogIndex | undefined,
+  enemyKey: number,
+  overguardPool: number | undefined,
+): WeaknessResolution {
+  const enemy = index?.enemies.get(enemyKey);
+  const slug = enemy?.damage_faction ?? enemy?.faction;
+  const faction = slug !== undefined ? index?.factions.get(slug) : undefined;
+  const w = faction?.weakness;
+  return {
+    element: w && (DAMAGE_TYPES as readonly string[]).includes(w) ? w : null,
+    faction: slug !== undefined ? (faction?.name ?? slug) : undefined,
+    approximate: enemy !== undefined && enemy.damage_faction === undefined,
+    overguard: (overguardPool ?? 0) > 0,
+  };
 }
 
 function WeaknessLine({ index }: { index: CatalogIndex | undefined }) {
   const t = useT();
   const enemyKey = useAppStore((s) => s.doc.scenario.enemy.enemy);
-  const element = useWeaknessElement(index);
-  const enemy = index?.catalog.enemies.find((e) => e.key === enemyKey);
-  const faction = enemy ? (index?.factions.get(enemy.faction)?.name ?? enemy.faction) : undefined;
+  const report = useReport();
+  const { element, faction, approximate, overguard } = resolveWeakness(index, enemyKey, report?.enemy.pools.OG);
+  const args = { element: element ? t(`damage.${element}.label` as MessageId) : "", faction: faction ?? "" };
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] text-fg-2" data-testid="weakness-element">
-      {element ? <DamageGlyph type={element} size={12} decorative /> : null}
-      {element
-        ? t("loadout.tile.weakness", { element: t(`damage.${element}.label` as MessageId), faction: faction ?? "" })
-        : t("loadout.tile.weaknessNone", { faction: faction ?? "" })}
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-fg-2" data-testid="weakness-element">
+      <span className="inline-flex items-center gap-1">
+        {element ? <DamageGlyph type={element} size={12} decorative /> : null}
+        {element
+          ? t(approximate ? "loadout.tile.weaknessApprox" : "loadout.tile.weakness", args)
+          : t("loadout.tile.weaknessNone", args)}
+      </span>
+      {overguard && (
+        <span className="inline-flex items-center gap-1" data-testid="weakness-overguard">
+          <DamageGlyph type="COR" size={12} decorative />
+          {t("loadout.tile.weaknessOverguard", { element: t("damage.COR.label") })}
+        </span>
+      )}
     </span>
   );
 }
@@ -68,17 +102,19 @@ function WeaknessLine({ index }: { index: CatalogIndex | undefined }) {
 function ParamLine({ params }: { params: Record<string, unknown> }) {
   const dt = useDynamicT();
   const t = useT();
-  return (
-    <span className="truncate text-[11px] text-fg-2">
-      {Object.entries(params)
-        .map(([k, v]) =>
-          typeof v === "string" && (DAMAGE_TYPES as readonly string[]).includes(v)
-            ? t(`damage.${v}.label` as MessageId)
-            : `${dt(`param.${k}`, undefined, humanize(k))}: ${String(v)}`,
-        )
-        .join(" · ")}
-    </span>
+  const intl = useIntl();
+  const value = (k: string, v: unknown): string => {
+    if (typeof v === "number") return intl.formatNumber(v, { maximumFractionDigits: 3 });
+    if (typeof v === "boolean") return t(v ? "common.on" : "common.off");
+    if (typeof v === "string") return dt(`param.${k}.opt.${v}`, undefined, humanize(v));
+    return JSON.stringify(v);
+  };
+  const parts = Object.entries(params).map(([k, v]) =>
+    typeof v === "string" && (DAMAGE_TYPES as readonly string[]).includes(v)
+      ? t(`damage.${v}.label` as MessageId)
+      : t("loadout.tile.param", { name: dt(`param.${k}`, undefined, humanize(k)), value: value(k, v) }),
   );
+  return <span className="truncate text-[11px] text-fg-2">{intl.formatList(parts, { type: "unit", style: "short" })}</span>;
 }
 
 export interface ModTileProps {

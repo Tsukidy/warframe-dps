@@ -1,15 +1,15 @@
 // Share and import (frontend.md §9; PAR-31, PAR-32) against the MSW mocks: the bare code is copied, a code is decoded
 // and its report shown before applying, Undo restores the previous build, failures show the server's message.
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { mockServer } from "../../mocks/node";
-import { encodeMock } from "../../mocks/fixtures";
+import { calcReport, encodeMock } from "../../mocks/fixtures";
 import { renderWithProviders } from "../../test/render";
 import { useAppStore } from "../../state/store";
 import { newDocument } from "../../state/defaults";
-import type { DecodeResponse } from "../../api/generated";
+import type { CalcRequest, DecodeResponse } from "../../api/generated";
 import { ShareDialog } from "./ShareDialog";
 import { ImportDialog } from "./ImportDialog";
 import { reportGroups } from "./ImportReport";
@@ -40,6 +40,31 @@ describe("ShareDialog", () => {
     expect(screen.getByTestId("share-status").textContent).toBe("Code copied to the clipboard.");
     // The local URL is offered too, with the code in `b`.
     expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Link on this computer" }).value).toContain(`b=${encodeMock(doc)}`);
+  });
+
+  it("never offers the previous build's code while the new report is pending", async () => {
+    // Reports carry a code that names their weapon, so the test sees where the dialog's code came from; the report of
+    // the edited build (Nikana) is slow, as a calc in flight is.
+    mockServer.use(
+      http.post("/api/calc", async ({ request }) => {
+        const req = (await request.json()) as CalcRequest;
+        if (req.input.build.weapon === 1400) await new Promise((r) => setTimeout(r, 1500));
+        return HttpResponse.json(calcReport(req, `report-${req.input.build.weapon}`));
+      }),
+    );
+    useAppStore.getState().replaceDoc(newDocument(1204, 9001), { record: false });
+    useAppStore.getState().setUi({ autoMc: false });
+    renderWithProviders(<ShareDialog isOpen onOpenChange={() => undefined} />);
+    await waitFor(() => expect(screen.getByTestId<HTMLInputElement>("share-code").value).toBe("report-1204"));
+
+    const edited = newDocument(1400, 9001);
+    act(() => useAppStore.getState().replaceDoc(edited));
+    // Debounce and calc pending: not the previous report's code, but the encode of the edited document.
+    expect(screen.queryByTestId<HTMLInputElement>("share-code")?.value).not.toBe("report-1204");
+    await waitFor(() => expect(screen.getByTestId<HTMLInputElement>("share-code").value).toBe(encodeMock(edited)));
+    expect(useAppStore.getState().doc).toEqual(edited);
+    // Once the edited build's report is there, its code is used.
+    await waitFor(() => expect(screen.getByTestId<HTMLInputElement>("share-code").value).toBe("report-1400"), { timeout: 4000 });
   });
 
   it("explains a blocked clipboard", async () => {

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type {
   Catalog,
   DamageType,
+  EnemySummary,
   FactionSummary,
   FrameSummary,
   ItemSummary,
@@ -21,6 +22,13 @@ import { useCalcSession } from "../shell/useCalcSession";
  */
 export type FactionWithWeakness = FactionSummary & { weakness?: DamageType };
 
+/**
+ * An enemy as the catalogue may carry it. Table 4.10-A is keyed on `05`'s `damage_faction` (`FactionDamageOverride`,
+ * else the affiliation; 01 §4.10.4), which the frozen `EnemySummary` lacks (CONTRACTS.md T30-R2): without it the tile
+ * falls back to the affiliation `faction` and says that the element is approximate.
+ */
+export type EnemyWithDamageFaction = EnemySummary & { damage_faction?: string };
+
 export interface CatalogIndex {
   catalog: Catalog;
   weapons: Map<number, WeaponSummary>;
@@ -28,6 +36,7 @@ export interface CatalogIndex {
   frames: Map<number, FrameSummary>;
   sets: Map<number, SetSummary>;
   factions: Map<string, FactionWithWeakness>;
+  enemies: Map<number, EnemyWithDamageFaction>;
   /** Name of any key (weapon, item, frame, enemy). */
   name: NameResolver;
 }
@@ -38,11 +47,12 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
   const frames = new Map(catalog.frames.map((f) => [f.key, f]));
   const sets = new Map(catalog.sets.map((s) => [s.id, s]));
   const factions = new Map(catalog.factions.map((f) => [f.slug, f as FactionWithWeakness]));
+  const enemies = new Map(catalog.enemies.map((e) => [e.key, e as EnemyWithDamageFaction]));
   const names = new Map<number, string>();
   for (const list of [catalog.weapons, catalog.items, catalog.enemies, catalog.frames]) {
     for (const x of list) names.set(x.key, x.name);
   }
-  return { catalog, weapons, items, frames, sets, factions, name: (k) => names.get(k) };
+  return { catalog, weapons, items, frames, sets, factions, enemies, name: (k) => names.get(k) };
 }
 
 /** The catalogue with its indexes (undefined until loaded). */

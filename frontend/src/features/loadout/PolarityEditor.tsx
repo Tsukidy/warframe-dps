@@ -1,8 +1,10 @@
 // Polarities and capacity (frontend.md §4 PolarityEditor + CapacityBar; 09 §6, E-9.14-E-9.19; T-35). The editor sets
 // the weapon rank, Orokin Catalyst, a capacity override and each slot's polarity after Forma (absent = innate,
-// `null` = Forma'd to none, M-8). The bar shows the server's capacity report: used / capacity, the minimum Forma of
-// E-9.19 (regular and Umbra), the overlevel bound and the capacity mode.
-import type { CapacityMode, CapacityReport, Polarity, WeaponDetail, WeaponItemDoc } from "../../api/generated";
+// `null` = Forma'd to none, M-8); the warframe panel uses the same select for the frame's slots. The bars show the
+// server's capacity report: used / capacity, the minimum Forma of E-9.19 (regular and Umbra), the overlevel bound
+// and the capacity mode for the weapon, and `capacity.warframe` for a complete frame.
+import type { ReactNode } from "react";
+import type { CapacityMode, CapacityReport, ItemCapacity, Polarity, WeaponDetail, WeaponItemDoc } from "../../api/generated";
 import { Checkbox, CheckboxGroup, Label } from "react-aria-components";
 import { useT } from "../../i18n/I18nProvider";
 import { Icon } from "../../design/Icon";
@@ -20,18 +22,68 @@ import { slotName, humanize } from "./names";
 const INNATE = "innate";
 const NONE = "none";
 
-/** Innate polarity of a weapon slot (WeaponDetail.polarities in general-slot order; exilus; stance unknown). */
-export function innatePolarity(detail: WeaponDetail, slot: SlotId): Polarity | null {
+/** A slot → polarity-after-Forma map (`WeaponItemDoc.polarities`, `WarframeDoc.polarities`; M-8). */
+export type PolarityMap = Partial<Record<SlotId, Polarity | null>>;
+
+/**
+ * Innate polarity of a weapon slot (WeaponDetail.polarities in general-slot order; exilus). The stance slot's innate
+ * polarity is not in `WeaponDetail` (CONTRACTS.md T30-R9), so it is `undefined` (unknown), not "no polarity".
+ */
+export function innatePolarity(detail: WeaponDetail, slot: SlotId): Polarity | null | undefined {
+  if (slot === "stance") return undefined;
   if (slot === "exilus") return detail.exilus_polarity ?? null;
   const i = (GEN_SLOTS as readonly string[]).indexOf(slot);
   return i >= 0 ? (detail.polarities[i] ?? null) : null;
 }
 
+/** The polarity after Forma from a map (`polarities[slot]`: absent = innate, null = none), else the innate one. */
+export function afterForma(map: PolarityMap | undefined, slot: SlotId, innate: Polarity | null | undefined): Polarity | null | undefined {
+  if (map && slot in map) return map[slot] ?? null;
+  return innate;
+}
+
 /** The slot's polarity after Forma (`polarities[slot]`: absent = innate, null = none). */
-export function effectivePolarity(detail: WeaponDetail, item: WeaponItemDoc | undefined, slot: SlotId): Polarity | null {
-  const p = item?.polarities;
-  if (p && slot in p) return p[slot] ?? null;
-  return innatePolarity(detail, slot);
+export function effectivePolarity(detail: WeaponDetail, item: WeaponItemDoc | undefined, slot: SlotId): Polarity | null | undefined {
+  return afterForma(item?.polarities, slot, innatePolarity(detail, slot));
+}
+
+/** `map` with `slot` set from a select value (innate removes the entry, none is `null`); undefined when empty. */
+export function withPolarity(map: PolarityMap | undefined, slot: SlotId, v: string): PolarityMap | undefined {
+  const next: PolarityMap = { ...(map ?? {}) };
+  if (v === INNATE) delete next[slot];
+  else next[slot] = v === NONE ? null : (v as Polarity);
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
+/** One slot's polarity select: innate (named, or "unknown"), none, or a polarity (09 §6.1). */
+export function PolaritySelect({
+  slot,
+  map,
+  innate,
+  onChange,
+}: {
+  slot: SlotId;
+  map: PolarityMap | undefined;
+  innate: Polarity | null | undefined;
+  onChange: (v: string) => void;
+}) {
+  const t = useT();
+  const value = map && slot in map ? (map[slot] ?? NONE) : INNATE;
+  return (
+    <SelectField
+      label={slotName(slot, t)}
+      value={value}
+      options={[
+        {
+          id: INNATE,
+          label: innate === undefined ? t("loadout.polarity.innateUnknown") : t("loadout.polarity.innate", { polarity: t(polarityLabel(innate)) }),
+        },
+        { id: NONE, label: t("loadout.polarity.none") },
+        ...POLARITIES.map((x) => ({ id: x, label: t(polarityLabel(x)) })),
+      ]}
+      onChange={onChange}
+    />
+  );
 }
 
 export function PolarityEditor({ detail }: { detail: WeaponDetail }) {
@@ -39,12 +91,6 @@ export function PolarityEditor({ detail }: { detail: WeaponDetail }) {
   const item = useAppStore((s) => s.doc.build.weapon_item);
   const setWeaponItem = useAppStore((s) => s.setWeaponItem);
   const slots = detail.slot_layout.slots.filter((s) => s.startsWith("gen") || s === "exilus" || s === "stance");
-  const setPolarity = (slot: SlotId, v: string) => {
-    const next = { ...(item?.polarities ?? {}) };
-    if (v === INNATE) delete next[slot];
-    else next[slot] = v === NONE ? null : (v as Polarity);
-    setWeaponItem({ polarities: Object.keys(next).length > 0 ? next : undefined });
-  };
   return (
     <div className="flex flex-col gap-2" data-testid="polarity-editor">
       <div className="grid grid-cols-2 gap-2">
@@ -72,24 +118,15 @@ export function PolarityEditor({ detail }: { detail: WeaponDetail }) {
         onChange={(on) => setWeaponItem({ catalyst: on ? undefined : false })}
       />
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {slots.map((slot) => {
-          const p = item?.polarities;
-          const value = p && slot in p ? (p[slot] ?? NONE) : INNATE;
-          const innate = innatePolarity(detail, slot);
-          return (
-            <SelectField
-              key={slot}
-              label={slotName(slot, t)}
-              value={value}
-              options={[
-                { id: INNATE, label: t("loadout.polarity.innate", { polarity: t(polarityLabel(innate)) }) },
-                { id: NONE, label: t("loadout.polarity.none") },
-                ...POLARITIES.map((x) => ({ id: x, label: t(polarityLabel(x)) })),
-              ]}
-              onChange={(v) => setPolarity(slot, v)}
-            />
-          );
-        })}
+        {slots.map((slot) => (
+          <PolaritySelect
+            key={slot}
+            slot={slot}
+            map={item?.polarities}
+            innate={innatePolarity(detail, slot)}
+            onChange={(v) => setWeaponItem({ polarities: withPolarity(item?.polarities, slot, v) })}
+          />
+        ))}
       </div>
     </div>
   );
@@ -172,29 +209,32 @@ export function FormaTypes({ className }: { className?: string }) {
   );
 }
 
-/** Used / capacity, minimum Forma and the overlevel bound from `CalcReport.capacity` (09 §6). */
-export function CapacityBar({ capacity }: { capacity: CapacityReport | undefined }) {
+/** Used / capacity and the minimum Forma of one item (09 E-9.17, E-9.19): the weapon's or the warframe's. */
+function ItemCapacityBar({
+  capacity,
+  label,
+  testId,
+  children,
+}: {
+  capacity: ItemCapacity;
+  label: string;
+  testId: string;
+  children?: ReactNode;
+}) {
   const t = useT();
-  if (!capacity) {
-    return (
-      <p className="m-0 text-xs text-fg-3" data-testid="capacity-bar">
-        {t("loadout.capacity.unknown")}
-      </p>
-    );
-  }
   const over = capacity.used > capacity.capacity;
   const frac = capacity.capacity > 0 ? Math.min(1, Math.max(0, capacity.used / capacity.capacity)) : 0;
   return (
-    <div className="flex flex-col gap-1" data-testid="capacity-bar">
+    <div className="flex flex-col gap-1" data-testid={testId}>
       <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="text-fg-2">{t("loadout.capacity.label")}</span>
+        <span className="text-fg-2">{label}</span>
         <span className={cx("num font-semibold", over ? "text-danger" : "text-fg-1")}>
           {t("loadout.capacity.used", { used: capacity.used, capacity: capacity.capacity })}
         </span>
       </div>
       <div
         role="meter"
-        aria-label={t("loadout.capacity.label")}
+        aria-label={label}
         aria-valuemin={0}
         aria-valuemax={capacity.capacity}
         aria-valuenow={Math.max(0, Math.min(capacity.used, capacity.capacity))}
@@ -211,14 +251,45 @@ export function CapacityBar({ capacity }: { capacity: CapacityReport | undefined
             {t("loadout.capacity.forma", { forma: capacity.forma, umbra: capacity.umbra_forma ?? 0 })}
           </Badge>
         )}
-        {capacity.forma_applied_min !== undefined && (
-          <Badge>{t("loadout.capacity.formaApplied", { n: capacity.forma_applied_min })}</Badge>
-        )}
-        <span>{t(`loadout.capacity.modeShort.${modeValue(capacity.mode)}` as MessageId)}</span>
-        {capacity.riven_defaults && capacity.riven_defaults.length > 0 && (
-          <span>{t("loadout.capacity.rivenDefaults", { count: capacity.riven_defaults.length })}</span>
-        )}
+        {children}
       </div>
     </div>
   );
+}
+
+/** Used / capacity, minimum Forma and the overlevel bound of the weapon from `CalcReport.capacity` (09 §6). */
+export function CapacityBar({ capacity }: { capacity: CapacityReport | undefined }) {
+  const t = useT();
+  if (!capacity) {
+    return (
+      <p className="m-0 text-xs text-fg-3" data-testid="capacity-bar">
+        {t("loadout.capacity.unknown")}
+      </p>
+    );
+  }
+  return (
+    <ItemCapacityBar capacity={capacity} label={t("loadout.capacity.label")} testId="capacity-bar">
+      {capacity.forma_applied_min !== undefined && <Badge>{t("loadout.capacity.formaApplied", { n: capacity.forma_applied_min })}</Badge>}
+      <span>{t(`loadout.capacity.modeShort.${modeValue(capacity.mode)}` as MessageId)}</span>
+      {capacity.riven_defaults && capacity.riven_defaults.length > 0 && (
+        <span>{t("loadout.capacity.rivenDefaults", { count: capacity.riven_defaults.length })}</span>
+      )}
+    </ItemCapacityBar>
+  );
+}
+
+/**
+ * The warframe's capacity (`CalcReport.capacity.warframe`, 09 E-9.17 warframe form), which the server reports, and
+ * E-9.18 checks, only when `frame_complete` is on.
+ */
+export function FrameCapacityBar({ capacity }: { capacity: CapacityReport | undefined }) {
+  const t = useT();
+  if (!capacity?.warframe) {
+    return (
+      <p className="m-0 text-xs text-fg-3" data-testid="frame-capacity-bar">
+        {t("loadout.frame.capacityUnknown")}
+      </p>
+    );
+  }
+  return <ItemCapacityBar capacity={capacity.warframe} label={t("loadout.frame.capacity")} testId="frame-capacity-bar" />;
 }

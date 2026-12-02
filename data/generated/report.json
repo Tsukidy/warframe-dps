@@ -2802,9 +2802,9 @@
     "weapon_mod": {
       "auto": 396,
       "draft": 3,
-      "no_damage_effect": 82,
-      "unmodelled": 172,
-      "verified": 48
+      "no_damage_effect": 90,
+      "unmodelled": 159,
+      "verified": 53
     }
   },
   "errors": [],
@@ -2817,7 +2817,6 @@
         "/Lotus/Upgrades/Mods/Melee/WeaponDamageIfVictimProcActive",
         "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveStalkerScytheAugmentMod",
         "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/RipkasNightwatchMod",
-        "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveOcucorAugmentMod",
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonTripleTapRifleMod",
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeStatusChanceSPMod",
@@ -2829,7 +2828,6 @@
         "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModC",
         "/Lotus/Upgrades/Mods/Bows/Event/Nightwave/NightwaveStalkerBowAugmentMod",
         "/Lotus/Upgrades/EmpoweredHeavyMelee/FocusedAttack",
-        "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveCatabolystAugmentMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponCritFireRateBonusMod",
         "/Lotus/Upgrades/Mods/Melee/Channel/ChannelFireRateMod",
         "/Lotus/Upgrades/Mods/DualSource/Rifle/DaikyuKatanaMod",
@@ -2842,7 +2840,6 @@
         "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnGrenadeLauncherArbitrationMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveTigrisAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveAkjagaraAugmentMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveZylokAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/ParisHealOnStatusMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
@@ -2859,7 +2856,6 @@
         "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeRangeIncModExpert",
         "/Lotus/Upgrades/Mods/Syndicate/MeleeRangeOnProcMod",
-        "/Lotus/Upgrades/Mods/Nightwave/NightwaveLasSilencedPistolAugmentMod",
         "/Lotus/Upgrades/Mods/Melee/Channel/ChannelProcTimeExtendOnHitMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponPunctureDepthMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponPunctureDepthMod",
@@ -3084,7 +3080,7 @@
         "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityDurationMod",
         "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarHealthMaxMod"
       ],
-      "modelled": 308,
+      "modelled": 312,
       "target": "parity_set",
       "total": 584
     },
@@ -3165,8 +3161,8 @@
       "stat_line": 0
     },
     "weapon_mod": {
-      "curated": 80,
-      "none": 150,
+      "curated": 97,
+      "none": 133,
       "spec_table": 0,
       "stat_line": 471
     }
@@ -6006,6 +6002,62 @@
       "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasSlashRifleMod",
         "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Pistol/ThrowingExplosionChanceMod",
+        "number": "n1 = 80"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n1 = 100"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n2 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE",
+        "number": "n3 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/JahuAuraMod",
+        "number": "n1 = 5"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+        "number": "n1 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+        "number": "n2 = 15"
       },
       "key": "data.check.unbound_numbers",
       "severity": "warning"

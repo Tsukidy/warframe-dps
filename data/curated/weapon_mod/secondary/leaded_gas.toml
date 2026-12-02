@@ -1,0 +1,28 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Weak Point Hit:\n+50% <DT_GAS_COLOR>Gas Damage and Status Chance for 1s
+#   rank 1: On Weak Point Hit:\n+100% <DT_GAS_COLOR>Gas Damage and Status Chance for 2s
+#   rank 2: On Weak Point Hit:\n+150% <DT_GAS_COLOR>Gas Damage and Status Chance for 3s
+#   rank 3: On Weak Point Hit:\n+200% <DT_GAS_COLOR>Gas Damage and Status Chance for 4s
+#   rank 4: On Weak Point Hit:\n+250% <DT_GAS_COLOR>Gas Damage and Status Chance for 5s
+#   rank 5: On Weak Point Hit:\n+300% <DT_GAS_COLOR>Gas Damage and Status Chance for 6s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Nightwave/NightwaveLasSilencedPistolAugmentMod"
+name = "Leaded Gas"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Leaded_Gas", "04 §5.3", "01 §4.10", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Weak Point Hit:\\n+300% <DT_GAS_COLOR>Gas Damage and Status Chance for 6s", sha256 = "a2c8228c3022c77372822d2a28d303e9e46a9ec6184867490c2b4b6f8d55caed" }
+notes = """On weak-point hit, +300 % Gas damage (non-combining) and +300 % status chance for 6 s (04 §5.3 row "Leaded Gas (Vesper 77)": E[GAS] +3.00 non-combining and SC_rel +3.00, class (b) on_weak_point_hit, 6 s, refresh). Rank values 50 / 100 / 150 / 200 / 250 / 300 % and durations 1 / 2 / 3 / 4 / 5 / 6 s, both proportional (wiki stats table L12-22, WFCD), so duration_rank = "linear". The page's note that the Gas status damage rises with the buff (W:Leaded_Gas L32-33) follows from the Gas element share; the inspiration's separate Gas status-damage +3.00 (JS L1824) is not in the description and not adopted (04 §5.3). The page also says the triggering weak-point hit already rolls the buff's Gas status (L34); the encoding keeps the 04 default, the value before the instance (E-4.8, CD-04), so the triggering hit does not benefit (UNVERIFIED which is right; part of request T21-R9)."""
+
+[[effect]]
+element = "GAS"
+order = "non_combining"
+value = { max = 3.0, bind = "n1%" }
+when = { trigger = "on_weak_point_hit" }
+stacks = { max = 1, duration = 6.0, bind_duration = "n2", duration_rank = "linear", refresh = "refresh" }
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 3.0, bind = "n1%" }
+when = { trigger = "on_weak_point_hit" }
+stacks = { max = 1, duration = 6.0, bind_duration = "n2", duration_rank = "linear", refresh = "refresh" }

@@ -1,0 +1,32 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Each target eliminated refills 3% of Ocucor's magazine. Status Chance and Critical Chance are increased by 10% for each Tendril active.
+#   rank 1: Each target eliminated refills 6% of Ocucor's magazine. Status Chance and Critical Chance are increased by 20% for each Tendril active.
+#   rank 2: Each target eliminated refills 9% of Ocucor's magazine. Status Chance and Critical Chance are increased by 30% for each Tendril active.
+#   rank 3: Each target eliminated refills 12% of Ocucor's magazine. Status Chance and Critical Chance are increased by 40% for each Tendril active.
+#   rank 4: Each target eliminated refills 15% of Ocucor's magazine. Status Chance and Critical Chance are increased by 50% for each Tendril active.
+#   rank 5: Each target eliminated refills 20% of Ocucor's magazine. Status Chance and Critical Chance are increased by 60% for each Tendril active.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveOcucorAugmentMod"
+name = "Sentient Surge"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Sentient_Surge", "W:Ocucor", "04 §5.3", "04 §4.3", "D-422", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Each target eliminated refills 20% of Ocucor's magazine. Status Chance and Critical Chance are increased by 60% for each Tendril active.", sha256 = "9944c65c5f0913bdf79594253885935cce6f329e85ef5a40f8e1ceb856f3beea" }
+ignore_numbers = [
+  { token = "n1", reason = "magazine refill per kill: ammo economy, no damage effect (04 §5.1)" },
+]
+notes = """+60 % critical chance and +60 % status chance per active Ocucor tendril (04 §5.3 row "Sentient Surge (Ocucor)": CC_rel and SC_rel, class (c) user tendril count m_e, default 4). Tendrils are spawned by kills (direct beam or status kills), up to 4, and vanish when a reload starts or the magazine empties (W:Ocucor L9, L11, L30, L34); hence on_kill with a user stack count m_e (default the maximum 4: 04 §4.3). The maximum 4 is W:Ocucor L9 ("up to a maximum of 4 tendrils") and W:Sentient_Surge L34 ("increases up to 240 %"), which settles the "maximum UNVERIFIED" of the 04 row and OQ-443 for this item. No duration (stacks last until the reload, which is not modelled for a class (c) user count). Additive with other critical- and status-chance mods (W:Sentient_Surge L34). Rank step 10 / 20 / 30 / 40 / 50 / 60 % (wiki stats table and WFCD agree). The magazine refill on kill (20 %) has no damage effect. The inspiration applies 2.40 unconditionally (JS L223; D-422), which equals all_max at the default count."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.60, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 4 }
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.60, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 4 }

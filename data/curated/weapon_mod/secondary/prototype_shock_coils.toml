@@ -1,0 +1,27 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Adds +15% <DT_ELECTRICITY_COLOR>Electric damage, and shots have a 20% base chance to apply extra Electric status independent of modded damage types.
+#   rank 1: Adds +30% <DT_ELECTRICITY_COLOR>Electric damage, and shots have a 20% base chance to apply extra Electric status independent of modded damage types.
+#   rank 2: Adds +45% <DT_ELECTRICITY_COLOR>Electric damage, and shots have a 20% base chance to apply extra Electric status independent of modded damage types.
+#   rank 3: Adds +60% <DT_ELECTRICITY_COLOR>Electric damage, and shots have a 20% base chance to apply extra Electric status independent of modded damage types.
+#   rank 4: Adds +75% <DT_ELECTRICITY_COLOR>Electric damage, and shots have a 20% base chance to apply extra Electric status independent of modded damage types.
+#   rank 5: Adds +90% <DT_ELECTRICITY_COLOR>Electric damage, and shots have a 20% base chance to apply extra Electric status independent of modded damage types.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveLasGooPistolAugmentMod"
+name = "Prototype Shock Coils"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Prototype_Shock_Coils", "04 §5.3", "02 E-2.20", "02 EC-02-87", "02 OQ-234", "domain-model.md §16.5", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Adds +90% <DT_ELECTRICITY_COLOR>Electric damage, and shots have a 20% base chance to apply extra Electric status independent of modded damage types.", sha256 = "e227d624e7adaa2537c9a29afe3bea7f77356ee22a87c3415dcab8c45277f7df" }
+notes = """+90 % Electricity (an ordinary combining elemental line) and, per instance, an independent 0.20 chance of one extra Electricity proc (04 §5.3 row "Prototype Shock Coils (EFV-8 Mars)"; 02 E-2.20, EC-02-87: one ELE proc with chance 0.20 per instance, a forced proc, independent of the proc weights). Electricity per rank 15 / 30 / 45 / 60 / 75 / 90 % (proportional), the proc chance 20 % at every rank (wiki stats table L12-22, WFCD): rank = "fixed". Discrepancy: W:Prototype_Shock_Coils L29 says the added chance "also scales with all sources of improved Status Chance"; 02 OQ-234 keeps it a fixed 0.20 (Decision), followed here (the spec wins; recorded for OQ-234)."""
+
+[[effect]]
+element = "ELE"
+value = { max = 0.90, bind = "n1%" }
+
+[[effect]]
+mechanic = "proc_on_event"
+value = { max = 0.20, rank = "fixed", bind = "n2%" }
+
+[effect.params]
+on = "hit"
+proc = "ELE"

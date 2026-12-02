@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Killing enemies grants Allies within Affinity Range +7.5% Fire Rate for 15s.
+#   rank 1: Killing enemies grants Allies within Affinity Range +15% Fire Rate for 15s.
+#   rank 2: Killing enemies grants Allies within Affinity Range +22.5% Fire Rate for 15s.
+#   rank 3: Killing enemies grants Allies within Affinity Range +30% Fire Rate for 15s.
+schema = 1
+id = "/Lotus/Upgrades/Grimoire/LohkAuraMod"
+name = "Lohk Canticle"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Lohk_Canticle", "04 §5.3", "04 §4.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Killing enemies grants Allies within Affinity Range +30% Fire Rate for 15s.", sha256 = "d166ea877a233d8ac3c9569d9c06e7abac509f3faf1ec2fc393b57431afc5da0" }
+notes = """Tome: on kill, allies within affinity range gain +30 % fire rate for 15 s (W:Lohk_Canticle L2, stats table 7.5 / 15 / 22.5 / 30 %). A class (c) timing stat with a damage effect, but 04 §5.3 has no catalogue row: its data-build rule excludes the uncatalogued conditional line, and the sources leave open whether the wielder counts among the "allies" and which weapons the fire rate reaches (the Tome only, or every weapon of the ally). Request T21-R8: a 04 §5.3 row (fire rate +0.30 for 15 s, (c) on_kill, the holder included or not)."""

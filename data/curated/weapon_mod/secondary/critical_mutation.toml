@@ -1,0 +1,34 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Each kill increases Critical Chance and Critical Damage by 5% up to 300%. Reduce by 5% when fewer than 3 enemies are struck by the grenade explosion.
+#   rank 1: Each kill increases Critical Chance and Critical Damage by 10% up to 300%. Reduce by 10% when fewer than 3 enemies are struck by the grenade explosion.
+#   rank 2: Each kill increases Critical Chance and Critical Damage by 15% up to 300%. Reduce by 15% when fewer than 3 enemies are struck by the grenade explosion.
+#   rank 3: Each kill increases Critical Chance and Critical Damage by 20% up to 300%. Reduce by 20% when fewer than 3 enemies are struck by the grenade explosion.
+#   rank 4: Each kill increases Critical Chance and Critical Damage by 25% up to 300%. Reduce by 25% when fewer than 3 enemies are struck by the grenade explosion.
+#   rank 5: Each kill increases Critical Chance and Critical Damage by 30% up to 300%. Reduce by 30% when fewer than 3 enemies are struck by the grenade explosion.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveCatabolystAugmentMod"
+name = "Critical Mutation"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Critical_Mutation", "04 §5.3", "04 §4.3", "D-422", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Each kill increases Critical Chance and Critical Damage by 30% up to 300%. Reduce by 30% when fewer than 3 enemies are struck by the grenade explosion.", sha256 = "1888adcfeb7c06b20626225a98d488adc5a470be6958b6d3fefbf20a3fb5656a" }
+ignore_numbers = [
+  { token = "n2", reason = "cap 300 %: stacks.max 10 = 300 / 30 (max_rank per rank)" },
+  { token = "n3", reason = "loss per explosion that strikes fewer than 3 enemies: multi-target, folded into the user count m_e (04 §5.3)" },
+  { token = "n4", reason = "3 enemies: multi-target condition of the loss (04 §5.3)" },
+]
+notes = """+30 % critical chance and +30 % critical damage per kill, up to +300 % each (10 stacks at rank 5); a reload grenade that strikes fewer than 3 enemies removes one step (04 §5.3 row "Critical Mutation (Catabolyst)": class (c) on_kill, user stack count m_e, default 10; on a single target every grenade removes a step, so the user count stands for the multi-enemy situation). Additive with other critical-chance and critical-damage mods (W:Critical_Mutation L31-32). Per rank the step is 5 / 10 / 15 / 20 / 25 / 30 % with the cap 300 % at every rank (wiki stats table L12-22, description), so the stack cap is 60 / 30 / 20 / 15 / 12 / 10 (300 / step, exact at every rank). No timer (the stacks persist until a grenade removes them; W:Critical_Mutation L33). Applies to the whole weapon, primary fire and reload grenade. The inspiration applies 3.00 unconditionally (JS L920; D-422), which equals all_max at the default count."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.30, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 10, max_rank = { table = [60.0, 30.0, 20.0, 15.0, 12.0, 10.0] } }
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 0.30, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 10, max_rank = { table = [60.0, 30.0, 20.0, 15.0, 12.0, 10.0] } }

@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +25% chance of Energy Drain explosion / -15% Magazine Capacity / -15% Ammo Maximum
+#   rank 1: +50% chance of Energy Drain explosion / -30% Magazine Capacity / -30% Ammo Maximum
+#   rank 2: +75% chance of Energy Drain explosion / -45% Magazine Capacity / -45% Ammo Maximum
+#   rank 3: +100% chance of Energy Drain explosion / -60% Magazine Capacity / -60% Ammo Maximum
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Pistol/DespairEnergyDrainAoE"
+name = "Draining Gloom"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Draining_Gloom", "00 §1.3", "T21-R3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+100% chance of Energy Drain explosion\n-60% Magazine Capacity\n-60% Ammo Maximum", sha256 = "444d4209df83e85f6b19f5daf84320969d36f354f7c9d6249820071b71dc9fcd" }
+notes = """Conclave-exclusive Despair mod (W:Draining_Gloom L1-3, {{PvPItem}}; path /PvPMods/): +100 % chance of an energy-draining explosion, -60 % magazine capacity, -60 % ammo maximum. Conclave is out of scope (00 §1.3). The magazine line would have a damage effect in PvE, so the status waits for the Conclave ruling of request T21-R3 (which also covers Secondary Wind and the three Munitions mods): left unmodelled, as the Munitions mods, until the ruling applies one status to all of them."""

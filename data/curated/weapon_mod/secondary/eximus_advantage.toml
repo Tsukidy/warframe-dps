@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Headshots on Eximus enemies increase Secondary Damage by +100% for 10 secs.
+#   rank 1: Headshots on Eximus enemies increase Secondary Damage by +200% for 10 secs.
+#   rank 2: Headshots on Eximus enemies increase Secondary Damage by +300% for 10 secs.
+#   rank 3: Headshots on Eximus enemies increase Secondary Damage by +400% for 10 secs.
+#   rank 4: Headshots on Eximus enemies increase Secondary Damage by +500% for 10 secs.
+#   rank 5: Headshots on Eximus enemies increase Secondary Damage by +600% for 10 secs.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveZylokAugmentMod"
+name = "Eximus Advantage"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Eximus_Advantage", "04 §5.3", "05 §7", "domain-model.md §12.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Headshots on Eximus enemies increase Secondary Damage by +600% for 10 secs.", sha256 = "015e9d01fe43562ec73d6ac4253f0fdb6995903b9432fd7b50bbaff606c154d9" }
+notes = """Headshots on an Eximus target give +600 % secondary damage for 10 s (04 §5.3 row "Eximus Advantage (Zylok)": A +6.00, class (b) on_headshot, 10 s, refresh; the trigger only on an Eximus target, the scenario's Eximus switch of 05 §7, a static gate: `{ target = "eximus" }`). Bucket A, additive with Hornet Strike (W:Eximus_Advantage L31). Re-triggering refreshes the timer (L33). Rank values 100 / 200 / 300 / 400 / 500 / 600 % (proportional), duration 10 s at every rank (wiki stats table, WFCD). Discrepancy: W:Eximus_Advantage L32 says weak-point hits also trigger it, not only headshots; 04 §5.3 says on_headshot, followed here (the spec wins; on most Eximus units the head is the weak point, so the two agree on a single target). Request T21-R9: 04 §5.3 adopts on_weak_point_hit or confirms on_headshot. Not applied to exalted weapons (L30): the mod is Zylok-only by compatibility."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 6.0, bind = "n1%" }
+when = { all = [{ trigger = "on_headshot" }, { target = "eximus" }] }
+stacks = { max = 1, duration = 10.0, bind_duration = "n2", refresh = "refresh" }

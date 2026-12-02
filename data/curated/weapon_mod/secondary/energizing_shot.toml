@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Shoot Energy Orbs to obtain them with +10% extra effect.
+#   rank 1: Shoot Energy Orbs to obtain them with +20% extra effect.
+#   rank 2: Shoot Energy Orbs to obtain them with +30% extra effect.
+#   rank 3: Shoot Energy Orbs to obtain them with +40% extra effect.
+#   rank 4: Shoot Energy Orbs to obtain them with +50% extra effect.
+#   rank 5: Shoot Energy Orbs to obtain them with +60% extra effect.
+#   rank 6: Shoot Energy Orbs to obtain them with +70% extra effect.
+#   rank 7: Shoot Energy Orbs to obtain them with +80% extra effect.
+#   rank 8: Shoot Energy Orbs to obtain them with +90% extra effect.
+#   rank 9: Shoot Energy Orbs to obtain them with +100% extra effect.
+#   rank 10: Shoot Energy Orbs to obtain them with +110% extra effect.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Pistol/Event/ShootPickUpPistolMod"
+name = "Energizing Shot"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Energizing_Shot", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Shoot Energy Orbs to obtain them with +110% extra effect.", sha256 = "4cca893105f5ea099e9ad9078892667289d2dc1c6a49d7ca477cbf5218996aba" }
+ignore_numbers = [
+  { token = "n1", reason = "energy-orb effect: utility" },
+]
+notes = """Shooting energy orbs collects them with +110 % effect (W:Energizing_Shot L2, stats table): energy economy, no damage effect (04 §5.1). Exclusive with Concealed Explosives (L60; legality, 09)."""

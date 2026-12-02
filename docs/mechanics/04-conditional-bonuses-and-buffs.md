@@ -1089,8 +1089,9 @@ own factors, or any nonlinear function, the EV evaluator uses the **mixture** (o
 `1 − u_e`, correlated for an instance and the DoT it seeds), never `f(E[x])` (overview CD-13). The case that matters:
 Mecha Empowered and Vauban passive, which multiply a DoT twice (seed through G, tick through `M_tick` of E-13):
 `E = 1 + u·((1 + v)² − 1)`, not `(1 + u·v)²` (TV-04-41). MC draws on/off intervals: an alternating process with the
-effect's on-time (Mecha: the mark duration) and period (the mark interval), random phase per run, so that the uptime
-is `u_e` and an instance and its DoT ticks see correlated states.
+effect's on-time (Mecha: the mark duration) and period (the mark interval; a user's uptime states neither, and `08`
+E-8.18 gives its on-time and period), random phase per run, so that the uptime is `u_e` and an instance and its DoT
+ticks see correlated states.
 
 **User uptime outside `simulated` (Decision; CONTRACTS.md request R-T13b-4).** An uptime `u_e` and stack count `m_e`
 that the user sets for one effect (the scenario's per-effect uptime override) take the place of the effect's default
@@ -1124,7 +1125,7 @@ primary (Proton Snap at u = 0.5 would give VIR 45/32 + HEA 29/32), gives the rej
 while its Toxin is fully on or fully off). The UI marks such an uptime as not applied under `all_max` and `none` (a
 notice on the effect's condition entry that names the mode and the value used, not an error); a user who wants a
 partial value in those modes switches T-02 to `simulated`, or pins the effect on, off or at a stack count, which are
-point masses in every mode (TV-04-50, EC-04-100).
+point masses in every mode (TV-04-51, EC-04-100).
 
 ```text
 E-4.9  EV steady state of a class (b) effect under `simulated` (Poisson trigger approximation)
@@ -2269,7 +2270,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-97 | Secondary Enervate: the wiki's AFCC table is the mean of per-cycle averages; the long-run mean per hit is slightly higher below CC 2.0 (1.531938 vs 1.5245 at CC 1.0). | E-4.21 |
 | EC-04-98 | Xata's Whisper on a Blast detonation is scaled by the weapon's whole elemental bonus (Electricity included in the page example). | E-4.13a |
 | EC-04-99 | Arbucep's six burst projectiles are `multiplying`; only the 228-damage AoE gets no CO. Stinger is `adding` with its embedded DoT excluded. | rows 170, 196 |
-| EC-04-100 | A user's uptime and stack count on an effect that T-02 governs are read only under `simulated`: under `all_max` the effect is active at its `all_max` value and under `none` it is off, in linear and nonlinear uses alike (a combining primary holds its position or none; a `dot = "twice"` group is fully on or off); the UI marks the uptime as not applied. A class (u) buff's own uptime applies in every mode. | §4.3 "User uptime outside `simulated`"; TV-04-50 |
+| EC-04-100 | A user's uptime and stack count on an effect that T-02 governs are read only under `simulated`: under `all_max` the effect is active at its `all_max` value and under `none` it is off, in linear and nonlinear uses alike (a combining primary holds its position or none; a `dot = "twice"` group is fully on or off); the UI marks the uptime as not applied. A class (u) buff's own uptime applies in every mode. | §4.3 "User uptime outside `simulated`"; TV-04-51 |
 
 ---
 
@@ -2635,7 +2636,7 @@ n = |{COR, HEA, SLA}| + 1 = 4, seed Y = **585.0** (inspiration `100 × (4 × 0.8
 seed **665.0**. Game profile (D-056 compat off): the seed takes the instance's n, 3 under T-05 `weapon_types` and
 |{COR, HEA, VIR (T-06)}| = 3 under T-05 `expected` in MC (the own Slash proc excluded), seed Y = **505.0**.
 
-**TV-04-50: a user uptime under the three T-02 modes (§4.3 "User uptime outside `simulated`", EC-04-100).**
+**TV-04-51: a user uptime under the three T-02 modes (§4.3 "User uptime outside `simulated`", EC-04-100).**
 (a) Combining primary, inputs of `01` TV-01-28: Nikana Prime normal attack (IMP 9.9, PUN 9.9, SLA 178.2, B' = 198,
 SC 0.28), Proton Snap slot 0 (Toxin +1.00 and SC_rel +0.50, class (c)), North Wind slot 1 (COL 0.9), Molten Impact
 slot 2 (HEA 0.9), A = 0; the user sets u = 0.5 on Proton Snap. Quantized ratios q (/32), total `Σq·B'/32`, and
@@ -2838,10 +2839,17 @@ domain-model.md §9.4, §12.2 and §16 (its Galvanized Aptitude example already 
 uptime override), engine.md §7.4, and the provisional code (`compile/conditions.rs` `decide`, test
 `uptime_override_outside_simulated_is_no_gate`), and applied:
 
-- User uptime outside `simulated` (§4.3 new paragraph, class (c) cells of the table, EC-04-100, TV-04-50): reading
+- User uptime outside `simulated` (§4.3 new paragraph, class (c) cells of the table, EC-04-100, TV-04-51): reading
   (i). On an effect that T-02 governs, a user's `u_e` and `m_e` are `simulated` inputs; `all_max` and `none` keep their
   point masses in linear and nonlinear uses; a class (u) buff's own uptime applies in every mode. Reading (ii) (the
   mixture in every mode) was rejected because it puts gates into the point-mass modes; reading (iii) (the constant
   `u·v·m` in linear uses) because it is E-1.14's forbidden point value on a combining primary, the rejected
   `(1 + u·v)²` on a `dot = "twice"` group, and splits one effect between its uses. The UI marks the uptime as not
   applied in those modes. The on-time and period of a user uptime in MC (request R-T13b-1) are not decided here.
+
+Spec round follow-up on R-T13b-1 (2026-12-02). One issue, checked against `08` E-8.18 (its user-uptime rows and the
+Decision paragraph after it) and TV-08-33, and applied:
+
+- §4.3 "Nonlinear use of a partial uptime": the MC sentence named only an effect's own on-time and period, which a
+  user's uptime lacks; it now points to `08` E-8.18, which owns that rule (Decision, UNVERIFIED). No change to what
+  the engine computes.

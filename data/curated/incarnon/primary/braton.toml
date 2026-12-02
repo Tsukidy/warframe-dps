@@ -81,7 +81,11 @@ index = 0
 status = "no_damage_effect"
 sources = ["W:Braton_Incarnon_Genesis L80-88"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Ammo Capacity to X." }
-notes = "Ammo reserve (675 / 600 / 750 / 1125): no damage effect (06's reserve is unlimited)."
+notes = """Ammo reserve (675 / 600 / 750 / 1125, from 540 / 540 / 550 / 600; the page: not in the Incarnon form): no
+damage effect (06's reserve is unlimited). No `display.ammo_max` effect: that key is a summed percentage of the base
+("+N% Ammo Maximum", stat_lines.toml `ammo_maximum`, Metamorphic Magazine), and "to X" sets the base itself, so a
+converted percentage (X/540 − 1 …) would misreport the panel whenever an ammo-maximum mod is equipped (CONTRACTS T26
+convention 8)."""
 
 [[perk]]
 id = "wfd:perk/braton/voids_guidance"

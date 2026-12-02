@@ -1,10 +1,13 @@
 # Soma Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
 # W:Soma_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Soma_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2821148 (2026-10-23T14:44:34Z), sha1 19b56a0ebaaeab3e05a468ac5820c43350e0a672 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2821148&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
 # A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
 schema = 1
 family = "soma"
 native = false
-sources = ["W:Soma_Incarnon_Genesis L27-111", "W:Incarnon L50 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+sources = ["W:Soma_Incarnon_Genesis L27-111 (rev 2821148)", "W:Incarnon L50 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 notes = """Variants: Soma and Soma Prime; every value spans both columns (colspan 2). Flat X is per pellet (the form has 8 base pellets: "a total base damage increase of +96")."""
 
 [variants]

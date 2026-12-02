@@ -29,7 +29,13 @@ index = 0
 status = "no_damage_effect"
 sources = ["W:Felarx L67-70"]
 upstream = { field = "wiki.Evolutions", text = "+40% Accuracy when Aiming." }
-notes = "Accuracy: a weapon-panel stat without damage effect."
+notes = """Accuracy: a weapon-panel stat without damage effect; "when Aiming" is the `while_aiming` condition (04
+§4.3, the Laser Sight precedent)."""
+
+  [[perk.effect]]
+  stat = "display.accuracy"
+  value = 0.4
+  when = { trigger = "while_aiming" }
 
 [[perk]]
 id = "wfd:perk/felarx/kinetic_baffle"

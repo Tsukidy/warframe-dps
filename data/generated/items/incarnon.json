@@ -745,7 +745,7 @@
       "W:Boltor_Incarnon_Genesis L58-65",
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"
     ],
-    "status": "draft",
+    "status": "verified",
     "unique_name": "wfd:perk/boltor/crimson_overture",
     "upstream_text": "Increase Base Damage by +X.\nOn Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x."
   },
@@ -1878,7 +1878,7 @@
       "W:Burston_Incarnon_Genesis L105-109",
       "04 §5.12 (CO-type Incarnon perks, C of §2.1, class (a))"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:perk/burston/fatal_affliction",
     "upstream_text": "+40% Direct Damage per Status Type affecting the target."
   },
@@ -3063,7 +3063,8 @@
     "set": null,
     "sources": [
       "W:Dread_Incarnon_Genesis L54-60",
-      "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"
+      "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)",
+      "min.pretty.js@7bb6 L13206-13218 (addDmgToBase: the flat on every attack; uncharged shot UNVERIFIED)"
     ],
     "status": "verified",
     "unique_name": "wfd:perk/dread/stalkers_resentment",
@@ -3293,7 +3294,16 @@
       "weapons": []
     },
     "effect_tier": "curated",
-    "effects": [],
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "display.accuracy",
+        "value": 0.4,
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 1421,
     "image": null,
     "incompat": [],
@@ -5229,9 +5239,9 @@
       "W:Miter_Incarnon_Genesis L55-63",
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)",
       "06 E-6.7, EC-06-52 (multishot_ammo)",
-      "04 §5.3 (uncatalogued conditional lines are excluded)"
+      "min.pretty.js@7bb6 L13206-13218 (addDmgToBase: the flat on every attack; uncharged shot UNVERIFIED)"
     ],
-    "status": "verified",
+    "status": "draft",
     "unique_name": "wfd:perk/miter/plentiful_mayhem",
     "upstream_text": "Increase Base Damage by +57.\nMultishot consumes ammo directly from Capacity and increases Damage by +20."
   },
@@ -5417,7 +5427,8 @@
     "set": null,
     "sources": [
       "W:Miter_Incarnon_Genesis L48-53",
-      "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"
+      "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)",
+      "min.pretty.js@7bb6 L13206-13218 (addDmgToBase: the flat on every attack; uncharged shot UNVERIFIED)"
     ],
     "status": "verified",
     "unique_name": "wfd:perk/miter/swift_sawblades",
@@ -5515,7 +5526,8 @@
     "set": null,
     "sources": [
       "W:Paris_Incarnon_Genesis L49-59",
-      "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"
+      "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)",
+      "min.pretty.js@7bb6 L13206-13218 (addDmgToBase: the flat on every attack; uncharged shot UNVERIFIED)"
     ],
     "status": "verified",
     "unique_name": "wfd:perk/paris/deadly_pace",
@@ -5640,7 +5652,8 @@
     "sources": [
       "W:Paris_Incarnon_Genesis L61-68",
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)",
-      "04 §5.13 (conditional Incarnon flat perks: \"+X while Overshields\", class (c) while_overshields)"
+      "04 §5.13 (conditional Incarnon flat perks: \"+X while Overshields\", class (c) while_overshields)",
+      "min.pretty.js@7bb6 L13206-13218 (addDmgToBase: the flat on every attack; uncharged shot UNVERIFIED)"
     ],
     "status": "verified",
     "unique_name": "wfd:perk/paris/guardians_might",
@@ -5805,7 +5818,8 @@
       "W:Paris_Incarnon_Genesis L111-116",
       "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)",
       "04 §5.13 (conditional Incarnon flat perks)",
-      "04 §4.2 (`stack_timer` `shared_lose_one`)"
+      "04 §4.2 (`stack_timer` `shared_lose_one`)",
+      "min.pretty.js@7bb6 L13206-13218 (addDmgToBase: the flat on every attack; uncharged shot UNVERIFIED)"
     ],
     "status": "verified",
     "unique_name": "wfd:perk/paris/striking_succession",
@@ -6564,7 +6578,24 @@
       "weapons": []
     },
     "effect_tier": "curated",
-    "effects": [],
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "display.accuracy",
+        "value": 0.5,
+        "when": {
+          "trigger": "while_aiming"
+        }
+      },
+      {
+        "id": "e1",
+        "stat": "display.recoil",
+        "value": -0.5,
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 1481,
     "image": null,
     "incompat": [],

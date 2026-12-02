@@ -1,10 +1,13 @@
 # Dera Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
 # W:Dera_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Dera_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2820961 (2026-10-22T19:29:06Z), sha1 e29c117177d61906d0894ceb6e9e0032b4c00365 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2820961&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
 # A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
 schema = 1
 family = "dera"
 native = false
-sources = ["W:Dera_Incarnon_Genesis L27-114", "W:Incarnon L44 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+sources = ["W:Dera_Incarnon_Genesis L27-114 (rev 2820961)", "W:Incarnon L44 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 notes = "Variant columns Dera / Dera Vandal (L32-33)."
 
 [variants]

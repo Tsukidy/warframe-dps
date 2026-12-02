@@ -1,10 +1,13 @@
 # Latron Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
 # W:Latron_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Latron_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2815036 (2026-10-01T17:34:23Z), sha1 1ae76239a2eb83046d5ec43c7212844de18139d4 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2815036&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
 # A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
 schema = 1
 family = "latron"
 native = false
-sources = ["W:Latron_Incarnon_Genesis L25-122", "W:Incarnon L47 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+sources = ["W:Latron_Incarnon_Genesis L25-122 (rev 2815036)", "W:Incarnon L47 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 notes = "Variant columns Latron / Wraith / Prime (L30-32; the page's column order)."
 
 [variants]

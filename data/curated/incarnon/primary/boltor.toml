@@ -1,10 +1,13 @@
 # Boltor Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
 # W:Boltor_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Boltor_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2820962 (2026-10-22T19:31:22Z), sha1 6474bd5f6b759332767cb9d353da154a2184ceb8 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2820962&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
 # A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
 schema = 1
 family = "boltor"
 native = false
-sources = ["W:Boltor_Incarnon_Genesis L27-115", "W:Incarnon L41 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+sources = ["W:Boltor_Incarnon_Genesis L27-115 (rev 2820962)", "W:Incarnon L41 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 notes = "Variant columns Boltor / Telos / Prime (L32-34)."
 
 [variants]
@@ -45,15 +48,15 @@ id = "wfd:perk/boltor/crimson_overture"
 name = "Crimson Overture"
 tier = 2
 index = 1
-status = "draft"
+status = "verified"
 sources = ["W:Boltor_Incarnon_Genesis L58-65", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x." }
 excluded_lines = [
   { line = "On Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
 ]
 notes = """X = 12 / 0 / 0 (the page gives X = 0 for Telos and Prime: the perk adds nothing there but its excluded line).
-Draft: effect-smoke reports "no change" for the X = 0 columns (Telos Boltor), which is the data, not a defect of the
-encoding (request T26-R1)."""
+Effect-smoke probes Telos Boltor (X = 0) and reports "no change" twice: a limit of the tool, not of the encoding,
+which matches the page; the perk stays verified and the failure is tracked as T26-R1 (T19b)."""
 
   [[perk.effect]]
   stat = "incarnon_flat"

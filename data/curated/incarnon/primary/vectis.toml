@@ -1,10 +1,13 @@
 # Vectis Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
 # W:Vectis_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Vectis_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2820319 (2026-10-19T22:10:21Z), sha1 9798672b7a2fc987173a5b29093306c08f1cc6da (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2820319&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
 # A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
 schema = 1
 family = "vectis"
 native = false
-sources = ["W:Vectis_Incarnon_Genesis L29-123", "W:Incarnon L54 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+sources = ["W:Vectis_Incarnon_Genesis L29-123 (rev 2820319)", "W:Incarnon L54 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 notes = """Variant columns Vectis / Vectis Prime (L34-35). The base-damage increase reaches the form's direct hit, orb embed and
 orb explosion (the page, L48)."""
 

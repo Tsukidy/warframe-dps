@@ -6920,9 +6920,10 @@ task: T16b (Monte Carlo follow-ups, high; work-breakdown.md).
 T26 writes data only: `data/curated/incarnon/primary/` (17 family files, 161 perks), `data/validation/coverage/T26.toml`
 (`min_modelled.incarnon = 140`) and the regenerated `data/generated/`. No frozen interface, no code and no other
 owner's file changed. Every number cites a wiki page (raw wikitext under `research/external/cache/wiki/`: the Genesis
-pages of Boar, Braton, Dread, Miter, Strun, Torid and the weapon pages Felarx, Phenmor fetched 2026-11-23; Boltor,
-Burston, Dera, Gorgon, Latron, Paris, Soma, Sybaris, Vectis Genesis pages fetched 2026-12-02 with `?action=raw`) and a
-spec row; the inspiration was not read for values.
+pages of Boar, Braton, Dread, Miter, Strun, Torid and the weapon pages Felarx, Phenmor fetched 2026-11-23, pinned in
+`research/tools/wiki-pins.tsv`; Boltor, Burston, Dera, Gorgon, Latron, Paris, Soma, Sybaris, Vectis Genesis pages fetched
+2026-12-02 with `?action=raw`, not pinned yet: their revision ids are in the family headers and sources, T26-R17) and a
+spec row; the inspiration was not read for values (it is cited once, for the attack filter of convention 8).
 
 ### Families and statuses
 
@@ -6933,15 +6934,15 @@ remains. Order of work: `data/curated/priority.toml` names no Incarnon perk (its
 | Family | Variants (columns) | Perks | verified | draft | no_damage_effect | unmodelled |
 |---|---|---|---|---|---|---|
 | boar | boar, boar_prime | 9 | 6 | 0 | 2 | 1 |
-| boltor | boltor, telos_boltor, boltor_prime | 9 | 8 | 1 | 0 | 0 |
+| boltor | boltor, telos_boltor, boltor_prime | 9 | 9 | 0 | 0 | 0 |
 | braton | braton, mk1_braton, braton_vandal, braton_prime | 9 | 6 | 0 | 3 | 0 |
-| burston | burston, burston_prime | 9 | 6 | 0 | 1 | 2 |
+| burston | burston, burston_prime | 9 | 5 | 1 | 1 | 2 |
 | dera | dera, dera_vandal | 9 | 7 | 0 | 1 | 1 |
 | dread | dread | 9 | 6 | 1 | 2 | 0 |
 | felarx (native) | felarx | 13 | 1 | 4 | 4 | 4 |
 | gorgon | gorgon, gorgon_wraith, prisma_gorgon | 9 | 7 | 0 | 1 | 1 |
 | latron | latron, latron_wraith, latron_prime | 9 | 6 | 0 | 2 | 1 |
-| miter | miter | 9 | 6 | 0 | 1 | 2 |
+| miter | miter | 9 | 5 | 1 | 1 | 2 |
 | paris | paris, mk1_paris, paris_prime | 9 | 6 | 0 | 1 | 2 |
 | phenmor (native) | phenmor | 13 | 8 | 1 | 2 | 2 |
 | soma | soma, soma_prime | 9 | 7 | 0 | 2 | 0 |
@@ -6949,9 +6950,9 @@ remains. Order of work: `data/curated/priority.toml` names no Incarnon perk (its
 | sybaris | sybaris, dex_sybaris, sybaris_prime | 9 | 4 | 2 | 1 | 2 |
 | torid | torid | 9 | 6 | 2 | 0 | 1 |
 | vectis | vectis, vectis_prime | 9 | 6 | 0 | 2 | 1 |
-| **total** | 38 weapons | **161** | **104** | **11** | **25** | **21** |
+| **total** | 38 weapons | **161** | **103** | **12** | **25** | **21** |
 
-The 104 verified perks include the 17 evolution-I forms (no effects). Each `draft` and `unmodelled` perk states its
+The 103 verified perks include the 17 evolution-I forms (no effects). Each `draft` and `unmodelled` perk states its
 reason in `notes` (and the unmodelled ones in T26.toml's `allow_unmodelled`).
 
 ### Conventions for T27 and T28 (secondary and melee Incarnon)
@@ -6973,7 +6974,11 @@ reason in `notes` (and the unmodelled ones in T26.toml's `allow_unmodelled`).
 5. **Tier and index**: `tier` = the page's EVO number (1..=5); `index` = the 0-based row order inside that evolution on
    the page (the default of `aliases/inspiration.toml` `[[incarnon]]`, which lists only exceptions).
 6. **Citations**: each perk's first source is `W:<Page> L<a>-<b>` (its rows in the cached raw wikitext); the family's
-   first source is the whole evolution table, then `W:Incarnon L<n> (variants)`, `09 E-9.60`, the 04 rows used.
+   first source is the whole evolution table, then `W:Incarnon L<n> (variants)`, `09 E-9.60`, the 04 rows used. The
+   cited page must be pinned (revision id and sha1) in `research/tools/wiki-pins.tsv`; a page fetched by hand and not
+   pinned yet carries its revision in the family header (`# Revision <revid> (<timestamp>), sha1 <sha1>`) and in the
+   first source (`W:<Page> L<a>-<b> (rev <revid>)`), and the batch asks the kit's owner to pin it (T26-R17). Check a
+   cached page with `sha1sum`: it equals the API's revision sha1.
 7. **Upstream**: `upstream = { field = "wiki.Genesis", text = … }` for Genesis pages, `field = "wiki.Evolutions"` for
    native weapon pages; `text` = the perk's description bullets as the page writes them (markup stripped, one line per
    bullet, the `X`/`Y` placeholders kept); no `sha256` (no reader yet, T18b-R1: one fingerprint warning per family
@@ -6982,7 +6987,7 @@ reason in `notes` (and the unmodelled ones in T26.toml's `allow_unmodelled`).
 
    | Page line | Effect |
    |---|---|
-   | Increase Base Damage by +X | `incarnon_flat`, per variant, every attack (the form included) unless the page or 04 restricts it (Dread: `attacks.any_of = ["charged"]`, 04 §5.12) |
+   | Increase Base Damage by +X | `incarnon_flat`, per variant, every attack (the form included) unless the page or 04 restricts it (Dread: `attacks.any_of = ["charged"]`, 04 §5.12). On a weapon with an `uncharged` attack (bows, Miter) no page says whether the uncharged shot gets the flat: unscoped as on every other attack (the inspiration's `addDmgToBase`, `min.pretty.js@7bb6` L13206-13218, 04 §2.14 notes), cited as a source and marked UNVERIFIED in the perk's notes, status unchanged (T26-R18) |
    | conditional flat: "With Overshields", "On Shield Break … for Ns", "On Reload From Empty", "On Hit … Stacks up to n" | `incarnon_flat` with `when` (`while_overshields`, `on_shield_break`, `on_reload_from_empty`, `on_hit`) and `stacks` (04 §5.13 row "Conditional Incarnon flat perks"; `duration = 0.0` for "lasts indefinitely") |
    | Increase Base Critical Chance / Critical Damage Multiplier / Status Chance | `cc_base_add` / `cd_base_add` / `sc_base_add` (status "per projectile" is per pellet; a "for Incarnon Form" line is a second effect with `scope = { form = "incarnon" }` and the first gets `form = "normal"`) |
    | "+X% Critical/Status Chance … added after mods as a flat value" (native pages) | `cc_abs` / `sc_abs` |
@@ -6990,21 +6995,24 @@ reason in `notes` (and the unmodelled ones in T26.toml's `allow_unmodelled`).
    | magazine capacity | `magazine_flat` (or `magazine` for a percentage) with `scope = { form = "normal" }` (the form's magazine is not modded) |
    | reload speed, projectile speed, fire rate, headshot damage | `reload_speed`, `projectile_speed`, `fire_rate`, `hs_mult` |
    | Prelude of Might | `cd_base_cond` + `cd_base_cond_thr` (θ_P from the page) |
-   | "Multishot consumes ammo …" | `multishot_ammo = 1.0`, plus the 04 §3.2 G group where 04 has one (Braton, Torid) |
+   | "Multishot consumes ammo …" | `multishot_ammo = 1.0`, plus the 04 §3.2 G group where 04 has one (Braton, Torid); a damage part 04 has no row for (Miter's flat +20 on multishot-generated projectiles) leaves the perk `draft` with a request (T26-R15), never in `excluded_lines` |
    | Devouring Attrition and its namesakes | `mechanic = "random_multiplier"`, 0.5, `factor = 21.0`, `on = { crit_tier_eq = 0 }` |
-   | accuracy, recoil, zoom, noise, ammo reserve, gauge charge, holster reload | perk `no_damage_effect` (`display.*` effects where a display key exists) |
+   | accuracy, recoil, zoom, noise, ammo reserve, gauge charge, holster reload | perk `no_damage_effect`, with a `display.*` effect wherever a display key of the same form exists: `display.accuracy`, `display.recoil` (negative for "-N% Recoil" and "+N% less Recoil"), `display.zoom`, `display.noise`; "while/when Aiming" adds `when = { trigger = "while_aiming" }` (Laser Sight precedent). No effect, the value in `notes`, when the key's form does not fit: "Increase Base Ammo Capacity to N" sets the base, while `display.ammo_max` is a summed percentage ("+N% Ammo Maximum"), so a converted value would misreport the panel with ammo-maximum mods; gauge charge and holster reload have no key |
 
 9. **Exclusions**: a conditional line with no 04 §5.3 / §5.12 / §5.13 row (channeled ability, sprint speed, on-kill ammo
    efficiency, on-status fire rate …) goes to `excluded_lines` with its reason (04 §5.3); a perk whose every line is
-   excluded or has no construct is `unmodelled` (the T20 Aero Agility precedent). `draft` when the encoding needs an
-   R-2 construct, rests on a spec Decision marked UNVERIFIED, reads the page in an UNVERIFIED way, or effect-smoke
-   cannot show it.
+   excluded or has no construct is `unmodelled` (the T20 Aero Agility precedent). `excluded_lines` holds conditional
+   lines only (domain-model.md §15.1, 04 §5.3); an unconditional line without a construct is not excluded: the perk
+   is `draft` (its other lines encoded) or `unmodelled` (none), with a request. `draft` when the encoding needs an R-2
+   construct, rests on a spec Decision marked UNVERIFIED, reads the page in an UNVERIFIED way, leaves an unconditional
+   line unmodelled, or relies on a CO-family (or other spec-row) membership the spec does not list. Never `draft` only
+   because a tool (effect-smoke) cannot show a correct encoding: keep it `verified` and file the tool request.
 
 ### Requests and findings for the manager (provisional choices in the files; nothing edited outside T26's directories)
 
 | # | Point | State |
 |---|---|---|
-| T26-R1 | effect-smoke reads a per-variant value of 0 as "no change": Boltor Crimson Overture has X = 0 for Telos Boltor and Boltor Prime (`W:Boltor_Incarnon_Genesis` L58-64), and the smoke probes Telos Boltor (2 problems) | perk `draft`, the 2 problems left visible; request (T19b, `xtask/src/effect_smoke.rs`): skip a variant whose value is 0, or probe a variant with a non-zero value |
+| T26-R1 | effect-smoke reads a per-variant value of 0 as "no change": Boltor Crimson Overture has X = 0 for Telos Boltor and Boltor Prime (`W:Boltor_Incarnon_Genesis` L58-64), and the smoke probes Telos Boltor (2 problems) | perk `verified` (the encoding matches the page; review fix: it was `draft` only to give the smoke failure a status), the 2 problems left visible, so the effect-smoke acceptance item stays failing until T19b fixes `xtask/src/effect_smoke.rs`: probe a variant with a non-zero value (or skip a variant whose value is 0); then re-run `cargo xtask effect-smoke --dir incarnon/primary` |
 | T26-R2 | Tools: `curate render` (and the item-file paths of `curate`) cannot read a family file ("unknown field `family`"); the per-effect validators (binding, unbound numbers, ranges, class) do not run on perks (T18b-R1) | values checked by hand against the cached pages; T19b's T18b-R1 work should cover family files and the `wiki.Genesis` / `wiki.Evolutions` upstream convention of item 7 |
 | T26-R3 | Channeled ability and sprint speed have no trigger or gate: the most valuable excluded lines are Braton Daring Reverie's "+Y base damage" (Y = 30 / 22 / 34 / 38) and Paris Deadly Pace's +80 % fire rate | excluded; request: triggers `while_channeling` and a Warframe sprint-speed gate, and 04 §5.13 rows |
 | T26-R4 | Dera High Ground (CC0+ = 25 % of the resolved status chance, max 0.35) and Vectis Survivor's Edge (SC0+ = 30 % of the resolved critical chance, max 0.40): a capped `Per::Resolved` curve (R-2) without a 04 row | `unmodelled`; request: 04 §5.12 rows and a capped linear `ResolvedCurve` |
@@ -7018,15 +7026,23 @@ reason in `notes` (and the unmodelled ones in T26.toml's `allow_unmodelled`).
 | T26-R12 | Felarx status-chance perks: "Status Chance bonus is divided by the base multishot of 4" (`W:Felarx` L125, L140); the page says nothing of the form (base multishot 1) | normal form 0.025 / 0.05 per pellet, form 0.10 / 0.20 (UNVERIFIED), both perks `draft` |
 | T26-R13 | Burston and Sybaris Reaver's Rapture ("On Full Burst Hit: +20 % Damage", 5 / 4 stacks, reset on reload): no trigger for a full-burst hit | `unmodelled`; request: a trigger id and a 04 row |
 | T26-R14 | Full `cargo xtask effect-smoke` on the base branch (before T26) already reports 2 problems besides T22's 34: Eximus Advantage on Furis (T21's item) | not T26's; noted for T19b / T21 |
+| T26-R15 | Miter Plentiful Mayhem: the line "Multishot consumes ammo … and increases Damage by +20" is unconditional, and its damage part is "a flat +20 to both charged and uncharged shots, not affected by base damage mods" that "only applies to projectiles generated by multishot" (`W:Miter_Incarnon_Genesis` L62-63). No construct puts a flat on the extra pellets only, outside the base-damage bucket (`incarnon_flat` is inside it and reaches every pellet), and 04 has no row (§3.2 has Torid's G factor only) | perk `draft` (X = 57 and `multishot_ammo` encoded; the line is no longer in `excluded_lines`, review fix); Miter damage with the perk is too low by that flat. Request (spec round, then T19/T01a): a 04 §3.2 / §5.12 row and a construct "flat on multishot-generated pellets, outside the base-damage bucket, scaled by physical/elemental mods and crits" |
+| T26-R16 | Burston Fatal Affliction ("+40% Direct Damage per Status Type affecting the target", `W:Burston_Incarnon_Genesis` L105-109) is word for word the Fatal Affliction of 04 §2.1's row "Angstrum / Despair / Zylok / Soma", but neither that row nor `W:Condition_Overload_(Mechanic)` L32-36 lists the Burston Genesis | encoded `co_per_status` 0.40, perk `draft` (review fix; same footing as T26-R11). Spec owner: add Burston to the 04 §2.1 row (and §5.12), or a source that it is not a CO-family term; then the perk goes `verified` |
+| T26-R17 | The nine Genesis pages fetched by hand on 2026-12-02 (Boltor, Burston, Dera, Gorgon, Latron, Paris, Soma, Sybaris, Vectis) are not in `research/tools/wiki-pins.tsv` or `manifest.tsv`, so a container rebuilt with the kit lacks them and the families' `W:<Page> L<a>-<b>` citations cannot be re-checked. `citations.js` scans `docs/` and `research/` only, not `data/curated/` (04 L78 cites `W:Burston_Incarnon_Genesis`; `node pin-wiki.js --check` lists it, and Zylok's, as not pinned). Every revision below predates the kit's cut-off 2026-11-24T23:59:59Z, so `pin-wiki.js` picks the same one; each cached file's `sha1sum` equals the API's revision sha1 (checked 2026-12-02) | revision ids recorded in the nine family headers and first sources (review fix). Request to the kit's owner (`research/tools/`): add the rows below to `wiki-pins.tsv` (kind `page`, file `cache/wiki/<Page>.wiki`, status `ok`) and `manifest.tsv`, and let `citations.js` scan `data/curated/**/*.toml`. Boltor 2820962 2026-10-22T19:31:22Z sha1 6474bd5f6b759332767cb9d353da154a2184ceb8 size 8220 sha256 75baa8623e3371d28f5d7048a3a392cb3f046fb1c4931a208a4b873fdd672c26; Burston 2817705 2026-10-11T22:49:40Z 47be83fd2c6576ea9aafd99e48ee21ca15ca57c1 8101 f5819b9b0681e981a4d016d9d04a55644f6eb997b8f5943741c251fc0fbc850c; Dera 2820961 2026-10-22T19:29:06Z e29c117177d61906d0894ceb6e9e0032b4c00365 8790 60bbed4043431d6dcb09503b8e556e8a8b6052f05b18b43daca3a20b9957c79b; Gorgon 2814446 2026-09-29T21:45:42Z 8072928ade1c5bc3bfa08224ba6ecba6db08ee33 8240 7f19739efa094bc097c70ad4f56f3f98604571c56a11e840eb0e789d7f87fead; Latron 2815036 2026-10-01T17:34:23Z 1ae76239a2eb83046d5ec43c7212844de18139d4 9185 df217456a5cfe74b0adbb9d2b1bc952635b90158f8974198603a81e08da28240; Paris 2814449 2026-09-29T21:46:58Z 8a1359ed9ef9114e0dc3b0bcfc77fb6459eb3194 9435 abf9d4b3021de5a4549f924c1c3bb6acb3fc20f5ffb320018fbd3fbb37608dad; Soma 2821148 2026-10-23T14:44:34Z 19b56a0ebaaeab3e05a468ac5820c43350e0a672 8647 97f6f035cd77d9fe3719e406f93ae436ef5cea08e10e1f81a99ba73acea49daa; Sybaris 2814452 2026-09-29T21:48:04Z bb324fe914622daf142cffa7976c80a9105620c7 8319 65b1182bb640fe2e0a28d48ccfc9791dff18fea54a89deee99f23f436eebd386; Vectis 2820319 2026-10-19T22:10:21Z 9798672b7a2fc987173a5b29093306c08f1cc6da 9533 dd7ac4e146c60c859c87e0e9dbcf4e5f61819bed6d7111bc5f5c692a3651d3b4 (each `<Page>` = `<Name>_Incarnon_Genesis`; order revid, timestamp, sha1, size, sha256) |
+| T26-R18 | 01 §4.6 makes the per-perk attack filter of an Incarnon flat perk data owned by 04; 04 §5.12 gives one (Dread Hitman's Opportunity: charged shot and form), but for the other flat perks of weapons with an `uncharged` attack (Dread Stalker's Resentment; Paris Deadly Pace, Guardian's Might, Striking Succession; Miter Swift Sawblades, Plentiful Mayhem) no page or 04 row says whether the uncharged shot gets the flat | encoded on every attack, as the inspiration's `addDmgToBase` does (`min.pretty.js@7bb6` L13206-13218, cited in each perk's sources); the uncharged-shot part marked UNVERIFIED in each perk's notes; statuses unchanged (the charged-shot and form parts are page-sourced). Spec owner: a 04 §5.13 statement of the filter for uncharged shots (a game test: an uncharged Paris shot with and without Deadly Pace) |
 
 ### Acceptance
 
-`cargo run -p wfd-datagen -- check`: exit 0 (387 warnings; T26 adds 37 `conditional_line_excluded` lines and 17
-`fingerprint` lines, one per family, T18b-R1). `build --offline` into `data/generated/` and `--out target/gen`,
-`diff -r`: identical. `report --coverage`: does not exist yet (T19b); `check` enforces `T26.toml` (`incarnon = 141`
-fails with `data.check.coverage`, 140 passes). `cargo xtask effect-smoke --dir incarnon/primary`: 161 ids, 98 perks
-evaluated (every perk with effects), 138 effects probed in and out of scope, 2 problems, both T26-R1 (exit 1; the
-full run: 38 problems = T22's 34, T26-R14's 2, T26-R1's 2). DoD list of work-breakdown.md §2.3: `cargo fmt --all
+Status per acceptance item (after the review fixes): `cargo run -p wfd-datagen -- check`: **passed**, exit 0 (386
+warnings; T26 adds 36 `conditional_line_excluded` lines and 17 `fingerprint` lines, one per family, T18b-R1).
+`build --offline` into `data/generated/` and `--out target/gen`, `diff -r`: **passed**, identical.
+`cargo run -p wfd-datagen -- report --coverage data/validation/coverage/T26.toml`: **blocked by T19b, not passed**
+(exit 2, "unexpected argument '--coverage'"; T19b provides the flag, T20-R3 / T22-R5); meanwhile `check` enforces
+`T26.toml` (`incarnon = 141` fails with `data.check.coverage`, 140 passes); re-run the command once T19b lands.
+`cargo xtask effect-smoke --dir incarnon/primary`: **failing, blocked by T19b** (T26-R1): 161 ids, 98 perks evaluated
+(every perk with damage effects), 138 effects probed in and out of scope, 2 problems, both Crimson Overture on Telos
+Boltor (X = 0), exit 1; re-run once T19b's effect-smoke fix lands (the full run before the review fixes: 38 problems =
+T22's 34, T26-R14's 2, T26-R1's 2). T26 stays open on these two items until then. DoD list of work-breakdown.md §2.3: `cargo fmt --all
 --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (42 test binaries ok) and
 `cargo xtask spec-sync --check` pass. One run of `wfd-server`'s `refresh_inputs::tests::curated_tree_is_embedded`
 failed (embedded file count differed from `data/curated/` right after the 17 new files appeared; a rebuild passes it, and

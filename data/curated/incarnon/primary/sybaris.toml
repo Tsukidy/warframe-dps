@@ -1,10 +1,13 @@
 # Sybaris Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
 # W:Sybaris_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Sybaris_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2814452 (2026-09-29T21:48:04Z), sha1 bb324fe914622daf142cffa7976c80a9105620c7 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2814452&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
 # A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
 schema = 1
 family = "sybaris"
 native = false
-sources = ["W:Sybaris_Incarnon_Genesis L24-122", "W:Incarnon L52 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+sources = ["W:Sybaris_Incarnon_Genesis L24-122 (rev 2814452)", "W:Incarnon L52 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 notes = "Variant columns Sybaris / Dex Sybaris / Sybaris Prime (L30-32)."
 
 [variants]

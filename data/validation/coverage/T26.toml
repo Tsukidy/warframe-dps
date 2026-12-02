@@ -10,15 +10,20 @@ State after T26 (2026-12-02). 17 family files, every primary Incarnon line of W:
 Boar, Boltor, Braton, Burston, Dera, Dread, Gorgon, Latron, Miter, Paris, Soma, Strun, Sybaris, Torid, Vectis) and the
 two native primaries of 09 E-9.60 (Felarx, Phenmor). No primary family remains. 38 variant weapons.
 
-161 perks: 104 verified (17 of them the evolution-I forms, no effects), 11 draft, 25 no_damage_effect, 21 unmodelled
+161 perks: 103 verified (17 of them the evolution-I forms, no effects), 12 draft, 25 no_damage_effect, 21 unmodelled
 (below, each with its reason; the reasons are also in the files' notes and excluded_lines). 140 modelled.
 
-draft: Crimson Overture (Boltor: the X = 0 columns read as "no change" in effect-smoke, T26-R1), Hitman's Opportunity
+draft: Fatal Affliction (Burston: CO-family membership not in 04 §2.1, T26-R16), Plentiful Mayhem (Miter: the flat +20
+on multishot-generated projectiles has no construct, T26-R15), Hitman's Opportunity
 (E-4.3 row 36 is a Decision, OQ-442), Well Rehearsed (Sybaris: resets on body shots not representable), Survivor's Edge
 (Sybaris: the page omits "Base"), Final Fusillade and Plentiful Mayhem (Torid: 02 OQ-230 Decisions; the form's
 ΣMS' = 1.6·ΣMS has no registry row, T26-R10), Frictionless Flight (Felarx: bug-dependent aiming condition), Brutal Edge
 and Racking Wrath (Felarx: the form's status share, UNVERIFIED), Devastating Attrition (Felarx: 04 names Phenmor and
 Laetum only, T26-R11), Lingering Judgement (Phenmor: count_within, R-2).
+
+Boltor Crimson Overture is verified: its 2 effect-smoke problems are the tool's (it probes Telos Boltor, X = 0;
+T26-R1, T19b). The `report --coverage` acceptance is blocked by T19b (the flag does not exist yet); `check` enforces
+these minimums meanwhile.
 
 Order of work: data/curated/priority.toml lists no Incarnon perk (its parity set is the inspiration's modsProps; the
 inspiration's Incarnon data are per-weapon files), so the families were done alphabetically, all of them.

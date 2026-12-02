@@ -29,7 +29,18 @@ index = 0
 status = "no_damage_effect"
 sources = ["W:Phenmor L63-66"]
 upstream = { field = "wiki.Evolutions", text = "+50% Accuracy and +50% less Recoil while Aiming" }
-notes = "Accuracy and recoil: weapon-panel stats without damage effect."
+notes = """Accuracy and recoil: weapon-panel stats without damage effect; "while Aiming" is the `while_aiming`
+condition (04 §4.3, the Laser Sight precedent)."""
+
+  [[perk.effect]]
+  stat = "display.accuracy"
+  value = 0.5
+  when = { trigger = "while_aiming" }
+
+  [[perk.effect]]
+  stat = "display.recoil"
+  value = -0.5
+  when = { trigger = "while_aiming" }
 
 [[perk]]
 id = "wfd:perk/phenmor/rapid_wrath"

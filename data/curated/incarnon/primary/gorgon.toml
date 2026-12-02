@@ -1,10 +1,13 @@
 # Gorgon Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
 # W:Gorgon_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Gorgon_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2814446 (2026-09-29T21:45:42Z), sha1 8072928ade1c5bc3bfa08224ba6ecba6db08ee33 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2814446&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
 # A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
 schema = 1
 family = "gorgon"
 native = false
-sources = ["W:Gorgon_Incarnon_Genesis L24-114", "W:Incarnon L46 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+sources = ["W:Gorgon_Incarnon_Genesis L24-114 (rev 2814446)", "W:Incarnon L46 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 notes = "Variant columns Gorgon / Wraith / Prisma (L29-31)."
 
 [variants]

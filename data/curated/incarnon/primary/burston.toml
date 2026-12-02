@@ -1,10 +1,13 @@
 # Burston Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
 # W:Burston_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Burston_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2817705 (2026-10-11T22:49:40Z), sha1 47be83fd2c6576ea9aafd99e48ee21ca15ca57c1 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2817705&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
 # A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
 schema = 1
 family = "burston"
 native = false
-sources = ["W:Burston_Incarnon_Genesis L26-110", "W:Incarnon L43 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+sources = ["W:Burston_Incarnon_Genesis L26-110 (rev 2817705)", "W:Incarnon L43 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
 notes = """Variants: Burston and Burston Prime; every value spans both columns (colspan 2). 04 §2.14 row 14: the Burston
 Prime form radial reads 55 = 13 + 42 with either Evolution II perk."""
 
@@ -128,10 +131,13 @@ id = "wfd:perk/burston/fatal_affliction"
 name = "Fatal Affliction"
 tier = 4
 index = 2
-status = "verified"
+status = "draft"
 sources = ["W:Burston_Incarnon_Genesis L105-109", "04 §5.12 (CO-type Incarnon perks, C of §2.1, class (a))"]
 upstream = { field = "wiki.Genesis", text = "+40% Direct Damage per Status Type affecting the target." }
-notes = """CO-type perk: C coefficient 0.40 of n (04 §2.1 lists the same perk on Angstrum, Despair, Zylok and Soma)."""
+notes = """Encoded as a CO-type perk, C coefficient 0.40 of n, because the page line is word for word the Fatal Affliction
+of the perks 04 §2.1 does list (Angstrum, Despair, Zylok, Soma). Draft: neither 04 §2.1 nor
+W:Condition_Overload_(Mechanic) L32-36 (the CO-family list) names the Burston Genesis, so its CO-family membership
+rests on the name and wording alone (request T26-R16: add Burston to 04 §2.1, or a source that says otherwise)."""
 
   [[perk.effect]]
   stat = "co_per_status"

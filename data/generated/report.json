@@ -2795,10 +2795,10 @@
       "verified": 11
     },
     "incarnon_perk": {
-      "draft": 11,
+      "draft": 12,
       "no_damage_effect": 25,
       "unmodelled": 21,
-      "verified": 104
+      "verified": 103
     },
     "shard": {
       "draft": 9,
@@ -5945,14 +5945,6 @@
       "args": {
         "item": "wfd:perk/miter/swift_sawblades",
         "line": "With Channeled Ability active: +70% Fire Rate."
-      },
-      "key": "data.check.conditional_line_excluded",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "item": "wfd:perk/miter/plentiful_mayhem",
-        "line": "Multishot consumes ammo directly from Capacity and increases Damage by +20."
       },
       "key": "data.check.conditional_line_excluded",
       "severity": "warning"

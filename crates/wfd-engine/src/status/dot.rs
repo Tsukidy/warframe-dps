@@ -34,6 +34,19 @@ pub struct ProcSnapshot {
     /// forced proc of an extra hit (00 E-14: seed S_p = XH, no "+1"; 04 E-4.14, Toxic Lash) and for Primary
     /// Debilitate's proc (03 §9.8); a tick group whose oldest proc p₀ has `false` uses a = 0 (03 E-3.5).
     pub plus_one: bool,
+    /// MBD_p of Melee Afflictions (04 E-4.20): `B'·(1 + A)·(1 + F)·(1 + A_sd)·c_k·Part_dot` of the proc's source
+    /// instance, the page's formula without the CO term, the G members and the beam count that the seed holds (04
+    /// Decision, UNVERIFIED, OQ-441). A proc a mechanic adds (an extra hit's forced proc, a `proc_on_event` proc) takes
+    /// the terms of the instance it belongs to; a Melee Afflictions stack carries its H_aff. 0 when the source has no
+    /// weapon terms (the Magnetic break proc, a stage adapter's snapshot). Addition of T14 (CONTRACTS.md "T14").
+    pub mbd: f64,
+}
+
+/// MBD_p / (c_k·Part_dot) of 04 E-4.20 for a source attack: `B'·(1 + A)·(1 + F)·(1 + A_sd)` (the base-damage bucket
+/// A, the faction bucket F once, the generic status damage A_sd; no CO term, no G, no beam count: 04 Decision,
+/// UNVERIFIED, OQ-441). A proc's [`ProcSnapshot::mbd`] is this times its c_k and Part_dot.
+pub fn mbd_base(ra: &ResolvedAttack) -> f64 {
+    ra.base_total * (1.0 + ra.a) * (1.0 + ra.faction) * (1.0 + ra.status.a_sd)
 }
 
 /// The "+1" accumulator `a` (03 E-3.5, `dot_acc`): 1 in the game profile, 0 under the compatibility flag D-025 (the
@@ -178,6 +191,7 @@ pub fn snapshot(
         m_og: ra.m_og,
         t_proc: hit.t,
         ticks: tick_count(sd_p),
+        mbd: mbd_base(ra) * hit.c * hit.part,
         plus_one: true,
     }
 }
@@ -212,6 +226,7 @@ mod tests {
             m_og: 1.0,
             t_proc: 0.0,
             ticks: 6,
+            mbd: 0.0,
             plus_one,
         }
     }

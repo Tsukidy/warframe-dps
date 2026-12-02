@@ -16,8 +16,8 @@ use wfd_model::{
 
 use super::{
     EvAcc, InstanceOutcome, McEvent, McRng, McSink, McState, MechInst, MechanicEv, MechanicImpl,
-    MechanicMc, PointState, ProcMass, add_mass, bernoulli, carried, deliverable, expected_procs,
-    gamma, id_at, is_weapon_hit, proc_apply, snapshot_for, uniform_index,
+    MechanicMc, NewProc, PointState, ProcMass, add_mass, bernoulli, carried, deliverable, draw_id,
+    expected_procs, gamma, is_weapon_hit, proc_apply, snapshot_for, uniform_index, with_dup,
 };
 use crate::EvalCtx;
 use crate::ev::kernel::DotReg;
@@ -296,13 +296,21 @@ impl MechanicEv for ProcOnEvent {
             acc.dots.push(DotReg {
                 status: s,
                 weight,
-                snap: snapshot_for(cx, ra, out, s, out.seed * c_mass / mass, true, 0.0),
+                snap: snapshot_for(
+                    cx,
+                    ra,
+                    out,
+                    s,
+                    NewProc::ordinary(out.seed * c_mass / mass, c_mass / mass, st.t),
+                ),
             });
         }
     }
 
     /// 02 E-2.15-E-2.18: the expected added procs. The presence of an Impact-family proc adds its mass (it occurs only
-    /// without the status already carried, so the events are disjoint); every other trigger combines independently.
+    /// without the status already carried, so the events are disjoint). A fixed status s added on a carried status t
+    /// (Archon Continuity: COR on TOX, E-2.17a) follows E-2.18's `A_s ← A_{t,s}`: the presence of s gains
+    /// P(t ∧ ¬s) ([`gain_without`]), not an independent union. Every other trigger combines independently.
     fn ev_procs(
         &self,
         cx: &EvalCtx,
@@ -325,11 +333,62 @@ impl MechanicEv for ProcOnEvent {
             procs.mass[i] += mass * share * count;
             if impact_family(p) {
                 procs.presence[i] = (procs.presence[i] + mass * share).min(1.0);
+            } else if let (ProcEvent::Proc, Some(t), ProcSel::Status(_)) =
+                (p.on, p.on_status, &p.proc)
+                && t != s
+            {
+                // E-2.18: A_s ← A_{t, s}; marginal = chance·ω·A_t, so the gain is chance·ω·P(t ∧ ¬s).
+                let (_, pres) = expected_procs(out);
+                let a_t = pres[t.index()];
+                if a_t > 0.0 {
+                    let g = gain_without(cx, ra, out, t, s) / a_t;
+                    procs.presence[i] = (procs.presence[i] + marginal * share * g).min(1.0);
+                }
             } else {
                 add_mass(procs, s, 0.0, marginal * share);
             }
         }
     }
+}
+
+/// P(the instance carries t and no s), 02 E-2.18 (the `A_S` union form with S = {t, s}, H_S = 1): from the rolled procs
+/// (N = floor(SC_r) + Bernoulli(frac), multinomial over w, Γ of E-2.12) and the delivered forced procs φ exactly,
+/// `Γ(1 − w_s) − Γ(1 − w_t − w_s)` (t forced: `Γ(1 − w_s)`; s forced: 0); the part of A_t from other sources
+/// (Encumber, triggered procs) beyond the rolled and forced one is taken as independent of the rolled s, the Encumber
+/// correction ε_S of E-2.18 left out (approximation, CONTRACTS.md "T14"). Immune types deliver nothing.
+fn gain_without(
+    cx: &EvalCtx,
+    ra: &ResolvedAttack,
+    out: &InstanceOutcome,
+    t: StatusType,
+    s: StatusType,
+) -> f64 {
+    let imm = &cx.cs.enemy.immune;
+    let delivered = |x: StatusType| !imm.has(x);
+    let w = |x: StatusType| {
+        if delivered(x) {
+            ra.status.w[x.index()]
+        } else {
+            0.0
+        }
+    };
+    let forced = |x: StatusType| delivered(x) && ra.status.forced[x.index()] >= 1.0;
+    let (_, pres) = expected_procs(out);
+    let a_t = pres[t.index()];
+    if forced(s) || a_t <= 0.0 {
+        return 0.0;
+    }
+    let no_s = gamma(out.sc, 1.0 - w(s));
+    let (rf, a_t_rf) = if forced(t) {
+        (no_s, 1.0)
+    } else {
+        (
+            no_s - gamma(out.sc, 1.0 - w(t) - w(s)),
+            1.0 - gamma(out.sc, 1.0 - w(t)),
+        )
+    };
+    let other = (a_t - a_t_rf).max(0.0);
+    (rf.max(0.0) + other * no_s).min(a_t)
 }
 
 impl MechanicMc for ProcOnEvent {
@@ -385,7 +444,7 @@ impl MechanicMc for ProcOnEvent {
         }
         let (main, second) = names(inst, p);
         let x = chance(p, inst.magnitude, ra.firing.fire_rate);
-        if !bernoulli(rng, id_at(inst, 0, &main), x) {
+        if !bernoulli(rng, draw_id(inst, out, 0, &main), x) {
             return;
         }
         if p.limit == ProcLimit::PerEvent
@@ -398,14 +457,14 @@ impl MechanicMc for ProcOnEvent {
             ProcSel::Random(set) => {
                 let list = set_list(set);
                 let name = second.clone().unwrap_or_default();
-                list[uniform_index(rng, id_at(inst, 1, &name), list.len())]
+                list[uniform_index(rng, draw_id(inst, out, 1, &name), list.len())]
             }
             ProcSel::ComponentOfCombined => {
                 let Some(cs) = p.on_status.and_then(components) else {
                     return;
                 };
                 let name = second.clone().unwrap_or_default();
-                cs[uniform_index(rng, id_at(inst, 1, &name), 2)]
+                cs[uniform_index(rng, draw_id(inst, out, 1, &name), 2)]
             }
         };
         // Exclusive group: at most one proc per instance among the members (F:addmul §8, 02 E-2.16).
@@ -417,13 +476,21 @@ impl MechanicMc for ProcOnEvent {
         {
             return;
         }
-        let snap = snapshot_for(cx, ra, out, s, out.seed * c, true, 0.0);
+        // An ordinary proc of the instance: its seed carries the instance's G, Devouring Attrition's factor included.
+        let snap = snapshot_for(
+            cx,
+            ra,
+            out,
+            s,
+            NewProc::ordinary(out.seed * c * sink.g_mult, c, ev.t),
+        );
         sink.procs
             .push(proc_apply(cx, ra, out, s, p.count.max(1), Some(snap), 0.0));
     }
 
     /// The main draw (`"ib"`, `"welt"`, `"hm"`, `"enc"` or `"eff/<effect key>"`) and the type draw when the status is
-    /// chosen (`"enc_type"`, `"eff/<effect key>/type"` or `…/comp`).
+    /// chosen (`"enc_type"`, `"eff/<effect key>/type"` or `…/comp`), then their `"dup/"` forms (a Melee Duplicate
+    /// copy's draws, 08 E-8.17; `with_dup`).
     fn mechanic_ids(&self, inst: &MechInst) -> SmallVec<[Box<str>; 2]> {
         let Some(p) = params(inst) else {
             return SmallVec::new();
@@ -433,7 +500,7 @@ impl MechanicMc for ProcOnEvent {
         if let Some(s) = second {
             v.push(s.into());
         }
-        v
+        with_dup(v)
     }
 }
 

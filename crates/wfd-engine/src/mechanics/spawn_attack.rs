@@ -17,8 +17,8 @@ use wfd_model::{Mechanic, SpawnAttackParams, SpawnEvent, StatusType, View};
 
 use super::{
     EvAcc, InstanceOutcome, McEvent, McRng, McSink, McState, MechInst, MechanicEv, MechanicImpl,
-    MechanicMc, PointState, ProcMass, add_mass, bernoulli, floor_bernoulli, id_at, is_weapon_hit,
-    snapshot_for,
+    MechanicMc, NewProc, PointState, ProcMass, add_mass, bernoulli, draw_id, floor_bernoulli,
+    is_weapon_hit, snapshot_for, with_dup,
 };
 use crate::EvalCtx;
 use crate::ev::kernel::DotReg;
@@ -95,6 +95,26 @@ fn proc_duration(cx: &EvalCtx, ra: &ResolvedAttack, p: &SpawnAttackParams, s: St
     }
 }
 
+/// A template proc of `s` with seed `seed` at time `t`: no crit (c = 1), the "+1", its MBD the template's damage per
+/// hit (04 E-4.20; the spawned attack has no weapon terms of its own), and with a D0 override (EC-03-55) the tick count
+/// of its own duration, `floor(D_s + ε)` ticks at one per second (CD-06 with D_s in place of 6·(1 + SD_p)), so the
+/// snapshot's ticks and the [`ProcApply`] duration agree.
+fn template_proc(p: &SpawnAttackParams, d_s: f64, seed: f64, t: f64) -> NewProc {
+    let ticks = p.template.proc_duration.map(|_| {
+        let x = (d_s + crate::spec_constants::ARITH_EPS).floor();
+        if x.is_finite() && x > 0.0 {
+            x as u32
+        } else {
+            0
+        }
+    });
+    NewProc {
+        ticks,
+        mbd: Some(seed),
+        ..NewProc::ordinary(seed, 1.0, t)
+    }
+}
+
 /// The template's rolled types with their weights (its base composition).
 fn roll_weights(w: &wfd_model::DamageVec) -> SmallVec<[(StatusType, f64); 4]> {
     let total: f64 = w.iter().filter(|x| **x > 0.0).sum();
@@ -116,7 +136,7 @@ impl MechanicEv for SpawnAttack {
         cx: &EvalCtx,
         inst: &MechInst,
         ra: &ResolvedAttack,
-        _st: &PointState,
+        st: &PointState,
         out: &InstanceOutcome,
         _view: View,
         acc: &mut EvAcc,
@@ -134,7 +154,13 @@ impl MechanicEv for SpawnAttack {
                 acc.dots.push(DotReg {
                     status: s,
                     weight: x,
-                    snap: snapshot_for(cx, ra, out, s, seed, true, 0.0),
+                    snap: snapshot_for(
+                        cx,
+                        ra,
+                        out,
+                        s,
+                        template_proc(p, proc_duration(cx, ra, p, s), seed, st.t),
+                    ),
                 });
             }
         };
@@ -181,7 +207,7 @@ impl MechanicMc for SpawnAttack {
         inst: &MechInst,
         ra: &ResolvedAttack,
         _st: &mut McState,
-        _ev: &McEvent,
+        ev: &McEvent,
         out: &InstanceOutcome,
         rng: &mut McRng,
         sink: &mut McSink,
@@ -191,7 +217,11 @@ impl MechanicMc for SpawnAttack {
             return;
         }
         let key = inst.key.as_str();
-        if !bernoulli(rng, id_at(inst, 0, &format!("eff/{key}")), inst.magnitude) {
+        if !bernoulli(
+            rng,
+            draw_id(inst, out, 0, &format!("eff/{key}")),
+            inst.magnitude,
+        ) {
             return;
         }
         let (w, ticks) = per_hit(p, out);
@@ -200,14 +230,15 @@ impl MechanicMc for SpawnAttack {
         for _ in 0..ticks {
             sink.hits.push(hit(out, w, 1.0));
             let mut push = |s: StatusType| {
+                let d_s = proc_duration(cx, ra, p, s);
                 let snap = crate::status::dot::is_damaging(s)
-                    .then(|| snapshot_for(cx, ra, out, s, seed, true, 0.0));
+                    .then(|| snapshot_for(cx, ra, out, s, template_proc(p, d_s, seed, ev.t)));
                 sink.procs.push(ProcApply {
                     status: s,
                     anchor: out.inst.anchor,
                     source: out.inst.attack,
                     stacks: 1,
-                    duration: proc_duration(cx, ra, p, s),
+                    duration: d_s,
                     snap,
                 });
             };
@@ -216,14 +247,14 @@ impl MechanicMc for SpawnAttack {
             }
             let n = floor_bernoulli(
                 rng,
-                id_at(inst, 1, &format!("eff/{key}/sc_count")),
+                draw_id(inst, out, 1, &format!("eff/{key}/sc_count")),
                 p.template.sc,
             );
             for _ in 0..n {
                 if weights.is_empty() {
                     break;
                 }
-                let u = rng.next_u(id_at(inst, 2, &format!("eff/{key}/sc_type")));
+                let u = rng.next_u(draw_id(inst, out, 2, &format!("eff/{key}/sc_type")));
                 let mut acc = 0.0;
                 let mut pick = weights[weights.len() - 1].0;
                 for (s, x) in &weights {
@@ -238,14 +269,15 @@ impl MechanicMc for SpawnAttack {
         }
     }
 
-    /// `"eff/<effect key>"` (the spawn draw), `…/sc_count` and `…/sc_type` (the template's status rolls).
+    /// `"eff/<effect key>"` (the spawn draw), `…/sc_count` and `…/sc_type` (the template's status rolls), then their
+    /// `"dup/"` forms (`with_dup`).
     fn mechanic_ids(&self, inst: &MechInst) -> SmallVec<[Box<str>; 2]> {
         let key = inst.key.as_str();
-        SmallVec::from_iter([
+        with_dup(SmallVec::from_iter([
             format!("eff/{key}").into(),
             format!("eff/{key}/sc_count").into(),
             format!("eff/{key}/sc_type").into(),
-        ])
+        ]))
     }
 }
 

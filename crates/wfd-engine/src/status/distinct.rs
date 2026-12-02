@@ -95,9 +95,11 @@ pub fn n_col_reported(st: &McState) -> u8 {
 
 /// The CO-family reads of the instances of one shot S (03 E-3.12, §7.1 P4a; 04 E-4.1, E-4.2): σ_S^{<j} = σ_S with the
 /// procs of instances 0 … j−1 of S applied for the counts only, with the presence rules of 03 (discards of immune
-/// types and of nullified procs add nothing, §5.1, §6.2, §6.4; a Cold proc on a Frozen target is discarded; the
-/// 10th Cold stack freezes, n_COL then reads 10; a Blast detonation clears BLA; KND and LIF remove each other). No
-/// debuff takes effect on damage: every debuff function reads σ_S.
+/// types and of nullified procs add nothing, §5.1, §6.2, §6.4; an Impact proc on a target ragdolled in σ_S is
+/// discarded, 02 E-2.13; a Cold proc on a Frozen target is discarded; the 10th Cold stack freezes, n_COL then reads 10;
+/// a Blast detonation clears the own BLA stacks, the external ones stay, §6.3; KND and LIF remove each other, and a LIF
+/// proc on a Lifted target ends Lifted without a LIF stack, §8.9). The same rules as [`crate::status::apply::apply_one`].
+/// No debuff takes effect on damage: every debuff function reads σ_S.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SeqCount {
     /// Present statuses.
@@ -116,6 +118,10 @@ pub struct SeqCount {
     pub no_freeze: bool,
     /// Immunities.
     pub immune: StatusSet,
+    /// External Blast stacks N_ext,BLA (03 §6.3): they stay through a detonation.
+    pub n_ext_bla: u8,
+    /// RAG in σ_S (03 E-3.13): Impact procs of the shot are discarded (02 E-2.13).
+    pub rag: bool,
 }
 
 impl SeqCount {
@@ -130,6 +136,8 @@ impl SeqCount {
             cap_bla: caps[StatusType::BLA.index()],
             no_freeze,
             immune,
+            n_ext_bla: st.external[StatusType::BLA.index()],
+            rag: st.ragdoll_until.is_some(),
         }
     }
 
@@ -141,7 +149,11 @@ impl SeqCount {
     /// Adds the delivered procs of one instance (`count` procs of `s`; `nullified` for a proc whose SD_p ≤ −1, which
     /// adds nothing except Blast's immediate host hit, 03 §5.1).
     pub fn add(&mut self, s: StatusType, count: u8, nullified: bool) {
-        if count == 0 || self.immune.has(s) || (nullified && s != StatusType::BLA) {
+        if count == 0
+            || self.immune.has(s)
+            || (nullified && s != StatusType::BLA)
+            || (s == StatusType::IMP && self.rag)
+        {
             return;
         }
         match s {
@@ -169,11 +181,14 @@ impl SeqCount {
                     return; // the host hit lands at once, no stack (03 §5.1)
                 }
                 for _ in 0..count {
-                    self.n_bla += 1;
+                    self.n_bla = self.n_bla.saturating_add(1);
                     self.present |= StatusSet::BLA;
                     if self.cap_bla != CAP_UNBOUNDED && self.n_bla >= self.cap_bla {
-                        self.n_bla = 0;
-                        self.present.remove(StatusSet::BLA);
+                        // 03 E-3.9, §6.3: the own stacks detonate; the external ones stay.
+                        self.n_bla = self.n_ext_bla;
+                        if self.n_ext_bla == 0 {
+                            self.present.remove(StatusSet::BLA);
+                        }
                     }
                 }
             }
@@ -182,8 +197,15 @@ impl SeqCount {
                 self.present |= StatusSet::KND;
             }
             StatusType::LIF => {
-                self.present.remove(StatusSet::KND);
-                self.present |= StatusSet::LIF;
+                for _ in 0..count {
+                    if self.present.has(StatusType::LIF) {
+                        // 03 §8.9: a LIF proc on a Lifted target ends Lifted (and ragdolls); no LIF stack results.
+                        self.present.remove(StatusSet::LIF);
+                    } else {
+                        self.present.remove(StatusSet::KND);
+                        self.present |= StatusSet::LIF;
+                    }
+                }
             }
             _ => self.present |= StatusSet::of(s),
         }
@@ -287,6 +309,41 @@ mod tests {
                 assert!(seq.frozen);
             }
         }
+    }
+
+    #[test]
+    fn sequential_count_mirrors_apply_one() {
+        // 03 §8.9: a LIF proc on a target already Lifted (in σ_S or by an earlier pellet) ends Lifted, no LIF stack.
+        let mut st = McState::default();
+        st.single[SingleStatus::Lif as usize] = Some(SingleState {
+            t_apply_us: 0,
+            until_us: 5_000_000,
+            seq: 0,
+        });
+        let mut seq = SeqCount::of(&st, &caps(), StatusSet::empty(), false);
+        assert_eq!(seq.n(), 1);
+        seq.add(StatusType::LIF, 1, false);
+        assert_eq!(seq.n(), 0);
+        seq.add(StatusType::LIF, 1, false);
+        assert!(seq.present.has(StatusType::LIF));
+        // 03 §6.3: a detonation keeps the external Blast stacks (cap 4: 2 external + 2 own).
+        let mut st = McState::default();
+        st.external[StatusType::BLA.index()] = 2;
+        let mut c = caps();
+        c[StatusType::BLA.index()] = 4;
+        let mut seq = SeqCount::of(&st, &c, StatusSet::empty(), false);
+        assert_eq!(seq.n_bla, 2);
+        seq.add(StatusType::BLA, 2, false);
+        assert_eq!(seq.n_bla, 2);
+        assert!(seq.present.has(StatusType::BLA));
+        // 02 E-2.13: an Impact proc on a target ragdolled in σ_S is not delivered.
+        let st = McState {
+            ragdoll_until: Some(3_000_000),
+            ..McState::default()
+        };
+        let mut seq = SeqCount::of(&st, &caps(), StatusSet::empty(), false);
+        seq.add(StatusType::IMP, 1, false);
+        assert_eq!(seq.n(), 0);
     }
 
     #[test]

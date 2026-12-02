@@ -142,16 +142,18 @@ tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 7.833933, "attack[normal_attack].view[armor].hit.k0[PUN]" = 28.724422, "attack[normal_attack].view[armor].hit.k0[SLA]" = 49.61491, "attack[normal_attack].view[armor].hit.k0[COR]" = 227.184063, "attack[normal_attack].view[armor].hit.k0.total" = 313.357328, "attack[normal_attack].view[armor].hit.k1.total" = 1379.109021 }
 
 [[vector."TV-04-09".case]]
-kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_09_slash_dot_and_xata_with_co (the Slash seed with the adding CO term and its ticks on the scenario attack; the probe path is T17's)"
+kind = "scenario"
+pending = "T17"
+note = "the scenario file exists and only the probe is missing (W1F-V1 rule): T14's unit test checks every expected value now on the status and mechanic functions (cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_09_slash_dot_and_xata_with_co: the Slash seed with the adding CO term and its ticks on the scenario attack)"
 name = "Slash DoT"
 scenario = "scenarios/braton_prime_galvanized_co2_lancer_l100_sp.json"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[armor].dot_seed[SLA].k0" = 230.5625, "attack[normal_attack].view[armor].dot_tick[SLA].k0" = 125.622656, "attack[normal_attack].view[armor].dot_tick[SLA].k1" = 551.029617 }
 
 [[vector."TV-04-09".case]]
-kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_09_slash_dot_and_xata_with_co (Xata's Whisper through the mechanic with the enemy side on armored health; the probe path is T17's)"
+kind = "scenario"
+pending = "T17"
+note = "the scenario file exists and only the probe is missing (W1F-V1 rule): T14's unit test checks every expected value now on the status and mechanic functions (cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_04_09_slash_dot_and_xata_with_co: Xata's Whisper through the mechanic with the enemy side on armored health)"
 name = "Xata's Whisper 0.26"
 scenario = "scenarios/braton_prime_galvanized_co2_lancer_l100_sp_xata.json"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }

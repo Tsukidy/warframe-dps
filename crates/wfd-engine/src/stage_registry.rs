@@ -1039,6 +1039,7 @@ fn a_dot_tick(v: &Value) -> R<Value> {
         m_og: num_or(v, "m_og", 1.0)?,
         t_proc: num_or(v, "t_proc", 0.0)?,
         ticks,
+        mbd: 0.0,
         plus_one: bool_or(v, "plus_one", true)?,
     };
     let s = stype(str_field(v, "status")?)?;

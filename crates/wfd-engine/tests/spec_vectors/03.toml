@@ -1,7 +1,9 @@
 # Twin of docs/mechanics/03-status-effects.md §19 (engine.md §14). Tolerance 1e-9 relative (03 §19); values printed
 # with six decimals carry abs 5e-7. `dot_tick` cases are single procs of E-13 (a = 1 is `plus_one = true`); the
 # event-timeline vectors are `external` cases run by T14's unit tests (the status functions driven through the event
-# order of 03 §7.1; CONTRACTS.md "T14"), whose probe paths are T17's. Stage cases of functions another task owns name
+# order of 03 §7.1; CONTRACTS.md "T14"; the precedent of T08a's and T13's `external` cases, R-T09-1), whose probe
+# paths are T17's (request R-T14-6: confirm, or re-point them to T17v for the probe); a case with a scenario file
+# waits on T17's probe (W1F-V1 rule). Stage cases of functions another task owns name
 # that task (`effective_armor`, `armor_dr`: T07; `crit_*`, `part_factor`, `status_chance`: T13); `heat_strip`
 # (03 E-3.8) is registered by T14.
 
@@ -37,8 +39,9 @@ input = { cdm0 = 2.0, cd_rel = 1.2 }
 expect = { q = 2.000488519668579, cdm = 4.401074743270875 }
 
 [[vector."TV-03-01".case]]
-kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_00_01_steps_6_and_7_slash_dot_and_xata (the seed, the k = 0 and k = 1 ticks and N = 6 on the resolved scenario attack; the probe path is T17's)"
+kind = "scenario"
+pending = "T17"
+note = "the scenario file exists and only the probe is missing (W1F-V1 rule): T14's unit test checks every expected value now on the status and mechanic functions (cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_00_01_steps_6_and_7_slash_dot_and_xata: the seed, the k = 0 and k = 1 ticks and N = 6 on the resolved scenario attack)"
 name = "the Slash proc of 00 §3.8 step 6"
 scenario = "data/fixtures/scenarios/braton_prime_lancer_l100_sp.json"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
@@ -795,7 +798,7 @@ kind = "scenario"
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "normal enemy, COL"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -803,7 +806,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 10 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "Acolyte, IMP"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -811,7 +814,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 3 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "Acolyte, SLA"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -819,7 +822,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "Kuva Lich, IMP"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -827,7 +830,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 5 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "Kuva Lich, RAD"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -835,7 +838,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "Eximus with OG, layered, OG > 0, COL"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -843,7 +846,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "Eximus, health view, COL"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -851,7 +854,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 10 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "VIP with OG, layered, PUN"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -859,7 +862,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 3 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "normal enemy, PUN, Evensong"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -867,7 +870,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 7 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "Eximus with OG, layered, PUN, Evensong"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -875,7 +878,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 5 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "Acolyte, PUN, Evensong"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -883,7 +886,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 5 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "status-capped, COR, one Emerald"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -891,7 +894,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 6 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "status-capped, COR, one Tauforged Emerald"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -899,7 +902,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 7 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "normal enemy, COR, two Emerald"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -907,7 +910,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 14 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "status-capped, COR, another player's weapon"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -915,7 +918,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "boss, VIR"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -923,7 +926,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 10 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "boss, COL"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -931,7 +934,7 @@ expect = { "attack[normal_attack].view[health].status.cap" = 4 }
 
 [[vector."TV-03-28".case]]
 kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- status::rules::tests::tv_03_28_cap_resolution (every row of the E-3.2 table; the probe path is T17's)"
+executor = "T14: cargo test -p wfd-engine --lib -- tv_03_28 (status::rules::tests::tv_03_28_cap_resolution: every row of the E-3.2 table on status::rules::cap; mechanics::vector_tests::tv_03_28_cap_for_on_resolved_caps: the resolved caps of the fixture enemy and status::rules::cap_for with Evensong and D-305; the probe path is T17's)"
 name = "boss, BLA"
 tolerance = { exact = ["cap"] }
 setup = "the row of the TV-03-28 table"
@@ -1148,7 +1151,7 @@ kind = "external"
 executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_03_32_36_38_tick_dips_counts_and_overguard (M_OG,p on overguard only; the probe path is T17's)"
 name = "the same tick on overguard and on health [og]"
 setup = "Secondary Fortifier ×8 on the secondary that applied the Slash proc; Eximus target"
-expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 282.8 }
+expect = { "attack[normal_attack].view[overguard].dot_tick[SLA]" = 282.8 }
 
 [[vector."TV-03-38".case]]
 kind = "external"

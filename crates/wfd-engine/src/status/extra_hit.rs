@@ -76,8 +76,13 @@ pub fn extra_hit(ctx: &StageCtx, parent: &HitWeaponSide, xh: &ExtraHitResolved) 
 }
 
 /// E_all of 04 E-4.13a: Σ of the attack's elemental bonuses, combined into a secondary element or not (combination
-/// keeps the sum, so it is Σ_t E_t of the composition; the Decision "non-mod elemental additions excluded" cannot be
-/// separated in the resolved attack and is not applied: UNVERIFIED).
+/// keeps the sum, so it is Σ_t E_t of the composition).
+///
+/// Provisional, against the spec: 04 E-4.13a sums the elemental **mod** bonuses only (Decision: non-mod elemental
+/// additions excluded, UNVERIFIED). The resolved attack holds one elemental sum per type (`ComposeInputs.elem`) with
+/// the arcane, buff and custom-stat bonuses in it, so this total includes them and overstates Xata's detonation extra
+/// hit when such sources are present. Request R-T14-7 (CONTRACTS.md "T14"): T13/T06 carry a mod-only elemental sum
+/// in the resolved attack; this function then reads it.
 pub fn elemental_bonus_total(ra: &ResolvedAttack) -> f64 {
     ra.compose.elem.iter().sum()
 }
@@ -191,6 +196,7 @@ mod tests {
             m_og: 1.0,
             t_proc: 0.0,
             ticks: 0,
+            mbd: 0.0,
             plus_one: false,
         };
         let h_det =

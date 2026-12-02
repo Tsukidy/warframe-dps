@@ -16,8 +16,12 @@
 //!    instance reads, e.g. a `counter_bonus` counter reset by a reload), then evaluate the instance's own rolls and
 //!    damage, then call [`MechanicMc::mc_instance`] of every mechanic in order with the same [`McSink`]: the extra
 //!    hits come out in `sink.hits` after their parent, the Melee Duplicate copy after them, the procs in `sink.procs`
-//!    in emission order (applied in P4b after the instance's own), and `sink.g_mult` multiplies the instance's weapon
-//!    side, its DoT seeds, the seeds of the mechanics' procs and the derived hits that read its H_w.
+//!    in emission order (applied in P4b after the instance's own). `sink.g_mult` (set by `random_multiplier`, which
+//!    runs first) is applied by the mechanics themselves to what they derive from the instance's H_w or seed (extra
+//!    hits, their procs, `proc_on_event` and `proc_after_ticks` procs): `sink.hits` and `sink.procs` are final, and the
+//!    simulator multiplies `g_mult` into the instance's own weapon side and its own procs' seeds only. On a Melee
+//!    Duplicate copy every kind draws with the `"dup/"` form of its ids ([`draw_id`]; 08 E-8.17), which
+//!    [`MechanicMc::mechanic_ids`] lists after the plain ones for L0 to register.
 //! 3. EV, per instance and branch: [`MechanicEv::ev_tier_factor`] gives the tier-dependent G factor g(k) of 02 E-2.19
 //!    (Devouring Attrition), which the kernel folds into E[c·g(k)] for the direct damage, the DoT seeds and the
 //!    crit-scaled derived hits; [`MechanicEv::ev_instance`] adds derived hits (`acc.hits`) and DoT registrations of the
@@ -58,7 +62,7 @@ use crate::compile::CompiledScenario;
 use crate::mc::keys::rng_mech;
 use crate::resolve::{N_MECH, N_XH, ResolvedAttack};
 use crate::stats::{EffectRef, MechSet, MechanicInst};
-use crate::status::dot::{ProcSnapshot, is_damaging};
+use crate::status::dot::{ProcSnapshot, is_damaging, mbd_base};
 use crate::status::rules::{duration, k_dot, sd_eff, tick_count};
 
 /// One mechanic of a build resolved for one attack: the kind with its typed parameters and its magnitude (the
@@ -418,6 +422,38 @@ pub(crate) fn id_at(inst: &MechInst, i: usize, name: &str) -> MechanicId {
         .unwrap_or_else(|| MechanicId(rng_mech(name)))
 }
 
+/// The `"dup/"` form of a draw id (08 E-8.17: "the derived prefixes \"xh/\", \"dup/\", \"xd/\" repeat the ids of their
+/// instance"; E-8.16 "Melee Duplicate: \"dup/<name>\"").
+pub(crate) fn dup_name(name: &str) -> String {
+    format!("dup/{name}")
+}
+
+/// The id strings of a kind that draws per instance ([`MechanicMc::mechanic_ids`]): its plain ids, then their
+/// `"dup/"` forms in the same order, which it draws with on a Melee Duplicate copy ([`draw_id`]). L0 registers both
+/// halves (the collision check of 08 E-8.17 covers the copy's ids).
+pub(crate) fn with_dup(plain: SmallVec<[Box<str>; 2]>) -> SmallVec<[Box<str>; 2]> {
+    let dup: SmallVec<[Box<str>; 2]> = plain.iter().map(|n| dup_name(n).into()).collect();
+    let mut v = plain;
+    v.extend(dup);
+    v
+}
+
+/// The id of draw `i` (plain name `name`) of a kind whose ids come from [`with_dup`], on the instance `out`: the plain
+/// id `inst.ids[i]`, or on a Melee Duplicate copy (`InstanceKind::Duplicate`, processed as the next instance of its
+/// shot at the parent's anchor, 08 E-8.18) the `"dup/"` form `inst.ids[n + i]` of the second half, so the copy's draws
+/// never share ordinals with its parent's (08 E-8.16, E-8.17). Without ids (a bare instance) the hash of the name.
+pub(crate) fn draw_id(inst: &MechInst, out: &InstanceOutcome, i: usize, name: &str) -> MechanicId {
+    if out.inst.kind != crate::instance::InstanceKind::Duplicate {
+        return id_at(inst, i, name);
+    }
+    let n = inst.ids.len() / 2;
+    if inst.ids.len().is_multiple_of(2) && i < n {
+        inst.ids[n + i]
+    } else {
+        MechanicId(rng_mech(&dup_name(name)))
+    }
+}
+
 /// The instance kinds whose hits trigger extra hits, Melee Duplicate and the hit counters: direct and radial
 /// instances, lingering child ticks (the hits of proc-made attacks, 04 §6.2) and Melee Duplicate copies; never extra
 /// hits or DoT ticks (00 E-14).
@@ -451,17 +487,66 @@ pub(crate) fn deliverable(cx: &EvalCtx, st: &McState, s: StatusType) -> bool {
     !cx.cs.enemy.immune.has(s) && !(s == StatusType::IMP && st.ragdoll_until.is_some())
 }
 
-/// E-13's snapshot of a proc of `s` that a mechanic creates from the instance `out` of `ra`: seed `seed`
-/// (`out.seed·c` for an ordinary proc of the instance; the extra hit's XH; …), E^dot_s of the attack, F_tick = F,
-/// A_sd, A_sd,s, V_sd of the instance, M_OG of the attack, the instance's time, N_s from SD_p (+ `dur_add`).
+/// The proc-level terms of a proc a mechanic creates ([`snapshot_for`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct NewProc {
+    /// The seed S_p: `out.seed·c` for an ordinary proc of the instance (× `McSink.g_mult` in MC, the instance's G);
+    /// an extra hit's XH (00 E-14); a template's damage per hit.
+    pub seed: f64,
+    /// The crit factor the proc carries (c_k in MC, the conditional E[c] in EV), for MBD_p of 04 E-4.20.
+    pub c: f64,
+    /// The proc takes the "+1" (03 E-3.5): false for an extra hit's forced proc (00 E-14).
+    pub plus_one: bool,
+    /// An extra hit's `status_duration_add` (added to SD_p).
+    pub dur_add: f64,
+    /// The proc time t_p (s): the time of the instance (MC `McEvent.t`, EV `PointState.t`; 08 §4.1 Instance time τ),
+    /// not its shot's hit time (a delayed child instance lands later).
+    pub t: f64,
+    /// N_s from the proc's own duration (a spawned template's `proc_duration`, the D0 override of EC-03-55); `None`:
+    /// from SD_p (CD-06).
+    pub ticks: Option<u32>,
+    /// MBD_p when the instance's weapon terms do not give it (a spawned template's proc: its damage per hit); `None`:
+    /// `mbd_base(ra)·c·Part` (04 E-4.20).
+    pub mbd: Option<f64>,
+}
+
+impl NewProc {
+    /// An ordinary proc of the instance with seed `seed` and crit factor `c` at time `t` (the "+1" taken).
+    pub(crate) fn ordinary(seed: f64, c: f64, t: f64) -> Self {
+        NewProc {
+            seed,
+            c,
+            plus_one: true,
+            dur_add: 0.0,
+            t,
+            ticks: None,
+            mbd: None,
+        }
+    }
+
+    /// The forced proc of an extra hit (seed XH, no "+1", 00 E-14; 03 §9.8) of a parent with crit factor `c`.
+    pub(crate) fn extra_hit(seed: f64, c: f64, dur_add: f64, t: f64) -> Self {
+        NewProc {
+            seed,
+            c,
+            plus_one: false,
+            dur_add,
+            t,
+            ticks: None,
+            mbd: None,
+        }
+    }
+}
+
+/// E-13's snapshot of a proc of `s` that a mechanic creates from the instance `out` of `ra` (`p`: seed, crit factor,
+/// "+1", time): E^dot_s of the attack, F_tick = F, A_sd, A_sd,s, V_sd of the instance, M_OG of the attack, N_s from
+/// SD_p (+ `dur_add`) or `p.ticks`, MBD_p = `mbd_base(ra)·c·Part` (04 E-4.20) or `p.mbd`.
 pub(crate) fn snapshot_for(
     cx: &EvalCtx,
     ra: &ResolvedAttack,
     out: &InstanceOutcome,
     s: StatusType,
-    seed: f64,
-    plus_one: bool,
-    dur_add: f64,
+    p: NewProc,
 ) -> ProcSnapshot {
     let i = s.index();
     let k = k_dot(&cx.stage, s);
@@ -472,16 +557,21 @@ pub(crate) fn snapshot_for(
         _ => 0.0,
     };
     ProcSnapshot {
-        seed,
+        seed: p.seed,
         elem_dot,
         f_tick: ra.faction,
         a_sd: ra.status.a_sd,
         a_sd_type: ra.status.a_sd_type[i],
         v_sd: out.v_sd,
         m_og: ra.m_og,
-        t_proc: out.inst.shot.hit,
-        ticks: tick_count(sd_eff(ra.status.sd, ra.status.sd_type[i]) + dur_add),
-        plus_one,
+        t_proc: p.t,
+        ticks: p
+            .ticks
+            .unwrap_or_else(|| tick_count(sd_eff(ra.status.sd, ra.status.sd_type[i]) + p.dur_add)),
+        mbd: p
+            .mbd
+            .unwrap_or_else(|| mbd_base(ra) * p.c * out.part.factor),
+        plus_one: p.plus_one,
     }
 }
 

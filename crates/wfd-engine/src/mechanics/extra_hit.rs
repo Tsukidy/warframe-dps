@@ -9,8 +9,8 @@ use wfd_model::{Mechanic, StatusType, View, XhPart, XhStatus, XhTrigger};
 
 use super::{
     EvAcc, InstanceOutcome, McEvent, McRng, McSink, McState, MechInst, MechanicEv, MechanicImpl,
-    MechanicMc, PointState, ProcMass, add_mass, floor_bernoulli, id_at, is_weapon_hit, proc_apply,
-    snapshot_for,
+    MechanicMc, NewProc, PointState, ProcMass, add_mass, draw_id, floor_bernoulli, id_at,
+    is_weapon_hit, proc_apply, snapshot_for, with_dup,
 };
 use crate::EvalCtx;
 use crate::ev::kernel::DotReg;
@@ -95,7 +95,7 @@ impl MechanicEv for ExtraHit {
         cx: &EvalCtx,
         inst: &MechInst,
         ra: &ResolvedAttack,
-        _st: &PointState,
+        st: &PointState,
         out: &InstanceOutcome,
         _view: View,
         acc: &mut EvAcc,
@@ -112,7 +112,13 @@ impl MechanicEv for ExtraHit {
             acc.dots.push(DotReg {
                 status: s,
                 weight: 1.0,
-                snap: snapshot_for(cx, ra, out, s, one.damage * out.mean_c(), false, xh.dur_add),
+                snap: snapshot_for(
+                    cx,
+                    ra,
+                    out,
+                    s,
+                    NewProc::extra_hit(one.damage * out.mean_c(), out.mean_c(), xh.dur_add, st.t),
+                ),
             });
         }
     }
@@ -148,16 +154,17 @@ impl MechanicEv for ExtraHit {
 }
 
 impl MechanicMc for ExtraHit {
-    /// E-14 / 04 E-4.13, E-4.14: the extra hit of the parent's crit-scaled weapon side (c_k rolled), right after the
-    /// parent (`sink.hits`); a forced proc of e_xh with seed XH and no "+1", or the Void roll
-    /// `floor(SC) + Bernoulli(frac(SC))` with `"xh/<source>/sc_count"` at the parent's anchor.
+    /// E-14 / 04 E-4.13, E-4.14: the extra hit of the parent's crit-scaled weapon side (c_k rolled, × the parent's
+    /// `sink.g_mult`: H_w holds the parent's G, 00 E-14), right after the parent (`sink.hits`); a forced proc of e_xh
+    /// with seed XH and no "+1", or the Void roll `floor(SC) + Bernoulli(frac(SC))` with `"xh/<source>/sc_count"` at
+    /// the parent's anchor.
     fn mc_instance(
         &self,
         cx: &EvalCtx,
         inst: &MechInst,
         ra: &ResolvedAttack,
         _st: &mut McState,
-        _ev: &McEvent,
+        ev: &McEvent,
         out: &InstanceOutcome,
         rng: &mut McRng,
         sink: &mut McSink,
@@ -170,23 +177,47 @@ impl MechanicMc for ExtraHit {
             TierOutcome::Rolled { c, .. } => c,
             TierOutcome::Expected { .. } => out.mean_c(),
         };
-        let one = extra_hit(&cx.stage, &out.w.scaled(c), &xh);
+        let one = extra_hit(&cx.stage, &out.w.scaled(c * sink.g_mult), &xh);
         sink.hits.push(derived(inst, out, &one, false, 1.0));
-        emit_procs(cx, inst, ra, out, &xh, &one, 0, rng, sink);
+        emit_procs(
+            cx,
+            inst,
+            ra,
+            out,
+            &xh,
+            &one,
+            Emit { id: 0, c, t: ev.t },
+            rng,
+            sink,
+        );
     }
 
     /// `"xh/<effect key>/sc_count"` (the Void roll, 08 E-8.16) and `"xd/<effect key>/sc_count"` (the Void roll of a
-    /// detonation extra hit, 04 E-4.13a).
+    /// detonation extra hit, 04 E-4.13a), then their `"dup/"` forms (`with_dup`; an extra hit of a Melee Duplicate
+    /// copy, 08 E-8.17).
     fn mechanic_ids(&self, inst: &MechInst) -> SmallVec<[Box<str>; 2]> {
-        SmallVec::from_iter([
+        with_dup(SmallVec::from_iter([
             format!("xh/{}/sc_count", inst.key.as_str()).into(),
             format!("xd/{}/sc_count", inst.key.as_str()).into(),
-        ])
+        ]))
     }
 }
 
+/// Which extra hit [`emit_procs`] rolls for: `id` 0 a pellet extra hit (`"xh/…"`, its `"dup/"` form on a Melee
+/// Duplicate copy), 1 a detonation extra hit (`"xd/…"`); `c` the crit factor of the parent (MBD_p, 04 E-4.20); `t` the
+/// time of the extra hit (its procs' t_p).
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Emit {
+    /// 0 = `"xh/…"`, 1 = `"xd/…"`.
+    pub id: usize,
+    /// The parent's crit factor.
+    pub c: f64,
+    /// The time (s).
+    pub t: f64,
+}
+
 /// The procs of one extra hit (ENG-R4): the forced proc of e_xh (seed XH, no "+1", 03 §9.8) or the Void roll with the
-/// id `ids[id]` (0 = `"xh/…/sc_count"`, 1 = `"xd/…/sc_count"`).
+/// id of `e.id` (0 = `"xh/…/sc_count"`, its `"dup/"` form on a copy; 1 = `"xd/…/sc_count"`).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn emit_procs(
     cx: &EvalCtx,
@@ -195,26 +226,27 @@ pub(crate) fn emit_procs(
     out: &InstanceOutcome,
     xh: &ExtraHitResolved,
     one: &ExtraHitOut,
-    id: usize,
+    e: Emit,
     rng: &mut McRng,
     sink: &mut McSink,
 ) {
+    let proc = NewProc::extra_hit(one.damage, e.c, xh.dur_add, e.t);
     match xh.status {
         XhProc::Forced(s) => {
-            let snap = snapshot_for(cx, ra, out, s, one.damage, false, xh.dur_add);
+            let snap = snapshot_for(cx, ra, out, s, proc);
             sink.procs
                 .push(proc_apply(cx, ra, out, s, 1, Some(snap), xh.dur_add));
         }
         XhProc::Roll => {
             let Some(s) = one.ty.status() else { return };
-            let name = if id == 0 { "xh" } else { "xd" };
-            let n = floor_bernoulli(
-                rng,
-                id_at(inst, id, &format!("{name}/{}/sc_count", inst.key.as_str())),
-                out.sc,
-            );
+            let id = if e.id == 0 {
+                draw_id(inst, out, 0, &format!("xh/{}/sc_count", inst.key.as_str()))
+            } else {
+                id_at(inst, 1, &format!("xd/{}/sc_count", inst.key.as_str()))
+            };
+            let n = floor_bernoulli(rng, id, out.sc);
             if n > 0 {
-                let snap = snapshot_for(cx, ra, out, s, one.damage, false, xh.dur_add);
+                let snap = snapshot_for(cx, ra, out, s, proc);
                 sink.procs.push(proc_apply(
                     cx,
                     ra,
@@ -230,11 +262,11 @@ pub(crate) fn emit_procs(
     }
 }
 
-/// 04 E-4.13a (MC only): Xata's Whisper's extra hit on one Blast host hit `h_det` (expiry in P2 or detonation in
-/// P4b), right after it; its Void roll uses `"xd/<effect key>/sc_count"` at `anchor`, the anchor of the instance whose
-/// proc created the stack (`BlastFuse.anchor`; the caller sets `rng` to it). `parent` is the outcome of that
-/// instance's attack at the host hit (its SC, class and time); nothing happens for a kind without the
-/// `blast_detonation` trigger.
+/// 04 E-4.13a (MC only): Xata's Whisper's extra hit on one Blast host hit `h_det` at time `t` (s; expiry in P2 or
+/// detonation in P4b), right after it; its Void roll uses `"xd/<effect key>/sc_count"` at `anchor`, the anchor of the
+/// instance whose proc created the stack (`BlastFuse.anchor`; the caller sets `rng` to it). `parent` is the outcome of
+/// that instance's attack at the host hit (its SC and class); nothing happens for a kind without the
+/// `blast_detonation` trigger. The extra hit has no crit (c = 1 for its procs' MBD).
 #[allow(clippy::too_many_arguments)]
 pub fn on_blast_hit(
     cx: &EvalCtx,
@@ -242,6 +274,7 @@ pub fn on_blast_hit(
     ra: &ResolvedAttack,
     parent: &InstanceOutcome,
     h_det: f64,
+    t: f64,
     _anchor: Anchor,
     rng: &mut McRng,
     sink: &mut McSink,
@@ -252,7 +285,17 @@ pub fn on_blast_hit(
     }
     let one = detonation_extra_hit(h_det, &xh, ra.faction, elemental_bonus_total(ra));
     sink.hits.push(derived(inst, parent, &one, false, 1.0));
-    emit_procs(cx, inst, ra, parent, &xh, &one, 1, rng, sink);
+    emit_procs(
+        cx,
+        inst,
+        ra,
+        parent,
+        &xh,
+        &one,
+        Emit { id: 1, c: 1.0, t },
+        rng,
+        sink,
+    );
 }
 
 /// Whether the attack has an active extra-hit kind with the pellet trigger, and the first one in slot order: the kind

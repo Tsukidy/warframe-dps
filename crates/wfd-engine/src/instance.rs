@@ -18,7 +18,14 @@
 //!   the mechanics' [`ProcApply`]s in P4b (`crate::status::apply`).
 //! - **A mechanic** never applies the enemy side and never changes the instance's own damage, except through the G
 //!   factor `McSink.g_mult` (MC) and `MechanicEv::ev_tier_factor` (EV; 02 E-2.19). It rolls the procs of the derived
-//!   instances it emits (ENG-R4), with the derived ids of 08 E-8.16.
+//!   instances it emits (ENG-R4), with the derived ids of 08 E-8.16. On a Melee Duplicate copy it draws with the
+//!   `"dup/"` form of each of its ids (08 E-8.17; `crate::mechanics` `draw_id`).
+//! - **`McSink.g_mult`** (MC): `random_multiplier` runs first (`crate::mechanics::call_order`), so every later
+//!   mechanic that reads the instance's H_w or its DoT seed base applies `sink.g_mult` itself (extra hits, the
+//!   duplicated extra hit of `repeat_hit`'s bug path, the procs of `proc_on_event` and `proc_after_ticks`); the
+//!   derived hits and procs a mechanic emits are final. The simulator multiplies `g_mult` into the instance's own weapon
+//!   side and the seeds of the instance's own procs only, never into `McSink.hits` or `McSink.procs` (a Melee Duplicate
+//!   copy draws its own `random_multiplier`).
 //! - **The Melee Duplicate copy** (04 E-4.15) is the one derived instance the evaluator evaluates as a full instance:
 //!   E-8.18 processes it "as the next instance" of the shot, with its own crit roll, status roll, forced procs and CO
 //!   count (the parent's procs and those of its extra hits counted), drawn with the `"dup/"` ids at the parent's
@@ -99,8 +106,9 @@ pub enum TierOutcome {
 pub enum ProcOutcome {
     /// MC: procs of each status the instance carries (rolled, forced), applied in P4b. Immune types are dropped; an
     /// IMP on a ragdolled target is kept here, because it still counts as an Impact proc for Internal Bleeding,
-    /// Hemorrhage and Magnetic Welt (02 E-2.13, E-2.15), and is dropped at application (`ApplyCtx.rag_before` of
-    /// `crate::status::apply`). An instance with ς = 0 (02 E-2.13) carries none.
+    /// Hemorrhage and Magnetic Welt (02 E-2.13, E-2.15), and is dropped at application
+    /// ([`crate::status::apply::ApplyCtx::rag_before`], RAG of σ_S: not inserted, not delivered). An instance with ς = 0
+    /// (02 E-2.13) carries none.
     Rolled([u8; N_ST]),
     /// EV: the instance's expected procs (mass, presence, certain part; 08 E-8.2) in the branch the kernel evaluates
     /// (RAG of 02 E-2.13a; the kernel mixes the branches).
@@ -130,9 +138,9 @@ pub struct InstanceOutcome<'s> {
     pub procs: ProcOutcome,
     /// The DoT seed of a proc of this instance at crit factor 1: `Y·(1 + F)·G·b·Part_dot` (03 E-3.4 without c_k; Y with
     /// the attack's `co_dot_mode` and the instance's CO count, 04 E-4.7; G with the live G members the evaluator
-    /// applied, without the mechanics' `McSink.g_mult`, which the simulator multiplies into every seed of the
-    /// instance; b the merged beam count). A mechanic's proc of the instance has seed `seed·c` (MC: c = c_k; EV: E[c]
-    /// or the conditional factor of its branch). Addition of T14 (CONTRACTS.md "T14").
+    /// applied, without the mechanics' `McSink.g_mult`; b the merged beam count). A mechanic's proc of the instance has
+    /// seed `seed·c·g_mult` (MC: c = c_k and the `sink.g_mult` of the earlier mechanics; EV: E[c] or the conditional
+    /// factor of its branch). Addition of T14 (CONTRACTS.md "T14").
     pub seed: f64,
     /// SC_r of the instance (02 E-2.11 with the Tau stacks before the instance, the set-override when active; beams
     /// SC_tick = b·SC_r): Xata's Whisper's Void roll (04 E-4.14) and the rolled-proc generating function Γ of the
@@ -245,8 +253,10 @@ pub struct DerivedHit {
     pub source: SourceKind,
     /// `ExtraHit` or `Duplicate` (a flat damage on proc is an `ExtraHit` of source `FlatOnProc`).
     pub kind: InstanceKind,
-    /// Weapon-side damage per type. MC: final. EV: at the parent's crit factor 1 when `crit_scaled` (the evaluator
-    /// multiplies by the parent's c), else final.
+    /// Weapon-side damage per type. MC: final (the parent's `McSink.g_mult` already applied where the hit reads H_w),
+    /// except a Duplicate copy: the parent's weapon side at crit factor 1, without the parent's g_mult, which the
+    /// evaluator evaluates as an instance (its own crit factor and G). EV: at the parent's crit factor 1 when
+    /// `crit_scaled` (the evaluator multiplies by the parent's c), else final.
     pub w: DamageVec,
     /// EV: the damage scales with the parent's crit factor (00 E-14: H_w = Σ_t W_t(k)); MC: always false.
     pub crit_scaled: bool,
@@ -258,8 +268,9 @@ pub struct DerivedHit {
     pub status: XhProc,
     /// Its class for the enemy side: inherited from the parent instance (05 E-5.20).
     pub class: InstanceClass,
-    /// Its shield-gate factor g (05 E-5.25: 1 for extra hits and special instances; a Duplicate copy takes its
-    /// parent's).
+    /// Its shield-gate factor g (05 E-5.25: 1 for extra hits and special instances). A Duplicate copy takes its
+    /// parent's factor, which the mechanic does not know (`InstanceOutcome` carries none): `repeat_hit` emits 1 and the
+    /// evaluator sets the copy's factor to its parent's.
     pub gate_factor: f64,
 }
 

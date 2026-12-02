@@ -1045,8 +1045,8 @@ tolerance = { rel = 1.0e-12 }
 expect = { "enemy.attenuation.c" = 100000, "enemy.attenuation.att" = 22222.222222222223, "enemy.attenuation.att[IMP]" = 16666.666666666664, "enemy.attenuation.att[HEA]" = 5555.555555555556 }
 
 [[vector."TV-05-29".case]]
-kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (E-5.21 with MS_att = 1; the probe path is T17's)"
+pending = "T17v"
+note = "carried to T14 (W1F-V1); not restatable as a stage case of a T14 function: the attenuation of E-5.21 is T07's (no registered stage) and the tick's MS_att = 1 reaches it through the evaluators. T14's unit test mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances checks the values now; the scenario file and probe wait with the vector's other case (CONTRACTS.md T14, R-T14-6)"
 name = "[tick]"
 tolerance = { rel = 1.0e-12 }
 expect = { "enemy.attenuation.att" = 28571.428571428572, "enemy.attenuation.att[IMP]" = 21428.57142857143, "enemy.attenuation.att[HEA]" = 7142.857142857143 }
@@ -1259,18 +1259,22 @@ input = { a = 2700.0 }
 expect = { factor = 0.1 }
 
 [[vector."TV-05-33".case]]
-kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (the E-3.8 down-steps into E-5.10; the probe path is T17's)"
 name = "decay tail over time [t_exp+1.5]"
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.armor_eff" = 1605.4296052536733 }
+kind = "stage"
+stage = "heat_strip"
+note = "restated by T14 as a stage case of heat_strip (R-T09-7): the E-3.8 down-steps after the episode end give k_h = 3 at t_exp + 1.5 (ĥ_dn = 1.5 s at SD* = 0), whose strip gives A_eff 1605.4296052536733 in the `k_h = 3` effective_armor case above"
+tolerance = { rel = 1.0e-12, exact = ["k_h"] }
+input = { k_h = 4, sd = 0.0, dt = 1.5 }
+expect = { k_h = 3 }
 
 [[vector."TV-05-33".case]]
-kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (the E-3.8 down-steps into E-5.10; the probe path is T17's)"
 name = "decay tail over time [t_exp+6]"
-tolerance = { rel = 1.0e-12 }
-expect = { "enemy.armor_eff" = 2700.0 }
+kind = "stage"
+stage = "heat_strip"
+note = "restated by T14 as a stage case of heat_strip (R-T09-7): four down-steps by t_exp + 6 give k_h = 0, strip 0, A_eff = A0 = 2700 (the `k_h = 0` effective_armor case above)"
+tolerance = { rel = 1.0e-12, exact = ["k_h"] }
+input = { k_h = 4, sd = 0.0, dt = 6.0 }
+expect = { k_h = 0, strip = 0.0 }
 
 [vector."TV-05-34"]
 source = "05 §24"
@@ -1279,8 +1283,8 @@ kind = "scenario"
 setup = "Eximus Heavy Gunner (OG_max > 0), pure Cold weapon applying 10 Cold procs within their duration: in the `overguard` view (MC and EV) n_COL is capped at **4**, cold_cd = 0.10 + 0.05·3 = **0.25**, never Frozen; in the `shield`, `armor` and `health` views `og_present` is false, the cap is **10** and the 10th proc freezes. In the layered pass the cap is 4 while OG > 0 and 10 after the overguard breaks. The same unit without Eximus: cap 10 in every view."
 
 [[vector."TV-05-34".case]]
-kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (the overguard-dependent Cold cap of E-3.2 and cold_cd; the probe path is T17's)"
+pending = "T17v"
+note = "carried to T14 (W1F-V1); not restatable as a stage case of a T14 function: the per-view caps are resolved by T07's scale_enemy (`caps_og`) and L3, and no stage takes a view. T14's unit test mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances checks cap and cold_cd now; the scenario file (Eximus Heavy Gunner with a pure Cold weapon) and the probe wait (CONTRACTS.md T14, R-T14-6)"
 tolerance = { exact = ["cap"] }
 expect = { "attack[normal_attack].view[overguard].cap[COL]" = 4, "attack[normal_attack].view[overguard].cold_cd" = 0.25, "attack[normal_attack].view[health].cap[COL]" = 10 }
 
@@ -1291,8 +1295,8 @@ kind = "scenario"
 setup = "Councilor Vay Hek (`boss`, not listed): VIR cap **10**, COR cap 10, COL cap **4**, Blast detonates at **4**. Angst (Acolyte): every status 4, IMP 3. Kuva Lich: no record (data gap)."
 
 [[vector."TV-05-35".case]]
-kind = "external"
-executor = "T14: cargo test -p wfd-engine --lib -- mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances (the boss caps of E-3.2; the probe path is T17's)"
+pending = "T17v"
+note = "carried to T14 (W1F-V1); not restatable as a stage case of a T14 function: `enemy.cap[...]` is T07's scale_enemy on the Vay Hek record, which the mini fixture lacks. T14's unit test mechanics::vector_tests::tv_05_29_33_34_35_enemy_side_of_status_instances checks the E-3.2 boss caps now; the scenario file and probe wait (CONTRACTS.md T14, R-T14-6)"
 name = "[vay_hek]"
 tolerance = { exact = ["cap"] }
 expect = { "enemy.cap[VIR]" = 10, "enemy.cap[COL]" = 4, "enemy.cap[BLA]" = 4 }
@@ -1372,12 +1376,10 @@ expect = { total = 400 }
 
 [[vector."TV-05-39".case]]
 name = "[archon_t28_off]"
+pending = "T17v"
+note = "carried to T14 (W1F-V1); not restatable as a stage case: T-28 off is applied by T07's scale_enemy (05 §15.5), which instance_on_layer does not run, so a stage case with the Archon's DR inputs would still give 400 and one without them tests nothing. It waits with the vector's other T-28 cases (CONTRACTS.md T14, R-T14-6)"
 tolerance = { rel = 1.0e-12 }
-kind = "stage"
-stage = "instance_on_layer"
-note = "restated by T14 as a stage case (R-T09-7): with T-28 off scale_enemy removes the innate and status DR (05 §15.5), so the tick lands whole"
-input = { w = { SLA = 1000 }, layer = "HP", enemy = { unique_dr = false }, state = { melee = false, tick = true, status_instance = true } }
-expect = { total = 1000 }
+expect = { "attack[normal_attack].view[health].dot_tick[SLA]" = 1000 }
 
 [[vector."TV-05-39".case]]
 pending = "T17v"

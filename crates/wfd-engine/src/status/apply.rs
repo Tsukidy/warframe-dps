@@ -1,16 +1,19 @@
 //! Application of procs to the run state (03 §6.2 insertion and replacement, §6.3 external stacks, §6.4 delivered
-//! procs, §5.1 negative status duration, §8.6 Frozen (E-3.11), §8.7-§8.9 single-instance statuses, §8.10 ragdoll
-//! (E-3.13), §9.7 DoT detonation (E-3.14), §13 the Magnetic break proc (E-3.10)). The functions change T16's
-//! [`McState`] and report what the simulator must schedule (expiries, DoT ticks, Heat pulses, fuses, Frozen and
-//! ragdoll ends) and the host hits that land at once; they are called in the phases of 03 §7.1 (P4b insertions, P1
-//! expiries and thaws, P4d detonations). Owner: T14.
+//! procs, §5.1 negative status duration, §8.6 Frozen (E-3.11), §8.7-§8.9 single-instance statuses and the end of
+//! Lifted by a non-melee instance, §8.10 ragdoll (E-3.13), §9.7 DoT detonation (E-3.14), §13 the Magnetic break proc
+//! (E-3.10)). The functions change T16's [`McState`] and report what the simulator must schedule (expiries, DoT
+//! ticks, Heat pulses, fuses, Frozen and ragdoll ends) and the host hits that land at once; they are called in the
+//! phases of 03 §7.1 (P4b insertions, crowd-control entries and Lifted ends, P1 expiries and thaws, P4d detonations).
+//! Owner: T14.
 
 use smallvec::SmallVec;
-use wfd_model::{N_ST, StatusSet, StatusType};
+use wfd_model::{AttackIdx, N_ST, StatusSet, StatusType};
 
 use crate::StageCtx;
-use crate::instance::ProcApply;
-use crate::mc::state::{BlastFuse, DotInst, HeatProc, McState, SingleState, StackEntry};
+use crate::instance::{InstanceKind, ProcApply};
+use crate::mc::state::{
+    BlastFuse, DotInst, HeatProc, McState, SingleState, SingleStatus, StackEntry,
+};
 use crate::schedule::grid;
 use crate::spec_constants::{COLD_FREEZE_STACKS, FROZEN_THAW_STACKS, RAGDOLL_DURATION};
 use crate::status::blast::{self, BlastInsert};
@@ -31,8 +34,15 @@ pub struct ApplyCtx<'a> {
     pub immune: StatusSet,
     /// The target cannot freeze (`no_freeze`, 03 E-3.11).
     pub no_freeze: bool,
-    /// The target cannot be ragdolled (`cc_immune`, or overguard present in this view or pass: 03 E-3.13).
+    /// The target cannot be ragdolled (`cc_immune`, or overguard present in this view or pass: 03 E-3.13,
+    /// [`ragdoll_immune`]).
     pub ragdoll_immune: bool,
+    /// RAG of σ_S, the target state before the shot whose procs are applied (03 E-3.13, §8.10, CD-04: the shot's Impact
+    /// procs were rolled against it): an Impact proc on a ragdolled target is discarded, not delivered (02 E-2.13, 03
+    /// §6.4, EC-03-78), although it still triggered Internal Bleeding, Hemorrhage and Magnetic Welt (02 E-2.15; those
+    /// are the mechanics', which read σ_S themselves). The simulator sets it from `McState::ragdoll_until` before P4b of
+    /// the shot, not after a ragdoll entry of the same step.
+    pub rag_before: bool,
     /// Heat inherit inputs of the proc's source (03 §10.3).
     pub heat_inherit: InheritInputs,
 }
@@ -130,6 +140,10 @@ pub fn apply_one(cx: &ApplyCtx, st: &mut McState, p: &ProcApply, t_us: i64, seq:
     if cx.immune.has(s) {
         return out; // 03 §6.2, §6.4: discarded, not delivered
     }
+    if s == StatusType::IMP && cx.rag_before {
+        // 02 E-2.13, 03 §6.4 (EC-03-78): no Impact status on a ragdolled target; not delivered.
+        return out;
+    }
     let d_us = grid(p.duration);
     let scales = rule(ctx, s).is_some_and(|r| r.sd_scales);
     if scales && d_us <= 0 {
@@ -166,11 +180,7 @@ pub fn apply_one(cx: &ApplyCtx, st: &mut McState, p: &ProcApply, t_us: i64, seq:
                 // 03 §8.9, E-3.13: a LIF proc on a Lifted target ends Lifted and ragdolls; no LIF stack results.
                 st.single[k] = None;
                 out.delivered = true;
-                if !cx.ragdoll_immune {
-                    let until = t_us + grid(RAGDOLL_DURATION);
-                    st.ragdoll_until = Some(until);
-                    out.ragdoll_until = Some(until);
-                }
+                out.ragdoll_until = ragdoll(cx, st, t_us);
             }
             _ => {
                 // VOI restarts; KND restarts and removes LIF; LIF removes KND (03 §8.8, §8.9).
@@ -204,6 +214,7 @@ pub fn apply_one(cx: &ApplyCtx, st: &mut McState, p: &ProcApply, t_us: i64, seq:
                 dur_us: d_us,
                 sd: sd_of(ctx, s, p.duration),
             };
+            let external = st.external[i] > 0;
             out.heat = Some(heat::join(
                 ctx,
                 &mut st.heat,
@@ -211,6 +222,7 @@ pub fn apply_one(cx: &ApplyCtx, st: &mut McState, p: &ProcApply, t_us: i64, seq:
                 t_us,
                 cx.caps[i],
                 cx.heat_inherit,
+                external,
             ));
             out.delivered = true;
             out
@@ -294,12 +306,15 @@ pub fn apply(
 
 /// 03 E-3.11 thaw (P1 at `frozen_until`): Frozen ends and `min(3, cap_COL − N_ext,COL)` own Cold stacks are inserted
 /// with fresh timers of the freezing proc's duration (Decision, UNVERIFIED, OQ-305, OQ-336); no new Frozen from them.
-/// Returns the new entries (their expiries are P1 events).
+/// `source` is the attack of the proc that started Frozen (`ProcApply.source` of the application whose
+/// [`Applied::frozen_until`] was set): the new entries' `StackEntry.source` (08 §6.2, per-source attribution). Returns
+/// the new entries (their expiries are P1 events).
 pub fn thaw(
     cx: &ApplyCtx,
     st: &mut McState,
     t_us: i64,
     seq: &mut u64,
+    source: AttackIdx,
 ) -> SmallVec<[StackEntry; 3]> {
     st.frozen_until = None;
     let i = StatusType::COL.index();
@@ -313,8 +328,8 @@ pub fn thaw(
     for _ in 0..room {
         let e = StackEntry {
             t_apply_us: t_us,
-            t_expire_us: t_us + st.frozen_thaw_us,
-            source: wfd_model::AttackIdx(0),
+            t_expire_us: t_us.saturating_add(st.frozen_thaw_us),
+            source,
             seq: *seq,
             dot: None,
         };
@@ -376,6 +391,7 @@ pub fn magnetic_break(
         m_og: 1.0,
         t_proc: t_us as f64 / crate::spec_constants::TIME_GRID_PER_S,
         ticks: b.ticks,
+        mbd: 0.0,
         plus_one: false,
     };
     let idx = push_dot(
@@ -392,8 +408,8 @@ pub fn magnetic_break(
     let d = duration(&cx.stage, s, src.sd_p);
     let e = StackEntry {
         t_apply_us: t_us,
-        t_expire_us: t_us + grid(d),
-        source: wfd_model::AttackIdx(0),
+        t_expire_us: t_us.saturating_add(grid(d)),
+        source: src.attack,
         seq,
         dot: Some(idx),
     };
@@ -410,6 +426,12 @@ fn ctx_touch(ctx: &StageCtx, row: &'static str) {
 /// yet landed as one instance of its type, `N_rem·(S_p + a)·X_p·M_tick(τ)`, and is removed; a live Heat episode deals
 /// its pulses with `τ̂_m ≤ t̂_exp` not yet landed, valued with the current pool, and ends at τ (03 E-3.7 end). Blast
 /// fuses stay. Returns (status, weapon-side value) per detonated instance.
+///
+/// External Heat (T-43, 03 §6.3): the external source keeps its episode live until the horizon end (t̂_exp of
+/// [`heat::external`]), so the episode does not end: the own procs of the pool deal their pulses up to t̂_exp at once
+/// and leave the pool, k_h stays 4 and no ramp-down starts. 03 E-3.14 does not cover an external episode; this reading
+/// (the own procs are detonated, the external source is not ours to remove) is a Decision, UNVERIFIED (request
+/// R-T14-3 of CONTRACTS.md "T14").
 pub fn detonate(
     ctx: &StageCtx,
     st: &mut McState,
@@ -444,16 +466,16 @@ pub fn detonate(
         }
     }
     if st.heat.live {
-        let h = &st.heat;
-        let mut n_rem = 0u32;
-        let mut m = h.next_pulse;
-        while h.t_ign + i64::from(m) * crate::spec_constants::TIME_GRID_PER_S as i64 <= h.t_exp {
-            n_rem += 1;
-            m += 1;
+        let external = st.external[StatusType::HEA.index()] > 0;
+        let n_rem = heat::remaining_pulses(&st.heat);
+        let own = !st.heat.pool.is_empty();
+        let per = heat::pulse_value(ctx, &st.heat, i64::MAX, m_tick);
+        if external {
+            st.heat.pool.clear();
+        } else {
+            heat::end(&mut st.heat, t_us);
         }
-        let per = heat::pulse_value(ctx, h, i64::MAX, m_tick);
-        heat::end(&mut st.heat, t_us);
-        if n_rem > 0 {
+        if n_rem > 0 && own {
             out.push((StatusType::HEA, f64::from(n_rem) * per));
         }
     }
@@ -462,13 +484,271 @@ pub fn detonate(
 
 /// 03 §6.3: the external stacks N_ext,s of T-43 (T-06 folded in) at the start of a run: they never expire, are never
 /// replaced, deal no damage and count everywhere; 0 on immune types; external Heat makes the episode live for the
-/// whole window with k_h = 4 ([`heat::external`]).
-pub fn init_external(st: &mut McState, n_ext: &[u8; N_ST], immune: StatusSet) {
+/// whole horizon with k_h = 4 ([`heat::external`]; `t_end_us` the end of the pass's horizon, where the external
+/// source stops keeping it live).
+pub fn init_external(st: &mut McState, n_ext: &[u8; N_ST], immune: StatusSet, t_end_us: i64) {
     for s in StatusType::ALL {
         let i = s.index();
         st.external[i] = if immune.has(*s) { 0 } else { n_ext[i] };
     }
     if st.external[StatusType::HEA.index()] > 0 {
-        heat::external(&mut st.heat);
+        heat::external(&mut st.heat, t_end_us);
+    }
+}
+
+/// 03 E-3.13: the targets immune to ragdoll: `cc_immune` (bosses, Acolytes, the Demolisher family; 05 §4.1) and units
+/// with overguard (`og_present` of the view or pass, E-3.2). The value of [`ApplyCtx::ragdoll_immune`].
+pub fn ragdoll_immune(cc_immune: bool, og_present: bool) -> bool {
+    cc_immune || og_present
+}
+
+/// 03 E-3.13: the target enters the ragdoll state RAG in P4b of the shot at grid time `t_us` (after the shot's Impact
+/// procs, which were rolled and applied against σ_S, [`ApplyCtx::rag_before`]): by a forced crowd-control proc named
+/// "Ragdoll" (03 §4.2, 02 §4.7.2; `wfd_model::CrowdControl::Ragdoll` of the weapon or stance data) or by a LIF proc on a
+/// Lifted target ([`apply_one`]). Not on targets immune to ragdoll ([`ApplyCtx::ragdoll_immune`]: `cc_immune`, or
+/// overguard present in the view or pass). D_RAG = 3 s, not scaled by SD; a new entry restarts it (Decision,
+/// UNVERIFIED, OQ-326). Returns the end (a P1 `RagdollEnd` event), `None` when immune. RAG removes no IMP stack and
+/// does not end KND (OQ-326).
+pub fn ragdoll(cx: &ApplyCtx, st: &mut McState, t_us: i64) -> Option<i64> {
+    if cx.ragdoll_immune {
+        return None;
+    }
+    let until = t_us.saturating_add(grid(RAGDOLL_DURATION));
+    st.ragdoll_until = Some(until);
+    Some(until)
+}
+
+/// 03 E-3.13: the crowd-control procs of one instance in P4b: a `Ragdoll` enters RAG ([`ragdoll`]); the other names
+/// (Knockback, Stagger, Big Stagger, Stun, Finisher, Disarmed) are crowd-control animations the model does not track
+/// (03 §8.10: "crowd-control animations only"). Returns the RAG end when one was entered.
+pub fn crowd_control(
+    cx: &ApplyCtx,
+    st: &mut McState,
+    cc: &[wfd_model::CrowdControl],
+    t_us: i64,
+) -> Option<i64> {
+    if cc.contains(&wfd_model::CrowdControl::Ragdoll) {
+        ragdoll(cx, st, t_us)
+    } else {
+        None
+    }
+}
+
+/// 03 §8.9: "Any non-melee attack on an enemy in a Lifted state will also prematurely end it" (`W:Lifted` lines
+/// 10-11): every non-melee direct, radial or extra-hit instance ends Lifted in P4b of its shot. DoT ticks, Heat pulses,
+/// Blast host hits and Magnetic-break ticks are not attacks and do not end it, nor do lingering child ticks or a Melee
+/// Duplicate copy (Decision, UNVERIFIED, OQ-309). `melee`: the instance belongs to a melee attack (its extra hits
+/// included). Returns whether Lifted ended (its pending end event is void).
+pub fn end_lifted(st: &mut McState, kind: InstanceKind, melee: bool) -> bool {
+    if melee
+        || !matches!(
+            kind,
+            InstanceKind::Direct | InstanceKind::Radial | InstanceKind::ExtraHit
+        )
+    {
+        return false;
+    }
+    st.single[SingleStatus::Lif as usize].take().is_some()
+}
+
+#[cfg(test)]
+#[allow(clippy::float_cmp)] // exact grid times and small integer sums
+mod tests {
+    use super::*;
+    use crate::mc::events::Anchor;
+    use crate::status::heat::InheritInputs;
+    use crate::status::rules::tick_count;
+    use crate::test_support::mini_rules;
+    use wfd_model::CompatFlags;
+
+    fn actx(ctx: StageCtx<'_>) -> ApplyCtx<'_> {
+        ApplyCtx {
+            stage: ctx,
+            caps: [CAP_UNBOUNDED; N_ST],
+            immune: StatusSet::empty(),
+            no_freeze: false,
+            ragdoll_immune: false,
+            rag_before: false,
+            heat_inherit: InheritInputs::default(),
+        }
+    }
+
+    fn snap(seed: f64, t: f64) -> ProcSnapshot {
+        ProcSnapshot {
+            seed,
+            elem_dot: 0.0,
+            f_tick: 0.0,
+            a_sd: 0.0,
+            a_sd_type: 0.0,
+            v_sd: 1.0,
+            m_og: 1.0,
+            t_proc: t,
+            ticks: tick_count(0.0),
+            mbd: seed,
+            plus_one: true,
+        }
+    }
+
+    fn proc(s: StatusType, t: f64, seed: f64, source: u8) -> ProcApply {
+        ProcApply {
+            status: s,
+            anchor: Anchor::default(),
+            source: AttackIdx(source),
+            stacks: 1,
+            duration: 6.0,
+            snap: crate::status::dot::is_damaging(s).then(|| snap(seed, t)),
+        }
+    }
+
+    #[test]
+    fn impact_on_a_ragdolled_target_is_not_delivered() {
+        // 02 E-2.13, 03 §6.4 (EC-03-78): RAG in σ_S discards the Impact proc (no stack, not delivered); without RAG
+        // it is inserted.
+        let rules = mini_rules();
+        let ctx = StageCtx::new(&rules, CompatFlags::empty());
+        let mut cx = actx(ctx);
+        let mut st = McState::default();
+        cx.rag_before = true;
+        let a = apply_one(&cx, &mut st, &proc(StatusType::IMP, 0.0, 0.0, 0), 0, 0);
+        assert!(!a.delivered && a.entry.is_none());
+        assert!(st.stacks[StatusType::IMP.index()].is_empty());
+        // Other statuses are unaffected by RAG.
+        let a = apply_one(&cx, &mut st, &proc(StatusType::VIR, 0.0, 0.0, 0), 0, 1);
+        assert!(a.delivered);
+        cx.rag_before = false;
+        let a = apply_one(&cx, &mut st, &proc(StatusType::IMP, 0.0, 0.0, 0), 0, 2);
+        assert!(a.delivered && st.stacks[StatusType::IMP.index()].len() == 1);
+    }
+
+    #[test]
+    fn ragdoll_entry_and_the_end_of_lifted() {
+        // 03 E-3.13: a forced "Ragdoll" proc enters RAG for 3 s (restarted by a new entry), not on an immune target;
+        // a LIF proc on a Lifted target ends Lifted and ragdolls. 03 §8.9: a non-melee direct, radial or extra-hit
+        // instance ends Lifted; a melee one, a lingering tick or a copy does not.
+        let rules = mini_rules();
+        let ctx = StageCtx::new(&rules, CompatFlags::empty());
+        let mut cx = actx(ctx);
+        let mut st = McState::default();
+        let rag = [wfd_model::CrowdControl::Ragdoll];
+        assert_eq!(
+            crowd_control(&cx, &mut st, &rag, 1_000_000),
+            Some(4_000_000)
+        );
+        assert_eq!(
+            crowd_control(&cx, &mut st, &rag, 2_000_000),
+            Some(5_000_000)
+        );
+        assert_eq!(st.ragdoll_until, Some(5_000_000));
+        let stagger = [wfd_model::CrowdControl::Stagger];
+        assert_eq!(crowd_control(&cx, &mut st, &stagger, 2_500_000), None);
+        cx.ragdoll_immune = ragdoll_immune(true, false);
+        let mut st2 = McState::default();
+        assert_eq!(ragdoll(&cx, &mut st2, 0), None);
+        assert_eq!(st2.ragdoll_until, None);
+        assert!(ragdoll_immune(false, true) && !ragdoll_immune(false, false));
+        // LIF, then LIF on Lifted.
+        let cx = actx(ctx);
+        let mut st = McState::default();
+        let mut lif = proc(StatusType::LIF, 0.0, 0.0, 0);
+        lif.duration = 3.0;
+        let a = apply_one(&cx, &mut st, &lif, 0, 0);
+        assert_eq!(a.single_until, Some(3_000_000));
+        let a = apply_one(&cx, &mut st, &lif, 1_000_000, 1);
+        assert!(a.delivered && a.ragdoll_until == Some(4_000_000));
+        assert!(st.single[SingleStatus::Lif as usize].is_none());
+        // Non-melee instances end Lifted.
+        apply_one(&cx, &mut st, &lif, 2_000_000, 2);
+        assert!(!end_lifted(&mut st, InstanceKind::Direct, true));
+        assert!(!end_lifted(&mut st, InstanceKind::LingeringTick, false));
+        assert!(!end_lifted(&mut st, InstanceKind::Duplicate, false));
+        assert!(st.single[SingleStatus::Lif as usize].is_some());
+        assert!(end_lifted(&mut st, InstanceKind::ExtraHit, false));
+        assert!(st.single[SingleStatus::Lif as usize].is_none());
+        assert!(!end_lifted(&mut st, InstanceKind::Radial, false));
+    }
+
+    #[test]
+    fn thaw_and_break_entries_carry_their_source() {
+        // 03 E-3.11: the thaw stacks belong to the attack that froze the target; 03 E-3.10: the break proc to the
+        // attack of the newest Magnetic stack (BreakSource.attack).
+        let rules = mini_rules();
+        let ctx = StageCtx::new(&rules, CompatFlags::empty());
+        let mut cx = actx(ctx);
+        cx.caps[StatusType::COL.index()] = COLD_FREEZE_STACKS;
+        let mut st = McState::default();
+        let mut seq = 0;
+        let mut frozen = None;
+        for _ in 0..10 {
+            let a = apply_one(&cx, &mut st, &proc(StatusType::COL, 0.0, 0.0, 2), 0, seq);
+            seq += 1;
+            frozen = frozen.or(a.frozen_until);
+        }
+        let until = frozen.expect("the 10th Cold stack freezes");
+        let new = thaw(&cx, &mut st, until, &mut seq, AttackIdx(2));
+        assert_eq!(new.len(), 3);
+        assert!(new.iter().all(|e| e.source == AttackIdx(2)));
+        let src = BreakSource {
+            attack: AttackIdx(3),
+            ..BreakSource::default()
+        };
+        let (_, e, _) =
+            magnetic_break(&cx, &mut st, &src, 2, 1000.0, 0, seq).expect("a break proc");
+        assert_eq!(e.source, AttackIdx(3));
+    }
+
+    #[test]
+    fn external_heat_keeps_its_episode_and_detonates_finitely() {
+        // T-43 external Heat (03 §6.3): the episode is live from t = 0 to the horizon end with k_h = 4; an own proc
+        // joins it with E^dot = v and F_tick = F_inh (0 when unset), without changing t̂_exp; a DoT detonation (03
+        // E-3.14) deals the own pool's pulses up to t̂_exp at once and keeps the episode live (R-T14-3).
+        let rules = mini_rules();
+        let ctx = StageCtx::new(&rules, CompatFlags::empty());
+        let mut n_ext = [0u8; N_ST];
+        n_ext[StatusType::HEA.index()] = 1;
+        let mut st = McState::default();
+        let horizon = 20_000_000;
+        init_external(&mut st, &n_ext, StatusSet::empty(), horizon);
+        assert!(st.heat.live && st.heat.t_exp == horizon && st.heat.strip == 4);
+        let mut cx = actx(ctx);
+        cx.heat_inherit = InheritInputs { v: 0.0, f_inh: 0.0 };
+        // The own proc has its own E^dot 0.9 and F 0.3: both replaced by the external source's (unset: 0).
+        let mut p = proc(StatusType::HEA, 2.5, 100.0, 0);
+        if let Some(s) = p.snap.as_mut() {
+            s.elem_dot = 0.9;
+            s.f_tick = 0.3;
+        }
+        let a = apply_one(&cx, &mut st, &p, 2_500_000, 0);
+        assert!(a.delivered && !a.heat.unwrap().ignited);
+        assert_eq!(
+            st.heat.t_exp, horizon,
+            "a join does not shorten the external episode"
+        );
+        let q = st.heat.pool[0].snap;
+        assert_eq!((q.elem_dot, q.f_tick), (0.0, 0.0));
+        // With T-26 set: v and F_inh.
+        cx.heat_inherit = InheritInputs { v: 0.9, f_inh: 0.3 };
+        apply_one(&cx, &mut st, &p, 2_500_000, 1);
+        let q = st.heat.pool[1].snap;
+        assert_eq!((q.elem_dot, q.f_tick), (0.9, 0.3));
+        // Pulses 1 … 3 landed; detonation at 3.5 s: pulses 4 … 20 remain (17), valued with the pool.
+        st.heat.next_pulse = 4;
+        let per = heat::pulse_value(&ctx, &st.heat, i64::MAX, 1.0);
+        let out = detonate(&ctx, &mut st, 3_500_000, 1.0);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].0, StatusType::HEA);
+        assert!((out[0].1 - 17.0 * per).abs() < 1e-9);
+        assert!(st.heat.live && st.heat.pool.is_empty() && st.heat.t_exp == horizon);
+        assert!(st.heat.strip_steps.is_empty() && st.heat.strip == 4);
+        // A second detonation with an empty own pool deals nothing.
+        assert!(detonate(&ctx, &mut st, 4_000_000, 1.0).is_empty());
+        // A normal episode ends at the detonation (down-steps scheduled).
+        let mut st = McState::default();
+        let cx = actx(ctx);
+        apply_one(&cx, &mut st, &proc(StatusType::HEA, 0.0, 100.0, 0), 0, 0);
+        assert_eq!(heat::remaining_pulses(&st.heat), 6);
+        let out = detonate(&ctx, &mut st, 500_000, 1.0);
+        assert_eq!(out.len(), 1);
+        assert!(!st.heat.live);
+        assert_eq!(heat::remaining_pulses(&st.heat), 0);
     }
 }

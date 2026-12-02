@@ -53,6 +53,21 @@ pub fn inherit(
     }
 }
 
+/// 03 §6.3 (HEA bullet), §10.3: a Heat proc of an episode whose first source is the external Heat of T-43. Game
+/// profile: E^dot_HEA = v of T-26 and F_tick = F_inh, each 0 when unset (the external source has no own E^dot or F in
+/// the model). Compat D-028: as [`inherit`] (E^dot = v or own, F_tick = F_i; the first source is ignored).
+pub fn inherit_external(ctx: &StageCtx, p: &mut ProcSnapshot, inputs: InheritInputs) {
+    ctx.trace.touch_row("D-028");
+    if ctx.compat.contains(CompatFlags::D028_HEAT_INHERIT) {
+        if inputs.v != 0.0 {
+            p.elem_dot = inputs.v;
+        }
+        return;
+    }
+    p.elem_dot = inputs.v;
+    p.f_tick = inputs.f_inh;
+}
+
 /// What a Heat application did (03 E-3.7, §10.2, §6.4).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct HeatJoin {
@@ -69,6 +84,10 @@ pub struct HeatJoin {
 /// down-steps cancelled and up-steps scheduled at `t_ign + j·ĥ_up`, j = 1 … 4 − k_h, with SD* = SD_p. Join while live:
 /// the proc inherits (03 §10.3) from the pool's first member, joins the pool (the oldest leaves beyond `cap`, 03
 /// §10.2), `t_exp ← t_p + max_{q∈pool} D_HEA,q`; joining procs do not reschedule up-steps.
+///
+/// `external`: the target holds external Heat (T-43, `McState.external[HEA] > 0`, 03 §6.3). While its episode
+/// ([`external`]) is live, the external source is the first source (the proc inherits by [`inherit_external`]) and
+/// keeps the episode live until the horizon end: t̂_exp is not changed by a join.
 pub fn join(
     ctx: &StageCtx,
     h: &mut HeatState,
@@ -76,6 +95,7 @@ pub fn join(
     t_us: i64,
     cap: u8,
     inputs: InheritInputs,
+    external: bool,
 ) -> HeatJoin {
     let mut out = HeatJoin::default();
     if !h.live {
@@ -85,7 +105,7 @@ pub fn join(
         h.next_pulse = 1;
         h.pool.clear();
         h.pool.push(p);
-        h.t_exp = t_us + p.dur_us;
+        h.t_exp = t_us.saturating_add(p.dur_us);
         out.ignited = true;
         // E-3.8 at ignition: cancel the pending down-steps (no up-step is pending outside an episode), schedule the
         // up-steps from the current k_h.
@@ -96,14 +116,20 @@ pub fn join(
             h.strip_steps.push((t_us + j * up, 1));
         }
     } else {
-        let first = h.pool.first().map(|q| q.snap);
-        inherit(ctx, &mut p.snap, first.as_ref(), inputs);
+        if external {
+            inherit_external(ctx, &mut p.snap, inputs);
+        } else {
+            let first = h.pool.first().map(|q| q.snap);
+            inherit(ctx, &mut p.snap, first.as_ref(), inputs);
+        }
         h.pool.push(p);
         if cap != CAP_UNBOUNDED && h.pool.len() > usize::from(cap) {
             out.pushed_out = Some(h.pool.remove(0));
         }
-        let longest = h.pool.iter().map(|q| q.dur_us).max().unwrap_or(0);
-        h.t_exp = t_us + longest;
+        if !external {
+            let longest = h.pool.iter().map(|q| q.dur_us).max().unwrap_or(0);
+            h.t_exp = t_us.saturating_add(longest);
+        }
     }
     out.t_exp = h.t_exp;
     out
@@ -115,8 +141,27 @@ pub fn next_pulse_time(h: &HeatState) -> Option<i64> {
     if !h.live {
         return None;
     }
-    let t = h.t_ign + i64::from(h.next_pulse) * TIME_GRID_PER_S as i64;
+    let t = h
+        .t_ign
+        .checked_add(i64::from(h.next_pulse) * TIME_GRID_PER_S as i64)?;
     (t <= h.t_exp).then_some(t)
+}
+
+/// 03 E-3.14: the pulses of the live episode with `τ̂_m ≤ t̂_exp` not yet landed (m ≥ `next_pulse`), counted in closed
+/// form (no loop: an external episode ends at the horizon end); 0 when no episode is live.
+pub fn remaining_pulses(h: &HeatState) -> u32 {
+    if !h.live {
+        return 0;
+    }
+    let Some(span) = h.t_exp.checked_sub(h.t_ign).filter(|d| *d >= 0) else {
+        return 0;
+    };
+    let last = u32::try_from(span / TIME_GRID_PER_S as i64).unwrap_or(u32::MAX);
+    if last < h.next_pulse {
+        0
+    } else {
+        (last - h.next_pulse).saturating_add(1)
+    }
 }
 
 /// 03 E-3.7 / E-3.5: the weapon-side value of the pulse at grid time `t_us` (P2):
@@ -160,7 +205,7 @@ pub fn pulse_value_on_overguard(ctx: &StageCtx, h: &HeatState, t_us: i64, m_tick
 pub fn land_pulse(ctx: &StageCtx, h: &mut HeatState, m_tick: f64) -> Option<(i64, f64)> {
     let t = next_pulse_time(h)?;
     let v = pulse_value(ctx, h, t, m_tick);
-    h.next_pulse += 1;
+    h.next_pulse = h.next_pulse.saturating_add(1);
     Some((t, v))
 }
 
@@ -232,11 +277,13 @@ pub fn own_timers(ctx: &StageCtx) -> bool {
 
 /// External Heat of T-43 (03 §6.3): Heat is present for the whole window, k_h = 4 throughout, the pulse grid is
 /// anchored at t = 0 and the episode never ends inside the window (own procs join it and stay in the pool, cap_HEA
-/// still applying). Sets the state at the start of a run.
-pub fn external(h: &mut HeatState) {
+/// still applying; [`join`] with `external`). Sets the state at the start of a run; `t_end_us` is the end of the
+/// pass's horizon (view pass: t̂_win; layered pass: t̂_ttk_max), where the external source stops keeping the episode
+/// live: t̂_exp = `t_end_us`, so its pulses and a DoT detonation's N_rem (03 E-3.14) are finite.
+pub fn external(h: &mut HeatState, t_end_us: i64) {
     h.live = true;
     h.t_ign = 0;
-    h.t_exp = i64::MAX;
+    h.t_exp = t_end_us.max(0);
     h.next_pulse = 1;
     h.pool.clear();
     h.strip = HEAT_STRIP_STEPS;
@@ -244,9 +291,12 @@ pub fn external(h: &mut HeatState) {
 }
 
 /// Stage adapter `heat_strip` (engine.md §14; 03 E-3.3, E-3.8): `{ k_h }` → `{ strip }`, the strip of the step
-/// counter k_h (0 … 4). Registered by T14 (the C-21 rule of `stage_registry.rs`).
+/// counter k_h (0 … 4). With `{ k_h, sd, dt }` the decay tail of E-3.8: an episode ends at t̂_exp with counter k_h and
+/// SD* = `sd`, the down-steps land at t̂_exp + j·ĥ_dn (a step at time t applies to instances at t), and the result is
+/// the counter and its strip at t̂_exp + `dt` → `{ k_h, strip }` ([`end`], [`step_strip`]). Registered by T14 (the
+/// C-21 rule of `stage_registry.rs`).
 pub fn stage_heat_strip(v: &Value) -> R<Value> {
-    only(v, "heat_strip", &["k_h"])?;
+    only(v, "heat_strip", &["k_h", "sd", "dt"])?;
     let k = as_u64(
         v.get("k_h").ok_or_else(|| bad("missing field \"k_h\""))?,
         "k_h",
@@ -255,7 +305,47 @@ pub fn stage_heat_strip(v: &Value) -> R<Value> {
         .ok()
         .filter(|k| *k <= HEAT_STRIP_STEPS)
         .ok_or_else(|| bad("k_h: 0 … 4"))?;
-    Ok(json!({ "strip": heat_strip(k) }))
+    let num = |name: &str| -> R<Option<f64>> {
+        v.get(name)
+            .map(|x| {
+                x.as_f64()
+                    .filter(|x| x.is_finite())
+                    .ok_or_else(|| bad(format!("{name}: a number")))
+            })
+            .transpose()
+    };
+    match (num("sd")?, num("dt")?) {
+        (None, None) => Ok(json!({ "strip": heat_strip(k) })),
+        (Some(sd), Some(dt)) if dt >= 0.0 => {
+            let mut h = HeatState {
+                live: true,
+                strip: k,
+                ..HeatState::default()
+            };
+            h.pool.push(HeatProc {
+                seq: 0,
+                snap: ProcSnapshot {
+                    seed: 0.0,
+                    elem_dot: 0.0,
+                    f_tick: 0.0,
+                    a_sd: 0.0,
+                    a_sd_type: 0.0,
+                    v_sd: 1.0,
+                    m_og: 1.0,
+                    t_proc: 0.0,
+                    ticks: 0,
+                    mbd: 0.0,
+                    plus_one: true,
+                },
+                dur_us: 0,
+                sd,
+            });
+            end(&mut h, 0);
+            step_strip(&mut h, grid(dt));
+            Ok(json!({ "k_h": h.strip, "strip": heat_strip(h.strip) }))
+        }
+        _ => Err(bad("sd and dt (≥ 0) go together")),
+    }
 }
 
 #[cfg(test)]
@@ -275,6 +365,7 @@ mod tests {
             m_og: 1.0,
             t_proc: t,
             ticks: 6,
+            mbd: 0.0,
             plus_one: true,
         }
     }
@@ -305,7 +396,7 @@ mod tests {
                 (Some(tp), Some(tq)) if tp <= tq => out.push(land_pulse(ctx, h, 1.0).unwrap()),
                 (_, Some(tq)) => {
                     let p = pending.remove(0);
-                    join(ctx, h, p, tq, cap, InheritInputs::default());
+                    join(ctx, h, p, tq, cap, InheritInputs::default(), false);
                 }
                 (Some(_), None) => out.push(land_pulse(ctx, h, 1.0).unwrap()),
                 (None, None) => break,
@@ -359,7 +450,15 @@ mod tests {
         let ctx = StageCtx::new(&rules, CompatFlags::empty());
         let mut h = HeatState::default();
         let a = proc(0, 100.0, 0.0, 0.0);
-        join(&ctx, &mut h, a, 0, CAP_UNBOUNDED, InheritInputs::default());
+        join(
+            &ctx,
+            &mut h,
+            a,
+            0,
+            CAP_UNBOUNDED,
+            InheritInputs::default(),
+            false,
+        );
         let ups: Vec<i64> = h.strip_steps.iter().map(|s| s.0).collect();
         assert_eq!(ups, [500_000, 1_000_000, 1_500_000, 2_000_000]);
         let mut h = HeatState::default();
@@ -411,6 +510,7 @@ mod tests {
             0,
             CAP_UNBOUNDED,
             InheritInputs::default(),
+            false,
         );
         let mut seen = Vec::new();
         for t in [500_000, 1_000_000, 1_500_000, 2_000_000] {
@@ -439,6 +539,7 @@ mod tests {
             0,
             CAP_UNBOUNDED,
             InheritInputs::default(),
+            false,
         );
         step_strip(&mut h, 2_000_000);
         end(&mut h, 6_000_000);
@@ -456,6 +557,7 @@ mod tests {
             9_500_000,
             CAP_UNBOUNDED,
             InheritInputs::default(),
+            false,
         );
         assert!((armor(&h, 1000.0) - 707.106781).abs() < 5e-7);
         let ups: Vec<i64> = h.strip_steps.iter().map(|s| s.0).collect();
@@ -506,6 +608,7 @@ mod tests {
                 0,
                 CAP_UNBOUNDED,
                 InheritInputs::default(),
+                false,
             );
             join(
                 ctx,
@@ -514,6 +617,7 @@ mod tests {
                 0,
                 CAP_UNBOUNDED,
                 InheritInputs::default(),
+                false,
             );
             pulse_value(ctx, &h, 1_000_000, 1.0)
         };
@@ -546,6 +650,13 @@ mod tests {
     fn heat_strip_stage_adapter() {
         let out = stage_heat_strip(&json!({ "k_h": 4 })).unwrap();
         assert_eq!(out["strip"], json!(0.5));
+        // TV-05-33 decay tail (SD 0, ĥ_dn 1.5 s): k_h 3 at t_exp + 1.5, 0 at t_exp + 6.
+        let out = stage_heat_strip(&json!({ "k_h": 4, "sd": 0.0, "dt": 1.5 })).unwrap();
+        assert_eq!(out["k_h"], json!(3));
+        assert!((out["strip"].as_f64().unwrap() - heat_strip(3)).abs() < 1e-15);
+        let out = stage_heat_strip(&json!({ "k_h": 4, "sd": 0.0, "dt": 6.0 })).unwrap();
+        assert_eq!(out["k_h"], json!(0));
+        assert!(stage_heat_strip(&json!({ "k_h": 4, "dt": 1.0 })).is_err());
         assert!(stage_heat_strip(&json!({ "k_h": 5 })).is_err());
         assert!(stage_heat_strip(&json!({ "k": 1 })).is_err());
     }

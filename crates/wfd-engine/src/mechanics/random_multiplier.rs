@@ -1,7 +1,8 @@
 //! The `random_multiplier` mechanic kind: 04 §3.2 (Devouring Attrition: a chance of a multiplier on tier-0
 //! instances; "50 % chance to deal +2000 % damage on non-critical hits", a G member, `W:Phenmor`). MC draws a Bernoulli
-//! of the chance on the instances of the tiers of `on` and multiplies the instance's G (`McSink.g_mult`: its weapon
-//! side, its DoT seeds and the derived hits that read its H_w); EV gives the tier factor
+//! of the chance on the instances of the tiers of `on` and multiplies the instance's G (`McSink.g_mult`: the
+//! simulator applies it to the instance's weapon side and its own procs' seeds; the later mechanics apply it to the
+//! derived hits and procs that read the instance's H_w or seed, `crate::mechanics` module doc); EV gives the tier factor
 //! `g(k) = 1 + p·(factor − 1)` of 02 E-2.19, which the kernel folds into `E[c·g(k)]` (never E[c]·E[g], TV-02-19,
 //! TV-04-38). Owner: T14.
 
@@ -10,7 +11,7 @@ use wfd_model::{Mechanic, TierCond, View};
 
 use super::{
     EvAcc, InstanceOutcome, McEvent, McRng, McSink, McState, MechInst, MechanicEv, MechanicImpl,
-    MechanicMc, PointState, ProcMass, bernoulli, id_at, is_weapon_hit,
+    MechanicMc, PointState, ProcMass, bernoulli, draw_id, is_weapon_hit, with_dup,
 };
 use crate::EvalCtx;
 use crate::instance::TierOutcome;
@@ -69,8 +70,8 @@ impl MechanicEv for RandomMultiplier {
 }
 
 impl MechanicMc for RandomMultiplier {
-    /// 04 §3.2: on an instance of a matching rolled tier, Bernoulli(p) with `"eff/<effect key>"` at the instance's
-    /// anchor; on success the instance's G is multiplied by `factor` (`sink.g_mult`).
+    /// 04 §3.2: on an instance of a matching rolled tier, Bernoulli(p) with `"eff/<effect key>"` (a Melee Duplicate
+    /// copy: `"dup/eff/<effect key>"`) at the instance's anchor; on success the instance's G is multiplied by `factor` (`sink.g_mult`).
     fn mc_instance(
         &self,
         _cx: &EvalCtx,
@@ -91,15 +92,15 @@ impl MechanicMc for RandomMultiplier {
         if !is_weapon_hit(out.inst.kind) || !tier_matches(p.on, k) {
             return;
         }
-        let id = id_at(inst, 0, &eff_id(inst));
+        let id = draw_id(inst, out, 0, &eff_id(inst));
         if bernoulli(rng, id, inst.magnitude) {
             sink.g_mult *= p.factor;
         }
     }
 
-    /// `"eff/<effect key>"` (08 E-8.16: a conditional effect's trigger draw).
+    /// `"eff/<effect key>"` (08 E-8.16: a conditional effect's trigger draw), then its `"dup/"` form (`with_dup`).
     fn mechanic_ids(&self, inst: &MechInst) -> SmallVec<[Box<str>; 2]> {
-        SmallVec::from_iter([eff_id(inst).into()])
+        with_dup(SmallVec::from_iter([eff_id(inst).into()]))
     }
 }
 

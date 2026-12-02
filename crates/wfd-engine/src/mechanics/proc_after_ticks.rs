@@ -10,8 +10,8 @@ use wfd_model::{Mechanic, ProcAfterTicksParams, StatusType, View};
 
 use super::{
     EvAcc, InstanceOutcome, McEvent, McRng, McSink, McState, MechInst, MechanicEv, MechanicImpl,
-    MechanicMc, PointState, ProcMass, add_mass, bernoulli, carried, deliverable, expected_procs,
-    id_at, is_weapon_hit, p_at_least, proc_apply, snapshot_for, uniform_index,
+    MechanicMc, NewProc, PointState, ProcMass, add_mass, bernoulli, carried, deliverable, draw_id,
+    expected_procs, is_weapon_hit, p_at_least, proc_apply, snapshot_for, uniform_index, with_dup,
 };
 use crate::EvalCtx;
 use crate::ev::kernel::DotReg;
@@ -34,9 +34,13 @@ fn params(inst: &MechInst) -> Option<&ProcAfterTicksParams> {
     }
 }
 
-/// The seed of an added proc: `S_i·(1 + F_i)` with S_i = seed·c (03 §9.8).
-fn seed(ra: &ResolvedAttack, out: &InstanceOutcome, c: f64) -> f64 {
-    out.seed * c * (1.0 + ra.faction)
+/// The added proc (03 §9.8): seed `S_i·(1 + F_i)` with S_i = seed·c·g (g the instance's `McSink.g_mult` in MC, 1 in
+/// EV), no "+1", at time `t`.
+fn added(ra: &ResolvedAttack, out: &InstanceOutcome, c: f64, g: f64, t: f64) -> NewProc {
+    NewProc {
+        plus_one: false,
+        ..NewProc::ordinary(out.seed * c * g * (1.0 + ra.faction), c, t)
+    }
 }
 
 /// EV of 02 E-2.17b: per qualifying type s the probability that the instance carries s (`A_s`) and that n_s ≥ the
@@ -103,7 +107,7 @@ impl MechanicEv for ProcAfterTicks {
                 acc.dots.push(DotReg {
                     status: t,
                     weight: deb * pick / 2.0,
-                    snap: snapshot_for(cx, ra, out, t, seed(ra, out, out.mean_c()), false, 0.0),
+                    snap: snapshot_for(cx, ra, out, t, added(ra, out, out.mean_c(), 1.0, st.t)),
                 });
             }
         }
@@ -145,7 +149,7 @@ impl MechanicMc for ProcAfterTicks {
         inst: &MechInst,
         ra: &ResolvedAttack,
         st: &mut McState,
-        _ev: &McEvent,
+        ev: &McEvent,
         out: &InstanceOutcome,
         rng: &mut McRng,
         sink: &mut McSink,
@@ -167,20 +171,20 @@ impl MechanicMc for ProcAfterTicks {
                     && stacks(st, *s) >= p.stacks_at_least
             })
             .collect();
-        if q.is_empty() || !bernoulli(rng, id_at(inst, 0, NAMES[0]), inst.magnitude) {
+        if q.is_empty() || !bernoulli(rng, draw_id(inst, out, 0, NAMES[0]), inst.magnitude) {
             return;
         }
-        let s = q[uniform_index(rng, id_at(inst, 1, NAMES[1]), q.len())];
+        let s = q[uniform_index(rng, draw_id(inst, out, 1, NAMES[1]), q.len())];
         let Some(comp) = components(s) else { return };
-        let t = comp[uniform_index(rng, id_at(inst, 2, NAMES[2]), 2)];
-        let snap = snapshot_for(cx, ra, out, t, seed(ra, out, c), false, 0.0);
+        let t = comp[uniform_index(rng, draw_id(inst, out, 2, NAMES[2]), 2)];
+        let snap = snapshot_for(cx, ra, out, t, added(ra, out, c, sink.g_mult, ev.t));
         sink.procs
             .push(proc_apply(cx, ra, out, t, 1, Some(snap), 0.0));
     }
 
-    /// The fixed ids of 02 E-2.17b: `"deb"`, `"deb_type"`, `"deb_comp"`.
+    /// The fixed ids of 02 E-2.17b: `"deb"`, `"deb_type"`, `"deb_comp"`, then their `"dup/"` forms (`with_dup`).
     fn mechanic_ids(&self, _inst: &MechInst) -> SmallVec<[Box<str>; 2]> {
-        NAMES.iter().map(|n| (*n).into()).collect()
+        with_dup(NAMES.iter().map(|n| (*n).into()).collect())
     }
 }
 

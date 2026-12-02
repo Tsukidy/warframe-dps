@@ -98,6 +98,7 @@ impl<'r> Sim<'r> {
             immune: self.immune,
             no_freeze: self.no_freeze,
             ragdoll_immune: false,
+            rag_before: self.st.ragdoll_until.is_some_and(|u| t_us < u),
             heat_inherit: InheritInputs::default(),
         }
     }
@@ -180,7 +181,7 @@ impl<'r> Sim<'r> {
         }
         if self.st.frozen_until == Some(t) {
             let cx = self.actx(t);
-            thaw(&cx, &mut self.st, t, &mut self.seq);
+            thaw(&cx, &mut self.st, t, &mut self.seq, AttackIdx(0));
         }
         heat::step_strip(&mut self.st.heat, t);
     }
@@ -411,6 +412,7 @@ fn proc_seed_snap(
         m_og: 1.0,
         t_proc: t,
         ticks: crate::status::rules::tick_count(sd),
+        mbd: 0.0,
         plus_one,
     };
     ProcApply {

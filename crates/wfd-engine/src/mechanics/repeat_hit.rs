@@ -11,8 +11,8 @@ use wfd_model::{Mechanic, TierCond, View};
 
 use super::{
     EvAcc, InstanceOutcome, McEvent, McRng, McSink, McState, MechInst, MechanicEv, MechanicImpl,
-    MechanicMc, PointState, ProcMass, add_mass, bernoulli, expected_procs, floor_bernoulli, id_at,
-    is_weapon_hit, proc_apply, snapshot_for,
+    MechanicMc, NewProc, PointState, ProcMass, add_mass, bernoulli, expected_procs,
+    floor_bernoulli, id_at, is_weapon_hit, proc_apply, snapshot_for,
 };
 use crate::EvalCtx;
 use crate::ev::kernel::DotReg;
@@ -72,6 +72,9 @@ fn match_terms(out: &InstanceOutcome, on: TierCond) -> (f64, f64) {
     (p, if p > 0.0 { cm / p } else { 0.0 })
 }
 
+/// The copy: the parent's weapon side at crit factor 1, without the parent's `McSink.g_mult` (the copy is processed as
+/// an instance of its own, with its own crit roll and its own `random_multiplier` draw on the `"dup/"` ids); its
+/// shield-gate factor is set by the evaluator to the parent's (05 E-5.25; `DerivedHit::gate_factor`), 1 here.
 fn copy_hit(out: &InstanceOutcome) -> DerivedHit {
     DerivedHit {
         source: SourceKind::Duplicate,
@@ -109,7 +112,7 @@ impl MechanicEv for RepeatHit {
         cx: &EvalCtx,
         inst: &MechInst,
         ra: &ResolvedAttack,
-        _st: &PointState,
+        st: &PointState,
         out: &InstanceOutcome,
         _view: View,
         acc: &mut EvAcc,
@@ -134,7 +137,13 @@ impl MechanicEv for RepeatHit {
                     acc.dots.push(DotReg {
                         status: s,
                         weight,
-                        snap: snapshot_for(cx, ra, out, s, one.damage, false, xh.dur_add),
+                        snap: snapshot_for(
+                            cx,
+                            ra,
+                            out,
+                            s,
+                            NewProc::extra_hit(one.damage, c_on, xh.dur_add, st.t),
+                        ),
                     });
                 }
             }
@@ -199,7 +208,7 @@ impl MechanicMc for RepeatHit {
         inst: &MechInst,
         ra: &ResolvedAttack,
         _st: &mut McState,
-        _ev: &McEvent,
+        ev: &McEvent,
         out: &InstanceOutcome,
         rng: &mut McRng,
         sink: &mut McSink,
@@ -220,11 +229,18 @@ impl MechanicMc for RepeatHit {
             return;
         };
         let xh = ra.xh[x];
-        let one = extra_hit(&cx.stage, &out.w.scaled(c), &xh);
+        // The copied extra hit reads the parent's H_w, G included (× `sink.g_mult`, 00 E-14).
+        let one = extra_hit(&cx.stage, &out.w.scaled(c * sink.g_mult), &xh);
         sink.hits.push(copied_extra_hit(out, &one, 1.0));
         match xh.status {
             XhProc::Forced(s) => {
-                let snap = snapshot_for(cx, ra, out, s, one.damage, false, xh.dur_add);
+                let snap = snapshot_for(
+                    cx,
+                    ra,
+                    out,
+                    s,
+                    NewProc::extra_hit(one.damage, c, xh.dur_add, ev.t),
+                );
                 sink.procs
                     .push(proc_apply(cx, ra, out, s, 1, Some(snap), xh.dur_add));
             }

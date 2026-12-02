@@ -786,104 +786,115 @@ fn tv_04_26_melee_afflictions() {
     // TV-04-26: single-source melee weapon, B' 100, A 1.65, F 0.30, A_sd 0, non-crit body procs; SLA and TOX present;
     // E_TOX 0.9 on the melee weapon; rank 5: MBD 344.5; H_aff (344.5 + 344.5) × 1.3 = 895.7; new Slash tick 895.7 ×
     // 0.35 × 1.3 = 407.5435; new Toxin tick 895.7 × 0.5 × 1.3 × 1.9 = 1106.1895; 6 new stacks of each.
+    // The live procs are built by `status::dot::snapshot` from their inducing hit: once with Y = B'(1 + A) and G = 1
+    // (seed = MBD), once with a CO term in Y (×1.2) and the combo multiplier M(c) = 3 in G (seed 1240.2 ≠ MBD): MBD_p
+    // omits both (04 E-4.20 Decision, OQ-441), so H_aff and the new ticks are the same.
     let b = braton("data/fixtures/scenarios/braton_prime_lancer_l100_sp.json");
     let rules = &b.gd.bundle().rules;
     let cx = ev_ctx(rules, &b.cs);
     let mut ra = synthetic(&b, true);
+    ra.base_total = 100.0;
+    ra.a = 1.65;
     ra.faction = 0.3;
     ra.status.a_sd = 0.0;
     ra.status.a_sd_type = [0.0; N_ST];
     ra.status.dot_k[StatusType::TOX.index()] = 0.5 * 1.9;
     ra.status.dot_k[StatusType::SLA.index()] = 0.35;
     let ctx = cx.stage;
-    let mut st = McState::default();
     let mbd = 100.0 * 2.65 * 1.3;
     assert!(close(mbd, 344.5, 1e-12));
-    let mut seq = 0;
+    assert!(close(crate::status::dot::mbd_base(&ra), 344.5, 1e-12));
     let acx = crate::status::apply::ApplyCtx {
         stage: ctx,
         caps: [crate::status::CAP_UNBOUNDED; N_ST],
         immune: StatusSet::empty(),
         no_freeze: false,
         ragdoll_immune: false,
+        rag_before: false,
         heat_inherit: Default::default(),
     };
-    for s in [StatusType::SLA, StatusType::TOX] {
-        let snap = ProcSnapshot {
-            seed: mbd,
-            elem_dot: 0.0,
-            f_tick: 0.3,
-            a_sd: 0.0,
-            a_sd_type: 0.0,
-            v_sd: 1.0,
-            m_og: 1.0,
-            t_proc: 0.0,
-            ticks: 6,
-            plus_one: true,
+    for (y, g, seed) in [
+        (265.0, 1.0, 344.5),
+        (265.0 * 1.2, 3.0, 265.0 * 1.2 * 1.3 * 3.0),
+    ] {
+        let mut st = McState::default();
+        let mut seq = 0;
+        let hit = crate::status::dot::InducingHit {
+            y,
+            g,
+            b: 1.0,
+            c: 1.0,
+            part: 1.0,
+            v_sd_live: 0.0,
+            t: 0.0,
         };
-        let p = crate::instance::ProcApply {
-            status: s,
-            anchor: Anchor::default(),
-            source: AttackIdx(0),
-            stacks: 1,
-            duration: 6.0,
-            snap: Some(snap),
-        };
-        crate::status::apply::apply(&acx, &mut st, &p, 0, &mut seq);
-    }
-    assert!(close(
-        crate::mechanics::stack_present_statuses::avg_seed(&st, StatusType::SLA).unwrap(),
-        344.5,
-        1e-12
-    ));
-    let aff: Mechanic = serde_json::from_value(serde_json::json!({ "stack_present_statuses": {
-        "statuses": ["KND", "LIF"], "ragdoll": true } }))
-    .expect("stack_present_statuses");
-    let aff = inst_of(aff, 6.0);
-    let mut shot = shot_rec(AttackIdx(0), 1.0);
-    shot.flags = ShotFlags::MELEE_HIT;
-    let mut procs = [0u8; N_ST];
-    procs[StatusType::KND.index()] = 1;
-    let mut out = outcome_ev(
-        &shot,
-        InstanceKind::Direct,
-        hws([0.0; N_DT], 0.3, 1.0),
-        0.0,
-        2.0,
-        0.0,
-        0.0,
-        true,
-    );
-    out.tier = TierOutcome::Rolled { k: 0, c: 1.0 };
-    out.procs = ProcOutcome::Rolled(procs);
-    let mut ord = OrdinalTable::new();
-    let mut rng = McRng::new(0, 0, &mut ord);
-    let mut sink = McSink::new();
-    mechanic_impl(&aff.mechanic).mc_instance(
-        &cx,
-        &aff,
-        &ra,
-        &mut st,
-        &mc_event(),
-        &out,
-        &mut rng,
-        &mut sink,
-    );
-    assert_eq!(sink.procs.len(), 2);
-    for p in &sink.procs {
-        assert_eq!(p.stacks, 6);
-        let snap = p.snap.expect("a DoT snapshot");
-        assert!(close(snap.seed, 895.7, 1e-12));
-        let want = if p.status == StatusType::SLA {
-            407.5435
-        } else {
-            1106.1895
-        };
-        assert!(
-            (dot_tick(&ctx, &snap, p.status) - want).abs() < 1e-9,
-            "{:?}",
-            p.status
+        for s in [StatusType::SLA, StatusType::TOX] {
+            let snap = crate::status::dot::snapshot(&ctx, &ra, s, &hit, 0.0);
+            assert!(close(snap.seed, seed, 1e-9) && close(snap.mbd, 344.5, 1e-12));
+            let p = crate::instance::ProcApply {
+                status: s,
+                anchor: Anchor::default(),
+                source: AttackIdx(0),
+                stacks: 1,
+                duration: 6.0,
+                snap: Some(snap),
+            };
+            crate::status::apply::apply(&acx, &mut st, &p, 0, &mut seq);
+        }
+        assert!(close(
+            crate::mechanics::stack_present_statuses::avg_seed(&st, StatusType::SLA).unwrap(),
+            344.5,
+            1e-12
+        ));
+        let aff: Mechanic = serde_json::from_value(serde_json::json!({ "stack_present_statuses": {
+            "statuses": ["KND", "LIF"], "ragdoll": true } }))
+        .expect("stack_present_statuses");
+        let aff = inst_of(aff, 6.0);
+        let mut shot = shot_rec(AttackIdx(0), 1.0);
+        shot.flags = ShotFlags::MELEE_HIT;
+        let mut procs = [0u8; N_ST];
+        procs[StatusType::KND.index()] = 1;
+        let mut out = outcome_ev(
+            &shot,
+            InstanceKind::Direct,
+            hws([0.0; N_DT], 0.3, 1.0),
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            true,
         );
+        out.tier = TierOutcome::Rolled { k: 0, c: 1.0 };
+        out.procs = ProcOutcome::Rolled(procs);
+        let mut ord = OrdinalTable::new();
+        let mut rng = McRng::new(0, 0, &mut ord);
+        let mut sink = McSink::new();
+        mechanic_impl(&aff.mechanic).mc_instance(
+            &cx,
+            &aff,
+            &ra,
+            &mut st,
+            &mc_event(),
+            &out,
+            &mut rng,
+            &mut sink,
+        );
+        assert_eq!(sink.procs.len(), 2);
+        for p in &sink.procs {
+            assert_eq!(p.stacks, 6);
+            let snap = p.snap.expect("a DoT snapshot");
+            assert!(close(snap.seed, 895.7, 1e-12), "G {g}: {}", snap.seed);
+            let want = if p.status == StatusType::SLA {
+                407.5435
+            } else {
+                1106.1895
+            };
+            assert!(
+                (dot_tick(&ctx, &snap, p.status) - want).abs() < 1e-9,
+                "{:?}",
+                p.status
+            );
+        }
     }
 }
 
@@ -914,6 +925,7 @@ fn tv_03_40_primary_debilitate_seed() {
         m_og: 1.0,
         t_proc: 0.0,
         ticks: 6,
+        mbd: 0.0,
         plus_one: true,
     };
     assert!((dot_tick(&ctx, &ordinary, StatusType::TOX) - 85.15).abs() < 1e-9);
@@ -996,6 +1008,7 @@ fn tv_03_32_36_38_tick_dips_counts_and_overguard() {
         m_og: 1.0,
         t_proc: 0.0,
         ticks: 6,
+        mbd: 0.0,
         plus_one: true,
     };
     let g = |seed: f64, m_tick: f64| group_tick(&ctx, StatusType::SLA, &[slash(seed)], m_tick);
@@ -1047,6 +1060,7 @@ fn tv_07_18_reaper_prime_heavy_bleed() {
         m_og: 1.0,
         t_proc: 0.0,
         ticks: 6,
+        mbd: 0.0,
         plus_one: true,
     };
     for (flags, tick, total) in [
@@ -1135,4 +1149,241 @@ fn mechanic_ids_of_every_kind_are_distinct_strings() {
     }
     assert!(n >= 2);
     let _: SmallVec<[u8; 1]> = SmallVec::new();
+}
+
+#[test]
+fn tv_03_28_cap_for_on_resolved_caps() {
+    // TV-03-28 through the production path: the caps the engine resolves (05 `scale_enemy` → `ScaledEnemy.caps` /
+    // `caps_og`, L3 → `StatusResolved.caps` / `caps_og` with the `stack_cap` rows) and `status::rules::cap_for`, which
+    // adds the attack-dependent Evensong rule and the D-305 compat branch (03 E-3.2).
+    use crate::status::rules::{CAP_UNBOUNDED, CapInputs, cap, cap_for};
+    use StatusType as S;
+    let b = braton("data/fixtures/scenarios/braton_prime_lancer_l100_sp.json");
+    let rules = &b.gd.bundle().rules;
+    let game = StageCtx::new(rules, CompatFlags::empty());
+    let compat = StageCtx::new(rules, CompatFlags::D305_EVENSONG_PUNCTURE_CAP);
+    let base = |s: S| rules.status[s.index()].cap;
+    // The resolved caps of the fixture Lancer (no overguard, not status-capped) are the "normal" row of every status,
+    // and its overguard caps equal them (OG_max = 0).
+    for s in StatusType::ALL {
+        let want = cap(
+            *s,
+            &CapInputs {
+                base: base(*s),
+                ..CapInputs::default()
+            },
+        );
+        assert_eq!(b.ra.status.caps[s.index()], want, "{s:?}");
+        assert_eq!(b.cs.enemy.caps[s.index()], want, "{s:?}");
+        for og in [false, true] {
+            assert_eq!(cap_for(&game, &b.ra, &b.cs.enemy, *s, og, false), want);
+        }
+    }
+    assert_eq!(b.ra.status.caps[S::SLA.index()], CAP_UNBOUNDED);
+    // Resolved caps of the other rows (what scale_enemy and L3 hold), with Evensong added by cap_for.
+    let row = |enemy_cap: Option<u8>, og: bool, s: S| {
+        let x = CapInputs {
+            base: base(s),
+            enemy: enemy_cap,
+            og_present: og,
+            ..CapInputs::default()
+        };
+        (
+            cap(s, &x),
+            cap(
+                s,
+                &CapInputs {
+                    evensong: true,
+                    ..x
+                },
+            ),
+        )
+    };
+    for (enemy_cap, og) in [
+        (None, false),
+        (None, true),
+        (Some(4), false),
+        (Some(3), true),
+    ] {
+        for s in StatusType::ALL {
+            let (resolved, with_evensong) = row(enemy_cap, og, *s);
+            let mut ra = b.ra;
+            let mut en = b.cs.enemy.clone();
+            if og {
+                ra.status.caps_og[s.index()] = resolved;
+                en.caps_og[s.index()] = resolved;
+            } else {
+                ra.status.caps[s.index()] = resolved;
+            }
+            en.caps[s.index()] = enemy_cap.map_or(base(*s).unwrap_or(CAP_UNBOUNDED), |e| {
+                base(*s).map_or(e, |b| b.min(e))
+            });
+            assert_eq!(cap_for(&game, &ra, &en, *s, og, false), resolved, "{s:?}");
+            assert_eq!(
+                cap_for(&game, &ra, &en, *s, og, true),
+                with_evensong,
+                "{s:?} Evensong, enemy cap {enemy_cap:?}, og {og}"
+            );
+        }
+    }
+    // The Evensong rows: normal 7, Eximus with OG 5, Acolyte (all 4) 5; D-305 (compat): live stacks capped at 5.
+    let pun = S::PUN.index();
+    let mut acolyte = b.cs.enemy.clone();
+    acolyte.caps[pun] = 4;
+    let mut ra4 = b.ra;
+    ra4.status.caps[pun] = 4;
+    assert_eq!(cap_for(&game, &b.ra, &b.cs.enemy, S::PUN, false, true), 7);
+    assert_eq!(cap_for(&game, &b.ra, &b.cs.enemy, S::PUN, true, true), 5);
+    assert_eq!(cap_for(&game, &ra4, &acolyte, S::PUN, false, true), 5);
+    assert_eq!(cap_for(&compat, &b.ra, &b.cs.enemy, S::PUN, false, true), 5);
+    assert_eq!(cap_for(&compat, &ra4, &acolyte, S::PUN, false, true), 4);
+    assert_eq!(
+        cap_for(&compat, &b.ra, &b.cs.enemy, S::PUN, false, false),
+        5
+    );
+}
+
+#[test]
+fn archon_continuity_presence_is_the_union_of_e_2_18() {
+    // 02 E-2.17a / E-2.18: Archon Continuity adds one COR proc to an instance that carries TOX; E[N_COR] += A_TOX and
+    // A_COR ← A_{TOX, COR}. SC 0.5 (N ≤ 1), w_TOX 0.3, w_COR 0.2: A_TOX = 0.15, A_COR = 0.10, the exact union
+    // 1 − Γ(1 − 0.5) = 0.25 (the rolled TOX and COR exclude each other); an independent union would give 0.235.
+    let b = braton("data/fixtures/scenarios/braton_prime_lancer_l100_sp.json");
+    let rules = &b.gd.bundle().rules;
+    let cx = ev_ctx(rules, &b.cs);
+    let mut ra = synthetic(&b, false);
+    ra.status.w = [0.0; N_ST];
+    ra.status.w[StatusType::TOX.index()] = 0.3;
+    ra.status.w[StatusType::COR.index()] = 0.2;
+    ra.status.w[StatusType::IMP.index()] = 0.5;
+    ra.status.forced = [0.0; N_ST];
+    let m: Mechanic = serde_json::from_value(serde_json::json!({ "proc_on_event": { "on": "proc",
+        "on_status": "TOX", "proc": { "status": "COR" }, "count": 1, "chance_if": [] } }))
+    .expect("proc_on_event");
+    let inst = inst_of(m, 1.0);
+    let shot = shot_rec(AttackIdx(0), 1.0);
+    let mut out = outcome_ev(
+        &shot,
+        InstanceKind::Direct,
+        hws([0.0; N_DT], 0.0, 1.0),
+        0.0,
+        2.0,
+        100.0,
+        0.5,
+        false,
+    );
+    let mut own = ProcMass::default();
+    for (s, w) in [
+        (StatusType::TOX, 0.3),
+        (StatusType::COR, 0.2),
+        (StatusType::IMP, 0.5),
+    ] {
+        own.mass[s.index()] = 0.5 * w;
+        own.presence[s.index()] = 1.0 - gamma(0.5, 1.0 - w);
+    }
+    out.procs = ProcOutcome::Expected(own);
+    let st = point();
+    let mut procs = own;
+    mechanic_impl(&inst.mechanic).ev_procs(&cx, &inst, &ra, &st, &out, &mut procs);
+    let cor = StatusType::COR.index();
+    assert!(
+        close(procs.mass[cor], 0.10 + 0.15, 1e-12),
+        "{}",
+        procs.mass[cor]
+    );
+    assert!(
+        close(procs.presence[cor], 0.25, 1e-12),
+        "{}",
+        procs.presence[cor]
+    );
+}
+
+#[test]
+fn a_duplicate_copy_draws_with_the_dup_ids() {
+    // 08 E-8.16, E-8.17: "the derived prefixes \"xh/\", \"dup/\", \"xd/\" repeat the ids of their instance": a Melee
+    // Duplicate copy (processed as the next instance at its parent's anchor) draws Hunter Munitions with "dup/hm" and
+    // Internal Bleeding with "dup/ib", never sharing the parent's ordinals.
+    use crate::mc::keys::rng_mech;
+    let b = braton("data/fixtures/scenarios/braton_prime_lancer_l100_sp.json");
+    let rules = &b.gd.bundle().rules;
+    let cx = ev_ctx(rules, &b.cs);
+    let ra = synthetic(&b, true);
+    let hm: Mechanic = serde_json::from_value(
+        serde_json::json!({ "proc_on_event": { "on": "crit_instance",
+        "on_status": null, "proc": { "status": "SLA" }, "count": 1, "chance_if": [] } }),
+    )
+    .expect("proc_on_event");
+    let ib: Mechanic = serde_json::from_value(serde_json::json!({ "proc_on_event": { "on": "proc",
+        "on_status": "IMP", "proc": { "status": "SLA" }, "count": 1, "chance_if": [] } }))
+    .expect("proc_on_event");
+    let mut shot = shot_rec(AttackIdx(0), 1.0);
+    shot.flags = ShotFlags::MELEE_HIT;
+    for (m, name) in [(hm, "hm"), (ib, "ib")] {
+        let mut inst = inst_of(m, 0.5);
+        let names = mechanic_impl(&inst.mechanic).mechanic_ids(&inst);
+        assert_eq!(
+            names.iter().map(|s| &**s).collect::<Vec<_>>(),
+            [name, &format!("dup/{name}")]
+        );
+        inst.ids = names.iter().map(|s| MechanicId(rng_mech(s))).collect();
+        let plain = MechanicId(rng_mech(name));
+        let dup = MechanicId(rng_mech(&format!("dup/{name}")));
+        let mut procs = [0u8; N_ST];
+        procs[StatusType::IMP.index()] = 1;
+        let outcome = |kind| {
+            let mut o = outcome_ev(
+                &shot,
+                kind,
+                hws([0.0; N_DT], 0.0, 1.0),
+                0.0,
+                2.0,
+                100.0,
+                1.0,
+                true,
+            );
+            o.tier = TierOutcome::Rolled { k: 1, c: 2.0 };
+            o.procs = ProcOutcome::Rolled(procs);
+            o
+        };
+        let parent = outcome(InstanceKind::Direct);
+        let copy = outcome(InstanceKind::Duplicate);
+        assert_eq!(draw_id(&inst, &parent, 0, name), plain);
+        assert_eq!(draw_id(&inst, &copy, 0, name), dup);
+        // Drawing for the parent and then for the copy at the same anchor: the copy's draw is ordinal 0 of the "dup/"
+        // id, and the parent's id keeps its own sequence.
+        let mut ord = OrdinalTable::new();
+        let mut rng = McRng::new(0, 0, &mut ord);
+        rng.set_anchor(parent.inst.anchor).expect("anchor");
+        let mut st = McState::default();
+        for o in [&parent, &copy] {
+            let mut sink = McSink::new();
+            mechanic_impl(&inst.mechanic).mc_instance(
+                &cx,
+                &inst,
+                &ra,
+                &mut st,
+                &mc_event(),
+                o,
+                &mut rng,
+                &mut sink,
+            );
+        }
+        let next_plain = rng.next_u(plain);
+        let next_dup = rng.next_u(dup);
+        let mut ord2 = OrdinalTable::new();
+        let mut fresh = McRng::new(0, 0, &mut ord2);
+        fresh.set_anchor(parent.inst.anchor).expect("anchor");
+        let _ = fresh.next_u(plain);
+        let _ = fresh.next_u(dup);
+        assert_eq!(
+            next_plain.to_bits(),
+            fresh.next_u(plain).to_bits(),
+            "{name}: ordinal 1 of the plain id"
+        );
+        assert_eq!(
+            next_dup.to_bits(),
+            fresh.next_u(dup).to_bits(),
+            "{name}: ordinal 1 of the dup id"
+        );
+    }
 }

@@ -86,6 +86,7 @@ mod tests {
             m_og: 1.0,
             t_proc: 0.0,
             ticks: 0,
+            mbd: 0.0,
             plus_one: false,
         }
     }

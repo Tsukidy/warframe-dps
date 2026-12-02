@@ -249,62 +249,66 @@ impl MechanicMc for CounterBonus {
     }
 }
 
+/// The longest reset cycle [`enervate_mean`] walks unit by unit (units before the crit chance reaches 2); beyond it
+/// the step is negligible over a cycle and the closed form of a constant chance is used.
+const ENERVATE_MAX_UNITS: u32 = 10_000_000;
+
 /// 04 E-4.21 EV (Secondary Enervate, rank r, one pellet per unit, no Vigilante): the long-run mean crit chance per
 /// unit `E[S]/E[L]` and the mean units per reset cycle `E[L]`, by the recursion over (h, b): each unit at CC
 /// `x + step·h` is big with `P(k ≥ 2) = clamp(CC − 1, 0, 1)`, h ← h + 1, a big unit b ← b + 1, the cycle ends at
 /// b = `resets`. The engine uses `E[S]/E[L]` (Decision of 04 §5.4; the wiki's AFCC is `E[S/L]`).
+///
+/// Computed bottom-up over h (no recursion: the depth is the number of units before CC reaches 2), from the
+/// deterministic tail at h* = ⌈(2 − x)/step⌉ where every unit is big. With `step ≤ 0` (a gated or zero magnitude) or
+/// h* beyond [`ENERVATE_MAX_UNITS`] the chance is constant over a cycle: E[L] = `resets`/p with p = clamp(x − 1, 0, 1)
+/// and the mean is x; with p = 0 no cycle ends (E[L] = ∞, mean x).
 pub fn enervate_mean(x: f64, step: f64, resets: u32) -> (f64, f64) {
-    // E_S(h, b), E_L(h, b) for b < resets; once P(big) = 1 the rest is deterministic.
-    fn go(
-        x: f64,
-        step: f64,
-        resets: u32,
-        h: u32,
-        b: u32,
-        memo: &mut Vec<Option<(f64, f64)>>,
-        width: usize,
-    ) -> (f64, f64) {
-        let key = h as usize * width + b as usize;
-        if let Some(Some(v)) = memo.get(key) {
-            return *v;
-        }
-        let cc = x + step * f64::from(h);
-        let p = (cc - 1.0).clamp(0.0, 1.0);
-        let v = if p >= 1.0 {
-            // Deterministic tail: units h, h+1, … until b reaches `resets`.
-            let left = resets - b;
-            let s: f64 = (0..left).map(|i| x + step * f64::from(h + i)).sum();
-            (s, f64::from(left))
+    let resets = resets.max(1);
+    let p_of = |cc: f64| (cc - 1.0).clamp(0.0, 1.0);
+    let h_star = if x >= 2.0 {
+        0.0
+    } else if step > 0.0 && step.is_finite() {
+        ((2.0 - x) / step).ceil()
+    } else {
+        f64::INFINITY
+    };
+    if !x.is_finite() || h_star > f64::from(ENERVATE_MAX_UNITS) {
+        let p = p_of(x);
+        return if p > 0.0 {
+            (x, f64::from(resets) / p)
         } else {
-            let big = if b + 1 >= resets {
+            (x, f64::INFINITY)
+        };
+    }
+    // Deterministic tail from unit h with `left` big units to go: Σ_{i<left} (x + step·(h + i)).
+    let tail = |h: f64, left: u32| {
+        let l = f64::from(left);
+        (l * x + step * (l * h + l * (l - 1.0) / 2.0), l)
+    };
+    let hs = h_star as u32;
+    // next[b] = (E_S, E_L)(h + 1, b) for b < resets, starting from the tail at h*.
+    let mut next: Vec<(f64, f64)> = (0..resets)
+        .map(|b| tail(f64::from(hs), resets - b))
+        .collect();
+    let mut cur = next.clone();
+    for h in (0..hs).rev() {
+        let cc = x + step * f64::from(h);
+        let p = p_of(cc);
+        for b in 0..resets as usize {
+            let big = if b + 1 >= resets as usize {
                 (0.0, 0.0)
             } else {
-                go(x, step, resets, h + 1, b + 1, memo, width)
+                next[b + 1]
             };
-            let small = go(x, step, resets, h + 1, b, memo, width);
-            (
+            let small = next[b];
+            cur[b] = (
                 cc + p * big.0 + (1.0 - p) * small.0,
                 1.0 + p * big.1 + (1.0 - p) * small.1,
-            )
-        };
-        if key >= memo.len() {
-            memo.resize(key + 1, None);
+            );
         }
-        memo[key] = Some(v);
-        v
+        std::mem::swap(&mut next, &mut cur);
     }
-    let resets = resets.max(1);
-    let width = resets as usize + 1;
-    let mut memo = Vec::new();
-    let (s, l) = go(
-        x,
-        step.max(f64::MIN_POSITIVE),
-        resets,
-        0,
-        0,
-        &mut memo,
-        width,
-    );
+    let (s, l) = next[0];
     (s / l, l)
 }
 
@@ -456,5 +460,26 @@ mod tests {
             assert!((m - mean).abs() < 5e-7, "x {x}: {m} vs {mean}");
             assert!((l - len).abs() < 5e-7, "x {x}: {l} vs {len}");
         }
+    }
+
+    #[test]
+    fn enervate_mean_without_a_usable_step() {
+        // step 0 (a gated magnitude): the chance stays x, E[L] = resets/p, the mean is x; p = 0: no cycle ends.
+        let (m, l) = enervate_mean(1.5, 0.0, 6);
+        assert!((m - 1.5).abs() < 1e-12 && (l - 12.0).abs() < 1e-12);
+        let (m, l) = enervate_mean(0.5, 0.0, 6);
+        assert!((m - 0.5).abs() < 1e-12 && l.is_infinite());
+        assert!((enervate_mean(0.5, -0.1, 6).0 - 0.5).abs() < 1e-15);
+        // A tiny step walks ~1.5e6 units without recursion and approaches the constant-chance result.
+        let (m, l) = enervate_mean(0.5, 1e-6, 6);
+        assert!(
+            m.is_finite() && l.is_finite() && m > 0.5 && m < 2.0,
+            "{m} {l}"
+        );
+        let (m, l) = enervate_mean(1.5, 1e-9, 6);
+        assert!((m - 1.5).abs() < 1e-6 && (l - 12.0).abs() < 1e-3, "{m} {l}");
+        // x ≥ 2: every unit is big, the cycle is `resets` units.
+        let (m, l) = enervate_mean(2.0, 0.1, 6);
+        assert!((l - 6.0).abs() < 1e-12 && (m - (2.0 + 0.25)).abs() < 1e-12);
     }
 }

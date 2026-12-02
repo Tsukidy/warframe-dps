@@ -3,7 +3,7 @@
 //! (1 + A_sd + A_sd,ELE)²` per tick, N_ELE = floor(6(1 + SD_p) + ε) ticks at t_b + m, no crit, no "+1", no V_sd or
 //! M_tick, its own tick group. Owner: T14.
 
-use wfd_model::StatusType;
+use wfd_model::{AttackIdx, StatusType};
 
 use crate::StageCtx;
 use crate::resolve::ResolvedAttack;
@@ -14,6 +14,8 @@ use crate::status::rules::{k_dot, sd_eff, tick_count};
 /// breaking instance saw (03 E-3.10; Decision, UNVERIFIED, OQ-308).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct BreakSource {
+    /// The source attack (the break proc's `StackEntry.source`, 08 §6.2).
+    pub attack: AttackIdx,
     /// F of the source attack.
     pub faction: f64,
     /// E^dot_ELE of the source (combined Electricity mods included, 03 §9.3).
@@ -32,6 +34,7 @@ impl BreakSource {
         let i = StatusType::ELE.index();
         let k = k_dot(ctx, StatusType::ELE);
         BreakSource {
+            attack: ra.attack,
             faction: ra.faction,
             elem_dot_ele: if k > 0.0 {
                 ra.status.dot_k[i] / k - 1.0

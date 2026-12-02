@@ -4,11 +4,15 @@
 //! L3 keeps the inputs ([`ComposeInputs`]) and the evaluators recompose per strike with [`compose`] (contract review
 //! ENG-4). Owner: T13.
 
-use wfd_model::{DamageType, DamageTypeSet, DamageVec, N_ST, StatusSet};
+use wfd_model::{
+    CompatFlags, DamageType, DamageTypeSet, DamageVec, Ips, N_DT, N_ST, NcElem, StatKey, StatusSet,
+};
 
 use crate::StageCtx;
-use crate::elements::ElemOutcome;
+use crate::elements::{ElemOutcome, final_type};
 use crate::resolve::base::BaseVector;
+use crate::resolve::quantize::quantize;
+use crate::resolve::status_chance::proc_weights;
 use crate::stats::StatVecF;
 
 /// 01 §4.11 element combination, the stage form of [`crate::elements::combine`] (one implementation, T06).
@@ -75,6 +79,147 @@ pub struct ComposeInputs {
     pub n_conv: u8,
     /// Table 4.10-A on the layers other than overguard (index 0) and on the overguard layer (index 1).
     pub layers: [TargetWeakness; 2],
+    /// The final type each primary element (HCET order: HEA, COL, ELE, TOX) ends in after the element combination
+    /// of the attack ([`crate::elements::final_type`]): E-1.9 adds an innate primary's base share B'_p/B' to the
+    /// final type of its group. Addition (CONTRACTS.md T13): `elem` alone cannot say where an innate base goes.
+    pub innate_to: [DamageType; 4],
+}
+
+impl Default for ComposeInputs {
+    /// An empty composition (no base, no bonus, every primary its own final type).
+    fn default() -> Self {
+        ComposeInputs {
+            share: [0.0; N_DT],
+            phys: [0.0; 3],
+            pt: 0.0,
+            elem: [0.0; N_DT],
+            weakness: 0.0,
+            conv: [ConvResolved::default(); MAX_CONVERSIONS],
+            n_conv: 0,
+            layers: [TargetWeakness::default(); 2],
+            innate_to: DamageType::PRIMARY_ELEMENTS,
+        }
+    }
+}
+
+impl ComposeInputs {
+    /// The inputs of one attack (E-1.6-E-1.9): the base shares of `base`, the physical bonuses and Phoenix Talons of
+    /// `sv`, the element outcome `el` (its `sums`, `weakness` and combinations, plus any non-combining `elem_nc`
+    /// value `sv` carries, 01 §4.10.3), the after-physical conversions `conv` (at most [`MAX_CONVERSIONS`]; more are
+    /// ignored, L2 rejects them) and the Table 4.10-A rows of the two layer kinds.
+    pub fn new(
+        base: &BaseVector,
+        sv: &StatVecF,
+        el: &ElemOutcome,
+        conv: &[ConvResolved],
+        layers: [TargetWeakness; 2],
+    ) -> ComposeInputs {
+        let mut share = [0.0; N_DT];
+        if base.total != 0.0 {
+            for (s, b) in share.iter_mut().zip(base.b.iter()) {
+                *s = b / base.total;
+            }
+        }
+        let mut elem = el.sums;
+        for nc in NcElem::ALL {
+            elem[nc.damage_type().index()] += sv.get(StatKey::ElemNc(*nc));
+        }
+        let mut c = ComposeInputs {
+            share,
+            phys: [
+                sv.get(StatKey::Phys(Ips::IMP)),
+                sv.get(StatKey::Phys(Ips::PUN)),
+                sv.get(StatKey::Phys(Ips::SLA)),
+            ],
+            pt: sv.get(StatKey::PhoenixTalons),
+            elem,
+            weakness: el.weakness,
+            layers,
+            innate_to: DamageType::PRIMARY_ELEMENTS.map(|p| final_type(el, p)),
+            ..ComposeInputs::default()
+        };
+        for (slot, cv) in c.conv.iter_mut().zip(conv.iter()) {
+            *slot = *cv;
+            c.n_conv += 1;
+        }
+        c
+    }
+
+    /// r_t of 01 E-1.9 for the stance physical multipliers `stance_phys` on the layer `og` (overguard) or the
+    /// others, in the order of E-1.9 (sums over types in `DamageType` order, 01 §4.1).
+    pub fn ratios(&self, ctx: &StageCtx, stance_phys: [f64; 3], og: bool) -> DamageVec {
+        let tw = self.layers[usize::from(og)];
+        let mut r = [0.0; N_DT];
+        // E-1.6: the physical step.
+        let mut omega = [0.0; 3];
+        for (i, t) in DamageType::IPS.iter().enumerate() {
+            let x = self.share[t.index()] * (1.0 + self.phys[i]) * (1.0 + stance_phys[i]);
+            r[t.index()] = x;
+            omega[i] = x.max(0.0);
+        }
+        // E-1.7: Phoenix Talons, a flat share after physical mods split by the modded physical weights.
+        if self.pt != 0.0 {
+            if ctx.compat.contains(CompatFlags::D007_PHOENIX_TALONS) {
+                // D-007: the inspiration's ×(1 + pt) on the physical types (×1.3 at max rank, JS L9254-9256).
+                for t in DamageType::IPS {
+                    r[t.index()] *= 1.0 + self.pt;
+                }
+            } else {
+                let total: f64 = omega.iter().sum();
+                if total > 0.0 {
+                    for (i, t) in DamageType::IPS.iter().enumerate() {
+                        r[t.index()] += self.pt * omega[i] / total;
+                    }
+                }
+            }
+            ctx.trace.touch_row("D-007");
+        }
+        // E-1.9: conversions after the physical step (Reactive Storm: to the layer's weakness element, skipped when
+        // Table 4.10-A gives none).
+        let mut eta = [0.0; N_DT];
+        for cv in &self.conv[..usize::from(self.n_conv).min(MAX_CONVERSIONS)] {
+            let to = match cv.to {
+                ConvTo::Type(t) => Some(t),
+                ConvTo::TargetWeakness => tw.convert_to,
+            };
+            let Some(to) = to else { continue };
+            for t in DamageType::IPS {
+                if cv.from.has(t) && t != to {
+                    let moved = cv.fraction * r[t.index()];
+                    eta[to.index()] += moved;
+                    r[t.index()] -= moved;
+                }
+            }
+        }
+        // E-1.9: element groups (E_t holds ê of each group's primaries), innate bases of the primaries at their
+        // final type, the other non-physical bases, the non-combining additions η_t.
+        for t in DamageType::ALL {
+            let i = t.index();
+            if DamageType::IPS.contains(t) {
+                continue;
+            }
+            if let Some(p) = crate::elements::hcet_index(*t) {
+                let share = self.share[i];
+                if share != 0.0 {
+                    r[self.innate_to[p].index()] += share;
+                }
+            } else {
+                r[i] += self.share[i];
+            }
+        }
+        for (x, e) in r.iter_mut().zip(self.elem.iter()) {
+            *x += e;
+        }
+        if self.weakness != 0.0
+            && let Some(e) = tw.element
+        {
+            r[e.index()] += self.weakness;
+        }
+        for (x, e) in r.iter_mut().zip(eta.iter()) {
+            *x += e;
+        }
+        r
+    }
 }
 
 /// One composition (01 E-1.9, E-1.10; 00 E-9): r_t, q_t and the proc weights w_s.
@@ -101,8 +246,7 @@ pub fn ratios(
     conv: &[ConvResolved],
     tw: &TargetWeakness,
 ) -> DamageVec {
-    let _ = (ctx, base, sv, stance_phys, el, conv, tw);
-    todo!("T13")
+    ComposeInputs::new(base, sv, el, conv, [*tw, *tw]).ratios(ctx, stance_phys, false)
 }
 
 /// 01 E-1.9, E-1.10 and 00 E-9 from the kept inputs: the composition of one stance strike with the physical
@@ -116,6 +260,19 @@ pub fn compose(
     og: bool,
     immune: StatusSet,
 ) -> Composition {
-    let _ = (ctx, c, stance_phys, og, immune);
-    todo!("T13")
+    let ratio = c.ratios(ctx, stance_phys, og);
+    let ratio_q = quantize(ctx, &ratio);
+    Composition {
+        ratio,
+        ratio_q,
+        w: proc_weights(&ratio_q, immune),
+    }
+}
+
+/// The set of physical types a conversion converts (`ConvFrom` resolved).
+pub fn conv_from_set(from: &wfd_model::ConvFrom) -> DamageTypeSet {
+    match from {
+        wfd_model::ConvFrom::All => DamageTypeSet::all(),
+        wfd_model::ConvFrom::Types(t) => *t,
+    }
 }

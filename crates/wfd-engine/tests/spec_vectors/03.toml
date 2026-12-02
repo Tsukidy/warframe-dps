@@ -32,7 +32,6 @@ expect = { tick = 343.787408 }
 [[vector."TV-03-01".case]]
 name = "CDM of k = 1"
 stage = "crit_multiplier"
-pending = "T13"
 tolerance = { rel = 1.0e-09, exact = ["q"] }
 input = { cdm0 = 2.0, cd_rel = 1.2 }
 expect = { q = 2.000488519668579, cdm = 4.401074743270875 }
@@ -260,7 +259,6 @@ pending = "T14"
 name = "Kunai, 9 Cold stacks"
 kind = "stage"
 stage = "crit_multiplier"
-pending = "T13"
 tolerance = { abs = 5.0e-08 }
 input = { cdm0 = 1.6, cd_rel = 1.1, cd_abs = 0.5 }
 expect = { cdm = 3.8641026 }
@@ -269,7 +267,6 @@ expect = { cdm = 3.8641026 }
 name = "Kunai orange crit"
 kind = "stage"
 stage = "crit_factor"
-pending = "T13"
 tolerance = { abs = 5.0e-08 }
 input = { cc = 2.0, cdm = 3.864102613925934 }
 expect = { c = { 2 = 6.7282052 } }
@@ -278,7 +275,6 @@ expect = { c = { 2 = 6.7282052 } }
 name = "Paris Prime, 9 stacks"
 kind = "stage"
 stage = "crit_multiplier"
-pending = "T13"
 tolerance = { abs = 5.0e-08 }
 input = { cdm0 = 2.0, cd_abs = 0.5 }
 expect = { cdm = 2.5004885 }
@@ -287,7 +283,6 @@ expect = { cdm = 2.5004885 }
 name = "Paris Prime CC 1.125"
 kind = "stage"
 stage = "crit_tiers"
-pending = "T13"
 tolerance = { abs = 5.0e-08 }
 input = { cc = 1.125 }
 expect = { p_k = { 1 = 0.875, 2 = 0.125 } }
@@ -296,7 +291,6 @@ expect = { p_k = { 1 = 0.875, 2 = 0.125 } }
 name = "Paris Prime CC 1.125, tier factors (E-2.8)"
 kind = "stage"
 stage = "crit_factor"
-pending = "T13"
 tolerance = { abs = 5.0e-08 }
 input = { cc = 1.125, cdm = 2.500488519668579 }
 expect = { c = { 1 = 2.5004885, 2 = 4.000977 }, ec = 2.6880496 }
@@ -305,7 +299,6 @@ expect = { c = { 1 = 2.5004885, 2 = 4.000977 }, ec = 2.6880496 }
 name = "Paris Prime, Frozen"
 kind = "stage"
 stage = "crit_multiplier"
-pending = "T13"
 tolerance = { abs = 5.0e-08 }
 input = { cdm0 = 2.0, cd_abs = 1.0 }
 expect = { cdm = 3.0004885 }
@@ -380,7 +373,6 @@ pending = "T14"
 name = "5 Puncture stacks"
 kind = "stage"
 stage = "crit_chance"
-pending = "T13"
 input = { cc0 = 0.3, cc_rel = 1.5, cc_abs = 0.25 }
 expect = { cc = 1.0 }
 
@@ -388,7 +380,6 @@ expect = { cc = 1.0 }
 name = "Evensong 7 stacks"
 kind = "stage"
 stage = "crit_chance"
-pending = "T13"
 input = { cc0 = 0.3, cc_rel = 1.5, cc_abs = 0.35 }
 expect = { cc = 1.1 }
 
@@ -396,7 +387,6 @@ expect = { cc = 1.1 }
 name = "5 Tau stacks"
 kind = "stage"
 stage = "status_chance"
-pending = "T13"
 input = { sc0 = 2.1, m_sc = 1.5 }
 expect = { sc = 3.15 }
 
@@ -404,7 +394,6 @@ expect = { sc = 3.15 }
 name = "10 Tau stacks"
 kind = "stage"
 stage = "status_chance"
-pending = "T13"
 input = { sc0 = 2.1, m_sc = 2.0 }
 expect = { sc = 4.2 }
 
@@ -892,7 +881,6 @@ expect = { tick = 367.85 }
 [[vector."TV-03-31".case]]
 name = "Part of the head hit on the Sonar spot"
 stage = "part_factor"
-pending = "T13"
 input = { p = 3, m_son = 3.5 }
 expect = { part = 10.5 }
 

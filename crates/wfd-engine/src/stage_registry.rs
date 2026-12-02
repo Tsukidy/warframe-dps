@@ -89,6 +89,10 @@ pub fn stage_registry() -> &'static [(&'static str, StageFn)] {
         ("heavy_hits", crate::resolve::melee::stage_heavy_hits),
         // T08a (06 §16; R-T09-1, CONTRACTS.md "Wave-1 follow-up fixes (engine)").
         ("schedule", crate::schedule::ranged::stage_schedule),
+        // T13 (01 E-1.12, 02 E-2.8, 07 E-7.42; R-T09-5, CONTRACTS.md "T13 · Engine resolve").
+        ("faction", crate::resolve::stages::stage_faction),
+        ("zaw_assemble", crate::resolve::stages::stage_zaw_assemble),
+        ("crit_factor", crate::resolve::stages::stage_crit_factor),
     ]
 }
 
@@ -1221,9 +1225,10 @@ mod tests {
 
     #[test]
     fn unknown_stage_and_bad_input_are_errors_not_panics() {
+        // `faction` was the example of an unregistered stage until T13 registered it (CONTRACTS.md T13).
         assert_eq!(
-            run_stage("faction", &json!({})),
-            Err(StageError::UnknownStage("faction".into()))
+            run_stage("no_such_stage", &json!({})),
+            Err(StageError::UnknownStage("no_such_stage".into()))
         );
         for (stage, input) in [
             ("crit_multiplier", json!({ "cd_rel": 1.2 })),

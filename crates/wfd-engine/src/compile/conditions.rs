@@ -295,6 +295,11 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
     let mut rest: SmallVec<[(&Cond, bool); 2]> = SmallVec::new();
     for c in gain_cj {
         match c {
+            // `combo(n)` is a combo-state predicate, not an event (StateVar::ComboAtLeast, T13; T06 request 3).
+            Cond::Trigger {
+                trigger: TriggerId::Combo(_),
+                ..
+            } => rest.push((c, true)),
             Cond::Trigger { trigger: t, .. } if !state_trigger(t) => {
                 if trigger.is_some() {
                     return Factor::Unsupported("two triggers in one gain event");
@@ -402,6 +407,11 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                 }
             }
             Cond::Attack(_) => return Factor::Unsupported("attack predicate on a resolved stat"),
+            // 07 §6: M(c̄) ≥ n from the combo model in every mode, as `Per::ComboTier` (T13; T06 request 3).
+            Cond::Trigger {
+                trigger: TriggerId::Combo(n),
+                ..
+            } => both.vars.push(RawVar::Plain(StateVar::ComboAtLeast(*n))),
             Cond::Trigger { trigger: t, .. } => {
                 // A state condition (while aiming, invisible, firing) or an activity trigger.
                 if matches!(t, TriggerId::WhileAiming) && !d.toggles.aiming {

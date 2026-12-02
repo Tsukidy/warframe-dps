@@ -371,7 +371,7 @@
       "family": "Machete",
       "fixed_stance": null,
       "follow_through": 0.7,
-      "fr_base": 0.917,
+      "fr_base": 0.9166666666666666,
       "heavy": {
         "attack": 3,
         "hits": [
@@ -918,7 +918,7 @@
       "family": "Boltace",
       "fixed_stance": null,
       "follow_through": 0.6,
-      "fr_base": 1.08,
+      "fr_base": 1.0833333333333333,
       "heavy": {
         "attack": 4,
         "hits": [
@@ -1992,7 +1992,7 @@
       "family": "Nikana",
       "fixed_stance": null,
       "follow_through": 0.7,
-      "fr_base": 1.08,
+      "fr_base": 1.0833333333333333,
       "heavy": {
         "attack": 3,
         "hits": [

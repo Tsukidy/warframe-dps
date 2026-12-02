@@ -11,8 +11,11 @@ pub mod firing;
 pub mod melee;
 pub mod multishot;
 pub mod part;
+pub mod point;
 pub mod quantize;
 pub mod scalar;
+pub mod slash;
+pub mod stages;
 pub mod status_chance;
 pub mod weapon_mult;
 
@@ -372,7 +375,10 @@ pub enum GateAssign {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests;
+
+#[cfg(test)]
+mod copy_tests {
     use super::*;
 
     #[test]

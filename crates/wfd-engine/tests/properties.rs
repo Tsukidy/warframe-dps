@@ -361,3 +361,75 @@ proptest! {
                         m.mechanics.iter().map(|x| x.insts.len()).collect::<Vec<_>>());
     }
 }
+
+/// The rules table of the mini fixture (quantization reads no rule; the stage context needs one).
+fn mini_rules() -> wfd_model::Rules {
+    let d: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/fixtures/mini");
+    read!(wfd_model::Rules, &d.join("rules.json"))
+}
+
+proptest! {
+    #![proptest_config(config())]
+
+    /// testing.md §2.3 "Quantization" (T13): 00 E-3 / 01 E-1.10 puts every q_t on the 1/32 grid within half a step
+    /// of r_t, keeps its sign (0 stays 0), rounds exact ties away from zero, is idempotent and monotone in r_t, and a
+    /// uniform scale of the base (an Incarnon flat under the proportional split, a stance multiplier S_j) leaves q
+    /// unchanged because r_t is a ratio (TV-01-14, TV-01-26).
+    #[test]
+    // Exact comparisons are intended: q_t lies on the 1/32 grid, which f64 holds exactly.
+    #[allow(clippy::float_cmp)]
+    fn quantization_is_the_1_32_grid(
+        r in proptest::collection::vec(-4.0f64..8.0, wfd_model::N_DT),
+        tie in -64i32..256,
+        scale in 0.5f64..4.0,
+        b in proptest::collection::vec(0.0f64..200.0, 3),
+    ) {
+        let rules = mini_rules();
+        let ctx = wfd_engine::StageCtx::new(&rules, wfd_model::CompatFlags::empty());
+        let mut rv = [0.0; wfd_model::N_DT];
+        rv.copy_from_slice(&r);
+        rv[0] = 0.0;
+        let q = wfd_engine::quantize(&ctx, &rv);
+        for (x, y) in rv.iter().zip(q.iter()) {
+            prop_assert!((x - y).abs() <= 0.5 / 32.0 + 1e-15, "{x} → {y}");
+            prop_assert_eq!((y * 32.0).fract(), 0.0);
+            prop_assert!(x.signum() == y.signum() || *y == 0.0);
+        }
+        prop_assert_eq!(q[0], 0.0);
+        // idempotent
+        prop_assert_eq!(wfd_engine::quantize(&ctx, &q), q);
+        // monotone per type
+        let mut up = rv;
+        for x in up.iter_mut() { *x += 1.0 / 64.0; }
+        let qu = wfd_engine::quantize(&ctx, &up);
+        for (a, b) in q.iter().zip(qu.iter()) { prop_assert!(b >= a); }
+        // exact ties k + 0.5 (on the 1/32 grid) round away from zero
+        let t = (f64::from(tie) + 0.5) / 32.0;
+        let mut tv = [0.0; wfd_model::N_DT];
+        tv[1] = t;
+        tv[2] = -t;
+        let qt = wfd_engine::quantize(&ctx, &tv);
+        let away = (f64::from(tie).abs() + if tie >= 0 { 1.0 } else { 0.0 }) / 32.0;
+        prop_assert_eq!(qt[1].abs(), away);
+        prop_assert_eq!(qt[2], -qt[1]);
+        // a uniform base scale leaves the composition ratios and so q unchanged (E-1.9 shares are ratios)
+        let mut base = [0.0; wfd_model::N_DT];
+        base[0] = b[0]; base[1] = b[1]; base[2] = b[2] + 1.0;
+        let total: f64 = base.iter().sum();
+        let bv = |k: f64| wfd_engine::BaseVector {
+            b: base.map(|x| x * k),
+            total: total * k,
+            b_ref: total * k,
+            x: [0.0; wfd_model::N_DT],
+        };
+        let sv = wfd_engine::StatVec::ZERO.to_f64();
+        let el = wfd_engine::ElemOutcome::default();
+        let tw = wfd_engine::TargetWeakness::default();
+        let r1 = wfd_engine::ratios(&ctx, &bv(1.0), &sv, [0.0; 3], &el, &[], &tw);
+        let r2 = wfd_engine::ratios(&ctx, &bv(scale), &sv, [0.0; 3], &el, &[], &tw);
+        let q1 = wfd_engine::quantize(&ctx, &r1);
+        let q2 = wfd_engine::quantize(&ctx, &r2);
+        for (a, b) in q1.iter().zip(q2.iter()) { prop_assert!((a - b).abs() <= 1.0 / 32.0); }
+        prop_assert!((q1.iter().sum::<f64>() - 1.0).abs() <= 3.0 / 64.0);
+    }
+}

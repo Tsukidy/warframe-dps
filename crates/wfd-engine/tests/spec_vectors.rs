@@ -797,9 +797,11 @@ fn only_todo_panics_outside_this_file_are_silenced() {
 
 #[test]
 fn pending_report_counts_tasks_and_executors() {
+    // A task with pending cases (T17, which waits on the probe registry) and the two external executors; T13's
+    // cases all ran or moved to T17 when T13 landed (CONTRACTS.md "T13 · Engine resolve").
     let r = report(&all_cases());
     assert!(
-        r.contains("T13") && r.contains("T04") && r.contains("T18"),
+        r.contains("T17") && r.contains("T04") && r.contains("T18"),
         "{r}"
     );
 }

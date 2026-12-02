@@ -2,7 +2,7 @@
 //! `cond_flat_excluded` form of 04 E-4.3). C depends on the target state, so the scalar is kept affine in C (08 E-8.9
 //! step 2). Owner: T13.
 
-use wfd_model::{CoBehaviour, CoSpec};
+use wfd_model::{CoBehaviour, CoFlags, CoRef, CoSpec, CompatFlags, MprojMode};
 
 use crate::StageCtx;
 use crate::resolve::base::BaseVector;
@@ -50,8 +50,7 @@ impl ScalarY {
     /// Y at a given C whose flat-excluded part is `c_x` (04 E-4.3, with the final clamp). Addition, contract review
     /// ENG-6. T13.
     pub fn at_split(&self, c: f64, c_x: f64) -> f64 {
-        let _ = (c, c_x);
-        todo!("T13")
+        (self.y_const + self.y_per_c * c + self.y_per_cx * c_x).max(0.0)
     }
 }
 
@@ -64,6 +63,58 @@ pub fn base_scalar(
     g_f: f64,
     co: &CoSpec,
 ) -> ScalarY {
-    let _ = (ctx, base, a, g_f, co);
-    todo!("T13")
+    let fa = a_factor(co.mproj, a);
+    let y0 = base.total * fa;
+    let y_const = y0 * g_f;
+    let (y_per_c, y_per_cx) = match co.behaviour {
+        CoBehaviour::None => (0.0, 0.0),
+        CoBehaviour::Multiplying => {
+            // 04 E-4.3 row 36 (`cond_flat_excluded`, OQ-442): the C_x entries multiply B_ref instead of B'.
+            let cx = if co.flags.contains(CoFlags::FLAT_EXCLUDED) {
+                (base.b_ref - base.total) * fa * g_f
+            } else {
+                0.0
+            };
+            (y0 * co.ratio * g_f, cx)
+        }
+        CoBehaviour::Adding => {
+            // 04 §2.6: B_co = B_co^abs on `fixed` rows, else ρ_co·B_ref (Incarnon flat excluded).
+            let b_co = match (co.co_ref, co.fixed_abs) {
+                (CoRef::Fixed, Some(abs)) => abs,
+                _ => co.ratio * base.b_ref,
+            };
+            // 04 E-4.5: on a two_bucket attack the adding term sits inside the melee bucket, × max(0, 1 + A_w).
+            let mut beta = match co.mproj {
+                MprojMode::TwoBucket => b_co * (1.0 + a.a_w).max(0.0),
+                _ => b_co,
+            };
+            if ctx.compat.contains(CompatFlags::D058_ADDING_CO_OMISSIONS) {
+                // D-058: the inspiration multiplies its CO term by the map multipliers (JS L9389-9401).
+                beta *= g_f;
+            }
+            if (g_f - 1.0).abs() > 0.0 {
+                ctx.trace.touch_row("D-058");
+            }
+            (beta, 0.0)
+        }
+    };
+    ScalarY {
+        y0,
+        y_const,
+        y_per_c,
+        y_per_cx,
+        behaviour: co.behaviour,
+    }
+}
+
+/// The base-bucket factor of 01 E-1.11 / 04 §3.4 by `mproj_mode`, each factor clamped at 0 (EC-01-09):
+/// `standard` `max(0, 1 + A)`, `two_bucket` `max(0, 1 + A_m)·max(0, 1 + A_w)`, `single_bucket`
+/// `max(0, 1 + A_m + A_w)`, `universal_only` `max(0, 1 + A_w)`.
+pub fn a_factor(mode: MprojMode, a: ABuckets) -> f64 {
+    match mode {
+        MprojMode::Standard => (1.0 + a.a).max(0.0),
+        MprojMode::TwoBucket => (1.0 + a.a).max(0.0) * (1.0 + a.a_w).max(0.0),
+        MprojMode::SingleBucket => (1.0 + a.a + a.a_w).max(0.0),
+        MprojMode::UniversalOnly => (1.0 + a.a_w).max(0.0),
+    }
 }

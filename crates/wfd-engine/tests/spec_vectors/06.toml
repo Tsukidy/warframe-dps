@@ -365,15 +365,16 @@ source = "06 §16"
 title = "Kitgun assembly."
 kind = "scenario"
 setup = "Secondary Catchmoon + Gibber + Arcroid: base Heat 119, Impact 41; FR0 3.17; CC0 0.24; CDM0 2.0; SC0 0.24; Mag0 9 (tier Med); R0 1.5; trigger Semi-Auto; falloff 8-16 m to 6.25 %. Primary Tombfinger + Splat + Tremor: Impact 69, Radiation 47, FR0 2.13, CT0 1.4, CC0 0.38, CDM0 2.3, SC0 0.16, Mag0 23, R0 1.7, trigger Charge (the pre-expanded record lacks CT0, EC-06-57)."
-pending = "T13"
 note = "kitgun assembly is T13's `assemble` (06 §9.9 data; T08a-R5); the firing values are T08a's"
 
 [[vector."TV-06-16".case]]
+pending = "T17"
 name = "secondary Catchmoon + Gibber + Arcroid"
 tolerance = { rel = 1e-09 }
 expect = { "attack[secondary].base[HEA]" = 119, "attack[secondary].base[IMP]" = 41, "attack[secondary].firing.fr0" = 3.17, "attack[secondary].cc" = 0.24, "attack[secondary].cd" = 2.0, "attack[secondary].sc" = 0.24, "attack[secondary].firing.mag" = 9, "attack[secondary].firing.t_rel" = 1.5 }
 
 [[vector."TV-06-16".case]]
+pending = "T17"
 name = "primary Tombfinger + Splat + Tremor"
 tolerance = { rel = 1e-09 }
 expect = { "attack[primary].base[IMP]" = 69, "attack[primary].base[RAD]" = 47, "attack[primary].firing.fr0" = 2.13, "attack[primary].firing.ct0" = 1.4, "attack[primary].cc" = 0.38, "attack[primary].cd" = 2.3, "attack[primary].sc" = 0.16, "attack[primary].firing.mag" = 23, "attack[primary].firing.t_rel" = 1.7 }
@@ -671,7 +672,7 @@ expect = { fr = 10, fr_trig = 8 }
 
 [[vector."TV-06-32".case]]
 name = "3.5× zoom"
-pending = "T13"
+pending = "T17"
 note = "the zoom level's ΣFR change and the zoom-only child are L3's zoom selection (T13; T08a-R5)"
 expect = { "attack[normal_attack].firing.fr" = 6.25, "attack[normal_attack].firing.fr_trig" = 6.25, "attack[normal_attack].children_per_shot.zoom_radial_attack" = 1 }
 
@@ -698,7 +699,7 @@ expect = { flight_time = 0.333333 }
 
 [[vector."TV-06-33".case]]
 name = "Rubico at 500 m"
-pending = "T13"
+pending = "T17"
 note = "L3 puts the falloff of E-6.20 into G_F and sets the T-27 distance (T13); the probe is T17's"
 scenario = "scenarios/rubico_d500_lancer_l100_sp.json"
 expect = { "attack[normal_attack].falloff.phi" = 0.75 }

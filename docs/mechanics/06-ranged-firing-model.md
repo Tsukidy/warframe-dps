@@ -70,7 +70,7 @@ applies no multishot to a child); and the schedule consumed by `08`.
 | weapon and attack records (section 4) | data pipeline (`docs/data/`) | base timing stats |
 | `sum_ms`, `ms`, pellet count rule E-10 | `02` | child counts (9.2), sniper combo count (7.2), Munitions Grit cost |
 | `progenitor_frac`, `base_listed[t]`, `incarnon_flat`, `str_base_mult` | `01` | Φ_eff weighting (8.3) |
-| buff catalogue: fire-rate, reload, magazine, ammo-efficiency, charge, radius, projectile-speed bonuses and their condition class | `04` | sums of 5.1-5.7, ΣPS and ΣRadius (8.1) |
+| buff catalogue: fire-rate, reload, magazine, ammo-efficiency, charge, radius, projectile-speed and beam-length bonuses and their condition class | `04` | sums of 5.1-5.7, ΣPS and ΣRadius (8.1), ΣBL and ΣBL_flat (8.4) |
 | zoom-level selection of a weapon (`04` §5.12, D-406: default highest under `all_max`) | `04` | zoom fire-rate change (5.1), zoom-only children (9.1) |
 | hit location T-03; target stun capability (Demolishers, overguarded units) | overview 6, `05` | headshot-only children (9.2) |
 | conditions toggle T-02, distance T-27, sniper combo T-12, fight window T-01, TTK horizon `t_ttk_max` | overview 6, 4 | schedule horizon, falloff, sniper combo |
@@ -118,6 +118,7 @@ T_mag, `t_reload` T_rel, `duty` ρ, `distance` d, `falloff(d)` Φ(d), `sniper_co
 | `falloff_start`, `falloff_end`, `falloff_red` | d_s, d_e, r_f | m, m, fraction | data `Falloff` |
 | `falloff_ps_sum`, `falloff_radius_sum` | ΣPS, ΣRadius | bonus | projectile-speed and radius bonuses, summed over the `04` catalogue entries of those kinds (8.1, 8.5) |
 | `falloff_prog`, `falloff_eff` | Φ_v, Φ_eff | factor | progenitor falloff, effective falloff factor in `G_F` |
+| `beam_length_pct`, `beam_length_flat` | ΣBL, ΣBL_flat | bonus, m | percent and flat (metre) beam-length bonuses, summed over the `04` catalogue entries of those kinds; range of a HELD attack Range0·(1 + ΣBL) + ΣBL_flat (8.4) |
 | `aoe_dist` | d_aoe | m | distance of the target from an AoE epicentre (0 for the directly hit target) |
 | `aoe_radial` | – | bool | damage instance of a radial (AoE) attack: E-7's radial branch (body part's P and h, `P_body·(1 − ΣBP)·M_son`; `radial_parent_part` attacks use the parent instance's part, 9.6), no head/weak-point triggers (9.6); the `is_radial` flag of `08`'s event record |
 | `child_count`, `child_needs_head` | n_child, – | count, bool | child damage instances per parent shot (E-6.24); the child exists only on headshots, and a child of a stun-gated attack only on a stunnable target (9.2) |
@@ -225,7 +226,7 @@ Fields the engine needs that no module carries (`DS:wiki` §10, `F:weapon` §4.3
 |---|---|---|
 | spool cadence | `s_sp`, `Δ_sp` per Auto-Spool weapon | weapon pages, table in 7.3 |
 | Kohm family | `P_max` (12 or 5), cost rule, pellet spool length | `W:Kohm`, `W:Kohmak` (7.4) |
-| beam ramp start | s_rmp per weapon (default 0.2) | `W:Continuous_Weapon` L123-129 (7.1) |
+| beam ramp start | s_rmp per weapon (default 0.2) | `W:Continuous_Weapon` L123-130, `W:Embolist` L71-75, `W:Phantasma` L31 (7.1) |
 | per-shell reload | t_se, t_sh for `ByRound` weapons | weapon pages (5.7) |
 | semi-cap overrides | Komorex ≈ 8 | `W:Komorex` (5.2) |
 | bow doubling | effect lines whose card says "(x2 for Bows)"; bow list beyond Class `Bow` (Artemis Bow, Artemis Bow Prime) | `Module:Mods/data` descriptions (5.1), 11.3 |
@@ -491,9 +492,21 @@ random draws. Rule (Decision):
 
 - `all_max` and `none` (T-02): the buff is on (at max stacks) or off for the whole schedule.
 - `simulated`, deterministic own-event triggers of this attack (on reload, on reload from empty, first shot, last
-  shot): the buff is switched on by the schedule event and stays on for its catalogued duration. The generator
-  re-evaluates the timing stats from the set of active buffs at fixed points:
-  - the interval after shot i (1/r and BD) uses the buffs active at its fire time s_i;
+  shot, on fire: Kunai Incarnon Accelerating Volley, `04` §5.12): the buff is switched on by the schedule event and
+  stays on for its catalogued duration. A stacking buff keeps its stack count by `04` E-4.8 along the schedule (gain,
+  `max_stacks`, `stack_timer`, `reset_on`; stacks 0 in the fresh state), and a timing stat reads E-4.8's value
+  v × stacks:
+  - Accelerating Volley gains one stack per shot of this attack, each with its own 0.5 s timer, at most 5 (at the cap
+    the oldest timer is replaced) ("On Fire: +20% Fire Rate for 0.5s. Stacks up to 5x.", `W:Kunai_Incarnon_Genesis`
+    L104);
+  - Felarx Mounting Momentum: at each reload start the stacks of the previous reload end first (`reset_on`), then that
+    reload gains g = n_load stacks (E-6.9, n_load = Mag for a reload from empty), at most min(99, Mag) with the Mag in
+    force at that reload start; they last until the next reload start ("+10% per shell. Resets on reload.", "Stacks
+    up to 99x", `W:Felarx` L104-107).
+
+  The generator re-evaluates the timing stats from the set of active buffs at fixed points:
+  - the interval after shot i (1/r and BD) uses the buffs active at its fire time s_i; an on_fire stack of shot i
+    counts for the interval after shot i (it is active from s_i by the grid rule below), as `04` §5.12 states;
   - the charge time of a cycle uses the buffs active at its cycle start τ;
   - T_rel uses the buffs active at reload start, **including** buffs triggered by that reload start (Ready
     Retaliation, "On Reload From Empty: +100% Reload Speed", `W:Lex_Incarnon_Genesis` L78-80, would have no effect
@@ -536,7 +549,8 @@ random draws. Rule (Decision):
     time as T_ret, else 1/FR, only to keep its schedule finite; the Cedo glaive, which has no attack-level Reload in
     the data, always uses its hand-authored 5 s (E-6.12, 4.3), which is not a data error.
 
-TV-06-34 shows Spring-Loaded Chamber in the three T-02 modes.
+TV-06-34 shows Spring-Loaded Chamber in the three T-02 modes; TV-06-46 the stacking buffs Accelerating Volley and
+Mounting Momentum.
 
 ---
 
@@ -777,9 +791,10 @@ reloads (Decision, UNVERIFIED, OQ-624; TV-06-36). Fresh state "full magazine (or
 Attacks charged by kills instead of ammo (hand list, 4.3): Trumna and Trumna Prime "Grenade Impact" ("Does not use
 ammo", "Requires 5 primary fire kills to charge a gauge and cannot fire without a full gauge", `W:Trumna` L46-51),
 Battacor "Secondary Fire" (up to 3 charges from primary-fire kills, `W:Battacor` L9, L29-31; "Damage multiplier of the
-charges is equal to the amount of charges stored", L38; that one beam spends all stored charges is inferred,
-UNVERIFIED), and the `AmmoCost = 0` alt-fires of 5.6 (Sepulcrum, Higasa, Mausolon, Morgha, Cortege). Their
-data carry no `AmmoCost` or `AmmoCost = 0`, so the default of 4.1 would schedule them as continuous magazine-fed streams.
+charges is equal to the amount of charges stored", L38; one beam spends all stored charges: "All charges are used up
+when the beam fires", L29), and the `AmmoCost = 0` alt-fires of 5.6 (Sepulcrum, Higasa, Mausolon, Morgha, Cortege).
+Their data carry no `AmmoCost` or `AmmoCost = 0`, so the default of 4.1 would schedule them as continuous magazine-fed
+streams.
 
 ```text
 E-6.14a gauge-gated attack: no magazine cost; the fresh state holds one full gauge (Battacor: 3 charges;
@@ -790,7 +805,8 @@ E-6.14a gauge-gated attack: no magazine cost; the fresh state holds one full gau
           no further use, because kills are external events not modelled by the schedule
         dps_burst, dps_sustained: not produced for any u (`08` E-8.14); the outputs report damage per use and flag
           the attack "gauge-gated"
-        Battacor: the 3-charge damage multiplier is a `04` passive
+        Battacor: the charge multiplier ×3 is `04` §3.2's G member `battacor_charges`, on the beam and its
+          "Secondary Fire AoE" explosion (`04` §5.12; `04` OQ-446)
 ```
 
 Decision, UNVERIFIED as a modelling choice. The usage-rate input and the fresh-state gauge were proposals of OQ-623,
@@ -831,7 +847,9 @@ E-6.15 Ramp level L (one per target), start L = s_rmp on a fresh target
            L := max(s_rmp, L − (1 − s_rmp) · max(0, g − 0.8) / 2.0)
        tick i is multiplied by L at h_i
        from a fresh start: L_k = min(1, s_rmp + (1 − s_rmp) · k / (0.6 · FR)), k = tick index since start
-       s_rmp: 0.2 default; Convectrix 0.6 (alt 0.8); Phage 0.7; Embolist 0.3
+       s_rmp: 0.2 default (U22.14); Convectrix 0.6 (alt 0.8); Phage 0.7; Embolist 0.3 (U22.14 patch note; the
+              current page says 0.45, `W:Embolist` L11: UNVERIFIED, D-613, OQ-013); Phantasma, Phantasma Prime
+              0.15 (`W:Phantasma` L31, `W:Phantasma_Prime` L29; U23.5, after the U22.14 list)
 ```
 
 Sources: `W:Continuous_Weapon` L19-20 ("ramps up to 100 % of its damage over 0.6 seconds of hitting a target. 0.8
@@ -844,7 +862,11 @@ follows from its membership in `G` (overview 3.3). Decision: the ramp also multi
 §4.3; Incarnon held forms such as Furis, Torid, Boar, Onos). Tenet Flux Rifle is `Auto` in data (no ramp, `D:Tenet Flux
 Rifle`). Onos "Incarnon Form Held Damage" is HELD with `ShotType` Projectile (`D:Onos`); its page calls the form "a beam
 that gradually focuses" (`W:Onos` L3), so the ramp is applied by trigger class regardless of `ShotType` (Decision,
-UNVERIFIED, OQ-616). Reload-triggered attacks (9.5) are not HELD and get no ramp.
+UNVERIFIED, OQ-616). Reload-triggered attacks (9.5) are not HELD and get no ramp. Embolist: the patch note
+(overview §1.4 rule 2: `W:Embolist` L71-75, `W:Continuous_Weapon` L129-130, "Embolist starts at 30%") wins over the
+page's 45 % (rule 3, `W:Embolist` L11); no later patch note records a change (Decision; the loser is register row
+D-613). Phantasma and Phantasma Prime came after the U22.14 list (`W:Phantasma` patch history, U23.5.0 "Introduced"),
+so its 20 % default does not reach them; their pages give 15 % (`W:Phantasma` L31, `W:Phantasma_Prime` L29).
 
 ### 7.2 Sniper combo
 
@@ -916,7 +938,7 @@ E-6.17 r_k = FR · min(1, s_sp + k · Δ_sp)        k = shots since the last res
 | Supra Vandal | 4 | 0.40 | 0.20 | Supra Vandal |
 | Tenora, Tenora Prime | 9 | 0.40 | 0.075 | Tenora |
 | Aksomati | 6 | 0.25 | 0.15 | Aksomati |
-| Aksomati Prime | 11 | – | fallback | no page values (UNVERIFIED) |
+| Aksomati Prime | 11 | 0.25 | 0.075 | the Aksomati start (`W:Aksomati` L13-14; Soma, Soma Prime and Aksomati all start at 0.25); the Prime page confirms a spool-up (`W:Aksomati_Prime` L5) but gives no values; Δ by the fallback (1 − 0.25)/(11 − 1), so full rate at the 11th shot (Decision, UNVERIFIED, overview D-079, OQ-603) |
 | Cestra | – (data `Auto`, no `Spool`) | 0.60 | 0.08 | `W:Cestra` L22 ("spool-up of 6 shots ... starts at 60% ... increases by 8% per shot"; 0.6 + 5·0.08 = 1.0); trigger override 4.2, D-609 |
 | Secura Dual Cestra | 5 | 0.60 | 0.08 | page says 5 shots but 0.6 + 4·0.08 = 0.92 (UNVERIFIED) |
 | Kohmak | 4 | 0.20 | 0.32 | `W:Kohmak` L27 |
@@ -1025,8 +1047,20 @@ falloff range: none (Decision).
 
 Hitscan attacks (`Hit-Scan`, HELD) deal no damage when d exceeds `Range` (data; hitscan default 300 m, snipers 1000 m,
 beams their beam length): `W:Damage_Falloff` L25 (U22), `M:Weapons.lua` L360-363. Projectile attacks have no limit
-here; a data `Range` on a `Projectile` attack is ignored (EC-06-82). Beam-length bonuses (Sinister Reach) extend HELD ranges per the `04` catalogue. A shot out of range is still
-scheduled and spends ammo but produces no damage instance (Decision).
+here; a data `Range` on a `Projectile` attack is ignored (EC-06-82). A shot out of range is still scheduled and spends
+ammo but produces no damage instance (Decision).
+
+Beam-length bonuses extend the range of HELD (beam) attacks, which replaces `Range` in the test above:
+Range = Range0·(1 + ΣBL) + ΣBL_flat, with Range0 the data `Range`, ΣBL the percent bonuses (`beam_length_pct`:
+Galvanized Acceleration and its on-kill stacks, `04` §5.2) and ΣBL_flat the flat metres (`beam_length_flat`: "+X m Beam
+Length", Sinister Reach and Ruinous Extension, `04` §5.1), both summed over the `04` catalogue entries of those kinds.
+The flat metres come after the percent ("a flat beam length increase after percent bonuses", `W:Galvanized_Acceleration`
+L43; one page note, OQ-629); Sinister Reach and Ruinous Extension give metres, not percent (`W:Sinister_Reach` L4-18,
+L45-46 U30.5 text "+X Beam Length"; `W:Ruinous_Extension` L4-18). Chained beam segments (Amprex) are not extended
+(`W:Sinister_Reach` L51, U22.14; `W:Continuous_Weapon` L35); chains are out of scope anyway (EC-06-64). A HELD attack
+with `ShotType` Projectile (Onos form) has no range limit here, so beam length does not change it. Example: Phantasma
+"Beam" (Range0 20 m) with Galvanized Acceleration at +30 % and Sinister Reach +12 m: 20·1.3 + 12 = 38 m (flat first
+would give 41.6 m).
 
 ### 8.5 Hit time
 
@@ -1419,7 +1453,7 @@ scope" rows name the owner or the reason.
 | EC-06-13 | Lanka and Komorex zoom bonuses are exceptions to additive zoom stacking (crit, `02`); the active zoom level is `04`'s selection (D-406); Komorex 3.5× zoom: −75 % fire rate enters ΣFR, the "3.5x Zoom Radial Attack" exists only at that level, +3 m radius irrelevant at d_aoe = 0 (TV-06-32). | `W:Sniper_Rifle` L12, L74-80 |
 | EC-06-14 | Beams: one tick per 1/FR, data AmmoCost (0.5) per tick, multishot merge per CD-10 (`02`). | `W:Continuous_Weapon` L17-18 |
 | EC-06-15 | Beam ramp 0.2 → 1 over 0.6 s, decay after 0.8 s idle over 2 s; reloads longer than 0.8 s cost ramp (E-6.15). | `W:Continuous_Weapon` L19-20 |
-| EC-06-16 | Ramp starts: Convectrix 60 % (alt 80 %), Phage 70 %, Embolist 30 %. | `W:Continuous_Weapon` L123-129 |
+| EC-06-16 | Ramp starts: Convectrix 60 % (alt 80 %), Phage 70 %, Embolist 30 % (page 45 %, UNVERIFIED, D-613), Phantasma and Phantasma Prime 15 %. | `W:Continuous_Weapon` L123-130; `W:Embolist` L11, L71-75; `W:Phantasma` L31, `W:Phantasma_Prime` L29 |
 | EC-06-17 | Beam AoE and hitscan explosions are one instance per parent shot (not multishot-scaled); launcher projectiles explode per projectile (E-6.24). | `F:weapon` §4.2, §10.1 |
 | EC-06-18 | Tenet Flux Rifle is Auto (no ramp, no beam merge) despite its name; Basmu alt-fire is Held with ramp. | `F:weapon` §4.3; `D:Tenet Flux Rifle` |
 | EC-06-19 | Kohm family: pellets spool 1 → P_max, per-pellet status divided by pellets (`02`), cost `max(1, n/3)` (UNVERIFIED), reload when the next shot cannot be paid. | `W:Kohm` L8-30; `W:Kohmak` L21-41 |
@@ -1493,6 +1527,7 @@ scope" rows name the owner or the reason.
 | EC-06-87 | Cedo alt-fire glaive: no ammo, one glaive (set) in flight, return ≈ 5 s (returning projectile, 6.4; UNVERIFIED value). | `W:Cedo` L48-49, L67 |
 | EC-06-88 | Quanta-family "Cube (shot by player)" and Azima "Turret Expiry" are not scheduled (flagged unsupported). | 9.1, 6.4 |
 | EC-06-89 | T-22 "combine attack effects" groups of firing attacks: each firing attack keeps its own schedule (as if fired alone, no shared magazine); only the target status timeline is shared (CD-12) (Decision, UNVERIFIED, OQ-628). | overview T-22, CD-12 |
+| EC-06-90 | Not modelled (Decision; OQ-630): attacks that exist only through an equipped mod or Incarnon perk and have no data attack: the Miter Incarnon "Sawblade Storm" explosions (each bounce of a charged shot held 1 s explodes for 1,400 Blast in 5 m; normal form only) and Wild Frenzy's Grakata and Prisma Grakata alt-fire (the rest of the magazine as one burst); and the Cestra Incarnon form's held-trigger crit-chance ramp up to +2.00 (no source gives its rate per shot or time): the form fires at its data crit chance. These weapons are understated. The Balefire Charger "Alt Fire Shot", which the Aegis Gale augment grants during Aegis Storm, has a data attack: it is scheduled like any firing attack (BURST) without a check for the augment, and its scaling with Hildryn's max shields is not modelled. The melee counterparts (Incarnon form fields and shards of Furax, Dual Ichor, Destreza, Thalys and Ruvox) are `07`'s schedule; `07` E-7.46 schedules only the form-only attacks it lists. | `W:Miter_Incarnon_Genesis` L90-98; `W:Wild_Frenzy` L2 (fetched 2026-12-02, not cached); `W:Cestra_Incarnon_Genesis` L36-41; `D:Cestra` ("Incarnon Form" CC 0.5, no `Spool`); `W:Balefire` L31; `D:Balefire Charger` ("Alt Fire Shot", Burst) |
 
 ---
 
@@ -1528,6 +1563,7 @@ rows. Column layout as overview 5.2.
 | D-610 | Dex Pixia ammo (data vs page) | not checked (weapon JSON served remotely) | battery, 60 rounds, 0.3 s delay, 50/s (`W:Dex_Pixia` L15-17, `W:Razorwing` L38); data delay 0.25 s | battery with the data delay 0.25 s (data module is the executable source; the 0.05 s difference changes ρ by 0.004); UNVERIFIED | — |
 | D-611 | Gauge-gated alt-fires; Sepulcrum alt (wiki vs wiki) | no gauge model: an attack without `ammoCost` costs 1 per shot and streams at its fire rate (JS L12264-12278); individual weapon data not checked | alt-fire uses no ammo and needs a full kill gauge (`W:Trumna` L46-51, `W:Sepulcrum` L16-18 and others, 5.6); the U33 note "uses the entire magazine in one shot" (`W:Synth_Charge` L49-51) is older | gauge-gated (6.7); the current weapon page wins over the old patch note (overview 1.4) | — |
 | D-612 | Charge-rate bucket (Shell Rush) | Shell Rush is `reloadRate: 0.5`, the battery recharge rate (divided by 1 + Σ`reloadRate`, as in D-082); the charge time is CT0 / (1 + Σcharge_time) over `charge_time` actions only, so Shell Rush never changes a charge time (`min.pretty.js@7bb6` L2585-2589, L8976-8985, L9022-9026) | "+50% Charge Rate" divides the charge time, "Charge Time / (1 + Charge Rate Bonus)", visible only on Corvas, Velocitus, Mandonel and the Larkspur and Mausolon alt-fires (`Module:Mods/data` L24328; `W:Shell_Rush` L24-25, fetched 2026-12-01) | game rule: E-6.4 with ΣCR (5.3; that ΣCR adds to ΣFR is a Decision, UNVERIFIED); touched when ΣCR ≠ 0 on an attack with a charge time | — (oracle-unsafe with Shell Rush on a charged weapon) |
+| D-613 | Embolist beam ramp start (patch note vs page) | no ramp (D-078) | U22.14 patch note "Embolist starts at 30%" (`W:Embolist` L71-75, `W:Continuous_Weapon` L129-130), no later patch note; loser: the current page "ramps up from 45% to 100%" (`W:Embolist` L11) | s_rmp = 0.3 (overview §1.4: rule 2 beats rule 3; E-6.15); UNVERIFIED (OQ-013); touched when an Embolist HELD attack is scheduled with the ramp on | — (no switch; the compatibility profile has no ramp, D-078) |
 
 ---
 
@@ -1538,12 +1574,12 @@ Overview questions owned here, restated with the evidence that would settle them
 | ID | Question | Current decision | Evidence that would settle it |
 |---|---|---|---|
 | OQ-012 | Semi-auto cap value (frame-rate dependent?); Duplex cadence (Tigris) and release gap; does the semi cap bound Duplex sequences; does the accessibility auto-fire option change the achievable rate | 10/s; Duplex: two shots (press and release, release gap 0, UNVERIFIED) per 1/FR_trig sequence, capped like semi shots (overview decision, adopted from this document's proposal; D-608, E-6.12, TV-06-31); the accessibility option not modelled | frame-timed fire-rate measurement at high FR with the auto-fire accessibility option; Tigris FR 2, Mag 2: 2 shots per 0.5 s or per 1 s; minimum press-release gap |
-| OQ-013 | Beam ramp shape, hitting-interval convention, current per-weapon starts | linear, 0.2 default, U22.14 exceptions | damage numbers of the first 10 ticks of Amprex, Phage, Convectrix on a fresh Simulacrum target; damage after reloads of 0.8 s and 2.8 s |
+| OQ-013 | Beam ramp shape, hitting-interval convention, current per-weapon starts (Embolist: 0.3 by the U22.14 patch note or 0.45 by its page, D-613) | linear, 0.2 default, U22.14 exceptions (Embolist 0.3), Phantasma and Phantasma Prime 0.15 (pages) | damage numbers of the first 10 ticks of Amprex, Phage, Convectrix, Embolist and Phantasma on a fresh Simulacrum target; damage after reloads of 0.8 s and 2.8 s |
 | OQ-014 | Burst delay divided by (1 + ΣFR) | yes, positive ΣFR only | Burston with Speed Trigger: measured cadence 14.91 vs 12.15 shots/s |
 | OQ-015 | Mag-1 weapons other than Vectis: reload delay 1/FR? | none | Tonkor cycle time (1.7 s vs 2.02 s) |
 | OQ-601 | Magazine rounding: nearest or ceil? | nearest half up | Tigris (Mag 2) with a +20 % magazine bonus: 2 or 3 rounds |
 | OQ-602 | Incarnon "+X Base Magazine Capacity": before or after percent bonuses? | after | Furis with Extended Volley (+25) and Slip Magazine (+30 %): 71 or 78 |
-| OQ-603 | Spool interval after shot k (r_k or r_{k+1}); spool reset on reload or after idle time | r_k; reset on reload | high-speed capture of Gorgon's first 9 shots and of the first shots after a reload |
+| OQ-603 | Spool interval after shot k (r_k or r_{k+1}); spool reset on reload or after idle time; Aksomati Prime start and step (no page values) | r_k; reset on reload; Aksomati Prime s_sp 0.25 (the Aksomati start), Δ_sp 0.075 by the fallback (7.3) | high-speed capture of Gorgon's first 9 shots and of the first shots after a reload; Aksomati Prime's first 11 shot times |
 | OQ-604 | Kohm-family pellet progression and ammo cost per spool step; Kohm and Kuva Kohm fire-rate step | n = 1 + k; cost `max(1, n/3)`; step 0.2 | Kohm magazine counter after each of the first 12 shots (page: 66 shots, 244 rounds vs 243 here) |
 | OQ-605 | Ammo-cost rule when cost > 1 and ammo < cost (D-606: `W:Ammo` L208 literal vs Kohm/Kohmak/Kuva Hek notes); AmmoCost per shot or per burst (Bubonico); Munitions Grit / Plentiful Mayhem form cost (expected vs drawn pellets) | ceil rule; per shot; expected `cost0·MS/MS0` in the schedule | Bubonico burst mode: bursts per 27-round magazine (3 or 9); Kohm reload point; Kohmak 26th shot or not; Braton Incarnon form shots per form with +20 % multishot (166 expected) |
 | OQ-606 | Meaning of `BurstReloadDelay`; Tenet Diplos lock-on burst count; Athodai alt-fire shot spacing | reload lead after a magazine burst; BC = 1; BD0 = 1/FR0 = 1/12 s | Pandero alt-fire: time from the last burst shot to the reload animation; Athodai alt-fire duration for a 24-round magazine |
@@ -1569,6 +1605,8 @@ Overview questions owned here, restated with the evidence that would settle them
 | OQ-626 | Returning projectiles: speargun throw cycle (attack `Reload` as retrieval time, scaled by reload speed?), Cedo glaive return time | T_ret = attack Reload/(1 + RS); Cedo 5 s | Ferrox throw-retrieve cycle with and without Fast Hands; Cedo glaive return timing |
 | OQ-627 | Arbucep volley: ammo per trigger pull (6 or 1) | 6 (one per rocket) | Arbucep magazine counter after one volley |
 | OQ-628 | T-22 groups of two firing attacks of one weapon: shared magazine and alternation | independent schedules (EC-06-89) | manager decision (the inspiration merges by hit index, D-090) |
+| OQ-629 | Beam length: is the flat bonus (Sinister Reach, Ruinous Extension) added after the percent bonus (Galvanized Acceleration), as one page note says? | percent first, then flat: Range0·(1 + ΣBL) + ΣBL_flat (`W:Galvanized_Acceleration` L43; 8.4) | Phantasma beam with Galvanized Acceleration (+30 %) and Sinister Reach (+12 m): reach of 38 m, or 41.6 m if the flat is added first |
+| OQ-630 | Item-gated attacks (granted by a mod or an Incarnon perk: Miter Sawblade Storm, Wild Frenzy, the Balefire alt-fire with Aegis Gale, the melee form fields and shards) and the Cestra Incarnon crit ramp: model them as attack records with an availability rule (`09` E-9.60) and a ΣCC_rel ramp on the schedule? | not modelled (EC-06-90) | Cestra Incarnon form crit chance per shot of a held burst; Sawblade Storm explosion count per charged shot; Wild Frenzy burst fire rate and duration; Balefire alt-fire damage against Hildryn's max shields |
 
 ---
 
@@ -1817,6 +1855,24 @@ second 115 / 8.022711 = 14.334307. Reference only: the old full-spool rule (N_ma
 ρ 0.705882 and 17.647059 pellets/s. Kohm (TV-06-09 inputs: FR0(single) 0.7333, 5 spool shots): 66 shots, pellets
 1 ... 12 and 54 × 12 (726 in all), mean 11, **η_pel = 0.916667**, N_mag 66.
 
+**TV-06-46 Stacking timing buffs under `simulated` (5.9).** (a) Kunai "Normal Attack" (AUTO, FR0 3.33, Mag 10, R0
+0.75, δ_rel = 1/r, t_win 3) with Accelerating Volley (+0.20 fire rate per stack, max 5, 0.5 s, `independent`):
+`none`: shots k × 0.3003, the 10th at 2.702703, no reload (its start 3.003003 is past the window), count 10.
+`all_max` (FR 6.66): shots k × 0.15015, reload [1.501502, 2.251502], count 15. `simulated`: stacks at the shots 1, 2,
+3, 3, ... (each shot's own stack counts for the interval after it; shot 0's stack expires at 0.5, before shot 3); shots
+0, 0.25025, 0.46475, 0.652438, 0.840126, 1.027814, 1.215501, 1.403189, 1.590877, 1.778564 (steady interval
+1/5.328 = 0.187688); reload [1.966252, 2.716252] (lead at 3 stacks); magazine 2 starts at 1 stack again (every timer
+has expired): shots 2.716252, 2.966502; count 12. (b) As (a) `simulated` with ΣFR 1.32 from mods: stacks 1, 2, 3, 4,
+5, 5, then 5 from shot 6 at 0.609568, where six timers are live and the cap replaces the oldest; shots 0, 0.119167,
+0.229571, 0.332414, 0.428664, 0.519116, 0.609568, 0.70002, 0.790472, 0.880923 (steady 1/11.0556 = 0.090452); reload
+[0.971375, 1.721375]; magazine 2 repeats it from 1.721375 (reload [2.692751, 3.442751]); count 20. (c) Felarx "Normal
+Attack" (AUTO, FR0 3, Mag 6, by_round R0 3.7 with the 5.7 fallback split t_se 0, t_sh 0.616667, t_win 12) with
+Mounting Momentum (+0.10 fire rate per stack): `simulated`: magazine 1 at 0 stacks (fresh state), shots k/3, reload
+[2.0, 5.7] (from empty, n_load 6, T_rel 3.7) gains 6 stacks; magazine 2 at FR 4.8: shots 5.7 + k/4.8 (the 6th at
+6.741667), reload [6.95, 10.65] (its start ends the 6 stacks and gains 6 again); magazine 3 at 4.8 from 10.65, the 6th
+shot at 11.691667, reload [11.9, 15.6]; count 18. `none`: reloads [2.0, 5.7], [7.7, 11.4], count 14. `all_max` (6 stacks
+from t = 0, FR 4.8): reloads [1.25, 4.95], [6.2, 9.9], [11.15, 14.85], count 18.
+
 ---
 
 ## 17. Review notes
@@ -1916,3 +1972,38 @@ issue, verified against `W:Zymos` L13 and L33 (cached), TV-06-27 and both evalua
   against TV-06-27 (1 explosion, 0 spores on an overguarded target) and `W:Zymos` L33 (only the spores never spawn).
   The §3 `child_needs_head` row, the 4.3 hand-table row, the 9.2 worked counts and sources and OQ-625 follow. No vector
   value changed; the code already computes this.
+
+Spec round B (2026-12-02; curation-triage items T20-R5, T21-R6, T21-R4, T20-R7, T26-R7, T27-R6, T28-R3). Four checker
+issues, each verified against the cached wiki pages and data modules; all applied, two in a corrected form:
+
+- E-6.15 ramp starts: Phantasma and Phantasma Prime 0.15 (their pages; the weapons came in U23.5, after the U22.14
+  list); Embolist keeps 0.3 (patch note, overview §1.4 rule 2) over its page's 0.45 (rule 3). Added beyond the issue:
+  register row D-613 for the loser, because overview §1.4 rule 3 and §5.1 item 1 put every disagreement between game
+  sources in the register (as for D-612); the 4.3 hand-table sources and OQ-013 follow. The U22.14 list is
+  `W:Continuous_Weapon` L123-130 in the cache (Embolist's 30 % is L130), `W:Embolist` L71-75.
+- 7.3 Aksomati Prime: s_sp 0.25 (the Aksomati start) with the fallback Δ_sp = 0.075 (python3: 0.25 + 10·0.075 = 1.0 at
+  the 11th shot); OQ-603 now asks for the Prime's values.
+- 8.4 beam length (corrected): the proposed order "flat first, then percent" contradicts `W:Galvanized_Acceleration`
+  L43 ("Sinister Reach … gives a flat beam length increase after percent bonuses"), so the rule is Range0·(1 + ΣBL) +
+  ΣBL_flat and OQ-629 records the page note as the current decision (Phantasma example: 38 m, flat first 41.6 m). The
+  symbols `beam_length_pct` (ΣBL) and `beam_length_flat` (ΣBL_flat) are the registry rows the engine needs; they use
+  `04` §5.1's notation.
+- EC-06-90 and OQ-630 (corrected): the Balefire Charger "Alt Fire Shot" is a data attack (`D:Balefire Charger`), so
+  the row says that its augment gate and shield scaling are what is missing, not the attack; Wild Frenzy (`W:Wild_Frenzy`
+  L2, an alt-fire the Grakata data lacks) is listed; the melee form fields and shards are named as `07`'s schedule
+  rather than ruled on here. The OQ stands in §15 (the issue said §14, which is the register). No test vector changed or
+  was added.
+
+Spec round B, cross-document tail (2026-12-02; `04` §3.2 and §5.12 rows of this round). Two checker issues, verified
+against `04` (Felarx, Kunai and Battacor rows, E-4.8, OQ-446) and the cached `W:Kunai_Incarnon_Genesis`, `W:Felarx`
+and `W:Battacor`; both applied, one in a corrected form:
+
+- 5.9: on fire (Kunai Incarnon Accelerating Volley) joins the deterministic schedule triggers, and stacking timing
+  buffs keep their `04` E-4.8 stack count along the schedule (Accelerating Volley one independent 0.5 s stack per shot,
+  at most 5; Felarx Mounting Momentum n_load stacks per reload); an on_fire stack counts for the interval after its
+  own shot, as `04` §5.12 states. Added beyond the issue: E-4.8 does not order a gain and a `reset_on` on the same
+  event, so 5.9 states that a reload ends the previous reload's Mounting Momentum stacks before it gains its own
+  ("Resets on reload", `W:Felarx` L104; the reverse order would leave 0 stacks); new TV-06-46 (three cases, python3)
+  pins the rule.
+- 6.7 and E-6.14a (corrected): "All charges are used up when the beam fires" is `W:Battacor` L29 in the cache, as `04`
+  §3.2 cites it, not L28 as the issue proposed; E-6.14a now names `04`'s G member `battacor_charges` and OQ-446.

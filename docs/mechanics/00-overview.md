@@ -388,7 +388,7 @@ member lists are the main members only; the owner holds the complete list.
 | Other multipliers `mult_other` (G) | each a separate factor | melee combo multiplier M(c) (M_h), ability combo M_ab, sniper combo, Primed/Charged Chamber (additive with each other), Synth Charge, beam ramp, Vauban passive, Navigator, Mecha Empowered, Melee Careen, Slam Damage mods (M_slam), finisher bucket, Braton Incarnon multishot-pellet damage. Not members: the stance hit multiplier S_j and the heavy-attack multiplier H_j, which are ST-1 base factors for every CO behaviour (`07` E-7.20, E-7.20b; `W:Melee` L681: the Incarnon flat "is not multiplied by the Heavy Attack Multiplier, but is multiplied by the combo multiplier") | ST-5 | `04` (`06`, `07` for timing-driven ones) | `F:addmul` §0, §12, `F:weapon` §16 |
 | Melee projectiles: universal weapon damage | additive; a second base bucket multiplied with A | Arcane Arachne, Vigorous Swap, Holster Amp, Toxin Ward, Power Throw; Vex Armor, Deathbringer, Amp, Rift Torrent count in both buckets | ST-4 (exception for glaive throws and explosions, Exodia Contagion) | `04` | `F:addmul` §12 |
 | Body part (P_part, ΣWP, ΣHS, ΣBP, M_hsu, M_son) | ΣWP additive, ΣHS additive (headshot parts only), ΣBP additive (non-headshot hits), factors multiply | Acuity, Seek, riven WP; Deadhead, Target Acquired, zoom; Meticulous Aim body penalty; Cernos Prime unique headshot factor; Sonar, Detect Vulnerability | ST-6 | `02` | `F:core` §10, `02` E-2.10 |
-| Crit chance (ΣCC_rel, ΣCC_abs, CC_min, M_cc) | additive within each; M_cc multiplies | E-5 (M_cc: custom p.d, Deadly Maneuvers) | ST-7 | `02` | `F:core` §8 |
+| Crit chance (ΣCC_rel, ΣCC_abs, CC_min, M_cc) | ΣCC_rel and ΣCC_abs additive within each; CC_min a floor; M_cc the product of its members, each its own factor, multiplying the rest (`02` E-2.4) | E-5 (M_cc: custom p.d (1 + x), Deadly Maneuvers (1 + 4.00) on headshots, Sicarus Incarnon King's Gambit 0 on bodyshots) | ST-7 | `02` | `F:core` §8 |
 | Crit damage (ΣCD_rel, ΣCD_abs, M_cdf) | additive within each | E-4 | ST-7 | `02` | `F:core` §9 |
 | Multishot (ΣMS) | additive | Split Chamber family, Galvanized multishot, Metronome Opera, Primary Frostbite (base additions MS0+: Strun and Torid Incarnon) | E-10 | `02` | `F:core` §7 |
 | Status chance (ΣSC_rel, ΣSC_abs, M_sc) | additive within ΣSC_rel and within ΣSC_abs; M_sc = M_sc,w·M_sc,t multiplies, a product of separate factors (`02` E-2.11) | status mods, Weeping Wounds via combo, shards; Mandonel field (M_sc,w); Tau, custom p.k, Pageflight, Dante passive (M_sc,t) | E-8 | `02` | `F:core` §13 |
@@ -453,7 +453,8 @@ Sources: E-1 `F:core` §1, §3.1, §3.2, `F:weapon` §14, `W:Melee` L681 (heavy 
 §Quantization, `W:Damage` patch history (1/32 since U40); E-4 `F:core` §9, `W:Critical_Hit` §Quantization and
 §Critical Damage, Cold placement `F:status` §4.5, `M_cdf` `F:buffs` §1.12 (placement UNVERIFIED), Prelude of Might
 `W:Braton_Incarnon_Genesis` (via `02` E-2.5); E-5 `F:core` §8, Smeeta floor `F:buffs` §8, M_cc `W:Deadly_Maneuvers`
-L30 ("multiplicatively applied after buffs"; its position inside the CC_min floor follows `02`, the owner), CC_set
+L30 ("multiplicatively applied after buffs"; its position inside the CC_min floor follows `02`, the owner), King's
+Gambit `W:Sicarus_Incarnon_Genesis` L61, L65 (via `02` E-2.4; M_cc a product of its members, `02` TV-02-27), CC_set
 `W:Crystallize` L24 and `W:Gotva_Prime` L15 ("Set Critical Chance ignores all other modifiers"); E-6
 `F:core` §9, Vigilante `F:mods` §7.2, Critical Promotion `W:Enemy_Body_Parts` §Critical Promotion; E-7 `F:core` §10,
 `W:Enemy_Body_Parts` (L134: "Effects that specify headshots do not apply against non-headshot weak points"; L46: part
@@ -552,15 +553,21 @@ multiplier not in `G_F`; `04` owns the membership list and the rule that an unli
 ```text
 E-15 Effective armor (05 E-5.10)
   A0    = clamp(floor(A_base · M_armor(q)), 200, 2700) if A_base > 0, else 0
-  A_tot = max(0, A0 · f_flat · max(0, 1 − Σ ability_strips − Σ CP·aura_strength − T-07) − P_pts)
+  A_tot = max(0, A0 · f_flat · max(0, 1 − Σ ability_strips − Σ CP·aura_strength − T-07 − Σ companion % strips
+              − s_pun·n_PUN) − P_pts)
   A_eff = A_tot · (1 − c_heat) · (1 − c_corr(n_COR)),      c_heat = heat_strip(k_h(τ))
+          s_pun·n_PUN: Latron Incarnon Flensing Spikes, 0.20 of total armor per live Puncture stack before the
+          instance (04 §5.7; else s_pun = 0; additive, UNVERIFIED, 05 OQ-537); companion strips: Sharpened Claws
+          (05 OQ-508)
           f_flat: flat base-armor strips (Shattering Impact, Metal Auger), `max(0, B_A − s_flat)/B_A`;
           P_pts: point strips (Polarize; order UNVERIFIED, 05 OQ-507)
           (strips act on the clamped value and may take it below 200)
 ```
 
 Sources: `F:enemy` §3.2-§3.3, `W:Armor` (U32 total-armor strips, U36 clamp), `W:Corrosive_Projection`,
-`W:Damage/Heat_Damage`, `W:Damage/Corrosive_Damage`; flat and point strips `05` §9.3-§9.4.
+`W:Damage/Heat_Damage`, `W:Damage/Corrosive_Damage`; flat and point strips `05` §9.3-§9.4; Flensing Spikes
+`W:Latron_Incarnon_Genesis` L101 ("Remove 20% of enemy Armor per Puncture Status", via `05` E-5.10, TV-05-44);
+Sharpened Claws `W:Sharpened_Claws` (via `05` E-5.10).
 
 ### 3.5 Status DoT tick (E-13)
 
@@ -799,7 +806,7 @@ numbers without noise. `08` owns the full algorithm; these decisions bind it.
 | Crit tier | linear: use `E[c] = c_0 + E[k]·(h·CDM − 1)` (c_0 = 1, or 1 + SDB on a melee stealth hit; exact for any CC; Vigilante and Critical Promotion via E-6). DoTs and extra hits inherit the inducing crit linearly, so their expectations multiply by the same `E[c]` (crit and procs are independent, CD-03), except procs that exist only on crit instances (Hunter Munitions; any on-crit forced proc): their DoT mass uses `C1 = E[c·1{k ≥ 1}] = E[c] − P(k = 0)·c_0` (`02` E-2.8, E-2.16; exact by probability: `02` TV-02-10 gives E[c·X_SLA] 0.5151 against E[c]·E[X_SLA] 0.3714). A weapon-side factor g(k) that depends on the tier uses `E[c·g(k)]` (`02` E-2.19). |
 | Multishot | linear: expected pellets `MS` per shot. Effects that depend on pellet order (the sequential CO count) use, per instance j, the presence probabilities of the instances before j weighted by their existence probabilities (pellet `floor(MS)` exists with probability `frac(MS)`); row "Distinct statuses" below, `08` E-8.10. |
 | Proc counts | expected procs of s per pellet `SC·w_s + φ_s` plus the proc-triggered procs of `02` E-2.15 to E-2.18; proc rate `λ_s` per second. Hunter Munitions `p_HM·P_c` per instance (P_c = P(k ≥ 1)); Internal Bleeding / Hemorrhage `p_IB·π_IB` once per instance, `π_IB = P(Impact status ∧ no own Slash)` (`02` E-2.16; Magnetic Welt likewise with π_W); the pair gives at most one Slash: `E[X_SLA] = 1 − (1 − p_HM·P_c)(1 − p_IB·π_IB)`, crit-weighted mass `E[c·X_SLA] = p_IB·π_IB·E[c] + p_HM·C1·(1 − p_IB·π_IB)` (`F:addmul` §8; `W:Internal_Bleeding`, `W:Hemorrhage`, `W:Magnetic_Welt` §Notes: "Proccing impact more than once ... will not allow this mod to proc more than once", "Cannot produce multiple procs in a single instance of damage alongside any other Slash sources"; `W:Hunter_Munitions`). |
-| Live stacks | the live count of s at τ is (procs certain to exist, i.e. forced procs of instances that exist with probability 1, whose duration window covers τ) + a random part with mean μ_s (the expected rolled and other random procs whose duration window covers τ): Poisson(μ_s) when certain procs are present, otherwise exact probability of 0 Π_e (1 − A_{s,e}) and a zero-truncated Poisson positive part that keeps the mean (`08` E-8.3, A-3); independent across status types; stacks `n_s = min(N, cap_s)`. Per event, the presence of s is the exact `P(event applies ≥ 1 proc of s)` of `02` E-2.18 (A_s per instance), not `1 − exp(−η)` (a forced proc is present with probability 1, which Poisson(1) would put at 0.632; `08` G-1, OQ-801; `08` §5.3 combines the exact presence with the count distribution). Every nonlinear target function uses this distribution: `E[Vir(n)]`, `E[Mag(n)]`, `E[DR(A_eff)]` over the joint distribution of n_COR and the Heat strip step k_h (`08` E-8.6), `E[cold_cd(n)]`, `E[punc_cc(n)]`. |
+| Live stacks | the live count of s at τ is (procs certain to exist, i.e. forced procs of instances that exist with probability 1, whose duration window covers τ) + a random part with mean μ_s (the expected rolled and other random procs whose duration window covers τ): Poisson(μ_s) when certain procs are present, otherwise exact probability of 0 Π_e (1 − A_{s,e}) and a zero-truncated Poisson positive part that keeps the mean (`08` E-8.3, A-3); independent across status types; stacks `n_s = min(N, cap_s)`. Per event, the presence of s is the exact `P(event applies ≥ 1 proc of s)` of `02` E-2.18 (A_s per instance; in EV exact up to `08` A-6's derived-instance tie, G-6), not `1 − exp(−η)` (a forced proc is present with probability 1, which Poisson(1) would put at 0.632; `08` G-1, OQ-801; `08` §5.3 combines the exact presence with the count distribution). Every nonlinear target function uses this distribution: `E[Vir(n)]`, `E[Mag(n)]`, `E[DR(A_eff)]` over the joint distribution of n_COR and the Heat strip step k_h (`08` E-8.6), `E[cold_cd(n)]`, `E[punc_cc(n)]`. |
 | Distinct statuses | `E[n] = Σ_s P(n_s ≥ 1) + external statuses (T-06, T-43)`; `P(n_s ≥ 1) = 1 − Π_e (1 − A_{s,e})` over the events e whose procs of s cover τ (= 1 when a certain forced proc covers τ; `1 − exp(−μ_s)` for a count that is Poisson only). Exact by linearity under the independence assumption. CO bonuses are linear in n, so `E[C]` follows. For instance j of a shot, add the chance that the instances before j (which ones: `04` E-4.2) applied a new type; `08` E-8.10 owns this expectation, including n_COL,j and the cap. |
 | Heat | one shared refreshing timer: Heat is present at time τ iff a Heat proc landed in the last `D_HEA` seconds (presence as in the row above); while present, the pool sums every Heat proc since ignition. The armor strip follows the step counter k_h, which outlives the episode (`03` E-3.8, `08` E-8.6). The pool has no steady state while Heat keeps being refreshed (`F:status` §4.4), so the Heat DoT contribution to `dps_burst` and `dps_sustained` is its expected mean over [0, `t_win`]. |
 
@@ -1067,7 +1074,7 @@ changes the engine exactly as defined. Values are fractions unless stated (the U
 | T-31 | Exalted ability rank (ours) | 0..3 per exalted weapon, default 3 | rank r of `01` E-1.1 (`R_r = s_r/s_3` for model 1, m_r and p_r for models 2 and 3; `W:Exalted_Weapon` §Notes) |
 | T-32 | Weak spots (ours) | per enabled Sonar or Detect Vulnerability source σ: location `L_σ ∈ {hit_part, torso}` (default `hit_part`) and node count ν_σ (Sonar default 1; Detect Vulnerability always 1) | `spot_σ` and `M_son = Π_σ s_σ^(ν_σ·spot_σ)` of `02` E-2.10 (`02` OQ-225) |
 | T-33 | Strength sources (ours) | `derive` (Strength from the build's `04` §5 sources, Parasitic Link multiplicative) or `manual` (T-20, default); per-buff caster Strength (default 1.0 for squad buffs); self-cast Ability Duration Dur_e (default 1.0) | `04` §4.4 (OQ-420) |
-| T-34 | Finisher mode (ours) | off (default) / stealth / back / front / universal | `04` §7.2 (OQ-437) |
+| T-34 | Finisher mode (ours) | off (default) / ground / stealth / back / front / universal | `04` §7.2 (OQ-437) |
 | T-35 | Capacity mode (ours) | `ignore`, `current`, `any_forma` (default), `budget(N)`; allowed Forma types; `frame_complete` for warframe capacity | `09` E-9.18 (OQ-915; `ignore` reproduces the inspiration, D-092) |
 | T-36 | Lower mod ranks in the optimizer (ours) | off (default) / on | on: the optimizer may choose ranks below the maximum (`09`, OQ-915) |
 | T-37 | Caster of T-13 Roar (ours) | `self` / `ally` (default) | the caster field of `04` §4.4 for T-13; feeds the Helminth rule `09` E-9.32 (OQ-915). Eclipse, Xata's Whisper and Toxic Lash act only on the caster's own weapons (`W:Eclipse` L9, `W:Xata's_Whisper` L8, `W:Toxic_Lash` L14), so T-14 … T-16 are always self-cast and E-9.32 always applies to them (adopted from `09` OQ-926) |
@@ -1400,3 +1407,18 @@ Spec round A, tail recheck (2026-12-02), two checker issues, both applied:
   normal-form 1,590.0) already did; the effect column's "on" case is form_on(W) and "off" is every other case.
 - §7.1 row `09`: mod compatibility names Conclave exclusivity (`09` E-9.7a, `compat.conclave`), as `09` §1.1 does.
   No id, toggle value, input or test-vector changes.
+
+Spec round B (2026-12-02), one checker issue, applied:
+
+- §4.2 "Live stacks": the per-event presence is exact in EV only up to `08` A-6's derived-instance tie (G-6: at
+  f_a = 0.5, one pellet with A_TOX = 0.2 and its Toxic Lash extra hit, π_TOX 0.55 against an exact 0.5), as `08` A-3
+  already says. No id, toggle, input or test-vector changes.
+
+Spec round B, tail sync (2026-12-02), three checker issues, all applied:
+
+- §3.1a row "Crit chance": M_cc is the product of its members, each its own factor (`02` E-2.4, TV-02-27: custom p.d
+  +1.00 on a King's Gambit bodyshot gives 0, a sum 0.33); the row names King's Gambit (0 on bodyshots) and the factors
+  (1 + x) and (1 + 4.00); E-5 sources cite `W:Sicarus_Incarnon_Genesis` L61, L65.
+- T-34 gains `ground` (`04` §7.2, E-4.17, OQ-437; Hunter's Bonesaw gates on it; `07` §9.11 table 9-E).
+- E-15 A_tot carries `05` E-5.10's companion % strips (Sharpened Claws) and Flensing Spikes' s_pun·n_PUN
+  (additive, UNVERIFIED, `05` OQ-537). No id or test-vector changes; T-34 gains one value.

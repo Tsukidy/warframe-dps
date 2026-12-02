@@ -76,8 +76,9 @@ only.
 | Exalted Strength model of the weapon | `exalted_model` | enum | this document: Table 4.3-A, hand-authored (no data source describes it: `DS:wfcd` "Ability-strength scaling is not described"; `DS:wiki` has only `Class`/`Traits`) | `base_x_str` (model 1), `mult_in_A` (model 2), `peacemaker` (model 3), `none`, `out_of_scope` (section 4.3) |
 | Rank of the ability that summons an exalted weapon | `exalted_rank` r | 0-3 | user input T-31, default 3 (maximum) | "Damage dealt by Exalted Weapons depends on the rank of the weapon's ability. The weapon's rank only affects mod capacity" (`W:Exalted_Weapon` §Notes) |
 | Caster Ability Strength | `strength`, Str | factor | T-20; value at the caster per `04` §4.4 | for an exalted weapon, the Strength of its summoning ability, ability-specific Strength included (e.g. Precision Intensify "+90% Ability Strength for your 4th Ability", `Module:Mods/data`); Shadow Claws use Sevagoth's Strength, not the Shadow's (`W:Shadow_Claws` line 20) |
+| Exalted Strength addend of the weapon | `str_exalted_add` Str_ex | factor | `04` §5.6 (Accumulating Whipclaw, Rubble Heap: value, stack count, condition) | added to Str inside model-1 m_str of the named weapon only (E-1.1); not part of Str (T-20, T-33) |
 | Progenitor element and fraction | `progenitor_type` e_v, `progenitor_frac` v | DamageType, fraction | T-24 (legality and fusion range `09`) | v ∈ [0.25, 0.60] |
-| Incarnon flat damage per attack | `incarnon_flat` X | HP per pellet | value and attack filter `04`; tier choice `09` | 0 when no such perk is selected or its condition is inactive |
+| Incarnon flat damage per attack | `incarnon_flat` X | HP per pellet | value, attack filter and `stance_exempt` flag `04` (§5.12); tier choice `09` | 0 when no such perk is selected or its condition is inactive; the flats of `stance_exempt` perks also form X⁰ (section 4.6) |
 | Build layout | — | — | `09` | slot index 0-7 for the 8 weapon mod slots in reading order, 8 = exilus; riven stat rows in display order; weapon arcane slots `arcane0`, `arcane1`, Incarnon perk tiers, warframe arcanes (positions of 4.10.1) |
 | Active contributions (each effect's bucket here, value, condition class and state from `04`, T-02; state distribution in EV from `08`) | — | — | `04`, `08` | one record per effect: bucket, element, value, condition state (point mass, or a distribution in EV: E-1.14), `dot_scaling` |
 | Stance physical bonus of the current hit | `stance_phys[t]`, S^phys_t | bonus | `07` | 0 outside stance hits |
@@ -94,7 +95,8 @@ only.
 
 Outputs that use overview symbols (overview §2.4): `base[t]` (B'_t), `base_total` (B'), `base_ref` (B_ref),
 `progenitor[t]` (V_t), `incarnon_flat[t]` (X_t), `str_base_mult` (m_str), `sum_base_dmg` (A), `sum_phys[t]` (P_t),
-`sum_elem[t]` (E_t), `ratio[t]` (r_t), `ratio_q[t]` (q_t), `sum_faction` (F).
+`sum_elem[t]` (E_t), `ratio[t]` (r_t), `ratio_q[t]` (q_t), `sum_faction` (F). The stance-exempt part of the Incarnon
+flat (X⁰, X⁰_t, section 4.6) uses `07`'s symbols `stance_exempt_flat`, `stance_exempt_flat[t]`.
 
 **Symbols added** (overview §0.3: domain-word prefixes `base_`, `elem_`, `phys_`, `comp_`, `faction_`, `exalted_`,
 and the overview's own `progenitor_` and `incarnon_`):
@@ -180,7 +182,10 @@ per-rank values and the attack filter of every `Class = "Exalted Weapon"` entry 
 
 ```text
 E-1.1  r = exalted_rank (0-3, default 3; T-31); s_r, m_r, p_r from Table 4.3-A; data B0 is the rank-3 value
-       model 1 (base_x_str):  m_str = Str · R_r,  R_r = s_r / s_3
+       model 1 (base_x_str):  m_str = (Str + ΣStr_ex) · R_r,  R_r = s_r / s_3
+       ΣStr_ex = the sum of the active `Str_ex` entries of `04` §5.6 for this weapon (`str_exalted_add`: Accumulating
+                 Whipclaw on Whipclaw, Rubble Heap on Landslide Fists; 0 on every other weapon; never Strength-scaled,
+                 not a T-33 Strength source)
        model 2 (mult_in_A):   m_str = 1;  A += m_r·Str − 1
        model 3 (peacemaker):  m_str = 1;  A += p_r·Str
        none, out_of_scope:    m_str = 1
@@ -203,8 +208,8 @@ Table 4.3-A. Exalted Strength models.
 | Noctua | Noctua | 1 | s = 175 / 200 / 225 / 250 (normal); 2000 / 2250 / 2500 / 2750 (active attack) | `W:Noctua` lines 10, 20, 26, 55 |
 | Glory | Glory on High | 1 | s = 75 / 100 / 125 / 150 (normal); 750 / 1000 / 1250 / 1500 (alternate fire) | `W:Glory_on_High` lines 5, 16, 24 |
 | Shadow Clones, Shadow Clones Prime | Blade Storm | 1 | s = 562 / 750 / 1125 / 1500 | `W:Blade_Storm` lines 12, 41 ("Base Damage × Ability Strength × Melee Damage × …") |
-| Whipclaw, Whipclaw Prime | Whipclaw | 1 (Accumulating Whipclaw adds to the Strength factor, value `04`) | s = 100 / 112 / 125 / 150 | `W:Whipclaw` lines 10, 18 ("Ability Strength and Accumulating Whipclaw are additive with each other and multiplicative to base damage") |
-| Landslide Fists, Landslide Fists Prime | Landslide | 1 (UNVERIFIED wording, OQ-123) | s = 100 / 200 / 300 / 350 | `W:Landslide` lines 9, 15 ("Ability Strength is additive and multiplicative to base damage") |
+| Whipclaw, Whipclaw Prime | Whipclaw | 1 (Accumulating Whipclaw adds to the Strength factor as Str_ex, value `04` §5.6) | s = 100 / 112 / 125 / 150 | `W:Whipclaw` lines 10, 18 ("Ability Strength and Accumulating Whipclaw are additive with each other and multiplicative to base damage") |
+| Landslide Fists, Landslide Fists Prime | Landslide | 1 (UNVERIFIED wording, OQ-123; Rubble Heap adds +1.00 to the Strength factor, value `04` §5.6) | s = 100 / 200 / 300 / 350 | `W:Landslide` lines 9, 15 ("Ability Strength is additive and multiplicative to base damage"), line 38 ("Rubble Heap … adds 100% Ability Strength to Landslide") |
 | Shattered Lash, Shattered Lash Prime | Shattered Lash | 1 (UNVERIFIED wording, OQ-123) | s = 250 / 300 / 350 / 400 | `W:Shattered_Lash` lines 9, 17 |
 | Neutralizer | Neutralize | 2 | m = 1 / 1.08 / 1.16 / 1.25; base fixed (255, Cryo Grenade 20) | `W:Neutralize` lines 10, 19, 29 ("Damage multiplier is additive to base damage mods such as Serration") |
 | Lizzie | Exalted Solo | 2 | m = 1 / 1.08 / 1.15 / 1.25; base fixed (85, sigils 100) | `W:Exalted_Solo` lines 9, 17, 20 |
@@ -224,6 +229,11 @@ Strength icon). Decision, UNVERIFIED (OQ-123): m_str applies to every attack of 
 children included, also where the page gives no Strength-scaled value for that attack (Artemis Bow "Concentrated
 Arrow Uncharged Headshot Explosion"); the pages that list slide, wall, aerial and slam values give them with the
 Strength icon (`W:Hysteria` lines 21-23, `W:Serene_Storm` lines 30-32). `07` E-7.43 and E-7.44 use this table.
+ΣStr_ex: "Ability Strength and Accumulating Whipclaw are additive with each other and multiplicative to base damage"
+(`W:Whipclaw` line 18); Rubble Heap "adds 100% Ability Strength to Landslide" (`W:Landslide` line 38). The values,
+stack counts and conditions are `04` §5.6's; the rank factor R_r scales the sum, because the page's per-rank base is
+what both multiply. m_str scales every type of these two weapons alike (they have no V, X or base conversion), so
+r_t and q_t do not depend on ΣStr_ex (TV-01-40).
 
 ### 4.4 Base conversions
 
@@ -283,17 +293,25 @@ E-1.3  B_ref = Σ_t (Bw_t + V_t)
 
 - X is the perk's "Increase Base Damage by +X" (`F:core` §3.1), **per pellet**: Bronco Prime Incarnon Form (34 per
   pellet × 7 pellets = 238) reads 448 with the +30 perk (= 7 × 64, TV-01-34), Vasto Prime Incarnon (70 × 6 = 420)
-  reads 564 (= 6 × 94), Lato Vandal Incarnon (76 × 2 = 152) reads 174 (`W:Condition_Overload_(Mechanic)` catalogue
-  lines 411, 501, 463; per-pellet bases from `Module:Weapons/data`).
+  reads 564 (= 6 × 94) (`W:Condition_Overload_(Mechanic)` catalogue lines 411, 501; per-pellet bases from
+  `Module:Weapons/data`); the catalogue's Lato Vandal Incarnon value 174 (= 152 + 22, line 463) counts the Haven
+  Foray flat (X = 22 for the Vandal, `W:Lato_Incarnon_Genesis` L50-55) once per shot, where the per-pellet rule gives
+  2 × (76 + 22) = 196: a catalogue anomaly, the per-pellet rule stands (Decision, UNVERIFIED).
 - Which attacks receive X, under which condition, and its per-variant value (Furis 28, MK1-Furis 34; "+30 with
   Overshields"; Lex "+80 for 8 s on Shield Break") are perk data owned by `04`/`09` (`F:mods` §9, `DS:wiki` §3).
   The catalogue row "Furis 100 / 128" shows the Furis flat also applies to its Incarnon Form attack.
 - Split: proportional to `Bw_t + V_t` is the overview decision of D-005 (UNVERIFIED, OQ-030). Consequence used in
   E-1.10: `B'_t / B' = (Bw_t + V_t) / B_ref`, so the composition ratios do not depend on X.
-- Exported for other documents: X (`incarnon_flat_total`) and B_ref. `04` excludes X from the CO base on Adding
-  attacks (`F:addmul` §1.7). `06` needs the parts Bw, V_tot, X because the flat ignores falloff (bug, `W:Damage_Falloff`
-  § Bugs via `F:weapon` §10.2). `07` needs X because the flat is not multiplied by the heavy-attack type multiplier
-  but is multiplied by the combo multiplier (`F:melee` §4).
+- Exported for other documents: X (`incarnon_flat_total`), its stance-exempt part X⁰ (`07`'s `stance_exempt_flat`:
+  the sum of the flats of the selected perks flagged `stance_exempt` in `04` §5.12, split over types like X by E-1.3)
+  and B_ref. `04` excludes X from the CO base on Adding attacks (`F:addmul` §1.7). `06` needs the parts Bw, V_tot, X
+  because the flat ignores falloff (bug, `W:Damage_Falloff` § Bugs via `F:weapon` §10.2). `07` needs X because the
+  flat is not multiplied by the heavy-attack type multiplier but is multiplied by the combo multiplier (`F:melee` §4).
+  `07` also needs X⁰, which a light strike's stance multiplier S_j does not multiply (`07` E-7.20).
+- Miter Incarnon Plentiful Mayhem's flat +20 on multishot-generated projectiles is not affected by base-damage mods
+  but is by physical and elemental mods and crits (`W:Miter_Incarnon_Genesis` L58, L62-63): a post-A per-type flat,
+  out of scope like the other flat additions after the base bucket (overview §1.3, OQ-120); not modelled (Decision;
+  its ammo rule is `06` E-6.7). It is not X: only the perk's "Increase Base Damage by +57" line (L57) is.
 
 ### 4.7 Base vector
 
@@ -306,9 +324,12 @@ for model-1 weapons below rank 3, m_str carries the rank factor R_r, T-31).
 
 Melee strikes (overview E-1, §3.3): the stance hit multiplier S_j of a light-type strike and the heavy-attack
 multiplier H_j of a heavy strike are ST-1 base factors supplied by `07` (E-7.20, E-7.20b), not `G` members. For such
-a hit every later step of this document reads `B'_t,j = S_j·B'_t` (heavies `H_j·(Bw_t + V_t) + X_t`, so H_j does not
-multiply the Incarnon flat, `W:Melee` line 681), `B'_j = Σ_t B'_t,j` and `B_ref,j = S_j·B_ref` (heavies
-`H_j·B_ref`). S_j multiplies every type alike, so r_t and q_t are unchanged by it; under the proportional split of
+a hit every later step of this document reads `B'_t,j = S_j·(B'_t − X⁰_t) + X⁰_t`, where X⁰_t is the stance-exempt
+part of X_t (`07` E-7.20: the flat of perks flagged `stance_exempt`, the Ack & Brunt Evolution II perks,
+`W:Ack_&_Brunt_Incarnon_Genesis` L112; 0 for every other flat, so then `B'_t,j = S_j·B'_t`) (heavies
+`H_j·(Bw_t + V_t) + X_t`, so H_j does not multiply the Incarnon flat, `W:Melee` line 681), `B'_j = Σ_t B'_t,j` and
+`B_ref,j = S_j·B_ref` (heavies `H_j·B_ref`). S_j multiplies every type alike and X⁰_t is split over types like X
+(E-1.3), so r_t and q_t are unchanged by it; under the proportional split of
 E-1.3 the same holds for H_j, because `(Bw_t + V_t)/B_ref` and `X_t/X` are equal. Only Y0 and the quantization scale
 change (TV-01-26).
 
@@ -913,8 +934,8 @@ their owner.
 | EC-01-38 | Reactive Storm: only Desert Wind's Impact (after Impact mods) converts to the target's fixed weakness element (keyed on `damage_faction`: Thrax → COR), non-combining; stays Impact while overguard is present or against enemies without a health type; does not follow Sentient adaptation. | `W:Reactive_Storm` lines 28-46, 56; TV-01-21; D-101 |
 | EC-01-39 | Sentient Incision (Venato): +1.2 of the weakness element (Table 4.10-A, keyed on `damage_faction`: Thrax → COR, Corrupted Jackal → MAG); Corrosive while overguard is present ("adapts to Overguard health"); not on Slam and Heavy Slam attacks; never combines (mod description); no element vs unlisted health types (Decision). | `W:Sentient_Incision` lines 29-46; `Module:Mods/data`; D-102; TV-01-27 |
 | EC-01-40 | Physical-to-physical conversion mods are out of scope (Conclave mods; beast-claw Conditioning mods are companion AI); the generic conversion hook adds into the target type (D-009). | `W:Comet_Rounds` lines 3, 26; `Module:Mods/data` |
-| EC-01-41 | Incarnon flat: per pellet; per-perk attack filter, condition and variant value (`04`/`09`); proportional split (D-005); excluded from the Adding-CO base (`04`); ignores falloff (`06`); ×combo but not ×heavy type multiplier on heavies (`07`). | section 4.6; TV-01-14, TV-01-34 |
-| EC-01-42 | Incarnon "+Y damage on multishot pellets" (Braton Evo II) and Torid Plentiful Mayhem are not base damage (`G`, `04`). | `F:core` §3.1; `F:mods` §9 |
+| EC-01-41 | Incarnon flat: per pellet; per-perk attack filter, condition and variant value (`04`/`09`); proportional split (D-005); excluded from the Adding-CO base (`04`); ignores falloff (`06`); ×combo but not ×heavy type multiplier on heavies (`07`); the `stance_exempt` part X⁰ is not ×S_j on light strikes (`07` E-7.20). | section 4.6, 4.7; TV-01-14, TV-01-34; `07` TV-07-04; `W:Ack_&_Brunt_Incarnon_Genesis` L112 |
+| EC-01-42 | Incarnon "+Y damage on multishot pellets" (Braton Evo II) and Torid Plentiful Mayhem are not base damage (`G`, `04`); Miter Plentiful Mayhem's +20 flat is a post-A flat, not modelled (section 4.6). | `F:core` §3.1; `F:mods` §9; `W:Miter_Incarnon_Genesis` L58, L62-63 |
 | EC-01-43 | Negative members of A are legal (Anemic Agility, Vile Acceleration, riven curse, Inner Absorption for a later decree mode). | `F:core` §2 |
 | EC-01-44 | Melee projectiles: `04` §3.4 partitions the active members of A into `A_m` and `A_w` by its M and W lists; E-1.11 clamps each factor. | `F:addmul` §12; `04` §3.4 |
 | EC-01-45 | Primary Compression is in A on the attacks its page marks "Adds" (Battacor alt-fire AoE included) and a `G_F` factor on "Multiplies" attacks; membership is per attack from the imported table. | `W:Primary_Compression`; `04` §3.1 |
@@ -1026,6 +1047,7 @@ hit. Expected outputs must match to 1e-9 relative.
 | TV-01-37 | Exalted Blade at ability rank 2 (s = 200 / 250), Str 1.0, no mods | m_str = 0.8; Bw: IMP 30, PUN 30, SLA 140 (B' = 200); q 5, 5, 22 (/32); total 200 | E-1.1 model 1 |
 | TV-01-38 | Battacor Normal Attack MAG 42, PUN 24 (B' = 66); Serration; (a) Cryo Rounds slot 0 + Theorem Demulcent Toxin 1.8 (Residual Viremia); (b) Hellfire slot 0, Cryo Rounds slot 1, Theorem Toxin 1.8 | (a) seq [COL, TOX] → VIR r 2.7; q PUN 12, MAG 20, VIR 86 (/32); Y0 = 174.9; total 644.94375 (`W:Theorem_Demulcent` line 38: 66 × 2.65 × 3.7 = 647.13 unquantized). (b) seq [HEA, COL, TOX] → BLA 58/32 + TOX 58/32; total 808.9125 (if arcane elements came first: GAS 86/32 + COL 29/32, 803.446875) | 4.10.1; OQ-119 |
 | TV-01-39 | Braton Prime; Infected Clip slot 0, Stormbringer slot 1; Fireball Frenzy HEA 1.0; Electric Shield ELE 0.5 | COR 58/32, HEA 32/32, ELE 16/32 (separate); Σq 138/32; total 150.9375. `elem_dot_sum`: TOX 0.9, ELE 0.9 (Electric Shield excluded), HEA 1.0 | E-1.15 |
+| TV-01-40 | Exalted Strength addend, no mods. Whipclaw Normal Attack IMP 49.95, PUN 49.95, SLA 50.1 (B0 = 150), Str 1.0: (a) rank 3, Accumulating Whipclaw 10 stacks (Str_ex 3.50); (b) rank 3, no augment; (c) rank 2 (s = 125 / 150), 10 stacks. Landslide Fists Normal Attack IMP 350, Rubble Heap active (Str_ex 1.00): (d) rank 3, Str 1.0; (e) rank 3, Str 1.5; (f) rank 2 (s = 300 / 350), Str 1.0 | (a) m_str = 4.5; Bw 224.775, 224.775, 225.45 (B' = 675); q 11, 11, 11 (/32); total 696.09375 (an engine that drops Str_ex gives (b)). (b) m_str = 1; B' = 150; total 154.6875. (c) m_str = 3.75; B' = 562.5; total 580.078125. (d) m_str = 2; B' = 700; q IMP 32/32; total 700. (e) m_str = 2.5; total 875. (f) m_str = 12/7; total 600 | E-1.1 model 1 (ΣStr_ex); `W:Whipclaw` line 18; `W:Landslide` line 38 |
 
 Compatibility-profile values (D-001, D-002; for `08`'s oracle tests): TV-01-01 Σq = 2.875 (1/16), 413.3171875 after
 faction; TV-01-02 Σq = 1.875, 645.9375; TV-01-04 50.0; TV-01-14 (b) 393.6, (a) 164.0.
@@ -1055,7 +1077,7 @@ faction; TV-01-02 Σq = 1.875, 645.9375; TV-01-04 50.0; TV-01-14 (b) 393.6, (a) 
 | OQ-117 | Absorb: `W:Absorb` line 14 calls it an "additive weapon damage bonus" without naming the partner bucket (Arcane Rise, Provoked and Primary Plated Round are settled by their pages) | A | one hit with Serration and the Absorb buff vs Serration alone and the buff alone (additive gives `1 + a + b`, multiplicative `(1 + a)(1 + b)`) |
 | OQ-118 | Does an inactive conditional element hold its combine position? | no | Proton Snap (Toxin) in slot 0 with North Wind and Molten Impact after it, before and after its condition (TV-01-28: Viral + Heat vs Blast) |
 | OQ-119 | Position of warframe-arcane elements (Theorem Demulcent) relative to mods and innate elements | position 10: after every weapon-side position, before the innate group | (1) Battacor, Hellfire slot 0, Cryo Rounds slot 1, Theorem Toxin: Blast + Toxin (ours) vs Gas + Cold (arcane first), TV-01-38; (2) Amprex (innate Electricity), Cryo Rounds slot 0, Theorem Toxin: Viral + Electricity (ours) vs Magnetic + Toxin (arcane after innate) |
-| OQ-120 | Flat damage additions (Ballistic Battery after base-damage bonuses, Volt passive after base and elemental bonuses, Energy Channel after the crit multiplier, `F:core` §3.3, `W:Calculating_Bonuses` lines 106-108; decrees Fragile Vanity "base damage equal to 5% of your remaining armor" and Storm Caller "Electricity damage is added after base damage increases", `W:Decree` lines 477-480, 511-514): excluded spec-wide, or a flat-addition slot? | excluded (no document covers them; E-1.4 to E-1.10 cannot express a post-A per-type flat) | manager decision (section 9, note 11); for a slot: one hit with and without Ballistic Battery on a mixed-type weapon to see whether the flat is quantized |
+| OQ-120 | Flat damage additions (Ballistic Battery after base-damage bonuses, Volt passive after base and elemental bonuses, Energy Channel after the crit multiplier, `F:core` §3.3, `W:Calculating_Bonuses` lines 106-108; decrees Fragile Vanity "base damage equal to 5% of your remaining armor" and Storm Caller "Electricity damage is added after base damage increases", `W:Decree` lines 477-480, 511-514; Miter Incarnon Plentiful Mayhem's +20 on multishot-generated projectiles, `W:Miter_Incarnon_Genesis` L58, L62-63, section 4.6): excluded spec-wide, or a flat-addition slot? | excluded (no document covers them; E-1.4 to E-1.10 cannot express a post-A per-type flat) | manager decision (section 9, note 11); for a slot: one hit with and without Ballistic Battery on a mixed-type weapon to see whether the flat is quantized |
 | OQ-121 | EV composition: are the 64-state enumeration limit of E-1.14, its approximation and the binary form of multi-stack class (b) members accurate enough? | exact ≤ 64 joint states; beyond, combining primaries enumerated, the rest by expectation; a class (b) member with m_e > 1 is on at its full count with probability E[k_e]/m_e (E-1.14 `binary`; alternative: P(k_e ≥ 1) at v·E[k_e \| k_e ≥ 1], section 4.16) | `08`'s EV-versus-MC comparison on builds with many independent conditional elements (Proton Snap, Theorem Demulcent, Valence Formation, Melee Exposure, conditional physical bonuses), and on a multi-stack class (b) element or physical bonus under `simulated` when one is catalogued (T40) |
 | OQ-122 | Does Reactive Storm's converted element scale its DoT (Heat, Electricity, Toxin, Gas vs Infested, Anarchs, Narmer, Infested Deimos)? | no (`dot_scaling` false: converted base, not a bonus) | Desert Wind with Reactive Storm and Primed Heavy Trauma vs Infested: Heat tick with and without Primed Heavy Trauma (the base Heat changes either way; the bonus reading adds 1.65 to E^dot) |
 | OQ-123 | Exalted Strength details: Strength scaling of attacks whose page gives no Strength value (Artemis Bow Concentrated Arrow explosion); "Ability Strength is additive and multiplicative to base damage" (Landslide, Shattered Lash); Exalted Shadow rank values (100 / 125 vs 100 / 150 at rank 1) | m_str on every attack; model 1; 125 | hits at two Strength values on each; Exalted Shadow at rank 1 |
@@ -1183,3 +1205,26 @@ Engine triage tail (2026-12-02, CONTRACTS.md R-T15a-6, `docs/project/inputs/engi
   cover it. Options (ii) (fallback form) and (iii) (per-k resolutions) were not taken: each needs a per-gate count in
   `GateAssign` (an engine.md contract change), and no catalogued class (b) row with more than one stack enters ST-2.
   No result of section 8 changes; the `08` side (gap class, §5.10 wording) is section 9 note 13.
+
+Spec round B (2026-12-02, `docs/project/inputs/spec-B-input.json`; round A handoff for `07` E-7.20 and overview §3.3):
+
+- Stance-exempt flat X⁰ (`07` E-7.20, D-709): §4.7 now reads `B'_t,j = S_j·(B'_t − X⁰_t) + X⁰_t` for light-type
+  strikes (Ack & Brunt Evolution II +150, `W:Ack_&_Brunt_Incarnon_Genesis` L112; X⁰ = 0 otherwise), §4.6 exports X⁰
+  (`07`'s `stance_exempt_flat`, split like X by E-1.3, so r_t and q_t stay unchanged), the §2 row names `04` §5.12's
+  `stance_exempt` flag, §3 names the symbols, and EC-01-41 carries the exemption. `07` TV-07-04 gives 1,987.5 under
+  this rule and 2,782.5 under the old `S_j·B'_t` (recomputed with python3). No test vector of section 8 changes.
+- Lato Vandal example (T27-R5): the catalogue's 174 (= 152 + 22, `W:Condition_Overload_(Mechanic)` line 463)
+  disagrees with the per-pellet rule, which gives 2 × (76 + 22) = 196 (`W:Lato_Incarnon_Genesis` L50-55, X = 22);
+  Bronco Prime (line 411) and Vasto Prime (line 501) agree with per pellet, so the rule stands and §4.6 records 174
+  as a catalogue anomaly (Decision, UNVERIFIED).
+- Miter Plentiful Mayhem +20 (T26-R15): of the triage's options (new extra-pellet flat term, X scoped to extra
+  pellets, unmodelled), unmodelled follows from overview §1.3 (flat additions after the base bucket are out of
+  scope; the page says the +20 ignores base-damage mods); a scoped X would overstate it by (1 + A). §4.6, EC-01-42
+  and OQ-120 name it; no new construct.
+- Exalted Strength addend (`04` §5 legend, `Str_ex` / `str_exalted_add`, §5.6 Accumulating Whipclaw and Rubble Heap):
+  E-1.1 model 1 now reads `m_str = (Str + ΣStr_ex)·R_r` (`W:Whipclaw` line 18 "additive with each other and
+  multiplicative to base damage"; `W:Landslide` line 38 "adds 100% Ability Strength to Landslide"); Table 4.3-A's
+  Whipclaw and Landslide Fists rows, a §2 input row and the paragraph after the table say so; new TV-01-40
+  (recomputed with python3: Whipclaw rank 3, Str 1.0, 10 stacks 696.09375 against 154.6875 without). The overview
+  (§2.4 `str_base_mult`, E-1) still writes `Str·R_r`, which is the same on every weapon without a `Str_ex` entry;
+  `07` E-7.43's base line names only weapons without one.

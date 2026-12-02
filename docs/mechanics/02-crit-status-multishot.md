@@ -49,7 +49,7 @@ Piercing Navigator, combo hooks), crit multiplier (quantization, relative, absol
 Vigilante, headshots, weak points, head-crit, Sonar, body-part rules for radial and 1×-headshot weapons; status chance
 (relative, absolute, Tau multiplier, per pellet, Kohm division); proc count and type selection, immunity
 renormalization, ragdoll Impact; forced procs (weapon traits; stance procs as data from `07`); Hunter Munitions,
-Internal Bleeding, Hemorrhage, Magnetic Welt; Secondary Encumber, Archon Continuity and Vitality, Primary Debilitate
+Internal Bleeding, Hemorrhage, Flashing Bleed, Magnetic Welt; Secondary Encumber, Archon Continuity and Vitality, Primary Debilitate
 triggers (E-2.17 to E-2.17b); multishot (floor, Acuity lock, beam merge CD-10, speargun throw). Not: status effects
 themselves (`03`), body-part data per enemy (`05`). The random-type and chance procs of `04` effects (E-2.20) are rolls
 of the same kind, delegated here by `04` §5.3.
@@ -105,7 +105,7 @@ Boundary rules used in this document:
 | every bonus value (ΣCC_rel entries, ΣCD_abs entries, Covenant raw value, Sonar and Detect Vulnerability factors ...) | catalogue with conditions (T-02) | `04` |
 | weak-spot location L_σ and node count ν_σ (Sonar, Detect Vulnerability) | scenario | T-32 (00 §6.1; defaults below E-2.10) |
 | `strength` (Str) | for Strength-scaled values | `04` / T-20 |
-| T-03 hit location (incl. `part(<name>)`), T-18 flat crit (mode `flat` or `covenant`), T-21 multiplicative weak-point crit chance, T-26 custom stats, T-32 weak spots, T-38 aiming and zoom (gates of `04` entries), T-41 pellet hit fraction | toggles | 00 §6 |
+| T-03 hit location (incl. `part(<name>)`), T-18 flat crit, T-21 multiplicative weak-point crit chance, T-26 custom stats, T-32 weak spots, T-38 aiming and zoom (gates of `04` entries), T-41 pellet hit fraction | toggles | 00 §6 |
 | hand-authored attack flags (1×-headshot list, speargun throw, radial instance on the parent's part, torso-only attack, conditional forced procs) | per attack | `docs/data` (section 4.10) |
 
 ---
@@ -128,7 +128,7 @@ Symbols added (prefixed per 00 §0.3):
 | `cc_wp` | ΣCC_WP | bonus | the weak-point-only part of the relative crit chance (Acuity, Worthy Comradery, Cascadia Accuracy, Cyte-09 passive, riven Weak Point Critical Chance, Incarnon "on weak point hits", custom p.f) |
 | `cc_hs` | ΣCC_HS | bonus | the headshot-only part of the relative crit chance (AX-52 aimed headshots; inspiration hook `headCritChance`) |
 | `cc_slide` | ΣCC_SL | bonus | the slide-only part of the relative crit chance (Maiming Strike, riven "Critical Chance for Slide Attack") |
-| `cc_mult` | M_cc | factor | custom "Critical Chance (multiple with others)" (p.d), 1 by default; no game source |
+| `cc_mult` | M_cc | factor | crit-chance factors that multiply every other term of E-2.4, each its own factor: custom "Critical Chance (multiple with others)" (p.d), Deadly Maneuvers, Sicarus Incarnon King's Gambit (0 when bs_i = 1); 1 by default |
 | `cc_roll` | CC_r | fraction | `max(0, CC)`: the value the tier is rolled from |
 | `cd_base_cond`, `cd_base_cond_thr` | CDM0c, θ_P | factor, fraction | conditional base crit multiplier addition and its CC threshold, per weapon perk (Braton and Furis Incarnon "Prelude of Might") |
 | `crit_promo` | π_p | count | crit tiers added by the hit part (`05` field `tier_add`, 0 by default; 1 on Critical Promotion parts) |
@@ -167,6 +167,8 @@ Symbols added (prefixed per 00 §0.3):
 | `proc_aug[s]` | x_aug,s | count | forced proc of s added by a random-type or chance effect of `04` (E-2.20) |
 | `cc_set` | CC_set,i | fraction or none | crit-chance set-override of the instance (Crystallize, Gotva Prime passive; `04`); replaces CC in E-2.4 |
 | `sc_set` | SC_set,i | fraction or none | status-chance set-override of the instance (Sagek Prime passive; `04`); replaces SC in E-2.11 |
+| `part_bs` | bs_i | bool | the instance is a bodyshot: hs_i = 0 and not a direct hit on a `non_body` part, radial instances included (E-2.4); gates the bodyshot members of M_cc |
+| `p_aug_ele` | p_ele | fraction | Prototype Shock Coils chance of one extra ELE proc per instance: base 0.20 scaled as status chance (E-2.20) |
 
 ---
 
@@ -287,8 +289,11 @@ E-2.4  Crit chance of damage instance i
   hs_i   = 1 if instance i is a direct hit on a part with the headshot flag (hs_p of E-2.10; a weak spot does not
            change it), else 0;   sl_i = 1 on instances flagged `slide` by 07, else 0
   rad_i' = 1 for non-radial instances, 0 for radial instances
-  cov_i  = min(v_cov, 0.5) if wp_i = 0 ;  min(4·v_cov, 2.0) if wp_i = 1          (v_cov: Covenant value from 04, or
-                                                                                  the T-18 value in mode `covenant`)
+  bs_i   = 1 if instance i is a bodyshot: hs_i = 0 and r_i (E-2.10) is not a `non_body` part, radial instances
+           included (the E-2.10 rows with the factor 1 − ΣBP), else 0; it gates the bodyshot members of M_cc
+  cov_i  = min(v_cov, 0.5) if wp_i = 0 ;  min(4·v_cov, 2.0) if wp_i = 1          (v_cov: the value of the Covenant
+                                                                                  buff, `04` §5.6; 0 when the buff
+                                                                                  is off)
 ```
 
 ΣCC_rel in E-2.4 is the general relative bucket; ΣCC_WP, ΣCC_HS and ΣCC_SL are its hit-context-dependent parts. They
@@ -318,21 +323,23 @@ infobox calls the value absolute (`W:Crystallize` L13 "=300% absolute critical c
 
 | Bucket | Members |
 |---|---|
-| CC0+ (before mods) | Incarnon "Increase Base Critical Chance by +X %" (`F:weapon` §13: `CC = (CC_base + X)·(1 + ΣCC_mods)`; e.g. Braton Incarnon "Survivor's Edge", which is a different perk from Phenmor's of the same name); inspiration hooks `add_crit_chance` and the cross-stat Incarnon perk "Increase Base Critical Chance by +x % of current Status Chance" (OQ-220) |
+| CC0+ (before mods) | Incarnon "Increase Base Critical Chance by +X %" (`F:weapon` §13: `CC = (CC_base + X)·(1 + ΣCC_mods)`; e.g. Braton Incarnon "Survivor's Edge", which is a different perk from Phenmor's of the same name); inspiration hooks `add_crit_chance` and the cross-stat Incarnon perk "Increase Base Critical Chance by +x % of current Status Chance" (OQ-220); Concentrated Arrow +0.25 on charged shots and their explosion (Ivara augment, `04` §5.6; "+25% base critical chance", `W:Concentrated_Arrow` L31, L40) |
 | ΣCC_rel | Point Strike family, Critical Delay, Critical Deceleration, Creeping Bullseye, Pistol Gambit, Parallax Scope, Deadly Sequence, riven Critical Chance, Argon Scope, Galvanized Scope/Crosshairs, Hydraulic Crosshairs, Laser Sight, Motus Setup, Critical Focus (aiming), Proton Jet (wall latch), Mark of the Beast (secondary, after 6 melee kills), Hata-Satya (per hit), Blood Rush `0.4·(M − 1)`, Gladiator set `0.1·pieces·(M − 1)`, Melee Animosity (heavy), Secondary Outburst, Secondary Kinship, Arcane Hot Shot, Cascadia Overcharge, Crimson and Topaz shards, Killer's Rush, sniper zoom crit chance (all snipers except Lanka), heavy-attack doubling of True Steel family (incl. Sacrificial Steel) and melee riven (`07`, D-094), custom p.c |
-| ΣCC_WP (weak-point hits only) | Primary/Pistol Acuity, Worthy Comradery, Cascadia Accuracy (+3.00 at max rank, On Roll, 4 s; value `04`), Cyte-09 passive, riven Weak Point Critical Chance (D-010), Incarnon "Critical Chance on Weakpoint Hits", custom p.f |
+| ΣCC_WP (weak-point hits only) | Primary/Pistol Acuity, Worthy Comradery, Cascadia Accuracy (+3.00 at max rank, On Roll, 4 s; value `04`), Cyte-09 passive, riven Weak Point Critical Chance (D-010), Incarnon "Critical Chance on Weakpoint Hits", Sicarus Incarnon King's Gambit +1.50 ("+150% Critical Chance on Weakpoint Hits", "additive with mods such as Pistol Gambit", `W:Sicarus_Incarnon_Genesis` L61, L67), custom p.f |
 | ΣCC_HS (headshot hits only) | AX-52 aimed headshots +4.00; inspiration hook `headCritChance` |
 | ΣCC_SL (`slide` instances only) | Maiming Strike +1.50, riven "Critical Chance for Slide Attack" (`04` riven mapping) |
-| ΣCC_abs | Arcane Avenger, Cat's Eye, Covenant (`cov_i`), Wrathful Advance (melee), Puncture `punc_cc(n_PUN)` (non-radial only), Secondary Enervate, Shadow Haze, Piercing Navigator (since U40, EC-02-16; 00 §2.4 `sum_cc_abs`), Lanka zoom, buffing fields with flat crit chance (Mutalist Quanta and Simulor +0.25 per field, Mandonel +0.10), Ballistic Bullseye, Concentrated Arrow, Shroud of Dynar, Hunter Synergy, Phenmor "Survivor's Edge" +0.10, Phenmor and Laetum "Elemental Excess" −0.10 (negative), T-18 (mode `flat`; mode `covenant` enters as `cov_i`), custom p.e, inspiration hook `critFlatChancePerStatuses·n` |
+| ΣCC_abs | Arcane Avenger, Cat's Eye, Covenant (`cov_i`), Wrathful Advance (melee), Puncture `punc_cc(n_PUN)` (non-radial only), Secondary Enervate, Shadow Haze, Piercing Navigator (since U40, EC-02-16; 00 §2.4 `sum_cc_abs`), Lanka zoom, buffing fields with flat crit chance (Mutalist Quanta and Simulor +0.25 per field, Mandonel +0.10), Ballistic Bullseye, Concentrated Arrow +0.50 on weak-point hits only (gate wp_i = 1, `04` §5.6; never its explosion, a radial instance), Shroud of Dynar, Hunter Synergy, Phenmor "Survivor's Edge" +0.10, Phenmor and Laetum "Elemental Excess" −0.10 (negative), Felarx Incarnon "Brutal Edge" +0.10 and "Racking Wrath" −0.10 (per pellet, not divided by multishot: the page divides only the status chance, `W:Felarx` L119-140), T-18, custom p.e, inspiration hook `critFlatChancePerStatuses·n` |
 | CC_min | Smeeta Charm crit buff 2.0 (floor, not an addition) |
 | CC_set (replaces CC, E-2.4) | Crystallize 3.00 on hits to a crystal growth, Gotva Prime passive 3.00 on the next hit after the trigger (values, triggers and chances `04` §5.6, §5.12) |
-| M_cc | custom p.d only |
+| M_cc | custom p.d `(1 + x)` (00 §6.3); Deadly Maneuvers `(1 + 4.00)` on headshots (`04` §5.3); Sicarus Incarnon King's Gambit factor 0 on instances with bs_i = 1 ("x0 Critical Chance on Bodyshots", "multiplicative with all sources of Critical Chance, effectively making non-headshot critical hits impossible", `W:Sicarus_Incarnon_Genesis` L61, L65). Each member is its own factor and M_cc is their product (a sum `1 + Σx` would let custom p.d lift King's Gambit's 0). M_cc sits inside the CC_min floor, so a Smeeta Charm floor still applies on a bodyshot (the page names no exception but Crystallize: Decision, UNVERIFIED, OQ-236); a CC_set override ignores M_cc ("Citrine's Crystallize is an exception to this", L66) |
 
 Sources for the table: `W:Critical_Hit` source galleries; `F:addmul` §2, §5, §6, §10; `F:buffs` §1.8, §1.9, §1.12,
 §8, §11; `F:melee` §4.1, §5, §7; `W:Lanka` line 43 (flat zoom bonus after mods); `W:Piercing_Navigator` §Notes and U40
 patch note; `W:Secondary_Enervate` §Notes ("Critical chance is an absolute bonus"; `04` §5.4 and E-4.21 use the same
-bucket); Cascadia Accuracy `M:Arcane` L985-999 ("+300 % Critical
-Chance on Weak Point Hits", `UpgradeTypes = WEAPON_CRIT_CHANCE_BODY_PART`), `W:Critical_Hit` L154 (crit chance
+bucket); `W:Concentrated_Arrow` L31, L34, L40-41 (fetched 2026-12-02, not cached: "Charged shots have +25% base
+critical chance", "Weakpoint hits (including headshots) will add a flat +50% critical chance to the weapon's final
+critical chance", the explosion gains the first and not the second); Cascadia Accuracy `M:Arcane` L985-999
+("+300 % Critical Chance on Weak Point Hits", `UpgradeTypes = WEAPON_CRIT_CHANCE_BODY_PART`), `W:Critical_Hit` L154 (crit chance
 gallery), `W:Worthy_Comradery` L31 ("additive to Primary Acuity, Pistol Acuity, and Cascadia Accuracy"); AX-52
 `W:AX-52` L9-10, L72-76; Maiming Strike, Mark of the Beast, Proton Jet, Hata-Satya, Critical Focus and the mods
 named after Critical Delay: `M:Mods` descriptions; Phenmor and Laetum perks `W:Phenmor` L102-121, `W:Laetum` L122-127
@@ -340,11 +347,20 @@ named after Critical Delay: `M:Mods` descriptions; Phenmor and Laetum perks `W:P
 
 Context rules (each instance computes its own CC):
 
-- Weak-point terms (ΣCC_WP, Covenant ×4) apply only when `wp_i = 1`, headshot terms (ΣCC_HS) only when `hs_i = 1`.
-  Radial instances never trigger weak-point or headshot conditions (`W:Enemy_Body_Parts` §Notes, U32
-  `W:Area_of_Effect`), so `wp_i = hs_i = 0` for them. "Effects that specify headshots do not apply against non-headshot
-  weak points" (`W:Enemy_Body_Parts` §Headshot and Weak Point Activated Effects), so a non-head weak point has
-  `hs_i = 0`.
+- Weak-point terms (ΣCC_WP, Covenant ×4, Concentrated Arrow's +0.50 in ΣCC_abs) apply only when `wp_i = 1`,
+  headshot terms (ΣCC_HS) only when `hs_i = 1`. Radial instances never trigger weak-point or headshot conditions
+  (`W:Enemy_Body_Parts` §Notes, U32 `W:Area_of_Effect`), so `wp_i = hs_i = 0` for them. "Effects that specify
+  headshots do not apply against non-headshot weak points" (`W:Enemy_Body_Parts` §Headshot and Weak Point Activated
+  Effects), so a non-head weak point has `hs_i = 0`.
+- Bodyshot terms (King's Gambit's factor 0 in M_cc) apply only when `bs_i = 1`, a structural gate like hs_i (never a
+  T-02 condition). "Bodyshot" is the hit location's body/head designation, not the weak-point flag: "Nodes highlighted
+  by Sonar retain their original body/head designation" (`W:Enemy_Body_Parts` L25), "'Bodyshot' means anything but a
+  headshot" (`W:Meticulous_Aim` L36), and King's Gambit makes "non-headshot critical hits impossible"
+  (`W:Sicarus_Incarnon_Genesis` L65). So a direct hit on a non-head weak point (a torso Sonar spot, a MOA rear) has
+  `bs_i = 1` and `wp_i = 1`: it takes the +1.50 of ΣCC_WP and the factor 0, CC 0 (Decision, UNVERIFIED, OQ-236: the
+  perk text pairs "Bodyshots" with "Weakpoint Hits"). A `non_body` part is "neither bodyshot nor headshot"
+  (`W:Enemy_Body_Parts` L37): `bs_i = 0`. A radial instance is a bodyshot, as for Meticulous Aim (OQ-228). EC-02-93,
+  TV-02-27.
 - Slide-only terms (ΣCC_SL) apply only to instances that `07` flags `slide` (`07` §7.5).
 - `punc_cc` uses the Puncture stacks on the target just before the instance (CD-04) and is excluded for radial
   instances and abilities (`F:status` §4.2, `W:Critical_Hit` absolute list).
@@ -410,7 +426,7 @@ Damage Multiplier by +X" is CDM0+.
 | CDM0c (per-weapon perk data θ_P, X) | "Prelude of Might" exists on two Incarnon Geneses with different values. Braton Incarnon: "With Critical Chance Below 50 %: Increase Base Critical Damage Multiplier by +X", θ_P = 0.50, X = 3.4 / 3.3 / 3.0 / 3.0 by variant; "Condition is affected by ... Covenant, Puncture status, Galvanized Scope and Primary Acuity" (`W:Braton_Incarnon_Genesis` L117-126; U34 fix "always applying instead of on its intended trigger"). Furis Incarnon: "With Critical Chance below 40 %: Increase Base Critical Damage Multiplier by +3x", θ_P = 0.40, X = 3.0; "Condition is affected by the critical chance increase effect of Puncture status" (`research/external/cache/wiki-modules/Furis_Incarnon_Genesis.wiki` L98-102; inspiration data `{val: 3, cond: 40}`, `I:model` L161). Both use the final CC of the instance (E-2.4); the Furis page names only Puncture as an example and no rule excludes other CC sources (Decision) |
 | ΣCD_rel | Vital Sense family, riven Critical Damage, Organ Shatter, Primed Target Cracker, Hammer Shot, Bladed Rounds, Sharpened Bullets, Shrapnel Shot, Hollow Point, Primed Ravage family, Magnetic Might, Critical Focus (aiming), Gladiator Might, Galvanized Steel, Secondary Outburst, Primary Frostbite, Primary Blight, Crimson and Violet shards, Grave Spirit, Dreamer's Wrath (Tennokai heavy), Tek Collateral, Strain Infection, sniper zoom crit damage (Rubico etc.), Mutalist Quanta and Simulor fields +0.25 ("additive"), custom p.g |
 | ΣCD_abs | Arcane Crepuscular +3.0, Tenacious Bond +1.2, Spiteful Defilement +1.0 when fewer than 3 distinct statuses (00 D-067), Shroud of Dynar, Cold `cold_cd(n_COL)` (non-radial, incl. Frozen +1.0), Melee Doughty (`doughty`, bucket UNVERIFIED, OQ-209), Knell "Death Knell" +0.5 per stack (written "0.5x" like the absolute sources; bucket UNVERIFIED), custom p.h |
-| M_cdf | Electric Shield ×2, Energy Shell ×2, Assimilate ×2, Mandonel field ×1.5 per field, custom p.i as `(1 + x)`; one buffing-field source per projectile, melee swings excluded (`04`); placement for tiers ≥ 2 UNVERIFIED (OQ-016) |
+| M_cdf | Electric Shield ×2, Energy Shell ×2, Assimilate ×2, Mandonel field ×1.5 per field, custom p.i as `(1 + x)`, Cestra Incarnon Steadfast Grit ×3 for 6 s after the player's own shield or overguard breaks (`04` §5.12; "x3 Critical Damage", `W:Cestra_Incarnon_Genesis` L47-53; the M_cdf form is UNVERIFIED, `04` OQ-448); one buffing-field source per projectile, melee swings excluded (`04`); placement for tiers ≥ 2 UNVERIFIED (OQ-016) |
 
 Spiteful Defilement: "Despite what the in-game description says, the bonus is a +1x flat bonus to critical damage,
 calculated after percentage modifiers, similarly to Tenacious Bond's bonus" (`W:Phenmor` L133-139). 00 D-067 (amended
@@ -707,7 +723,7 @@ absolute, "added after mods" or "final"
 | SC0 | attack data `StatusChance` per pellet; Kohm family: the data's per-pellet value of the spool state (below) |
 | SC0+ | Incarnon "Increase Base Status Chance by +X %" per projectile (Furis "Elemental Balance", Braton "Survivor's Edge", Strun and Boar perks with separate Incarnon-form values; `W:Boar_Incarnon_Genesis`: "Now it applies to each projectile instead of being divided by the Multishot count"); cross-stat Incarnon perk "Increase Base Status Chance by +x % of current Critical Chance" (hook, OQ-220) |
 | ΣSC_rel | status chance mods incl. dual-stat elemental mods, Galvanized Aptitude/Savvy/Shot +0.8, Galvanized Elementalist, riven Status Chance, Weeping Wounds `0.4·(M − 1)`, Empowered Blades (heavy only), Condition's Perfection (Tennokai), Crimson shard (primary), Prismatic Gem, Vazarin Initiative, Primary Crux, Catalyzer Link family, Knell Death Knell (bucket UNVERIFIED), Mark of the Beast (secondary, after 6 melee kills), Proton Jet (wall latch), weapon trait `ifMaxStatSlash` (D-207), custom p.j |
-| ΣSC_abs | Entropy Burst (`W:Calculating_Bonuses` overview), Phenmor "Survivor's Edge" +0.10, Phenmor and Laetum "Elemental Excess" +0.20 ("Bonuses are added after mods as a flat value", `W:Phenmor` L102-121, `W:Laetum` L122-127; U31.5.7 fix "Previously, the base stats were not additive", `W:Phenmor` L291-292), custom p.l |
+| ΣSC_abs | Entropy Burst (`W:Calculating_Bonuses` overview), Phenmor "Survivor's Edge" +0.10, Phenmor and Laetum "Elemental Excess" +0.20 ("Bonuses are added after mods as a flat value", `W:Phenmor` L102-121, `W:Laetum` L122-127; U31.5.7 fix "Previously, the base stats were not additive", `W:Phenmor` L291-292), Felarx Incarnon "Brutal Edge" +0.10 and "Racking Wrath" +0.20 per shot, divided by the attack's own base multishot MS0 (data `Multishot`, without MS0+): normal attack MS0 4 → +0.025 / +0.05 per pellet, Incarnon form MS0 1 → +0.10 / +0.20 ("added after mods as a flat value", "Status Chance bonus is divided by the base multishot of 4, for only +2.5% Status Chance per pellet", `W:Felarx` L124-125, L139-140; the form "has a base multishot of 1", L59; the page names only 4, and dividing by the firing attack's own MS0 follows the pages that state the per-form rule: Vasto Incarnon "divided by the innate multishot" for the Incarnon form, `W:Vasto_Incarnon_Genesis` L110, Kunai "divided among the 2 projectiles in Incarnon mode", `W:Kunai_Incarnon_Genesis` L115; Decision, UNVERIFIED, OQ-235), custom p.l |
 | M_sc,w (`sc_mult_w`) | Mandonel field ×2 ("+100 % Status Chance (multiplicative)", `W:Buffing_Fields`) |
 | M_sc,t | Tau `1 + 0.1·n_TAU` (cap from `03`), custom p.k `(1 + x)`, Pageflight status chance vulnerability (Dante; combination UNVERIFIED, OQ-207), Dante passive Chronicler's Mark ×1.5 against researched enemy types (`04` §5.6; "multiplicative to a weapon's total status chance after mods and other bonuses", "also multiplicative to Pageflight's status increase", `W:Dante/Abilities/Passive` L3-5); each a separate factor |
 | SC_set (replaces SC, E-2.11) | Sagek Prime passive 5.00 (`04` §5.12) |
@@ -816,7 +832,7 @@ Sources of φ:
 | Nukor, Kuva Nukor | Microwave (MIC) on every hit (application rule UNVERIFIED, no data field) | `W:Microwave` (OQ-215) |
 | Stance hits (07 data `Procs`) | each listed name once per hit | `07`; `F:melee` §2.1 |
 | Buffs (04): Conductive Sphere +1 ELE per field; Toxic Lash forced TOX on its extra hit (E-14) | as catalogued | `F:buffs` §1.12, §1.4 |
-| Mods (04 §5.3) adding one proc of a random type (Amanata Pressure on heavy attacks at M ≥ 8, Higasa Serration on the alternate fire) or one ELE proc with a fixed chance (Prototype Shock Coils) | E-2.20 | `Module:Mods/data` descriptions; values, gates and the uniform type Decision `04` |
+| Mods (04 §5.3) adding one proc of a random type (Amanata Pressure on heavy attacks at M ≥ 8, Higasa Serration on the alternate fire) or one ELE proc with a chance (Prototype Shock Coils: base 0.20 scaled as status chance) | E-2.20 | `Module:Mods/data` descriptions; values, gates and the uniform type Decision `04` |
 
 ```text
 E-2.20  Random-type and chance forced procs of 04 effects (mechanic ids "aug_type", "aug_ele")
@@ -824,23 +840,28 @@ E-2.20  Random-type and chance forced procs of 04 effects (mechanic ids "aug_typ
           hit's combo multiplier M ≥ 8, 07; Higasa Serration: instance of the alternate-fire attack; Prototype Shock
           Coils: every instance of an attack of the weapon carrying the mod)
   random type: one proc per qualifying instance, type s uniform over ENC13 (E-2.17; draw "aug_type", 04 Decision)
-  chance:      x_ele = Bernoulli(0.20) per qualifying instance (draw "aug_ele"), one ELE proc on success; 0.20 is
-               not scaled by SC, Tau or the weights; per instance, i.e. per pellet and per merged beam tick
-               (Decision, UNVERIFIED, OQ-234)
+  chance:      x_ele = Bernoulli(p_ele) per qualifying instance (draw "aug_ele"), one ELE proc on success;
+               p_ele = min(1, max(0, (0.20·(1 + ΣSC_rel) + ΣSC_abs)·M_sc)) of the instance (E-2.11 with base 0.20 in
+               place of SC0 + SC0+, M_sc = M_sc,w·M_sc,t: "scales with all sources of improved Status Chance",
+               `W:Prototype_Shock_Coils` L29; flat and target-side terms included as E-2.11 has them: Decision,
+               UNVERIFIED, OQ-234); a set-override SC_set does not replace it; not the weights; per instance, i.e.
+               per pellet and per merged beam tick (per instance: Decision, UNVERIFIED, OQ-234)
   delivery: as every forced proc (E-2.14): dropped if s ∈ Imm, IMP not delivered if RAG = 1, nothing if ς_i = 0
   x_aug,s = the delivered proc of s (0 or 1). It is a forced proc of the instance for E-2.15 (an added IMP sets I, also
           when the ragdoll discards it; an added SLA / MAG sets S_r / M_r), E-2.16 (an added SLA suppresses Seeking
           Talons), E-2.17 (π_any) and E-2.17a/b
   EV: the draws are independent of every other draw of the instance. Condition E-2.15 to E-2.18 on the outcome o of
-          the draw (random type: the 13 types, 1/13 each; chance: ELE with 0.20, none with 0.80), with the added proc
+          the draw (random type: the 13 types, 1/13 each; chance: ELE with p_ele, none with 1 − p_ele), with the added proc
           as one more forced proc, and average over o with P(o). ω_i of E-2.18 does not depend on o.
-          E[x_aug,s] = ς_i·d_s / 13 (random type) ; 0.20·ς_i·[ELE ∉ Imm] (chance, s = ELE)
+          E[x_aug,s] = ς_i·d_s / 13 (random type) ; p_ele·ς_i·[ELE ∉ Imm] (chance, s = ELE)
 ```
 
 The three descriptions are "When Combo Multiplier reaches 8x, Heavy attacks apply a random Status Effect to enemies
 hit", "Alternate Fire applies a random Status Effect to enemies hit" and "shots have a 20% base chance to apply extra
 Electric status independent of modded damage types" (`M:Mods` L1746, L13114, L21199). None states the type
-distribution, whether "base chance" is scaled by status-chance bonuses, or whether a pellet or a shot rolls; the
+distribution or whether a pellet or a shot rolls; the Prototype Shock Coils page now says the chance scales with
+status-chance bonuses ("The status chance added by this augment is an independent second roll which also scales with
+all sources of improved Status Chance", `W:Prototype_Shock_Coils` L29; 20 % at every rank, stats table L12-22). The
 uniform type is `04`'s Decision, the rest this document's (OQ-234). Averaging over o, not adding E[x_aug,s] to an
 unconditioned π_IB or A_s, is exact: an added IMP makes I certain and an added SLA removes Internal Bleeding (TV-02-26:
 E[x_IB] 0.0525 against 0.035 when the added proc is ignored).
@@ -858,7 +879,7 @@ and `03` §4.2 MUST agree. Sources: `W:Status_Effect` §General and §Independen
 `Module:Weapons/data` proc-name counts (rechecked 2026-11-24: every name in either module is in the mapping above or in
 this list).
 
-#### 4.7.3 Impact-triggered procs: Internal Bleeding, Hemorrhage, Magnetic Welt
+#### 4.7.3 Impact-triggered procs: Internal Bleeding, Hemorrhage, Flashing Bleed, Magnetic Welt
 
 ```text
 E-2.15  Per instance (mechanic ids "ib", "welt")
@@ -868,6 +889,12 @@ E-2.15  Per instance (mechanic ids "ib", "welt")
            FR = 06's `fire_rate` of the attack: data FireRate (attack field first) × the fire-rate bucket incl. the
                 bow ×2 weighting of 06 E-6.1; a child (radial) attack uses its parent attack's FR      (Decision)
   IB / Hemorrhage:  x_IB = Bernoulli(p_IB)  if I and not S_r       → one SLA (shared with Hunter Munitions, E-2.16)
+  Flashing Bleed:   x_IB = Bernoulli(p_FB)  if I and not S_r       → one SLA
+           (melee Incarnon evolution IV, 04 §5.12: Furax and Bo p_FB = 0.40, Magistar 0.50), with the same draw "ib"
+           and the same rules as IB: one roll per instance however many Impact procs; shared with the forced-Slash
+           group of E-2.16. p_FB has no fire-rate factor: melee attacks have no 06 fire rate (Decision, UNVERIFIED,
+           04 OQ-448). A melee weapon carries no IB or Hemorrhage, so every later p_IB (E-2.16, E-2.18, §4.8) is
+           p_FB on its instances
   Magnetic Welt:    x_W  = Bernoulli(p_W)   if I and not M_r       → one MAG   (p_W like p_IB)
   S_r, M_r = the instance already carries a rolled or forced (weapon trait, stance) SLA / MAG proc
   at most one trigger per instance, regardless of the number of Impact procs
@@ -881,7 +908,14 @@ single instance of damage alongside any other Slash sources, such as a weapon's 
 debuff from Seeking Talons"; `W:Magnetic_Welt` (shotgun, U38), same notes for Magnetic; `W:Damage/Impact_Damage` line 26;
 `JS L9853-9878`. The suppression by an already rolled SLA / MAG (`not S_r`) follows the three mod pages and contradicts
 nothing on them, but conflicts in spirit with the Hunter Munitions page (E-2.16): UNVERIFIED, OQ-204. Which fire rate
-counts for charge and spool weapons: FR, not EFR (Decision, OQ-214).
+counts for charge and spool weapons: FR, not EFR (Decision, OQ-214). Flashing Bleed: `W:Furax_Incarnon_Genesis` L100,
+`W:Bo_Incarnon_Genesis` L93 ("+40% chance of Slash on Impact Status Effect"), `W:Magistar_Incarnon_Genesis` L85 (+50 %),
+L123-125 ("can proc once for every hit, and only if there is no other Slash proc on the hit", "More than one Impact
+proc will only roll the chance once", and no roll on a hit that also carries a natural or Seeking Talons Slash). The
+Seeking Talons clause needs no rule of its own: E-2.16 tries Seeking Talons after the pair, and with no Hunter
+Munitions on melee either order adds one forced Slash with the same probability (TV-02-10). No page gives a fire-rate
+rule; the inspiration also skips the doubling of its slash-on-Impact roll on melee weapons
+(`currWeapon.productCategory != meleeTxt`, `min.pretty.js@7bb6` L9860-9866), but it has no melee source of that roll.
 
 Two source conflicts on the threshold (OQ-226):
 
@@ -954,11 +988,16 @@ E-2.17  Secondary Encumber (per proc event; mechanic ids "enc", "enc_type")
           page names weapon forced procs (L38), OQ-231. A child with an explosion or embed delay forms its own event
   existence: an instance that does not exist is not tried (pellet n of a random pellet count, E-2.2; an instance
           that misses under T-41; a Melee Duplicate copy, which exists with p_dup·P(parent k = 1), 04 E-4.15; an
-          extra hit or a copy exists only with its parent). e_i below is conditional on i existing; EV: an earlier
-          instance i' of e that exists with probability w_i' given that i exists (08 E-8.2 w_ι) enters e_i, ω_i
-          (E-2.18) and P_enc,e with the factor (1 − w_i'·a_enc,i'). Existence is independent of every a_enc of the
-          event (the copy's depends on the parent's crit tier only: CD-03, and the on-crit procs of E-2.16 do not
-          count for π_any, OQ-218)
+          extra hit or a copy exists only with its parent, a child of pellet n only with pellet n, 06 E-6.24). e_i
+          below is conditional on i existing. EV: an earlier instance i' of e enters e_i and ω_i (E-2.18) with the
+          factor (1 − w_i'·a_enc,i'), w_i' = P(i' exists | i exists): the existence weight w_ι of 08 E-8.2 with
+          each of its factors that i's existence implies set to 1, the other factors taken as independent of i's
+          existence (08 A-6, G-6). So w_i' = 1 for i's parent and the parent's extra hits before i when i is an
+          extra hit, a Melee Duplicate copy, the duplicated extra hit of 04 E-4.15's bug path or a headshot-only
+          child (06 E-6.24); for a child of pellet n of a random pellet count, pellet n and its extra hits keep only
+          their T-41 factor (06 E-6.24 does not thin children by the parent's hit). P_enc,e takes every instance
+          with its 08 E-8.2 w_ι (below). Existence is independent of every a_enc of the event (the copy's depends
+          on the parent's crit tier only: CD-03, and the on-crit procs of E-2.16 do not count for π_any, OQ-218)
   a_enc,i = c_enc × π_any,i           c_enc = 0.24 at max rank (04); π_any,i = P(instance i delivers ≥ 1 status)
   π_any,i = 0                         if ς_i = 0 (status_ok = false on r_i, or an is_object target; E-2.13)
           = 1                         else if i has ≥ 1 delivered forced proc (φ_s ≥ 1 for some s, E-2.14)
@@ -971,9 +1010,16 @@ E-2.17  Secondary Encumber (per proc event; mechanic ids "enc", "enc_type")
   or a copy: its parent's anchor with the derived prefix of 08 E-8.16), until one
   succeeds; the success adds one proc to that instance, uniform over ENC13 = {IMP, PUN, SLA, HEA, COL, ELE, TOX, BLA,
   COR, MAG, VIR, GAS, RAD} (draw "enc_type"); dropped if immune, and IMP dropped if ragdolled; at most one per event
-  e_i     = a_enc,i·Π_{i' before i in e}(1 − a_enc,i')          P(the event's Encumber proc lands on instance i)
+  e_i     = a_enc,i·Π_{i' before i in e}(1 − a_enc,i')          P(the event's Encumber proc lands on instance i, i
+                                                                  existing); EV: factors (1 − w_i'·a_enc,i') (above)
   P_enc,e = 1 − E[ Π_{i ∈ e}(1 − a_enc,i) ]                      expectation over n_pel (E-2.2), the child counts and
                                                                   the existence of the instances (above)
+          = Σ_{i ∈ e} w_ι·e_i                                    EV (w_ι of 08 E-8.2, e_i with the w_i' above): the
+                                                                  same value whenever the instances before each i
+                                                                  exist independently of one another given i (every
+                                                                  TV-02-12 row), else the A-6 approximation; not
+                                                                  1 − Π(1 − w_ι·a_enc,ι), which takes a child of
+                                                                  pellet n as independent of pellet n
   non-beam shot without zero-delay children, extra hits or Melee Duplicate copies, every pellet with the same
           a = a_enc,j:
           P_enc = 1 − ( (1 − f)·(1 − a)^n + f·(1 − a)^(n + 1) )      n, f of MS
@@ -998,7 +1044,8 @@ Encumber", L38) and it says nothing of extra hits, while its "per instant" rule 
 share the one proc. `08` E-8.2 (the forward pass over extra hits and copies) and TV-08-35 use this rule. An Encumber
 proc that lands on an extra hit is a proc of that extra hit (its DoT seed is `03`'s, §9.8). The Encumber proc is
 appended after E-2.15 and E-2.16 and triggers nothing in them, and the
-procs of E-2.15 and E-2.16 (Internal Bleeding, Hemorrhage, Magnetic Welt, Hunter Munitions, Seeking Talons) do not count
+procs of E-2.15 and E-2.16 (Internal Bleeding, Hemorrhage, Flashing Bleed, Magnetic Welt, Hunter Munitions, Seeking
+Talons) do not count
 as a delivered status for π_any (Decision, UNVERIFIED, OQ-218; the page names weapon forced procs only; unlike an extra
 hit's proc they are added to an instance by the trigger of another proc, as Encumber's own is). The wiki's
 per-shot formula uses `min(statusChance, 1)` as π_any; E-2.17 uses the exact P(≥ 1 delivered proc), which equals
@@ -1058,13 +1105,14 @@ E-2.18  Per instance i (non-beam). Beams: condition every line on the merged cou
   ε_s,i                   = ω_i·c_enc·d_s / 13,  ω_i = Π_{i' before i in the event}(1 − a_enc,i')
                             (P(Encumber of s on i | i delivers a status); e_s,i = ε_s,i·π_any,i; ω_i was written r_i
                             before 2026-11-24, which is the part record; the instances before i are those of E-2.17,
-                            extra hits and Melee Duplicate copies included, an earlier instance that exists with
-                            probability w_i' < 1 with the factor (1 − w_i'·a_enc,i'))
+                            extra hits and Melee Duplicate copies included, an earlier instance with the factor
+                            (1 − w_i'·a_enc,i'), w_i' of E-2.17's existence line)
   E[N_s] (all sources)    = rolled + φ_s + [s = SLA]·(E[X_SLA] + E[x_ST]) + [s = MAG]·E[x_W] + e_s,i
                             + E[x_aug,s] (E-2.20) + E-2.17a and E-2.17b additions + other proc-triggered arcanes (04)
   with an E-2.20 draw on i, every line of this equation is evaluated per outcome o of that draw and averaged (E-2.20)
 
-  A_s (all sources up to E-2.17), with trigger t(SLA) = Internal Bleeding (p_IB, π_IB), t(MAG) = Magnetic Welt
+  A_s (all sources up to E-2.17), with trigger t(SLA) = Internal Bleeding or Flashing Bleed (p_IB, π_IB; E-2.15),
+  t(MAG) = Magnetic Welt
   (p_W, π_W), no trigger for other s (p_t = 0):
     A_s = 0                                       if ς_i = 0 (E-2.13), or s ∈ Imm
     A_s = 1                                       else if φ_s ≥ 1 (a delivered forced proc of s)
@@ -1464,8 +1512,9 @@ Procs
 - **EC-02-67** Magnetic Welt (shotguns, U38): same as Internal Bleeding with Magnetic. `W:Magnetic_Welt`.
 - **EC-02-68** Hunter Munitions and Internal Bleeding draw independently but add at most one Slash together (54.5 % /
   79 % examples). `W:Hunter_Munitions`; `W:Internal_Bleeding`.
-- **EC-02-69** Internal Bleeding, Hemorrhage and Magnetic Welt add nothing when the instance already carries a rolled
-  or weapon-forced proc of their type; Hunter Munitions stacks with a rolled Slash (UNVERIFIED, OQ-204). E-2.15, E-2.16.
+- **EC-02-69** Internal Bleeding, Hemorrhage, Flashing Bleed and Magnetic Welt add nothing when the instance already
+  carries a rolled or weapon-forced proc of their type; Hunter Munitions stacks with a rolled Slash (UNVERIFIED,
+  OQ-204). E-2.15, E-2.16.
 - **EC-02-70** Seeking Talons' forced Slash is suppressed by any Slash on the instance (rolled, HM, IB); its chance
   `0.75·Str` is capped at 1 (134 % Strength). `W:Seeking_Talons` L22-24.
 - **EC-02-71** Secondary Encumber: at most one extra proc per proc event (an "instant": the pellets of a shot with their
@@ -1518,9 +1567,9 @@ Procs
 - **EC-02-86** The stance proc name "Finisher" (Caustacyst heavy attack, ranged part) is crowd-control-only: no status,
   no CO count. Section 4.7.2; `Stances_data.lua` L1666, L1673; `03` §4.2.
 - **EC-02-87** Amanata Pressure and Higasa Serration add one proc of a random type (uniform over ENC13, `04` Decision)
-  and Prototype Shock Coils one ELE proc with chance 0.20 per instance; the added proc is a forced proc for Internal
-  Bleeding, Seeking Talons and Encumber; EV averages over the draw's outcome (E-2.20, OQ-234; TV-02-26). `M:Mods`
-  L1746, L13114, L21199.
+  and Prototype Shock Coils one ELE proc with chance p_ele per instance (base 0.20 scaled as status chance, E-2.11;
+  `W:Prototype_Shock_Coils` L29); the added proc is a forced proc for Internal Bleeding, Seeking Talons and Encumber;
+  EV averages over the draw's outcome (E-2.20, OQ-234; TV-02-26). `M:Mods` L1746, L13114, L21199.
 - **EC-02-88** Peacemaker (Regulators, Regulators Prime) always hits the torso: T-03 does not apply (`torso_only`,
   E-2.10, section 4.10). `W:Peacemaker` L84; `06` §7.5.
 - **EC-02-89** A conditional stat line ("On …", "When …", "Headshots …", "for N s" ...) that `04` does not catalogue
@@ -1536,6 +1585,20 @@ Procs
   data build rejects a row that has one; shield-worded chance lines (Cascadia Overcharge "While Overshields Active")
   name the player's shields, a `04` condition. Decision: no source names a chance limited to a target layer. Section
   4.8; `08` E-8.16; `M:Arcane` L1032-1046.
+- **EC-02-92** Felarx Incarnon "Brutal Edge" (+0.10) and "Racking Wrath" (+0.20) status chance is a flat ΣSC_abs
+  entry divided by the firing attack's own base multishot: +0.025 / +0.05 per pellet on the normal attack (MS0 4),
+  +0.10 / +0.20 on the Incarnon form (MS0 1; Decision, UNVERIFIED, OQ-235). Their crit chance lines (+0.10, −0.10)
+  are ΣCC_abs entries and are not divided. E-2.11, E-2.4 bucket tables; `W:Felarx` L59, L119-140; TV-02-27.
+- **EC-02-93** Sicarus Incarnon "King's Gambit": factor 0 in M_cc on bodyshot instances (bs_i = 1: no headshot flag,
+  radial instances included, `non_body` parts excluded) and +1.50 in ΣCC_WP. A head hit crits with the +1.50; a body
+  hit, a radial instance and a non-head weak point (a torso Sonar spot, a MOA rear) have CC 0 (the last a Decision,
+  UNVERIFIED, OQ-236); a `non_body` weak point (Efervon growth) keeps its CC with the +1.50. A CC_set override
+  (Crystallize, Gotva Prime) is unaffected (L66); the CC_min floor (Smeeta Charm) still applies (Decision,
+  UNVERIFIED, OQ-236). E-2.4; `W:Sicarus_Incarnon_Genesis` L58-67; TV-02-27.
+- **EC-02-94** Flashing Bleed (Furax and Bo Incarnon 0.40, Magistar Incarnon 0.50, `04` §5.12): Internal Bleeding on
+  melee, one Slash roll per instance with ≥ 1 Impact status and no other Slash proc, the same draw "ib", no fire-rate
+  doubling (Decision, UNVERIFIED, `04` OQ-448). A Seeking Talons Slash suppresses it on the page and is suppressed by
+  it in E-2.16; the count is the same. E-2.15; `W:Magistar_Incarnon_Genesis` L123-125; TV-02-10.
 
 Explicitly out of scope (with reason):
 
@@ -1665,7 +1728,9 @@ exceptions; E-7 has the branch `Part_B = 1` on a `non_body` part; §4.1 lists th
 | OQ-231 | Encumber "instant": do a projectile pellet and its zero-delay explosion share one Encumber proc; how long is the cooldown; in which order are simultaneous instances tried? Do extra hits and Melee Duplicate copies share it, and can an extra hit's forced proc (Toxic Lash) trigger it? | one proc per `08` proc event; each pellet followed by its extra hits and its Melee Duplicate copy, then children in (p, q) order, each followed by its extra hits; an extra hit's forced proc counts (π_any = 1) | Tonkor (projectile + explosion) with Secondary Encumber on a 0-SC impact: extra statuses per shot vs per instance; a 0-SC secondary without forced procs, with Toxic Lash and Secondary Encumber on a non-Toxin-immune target: any non-Toxin status means the extra hit triggers it |
 | OQ-232 | Primary Debilitate: which component of the combined status is added; which type if several combined statuses qualify on one instance; do Magnetic Welt's Magnetic and an Encumber proc of a combined type count as "inflicting the same status again"? | uniform component, uniform qualifying type; yes | Corrosive weapon at 10 Corrosive stacks with Debilitate: Electricity vs Toxin proc counts; Welt shotgun at 10 Magnetic stacks |
 | OQ-233 | Part and target flags of `05`: does a `crit_disabled` part (Scaldra TI-92 turret) or an object target also suppress "on crit" triggers (Hunter Munitions, on-crit arcanes) and beat a Critical Promotion part? On a `wp_bonus_ok = false` part (Efervon growths), does Acuity's weak-point crit chance still apply? | k = 0 for every rule, promotion included; ΣCC_WP still applies, only ΣWP is dropped | Hunter Munitions Slash procs on the TI-92 turret; crit chance shown by hit colours on Efervon growths with Primary Acuity |
-| OQ-234 | Random-type and chance procs of `04` effects (E-2.20): Prototype Shock Coils "shots have a 20% base chance": per pellet or per shot, and is the 0.20 scaled by status-chance bonuses or Tau? Type distribution of Amanata Pressure and Higasa Serration ("a random Status Effect") | per instance (pellet, merged beam tick), fixed 0.20; uniform over ENC13 (`04` Decision) | EFV-8 Mars with Prototype Shock Coils and +200 % status chance on a target immune to nothing: extra Electricity procs per shot vs 0.20; Amanata heavy attacks at 8× on a fresh target: status type counts over 200 heavies |
+| OQ-234 | Random-type and chance procs of `04` effects (E-2.20): Prototype Shock Coils "shots have a 20% base chance": per pellet or per shot? Its page says the chance "scales with all sources of improved Status Chance" (`W:Prototype_Shock_Coils` L29): do flat status chance (ΣSC_abs) and target-side factors (Tau, M_sc,t) count among them? Type distribution of Amanata Pressure and Higasa Serration ("a random Status Effect") | per instance (pellet, merged beam tick), p_ele = 0.20 scaled as E-2.11 (every term); uniform over ENC13 (`04` Decision) | EFV-8 Mars with Prototype Shock Coils and +200 % status chance on a target immune to nothing: extra Electricity procs per shot vs 0.20; Amanata heavy attacks at 8× on a fresh target: status type counts over 200 heavies |
+| OQ-235 | Felarx Incarnon "Brutal Edge" and "Racking Wrath": the page divides the status chance bonus "by the base multishot of 4"; on the Incarnon form (base multishot 1), is it divided by 1 or by 4? | by the firing attack's own MS0 (form: +0.10 / +0.20), as the Vasto and Kunai pages state for their forms | Felarx Incarnon form with Racking Wrath and no other status chance: arsenal status chance of the form (0.40 = 0.20 + 0.20 against 0.25) |
+| OQ-236 | Sicarus Incarnon "King's Gambit" ("x0 Critical Chance on Bodyshots"): is a non-head weak point (a torso Sonar spot, a MOA rear) a bodyshot (the page note: "non-headshot critical hits impossible") or a weak-point hit only (the perk text pairs "Bodyshots" with "Weakpoint Hits")? Does a Smeeta Charm crit floor lift the zero (the page names only Crystallize as an exception)? | bodyshot = no headshot flag (bs_i, E-2.4), so CC 0 on a non-head weak point; the factor sits in M_cc inside the CC_min floor, so Charm gives 2.0 | Sicarus Incarnon with King's Gambit on a MOA rear or a torso Sonar spot: crit numbers; the same on a body hit during a Smeeta Charm crit buff |
 
 00 §3.8 prints CDM 4.4010747 (4.401074743270875), the value of E-2.5 (TV-02-01).
 
@@ -1824,6 +1889,12 @@ Ragdolled target with one forced IMP per instance: φ_IMP = 0 delivered, but I =
 - Beam (MS 2.5: b = 2 or 3 with 0.5 each), SC 0.3 per beam, same crit and weights, p_IB 0.35: π_IB(2) = 0.24,
   π_IB(3) = 0.36; X(2) = 0.2214, X(3) = 0.2571, E[X_SLA] = 0.23925; crit-weighted 0.5802 and 0.6453, DoT mass
   E[b·c·X_SLA] = Σ_b P(b)·b·(c·X)(b) = 1.54815 (E[b]·E[c·X_SLA] would give 1.531875).
+- Flashing Bleed (melee, no Hunter Munitions), the per-pellet inputs above with p_HM 0: Magistar p_FB 0.50, no
+  fire-rate factor: E[X_SLA] = 0.5 × 0.12 = 0.06, E[c·X_SLA] = 0.12 (a doubled chance would give 0.12 and 0.24);
+  Furax p_FB 0.40: 0.048 and 0.096. With a stance forced IMP (φ_IMP^raw = 1): π_IB = Γ(0.9) = 0.97, E[X_SLA] = 0.485
+  (Magistar), 0.388 (Furax). Seeking Talons (p_ST 0.75), Magistar, no forced IMP: E[x_ST] = 0.75 × (0.97 − 0.06) =
+  0.6825, pair total 0.7425; trying Seeking Talons first, as the Magistar page describes, gives 0.75 × 0.97 + 0.25 ×
+  0.06 = 0.7425 too.
 
 **TV-02-11 Multishot and beams (E-2.1 to E-2.3)**
 
@@ -1856,10 +1927,11 @@ MS 1.9, SC 0.5, no forced procs, c_enc 0.24: a = 0.12, P_enc = 1 − (0.1 × 0.8
 | forced proc only | SC 0, one non-immune forced IMP | π_any = 1, P_enc = 0.24 |
 | launcher, zero-delay explosion in the same proc event | MS 1; pellet SC 0.5 (a 0.12), explosion SC 0.3 (a 0.072) | P_enc,e = 1 − 0.88 × 0.928 = 0.18336; e_pellet 0.12, e_explosion 0.06336 |
 | the same with a delayed explosion (two proc events) | as above | expected Encumber procs per shot 0.12 + 0.072 = 0.192 |
-| MS 1.9 launcher, zero-delay explosions | as above, MS 1.9 | P_enc,e = 1 − (0.1 × 0.81664 + 0.9 × 0.81664²) = 0.31812519936 (without explosions: 0.21504) |
+| MS 1.9 launcher, zero-delay explosions | as above, MS 1.9 | P_enc,e = 1 − (0.1 × 0.81664 + 0.9 × 0.81664²) = 0.31812519936 (without explosions: 0.21504); as Σ w_ι·e_i over pellet 0, pellet 1, explosion 0, explosion 1 (w_ι 1, 0.9, 1, 0.9): e = 0.12, 0.1056, 0.05651712 (pellet 1 with w_i' 0.9), 0.0517423104 (pellet 1 with w_i' 1), the same 0.31812519936; the product 1 − Π(1 − w_ι·a_enc,ι) gives 0.318760218624 |
 | pellet with a Toxic Lash extra hit (one proc event) | MS 1; pellet SC 0.3, no forced procs (a 0.072); its extra hit with one delivered forced TOX (π_any 1, a 0.24) | P_enc,e = 1 − 0.928 × 0.76 = 0.29472; e_pellet 0.072, e_extra 0.22272 (an event without the extra hit: 0.072) |
 | two pellets, each with that extra hit | MS 2, as above; order pellet 0, its extra hit, pellet 1, its extra hit | e = 0.072, 0.22272, 0.05078016, 0.1570799616; P_enc,e = 1 − (0.928 × 0.76)² = 0.5025801216 |
 | melee hit with a Melee Duplicate copy | SC 0.5 on the hit and on the copy (a 0.12 each), no forced procs; copy exists with w = p_dup·P(k = 1) = 1 × 0.5 | P_enc,e = 1 − 0.88 × (1 − 0.5 × 0.12) = 0.1728; e_hit 0.12; e_copy 0.88 × 0.12 = 0.1056 given that it exists, 0.0528 per hit |
+| pellet with a Toxic Lash extra hit, T-41 f_a 0.5 | as the Toxic Lash row; the pellet exists with w_ι 0.5, its extra hit only with it (w_ι 0.5) | e_pellet 0.072; e_extra = 0.24 × (1 − 1 × 0.072) = 0.22272 given that it exists (w_i' of the pellet 1; its unconditional w_ι 0.5 would give 0.23136); P_enc,e = 0.5 × 0.072 + 0.5 × 0.22272 = 0.14736 = 0.5 × 0.29472 (the product 1 − 0.964 × 0.88 = 0.15168) |
 
 **TV-02-13 Target-state averaging of crit (E-2.9, CD-13)**
 
@@ -1973,11 +2045,38 @@ One instance (MS 1, non-beam, not ragdolled, nothing immune), SC 0.5 (Γ(z) = 0.
 |---|---|---|
 | Amanata Pressure, qualifying heavy instance, no Internal Bleeding | w_IMP 0.2, w_SLA 0.3, other 0.5 | E[N_SLA] = 0.15 + 1/13 = 0.2269230769; A_SLA = 1 − 0.85 × 12/13 = 0.2153846154 |
 | the same with Internal Bleeding (p_IB 0.35, FR ≥ 2.5) | outcome IMP (1/13): π_IB = Γ(0.7) = 0.85; outcome SLA (1/13): π_IB = 0; other 11/13: π_IB = Γ(0.7) − Γ(0.5) = 0.10 | E[x_IB] = 0.35 × (0.85 + 11 × 0.10)/13 = 0.0525 (ignoring the added proc: 0.035); A_SLA = (1 + 0.4475 + 11 × 0.185)/13 = 0.2678846154; E[N_SLA] = 0.2794230769 |
-| Prototype Shock Coils, no Encumber | w_ELE 0.3 | E[N_ELE] = 0.15 + 0.20 = 0.35; A_ELE = 1 − 0.85 × 0.8 = 0.32 |
-| the same with Secondary Encumber (c_enc 0.24) | ω = 1; outcome ELE (0.2): A_ELE = 1, π_any = 1; outcome none (0.8): π_any = 1 − Γ(0) = 0.5, ε_ELE = 0.24/13, 1 − A_ELE = Γ(0.7) − ε_ELE·(Γ(0.7) − Γ(0)) | π_any = 0.6; P_enc = 0.144; A_ELE = 0.3251692308; E[N_ELE] = 0.35 + 0.144/13 = 0.3610769231 |
+| Prototype Shock Coils, no Encumber | w_ELE 0.3; SC 0.5 with no status-chance bonus (p_ele = 0.20) | E[N_ELE] = 0.15 + 0.20 = 0.35; A_ELE = 1 − 0.85 × 0.8 = 0.32 |
+| the same with Secondary Encumber (c_enc 0.24) | SC 0.5 with no status-chance bonus (p_ele = 0.20); ω = 1; outcome ELE (0.2): A_ELE = 1, π_any = 1; outcome none (0.8): π_any = 1 − Γ(0) = 0.5, ε_ELE = 0.24/13, 1 − A_ELE = Γ(0.7) − ε_ELE·(Γ(0.7) − Γ(0)) | π_any = 0.6; P_enc = 0.144; A_ELE = 0.3251692308; E[N_ELE] = 0.35 + 0.144/13 = 0.3610769231 |
+| Prototype Shock Coils with SC0 0.25 and ΣSC_rel 1.00 (SC 0.5), no Encumber | w_ELE 0.3; p_ele = 0.20 × (1 + 1.00) = 0.40 | E[N_ELE] = 0.15 + 0.40 = 0.55; A_ELE = 1 − 0.85 × 0.6 = 0.49 |
 
 Monte Carlo (numpy, 4·10⁶ instances): E[x_IB] 0.052591, A_SLA 0.268065, E[N_SLA] 0.279632; with Encumber A_ELE
 0.324876, E[N_ELE] 0.360606, P_enc 0.143853. All within 2 standard errors.
+
+**TV-02-27 Bodyshot factor and per-attack status division (E-2.4, E-2.11; EC-02-92, EC-02-93)**
+
+Sicarus Incarnon King's Gambit: CC0 0.15, ΣCC_rel 1.20 (Pistol Gambit), King's Gambit (ΣCC_WP +1.50; M_cc factor 0
+when bs_i = 1), T-21 off, no other crit-chance term.
+
+| Case | Inputs | Output |
+|---|---|---|
+| head | hs 1, wp 1, bs 0 | CC = 0.15 × (1 + 1.20 + 1.50) = 0.555 |
+| body | hs 0, wp 0, bs 1 | CC = 0.15 × 2.20 × 0 = 0 (without the perk: 0.33) |
+| non-head weak point (torso Sonar spot, MOA rear) | hs 0, wp 1, bs 1 | CC = 0.15 × 3.70 × 0 = 0 (read as a weak-point hit only, OQ-236: 0.555) |
+| radial instance, T-03 head | hs 0, wp 0, bs 1 | CC 0 |
+| `non_body` weak point (Efervon growth) | hs 0, wp 1, bs 0 | CC 0.555 |
+| custom p.d +1.00 | head; body | M_cc = 2 × 1: CC 1.11; M_cc = 2 × 0: CC 0 (a sum 1 + 1.00 − 1 would give 0.33) |
+| Smeeta Charm crit buff (CC_min 2.0) | body | CC = max(2.0, 0) = 2.0 (Decision, OQ-236) |
+| hit on a Crystallize growth (CC_set 3.00) | body | CC 3.00 |
+
+Felarx Incarnon status chance: SC0 0.10 on the normal attack (an input value, not the data's), 0.20 on the Incarnon
+form (`W:Felarx` L59), ΣSC_rel 0.90, no other term; "Brutal Edge" +0.10 or "Racking Wrath" +0.20 divided by MS0.
+
+| Case | Inputs | Output |
+|---|---|---|
+| normal attack, Brutal Edge | MS0 4 | SC = 0.10 × 1.90 + 0.10/4 = 0.215 |
+| normal attack, Racking Wrath | MS0 4 | SC = 0.19 + 0.20/4 = 0.24 |
+| Incarnon form, Brutal Edge | MS0 1 | SC = 0.20 × 1.90 + 0.10 = 0.48 (divided by 4, OQ-235: 0.405) |
+| Incarnon form, Racking Wrath | MS0 1 | SC = 0.38 + 0.20 = 0.58 (divided by 4: 0.43) |
 
 ---
 
@@ -2137,3 +2236,48 @@ and TV-08-35, `04` E-4.2, E-4.13 to E-4.15, `03` §7.1 P4a and §9.8, 00 E-14 an
   `08` E-8.2's forward pass), which ω_i of E-2.18 and P_enc,e follow; section 1, section 4.8 step 4 and OQ-231 state
   the same order; three TV-02-12 rows (python3, exact fractions). An Encumber proc on an extra hit is a proc of that
   extra hit, whose DoT seed `03` §9.8 must state (it names only the extra hit's forced proc).
+
+Spec round B (2026-12-02; `docs/project/inputs/spec-B-input.json`), four issues, checked against `08` E-8.2 (w_ι), A-6,
+G-6, E-8.10, `06` E-6.24, `04` E-4.13 to E-4.15, 00 §6.1 T-18 and §6.3 p.d, `04` §5.3 (Deadly Maneuvers) and §5.6
+(Covenant), the cached `W:Felarx` L59, L119-140, `W:Sicarus_Incarnon_Genesis` L58-67, `W:Vasto_Incarnon_Genesis`
+L110, `W:Kunai_Incarnon_Genesis` L115, `W:Enemy_Body_Parts` L25, L33-37, `W:Meticulous_Aim` L36, `W:Charm` L34, L92,
+the live `W:Prototype_Shock_Coils` (L12-22, L29) and data `ZarimanPumpShotgun` (normal 4, form 1); all applied:
+
+- E-2.17 existence (open item §17-6): w_i' = P(i' exists | i exists), as proposed, which `ev::distinct::encumber_pass`
+  (T15b, R-T15b-1) implements for the parent chain. Departures: (1) w_i' is stated as w_ι with every factor that i's
+  existence implies set to 1, so a child of pellet n of a random pellet count (tied to it by `08` E-8.2 w_ι and
+  `06` E-6.24, absent from the proposed list) gets pellet n with its T-41 factor only; (2) "P_enc,e takes every
+  instance with its w_ι" is written as Σ w_ι·e_i, because the product 1 − Π(1 − w_ι·a_enc) contradicts TV-02-12's
+  MS 1.9 launcher row (0.318760218624 against 0.31812519936, the expectation over n_pel that its line defines).
+  TV-02-12 gains a T-41 row and the MS 1.9 row's e_i (python3, exact fractions).
+- T-18 mode `covenant`: removed from §2, E-2.4 and the ΣCC_abs row as proposed (00 §6.1, spec round A); the earlier
+  review note that wired it in stays as history.
+- Prototype Shock Coils (OQ-234): p_ele is 0.20 scaled as E-2.11 (L29), as proposed. Beyond it: p_ele is clamped
+  to [0, 1]; counting ΣSC_abs and the target-side M_sc,t among "all sources of improved Status Chance" is marked a
+  Decision; the φ table, EC-02-87 and the OQ-234 question follow; new symbol `p_aug_ele`. TV-02-26 gains a row
+  (python3: Γ(0.7) = 0.85, A_ELE = 1 − 0.85 × 0.6).
+- Felarx and Sicarus (T26-R12, T27-R2). Felarx as proposed (ΣSC_abs divided by the firing attack's own MS0,
+  Decision, OQ-235), plus its crit chance lines in ΣCC_abs, which the page does not divide. King's Gambit departs
+  from the proposed "bodyshot = wp_i = 0": the page note says "non-headshot critical hits impossible", Sonar nodes
+  "retain their original body/head designation" (L25), `non_body` parts are "neither bodyshot nor headshot" (L37) and
+  E-2.10 already reads "bodyshot" as "anything but a headshot" (`W:Meticulous_Aim` L36), so the gate is the new bs_i
+  (`part_bs`: hs_i = 0, not `non_body`, radial included) and a non-head weak point gets CC 0 (Decision, OQ-236). The
+  factor 0 joins M_cc as its own factor: M_cc is now the product of its members, because 00 §6.3 and `04` §5.3 give
+  custom p.d and Deadly Maneuvers each a factor (1 + x) and a sum would let p.d lift the 0; the M_cc row, which said
+  "custom p.d only", now names Deadly Maneuvers too. The Smeeta Charm floor still applies (M_cc is inside it;
+  Decision, OQ-236). New: EC-02-92, EC-02-93, OQ-235, OQ-236, TV-02-27 (python3).
+
+Spec round B, checker pass (2026-12-02), two issues, checked against `04` §5.3 (Hunter Munitions row), §5.6
+(Concentrated Arrow), §5.12 (Flashing Bleed, Steadfast Grit), OQ-448, the cached `W:Furax_Incarnon_Genesis` L98-100,
+`W:Bo_Incarnon_Genesis` L91-93, `W:Magistar_Incarnon_Genesis` L83-85, L123-125, `W:Cestra_Incarnon_Genesis` L47-53,
+the live `W:Concentrated_Arrow` (L29-41) and `min.pretty.js@7bb6` L9860-9866; both applied:
+
+- Flashing Bleed: a line of E-2.15 as proposed (p_FB 0.40 / 0.50, draw "ib", the IB rules, no fire-rate factor:
+  Decision, UNVERIFIED, `04` OQ-448). Beyond it: on a melee weapon p_IB = p_FB in E-2.16, E-2.18 and §4.8, so the EV
+  forms need no new symbol; the Magistar note that a Seeking Talons Slash prevents the roll is shown to give E-2.16's
+  count (TV-02-10); the inspiration's melee exclusion from the doubling is cited as support; section 1, the §4.7.3
+  title, the π_any exclusion list, E-2.18's trigger and EC-02-69 name it; new EC-02-94; TV-02-10 gains a Flashing
+  Bleed bullet (python3, exact fractions).
+- Concentrated Arrow and Steadfast Grit: the CC0+, ΣCC_abs and M_cdf rows as proposed, with the page sources; the
+  weak-point context rule names Concentrated Arrow's +0.50 (a `04` gate, so no new construct), and Steadfast Grit is
+  the player's own shield or overguard break (L53). No vector changes.

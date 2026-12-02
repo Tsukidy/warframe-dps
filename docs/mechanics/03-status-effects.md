@@ -865,9 +865,9 @@ E-3.5  Value of one tick group 𝒢 (weapon side), formed within one processing 
   tick_𝒢 = ( Σ_{p∈𝒢} S_p·X_p  +  a·X_{p₀} ) · M_tick(τ)      p₀ = the oldest proc in 𝒢 (application order); a = dot_acc
   For |𝒢| = 1 this is E-13: (S_p + a)·X_p·M_tick(τ). S_p holds c_k and Part_dot (E-3.4), so the accumulator is never
   multiplied by a crit or body-part factor.
-  BLA and the Magnetic break proc never use a. Procs of extra hits (E-14, `04` E-4.14; Primary Debilitate, §9.8) take
-  no "+1" (overview E-14, UNVERIFIED, `04` OQ-413): a group whose oldest proc p₀ is such a proc uses a = 0
-  (Decision, UNVERIFIED).
+  BLA and the Magnetic break proc never use a. Procs of extra hits (E-14, `04` E-4.14: the forced proc and a Secondary
+  Encumber proc that lands on the extra hit, §9.8; Primary Debilitate, §9.8) take no "+1" (overview E-14, UNVERIFIED,
+  `04` OQ-413): a group whose oldest proc p₀ is such a proc uses a = 0 (Decision, UNVERIFIED).
 Enemy side at the group's processing point: E-12 with the single type s of the tick (SLA as Cinematic: no type
   modifier, no armor; Viral on HP, Magnetic on SH and OG, vulnerability once; layer routing, innate DR, attenuation
   and the armor floor of 1 per 05). The group is one damage instance.
@@ -975,6 +975,15 @@ TV-03-41.
 A forced proc of an extra hit (overview E-14, `04` E-4.14: Toxic Lash, Resupply, Demonium, ...) has the seed
 `S_p = XH` (which already holds the parent's crit, body part and faction once, plus the extra hit's own faction) and
 the X_p of E-3.4 with E^dot_s = `elem_dot_sum[s]`; it takes no "+1" (E-3.5). Faction thus enters three times.
+The event's Secondary Encumber proc, when it lands on an extra hit (`02` E-2.17: it is a proc of that extra hit, of a
+type s uniform over ENC13), is seeded the same way: seed `S_p = XH` of that extra hit, X_p of E-3.4 for its own type
+s (E^dot_s per E-3.4: `elem_dot_sum[s]` for TOX, ELE and GAS, §10.3 for HEA, 0 for SLA and BLA; a Blast stack's H_p is
+E-3.9's with this S_p), V_sd,p, M_OG,p and SD_p as for the forced proc, no "+1" (E-3.5). A Heat proc of this kind
+joins the Heat episode like the forced Heat proc of an extra hit (§10.1, §10.3); an ELE or GAS proc of this kind ticks
+in the group of its grid time (E-3.5), whose "+1" follows the group's oldest proc. The other types of ENC13 (IMP, PUN,
+COL, COR, MAG, VIR, RAD) have no seed and are ordinary stacks (§6). Decision, UNVERIFIED (`02` OQ-231): no page gives
+the seed of an Encumber proc on an extra hit; a proc is seeded by the damage instance it is applied with, as the extra
+hit's forced proc is. TV-03-42.
 
 Primary Debilitate's proc comes from a 0-damage extra hit (`04` §6.5), so `S = XH` would be 0, and no page gives its
 seed; its faction count is three, as overview D-073 now states (`W:Primary_Debilitate` §Notes line 31: "Faction Damage
@@ -1008,12 +1017,12 @@ D-027. The pulse grid anchored at ignition, and a joining proc first contributin
 (Decision, matches the inspiration's TTK model `JS L13690-13703`; UNVERIFIED, OQ-302). A single proc with no refresh
 yields `floor(6(1 + SD) + ε)` pulses, as CD-06 requires.
 
-Heat procs forced by extra hits (Uriel's Demonium, Resupply set to Heat, Reconifex; overview E-14, `04` E-4.14) are
-Heat procs like any other: they join or ignite the episode, with seed `S = XH` (E-14). Their tick-level factors follow
-the inherit rule of §10.3, which overrides E-14's own tick-level elemental factor `(1 + E^dot_all,HEA)` and its
-tick-level faction factor `(1 + F)` with the episode's first source's values; when such a proc is the first source
-(p₁), its own E-14 values are the inherited ones. "ALL sources of Heat status can benefit from Heat inherit"
-(`W:Damage/Heat_Damage` line 88). Which rule wins is a Decision (UNVERIFIED, OQ-332). The extra-hit proc's "+1"
+Heat procs forced by extra hits (Uriel's Demonium, Resupply set to Heat, Reconifex; overview E-14, `04` E-4.14), and
+a Secondary Encumber Heat proc that lands on an extra hit (§9.8), are Heat procs like any other: they join or ignite
+the episode, with seed `S = XH` (E-14). Their tick-level factors follow the inherit rule of §10.3, which overrides
+E-14's own tick-level elemental factor `(1 + E^dot_all,HEA)` and its tick-level faction factor `(1 + F)` with the
+episode's first source's values; when such a proc is the first source (p₁), its own E-14 values are the inherited
+ones. "ALL sources of Heat status can benefit from Heat inherit" (`W:Damage/Heat_Damage` line 88). Which rule wins is a Decision (UNVERIFIED, OQ-332). The extra-hit proc's "+1"
 follows the group rule of E-3.5 (the pool has one accumulator, from its oldest proc, and none while that proc is an
 extra-hit proc).
 
@@ -1308,7 +1317,7 @@ document.
 | EC-03-69 | Players: Cold 10 % per stack, max 4, never frozen; overguard gives full status immunity | Cold page; Overguard page | out of scope (player side) |
 | EC-03-70 | Viral and Magnetic peak at 4.25× (U27.2 note "up to 4.5x" is outdated) | Viral page; `F:status` §4.13 | §8.1 |
 | EC-03-71 | The inspiration's displayed status chance (used by its Melee Duplicate re-roll) assumes 10 Tau stacks for Tau attacks (`JS L8893-8901`; `I:status` Q32); the game reads live stacks | `I:stat` §10; Tau page | engine: live n_TAU (§8.4); duplicate rule `04` |
-| EC-03-72 | Inspiration-only weapon `unique` keys `addPunctureStatus` (adds Puncture stacks to the current hit only) and `decr_armor_by_punc` (armor strip per Puncture stack) have no game source and no data in the mod table | `I:queue` §3.1, §10; `I:status` open questions | not modelled; add only with a game source |
+| EC-03-72 | Inspiration-only weapon `unique` key `addPunctureStatus` (adds Puncture stacks to the current hit only) has no game source; `decr_armor_by_punc` (armor strip per Puncture stack) is the Latron Incarnon perk Flensing Spikes (`W:Latron_Incarnon_Genesis` L99-105) | `I:queue` §3.1, §10; `I:status` open questions; `W:Latron_Incarnon_Genesis` L99-105 ("Remove 20% of enemy Armor per Puncture Status"); `min.pretty.js@7bb6 L10813-10817` | `addPunctureStatus` not modelled; the per-stack strip is `04` §5.7 and `05` E-5.10 (0.20 per live Puncture stack, n_PUN of §6.3) |
 | EC-03-73 | The last Slash or Toxin tick lands at the instance's expiry time (6 s at SD 0); expiry ends the instance's presence but never cancels its tick | `W:Status_Effect` tick table; Slash page lines 44-50 | §7.2, E-3.6 |
 | EC-03-74 | Heat armor strip persists through the 6 s ramp-down after the episode ends, with no Heat live | Heat page line 98 | §8, E-3.8 (OQ-322) |
 | EC-03-75 | Ash's passive: Slash procs +25 % status damage and +50 % duration, additive with SD mods (9 ticks at SD 0) | `W:Ash/Abilities` lines 3-6 | §5 (SD_s), §9.4 |
@@ -1705,6 +1714,21 @@ An own Heat proc at t = 3.2 (S = 100) after the first case joins the same episod
 50.5 at 4 .. 20 (17 pulses, 858.5). Without T-43 the proc at 0.5 ignites its own episode (pulses at 1.5 and 2.5) and
 E-3.14 counts the pulses 3.5 .. 6.5 (N_rem = 4) and ends it.
 
+**TV-03-42 Secondary Encumber proc on an extra hit (§9.8, `02` E-2.17, OQ-231).** Secondary weapon, T-16 Toxic Lash
+(p_xh = 0.30), Saryn's passive SD = 0.25 (D-037), F = 0.3, E^dot_TOX = `elem_dot_sum[TOX]` = 0.9, E^dot_ELE = 0,
+A_sd = 0, V_sd = M_tick = 1, a = 1. Parent pellet: weapon-side damage H_w = 200 (k = 0, Part = 1, its faction
+included). XH = 200 × 0.30 × 1.3 = **78**. The event's Encumber proc lands on the extra hit, given its type s:
+- s = SLA: S = 78, X = 0.35 × 1.3 = 0.455, tick 78 × 0.455 = **35.49** (no "+1"), N = floor(6 × 1.25) = 7 ticks,
+  **248.43**;
+- s = TOX: X = 0.5 × 1.9 × 1.3 = 1.235, tick **96.33** (equal to the extra hit's forced Toxin tick; faction three
+  times), 7 ticks **674.31**;
+- s = ELE, the parent also delivering a rolled ELE proc with S_i = 130 (Y = 100, F = 0.3, k = 0): both ticks land at
+  the shot's grid time in one group (E-3.5), whose oldest proc is the parent's (applied first, §7.1 P4b), so a = 1:
+  X = 0.5 × 1.3 = 0.65, tick (130 + 78 + 1) × 0.65 = **135.85**; without the parent's ELE proc the group is the
+  extra-hit proc alone, a = 0: 78 × 0.65 = **50.7**;
+- s = BLA: H_p = 78 × 1.3 = 101.4 (E-3.9), at fuse expiry 1.5 × 1.25 = 1.875 s the host takes
+  max(1, 0.3 × 101.4) = **30.42**.
+
 ---
 
 ## 20. Review notes
@@ -1840,3 +1864,15 @@ Tail round (2026-12-02, R-T13b-4), one checker issue, checked against `04` §4.1
   the user's uptime) was corrected to `04` §4.3's (the user's uptime replaces the default). No test vector changes:
   TV-03-32 states the predicate's value directly.
 - Tail round, recheck item (2026-12-02), applied by the manager verbatim: §9.4 restores the pin case of `04` §4.3 (a pinned effect fixes the "marked" and "incapacitated" predicates in every mode, for the seed and every tick); no test vector changes.
+
+Spec round B (2026-12-02), two checker issues, checked against `02` E-2.17 (its source paragraph points to §9.8 for
+the seed of an Encumber proc on an extra hit), overview E-14, §9.5, §10.1, open-items §17 item 3, CONTRACTS.md
+R-T15b-1, the cached `W:Latron_Incarnon_Genesis` (lines 99-105) and `min.pretty.js@7bb6 L10813-10817`; both applied:
+
+- §9.8 now seeds the event's Secondary Encumber proc when it lands on an extra hit as the extra hit's forced proc is
+  (S_p = XH, X_p of E-3.4 for its own type, no "+1"; Decision, UNVERIFIED, `02` OQ-231). The checker's wording gave
+  E^dot_s = `elem_dot_sum[s]` for every type; it now follows E-3.4 (0 for SLA and BLA, §10.3 for HEA), names Blast's
+  H_p and the ELE/GAS grouping, and says the non-DoT types need no seed. §9.5 and §10.1 name this proc beside the
+  forced one. TV-03-42 added (computed with `python3`).
+- EC-03-72: `decr_armor_by_punc` is Flensing Spikes, sourced and modelled by `04` §5.7 and `05` E-5.10; only
+  `addPunctureStatus` stays unmodelled. The wiki lines are 99-105 in the cache (the checker cited 97-104).

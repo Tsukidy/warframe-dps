@@ -1561,12 +1561,15 @@ daggers"), `W:Okina_Incarnon_Genesis` line 31, `W:Hate_Incarnon_Genesis` line 33
 Incarnon Form will launch 1 spectral blade"), `W:Innodem` line 15 (aim-glide projectiles in the form). On ranged
 weapons the Incarnon form is a separate attack (`06` §6.6), the scope is read per attack, and T-44 has no effect
 there. Which bonuses reach the form-only projectiles (melee damage mods, the form's own +100 %) is decided in `04`
-§3.4 (rules M3 and M4, OQ-405). The +100 % Melee Damage enters A by `04`'s default rule. The "+40 Attack Speed" is
+§3.4 (rule M3a: the spectral projectiles and their explosions of Ack & Brunt, Ceramic Dagger, Okina and Hate are
+`universal_only`, so neither melee damage mods nor the form's +100 % Melee Damage reach them; rule M4: the Innodem
+`Dagger Projectile` is `standard`, Decision UNVERIFIED, OQ-405). On every other attack the +100 % Melee Damage enters
+A by `04`'s default rule. The "+40 Attack Speed" is
 read as ΣAS += 0.40: the weapon pages give "+40%" (`W:Praedos` line 14, `W:Thalys` line 14, `W:Innodem` line 14),
 additive like every attack-speed bonus (5.2; whether the form value is additive is UNVERIFIED, OQ-720). Ruvox's form
 has no +40; it has "−35 % Max Melee Attack Speed", which is multiplicative (E-7.2 M_as; `W:Ruvox` lines 53, 58).
-The inspiration applies neither the form bonuses nor the form scope on melee weapons (register D-710). Incarnon flat
-damage on heavies: E-7.20b. Numbers: TV-07-32.
+The inspiration applies neither the form bonuses nor the form scope on melee weapons (register D-710, D-711).
+Incarnon flat damage on heavies: E-7.20b. Numbers: TV-07-32.
 
 ### 9.11 Finishers (optional mode)
 
@@ -1631,7 +1634,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-14 | The combo timer is refreshed by every gaining hit and by every heavy (even one that hits nothing) and is paused during the charge of a charged glaive throw and during the wind-up. | `W:Melee_Combo` line 286; `W:Melee` line 705 |
 | EC-07-15 | Power Spike: at each expiry the count loses 20/15/10/5 instead of resetting, floored at IC (Decision, UNVERIFIED, OQ-735); 220 → 0 takes 44 expiries (220 s at 5 s, 748 s at 17 s). | `W:Melee_Combo` line 119; `W:Focus/Naramon` lines 23-27 |
 | EC-07-16 | Initial Combo is the count after any reset and the minimum when idle; heavies spend it; it regenerates at 40 points/s; Corrupt Charge "rapidly regenerate[s] to full within 2 seconds". Innate: Synoid Heliocor 20, Furax Wraith 20, Fragor Prime 30. No cap (Melee Crescendo is unbounded). | `W:Melee_Combo` line 135; `W:Corrupt_Charge` line 28; D-705 |
-| EC-07-17 | Heavy attack efficiency keeps `η·c` (40 % of 160 → 64), capped at 90 %; Furax Incarnon +90 % applies to heavy slams only; Skana Incarnon +80 % with overshields; Corufell / Dual Keres +20 % with their warframe; conditional Incarnon perks per `04`. | `W:Melee_Combo` lines 192-235 |
+| EC-07-17 | Heavy attack efficiency keeps `η·c` (40 % of 160 → 64), capped at 90 %; Furax Incarnon +90 % applies to heavy slams only; Skana and Anku Incarnon +80 % with overshields; Ack & Brunt Incarnon +70 % with armor over 450; Corufell / Dual Keres +20 % with their warframe; conditional Incarnon perks per `04`. | `W:Melee_Combo` lines 192-235; `W:Anku_Incarnon_Genesis` L49-52; `W:Ack_&_Brunt_Incarnon_Genesis` L46-49 |
 | EC-07-18 | Heavy with zero combo duration and HAE: Initial Combo regenerates over time, not instantly (U35.5 fix); an expiry while the count is below IC leaves the regeneration running (Decision, UNVERIFIED, OQ-728; TV-07-27). | `W:Melee` line 1151; E-7.14 |
 | EC-07-19 | Chaining a second heavy immediately does not keep the combo (bug fixed U33.6; the `W:Melee` tip is outdated). | `W:Melee` lines 954, 1270 |
 | EC-07-20 | Tennokai: 15 % per qualifying input (22.5 % with Dreamer's Wrath), every 4th with Discipline's Merit, window 2 s (4 s with Opportunity's Reach), checked against the heavy's execution time; a Tennokai heavy or heavy slam spends no combo; multi-strike inputs count once; gunblade shots, Exalted Blade and Serene Storm waves count; heavies do not; a heavy slide does; glaive throws use the Tennokai wind-up and a detonation in flight consumes the window, which pauses while the glaive flies; pseudo-exalted weapons and Diwata cannot use Tennokai. | `W:Melee` lines 719-742; `F:melee` §4.2; E-7.17 |
@@ -1699,7 +1702,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 
 ## 12. Inspiration differences
 
-Rows of the overview register that this document owns or co-owns, restated, and new rows `D-701` to `D-710`.
+Rows of the overview register that this document owns or co-owns, restated, and new rows `D-701` to `D-711`.
 
 | ID | Topic | Inspiration behaviour | Game behaviour (source) | Engine | Toggle |
 |---|---|---|---|---|---|
@@ -1718,7 +1721,8 @@ Rows of the overview register that this document owns or co-owns, restated, and 
 | D-707 | Melee multishot | melee hits are expanded by the attack's multishot (`procMultishotArray`, `I:agg` §4.2, L12458-12525), so a custom multishot stat adds copies of every melee hit | melee strikes have no multishot (`DS:wiki` §3; data field absent or 1 on every Normal Attack) | MS ≡ 1 for melee strikes; pellets only for gunblade shots and 9-C Count attacks (1) | Compat |
 | D-708 | Stanceless durations and heavy timing | own `default_MeleeStances` table (`JS L6302-6585`): light `total` per class within 0.05 s of the wiki's stanceless Neutral Duration for 10 of the 11 classes that have one (Dual Nikanas 2.0 vs 2.37 s), and values for the 16 classes the wiki lacks (Claws 1.85, Polearm 2.15, Tonfa 1.6, Nikana 1.77, Hammer 4.0 s …); heavy `total` per class covering both heavies (per heavy 1.2-1.9 s, median about 1.45 s) | no wiki duration for 16 stanceless loops and 38 of 44 heavy combos (`M:Stances` data; revision 2594921 of 2023 has the same gaps, `R:Stances`) | wiki durations; fallback E-7.3 with f_sl (geometric-mean gap to the inspiration 1.51× unscaled, 1.30× with f_sl) and τ_heavy 1.95 s (E-7.5); the inspiration table is an oracle cross-check, not data (CLAUDE.md) | — (Compat path of D-065, OQ-739) |
 | D-709 | Stance multiplier on the Ack & Brunt Evolution II flat | every Incarnon flat is in the per-type map that the stance `melee_mult` multiplies (`addDmgToBase`, `min.pretty.js@7bb6` L13206; `melee_mult` L10593); the bundle has no Ack & Brunt Incarnon perk data, so it never computes this case | not stance-multiplied (`W:Ack_&_Brunt_Incarnon_Genesis` L112, Known Bugs) | E-7.20 X^0 | — (no oracle case exists) |
-| D-710 | Melee Incarnon form bonuses and form scope | the form is the evolution-I perk slot "18" ("Incarnon Form"), whose action is empty in the sampled data (`I:model` §2.3), so the form's +100 % Melee Damage, the "+40" attack speed and the Ruvox −35 % are never applied; every selected perk's action applies to every attack (`I:model` §2.3, Q22); the per-form tables of the 2026-11-27 bundle (`incForm`/`normForm` from a perk's `INCARNON`/`NORMAL` sub-objects, `rebuildModStatsCache`, `min.pretty.js@7bb6` L8726-8727; read only for `flat_critmult` and `flat_status_chance`, L8282-8285, L8849-8852, L9903-9906) are chosen by `isIncarnonAttack` (L8793-8795), which matches only attack names containing "incarnon", so on a melee weapon the `INCARNON` values never apply and the `NORMAL` values always do (UNVERIFIED for melee: the weapon data are not in the bundle, `09` D-912) | Genesis +100 % Melee Damage, native +40 % attack speed, Ruvox −35 % multiplicative to all other attack speed (`W:Melee_Combo` L241-249; `W:Ruvox` L53, L58) | T-44 with E-7.46 (9.10); touched when form_on(W) holds (E-7.46) or an Incarnon perk of evolution II to V with form scope `incarnon` is equipped (the evolution-I form lines apply in neither program while T-44 evaluates off) | User (T-44 `off` removes the form bonuses and the form scope; an incarnon-scoped evolution II to V perk has no switch, so a scenario that equips one is not oracle-safe) |
+| D-710 | Melee Incarnon form bonuses and form scope | the form is the evolution-I perk slot "18" ("Incarnon Form"), whose action is empty in the sampled data (`I:model` §2.3), so the form's +100 % Melee Damage, the "+40" attack speed and the Ruvox −35 % are never applied; every selected perk's action applies to every attack (`I:model` §2.3, Q22); the per-form tables of the 2026-11-27 bundle (`incForm`/`normForm` from a perk's `INCARNON`/`NORMAL` sub-objects, `rebuildModStatsCache`, `min.pretty.js@7bb6` L8726-8727; read only for `flat_critmult` and `flat_status_chance`, L8282-8285, L8849-8852, L9903-9906) are chosen by `isIncarnonAttack` (L8793-8795), which matches only attack names containing "incarnon", so on a melee weapon the `INCARNON` values never apply and the `NORMAL` values always do (UNVERIFIED for melee: the weapon data are not in the bundle, `09` D-912) | Genesis +100 % Melee Damage, native +40 % attack speed, Ruvox −35 % multiplicative to all other attack speed (`W:Melee_Combo` L241-249; `W:Ruvox` L53, L58) | T-44 with E-7.46 (9.10); touched when form_on(W) holds (E-7.46) | User (T-44 `off` removes the form bonuses and the form scope; with T-44 off the evolution-I form lines apply in neither program) |
+| D-711 | Incarnon-scoped melee perks with the form off | every selected perk's action applies to every attack whatever the form (`I:model` §2.3, Q22), so an evolution II to V perk scoped to the Incarnon form also applies while the weapon is in its normal form; no sampled perk uses the per-form `INCARNON`/`NORMAL` sub-objects of D-710 (`I:model` §1.5, key `INCARNON` / `NORMAL`) (UNVERIFIED for melee: the weapon data are not in the bundle, `09` D-912) | a form effect acts only while the weapon is in its form ("When the time is up, any transformation buffs are removed", `W:Melee_Combo` L251) | E-7.46: with form_on(W) false an incarnon-scoped effect applies to no attack; touched when an Incarnon perk of evolution II to V with form scope `incarnon` is equipped and form_on(W) is false | — (no switch: T-44 `on` also applies the form bonuses of D-710) |
 
 **Compatibility paths for D-064 and D-065 (OQ-739, adopted 2026-11-24).** The overview register marks both rows
 `Compat`, so melee window-DPS scenarios can be oracle-tested with the paths below: D-065 (hit timing) is E-7.38 and
@@ -2176,3 +2180,23 @@ Incarnon weapon is sampled), `min.pretty.js@7bb6` L8726-8727, L8793-8798 and the
 - Symbols `combo_gain_perk` (g⁺) and `stance_exempt_flat` (X^0, X^s = X − X^0) added, placed beside `combo_gain` and
   the 7.2 base factors rather than after `melee_as_mult`; §2 names M_as, g⁺ and the `stance_exempt` flag as `01`/`04`
   inputs. Their values are still owed by `04` §5.12 (round B, see the previous paragraph).
+
+Spec round B (2026-12-02). Two checker issues, verified against `xtask/src/spec_sync.rs` `classify_toggle` (the first
+word outside parentheses decides the switch), overview 5.1 rule 3, `08` E-8.25 (validity) and 11.4, `I:model` §1.5,
+§2.3 and Q22, `W:Melee_Combo` lines 226-235 and 251, `W:Anku_Incarnon_Genesis` lines 49-52 and
+`W:Ack_&_Brunt_Incarnon_Genesis` lines 46-49; both applied, none rejected:
+
+- D-710 split: the incarnon-scoped evolution II to V perk with the form off is the new row D-711 (Toggle `—`, so a
+  scenario that touches it is not oracle-safe; before, the `User` head of D-710's cell counted it as switchable).
+  D-710 keeps the trigger form_on(W); §12 intro now `D-701` to `D-711`; 9.10 points to both. Beyond the issue's
+  wording, D-711's inspiration cell notes that no sampled perk uses the `INCARNON`/`NORMAL` sub-objects. D-711 is not
+  `Compat`, so `spec-sync` generates no new flag; no other document lists the D-7xx rows; no test vector changes.
+- EC-07-17 names Anku (+80 % with overshields) and Ack & Brunt (+70 % with armor over 450) beside Skana, with sources.
+
+Spec round B, cross-document tail (2026-12-02). One checker issue, verified against `04` §3.4 (the `mproj_mode` table
+and rules M3, M3a, M4) and the weapon-page quotes M3a cites; applied, none rejected:
+
+- 9.10: the pointer to `04` §3.4 now names rule M3a (the Ack & Brunt, Ceramic Dagger, Okina and Hate spectral
+  projectiles and their explosions are `universal_only`: no melee damage mods, no form +100 %) and rule M4 (Innodem
+  `Dagger Projectile` `standard`, UNVERIFIED, OQ-405) instead of "rules M3 and M4"; the following sentence limits the
+  form's +100 % in A to the other attacks. No test vector changes (TV-07-32 has no form-only attack).

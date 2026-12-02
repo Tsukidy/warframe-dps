@@ -103,7 +103,7 @@ questions use `OQ-501` ...; edge cases `EC-05-nn`; test vectors `TV-05-nn`.
 | `heat_step` k_h(τ), `heat_strip` | Heat strip step counter (target state) and `heat_strip = 1 − 0.5^(k_h/4)` (03 E-3.8) | `03` |
 | `og_present` | rule that decides when the overguard-dependent caps apply (03 E-3.2) | `03` |
 | `vuln` entries | value, multiplicative or additive group, layer mask, type mask, class condition, source kind (Warframe ability or not, section 13) | `04` (catalogue) |
-| ability strips (`04` §5.7), Corrosive Projection count and aura strength (`04` §5.8), flat base-armor strips and point strips (Shattering Impact, Metal Auger, Polarize, Sharpened Claws: `04` §5.13) | per-source values at the caster | `04` |
+| ability strips and Flensing Spikes' per-Puncture-stack strip s_pun (`04` §5.7), Corrosive Projection count and aura strength (`04` §5.8), flat base-armor strips and point strips (Shattering Impact, Metal Auger, Polarize, Sharpened Claws: `04` §5.13) | per-source values at the caster | `04` |
 | Shield Disruption (0.18 per aura, cap 0.80) and ability shield strips | E-5.16; values cited there (`W:Shield`) | this document |
 | `M_OG` | overguard-only weapon multiplier (Secondary Fortifier); not the overguard level multiplier Λ_OG | `04` |
 | T-03, T-06, T-07, T-15, T-23, T-26 (`dmgVulnerability`), T-28 | toggles | `00` section 6 |
@@ -899,6 +899,10 @@ E-5.10  Effective armor at the time an instance lands (state σ before the insta
                                         for the wearer's own Coaction Drift (Aura Strength only, group aura)
          + T-07                          external ability-type strip (00 section 6); 0 when ability_debuff_immune = all
          + companion % strips            (Sharpened Claws 120 %, additive with CP per its page; OQ-508)
+         + s_pun·n_PUN                   per-Puncture-stack strip of TOTAL armor (04 §5.7: Latron Incarnon Flensing
+                                        Spikes s_pun = 0.20, else 0): n_PUN of 03 §6.3 before the instance (every
+                                        source); not Str-scaled; not gated by 13.1 (`ability_source` false); additive
+                                        with the other strips (Decision, UNVERIFIED, OQ-537; inspiration D-515)
   A_tot  = max( 0, A0 · f_flat · max(0, 1 − Σ_add) − P_pts )                              (P_pts: Polarize 400·Str, 0 when ability_debuff_immune = all (13.1); order UNVERIFIED, OQ-507)
   A_eff  = A_tot · (1 − c_heat(τ)) · (1 − c_corr(n_COR))
          c_heat(τ) = heat_strip(k_h(τ)) = 1 − 0.5^(k_h(τ)/4)    (03 E-3.8; ramp up after ignition, step down after the
@@ -926,6 +930,17 @@ Focus); `W:Focus/Unairu` L67-68 (40/60/80/100 % by rank).
 - **Time- and hit-based ability strips** (Bastille, Ophanim Eyes per second; Rakhali's Cavalry, Temporal Erosion per
   hit): their reached value is a user input in Σ_add (default: the catalogue maximum, as `04`'s class (u) debuffs);
   their growth over time is not modelled (Decision, UNVERIFIED).
+- **Per-Puncture strip** (Latron Incarnon Flensing Spikes, `04` §5.7: "Remove 20% of enemy Armor per Puncture
+  Status", `W:Latron_Incarnon_Genesis` L101): s_pun·n_PUN with s_pun = 0.20 and n_PUN the live Puncture stacks on the
+  target before the instance (CD-04; DoT ticks at tick time, CD-05), counted from every source (own and external T-43
+  stacks, `03` §6.3), on the instances of the weapon that carries the active perk (scope and condition: `04` §5.7).
+  It is a term of Σ_add, additive with ability strips, T-07, Corrosive Projection and companion strips, and like
+  them multiplicative with Heat and Corrosive (Decision, UNVERIFIED: no game source states its combination; the
+  page's note that it "can fully strip Acolytes' armor, though they cannot have more than four Puncture status
+  stacks" (L105) fits only an additive group, 4·0.20 plus another strip reaching 1; the inspiration multiplies,
+  D-515; OQ-537). Not Str-scaled; not gated by `ability_debuff_immune` (a weapon perk, `ability_source` false,
+  `04` §4.2). "Has no effect on enemies immune to armor removal" (L104): `armor_strip_immune = all` keeps A0 (9.6),
+  and a Puncture-immune target has n_PUN = 0. Five stacks alone give the full strip (TV-05-44).
 - **Shields first** (Pillage, Polarize): "If the affected enemy has both shield and armor, shield is removed first"
   (`W:Armor` L408-410 Pillage, L438-440 Polarize; "Shields must be completely drained ... before a new Polarize cast
   can deplete armor", `W:Polarize` via `04` §5.13). Decision: on a target with SH_max > 0 these casts act on the shield
@@ -1147,20 +1162,29 @@ and sibling pellets do not share it (CD-04; `F:status` §4.13).
 E-5.19  V_ℓ,t = Π_{e ∈ Mul(ℓ,t,c)} (1 + v_e) · (1 + Σ_{e ∈ Add(ℓ,t,c)} v_e)
         Mul, Add: the active multiplicative and additive-group vulnerability entries whose layer mask contains ℓ,
         whose type mask contains t (all types unless stated), and whose class condition matches the instance class c
-        (melee only: Paralysis; Void only: The Vast Untime; Heat or Puncture only: Magus Accelerant / Destruct)
+        (melee only: Paralysis; Void only: The Vast Untime; Heat or Puncture only: Magus Accelerant / Destruct;
+        no DoT ticks: Beguiling Lantern, `04` §5.7)
+        no-DoT-tick condition: the entry applies to direct, radial and extra-hit instances and to Blast hits (fuse
+          expiry and detonation host hits, `03` §11); it never applies to a DoT tick: an E-13 tick of SLA, TOX, ELE,
+          GAS or HEA (the forced DoT of an extra hit included) or a tick of a Magnetic break proc (an ELE proc over
+          6 s, `03` E-3.10)
 ```
 
 Sources: `W:Damage_Vulnerability` mechanics ("stack multiplicatively with damage bonuses and buffs, including other
 sources of Damage Vulnerability"; "some specific Damage Vulnerability effects stack additively"; "can be conditional
 such as applying to Melee attacks only or specific damage types"; "does not 'double dip' in Damage over Time");
 `W:Damage_Vulnerability` §Notes L96-104 and `F:buffs` §2 (additive group: Atomi-Barrage, Containment Wall, Petrify,
-Jade's Judgement, Prey of Dynar, Magus Accelerant, Magus Destruct, Theorem Contagion; `F:buffs` line 445).
+Jade's Judgement, Prey of Dynar, Magus Accelerant, Magus Destruct, Theorem Contagion; `F:buffs` line 445). No-DoT-tick
+condition: "Does not affect damage over time (except for {{D|Blast}})" (`W:Beguiling_Lantern` L26, fetched
+2026-12-02). The page does not name the Magnetic break proc; it is excluded because it deals its damage "over a period
+of 6 seconds" as an Electricity proc (`W:Damage/Magnetic_Damage` lines 34-41, `03` E-3.10) (Decision).
 
 Rules:
 
 - The catalogue (values, Strength scaling, group, masks, conditions) is `04`'s. The stage applies V exactly once per
-  damage instance on the layer it lands on: direct, radial, extra hit, and every DoT tick at tick time (CD-05). It never
-  enters the weapon side or the DoT seed.
+  damage instance on the layer it lands on: direct, radial, extra hit, and every DoT tick at tick time (CD-05),
+  except where an entry's class condition excludes the instance (E-5.19). It never enters the weapon side or the DoT
+  seed.
 - Layer masks: since U37 the vulnerability of The Vast Untime, Magnetize, Beguiling Lantern augment, Firing Line, Mass
   Vitrify, Splinter Storm, Blazing Chakram and Molecular Prime also applies to shields and overguard (`F:enemy` §5).
   An entry without an explicit mask applies to health only (Decision; the Overguard page's "applies normally" conflicts,
@@ -1175,9 +1199,9 @@ Some enemies ignore debuffs cast by Warframe abilities. The field `ability_debuf
 catalogue entry whose source is a Warframe ability (including Helminth-subsumed abilities and augments): ability
 vulnerabilities in E-5.19, ability armor strips and T-07 in Σ_add (E-5.10), Polarize's armor points P_pts (E-5.10) and
 shield points (E-5.16), and ability shield strips in E-5.16 (Polarize: Decision, UNVERIFIED; the sources speak of
-"debuffing effects of Warframe powers", `W:Eidolon_Teralyst` L91). Entries from mods, arcanes, auras
-(Corrosive Projection, Shield Disruption), focus, companions and statuses are not gated by it. `04` marks each entry
-with the record field `ability_source` (`04` §4.2).
+"debuffing effects of Warframe powers", `W:Eidolon_Teralyst` L91). Entries from mods, arcanes, weapons and their
+Incarnon perks (Flensing Spikes' s_pun, E-5.10), auras (Corrosive Projection, Shield Disruption), focus, companions
+and statuses are not gated by it. `04` marks each entry with the record field `ability_source` (`04` §4.2).
 
 | Value | Effect | Enemies (4.5) |
 |---|---|---|
@@ -1602,6 +1626,7 @@ Each item is specified above (section in brackets) or marked out of scope with t
 | EC-05-91 | Party size 5 or 6 is valid only with the Icebind mission modifier [7.1] | `W:Coaction_Drift` L36; `G:slider` L198, L384 |
 | EC-05-92 | Isolator, Denial and Drover Bursa frontal 60 % reduction (Auditor 50 %) is their Front part (0.4×; Auditor 0.5×), the default body part [4.3] | `W:Enemy_Body_Parts` L500; `W:Isolator_Bursa` infobox; `W:Bursa` L57-59 |
 | EC-05-93 | Crowd-control immunity (`cc_immune`: bosses, Acolytes, Demolishers; plus any target while `og_present`) blocks ragdoll (`03`) and the Zymos stun that spawns its spores (`06`) [4.1] | `W:Ragdoll` L4; `W:Demolisher` L68-69; `W:Overguard` L37; `W:Zymos` L33 |
+| EC-05-94 | Latron Incarnon Flensing Spikes: 0.20 of total armor per live Puncture stack in Σ_add (additive, UNVERIFIED); full strip at 5 stacks alone; capped at 0.80 on targets with a Puncture cap of 4 (Acolytes) unless another Σ_add strip adds the rest; nothing on `armor_strip_immune = all` or Puncture-immune targets [9.3] | `W:Latron_Incarnon_Genesis` L101-105; OQ-537; D-515 |
 
 ## 22. Inspiration differences
 
@@ -1648,6 +1673,7 @@ New rows (range D-501 ... D-599):
 | D-512 | Aurax Atloc Raknoid DR | innateDR 0.8 | 80 % (`W:Aurax_Atloc_Raknoid` L13, `W:Damage_Reduction` L301) vs 70 % (`W:Enemy_Body_Parts` L541) (wiki-internal conflict) | 0.80 (per-enemy and per-mechanic page against a summary table, 00 §1.4) | — |
 | D-513 | Adaptation reset by Xaku's Void | adaptation not modelled (unique DR off) | Xata's Whisper resets (`W:Sentient` L311, `W:Xata's_Whisper` L18) vs "with the exception of Xaku's abilities" (`W:Damage/Void_Damage` L17) (wiki-internal conflict) | resets on its Void proc; UNVERIFIED (OQ-536) | — |
 | D-514 | Squad-size factor and rounding | health `Math.round(Math.round(B·Λ·100)/100)·P` (B its base health), on its Eximus path `Math.round(B·enemyEximusHealth(L))·P`: the party factor P = `healthPartyMult` {1: 1, 2: 1.5, 3: 2, 4: 3} multiplies the rounded health; only on records with `showPartyCount` (18 Demolisher and Demolyst units), party input 1-4 (min.pretty.js@7bb6 L5453, L7752-7756, L8050, L8112-8114) | health multiplier of the Demolisher family (`W:Demolisher` L7: +50/+100/+200 %); its position relative to the level scaling is not documented (7.1) | E-5.6 unchanged (P_party inside B_H, before E-5.3). Compat: P_party multiplies the health pool after E-5.3 instead of B_H, after the integer rounding of D-045 (of D-043 when `eximus` is set) where that flag is on; the two orders differ by up to (P_party + 1)/2 HP (B·Λ = 100.5, P_party = 3: 303 against 302); touched when P_party ≠ 1 | Compat |
+| D-515 | Flensing Spikes combination | weapon stat `decr_armor_by_punc` x: factor `1 − x·n_PUN` (n_PUN including the hit's own procs, D-030) multiplied with the Corrosive and Heat factors and with Corrosive Projection, skipped on all- or Puncture-status-immune targets, product clamped at 0 (min.pretty.js@7bb6 L10376, L10813-10824) | 20 % of armor per Puncture stack, no effect on targets immune to armor removal (`W:Latron_Incarnon_Genesis` L101, L104); the combination is not documented; "can fully strip Acolytes' armor, though they cannot have more than four Puncture status stacks" (L105) fits only an additive group | E-5.10: s_pun·n_PUN in Σ_add (UNVERIFIED, OQ-537) | — (with the D-051 Compat path Corrosive Projection leaves the group, so a scenario without ability or companion strips gives the inspiration's product; TV-05-44) |
 
 Features the inspiration lacks entirely and that are off by default here (no register row needed; oracle scenarios
 leave them off): flat base-armor strips, Polarize points, Hydroid passive, squad Corrosive Projection copies, external
@@ -1697,6 +1723,7 @@ shields). New ones:
 | OQ-534 | Status immunity of Eidolons (all, or all except Void and Tau), Anu Pyrolyst and Choralyst (legacy infobox `procresistance = All`) | ALL for all three | Void and Tau procs on an Eidolon; any proc on a Choralyst |
 | OQ-535 | Instance class of DoT ticks, Blast stacks and extra hits for class DR (Juggernaut, Entropic) | inherit the inducing instance's weapon class and radial flag | Slash tick numbers from a melee hit vs a rifle hit on a Juggernaut |
 | OQ-536 | Does Xaku's Xata's Whisper Void proc reset Sentient adaptation (Sentient and Xata pages) or not (Void page)? | resets | Xata's Whisper on an adapted Battalyst: damage before and after a Void proc |
+| OQ-537 | Flensing Spikes (Latron Incarnon): is the Puncture-count strip additive with ability strips and Corrosive Projection (Σ_add) or a separate factor (inspiration, D-515), and does it count Puncture stacks from every source? | additive; every source | armor readout of a Latron Incarnon target at 1-5 Puncture stacks with and without Corrosive Projection (A0 = 2700, 3 stacks + 1 Corrosive Projection: 594 additive vs 885.6 multiplicative, TV-05-44) |
 
 ## 24. Test vectors
 
@@ -1980,6 +2007,23 @@ no aura 150 + 100 + 150 + 100 + 100 = **600**. One Heat Prosecutor aura: IMP 0, 
 TOX 0 → **322.5**. Two Heat auras: HEA 400, COR 150·0.0225 = 3.375, VOI 100 → **503.375**. Guardian aura instead:
 600·0.1 = **60** on health (also with T-28 off); on overguard the aura changes nothing; on a `boss` target: 600.
 
+**TV-05-44 Flensing Spikes (per-Puncture strip, E-5.10) on A0 = 2700.**
+s_pun = 0.20; n_PUN live Puncture stacks before the instance; no Heat; f_flat = 1, P_pts = 0.
+
+| Strips | Σ_add | A_eff | DR | m_arm |
+|---|---|---|---|---|
+| 2 Puncture | 0.40 | 1620 | 0.6971370023173351 | 0.3028629976826649 |
+| 3 Puncture + 1 Corrosive Projection | 0.78 | 594 | 0.4221374183841087 | 0.5778625816158913 |
+| 4 Puncture (cap 4, Acolyte) + 1 Corrosive Projection | 0.98 | 54 | 0.12727922061357855 | 0.8727207793864215 |
+| 5 Puncture | 1.00 | 0 | 0 | 1 (no armor, no minimum of 1) |
+| 2 Puncture + 10 Corrosive (c_corr 0.80) | 0.40 | 324 | 0.3117691453623979 | 0.6882308546376021 |
+| 3 Puncture + Terrify (100 % Str) on an Entropic Eximus with its orb active (`ability_debuff_immune = all`): Terrify gated, s_pun not | 0.60 | 1080 | 0.5692099788303083 | 0.4307900211696917 |
+| `armor_strip_immune = all` (Archon in an Archon Hunt), 4 Puncture | – | 2700 | 0.9 | 0.1 |
+
+Reference values (not engine outputs): the inspiration's product (D-515) gives A_eff = 2700·0.4·0.82 = 885.6 for 3
+Puncture + 1 Corrosive Projection and 2700·0.2·0.82 = 442.8 for 4 + 1. Computed with `python3` (f64; the sums
+0.2·n + 0.18 differ from the printed A_eff by less than 1e-12 relative).
+
 ## Review notes
 
 Two verifier reviews were applied in this revision. Issues rejected or applied only in part, one line each:
@@ -2098,3 +2142,27 @@ change:
   on both layers (`W:Damage_Reduction` L101, as Summulyst), not HP only; it joins OQ-522, D-502 and 15.5 (the
   inspiration has no `innateDR` for it). The HP-only Demolisher Bursa row was outside these issues and is unchanged.
   No new id, toggle or input.
+
+Spec round B (2026-12-02, Latron Incarnon Flensing Spikes, curation request T26-R6), one checker issue, checked
+against the cached and live `W:Latron_Incarnon_Genesis` L99-105, the live `W:Armor` (no entry for the perk),
+min.pretty.js@7bb6 L10376, L10813-10824 and `03` §6.3, EC-03-72; applied, with changes:
+
+- E-5.10 gains the term s_pun·n_PUN in Σ_add (9.3 bullet "Per-Puncture strip"), additive, every Puncture source,
+  not Str-scaled, not gated by 13.1, A0 kept on `armor_strip_immune = all`; 13.1, the input row of section 2,
+  EC-05-94, OQ-537 and TV-05-44 follow. Changed from the issue: the per-stack value is the input s_pun (`04` §5.7,
+  0.20 for Flensing Spikes) instead of a perk indicator, so one effect field carries it; "no source gives its
+  combination" is narrowed to "no game source", because the inspiration multiplies (`1 − x·n_PUN` beside the
+  Corrosive, Heat and Corrosive Projection factors): NEW register row D-515 (no own flag; the D-051 Compat path
+  reproduces the product). The page's Acolyte note (L105) is cited as the one hint for the additive choice. New
+  ids: EC-05-94, D-515, OQ-537, TV-05-44; no vector changed.
+
+Spec round B (2026-12-02, Beguiling Lantern class condition, follow-up of `04` §5.7), one checker issue, checked
+against the live `W:Beguiling_Lantern` L26 and L37-39, the cached `W:Damage/Magnetic_Damage` L34-41 and `03` E-3.10;
+applied, with one change:
+
+- E-5.19 gains the condition "no DoT ticks" (Beguiling Lantern): direct, radial and extra-hit instances and Blast hits
+  take it, no E-13 tick does (the forced DoT of an extra hit included); the first section 13 Rules bullet names the
+  exception. Changed from the issue: the issue applied the entry to the Magnetic break proc as a non-DoT instance;
+  `03` E-3.10 makes that proc an ELE proc with ticks over 6 s, and the page's "damage over time" covers it, so its
+  ticks are excluded (Decision), which also matches `04`'s wording "not DoT ticks other than Blast". No new id, toggle
+  or input; no vector changed.

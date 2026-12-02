@@ -46,10 +46,10 @@
 //! 2. Every mechanic id of the bundle (the fixed list of 08 E-8.17 and the derived `eff/<item>#<effect>`,
 //!    `eff/<item>#<effect>/phase`, `xh/<item>/<effect>`, `dup/<item>#<effect>` ids of engine.md §8.2, for items and set
 //!    bonuses) hashes to a distinct FNV-1a value (`MechIdTable::insert`).
-//! 3. For every weapon, the items legal in some position of its search (a superset: the weapon mods of its slot,
-//!    every slot for an exalted weapon, the weapon arcanes, the frame's mods, auras, arcanes and shards, every
-//!    Incarnon perk, buff and custom stat) need at most `N_MECH` (16) `mech.<n>` signatures and 8 extra-hit kinds (engine.md §3, ENG-R8,
-//!    P3-1).
+//! 3. For every weapon, the items legal in some position of its search (a superset: the engine's allocation pool,
+//!    `compile::sources::allocation_pool` with 09 legality per item, plus every evolution of the weapon's own Incarnon
+//!    family, every buff, custom stat and set bonus) need at most `N_MECH` (16) `mech.<n>` signatures and 8 extra-hit
+//!    kinds (engine.md §3, ENG-R8, P3-1).
 //! 4. The curated items that need `Cond::Any`, `Cond::Attack` or a `target_vuln` group with a parameter type are
 //!    listed: L2 reports them as `UnsupportedMechanic` (T06 request 3, rulings R-T13-6), and an engine follow-up
 //!    implements them once this list is not empty.
@@ -79,7 +79,7 @@ use wfd_model::{
     Bundle, ComboType, Cond, CondOverride, ConditionMode, ConditionPolicy, CritOutcome, EffectDef,
     EffectKey, EffectTier, EnemyInstance, EvalSettings, ExaltedSel, EximusKind, FactionSel,
     FormSel, FrameLoadout, HeadshotRule, HitKind, Item, ItemId, ItemKind, LayerSet, Mechanic,
-    MeleeClass, ModSlotType, ModularKind, ModularPartKind, Monotone, ParamValue, PelletSel,
+    MeleeClass, ModSlotType, ModularKind, ModularPartKind, Monotone, ParamValue, PelletSel, Pick,
     ProcOutcome, Profile, ReloadSpec, Scenario, Scope, ShardPick, Slot, SquadAuras, StatKey,
     Target, TargetPred, Toggles, Trigger, TypeSel, UniqueName, ValueExpr, Variant, Weapon,
     WeaponItem, WeaponSlot, WeaponTraits,
@@ -1747,79 +1747,58 @@ pub fn smoke(
         }
         (m, x)
     };
-    let mut frame_side = (BTreeSet::new(), BTreeSet::new());
-    let mut by_slot: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
-    // A weapon mod whose compat names weapons and no category node (an augment) attaches only to those weapons
-    // (09 E-9.4; `wfd-data` legality `node_ok`), so it joins their pools, not its slot's.
-    let mut by_weapon: BTreeMap<wfd_model::WeaponId, (BTreeSet<String>, BTreeSet<String>)> =
-        BTreeMap::new();
-    for it in &b.items {
-        let (m, x) = sig_of(&it.effects);
-        if m.is_empty() && x.is_empty() {
-            continue;
-        }
-        if matches!(it.kind, ItemKind::WeaponMod { .. })
-            && it.compat.categories.is_empty()
-            && !it.compat.weapons.is_empty()
+    // The superset is the engine's own allocation pool (`wfd_engine::compile::sources::allocation_pool`, 09 legality
+    // per item: a weapon mod by its slot, compatibility nodes, named weapons and tags (09 E-9.4, E-9.8), a weapon
+    // arcane by the arcane slots of the weapon's families (E-9.30), the frame's mods, auras, arcanes and shards), plus
+    // every evolution of the weapon's own Incarnon family (E-9.60: evolution I included, which the allocation leaves
+    // out) and, in every weapon's pool, the scenario-side items (buffs, custom stats) and the set bonuses
+    // (CONTRACTS.md "Rulings on the curation batches T20-T25 and T29" item 3, T23-R2, T26b-R1, T27-R7, T28-R10).
+    let item_sigs: Vec<Option<(BTreeSet<String>, BTreeSet<String>)>> = b
+        .items
+        .iter()
+        .map(|it| {
+            let (m, x) = sig_of(&it.effects);
+            (!m.is_empty() || !x.is_empty()).then_some((m, x))
+        })
+        .collect();
+    let mut any = (BTreeSet::new(), BTreeSet::new());
+    for (it, sig) in b.items.iter().zip(&item_sigs) {
+        if let (ItemKind::Buff { .. } | ItemKind::CustomStat { .. }, Some((m, x))) = (&it.kind, sig)
         {
-            for w in &it.compat.weapons {
-                let e = by_weapon.entry(*w).or_default();
-                e.0.extend(m.iter().cloned());
-                e.1.extend(x.iter().cloned());
-            }
-            continue;
+            any.0.extend(m.iter().cloned());
+            any.1.extend(x.iter().cloned());
         }
-        let key = match (&it.kind, it.compat.slot_type) {
-            (ItemKind::WeaponMod { .. }, Some(s)) => format!("{s:?}"),
-            (
-                ItemKind::FrameMod { .. }
-                | ItemKind::Aura
-                | ItemKind::FrameArcane
-                | ItemKind::Shard { .. },
-                _,
-            ) => {
-                frame_side.0.extend(m);
-                frame_side.1.extend(x);
-                continue;
-            }
-            _ => "any".to_owned(),
-        };
-        let e = by_slot.entry(key).or_default();
-        e.0.extend(m);
-        e.1.extend(x);
     }
     // Set bonuses (T18b) join the pool of every weapon: their members may sit on the weapon or the frame.
     for s in &b.sets {
         let (m, x) = sig_of(&s.bonus);
-        let e = by_slot.entry("any".to_owned()).or_default();
-        e.0.extend(m);
-        e.1.extend(x);
+        any.0.extend(m);
+        any.1.extend(x);
     }
     for w in &b.weapons {
-        // An exalted weapon takes the mods of its kind (Artemis Bow primary, Regulators secondary, Exalted Blade
-        // melee): the union of every slot is a superset of its pool.
-        let slots: Vec<String> = match mod_slot(w.slot) {
-            Some(s) => vec![format!("{s:?}")],
-            None => [
-                ModSlotType::Primary,
-                ModSlotType::Secondary,
-                ModSlotType::Melee,
-            ]
-            .iter()
-            .map(|s| format!("{s:?}"))
-            .collect(),
-        };
-        let mut m = frame_side.0.clone();
-        let mut x = frame_side.1.clone();
-        for key in slots.iter().map(String::as_str).chain(["any"]) {
-            if let Some((a, c)) = by_slot.get(key) {
+        let mut ids: BTreeSet<ItemId> =
+            wfd_engine::compile::sources::allocation_pool(b, w, &build(b, w))
+                .iter()
+                .filter_map(|p| match p {
+                    Pick::Mod { item, .. }
+                    | Pick::Arcane { item, .. }
+                    | Pick::Shard { item, .. }
+                    | Pick::Stance { item, .. }
+                    | Pick::FrameMod { item, .. }
+                    | Pick::Aura { item, .. } => Some(*item),
+                    _ => None,
+                })
+                .collect();
+        if let Some(inc) = &w.incarnon {
+            ids.extend(inc.tiers.iter().flatten().copied());
+        }
+        let mut m = any.0.clone();
+        let mut x = any.1.clone();
+        for id in ids {
+            if let Some(Some((a, c))) = item_sigs.get(id.idx()) {
                 m.extend(a.iter().cloned());
                 x.extend(c.iter().cloned());
             }
-        }
-        if let Some((a, c)) = by_weapon.get(&w.id) {
-            m.extend(a.iter().cloned());
-            x.extend(c.iter().cloned());
         }
         if m.len() > o.max_signatures.0 {
             o.max_signatures = (m.len(), en(&w.name));
@@ -1873,6 +1852,18 @@ pub fn smoke(
     let pool_set = |s: &&wfd_model::SetDef| !s.bonus.is_empty() && s.status.in_optimizer_pool();
     *o.with_effects_by_kind.entry("set".into()).or_default() +=
         b.sets.iter().filter(pool_set).count();
+    // A member of a set with a bonus is probed with that bonus held fixed: both builds run on the bundle without the
+    // bonus, so the change is the member's own (equipping one piece activates the bonus at one piece in the game too,
+    // and the bonus is probed by itself in the set run below; T23-R15).
+    let set_held_fixed = |it: &Item| -> Option<Bundle> {
+        let s = it.set?;
+        if b.sets.get(s.idx()).is_none_or(|d| d.bonus.is_empty()) {
+            return None;
+        }
+        let mut x = b.clone();
+        x.sets[s.idx()].bonus.clear();
+        Some(x)
+    };
     for it in &b.items {
         let tier = it.effect_tier;
         if !matches!(tier, Some(EffectTier::Curated | EffectTier::StatLine))
@@ -1911,8 +1902,19 @@ pub fn smoke(
                     ));
                     continue;
                 }
-                let weapons =
+                let mut weapons =
                     candidate_weapons(b, refs, it.compat.slot_type, Some(class), &it.effects);
+                // An augment that names its weapons and no category node attaches to those weapons only (09 E-9.4,
+                // `wfd-data` legality `node_ok`; T29-R13): they are tried after the reference weapons.
+                if it.compat.categories.is_empty() {
+                    for w in &it.compat.weapons {
+                        if let Some(w) = b.weapons.get(w.idx())
+                            && !weapons.iter().any(|x| x.id == w.id)
+                        {
+                            weapons.push(w);
+                        }
+                    }
+                }
                 if weapons.is_empty() {
                     o.problems.push(format!(
                         "{name}: reference weapon {} ({class}) is not in the bundle",
@@ -1931,6 +1933,8 @@ pub fn smoke(
                 };
                 o.evaluated += 1;
                 *o.evaluated_by_kind.entry("weapon_mod".into()).or_default() += 1;
+                let held = set_held_fixed(it);
+                let engine = held.as_ref().map_or(engine, Engine::new);
                 let p = probe_item(
                     b,
                     (&engine, &engine),
@@ -1993,6 +1997,22 @@ pub fn smoke(
                     ));
                     continue;
                 }
+                // A variant whose per-variant value of an effect is 0 gets nothing from that effect by design
+                // (`W:Boltor_Incarnon_Genesis` L58-64: Crimson Overture X = 0 on Telos Boltor and Boltor Prime;
+                // T26-R1): such a carrier cannot show the effect, so it is tried only when no other carrier is left.
+                let zero_on = |w: &Weapon| {
+                    w.incarnon.as_ref().is_some_and(|inc| {
+                        it.effects.iter().any(|e| match &e.value {
+                            ValueExpr::Variants { by } => by.get(&inc.variant) == Some(&0.0),
+                            _ => false,
+                        })
+                    })
+                };
+                let carriers = if carriers.iter().all(|w| zero_on(w)) {
+                    carriers
+                } else {
+                    carriers.into_iter().filter(|w| !zero_on(w)).collect()
+                };
                 (
                     Equip::Perk {
                         tier: *tier,
@@ -2098,7 +2118,9 @@ pub fn smoke(
             x.items[it.id.idx()].effects.clear();
             x
         });
-        let engine_without = without_bundle.as_ref().map_or(engine, Engine::new);
+        let held = set_held_fixed(it);
+        let engine_with = held.as_ref().map_or(engine, Engine::new);
+        let engine_without = without_bundle.as_ref().map_or(engine_with, Engine::new);
         for (equip, kind, label) in equips {
             let subject = Subject {
                 name: label,
@@ -2110,7 +2132,7 @@ pub fn smoke(
             *o.evaluated_by_kind.entry(kind).or_default() += 1;
             let p = probe_item(
                 b,
-                (&engine_without, &engine),
+                (&engine_without, &engine_with),
                 &sc,
                 &subject,
                 &weapons,

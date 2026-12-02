@@ -8183,3 +8183,56 @@ An independent review raised six issues; all were checked against the files, 04 
    Bo's and Obex's lines, and the perk is `verified` with its unconditional +20 (convention 12, T28-R6).
 
 Statuses after the round: 71 verified, 34 draft, 46 no_damage_effect, 27 unmodelled.
+
+---
+
+## 2026-12-02 · Integration · T26b, T19c, T27, T28
+
+Merged in the order T26b, T19c, T27, T28 (merge brief of the manager). Conflicts: `CONTRACTS.md` (every section kept, in
+merge order) and `data/generated/` (taken from one side and rebuilt once after the last merge: `wfd-datagen build
+--offline`, 703 weapons, 2054 items, T26's 161, T27's 170 and T28's 178 perks; a second build into `target/gen` is
+identical except the "New items" list of `REPORT.md` / `report.json`, which a build compares with the stable keys of
+the tree it reads). `xtask/src/effect_smoke.rs` merged without a conflict and keeps 40836ff's weapon-named mods.
+`wfd-datagen check` exits 0.
+
+Changes to `xtask/src/effect_smoke.rs` (T19's file; T26b-R1, T27-R7, T28-R10, and two smoke problems the merged data
+showed; no frozen interface, no test changed):
+
+1. **N_MECH superset from the engine's allocation pool** (step 3; ruling "Rulings on the curation batches T20-T25 and
+   T29" item 3, T23-R2). A weapon's pool is now `wfd_engine::compile::sources::allocation_pool(b, w, build(b, w))`
+   (09 legality per item: weapon mods by slot, compatibility nodes, named weapons and tags, E-9.4, E-9.8; weapon
+   arcanes by the arcane slots of the weapon's families, E-9.30; frame mods, auras, arcanes and shards) plus every
+   evolution of the weapon's own Incarnon family (`WeaponDef.incarnon`, E-9.60; evolution I too, which the allocation
+   leaves out) plus, on every weapon, buffs, custom stats and set bonuses. Before: an Incarnon perk or a weapon arcane
+   joined the `"any"` pool of every weapon and an exalted weapon took the union of three slots. Result on the merged
+   data: at most 11 signatures (Neutralizer), 0 N_MECH lines (237 before the change, all 35 exalted weapons at 18).
+   Nothing is left for T19d on this point.
+2. **Per-variant value 0** (T26-R1): an Incarnon perk is not tried on a carrier where one of its effects has a
+   per-variant value of 0 (Crimson Overture on Telos Boltor and Boltor Prime, `W:Boltor_Incarnon_Genesis` L58-64),
+   unless every carrier is such a variant. The 2 Crimson Overture lines are gone.
+3. **Set members with the bonus held fixed** (T23-R15, option 2 of the request): a member of a set with a bonus is
+   probed on the bundle without that bonus in both builds; the bonus is probed in the set run. The 20 Gladiator,
+   Nira's and Vigilante member lines are gone.
+4. **Augments on their own weapons** (part of T29-R13): a weapon mod that names weapons and no category node is also
+   tried on those weapons, after the reference weapons (09 E-9.4). Critical Precision (Tiberon) now passes.
+
+`cargo xtask effect-smoke` (full run) after the changes: 1077 items evaluated, 1347 effects probed, 91 not probed,
+3042 mechanic ids distinct, at most 11 signatures; evaluated per kind: weapon_mod 486 (507 with effects), stance 0 (0),
+weapon_arcane 39 (39), frame_mod 32 (32), aura 17 (17), frame_arcane 24 (24), shard 9 (9), shard (tauforged) 9 (8
+compared), incarnon_perk 287 (304; the 27 evolution-I effects are not probed), buff 145 (145), custom_stat 26 (26),
+set 3 (3). Every kind with effect-bearing pool items has a non-zero count (T19c-R1); stance has none yet.
+6 problems remain, all T29-R13 tool gaps on `draft` T29 augments, which need more than a small fix and stay for T19d:
+
+| Item | Problem | Why |
+|---|---|---|
+| Pain Points, Precision Strike | "no change of its target … (in scope)" | `Cond::Attack` is not evaluated (T06 request 3) |
+| Range Advantage, Spring-Loaded Broadhead | "scope matches no attack" | the smoke sets no T-27 distance for a `scope.hit` distance |
+| Wild Frenzy | "scope matches no attack" on Grakata and Prisma Grakata too | the Grakata has no `alt` attack in the bundle: the augment adds the secondary fire; no construct for an attack granted by a mod |
+| Higasa Serration #e1 | "scope matches no attack" on Higasa too | the Higasa's attacks are `auto` and `charged_shot`, no `alt` role; a data question for T29b |
+
+DoD on the merged tree: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo xtask
+spec-sync --check` and the frontend lint, typecheck and tests pass; `report --coverage` exits 0 for T20-T29;
+`effect-smoke --dir incarnon/primary|secondary|melee` exit 0 (98, 101 and 88 perks evaluated). `cargo test
+--workspace` fails one test: T19c's `effect_smoke::tests::smoke_full_run_evaluates_every_kind`, which asserts no
+problem on the committed data and meets the 6 lines above (T19c ran it on a base without T23, T25, T26 and T29). Left
+failing, not weakened: it passes once T19d closes T29-R13 (or T29b changes the items).

@@ -1532,8 +1532,9 @@ pub fn steady_view(cx: &EvalCtx, inp: &SteadyIn, ws: &mut Workspace) -> SteadyVi
     let cycle_t = if cx.conditions.is_empty() || ra.melee.is_some() {
         None
     } else {
-        let c =
-            crate::schedule::ranged::steady_cycle(&cx.stage, ra.attack, ra.roles, &ra.firing).cycle;
+        let c = ws
+            .steady_cycle(&cx.stage, ra.attack, ra.roles, &ra.firing)
+            .cycle;
         (c.t_rel > 0.0).then_some(c.t_mag + c.t_rel)
     };
     let mut conds = CondStates {
@@ -2475,7 +2476,7 @@ fn steady_ranged_src(
     view: View,
     ws: &mut Workspace,
 ) -> Option<SteadyOut> {
-    let sc = crate::schedule::ranged::steady_cycle(&cx.stage, ra.attack, ra.roles, &ra.firing);
+    let sc = ws.steady_cycle(&cx.stage, ra.attack, ra.roles, &ra.firing);
     let period = Period::of_ranged(ra, &sc.cycle)?;
     let snp = sniper_mean(cx, ra);
     let means = (
@@ -2543,12 +2544,28 @@ pub fn steady_build_unit(
 ) -> Option<SteadyOut> {
     let ra = src.resolve(GateAssign::Mean, &[]);
     let mechs = src.mechs(&ra);
+    steady_build_unit_with(cx, src, &ra, &mechs, view, kids, ws)
+}
+
+/// [`steady_build_unit`] with the attack already resolved at its mean (`src.resolve(GateAssign::Mean, &[])`) and its
+/// mechanics (`src.mechs`): a prepared unit's own (`ev::group::UnitPrep` holds both), so the steady metrics of a unit
+/// resolve it once. Addition of T15c.
+pub fn steady_build_unit_with(
+    cx: &EvalCtx,
+    src: AttackSource,
+    ra: &ResolvedAttack,
+    mechs: &[MechInst],
+    view: View,
+    kids: UnitKids,
+    ws: &mut Workspace,
+) -> Option<SteadyOut> {
+    let ra = *ra;
     if ra.melee.is_some() {
         let (period, cycle) = melee_period(cx, src.engine.bundle(), &ra, ws)?;
         return Some(steady_of_unit(
             cx,
             &ra,
-            &mechs,
+            mechs,
             Some(src),
             &period,
             cycle,
@@ -2558,7 +2575,7 @@ pub fn steady_build_unit(
             ws,
         ));
     }
-    let sc = crate::schedule::ranged::steady_cycle(&cx.stage, ra.attack, ra.roles, &ra.firing);
+    let sc = ws.steady_cycle(&cx.stage, ra.attack, ra.roles, &ra.firing);
     let period = Period::of_ranged(&ra, &sc.cycle)?;
     let snp = sniper_mean(cx, &ra);
     let m_burst = ShotMeans::ranged(&ra, &sc.means, snp, false);
@@ -2566,7 +2583,7 @@ pub fn steady_build_unit(
     let mut out = steady_of_unit(
         cx,
         &ra,
-        &mechs,
+        mechs,
         Some(src),
         &period,
         sc.cycle,
@@ -2587,7 +2604,7 @@ pub fn steady_build_unit(
                 cx,
                 &SteadyIn {
                     ra: &ra,
-                    mechs: &mechs,
+                    mechs,
                     period: &period,
                     rho: 1.0,
                     view,

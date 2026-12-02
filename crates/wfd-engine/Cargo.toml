@@ -54,3 +54,8 @@ float_cmp = "warn"
 [[bench]]
 name = "window"
 harness = false
+
+# T15c (CONTRACTS.md "T15c"): `benches/bound.rs`, `Kernel::bound` and the optimizer kernel's fidelities (engine.md §13).
+[[bench]]
+name = "bound"
+harness = false

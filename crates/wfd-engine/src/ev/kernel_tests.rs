@@ -874,3 +874,51 @@ fn zero_delay_children_join_the_event_after_the_pellets() {
     }
     assert!(unit.dots.iter().any(|d| d.owner == 1) == plain.dots.iter().any(|d| d.owner == 0));
 }
+
+#[test]
+fn t26_heat_inherit_outside_t43_sets_the_heat_value() {
+    // 03 §10.3, TV-03-33 (T15c; the item T15b found missing): T-26 heatInherit v = 0.9 without T-43 external Heat. The
+    // weapon's own E^dot_HEA = 0 and F = 0.3: every own Heat proc's tick multiplier takes E^dot = v and F_tick = F_inh,
+    // so v_e of E-8.2 scales by (1 + 0.9)·(1 + F_inh)/(1 + 0.3): 1.9/1.3 with F_inh unset, 1.9 with F_inh = 0.3; the
+    // compat flag D-028 keeps F_tick = F (1.9). Unset (v = 0) changes nothing.
+    let f = Fixture::braton();
+    let cx = f.cx();
+    let mut ra = plain_attack(&f);
+    ra.faction = 0.3;
+    ra.status.sc = 1.0;
+    ra.status.w[StatusType::HEA.index()] = 1.0;
+    let k = crate::status::rules::k_dot(&cx.stage, StatusType::HEA);
+    ra.status.dot_k[StatusType::HEA.index()] = k;
+    let shot = shot_at(ra.attack, 0, 0.0);
+    let es = EvState::fresh(&ra, View::Health);
+    let v = |ra: &ResolvedAttack, cx: &EvalCtx| event(cx, &[], ra, &shot, &es, View::Health).heat_v;
+    let v0 = v(&ra, &cx);
+    assert!(v0 > 0.0);
+    ra.status.heat_inherit = 0.9;
+    assert!(
+        close(v(&ra, &cx) / v0, 1.9 / 1.3, 1e-12),
+        "{}",
+        v(&ra, &cx) / v0
+    );
+    ra.status.heat_inherit_faction = 0.3;
+    assert!(close(v(&ra, &cx) / v0, 1.9, 1e-12));
+    let compat = EvalCtx {
+        stage: StageCtx::new(
+            &f.gd.bundle().rules,
+            wfd_model::CompatFlags::D028_HEAT_INHERIT,
+        ),
+        ..cx
+    };
+    ra.status.heat_inherit_faction = 0.0;
+    let v0c = {
+        let mut r = ra;
+        r.status.heat_inherit = 0.0;
+        v(&r, &compat)
+    };
+    assert!(close(v(&ra, &compat) / v0c, 1.9, 1e-12));
+    // Under T-43 the kernel leaves v to the walks (`external_heat_x`), which apply the same rule once.
+    ra.status.n_ext[StatusType::HEA.index()] = 1;
+    let mut r0 = ra;
+    r0.status.heat_inherit = 0.0;
+    assert!(close(v(&ra, &cx), v(&r0, &cx), 1e-15));
+}

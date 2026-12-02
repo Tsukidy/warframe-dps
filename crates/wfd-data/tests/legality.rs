@@ -940,7 +940,8 @@ fn weapon_categories_follow_the_compatibility_chain() {
         assert_eq!(names(w), chain, "{}", w.unique_name.as_str());
         primaries += 1;
     }
-    assert_eq!(primaries, 11, "every fixture primary weapon");
+    // 11 base primaries and the Kohm of `extra/T15c.json` (a shotgun: Primary, Shotgun; CONTRACTS.md "T15c").
+    assert_eq!(primaries, 12, "every fixture primary weapon");
     let torid = weapon("Bio/BioWeapon");
     assert_eq!(names(torid), ["Primary", "Rifle", "Assault Rifle"]);
     let glory = weapon("Choir/ChoirEruptWeapon");

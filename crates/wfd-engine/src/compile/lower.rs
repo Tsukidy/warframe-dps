@@ -13,7 +13,7 @@
 //! | Target | Contribution |
 //! |---|---|
 //! | `stat = k` | constant entry, dynamic [`Coeff`], or [`StaticTerm`] (L2 finalizer); on a `max` row one constant (`max_entries`) or one gated value (a gated-override `Coeff`) |
-//! | `stat = "elem_nc.<t>"`, `element = …` | an [`ElemEntry`] (constant) or an `ElemStatic` (L2 finalizer); a dynamic non-combining term is a `Coeff` on `elem_nc.<t>` |
+//! | `stat = "elem_nc.<t>"`, `element = …` | an [`ElemEntry`] (constant) or an `ElemStatic` (L2 finalizer); a dynamic non-combining term is a `Coeff` on `elem_nc.<t>`, a dynamic combining term a gated entry (`SparseContrib::gated_elements`, 01 E-1.14; T13b) |
 //! | `stat = "vuln_add"` | one entry per (layer, type) of the `vuln` mask (05 E-5.19) |
 //! | `faction = …` | the `faction` slot when the target's faction takes the bane (01 §4.15, D-008) |
 //! | `mult = "<group>"` | the group's `mult.<n>` slot (domain-model.md §14) |
@@ -28,9 +28,10 @@
 //!
 //! Constructs without a carrier in the contributions are reported as unsupported (`Raw::unsupported`): L2 rejects the
 //! build with `EngineError::UnsupportedMechanic`, L1 drops the term and marks the item `has_unknown`. They are
-//! `Cond::Any`, `combo(n)`, `Cond::Attack` on a resolved stat, a combining element whose condition stays dynamic (01
-//! E-1.14 needs per-state element outcomes, which `ElemOutcome` cannot hold; requested in CONTRACTS.md T06), a
-//! `max`-row term that is not one gated value, a constant part of a multi-stack class (b) value under `simulated`
+//! `Cond::Any`, `Cond::Attack` on a resolved stat, a combining element gated by a variable that is not a condition of
+//! the table (a shot mark, a per-instance scope gate, `combo(n)`) or whose gated value also needs a static scalar (01
+//! E-1.14: a combining element gated by conditions is a `gated_elements` entry, T13b), a dynamic `target_weakness`
+//! value, a `max`-row term that is not one gated value, a constant part of a multi-stack class (b) value under `simulated`
 //! (`compile::conditions`), and a `TableBy` value or uptime indexed by an unknown shard count or Strength.
 
 use smallvec::SmallVec;
@@ -290,6 +291,15 @@ pub enum RawVar {
     Counter(MechSignature),
 }
 
+/// A gated combining element contribution before allocation (01 E-1.14; `stats::ElemGated` after [`finish`]). T13b.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RawGatedElem {
+    /// The entry with its value per unit of the gate.
+    pub entry: ElemEntry,
+    /// The gate variables; each must name a condition of the table (`Stacks`, `Switch`, `Target`).
+    pub vars: SmallVec<[RawVar; 2]>,
+}
+
 /// A dynamic term before allocation.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RawCoeff {
@@ -346,6 +356,8 @@ pub struct Raw {
     pub statics: Vec<RawStatic>,
     /// Element values pending a static scalar (L2 finalizers).
     pub elem_statics: Vec<crate::stats::ElemStatic>,
+    /// Combining element values gated by dynamic conditions (01 E-1.14; positions at L2). T13b.
+    pub gated_elements: Vec<RawGatedElem>,
     /// Readers (domain-model.md §10).
     pub readers: SmallVec<[Reader; 1]>,
     /// Effects that produced the contribution.
@@ -403,6 +415,11 @@ impl Raw {
         }
         for s in &self.statics {
             for v in &s.vars {
+                var(v, &mut conds, &mut mech);
+            }
+        }
+        for g in &self.gated_elements {
+            for v in &g.vars {
                 var(v, &mut conds, &mut mech);
             }
         }
@@ -524,6 +541,40 @@ pub fn finish(raw: &Raw, t: Tables<'_>) -> (SparseContrib, Vec<(EffectKey, &'sta
     }
     out.elements.extend(raw.elements.iter().copied());
     out.elem_statics.extend(raw.elem_statics.iter().cloned());
+    // 01 E-1.14: a gated combining element names the conditions of its gate; L3 recombines per gate state. A gate
+    // variable that is not a condition of the table (a shot mark, a per-instance scope gate, a combo predicate) has
+    // no gate id the evaluators could split: no carrier (T13b).
+    'gated: for g in &raw.gated_elements {
+        let mut conds: SmallVec<[u16; 2]> = SmallVec::new();
+        for v in &g.vars {
+            let c = match v {
+                RawVar::Stacks(c) | RawVar::Switch(c) | RawVar::Target(_, c) => c,
+                RawVar::Plain(_) | RawVar::Counter(_) => {
+                    missing.push((
+                        lost.clone(),
+                        "element value gated by a variable that is not a condition (01 E-1.14)",
+                    ));
+                    continue 'gated;
+                }
+            };
+            match t.cond_id(c) {
+                Some(id) => {
+                    push_sorted(&mut out.conditions, id);
+                    if let Err(i) = conds.binary_search(&id) {
+                        conds.insert(i, id);
+                    }
+                }
+                None => {
+                    missing.push((lost.clone(), "condition outside the L0 allocation"));
+                    continue 'gated;
+                }
+            }
+        }
+        out.gated_elements.push(crate::stats::ElemGated {
+            entry: g.entry,
+            conds,
+        });
+    }
     for m in &raw.mechanics {
         let slot = match &m.slot {
             None => None,
@@ -787,7 +838,7 @@ fn lower_effect(
         eximus: env.eximus,
         attack: cx.attack,
         weapon: env.weapon,
-        nonlinear: nonlinear_target(env, &eff.target),
+        nonlinear: nonlinear_target(env, &eff.target) || combining_element_target(cx, eff),
         timing: timing_target(&eff.target),
         target_count: matches!(&eff.target, Target::Stat(k) if k.is_target_state_count()),
         uptime,
@@ -889,6 +940,28 @@ fn nonlinear_target(env: &Env<'_>, t: &Target) -> bool {
         }
         _ => false,
     }
+}
+
+/// A combining element target (01 §4.10.1: a primary element at a combine position): its presence decides the pairing
+/// (E-1.8), so a partial uptime or a threshold predicate is a gate of the composition (01 E-1.14: never the point value
+/// `u_e·v·m_e`; 08 §5.10), as for the nonlinear uses of [`nonlinear_target`]. T13b.
+fn combining_element_target(cx: &EffCx<'_, '_>, eff: &EffectDef) -> bool {
+    let Target::Element(sel) = &eff.target else {
+        return false;
+    };
+    let ty = match sel {
+        ElemSel::Type(t) => *t,
+        ElemSel::TargetWeakness => return false,
+        ElemSel::Param(k) => match param_type(cx.src, k) {
+            Some(t) => t,
+            None => return false,
+        },
+    };
+    crate::elements::hcet_index(ty).is_some()
+        && !matches!(
+            eff.order.unwrap_or_else(|| default_order(cx.src.kind, ty)),
+            ElemOrder::NonCombining
+        )
 }
 
 /// Timing stats of 04 §4.3 (aligned with 06 §5.9): they change the schedule, so random triggers never drive them.
@@ -1370,12 +1443,26 @@ fn element(
     for t in terms {
         if !t.vars.is_empty() {
             // A dynamic non-combining value is a coefficient on `elem_nc.<t>` (statics finalized into one at L2); a
-            // dynamic combining value needs per-state element outcomes (01 E-1.14).
+            // dynamic combining value is a gated entry whose positions L2 fixes and L3 recombines per gate state (01
+            // E-1.14, T13b). A dynamic `target_weakness` value has no carrier (its type is chosen per layer).
             match NcElem::from_damage_type(ty) {
                 Some(nc) if !combining && !weakness => {
                     let slot = SlotRef::Fixed(StatKey::ElemNc(nc).index() as u16);
                     push_terms(slot, eref, SmallVec::from_elem(t, 1), raw);
                 }
+                _ if combining && t.statics.is_empty() => {
+                    raw.gated_elements.push(RawGatedElem {
+                        entry: ElemEntry {
+                            value: to_fixed(t.coef),
+                            ..template
+                        },
+                        vars: t.vars,
+                    });
+                }
+                _ if combining => raw.unsupported.push((
+                    cx.key.clone(),
+                    "gated element value that also needs a static scalar (01 E-1.14)",
+                )),
                 _ => raw.unsupported.push((
                     cx.key.clone(),
                     "element contribution with a dynamic value (01 E-1.14)",

@@ -4516,3 +4516,110 @@ confirm"). New manager-added tasks: T13b, T03d and T17v (work-breakdown.md §1 t
     `compile/{scenario,sources,buffs,lower,conditions}.rs`, T08b's `schedule/melee.rs` tests, T15c's
     `tests/properties.rs`, T09's twins and `tests/spec_vectors.rs`, T11's `crates/wfd-server/tests/routes.rs`, T03's
     fixture through `t13_2026_12_02.py`). The owners keep their ownership.
+
+## 2026-12-02 · T13b · Gated element outcomes (01 E-1.14; T06 request 1)
+
+Implements work-breakdown.md T13b (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13", ruling 8): a combining element
+value gated by a dynamic condition no longer fails L2 with `UnsupportedMechanic`; L2 carries it at its position and L3
+recombines the elements with `elements::combine` for every gate assignment. Affected tasks: T15a (`ev::gates` splits the
+element gates named in `ResolvedAttack.gates` like any other gate), T16 (MC re-resolves per live gate state with
+`GateAssign::Fixed`, or recombines `ElemOutcome.gated` itself), T17 (traces may show `ElemOutcome.gated`), T32 (the
+`ElementSolver` and `BuildSum` ignore gated entries: under `all_max`, the optimizer's default, there are none), T17v
+(TV-01-28 (c)), T41 (engine.md §3, §4, §7.4 and domain-model.md §12.2, §13, §18 do not describe the new fields yet).
+
+### Additions (backward compatible unless marked)
+
+| Item | Where | Why |
+|---|---|---|
+| `ElemOutcome.entries: SmallVec<[OrderedElem; 8]>`, `ElemOutcome.gated: SmallVec<[GatedElem; 1]>`, `elements::GatedElem { conds: SmallVec<[u16; 2]>, elem: OrderedElem, dot_scaling: bool }`, `ElemOutcome::recombine(active)` | `elements.rs` (T06's) | T13's proposal (its entry, "Not done"): L3 needs the positioned constant entries (the innate group's members included) and the gated ones to recombine per gate. `sums`, `combined`, `elem_dot` stay the outcome with every gate off. Deviation from the proposal's `(u16, OrderedElem)`: a list of condition ids (a value gated by a conjunction, e.g. a stack count and a target filter) and the entry's `dot_scaling` (E-1.15: an active gated entry adds to `elem_dot`). **New fields of a public struct**: the one literal outside `elements.rs` (`stage_registry.rs`) already ends in `..Default::default()` |
+| `SparseContrib.gated_elements: Vec<ElemGated>`, `stats::ElemGated { entry: ElemEntry, conds: SmallVec<[u16; 2]> }` | `stats.rs` (T06's) | the L1 carrier of a gated combining element (value per unit of the gate: per stack of a stacking condition, else the full value). Every literal of `SparseContrib` uses `..Default::default()` |
+| `compile::lower::{Raw.gated_elements, RawGatedElem}`; `finish` resolves the gate variables to condition ids | `compile/lower.rs` (T06's) | lowering before allocation; `Raw::requests` names their conditions for the L0 allocation |
+| `AttackSum.gated_elements: Vec<(OrderKey, ElemGated)>` | `compile/build.rs` (T06's) | positions at L2 (slot key, riven lines bottom-up with the constant lines); `finalize` fills `ElemOutcome.entries` and `.gated` |
+| `resolve::point::split_gates(conds, coeffs, gated)` (third argument), `resolve::point::MAX_MEAN_ELEMENT_SWITCHES = 6` | `resolve/point.rs` (T13's; `pub(crate)` / `pub`) | `GateSet.ids` names the element gates too (engine.md §7.4); 2^6 = 64 joint states, E-1.14's exact limit |
+
+### Rules (documented in the code)
+
+- **Lowering (01 E-1.14, 08 §5.10, 04 §4.3).** A combining element target (a primary element at a combine position:
+  `ElemSel::Type` or a parameter type, order not `NonCombining`) is a nonlinear use, like a `dot = "twice"` group
+  (`compile/lower.rs` `combining_element_target`, fed into `DecideIn.nonlinear`): under `simulated` a class (c)/(u)
+  effect with a default uptime u_e < 1 becomes a `Switch` condition and a threshold predicate a `Target` condition
+  (never the point value u_e·v, which held slot 0 at all times and gave the rejected VIR 45/32 of TV-01-28); a class
+  (b) effect is its `CondStacks` condition as before. A dynamic combining term becomes a gated entry when every gate
+  variable names a condition of the table. Still `UnsupportedMechanic` (no carrier, no fixture or catalogue user):
+  a gate variable that is not a condition (a shot mark, a per-instance scope gate, `combo(n)`), a gated value that
+  also needs a static scalar (set count, shard count, Strength under `derive`), a dynamic `target_weakness` value.
+- **User uptime on a nonlinear target** (`compile/conditions.rs` `decide`, T06's file). `CondOverride::Uptime { u }`
+  with 0 < u < 1 on a nonlinear target (a combining element, a `dot = "twice"` group) is a `Switch` with u_e = u
+  (on = u·period with the effect's default period; else on = its stack duration D and period D/u; else a unit cycle),
+  not the constant u·v·m. Spec conflict recorded (work-breakdown.md §2.4): domain-model.md §12.2's T-02 table row
+  "Uptime → constant `u·value·m`" contradicts 04 §4.3 "Nonlinear use of a partial uptime" and 01 E-1.14 for these
+  targets; the spec wins. TV-01-28's u = 0.5 is such a user uptime (Proton Snap has no default uptime; 00 §6.2 row (c)).
+  The Mecha/Vauban `dot = "twice"` groups take the same rule (no test or fixture scenario used an uptime override on
+  them).
+- **L3 (`resolve/point.rs` `resolve_gated_elements`, engine.md §7.4, R-T13-2).** Per gated entry and assignment: a
+  split gate under `Fixed` is on (bit set; a stacking condition at its full stack count, as T13's fold) or off (the
+  entry holds no position, EC-01-53); an unsplit **switch** (all of them under `Mean`, those beyond the split limit
+  under `Fixed`) is mixed at its u_e: the attack is resolved in each joint state of the unsplit switches (independent,
+  08 A-6) and `ratio`, `ratio_q`, `ratio_q_og`, `status.w`, `status.w_og`, `status.dot_k`, `crit.doughty` are the
+  probability-weighted mixtures (E-1.14: E[q_t] = Σ P(σ)·q_t(σ), Σ P(σ)·w(σ)), `mask` the union, `compose` the inputs
+  of the most probable state; an unsplit stack or target gate is off (no mean at L3, R-T13-2). Without gated entries
+  L3 is unchanged (no extra work). This is the R-T13-2 "switch at u_e" for a combining element: the point value is
+  forbidden by E-1.14, so the fold is the mixture (request R-T13b-2).
+
+### Fixture (`data/fixtures/mini/extra/T13b.json` + `T13b.SOURCES.md`, work-breakdown.md §2.2)
+
+Proton Snap (key 3960, `/Lotus/Upgrades/Mods/Sets/Spider/SpiderModC`, Toxin +1.00 and `sc_rel` +0.50 for 20 s on
+`on_wall_latch`, rank 3), North Wind (3961, Cold +0.90) and Molten Impact (3962, Heat +0.90), melee mods with ids 135-137
+after T10's 129-134, each cited to `Module:Mods/data` and `pe:ExportUpgrades`. Proton Snap's set membership is not
+encoded (the Proton set bonus is damage reduction; no set record). **Merge note**: an `extra/T14*.json` written in
+parallel sorts after `T13b.json`, so its dense item ids start at 138 once both are merged (the `id == position` check
+of `crates/wfd-model/tests/fixtures.rs` names any mismatch). `mini/SOURCES.md` "Extension records" (T03's file) does not
+list the new pair yet; the pair rule's test reads `extra/*.SOURCES.md` directly.
+
+### Vectors (T09's twins; the remover edits the twin)
+
+TV-01-28 (a) and (b) are `kind = "external"` cases run by `resolve::tests_l3::tv_01_28_fixed_masks_active_and_inactive`,
+which asserts every expected value of both (ratio_q32 of every type and W(0) 761.0625 / 563.0625) at L3 through
+`GateAssign::Fixed(1)` / `Fixed(0)`, and by `tv_01_28_point_mass_modes_match_the_masks` (the same values under `all_max`
+and `none`, no gate). **(c) stays `pending = "T17v"`**: its keys are the EV evaluator's means read through the probe
+(`ratio_q32_mean`, `hit.w_total_mean`), which need T15a's gate split and T17's probe; T13b's L3 `Mean` mixture gives the
+same E[q] (VIR 30.5, HEA 14.5, BLA 29 /32, E[W(0)] 662.0625; `gated_element_under_mean_mixes_the_switch_at_u_e`), noted
+on the case, but it is not the case's path. The `combine_elements` stage cases of TV-01-28 and TV-01-38 run (unchanged).
+`cargo xtask spec-vectors --check`: T17v 297 pending lines (299 − 2).
+
+### Tests
+
+`elements::tests::elements_recombine_per_gate_state`; `resolve::tests_l3::{tv_01_28_fixed_masks_active_and_inactive,
+tv_01_28_point_mass_modes_match_the_masks, gated_element_under_mean_mixes_the_switch_at_u_e (u = 0.5 and 0.25: every
+mixed output, mask, compose), gated_element_stack_and_target_gates (a class (b) stacking element: Fixed at the full
+stack count, out under Mean; a `Target` gate; a shot-mark gate stays UnsupportedMechanic),
+compile_pick_lowers_a_gated_combining_element (L1: the gated entry, its switch 20 s / 40 s, `has_unknown`)}`.
+
+### Edits in other owners' files
+
+- T06's `compile/{lower,build}.rs`, `stats.rs`, `elements.rs` (named by the T13b section), and also
+  `compile/conditions.rs` (the user-uptime rule above, one match arm of `decide`) and `compile/pick.rs` (`merge` carries
+  `gated_elements`; `has_unknown` counts them): the L1 carrier cannot reach L2 without them.
+- T13's `resolve/{point,mod,tests_l3}.rs`; T09's `tests/spec_vectors/01.toml` (TV-01-28). `stage_registry.rs` needed no
+  change (its `ElemOutcome` literal already ends in `..Default::default()`).
+- T03's fixture: only the new pair under `data/fixtures/mini/extra/` (no base file changed, no `data_version` bump).
+
+### Requests to the manager (work-breakdown.md §2.4)
+
+- **R-T13b-1 (period of a user uptime).** 08 E-8.18 draws an on/off process with the effect's on-time and period; a
+  `CondOverride::Uptime` gives u_e only. Provisional (above): the effect's default period, else its stack duration as
+  the on-time (Proton Snap: 20 s on, 40 s period at u = 0.5), else a unit cycle (UNVERIFIED; EV reads only u_e).
+  Proposed: a spec sentence in 04 §4.3 / 08 E-8.18 for user uptimes, or an optional `period` on
+  `CondOverride::Uptime` (T01a's model, a T16 concern).
+- **R-T13b-2 (`GateAssign::Mean` for element switches).** Confirm the mixture reading of R-T13-2 for combining
+  elements (engine.md L39 and §7.4 say "every switch gate at its u_e"; 01 E-1.14 forbids the point value). The
+  per-strike recomposition of melee strikes (`compose`) under `Mean` uses the most probable state's inputs; the exact
+  path is the gate split.
+- **R-T13b-3 (docs for T41).** engine.md §3 (L2 element order), §4 (`ElemOutcome` fields) and §7.4 (element gates),
+  domain-model.md §12.2 (the Uptime row for nonlinear targets) and §13, §18 (`gated_elements`).
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo xtask spec-sync --check`, `cargo xtask spec-vectors --check`; acceptance `cargo test -p wfd-engine -- resolve
+elements compile` and `cargo test -p wfd-engine --test spec_vectors`.

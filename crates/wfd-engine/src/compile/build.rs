@@ -17,13 +17,13 @@ use crate::compile::monotone::ReadQuantity;
 use crate::compile::pick::{CompiledItem, compile_pick_ranked};
 use crate::compile::scenario::{CompiledScenario, SetBonus};
 use crate::compile::sources;
-use crate::elements::{ElemOutcome, OrderKey, OrderedElem};
+use crate::elements::{ElemOutcome, GatedElem, OrderKey, OrderedElem};
 use crate::error::EngineError;
 use crate::ev::BuildPoint;
 use crate::ev::kernel::MAX_COND_VARS;
 use crate::stats::{
-    Coeff, EffectRef, ElemEntry, ElemStatic, MechSet, SourceIndex, SparseContrib, StatVec,
-    StaticTerm, fixed_to_f64, to_fixed,
+    Coeff, EffectRef, ElemEntry, ElemGated, ElemStatic, MechSet, SourceIndex, SparseContrib,
+    StatVec, StaticTerm, fixed_to_f64, to_fixed,
 };
 
 /// A build compiled in a scenario (engine.md §3).
@@ -124,6 +124,8 @@ pub struct AttackSum {
     pub elements: Vec<(OrderKey, ElemEntry)>,
     /// Pending element values at their positions.
     pub elem_statics: Vec<(OrderKey, ElemStatic)>,
+    /// Gated combining element values at their positions (01 E-1.14; T13b).
+    pub gated_elements: Vec<(OrderKey, ElemGated)>,
 }
 
 impl BuildSum {
@@ -139,6 +141,7 @@ impl BuildSum {
                     statics: Vec::new(),
                     elements: Vec::new(),
                     elem_statics: Vec::new(),
+                    gated_elements: Vec::new(),
                 })
                 .collect(),
             conditions: SmallVec::new(),
@@ -193,6 +196,7 @@ impl BuildSum {
                     .elements
                     .iter()
                     .chain(c.elem_statics.iter().map(|x| &x.entry))
+                    .chain(c.gated_elements.iter().map(|x| &x.entry))
                     .filter(|e| riven_line(e))
                     .map(|e| e.line)
                     .collect();
@@ -214,6 +218,12 @@ impl BuildSum {
             }
             for x in &c.elem_statics {
                 a.elem_statics.push((
+                    crate::elements::order_key(&x.entry, key, sub(&x.entry)),
+                    x.clone(),
+                ));
+            }
+            for x in &c.gated_elements {
+                a.gated_elements.push((
                     crate::elements::order_key(&x.entry, key, sub(&x.entry)),
                     x.clone(),
                 ));
@@ -390,6 +400,20 @@ pub fn finalize(
         let mut o = crate::elements::combine(&ordered);
         o.elem_dot = dot;
         o.weakness = weakness;
+        // 01 E-1.14 (T13b): the constant entries and the gated ones at their positions; `sums`, `combined` and
+        // `elem_dot` above are the outcome with every gate off, L3 recombines per gate state.
+        o.entries = ordered.into_iter().collect();
+        if let Some(a) = sum.attacks.get(k) {
+            o.gated = a
+                .gated_elements
+                .iter()
+                .map(|(key, g)| GatedElem {
+                    conds: g.conds.clone(),
+                    elem: (*key, g.entry.ty, fixed_to_f64(g.entry.value)),
+                    dot_scaling: g.entry.dot_scaling,
+                })
+                .collect();
+        }
         outcomes.push(o);
     }
 

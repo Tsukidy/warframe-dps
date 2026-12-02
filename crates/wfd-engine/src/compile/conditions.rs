@@ -446,6 +446,37 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                 let k = f64::from(*k);
                 (k, if k > 0.0 { 1.0 } else { 0.0 })
             }
+            CondOverride::Uptime { u, stacks } if d.nonlinear && *u > 0.0 && *u < 1.0 => {
+                // 04 §4.3 "Nonlinear use of a partial uptime", 01 E-1.14 (T13b): the user's u_e on a nonlinear target
+                // (a combining element, a `dot = "twice"` group) is an on/off switch with probability u_e, never the
+                // point value u_e·v·m_e. EV reads only u_e = on/period. The on/off cycle MC draws (08 E-8.18) takes
+                // the effect's own period when it has a default uptime, else its stack duration as the on-time; an
+                // effect with neither gets a unit cycle (UNVERIFIED: a user uptime states no period; CONTRACTS.md
+                // T13b, request R-T13b-1).
+                let m = stacks.map(f64::from).unwrap_or(m_max);
+                let dur = sm.as_ref().map_or(0.0, |s| s.duration);
+                let (on, period) = match d.uptime {
+                    Some((_, p)) if p > 0.0 && p.is_finite() => (u * p, p),
+                    _ if dur > 0.0 && dur.is_finite() => (dur, dur / u),
+                    _ => (*u, 1.0),
+                };
+                let sw = RawVar::Switch(Box::new(switch_cond(d, class, on, period)));
+                let mut c = FactorTerm {
+                    coef: m,
+                    vars: SmallVec::from_elem(sw.clone(), 1),
+                };
+                let mut p = FactorTerm {
+                    coef: 1.0,
+                    vars: SmallVec::from_elem(sw, 1),
+                };
+                c.times(&both);
+                p.times(&both);
+                return Factor::On {
+                    count: c,
+                    presence: p,
+                    presence_unsupported: None,
+                };
+            }
             CondOverride::Uptime { u, stacks } => {
                 let m = stacks.map(f64::from).unwrap_or(m_max);
                 (u * m, *u)

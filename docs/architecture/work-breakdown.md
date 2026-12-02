@@ -1049,6 +1049,23 @@ M_tick carrier on `ResolvedAttack` and its EV side (ruling 2, engine.md §4), an
 under `all_max` and `none`, and the outcome of the spec round on the 04 E-4.9 trigger rates and the 01 E-1.14 class (b)
 gate split. Your WindowExact bench line is informational (engine.md §13 as amended): record its baseline.
 
+**From the spec round on the T15a and T16 requests** (2026-12-02; the docs land on your branch; the fixers' code notes
+are in `docs/project/open-items.md` §17): the EV side of 04 E-4.9 and 08 E-8.15/E-8.15b as revised: per-unit forms of
+every trigger in `ev/steady.rs` `trigger_per_period` (`on_status(s)` once per hit unit through the π' pass of E-8.15
+in `ev/kernel.rs`; `on_status(any)` from d_ι = 1 − P_ι(no delivered proc), the procs of 02 E-2.15/E-2.16 included;
+`on_miss` per shot, E[(1 − f_a)^n_p]; `count_within` and `hits_within` as the exact Poisson-binomial over the period's
+units, a firing not consuming its hits; `next_shot_after`; `on_throw`; shot and input units weighted by P(some
+instance hits); extra hits and child instances as units of their own except under `hit_unit = input`, an extra hit
+with its parent's crit tier for `on_crit` and `on_tier1_crit`, k = 0 for Xata's Whisper, never for `on_big_crit`);
+`ev/cond_stacks.rs` (`consume_single` as the per-use product for refresh or no-duration single stacks, the E-8.15
+chain otherwise; `reset_cycle_mean` with one joint step per shot, TV-08-34); T14's `mechanics/conditions.rs`
+(`count_within` keeps its window after firing); `ev/distinct.rs` (02 E-2.17: the event's Encumber proc tries extra
+hits and Melee Duplicate copies, existence factor 1 − w·a_enc); the binary form of 01 E-1.14 for a class (b) member
+with m_e > 1 (on with probability E[k_e]/m_e, gap G-25) if `ev/gates.rs` does not already do it; comment fixes for
+06 E-6.24 (the stun gate is on the children, not on the Zymos explosion: `ev/kernel.rs` child_instances, `mc/sim.rs`
+child_gate, the `AttackRoles::STUN_GATED` doc comment in `wfd-model`); twins for the new vectors (TV-02-12's new rows,
+TV-04-52 to TV-04-56, TV-08-34, TV-08-35), their MC parts pending to T16b where the MC code is T16b's.
+
 **Acceptance**:
 
 ```text
@@ -1140,7 +1157,15 @@ pulse, Blast host hit and detonation, never the Magnetic-break proc; the predica
 mass, else the E-8.18 process at τ), reading the `ResolvedAttack` carrier T15b adds; a `proc_on_event` parameter such
 as `unless_status = "SLA"` with TV-02-22's two Seeking Talons cases (R-T16-3); TV-08-33's MC cases and tests that the
 E-8.18 process exists only for the uptimes E-8.18 allows and starts in the right state at t = 0; the Kohm status-chance
-division on the listed SC0 only (ruling 3 (g)).
+division on the listed SC0 only (ruling 3 (g)). From the spec round on the T15a and T16 requests (`docs/project/
+open-items.md` §17), the MC side of 04 E-4.9 and 08 E-8.15: `on_fire` and `on_miss` triggers; `any_delivered` counts
+the procs of 02 E-2.15/E-2.16 (`on_status(any)`, `on_plain_hit`); `instance_triggers` groups instances by hit unit
+with one chance draw per unit, extra hits and child instances as units of their own except under `hit_unit = input`,
+`on_status(s)` once per unit from the delivered procs of every source, an extra hit with its parent's crit tier (k = 0
+for Xata's Whisper; never `on_big_crit`); in T14's `mechanics/proc_on_event.rs` the event's Secondary Encumber proc
+tries extra hits and Melee Duplicate copies (02 E-2.17, draw keys with the 08 E-8.16 derived prefix); the MC parts of
+TV-02-12, TV-04-52 to TV-04-56, TV-08-34 and TV-08-35 that T15b leaves pending; and the outcome of the next spec round
+on the open items of `docs/project/open-items.md` §17 (Secondary Enervate per-unit rules, Encumber on extra hits).
 
 **Acceptance**:
 
@@ -1183,6 +1208,9 @@ with its fixture pair, or restates the case as a stage case (§2.2), when it rem
 profile for an attack with CO or with one of the multipliers the inspiration names; the compat suite states it and no
 flag test pretends otherwise; R-T13-4, the D-104 branch reads T19's `strengthType == "cyte"` marker (until it exists the
 branch applies to every `MultInA` weapon). The 299 cases re-pointed from T13 are T17v's, not T17's.
+
+**From the spec round on the T15a and T16 requests** (2026-12-02): the deviation flag's list of active gap classes
+covers G-20 to G-25 of 08 §12 under the conditions 08 §12 gives for each (engine.md §7.6).
 
 **Acceptance**:
 

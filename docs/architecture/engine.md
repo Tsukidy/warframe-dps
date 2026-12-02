@@ -734,9 +734,13 @@ T13").
 ### 7.6 Approximation classes
 
 EV results are exact for the spec's definitions under assumptions A-1 to A-9 of 08 §5.1; the remaining differences to
-MC are the gap classes G-1 to G-11 of 08 §12 (Poisson arrivals, multinomial correlation, Frozen, Blast timing,
-minimum of 1 and attenuation at conditional expectations, condition stacks, capped Heat pool, mixed Heat durations,
-Knockdown/Lifted exclusivity, EV TTK without the shield gate, melee expected combo path). `CalcReport` sets the
+MC are the gap classes G-1 to G-25 of 08 §12: G-1 to G-11 are the EV approximations of the spec (the shape of the
+live count, multinomial correlation, Frozen, Blast timing, minimum of 1 and attenuation at conditional expectations,
+condition stacks and derived-instance ties, capped Heat pool, mixed Heat durations, Knockdown/Lifted exclusivity, EV
+TTK without the shield gate, melee expected combo path); G-20 to G-24 are approximations of the EV implementation the
+manager accepted (CONTRACTS.md "2026-12-02 · Manager · Rulings on T15a and T16", R-T15a-7 and R-T15a-12); G-25 is the
+binary form of a multi-stack class (b) member (01 E-1.14, R-T15a-6). T17 lists for each scenario the active classes,
+G-20 to G-25 included, under the conditions 08 §12 gives; T40 measures them. `CalcReport` sets the
 deviation flag when E-8.24 fails: `|dps_window − x̄| > 2.5758293035489004·SE + 0.02·|x̄|` with n_runs ≥ 1000, and the
 warning lists the gap classes active in the scenario (08 §8.11).
 

@@ -130,8 +130,9 @@ bitflags! { pub struct AttackRoles: u32 {
     RADIAL_PARENT_PART  /* 02 §4.10: radial child evaluated on its parent instance's part record (E-2.8, E-2.10) */
     TORSO_ONLY          /* 02 §4.10: T-03 ignored, every direct instance hits the body part (E-2.10; Peacemaker) */
     DOT_DETONATE        /* 03 E-3.14 DoT detonation (Harmony heavy attacks) */
-    STUN_GATED          /* a HEADSHOT_ONLY child that also needs a stunnable target (06 E-6.24: 05 cc_immune false,
-                           no overguard; Zymos "Headshot Explosion"), inherited by its own children (M-9) */ } }
+    STUN_GATED          /* a HEADSHOT_ONLY attack whose children (inherited down the chain) need a stunnable
+                           target; the attack itself does not (06 E-6.24, TV-06-27: 05 cc_immune false, no
+                           overguard; Zymos "Headshot Explosion"; M-9) */ } }
 pub enum HeadshotRule { Normal, OneX /* 1x-headshot weapons */, NoBodyPart /* radial */ }
 pub enum Polarity { Madurai, Vazarin, Naramon, Zenurik, Unairu, Penjaga, Umbra, Aura, Any }
 pub enum ShardColor { Crimson, Azure, Amber, Violet, Emerald, Topaz }
@@ -1128,7 +1129,8 @@ pub struct Scope {                                       // static; resolved per
                                                          // outcome: Option<OutcomeFilter> (below); flags: InstanceFlags
                                                          // (`tennokai`, 07 §7.5); min_distance: T-27 d > x m
                                                          // (Spring-Loaded Broadhead 15, Range Advantage 10); all gates
-    pub layers: LayerSet,                                // default all; e.g. overguard only
+    pub layers: LayerSet,                                // default all; e.g. overguard only; never on a 02 draw
+                                                         // input (02 §4.8: rolls do not depend on the layer)
 }
 /// Hit-outcome gate: the effect applies only to instances whose own rolls satisfy it (`{ crit = "none", status =
 /// "none" }`). No 04 catalogue row uses it since 04's second tail round made Laetum Overwhelming Attrition an on-hit buff

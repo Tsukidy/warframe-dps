@@ -337,7 +337,10 @@ Credited values are used only by parity outputs (8.8) and by the hit metrics of 
 
 The EV evaluator computes expectations of the quantities that the MC simulator samples, under the model assumptions of
 5.1. Within those assumptions every formula below is exact; every departure from the game is listed as an assumption
-and as a gap class (section 12).
+and as a gap class (section 12). The approximations that the EV implementation makes inside these formulas, accepted
+by the manager on 2026-12-02 (CONTRACTS.md T15a requests R-T15a-7 and R-T15a-12), have no assumption row: they are
+gap classes G-20 to G-24, and the formulas they affect point to them. G-25 is the same kind of class for the binary
+form of a multi-stack class (b) member of the composition (`01` E-1.14, R-T15a-6).
 
 ### 5.1 Model assumptions
 
@@ -345,10 +348,10 @@ and as a gap class (section 12).
 |---|---|---|
 | A-1 | Random draws of different instances, shots and mechanics are independent; crit and status of one instance are independent (CD-03). The target state an instance sees is therefore independent of that instance's own draws. | game rule (`F:core` §7, §13) |
 | A-2 | Live-proc counts of different status types are independent of each other at every time. | approximation: one pellet's proc types are multinomial (slightly negative correlation); crit-triggered procs correlate with crit (gap G-2) |
-| A-3 | The live count of s at τ, before capping, is (certain procs) + a random part (overview 4.2, adopted from OQ-801): the random part has the exact probability of being 0, Z_s(τ) = Π (1 − π_{s,e}) over the events whose procs of s cover τ (π_{s,e} the exact per-event presence of E-8.2), and the exact mean μ_s(τ); its positive part is a zero-truncated Poisson whose parameter keeps that mean (E-8.3). With certain procs present the random part is Poisson(μ_s) (overview 4.2). | approximation of the shape only: exact for presence and for every function affine in the count on n ≥ 1 below the cap (Vir, Mag, punc_cc, cold_cd below Frozen, CO indicators); the cap and functions nonlinear in the count (Corrosive through DR, Frozen at 10) see the shape (gap G-1) |
+| A-3 | The live count of s at τ, before capping, is (certain procs) + a random part (overview 4.2, adopted from OQ-801): the random part has the exact probability of being 0, Z_s(τ) = Π (1 − π_{s,e}) over the events whose procs of s cover τ (π_{s,e} the exact per-event presence of E-8.2), and the exact mean μ_s(τ); its positive part is a zero-truncated Poisson whose parameter keeps that mean (E-8.3). With certain procs present the random part is Poisson(μ_s) (overview 4.2). | approximation of the shape only: exact for presence (up to A-6's derived-instance tie, G-6) and for every function affine in the count on n ≥ 1 below the cap (Vir, Mag, punc_cc, cold_cd below Frozen, CO indicators); the cap and functions nonlinear in the count (Corrosive through DR, Frozen at 10) see the shape (gap G-1) |
 | A-4 | Stack replacement (`03` §6.2) with one duration per status: the live set is the newest `min(N, cap_s)` procs, so `n_s = min(N_s, cap_s)` (with external stacks, `N_ext,s + min(N_own, cap_s − N_ext,s)`, `03` §6.3). | exact given equal D within one status and unit (proof: removals by expiry and by replacement both take the oldest); fails on capped targets when one status has procs of different durations in one unit (a status-duration effect of `04` whose value changes during the window; a source-specific base duration of `03` §5, e.g. Nightwatch Napalm's 3 s Heat procs on a status-capped target): gap G-14. Saryn's passive adds +0.25 SD to every proc of the build (overview D-037), so Toxic Lash's Toxin procs share the weapon's Toxin duration and are not an exception |
 | A-5 | The crit tier and Part of an inducing instance depend on the target state at t_e only through PUN and COL (`02` E-2.9), which no tick-time enemy factor reads, so they are independent of the tick-time state (A-1, A-2: different statuses). The CO term of a DoT seed reads presence indicators at t_e of statuses that the tick reads again at u (Viral, Corrosive and Heat through ARM, Magnetic): this same-status, two-time correlation is not covered by A-1 or A-2 and is computed exactly by E-8.11 (two-time group expectations, E-8.9 step 4b). Heat pulses versus the Heat strip are conditioned exactly by E-8.8. | exact for DoT ticks (E-8.11); for Heat pulses the seed-versus-pulse correlation of other statuses is not computed (A-11) |
-| A-6 | Conditional stacks (`04` class (b)) are independent of the target statuses. | approximation (gap G-6) |
+| A-6 | Conditional stacks (`04` class (b)) are independent of the target statuses, and the trigger successes of different units are independent (`04` E-4.9; E-8.15). In the game two kinds are not. The first is the `on_status(s)` successes of units in one proc event, which share the event's single Encumber proc (`02` E-2.17). The second is a derived instance (an extra hit, a Melee Duplicate copy) and its parent: the derived instance exists only with its parent (4.1, E-8.2 w_ι, E-8.17; the copy only after a parent tier-1 crit, `04` E-4.15), and an extra hit other than Xata's Whisper's has its parent's crit tier (`02` §1; `04` §4.1, `W:Extra_Hit` L159). A child instance of a parent projectile that may not exist is tied the same way (`06` E-6.24: children hang off each parent projectile, so those of pellet n of a random pellet count exist only with it; a headshot-only child exists only for a parent instance that hits under T-41). EV takes the existence of such an instance as independent of its parent's existence and crit tier wherever it weights instances or units (the presence pass of E-8.2, the sibling terms of E-8.10, the instance's own included, and the trigger units of E-8.15), and takes the crit-type successes of a parent's unit and its extra-hit units as independent; MC draws both ties (E-8.17; `02` §1). | approximation (gap G-6) |
 | A-7 | Nonlinear enemy-side functions that are not products of single-status terms (armor DR, minimum of 1, attenuation) are evaluated by enumerating the states they read, with every other factor at its conditional expectation (E-8.9). | exact for DR; approximation for the minimum of 1 and attenuation (gap G-5) |
 | A-8 | Frozen: on targets that can freeze, `n_COL = 10` is read as Frozen (`cold_cd = 1.0`, `03` E-3.11); the thaw and the discarding of Cold procs while Frozen are not modelled. | approximation (gap G-3) |
 | A-9 | Blast: each stack deals its host hit at fuse expiry; detonation timing and the clearing of stacks at detonation are ignored. Host damage per stack is unchanged by detonation (`03` E-3.9: one 0.3·H instance per stack either way). Xata's Whisper detonation extra hits (`04` E-4.13a) are not produced in EV. | approximation of timing (gap G-4); detonation extra hits omitted (gap G-15) |
@@ -371,8 +374,9 @@ E-8.2  Per-event quantities (sum over the instances of e, each from 02 E-2.18 an
                                                        C1 = E[c·1{k ≥ 1}] of 02 E-2.16)
   π_{s,e}   = 1 − z_{s,end}                            exact presence (overview 4.2, adopted from OQ-801), from a
               forward pass over the instances ι of e in the order of 4.2 (extra hits and Melee Duplicate copies
-              included) with the state (z°, z¹) = P(no proc of s delivered so far, and the event's single Encumber
-              proc still unused / already used on another type) (02 E-2.17), start (1, 0):
+              included, each a step of its own with its own w_ι; exact up to A-6's derived-instance tie, G-6) with
+              the state (z°, z¹) = P(no proc of s delivered so far, and the event's single Encumber proc still
+              unused / already used on another type) (02 E-2.17), start (1, 0):
                  y0_ι = H_s·qnD_s,  y1_ι = H_s·(q0_s − qnD_s)   (02 E-2.18 for instance ι: no own s and no
                                                                  delivered status / no own s but some delivered status)
                  both updated from their values before ι:
@@ -391,7 +395,10 @@ E-8.2  Per-event quantities (sum over the instances of e, each from 02 E-2.18 an
   w_ι       = existence probability of instance ι: 1, f = frac(MS) for pellet n of a random pellet count (04 E-4.2),
               p_dup·P(parent k = 1) for a Melee Duplicate copy (4.2), the T-03 setting for headshot-only children
               (06 E-6.24); times the hit fraction f_a of T-41 (4.1); a derived instance (extra hit, duplicate)
-              exists only with its parent
+              exists only with its parent, as do the children of pellet n of a random pellet count and headshot-only
+              children under T-41 (06 E-6.24): MC draws that tie (E-8.17), and the EV passes and products over
+              instances of this document (the pass above, E-8.10, E-8.15) take such an instance's w_ι as independent
+              of its parent's existence and crit tier (A-6, G-6)
   procs of an SD ≤ −1 source are nullified (03 §5.1): η_{s,e} = π_{s,e} = 0 for them (Blast: the host hit lands in
   P4b)
   ragdoll (02 E-2.13a, A-13): every quantity above, the instance expectations of E-8.9 for the instances of e, their
@@ -596,7 +603,8 @@ E-8.9  Expectation of one damage instance on view v at time τ
      (i) deterministic factors, (ii) functions of a single status group, (iii) the crit factor.
      Status groups: ARM = (n_COR, k_h, Heat live) [armor views only], VIR, MAG, PUN, COL (with Frozen), TAU,
      and one group per other status type (presence indicators for the CO count), one per conditional effect of
-     class (b) (state of E-8.15), one per class (c)/(u) effect with u_e < 1 used nonlinearly (on/off, A-12).
+     class (b) (state of E-8.15; the binary state of 01 E-1.14 for a member of its S with m > 1, gap G-25), one per
+     class (c)/(u) effect with u_e < 1 used nonlinearly (on/off, A-12).
   2. The CO term is affine in single-group functions. Split C (04 E-4.1) as C = C_c + Σ_s g_s. C_c is constant:
      b_co·n_ext (the types with external stacks, T-43 and T-06: present for the whole window, so their indicator is
      the constant 1 and they have no g_s term of their own) and the health-threshold entries of C_cond (Swift
@@ -638,7 +646,8 @@ E-8.9  Expectation of one damage instance on view v at time τ
         vector of R (2^|R| cases; each case's group factors use the group distribution conditioned on presence or
         absence); for each case the remaining count N_rest = Σ over the other countable groups of their indicators
         (sibling-extended per E-8.10) is Poisson-binomial with the groups' presence probabilities; E[f(n)] =
-        Σ P(N_rest = r)·f(n_R + r + n_ext). Exact under A-2 (TV-08-25(b)).
+        Σ P(N_rest = r)·f(n_R + r + n_ext). Exact under A-2 (TV-08-25(b)). EV takes such a predicate at its
+        probability on the quantities other than A, F, C, CC and CD (gap G-23) and in step 6 (gap G-24).
      4b. Two-time group expectations. When a factor reads group g at time t (a DoT seed's CO indicator at t_e) and
         another reads g at u > t (the tick's Viral, Magnetic or ARM factor), they are correlated through the procs
         alive at both times. With W_g(t) = the procs that make g present for the seed (events before t within D,
@@ -678,7 +687,8 @@ E-8.9  Expectation of one damage instance on view v at time τ
   6. Minimum of 1 per type (05; after armor) and attenuation Att(·) (05): if the minimum can bind (the smallest
      per-type value over the enumerated states is < 1) or the target has attenuation, enumerate the crit tier k
      (marginal over n_PUN) × ARM states (× n_VIR or n_MAG for attenuation), apply the function per state with every
-     other factor at its expectation, and sum with the state probabilities (A-7)
+     other factor at its expectation, and sum with the state probabilities (A-7); a step-4a predicate is one of
+     those factors, taken at its probability (gap G-24)
 ```
 
 Sources: CD-13 (overview: "target-state functions use the stack-count distribution, never f(E[n])"); `05` §19
@@ -711,7 +721,9 @@ E-8.10 Expected CO counts n_j and n_COL,j for instance j of a shot (sole owner o
             Frost indicator with cold_cd; TV-08-31); n_COL,j = 10 on a freezable target counts as 10 (Frozen, E-3.11)
             cap_COL per the view's og_present (4.5: 4 in the overguard view)
   instances j' < j: the pellets, merged tick, extra hits, Melee Duplicate copy and zero-delay children before j in the
-  order of 4.2 (03 §7.1 P4a); w_{j'} their existence probabilities (E-8.2, T-41 included)
+  order of 4.2 (03 §7.1 P4a); w_{j'} their existence probabilities (E-8.2, T-41 included), unconditional also where j
+  is a derived instance (extra hit, Melee Duplicate copy) or a child of an uncertain projectile (E-8.2 w_ι), whose
+  parent exists whenever j does (A-6, G-6)
   random pellet count (n_pel = n or n + 1, f = frac(MS)): instance j = n exists with probability f; its terms are
   weighted by f (04 E-4.2)
   ragdoll: n_j, n_COL,j and every expectation of instance j are computed in each RAG branch with that branch's
@@ -755,7 +767,8 @@ E-8.11 DoT procs of s ∈ {SLA, TOX, ELE, GAS} created by event e (weapon side p
      the expectation is taken per E-8.9: S_ι is affine in the presence indicators at t_e (step 2); the pairs it forms
      with m_{s,ι} (Puncture, Cold counted in n: same time, step 4) and with F_s(u) (Viral, Magnetic, Corrosive and
      Heat in ARM: two times, step 4b) are expanded exactly; never E[S_ι]·E[F_s(u)] (TV-08-19: −0.74 % on the first
-     tick of a CO + Viral build)
+     tick of a CO + Viral build); one exception: EV takes E[S_ι·c·N_s] = E[S_ι·c]·E[N_s] over the TAU group (the
+     TAU indicator in S_ι and n_TAU in the status chance of N_s, 02 E-2.11, not expanded jointly; gap G-20)
   ticks at u = t_e + δ_s + m, m = 0 .. N_s − 1 (03 E-3.6); ELE and GAS tick 0 at P4c of e; every one of the N_s ticks
      lands, including the tick at the instance's own expiry time t_e + D_s (03 §7.3); only replacement removes ticks
      (DoT detonation is not produced in EV, A-14)
@@ -814,7 +827,8 @@ TV-08-20 is the realistic check: the Braton Prime build of overview 3.8 over a 2
 
 ```text
 E-8.13 Steady state of a unit
-  steady period: the repeating pattern of the unit's schedule at the steady state
+  steady period: the repeating pattern of the unit's schedule at the steady state, with the timing of the attack's
+     resolution without its state-dependent terms (06 §5.9 own-event buffs included; gap G-21)
      constant-rate ranged attacks: one shot, T_per = 1/EFR;  BURST: one burst of BC shots, T_per = BC/EFR
      DUPLEX (06 4.2, E-6.12): a burst of BC = 2 shots with BD = 0 (press and release at the sequence time),
         T_per = 2/EFR = 1/FR_trig
@@ -906,10 +920,62 @@ mode (`04` E-4.9: "window mode: 08 walks the expectation through time with the s
 
 ```text
 E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without maximum in all_max; A-6)
-  trigger units: the units of the effect's trigger and hit_unit (04 §4.1: pellets, shots, or instances including
-     extra hits; reloads; schedule events), in the order of 4.3, each with success probability
-     p_i = chance × P(trigger condition | unit): on_hit 1; on_crit P(k ≥ 1); on_tier1_crit P(k = 1); on_big_crit
-     P(some pellet of the unit has k ≥ 2); on_status(s) A_s (delivered procs, 03 §6.4);
+  trigger units: the units of the effect's trigger and hit_unit (04 §4.1: pellets, shots, instances including
+     extra hits, or melee inputs; shots of the schedule; reloads; schedule events), in the order of 4.3, each with
+     success probability p_i = chance × P(trigger condition at the unit), read on the unit's instances that exist
+     (w_ι of E-8.2, T-41 f_a and fractional pellets included; 04 E-4.9 weights each unit by its existence); an extra
+     hit, and every instance of a child attack (06 E-6.24, E-6.25: AoE explosions, zero-delay or delayed, child
+     projectiles, spores, lingering ticks), is a unit of its own under hit_unit = pellet, shot or instance, not an
+     instance of its parent's unit; so a shot unit holds only the pellets of one shot, or its merged beam tick, and
+     its instances lie in one proc event (4.2). Sources: 04 §4.1: extra hits count "each as one more unit of its
+     effect's hit_unit", a shot unit is "all pellets of one shot on one target"; 04 E-4.21 counts "one per AoE
+     explosion", and the Enervate line below takes Π over the pellets; `W:Secondary_Enervate` L44-46 and L80:
+     delayed explosions and spores register as hits of their own; lingering ticks follow the same rule (Decision,
+     UNVERIFIED); whether a zero-delay child in the same game tick merges with its parent's unit is UNVERIFIED, as
+     for extra hits (04 OQ-436). Under hit_unit = input each of them is instead an instance of its input's unit
+     (04 §4.1: one unit per input "whatever its number of strikes, extra hits or enemies hit"; on_melee_input below
+     counts input starts only):
+     on_hit P(some instance of the unit exists) (1 at f_a = 1 for a unit that exists with certainty);
+     on_crit, on_tier1_crit, on_big_crit P(some instance of the unit has k ≥ 1, k = 1, k ≥ 2) (a pellet or instance
+        unit: its own P); an extra-hit unit has its parent's P for on_crit and on_tier1_crit (it reuses the parent's
+        k, 02 §1; 0 for a Xata's Whisper extra hit, which cannot crit, `W:Extra_Hit` L159) and 0 for on_big_crit
+        (04 §4.1, E-4.9, E-4.21; Decision there, UNVERIFIED, 04 OQ-436), its success taken as independent of its
+        parent's unit (A-6, G-6); in an input unit an extra hit adds nothing to these probabilities (its k is its
+        parent's);
+     on_status(s) P(some instance of the unit delivers ≥ 1 proc of s) (03 §6.4): an instance is one trigger event
+        however many procs of s it delivers (rolled and forced procs, the procs of 02 E-2.15 to E-2.17b, a merged
+        beam tick with b·SC_r > 1): `W:Cascadia_Flare` §Notes "Only one stack can be added per damage instance;
+        applying multiple Heat status effects … in a single hit will not generate multiple stacks",
+        `W:Arcane_Hot_Shot` §Notes "stacks are created per infliction of Heat status, not per proc"; a unit of one
+        instance ι: w_ι·A_s,ι (02 E-2.18, all sources); a unit of several instances (hit_unit = shot: the pellets
+        of one proc event; hit_unit = input: its strikes with their extra hits and child instances, in the proc
+        events they lie in): 1 − Π over the unit's proc events e of (1 − π'_{s,e}), π'_{s,e} the forward pass of
+        E-8.2 for π_{s,e} (which carries the event's single Encumber proc) in which every instance ι of e that is
+        not in the unit (under hit_unit = shot: its extra hits and zero-delay child instances, each a unit of its
+        own, above; as for on_plain_hit below) counts no proc of s: at it the pass takes y0_ι = 1 − π_any,ι,
+        y1_ι = π_any,ι and d_s = 0 (it can still take the event's Encumber proc, which then counts in ι's own
+        unit, w_ι·A_s,ι); such a step keeps z° + z¹, so it moves π' only before a later instance of the unit (an
+        extra hit between pellets) and never after the unit's last one (zero-delay children follow all pellets,
+        4.2); π'_{s,e} = π_{s,e} when every instance of e is in the unit, as for an input unit, whose extra hits
+        and child instances are its instances (above; TV-08-35); inside each RAG branch (E-8.2);
+        never the proc count η_s of E-8.2 (E-8.15b); MC alike: one E-4.8 trigger event, with one chance draw, per
+        such unit (6.3 (b));
+     on_status(any) 1 − Π over the unit's instances ι of (1 − w_ι·d_ι), with d_ι = P(instance ι delivers ≥ 1 proc
+        of any type and source) (04 §4.1, E-4.9; 03 §6.4):
+        an instance whose procs are rolled and forced only: d_ι = π_any,ι of 02 E-2.17;
+        with Hunter Munitions, Internal Bleeding, Hemorrhage, Magnetic Welt or Seeking Talons (02 E-2.15, E-2.16,
+           whose procs π_any leaves out for Encumber, 02 OQ-218): d_ι = 1 − P(no delivered proc), from the
+           instance's joint distribution over its crit tier and procs (02 E-2.18), which factorizes as in 04 E-4.9:
+           P(no delivered proc) = P(no delivered proc | k = 0)·(1 − P(k ≥ 1)·p_HM·h_ι), the first factor that of
+           on_plain_hit below, p_HM of 02 E-2.16 (0 without the mod), h_ι = ς_i·[SLA ∉ Imm], the [delivered]
+           factor of 02 E-2.18 for s = SLA (03 §6.4): 1 when a Slash proc added to the instance would be delivered,
+           whether or not the instance carries a forced Slash proc of its own, else 0 (Hunter Munitions is the only
+           source that needs k ≥ 1, and with k ≥ 1 and no delivered Hunter Munitions proc the delivered procs are
+           distributed as at k = 0, CD-03; at h_ι = 0 no Slash of the instance is delivered, so the Seeking Talons
+           draw that Hunter Munitions suppresses changes nothing); on an instance with ς_i = 1, RAG = 0 and no
+           immune type, P(no delivered proc) = (1 − π_any,ι)·H_SLA,ι and d_ι = 1 − (1 − π_any,ι)·H_SLA,ι, with
+           H_SLA of 02 E-2.18 (without a rolled proc no Impact triggers E-2.15);
+        the product is formed inside each RAG branch (E-8.2); several statuses of one instance count once;
      on_headshot hs_i and on_weak_point_hit wp_i of the unit's direct instances (02 E-2.4, E-2.10; 04 §4.1, E-4.9):
         1 or 0 as 02 evaluates their part r_i (part(<name>), T-32 weak spots, torso_only attacks and T-03 fallbacks
         to the body part included); radial instances, DoT ticks and extra hits never count (0);
@@ -921,9 +987,23 @@ E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without 
         Seeking Talons, or an Impact-triggered proc of 02 E-2.15 whose Impact is not delivered (RAG = 1 or IMP
         immune, 03 §6.4), it comes from the instance's joint distribution enumerated as in 02 E-2.18; the product
         over the instances of one event is formed inside each RAG branch (E-8.2); an extra hit is a unit of its own
-        (04 §4.1): 1 for a Xata's Whisper extra hit, 0 for any other extra hit with a forced proc (Toxic Lash;
-        04 §5.12);
-     schedule events (reload, first/last shot) 1; all at the expected target state (A-6)
+        (04 §4.1; under hit_unit = input a factor of its input's product, above): 1 for a Xata's Whisper extra hit,
+        0 for any other extra hit with a forced proc (Toxic Lash; 04 §5.12);
+     on_fire: one unit per shot of the schedule, 1, whether or not it hits (hit_unit not read);
+     on_miss: one unit per shot, P(no direct instance of the shot hits) = E[(1 − f_a)^n_p] over the shot's pellet
+        count n_p (02 E-2.2; n_p = 1 for a merged beam tick, E-2.3; T-41, 4.1), 0 at f_a = 1 (hit_unit not read);
+     on_melee_input: the input starts of light, slide, aerial and wall inputs (07 §7.5 input_start), p_i as on_hit
+        with hit_unit = input; on_throw: each throw of the melee schedule (07 §9.4), 1;
+     on_melee_hit_count(n): p_i = (p_i of on_hit)/n, the mean of 04 E-4.9 (no effect of 04 §5 uses it);
+     count_within(of, k, Δt), and hits_within(k, Δt) = count_within(on_hit, k, Δt): the units i of `of`, with
+        P(trigger condition at unit i) = q_i · P(at least k − 1 successes among the earlier units j of `of` in the
+        walk, in the order of 4.3, with t_i − t_j ≤ Δt on the grid of E-8.0a), a Poisson-binomial of their q_j,
+        where q_j is the P(trigger condition) of `of` at unit j as this list gives it, without the effect's chance
+        (p_i = chance × that, as for every trigger: the chance applies to the firing only, 04 E-4.9); a firing does
+        not consume its hits (04 E-4.9, 04 OQ-443); firings that share earlier units are taken as independent (G-6);
+     next_shot_after(x): the units of x, with consume_on = next_shot (04 §4.2, E-4.9);
+     schedule events (reload, reload from empty, first/last shot) 1; while_aiming, while_firing and combo(c) are
+        conditions, not trigger units (04 E-4.9); all at the expected target state (A-6)
   refresh, single stack, gain g:      P(active at τ) = 1 − Π_{i before τ, t_i > τ − D} (1 − p_i);  stacks = min(m, g)
   independent timers, gain g, cap m:  N(τ) = successes among the units in (τ − D, τ): Poisson-binomial({p_i});
                                       stacks = min(m, g·N(τ))   (exact under A-6; the cap keeps the newest, A-4 argument)
@@ -934,12 +1014,23 @@ E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without 
      at trigger unit i, with probability p_i:
         refresh = no_refresh_while_active and k_eff(t_i) > 0: no change
         otherwise: k ← min(m, k_eff(t_i) + g), t_l ← t_i            (m = none: no cap)
-     at a unit of the reset_on kind, with its probability (Enervate on_big_crit, Double Tap on_miss = 0 under the hit
-        model of 4.1, Strun on_reload = 1): r ← r + 1; if r = count: k ← 0, r ← 0
+     at a unit of the reset_on kind, with its probability (Enervate on_big_crit, Strun on_reload = 1): r ← r + 1;
+        if r = count: k ← 0, r ← 0
+     reset_on = (on_miss, count) (Double Tap): a shot's miss and its own trigger units are one outcome, not
+        independent units (the shot misses exactly when none of its direct instances hits, 04 E-4.9), so each shot
+        is one step of the chain (TV-08-34):
+        with P(miss) = E[(1 − f_a)^n_p] (the on_miss unit above) no direct instance of the shot exists, nor any of
+           their extra hits, and r ← r + 1 (if r = count: k ← 0, r ← 0);
+        otherwise h ≥ 1 of its pellets hit, with P(h) = Σ_n P(n_p = n)·C(n, h)·f_a^h·(1 − f_a)^(n − h)
+           (02 E-2.2; n_p = 1 for a merged beam tick), and those h pellets and their extra hits are the shot's
+           trigger units, each with chance × P(trigger condition | it hits), r unchanged;
+        at f_a = 1, P(miss) = 0 and the step is the ordinary one
      at a consume_on use (next_shot, next_heavy, next_shots(k): schedule events, deterministic): the use reads
         value(τ⁻); then c ← c + 1, and k ← 0, c ← 0 when c reaches the use count
      states with k_eff = 0 and zero counters merge into the empty state
-  E[value(τ)] = v·E[k_eff(τ)·decay(τ)]; effects that feed a nonlinear stage use the state distribution (E-8.9 step 1)
+  E[value(τ)] = v·E[k_eff(τ)·decay(τ)]; effects that feed a nonlinear stage use the state distribution (E-8.9 step 1),
+     except a member of 01 E-1.14's S (ST-2, ST-3) with m > 1: it takes E-1.14's binary form, on at m with probability
+     E[k_eff(τ)]/m, in every bucket it feeds (gap G-25)
   Secondary Enervate (04 E-4.21): forward distribution over (h, b) along its hit units: a unit in state (h, b) uses
      CC = CC_E-5 + 0.10·h, and P(big | h) = 1 − Π_pellets (1 − P(k ≥ 2 | CC(h))) averaged over n_PUN at the unit; then
      h ← h + 1, b ← b + [big], (h, b) ← (0, 0) when b = r + 1; the unit's damage uses Σ P(h, b)·E[c | CC(h)]
@@ -947,19 +1038,27 @@ E-8.15 Window walk of one class (b) effect (T-02 simulated, and effects without 
 ```
 
 ```text
-E-8.15b Steady state of one class (b) effect (rate λ of successful triggers; Poisson approximation of 04 E-4.9)
+E-8.15b Steady state of one class (b) effect (rate λ of successful triggers; Poisson approximation of 04 E-4.9,
+        except the exact single-stack consume_on use below)
+  on_status(s): λ counts the trigger units that deliver ≥ 1 proc of s (E-8.15: one event per instance however many
+     procs of s it delivers), r_per·Σ p_i over the units of one steady period (E-8.13), not the proc rate
+     λ_s = r_per·η_s,per of E-8.13
   single stack, independent timers (E[min(m, g·N)], N ~ Poisson(λD)), shared_lose_one: 04 E-4.9
   shared_lose_all (04 E-4.9 delegates it here, OQ-427): with p = 1 − e^{−λD}, the effect is active with probability p
      and, given active, the triggers since the last gap longer than D number K with P(K = j) = p^{j−1}(1 − p):
         E[stacks] = p·Σ_{j ≥ 1} p^{j−1}(1 − p)·min(m, g·j)        g = 1: p·(1 − p^m)/(1 − p)          (TV-08-26)
   no_refresh_while_active, single stack: active periods of D alternate with Exp(λ) waits: P(active) = λD/(1 + λD)
   consume_on with uses at the steady period's use times: at a use, the stacks are those gained since the previous use
-     and still alive: single stack P(active at use) = 1 − e^{−λ·min(T_u, D)} (T_u = time since the previous use);
-     other stack timers: the E-8.15 chain over one steady period, iterated until its state at the period start repeats
-     within 1e-12
-  reset_on and Secondary Enervate: renewal-reward over reset cycles: forward reach probabilities of the states from
-     the reset state until the remaining mass is < 1e-15; Enervate's per-unit mean CC = CC_E-5 + 0.10·E[Σ_cycle h] /
-     E[units per cycle] (04 E-4.21; reproduces TV-04-21: 1.279708, 1.531938, 1.831333)
+     and still alive: single stack (refresh) used up by each use (next_shot, next_heavy) P(active at use) =
+     1 − Π_j (1 − p_j) over the trigger units j of the effect (p_j of E-8.15, chance included; the steady period
+     repeated from an infinite past, A-10) that land after the previous use (the units of the previous use's own shot
+     included) and before this use, with t_use − t_j < D (04 E-4.9 `next_shot_after`; exact for a single stack;
+     TV-04-54); other stack timers, no_refresh_while_active and next_shots(k) with k > 1: the E-8.15 chain over one
+     steady period, iterated until its state at the period start repeats within 1e-12
+  reset_on and Secondary Enervate: renewal-reward over reset cycles (reset_on = (on_miss, count) with the per-shot
+     step of E-8.15, TV-08-34 (b)): forward reach probabilities of the states from the reset state until the
+     remaining mass is < 1e-15; Enervate's per-unit mean CC = CC_E-5 + 0.10·E[Σ_cycle h] / E[units per cycle]
+     (04 E-4.21; reproduces TV-04-21: 1.279708, 1.531938, 1.831333)
 ```
 
 `all_max` and `none` need no walk (point masses, `04` 4.3), except effects without a maximum (Secondary Enervate),
@@ -968,8 +1067,14 @@ which E-8.15 walks under `all_max` as under `simulated` (`04` 4.3). Class (c) an
 governs is not read and the effect is the mode's point mass, `04` 4.3 "User uptime outside `simulated`"); a nonlinear
 use, or a product of two of their own factors, uses the on/off mixture of E-8.9 step 4c with one state per instance
 and its DoT (A-12). Composition and quantization (ST-2, ST-3) are such a nonlinear use for every conditional
-contribution that enters them: they follow `01` E-1.14 (state distributions of E-8.15 for class (b), the on/off states
-with probability u_e (as in E-8.9 step 4c) for class (c) and (u), never the point value `u_e·v·m_e`; `01` TV-01-28).
+contribution that enters them: they follow `01` E-1.14 (for class (b) its binary form: on at the full count m_e with
+probability E[k_e]/m_e, E[k_e] of E-8.15 at τ or of E-8.15b, exact for m_e = 1, gap G-25; the on/off states with
+probability u_e (as in E-8.9 step 4c) for class (c) and (u), never the point value `u_e·v·m_e`; `01` TV-01-28).
+On the quantities other than A, F, C, CC and CD, other than those the resolution forms itself (the composition of
+ST-2 and ST-3 and the crit and status chance set-overrides per gate state, the `extra_only` G members per pellet) and
+other than the timing and schedule stats (gap G-21), EV takes the variables of a conditional term that differ between
+the instances of a shot at the shot's first pellet (gap G-22), and a hit-outcome gate or a predicate on the distinct
+count at its probability (gap G-23).
 
 ### 5.11 Complexity notes
 
@@ -1574,7 +1679,11 @@ E-8.24 Consistency test (overview 4.4) on dps_window per view, MC with n_runs �
 
 Golden scenarios are TV-08-03, TV-08-05, TV-08-06 and TV-08-20 of section 17 plus every scenario in `research/test-cases/`
 with an EV and an MC expectation. They MUST pass E-8.24 unless they belong to a listed gap class, in which case the
-expected sign and size of the gap are part of the test. Gap classes (the EV approximations of 5.1):
+expected sign and size of the gap are part of the test. Gap classes (the EV approximations of 5.1; G-20 to G-24 are
+approximations of the EV implementation that the manager accepted on 2026-12-02, CONTRACTS.md T15a requests R-T15a-7
+and R-T15a-12, ruling 5 of "Rulings on T15a and T16"; T40 measures them, and G-20's Tau group is expanded in the seed
+only if T40 measures a deviation; G-25 is the binary form of `01` E-1.14 under the same ruling, R-T15a-6, and `01`
+OQ-121 holds its alternative):
 
 | Class | Cause | Direction and size |
 |---|---|---|
@@ -1583,7 +1692,7 @@ expected sign and size of the gap are part of the test. Gap classes (the EV appr
 | G-3 | Frozen thaw and discarded Cold procs (A-8) | EV high on Frozen-dependent bonuses (Melee Careen, cold_cd 1.0) |
 | G-4 | Blast detonation timing and clearing (A-9) | window edge only; presence of BLA overstated near detonation |
 | G-5 | Minimum of 1 and attenuation at conditional expectations (A-7) | only when per-type damage is near 1 or on attenuated bosses |
-| G-6 | Conditional stacks independent of statuses; Poisson triggers (A-6, E-8.15) | `simulated` T-02 only |
+| G-6 | Conditional stacks independent of statuses; Poisson triggers; firings of a count_within trigger that share earlier units taken as independent; `on_status(s)` successes of different units in one proc event (the pellet, instance, extra-hit and child units of one shot; a shot unit and the units of its extra hits and zero-delay child instances), which share the event's single Encumber proc (`02` E-2.17), taken as independent (A-6, E-8.15, `04` E-4.9); a derived instance or unit (extra hit, Melee Duplicate copy; a child instance of a parent projectile that may not exist) and its parent, whose existence (a copy's needs a parent tier-1 crit) and, for an extra hit other than Xata's Whisper's, crit tier are tied (A-6), taken as independent (E-8.2, E-8.10, E-8.15) | `simulated` T-02 only, except the presence and sibling terms of the derived-instance part (E-8.2, E-8.10), which apply in every mode. The Encumber part applies only with Secondary Encumber: the shared proc makes those successes negatively correlated, so EV is low on P(≥ 1 success) among them, and so on single-stack presence and capped stack means. For two single-instance units i before j alone in their event, with rolled and forced procs only (π = π_any of `02` E-2.17, ρ = P(own proc of s), d_s = 1), the exact P(≥ 1) exceeds EV's by c_enc·(π_j − ρ_j)·(c_enc/13)·[ρ_i·(1 − π_i) + (π_i − ρ_i)·(1 − c_enc·π_i)/13]: 2.6e-4 at c_enc = 0.24 with π = 1 and ρ = 0 for both (0.0324923 against 0.0322333), at most c_enc²/52 = 1.1e-3 (π_i = ρ_i = 0.5, π_j = 1, ρ_j = 0: the earlier unit's own procs of s make it take the Encumber proc more often); python3, checked against an enumeration of both instances' outcomes. The derived-instance part applies only with a parent that may not exist (a fractional pellet; T-41 f_a < 1 for extra hits, copies and headshot-only children), with a crit-type trigger and extra hits other than Xata's Whisper's, or with a Melee Duplicate copy under a crit-type trigger. The tie correlates them positively, so EV is high on P(≥ 1) among them, on presence and on the sibling terms of later instances; on the tied instance's own sibling terms (E-8.10), whose parent exists whenever it does, EV is low. (A copy under on_plain_hit or on_big_crit, which its parent's success excludes, would correlate negatively, EV low; no `04` §5 effect with either trigger applies to melee.) Take two units that can succeed only when one shared event of probability w occurs (the parent exists; the parent crits), with success probabilities a and b given it, independent of each other. EV's P(≥ 1) = 1 − (1 − w·a)(1 − w·b) exceeds the exact w·(1 − (1 − a)(1 − b)) by w(1 − w)·a·b: 0.25 at w = 0.5, a = b = 1; 0.1701 for a Toxic Lash extra hit under on_crit with chance 0.9 at CC 0.3 (0.4671 against 0.297). A rank-5 Melee Duplicate copy under on_crit with chance 0.6, CC 0.5 on parent and copy, instance units: 0.405 against 0.36 per parent strike (a simulation of 10^6 strikes: 0.3598). Presence: at f_a = 0.5, one pellet with A_TOX = 0.2 and its Toxic Lash extra hit, E-8.2 gives π_TOX = 0.55 against 0.5, and the extra hit's own sibling term a_TOX = 0.1 against 0.2 (E-8.10); python3, exact fractions |
 | G-7 | Capped Heat pool (E-8.8) | status-capped targets with Heat |
 | G-8 | Mixed Heat durations in one unit (5.4) | Nightwatch Napalm with other Heat sources |
 | G-9 | Knockdown and Lifted exclusivity (5.3) | CO count only |
@@ -1597,6 +1706,12 @@ expected sign and size of the gap are part of the test. Gap classes (the EV appr
 | G-17 | Class (c)/(u) on/off effects: EV keeps the state of the inducing instance for every tick of its DoT (perfect correlation, `04` 4.3), MC switches at the process boundaries (A-12) | EV high on products such as the Mecha Empowered and Vauban second dip when the on-time is short against the DoT duration (most of all the 1 s unit cycle of a user uptime, E-8.18); size not yet measured |
 | G-18 | Ragdoll mixture (A-13): RAG at an event independent of its status groups and of other events' RAG | only when 0 < ρ_RAG < 1 (random Ragdoll entries: forced Ragdoll on a fractional pellet, Lifted procs on a Lifted target); Impact presence and the CO count; size not yet measured (UNVERIFIED) |
 | G-19 | DoT detonation is not produced in EV (A-14; `03` §9.7, E-3.14, E-3.15) | attacks with `dot_detonate` only (Harmony heavy attacks). EV low on window metrics by the detonated ticks and pulses scheduled after t_win (MC lands them at τ) and, on status-capped targets, by detonated ticks that a later replacement cancels in EV. EV high after each detonation on n (CO terms), the presence of the detonated statuses and the Heat strip of an own episode (MC removes them, ends the episode and ramps the strip down, `03` E-3.14), and by the pulses a detonated own pool deals in EV after its t_exp at τ when later joins extend the episode (MC: a new episode of the later procs only). Under T-43 external Heat EV high by every pulse a detonated own Heat proc would deal after τ + D_det (`03` E-3.15; TV-03-41: 1010.0 in EV against 404.0 in MC for one proc). The detonated ticks read the enemy side at τ in MC and at their own times in EV. Size otherwise not yet measured (UNVERIFIED) |
+| G-20 | CO seed and the Tau-dependent proc count (R-T15a-7): a DoT registration of an instance's own procs (the E-8.11 tick seed, the Heat value v_e of E-8.2, the Blast host hit) takes E[S_ι·c·N_s] = E[S_ι·c]·E[N_s] over the TAU group, so the TAU indicator of the CO count in S_ι (E-8.9 step 2) and n_TAU in the status chance of N_s (`02` E-2.11) are not expanded jointly as E-8.11 asks (TAU is a group of E-8.9 step 1); the Puncture and Cold pairs are expanded (E[S_ι·c]). Expanding the Tau group in the seed multiplies its cost by the size of the Tau support | EV low by β·b_co·E[c]·(1 − a_TAU,ι)·Cov(1{n_TAU ≥ 1}, N_s) times the seed's other factors (without the n_max cap of step 4a); for rolled procs Cov = 0.1·N_s,0·E[n_TAU]·P(n_TAU = 0), N_s,0 the rolled procs of s at n_TAU = 0 (forced procs ignore Tau, `03` §4.1 TAU row). Zero without a CO term in the seed (β·b_co = 0: behaviour `none`, `co_dot_mode = exclude`, T-05 other than `expected`), without a random Tau presence (P(n_TAU = 0) = 0 or 1: no Tau, external or certain Tau stacks) and under a status-chance set-override; Tau builds with CO. Example (python3, Tau cap 10, E-8.3 shape): multiplying with ρ_co = 1 (β = Y0·G_F), b_co = 0.8, E[n] = 3, P(n_TAU = 0) = 0.5, E[n_TAU] = 0.8: −0.86 % of E[S_ι·c·N_s] |
+| G-21 | Schedule from the resolution without its state-dependent terms (R-T15a-12 (a)): the steady period (T_per, EFR, ρ) and the schedule-driven means of E-8.13 come from the attack's resolution without its conditional terms on timing and schedule stats (fire rate, charge, magazine, reload, ammo, projectile speed, radius, sniper-combo duration, the `07` timing, combo, Tennokai and Volatile stats); the `06` §5.9 own-event buffs are not such terms (the schedule applies them). A stack-dependent fire rate would make T_per part of the E-8.13 fixed point | none against MC: MC builds its schedule and reads its melee chances from the same resolution, and the window walk (E-8.12) uses that schedule, so neither E-8.24 nor the steady check below sees it. Against the game: a build whose timing or schedule stat carries a condition that `04` §4.3 does not turn into a constant or a schedule event keeps the unconditional value; no vector |
+| G-22 | Per-instance variables of a conditional term at the shot's first pellet (R-T15a-12 (c)): on the quantities other than A, F, C, CC and CD, the rows the resolution forms itself and the timing and schedule stats (§5.10: multipliers, multishot, status chance, status damage and duration, vulnerabilities, strips, forced procs), EV applies a conditional term by resolving the attack once per shot with the term's variables at pellet 0 (the shot's first direct instance) for every instance of the shot (steady mode; the window walk resolves each shot the same way, CONTRACTS.md T15a); MC resolves each instance with its own variables | EV low by a positive `extra_only` term (domain-model.md §11.1 `Scope`, pellet; `02` §4.1 "Multishot-generated pellets", EC-02-10: the pellets j ≥ 1) on such a quantity: its indicator is 0 at pellet 0, so EV applies it to no instance, MC to the pellets j ≥ 1 (EV high for a negative term); either sign for the other variables that differ between a shot's instances (instance kind, pellet index). No curated item has such a term yet (2026-12-02); no vector |
+| G-23 | Hit-outcome gates and distinct predicates at their probability (R-T15a-12 (d)): on the quantities of G-22, a term gated by the instance's own hit outcome (crit tier and proc filter, domain-model.md §11.1 `OutcomeFilter`) enters every instance of the shot with the weight P(k in the filter)·P(proc outcome) of the shot's first instance (in steady mode from the previous fixed-point iteration), and a predicate on the distinct count n (E-8.9 step 4a) with its probability at the shot's start (no sibling procs, E-8.10); on A, F, C, CC and CD EV forms each exactly in the direct damage (step 4a; engine.md §7.1); MC applies each term per instance with that instance's outcome and count | sign set by the filter (for a positive term): a crit-gated term low (the gated tiers carry the larger crit factor), a non-crit-gated one high; a "while n < k" term high and a "while n ≥ k" term low against the factors that rise with the statuses (Viral, Magnetic, Corrosive, the Puncture crit chance); either sign on later instances whose outcome probabilities differ from the first's (radial instances, extra hits). Builds with gated or count-predicated terms on these quantities; size not yet measured (UNVERIFIED) |
+| G-24 | Step-4a predicate in the step-6 enumeration (R-T15a-12 (e)): where E-8.9 step 6 enumerates crit tiers × ARM (× VIR or MAG) states (the minimum of 1 can bind, or attenuation), a term with a predicate on n (Spiteful Defilement) is weighted by the predicate's probability from the instance's distinct law (E-8.10, siblings included), independent of the enumerated states, with Y at its expectation: the predicate is one of step 6's "other factors" (A-7), and step 4a's joint enumeration is not formed there | only where G-5 applies (per-type damage near 1, attenuated targets) and the build has such a predicate; sign set by the predicate as in G-23; size not yet measured (UNVERIFIED) |
+| G-25 | Binary form of a multi-stack class (b) member of the composition (`01` E-1.14 `binary`, §4.16; R-T15a-6): a class (b) member of ST-2/ST-3 with stack cap m_e > 1 enters EV as one binary state, on at its full count m_e with probability E[k_e]/m_e (E[k_e] of E-8.15 at τ or E-8.15b) and off otherwise, its other buckets from the same state; MC uses the live count | EV keeps E[v·k_e] but understates a combining primary's position probability (E[k_e]/m_e ≤ P(k_e ≥ 1); `01` §4.16: 0.325554 against 0.632121 at m_e = 3, g = 1, independent timers, λD = 1) and overstates the spread of the member's value; `simulated` T-02 only; no class (b) row of `04` §5 with more than one stack enters ST-2 (`01` §4.16); size not yet measured (UNVERIFIED) |
 
 The steady metrics (`dps_burst`, `dps_sustained`) have no MC counterpart and are not tested by E-8.24; `dps_burst` is
 checked against the average of a long uninterrupted MC run over a whole number of steady periods after every stack
@@ -2058,6 +2173,33 @@ target state the engine does not simulate; no default uptime, no stack duration)
 `simulated` only (EV: direct **1.075**, DoT seed × tick **1.16875**). Under `all_max` it has no process and is on for
 the whole window (**1.25** and **1.5625**); under `none` it is off (**1.00** and **1.00**) (`04` 4.3, first item).
 
+**TV-08-34 Per-shot miss step of `reset_on = (on_miss, 1)` (E-8.15, E-8.15b).** Illustrative Double Tap-type counter
+without a cap: `on_hit`, `hit_unit = pellet`, chance 1, g = 1 per hitting pellet, m = none, `reset_on = (on_miss, 1)`;
+MS 2.0 (n_p = 2), T-41 f_a = 0.5, 4 shots/s and D = 2 (every shot either hits and refreshes or misses and resets, so
+no timer expires); k = the count before a shot. Per shot P(miss) = **0.25**, P(h = 1) = **0.5**, P(h = 2) = **0.25**.
+(a) Window walk from the fresh state: before shot 2, P(k = 0, 1, 2) = 0.25, 0.5, 0.25 (E[k] = **1**); before shot 3,
+P(k = 0 … 4) = **0.25, 0.125, 0.3125, 0.25, 0.0625**, E[k] = **1.75** (E[k_{n+1}] = 0.75·E[k_n] + 1). Rejected
+independent units: with the on_miss unit after the shot's pellet units, P(k = 0) before shot 2 is 0.4375 (shots that
+both hit and reset) and E[k] = 0.75 and 1.3125 before shots 2 and 3; with it before them, the pellets of shot 3 read
+E[k] = 1.3125 instead of 1.75. (b) Steady (E-8.15b): P(k = 0) = **0.25**, P(k = 1) = P(k = 2) = **0.125**, E[k] =
+**4**, also over the shots that hit (a shot's outcome is independent of its k; renewal-reward: 16 per cycle over 4
+shots per cycle); independent units give 3 (E[k] before a shot with the miss unit after the pellets; the count a
+hitting shot reads with it before them). A simulation of 2·10^6 shots: 4.0008, and 4.0013 over the shots that hit.
+At f_a = 1, P(miss) = 0 and k grows by 2 per shot. Computed with python3 (exact fractions).
+
+**TV-08-35 `on_status(s)` on a shot unit with extra hits (E-8.15, E-8.2).** Illustrative: one shot of two pellets
+(MS 2.0), each SC 0.5 with rolled Toxin weight w_TOX 0.2 and no forced proc; each pellet has an extra hit with one
+forced, delivered Toxin proc (a Toxic Lash-type extra hit, `04` E-4.13: π_any = 1, A_TOX = 1) right after it (4.2);
+Secondary Encumber c_enc 0.24 (d_TOX = 1); RAG = 0, no immune type, f_a = 1; an effect `on_status(TOX)` with
+`hit_unit = shot`, chance 1. Per pellet y0 = Γ(0) = 0.5, y1 = Γ(0.8) − Γ(0) = 0.4; per extra hit y0 = 0, y1 = 1,
+d_s = 0. (z°, z¹) of π'_{TOX,e} after pellet 1, extra hit 1, pellet 2, extra hit 2: (0.804, 0.0886154),
+(0.61104, 0.2815754), (0.4912762, 0.3075654), (0.3733699, 0.4254717); π'_{TOX,e} = **0.2011584** (4086031/20312500;
+an enumeration of the shot's outcomes gives the same, a simulation of 2·10^6 shots 0.2013). Trigger units per shot:
+the shot unit with p = 0.2011584 and the two extra-hit units with p = w·A_TOX = 1 each, **2.2011584** successes per
+shot. Rejected: π_{TOX,e} with the extra hits counted is 1 (3 per shot, each extra hit's Toxin counted twice); a pass
+that skips the extra hits (no Encumber proc for them) gives 0.2025834 (pellet 2 finds the Encumber proc unused too
+often). Without Encumber: 1 − 0.9² = 0.19. Computed with python3 (exact fractions).
+
 ---
 
 ## 18. Review notes
@@ -2250,3 +2392,123 @@ TV-04-51, and applied, none rejected:
   governs as `04` 4.3 does and states the point mass; E-8.18's "process exists only" sentence and user branch refer to
   that list; §5.10 and A-12 take u_e as the T-02 mode reads it; TV-08-33 (f) gained the Vauban case (v = 0.25,
   u = 0.3; python3: `simulated` 1.075 and 1.16875, `all_max` 1.25 and 1.5625, `none` 1.00 and 1.00).
+
+Spec round on the engine requests of T15a and T16 (2026-12-02; CONTRACTS.md T15a requests R-T15a-7 and R-T15a-12,
+manager ruling 5 of "Rulings on T15a and T16", `docs/project/inputs/engine-triage-T15a-T16.json`), one checker issue;
+checked against the requests, the triage and the merged code (`ev/kernel.rs` DoT registrations, `dyn_terms`, the
+step-6 path; `ev/steady.rs` `evaluator_term`, `dyn_deltas`; `mc/sim.rs` schedule and `combo_gain`), and applied, none
+rejected:
+
+- The accepted EV approximations had no gap class, so E-8.24 could not name them. New G-20 (R-T15a-7: the seed's
+  E[S·c·N] factorized over the TAU group; closed form of the gap and an example recomputed with `python3`: −0.86 %),
+  G-21 (R-T15a-12 (a)), G-22 ((c)), G-23 ((d)) and G-24 ((e)); no formula changed. The formulas whose exactness they
+  qualify point to them (section 5 introduction, E-8.9 steps 4a and 6, E-8.11, E-8.13, §5.10), as E-8.9 step 5 does
+  for G-16. Beyond the checker's text: G-21 shows no EV-versus-MC gap, because MC builds its schedule and reads its
+  melee chances from the same resolution; it is kept as a class because it is a documented departure from the game
+  (the precedent of G-10). G-24 lies within A-7 (step 6 takes "every other factor at its expectation") but is listed
+  on its own so that the deviation flag can name it.
+
+Tail of the spec round on the engine requests of T15a and T16 (2026-12-02; CONTRACTS.md R-T15a-6 and R-T15a-12 (f),
+`docs/project/inputs/engine-triage-T15a-T16.json`), four checker issues; checked against `04` E-4.9 (rewritten this
+round), §4.1, §4.2, §5.12 and TV-04-52 to TV-04-54, `01` E-1.14, §4.16 and §9 note 13, `02` §4.1, E-2.2, E-2.3,
+E-2.17 and EC-02-10, `07` §7.5 and §9.4, and the provisional code (`ev/cond_stacks.rs` `consume_single`,
+`steady_stacks`; `ev/steady.rs` `trigger_per_period`), and applied, none rejected; the numbers were recomputed with
+`python3` (TV-04-54: 1.000000 against 0.632121, 0.51 against 0.451188, 0.035676 against 0.035360; `01` §4.16:
+0.325554 against 0.632121):
+
+- E-8.15b `consume_on`: the single-stack use probability is the exact product of `04` E-4.9 `next_shot_after` over the
+  trigger units since the previous use and within D, not the Poisson form. Beyond the checker's text it is scoped to a
+  refresh stack used up by each use (next_shot, next_heavy): with no_refresh_while_active, or next_shots(k) with
+  k > 1, a stack can outlive the previous use or keep an older expiry, so those take the E-8.15 chain.
+- E-8.15 trigger units: per-unit success probabilities for every class (b) trigger of `04` E-4.9 (crit triggers per
+  unit, on_status(any), on_fire, on_miss, on_melee_input, on_throw, on_melee_hit_count, count_within and
+  hits_within without consumption, next_shot_after, the three conditions that are not units); the reset_on line and
+  G-6 follow. Beyond the checker's text: p_i is read on the unit's existing instances (w_ι, T-41 f_a), since `04`
+  E-4.9 weights each unit by its existence (TV-04-52 at f_a = 0.8) and on_hit = 1 would contradict the new on_miss
+  line at f_a < 1; on_status(any) carries w_ι in its product.
+- `01` E-1.14 `binary` (§9 note 13): §5.10, E-8.15 and E-8.9 step 1 give a multi-stack class (b) member of ST-2/ST-3
+  the binary form; new G-25; the section 5 introduction and the §12 preface name it.
+- G-22 cites `02` §4.1 "Multishot-generated pellets" and EC-02-10 for the pellets j ≥ 1, not `01` §4.8.
+
+Second tail of the spec round on the T15a and T16 requests (2026-12-02; `docs/project/inputs/spec-tail-T15a-T16.json`),
+four checker issues; checked against `04` §4.1, §4.2, E-4.8, E-4.9 and its Double Tap, Primary Frostbite, Primary
+Blight, Conjunction Voltage, Cascadia Flare and Gotva Prime rows, `02` E-2.2, E-2.15 to E-2.18 and OQ-218, `03` §6.4,
+the wiki pages `W:Cascadia_Flare`, `W:Arcane_Hot_Shot`, `W:Primary_Frostbite`, `W:Primary_Blight`,
+`W:Conjunction_Voltage` and `W:Double_Tap` (fetched 2026-12-02), and the code (`ev/steady.rs` `trigger_per_period`,
+`mc/sim.rs` `trigger_fires`, `ev/cond_stacks.rs` `reset_cycle_mean`); three applied, one rejected as proposed:
+
+- on_status(s), rejected as proposed (every delivered proc one event): the disagreement holds (E-8.15 counted a unit
+  once, E-8.15b took the proc rate λ_s through `04` E-4.9), but the sources count one event per damage instance, not
+  per proc: `W:Cascadia_Flare` §Notes "Only one stack can be added per damage instance; applying multiple Heat status
+  effects, such as via Multishot or Archon Vitality in a single hit will not generate multiple stacks",
+  `W:Arcane_Hot_Shot` §Notes "stacks are created per infliction of Heat status, not per proc"; the "40 procs" of the
+  Frostbite, Blight and Voltage pages does not address several procs in one instance, and `02` triggers once per
+  instance in every other proc-triggered rule (Secondary Cryogenic, Archon Continuity and Vitality, Debilitate).
+  Resolved in that direction instead: E-8.15's entry states the per-instance event with its sources and the form for a
+  unit of several instances, and E-8.15b takes λ from those units, not from λ_s. `04` E-4.9's `on_status(s)` entry
+  must read the same (named in this round's report). Whether the pellets of one multishot shot give a single stack
+  (the page's "via Multishot … in a single hit") is a `hit_unit` question of `04`'s rows and is not settled here.
+- reset_on = (on_miss, count): applied as proposed; new TV-08-34 (python3, exact fractions; a simulation of 2·10^6
+  shots agrees: 4.0008 against 4).
+- on_status(any): applied; beyond the checker's text, P(no delivered proc) takes the factorization that `04` E-4.9
+  gives in this round (the k = 0 factor of on_plain_hit times 1 − P(k ≥ 1)·p_HM·h_ι), so that the two documents
+  state one form, and its closed form (1 − π_any,ι)·H_SLA,ι for an instance with ς_i = 1, RAG = 0 and no immune type
+  (checked: without a rolled proc no Impact triggers E-2.15, and Seeking Talons then fires with p_ST on a marked
+  target), so that the common case needs no enumeration.
+- count_within: applied as proposed; no number changes (Final Tap, Triple Tap and Sudden Justice have chance 1).
+
+Third tail of the spec round on the T15a and T16 requests (2026-12-02; `docs/project/inputs/spec-issues-T15a-T16.json`),
+two checker issues; checked against `04` §4.1 (hit units, the `input` definition), E-4.9 (`on_status(s)`,
+`on_status(any)`, `on_melee_input`) and its Cascadia Flare row (now `hit_unit = shot`), `02` E-2.15 to E-2.18, `03`
+§6.4 and the code (`ev/steady.rs` `trigger_per_period`, `ev/kernel.rs` shot triggers, `mc/sim.rs`
+`instance_triggers`); one applied, one applied in part:
+
+- on_status(s) on a unit of several instances: applied for `hit_unit = shot` as proposed (the π' pass, TV-08-35,
+  python3 with an enumeration and a simulation). Rejected for `hit_unit = input`: `04` §4.1 counts one unit per input
+  "whatever its number of strikes, extra hits or enemies hit", and `on_melee_input` (here and in `04` E-4.9) counts
+  input starts only, so an input's extra hits are no units of their own and their procs count once, inside the input's
+  unit (π_{s,e} unchanged there). The E-8.15 preamble states the extra-hit rule once; on_plain_hit follows it.
+- on_status(any) h_ι and the closed form: applied as proposed, with `04` E-4.9's Seeking Talons remark on h_ι = 0
+  (that entry already uses the new h_ι wording).
+
+Tail after the third, of the spec round on the T15a and T16 requests (2026-12-02;
+`docs/project/inputs/spec-tail2-T15a-T16.json`), two checker issues; checked against `04` §4.1 (the `shot` definition),
+E-4.9 and E-4.21, `02` E-2.17 and E-2.18, `06` E-6.24 and E-6.25, 4.2 and E-8.2 here, the cached `W:Secondary_Enervate`
+(L44-46, L80) and `W:Cascadia_Flare` (L33), and the code (`ev/steady.rs` `trigger_per_period`, `mc/sim.rs`
+`instance_triggers`); both applied:
+
+- E-8.15 hit units of child instances: applied. The π' pass neutralized extra hits only, so a shot unit still counted
+  the Heat of its zero-delay explosion (one Cascadia Flare stack where `04` E-4.21's "one per AoE explosion" and the
+  `shot` definition give two). Beyond the checker's text: the preamble names child projectiles and marks lingering ticks
+  as a Decision (UNVERIFIED), cites `W:Secondary_Enervate` L46 ("AoE attacks always count as one hit") with L44-45,
+  states the input case as "instead" (an input's children are its instances, not units), describes an input unit's proc
+  events with its children, and notes that a neutral step keeps z° + z¹, so instances after the unit's last one never
+  move π' (TV-08-35 has no children and is unchanged).
+- A-6 and G-6, Encumber sharing between units of one proc event: applied, with A-6 worded as the assumption it is. The
+  checker's size "about (c_enc/13)² per pair" holds only for its example: the exact pair gap (python3, matched to 5e-16
+  by an enumeration of both instances' outcomes over random π, ρ and c_enc) is
+  c_enc·(π_j − ρ_j)·(c_enc/13)·[ρ_i(1 − π_i) + (π_i − ρ_i)(1 − c_enc·π_i)/13], up to c_enc²/52 = 1.1e-3, about four
+  times the example's 2.6e-4, when the earlier unit's own procs of s make it take the Encumber proc; G-6 gives the
+  formula, the example and the bound.
+
+Second tail of the spec round on the T15a and T16 requests, hit units of extra hits and child instances (2026-12-02),
+one checker issue; checked against 4.1, 4.2, E-8.2, E-8.10, E-8.15 and E-8.17 here, `02` §1 and E-2.17, `04` §4.1,
+E-4.9 and E-4.15, `06` E-6.24, the cached `W:Extra_Hit` (L156-159) and the provisional code (`ev/kernel.rs` `absorb`,
+`mc/sim.rs` `trigger_fires`); applied:
+
+- A-6, A-3 and G-6, the tie of a derived instance to its parent: applied. A derived instance (extra hit, Melee
+  Duplicate copy) exists only with its parent, a copy only after a parent tier-1 crit, and an extra hit other than
+  Xata's Whisper's has its parent's crit tier, while EV weights each instance or unit by its own w_ι (the E-8.2 pass,
+  the E-8.10 siblings, the E-8.15 trigger units). The checker's numbers were recomputed with `python3` (exact
+  fractions; the copy case also by a simulation of 10^6 strikes, 0.3598 against 0.36). Beyond the checker's text: (1)
+  the children of a parent projectile that may not exist are tied the same way (`06` E-6.24: one per parent
+  projectile, so those of pellet n of a random pellet count exist only with it; headshot-only children only for a
+  parent that hits under T-41), so A-6, G-6, the E-8.2 w_ι line and E-8.10 name them; (2) A-6 says "independent of its
+  parent's existence and crit tier", since the copy's tie on a certain parent runs through the crit tier only; (3) the
+  tie lowers EV on the tied instance's own sibling terms (E-8.10: its parent counts with w, not 1; 0.1 against 0.2 in
+  the presence example), so G-6 gives both directions, and notes that a copy under `on_plain_hit` or `on_big_crit`
+  would correlate negatively (no `04` §5 effect has it); (4) G-6's "`simulated` T-02 only" now excepts the presence
+  and sibling part, which applies in every mode; (5) E-8.2 (the pass and w_ι) and E-8.10 state the independence
+  where the implementer reads it; (6) E-8.15's crit line now states `04` E-4.9's extra-hit rule (the parent's P for
+  `on_crit` and `on_tier1_crit`, 0 for Xata's Whisper and for `on_big_crit`; in an input unit an extra hit adds
+  nothing), which its "its own P" left to inference and contradicted for `on_big_crit`.

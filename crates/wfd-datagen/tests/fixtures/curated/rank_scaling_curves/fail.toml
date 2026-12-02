@@ -1,5 +1,4 @@
-# The failing case: a count table of five entries for six ranks, and a distance curve whose rank-5 entry (21 m) is not
-# the field's 15 m.
+# A failing case (one rule per file, T13d review): a count table of five entries for six ranks.
 schema = 1
 id = "/Lotus/Upgrades/Mods/Test/RankCurves"
 name = "Rank Curves"
@@ -17,9 +16,3 @@ on = "hit"
 proc = "COL"
 count = 3
 count_rank = { table = [1, 2, 2, 3, 3] }
-
-[[effect]]
-id = "far"
-stat = "base_dmg"
-value = 0.4
-scope = { hit = { min_distance = 15.0, min_distance_rank = { table = [45.0, 39.0, 33.0, 27.0, 15.0, 21.0] } } }

@@ -1853,3 +1853,54 @@ fn infinite_values_survive_every_encoding() {
     a.fire.rate = f64::NAN;
     assert!(serde_json::to_string(&a).is_err());
 }
+
+/// T25-R1 (CONTRACTS.md T13d, review fixes): `ParamHelper.subsumed_rank_values` in the readable form a curator writes
+/// (`[[param]]` with `helper = { … }`, TOML) and in the bundle JSON; absent (a file or a schema-2 bundle written
+/// before the field) it is empty; a misspelt field is rejected (`deny_unknown_fields`). Roar's values (W:Roar L9,
+/// L27; 04 §5.6).
+#[test]
+fn param_helper_subsumed_rank_values() {
+    let param = |helper: &str| {
+        format!(
+            "key = \"value\"\nkind = \"percent\"\nmin = 0.0\nmax = 99.99\ndefault = 0.30\nhelper = {{ {helper} }}\n"
+        )
+    };
+    let base = "formula = \"rank_value * strength\", rank_values = [0.10, 0.15, 0.25, 0.50]";
+    let with: ParamSpec = toml::from_str(&param(&format!(
+        "{base}, subsumed_rank_values = [0.02, 0.09, 0.15, 0.30]"
+    )))
+    .unwrap();
+    let h = with.helper.clone().unwrap();
+    assert_eq!(h.rank_values, vec![0.10, 0.15, 0.25, 0.50]);
+    assert_eq!(h.subsumed_rank_values, vec![0.02, 0.09, 0.15, 0.30]);
+    json_round_trip(&with);
+    let without: ParamSpec = toml::from_str(&param(base)).unwrap();
+    assert!(
+        without
+            .helper
+            .clone()
+            .unwrap()
+            .subsumed_rank_values
+            .is_empty()
+    );
+    json_round_trip(&without);
+    assert!(toml::from_str::<ParamSpec>(&param(&format!("{base}, subsumed = [0.3]"))).is_err());
+
+    let old: ParamHelper =
+        serde_json::from_str(r#"{"formula":"rank_value","rank_values":[0.8,1.6]}"#).unwrap();
+    assert!(old.subsumed_rank_values.is_empty());
+    let new: ParamHelper = serde_json::from_str(
+        r#"{"formula":"rank_value","rank_values":[0.8,1.6],"subsumed_rank_values":[0.3]}"#,
+    )
+    .unwrap();
+    assert_eq!(new.subsumed_rank_values, vec![0.3]);
+    assert_eq!(
+        json_round_trip(&new)
+            .matches("subsumed_rank_values")
+            .count(),
+        1
+    );
+    assert!(
+        serde_json::from_str::<ParamHelper>(r#"{"formula":"x","subsumed_ranks":[0.3]}"#).is_err()
+    );
+}

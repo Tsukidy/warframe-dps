@@ -421,13 +421,15 @@ pub fn check_unbound_numbers(cx: &ItemCtx<'_>, report: &mut Report) {
 /// same duration at every rank; T20-R17: a missing `duration_rank` on a duration that scales with rank fails) and a
 /// trigger chance with `bind_chance` (`chance_rank`, in `when` and `stacks.gain_on`, inside `all` / `any` too; T13d,
 /// T23-R7). Ranks whose text has another number structure (rank-gated lines) are skipped. The unbound rank curves of
-/// T13d (`proc_on_event` `count_rank`, `scope.hit.min_distance_rank`; T23-R7, T29-R7) are checked for shape: a table
+/// T13d (`proc_on_event` `count_rank`, `hit.min_distance_rank`; T23-R7, T29-R7) are checked for shape: a table
 /// has one entry per rank 0 ..= R, and the curve gives the field's own value at rank R (a count ≥ 1 at every rank, a
-/// distance ≥ 0). Error for `verified`.
+/// distance ≥ 0); a `min_distance_rank` needs `min_distance`; the count is compared with the rank texts where they
+/// state it ([`check_rank_curve_shapes`]). Error for `verified`.
 pub fn check_rank_scaling(cx: &ItemCtx<'_>, report: &mut Report) {
     let Some(it) = cx.item else { return };
-    check_rank_curve_shapes(cx, crate::effects::max_rank(it), report);
-    let Some(ranks) = rank_texts(it, field::WFCD_LEVEL_STATS) else {
+    let ranks = rank_texts(it, field::WFCD_LEVEL_STATS);
+    check_rank_curve_shapes(cx, crate::effects::max_rank(it), ranks.as_deref(), report);
+    let Some(ranks) = ranks else {
         return;
     };
     let Some(top) = ranks.last() else { return };
@@ -514,15 +516,20 @@ pub fn check_rank_scaling(cx: &ItemCtx<'_>, report: &mut Report) {
     }
 }
 
-/// The shape of the unbound rank curves (T13d): `count_rank` of `proc_on_event` (Secondary Cryogenic 1 / 1 / 2 / 2 /
-/// 3 / 3) and `scope.hit.min_distance_rank` (Spring-Loaded Broadhead 45 … 15 m) on an item of maximum rank R: a table
-/// of R + 1 entries whose rank-R entry is the field's value; every rank's count ≥ 1 and distance ≥ 0 (09 E-9.13).
-fn check_rank_curve_shapes(cx: &ItemCtx<'_>, r_max: u8, report: &mut Report) {
-    use wfd_model::{Mechanic, RankCurve};
-    if r_max == 0 {
-        // An unranked item (or no rank source): nothing to compare a curve with.
-        return;
-    }
+/// The unbound rank curves (T13d): `count_rank` of `proc_on_event` (Secondary Cryogenic 1 / 1 / 2 / 2 / 3 / 3) and
+/// `hit.min_distance_rank` (Spring-Loaded Broadhead 45 … 15 m; in the effect scope, the scope factors and a
+/// `counter_bonus` `applies_to`) on an item of maximum rank R: a table of R + 1 entries whose rank-R entry is the
+/// field's value; every rank's count ≥ 1 and distance ≥ 0 (09 E-9.13); a `min_distance_rank` without the
+/// `min_distance` it scales (L1 would ignore it). The per-rank count is also compared with the rank texts (`ranks`,
+/// WFCD `levelStats`) when every rank text has the number structure of the top rank's and exactly one of its numbers
+/// is the field's count at rank R: L1's count (rounded, ≥ 1) must be that number at every rank.
+fn check_rank_curve_shapes(
+    cx: &ItemCtx<'_>,
+    r_max: u8,
+    ranks: Option<&[String]>,
+    report: &mut Report,
+) {
+    use wfd_model::{Mechanic, RankCurve, Scope};
     let bad = |what: String, r: u8, report: &mut Report| {
         cx.strict(
             report,
@@ -533,20 +540,38 @@ fn check_rank_curve_shapes(cx: &ItemCtx<'_>, r_max: u8, report: &mut Report) {
         );
     };
     for (i, e) in cx.file.effects.iter().enumerate() {
+        let name = cx.effect_name(e, i);
         let mut curves: Vec<(&str, f64, &RankCurve, f64)> = Vec::new();
-        if let Target::Mechanic(Mechanic::ProcOnEvent(p)) = &e.target
-            && let Some(c) = &p.count_rank
-        {
-            curves.push(("count", f64::from(p.count), c, 1.0));
+        let mut scopes: Vec<&Scope> = vec![&e.scope];
+        scopes.extend(e.scope_factor.iter().map(|f| &f.when));
+        match &e.target {
+            Target::Mechanic(Mechanic::ProcOnEvent(p)) => {
+                if let Some(c) = &p.count_rank {
+                    curves.push(("count", f64::from(p.count), c, 1.0));
+                }
+            }
+            Target::Mechanic(Mechanic::CounterBonus(p)) => {
+                scopes.extend(p.applies_to.as_deref());
+            }
+            _ => {}
         }
-        let scopes = std::iter::once(&e.scope).chain(e.scope_factor.iter().map(|f| &f.when));
         for sc in scopes {
-            if let (Some(c), Some(d)) = (&sc.hit.min_distance_rank, sc.hit.min_distance) {
-                curves.push(("min_distance", d, c, 0.0));
+            match (&sc.hit.min_distance_rank, sc.hit.min_distance) {
+                (Some(c), Some(d)) => curves.push(("min_distance", d, c, 0.0)),
+                (Some(_), None) => bad(
+                    format!("{name} (min_distance_rank without min_distance)"),
+                    r_max,
+                    report,
+                ),
+                _ => {}
             }
         }
+        if r_max == 0 {
+            // An unranked item (or no rank source): nothing to compare a curve with.
+            continue;
+        }
         for (what, max, curve, floor) in curves {
-            let name = format!("{} ({what})", cx.effect_name(e, i));
+            let name = format!("{name} ({what})");
             if let RankCurve::Table(t) = curve
                 && t.len() != usize::from(r_max) + 1
             {
@@ -568,9 +593,58 @@ fn check_rank_curve_shapes(cx: &ItemCtx<'_>, r_max: u8, report: &mut Report) {
             }
             if let Some(r) = (0..=r_max).find(|r| curve.value(max, *r, r_max) < floor) {
                 bad(format!("{name}: below {floor}"), r, report);
+                continue;
+            }
+            if what == "count"
+                && let Some(r) = count_text_mismatch(max, curve, r_max, ranks)
+            {
+                bad(
+                    format!(
+                        "{name}: rank {r} gives {}, the rank text another count",
+                        curve.value(max, r, r_max).round().max(1.0)
+                    ),
+                    r,
+                    report,
+                );
             }
         }
     }
+}
+
+/// The first rank whose L1 count (`count_rank` at rank r, rounded, ≥ 1; `compile::lower` `mechanic`) differs from the
+/// rank text's count (see [`check_rank_curve_shapes`]); `None` when it matches at every rank or the texts do not say
+/// (another number of ranks or number structure, no number or several numbers equal to the count at rank R).
+fn count_text_mismatch(
+    count: f64,
+    curve: &wfd_model::RankCurve,
+    r_max: u8,
+    ranks: Option<&[String]>,
+) -> Option<u8> {
+    let ranks = ranks?;
+    if ranks.len() != usize::from(r_max) + 1 {
+        return None;
+    }
+    let toks: Vec<Vec<f64>> = ranks
+        .iter()
+        .map(|t| number_tokens(t).iter().map(|w| w.value).collect())
+        .collect();
+    let top = toks.last()?;
+    if toks.iter().any(|t| t.len() != top.len()) {
+        return None;
+    }
+    let mut at = top
+        .iter()
+        .enumerate()
+        .filter(|(_, v)| (**v - count).abs() < 1e-9)
+        .map(|(k, _)| k);
+    let k = at.next()?;
+    if at.next().is_some() {
+        return None;
+    }
+    (0..=r_max).find(|&r| {
+        let n = curve.value(count, r, r_max).round().max(1.0);
+        (n - toks[usize::from(r)][k]).abs() > 1e-9
+    })
 }
 
 /// Ranges and units: finite values of plausible size, stacks ≥ 1 and gain ≥ 1, durations ≥ 0 (0 = no expiry, DC-21),

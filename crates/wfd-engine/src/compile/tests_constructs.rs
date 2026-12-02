@@ -190,8 +190,11 @@ fn primary_compression_finalized_from_the_resolved_radius() {
 // ---- T22-R6: the `slide` instance flag (07 §7.5) -------------------------------------------------------------------
 
 /// T22-R6: Maiming Strike's form (04 §5.3 row "CC_rel +1.50, gate slide", D-414; the fixture item on Pressure Point's
-/// record) parses from `flags = ["slide"]` and lowers to a coefficient on the 0/1 `InstanceFlag(SLIDE)` variable in
-/// every mode (the schedule marks slide strikes, `schedule::melee::instance_flags`); L2 accepts the build.
+/// record) parses from `flags = ["slide"]` and its scope resolves to the 0/1 `InstanceFlag(SLIDE)` gate on the melee
+/// attack (the schedule marks slide strikes, `schedule::melee::instance_flags`). Until the evaluators read the flag
+/// (R-T13d-1: EV would read 1, MC 0 on every instance) L1 reports the effect as unsupported and L2 rejects the build
+/// in every mode; a `tennokai` gate is unaffected. The assertion of the lowered coefficient (`cc_rel` 1.5 on
+/// `InstanceFlag(SLIDE)`) returns with R-T13d-1.
 #[test]
 fn slide_flag_gates_per_instance() {
     let mut b = mini();
@@ -200,6 +203,7 @@ fn slide_flag_gates_per_instance() {
     )
     .expect("Maiming Strike form");
     assert_eq!(e.scope.hit.flags, wfd_model::InstanceFlags::SLIDE);
+    let scope = e.scope.clone();
     let it = item_mut(&mut b, "WeaponMeleeDamageMod");
     it.effects = vec![e];
     let pid = it.id;
@@ -208,23 +212,27 @@ fn slide_flag_gates_per_instance() {
     put(&mut bd, 0, pid, 5);
     for mode in MODES {
         let c = cs(&b, &bd, &scenario(&b, &enemy(&b), mode));
-        let cb = compile_build(&b, &c, &bd).expect("L2");
-        assert_eq!(cb.sv[0].raw(StatKey::CcRel), 0, "{mode:?}");
-        let k = cb.coeffs[0]
-            .iter()
-            .find(|x| usize::from(x.slot) == StatKey::CcRel.index())
-            .expect("a gated term");
-        assert!(close(k.coef, 1.5), "{mode:?}");
+        let attacks = c.build_attacks();
+        let a = attacks[0];
+        let attack = &c.weapon.weapon.attacks[a.idx()];
+        let gate = crate::compile::scope::applies(&c.env(&b, &attacks), &scope, attack, a);
         assert_eq!(
-            k.vars.as_slice(),
-            &[StateVar::InstanceFlag(wfd_model::InstanceFlags::SLIDE)]
+            gate.vars(),
+            Some(&[StateVar::InstanceFlag(wfd_model::InstanceFlags::SLIDE)][..]),
+            "{mode:?}"
         );
+        assert!(crate::compile::lower::unread_gate(
+            gate.vars().unwrap_or_default()
+        ));
+        let err = compile_build(&b, &c, &bd).expect_err("R-T13d-1: the slide gate is not read yet");
         assert!(
-            c.state_vars
-                .position(StateVar::InstanceFlag(wfd_model::InstanceFlags::SLIDE))
-                .is_some()
+            matches!(err, crate::EngineError::UnsupportedMechanic { .. }),
+            "{mode:?}: {err:?}"
         );
     }
+    assert!(!crate::compile::lower::unread_gate(&[
+        StateVar::InstanceFlag(wfd_model::InstanceFlags::TENNOKAI)
+    ]));
 }
 
 // ---- T24-R4: aura strength (04 E-4.11) -----------------------------------------------------------------------------
@@ -415,6 +423,25 @@ fn min_distance_rank_gates_at_the_pick_rank() {
         let cb = compile_build(&b, &c, &bd).expect("L2");
         let v = cb.sv[0].raw(StatKey::BaseDmg);
         assert_eq!(v != 0, applies, "rank {rank}");
+    }
+    // The same curve in a `counter_bonus` `applies_to` (T13d review): evaluated at the pick's rank too, not at R.
+    let it = fixture_item(
+        &mut b,
+        SERRATION,
+        serde_json::json!([{ "mechanic": "counter_bonus", "value": 0.10,
+            "params": { "stat": "base_dmg", "per_event": "hit", "max": 3,
+                "applies_to": { "hit": { "min_distance": 15.0,
+                    "min_distance_rank": { "table": [45.0, 39.0, 33.0, 27.0, 21.0, 15.0] } } } } }]),
+    );
+    for (rank, applies) in [(5u8, true), (3, true), (2, false), (0, false)] {
+        let mut bd = build(&w);
+        put(&mut bd, 0, it, rank);
+        let mut s = scenario(&b, &enemy(&b), ConditionMode::AllMax);
+        s.toggles.distance_m = 30.0;
+        let c = cs(&b, &bd, &s);
+        let cb = compile_build(&b, &c, &bd).expect("L2");
+        let v = cb.sv[0].raw(StatKey::BaseDmg);
+        assert_eq!(v != 0, applies, "counter_bonus, rank {rank}");
     }
 }
 

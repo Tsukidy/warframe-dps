@@ -32,7 +32,8 @@
 //! the table (a shot mark, a per-instance scope gate, `combo(n)`) or whose gated value also needs a static scalar (01
 //! E-1.14: a combining element gated by conditions is a `gated_elements` entry, T13b), a dynamic `target_weakness`
 //! value, a `max`-row term that is not one gated value, a constant part of a multi-stack class (b) value under `simulated`
-//! (`compile::conditions`), and a `TableBy` value or uptime indexed by an unknown shard count or Strength.
+//! (`compile::conditions`), a `TableBy` value or uptime indexed by an unknown shard count or Strength, and a `slide`
+//! instance-flag gate until the evaluators read it ([`unread_gate`], R-T13d-1).
 
 use smallvec::SmallVec;
 use wfd_model::{
@@ -831,6 +832,11 @@ fn lower_effect(
             ScopeRes::Gated(v) => gated_factors.push((sf.factor, v)),
             ScopeRes::No => {}
         }
+    }
+    // R-T13d-1: a gate the evaluators cannot read yet fails the build rather than giving EV and MC different values.
+    if unread_gate(&scope_vars) || gated_factors.iter().any(|(_, v)| unread_gate(v)) {
+        raw.unsupported.push((cx.key.clone(), SLIDE_GATE_UNREAD));
+        return;
     }
     // 05 §13.1: an ability source's target-side debuffs do nothing against an ability-debuff-immune enemy.
     if ability_gated(env, src, &eff.target) {
@@ -1666,13 +1672,22 @@ fn mechanic(cx: &EffCx<'_, '_>, m: &Mechanic, eref: EffectRef, terms: Poly, raw:
         // 04 §5.4, §5.12; domain-model.md §12.2: `counter_bonus` is class (b) by its event: the counter at `max`
         // under `all_max` (a constant), 0 under `none`, a coefficient on `Counter(mech)` under `simulated` and for
         // counters without a maximum (04 §4.3 "Effects without a maximum").
-        // `applies_to` is a scope: static per attack, per-instance parts as gate variables.
+        // `applies_to` is a scope: static per attack, per-instance parts as gate variables; its rank rules at the
+        // pick's rank like an effect scope (`hit.min_distance_rank`, 09 E-9.13; T13d review).
         let gate: Option<SmallVec<[StateVar; 2]>> = match p.applies_to.as_deref() {
             None => Some(SmallVec::new()),
-            Some(sc) => scope::applies(env, sc, cx.attack, cx.a)
-                .vars()
-                .map(SmallVec::from_slice),
+            Some(sc) => {
+                let sc = scope::at_rank(sc, cx.src.rank, cx.src.max_rank);
+                scope::applies(env, &sc, cx.attack, cx.a)
+                    .vars()
+                    .map(SmallVec::from_slice)
+            }
         };
+        if gate.as_deref().is_some_and(unread_gate) {
+            // R-T13d-1 (see [`unread_gate`]).
+            raw.unsupported.push((cx.key.clone(), SLIDE_GATE_UNREAD));
+            return;
+        }
         let applies = gate.is_some();
         let gate_vars = || {
             gate.iter()
@@ -1730,6 +1745,22 @@ fn mechanic(cx: &EffCx<'_, '_>, m: &Mechanic, eref: EffectRef, terms: Poly, raw:
         source: eref,
         rank: Some((cx.src.rank, cx.src.max_rank)),
     });
+}
+
+/// The reason of [`unread_gate`] (`Raw::unsupported`).
+pub const SLIDE_GATE_UNREAD: &str =
+    "a `slide` instance-flag gate: the EV and MC evaluators do not read it yet (R-T13d-1)";
+
+/// Whether per-instance gate variables hold one that the evaluators cannot read yet: the `slide` instance flag (07
+/// §7.5, T22-R6). The scope lowers it to `StateVar::InstanceFlag(SLIDE)` and the melee schedule marks slide strikes
+/// (`schedule::melee::instance_flags`), but the EV kernel (`ev/kernel.rs`) and MC (`mc/live.rs`) map only `tennokai`
+/// from the record flags: EV would read 1 and MC 0 on every instance. Until both read
+/// `schedule::melee::instance_flags`, such an effect is unsupported (L2 fails the build, L1 marks the pick
+/// `has_unknown`); R-T13d-1 removes this guard with the evaluator change. Addition, CONTRACTS.md T13d (review fixes).
+pub fn unread_gate(vars: &[StateVar]) -> bool {
+    vars.iter().any(
+        |v| matches!(v, StateVar::InstanceFlag(f) if f.contains(wfd_model::InstanceFlags::SLIDE)),
+    )
 }
 
 /// Every source of the roles filter: whether an attack has a role of `roles` (empty = any).

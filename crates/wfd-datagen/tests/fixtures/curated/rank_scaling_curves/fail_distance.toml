@@ -1,0 +1,14 @@
+# A failing case: a distance curve whose rank-5 entry (21 m) is not the field's 15 m.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/RankCurves"
+name = "Rank Curves"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "On Hit: inflict 3 Cold Status Effects" }
+
+[[effect]]
+id = "far"
+stat = "base_dmg"
+value = 0.4
+scope = { hit = { min_distance = 15.0, min_distance_rank = { table = [45.0, 39.0, 33.0, 27.0, 15.0, 21.0] } } }

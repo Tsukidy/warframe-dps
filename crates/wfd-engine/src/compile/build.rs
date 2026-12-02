@@ -99,7 +99,10 @@ pub type SourceRow = (u16, u16, EffectRef, i64);
 /// Addition (CONTRACTS.md T06, review fixes).
 #[derive(Debug, Clone, PartialEq)]
 pub struct BuildSum {
-    /// One sum per build attack (`CompiledScenario::build_attacks` order).
+    /// One sum per build attack (`CompiledScenario::build_attacks` order). Before [`finalize`] it holds neither the
+    /// set bonuses nor the aura picks (those wait in `auras` until the build's aura strength is known): a consumer
+    /// that reads a partial `BuildSum` (bounds, dominance, incremental scoring) adds `auras` itself, at the factor it
+    /// assumes (CONTRACTS.md T13d, R-T13d-2).
     pub attacks: SmallVec<[AttackSum; 2]>,
     /// The ids of the dynamic conditions of the parts, ascending.
     pub conditions: SmallVec<[u16; 4]>,
@@ -107,8 +110,10 @@ pub struct BuildSum {
     pub sources: Vec<SourceRow>,
     /// The first effect of a part that the contributions cannot carry: [`finalize`] fails with it.
     pub unsupported: Option<EffectKey>,
-    /// The parts placed in an aura slot (`SlotId::Aura`), kept apart: [`finalize`] adds them scaled by the build's aura
-    /// strength (04 E-4.11; [`aura_factor`]). Addition (CONTRACTS.md T13d, T24-R4).
+    /// The parts placed in an aura slot (`SlotId::Aura`), kept apart and **not** in `attacks`: [`finalize`] adds them
+    /// scaled by the build's aura strength (04 E-4.11; [`aura_factor`]). Squad auras entered as buffs are part of the
+    /// scenario's fixed contributions and are not scaled by the receiver's aura strength (a known gap, CONTRACTS.md
+    /// T13d R-T13d-5). Addition (CONTRACTS.md T13d, T24-R4).
     pub auras: Vec<AuraPart>,
 }
 

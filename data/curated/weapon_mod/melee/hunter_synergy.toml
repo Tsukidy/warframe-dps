@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Primary Weapon Critical Chance added to Companion
+#   rank 1: +10% Primary Weapon Critical Chance added to Companion
+#   rank 2: +15% Primary Weapon Critical Chance added to Companion
+#   rank 3: +20% Primary Weapon Critical Chance added to Companion
+#   rank 4: +25% Primary Weapon Critical Chance added to Companion
+#   rank 5: +30% Primary Weapon Critical Chance added to Companion
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hunter/CompanionHunterSynergyMod"
+name = "Hunter Synergy"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "+30% Primary Weapon Critical Chance added to Companion", sha256 = "afca470c9787b93b1253fa1714cd18c3ebe2f683e1d080337f1468520f863bbb" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

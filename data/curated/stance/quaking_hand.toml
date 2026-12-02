@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Fighting form devised for Conclave.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPFistStanceOne"
+name = "Quaking Hand"
+kind = "stance"
+status = "no_damage_effect"
+sources = ["W:Stance L540-541 (Conclave-exclusive stance mods)", "07 §4.1, E-7.0b"]
+upstream = { field = "wiki.Description", text = "Fighting form devised for Conclave.", sha256 = "4907f549fd4e90373e27ff81cf2a0b51be73e5b24122e37762d0023b9555c4e2" }
+notes = "Conclave-exclusive stance (\"Fighting form devised for Conclave.\", W:Stance L540-541: \"cannot be used in PvE\"); 07 E-7.0b: Conclave-only stances are never used, so the bundle gives it no combo table. No effect on any PvE build."

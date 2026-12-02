@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Stance: Send enemies reeling with a deafening whipcrack. Stats are boosted by the equipped mods on Whipclaw.
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KhoraWhipclawMeleeTree"
+name = "Whipclaw"
+kind = "stance"
+status = "no_damage_effect"
+sources = ["W:Stance L9", "07 §4.2 E-7.0b", "D:Stances (Module:Stances/data, rev 2815256)"]
+upstream = { field = "wiki.Description", text = "Stance: Send enemies reeling with a deafening whipcrack. Stats are boosted by the equipped mods on Whipclaw.", sha256 = "6a2ab1007fa0e8f700470524e410d72232274c39c0b7422933546535fffb34b7" }
+notes = "Fixed stance of an exalted or pseudo-exalted weapon without a D:Stances table (07 E-7.0b: \"Diwata's Razorwing and the four pseudo-exalted stances have no D:Stances table\"; every combo of these weapons is absent, 07 §8.1 names the fallback). A stance mod has no stat line of its own (W:Stance L9: it raises the mod capacity and unlocks combos), so this item changes no damage."

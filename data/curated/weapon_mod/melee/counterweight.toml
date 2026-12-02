@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: 5% of Damage converted into <DT_IMPACT_COLOR>Impact
+#   rank 1: 10% of Damage converted into <DT_IMPACT_COLOR>Impact
+#   rank 2: 15% of Damage converted into <DT_IMPACT_COLOR>Impact
+#   rank 3: 20% of Damage converted into <DT_IMPACT_COLOR>Impact
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Melee/DamageBiasImpactMeleeMod"
+name = "Counterweight"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L5710 (Conclave = true)", "01 §4.4 (the \"converted into\" mods are Conclave-only)", "00 §5 D-009"]
+upstream = { field = "wfcd.levelStats", text = "20% of Damage converted into <DT_IMPACT_COLOR>Impact", sha256 = "6482c1ff458671a2eb3e2e0206a83c1f5893d3a0266df20c0f07bf0ae1f998c7" }
+ignore_numbers = [{ token = "n1", reason = "Conclave-only stat" }]
+notes = "Conclave-exclusive mod (Module:Mods/data Conclave = true, uniqueName under /PvPMods/): it cannot be equipped in PvE, so it changes no PvE damage (01 §4.4)."

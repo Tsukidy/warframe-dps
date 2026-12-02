@@ -1,0 +1,27 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enables Tennokai.\nTennokai kills grant an additional 4s Tennokai opportunity and increase Tennokai damage by 30%.\n\nCURSE: Suffer 25 <DT_FIRE_COLOR>Heat Damage/s for 6s.\n / +0.3 'Truth'
+#   rank 1: Enables Tennokai.\nTennokai kills grant an additional 4s Tennokai opportunity and increase Tennokai damage by 40%.\n\nCURSE: Suffer 35 <DT_FIRE_COLOR>Heat Damage/s for 6s.\n / +0.5 'Truth'
+#   rank 2: Enables Tennokai.\nTennokai kills grant an additional 4s Tennokai opportunity and increase Tennokai damage by 60%.\n\nCURSE: Suffer 50 <DT_FIRE_COLOR>Heat Damage/s for 6s.\n / +0.8 'Truth'
+#   rank 3: Enables Tennokai.\nTennokai kills grant an additional 4s Tennokai opportunity and increase Tennokai damage by 120%.\n\nCURSE: Suffer 100 <DT_FIRE_COLOR>Heat Damage/s for 6s.\n / +1 'Truth'
+schema = 1
+id = "/Lotus/Upgrades/EmpoweredHeavyMelee/CursedSyndicateEmpoweredHeavyMeleeMod"
+name = "Truth's Flame"
+kind = "weapon_mod"
+status = "verified"
+sources = ["07 §6.7 E-7.17", "04 §5.3 (Tennokai mods)", "W:Melee L719-742", "WFCD Mods.json levelStats (v1.1276.51)", "W:Truth%27s_Flame L2, L8-20, L27-31"]
+upstream = { field = "wfcd.levelStats", text = "Enables Tennokai.\\nTennokai kills grant an additional 4s Tennokai opportunity and increase Tennokai damage by 120%.\\n\\nCURSE: Suffer 100 <DT_FIRE_COLOR>Heat Damage/s for 6s.\\n\n+1 'Truth'", sha256 = "e5434d2e9b636fbc1b647bbd39e4c3418894f65febedaf29d850d76a94df9c20" }
+ignore_numbers = [{ token = "n1", reason = "the additional 4 s Tennokai opportunity after a Tennokai kill: a window extension, not a damage effect (04 §5.1); no 04 row" }, { token = "n3", reason = "curse: Heat damage to the player, no effect on the weapon's damage" }, { token = "n4", reason = "curse duration" }, { token = "n5", reason = "Syndicate Truth radial-effect contribution (W:Truth%27s_Flame L2, L30-31); no single-target damage effect (04 §5.1)" }]
+notes = "Enables Tennokai (window entry 2 s). Tennokai damage +1.20 in bucket A (additive with Pressure Point, W:Truth%27s_Flame L27) on Tennokai attacks, encoded as the plain Tennokai gate of 04 §5.3 (\"Tennokai mods (… Truth's Flame +1.20 …) | Tennokai attacks only | gate\"); rank table 30 / 40 / 60 / 120 % (stats table \"Chained Tennokai Damage\", not linear). The wiki adds a condition the spec does not have: \"The damage bonus is only active following the first kill\" (L27), and a Tennokai kill grants an additional 4 s Tennokai opportunity (a window extension, not encoded). The spec wins until the manager rules (work-breakdown.md §2.4): request T22-R7 asks 04 §5.3 to state the condition. The curse damages the player. The \"+1 'Truth'\" line is the mod's contribution to the Syndicate Truth radial effect (it counts as a Syndicate augment, L30-31), not a mod set."
+
+[[effect]]
+id = "tennokai"
+stat = "tennokai_window"
+value = 2.0
+note = "07 E-7.17: the line \"Enables Tennokai.\" is the window entry T_tk = 2 s (T19 Tennokai rule, 07 E-7.17)"
+
+[[effect]]
+id = "chained"
+stat = "base_dmg"
+value = { max = 1.20, rank = { table = [0.30, 0.40, 0.60, 1.20] }, bind = "n2%" }
+scope = { hit = { flags = ["tennokai"] } }
+note = "04 §5.3: gate on Tennokai attacks, no condition (W:Truth%27s_Flame L27 conditions it on a prior Tennokai kill; request T22-R7)"

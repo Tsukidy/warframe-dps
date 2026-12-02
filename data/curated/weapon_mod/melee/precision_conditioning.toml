@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +35% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 1: +70% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 2: +105% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 3: +140% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 4: +175% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 5: +210% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 6: +245% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 7: +280% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 8: +315% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 9: +350% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+#   rank 10: +385% Melee Damage / Convert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sentinel/Kubrow/BeastWeapon/BeastPrecisionConditioningMod"
+name = "Precision Conditioning"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "+385% Melee Damage\nConvert all base Physical Damage to <DT_SLASH_COLOR>Slash Damage", sha256 = "bdf6f0ac2aa689258e1fdda220c59e53b7ddf3a039e73e51cd2ce10dee8a3055" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

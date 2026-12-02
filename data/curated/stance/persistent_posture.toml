@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: The companion will pick a target and then attack it relentlessly. +10% Impact Damage
+#   rank 1: The companion will pick a target and then attack it relentlessly. +20% Impact Damage
+#   rank 2: The companion will pick a target and then attack it relentlessly. +30% Impact Damage
+#   rank 3: The companion will pick a target and then attack it relentlessly. +40% Impact Damage
+schema = 1
+id = "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastPersistentStance"
+name = "Persistent Posture"
+kind = "stance"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage out of scope)", "T18-R7 (beast claws not emitted)"]
+upstream = { field = "wfcd.levelStats", text = "The companion will pick a target and then attack it relentlessly. +40% Impact Damage", sha256 = "c155ef7b3cacab3b01c929da281f8e184d31a0342ad0550c6254c90621ef55f6" }
+ignore_numbers = [{ token = "n1", reason = "companion beast-claw stat, outside the bundle (00 §1.3)" }]
+notes = "Beast-claw posture of a Kubrow, Kavat, Vulpaphyla or Predasite: its stat line acts on the companion's claws, an AI weapon outside the bundle (00 §1.3, overview §1.3; CONTRACTS.md T18-R7). Left unmodelled; no bundle weapon can equip it."

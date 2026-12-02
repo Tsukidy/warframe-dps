@@ -119028,6 +119028,78 @@
                 "SLA"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": 1
             }
           ],
           [
@@ -119038,6 +119110,42 @@
                 "SLA"
               ],
               "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
+            },
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [],
+              "spawns": 2
             }
           ]
         ],
@@ -119056,7 +119164,38 @@
         "slam_gain": null
       },
       "stanceless": 88,
-      "triggers": [],
+      "triggers": [
+        {
+          "attack": "First Heavy Attack - Ethereal Daggers",
+          "attack_idx": 1,
+          "count": "multishot",
+          "heavy_bonus": false,
+          "heavy_combo": true,
+          "scaling": "as_data",
+          "source": "07 table 9-C L1306 (Quassus, Quassus Prime heavy 1 Ranged, Multishot 12 / Prime 18, as_data); D:Stances Quassus Heavy input 1 Ranged Hits 12 (Stances_data.lua L7542); D:Quassus attack (Weapons_data_melee.lua L13303, Multishot 12 L13311); D:Quassus Prime attack (L13414, Multishot 18 L13422)",
+          "trigger": {
+            "heavy": {
+              "h": 1
+            }
+          },
+          "weapons": []
+        },
+        {
+          "attack": "Second Heavy Attack - Ethereal Daggers",
+          "attack_idx": 2,
+          "count": "multishot",
+          "heavy_bonus": false,
+          "heavy_combo": true,
+          "scaling": "as_data",
+          "source": "07 table 9-C L1306 (Quassus, Quassus Prime heavy 2 Ranged, Multishot 6 / Prime 9, as_data); D:Stances Quassus Heavy input 2 Ranged Hits 6 (Stances_data.lua L7549); D:Quassus attack (Weapons_data_melee.lua L13321, Multishot 6 L13329); D:Quassus Prime attack (L13432, Multishot 9 L13440)",
+          "trigger": {
+            "heavy": {
+              "h": 2
+            }
+          },
+          "weapons": []
+        }
+      ],
       "unique": 101,
       "wind_up": 0.5
     },

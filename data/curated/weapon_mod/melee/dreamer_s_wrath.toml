@@ -1,0 +1,28 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enables Tennokai. Increases opportunity chance by 12.5% and critical damage by 8% for Tennokai attacks.
+#   rank 1: Enables Tennokai. Increases opportunity chance by 25% and critical damage by 16% for Tennokai attacks.
+#   rank 2: Enables Tennokai. Increases opportunity chance by 37.5% and critical damage by 24% for Tennokai attacks.
+#   rank 3: Enables Tennokai. Increases opportunity chance by 50% and critical damage by 32% for Tennokai attacks.
+schema = 1
+id = "/Lotus/Upgrades/EmpoweredHeavyMelee/FocusedAttack"
+name = "Dreamer's Wrath"
+kind = "weapon_mod"
+status = "verified"
+sources = ["07 §6.7 E-7.17", "04 §5.3 (Tennokai mods)", "W:Melee L719-742", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Enables Tennokai. Increases opportunity chance by 50% and critical damage by 32% for Tennokai attacks.", sha256 = "152d1a156cf2877fd7cea1a3de08530ca1c4c223dcd8e6eed2a3592ed4549be3" }
+notes = "Enables Tennokai (window entry 2 s); Tennokai chance ×1.5 (p_tk = 0.15·(1 + 0.50) = 22.5 %, 07 E-7.17; tennokai_chance is the modifier sum); relative crit damage +0.32 on Tennokai attacks (04 §5.3)."
+
+[[effect]]
+id = "tennokai"
+stat = "tennokai_window"
+value = 2.0
+note = "07 E-7.17: the line \"Enables Tennokai.\" is the window entry T_tk = 2 s (T19 Tennokai rule, 07 E-7.17)"
+
+[[effect]]
+stat = "tennokai_chance"
+value = { max = 0.50, bind = "n1%" }
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 0.32, bind = "n2%" }
+scope = { hit = { flags = ["tennokai"] } }

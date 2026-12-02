@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Melee Attacks gain +5% Critical Damage per Cyst.
+#   rank 1: Melee Attacks gain +10% Critical Damage per Cyst.
+#   rank 2: Melee Attacks gain +15% Critical Damage per Cyst.
+#   rank 3: Melee Attacks gain +20% Critical Damage per Cyst.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Strain/MeleeStrainInfectionMod"
+name = "Strain Infection"
+kind = "weapon_mod"
+status = "draft"
+sources = ["04 §9 (Strain row)", "W:Strain_Set L8, L12-27", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Melee Attacks gain +20% Critical Damage per Cyst.", sha256 = "43e139d97b260fa97dbe76a55d47ca414992425ac05ad7758bf1e8785b42ffe6" }
+ignore_numbers = [{ token = "n1", reason = "per Cyst; the Helminth Charger grows 2 Cysts per equipped Strain mod (W:Strain_Set L20-26), so the effect is 2 × n1 per set piece (04 §9: +0.20 CD per Cyst, Cysts 2 / 4 / 6 / 8)" }]
+notes = "04 §9 Strain row: CD_rel +0.20 per Cyst, Cysts 2 / 4 / 6 / 8 by equipped set pieces, up to +1.60, class (c) (derived, UNVERIFIED in the spec). Encoded as cd_rel 0.40 per set piece (the bundle record carries set 14, so `set_piece` reads the Strain count; ranks 0.10 / 0.20 / 0.30 / 0.40 per piece, the linear curve of 5 / 10 / 15 / 20 % per Cyst × 2) with every Cyst grown. DRAFT: the spec row is UNVERIFIED; the Cysts need a Helminth Charger companion and grow and erupt over time (W:Strain_Set L13), a class (c) condition no trigger expresses yet (no companion-state trigger in 04 §4.1), so the value is always at its full Cyst count; and the two companion pieces (Strain Eruption, Strain Fever: W:Strain_Set L6-7) sit in a companion build that is outside the bundle (00 §1.3), so a build counts at most the warframe and melee pieces (N ≤ 2, +0.80)."
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 0.40 }
+per = ["set_piece"]
+note = "04 §9: +0.20 per Cyst × 2 Cysts per set piece; class (c) Cyst presence not encoded (draft)"

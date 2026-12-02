@@ -1,0 +1,35 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Exalted Blade Augment: Exalted Blade's Damage Type changes depending on Excalibur's Emissive Color, and Status Chance is increased by 100%.
+#   rank 1: Exalted Blade Augment: Exalted Blade's Damage Type changes depending on Excalibur's Emissive Color, and Status Chance is increased by 200%.
+#   rank 2: Exalted Blade Augment: Exalted Blade's Damage Type changes depending on Excalibur's Emissive Color, and Status Chance is increased by 250%.
+#   rank 3: Exalted Blade Augment: Exalted Blade's Damage Type changes depending on Excalibur's Emissive Color, and Status Chance is increased by 300%.
+schema = 1
+id = "/Lotus/Powersuits/Excalibur/SwordOfDoomAugmentCard"
+name = "Chromatic Blade"
+kind = "weapon_mod"
+status = "draft"
+sources = ["W:Chromatic_Blade L3, L12-18, L25-44", "01 §4.4 E-1.13", "domain-model.md §16.13 (Chromatic Blade)", "overview T-25", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Exalted Blade Augment: Exalted Blade's Damage Type changes depending on Excalibur's Emissive Color, and Status Chance is increased by 300%.", sha256 = "55b5b9a8739ad35379d5450fe4c1dc618282971c284013c1e3dec335af0a3217" }
+notes = "Excalibur augment for Exalted Blade (a frame_mod in the bundle; authored here as the exalted-weapon mod of T22). Base conversion E-1.13: the whole physical base (IMP, PUN, SLA) of every Exalted Blade attack except Slam Attack and Heavy Slam Attack becomes the element of Excalibur's primary emission colour, a user choice of Heat, Toxin, Cold or Electricity (T-25; W:Chromatic_Blade L29-36), which acts as an innate element and combines with modded elements (L38-39); the slam exclusion is the current bug L44 (01 §4.4 Decision). Relative status chance +3.00 × Ability Strength, additive with status mods (L25-27); per rank 1.00 / 2.00 / 2.50 / 3.00 (stats table L12-18, WFCD), not linear. Scoped to the three Exalted Blade records (Exalted Blade, Exalted Prime Blade, Exalted Umbra Blade). DRAFT because the item parameter `element` does not reach the bundle: `crates/wfd-datagen/src/derive/items.rs` writes `params: Vec::new()` for every catalogue item, so the conversion target `{ param = \"element\" }` has no parameter to read (reported in CONTRACTS.md T22)."
+[[param]]
+key = "element"
+kind = "choice"
+default = "HEA"
+choices = [{ value = "HEA" }, { value = "TOX" }, { value = "COL" }, { value = "ELE" }]
+
+[[effect]]
+id = "convert"
+mechanic = "convert_damage"
+value = 1.0
+scope = { weapon = { weapons = ["/Lotus/Powersuits/Excalibur/DoomSword", "/Lotus/Powersuits/Excalibur/DoomSwordPrime", "/Lotus/Powersuits/Excalibur/DoomSwordUmbra"] }, attacks = { none_of = ["slam", "heavy_slam"] } }
+
+[effect.params]
+from = ["IMP", "PUN", "SLA"]
+to = { param = "element" }
+
+[[effect]]
+id = "status"
+stat = "sc_rel"
+value = { max = 3.00, rank = { table = [1.00, 2.00, 2.50, 3.00] }, bind = "n1%" }
+per = ["strength"]
+scope = { weapon = { weapons = ["/Lotus/Powersuits/Excalibur/DoomSword", "/Lotus/Powersuits/Excalibur/DoomSwordPrime", "/Lotus/Powersuits/Excalibur/DoomSwordUmbra"] } }

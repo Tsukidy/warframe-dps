@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Melee Kill:\n+5.8% Attack Speed for 10s. Stacks up to 2x.
+#   rank 1: On Melee Kill:\n+11.7% Attack Speed for 10s. Stacks up to 2x.
+#   rank 2: On Melee Kill:\n+17.5% Attack Speed for 10s. Stacks up to 2x.
+#   rank 3: On Melee Kill:\n+23.3% Attack Speed for 10s. Stacks up to 2x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Beginner/WeaponCritFireRateBonusModBeginner"
+name = "Flawed Berserker Fury"
+kind = "weapon_mod"
+status = "verified"
+sources = ["04 §5.3 (Flawed Berserker Fury)", "04 §4.3 (Timing stats)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Melee Kill:\\n+23.3% Attack Speed for 10s. Stacks up to 2x.", sha256 = "a28dfce317b3b39ad53b435dc5e8d2cc80fea41a8fa239a2117f0e6a1bb257c3" }
+notes = "As Berserker Fury with +0.233 per stack (04 §5.3 row \"Flawed Berserker Fury, Flawed Power Throw\"). As for Berserker Fury, the stack timer kind does not enter its value (04 §4.3 Timing stats: u_e × max value in both evaluators), so no stack_timer is stated."
+
+[[effect]]
+stat = "attack_speed"
+value = { max = 0.233, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_melee_kill" }
+stacks = { max = 2, bind_max = "n3", duration = 10.0, bind_duration = "n2" }
+note = "timing stat with an external trigger: u_e × max value (04 §4.3); the stack timer does not enter"

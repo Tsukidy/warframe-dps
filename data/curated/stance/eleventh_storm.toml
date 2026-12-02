@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Rapid attacks using sword and shield.
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/MeleeTrees/SwordShieldCmbOneMeleeTree"
+name = "Eleventh Storm"
+kind = "stance"
+status = "verified"
+sources = ["W:Stance L9", "07 §4.1-4.2 (E-7.0, E-7.0b)", "D:Stances (Module:Stances/data, rev 2815256)", "rules/melee/stance_co.toml (table 9-D)"]
+upstream = { field = "wiki.Description", text = "Rapid attacks using sword and shield.", sha256 = "1adf338c6e9a8c7768c1a932657fee62967c816d28269a28636af46992ca7bf6" }
+notes = "A stance mod has no stat line (W:Stance L9: it raises the weapon's mod capacity and unlocks the melee combos). Its damage effect is its combo table, tier-2 data normalised from D:Stances by 07 E-7.0 (combo_tables.json `wfd:combo/eleventh_storm/*`, 10 combos, 4 defined by the stance itself, the rest FromWeapon copies of the class table) and selected per weapon by E-7.0b; its CO input ratios r_in are table 9-D (07 §7.6). No effect entries."

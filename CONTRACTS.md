@@ -6073,3 +6073,105 @@ run (418 items, 1,220 mechanic ids distinct, at most 3 `mech.<n>` signatures) (T
 0 (320 warnings), `build --offline` identical to `data/generated`, `effect-smoke <all 64 T20 slugs>` 37 items evaluated,
 49 effects probed, 6 not probed (weapon-panel stat), at most 3 `mech.<n>` signatures; the literal `report --coverage`
 and `effect-smoke --dir` still fail (T20-R2, T20-R3).
+
+---
+
+## 2026-12-02 · T22 · Curation batch: melee mods, stances, exalted-weapon mods
+
+T22 writes `data/curated/weapon_mod/melee/` (68 files), `data/curated/weapon_mod/exalted/` (2), `data/curated/stance/`
+(95) and `data/validation/coverage/T22.toml`, regenerates `data/generated/`, and fixes Quassus Prime's heavy daggers
+(carried from T18) in T03c's 9-C table. Order of work: `data/curated/priority.toml` (parity set first). No interface
+changed.
+
+### Items and statuses
+
+| Directory | verified | draft | no_damage_effect | unmodelled (reason in `notes`) |
+|---|---|---|---|---|
+| `weapon_mod/melee/` (every melee-family weapon mod tier 1 left `unmodelled`) | 28 | 1 (Strain Infection) | 17 | 22 |
+| `weapon_mod/exalted/` | 0 | 2 (Chromatic Blade, T22-R3; Reactive Storm, T22-R13) | 0 | 0 |
+| `stance/` (all 95 stance items) | 63 | 0 | 26 | 6 |
+
+- Verified melee mods: Condition Overload, Galvanized Elementalist / Steel / Reflex, Blood Rush, Weeping Wounds, Proton
+  Snap, Berserker Fury and its Flawed form (stack timer left at the model default: a timing stat with an external
+  trigger enters as u_e × max value, 04 §4.3), Quickening, Killing Blow, Enduring Affliction, Enduring Strike, Relentless
+  Combination, Power Throw and its Flawed form, Volatile Rebound, Volatile Quick Return, Combo Killer, Shattering
+  Impact, Sentient Incision, and the seven Tennokai mods (Mentor's Legacy, Master's Edge, Condition's Perfection,
+  Dreamer's Wrath, Opportunity's Reach, Discipline's Merit, Truth's Flame). Every Tennokai mod carries its window entry
+  (07 E-7.17, the T19 rule); Opportunity's Reach (2.8 / 3.2 / 3.6 / 4.0 s), Discipline's Merit (7 / 6 / 5 / 4),
+  Truth's Flame (30 / 40 / 60 / 120 %), Chromatic Blade and Reactive Storm use rank tables (WFCD levelStats, wiki stats
+  tables), the rest the linear curve; every rank passes the Rank-scaling check.
+- `no_damage_effect`: the seven Conclave-exclusive mods (Module:Mods/data `Conclave = true`), utility (Guardian Derision,
+  Healing Return, Life Strike, Parry, Flawed Parry, Dispatch Overdrive, Motus Impact, Spring-Loaded Blade, Tek Gravity),
+  Astral Autopsy (archmelee scan); 21 Conclave-only stances and the 5 fixed exalted / pseudo-exalted stances without a
+  D:Stances table (Razorwing, Landslide, Shattered Lash, Whipclaw, Blade Storm; 07 E-7.0b).
+- `unmodelled`: 16 companion mods (beast claws, Helminth Charger; 00 §1.3, T18-R7), Combo Fury and Mark of the Beast
+  (buff the secondary weapon: cross-weapon), Energy Channel (out of scope, 04 §5.3),
+  the melee and zaw riven placeholders (rivens are user input), Maiming Strike (T22-R6, `allow_unmodelled`), and the 6
+  beast-claw postures in `stance/`.
+- Stances with a combo table are `verified` with no effects: a stance mod has no stat line (W:Stance L9); its damage
+  effect is its tier-2 combo table (07 E-7.0, E-7.0b) and its 9-D CO ratios. `no_damage_effect` would drop them from
+  the optimizer pool (`EffectStatus::in_optimizer_pool`), `unmodelled` would badge them as not modelled (I-6).
+- Tier 1 (103 `auto` / `no_damage_effect` melee-family items, 18 of them archmelee): WFCD max-rank text and wiki
+  `Description` compared item by item; the numbers are identical for all of them (ruling 5 on T19). They stay tier 1.
+- `draft`: Strain Infection from the 04 §9 Strain row (UNVERIFIED there): `cd_rel` 0.40 `per = ["set_piece"]` (+0.20 per
+  Cyst, 2 Cysts per piece), Cysts always grown (no companion-state trigger for the class (c) condition), and only the
+  warframe and melee pieces are countable (companion builds are outside the bundle, 00 §1.3).
+- Coverage: `data/validation/coverage/T22.toml` `weapon_mod = 48`, `stance = 89` (checked: 49 fails `check`).
+
+### Edits of other owners' files (CONTRACTS.md edit, carried item from the T18 rulings)
+
+- `data/curated/rules/melee/attack_triggers.toml` (T03c): both Quassus heavy rows (9-C, "First / Second Heavy Attack -
+  Ethereal Daggers") also list `/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon`,
+  the wiki InternalName of Quassus Prime (`Module:Weapons/data/melee` rev 2820919 L13494) that the bundle keeps as its
+  uniqueName because the Public Export carries `/PrimeQuassus/PrimeQuassusWeapon` instead (T18 review fixes, T18-R8).
+  The PE path stays listed, so the row also resolves once the join maps the record to the PE path. Effect: Quassus
+  Prime's `HeavyDef` now spawns its daggers (`data/generated/weapons/melee.json`); two report warnings fewer.
+- `crates/wfd-model/tests/melee_tables.rs` (T03c): `QUASSUS` lists the same third path, so
+  `attack_triggers_are_exactly_the_9c_map` keeps checking the table exactly.
+
+### Requests and findings (work-breakdown.md §2.4; files of other owners, not changed)
+
+| # | Point | Evidence | Proposal |
+|---|---|---|---|
+| T22-R1 | Melee Duplicate and Melee Animosity (named in the T22 row) are weapon arcanes, not mods | catalogue source Arcane, uniqueNames `/Lotus/Upgrades/CosmeticEnhancers/Offensive/ReplayLightCritHits`, `…/HeavyCritOnRegularMelee`; `validate::checks::check_references` accepts only `weapon_arcane`/`frame_arcane` files for an Arcane source, and the loader requires the kind of the directory, so a `weapon_mod/melee/` file cannot carry them | T23 authors them in `weapon_arcane/melee/` (encodings: domain-model.md §16.13, fixture `data/fixtures/mini/items/weapon_arcane.json`) |
+| T22-R2 | Chromatic Blade and Reactive Storm are `frame_mod` items in the bundle | authored as `kind = "weapon_mod"` in `weapon_mod/exalted/` (accepted for a Mod source); the T22 coverage file counts them as `weapon_mod` (directory kind) while `REPORT.md` counts them as `frame_mod`; no validator rejects a second curated file with the same `id` | manager: rule on the kind of exalted-weapon augments (curated directory vs bundle kind) so the coverage count and the report agree; T19: a duplicate-`id` guard across curated files. Until then T24 must not add `frame_mod/` files for them (duplicate id). Further exalted-weapon augments with damage effects not authored here, to assign: Enraged, Primal Rage (04 §5.6), Concentrated Arrow, Accumulating Whipclaw, Blending Talons, Rubble Heap, Aegis Gale |
+| T22-R3 | Curated item parameters never reach the bundle | `crates/wfd-datagen/src/derive/items.rs` L416 `params: Vec::new()`; `wfd-engine/src/compile/lower.rs` (≈L1520) then records "conversion parameter missing" for Chromatic Blade's `to = { param = "element" }` | T18b (or T18) copies `CuratedItemFile.params` into `Item.params`; Chromatic Blade stays `draft` until then |
+| T22-R4 | `cargo xtask effect-smoke` cannot pass for 4 correctly encoded items (34 problems, all theirs) | (a) `Per::ComboTierAboveOne` lowers to `coef·M − coef` (lower.rs `Per::ComboTierAboveOne`), and `effect_smoke::delta` sums coefficients per slot ignoring their variables, so Blood Rush and Weeping Wounds read as "no change"; (b) `counter_bonus` under `all_max` lowers to a constant on `params.stat` (lower.rs `Mechanic::CounterBonus`), but `probe_of` probes a mechanic target only on the mechanic set and the `mech.`/`xh.` slots, so Power Throw and Flawed Power Throw read as "no change". The encodings are those of domain-model.md §16.13 and the mini fixture | T19 (owner of `xtask/src/effect_smoke.rs`): compare coefficient sets by (slot, variables), and probe `counter_bonus` on `params.stat`. Left failing (not worked around in the data) |
+| T22-R5 | Acceptance commands not implemented | `cargo xtask effect-smoke --dir <dir>`: no `--dir` option (run with the batch's slugs instead); `wfd-datagen report --coverage <file>`: no `--coverage` option (`check` and `report` enforce every coverage file) | T19 adds both options, or the acceptance text changes |
+| T22-R6 | Maiming Strike (parity set) cannot be encoded | slide strikes are Normal Attack instances that the schedule flags SLIDE (`schedule/melee.rs`, 07 §7.5); no bundle attack has the role `slide` and `HitFilter.flags` knows `tennokai` only, so `scope = { attacks = { any_of = ["slide"] } }` matches nothing | engine: an instance flag `slide` (like `tennokai`, DC-6); then `stat = "cc_rel"`, 1.50, bind `n1%`. Listed in `allow_unmodelled` |
+| T22-R7 | Truth's Flame: 04 §5.3 has the +1.20 as a plain Tennokai gate | `W:Truth%27s_Flame` L27 "The damage bonus is only active following the first kill"; stats table "Chained Tennokai Damage"; a Tennokai kill also grants an additional 4 s Tennokai opportunity (a window extension) | encoded as the spec's plain gate (`base_dmg` 1.20, scope `tennokai`, no trigger; the spec wins, §2.4); spec owner: 04 §5.3 should state the condition (class (c) after a Tennokai kill), then the file gains the `when` |
+| T22-R8 | Sentient Incision is equippable on every melee weapon | `Module:Mods/data` L23920: `Type = "Venato"`, no `CompatibilityTags`, no `IsWeaponAugment`; bundle `compat.categories` empty | the effects are scoped to Venato / Venato Prime; legality (T04/T18) should restrict the item to them |
+| T22-R9 | Glaive heavy detonations carry no `heavy` role | `data/generated/weapons/melee.json` Glaive `throw_recall_explosion` roles `radial, explosion`; 07 §9.4 calls it "explosion, heavy" (heavy-only bonuses and crit doubling) | T18 (`rules/attack_roles.toml`) adds `heavy` to the recall explosions; Killing Blow and the ×2 heavy crit of Galvanized Steel / True Steel do not reach them now |
+| T22-R10 | Flawed Sure Shot (a pistol mod) scaffolds into `weapon_mod/melee/` | wiki `Type = "{Pistol}"` (data typo) falls to the default branch of `curated::cli::scaffold_path` | left tier 1 (`auto`); `scaffold_path` could strip braces |
+| T22-R11 | `overrides/weapons/melee/` stays empty | no melee hand table of 06 §4.3 / 07 §4.4 is assigned there (the 9-A … 9-E tables are T03c's `rules/melee/`) | none |
+| T22-R12 | The Condition Overload and Blood Rush examples scope to `slots = ["melee"]` | domain-model.md §16.3, §16.11; every exalted melee weapon has bundle slot `exalted` (`data/generated/weapons/exalted.json`, class `exalted_melee`, category Melee) and `scope.rs` `weapon_ok` rejects a slot outside the list, so the examples would drop Exalted Blade, Desert Wind, Valkyr Talons …; 04 §5.3 rows carry no slot restriction | architecture owner: the examples list `["melee", "exalted"]` (or drop the slot scope). T22's Condition Overload, Blood Rush and Weeping Wounds use `["melee", "exalted"]` |
+| T22-R13 | `cargo xtask effect-smoke` cannot equip a frame-slot augment on its exalted weapon | `effect-smoke --verbose reactive_storm` → "0 items evaluated … not probed: 2 (item kind the smoke cannot equip yet)" (both bundle records are `frame_mod`, T22-R2) | T19: an equip path for frame mods whose effects name an exalted weapon (Desert Wind, Exalted Blade). Reactive Storm stays `draft` until it shows both effects reaching Desert Wind |
+
+Remaining in the batch's scope: none of the melee-family weapon mods is left without a status; the unmodelled ones are
+listed above with their reason. Warning `data.check.upgrade_types` on Power Throw and Flawed Power Throw is expected
+(`WEAPON_DAMAGE_AMOUNT` maps to A_w, 04 §3.4).
+
+### Checks
+
+`wfd-datagen check` (exit 0, 291 warnings), `build --offline --out target/gen && diff -r target/gen data/generated`
+(identical), coverage minimum enforced, `cargo test -p wfd-model --features curated --test melee_tables`,
+`cargo test -p wfd-datagen` and `-- --ignored full_cache`, `cargo xtask effect-smoke <the 70 slugs>` (24 items pass,
+Blood Rush, Weeping Wounds, Power Throw, Flawed Power Throw fail by T22-R4), DoD list of work-breakdown.md §2.3.
+
+### Review fixes
+
+- Condition Overload, Blood Rush, Weeping Wounds: weapon scope `slots = ["melee", "exalted"]` (was `["melee"]`, which
+  excluded every exalted melee weapon; T22-R12).
+- Truth's Flame: the spec's plain Tennokai gate (T22-R7 rewritten); the 4 s opportunity and the "+1 'Truth'" line
+  (Syndicate radial effect, not a mod set) are ignored numbers with their reasons.
+- Strain Infection: `draft` from the 04 §9 row (was `unmodelled` with the wrong claim that 04 has no row).
+- Reactive Storm: `draft` (no smoke proof, T22-R13).
+- Berserker Fury, Flawed Berserker Fury: the UNVERIFIED stack timer is gone; 04 §4.3 (timing stats with external
+  triggers enter as u_e × max value) is cited for why the timer does not enter.
+- Acceptance after the fixes: `check` exit 0 (291 warnings), `build --offline` identical to `data/generated/`, coverage
+  enforced through `check` (49 fails); `cargo xtask effect-smoke <the 70 weapon-mod slugs>`: 29 items evaluated,
+  25 pass, 34 problems, all Blood Rush (13), Weeping Wounds (13), Power Throw (4), Flawed Power Throw (4) by T22-R4
+  (left failing, the four stay `verified`: their encodings are those of domain-model.md §16.11 / §16.13 and the
+  defect is the tool's; the manager accepts the red item or T19 fixes the tool). `report --coverage` and
+  `effect-smoke --dir` still do not exist (T22-R5).
+

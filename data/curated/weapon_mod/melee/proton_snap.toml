@@ -1,0 +1,28 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Hold Wall Latch for 2s to gain +25% <DT_POISON_COLOR>Toxin Damage /  and +12.5% Status Chance for 5s.
+#   rank 1: Hold Wall Latch for 2s to gain +50% <DT_POISON_COLOR>Toxin Damage /  and +25% Status Chance for 10s.
+#   rank 2: Hold Wall Latch for 2s to gain +75% <DT_POISON_COLOR>Toxin Damage /  and +37.5% Status Chance for 15s.
+#   rank 3: Hold Wall Latch for 2s to gain +100% <DT_POISON_COLOR>Toxin Damage /  and +50% Status Chance for 20s.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModC"
+name = "Proton Snap"
+kind = "weapon_mod"
+status = "verified"
+sources = ["04 §5.3 (Proton Snap)", "M:Mods/data (Description)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Hold Wall Latch for 2s to gain +100% <DT_POISON_COLOR>Toxin Damage\n and +50% Status Chance for 20s.", sha256 = "4da781c67beb45f153a19b075c0b4135e99edb45c098807c324ee830a22be639" }
+ignore_numbers = [{ token = "n1", reason = "the 2 s latch hold is the trigger's own condition (04 §5.3 \"after 2 s wall latch\")" }]
+notes = "After holding a wall latch for 2 s: Toxin +1.00 and relative status chance +0.50 for 20 s (04 §5.3: class (c) on_wall_latch, 20 s). The duration scales with rank (5 s at rank 0, WFCD levelStats). Spider set member: its set bonus is a set/ file (T23). Toxin is a weapon-mod element in slot order (domain-model.md §13)."
+
+[[effect]]
+id = "toxin"
+element = "TOX"
+value = { max = 1.00, bind = "n2%" }
+when = { trigger = "on_wall_latch" }
+stacks = { max = 1, duration = 20.0, bind_duration = "n4", duration_rank = "linear" }
+
+[[effect]]
+id = "status"
+stat = "sc_rel"
+value = { max = 0.50, bind = "n3%" }
+when = { trigger = "on_wall_latch" }
+stacks = { max = 1, duration = 20.0, bind_duration = "n4", duration_rank = "linear" }

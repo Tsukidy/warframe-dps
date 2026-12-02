@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +20% Melee Damage on Heavy Attack / +10% Heavy Attack Wind Up Speed
+#   rank 1: +40% Melee Damage on Heavy Attack / +20% Heavy Attack Wind Up Speed
+#   rank 2: +60% Melee Damage on Heavy Attack / +30% Heavy Attack Wind Up Speed
+#   rank 3: +80% Melee Damage on Heavy Attack / +40% Heavy Attack Wind Up Speed
+#   rank 4: +100% Melee Damage on Heavy Attack / +50% Heavy Attack Wind Up Speed
+#   rank 5: +120% Melee Damage on Heavy Attack / +60% Heavy Attack Wind Up Speed
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeHeavyDamageMod"
+name = "Killing Blow"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Killing_Blow", "04 §5.1 (\"Melee Damage on Heavy Attack\")", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+120% Melee Damage on Heavy Attack\n+60% Heavy Attack Wind Up Speed", sha256 = "a3bd320b6cbde52011380ae40c32cbadd9f81bc1746c263ef61dbbd5f8484a36" }
+notes = "Base damage A +1.20 on heavy attacks only (04 §5.1 row \"+X % Melee Damage on Heavy Attack\": bucket A, gate heavy) and heavy wind-up speed +0.60 (07 §5.3). Encoding of domain-model.md §16.13."
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.20, bind = "n1%" }
+scope = { attacks = { any_of = ["heavy"] } }
+
+[[effect]]
+stat = "wind_up"
+value = { max = 0.60, bind = "n2%" }

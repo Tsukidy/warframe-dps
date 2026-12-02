@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Heavy Attack Hit:\n+10% Movement Speed for 3s
+#   rank 1: On Heavy Attack Hit:\n+20% Movement Speed for 5s
+#   rank 2: On Heavy Attack Hit:\n+30% Movement Speed for 8s
+#   rank 3: On Heavy Attack Hit:\n+40% Movement Speed for 10s
+#   rank 4: On Heavy Attack Hit:\n+50% Movement Speed for 13s
+#   rank 5: On Heavy Attack Hit:\n+60% Movement Speed for 15s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/MoveSpeedOnChannelKillMod"
+name = "Dispatch Overdrive"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "04 §5.1 (movement: no damage effect)"]
+upstream = { field = "wfcd.levelStats", text = "On Heavy Attack Hit:\\n+60% Movement Speed for 15s", sha256 = "bed940393de4910bb427f45ecf986043376a8d32785bfebebbc22449f63404a1" }
+ignore_numbers = [{ token = "n1", reason = "movement speed" }, { token = "n2", reason = "duration of the movement buff" }]
+notes = "Movement speed after a heavy hit: no damage effect (04 §5.1)."

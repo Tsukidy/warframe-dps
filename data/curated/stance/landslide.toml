@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Stance: Bash enemies with an explosive sliding punch, repeat up to three times for a combo attack. Each hit in the three-punch combo increases the radius of the attack. Energy cost is reduced with each hit of Landslide. Install mods on the Landslide Fists to boost stats.
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AtlasPunchMeleeTree"
+name = "Landslide"
+kind = "stance"
+status = "no_damage_effect"
+sources = ["W:Stance L9", "07 §4.2 E-7.0b", "D:Stances (Module:Stances/data, rev 2815256)"]
+upstream = { field = "wiki.Description", text = "Stance: Bash enemies with an explosive sliding punch, repeat up to three times for a combo attack. Each hit in the three-punch combo increases the radius of the attack. Energy cost is reduced with each hit of Landslide. Install mods on the Landslide Fists to boost stats.", sha256 = "12074f4914afec609df71666eaf297fa2bf1f29bafaf7dd838427b4d96f0feaf" }
+notes = "Fixed stance of an exalted or pseudo-exalted weapon without a D:Stances table (07 E-7.0b: \"Diwata's Razorwing and the four pseudo-exalted stances have no D:Stances table\"; every combo of these weapons is absent, 07 §8.1 names the fallback). A stance mod has no stat line of its own (W:Stance L9: it raises the mod capacity and unlocks combos), so this item changes no damage."

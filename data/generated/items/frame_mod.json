@@ -2160,8 +2160,119 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "convert",
+        "mechanic": "convert_damage",
+        "params": {
+          "fraction": 1.0,
+          "from": [
+            "IMP",
+            "PUN",
+            "SLA"
+          ],
+          "to": {
+            "param": "element"
+          }
+        },
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [
+              "slam",
+              "heavy_slam"
+            ],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": [
+              "/Lotus/Powersuits/Excalibur/DoomSword",
+              "/Lotus/Powersuits/Excalibur/DoomSwordPrime",
+              "/Lotus/Powersuits/Excalibur/DoomSwordUmbra"
+            ]
+          }
+        },
+        "value": 1.0
+      },
+      {
+        "id": "status",
+        "per": [
+          "strength"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": [
+              "/Lotus/Powersuits/Excalibur/DoomSword",
+              "/Lotus/Powersuits/Excalibur/DoomSwordPrime",
+              "/Lotus/Powersuits/Excalibur/DoomSwordUmbra"
+            ]
+          }
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 3.0,
+          "rank": {
+            "table": [
+              1.0,
+              2.0,
+              2.5,
+              3.0
+            ]
+          }
+        }
+      }
+    ],
     "id": 819,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/ExcaliburExaltedBladeAugment.jpg!00_wiAgWijGNwPS7GK68g0SZQ",
     "incompat": [],
@@ -2178,8 +2289,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Chromatic_Blade L3, L12-18, L25-44",
+      "01 §4.4 E-1.13",
+      "domain-model.md §16.13 (Chromatic Blade)",
+      "overview T-25",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Powersuits/Excalibur/SwordOfDoomAugmentCard",
     "upstream_text": "Exalted Blade Augment: Exalted Blade's Damage Type changes depending on Excalibur's Emissive Color, and Status Chance is increased by 300%."
   },
@@ -5443,8 +5560,110 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "convert",
+        "mechanic": "convert_damage",
+        "params": {
+          "fraction": 1.0,
+          "from": [
+            "IMP"
+          ],
+          "to": "target_weakness"
+        },
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": [
+              "/Lotus/Powersuits/Pacifist/PacifistFist",
+              "/Lotus/Powersuits/Pacifist/PacifistFistPrime"
+            ]
+          }
+        },
+        "value": 1.0
+      },
+      {
+        "id": "status",
+        "per": [
+          "strength"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": [
+              "/Lotus/Powersuits/Pacifist/PacifistFist",
+              "/Lotus/Powersuits/Pacifist/PacifistFistPrime"
+            ]
+          }
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 2.5,
+          "rank": {
+            "table": [
+              1.0,
+              1.5,
+              2.0,
+              2.5
+            ]
+          }
+        }
+      }
+    ],
     "id": 905,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/BaruukSereneStormAugment.jpg!00_6wlF2jM7wVrytUzgnoxCHw",
     "incompat": [],
@@ -5461,8 +5680,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Reactive_Storm L3, L11-17, L25-45, L53-58",
+      "01 E-1.9, §4.10.4 Table 4.10-A, EC-01-38",
+      "domain-model.md §16.13 (Reactive Storm)",
+      "00 D-101",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Powersuits/Pacifist/PacifistFistAugmentCard",
     "upstream_text": "Serene Storm Augment: Desert Wind is granted +250% Status Chance and changes its damage type to match enemy weaknesses."
   },

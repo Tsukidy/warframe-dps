@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Enables Tennokai.
+schema = 1
+id = "/Lotus/Upgrades/EmpoweredHeavyMelee/TennokaiBaseMod"
+name = "Mentor's Legacy"
+kind = "weapon_mod"
+status = "verified"
+sources = ["07 §6.7 E-7.17", "04 §5.3 (Tennokai mods)", "W:Melee L719-742", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "Enables Tennokai.", sha256 = "dc9922506ba8a2bb9543e5769f6239e14d7b6321a589b9f281b29348d7e7474e" }
+notes = "Enables Tennokai and nothing else: the window entry T_tk = 2 s (07 E-7.17, T19 Tennokai rule)."
+
+[[effect]]
+id = "tennokai"
+stat = "tennokai_window"
+value = 2.0
+note = "07 E-7.17: the line \"Enables Tennokai.\" is the window entry T_tk = 2 s (T19 Tennokai rule, 07 E-7.17)"

@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Stance: Project fierce Shadow Clones of Ash upon groups of distant enemies. Join the fray using Teleport. The Shadow Clones can be upgraded with mods.
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/MeleeTrees/NinjaStormMeleeTree"
+name = "Blade Storm"
+kind = "stance"
+status = "no_damage_effect"
+sources = ["W:Stance L9", "07 §4.2 E-7.0b", "D:Stances (Module:Stances/data, rev 2815256)"]
+upstream = { field = "wiki.Description", text = "Stance: Project fierce Shadow Clones of Ash upon groups of distant enemies. Join the fray using Teleport. The Shadow Clones can be upgraded with mods.", sha256 = "dac9a43941d2892c3d65ee7d79bf11c159da9f586fc18437434f0da6cd4ad31f" }
+notes = "Fixed stance of an exalted or pseudo-exalted weapon without a D:Stances table (07 E-7.0b: \"Diwata's Razorwing and the four pseudo-exalted stances have no D:Stances table\"; every combo of these weapons is absent, 07 §8.1 names the fallback). A stance mod has no stat line of its own (W:Stance L9: it raises the mod capacity and unlocks combos), so this item changes no damage."

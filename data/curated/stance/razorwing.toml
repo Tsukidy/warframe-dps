@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Stance: Shrink down and take flight, while razorflies attack nearby enemies and amplify the damage they take.
+schema = 1
+id = "/Lotus/Animations/FlightSuit/TestMeleeAttacks/FairyMeleeTree"
+name = "Razorwing"
+kind = "stance"
+status = "no_damage_effect"
+sources = ["W:Stance L9", "07 §4.2 E-7.0b", "D:Stances (Module:Stances/data, rev 2815256)"]
+upstream = { field = "wiki.Description", text = "Stance: Shrink down and take flight, while razorflies attack nearby enemies and amplify the damage they take.", sha256 = "a6b0460d560a49079954407b65e87fa11219a5ce750fc86176b3243b50ffac97" }
+notes = "Fixed stance of an exalted or pseudo-exalted weapon without a D:Stances table (07 E-7.0b: \"Diwata's Razorwing and the four pseudo-exalted stances have no D:Stances table\"; every combo of these weapons is absent, 07 §8.1 names the fallback). A stance mod has no stat line of its own (W:Stance L9: it raises the mod capacity and unlocks combos), so this item changes no damage."

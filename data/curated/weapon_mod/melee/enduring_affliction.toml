@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +16.7% Status Chance on Lifted enemies
+#   rank 1: +33.3% Status Chance on Lifted enemies
+#   rank 2: +50% Status Chance on Lifted enemies
+#   rank 3: +66.7% Status Chance on Lifted enemies
+#   rank 4: +83.3% Status Chance on Lifted enemies
+#   rank 5: +100% Status Chance on Lifted enemies
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Channel/ChannelProcTimeExtendOnHitMod"
+name = "Enduring Affliction"
+kind = "weapon_mod"
+status = "verified"
+sources = ["04 §5.3 (Enduring Affliction)", "M:Mods/data (Description)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Status Chance on Lifted enemies", sha256 = "be5b464407a2b875775b812665500d5a960d13668f958ccced77a227f7c0d411" }
+notes = "SC_rel +1.00 against a Lifted target (04 §5.3: class (a) target_affected_by(LIF); the Lifted state is 03's)."
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 1.00, bind = "n1%" }
+when = { target = { has_status = "LIF" } }

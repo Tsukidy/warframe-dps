@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: At Less than 50 Health:\n+15% Damage taken is reflected when Blocking attacks while Channeling for 2s
+#   rank 1: At Less than 50 Health:\n+30% Damage taken is reflected when Blocking attacks while Channeling for 4s
+#   rank 2: At Less than 50 Health:\n+45% Damage taken is reflected when Blocking attacks while Channeling for 6s
+#   rank 3: At Less than 50 Health:\n+60% Damage taken is reflected when Blocking attacks while Channeling for 8s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Melee/ChannelingEfficiencyOnLowHealth"
+name = "Mortal Conduct"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L16828 (Conclave = true)", "01 §4.4 (the \"converted into\" mods are Conclave-only)", "00 §5 D-009"]
+upstream = { field = "wfcd.levelStats", text = "At Less than 50 Health:\\n+60% Damage taken is reflected when Blocking attacks while Channeling for 8s", sha256 = "8ac1df30ad7353ec0bdecf35e3b20c7d83acc9d62d9c852ab64dc43bff6af915" }
+ignore_numbers = [{ token = "n1", reason = "Conclave-only stat" }, { token = "n2", reason = "Conclave-only stat" }, { token = "n3", reason = "Conclave-only stat" }]
+notes = "Conclave-exclusive mod (Module:Mods/data Conclave = true, uniqueName under /PvPMods/): it cannot be equipped in PvE, so it changes no PvE damage (01 §4.4)."

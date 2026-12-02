@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Melee Kill:\n+16.7% Reload Speed\n+16.7% Magazine Capacity for 12s on Secondary Weapon
+#   rank 1: On Melee Kill:\n+33.3% Reload Speed\n+33.3% Magazine Capacity for 12s on Secondary Weapon
+#   rank 2: On Melee Kill:\n+50% Reload Speed\n+50% Magazine Capacity for 12s on Secondary Weapon
+#   rank 3: On Melee Kill:\n+66.6% Reload Speed\n+66.6% Magazine Capacity for 12s on Secondary Weapon
+#   rank 4: On Melee Kill:\n+83.3% Reload Speed\n+83.3% Magazine Capacity for 12s on Secondary Weapon
+#   rank 5: On Melee Kill:\n+100% Reload Speed\n+100% Magazine Capacity for 12s on Secondary Weapon
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveOnKillBuffSecondary"
+name = "Combo Fury"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["04 §5.3 (Combo Fury)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Melee Kill:\\n+100% Reload Speed\\n+100% Magazine Capacity for 12s on Secondary Weapon", sha256 = "c28fc4d25a95d6470638b47cc98c3fec21d3ee6a28cfbc74135f2a59070135ef" }
+ignore_numbers = [{ token = "n1", reason = "secondary reload speed" }, { token = "n2", reason = "secondary magazine" }, { token = "n3", reason = "duration" }]
+notes = "On a melee kill the SECONDARY weapon gets +1.00 reload speed and +1.00 magazine for 12 s (04 §5.3, class (c)). The effect belongs to another weapon than the one carrying the mod; a build evaluates one weapon (00 §1.3), and a cross-weapon buff needs a buff item (T25) or a scope over the frame's other weapon. Left unmodelled."

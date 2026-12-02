@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Sharp movements with wide reach.
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualKatanaCmbOneMeleeTree"
+name = "Mountain's Edge"
+kind = "stance"
+status = "verified"
+sources = ["W:Stance L9", "07 §4.1-4.2 (E-7.0, E-7.0b)", "D:Stances (Module:Stances/data, rev 2815256)", "rules/melee/stance_co.toml (table 9-D)"]
+upstream = { field = "wiki.Description", text = "Sharp movements with wide reach.", sha256 = "39caf873f8778f96427f3d26801c2827200f3b317e4c5714390c3d1b0fef1019" }
+notes = "A stance mod has no stat line (W:Stance L9: it raises the weapon's mod capacity and unlocks the melee combos). Its damage effect is its combo table, tier-2 data normalised from D:Stances by 07 E-7.0 (combo_tables.json `wfd:combo/mountain_s_edge/*`, 10 combos, 4 defined by the stance itself, the rest FromWeapon copies of the class table) and selected per weapon by E-7.0b; its CO input ratios r_in are table 9-D (07 §7.6). No effect entries."

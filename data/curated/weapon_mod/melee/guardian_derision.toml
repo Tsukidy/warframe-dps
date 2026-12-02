@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Blocking taunts enemies within 6 meters to target you instead of allies. / +5% Combo Count Chance while Blocking
+#   rank 1: Blocking taunts enemies within 7 meters to target you instead of allies. / +10% Combo Count Chance while Blocking
+#   rank 2: Blocking taunts enemies within 8 meters to target you instead of allies. / +15% Combo Count Chance while Blocking
+#   rank 3: Blocking taunts enemies within 10 meters to target you instead of allies. / +20% Combo Count Chance while Blocking
+#   rank 4: Blocking taunts enemies within 12 meters to target you instead of allies. / +25% Combo Count Chance while Blocking
+#   rank 5: Blocking taunts enemies within 15 meters to target you instead of allies. / +30% Combo Count Chance while Blocking
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponBlockingTauntMod"
+name = "Guardian Derision"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "07 E-7.13 (W:Melee_Combo L38-52)"]
+upstream = { field = "wfcd.levelStats", text = "Blocking taunts enemies within 15 meters to target you instead of allies.\n+30% Combo Count Chance while Blocking", sha256 = "f7499fd13f1489ec531cba3a0f75bf706557db04e3eaf70423a475a71070d055" }
+ignore_numbers = [{ token = "n1", reason = "taunt radius" }, { token = "n2", reason = "combo count chance while blocking: no attack in the schedule blocks (07 §8.1)" }]
+notes = "Taunt while blocking, and Additional Combo Count Chance only while blocking: blocking is not an attack input of the melee schedule (07 §8.1 plans have no block), so no evaluated instance gains from it."

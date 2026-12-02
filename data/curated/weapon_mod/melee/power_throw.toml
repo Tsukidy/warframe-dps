@@ -1,0 +1,31 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +0.3 Punch Through / On Consecutive throw (Max stacks 3):\n+16.7% Throw Damage
+#   rank 1: +0.7 Punch Through / On Consecutive throw (Max stacks 3):\n+33.3% Throw Damage
+#   rank 2: +1 Punch Through / On Consecutive throw (Max stacks 3):\n+50% Throw Damage
+#   rank 3: +1.3 Punch Through / On Consecutive throw (Max stacks 3):\n+66.7% Throw Damage
+#   rank 4: +1.7 Punch Through / On Consecutive throw (Max stacks 3):\n+83.3% Throw Damage
+#   rank 5: +2 Punch Through / On Consecutive throw (Max stacks 3):\n+100% Throw Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponGlaivePowerthrowMod"
+name = "Power Throw"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Power_Throw (stats table, §Notes)", "04 §3.4, §5.3", "07 §9.4 E-7.36", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+2 Punch Through\nOn Consecutive throw (Max stacks 3):\\n+100% Throw Damage", sha256 = "5d44338c7302bc7c1777b94363132de0dd22644d5507f6258c4ac1351575535f" }
+ignore_numbers = [{ token = "n2", reason = "stack cap: the counter's params.max = 3" }]
+notes = "On consecutive (buffered) throws: +1.00 per throw, up to 3 stacks, in the universal weapon-damage bucket A_w (04 §3.4: \"multiplicative with Pressure Point, additive with universal weapon damage\", W:Power_Throw §Notes); another input resets the counter. Encoding of domain-model.md §16.13; the throw index n_thr comes from 07 E-7.36. Punch through is a weapon-panel stat. The 60 % projectile speed of U29.5 (W:Power_Throw patch history) is not in the description and is not modelled (no single-target damage effect, 04 §5.1)."
+
+[[effect]]
+stat = "display.punch_through"
+value = { max = 2.0, bind = "n1" }
+
+[[effect]]
+id = "throw"
+mechanic = "counter_bonus"
+value = { max = 1.00, bind = "n3%" }
+
+[effect.params]
+stat = "base_dmg_universal"
+per_event = "throw"
+max = 3
+reset_on = "other_input"

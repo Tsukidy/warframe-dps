@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +25% chance to increase Melee Combo Counter when <DT_SLASH_COLOR>Slash Status deals damage.
+#   rank 1: +50% chance to increase Melee Combo Counter when <DT_SLASH_COLOR>Slash Status deals damage.
+#   rank 2: +75% chance to increase Melee Combo Counter when <DT_SLASH_COLOR>Slash Status deals damage.
+#   rank 3: +100% chance to increase Melee Combo Counter when <DT_SLASH_COLOR>Slash Status deals damage.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeComboChanceFromDot"
+name = "Relentless Combination"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Relentless_Combination L24-31", "07 E-7.13b", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% chance to increase Melee Combo Counter when <DT_SLASH_COLOR>Slash Status deals damage.", sha256 = "f6b581a314bde2c54e19842db7410a74ad512b9dc8aed709695f4ab026063f72" }
+notes = "p_RC = 0.25 per rank (1.00 at rank 3): each Slash proc carried by a melee instance and each of its ticks adds one combo point with chance p_RC, with the Additional Combo Count Chance and the curse factor (07 E-7.13b)."
+
+[[effect]]
+stat = "combo_rc"
+value = { max = 1.00, bind = "n1%" }

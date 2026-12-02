@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: You will need to prove yourself before I reveal the beauty within this work.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Randomized/PlayerMeleeWeaponRandomModRare"
+name = "Melee Riven Mod"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["domain-model.md §16.6 (rivens are user input)", "04 §8"]
+upstream = { field = "wiki.Description", text = "You will need to prove yourself before I reveal the beauty within this work.", sha256 = "df756ed56a5d2309c8953856066dd0baa0549f023c6d35ad049835fa1fa79a46" }
+notes = "Riven placeholder: a riven's stats are the user's traits (SlotContent::Riven, 04 §8 trait-to-bucket mapping and value formula), not effects of this catalogue item."

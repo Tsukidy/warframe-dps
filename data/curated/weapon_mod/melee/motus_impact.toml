@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Increase range of aerial melee attacks by +0.5m.
+#   rank 1: Increase range of aerial melee attacks by +1m.
+#   rank 2: Increase range of aerial melee attacks by +1.5m.
+#   rank 3: Increase range of aerial melee attacks by +2m.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModC"
+name = "Motus Impact"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "04 §5.1 (melee range: no damage effect)"]
+upstream = { field = "wfcd.levelStats", text = "Increase range of aerial melee attacks by +2m.", sha256 = "57132c9488db237ffab0d9b896538663a6100813a41524392d697f788e46f4eb" }
+ignore_numbers = [{ token = "n1", reason = "melee range" }]
+notes = "Aerial melee range +2 m: no single-target damage effect (04 §5.1). Raptor set member: the set bonus is a set/ file (T23)."

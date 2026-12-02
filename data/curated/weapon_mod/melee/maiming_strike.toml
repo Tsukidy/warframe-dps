@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +25% Critical Chance for Slide Attack
+#   rank 1: +50% Critical Chance for Slide Attack
+#   rank 2: +75% Critical Chance for Slide Attack
+#   rank 3: +100% Critical Chance for Slide Attack
+#   rank 4: +125% Critical Chance for Slide Attack
+#   rank 5: +150% Critical Chance for Slide Attack
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/SlideAttackCritChanceMod"
+name = "Maiming Strike"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Maiming_Strike", "04 §5.3 (Maiming Strike, D-414)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+150% Critical Chance for Slide Attack", sha256 = "db29cad8e886de904e7210d89f62b8e9762f99fb9e7526a81422204d28776259" }
+ignore_numbers = [{ token = "n1", reason = "not encodable yet (no slide instance scope); intended binding of the cc_rel value" }]
+notes = "CC_rel +1.50 on slide attacks, additive with True Steel and Blood Rush (04 §5.3, D-414). Not encodable yet: slide attacks are stance strikes of the Normal Attack that the melee schedule flags SLIDE (07 §7.5), no bundle attack carries the role `slide`, and a scope can name attack roles and the `tennokai` instance flag only (HitFilter.flags). The intended encoding is `stat = \"cc_rel\"`, value 1.50 (bind n1%), scoped to slide instances once the engine offers a slide instance flag (request in CONTRACTS.md T22)."

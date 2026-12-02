@@ -61,43 +61,43 @@ kind = "scenario"
 setup = "Fragor Prime IMP 189, PUN 40.5, SLA 40.5; H = 6; A = 2.85; no elements; q = (22, 5, 5)/32; F = 0, G = M only, Part = 1 (P_body = 1, no ΣBP, no Sonar spot; body h = 1). Y = 6237. M = 8: per type 34,303.5 / 7,796.25 / 7,796.25, total 49,896; M = 12: total 74,844. CC = 0.40 × (1 + 1.20 + 1.20) = 1.36; code = 320, Q = 2.5006105900 (f32), CDM = Q × 1.9 = 4.7511601210; E[c] = 6.1015777645; E[damage] at M = 8: 304,444.3241, k = 1: 237,063.8854, k = 2: 424,231.7708; at M = 12: E 456,666.4862. CC without doubling: 0.88."
 
 [[vector."TV-07-03".case]]
-pending = "T13"
+pending = "T17v"
 name = "heavy damage and crit doubling"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].heavy.Y" = 6237, "attack[melee].heavy.cc" = 1.36 }
 
 [[vector."TV-07-03".case]]
-pending = "T13"
+pending = "T17v"
 name = "heavy damage and crit doubling [m8]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].heavy.hit.w_total" = 49896, "attack[melee].heavy.hit.w[IMP]" = 34303.5, "attack[melee].heavy.hit.w[PUN]" = 7796.25 }
 
 [[vector."TV-07-03".case]]
-pending = "T13"
+pending = "T17v"
 name = "heavy damage and crit doubling [m12]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].heavy.hit.w_total" = 74844 }
 
 [[vector."TV-07-03".case]]
-pending = "T13"
+pending = "T17v"
 name = "heavy damage and crit doubling [no_doubling]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].heavy.cc" = 0.88 }
 
 [[vector."TV-07-03".case]]
-pending = "T13"
+pending = "T17v"
 name = "expected heavy damage"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[melee].heavy.cd" = 4.751160121, "attack[melee].heavy.e_c" = 6.1015777645 }
 
 [[vector."TV-07-03".case]]
-pending = "T13"
+pending = "T17v"
 name = "expected heavy damage [m8]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[melee].heavy.e_damage" = 304444.3241 }
 
 [[vector."TV-07-03".case]]
-pending = "T13"
+pending = "T17v"
 name = "expected heavy damage [m12]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[melee].heavy.e_damage" = 456666.4862 }
@@ -117,16 +117,16 @@ kind = "scenario"
 setup = "B_ref = 200 (one type), X = 30, A = 1.65, H = 6, M = 4, no CO: Y_heavy = (6·200 + 30) × 2.65 = 3,259.5; ×M = 13,038.0 (the inspiration's form `(B + X)·H·(1 + A)·M` gives 14,628.0, D-702). A 300 % light strike of the same weapon: Y = 3 × 230 × 2.65 = 1,828.5 (Decision S_j·X); the alternative of OQ-725, `S_j·(Bw + V) + X`, gives (3 × 200 + 30) × 2.65 = 1,669.5."
 
 [[vector."TV-07-04".case]]
-pending = "T13"
+pending = "T17v"
 expect = { "attack[melee].heavy.Y" = 3259.5 }
 
 [[vector."TV-07-04".case]]
-pending = "T13"
+pending = "T17v"
 name = "[m4]"
 expect = { "attack[melee].heavy.hit.w_total" = 13038.0 }
 
 [[vector."TV-07-04".case]]
-pending = "T13"
+pending = "T17v"
 name = "[strike300]"
 expect = { "attack[melee].Y" = 1828.5 }
 
@@ -251,7 +251,7 @@ kind = "scenario"
 setup = "Redeemer Prime, no stance: stanceless Gunblade Neutral (D = 2.5; inputs [100 % Ranged], [200 % × 2], [100 % Ranged × 2]); FR 0.917 → 55/60; Ranged Attack 80 Blast × MS 10; Normal Attack IMP 21.2, PUN 42.4, SLA 148.4 (q = 3/32, 6/32, 22/32, Σ = 31/32); no mods, d = 0. T_loop = 2.7272727 s; per loop: 3 shots × 800 = 2400 and 2 melee strikes × 410.75 = 821.5, total 3221.5 HP (1181.2167 HP/s); combo gain 34 per loop (30 pellets + 2 + 2); Tennokai events per loop 4 (input 1 shot, input 2, two shots of input 3)."
 
 [[vector."TV-07-09".case]]
-pending = "T13"
+pending = "T17v"
 tolerance = { abs = 5e-05, exact = ["ratio_q32_sum"] }
 expect = { "attack[melee].t_loop" = 2.7272727, "attack[melee].loop.ranged_damage" = 2400, "attack[melee].loop.melee_damage" = 821.5, "attack[melee].loop.damage" = 3221.5, "attack[melee].loop.dps" = 1181.2167, "attack[melee].loop.combo_gain" = 34, "attack[melee].loop.tennokai_events" = 4, "attack[melee].ratio_q32_sum" = 31 }
 
@@ -483,12 +483,12 @@ kind = "scenario"
 setup = "Paracesis IMP 48.8, PUN 17.8, SLA 155.4 (B = 222), Pressure Point 1.20 (the page's value), Fever Strike 0.90 Toxin, H = 6, M = 7, non-crit, F = 0. Without quantization: 222 × 2.2 × 1.9 × 6 × 7 = **38,974.32** (the page's number). With E-3: r = (0.2198198, 0.0801802, 0.7000000, TOX 0.9), q = (7, 3, 22, 29)/32, Σq = 1.90625; per type IMP 4,487.175, PUN 1,923.075, SLA 14,102.55, TOX 18,589.725; total **39,102.525** (+0.33 %)."
 
 [[vector."TV-07-17".case]]
-pending = "T13"
+pending = "T17v"
 tolerance = { abs = 5e-07, exact = ["ratio_q32"] }
 expect = { "attack[melee].heavy.ratio[IMP]" = 0.2198198, "attack[melee].heavy.ratio_q32[IMP]" = 7, "attack[melee].heavy.ratio_q32[PUN]" = 3, "attack[melee].heavy.ratio_q32[SLA]" = 22, "attack[melee].heavy.ratio_q32[TOX]" = 29, "attack[melee].heavy.ratio_q_sum" = 1.90625 }
 
 [[vector."TV-07-17".case]]
-pending = "T13"
+pending = "T17v"
 name = "[m7]"
 tolerance = { abs = 5.0e-07 }
 expect = { "attack[melee].heavy.hit.w[IMP]" = 4487.175, "attack[melee].heavy.hit.w[PUN]" = 1923.075, "attack[melee].heavy.hit.w[SLA]" = 14102.55, "attack[melee].heavy.hit.w[TOX]" = 18589.725, "attack[melee].heavy.hit.w_total" = 39102.525 }
@@ -526,24 +526,24 @@ kind = "scenario"
 setup = "Fragor Prime `Slam Attack` 540 Impact, `Heavy Slam Attack` 810 Blast (CC0 0.40, CDM0 2.5), Primed Pressure Point 1.65, Killing Blow 1.20 (heavy slam only), Seismic Wave ΣSlam 2.00 (M_slam = 3), True Steel 1.20, Organ Shatter 0.90, epicentre (Φ = 1), Part = 1 (P_body = 1, no ΣBP, no Sonar spot; body h = 1), CO none. Slam: Y = 540 × 2.65 = 1,431; × M_slam = **4,293** non-crit; gain +1; no spending. Heavy slam at c⁻ = 220 (M_h = 12): Y = 810 × 3.85 = 3,118.5; × 3 × 12 = **112,266** non-crit; CC = 0.40 × (1 + 2 × 1.20) = 1.36 (doubled, OQ-712); E[c] = 6.1015777645; E[damage] = **684,999.7293**; gain 0; c⁺ = η·220. Incarnon flat X = 30 on the heavy slam: (810 + 30) × 3.85 × 36 = **116,424** (Decision); the alternative X × 3 gives 124,740 (OQ-725)."
 
 [[vector."TV-07-19".case]]
-pending = "T13"
+pending = "T17v"
 name = "Slam"
 expect = { "attack[slam_attack].Y" = 1431, "attack[slam_attack].hit.w_total" = 4293, "attack[slam_attack].combo_gain" = 1 }
 
 [[vector."TV-07-19".case]]
-pending = "T13"
+pending = "T17v"
 name = "heavy slam at c⁻ = 220"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[heavy_slam_attack].Y" = 3118.5, "attack[heavy_slam_attack].cc" = 1.36, "attack[heavy_slam_attack].e_c" = 6.1015777645, "attack[heavy_slam_attack].combo_gain" = 0 }
 
 [[vector."TV-07-19".case]]
-pending = "T13"
+pending = "T17v"
 name = "heavy slam at c⁻ = 220 [m12]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[heavy_slam_attack].hit.w_total" = 112266, "attack[heavy_slam_attack].e_damage" = 684999.7293 }
 
 [[vector."TV-07-19".case]]
-pending = "T13"
+pending = "T17v"
 name = "heavy slam at c⁻ = 220 [m12_x30]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[heavy_slam_attack].hit.w_total" = 116424 }
@@ -681,19 +681,19 @@ input = { cdm0 = 2.2 }
 expect = { code = 282, q = 2.2036631107 }
 
 [[vector."TV-07-23".case]]
-pending = "T13"
+pending = "T17v"
 name = "gunblade heavy shots"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[ranged_attack].heavy.y_pellet" = 704, "attack[ranged_attack].heavy.cc" = 0.816, "attack[ranged_attack].heavy.e_c" = 1.9821890984, "attack[ranged_attack].combo_gain" = 0 }
 
 [[vector."TV-07-23".case]]
-pending = "T13"
+pending = "T17v"
 name = "gunblade heavy shots [m12]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[ranged_attack].heavy.hit.w_pellet" = 8448, "attack[ranged_attack].heavy.e_pellet" = 16745.5335, "attack[ranged_attack].heavy[1].e_damage" = 334910.6701, "attack[ranged_attack].heavy[2].e_damage" = 167455.335 }
 
 [[vector."TV-07-23".case]]
-pending = "T13"
+pending = "T17v"
 name = "9-C default (no heavy bonus)"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[ranged_attack].heavy.hit.w_pellet" = 3840, "attack[ranged_attack].heavy.cc" = 0.528, "attack[ranged_attack].heavy.e_c" = 1.6355341225, "attack[ranged_attack].heavy[1].e_damage" = 125609.0206 }
@@ -705,12 +705,12 @@ kind = "scenario"
 setup = "Heavy at c⁻ = 220 (M_b 12), η = 0, CC0 0.28, True Steel 1.20 (doubled), Blood Rush 0.40·(M_b − 1): CC = 0.28 × (1 + 2.40 + 4.40) = **2.184** (Decision); after-consumption reading (OQ-724): 0.28 × 3.40 = 0.952. The next light strike (c⁻ = 0): 0.28 × 2.20 = 0.616."
 
 [[vector."TV-07-24".case]]
-pending = "T13"
+pending = "T17v"
 name = "[c220]"
 expect = { "attack[melee].heavy.cc" = 2.184 }
 
 [[vector."TV-07-24".case]]
-pending = "T13"
+pending = "T17v"
 name = "[next_light]"
 expect = { "attack[melee].cc" = 0.616 }
 

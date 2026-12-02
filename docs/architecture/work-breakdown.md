@@ -27,8 +27,9 @@ Wave 0  T01a workspace + model types ─► T01b API DTOs + TS/JSON schema ─�
 Wave 1  T03 mini fixtures · T03b rule tables · T03c melee hand tables · T04 wfd-data · T05 datagen sources ·
         T06 engine compile · T07 engine enemy · T08a ranged schedule · T08b melee (07) · T09 spec-vector twins ·
         T10 build codes · T11 server skeleton · T12 frontend foundation
-Wave 2  T13 resolve · T14 status + mechanics · T15a EV kernel + steady · T15b EV window walk · T15c EV bound, fast,
-        TTK, Kernel · T16 MC · T17 outputs, compat, probes · T18 datagen join/derive/emit · T19 effects machinery ·
+Wave 2  T13 resolve · T13b gated elements · T03d fixture round · T14 status + mechanics · T15a EV kernel + steady ·
+        T15b EV window walk · T15c EV bound, fast, TTK, Kernel · T16 MC · T17 outputs, compat, probes ·
+        T17v vector scenarios · T18 datagen join/derive/emit · T19 effects machinery ·
         T20-T29 curation (ten batches) · T30 frontend loadout · T31 frontend target + results
 Wave 3  T32 optimizer core · T33 optimizer driver · T34 server integration · T35 frontend optimizer + data pages ·
         T36 oracle harness · T37 performance · T38 end-to-end completion · T39 packaging
@@ -59,12 +60,15 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T11 | Server skeleton | T02d (T04 for real data) |
 | T12 | Frontend foundation | T01b |
 | T13 | Engine resolve (ST-1..ST-7) and assembly | T06, T08a, T08b |
+| T13b | Gated element outcomes (manager-added) | T13 |
+| T03d | Fixture round (manager-added) | T13 |
 | T14 | Status effects and mechanics | T13, T07 |
 | T15a | EV kernel and steady metrics | T13, T14, T07, T08a, T08b |
 | T15b | EV window walk | T15a |
 | T15c | EV bound, fast window, TTK, optimizer kernel | T15b |
 | T16 | Monte Carlo simulator | T13, T14, T07, T08a, T08b |
 | T17 | Outputs, compatibility profile, traces, probes, EV vs MC | T15c, T16 |
+| T17v | Spec-vector scenarios (manager-added) | T17, T13b |
 | T18 | Data pipeline: join, derive, spec tables, emit, bundle | T04, T05, T03b, T03c |
 | T19 | Effects machinery, validators, curation tools, effect smoke | T18 |
 | T20-T29 | Curation batches | T19 (authoring may start after T01a against `data/curated/schema.json`) |
@@ -845,6 +849,11 @@ each case's scenario file with its fixture pair, or restates the case as a stage
 marker; the `combine_elements` cases of TV-01-28 and TV-01-38 still
 pending after the follow-up (R-T09-6); the `spec_constants.rs` section rule (§2.2).
 
+**Disposition of what T13 left** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13"): `ElemOutcome.gated` → T13b;
+`Cond::Attack` and parameter-typed `target_vuln` groups → the effect-smoke rule (T19 lists users, an engine follow-up
+implements); T07-R4's rows, the `co_flat_excluded` row (R-T13-5) and the `combo_decay` reader → T19; the rest of T08b-2
+→ T03d; the 299 scenario cases → T17v (R-T13-1); D-002 → known compat gap (T17, T36, T40); D-104's marker → T19 and T17.
+
 **Acceptance**:
 
 ```text
@@ -853,6 +862,54 @@ cargo test -p wfd-engine -- resolve assemble  # all TV-01-* and TV-02-* vectors,
                                               # spec 00 §3.8 steps 2-4
                                               # (CC 0.30, CDM 4.4010749, MS 1.90, q values, Y 92.75, Σ H_w 404.332031)
 cargo test -p wfd-engine --test properties quantization
+```
+
+### T13b Gated element outcomes (manager-added)
+
+**Depends**: T13. **Owns**: nothing new; it changes T06's
+`crates/wfd-engine/src/compile/{lower,build,stats,elements}.rs`, T13's `resolve/` and T09's `stage_registry.rs` and
+twins through its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13", ruling 8).
+
+**Spec**: 01 §4.16 and E-1.14 (per-state element outcomes), 01 §8 TV-01-28; engine.md §7.4 (gate splitting) and the
+R-T13-2 rule (L3 folds a switch gate at u_e).
+
+**Provides**: T06 request 1: `ElemOutcome.gated` (T13's proposal in its CONTRACTS.md entry: the positioned entries of
+the constant part and of each gated element, so L3 can recombine per gate) filled by L2 for an element value gated by
+a dynamic condition, replacing the L2 `UnsupportedMechanic` of `compile/lower.rs`; L3 recombines the elements with
+`elements::combine` for every gate assignment (`GateAssign::Fixed`) and names the element gates in
+`ResolvedAttack.gates` so the EV gate split (T15a) re-resolves them; the `ElemOutcome` literal of `stage_registry.rs`;
+TV-01-28's cases restated as `external` cases run by T13b unit tests where those tests check every expected value,
+the rest re-pointed to T17v.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-engine -- resolve elements compile  # TV-01-28 (a) and (b) at L3 through Fixed masks, the
+                                                      # combine_elements cases of TV-01-28 and TV-01-38, a gated
+                                                      # element under Mean (switch at u_e); no new UnsupportedMechanic
+cargo test -p wfd-engine --test spec_vectors
+```
+
+### T03d Fixture round (manager-added)
+
+**Depends**: T13. **Owns**: nothing new; it changes T03's `data/fixtures/**` through a fixture history script under
+`data/fixtures/tools/history/`, and the tests that read the changed values (T04's `crates/wfd-data/tests/**`, T10's
+`crates/wfd-buildcode/tests/**`, T11's `crates/wfd-server/tests/routes.rs`) through its CONTRACTS.md entry
+(CONTRACTS.md "2026-12-02 · Manager · Rulings on T13", ruling 9).
+
+**Provides**: the rest of T08b-2 (W1F-V2): the PE drains of `ExportUpgrades` on the 7 mods that differ (Point Strike
+4, Vital Sense 4, Infected Clip 6, Barrel Diffusion 6, Split Chamber 10, Rupture 4, Rifle Aptitude 4; EC-09-73, PE
+wins), with the Braton scenario's capacity and Forma count re-derived and every test that reads them updated with the
+derivation in the history script (no assertion weakened); Torid's `Rifle` / `Assault Rifle` categories (a new
+`Assault Rifle` category row) and Glory's categories, each cited; the Durations note in `data/fixtures/README.md` (the
+cached `Module:Stances/data` has no Duration for any fixture stanceless Neutral or heavy combo; a scenario that needs
+one adds a table that has one through its own extension pair); the `data_version` bump and its literals.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-model --test fixtures        # every record cites a source; the 7 drains equal ExportUpgrades
+cargo test -p wfd-data -p wfd-buildcode -p wfd-server -p wfd-engine
 ```
 
 ### T14 Status effects and mechanics
@@ -907,7 +964,10 @@ TV-06-08(b) and the η_snp of TV-06-08 (06 E-6.16a pmf, with T15b), the TV-06-27
 1/0 on an overguarded target; with T16).
 
 **Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): the
-vector moves above; the schedules T15a reads follow the 06 §5.9 Decisions of T08a-R3 (spec round).
+vector moves above; the schedules T15a reads follow the 06 §5.9 Decisions of T08a-R3 (spec round). From T13
+(CONTRACTS.md "2026-12-02 · Manager · Rulings on T13", R-T13-2): L3 folds only switch gates (at u_e); `ev::gates` splits
+stack gates (08 E-8.15) and target predicates (08 E-8.9), or linearizes them beyond the split limit with its own mean
+(engine.md §7.4); T13b's element gates appear in `ResolvedAttack.gates` like any other gate.
 
 **Acceptance**:
 
@@ -1029,6 +1089,11 @@ modelled; the 159 scenario cases the wave-1 recheck re-pointed to T17 from the f
 enemy-side and the 04 compile-value cases, the 07 combo, timing and plan cases): T17 writes each case's scenario file
 with its fixture pair, or restates the case as a stage case (§2.2), when it removes the marker.
 
+**From T13** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13"): R-T13-3, D-002 is a known gap of the compatibility
+profile for an attack with CO or with one of the multipliers the inspiration names; the compat suite states it and no
+flag test pretends otherwise; R-T13-4, the D-104 branch reads T19's `strengthType == "cyte"` marker (until it exists the
+branch applies to every `MultInA` weapon). The 299 cases re-pointed from T13 are T17v's, not T17's.
+
 **Acceptance**:
 
 ```text
@@ -1040,6 +1105,29 @@ cargo test -p wfd-engine --test ev_vs_mc       # E-8.24 on TV-08-03, -05, -06, T
 cargo xtask lint-engine
 ```
 
+### T17v Spec-vector scenarios (manager-added)
+
+**Depends**: T17, T13b. **Owns**: the scenario files it writes under `data/fixtures/scenarios/` and the extension
+pairs `data/fixtures/mini/extra/T17v-<part>.{json,SOURCES.md}`; it changes the `pending` markers and case kinds of T09's
+twins (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13", ruling 1). Runs as parts split by twin (01, 02, 04,
+05 and 07), each with its own extension pair.
+
+**Spec**: the vectors of 01, 02, 04, 05 and 07 marked `pending = "T17v"`; testing.md §2; §2.2 (scenario files and
+extension pairs, R-T09-7).
+
+**Provides**: for each case marked `pending = "T17v"` (the 299 cases re-pointed from T13 by R-T13-1, and the TV-01-28
+cases T13b leaves): its scenario file with the records it needs in the part's extension pair (every record cited
+from an open source: wiki module rows, Public Export, WFCD), or a restatement as a stage or `external` case (§2.2);
+the marker removed when the case passes. A case that fails on a finished task's code is reported as a defect of that
+task with the computed and expected values, never re-pointed.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-engine --test spec_vectors -- --ignored --exact pending_t17v   # passes: no case left
+cargo test -p wfd-model --test fixtures                                         # every extension record cites a source
+cargo xtask spec-vectors --check
+```
 ### T18 Data pipeline: join, derive, spec tables, emit, bundle
 
 **Depends**: T04, T05, T03b, T03c. **Owns**: `crates/wfd-datagen/src/{join,derive,spec_tables,emit,report}/**`,
@@ -1132,6 +1220,16 @@ cost) and `fire_mult` (ΠM_fr, replacing `fire_mult: 1.0` in `resolve/firing.rs`
 `message/effect.rs` (CONTRACTS.md edit of T01b's area) and a `wfd-model` render function from an effect to `Message[]`
 beside the English renderer (T35 fills the catalogue fields); T06 req 3, `Cond::Any` once effect-smoke reports a curated
 item that uses it.
+
+**From T13** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13"): the registry rows `co_flat_excluded` (04 E-4.3 row
+36, OQ-442; R-T13-5), `strip_ability_sf` and `shield_strip_aura` (E-5.16, cap 0.80; T07-R4) in the same `N_STATS` change
+as the rows above, with the generated TypeScript and schema, and the engine reads that go with them as edits of T13's
+and T06's files through the CONTRACTS.md entry (the `fire_mult` precedent): L3 copies `co_flat_excluded` into
+`CoResolved.c_x`, L3 feeds the strip rows to `target_strips` and `layered_pools`, `melee_resolved` reads `combo_decay`
+(T08b-4); the D-104 marker (R-T13-4): the weapons the inspiration treats as `strengthType == "cyte"` (Neutralizer; cited
+to `min.pretty.js@7bb6`), as a curated rules entry or a weapon field, whichever is the smaller contract change;
+effect-smoke lists every curated item that needs `Cond::Attack` (T06 req 3) or a parameter-typed `target_vuln` group
+(R-T13-6).
 
 **Acceptance** (independent of curation progress: coverage minimums are 0 until a batch raises its own):
 
@@ -1346,7 +1444,10 @@ T07-R2 option (a), an oracle-only table of the per-enemy data behind D-501, D-50
 and never bundled (CLAUDE.md: the inspiration is not a data source); until then the three rows are inert (engine.md
 §10), and the harness excludes the D-501, D-502 and D-510 enemies from oracle comparison explicitly, by a list it builds
 from the oracle's own enemy data (`enemies-min.json`) and never bundles: `touched_rows` cannot see them (`scale_enemy`
-does not detect D-501 or D-510), so the automatic filter alone would accept them (testing.md §5.2; W1F-V4).
+does not detect D-501 or D-510), so the automatic filter alone would accept them (testing.md §5.2; W1F-V4). From T13
+(CONTRACTS.md "2026-12-02 · Manager · Rulings on T13"): an oracle difference on an attack with CO or with one of the
+multipliers D-002 names is classified as the known D-002 gap, not a failure (R-T13-3); until T19's D-104 marker exists,
+D-104 comparisons are limited to Neutralizer (R-T13-4).
 
 **Acceptance**:
 

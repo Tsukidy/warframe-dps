@@ -15,7 +15,7 @@ use twin::{CASE_FIELDS, DOCS, VECTOR_FIELDS};
 
 /// Task ids a `pending` value may name (work-breakdown.md: the engine tasks that make vectors pass).
 const ENGINE_TASKS: &[&str] = &[
-    "T06", "T07", "T08a", "T08b", "T13", "T14", "T15a", "T15b", "T15c", "T16", "T17",
+    "T06", "T07", "T08a", "T08b", "T13", "T14", "T15a", "T15b", "T15c", "T16", "T17", "T17v",
 ];
 
 #[test]

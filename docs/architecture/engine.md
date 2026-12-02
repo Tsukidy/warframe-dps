@@ -36,7 +36,8 @@ impl<'b> Engine<'b> {
     pub fn compile_pick(&self, cs: &CompiledScenario, pick: &Pick) -> CompiledItem;
     /// L2: a whole build: Σ contributions + finalizers (sets, shards, resolved scalars, element order).
     pub fn compile_build(&self, cs: &CompiledScenario, build: &Build) -> Result<CompiledBuild, EngineError>;
-    /// L3: one attack (ST-1..ST-7) plus firing stats, every dynamic gate at its mean:
+    /// L3: one attack (ST-1..ST-7) plus firing stats, every switch gate at its u_e (stack gates and target
+    /// predicates are split or averaged by the evaluators, section 7.4; R-T13-2):
     /// = resolve_point(cs, &cb.point(), attack, GateAssign::Mean).
     pub fn resolve(&self, cs: &CompiledScenario, cb: &CompiledBuild, attack: AttackIdx) -> ResolvedAttack;
     /// L3 on a borrowed build point for one resolution of the dynamic gates (section 7.4); no heap allocation.
@@ -694,6 +695,11 @@ independence: `ResolvedAttack.gates` names the gates (condition ids), and `Engin
 GateAssign::Fixed(mask))` re-resolves the attack for each combination (01 §4.16, E-1.14). Beyond 4 gates it linearizes
 the remaining ones and emits warning `ev.approx.gate_split_limit` (`Workspace::warn`). Under `all_max` and `none` every
 gate is constant, so no split happens (the optimizer's default).
+
+L3 can fold only a switch gate itself (at u_e, under `GateAssign::Mean` and under `Fixed` beyond the split limit): it
+has no mean for a stack gate (08 E-8.15) or a target predicate (08 E-8.9), so `ev::gates` splits those, or linearizes
+them with the evaluator's own mean beyond the limit (ruling R-T13-2, CONTRACTS.md "2026-12-02 · Manager · Rulings on
+T13").
 
 ### 7.5 TTK and hit metrics
 

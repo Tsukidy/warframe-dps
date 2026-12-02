@@ -168,6 +168,12 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    `W2-data-T18` (T18, merge false; wf_918596be-3bd), `W2-frontend` (T30, T31, merge false; wf_6630a66f-f78). Then a
    `merge_only` run for T18, T30, T31 (not while T13's merge agent runs). Next stages: T14 after T13; T15a and T16
    after T14; T15b; T15c; T17. T19 after T18; curation T20-T29 after T19.
+   T13 merged 2026-12-02 (3e12b32, run wf_ecef26a4-987; its own run's merge step was skipped by an impl-phase bug,
+   fixed in fbb67d8). Rulings on its requests: CONTRACTS.md "2026-12-02 · Manager · Rulings on T13" (new tasks T13b,
+   T03d, T17v; 299 cases re-pointed to T17v). A container restart stopped W2-data-T18 (in review) and W2-frontend (in
+   fix; the partial fixes were committed as WIP on wip/T30 and wip/T31); both were resumed with resumeFromRunId.
+   Stage B: T14 (xhigh) and T13b (high) after the rulings; T03d (high) once stage A is merged; T17v after T17.
+   Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the
    inspiration). High for everything else. Pass each task the items open-items §4 assigns to it.

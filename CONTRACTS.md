@@ -4469,3 +4469,50 @@ Requests to the manager (work-breakdown.md §2.4):
 
 Tests added: `resolve::tests_l3` (15 tests named above), the zaw slam assertions, and the per-type values of
 `resolve_tv_07_08_stance_strike_composition` and `resolve_tv_07_30_gunblade_stance_physical`.
+
+## 2026-12-02 · Manager · Rulings on T13
+
+Input: the T13 entry above ("Review fixes", requests R-T13-1 … R-T13-7, "Not done", "Edits in other owners' files to
+confirm"). New manager-added tasks: T13b, T03d and T17v (work-breakdown.md §1 table and their sections).
+
+1. **R-T13-1 (the 299 scenario cases).** Every one reads `Engine::probe` (T17) and most name records the mini fixture
+   lacks, so they are re-pointed to a new task **T17v Spec-vector scenarios** (depends on T17 and T13b; runner
+   `pending_t17v`): T17v writes each case's scenario file with its fixture pair (`data/fixtures/mini/extra/T17v-<part>.json`
+   and `.SOURCES.md`, every record cited), or restates the case as a stage or `external` case (§2.2), when it removes the
+   marker. A case that fails on a finished task's code is reported as a defect of that task, never re-pointed again.
+   T17 keeps its own 159 + 15 cases. Re-pointed by the manager at this ruling (twins 01 80, 02 71, 04 68, 05 58, 07 22).
+2. **R-T13-2 (`GateAssign::Mean`).** Accepted as implemented: L3 folds a switch gate at its u_e (under `Mean`, and under
+   `Fixed` beyond the split limit); stack gates (08 E-8.15) and target predicates (08 E-8.9) have no mean at L3 and are
+   split or averaged by the evaluators (T16 samples every gate, so only the EV side is affected). engine.md L39 and
+   §7.4 are amended by the manager; T15a's Carried line repeats it.
+3. **R-T13-3 (D-002).** Deferred as a known gap of the compatibility profile: it does not reproduce D-002 for an attack
+   with CO or with one of the multipliers the inspiration names (Mirage/Eclipse, Sharpshot, `multiple`, frozen,
+   Broadhead, `dbl_mult`, Madurai, Cyte). T17 states the gap in its compat suite (no flag test pretends otherwise); T36
+   classifies an oracle difference on such an attack as this known gap, not as a failure; T40 decides whether to move
+   the rounding into the evaluators.
+4. **R-T13-4 (D-104 scope).** T19 adds the marker as data: the weapons the inspiration treats as `strengthType ==
+   "cyte"` (Neutralizer; cited to `min.pretty.js@7bb6`), as a curated rules entry or a weapon field, whichever is the
+   smaller contract change (its CONTRACTS.md entry says which); T17's compat wiring makes the D-104 branch read it.
+   Until then the branch applies to every `MultInA` weapon and T36 excludes those other than Neutralizer from D-104
+   comparisons.
+5. **R-T13-5 (c_x) and T07-R4 (strip rows).** T19 adds the registry rows `co_flat_excluded` (04 E-4.3 row 36, OQ-442),
+   `strip_ability_sf` and `shield_strip_aura` (E-5.16, cap 0.80) together with the rows it already carries
+   (`combo_decay`, `multishot_ammo`, `fire_mult`), in one `N_STATS` change with the generated TypeScript and schema, and
+   the engine reads that go with them (L3 copies `co_flat_excluded` into `CoResolved.c_x`; L3 feeds the strip rows to
+   `target_strips` and `layered_pools`; `melee_resolved` reads `combo_decay`), as edits of T13's and T06's files through
+   its CONTRACTS.md entry, the precedent of `fire_mult`.
+6. **R-T13-6 (`target_vuln` by parameter type)** and **T06 request 3, second half (`Cond::Attack`)**: accepted as
+   `UnsupportedMechanic` at L2. They follow the `Cond::Any` rule: T19's effect-smoke lists every curated item that
+   needs one, and an engine follow-up implements it then.
+7. **R-T13-7 (zaw slam radius).** Accepted: synthesized zaw slams carry no falloff while the evaluation is single-target
+   at the epicentre (07 E-7.32, 06 §8.2). Recorded in open-items.md as a precondition of any multi-target evaluation.
+8. **T06 request 1 (`ElemOutcome.gated`, E-1.14)** goes to the new task **T13b Gated element outcomes** (high, depends
+   on T13, runs beside T14): TV-01-28 needs it. T13b restates TV-01-28's cases as `external` where its unit tests check
+   every expected value, and re-points the rest to T17v.
+9. **T08b-2 (rest)** (W1F-V2: the PE drains of the 7 mods with the Braton Forma re-derivation in T04's, T10's and T11's
+   tests; Torid's and Glory's categories; the Durations note) goes to the new task **T03d Fixture round** (high,
+   depends on T13), through a fixture history script under `data/fixtures/tools/history/`.
+10. **Edits in other owners' files**: approved after the fact, as listed in the T13 entry (T06's
+    `compile/{scenario,sources,buffs,lower,conditions}.rs`, T08b's `schedule/melee.rs` tests, T15c's
+    `tests/properties.rs`, T09's twins and `tests/spec_vectors.rs`, T11's `crates/wfd-server/tests/routes.rs`, T03's
+    fixture through `t13_2026_12_02.py`). The owners keep their ownership.

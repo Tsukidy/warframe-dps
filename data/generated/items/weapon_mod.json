@@ -20136,7 +20136,8 @@
         },
         "value": {
           "bind": "n1%",
-          "max": 0.4
+          "max": 0.4,
+          "rank": "fixed"
         }
       }
     ],
@@ -21621,11 +21622,18 @@
           "decay": "none",
           "default_count": null,
           "duration": 2.0,
-          "duration_rank": null,
+          "duration_rank": "linear",
           "gain": 1,
           "gain_on": null,
           "max": 21,
-          "max_rank": null,
+          "max_rank": {
+            "table": [
+              81.0,
+              41.0,
+              27.0,
+              21.0
+            ]
+          },
           "read": "after_shot",
           "refresh": "refresh",
           "reset_on": {
@@ -21680,7 +21688,7 @@
       "domain-model.md §16.13",
       "WFCD Mods.json levelStats (v1.1276.51)"
     ],
-    "status": "draft",
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonTripleTapRifleMod",
     "upstream_text": "ON HIT:\\n20% Bonus Damage on next Shot for 2s.\\nStacks up to 20x outside of Conclave."
   },
@@ -23018,7 +23026,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 382,
     "image": "/Lotus/Interface/Cards/Images/OmegaMod.png!00_ruOfTkt9sdkVr+7q0FwRig",
@@ -23042,8 +23050,12 @@
     "polarity": "any",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L28473 (Archgun Riven Mod)",
+      "W:Riven_Mods",
+      "04 §8"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Randomized/LotusArchgunRandomModRare",
     "upstream_text": "You will need to prove yourself before I reveal the beauty within this work."
   },
@@ -27626,7 +27638,16 @@
           "gain": 1,
           "gain_on": null,
           "max": 50,
-          "max_rank": null,
+          "max_rank": {
+            "table": [
+              200.0,
+              125.0,
+              91.0,
+              71.0,
+              59.0,
+              50.0
+            ]
+          },
           "read": "before_instance",
           "refresh": "refresh",
           "reset_on": null,
@@ -33744,7 +33765,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 555,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hunter/HunterCommand.jpg!00_JtGyf7UGiiHk-hjShpDbRw",
@@ -33763,8 +33784,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 8,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L13345 (Hunter Command)",
+      "00 §1.3 (companion AI damage is out of scope)",
+      "04 §9 (Hunter: no weapon-damage set effect; companion only)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hunter/CompanionHunterCommandMod",
     "upstream_text": "Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 6s."
   },
@@ -34860,7 +34886,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 573,
     "image": "/Lotus/Interface/Cards/Images/Sets/Synth/SentinelSynthDeconstructMod.jpg!00_r6UmGvLOqvxucLLU+l5qmA",
@@ -34879,8 +34905,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 15,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L26733 (Synth Deconstruct)",
+      "04 §9 (Synth: reload while holstered, no damage effect)",
+      "W:Synth_Set",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/SentinelSynthDeconstructMod",
     "upstream_text": "Enemies injured by the Companions have 25% chance to drop a Health Orb when killed."
   },
@@ -34901,7 +34932,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 574,
     "image": "/Lotus/Interface/Cards/Images/Sets/Synth/SentinelSynthFibersMod.jpg!00_IawuHAxwm-GsoVeUPoXjuw",
@@ -34920,8 +34951,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 15,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L26751 (Synth Fiber)",
+      "04 §9 (Synth: reload while holstered, no damage effect)",
+      "W:Synth_Set",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/SentinelSynthFibersMod",
     "upstream_text": "Health Orbs increase Armor for Companions by 100% for 12s."
   },
@@ -34942,7 +34978,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 575,
     "image": "/Lotus/Interface/Cards/Images/Sets/Tek/KavatTekAssaultMod.jpg!00_XqIidP+DLVnJZC2eHNP0Ug",
@@ -34961,8 +34997,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 16,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "M:Mods/data@2822705 L27120 (Tek Assault)",
+      "04 §9 (Tek: Marked Zone radius and cooldown by pieces; Tek Collateral +1.00 CD inside)",
+      "W:Tek_Set",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Tek/KavatTekAssaultMod",
     "upstream_text": "Kavat has 60% chance to ignore Lethal Damage and be immune for 4s."
   },

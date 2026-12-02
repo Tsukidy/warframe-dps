@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Health Orbs increase Armor for Companions by 25% for 3s.
+#   rank 1: Health Orbs increase Armor for Companions by 50% for 6s.
+#   rank 2: Health Orbs increase Armor for Companions by 75% for 9s.
+#   rank 3: Health Orbs increase Armor for Companions by 100% for 12s.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Synth/SentinelSynthFibersMod"
+name = "Synth Fiber"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L26751 (Synth Fiber)", "04 §9 (Synth: reload while holstered, no damage effect)", "W:Synth_Set", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Health Orbs increase Armor for Companions by 100% for 12s.", sha256 = "6ca5f0ea503b84c481dbc8c4acc311d82482c804219a27d3394cf129f59e5f57" }
+ignore_numbers = [
+  { token = "n1", reason = "companion armor bonus: no damage effect" },
+  { token = "n2", reason = "duration of the companion armor bonus: no damage effect" },
+]
+notes = """Health orbs raise companion armor (+100 % for 12 s): no weapon-damage effect. Member of the Synth set, whose bonus (reload while holstered) has no damage effect (04 §9 row "Synth"; Synth Charge's own G factor, 04 §5.3, states no set-count condition), so it is not kept as a counting piece."""

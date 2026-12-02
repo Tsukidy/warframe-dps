@@ -15,9 +15,9 @@ upstream = { field = "wfcd.levelStats", text = "Increase damage by +40%\nif the 
 ignore_numbers = [
   { token = "n2", reason = "the gate distance (scope.hit.min_distance), max rank only" },
 ]
-notes = """×1.40 damage (its own G factor, 04 §3.2) when the target is over 15 m away at max rank (T-27 distance gate). `draft`: the gate distance depends on the rank (45, 39, 33, 27, 21, 15 m) and a scope distance has no rank curve, so only the max-rank distance is encoded (lower ranks need a rank table on the gate; request T29-R7)."""
+notes = """×1.40 damage (its own G factor, 04 §3.2) when the target is over 15 m away at max rank (T-27 distance gate). The +40 % is the same at every rank (rank texts above): rank = "fixed". `draft`: the gate distance depends on the rank (45, 39, 33, 27, 21, 15 m) and a scope distance has no rank curve, so only the max-rank distance is encoded (lower ranks need a rank table on the gate; request T29-R7)."""
 
 [[effect]]
 mult = "spring_loaded_broadhead"
-value = { max = 0.4, bind = "n1%" }
+value = { max = 0.4, rank = "fixed", bind = "n1%" }
 scope = { hit = { min_distance = 15.0 } }

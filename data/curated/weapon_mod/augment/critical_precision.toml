@@ -13,15 +13,15 @@ status = "draft"
 sources = ["M:Mods/data@2822705 L6041 (Critical Precision)", "04 §5.3 (Critical Precision: CC_rel +0.10 per headshot, max +5.00, burst fire only)", "domain-model.md §16.13 (scope attacks.triggers = [burst])", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "Burst Fire Only: Headshots increase Critical Chance by 10% up to 500%. Missing with all shots in a burst removes up to 100% of this bonus Critical Chance.", sha256 = "2efee90051720d0ab3df9afa10747ee26765d8fc54425c439cbecd48e61e2e85" }
 ignore_numbers = [
-  { token = "n2", reason = "the cap 500 % = 50 stacks (stacks.max)" },
+  { token = "n2", reason = "the cap 500 % at every rank = 500 % / per-stack value stacks (stacks.max with its max_rank table)" },
   { token = "n3", reason = "the loss on a burst with every shot missing (misses not modelled)" },
 ]
-notes = """+10 % critical chance per headshot of burst fire, up to +500 % (50 stacks; no timer stated), 04 §5.3. Missing with every shot of a burst removes up to 100 %: misses are not modelled on the single target (T-41 hit fraction 1), so the loss is not encoded. Rank values 2.5, 4, 5.5, 7, 8.5, 10 % are a table. `draft`: `cargo xtask effect-smoke` cannot prove it (it probes the slot's reference weapons, not the Tiberon, and none of them has a `burst` attack; request T29-R13); the encoding follows domain-model.md §16.13."""
+notes = """+10 % critical chance per headshot of burst fire, up to +500 % (50 stacks; no timer stated), 04 §5.3. The cap is +500 % at every rank (rank texts above), so the stack cap is 500 % divided by the rank's per-stack value: `stacks.max_rank` table 200, 125, 91, 71, 59, 50 (09 E-9.13; the engine rounds a stack cap to an integer, so ranks 2-4 reach 500.5, 497 and 501.5 % instead of exactly 500 %: the residue of a stack count, not a value cap, which the DSL does not have). Missing with every shot of a burst removes up to 100 %: misses are not modelled on the single target (T-41 hit fraction 1), so the loss is not encoded. Rank values 2.5, 4, 5.5, 7, 8.5, 10 % are a table. `draft`: `cargo xtask effect-smoke` cannot prove it (it probes the slot's reference weapons, not the Tiberon, and none of them has a `burst` attack; request T29-R13); the encoding follows domain-model.md §16.13."""
 
 [[effect]]
 stat = "cc_rel"
 value = { max = 0.1, bind = "n1%", rank = { table = [0.025, 0.04, 0.055, 0.07, 0.085, 0.1] } }
 per = ["stack"]
 when = { trigger = "on_headshot" }
-stacks = { max = 50 }
+stacks = { max = 50, max_rank = { table = [200, 125, 91, 71, 59, 50] } }
 scope = { attacks = { triggers = ["burst"] } }

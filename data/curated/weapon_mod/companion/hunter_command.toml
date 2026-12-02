@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 1s.
+#   rank 1: Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 2s.
+#   rank 2: Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 3s.
+#   rank 3: Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 4s.
+#   rank 4: Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 5s.
+#   rank 5: Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 6s.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hunter/CompanionHunterCommandMod"
+name = "Hunter Command"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L13345 (Hunter Command)", "00 §1.3 (companion AI damage is out of scope)", "04 §9 (Hunter: no weapon-damage set effect; companion only)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for 6s.", sha256 = "a29209460b2d662d13b0c536d819ce8ab12ddfd431b3ea16ea4bc507682ca4f2" }
+ignore_numbers = [
+  { token = "n1", reason = "duration of the companion's attack order: companion AI damage, out of scope (00 §1.3)" },
+]
+notes = """A Slash status on an enemy makes the companion attack it for 6 s: the companion's own AI damage, out of scope (00 §1.3); no weapon-damage effect. Member of the Hunter set, whose bonus has no weapon-damage effect either (04 §9 row "Augur, Hunter …"), so it is not kept as a counting piece (as Hunter Recovery)."""

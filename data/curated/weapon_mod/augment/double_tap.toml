@@ -7,7 +7,7 @@ schema = 1
 id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonTripleTapRifleMod"
 name = "Double Tap"
 kind = "weapon_mod"
-status = "draft"
+status = "verified"
 sources = ["M:Mods/data@2822705 L6932 (Double Tap)", "04 §5.3 (Double Tap: G factor 1 + 0.20·min(20, H − 1), on hit, hit_unit pellet, 2 s, reset on miss)", "04 §3.2, TV-04-25", "W:Double_Tap §Notes", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
 upstream = { field = "wfcd.levelStats", text = "ON HIT:\\n20% Bonus Damage on next Shot for 2s.\\nStacks up to 20x outside of Conclave.", sha256 = "433e7dc14955df7f3c7412c31328e3e9a75aaa79755e0a9a648c4dbd982ae5b6" }
 ignore_numbers = [
@@ -15,10 +15,10 @@ ignore_numbers = [
   { token = "n2", reason = "the 2 s window (stacks.duration)" },
   { token = "n3", reason = "the 20-stack cap (stacks.max 21 with the shot itself)" },
 ]
-notes = """Its own G factor 1 + 0.20·min(20, H − 1), H counting the shot's own hitting pellets (04 §3.2, TV-04-25), encoded as domain-model.md §16.13. `draft`: the stack cap and the duration change with rank (80 / 40 / 26 / 20 stacks, 0.5 / 1 / 1.5 / 2 s, value 5 … 20 %), and the max-rank cap is written (21 = 20 + the shot itself); the lower-rank caps need a rank table on `stacks.max` (request T29-R7)."""
+notes = """Its own G factor 1 + 0.20·min(20, H − 1), H counting the shot's own hitting pellets (04 §3.2, TV-04-25), encoded as domain-model.md §16.13. The stack cap and the duration change with rank (80 / 40 / 26 / 20 stacks, 0.5 / 1 / 1.5 / 2 s, value 5 … 20 %): `stacks.max_rank` table 81, 41, 27, 21 (each cap + the shot itself; the X-RANK table that domain-model.md's `StackModel.max_rank` names) and `duration_rank = "linear"`; the value scales linearly. `verified` since the rank tables were added (the max-rank-only cap was the only reason for `draft`; request T29-R7 withdrawn for it)."""
 
 [[effect]]
 mult = "double_tap"
 value = { base = -0.2, add = [{ coeff = 0.2, per = ["stack"] }] }
 when = { trigger = "on_hit", hit_unit = "pellet" }
-stacks = { max = 21, duration = 2.0, stack_timer = "shared_lose_all", read = "after_shot", reset_on = { on = "on_miss" } }
+stacks = { max = 21, max_rank = { table = [81, 41, 27, 21] }, duration = 2.0, duration_rank = "linear", stack_timer = "shared_lose_all", read = "after_shot", reset_on = { on = "on_miss" } }

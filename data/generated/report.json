@@ -2809,10 +2809,10 @@
     },
     "weapon_mod": {
       "auto": 394,
-      "draft": 18,
-      "no_damage_effect": 122,
-      "unmodelled": 70,
-      "verified": 97
+      "draft": 17,
+      "no_damage_effect": 126,
+      "unmodelled": 65,
+      "verified": 99
     }
   },
   "errors": [],
@@ -3008,8 +3008,8 @@
       "stat_line": 0
     },
     "weapon_mod": {
-      "curated": 227,
-      "none": 5,
+      "curated": 232,
+      "none": 0,
       "spec_table": 0,
       "stat_line": 469
     }
@@ -5691,14 +5691,6 @@
         "line": "On Kill with Secondary Weapon:"
       },
       "key": "data.check.conditional_line_excluded",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod#e0 (+6.7% spring_loaded_broadhead multiplier [hit={\"body_part\":[],\"flags\":[],\"kinds\":[],\"min_distance\":15.0,\"outcome\":null,\"pellet\":\"any\"}] vs 40)",
-        "rank": 0.0
-      },
-      "key": "data.check.rank_scaling",
       "severity": "warning"
     },
     {

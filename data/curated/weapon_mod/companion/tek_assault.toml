@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Kavat has 15% chance to ignore Lethal Damage and be immune for 1s.
+#   rank 1: Kavat has 30% chance to ignore Lethal Damage and be immune for 2s.
+#   rank 2: Kavat has 45% chance to ignore Lethal Damage and be immune for 3s.
+#   rank 3: Kavat has 60% chance to ignore Lethal Damage and be immune for 4s.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Tek/KavatTekAssaultMod"
+name = "Tek Assault"
+kind = "weapon_mod"
+status = "verified"
+sources = ["M:Mods/data@2822705 L27120 (Tek Assault)", "04 §9 (Tek: Marked Zone radius and cooldown by pieces; Tek Collateral +1.00 CD inside)", "W:Tek_Set", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Kavat has 60% chance to ignore Lethal Damage and be immune for 4s.", sha256 = "7837dc526e8c8eb032be1cf4a20228f72cb2cc9376d109a41548389b2b6a6ca5" }
+ignore_numbers = [
+  { token = "n1", reason = "Kavat lethal-damage immunity chance: no weapon-damage effect (the set bonus is the set file's)" },
+  { token = "n2", reason = "duration of the Kavat immunity: no weapon-damage effect" },
+]
+notes = """Kavat survival (60 % chance to ignore lethal damage, 4 s immunity): no own weapon-damage effect. It is a member of the Tek set, whose zone (04 §9, read by Tek Collateral, T24) is a damage effect, so it stays in the optimizer pool as a counting piece: `verified` with no effects (as Tek Enhance; T20-R12 precedent)."""

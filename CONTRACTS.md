@@ -6900,13 +6900,16 @@ fail `check`), the `[enemies]` table of T10's `aliases/inspiration.toml` (carrie
 - **Arch-gun and companion hand tables** (06 §4.2, §4.3): spool cadences of Grattler, Imperator Vandal, Phaedra (06 §7.3);
   gauges of the Mausolon, Morgha and Cortege alt-fires (06 §5.6, §6.7); the Arbucep volley (06 §6.8); each also on its
   Atmosphere record (06 §11.2; Decision); Vulcax "Impact" CHARGE with CT0 1.0. `overrides/weapons/archmelee/` has no
-  file: no 06 §4.3 row names an arch-melee weapon.
+  override file, only a README (archmelee out of scope: 07 L944, overview 1.3, 07 OQ-737; no 06 §4.3 row names an
+  arch-melee weapon), so the directory exists for its effect-smoke acceptance command.
 - **Mods**: arch-gun 4 verified (Deadly Efficiency, Primed Deadly Efficiency, Critical Focus, Marked Target), 1 draft
-  (Archgun Ace), 1 no_damage_effect (Ballista Measure); companion Mecha Recharge and Tek Enhance verified without effects
-  (counting set pieces, T20-R12 precedent), Hunter Recovery no_damage_effect (04 §9: Hunter has no weapon-damage set
-  effect); augments (every `IsWeaponAugment` mod the tier-1 import left unmodelled, plus Amanata Pressure and Higasa
-  Serration): 10 verified (Harkonar Scope, Meticulous Aim, Exposing Harpoon, Unseen Dread, Dizzying Rounds, Bhisaj-Bal,
-  four Amalgam augments with their cross-weapon lines ignored), 13 draft, 13 no_damage_effect (utility, Syndicate
+  (Archgun Ace), 2 no_damage_effect (Ballista Measure, the veiled Archgun Riven Mod as T20/T21's riven placeholders);
+  companion Mecha Recharge, Tek Enhance and Tek Assault verified without effects (counting set pieces, T20-R12
+  precedent), Hunter Recovery, Hunter Command, Synth Deconstruct and Synth Fiber no_damage_effect (04 §9: Hunter has no
+  weapon-damage set effect, Synth's bonus is reload while holstered; Hunter Command's companion attack is AI damage,
+  00 §1.3); augments (every `IsWeaponAugment` mod the tier-1 import left unmodelled, plus Amanata Pressure and Higasa
+  Serration): 11 verified (Harkonar Scope, Meticulous Aim, Exposing Harpoon, Unseen Dread, Dizzying Rounds, Bhisaj-Bal,
+  Double Tap, four Amalgam augments with their cross-weapon lines ignored), 12 draft, 13 no_damage_effect (utility, Syndicate
   counters, explode-on-death mods out of the single-target metric, 04 §5.3, CD-11), 17 unmodelled with the reason in
   `notes` and `allow_unmodelled`.
 - Tier-1 review (ruling 5 on T19): the 25 tier-1 arch-gun mods and 20 tier-1 augments compared with the wiki
@@ -6928,7 +6931,7 @@ fail `check`), the `[enemies]` table of T10's `aliases/inspiration.toml` (carrie
 | T29-R4 | Scaldra Screamer: 05 §4.5 gives Backpack and Abdominal Flask `part_dr` 0.30 (footnote 4), but table row L921 marks them with footnote 1 only | spec followed; 05 should cite or drop the Screamer part |
 | T29-R5 | Hemocyte and Lephantis weak spots: 05 states `is_weak_point` only; whether they are headshots is not sourced | `is_head = false` (Decision, UNVERIFIED) |
 | T29-R6 | Archgun Ace "On Headshot Kill": 04 §4.1 has no headshot-kill trigger id | `on_weak_point_kill` written (class (c), names the event only), `draft` |
-| T29-R7 | Rank-dependent gates and caps: Spring-Loaded Broadhead's distance (45 … 15 m) and Double Tap's stack cap (80 … 20) change with rank; a scope distance and `stacks.max` have no rank curve | max-rank values, `draft` |
+| T29-R7 | Rank-dependent gate: Spring-Loaded Broadhead's distance (45, 39, 33, 27, 21, 15 m) changes with rank and a scope distance (`scope.hit.min_distance`) has no rank curve (its +40 % is the same at every rank: `rank = "fixed"`). The rank-dependent stack caps are encoded with `StackModel.max_rank` tables (09 E-9.13): Double Tap 81, 41, 27, 21 (+ `duration_rank = "linear"`, now `verified`); Critical Precision, whose cap is +500 % at every rank while the per-stack value goes 2.5 … 10 %, 200, 125, 91, 71, 59, 50 (rounded stack counts: ranks 2-4 reach 500.5 / 497 / 501.5 %; a value cap on a stacked sum does not exist in the DSL) | Spring-Loaded Broadhead: max-rank distance, `draft`; spec/architecture owner: a rank curve on the scope distance, or a value cap on stacks |
 | T29-R8 | Flux Overdrive: 04 gives +2.50 under all_max and the average +2.00 under simulated; one effect value cannot carry both | +2.50, `draft` |
 | T29-R9 | Damage lines without a 04 row: Brain Storm and Skull Shots (40 % infinite ammo on headshot, 2 s), Zazvat-Kar (ammo efficiency while airborne), Lasting Purity (+60 % damage when aiming); the unconditional "+N Final Status Chance" of Entropy Burst and Napalm Grenades has no §5.1 bucket (encoded as `sc_abs`, the CC_abs analogue, `draft`), and 04 §5.3's Napalm Grenades row omits that line | the four `unmodelled`; spec owner: 04 rows |
 | T29-R10 | Cross-weapon lines: Amalgam Argonak Metal Auger (armor strip by the melee daggers), Amalgam Ripkas True Steel (shotgun reload), Amalgam Furax Body Count (secondary fire rate), Amalgam Javlok Magazine Warp (melee combo count while blocking) | ignored with reasons (Metal Auger `unmodelled`: its only damage line is cross-weapon), as T22's Combo Fury |
@@ -6937,7 +6940,8 @@ fail `check`), the `[enemies]` table of T10's `aliases/inspiration.toml` (carrie
 | T29-R13 | Tool (effect-smoke): it probes a slot's reference weapons, not an augment's own weapon (Wild Frenzy's Grakata alt-fire, Critical Precision's Tiberon burst, Higasa Serration's alt-fire), sets no T-27 distance (Range Advantage, Spring-Loaded Broadhead) and cannot evaluate `Cond::Attack` (Pain Points, Precision Strike; T06 request 3) | these 7 items `draft`; `effect-smoke --dir weapon_mod/augment` reports these 7 problems and nothing else |
 | T29-R14 | Wiki data error: `Module:Weapons/data/secondary` rev 2820918 L1803 puts `Trigger = "Burst"` on Balefire Charger Prime's "Uncharged Shot" (the base record L1755 has it on "Alt Fire Shot"), so the bundle scheduled the Prime's uncharged shot as a burst and its alt fire as a charge | trigger overrides in `balefire_charger_prime.toml`; worth reporting upstream |
 | T29-R15 | `wfd-datagen report --coverage` still does not exist | `check` used as the gate (T20-R3) |
-| T29-R16 | Test `validate::tests::validate_exalted_gate` (T19's `crates/wfd-datagen/src/validate/tests.rs` L582-622) builds on the committed `data/generated/` and asserts the `data.check.coverage` warning "missing entries are counted"; T29 gives every exalted weapon its `exalted` entry, so the warning (emitted only while one is missing) no longer exists and the test fails | left failing (not T29's file; manager note (6)); T19b: assert the count on a bundle with one entry removed, or accept the warning's absence when none is missing |
+| T29-R17 | 05 §4.3 hand row H adds the Front part (P = 0.4, general) as the default part for the Isolator Bursa only (and `W:Enemy_Body_Parts` L500 links only the Isolator Bursa); `overrides/enemies/denial_drover_bursa.toml` extends it to `corpus:Denial Bursa` and `corpus:Drover Bursa`, which carry the same Multis (Console 3x, Front 0.4x, Gun 0.5x, Shield 0x) and are "Bursa units" (L41). Their body and radial hits therefore take 0.4x. Without the file, rule M makes the 3x Console their body part (T29-R1) | provisional (Decision, UNVERIFIED); spec owner: extend hand row H to the Denial and Drover Bursa, or name the part for them |
+| T29-R16 | Test `validate::tests::validate_exalted_gate` (T19's `crates/wfd-datagen/src/validate/tests.rs` L582-622) builds on the committed `data/generated/` and asserts the `data.check.coverage` warning "missing entries are counted"; T29 gives every exalted weapon its `exalted` entry, so the warning (emitted only while one is missing) no longer exists and the test fails | left failing (not T29's file; T19b, merged on the manager's branch, still has the same assertion at its L630-633); needs the manager's ruling before T29 is merged: T19's owner asserts the count on a bundle with one entry removed, or accepts the warning's absence when none is missing. Do not merge with this test red |
 
 ### Remaining (not done by this batch)
 
@@ -6946,13 +6950,32 @@ Maneuvers, Entropy Spike, Hata-Satya, Hunter's Bonesaw, Lasting Purity, Nightwat
 Spontaneous Singularity, Static Discharge, Vile Discharge, Zazvat-Kar; reasons in the files); about 180 table rows of
 `W:Enemy_Body_Parts` (T29-R2) and the 8 records of T29-R1; 62 site enemy names without an alias.
 
-### Acceptance
+### Acceptance (after the review fixes; real exit codes)
 
-`cargo run -p wfd-datagen -- check`: exit 0 (331 warnings); coverage minimums enforced (`weapon_mod = 46` or
-`exalted = 28` fail with `data.check.coverage`). `build --offline` into `data/generated/` and `build --offline --out
-target/gen`, `diff -r`: identical. `report --coverage`: does not exist (T29-R15). `cargo xtask effect-smoke --dir`:
-`weapon_mod/archgun` 5 items evaluated, 0 problems; `weapon_mod/companion` 0 evaluated (no effects); `weapon_mod/augment`
-23 evaluated, 7 problems, all T29-R13 tool gaps on `draft` items; `overrides/weapons/{exalted,archgun,companion}` and
-`overrides/enemies` evaluate nothing (no item files; T21-R10 (b)). DoD list of work-breakdown.md §2.3: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D
-warnings` and `cargo xtask spec-sync --check` pass; `cargo test --workspace --no-fail-fast`: every test passes except
-`wfd-datagen` `validate::tests::validate_exalted_gate` (T29-R16, left failing).
+| Command | Exit | Result |
+|---|---|---|
+| `cargo run -p wfd-datagen -- check` | 0 | 330 warnings (the Spring-Loaded Broadhead `rank_scaling` warning is gone); `weapon_mod = 51` or `exalted = 28` in T29.toml fail with `data.check.coverage` |
+| `build --offline` into `data/generated/`, then `--out target/gen` and `diff -r target/gen data/generated` | 0 | identical; regenerated and committed |
+| `wfd-datagen report --coverage data/validation/coverage/T29.toml` | 2 | the subcommand does not exist on this base (T29-R15; T19b adds it, merged on the manager's branch after T29's base); `check` is the gate |
+| `cargo xtask effect-smoke --dir weapon_mod/archgun` | 0 | 5 items evaluated, 0 problems |
+| `… --dir weapon_mod/augment` | 1 | 23 evaluated, 7 problems, all T29-R13 tool gaps on `draft` items (Pain Points, Spring-Loaded Broadhead, Wild Frenzy, Precision Strike, Range Advantage, Critical Precision, Higasa Serration#e1); needs the manager's acceptance of T29-R13 |
+| `… --dir weapon_mod/companion` | 0 | 0 evaluated (no effects) |
+| `… --dir overrides/weapons/archgun`, `archmelee`, `companion`, `exalted`, `overrides/enemies` | 0 each | nothing evaluated (no item files; T21-R10 (b)); `archmelee` holds the README only |
+
+DoD (work-breakdown.md §2.3): `cargo fmt --all --check` 0, `cargo clippy --workspace --all-targets -- -D warnings` 0,
+`cargo xtask spec-sync --check` 0; `cargo test --workspace --no-fail-fast` FAILS (exit 101): every test passes except
+`wfd-datagen` `validate::tests::validate_exalted_gate` (172 passed, 1 failed, 3 ignored in the wfd-datagen lib; T29-R16).
+The DoD is not met until the manager rules on T29-R16; T29 must not be merged with this test red.
+
+### Review fixes (2026-12-02)
+
+- Spring-Loaded Broadhead: `rank = "fixed"` on the +40 % (the default linear curve gave 6.7 % at rank 0; WFCD
+  levelStats +40 % at every rank).
+- Companion mods without a file: Tek Assault `verified` without effects (Tek counting piece, as Tek Enhance); Hunter
+  Command, Synth Deconstruct, Synth Fiber `no_damage_effect`; the veiled Archgun Riven Mod `no_damage_effect` (riven
+  placeholder, as T20/T21). `weapon_mod` minimum 45 -> 50; every item of T29's mod directories now has a tier.
+- Rank-dependent stack caps encoded with `StackModel.max_rank` (the earlier T29-R7 wrongly said `stacks.max` has no
+  rank curve): Critical Precision 200 … 50 (500 % cap at every rank), Double Tap 81 … 21 with `duration_rank =
+  "linear"` (now `verified`); T29-R7 narrowed to Spring-Loaded Broadhead's distance.
+- `overrides/weapons/archmelee/README.md` so the owned directory exists (T29.toml keeps it in `dirs`).
+- T29-R17 added (Denial and Drover Bursa Front part); T29-R16 restated as a merge blocker.

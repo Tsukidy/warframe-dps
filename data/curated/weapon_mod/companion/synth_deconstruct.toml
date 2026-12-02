@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemies injured by the Companions have 2% chance to drop a Health Orb when killed.
+#   rank 1: Enemies injured by the Companions have 5% chance to drop a Health Orb when killed.
+#   rank 2: Enemies injured by the Companions have 10% chance to drop a Health Orb when killed.
+#   rank 3: Enemies injured by the Companions have 15% chance to drop a Health Orb when killed.
+#   rank 4: Enemies injured by the Companions have 20% chance to drop a Health Orb when killed.
+#   rank 5: Enemies injured by the Companions have 25% chance to drop a Health Orb when killed.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Synth/SentinelSynthDeconstructMod"
+name = "Synth Deconstruct"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L26733 (Synth Deconstruct)", "04 §9 (Synth: reload while holstered, no damage effect)", "W:Synth_Set", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Enemies injured by the Companions have 25% chance to drop a Health Orb when killed.", sha256 = "880519f9b540dca9ba3ababf729a371825bdb2cd311edb5c27ff5315eb58ba1c" }
+ignore_numbers = [
+  { token = "n1", reason = "health-orb drop chance: no damage effect" },
+]
+notes = """Health-orb drops from enemies the companion injured: no weapon-damage effect. Member of the Synth set, whose bonus (reload while holstered) has no damage effect (04 §9 row "Synth"; Synth Charge's own G factor, 04 §5.3, states no set-count condition), so it is not kept as a counting piece."""

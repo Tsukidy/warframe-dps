@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: You will need to prove yourself before I reveal the beauty within this work.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Randomized/LotusArchgunRandomModRare"
+name = "Archgun Riven Mod"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L28473 (Archgun Riven Mod)", "W:Riven_Mods", "04 §8"]
+upstream = { field = "wiki.Description", text = "You will need to prove yourself before I reveal the beauty within this work.", sha256 = "df756ed56a5d2309c8953856066dd0baa0549f023c6d35ad049835fa1fa79a46" }
+notes = """The veiled Archgun Riven placeholder ("You will need to prove yourself …"): no stats. Unveiled rivens are user input (SlotContent::Riven, rules/riven_traits.toml; 04 §8), not this catalogue item. Same status as T20's Shotgun Riven Mod and T21's Pistol Riven Mod."""

@@ -28,15 +28,15 @@
     },
     "weapon_mod": {
       "auto": 394,
-      "draft": 18,
-      "no_damage_effect": 122,
-      "unmodelled": 70,
-      "verified": 97
+      "draft": 17,
+      "no_damage_effect": 126,
+      "unmodelled": 65,
+      "verified": 99
     }
   },
   "created_at": "2026-11-21T02:03:16Z",
-  "curated_rev": "sha256:baf976323e7b22dc",
-  "data_version": "index-20261028T171419Z+47ecbae4",
+  "curated_rev": "sha256:2640d55d7055380d",
+  "data_version": "index-20261028T171419Z+9c70c6cf",
   "game_baseline": "Hotfix 44.1.4",
   "licences": [
     {
@@ -464,7 +464,7 @@
     },
     {
       "id": "data/curated",
-      "revision": "sha256:baf976323e7b22dc",
+      "revision": "sha256:2640d55d7055380d",
       "source": "curated",
       "timestamp": null
     }

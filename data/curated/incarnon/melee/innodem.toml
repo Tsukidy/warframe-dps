@@ -1,0 +1,209 @@
+# Innodem (native Incarnon weapon) (T28; conventions in CONTRACTS.md "T28", which follow "T26").
+# Perk order, names and values: the evolution table of W:Innodem
+# (raw wikitext, research/external/cache/wiki/Innodem.wiki, fetched 2026-12-02).
+# Revision 2824288 (2026-11-14T16:46:11Z), sha1 5b8a3f1c48adc49086d76f4be9fcc25bb1c5dd4d (the API's revision sha1 =
+# sha1 of the cached file; the latest revision at or before the kit cut-off 2026-11-24T23:59:59Z); every
+# `L<a>-<b>` below is a line of that revision (index.php?oldid=2824288&action=raw). Not yet pinned in
+# research/tools/wiki-pins.tsv (request T28-R9).
+# A native Incarnon weapon: 5 evolutions (09 E-9.60). Indices follow the page's row order.
+schema = 1
+family = "innodem"
+native = true
+sources = ["W:Innodem L41-140 (rev 2824288)", "W:Incarnon L21 (native melee), L186 (melee forms)", "09 E-9.60 (T(W) = 5 for Innodem)", "07 §9.10 (melee form)", "04 §5.12, §5.13"]
+notes = """A native Incarnon weapon (09 E-9.60): one variant, five evolutions."""
+
+[variants]
+innodem = "/Lotus/Weapons/Tenno/Zariman/Melee/Dagger/ZarimanDaggerWeapon"
+
+[[perk]]
+id = "wfd:perk/innodem/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "draft"
+sources = ["W:Innodem L50-62 (rev 2824288)", "W:Incarnon L186 (melee forms)", "07 §9.10, EC-07-56 (+3 range, +40 attack speed)", "07 E-7.2 (ΣAS)"]
+upstream = { field = "wiki.Evolutions", text = "Reach 5x Combo and then Heavy Attack to activate Incarnon Form.\nAerial Attacks while Aim Gliding launch Radiation Damage projectiles, and Finishers increase Damage Reduction.\n+3 Range\n+40% Attack Speed" }
+ignore_numbers = [
+  { token = "n1", reason = "the combo tier that activates the form (07 §9.10: activation not simulated, OQ-720)" },
+]
+notes = """Evolution I is the melee Incarnon form: a state entered by a heavy attack at 5x combo or more that lasts 90 s
+(W:Incarnon L186; 07 §9.10, EC-07-56). Its "+40% Attack Speed" is ΣAS += 0.40 (07 §9.10, unit UNVERIFIED, OQ-720) and
+the "+3 Range" a display value (melee range: no damage effect, 04 §5.1); both are scoped `form = "incarnon"`. Status
+draft: 07 §9.10 models the form as a selected scenario state (Decision, UNVERIFIED, OQ-720), and no melee attack
+carries the role `incarnon_form` and the engine has no melee form state, so the scope matches no attack today (request
+T28-R1); evolution I has no `Build.incarnon` slot (T18b-R2). The aim-glide aerial projectile (360 Radiation, infinite
+punch-through, L57-60) is the data attack `dagger_projectile` (role `melee_projectile`; 04 §2.14 row 156, ratio 2.0);
+it carries no `incarnon_form` role, so it is evaluated outside the form too (request T28-R2). "Incarnon Resilience"
+(damage reduction after finishers, L61): no damage effect."""
+
+  [[perk.effect]]
+  stat = "attack_speed"
+  value = { max = 0.4, bind = "n3%" }
+  scope = { form = "incarnon" }
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 3.0, bind = "n2" }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/innodem/orokin_reach"
+name = "Orokin Reach"
+tier = 2
+index = 0
+status = "no_damage_effect"
+sources = ["W:Innodem L67-70 (rev 2824288)", "04 §5.1 (melee range: no damage effect)"]
+upstream = { field = "wiki.Evolutions", text = "+0.5 Range" }
+notes = """Melee range: a weapon-panel value without single-target damage effect (04 §5.1, stat_lines.toml `range` →
+`display.range`; follow-through and range matter only to several targets, 07 EC-07-57)."""
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 0.5, bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/innodem/bladed_harmony"
+name = "Bladed Harmony"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Innodem L72-75 (rev 2824288)", "07 E-7.2 (ΣAS)"]
+upstream = { field = "wiki.Evolutions", text = "+25% Attack Speed" }
+notes = """ΣAS, additive (07 E-7.2; stat_lines.toml `attack_speed`)."""
+
+  [[perk.effect]]
+  stat = "attack_speed"
+  value = { max = 0.25, bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/innodem/striking_swiftness"
+name = "Striking Swiftness"
+tier = 2
+index = 2
+status = "no_damage_effect"
+sources = ["W:Innodem L77-80 (rev 2824288)"]
+upstream = { field = "wiki.Evolutions", text = "+30% Sprint Speed" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Movement: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/innodem/hawk_momentum"
+name = "Hawk Momentum"
+tier = 3
+index = 0
+status = "unmodelled"
+sources = ["W:Innodem L85-90 (rev 2824288)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Gain 5 Combo for every 10m of continuous slide" }
+excluded_lines = [
+  { line = "Gain 5 Combo for every 10m of continuous slide", reason = "combo points per 10 m of grounded slide (L89-90): movement outside the attack schedule, no trigger id and no 04 row; excluded (04 §5.3)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/innodem/skyborne_hunter"
+name = "Skyborne Hunter"
+tier = 3
+index = 1
+status = "no_damage_effect"
+sources = ["W:Innodem L92-95 (rev 2824288)"]
+upstream = { field = "wiki.Evolutions", text = "Increase range of aerial melee attacks by +0.5m." }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Range of aerial attacks: no single-target damage effect (04 §5.1)."""
+
+[[perk]]
+id = "wfd:perk/innodem/blade_twister"
+name = "Blade Twister"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Innodem L97-100 (rev 2824288)", "04 §3.2 (finisher group)", "04 §7.2 (finishers: optional mode)", "rules/mult_groups.toml finisher"]
+upstream = { field = "wiki.Evolutions", text = "+60% Finisher Damage" }
+notes = """Finisher damage 1 + Σ, the G group `finisher` (04 §3.2; stat_lines.toml `finisher_damage`, the tier-1 form of
+Finishing Touch); it matters only in the optional finisher mode (04 §7.2, 07 §9.11)."""
+
+  [[perk.effect]]
+  mult = "finisher"
+  value = { max = 0.6, bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/innodem/incarnon_imago"
+name = "Incarnon Imago"
+tier = 4
+index = 0
+status = "no_damage_effect"
+sources = ["W:Innodem L105-108 (rev 2824288)"]
+upstream = { field = "wiki.Evolutions", text = "Reach 3x Combo and Heavy Attack to activate Incarnon Form" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Lowers the combo tier that activates the form to 3x: the form is a selected state whose activation is not simulated
+(07 §9.10, OQ-720): no damage effect."""
+
+[[perk]]
+id = "wfd:perk/innodem/swooping_lunge"
+name = "Swooping Lunge"
+tier = 4
+index = 1
+status = "unmodelled"
+sources = ["W:Innodem L110-115 (rev 2824288)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Airborne Melee Kill: +50% Melee Damage for 10s. Stacks up to 3x." }
+excluded_lines = [
+  { line = "On Airborne Melee Kill: +50% Melee Damage for 10s. Stacks up to 3x.", reason = "conditional line without a 04 §5.3 / §5.12 / §5.13 row: excluded (04 §5.3, uncatalogued conditional lines) (A +0.50 per stack, additive with Pressure Point, L114; kills are external, 04 §4.1)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled (request T28-R4)."""
+
+[[perk]]
+id = "wfd:perk/innodem/protracted_execution"
+name = "Protracted Execution"
+tier = 4
+index = 2
+status = "unmodelled"
+sources = ["W:Innodem L117-120 (rev 2824288)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Finisher: 20 Combo on Finisher" }
+excluded_lines = [
+  { line = "On Finisher: 20 Combo on Finisher", reason = "conditional line without a 04 §5.3 / §5.12 / §5.13 row: excluded (04 §5.3, uncatalogued conditional lines) (combo points on a finisher)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/innodem/blood_anointed"
+name = "Blood Anointed"
+tier = 5
+index = 0
+status = "unmodelled"
+sources = ["W:Innodem L125-128 (rev 2824288)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Finisher: +40% Heavy Attack Efficiency for 40s" }
+excluded_lines = [
+  { line = "On Finisher: +40% Heavy Attack Efficiency for 40s", reason = "conditional line without a 04 §5.3 / §5.12 / §5.13 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/innodem/stunning_brutality"
+name = "Stunning Brutality"
+tier = 5
+index = 1
+status = "no_damage_effect"
+sources = ["W:Innodem L130-133 (rev 2824288)"]
+upstream = { field = "wiki.Evolutions", text = "On Finisher: Stun aware enemies in a 10m Radius" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Crowd control: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/innodem/armed_inspiration"
+name = "Armed Inspiration"
+tier = 5
+index = 2
+status = "unmodelled"
+sources = ["W:Innodem L135-138 (rev 2824288)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Collecting ammo grants 5 Melee Combo counter" }
+excluded_lines = [
+  { line = "Collecting ammo grants 5 Melee Combo counter", reason = "combo points on an ammo pickup: an external event without trigger id or 04 row; excluded (04 §5.3)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""

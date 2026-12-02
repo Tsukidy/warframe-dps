@@ -1,0 +1,208 @@
+# Praedos (native Incarnon weapon) (T28; conventions in CONTRACTS.md "T28", which follow "T26").
+# Perk order, names and values: the evolution table of W:Praedos
+# (raw wikitext, research/external/cache/wiki/Praedos.wiki, fetched 2026-12-02).
+# Revision 2817314 (2026-10-09T10:10:13Z), sha1 18b90d61744c922b5cf04bb8d9cabb4cdccc7b0e (the API's revision sha1 =
+# sha1 of the cached file; the latest revision at or before the kit cut-off 2026-11-24T23:59:59Z); every
+# `L<a>-<b>` below is a line of that revision (index.php?oldid=2817314&action=raw). Not yet pinned in
+# research/tools/wiki-pins.tsv (request T28-R9).
+# A native Incarnon weapon: 5 evolutions (09 E-9.60). Indices follow the page's row order.
+schema = 1
+family = "praedos"
+native = true
+sources = ["W:Praedos L32-121 (rev 2817314)", "W:Incarnon L24 (native melee), L186 (melee forms)", "09 E-9.60 (T(W) = 5 for Praedos)", "07 §9.10 (melee form)", "04 §5.12, §5.13"]
+notes = """A native Incarnon weapon (09 E-9.60): one variant, five evolutions. U39 raised Adept Reflexes from 15 to 20 (L158)."""
+
+[variants]
+praedos = "/Lotus/Weapons/Tenno/Zariman/Melee/Tonfas/ZarimanTonfaWeapon"
+
+[[perk]]
+id = "wfd:perk/praedos/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "draft"
+sources = ["W:Praedos L41-46 (rev 2817314)", "W:Incarnon L186 (melee forms)", "07 §9.10, EC-07-56 (+3 range, +40 attack speed)", "07 E-7.2 (ΣAS)"]
+upstream = { field = "wiki.Evolutions", text = "Reach 5x Combo and then Heavy Attack to activate Incarnon Form.\n+3 Range\n+40% Attack Speed" }
+ignore_numbers = [
+  { token = "n1", reason = "the combo tier that activates the form (07 §9.10: activation not simulated, OQ-720)" },
+]
+notes = """Evolution I is the melee Incarnon form: a state entered by a heavy attack at 5x combo or more that lasts 90 s
+(W:Incarnon L186; 07 §9.10, EC-07-56). Its "+40% Attack Speed" is ΣAS += 0.40 (07 §9.10, unit UNVERIFIED, OQ-720) and
+the "+3 Range" a display value (melee range: no damage effect, 04 §5.1); both are scoped `form = "incarnon"`. Status
+draft: 07 §9.10 models the form as a selected scenario state (Decision, UNVERIFIED, OQ-720), and no melee attack
+carries the role `incarnon_form` and the engine has no melee form state, so the scope matches no attack today (request
+T28-R1); evolution I has no `Build.incarnon` slot (T18b-R2)."""
+
+  [[perk.effect]]
+  stat = "attack_speed"
+  value = { max = 0.4, bind = "n3%" }
+  scope = { form = "incarnon" }
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 3.0, bind = "n2" }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/praedos/seismic_slam"
+name = "Seismic Slam"
+tier = 2
+index = 0
+status = "no_damage_effect"
+sources = ["W:Praedos L51-54 (rev 2817314)"]
+upstream = { field = "wiki.Evolutions", text = "+50% Slam Radius" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Slam radius: the slam hits the single target whatever its radius (multi-target only, 07 §7.1): no damage effect."""
+
+[[perk]]
+id = "wfd:perk/praedos/whirling_flurry"
+name = "Whirling Flurry"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Praedos L56-59 (rev 2817314)", "07 E-7.2 (ΣAS)"]
+upstream = { field = "wiki.Evolutions", text = "+20% Attack Speed" }
+notes = """ΣAS, additive (07 E-7.2; stat_lines.toml `attack_speed`)."""
+
+  [[perk.effect]]
+  stat = "attack_speed"
+  value = { max = 0.2, bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/praedos/drifting_grace"
+name = "Drifting Grace"
+tier = 2
+index = 2
+status = "no_damage_effect"
+sources = ["W:Praedos L61-65 (rev 2817314)"]
+upstream = { field = "wiki.Evolutions", text = "+20% Sprint Speed\n+20% Slide" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+  { token = "n2", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Movement: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/praedos/shockwave_synergy"
+name = "Shockwave Synergy"
+tier = 3
+index = 0
+status = "unmodelled"
+sources = ["W:Praedos L70-73 (rev 2817314)", "07 E-7.13 (slam gain g = 1)"]
+upstream = { field = "wiki.Evolutions", text = "For each enemy hit by Slam radius, gain 4 Combo Count" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line that is not encoded (unmodelled, notes)" },
+]
+notes = """Combo points per enemy hit by a slam's radius: on the single target a slam then gains 4 points instead of 07 E-7.13's
+g = 1. No stat or perk construct changes a slam's combo gain (the weapon field `melee.specials.slam_gain` is weapon
+data), and no 04 row: unconditional line without a construct, unmodelled (request T28-R5). The page (Praedos §Tips
+L126): True Punishment doubles it."""
+
+[[perk]]
+id = "wfd:perk/praedos/reaching_lunge"
+name = "Reaching Lunge"
+tier = 3
+index = 1
+status = "no_damage_effect"
+sources = ["W:Praedos L75-78 (rev 2817314)"]
+upstream = { field = "wiki.Evolutions", text = "+1.5m Slide Attack Range" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Range of slide attacks: no single-target damage effect (04 §5.1)."""
+
+[[perk]]
+id = "wfd:perk/praedos/adept_reflexes"
+name = "Adept Reflexes"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Praedos L80-83 (rev 2817314)", "07 E-7.15 (Initial Combo sources)"]
+upstream = { field = "wiki.Evolutions", text = "+20 Initial Combo" }
+notes = """Initial Combo source, additive (07 E-7.15: "Incarnon perks" are listed sources)."""
+
+  [[perk.effect]]
+  stat = "initial_combo"
+  value = { max = 20.0, bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/praedos/swift_transmute"
+name = "Swift Transmute"
+tier = 4
+index = 0
+status = "no_damage_effect"
+sources = ["W:Praedos L88-91 (rev 2817314)"]
+upstream = { field = "wiki.Evolutions", text = "Reach 3x Combo and Heavy Attack to activate Incarnon Form" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Lowers the combo tier that activates the form to 3x: the form is a selected state whose activation is not simulated
+(07 §9.10, OQ-720): no damage effect."""
+
+[[perk]]
+id = "wfd:perk/praedos/evolved_ascension"
+name = "Evolved Ascension"
+tier = 4
+index = 1
+status = "no_damage_effect"
+sources = ["W:Praedos L93-96 (rev 2817314)"]
+upstream = { field = "wiki.Evolutions", text = "+30% Parkour Velocity" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Movement: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/praedos/vaulting_leap"
+name = "Vaulting Leap"
+tier = 4
+index = 2
+status = "no_damage_effect"
+sources = ["W:Praedos L98-101 (rev 2817314)"]
+upstream = { field = "wiki.Evolutions", text = "Increase Double Jump strength by +100%" }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Movement: no damage effect (04 §5.3)."""
+
+[[perk]]
+id = "wfd:perk/praedos/transfigured_momentum"
+name = "Transfigured Momentum"
+tier = 5
+index = 0
+status = "unmodelled"
+sources = ["W:Praedos L106-109 (rev 2817314)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Slide Kill: +50% Heavy Attack Efficiency for 30s" }
+excluded_lines = [
+  { line = "On Slide Kill: +50% Heavy Attack Efficiency for 30s", reason = "conditional line without a 04 §5.3 / §5.12 / §5.13 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/praedos/kinetic_harmony"
+name = "Kinetic Harmony"
+tier = 5
+index = 1
+status = "verified"
+sources = ["W:Praedos L111-114 (rev 2817314)", "07 E-7.4 (ΣWU)"]
+upstream = { field = "wiki.Evolutions", text = "+100% Heavy Attack Wind Up Speed" }
+notes = """ΣWU, additive (07 E-7.4; stat_lines.toml `wind_up`)."""
+
+  [[perk.effect]]
+  stat = "wind_up"
+  value = { max = 1.0, bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/praedos/universal_readiness"
+name = "Universal Readiness"
+tier = 5
+index = 2
+status = "unmodelled"
+sources = ["W:Praedos L116-119 (rev 2817314)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Collecting ammo grants 5 Melee Combo counter" }
+excluded_lines = [
+  { line = "Collecting ammo grants 5 Melee Combo counter", reason = "combo points on an ammo pickup: an external event without trigger id or 04 row; excluded (04 §5.3)" },
+]
+notes = """Its only line is conditional without a 04 row (the T20 Aero Agility precedent): unmodelled."""

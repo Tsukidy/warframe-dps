@@ -2796,6 +2796,12 @@
       "unmodelled": 50,
       "verified": 11
     },
+    "incarnon_perk": {
+      "draft": 33,
+      "no_damage_effect": 46,
+      "unmodelled": 26,
+      "verified": 73
+    },
     "shard": {
       "draft": 9,
       "no_damage_effect": 17,
@@ -2934,6 +2940,12 @@
     },
     "frame_mod": {
       "curated": 381,
+      "none": 0,
+      "spec_table": 0,
+      "stat_line": 0
+    },
+    "incarnon_perk": {
+      "curated": 178,
       "none": 0,
       "spec_table": 0,
       "stat_line": 0
@@ -5640,6 +5652,468 @@
         "line": "On Kill with Secondary Weapon:"
       },
       "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ack_brunt/templars_wrath",
+        "line": "With Armor Over 450: +70% Heavy Attack Efficiency."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ack_brunt/shieldmaidens_rush",
+        "line": "On Shield Break: +300% Combo Count Chance while Blocking for 11 seconds."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "ack_brunt (incarnon/melee/ack_brunt.toml): the `upstream` text of perks wfd:perk/ack_brunt/incarnon_form, wfd:perk/ack_brunt/templars_wrath, wfd:perk/ack_brunt/shieldmaidens_rush, wfd:perk/ack_brunt/orokin_reach, wfd:perk/ack_brunt/abiding_hold, wfd:perk/ack_brunt/swift_break, wfd:perk/ack_brunt/rogue_readiness, wfd:perk/ack_brunt/absolute_valor, wfd:perk/ack_brunt/versatile_creed is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/anku/incarnon_form",
+        "line": "Incarnon form temporarily increases Range and inflicts guaranteed Slash Status for all attacks after a successful slide attack."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/anku/edge_of_justice",
+        "line": "With Melee Weapon Equipped: +40% Attack Speed."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "anku (incarnon/melee/anku.toml): the `upstream` text of perks wfd:perk/anku/incarnon_form, wfd:perk/anku/edge_of_justice, wfd:perk/anku/guardians_promise, wfd:perk/anku/standoff, wfd:perk/anku/swordsmans_celerity, wfd:perk/anku/swift_break, wfd:perk/anku/absolute_dominion, wfd:perk/anku/subtle_force, wfd:perk/anku/absolute_valor is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/bo/stalwart_oak",
+        "line": "With Armor over 450:\n+30 Parry Angle\n+300% Combo Count Chance while Blocking."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/bo/swordsmans_flourish",
+        "line": "With Melee Weapon Equipped: +100% Combo Count Chance."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "bo (incarnon/melee/bo.toml): the `upstream` text of perks wfd:perk/bo/incarnon_form, wfd:perk/bo/stalwart_oak, wfd:perk/bo/swordsmans_flourish, wfd:perk/bo/orokin_reach, wfd:perk/bo/overhand, wfd:perk/bo/swordsmans_celerity, wfd:perk/bo/flashing_bleed, wfd:perk/bo/subtle_force, wfd:perk/bo/absolute_dominion is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ceramic_dagger/gun_and_blade",
+        "line": "On Primary Kill: +1 Initial Combo. Stacks up to 100x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ceramic_dagger/red_right_hand",
+        "line": "On First Attack With Primary Equipped: Increase Base Critical Damage Multiplier by +2x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "ceramic_dagger (incarnon/melee/ceramic_dagger.toml): the `upstream` text of perks wfd:perk/ceramic_dagger/incarnon_form, wfd:perk/ceramic_dagger/gun_and_blade, wfd:perk/ceramic_dagger/breachers_opportunity, wfd:perk/ceramic_dagger/orokin_reach, wfd:perk/ceramic_dagger/adept_reflexes, wfd:perk/ceramic_dagger/rogue_readiness, wfd:perk/ceramic_dagger/red_right_hand, wfd:perk/ceramic_dagger/absolute_dominion, wfd:perk/ceramic_dagger/absolute_valor is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/destreza/incarnon_form",
+        "line": "+10% Puncture Damage per Heavy Attack kill, up to 300% while transformed"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/destreza/weighted_impetus",
+        "line": "On Heavy Attack Kill: +100% Heavy Attack Wind Up Speed for 8s"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/destreza/piercing_stature",
+        "line": "On Puncture Status Effect: Gain +20% Status Chance for 6 seconds. Stacks 5x"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "destreza (incarnon/melee/destreza.toml): the `upstream` text of perks wfd:perk/destreza/incarnon_form, wfd:perk/destreza/weighted_impetus, wfd:perk/destreza/piercing_stature, wfd:perk/destreza/orokin_reach, wfd:perk/destreza/overhand, wfd:perk/destreza/adept_reflexes, wfd:perk/destreza/absolute_dominion, wfd:perk/destreza/critical_forte, wfd:perk/destreza/decisive_stature is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dual_ichor/alchemists_wrath",
+        "line": "5 additional Combos on targets affected by Toxin."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dual_ichor/ronins_rush",
+        "line": "On striking target with final move of Neutral Combo: +30% Attack Speed for 33s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/dual_ichor/universal_readiness",
+        "line": "Collecting ammo grants 5 Melee Combo counter."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "dual_ichor (incarnon/melee/dual_ichor.toml): the `upstream` text of perks wfd:perk/dual_ichor/incarnon_form, wfd:perk/dual_ichor/alchemists_wrath, wfd:perk/dual_ichor/ronins_rush, wfd:perk/dual_ichor/orokin_reach, wfd:perk/dual_ichor/resolute_force, wfd:perk/dual_ichor/swift_break, wfd:perk/dual_ichor/absolute_valor, wfd:perk/dual_ichor/poison_parasite, wfd:perk/dual_ichor/universal_readiness is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/furax/swordsmans_flourish",
+        "line": "With Melee Weapon Equipped: +100% Combo Count Chance"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/furax/kill_joy",
+        "line": "+10% Attack Speed per enemy within 6m, stacks up to 5x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "furax (incarnon/melee/furax.toml): the `upstream` text of perks wfd:perk/furax/incarnon_form, wfd:perk/furax/swordsmans_flourish, wfd:perk/furax/kill_joy, wfd:perk/furax/moonrise_velocity, wfd:perk/furax/overhand, wfd:perk/furax/standoff, wfd:perk/furax/flashing_bleed, wfd:perk/furax/kinetic_killer, wfd:perk/furax/absolute_dominion is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/hate/swordsmans_flourish",
+        "line": "With Melee Weapon Equipped: +100% Combo Count Chance"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/hate/stalkers_legacy",
+        "line": "With Dread and Despair equipped: +30 Initial Combo."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "hate (incarnon/melee/hate.toml): the `upstream` text of perks wfd:perk/hate/incarnon_form, wfd:perk/hate/swordsmans_flourish, wfd:perk/hate/stalkers_legacy, wfd:perk/hate/orokin_reach, wfd:perk/hate/swift_break, wfd:perk/hate/resolute_force, wfd:perk/hate/absolute_valor, wfd:perk/hate/absolute_dominion, wfd:perk/hate/subtle_force is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/innodem/hawk_momentum",
+        "line": "Gain 5 Combo for every 10m of continuous slide"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/innodem/swooping_lunge",
+        "line": "On Airborne Melee Kill: +50% Melee Damage for 10s. Stacks up to 3x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/innodem/protracted_execution",
+        "line": "On Finisher: 20 Combo on Finisher"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/innodem/blood_anointed",
+        "line": "On Finisher: +40% Heavy Attack Efficiency for 40s"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/innodem/armed_inspiration",
+        "line": "Collecting ammo grants 5 Melee Combo counter"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "innodem (incarnon/melee/innodem.toml): the `upstream` text of perks wfd:perk/innodem/incarnon_form, wfd:perk/innodem/orokin_reach, wfd:perk/innodem/bladed_harmony, wfd:perk/innodem/striking_swiftness, wfd:perk/innodem/hawk_momentum, wfd:perk/innodem/skyborne_hunter, wfd:perk/innodem/blade_twister, wfd:perk/innodem/incarnon_imago, wfd:perk/innodem/swooping_lunge, wfd:perk/innodem/protracted_execution, wfd:perk/innodem/blood_anointed, wfd:perk/innodem/stunning_brutality, wfd:perk/innodem/armed_inspiration is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/magistar/crushing_verdict",
+        "line": "With Channeled Ability active: Increase Follow Through by +40%."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/magistar/edge_of_justice",
+        "line": "With Melee Weapon Equipped: +40% Attack Speed."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "magistar (incarnon/melee/magistar.toml): the `upstream` text of perks wfd:perk/magistar/incarnon_form, wfd:perk/magistar/crushing_verdict, wfd:perk/magistar/edge_of_justice, wfd:perk/magistar/seismic_slam, wfd:perk/magistar/orokin_reach, wfd:perk/magistar/swift_break, wfd:perk/magistar/flashing_bleed, wfd:perk/magistar/subtle_force, wfd:perk/magistar/critical_parallel is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/nami_solo/brigands_frenzy",
+        "line": "On Equip: +30% Attack Speed for 4s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/nami_solo/masters_flourish",
+        "line": "On Finisher Kill: +40 Health per second for 10s."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "nami_solo (incarnon/melee/nami_solo.toml): the `upstream` text of perks wfd:perk/nami_solo/incarnon_form, wfd:perk/nami_solo/brigands_frenzy, wfd:perk/nami_solo/masters_flourish, wfd:perk/nami_solo/lone_blade, wfd:perk/nami_solo/swift_break, wfd:perk/nami_solo/resolute_force, wfd:perk/nami_solo/absolute_valor, wfd:perk/nami_solo/versatile_creed, wfd:perk/nami_solo/absolute_dominion is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/obex/armored_finisher",
+        "line": "With Armor over 450: +80% Finisher Damage."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "obex (incarnon/melee/obex.toml): the `upstream` text of perks wfd:perk/obex/incarnon_form, wfd:perk/obex/balanced_stagger, wfd:perk/obex/armored_finisher, wfd:perk/obex/rapid_conclusion, wfd:perk/obex/orokin_reach, wfd:perk/obex/standoff, wfd:perk/obex/subtle_force, wfd:perk/obex/absolute_dominion, wfd:perk/obex/critical_coefficient is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/okina/seeing_red",
+        "line": "5 additional Combos on targets affected by Slash Status"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/okina/synergist_surety",
+        "line": "On Critical Hit: +Y% Status Damage for 10s. Stacks up to 5x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "okina (incarnon/melee/okina.toml): the `upstream` text of perks wfd:perk/okina/incarnon_form, wfd:perk/okina/seeing_red, wfd:perk/okina/synergist_surety, wfd:perk/okina/orokin_reach, wfd:perk/okina/standoff, wfd:perk/okina/swordsmans_celerity, wfd:perk/okina/commodores_fortune, wfd:perk/okina/alchemy_of_war, wfd:perk/okina/survivors_edge is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/praedos/transfigured_momentum",
+        "line": "On Slide Kill: +50% Heavy Attack Efficiency for 30s"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/praedos/universal_readiness",
+        "line": "Collecting ammo grants 5 Melee Combo counter"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "praedos (incarnon/melee/praedos.toml): the `upstream` text of perks wfd:perk/praedos/incarnon_form, wfd:perk/praedos/seismic_slam, wfd:perk/praedos/whirling_flurry, wfd:perk/praedos/drifting_grace, wfd:perk/praedos/shockwave_synergy, wfd:perk/praedos/reaching_lunge, wfd:perk/praedos/adept_reflexes, wfd:perk/praedos/swift_transmute, wfd:perk/praedos/evolved_ascension, wfd:perk/praedos/vaulting_leap, wfd:perk/praedos/transfigured_momentum, wfd:perk/praedos/kinetic_harmony, wfd:perk/praedos/universal_readiness is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ruvox/lethal_impetus",
+        "line": "On Kill: +15% Attack Speed for 15s. Stacks up to 3x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ruvox/inspiring_execution",
+        "line": "+30% Combo Count Chance on Finishers for 20s"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ruvox/brutal_efficiency",
+        "line": "Gain +40% Heavy Attack Efficiency for 20s when impaling 5 or more enemies."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ruvox/vulnerability_serum",
+        "line": "Impaled enemies are +35% more vulnerable to Status Chance"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/ruvox/permanent_perforation",
+        "line": "Enemies suffer 5 Puncture Status while impaled"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "ruvox (incarnon/melee/ruvox.toml): the `upstream` text of perks wfd:perk/ruvox/incarnon_form, wfd:perk/ruvox/orokin_reach, wfd:perk/ruvox/lethal_impetus, wfd:perk/ruvox/gathering_momentum, wfd:perk/ruvox/shockwave_synergy, wfd:perk/ruvox/seismic_slam, wfd:perk/ruvox/adept_reflexes, wfd:perk/ruvox/swift_transmute, wfd:perk/ruvox/ternary_vault, wfd:perk/ruvox/inspiring_execution, wfd:perk/ruvox/brutal_efficiency, wfd:perk/ruvox/vulnerability_serum, wfd:perk/ruvox/permanent_perforation is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/sibear/masters_shatter",
+        "line": "10 additional Combo on targets affected by Cold Status."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/sibear/mounting_avalanche",
+        "line": "On Killing Enemy With 3+ Cold Stacks: +15 Initial Combo for 10s. Stacks up to 4x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/sibear/red_right_hand",
+        "line": "On First Attack With Primary Equipped: Increase Base Critical Damage Multiplier by +2x."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "sibear (incarnon/melee/sibear.toml): the `upstream` text of perks wfd:perk/sibear/incarnon_form, wfd:perk/sibear/masters_shatter, wfd:perk/sibear/thanes_wrath, wfd:perk/sibear/orokin_reach, wfd:perk/sibear/kinetic_harmony, wfd:perk/sibear/resolute_force, wfd:perk/sibear/mounting_avalanche, wfd:perk/sibear/absolute_valor, wfd:perk/sibear/red_right_hand is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/skana/wartime_nerve",
+        "line": "+9 Combo Count on undamaged enemies."
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "skana (incarnon/melee/skana.toml): the `upstream` text of perks wfd:perk/skana/incarnon_form, wfd:perk/skana/guardians_promise, wfd:perk/skana/wartime_nerve, wfd:perk/skana/orokin_reach, wfd:perk/skana/resolute_force, wfd:perk/skana/swift_break, wfd:perk/skana/survivors_edge, wfd:perk/skana/elemental_excess, wfd:perk/skana/absolute_valor is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "wfd:perk/thalys/raging_drift",
+        "line": "+80% Attack Speed while sliding"
+      },
+      "key": "data.check.conditional_line_excluded",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "thalys (incarnon/melee/thalys.toml): the `upstream` text of perks wfd:perk/thalys/incarnon_form, wfd:perk/thalys/dreadful_reach, wfd:perk/thalys/whirling_flurry, wfd:perk/thalys/raging_drift, wfd:perk/thalys/nimble_scythe, wfd:perk/thalys/echoes_of_rage, wfd:perk/thalys/adept_reflexes, wfd:perk/thalys/swift_transmute, wfd:perk/thalys/vaulting_leap, wfd:perk/thalys/devastating_mercy, wfd:perk/thalys/explosive_growth, wfd:perk/thalys/chain_shatter, wfd:perk/thalys/void_splinters is not checked against a source (no upstream record carries perk text: no fingerprint check or auto-patch; bindings are checked against the stored text; T18b-R1)"
+      },
+      "key": "data.check.fingerprint",
       "severity": "warning"
     },
     {

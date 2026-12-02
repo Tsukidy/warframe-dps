@@ -15,6 +15,12 @@
       "unmodelled": 50,
       "verified": 11
     },
+    "incarnon_perk": {
+      "draft": 33,
+      "no_damage_effect": 46,
+      "unmodelled": 26,
+      "verified": 73
+    },
     "shard": {
       "draft": 9,
       "no_damage_effect": 17,
@@ -39,8 +45,8 @@
     }
   },
   "created_at": "2026-11-21T02:03:16Z",
-  "curated_rev": "sha256:1e4ff7174e13a9a1",
-  "data_version": "index-20261028T171419Z+1f439cc2",
+  "curated_rev": "sha256:beb7b1f54e7f78d1",
+  "data_version": "index-20261028T171419Z+651b248c",
   "game_baseline": "Hotfix 44.1.4",
   "licences": [
     {
@@ -468,7 +474,7 @@
     },
     {
       "id": "data/curated",
-      "revision": "sha256:1e4ff7174e13a9a1",
+      "revision": "sha256:beb7b1f54e7f78d1",
       "source": "curated",
       "timestamp": null
     }

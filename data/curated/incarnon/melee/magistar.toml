@@ -1,0 +1,186 @@
+# Magistar Incarnon Genesis (T28; conventions in CONTRACTS.md "T28", which follow "T26").
+# Perk order, names and values: the evolution table of W:Magistar_Incarnon_Genesis
+# (raw wikitext, research/external/cache/wiki/Magistar_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2773442 (2026-05-01T15:39:28Z), sha1 dad6f00de5e886a2021410c670cd3d437d4d5749 (the API's revision sha1 =
+# sha1 of the cached file; the latest revision at or before the kit cut-off 2026-11-24T23:59:59Z); every
+# `L<a>-<b>` below is a line of that revision (index.php?oldid=2773442&action=raw). Not yet pinned in
+# research/tools/wiki-pins.tsv (request T28-R9).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order.
+schema = 1
+family = "magistar"
+native = false
+sources = ["W:Magistar_Incarnon_Genesis L19-103 (rev 2773442)", "W:Incarnon L87 (variants)", "09 E-9.60", "07 §9.10 (melee form)", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)"]
+notes = """Variant columns Magistar / Sancti Magistar (L23-24)."""
+
+[variants]
+magistar = "/Lotus/Weapons/Tenno/Melee/Maces/PaladinMace/PaladinMaceWeapon"
+sancti_magistar = "/Lotus/Weapons/Syndicates/NewLoka/Melee/NLMagistar"
+
+[[perk]]
+id = "wfd:perk/magistar/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "draft"
+sources = ["W:Magistar_Incarnon_Genesis L28-38 (rev 2773442)", "W:Incarnon L186 (melee forms)", "07 §9.10, EC-07-56", "04 §3.4, E-4.3 (A)", "07 E-7.4, E-7.15"]
+upstream = { field = "wiki.Genesis", text = "Reach 6x Combo and then Heavy Attack to activate Incarnon Form.\nIncarnon Form increases Initial Combo and Wind Up Speed\n+100% Melee Damage\n+30 Initial Combo\n+50% Heavy Attack Wind Up Speed\n+10% Sprint Speed\n+10% to Bullet Jump." }
+ignore_numbers = [
+  { token = "n1", reason = "the combo tier that activates the form (07 §9.10: activation not simulated, OQ-720)" },
+  { token = "n5", reason = "sprint speed / parkour velocity / bullet jump: no damage effect (04 §5.3)" },
+  { token = "n6", reason = "sprint speed / parkour velocity / bullet jump: no damage effect (04 §5.3)" },
+]
+notes = """Evolution I is the melee Incarnon form: a state entered by a heavy attack at 6x combo or more that lasts 180 s
+(W:Incarnon L186; 07 §9.10, EC-07-56). Its "+100% Melee Damage" enters A (07 §9.10: "enters A by 04's default rule";
+the page: additive with Pressure Point) and is scoped `form = "incarnon"`. Status draft: 07 §9.10 models the form as a
+selected scenario state active for the whole window (Decision, UNVERIFIED, OQ-720), and no melee attack carries the
+role `incarnon_form` and the engine has no melee form state, so the scope matches no attack today (request T28-R1);
+evolution I has no `Build.incarnon` slot either (T18b-R2). Sprint speed, parkour velocity and bullet jump: no damage
+effect. "+30 Initial Combo" (07 E-7.15) and "+50% Heavy Attack Wind Up Speed" (ΣWU, 07 E-7.4) in the form. The Sancti
+Magistar's form lifesteal (§Tips L117): no damage effect."""
+
+  [[perk.effect]]
+  stat = "base_dmg"
+  value = { max = 1.0, bind = "n2%" }
+  scope = { form = "incarnon" }
+
+  [[perk.effect]]
+  stat = "initial_combo"
+  value = { max = 30.0, bind = "n3" }
+  scope = { form = "incarnon" }
+
+  [[perk.effect]]
+  stat = "wind_up"
+  value = { max = 0.5, bind = "n4%" }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/magistar/crushing_verdict"
+name = "Crushing Verdict"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Magistar_Incarnon_Genesis L43-49 (rev 2773442)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nWith Channeled Ability active: Increase Follow Through by +40%." }
+excluded_lines = [
+  { line = "With Channeled Ability active: Increase Follow Through by +40%.", reason = "follow-through (multi-target only, 07 EC-07-57) under an active channeled ability: no trigger id (04 §4.1) and no 04 row; excluded (04 §5.3)" },
+]
+notes = """X = 100 / 20. §Known Bugs L126: Condition Overload ignores the evolution II bonuses and the stance multipliers (04
+E-4.3: the flat is outside the adding-CO base)."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { magistar = 100.0, sancti_magistar = 20.0 } }
+
+[[perk]]
+id = "wfd:perk/magistar/edge_of_justice"
+name = "Edge Of Justice"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Magistar_Incarnon_Genesis L51-57 (rev 2773442)", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base), 07 E-7.20, E-7.20b, E-7.20c (X on strikes, heavies and data attacks)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nWith Melee Weapon Equipped: +40% Attack Speed." }
+excluded_lines = [
+  { line = "With Melee Weapon Equipped: +40% Attack Speed.", reason = "\"With Melee Weapon Equipped\" (the melee held, not quick melee, per the page's note) has no trigger id or gate (04 §4.1) and no 04 row: excluded (04 §5.3, uncatalogued conditional lines) (ΣAS +0.40)" },
+]
+notes = """X = 100 / 20. §Known Bugs L126: Condition Overload ignores the evolution II bonuses (04 E-4.3)."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { magistar = 100.0, sancti_magistar = 20.0 } }
+
+[[perk]]
+id = "wfd:perk/magistar/seismic_slam"
+name = "Seismic Slam"
+tier = 3
+index = 0
+status = "no_damage_effect"
+sources = ["W:Magistar_Incarnon_Genesis L62-66 (rev 2773442)"]
+upstream = { field = "wiki.Genesis", text = "+100% Slam Radius." }
+ignore_numbers = [
+  { token = "n1", reason = "a value of a line without damage effect (notes)" },
+]
+notes = """Slam radius: the slam hits the single target whatever its radius (multi-target only, 07 §7.1): no damage effect."""
+
+[[perk]]
+id = "wfd:perk/magistar/orokin_reach"
+name = "Orokin Reach"
+tier = 3
+index = 1
+status = "no_damage_effect"
+sources = ["W:Magistar_Incarnon_Genesis L68-72 (rev 2773442)", "04 §5.1 (melee range: no damage effect)"]
+upstream = { field = "wiki.Genesis", text = "+1.4 Range" }
+notes = """Melee range: a weapon-panel value without single-target damage effect (04 §5.1, stat_lines.toml `range` →
+`display.range`; follow-through and range matter only to several targets, 07 EC-07-57)."""
+
+  [[perk.effect]]
+  stat = "display.range"
+  value = { max = 1.4, bind = "n1" }
+
+[[perk]]
+id = "wfd:perk/magistar/swift_break"
+name = "Swift Break"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Magistar_Incarnon_Genesis L74-78 (rev 2773442)", "07 E-7.4 (ΣWU)"]
+upstream = { field = "wiki.Genesis", text = "+30% Heavy Attack Wind Up Speed." }
+notes = """ΣWU, additive (07 E-7.4; stat_lines.toml `wind_up`)."""
+
+  [[perk.effect]]
+  stat = "wind_up"
+  value = { max = 0.3, bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/magistar/flashing_bleed"
+name = "Flashing Bleed"
+tier = 4
+index = 0
+status = "draft"
+sources = ["W:Magistar_Incarnon_Genesis L83-87 (rev 2773442)", "04 §5.3 (Internal Bleeding, Hemorrhage)", "02 E-2.15, E-2.17", "domain-model.md §16.5"]
+upstream = { field = "wiki.Genesis", text = "+50% chance of Bleed on Impact Status Effect." }
+notes = """An Impact proc forces a Slash (Bleed) proc with chance 0.50: the `proc_on_event` form of Internal Bleeding and
+Hemorrhage (domain-model.md §16.5, 04 §5.3 rows "Hunter Munitions, Internal Bleeding" and "Hemorrhage, Magnetic Welt:
+as Internal Bleeding"), without a fire-rate factor and without the forced-Slash exclusive group (the page names no
+shared limit). Draft: 04 lists Internal Bleeding, Hemorrhage and Magnetic Welt, not this perk (request T28-R6). §Known
+Bugs L123-125: it rolls once per hit and only when the hit has no other Slash proc ("only 30% to 20% effective instead
+of the perceived 50%"); not modelled (the encoding is the line)."""
+
+  [[perk.effect]]
+  mechanic = "proc_on_event"
+  value = { max = 0.5, bind = "n1%" }
+  params = { on = "proc", on_status = "IMP", proc = "SLA" }
+
+[[perk]]
+id = "wfd:perk/magistar/subtle_force"
+name = "Subtle Force"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Magistar_Incarnon_Genesis L89-94 (rev 2773442)", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +8%.\nIncrease Base Status Chance by +8%." }
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { max = 0.08, bind = "n1%" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { max = 0.08, bind = "n2%" }
+
+[[perk]]
+id = "wfd:perk/magistar/critical_parallel"
+name = "Critical Parallel"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Magistar_Incarnon_Genesis L96-102 (rev 2773442)", "02 E-2.4 (CC0+)", "02 E-2.5 (CDM0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%.\nIncrease Base Critical Damage Multiplier by +Y." }
+notes = """X = 16 % / 12 %, Y = 1x / 0.2x."""
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { magistar = 0.16, sancti_magistar = 0.12 } }
+
+  [[perk.effect]]
+  stat = "cd_base_add"
+  value = { variants = { magistar = 1.0, sancti_magistar = 0.2 } }

@@ -1,0 +1,202 @@
+# Phenmor (native Incarnon weapon) (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
+# W:Phenmor (raw wikitext, research/external/cache/wiki/Phenmor.wiki, fetched 2026-11-23).
+# A native Incarnon weapon: 5 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "phenmor"
+native = true
+sources = ["W:Phenmor L40-146", "W:Incarnon L18-25 (Zariman weapons), L180-210 (evolutions)", "09 E-9.60 (T(W) = 5 for Phenmor)", "04 §5.12"]
+notes = "A native Incarnon weapon (09 E-9.60): one variant, five evolutions."
+
+[variants]
+phenmor = "/Lotus/Weapons/Tenno/Zariman/LongGuns/SemiAutoRifle/ZarimanSemiAutoRifle"
+
+[[perk]]
+id = "wfd:perk/phenmor/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Phenmor L52-58"]
+upstream = { field = "wiki.Evolutions", text = "Weakpoint Hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form …" attacks, role `incarnon_form`) are
+weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/phenmor/voids_guidance"
+name = "Void's Guidance"
+tier = 2
+index = 0
+status = "no_damage_effect"
+sources = ["W:Phenmor L63-66"]
+upstream = { field = "wiki.Evolutions", text = "+50% Accuracy and +50% less Recoil while Aiming" }
+notes = """Accuracy and recoil: weapon-panel stats without damage effect; "while Aiming" is the `while_aiming`
+condition (04 §4.3, the Laser Sight precedent)."""
+
+  [[perk.effect]]
+  stat = "display.accuracy"
+  value = 0.5
+  when = { trigger = "while_aiming" }
+
+  [[perk.effect]]
+  stat = "display.recoil"
+  value = -0.5
+  when = { trigger = "while_aiming" }
+
+[[perk]]
+id = "wfd:perk/phenmor/rapid_wrath"
+name = "Rapid Wrath"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Phenmor L68-71", "06 §5.1"]
+upstream = { field = "wiki.Evolutions", text = "+20% Fire Rate" }
+
+  [[perk.effect]]
+  stat = "fire_rate"
+  value = 0.2
+
+[[perk]]
+id = "wfd:perk/phenmor/swift_deliverance"
+name = "Swift Deliverance"
+tier = 2
+index = 2
+status = "verified"
+sources = ["W:Phenmor L73-76", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Evolutions", text = "+80% Projectile Speed" }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = 0.8
+
+[[perk]]
+id = "wfd:perk/phenmor/retributions_vessel"
+name = "Retribution's Vessel"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Phenmor L81-85", "06 §5.5"]
+upstream = { field = "wiki.Evolutions", text = "+50% Magazine Capacity" }
+notes = "The page: \"Does not affect Incarnon Form.\""
+
+  [[perk.effect]]
+  stat = "magazine"
+  value = 0.5
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/phenmor/ready_retaliation"
+name = "Ready Retaliation"
+tier = 3
+index = 1
+status = "unmodelled"
+sources = ["W:Phenmor L87-91", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Reload from Empty: +100% Reload Speed for 6 seconds" }
+excluded_lines = [
+  { line = "On Reload from Empty: +100% Reload Speed for 6 seconds", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "Its only line is conditional and has no 04 row (the T20 Aero Agility precedent): unmodelled."
+
+[[perk]]
+id = "wfd:perk/phenmor/executioners_fortune"
+name = "Executioner's Fortune"
+tier = 3
+index = 2
+status = "unmodelled"
+sources = ["W:Phenmor L93-97", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Headshot kill: 20% chance to instant Reload." }
+excluded_lines = [
+  { line = "On Headshot kill: 20% chance to instant Reload.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "Its only line is conditional and has no 04 row (the T20 Aero Agility precedent): unmodelled."
+
+[[perk]]
+id = "wfd:perk/phenmor/survivors_edge"
+name = "Survivor's Edge"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Phenmor L102-107", "02 E-2.4 (ΣCC_abs), E-2.11 (ΣSC_abs)"]
+upstream = { field = "wiki.Evolutions", text = "+10% Critical Chance\n+10% Status Chance" }
+notes = "The page: \"Bonuses are added after mods as a flat value\" (L107): ΣCC_abs and ΣSC_abs."
+
+  [[perk.effect]]
+  stat = "cc_abs"
+  value = 0.1
+
+  [[perk.effect]]
+  stat = "sc_abs"
+  value = 0.1
+
+[[perk]]
+id = "wfd:perk/phenmor/incarnon_efficiency"
+name = "Incarnon Efficiency"
+tier = 4
+index = 1
+status = "no_damage_effect"
+sources = ["W:Phenmor L109-114"]
+upstream = { field = "wiki.Evolutions", text = "Headshots Build +50% more Incarnon Transmutation charge." }
+notes = """Charge gain of the form's gauge: the form's uptime is the user's choice of attack (06 §6.6), no damage effect."""
+
+[[perk]]
+id = "wfd:perk/phenmor/elemental_excess"
+name = "Elemental Excess"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Phenmor L116-121", "02 E-2.4 (ΣCC_abs), E-2.11 (ΣSC_abs)"]
+upstream = { field = "wiki.Evolutions", text = "+20% Status Chance\n-10% Critical Chance" }
+notes = "The page: \"Bonuses are added after mods as a flat value\" (L121): ΣSC_abs +0.20, ΣCC_abs −0.10."
+
+  [[perk.effect]]
+  stat = "sc_abs"
+  value = 0.2
+
+  [[perk.effect]]
+  stat = "cc_abs"
+  value = -0.1
+
+[[perk]]
+id = "wfd:perk/phenmor/devouring_attrition"
+name = "Devouring Attrition"
+tier = 5
+index = 0
+status = "verified"
+sources = ["W:Phenmor L126-131", "04 §3.2, §5.12 (Phenmor and Laetum Devouring Attrition)", "domain-model.md §16.13 (random_multiplier)"]
+upstream = { field = "wiki.Evolutions", text = "50% chance to deal +2000% damage on non-critical hits" }
+notes = "`random_multiplier` 0.50, factor 1 + 20.00 = 21 on crit tier 0 (04 §5.12); \"Affects both forms\"."
+
+  [[perk.effect]]
+  mechanic = "random_multiplier"
+  value = 0.5
+  params = { factor = 21.0, on = { crit_tier_eq = 0 } }
+
+[[perk]]
+id = "wfd:perk/phenmor/spiteful_defilement"
+name = "Spiteful Defilement"
+tier = 5
+index = 1
+status = "verified"
+sources = ["W:Phenmor L133-138", "04 §5.12 (Phenmor Spiteful Defilement: ΣCD_abs +1.00, n < 3, class (a))", "02 §4.3"]
+upstream = { field = "wiki.Evolutions", text = "Enemies suffering from fewer than 3 Status Effects will receive: +100% Critical Damage" }
+notes = """The page: "a +1x flat bonus to critical damage, calculated after percentage modifiers" (L137): ΣCD_abs +1.00 while fewer than 3 distinct statuses (L138)."""
+
+  [[perk.effect]]
+  stat = "cd_abs"
+  value = 1.0
+  when = { target = { distinct_below = 3 } }
+
+[[perk]]
+id = "wfd:perk/phenmor/lingering_judgement"
+name = "Lingering Judgement"
+tier = 5
+index = 2
+status = "draft"
+sources = ["W:Phenmor L140-144", "04 §5.12 (Phenmor Lingering Judgement)", "pipeline.md §6.2 (count_within caps at draft, R-2)"]
+upstream = { field = "wiki.Evolutions", text = "On 2 headshots within 2 seconds: +50% Headshot damage for 8 seconds." }
+notes = """ΣHS +0.50 for 8 s after 2 headshots within 2 s (04 §5.12; additive with Primary Deadhead, L144). `count_within` is an R-2 construct: draft."""
+
+  [[perk.effect]]
+  stat = "hs_mult"
+  value = 0.5
+  when = { trigger = { count_within = { of = "on_headshot", n = 2, window = 2.0 } } }
+  stacks = { max = 1, duration = 8.0 }

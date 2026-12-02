@@ -1,0 +1,140 @@
+# Dera Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
+# W:Dera_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Dera_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2820961 (2026-10-22T19:29:06Z), sha1 e29c117177d61906d0894ceb6e9e0032b4c00365 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2820961&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "dera"
+native = false
+sources = ["W:Dera_Incarnon_Genesis L27-114 (rev 2820961)", "W:Incarnon L44 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = "Variant columns Dera / Dera Vandal (L32-33)."
+
+[variants]
+dera = "/Lotus/Weapons/ClanTech/Energy/EnergyRifle"
+dera_vandal = "/Lotus/Weapons/ClanTech/Energy/DeraVandal"
+
+[[perk]]
+id = "wfd:perk/dera/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Dera_Incarnon_Genesis L37-44"]
+upstream = { field = "wiki.Genesis", text = "Weakpoint hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nFire high power beams and gain Magnetic Damage." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form …" attacks, role `incarnon_form`) are
+weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/dera/crimson_overture"
+name = "Crimson Overture"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Dera_Incarnon_Genesis L49-55", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x." }
+excluded_lines = [
+  { line = "On Kill: +25% Ammo Efficiency for 5s. Stacks up to 3x.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "X = 8 / 6."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { dera = 8.0, dera_vandal = 6.0 } }
+
+[[perk]]
+id = "wfd:perk/dera/paragon_essence"
+name = "Paragon Essence"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Dera_Incarnon_Genesis L57-64", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn Status Effect: +5% Fire Rate for 5s. Stacks up to 6x." }
+excluded_lines = [
+  { line = "On Status Effect: +5% Fire Rate for 5s. Stacks up to 6x.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "X = 6 / 4."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { dera = 6.0, dera_vandal = 4.0 } }
+
+[[perk]]
+id = "wfd:perk/dera/swift_deliverance"
+name = "Swift Deliverance"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Dera_Incarnon_Genesis L69-73", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Genesis", text = "+50% Projectile Speed" }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = 0.5
+
+[[perk]]
+id = "wfd:perk/dera/extended_volley"
+name = "Extended Volley"
+tier = 3
+index = 1
+status = "verified"
+sources = ["W:Dera_Incarnon_Genesis L75-81", "06 §5.5", "the page: \"Increased Base Magazine Capacity does not affect Incarnon Form\""]
+upstream = { field = "wiki.Genesis", text = "Increase Base Magazine Capacity by +X" }
+notes = """X = 22 / 30. Normal form only: the Incarnon form's magazine is its charge gauge, which magazine modifiers do not change (domain-model.md §16.10 Extended Volley)."""
+
+  [[perk.effect]]
+  stat = "magazine_flat"
+  value = { variants = { dera = 22.0, dera_vandal = 30.0 } }
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/dera/evolved_autoloader"
+name = "Evolved Autoloader"
+tier = 3
+index = 2
+status = "no_damage_effect"
+sources = ["W:Dera_Incarnon_Genesis L83-87"]
+upstream = { field = "wiki.Genesis", text = "+50% Magazine Reloaded per second when Holstered." }
+notes = "Reload while holstered: the single-weapon schedule never holsters (06), no damage effect."
+
+[[perk]]
+id = "wfd:perk/dera/deathtrap_trigger"
+name = "Deathtrap Trigger"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Dera_Incarnon_Genesis L92-98", "02 E-2.4 (CC0+)", "02 E-2.5 (CDM0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +14%\nIncrease Base Critical Damage Multiplier by +X" }
+notes = "X = 0.6x / 0.4x."
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { dera = 0.14, dera_vandal = 0.14 } }
+
+  [[perk.effect]]
+  stat = "cd_base_add"
+  value = { variants = { dera = 0.6, dera_vandal = 0.4 } }
+
+[[perk]]
+id = "wfd:perk/dera/high_ground"
+name = "High Ground"
+tier = 4
+index = 1
+status = "unmodelled"
+sources = ["W:Dera_Incarnon_Genesis L100-106", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by 25% of current Status Chance, up to 35%." }
+notes = """CC0+ read from the resolved status chance with a cap: a `Per::Resolved` curve (R-2) and no 04 row: unmodelled (request T26-R4)."""
+
+[[perk]]
+id = "wfd:perk/dera/elemental_balance"
+name = "Elemental Balance"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Dera_Incarnon_Genesis L108-113", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +X%" }
+notes = "X = 18 % / 14 %."
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { dera = 0.18, dera_vandal = 0.14 } }

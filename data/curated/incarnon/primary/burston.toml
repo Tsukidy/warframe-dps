@@ -1,0 +1,144 @@
+# Burston Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
+# W:Burston_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Burston_Incarnon_Genesis.wiki, fetched 2026-12-02).
+# Revision 2817705 (2026-10-11T22:49:40Z), sha1 47be83fd2c6576ea9aafd99e48ee21ca15ca57c1 (the API's revision sha1 =
+# sha1 of the cached file); every `L<a>-<b>` below is a line of that revision (index.php?oldid=2817705&action=raw).
+# Not yet pinned in research/tools/wiki-pins.tsv (request T26-R17).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "burston"
+native = false
+sources = ["W:Burston_Incarnon_Genesis L26-110 (rev 2817705)", "W:Incarnon L43 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = """Variants: Burston and Burston Prime; every value spans both columns (colspan 2). 04 §2.14 row 14: the Burston
+Prime form radial reads 55 = 13 + 42 with either Evolution II perk."""
+
+[variants]
+burston = "/Lotus/Weapons/Tenno/Rifle/BurstRifle"
+burston_prime = "/Lotus/Weapons/Tenno/LongGuns/PrimeBurston/PrimeBurston"
+
+[[perk]]
+id = "wfd:perk/burston/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Burston_Incarnon_Genesis L37-45"]
+upstream = { field = "wiki.Genesis", text = "Weakpoint hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nGain an Auto Fire mode and deal Radial Heat Damage." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form …" attacks, role `incarnon_form`) are
+weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/burston/forceful_finality"
+name = "Forceful Finality"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Burston_Incarnon_Genesis L50-57", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +42.\n+5 Base Multishot on final magazine burst." }
+excluded_lines = [
+  { line = "+5 Base Multishot on final magazine burst.", reason = "a shot-position condition (the last burst of a magazine) without a 04 row and without a `ShotPos` for a burst: excluded (04 §5.3); the page: added before mods, not on the Incarnon form" },
+]
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { burston = 42.0, burston_prime = 42.0 } }
+
+[[perk]]
+id = "wfd:perk/burston/fortress_salvo"
+name = "Fortress Salvo"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Burston_Incarnon_Genesis L59-64", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +42.\nWith Armor Over 450: +2 Punch Through." }
+excluded_lines = [
+  { line = "With Armor Over 450: +2 Punch Through.", reason = "punch through (a weapon-panel stat without single-target damage effect) under a Warframe-armor condition: no trigger id, no 04 row; excluded (04 §5.3)" },
+]
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { burston = 42.0, burston_prime = 42.0 } }
+
+[[perk]]
+id = "wfd:perk/burston/extended_volley"
+name = "Extended Volley"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Burston_Incarnon_Genesis L69-73", "06 §5.5", "W:Braton_Incarnon_Genesis L22 (the form's magazine is not affected by mods)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Magazine Capacity by +21." }
+notes = """Normal form only: the Incarnon form's magazine is its charge gauge, which magazine modifiers do not change (domain-model.md §16.10 Extended Volley)."""
+
+  [[perk.effect]]
+  stat = "magazine_flat"
+  value = 21.0
+  scope = { form = "normal" }
+
+[[perk]]
+id = "wfd:perk/burston/ready_retaliation"
+name = "Ready Retaliation"
+tier = 3
+index = 1
+status = "unmodelled"
+sources = ["W:Burston_Incarnon_Genesis L75-79", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "On Reload From Empty: +100% Reload Speed." }
+excluded_lines = [
+  { line = "On Reload From Empty: +100% Reload Speed.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "Its only line is conditional and has no 04 row (the T20 Aero Agility precedent): unmodelled."
+
+[[perk]]
+id = "wfd:perk/burston/kinetic_battle"
+name = "Kinetic Battle"
+tier = 3
+index = 2
+status = "no_damage_effect"
+sources = ["W:Burston_Incarnon_Genesis L81-85"]
+upstream = { field = "wiki.Genesis", text = "-50% Weapon Recoil." }
+notes = "Recoil: a weapon-panel stat without damage effect."
+
+  [[perk.effect]]
+  stat = "display.recoil"
+  value = -0.5
+
+[[perk]]
+id = "wfd:perk/burston/reavers_rapture"
+name = "Reaver's Rapture"
+tier = 4
+index = 0
+status = "unmodelled"
+sources = ["W:Burston_Incarnon_Genesis L90-97", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "On Full Burst Hit: +20% Damage, resets on Reload." }
+excluded_lines = [
+  { line = "On Full Burst Hit: +20% Damage, resets on Reload.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = """No trigger id for a full-burst hit (04 §4.1) and no 04 row (the page: +20 % base damage per stack, 5 stacks, reset on reload): unmodelled."""
+
+[[perk]]
+id = "wfd:perk/burston/absolute_valor"
+name = "Absolute Valor"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Burston_Incarnon_Genesis L99-103", "02 E-2.4 (CC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +22%." }
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { burston = 0.22, burston_prime = 0.22 } }
+
+[[perk]]
+id = "wfd:perk/burston/fatal_affliction"
+name = "Fatal Affliction"
+tier = 4
+index = 2
+status = "draft"
+sources = ["W:Burston_Incarnon_Genesis L105-109", "04 §5.12 (CO-type Incarnon perks, C of §2.1, class (a))"]
+upstream = { field = "wiki.Genesis", text = "+40% Direct Damage per Status Type affecting the target." }
+notes = """Encoded as a CO-type perk, C coefficient 0.40 of n, because the page line is word for word the Fatal Affliction
+of the perks 04 §2.1 does list (Angstrum, Despair, Zylok, Soma). Draft: neither 04 §2.1 nor
+W:Condition_Overload_(Mechanic) L32-36 (the CO-family list) names the Burston Genesis, so its CO-family membership
+rests on the name and wording alone (request T26-R16: add Burston to 04 §2.1, or a source that says otherwise)."""
+
+  [[perk.effect]]
+  stat = "co_per_status"
+  value = 0.4

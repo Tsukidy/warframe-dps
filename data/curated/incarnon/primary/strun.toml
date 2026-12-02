@@ -1,0 +1,163 @@
+# Strun Incarnon Genesis (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
+# W:Strun_Incarnon_Genesis (raw wikitext, research/external/cache/wiki/Strun_Incarnon_Genesis.wiki, fetched 2026-11-23).
+# A Genesis line: 4 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "strun"
+native = false
+sources = ["W:Strun_Incarnon_Genesis L27-134", "W:Incarnon L51 (variants)", "09 E-9.60", "04 §5.12, §5.13", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+notes = """Variant columns Strun / Mk1 / Wraith / Prime (L32-35). Flat X is per pellet ("Damage increase is per pellet").
+Status-chance values of the normal form are per pellet; the form gets its own line (one pellet)."""
+
+[variants]
+strun = "/Lotus/Weapons/Tenno/Shotgun/Shotgun"
+mk1_strun = "/Lotus/Weapons/MK1Series/MK1Strun"
+strun_wraith = "/Lotus/Weapons/Tenno/Shotgun/ShotgunVandal"
+strun_prime = "/Lotus/Weapons/Tenno/LongGuns/PrimeStrun/PrimeStrunWeapon"
+
+[[perk]]
+id = "wfd:perk/strun/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Strun_Incarnon_Genesis L39-45"]
+upstream = { field = "wiki.Genesis", text = "Weakpoint hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge.\nFire staggering explosive projectiles." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form …" attacks, role `incarnon_form`) are
+weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/strun/tenno_targeting"
+name = "Tenno Targeting"
+tier = 2
+index = 0
+status = "verified"
+sources = ["W:Strun_Incarnon_Genesis L50-59", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nWith Channeled Ability Active: +4 Punch Through" }
+excluded_lines = [
+  { line = "With Channeled Ability Active: +4 Punch Through", reason = "no trigger id for an active channeled ability (04 §4.1) and no 04 row for the line: excluded (04 §5.3, uncatalogued conditional lines); punch through has no single-target damage effect" },
+]
+notes = "X = 54 / 68 / 24 / 2."
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { strun = 54.0, mk1_strun = 68.0, strun_wraith = 24.0, strun_prime = 2.0 } }
+
+[[perk]]
+id = "wfd:perk/strun/blazing_barrel"
+name = "Blazing Barrel"
+tier = 2
+index = 1
+status = "verified"
+sources = ["W:Strun_Incarnon_Genesis L61-75", "01 §4.6 (Incarnon flat X, per pellet), 04 E-4.3 (excluded from the adding-CO base)", "04 §5.12 (Strun Incarnon Blazing Barrel: MS0+ +0.05 per stack, 5 stacks, (b) on_fire, reset_on (on_reload, 1))", "02 §4.1 MS0+, EC-02-09"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Damage by +X.\nOn Firing: +0.05 Base Multishot. Stacks up to 5x." }
+notes = """X = 54 / 68 / 24 / 2. MS0+ +0.05 per stack, 5 stacks gained on firing, lost on reload, no timer (04 §5.12; "adds
+0.25 pellets to the base Multishot of both forms when fully stacked"; "The in-game description of +5 Multishot is
+incorrect")."""
+
+  [[perk.effect]]
+  stat = "incarnon_flat"
+  value = { variants = { strun = 54.0, mk1_strun = 68.0, strun_wraith = 24.0, strun_prime = 2.0 } }
+
+  [[perk.effect]]
+  stat = "multishot_base_add"
+  value = 0.05
+  per = ["stack"]
+  when = { trigger = "on_fire" }
+  stacks = { max = 5, duration = 0.0, reset_on = { on = "on_reload" } }
+
+[[perk]]
+id = "wfd:perk/strun/rapid_reinforcement"
+name = "Rapid Reinforcement"
+tier = 3
+index = 0
+status = "verified"
+sources = ["W:Strun_Incarnon_Genesis L80-85", "06 §5.7"]
+upstream = { field = "wiki.Genesis", text = "+60% Reload Speed." }
+
+  [[perk.effect]]
+  stat = "reload_speed"
+  value = 0.6
+
+[[perk]]
+id = "wfd:perk/strun/galvanic_reload"
+name = "Galvanic Reload"
+tier = 3
+index = 1
+status = "unmodelled"
+sources = ["W:Strun_Incarnon_Genesis L87-94", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Genesis", text = "On hitting a target affected by an Electricity status, 40% chance to restore 1 round in the magazine from ammo pool." }
+excluded_lines = [
+  { line = "On hitting a target affected by an Electricity status, 40% chance to restore 1 round in the magazine from ammo pool.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = """A chance to refill the magazine on hits on Electricity-affected targets: no construct (a reload-timing effect) and no 04 row: unmodelled."""
+
+[[perk]]
+id = "wfd:perk/strun/swift_deliverance"
+name = "Swift Deliverance"
+tier = 3
+index = 2
+status = "verified"
+sources = ["W:Strun_Incarnon_Genesis L96-100", "06 §8.1 (ΣPS)"]
+upstream = { field = "wiki.Genesis", text = "+30% Projectile Speed." }
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = 0.3
+
+[[perk]]
+id = "wfd:perk/strun/elemental_balance"
+name = "Elemental Balance"
+tier = 4
+index = 0
+status = "verified"
+sources = ["W:Strun_Incarnon_Genesis L105-113", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Status Chance by +X%.\nIncrease Base Status Chance by +Y% for Incarnon Form." }
+notes = "X = 11 % / 11 % / 10 % / 11.3 % (per pellet), Y = 132 % / 110 % / 100 % / 136 % (Incarnon form)."
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { strun = 0.11, mk1_strun = 0.11, strun_wraith = 0.1, strun_prime = 0.113 } }
+  scope = { form = "normal" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { strun = 1.32, mk1_strun = 1.1, strun_wraith = 1.0, strun_prime = 1.36 } }
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/strun/commodores_fortune"
+name = "Commodore's Fortune"
+tier = 4
+index = 1
+status = "verified"
+sources = ["W:Strun_Incarnon_Genesis L115-122", "02 E-2.4 (CC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%." }
+notes = "X = 16 % / 10 % / 12 % / 12 %."
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { strun = 0.16, mk1_strun = 0.1, strun_wraith = 0.12, strun_prime = 0.12 } }
+
+[[perk]]
+id = "wfd:perk/strun/brutal_edge"
+name = "Brutal Edge"
+tier = 4
+index = 2
+status = "verified"
+sources = ["W:Strun_Incarnon_Genesis L124-133", "02 E-2.4 (CC0+)", "02 E-2.11 (SC0+)"]
+upstream = { field = "wiki.Genesis", text = "Increase Base Critical Chance by +X%.\nIncrease Base Status Chance by +Y%.\nIncrease Base Status Chance by +Z% for Incarnon Form." }
+notes = """X = 4 % / 2 % / 4 % / 4 %, Y = 4 % / 2 % / 4.8 % / 4 % (per pellet), Z = 48 % / 20 % / 48 % / 48 % (Incarnon form)."""
+
+  [[perk.effect]]
+  stat = "cc_base_add"
+  value = { variants = { strun = 0.04, mk1_strun = 0.02, strun_wraith = 0.04, strun_prime = 0.04 } }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { strun = 0.04, mk1_strun = 0.02, strun_wraith = 0.048, strun_prime = 0.04 } }
+  scope = { form = "normal" }
+
+  [[perk.effect]]
+  stat = "sc_base_add"
+  value = { variants = { strun = 0.48, mk1_strun = 0.2, strun_wraith = 0.48, strun_prime = 0.48 } }
+  scope = { form = "incarnon" }

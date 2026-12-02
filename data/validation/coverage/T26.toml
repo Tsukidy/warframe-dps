@@ -1,0 +1,117 @@
+# Coverage file of curation batch T26 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"):
+# Incarnon families of primary weapons (`incarnon/primary/`). `min_modelled.incarnon` counts the perks of the family
+# files under `dirs` whose status is not `unmodelled` (validate::coverage::counts); it is the count this batch reached,
+# so it only ratchets up.
+schema = 1
+task = "T26"
+dirs = ["incarnon/primary"]
+notes = """
+State after T26 (2026-12-02). 17 family files, every primary Incarnon line of W:Incarnon L38-55 (15 Genesis lines:
+Boar, Boltor, Braton, Burston, Dera, Dread, Gorgon, Latron, Miter, Paris, Soma, Strun, Sybaris, Torid, Vectis) and the
+two native primaries of 09 E-9.60 (Felarx, Phenmor). No primary family remains. 38 variant weapons.
+
+161 perks: 103 verified (17 of them the evolution-I forms, no effects), 12 draft, 25 no_damage_effect, 21 unmodelled
+(below, each with its reason; the reasons are also in the files' notes and excluded_lines). 140 modelled.
+
+draft: Fatal Affliction (Burston: CO-family membership not in 04 §2.1, T26-R16), Plentiful Mayhem (Miter: the flat +20
+on multishot-generated projectiles has no construct, T26-R15), Hitman's Opportunity
+(E-4.3 row 36 is a Decision, OQ-442), Well Rehearsed (Sybaris: resets on body shots not representable), Survivor's Edge
+(Sybaris: the page omits "Base"), Final Fusillade and Plentiful Mayhem (Torid: 02 OQ-230 Decisions; the form's
+ΣMS' = 1.6·ΣMS has no registry row, T26-R10), Frictionless Flight (Felarx: bug-dependent aiming condition), Brutal Edge
+and Racking Wrath (Felarx: the form's status share, UNVERIFIED), Devastating Attrition (Felarx: 04 names Phenmor and
+Laetum only, T26-R11), Lingering Judgement (Phenmor: count_within, R-2).
+
+Boltor Crimson Overture is verified: its 2 effect-smoke problems are the tool's (it probes Telos Boltor, X = 0;
+T26-R1, T19b). The `report --coverage` acceptance is blocked by T19b (the flag does not exist yet); `check` enforces
+these minimums meanwhile.
+
+Order of work: data/curated/priority.toml lists no Incarnon perk (its parity set is the inspiration's modsProps; the
+inspiration's Incarnon data are per-weapon files), so the families were done alphabetically, all of them.
+"""
+
+[min_modelled]
+incarnon = 140
+
+[[allow_unmodelled]]
+id = "wfd:perk/boar/ready_retaliation"
+reason = "On Reload From Empty: +100% Reload Speed: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/burston/ready_retaliation"
+reason = "On Reload From Empty: +100% Reload Speed: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/miter/ready_retaliation"
+reason = "On Reload from Empty: +100% Reload Speed: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/sybaris/ready_retaliation"
+reason = "On Reload From Empty: +60% Reload Speed: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/phenmor/ready_retaliation"
+reason = "On Reload from Empty: +100% Reload Speed for 6 s: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/burston/reavers_rapture"
+reason = "On Full Burst Hit: no trigger id for a full-burst hit (04 §4.1), no 04 row"
+
+[[allow_unmodelled]]
+id = "wfd:perk/sybaris/reavers_rapture"
+reason = "On Full Burst Hit: no trigger id for a full-burst hit (04 §4.1), no 04 row"
+
+[[allow_unmodelled]]
+id = "wfd:perk/dera/high_ground"
+reason = "CC0+ from 25 % of the resolved status chance, capped: Per::Resolved curve (R-2), no 04 row (T26-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/vectis/survivors_edge"
+reason = "SC0+ from 30 % of the resolved critical chance, capped: Per::Resolved curve (R-2), no 04 row (T26-R4)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/gorgon/resonant_restore"
+reason = "On Reload From Empty: magazine +15 per stack: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/latron/flensing_spikes"
+reason = "armor strip per Puncture stack: no construct (03 EC-03-72), no 05 strip source (T26-R6)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/miter/sawblade_storm"
+reason = "a charged-shot bounce explosion the data have no attack for (T26-R7)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/paris/ardent_trigger"
+reason = "On Punch Through Hit: +40% Fire Rate for 6 s: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/paris/vicious_promise"
+reason = "no target predicate for an undamaged enemy (04 §4.1), no 04 row (T26-R8)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/strun/galvanic_reload"
+reason = "chance to refill the magazine on hits on Electricity-affected targets: no construct, no 04 row"
+
+[[allow_unmodelled]]
+id = "wfd:perk/torid/renewed_horror"
+reason = "doubles the poison cloud's duration after a reload from empty: no construct, no 04 row"
+
+[[allow_unmodelled]]
+id = "wfd:perk/felarx/dual_mode_chamber"
+reason = "per-shell toggle between projectile speed and punch through: no construct, no 04 row"
+
+[[allow_unmodelled]]
+id = "wfd:perk/felarx/mounting_momentum"
+reason = "+10 % fire rate per reloaded shell until the next reload: no 04 row (T26-R9)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/felarx/ruptured_plentitude"
+reason = "On Punch Through 3 enemies: ammo efficiency: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/felarx/agile_executor"
+reason = "ammo efficiency while aim gliding or sliding: conditional line without a 04 row (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "wfd:perk/phenmor/executioners_fortune"
+reason = "On Headshot kill: 20 % chance for an instant reload: conditional line without a 04 row (04 §5.3)"

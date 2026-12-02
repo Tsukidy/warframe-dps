@@ -1,0 +1,205 @@
+# Felarx (native Incarnon weapon) (T26; conventions in CONTRACTS.md "T26"). Perk order, names and values: the evolution table of
+# W:Felarx (raw wikitext, research/external/cache/wiki/Felarx.wiki, fetched 2026-11-23).
+# A native Incarnon weapon: 5 evolutions (09 E-9.60). Indices follow the page's row order (aliases/inspiration.toml [[incarnon]]).
+schema = 1
+family = "felarx"
+native = true
+sources = ["W:Felarx L42-163", "W:Incarnon L18-25 (Zariman weapons), L180-210 (evolutions)", "09 E-9.60 (T(W) = 5 for Felarx)", "04 §5.12, §5.13"]
+notes = "A native Incarnon weapon (09 E-9.60): one variant, five evolutions."
+
+[variants]
+felarx = "/Lotus/Weapons/Tenno/Zariman/LongGuns/PumpShotgun/ZarimanPumpShotgun"
+
+[[perk]]
+id = "wfd:perk/felarx/incarnon_form"
+name = "Incarnon Form"
+tier = 1
+index = 0
+status = "verified"
+sources = ["W:Felarx L55-61"]
+upstream = { field = "wiki.Evolutions", text = "Weakpoint Hits charge Incarnon Transmutation; Alt Fire transmutes. Switching back will expend any remaining charge." }
+notes = """Evolution I is the form itself: its attacks (the data's "Incarnon Form …" attacks, role `incarnon_form`) are
+weapon data, evaluable when evolution I is available (09 E-9.60); the perk carries no effect of its own."""
+
+[[perk]]
+id = "wfd:perk/felarx/attuned_accuracy"
+name = "Attuned Accuracy"
+tier = 2
+index = 0
+status = "no_damage_effect"
+sources = ["W:Felarx L67-70"]
+upstream = { field = "wiki.Evolutions", text = "+40% Accuracy when Aiming." }
+notes = """Accuracy: a weapon-panel stat without damage effect; "when Aiming" is the `while_aiming` condition (04
+§4.3, the Laser Sight precedent)."""
+
+  [[perk.effect]]
+  stat = "display.accuracy"
+  value = 0.4
+  when = { trigger = "while_aiming" }
+
+[[perk]]
+id = "wfd:perk/felarx/kinetic_baffle"
+name = "Kinetic Baffle"
+tier = 2
+index = 1
+status = "no_damage_effect"
+sources = ["W:Felarx L72-76"]
+upstream = { field = "wiki.Evolutions", text = "-50% Weapon Recoil" }
+notes = "Recoil: a weapon-panel stat without damage effect."
+
+  [[perk.effect]]
+  stat = "display.recoil"
+  value = -0.5
+
+[[perk]]
+id = "wfd:perk/felarx/frictionless_flight"
+name = "Frictionless Flight"
+tier = 2
+index = 2
+status = "draft"
+sources = ["W:Felarx L78-82", "06 §8.1 (ΣPS)", "W:Felarx L165-168 (Known Bugs: only while aiming)"]
+upstream = { field = "wiki.Evolutions", text = "+50% Projectile Speed" }
+notes = """+50 % projectile speed; the page ("Only applies while aiming", §Known Bugs) makes it a while-aiming effect, encoded
+with the (b) trigger `while_aiming`. Draft: a bug-dependent condition without a 04 row (UNVERIFIED)."""
+
+  [[perk.effect]]
+  stat = "projectile_speed"
+  value = 0.5
+  when = { trigger = "while_aiming" }
+
+[[perk]]
+id = "wfd:perk/felarx/dual_mode_chamber"
+name = "Dual-Mode Chamber"
+tier = 3
+index = 0
+status = "unmodelled"
+sources = ["W:Felarx L88-95", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Reload toggles the weapon between +100% Projectile Speed and +4m Punch Through." }
+notes = """Toggles per loaded shell between projectile speed and punch through: no construct (a reload-parity state) and no 04 row: unmodelled."""
+
+[[perk]]
+id = "wfd:perk/felarx/evolved_autoloader"
+name = "Evolved Autoloader"
+tier = 3
+index = 1
+status = "no_damage_effect"
+sources = ["W:Felarx L97-100"]
+upstream = { field = "wiki.Evolutions", text = "+50% Magazine Reloaded/s when Holstered" }
+notes = "Reload while holstered: the single-weapon schedule never holsters (06)."
+
+[[perk]]
+id = "wfd:perk/felarx/mounting_momentum"
+name = "Mounting Momentum"
+tier = 3
+index = 2
+status = "unmodelled"
+sources = ["W:Felarx L102-113", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Reload increases Fire Rate by +10% per shell. Resets on reload." }
+excluded_lines = [
+  { line = "Reload increases Fire Rate by +10% per shell. Resets on reload.", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = """+10 % fire rate per reloaded shell, kept until the next reload (up to 99 stacks, the page): no 04 row: unmodelled (request T26-R9)."""
+
+[[perk]]
+id = "wfd:perk/felarx/brutal_edge"
+name = "Brutal Edge"
+tier = 4
+index = 0
+status = "draft"
+sources = ["W:Felarx L119-125", "02 E-2.4 (ΣCC_abs), E-2.11 (ΣSC_abs)"]
+upstream = { field = "wiki.Evolutions", text = "+10% Critical Chance\n+10% Status Chance" }
+notes = """The page: "Bonuses are added after mods as a flat value" (L124): ΣCC_abs +0.10 and ΣSC_abs. "Status Chance bonus is divided by
+the base multishot of 4, for only +2.5% Status Chance per pellet" (L125): 0.025 on the normal form. The form (base
+multishot 1) gets the undivided 0.10 by the same rule (UNVERIFIED: the page does not say): draft."""
+
+  [[perk.effect]]
+  stat = "cc_abs"
+  value = 0.1
+
+  [[perk.effect]]
+  stat = "sc_abs"
+  value = 0.025
+  scope = { form = "normal" }
+
+  [[perk.effect]]
+  stat = "sc_abs"
+  value = 0.1
+  scope = { form = "incarnon" }
+
+[[perk]]
+id = "wfd:perk/felarx/incarnon_catalyst"
+name = "Incarnon Catalyst"
+tier = 4
+index = 1
+status = "no_damage_effect"
+sources = ["W:Felarx L127-132"]
+upstream = { field = "wiki.Evolutions", text = "Headshots Build +50% more Incarnon Transmutation charge." }
+notes = """Charge gain of the form's gauge: the form's uptime is the user's choice of attack (06 §6.6), no damage effect."""
+
+[[perk]]
+id = "wfd:perk/felarx/racking_wrath"
+name = "Racking Wrath"
+tier = 4
+index = 2
+status = "draft"
+sources = ["W:Felarx L134-140", "02 E-2.4 (ΣCC_abs), E-2.11 (ΣSC_abs)"]
+upstream = { field = "wiki.Evolutions", text = "+20% Status Chance\n-10% Critical Chance" }
+notes = """Added after mods as flat values (L139): ΣSC_abs +0.20 (+0.05 per pellet on the normal form, L140; the undivided
+0.20 on the form, UNVERIFIED) and ΣCC_abs −0.10: draft."""
+
+  [[perk.effect]]
+  stat = "sc_abs"
+  value = 0.05
+  scope = { form = "normal" }
+
+  [[perk.effect]]
+  stat = "sc_abs"
+  value = 0.2
+  scope = { form = "incarnon" }
+
+  [[perk.effect]]
+  stat = "cc_abs"
+  value = -0.1
+
+[[perk]]
+id = "wfd:perk/felarx/devastating_attrition"
+name = "Devastating Attrition"
+tier = 5
+index = 0
+status = "draft"
+sources = ["W:Felarx L146-151", "04 §3.2, §5.12 (Devouring Attrition: G, 0.50 chance of ×21 on non-crit instances, class (b))", "domain-model.md §16.13 (random_multiplier)"]
+upstream = { field = "wiki.Evolutions", text = "50% chance to deal +2000% damage on non-critical hits" }
+notes = """The Phenmor and Laetum Devouring Attrition mechanic under another name ("Affects both forms"; "Damage bonus is
+multiplicative to base damage bonuses such as Serration"): `random_multiplier` 0.50, ×21 on crit tier 0. Draft: 04's rows
+name Phenmor and Laetum only (request T26-R11)."""
+
+  [[perk.effect]]
+  mechanic = "random_multiplier"
+  value = 0.5
+  params = { factor = 21.0, on = { crit_tier_eq = 0 } }
+
+[[perk]]
+id = "wfd:perk/felarx/ruptured_plentitude"
+name = "Ruptured Plentitude"
+tier = 5
+index = 1
+status = "unmodelled"
+sources = ["W:Felarx L153-156", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "On Punch Through 3 enemies: +70% Ammo Efficiency for 20s" }
+excluded_lines = [
+  { line = "On Punch Through 3 enemies: +70% Ammo Efficiency for 20s", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "Its only line is conditional and has no 04 row (the T20 Aero Agility precedent): unmodelled."
+
+[[perk]]
+id = "wfd:perk/felarx/agile_executor"
+name = "Agile Executor"
+tier = 5
+index = 2
+status = "unmodelled"
+sources = ["W:Felarx L158-161", "04 §5.3 (uncatalogued conditional lines are excluded)"]
+upstream = { field = "wiki.Evolutions", text = "Gain 50% Ammo Efficiency while Aim Gliding and Sliding" }
+excluded_lines = [
+  { line = "Gain 50% Ammo Efficiency while Aim Gliding and Sliding", reason = "conditional line without a 04 §5.3 / §5.12 row: excluded (04 §5.3, uncatalogued conditional lines)" },
+]
+notes = "Its only line is conditional and has no 04 row (the T20 Aero Agility precedent): unmodelled."

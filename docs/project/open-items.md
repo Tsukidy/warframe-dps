@@ -340,3 +340,13 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T15a and T16"; triage
 | R-T15a-1, 6, 7, 12 (a, c, d, e, f); R-T16-4 | spec round wf_49292914-0e7 |
 | R-T15a-4 (engine.md §7.1), R-T15a-11 (§8) | done (manager) |
 
+## 16. T19b requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T19b".
+
+| Item | Owner |
+|---|---|
+| `SetSummary.status`, `SetView.status` | T34 (DTOs), T35 (badge) |
+| effect-smoke for every item kind, target-class scenarios, override directories; Cedo override citations | T19c |
+| bound buff values without an upstream reader with numbers (T18b-R1) | open, no owner until needed |
+

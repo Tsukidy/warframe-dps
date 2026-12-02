@@ -380,6 +380,9 @@ edit the same file.
 
 | Check | Rule | Severity |
 |---|---|---|
+| Duplicate curated ids | two curated files with one id (T19b, T22-R2) | error |
+| Incarnon perks | each perk gets the per-effect checks of an item; tiers within 2..=T(W), 09 E-9.60 (T18b, T19b) | error |
+| Rank-scaled durations | the rank-scaling check compares durations as well as values (T19b, T20-R17) | warning |
 | Schema | TOML deserializes into the authoring types; unknown keys rejected; stat, scalar, trigger, mechanic and group names exist | error |
 | References | every curated `id` exists in the joined catalogue (or is a `wfd:` item); `name` equals the catalogue English name; every override and CO row maps to a weapon/attack | error |
 | Class | derived T-02 class (domain-model.md §12.1) equals the declared `class` when present | error |
@@ -540,5 +543,5 @@ made, `data/generated/` is committed to the private repository with the notices 
 | Source | Items fetched |
 |---|---|
 | wiki modules | `Weapons/data/{primary,secondary,melee,archwing,companion,modular,misc}` (railjack excluded), `Enemies/data/{grineer,corpus,infestation,orokin,sentient,stalker,narmer,themurmur,techrot,scaldra,anarchs,unaffiliated}`, `DamageTypes/data`, `Stances/data`, `Modular/data`, `Modular/data/kitgun` (cross-check only), `Mods/data`, `Mods/itemCompatibility/data`, `Arcane/data`, `Warframes/data`, `Upgrades/data`, `Enum/data`. Not used: `Weapons/ppdata`, `Enemies/data/pre-U36`, `Flaicher/dispoData`, `Maximization/data`, `Ability/data` (stale stats, `F:buffs` §13) |
-| Public Export | `index_en.txt.lzma`, `ExportWeapons_en.json`, `ExportUpgrades_en.json` (mods, mod sets, riven `upgradeEntries`), `ExportRelicArcane_en.json` (arcanes), `ExportWarframes_en.json` (warframe uniqueNames and polarities; `ExportAbilities` Helminth abilities, for buff ids), `ExportSentinels_en.json`, `ExportManifest.json` (image `textureLocation`s) |
+| Public Export | `index_en.txt.lzma`, `ExportWeapons_en.json`, `ExportUpgrades_en.json` (mods, mod sets, riven `upgradeEntries`), `ExportRelicArcane_en.json` (arcanes), `ExportWarframes_en.json` (warframe uniqueNames and polarities; `ExportAbilities` Helminth abilities, for buff ids; an ability's description is a fingerprint-only upstream field for buff stale detection, it carries no numbers, T19b), `ExportSentinels_en.json`, `ExportManifest.json` (image `textureLocation`s) |
 | WFCD | `Primary.json`, `Secondary.json`, `Melee.json`, `Arch-Gun.json`, `Arch-Melee.json`, `SentinelWeapons.json`, `Warframes.json` (names), `Mods.json`, `Arcanes.json`, `Misc.json` (exalted weapons, kitgun parts); later `i18n/<locale>.json`; version discovery `registry.npmjs.org/@wfcd/items` |

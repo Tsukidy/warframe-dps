@@ -75,6 +75,7 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T19 | Effects machinery, validators, curation tools, effect smoke | T18 |
 | T18b | Bundle placement of curated buffs, custom stats, sets and Incarnon families (manager-added) | T19 |
 | T19b | Curation tools follow-up (manager-added) | T18b, T20, T22 |
+| T19c | Effect-smoke coverage (manager-added) | T19b |
 | T20-T29 | Curation batches | T19 (authoring may start after T01a against `data/curated/schema.json`) |
 | T30 | Frontend loadout | T12 (MSW mocks; live API once T34 is accepted) |
 | T31 | Frontend target and results | T12 (as T30) |
@@ -1399,6 +1400,30 @@ cargo test -p wfd-datagen
 cargo xtask effect-smoke                                      # 0 problems on the committed data (T20, T22 included)
 cargo run -p wfd-datagen -- report --coverage data/validation/coverage/T20.toml   # and T22.toml: exit 0
 cargo run -p wfd-datagen -- build --offline --out target/gen && diff -r target/gen data/generated
+```
+
+### T19c Effect-smoke coverage (manager-added)
+
+**Depends**: T19b. **Owns**: nothing new; it changes T19's `xtask/src/effect_smoke.rs` and the curated sources of
+T18's `data/curated/overrides/attacks/cedo{,_prime}.toml` through its CONTRACTS.md entry (CONTRACTS.md
+"2026-12-02 · Manager · Rulings on T19b", rulings 4 and 5).
+
+**Spec**: testing.md §3 (effect smoke), pipeline.md §7, 04 (item kinds and scopes), 05 (target classes), 06 §4.3 (hand
+tables).
+
+**Provides**: effect-smoke equips every curated item kind on a build that can hold it (frame mods, auras, shards,
+weapon and frame arcanes, buffs, custom stats, set bonuses), with the same in-scope/out-of-scope and direction checks
+as weapon mods (T24-R13); items whose effects are gated on a target class run against a matching target scenario
+(Eximus, Corpus, …; T21-R10a); `--dir` on an override directory checks that each override changes the schedule or
+attack field it names (T21-R10b/c); the Cedo override sources cite T20's files; tests with a mis-scoped item of each
+new kind still fail.
+
+**Acceptance**:
+
+```text
+cargo test --workspace                         # includes the effect-smoke unit tests (a mis-scoped item of each kind)
+cargo xtask effect-smoke                       # 0 problems on the committed data; every item kind is evaluated
+cargo xtask effect-smoke --dir shard --dir aura --dir frame_mod --dir overrides/weapons/secondary   # items evaluated
 ```
 
 ### T20-T29 Curation batches

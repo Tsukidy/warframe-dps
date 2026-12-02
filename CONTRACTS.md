@@ -7082,3 +7082,30 @@ warnings).
    derive::weapons"; it is now `return_time` in `overrides/weapons/primary/cedo{,_prime}.toml`.
 5. **T18b-R1 stays partly open**: bound buff values have no upstream reader (above); a later T19 follow-up or T25 may
    add a wiki ability-data reader.
+
+---
+
+## 2026-12-02 · Manager · Rulings on T19b
+
+T19b merged (ae478f6, e133723): effect-smoke reports 2 problems on the committed data, both T21's Eximus Advantage
+(the smoke scenario is never Eximus, T21-R10a). New manager-added task: T19c (effect-smoke coverage, high;
+work-breakdown.md).
+
+1. **Request 1 approved**: T19b's edits outside its Owns line (`join/placed.rs`, `main.rs`, `tests/cli.rs`,
+   `data/fixtures/mini/manifest.json`, the `wfd-model` fields beyond `SetDef.status`). Owners keep their ownership.
+2. **Request 2 → T34**: `SetSummary.status` and `SetView.status` (T01a's `api/catalog.rs`, filled in T04's
+   `wfd-data/src/catalog.rs`, with `gen-ts`/`gen-schema`), so the UI can mark draft and stale set bonuses (T35 shows
+   the badge; the T30/T31 mocks follow).
+3. **Request 3 applied by the manager**: domain-model.md `SetDef.status` and `AttackRoles::FEEDER`; pipeline.md §7 rows
+   (duplicate curated ids, Incarnon perk checks, durations in the rank-scaling check) and §11 (the Public Export
+   ability description is a fingerprint-only upstream field).
+4. **Request 4 → T19c**: the sources of `data/curated/overrides/attacks/cedo{,_prime}.toml` still cite the removed
+   `CEDO_GLAIVE_RETURN`; T19c corrects them to T20's `overrides/weapons/primary/cedo*.toml` and regenerates.
+5. **To T19c** (effect-smoke coverage): T24-R13 (equip frame mods, auras and shards; their 49 effect-bearing items are
+   draft until the smoke proves them), the same for arcanes, buffs, custom stats and set bonuses (T23, T25), T21-R10a
+   (gated-target items run against a matching target, e.g. an Eximus scenario for Eximus Advantage), T21-R10b/c (the
+   override directories get a schedule-level check: each override changes the schedule or attack field it names).
+   Once the smoke covers a kind, the batch that owns its items raises them from draft (curation triage).
+6. T18b-R1 stays partly open: buff values bound to numbers need an upstream reader with numbers (the wiki ability data
+   is not parsed); no owner until a curation batch needs it.
+

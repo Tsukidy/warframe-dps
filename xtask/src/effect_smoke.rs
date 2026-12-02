@@ -33,8 +33,15 @@
 //!    bonus is probed with the set's counting members equipped in both builds, comparing the bundle with and without
 //!    the bonus, on the reference weapons of its weapon-mod members (every reference weapon for a set of warframe
 //!    mods). An exalted-weapon augment (a warframe mod whose effects all name exalted weapons: Chromatic Blade,
-//!    Reactive Storm; T19b, T22-R13) sits in the frame's first general slot and is tried on those weapons. Arcanes,
-//!    other warframe mods, auras, shards and stances are still counted as not probed.
+//!    Reactive Storm; T19b, T22-R13) sits in the frame's first general slot and is tried on those weapons. Every other
+//!    item kind has its equip path (T19c, T24-R13): a warframe mod in the frame's first general slot, an aura in the
+//!    first aura slot, an Archon shard in the first socket (evaluated normal and Tauforged), a warframe arcane in the
+//!    frame's first arcane slot (all four tried like a buff, an exalted weapon with its own frame equipped); a weapon
+//!    arcane in `arcane0` on the reference weapons of its arcane class (a kitgun or zaw assembled from its first
+//!    parts); a stance with effects equipped in both builds on the melee weapons of its class, "without" being the
+//!    bundle without its effects. An effect gated on an Eximus target (`target = eximus`, a gate that
+//!    `CondOverride::Force` does not lift) is also run against the Eximus Lancer and is in scope there only
+//!    (T21-R10a); a bane, against an enemy of its faction.
 //! 2. Every mechanic id of the bundle (the fixed list of 08 E-8.17 and the derived `eff/<item>#<effect>`,
 //!    `eff/<item>#<effect>/phase`, `xh/<item>/<effect>`, `dup/<item>#<effect>` ids of engine.md §8.2, for items and set
 //!    bonuses) hashes to a distinct FNV-1a value (`MechIdTable::insert`).
@@ -50,8 +57,12 @@
 //! pipeline.md §6.3 step 4). With `--dir <d>` (repeatable; the batch acceptance of work-breakdown.md T20-T29, T20-R2),
 //! the ids of the curated files under `data/curated/<d>/` are added to that list: every item file's `id` (a set
 //! file's mod-set path) and every perk `id` of an Incarnon family file; an id the bundle lacks is a problem (the bundle
-//! was not regenerated), and a directory without item files (`overrides/…`) evaluates nothing. `--data <dir>` reads
-//! the bundle from another generated directory than `data/generated/` (a build of a curated overlay, T18b).
+//! was not regenerated), and a batch directory that does not exist yet (its parent does) evaluates nothing
+//! (T21-R10c). The override files of one weapon under the directories (`overrides/weapons/<slot>/`,
+//! `overrides/attacks/`) are checked field by field ([`check_overrides`], T19c, T21-R10b): each named attack exists,
+//! each named field holds its value in the bundle, and a field the schedule reads reaches it (the weapon's schedules
+//! change when the field is set to its neutral value). `--data <dir>` reads the bundle from another generated
+//! directory than `data/generated/` (a build of a curated overlay, T18b).
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -63,12 +74,14 @@ use wfd_engine::mc::keys::{FIXED_MECHANIC_IDS, MechIdTable};
 use wfd_engine::state::StateVar;
 use wfd_engine::stats::Coeff;
 use wfd_model::{
-    Aggregate, Attack, AttackRoles, BodyPartSel, BuffInstance, Build, Bundle, ComboType, Cond,
-    CondOverride, ConditionMode, ConditionPolicy, CritOutcome, EffectDef, EffectKey, EffectTier,
-    EnemyInstance, EvalSettings, ExaltedSel, EximusKind, FactionSel, FormSel, FrameLoadout,
-    HitKind, Item, ItemId, ItemKind, LayerSet, Mechanic, ModSlotType, Monotone, ParamValue,
-    PelletSel, ProcOutcome, Profile, Scenario, Scope, Slot, SquadAuras, StatKey, Target, Toggles,
-    TypeSel, UniqueName, ValueExpr, Variant, Weapon, WeaponItem, WeaponSlot, WeaponTraits,
+    Aggregate, ArcaneClass, Attack, AttackIdx, AttackRoles, BodyPartSel, BuffInstance, Build,
+    Bundle, ComboType, Cond, CondOverride, ConditionMode, ConditionPolicy, CritOutcome, EffectDef,
+    EffectKey, EffectTier, EnemyInstance, EvalSettings, ExaltedSel, EximusKind, FactionSel,
+    FormSel, FrameLoadout, HeadshotRule, HitKind, Item, ItemId, ItemKind, LayerSet, Mechanic,
+    MeleeClass, ModSlotType, ModularKind, ModularPartKind, Monotone, ParamValue, PelletSel,
+    ProcOutcome, Profile, ReloadSpec, Scenario, Scope, ShardPick, Slot, SquadAuras, StatKey,
+    Target, TargetPred, Toggles, Trigger, TypeSel, UniqueName, ValueExpr, Variant, Weapon,
+    WeaponItem, WeaponSlot, WeaponTraits,
 };
 
 #[derive(Parser, Debug)]
@@ -95,8 +108,11 @@ struct Args {
 pub struct Outcome {
     /// Items (and set bonuses) evaluated with and without themselves.
     pub evaluated: usize,
-    /// `evaluated` per kind (`weapon_mod`, `buff`, `custom_stat`, `incarnon_perk`, `set`; T18b).
+    /// `evaluated` per kind (the `ItemKind` slug, `set`, and `shard (tauforged)` for the Tauforged run of a shard).
     pub evaluated_by_kind: BTreeMap<String, usize>,
+    /// Items (and set bonuses) of the optimizer pool that carry effects, per kind (the denominator of
+    /// `evaluated_by_kind` on a full run; T19c).
+    pub with_effects_by_kind: BTreeMap<String, usize>,
     /// Effects probed in scope (their declared targets changed as declared on at least one attack).
     pub probed: usize,
     /// Effects not probed, by reason.
@@ -124,16 +140,20 @@ pub fn run(args: &[String]) -> Result<()> {
     let refs = reference_weapons(&root)?;
     let mut only = args.items.clone();
     let mut missing: Vec<String> = Vec::new();
+    let mut override_files: Vec<PathBuf> = Vec::new();
     if !args.dirs.is_empty() {
         let curated = root.join("data/curated");
         let mut ids: Vec<String> = Vec::new();
-        for d in &args.dirs {
-            let d = if !d.is_absolute() && curated.join(d).is_dir() {
-                curated.join(d)
-            } else {
-                d.clone()
+        for arg in &args.dirs {
+            let Some(d) = resolve_dir(&curated, arg) else {
+                println!(
+                    "effect-smoke: {} does not exist (no curated file yet): nothing to evaluate there",
+                    curated.join(arg).display()
+                );
+                continue;
             };
             let found = curated_ids(&d)?;
+            override_files.extend(toml_files(&d)?);
             println!(
                 "effect-smoke: {} item, perk or set id(s) under {}",
                 found.len(),
@@ -166,6 +186,18 @@ pub fn run(args: &[String]) -> Result<()> {
     }
     let mut o = smoke(gd.bundle(), &refs, &only, args.verbose)?;
     o.problems.extend(missing);
+    if !override_files.is_empty() {
+        let ov = check_overrides(gd.bundle(), &override_files)?;
+        println!(
+            "effect-smoke: {} override file(s) of one weapon checked ({} name no field), {} named field(s) in the \
+             bundle, {} of them reach the schedule; {} other file(s) under the directories",
+            ov.files, ov.empty, ov.fields, ov.schedule, ov.other
+        );
+        for n in &ov.notes {
+            println!("  note: {n}");
+        }
+        o.problems.extend(ov.problems);
+    }
     let not_probed: usize = o.not_probed.values().sum();
     let widest = if o.max_signatures.0 == 0 {
         "no weapon's pool has one".to_owned()
@@ -177,8 +209,38 @@ pub fn run(args: &[String]) -> Result<()> {
          distinct, at most {} mech.<n> signatures ({widest})",
         o.evaluated, o.probed, not_probed, o.mech_ids, o.max_signatures.0
     );
-    for (kind, n) in &o.evaluated_by_kind {
-        println!("  evaluated: {n} {kind}");
+    // Every kind, also those without items yet (T19c: every item kind has an equip path).
+    let mut kinds: Vec<String> = [
+        "weapon_mod",
+        "stance",
+        "weapon_arcane",
+        "frame_mod",
+        "aura",
+        "frame_arcane",
+        "shard",
+        "shard (tauforged)",
+        "incarnon_perk",
+        "buff",
+        "custom_stat",
+        "set",
+    ]
+    .map(String::from)
+    .to_vec();
+    kinds.extend(
+        o.evaluated_by_kind
+            .keys()
+            .filter(|k| !kinds.contains(k))
+            .cloned()
+            .collect::<Vec<_>>(),
+    );
+    for kind in &kinds {
+        let n = o.evaluated_by_kind.get(kind).copied().unwrap_or(0);
+        let total = o
+            .with_effects_by_kind
+            .get(kind.trim_end_matches(" (tauforged)"))
+            .copied()
+            .unwrap_or(0);
+        println!("  evaluated: {n} {kind} ({total} in the pool carry effects)");
     }
     for (why, n) in &o.not_probed {
         println!("  not probed: {n} ({why})");
@@ -209,28 +271,27 @@ pub fn run(args: &[String]) -> Result<()> {
     bail!("effect-smoke: {} problem(s)", o.problems.len())
 }
 
+/// A `--dir` argument: relative to `data/curated/` (a path as given when it exists and `data/curated/<d>` does not).
+/// `None` for a batch directory that holds no file yet (T21-R10c: `overrides/weapons/modular`): it does not exist but
+/// its parent does; a path whose parent is missing too is returned and fails as a typo.
+pub fn resolve_dir(curated: &std::path::Path, d: &std::path::Path) -> Option<PathBuf> {
+    let p = if d.is_absolute() || (d.exists() && !curated.join(d).exists()) {
+        d.to_path_buf()
+    } else {
+        curated.join(d)
+    };
+    (p.exists() || !p.parent().is_some_and(std::path::Path::is_dir)).then_some(p)
+}
+
 /// The ids of the curated files under `dir` (recursively, `*.toml`): an item or set file's `id` (a file with `kind`)
 /// and the `id` of every `[[perk]]` of an Incarnon family file. Other files (weapon and attack overrides, rule tables,
 /// aliases) add nothing.
 pub fn curated_ids(dir: &std::path::Path) -> Result<Vec<String>> {
     let mut out = Vec::new();
-    let mut stack = vec![dir.to_path_buf()];
     if !dir.is_dir() {
         bail!("{} is not a directory", dir.display());
     }
-    let mut files = Vec::new();
-    while let Some(d) = stack.pop() {
-        for e in std::fs::read_dir(&d).with_context(|| d.display().to_string())? {
-            let p = e?.path();
-            if p.is_dir() {
-                stack.push(p);
-            } else if p.extension().is_some_and(|x| x == "toml") {
-                files.push(p);
-            }
-        }
-    }
-    files.sort();
-    for p in files {
+    for p in toml_files(dir)? {
         let text = std::fs::read_to_string(&p).with_context(|| p.display().to_string())?;
         let v: serde_json::Value =
             wfd_model::curated::parse_toml(&p, &text).map_err(|e| anyhow::anyhow!("{e}"))?;
@@ -360,7 +421,30 @@ fn scenario(b: &Bundle) -> Option<Scenario> {
     })
 }
 
-fn build(w: &Weapon) -> Build {
+/// The neutral build of a weapon: no mods, rank 30 with a catalyst; a kitgun or zaw takes its first grip and first
+/// loader or link (06 E-6.30, 07 E-7.42), so arcanes and mods of assembled weapons can be tried (T19c).
+fn build(b: &Bundle, w: &Weapon) -> Build {
+    let mut variant = Variant::default();
+    if let Some(m) = &w.modular {
+        match m.kind {
+            ModularKind::Kitgun => {
+                variant.kitgun = b
+                    .modular
+                    .chambers
+                    .get(usize::from(m.base))
+                    .and_then(|c| c.by_grip.first())
+                    .map(|g| (g.grip, 0));
+            }
+            ModularKind::Zaw => {
+                variant.zaw = b
+                    .modular
+                    .grips
+                    .iter()
+                    .position(|g| g.kind == ModularPartKind::ZawGrip)
+                    .map(|g| (g as u16, 0));
+            }
+        }
+    }
     Build {
         weapon: w.id,
         item: WeaponItem {
@@ -369,7 +453,7 @@ fn build(w: &Weapon) -> Build {
             capacity_override: None,
             polarities: Default::default(),
         },
-        variant: Variant::default(),
+        variant,
         r#gen: Default::default(),
         exilus: Slot::Empty,
         stance: None,
@@ -821,6 +905,56 @@ fn candidate_weapons<'b>(
     out
 }
 
+/// The weapons a weapon arcane is tried on (T19c): the reference weapon of its arcane class (09 E-9.30; a kitgun or
+/// zaw assembled from its first parts), the other reference weapons of that slot, and the weapons its scopes name; a
+/// warframe-class arcane as a buff.
+fn arcane_weapons<'b>(
+    b: &'b Bundle,
+    refs: &BTreeMap<String, String>,
+    class: ArcaneClass,
+    effects: &[EffectDef],
+) -> Vec<&'b Weapon> {
+    let (key, slot) = match class {
+        ArcaneClass::Primary => ("rifle", Some(ModSlotType::Primary)),
+        ArcaneClass::Secondary | ArcaneClass::Pistol => ("pistol", Some(ModSlotType::Secondary)),
+        ArcaneClass::Akimbo => ("dual_pistols", Some(ModSlotType::Secondary)),
+        ArcaneClass::Melee => ("melee", Some(ModSlotType::Melee)),
+        ArcaneClass::Kitgun => ("kitgun", None),
+        ArcaneClass::Zaw => ("zaw", None),
+        ArcaneClass::Bow => ("bow", Some(ModSlotType::Primary)),
+        ArcaneClass::Shotgun => ("shotgun", Some(ModSlotType::Primary)),
+        ArcaneClass::Sniper => ("sniper", Some(ModSlotType::Primary)),
+        ArcaneClass::ArchGun => ("arch_gun", Some(ModSlotType::ArchGun)),
+        ArcaneClass::Frame => return candidate_weapons(b, refs, None, None, effects),
+    };
+    candidate_weapons(b, refs, slot, Some(key), effects)
+}
+
+/// The weapons a stance is tried on (T19c): the melee reference weapon when its class is the stance's, then the first
+/// non-modular weapons of that melee class in the bundle (two at most).
+fn stance_weapons<'b>(
+    b: &'b Bundle,
+    refs: &BTreeMap<String, String>,
+    class: MeleeClass,
+) -> Vec<&'b Weapon> {
+    let fits = |w: &Weapon| w.melee.as_ref().is_some_and(|m| m.class == class);
+    let mut out: Vec<&Weapon> = refs
+        .get("melee")
+        .and_then(|u| b.weapons.iter().find(|w| w.unique_name.as_str() == u))
+        .filter(|w| fits(w))
+        .into_iter()
+        .collect();
+    for w in b.weapons.iter().filter(|w| w.modular.is_none() && fits(w)) {
+        if out.len() >= 2 {
+            break;
+        }
+        if !out.iter().any(|x| x.id == w.id) {
+            out.push(w);
+        }
+    }
+    out
+}
+
 /// What the smoke equips to evaluate a subject "with" it; "without" is the same build and scenario without it (for a
 /// set bonus, the same build on a bundle without that bonus). T18b added every kind but `Gen`.
 #[derive(Debug, Clone)]
@@ -835,8 +969,34 @@ enum Equip {
     Perk { tier: u8, index: u8 },
     /// The counting members of a set, equipped in both builds (09 E-9.40).
     Set { members: Vec<ItemId> },
-    /// A warframe mod in the frame's first general slot at its maximum rank (an exalted-weapon augment, T22-R13).
+    /// A warframe mod in the frame's first general slot at its maximum rank (an exalted-weapon augment, T22-R13; every
+    /// other warframe mod, T19c).
     Frame { item: ItemId, rank: u8 },
+    /// An aura in the frame's first aura slot at its maximum rank (T19c, T24-R13).
+    Aura { item: ItemId, rank: u8 },
+    /// An Archon shard in the frame's first shard socket, normal or Tauforged (09 §9; T19c, T24-R13).
+    Shard { item: ItemId, tauforged: bool },
+    /// A weapon arcane in `arcane0` at its maximum rank (09 E-9.30; T19c).
+    WeaponArcane { item: ItemId, rank: u8 },
+    /// A warframe arcane in the frame's first arcane slot at its maximum rank (T19c).
+    FrameArcane { item: ItemId, rank: u8 },
+    /// A stance with effects, equipped in both builds; "without" is the bundle without the stance item's effects (the
+    /// stance's combo table stays: it is the weapon's attacks, not an effect; T19c).
+    Stance(wfd_model::StanceId),
+}
+
+impl Equip {
+    /// The equipment sits on the warframe: an exalted weapon is then probed with its own frame equipped in both builds
+    /// (it casts the weapon, T22-R13).
+    fn frame_side(&self) -> bool {
+        matches!(
+            self,
+            Equip::Frame { .. }
+                | Equip::Aura { .. }
+                | Equip::Shard { .. }
+                | Equip::FrameArcane { .. }
+        )
+    }
 }
 
 /// The frame that casts an exalted weapon: the base frame (no `variant_of`) whose Public Export uniqueName shares the
@@ -866,7 +1026,7 @@ fn exalted_targets<'b>(b: &'b Bundle, effects: &[EffectDef]) -> Vec<&'b Weapon> 
             let Some(w) = b.weapons.iter().find(|w| &w.unique_name == u) else {
                 return Vec::new();
             };
-            if !(w.slot == WeaponSlot::Exalted || w.traits.contains(WeaponTraits::EXALTED)) {
+            if !is_exalted(w) {
                 return Vec::new();
             }
             if !out.iter().any(|x| x.id == w.id) {
@@ -972,6 +1132,45 @@ fn faction_scenario(b: &Bundle, base: &Scenario, sel: &FactionSel) -> Option<Sce
     })
 }
 
+/// Whether an effect is gated on an Eximus target (`target = eximus`, 04 §4.3, 05 §7): a gate is static per scenario,
+/// never assumed under `all_max` and not lifted by `CondOverride::Force` (L0 drops the effect against another target,
+/// `compile/conditions.rs`), so the effect is in scope against an Eximus target only. Read in `when` and
+/// `stacks.gain_on`, at the top level or inside an `all` (an `any` is not lowered yet: the list of step 4).
+fn needs_eximus(e: &EffectDef) -> bool {
+    let mut cs = Vec::new();
+    conds(&e.when, &mut cs);
+    if let Some(g) = e.stacks.as_ref().and_then(|s| s.gain_on.as_ref()) {
+        conds(g, &mut cs);
+    }
+    cs.iter()
+        .any(|c| matches!(c, Cond::Target(TargetPred::Eximus)))
+}
+
+/// The scenario against an Eximus target (T21-R10a): the Lancer as an Eximus when its record allows one (05 §7.3,
+/// `EximusData.off`, `kinds`), else the first enemy of the bundle that allows one, with the first kind it lists.
+fn eximus_scenario(b: &Bundle, base: &Scenario) -> Option<Scenario> {
+    let lancer = b.enemies.get(base.enemy.enemy.idx());
+    lancer
+        .into_iter()
+        .chain(b.enemies.iter())
+        .find(|e| !e.eximus.off)
+        .map(|e| {
+            let mut sc = base.clone();
+            sc.enemy.enemy = e.id;
+            sc.enemy.level = e.base_level;
+            sc.enemy.eximus = true;
+            if !e.eximus.kinds.is_empty() && !e.eximus.kinds.contains(&sc.enemy.eximus_kind) {
+                sc.enemy.eximus_kind = e.eximus.kinds[0];
+            }
+            sc
+        })
+}
+
+/// An exalted weapon (bundle file `exalted`, or the trait).
+fn is_exalted(w: &Weapon) -> bool {
+    w.slot == WeaponSlot::Exalted || w.traits.contains(WeaponTraits::EXALTED)
+}
+
 /// Probes one subject (an item or a set bonus). `engines` are the engines of the builds without and with it (one
 /// bundle, except for a set bonus). Returns the problems found.
 #[allow(clippy::too_many_arguments)]
@@ -1000,9 +1199,21 @@ fn probe_item(
             );
         }
     }
-    // The Lancer on every weapon; a bane of another faction also against an enemy of that faction, on the class
-    // weapon.
-    let mut runs: Vec<(Scenario, &Weapon)> = weapons.iter().map(|w| (sc.clone(), *w)).collect();
+    // The Lancer on every weapon; an effect gated on an Eximus target (T21-R10a) also against the Eximus Lancer on
+    // each weapon, right after the plain run; a bane of another faction also against an enemy of that faction, on
+    // the class weapon.
+    let eximus = effects
+        .iter()
+        .any(needs_eximus)
+        .then(|| eximus_scenario(b, &sc))
+        .flatten();
+    let mut runs: Vec<(Scenario, &Weapon)> = Vec::new();
+    for w in weapons {
+        runs.push((sc.clone(), *w));
+        if let Some(x) = &eximus {
+            runs.push((x.clone(), *w));
+        }
+    }
     for e in effects {
         if let Target::Faction(sel) = &e.target
             && !faction_applies(b, &sc, sel)
@@ -1018,19 +1229,22 @@ fn probe_item(
             && !effects.iter().zip(&seen).zip(probes).any(|((e, s), p)| {
                 p.is_some()
                     && (!s.in_seen
-                        || ((!e.scope.is_any() || matches!(e.target, Target::Faction(_)))
+                        || ((!e.scope.is_any()
+                            || matches!(e.target, Target::Faction(_))
+                            || needs_eximus(e))
                             && !s.out_seen))
             })
         {
             break;
         }
-        let mut base = build(w);
+        let mut base = build(b, w);
         let mut sc_with = sc.clone();
         match &subject.equip {
             Equip::Perk { .. } => base.genesis_installed = true,
             Equip::Set { members } => equip_members(b, &mut base, members),
-            // The augment's exalted weapon is cast by its own frame (T22-R13): that frame is equipped in both builds.
-            Equip::Frame { .. } => base.frame.frame = own_frame(b, w),
+            Equip::Stance(st) => base.stance = Some(*st),
+            // An exalted weapon is cast by its own frame (T22-R13): that frame is equipped in both builds.
+            e if e.frame_side() && is_exalted(w) => base.frame.frame = own_frame(b, w),
             _ => {}
         }
         let mut with = base.clone();
@@ -1050,7 +1264,7 @@ fn probe_item(
                     *slot = Some(*index);
                 }
             }
-            Equip::Set { .. } => {}
+            Equip::Set { .. } | Equip::Stance(_) => {}
             Equip::Frame { item, rank } => {
                 with.frame.r#gen[0] = Slot::Mod {
                     item: *item,
@@ -1058,6 +1272,21 @@ fn probe_item(
                     params: Default::default(),
                 };
             }
+            Equip::Aura { item, rank } => {
+                with.frame.auras[0] = Slot::Mod {
+                    item: *item,
+                    rank: *rank,
+                    params: Default::default(),
+                };
+            }
+            Equip::Shard { item, tauforged } => {
+                with.frame.shards[0] = Some(ShardPick {
+                    item: *item,
+                    tauforged: *tauforged,
+                });
+            }
+            Equip::WeaponArcane { item, rank } => with.arcanes[0] = Some((*item, *rank)),
+            Equip::FrameArcane { item, rank } => with.frame.arcanes[0] = Some((*item, *rank)),
         }
         let compile =
             |engine: &Engine<'_>, bd: &Build, sc: &Scenario| -> Result<CompiledBuild, String> {
@@ -1093,6 +1322,8 @@ fn probe_item(
                 .map(|e| match &e.target {
                     // A bane is in scope against a target of its faction only (01 §4.15).
                     Target::Faction(sel) if !faction_applies(b, sc, sel) => InScope::No,
+                    // An Eximus gate holds against an Eximus target only (04 §4.3: a gate is never assumed or forced).
+                    _ if needs_eximus(e) && !sc.enemy.eximus => InScope::No,
                     // A counter's `applies_to` narrows the instances that read it (Melee Animosity: heavies only).
                     Target::Mechanic(Mechanic::CounterBonus(p)) => match &p.applies_to {
                         Some(at) => both(
@@ -1392,6 +1623,20 @@ pub fn smoke(
             .collect()
     };
     for it in &b.items {
+        if matches!(
+            it.effect_tier,
+            Some(EffectTier::Curated | EffectTier::StatLine)
+        ) && it.status.in_optimizer_pool()
+            && !it.effects.is_empty()
+        {
+            *o.with_effects_by_kind
+                .entry(it.kind.slug().into())
+                .or_default() += 1;
+        }
+    }
+    *o.with_effects_by_kind.entry("set".into()).or_default() +=
+        b.sets.iter().filter(|s| !s.bonus.is_empty()).count();
+    for it in &b.items {
         let tier = it.effect_tier;
         if !matches!(tier, Some(EffectTier::Curated | EffectTier::StatLine))
             || !it.status.in_optimizer_pool()
@@ -1528,40 +1773,115 @@ pub fn smoke(
                 },
                 exalted_targets(b, &it.effects),
             ),
-            _ => {
-                not_probed(
-                    "item kind the smoke cannot equip yet",
-                    it.effects.len(),
-                    &mut o,
-                );
-                continue;
+            // Every other warframe mod, aura, Archon shard and warframe arcane sits on the frame (T19c, T24-R13) and,
+            // like a buff, is tried on the weapons its scopes name, then on every reference weapon (the rifle first).
+            ItemKind::FrameMod { .. } => (
+                Equip::Frame {
+                    item: it.id,
+                    rank: it.max_rank,
+                },
+                candidate_weapons(b, refs, None, None, &it.effects),
+            ),
+            ItemKind::Aura => (
+                Equip::Aura {
+                    item: it.id,
+                    rank: it.max_rank,
+                },
+                candidate_weapons(b, refs, None, None, &it.effects),
+            ),
+            ItemKind::Shard { .. } => (
+                Equip::Shard {
+                    item: it.id,
+                    tauforged: false,
+                },
+                candidate_weapons(b, refs, None, None, &it.effects),
+            ),
+            ItemKind::FrameArcane => (
+                Equip::FrameArcane {
+                    item: it.id,
+                    rank: it.max_rank,
+                },
+                candidate_weapons(b, refs, None, None, &it.effects),
+            ),
+            // A weapon arcane on the reference weapons of its arcane class (09 E-9.30; T19c).
+            ItemKind::WeaponArcane { class } => {
+                let weapons = arcane_weapons(b, refs, *class, &it.effects);
+                if weapons.is_empty() {
+                    o.problems.push(format!(
+                        "{name}: arcane class {class:?} has no reference weapon in the bundle"
+                    ));
+                    continue;
+                }
+                (
+                    Equip::WeaponArcane {
+                        item: it.id,
+                        rank: it.max_rank,
+                    },
+                    weapons,
+                )
+            }
+            // A stance on the melee weapons of its class (T19c); the stance is equipped in both builds and "without"
+            // is the bundle without the stance item's effects.
+            ItemKind::Stance { stance } => {
+                let Some(class) = b.stances.get(stance.idx()).map(|s| s.class) else {
+                    o.problems
+                        .push(format!("{name}: its stance record is not in the bundle"));
+                    continue;
+                };
+                let weapons = stance_weapons(b, refs, class);
+                if weapons.is_empty() {
+                    o.problems.push(format!(
+                        "{name}: no melee weapon of its class {class:?} in the bundle"
+                    ));
+                    continue;
+                }
+                (Equip::Stance(*stance), weapons)
             }
         };
         let probes = probes_of(&it.effects, &mut o);
         if probes.iter().all(Option::is_none) {
             continue;
         }
-        let subject = Subject {
-            name: name.clone(),
-            unique_name: &it.unique_name,
-            effects: &it.effects,
-            equip,
-        };
-        o.evaluated += 1;
-        *o.evaluated_by_kind
-            .entry(it.kind.slug().into())
-            .or_default() += 1;
-        let p = probe_item(
-            b,
-            (&engine, &engine),
-            &sc,
-            &subject,
-            &weapons,
-            &probes,
-            &mut o,
-            verbose,
-        );
-        o.problems.extend(p);
+        // A shard is also evaluated Tauforged (09 §9: × tauforged_factor, or the effect's `tauforged_values`).
+        let mut equips = vec![(equip, it.kind.slug().to_owned(), name.clone())];
+        if let Equip::Shard { item, .. } = equips[0].0 {
+            equips.push((
+                Equip::Shard {
+                    item,
+                    tauforged: true,
+                },
+                "shard (tauforged)".to_owned(),
+                format!("{name} (Tauforged)"),
+            ));
+        }
+        // A stance's "without" is the bundle without the stance item's effects (its combo table stays).
+        let without_bundle = matches!(equips[0].0, Equip::Stance(_)).then(|| {
+            let mut x = b.clone();
+            x.items[it.id.idx()].effects.clear();
+            x
+        });
+        let engine_without = without_bundle.as_ref().map_or(engine, Engine::new);
+        for (equip, kind, label) in equips {
+            let subject = Subject {
+                name: label,
+                unique_name: &it.unique_name,
+                effects: &it.effects,
+                equip,
+            };
+            o.evaluated += 1;
+            *o.evaluated_by_kind.entry(kind).or_default() += 1;
+            let p = probe_item(
+                b,
+                (&engine_without, &engine),
+                &sc,
+                &subject,
+                &weapons,
+                &probes,
+                &mut o,
+                verbose,
+            );
+            o.problems.extend(p);
+        }
     }
     // Set bonuses (T18b): the counting members equipped in both builds; "without" is the bundle without this bonus.
     for s in b.sets.iter().filter(|s| !s.bonus.is_empty()) {
@@ -1626,6 +1946,671 @@ pub fn smoke(
         o.problems.extend(p);
     }
     Ok(o)
+}
+
+// ---- 5. Override directories (T19c, T21-R10b) ----
+
+/// What the override check found.
+#[derive(Debug, Default)]
+pub struct OverrideOutcome {
+    /// Override files of one weapon checked (`overrides/weapons/<slot>/`, `overrides/attacks/`).
+    pub files: usize,
+    /// Files that name no field (a documented non-override, e.g. Athodai's T21-R2 note).
+    pub empty: usize,
+    /// Other files under the directories (rule tables, the Primary Compression rows): not an override of one weapon.
+    pub other: usize,
+    /// Named fields whose value is in the bundle.
+    pub fields: usize,
+    /// Named fields that also reach the schedule (it differs from the schedule with the field at its neutral value).
+    pub schedule: usize,
+    /// Fields the schedule reads whose absence falls back to an equal value (informational).
+    pub notes: Vec<String>,
+    /// Failures.
+    pub problems: Vec<String>,
+}
+
+/// The roles an override adds that the schedule reads (06 §6.4 returning and speargun throws, §6.7 gauge, §9.5
+/// reload-triggered and whole-magazine attacks): with these the schedule check applies; other roles act through
+/// scopes and are checked in the bundle only.
+const SCHEDULE_ROLES: AttackRoles = AttackRoles::RELOAD_TRIGGERED
+    .union(AttackRoles::RELOAD_FROM_EMPTY)
+    .union(AttackRoles::WHOLE_MAGAZINE)
+    .union(AttackRoles::RETURNING)
+    .union(AttackRoles::GAUGE_GATED)
+    .union(AttackRoles::SPEARGUN_THROW);
+
+/// The horizon of the override schedules (s): long enough for a spool, a Kohm ramp and a reload of every overridden
+/// weapon (Catabolyst's reload-triggered impacts, Epitaph's battery).
+const SCHEDULE_HORIZON: f64 = 10.0;
+
+/// The schedules of a weapon's attacks (every attack of the build, or those in `only`) on its neutral build against the
+/// Lancer (over [`SCHEDULE_HORIZON`]), keyed by attack index: an error is kept as its text, so a field whose removal makes the
+/// schedule fail also counts as reaching it.
+fn weapon_schedules(
+    b: &Bundle,
+    sc: &Scenario,
+    w: &Weapon,
+    only: Option<&BTreeSet<u8>>,
+) -> Result<Vec<(u8, String)>, String> {
+    let engine = Engine::new(b);
+    let mut bd = build(b, w);
+    if is_exalted(w) {
+        bd.frame.frame = own_frame(b, w);
+    }
+    let cs = engine
+        .compile_scenario(&bd, sc, None)
+        .map_err(|e| format!("L0: {e}"))?;
+    let cb = engine
+        .compile_build(&cs, &bd)
+        .map_err(|e| format!("L2: {e}"))?;
+    Ok(cb
+        .attacks
+        .iter()
+        .filter(|a| only.is_none_or(|o| o.contains(&a.0)))
+        .map(|a| {
+            let ra = engine.resolve(&cs, &cb, *a);
+            let s = match engine.try_schedule(&cs, &ra, SCHEDULE_HORIZON) {
+                Ok(s) => format!("{s:?}"),
+                Err(e) => format!("error: {e}"),
+            };
+            (a.0, s)
+        })
+        .collect())
+}
+
+/// The attacks whose schedules an attack-level field can change: the attack, its parents and every attack below it
+/// (children are scheduled with their parent's shots, 06 §9.3).
+fn related_attacks(w: &Weapon, i: usize) -> BTreeSet<u8> {
+    let above = |mut j: usize| {
+        let mut v = vec![j];
+        while let Some(p) = w.attacks.get(j).and_then(|a| a.parent) {
+            if v.contains(&usize::from(p.0)) {
+                break;
+            }
+            j = usize::from(p.0);
+            v.push(j);
+        }
+        v
+    };
+    let mut out: BTreeSet<u8> = above(i).into_iter().map(|j| j as u8).collect();
+    for j in 0..w.attacks.len() {
+        if above(j).contains(&i) {
+            out.insert(j as u8);
+        }
+    }
+    out
+}
+
+/// Another trigger than `t` (the neutral value of a trigger override: the check is then a sensitivity check).
+fn other_trigger(t: Trigger) -> Trigger {
+    if t == Trigger::Auto {
+        Trigger::Semi
+    } else {
+        Trigger::Auto
+    }
+}
+
+/// A change to a copy of a weapon.
+type WeaponEdit = Box<dyn Fn(&mut Weapon)>;
+/// A change to a copy of an attack.
+type AttackEdit = Box<dyn Fn(&mut Attack)>;
+
+/// One named field of an override.
+struct FieldCheck {
+    label: String,
+    /// The bundle holds the override's value.
+    in_bundle: bool,
+    /// The field's neutral values, tried in order: its absence first, then another value where the absence falls
+    /// back to an equal one (Miter's form magazine 20 is also its weapon magazine). Empty: no schedule check (the
+    /// field acts through effects, scopes or mods).
+    neutral: Vec<WeaponEdit>,
+    /// Applied to both copies before the comparison, so the field can act on the neutral build (Komorex's semi-auto
+    /// cap binds only above 8 shots/s: the attack's rate is raised to four times the cap).
+    stress: Option<WeaponEdit>,
+    /// The attack an attack-level field belongs to (its related attacks are compared); `None`: every attack.
+    attack: Option<usize>,
+}
+
+impl FieldCheck {
+    fn bundle_only(label: impl Into<String>, in_bundle: bool) -> Self {
+        FieldCheck {
+            label: label.into(),
+            in_bundle,
+            neutral: Vec::new(),
+            stress: None,
+            attack: None,
+        }
+    }
+    fn weapon(label: impl Into<String>, in_bundle: bool, neutral: Vec<WeaponEdit>) -> Self {
+        FieldCheck {
+            label: label.into(),
+            in_bundle,
+            neutral,
+            stress: None,
+            attack: None,
+        }
+    }
+    /// A check of attack `i`'s field.
+    fn attack(
+        label: String,
+        in_bundle: bool,
+        i: usize,
+        neutral: Vec<AttackEdit>,
+        stress: Option<AttackEdit>,
+    ) -> Self {
+        let lift = move |f: AttackEdit| -> WeaponEdit {
+            Box::new(move |w: &mut Weapon| f(&mut w.attacks[i]))
+        };
+        FieldCheck {
+            label,
+            in_bundle,
+            neutral: neutral.into_iter().map(lift).collect(),
+            stress: stress.map(lift),
+            attack: Some(i),
+        }
+    }
+}
+
+fn attack_of(b: &Bundle, w: &Weapon, name: &str) -> Option<usize> {
+    w.attacks
+        .iter()
+        .position(|a| b.names.get("en", &a.name) == Some(name))
+}
+
+/// The field checks of a weapon override file (`overrides/weapons/<slot>/`).
+fn weapon_override_checks(
+    b: &Bundle,
+    w: &Weapon,
+    f: &wfd_model::curated::WeaponOverrideFile,
+    problems: &mut Vec<String>,
+) -> Vec<FieldCheck> {
+    let mut out: Vec<FieldCheck> = Vec::new();
+    if let Some(t) = f.trigger {
+        out.push(FieldCheck::weapon(
+            "trigger",
+            w.trigger == t,
+            vec![Box::new(move |w: &mut Weapon| w.trigger = other_trigger(t))],
+        ));
+    }
+    if let Some(m) = &f.magazine {
+        let spec = w.magazine.as_ref();
+        if let Some(s) = m.size {
+            out.push(FieldCheck::weapon(
+                "magazine.size",
+                spec.is_some_and(|x| x.size == s),
+                vec![Box::new(move |w: &mut Weapon| {
+                    if let Some(x) = &mut w.magazine {
+                        x.size = (s * 2.0).max(1.0);
+                    }
+                })],
+            ));
+        }
+        if let Some(i) = m.infinite {
+            out.push(FieldCheck::weapon(
+                "magazine.infinite",
+                spec.is_some_and(|x| x.infinite == i),
+                vec![Box::new(move |w: &mut Weapon| {
+                    if let Some(x) = &mut w.magazine {
+                        x.infinite = !i;
+                    }
+                })],
+            ));
+        }
+        if let Some(bt) = &m.battery {
+            out.push(FieldCheck::weapon(
+                "magazine.battery",
+                spec.is_some_and(|x| x.battery.as_ref() == Some(bt)),
+                vec![Box::new(|w: &mut Weapon| {
+                    if let Some(x) = &mut w.magazine {
+                        x.battery = None;
+                    }
+                    w.reload = ReloadSpec::Standard { time: 1.0 };
+                })],
+            ));
+        }
+    }
+    if let Some(r) = &f.reload {
+        let neutral = match r {
+            ReloadSpec::Standard { time } => ReloadSpec::Standard { time: time * 2.0 },
+            _ => ReloadSpec::Standard { time: 1.0 },
+        };
+        out.push(FieldCheck::weapon(
+            "reload",
+            w.reload == *r,
+            vec![Box::new(move |w: &mut Weapon| w.reload = neutral.clone())],
+        ));
+    }
+    for (label, on, bit) in [
+        ("bow", f.bow, WeaponTraits::BOW),
+        (
+            "cyte_strength",
+            f.cyte_strength,
+            WeaponTraits::CYTE_STRENGTH,
+        ),
+    ] {
+        if let Some(on) = on {
+            out.push(FieldCheck::bundle_only(label, w.traits.contains(bit) == on));
+        }
+    }
+    if let Some(e) = &f.exalted {
+        out.push(FieldCheck::bundle_only(
+            "exalted",
+            w.exalted.as_ref() == Some(e),
+        ));
+    }
+    for g in &f.volley {
+        let members: Option<Vec<usize>> = g.iter().map(|n| attack_of(b, w, n)).collect();
+        let ok = members.is_some_and(|m| {
+            w.groups.iter().any(|x| {
+                x.volley
+                    && x.members.len() == m.len()
+                    && m.iter().all(|i| x.members.contains(&AttackIdx(*i as u8)))
+            })
+        });
+        out.push(FieldCheck::bundle_only(
+            format!("volley [{}]", g.join(", ")),
+            ok,
+        ));
+    }
+    if !f.passives.is_empty() {
+        out.push(FieldCheck::bundle_only(
+            "passive",
+            w.passives.len() >= f.passives.len(),
+        ));
+    }
+    for a in &f.attacks {
+        let Some(i) = attack_of(b, w, &a.name) else {
+            problems.push(format!("the weapon has no attack named \"{}\"", a.name));
+            continue;
+        };
+        let at = &w.attacks[i];
+        let mut push =
+            |field: &str, ok: bool, neutral: Vec<AttackEdit>, stress: Option<AttackEdit>| {
+                out.push(FieldCheck::attack(
+                    format!("{}.{field}", a.name),
+                    ok,
+                    i,
+                    neutral,
+                    stress,
+                ));
+            };
+        if let Some(t) = a.trigger {
+            push(
+                "trigger",
+                at.fire.trigger == t,
+                vec![Box::new(move |x| x.fire.trigger = other_trigger(t))],
+                None,
+            );
+        }
+        if let Some(s) = &a.spool {
+            push(
+                "spool",
+                at.fire.spool.as_ref() == Some(s),
+                vec![Box::new(|x| x.fire.spool = None)],
+                None,
+            );
+        }
+        if let Some(k) = &a.kohm {
+            push(
+                "kohm",
+                at.fire.kohm.as_ref() == Some(k),
+                vec![Box::new(|x| x.fire.kohm = None)],
+                None,
+            );
+        }
+        if let Some(r) = a.ramp_start {
+            // 06 §7.1: s_rmp defaults to 0.2; then half the authored value.
+            let set = |v: f64| -> AttackEdit {
+                Box::new(move |x: &mut Attack| {
+                    if let Some(h) = &mut x.fire.held {
+                        h.ramp_start = v;
+                    }
+                })
+            };
+            push(
+                "ramp_start",
+                at.fire.held.as_ref().is_some_and(|h| h.ramp_start == r),
+                vec![set(0.2), set(r * 0.5)],
+                None,
+            );
+        }
+        if let Some(c) = a.semi_cap {
+            // The cap binds above c shots/s only (06 §5.2): both copies fire at 4c.
+            push(
+                "semi_cap",
+                at.fire.semi_cap == Some(c),
+                vec![Box::new(|x| x.fire.semi_cap = None)],
+                Some(Box::new(move |x| x.fire.rate = x.fire.rate.max(4.0 * c))),
+            );
+        }
+        if let Some(c) = a.charge_time {
+            push(
+                "charge_time",
+                at.fire.charge_time == Some(c),
+                vec![
+                    Box::new(|x| x.fire.charge_time = None),
+                    Box::new(move |x| x.fire.charge_time = Some(2.0 * c)),
+                ],
+                None,
+            );
+        }
+        if let Some(c) = a.charge_fixed {
+            // Charge-rate mods only (06 E-6.4): the neutral build has none.
+            out.push(FieldCheck::bundle_only(
+                format!("{}.charge_fixed", a.name),
+                at.fire.charge_fixed == c,
+            ));
+        }
+        let mut push = |field: &str, ok: bool, neutral: Vec<AttackEdit>| {
+            out.push(FieldCheck::attack(
+                format!("{}.{field}", a.name),
+                ok,
+                i,
+                neutral,
+                None,
+            ));
+        };
+        if let Some(m) = a.magazine_override {
+            push(
+                "magazine_override",
+                at.magazine_override == Some(m),
+                vec![
+                    Box::new(|x| x.magazine_override = None),
+                    Box::new(move |x| x.magazine_override = Some(2.0 * m)),
+                ],
+            );
+        }
+        if let Some(g) = &a.gauge {
+            push(
+                "gauge",
+                at.fire.gauge.as_ref() == Some(g) && at.roles.contains(AttackRoles::GAUGE_GATED),
+                vec![Box::new(|x| {
+                    x.fire.gauge = None;
+                    x.roles.remove(AttackRoles::GAUGE_GATED);
+                })],
+            );
+        }
+        if let Some(s) = &a.sniper_combo {
+            push(
+                "sniper_combo",
+                at.sniper_combo.as_ref() == Some(s),
+                vec![Box::new(|x| x.sniper_combo = None)],
+            );
+        }
+        if let Some(f) = a.no_first_flag {
+            push(
+                "no_first_flag",
+                at.fire.no_first_flag == f,
+                vec![Box::new(move |x| x.fire.no_first_flag = !f)],
+            );
+        }
+        if let Some(t) = a.return_time {
+            push(
+                "return_time",
+                at.reload_override == Some(t),
+                vec![
+                    Box::new(|x| x.reload_override = None),
+                    Box::new(move |x| x.reload_override = Some(2.0 * t)),
+                ],
+            );
+        }
+        if !a.roles.is_empty() {
+            let sched = a.roles & SCHEDULE_ROLES;
+            let neutral: Vec<AttackEdit> = if sched.is_empty() {
+                Vec::new()
+            } else {
+                vec![Box::new(move |x| x.roles.remove(sched))]
+            };
+            push("roles", at.roles.contains(a.roles), neutral);
+        }
+        if !a.passives.is_empty() {
+            push("passive", at.passives.len() >= a.passives.len(), Vec::new());
+        }
+        if let Some(s) = a.exalted_s {
+            push("exalted_s", at.exalted_s == Some(s), Vec::new());
+        }
+    }
+    out
+}
+
+/// The field checks of an attack override file (`overrides/attacks/`, 02 §4.10, 06 E-6.23).
+fn attack_override_checks(
+    b: &Bundle,
+    w: &Weapon,
+    f: &wfd_model::curated::AttackOverrideFile,
+    problems: &mut Vec<String>,
+) -> Vec<FieldCheck> {
+    let mut out: Vec<FieldCheck> = Vec::new();
+    for r in &f.attacks {
+        let Some(i) = attack_of(b, w, &r.name) else {
+            problems.push(format!("the weapon has no attack named \"{}\"", r.name));
+            continue;
+        };
+        let at = &w.attacks[i];
+        let mut push = |field: &str, ok: bool, neutral: Vec<AttackEdit>| {
+            out.push(FieldCheck::attack(
+                format!("{}.{field}", r.name),
+                ok,
+                i,
+                neutral,
+                None,
+            ));
+        };
+        let mut roles = r.roles;
+        for (on, bit) in [
+            (r.speargun_throw, AttackRoles::SPEARGUN_THROW),
+            (r.radial_parent_part, AttackRoles::RADIAL_PARENT_PART),
+            (r.torso_only, AttackRoles::TORSO_ONLY),
+        ] {
+            if on == Some(true) {
+                roles |= bit;
+            }
+        }
+        if r.zoom_level.is_some() {
+            roles |= AttackRoles::ZOOM_ONLY;
+        }
+        if !roles.is_empty() {
+            let sched = roles & SCHEDULE_ROLES;
+            let neutral: Vec<AttackEdit> = if sched.is_empty() {
+                Vec::new()
+            } else {
+                vec![Box::new(move |x| x.roles.remove(sched))]
+            };
+            push("roles", at.roles.contains(roles), neutral);
+        }
+        if r.headshot_1x == Some(true) {
+            push("headshot_1x", at.headshot == HeadshotRule::OneX, Vec::new());
+        }
+        if let Some(h) = r.hs_unique {
+            push("hs_unique", at.hs_unique == Some(h), Vec::new());
+        }
+        if !r.forced.is_empty() {
+            push(
+                "forced",
+                r.forced.iter().all(|x| at.forced_cond.contains(x)),
+                Vec::new(),
+            );
+        }
+        if let Some(p) = &r.parent {
+            let pi = attack_of(b, w, p);
+            // A child is scheduled with its parent's shots (06 §9.3): unlinked, it is not.
+            push(
+                "parent",
+                pi.is_some() && at.parent == pi.map(|p| AttackIdx(p as u8)),
+                vec![Box::new(|x| x.parent = None)],
+            );
+        }
+        if r.no_parent {
+            push("no_parent", at.parent.is_none(), Vec::new());
+        }
+        if let Some(z) = r.zoom_level {
+            push(
+                "zoom_level",
+                w.zoom
+                    .get(usize::from(z))
+                    .is_some_and(|l| l.enables.contains(&AttackIdx(i as u8))),
+                Vec::new(),
+            );
+        }
+    }
+    for g in &f.groups {
+        let members: Option<Vec<usize>> = g.members.iter().map(|n| attack_of(b, w, n)).collect();
+        let ok = members.is_some_and(|m| {
+            w.groups.iter().any(|x| {
+                x.combinable == g.combinable
+                    && x.summed == g.summed
+                    && x.members.len() == m.len()
+                    && m.iter().all(|i| x.members.contains(&AttackIdx(*i as u8)))
+            })
+        });
+        out.push(FieldCheck::bundle_only(
+            format!("group [{}]", g.members.join(", ")),
+            ok,
+        ));
+    }
+    out
+}
+
+/// `--dir overrides/…` (T19c, T21-R10b): every override file of one weapon under the directories is checked field by
+/// field: the weapon and every named attack exist in the bundle, each named field holds the override's value there,
+/// and a field the schedule reads (trigger, magazine, reload, spool, Kohm, ramp, semi cap, charge time, Incarnon
+/// magazine, gauge, sniper combo, first-shot flag, return time, the schedule roles, parent links) reaches the schedule:
+/// the schedules of the weapon's attacks (neutral build, Lancer, 30 s) differ from those of a copy of the weapon with
+/// that field at its neutral value (absent; the 06 §7.1 default ramp start 0.2; another trigger, reload or magazine
+/// size). Other files (rule tables, the Primary Compression rows, `co_names.toml`) are counted, not checked.
+pub fn check_overrides(b: &Bundle, files: &[PathBuf]) -> Result<OverrideOutcome> {
+    use wfd_model::curated::{AttackOverrideFile, WeaponOverrideFile};
+    let mut o = OverrideOutcome::default();
+    let Some(sc) = scenario(b) else {
+        bail!("the Lancer (wfd:enemy/grineer/lancer) is not in the bundle");
+    };
+    let mut copy = b.clone();
+    for p in files {
+        let text = std::fs::read_to_string(p).with_context(|| p.display().to_string())?;
+        let v: serde_json::Value =
+            wfd_model::curated::parse_toml(p, &text).map_err(|e| anyhow::anyhow!("{e}"))?;
+        let file = p.display();
+        let (weapon, parsed): (String, Result<Either, String>) =
+            match (v.get("id"), v.get("weapon"), v.get("kind")) {
+                (Some(id), _, None) => (
+                    id.as_str().unwrap_or_default().to_owned(),
+                    wfd_model::curated::parse_toml::<WeaponOverrideFile>(p, &text)
+                        .map(Either::Weapon)
+                        .map_err(|e| e.to_string()),
+                ),
+                (None, Some(w), None) => (
+                    w.as_str().unwrap_or_default().to_owned(),
+                    wfd_model::curated::parse_toml::<AttackOverrideFile>(p, &text)
+                        .map(Either::Attacks)
+                        .map_err(|e| e.to_string()),
+                ),
+                _ => {
+                    o.other += 1;
+                    continue;
+                }
+            };
+        let parsed = match parsed {
+            Ok(x) => x,
+            Err(e) => {
+                o.problems.push(format!("{file}: {e}"));
+                continue;
+            }
+        };
+        let Some(w) = b.weapons.iter().find(|w| w.unique_name.as_str() == weapon) else {
+            o.problems.push(format!(
+                "{file}: weapon {weapon} is not in the bundle (regenerate data/generated)"
+            ));
+            continue;
+        };
+        o.files += 1;
+        let mut problems = Vec::new();
+        let checks = match &parsed {
+            Either::Weapon(f) => weapon_override_checks(b, w, f, &mut problems),
+            Either::Attacks(f) => attack_override_checks(b, w, f, &mut problems),
+        };
+        if checks.is_empty() && problems.is_empty() {
+            o.empty += 1;
+        }
+        let wi = w.id.idx();
+        for c in &checks {
+            if !c.in_bundle {
+                problems.push(format!(
+                    "{}: the bundle does not hold the override's value",
+                    c.label
+                ));
+                continue;
+            }
+            o.fields += 1;
+            if c.neutral.is_empty() {
+                continue;
+            }
+            // The schedules with the field (after the stress edit, if any) and with each neutral value in turn.
+            let related = c.attack.map(|i| related_attacks(w, i));
+            let schedules = |edits: &[&WeaponEdit], copy: &mut Bundle| {
+                for e in edits {
+                    e(&mut copy.weapons[wi]);
+                }
+                let s = weapon_schedules(copy, &sc, &copy.weapons[wi], related.as_ref());
+                copy.weapons[wi] = w.clone();
+                s
+            };
+            let stress: Vec<&WeaponEdit> = c.stress.iter().collect();
+            let with = match schedules(&stress, &mut copy) {
+                Ok(x) => x,
+                Err(e) => {
+                    problems.push(format!("{}: the weapon does not compile: {e}", c.label));
+                    continue;
+                }
+            };
+            let reached = c.neutral.iter().position(|n| {
+                let mut edits = stress.clone();
+                edits.push(n);
+                schedules(&edits, &mut copy).as_ref() != Ok(&with)
+            });
+            match reached {
+                Some(0) => o.schedule += 1,
+                Some(_) => {
+                    o.schedule += 1;
+                    o.notes.push(format!(
+                        "{file}: {}: the schedule reads the field, but without it falls back to an equal value",
+                        c.label
+                    ));
+                }
+                None => problems.push(format!(
+                    "{}: the override does not reach the schedule (the schedules equal those with the field at its \
+                     neutral values)",
+                    c.label
+                )),
+            }
+        }
+        o.problems
+            .extend(problems.into_iter().map(|x| format!("{file}: {x}")));
+    }
+    Ok(o)
+}
+
+/// A parsed override file.
+enum Either {
+    Weapon(wfd_model::curated::WeaponOverrideFile),
+    Attacks(wfd_model::curated::AttackOverrideFile),
+}
+
+/// The `*.toml` files under `dir`, recursively, sorted.
+fn toml_files(dir: &std::path::Path) -> Result<Vec<PathBuf>> {
+    let mut stack = vec![dir.to_path_buf()];
+    let mut files = Vec::new();
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).with_context(|| d.display().to_string())? {
+            let p = e?.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| x == "toml") {
+                files.push(p);
+            }
+        }
+    }
+    files.sort();
+    Ok(files)
 }
 
 #[cfg(test)]
@@ -2186,5 +3171,335 @@ mod tests {
         let o = smoke(&b, &refs, &["bane_of_corpus".into()], false).unwrap();
         assert!(o.problems.is_empty(), "{:?}", o.problems);
         assert_eq!(o.probed, 1);
+    }
+
+    // ---- T19c: every item kind, target gates, override directories ----
+
+    /// A scope that matches no attack of any reference weapon (primary weapons have no heavy attack): the effect would
+    /// silently do nothing.
+    fn nowhere(e: &mut EffectDef) {
+        e.scope.weapon.slots = vec![WeaponSlot::Primary].into();
+        e.scope.attacks.any_of = AttackRoles::HEAVY;
+    }
+
+    fn has_nothing_problem(o: &Outcome, who: &str) -> bool {
+        o.problems
+            .iter()
+            .any(|p| p.contains(who) && p.contains("matches no attack"))
+    }
+
+    /// T19c, T24-R13 on the committed data: a warframe mod (Intensify, Tek Collateral), an aura (Rifle Amp,
+    /// Corrosive Projection) and an Archon shard (normal and Tauforged) sit on the frame and reach their declared stats
+    /// in scope, in the declared direction, and nothing else.
+    #[test]
+    fn smoke_equips_frame_mods_auras_and_shards() {
+        let (b, refs) = bundle();
+        let only: Vec<String> = [
+            "intensify",
+            "tek_collateral",
+            "rifle_amp",
+            "corrosive_projection",
+            "crimson_archon_shard_primary_status_chance",
+        ]
+        .map(String::from)
+        .to_vec();
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        for (kind, n) in [
+            ("frame_mod", 2),
+            ("aura", 2),
+            ("shard", 1),
+            ("shard (tauforged)", 1),
+        ] {
+            assert_eq!(
+                o.evaluated_by_kind.get(kind),
+                Some(&n),
+                "{kind}: {:?}",
+                o.evaluated_by_kind
+            );
+        }
+        assert_eq!(o.probed, 6, "{:?}", o.not_probed);
+        assert!(o.not_probed.is_empty(), "{:?}", o.not_probed);
+    }
+
+    /// A mis-scoped warframe mod, aura and shard (normal and Tauforged) still fail: their scopes match no attack.
+    #[test]
+    fn smoke_reports_misscoped_frame_side_items() {
+        let (mut b, refs) = bundle();
+        for u in [
+            "/Lotus/Upgrades/Mods/Sets/Tek/WarframeTekCollateralMod",
+            "/Lotus/Upgrades/Mods/Aura/PlayerRifleDamageAuraMod",
+            "wfd:shard/crimson/primary_status_chance",
+        ] {
+            nowhere(&mut item_mut(&mut b, u).effects[0]);
+        }
+        let only: Vec<String> = [
+            "tek_collateral",
+            "rifle_amp",
+            "crimson_archon_shard_primary_status_chance",
+        ]
+        .map(String::from)
+        .to_vec();
+        let o = smoke(&b, &refs, &only, false).unwrap();
+        for who in [
+            "Tek Collateral#e0",
+            "Rifle Amp#e0",
+            "Crimson Archon Shard: Primary Status Chance#e0",
+            "Crimson Archon Shard: Primary Status Chance (Tauforged)#e0",
+        ] {
+            assert!(has_nothing_problem(&o, who), "{who}: {:?}", o.problems);
+        }
+    }
+
+    /// T19c: a weapon arcane (on the reference weapons of its class), a warframe arcane (on the frame) and a stance
+    /// with effects (equipped in both builds, the bundle without its effects as "without") are evaluated and reach
+    /// their stats; mis-scoped copies fail.
+    #[test]
+    fn smoke_equips_arcanes_and_stances() {
+        let (b0, refs) = bundle();
+        let make = |misscope: bool| {
+            let mut b = b0.clone();
+            let mut e = effect(serde_json::json!({ "id": "e0", "stat": "cc_rel", "value": 0.5 }));
+            if misscope {
+                nowhere(&mut e);
+            }
+            add_item(
+                &mut b,
+                "wfd:test/smoke_weapon_arcane",
+                "Smoke Weapon Arcane",
+                ItemKind::WeaponArcane {
+                    class: ArcaneClass::Primary,
+                },
+                vec![e.clone()],
+                Vec::new(),
+            );
+            add_item(
+                &mut b,
+                "wfd:test/smoke_frame_arcane",
+                "Smoke Frame Arcane",
+                ItemKind::FrameArcane,
+                vec![e.clone()],
+                Vec::new(),
+            );
+            // Tranquil Cleave, a Nikana stance (the melee reference weapon is the Nikana Prime).
+            let st = item_mut(
+                &mut b,
+                "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbOneMeleeTree",
+            );
+            if misscope {
+                e.scope.weapon.slots = vec![WeaponSlot::Primary].into();
+            } else {
+                e.scope.weapon.slots = vec![WeaponSlot::Melee].into();
+            }
+            st.effects = vec![e];
+            st.effect_tier = Some(EffectTier::Curated);
+            st.status = wfd_model::EffectStatus::Draft;
+            b
+        };
+        let only: Vec<String> = [
+            "smoke_weapon_arcane",
+            "smoke_frame_arcane",
+            "tranquil_cleave",
+        ]
+        .map(String::from)
+        .to_vec();
+        let o = smoke(&make(false), &refs, &only, false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        for kind in ["weapon_arcane", "frame_arcane", "stance"] {
+            assert_eq!(
+                o.evaluated_by_kind.get(kind),
+                Some(&1),
+                "{kind}: {:?}",
+                o.evaluated_by_kind
+            );
+        }
+        assert_eq!(o.probed, 3);
+        let o = smoke(&make(true), &refs, &only, false).unwrap();
+        for who in [
+            "Smoke Weapon Arcane#e0",
+            "Smoke Frame Arcane#e0",
+            "Tranquil Cleave#e0",
+        ] {
+            assert!(has_nothing_problem(&o, who), "{who}: {:?}", o.problems);
+        }
+    }
+
+    /// A kitgun or a zaw reference weapon assembles from its first parts (so their arcanes can be tried).
+    #[test]
+    fn smoke_builds_assembled_reference_weapons() {
+        let (b, refs) = bundle();
+        let sc = scenario(&b).unwrap();
+        let engine = Engine::new(&b);
+        for class in ["kitgun", "zaw"] {
+            let w = b
+                .weapons
+                .iter()
+                .find(|w| w.unique_name.as_str() == refs[class])
+                .unwrap_or_else(|| panic!("{class}"));
+            let bd = build(&b, w);
+            let cs = engine.compile_scenario(&bd, &sc, None).expect(class);
+            engine.compile_build(&cs, &bd).expect(class);
+        }
+    }
+
+    /// T21-R10a: Eximus Advantage (`target = eximus`, a gate never forced) reaches its stat against the Eximus Lancer
+    /// and stays out of scope against the plain one; without any Eximus-capable enemy it would do nothing, and a
+    /// mis-scoped copy fails.
+    #[test]
+    fn smoke_runs_eximus_gated_items_against_an_eximus() {
+        let (b, refs) = bundle();
+        let o = smoke(&b, &refs, &["eximus_advantage".into()], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!((o.evaluated, o.probed), (1, 1));
+        let x = eximus_scenario(&b, &scenario(&b).unwrap()).expect("an Eximus scenario");
+        assert!(x.enemy.eximus);
+        assert_eq!(
+            b.enemies[x.enemy.enemy.idx()].unique_name.as_str(),
+            "wfd:enemy/grineer/lancer"
+        );
+        let mut no_eximus = b.clone();
+        for e in &mut no_eximus.enemies {
+            e.eximus.off = true;
+        }
+        let o = smoke(&no_eximus, &refs, &["eximus_advantage".into()], false).unwrap();
+        assert!(
+            has_nothing_problem(&o, "Eximus Advantage#e0"),
+            "{:?}",
+            o.problems
+        );
+        let mut mis = b.clone();
+        let ea = item_mut(
+            &mut mis,
+            "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveZylokAugmentMod",
+        );
+        assert!(needs_eximus(&ea.effects[0]));
+        ea.effects[0].scope.weapon.slots = vec![WeaponSlot::Melee].into();
+        let o = smoke(&mis, &refs, &["eximus_advantage".into()], false).unwrap();
+        assert!(
+            has_nothing_problem(&o, "Eximus Advantage#e0"),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    /// Every item kind has an equip path: no effect is counted as "cannot equip" on the committed data.
+    #[test]
+    fn smoke_full_run_evaluates_every_kind() {
+        let (b, refs) = bundle();
+        let o = smoke(&b, &refs, &[], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert!(
+            o.not_probed.keys().all(|k| !k.contains("cannot equip")),
+            "{:?}",
+            o.not_probed
+        );
+        for kind in ["weapon_mod", "frame_mod", "aura", "shard"] {
+            assert!(
+                o.evaluated_by_kind.get(kind).is_some_and(|n| *n > 0),
+                "{kind}"
+            );
+        }
+    }
+
+    fn overrides_dir(rel: &str) -> std::path::PathBuf {
+        crate::workspace_root().join("data/curated").join(rel)
+    }
+
+    /// T21-R10b on the committed data: overrides of `overrides/weapons/secondary/` and `overrides/attacks/` hold their
+    /// values in the bundle and the fields the schedule reads reach it: spool and Kohm (Kohmak), trigger and spool
+    /// (Cestra), ramp start (Embolist), the roles of the Catabolyst reload attacks, the no-reload model (Epitaph), the
+    /// Cedo glaive's role and return time. (The steady cycle of some attacks takes seconds in a debug build; the CLI
+    /// acceptance `--dir overrides/weapons/secondary` covers the whole directory.)
+    #[test]
+    fn overrides_reach_the_bundle_and_the_schedule() {
+        let (b, _) = bundle();
+        let files: Vec<_> = [
+            "overrides/weapons/secondary/kohmak.toml",
+            "overrides/weapons/secondary/cestra.toml",
+            "overrides/weapons/secondary/embolist.toml",
+            "overrides/weapons/secondary/catabolyst.toml",
+            "overrides/weapons/secondary/epitaph.toml",
+            "overrides/weapons/secondary/athodai.toml",
+            "overrides/weapons/primary/cedo.toml",
+            "overrides/attacks/cedo.toml",
+            "overrides/attacks/compression/primary_compression.toml",
+        ]
+        .map(overrides_dir)
+        .to_vec();
+        let o = check_overrides(&b, &files).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!((o.files, o.empty, o.other), (8, 1, 1), "{o:?}");
+        // Kohmak 2, Cestra 2, Embolist 1, Catabolyst 2 (the roles of the reload attacks; "normal" acts through
+        // scopes), Epitaph 1, Cedo 2.
+        assert_eq!(o.schedule, 10, "{o:?}");
+        assert_eq!(o.fields, 11, "{o:?}");
+    }
+
+    /// An override that names a missing attack, one whose value the bundle does not hold, and one the schedule does
+    /// not read (Komorex's semi-auto cap on an attack made automatic) are problems.
+    #[test]
+    fn overrides_report_missing_wrong_and_inert_fields() {
+        let (mut b, _) = bundle();
+        let tmp = std::env::temp_dir().join(format!("xtask-smoke-ov-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp).unwrap();
+        let kohmak = tmp.join("kohmak.toml");
+        std::fs::write(
+            &kohmak,
+            "schema = 1\nid = \"/Lotus/Weapons/Grineer/Pistols/GrnKohmPistol/GrnKohmPistol\"\n\
+             [[attack]]\nname = \"Fully Spooled\"\nspool = { shots = 4, start_frac = 0.20, step = 0.5 }\n\
+             [[attack]]\nname = \"No Such Attack\"\nspool = { shots = 4, start_frac = 0.20, step = 0.32 }\n",
+        )
+        .unwrap();
+        let komorex = overrides_dir("overrides/weapons/primary/komorex.toml");
+        let o = check_overrides(&b, &[kohmak.clone(), komorex.clone()]).unwrap();
+        let _ = std::fs::remove_dir_all(&tmp);
+        assert_eq!(o.problems.len(), 2, "{:?}", o.problems);
+        assert!(
+            o.problems
+                .iter()
+                .any(|p| p.contains("Fully Spooled.spool: the bundle does not hold")),
+            "{:?}",
+            o.problems
+        );
+        assert!(
+            o.problems
+                .iter()
+                .any(|p| p.contains("no attack named \"No Such Attack\"")),
+            "{:?}",
+            o.problems
+        );
+        // The committed Komorex cap reaches the schedule (above 8 shots/s) ...
+        assert_eq!(o.schedule, 1);
+        // ... but not on an automatic attack (06 §5.2: the cap is a semi-auto rule).
+        let w = b
+            .weapons
+            .iter_mut()
+            .find(|w| w.unique_name.as_str().ends_with("CrpSentAmlgSniper"))
+            .unwrap();
+        for a in &mut w.attacks {
+            a.fire.trigger = Trigger::Auto;
+        }
+        let o = check_overrides(&b, &[komorex]).unwrap();
+        assert!(
+            o.problems
+                .iter()
+                .any(|p| p.contains("semi_cap: the override does not reach the schedule")),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    /// T21-R10c: a batch directory without files yet evaluates nothing; a typo (no parent either) is kept and fails.
+    #[test]
+    fn missing_batch_directory_is_empty_not_an_error() {
+        let curated = crate::workspace_root().join("data/curated");
+        let p = std::path::Path::new;
+        assert_eq!(resolve_dir(&curated, p("overrides/weapons/modular")), None);
+        assert_eq!(
+            resolve_dir(&curated, p("overrides/weapons/secondary")),
+            Some(curated.join("overrides/weapons/secondary"))
+        );
+        let typo = resolve_dir(&curated, p("overides/weapons/modular")).expect("kept");
+        assert!(curated_ids(&typo).is_err());
     }
 }

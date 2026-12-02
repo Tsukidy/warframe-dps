@@ -7109,3 +7109,91 @@ work-breakdown.md).
 6. T18b-R1 stays partly open: buff values bound to numbers need an upstream reader with numbers (the wiki ability data
    is not parsed); no owner until a curation batch needs it.
 
+
+---
+
+## 2026-12-02 · T19c · Effect-smoke coverage
+
+T19c implements rulings 4 and 5 of "Rulings on T19b" (T24-R13, T21-R10a/b/c, T19b request 4) in
+`xtask/src/effect_smoke.rs` (T19's file) and corrects the sources of T18's two Cedo attack overrides. No frozen
+interface changed; no dependency added; `xtask/src/main.rs` and `xtask/Cargo.toml` are untouched. New public items of
+the module: `check_overrides`, `OverrideOutcome`, `resolve_dir`, `Outcome.with_effects_by_kind`.
+
+### What changed (each with a test)
+
+- **Every item kind has an equip path** (T24-R13; the "item kind the smoke cannot equip yet" branch is gone, the match
+  over `ItemKind` is exhaustive): a warframe mod in `frame.gen[0]` (exalted-weapon augments as before), an aura in
+  `frame.auras[0]`, an Archon shard in `frame.shards[0]`, evaluated twice (normal, and Tauforged as the kind
+  `shard (tauforged)`), a warframe arcane in `frame.arcanes[0]`; these four are tried like a buff (the weapons their
+  scopes name, then every reference weapon, rifle first), and an exalted weapon is probed with its own frame
+  equipped. A weapon arcane sits in `arcane0` on the reference weapons of its `ArcaneClass` (Primary → rifle,
+  Akimbo → dual pistols, Kitgun/Zaw → the assembled kitgun/zaw reference, Frame → like a buff); the neutral build of a
+  kitgun or zaw now takes its first grip and loader/link, so assembled weapons compile. A stance with effects is
+  equipped in both builds on the melee weapons of its class, "without" being the bundle without the stance item's
+  effects (no committed stance carries effects). The same in-scope, out-of-scope, direction and undeclared-slot checks
+  apply unchanged. Tests `smoke_equips_frame_mods_auras_and_shards` (Intensify, Tek Collateral, Rifle Amp, Corrosive
+  Projection, a Crimson shard), `smoke_reports_misscoped_frame_side_items` (a warframe mod, an aura and a shard, normal
+  and Tauforged, scoped to nothing fail), `smoke_equips_arcanes_and_stances` (a test weapon arcane, warframe arcane and
+  Tranquil Cleave with an effect pass; mis-scoped copies fail), `smoke_builds_assembled_reference_weapons`,
+  `smoke_full_run_evaluates_every_kind`.
+- **Target gates** (T21-R10a): an effect whose `when` or `stacks.gain_on` holds `target = eximus` (top level or in
+  an `all`) is also run against the Eximus Lancer (`eximus_scenario`: the Lancer when its record allows an Eximus,
+  else the first enemy that does, with its first kind), right after each plain run, and is in scope there only;
+  against the plain Lancer it must not move (out of scope). Banes keep their faction run. Eximus is the only static
+  target gate of the DSL (`TargetPred` doc; the other target predicates are assumed under `all_max`). Test
+  `smoke_runs_eximus_gated_items_against_an_eximus` (Eximus Advantage passes; with no Eximus-capable enemy it "matches
+  no attack"; a mis-scoped copy fails).
+- **Override directories** (T21-R10b, `check_overrides`): `--dir` collects every `*.toml` under the directories; a
+  file with `id` and no `kind` is a weapon override (`overrides/weapons/<slot>/`), one with `weapon` an attack override
+  (`overrides/attacks/`), anything else (rule tables, the Primary Compression rows) is counted, not checked. Each
+  named attack must exist (by its English name), each named field must hold the override's value in the bundle, and a
+  field the schedule reads must reach it: the schedules (neutral build, Lancer, `try_schedule` over 10 s, compared as
+  their full `Debug` text; an error counts as a schedule) of the field's attack, its parents and its children (every
+  attack for a weapon-level field) differ from those of a copy of the weapon with the field at its neutral value.
+  Neutral values: absent (spool, Kohm, semi cap, gauge, sniper combo, parent links, the schedule roles
+  `reload_triggered`, `reload_from_empty`, `whole_magazine`, `returning`, `gauge_gated`, `speargun_throw`); absent
+  then twice the value (charge time, Incarnon magazine, return time); 06 §7.1's ramp start 0.2 then half the value;
+  another trigger, reload, magazine size or flag. A semi-auto cap is compared with the attack firing at four times the
+  cap (06 §5.2: it binds only above it). Fields that act through scopes, effects or mods (other roles, `charge_fixed`,
+  passives, `exalted`, `exalted_s`, `bow`, `cyte_strength`, volleys, groups, headshot fields, forced procs, zoom
+  level) are checked in the bundle only. A field the schedule reads only through its second neutral value is a note
+  (Miter's Incarnon magazine 20 equals its weapon magazine). Tests `overrides_reach_the_bundle_and_the_schedule`
+  (Kohmak, Cestra, Embolist, Catabolyst, Epitaph, Athodai, Cedo: 11 fields, 10 reach the schedule),
+  `overrides_report_missing_wrong_and_inert_fields` (a missing attack, a value the bundle does not hold, Komorex's cap
+  on an attack made automatic).
+- **Missing batch directory** (T21-R10c, `resolve_dir`): a `--dir` that does not exist while its parent does
+  (`overrides/weapons/modular`) prints "no curated file yet" and evaluates nothing; a path whose parent is missing too
+  is still an error (a typo). Test `missing_batch_directory_is_empty_not_an_error`.
+- **Output**: one line per item kind (all twelve, with zeros), with the number of pool items of that kind that carry
+  effects.
+
+### Edits in other owners' files
+
+- `data/curated/overrides/attacks/cedo.toml`, `cedo_prime.toml` (T18; ruling 4 on T19b): the `sources` line cites
+  `return_time` of T20's `overrides/weapons/primary/cedo{,_prime}.toml` instead of the removed `CEDO_GLAIVE_RETURN`.
+  Values and roles unchanged.
+- `data/generated/` regenerated (`build --offline`): the curated revision and data version in `manifest.json` and
+  `REPORT.md` (the Cedo files changed); a second build reproduces it. Licence: AD-11 interim rule unchanged.
+
+### Results on the committed data
+
+`cargo xtask effect-smoke`: 0 problems; 527 items evaluated (460 weapon mods, 32 warframe mods, 17 auras, 9 shards and
+their 9 Tauforged runs; no arcane, stance, buff, custom stat, Incarnon perk or set bonus carries effects yet), 656
+effects probed in and out of scope; not probed: 24 archmelee or unslotted, 3 body-part scopes (T-03), 29 weapon-panel
+stats. All 49 effect-bearing T24 items pass, and Eximus Advantage (T21) now passes. `--dir shard --dir aura --dir
+frame_mod --dir overrides/weapons/secondary`: 65 items evaluated (30 warframe mods: Chromatic Blade and Reactive
+Storm live under T22's `weapon_mod/exalted/`), 15 override files (2 name no field: Athodai, Athodai Prime, T21-R2), 20
+fields in the bundle, 18 of them reach the schedule, 0 problems (38 s in a debug build). `--dir overrides` (all 69 override files of one weapon):
+83 fields in the bundle, 76 reach the schedule, 0 problems, one note (Miter). No data error was found in other
+batches' files.
+
+### Notes for the batches and the manager
+
+- T24 (and T21 for Eximus Advantage) can raise their `draft` items now that the smoke proves them (ruling 5). T23
+  (arcanes, sets) and T25 (buffs, custom stats) run `effect-smoke --dir <their dirs>` as their acceptance.
+- `--dir` on override directories is slow in a debug build: `try_schedule`'s steady cycle (06 §10) of some attacks
+  (Sepulcrum, Stug, Tenet Plinx) takes about a second per call, independent of the horizon; `--dir overrides`
+  takes about 5 minutes, `--dir overrides/weapons/secondary` about 40 s. The plain `cargo xtask effect-smoke` does
+  not run the override check (it stays a few seconds). An engine owner may look at the steady-cycle cost.
+- testing.md §3 still describes the smoke without the override check, the Eximus run and the frame-side kinds; a doc
+  line for the manager (not edited: T19c owns no doc).

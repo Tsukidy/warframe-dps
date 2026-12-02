@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Damage Resistance while Dodging / -2.5% Mobility
+#   rank 1: +20% Damage Resistance while Dodging / -5% Mobility
+#   rank 2: +30% Damage Resistance while Dodging / -7.5% Mobility
+#   rank 3: +40% Damage Resistance while Dodging / -10% Mobility
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/DamageResistanceLessSlide"
+name = "Armored Evade"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% Damage Resistance while Dodging\n-10% Mobility", sha256 = "eef8ed83892bd44ca526f576b8634100ccac3588c79af03ab907c596ab99f0ec" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Damage resistance while dodging. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

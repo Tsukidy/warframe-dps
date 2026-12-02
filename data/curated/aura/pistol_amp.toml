@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +4.5% Pistol Damage
+#   rank 1: Squad receives +9% Pistol Damage
+#   rank 2: Squad receives +13.5% Pistol Damage
+#   rank 3: Squad receives +18% Pistol Damage
+#   rank 4: Squad receives +22.5% Pistol Damage
+#   rank 5: Squad receives +27% Pistol Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerPistolDamageAuraMod"
+name = "Pistol Amp"
+kind = "aura"
+status = "verified"
+sources = ["W:Pistol_Amp", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +27% Pistol Damage", sha256 = "0e53c15613167edf614d77ec7ad1f568fedd96c6bb92e6bed0d38287fc1e65a7" }
+notes = """A +0.27 on secondary weapons, additive with Hornet Strike, and on the exalted Glory, Regulators, Dex Pixia and Balefire Charger (W:Pistol_Amp Notes; 04 §5.8). Scope: the weapon category `Pistol` (every secondary and the exalted secondaries of the bundle)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.27, bind = "n1%" }
+scope = { weapon = { categories = ["Pistol"] } }

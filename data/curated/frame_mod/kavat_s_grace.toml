@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Falling is 25% less likely to result in a hard landing.
+#   rank 1: Falling is 50% less likely to result in a hard landing.
+#   rank 2: Falling is 75% less likely to result in a hard landing.
+#   rank 3: Falling is 100% less likely to result in a hard landing.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/WarframeCatMod"
+name = "Kavat's Grace"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Falling is 100% less likely to result in a hard landing.", sha256 = "b9efa745f8477ce492ab4b1d1eb417f4d39642280d9d82b58615866bdc6430fc" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Hard landings. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

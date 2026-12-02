@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Health pickups give +60% Energy. Energy pickups give +60% Health.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Intermediate/AvatarPickupBonusModIntermediate"
+name = "Equilibrium (Pinnacle Pack)"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "Health pickups give +60% Energy. Energy pickups give +60% Health.", sha256 = "2b8c76c99775124062aa089b7946ac0d8915ebd86a27a24437ce527677a85898" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Orb conversion. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

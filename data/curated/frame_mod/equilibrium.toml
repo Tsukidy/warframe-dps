@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Health pickups give +10% Energy. Energy pickups give +10% Health.
+#   rank 1: Health pickups give +20% Energy. Energy pickups give +20% Health.
+#   rank 2: Health pickups give +30% Energy. Energy pickups give +30% Health.
+#   rank 3: Health pickups give +40% Energy. Energy pickups give +40% Health.
+#   rank 4: Health pickups give +50% Energy. Energy pickups give +50% Health.
+#   rank 5: Health pickups give +60% Energy. Energy pickups give +60% Health.
+#   rank 6: Health pickups give +70% Energy. Energy pickups give +70% Health.
+#   rank 7: Health pickups give +80% Energy. Energy pickups give +80% Health.
+#   rank 8: Health pickups give +90% Energy. Energy pickups give +90% Health.
+#   rank 9: Health pickups give +100% Energy. Energy pickups give +100% Health.
+#   rank 10: Health pickups give +110% Energy. Energy pickups give +110% Health.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarPickupBonusMod"
+name = "Equilibrium"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Health pickups give +110% Energy. Energy pickups give +110% Health.", sha256 = "5d94cbef7b08ac9d871e07c7176ce2e612716e57511588d5b8478221efad1a55" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Orb conversion. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +17% Energy Max
+#   rank 1: +34% Energy Max
+#   rank 2: +50% Energy Max
+#   rank 3: +67% Energy Max
+#   rank 4: +84% Energy Max
+#   rank 5: +101% Energy Max
+#   rank 6: +118% Energy Max
+#   rank 7: +135% Energy Max
+#   rank 8: +151% Energy Max
+#   rank 9: +168% Energy Max
+#   rank 10: +185% Energy Max
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Expert/AvatarPowerMaxModExpert"
+name = "Primed Flow"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+185% Energy Max", sha256 = "bdfe8cb8a62ad086417ccd0ede6776ebc8059045a6f975f23488eea18e50a220" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Maximum energy (see Flow). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

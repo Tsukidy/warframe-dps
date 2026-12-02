@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.5 Energy
+#   rank 1: +5 Energy
+#   rank 2: +7.5 Energy
+#   rank 3: +10 Energy
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/EnergyOnKill"
+name = "Follow Through"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+10 Energy", sha256 = "ef0d9d7e81e8f8df17c819b8627261f55486f1d0d4d0a9ffa1871cb641237a71" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+]
+notes = """Energy on respawn. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

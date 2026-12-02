@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad converts 25% of Energy spent to Shields while Overshields are inactive
+#   rank 1: Squad converts 50% of Energy spent to Shields while Overshields are inactive
+#   rank 2: Squad converts 75% of Energy spent to Shields while Overshields are inactive
+#   rank 3: Squad converts 100% of Energy spent to Shields while Overshields are inactive
+#   rank 4: Squad converts 125% of Energy spent to Shields while Overshields are inactive
+#   rank 5: Squad converts 150% of Energy spent to Shields while Overshields are inactive
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestAbilityToShieldsAuraMod"
+name = "Brief Respite"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad converts 150% of Energy spent to Shields while Overshields are inactive", sha256 = "f3707c2622b10c6073c8c9e54778a982d2cbee1c58cbc4790f9837a81bc71021" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Energy spent converted to shields. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +8.8% Sniper Rifle Damage
+#   rank 1: Squad receives +17.5% Sniper Rifle Damage
+#   rank 2: Squad receives +26.2% Sniper Rifle Damage
+#   rank 3: Squad receives +35% Sniper Rifle Damage
+#   rank 4: Squad receives +43.8% Sniper Rifle Damage
+#   rank 5: Squad receives +52.5% Sniper Rifle Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerSniperDamageAuraMod"
+name = "Dead Eye"
+kind = "aura"
+status = "verified"
+sources = ["W:Dead_Eye L2-22, L28-32", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +52.5% Sniper Rifle Damage", sha256 = "4fa2a3f6270d81a1ad4f03601dd3d1f8b5e2b56c4cc7ac008e662734b9e0f7f2" }
+notes = """A +0.525 on sniper rifles only, not bows or launchers (W:Dead_Eye L32; 04 §5.8); 8.75 % per rank, displayed rounded (L31). Scope: the weapon category `Sniper` (the 15 snipers and the Exalted Sniper)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.525, bind = "n1%" }
+scope = { weapon = { categories = ["Sniper"] } }

@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +8% Shield Capacity / +8% Health
+#   rank 1: +17% Shield Capacity / +17% Health
+#   rank 2: +25% Shield Capacity / +25% Health
+#   rank 3: +33% Shield Capacity / +33% Health
+#   rank 4: +42% Shield Capacity / +42% Health
+#   rank 5: +50% Shield Capacity / +50% Health
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/VigorMod"
+name = "Vigor"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+50% Shield Capacity\n+50% Health", sha256 = "c9555f22be1fec15aced3d2221fbfb8bff6f240cdbf245c63feaa2adda31c85a" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Shield capacity and health. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

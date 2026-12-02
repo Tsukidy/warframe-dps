@@ -1,0 +1,25 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: When Damaged:\n+5% Resistance to that Damage Type for 10s. Stacks up to 90%.
+#   rank 1: When Damaged:\n+5.5% Resistance to that Damage Type for 11s. Stacks up to 90%.
+#   rank 2: When Damaged:\n+6% Resistance to that Damage Type for 12s. Stacks up to 90%.
+#   rank 3: When Damaged:\n+6.5% Resistance to that Damage Type for 13s. Stacks up to 90%.
+#   rank 4: When Damaged:\n+7% Resistance to that Damage Type for 14s. Stacks up to 90%.
+#   rank 5: When Damaged:\n+7.5% Resistance to that Damage Type for 15s. Stacks up to 90%.
+#   rank 6: When Damaged:\n+8% Resistance to that Damage Type for 16s. Stacks up to 90%.
+#   rank 7: When Damaged:\n+8.5% Resistance to that Damage Type for 17s. Stacks up to 90%.
+#   rank 8: When Damaged:\n+9% Resistance to that Damage Type for 18s. Stacks up to 90%.
+#   rank 9: When Damaged:\n+9.5% Resistance to that Damage Type for 19s. Stacks up to 90%.
+#   rank 10: When Damaged:\n+10% Resistance to that Damage Type for 20s. Stacks up to 90%.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarResistanceOnDamageMod"
+name = "Adaptation"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "When Damaged:\\n+10% Resistance to that Damage Type for 20s. Stacks up to 90%.", sha256 = "e58fb0e66ceea8675dd5a745e15f8b50c3f5f5c1c5b3f639327935922993f570" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Damage resistance when damaged. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

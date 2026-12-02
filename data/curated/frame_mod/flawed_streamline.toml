@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +3% Ability Efficiency
+#   rank 1: +6% Ability Efficiency
+#   rank 2: +9% Ability Efficiency
+#   rank 3: +12% Ability Efficiency
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityEfficiencyModBeginner"
+name = "Flawed Streamline"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+12% Ability Efficiency", sha256 = "747ebe84e6f1754be77c9410e091948ced6d612b3be3fd12af1a0828386a14c5" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Ability Efficiency. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

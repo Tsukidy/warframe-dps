@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7% Health
+#   rank 1: +13% Health
+#   rank 2: +20% Health
+#   rank 3: +27% Health
+#   rank 4: +33% Health
+#   rank 5: +40% Health
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Gladiator/WarframeGladiatorResolveMod"
+name = "Gladiator Resolve"
+kind = "frame_mod"
+status = "verified"
+sources = ["W:Gladiator_Resolve", "04 §9 (Gladiator)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% Health", sha256 = "0d0659d721f89630baee057aa666f6a61fd1d9d8088862e3b6d3503e00925f1a" }
+ignore_numbers = [
+  { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """+40 % health (W:Gladiator_Resolve). Its own lines have no weapon-damage effect; it is a member of the Gladiator set (04 §9 E-4.19), whose set bonus is a damage effect (the set file, T23), so it stays in the optimizer pool as a counting piece. `verified` with no effects, as T22's stances (I-6: `no_damage_effect` would drop it from the pool; T20-R12)."""

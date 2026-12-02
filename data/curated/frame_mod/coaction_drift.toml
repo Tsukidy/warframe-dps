@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad benefits +2.5% more from Auras / You benefit an additional +2.5% from Auras
+#   rank 1: Squad benefits +5% more from Auras / You benefit an additional +5% from Auras
+#   rank 2: Squad benefits +7.5% more from Auras / You benefit an additional +7.5% from Auras
+#   rank 3: Squad benefits +10% more from Auras / You benefit an additional +10% from Auras
+#   rank 4: Squad benefits +12.5% more from Auras / You benefit an additional +12.5% from Auras
+#   rank 5: Squad benefits +15% more from Auras / You benefit an additional +15% from Auras
+schema = 1
+id = "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModCollaboration"
+name = "Coaction Drift"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["W:Coaction_Drift", "04 §5.8 E-4.11", "05 E-5.10, E-5.16", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad benefits +15% more from Auras\nYou benefit an additional +15% from Auras", sha256 = "e3640b4c11614b311245b8ec6350bd6eb08fd936ab0eb33e97587cfffe3a134c" }
+ignore_numbers = [
+  { token = "n1", reason = "aura strength and effectiveness (no construct, request T24-R4)" },
+  { token = "n2", reason = "aura strength and effectiveness (no construct, request T24-R4)" },
+]
+notes = """Aura strength +15 % for the squad and aura effectiveness +15 % for the wearer: the own aura on oneself ×1.15² (04 E-4.11; Steel Charge 0.7935), enemy-debuff auras ×1.15. No DSL construct scales the effects of the build's aura slot (no `aura_strength` registry row or slot-scoped factor), so the mod cannot be encoded (request T24-R4). Squadmates' Coaction Drift on Corrosive Projection and Shield Disruption is the T-23 option (05 E-5.10, E-5.16)."""

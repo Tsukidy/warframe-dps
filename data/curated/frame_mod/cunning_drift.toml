@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2% Slide / -5% Friction / +2.5% Ability Range
+#   rank 1: +4% Slide / -10% Friction / +5% Ability Range
+#   rank 2: +6% Slide / -15% Friction / +7.5% Ability Range
+#   rank 3: +8% Slide / -20% Friction / +10% Ability Range
+#   rank 4: +10% Slide / -25% Friction / +12.5% Ability Range
+#   rank 5: +12% Slide / -30% Friction / +15% Ability Range
+schema = 1
+id = "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModCunning"
+name = "Cunning Drift"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+12% Slide\n-30% Friction\n+15% Ability Range", sha256 = "211033f2c6a71a1a27bbae874c6af11d17bdb946fbc5b309de97a12eaf1a4936" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Slide, friction and Ability Range. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

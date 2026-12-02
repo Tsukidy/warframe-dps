@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +5% Heavy Attack Wind Up Speed and +1s Melee Combo Duration
+#   rank 1: Squad receives +10% Heavy Attack Wind Up Speed and +2s Melee Combo Duration
+#   rank 2: Squad receives +15% Heavy Attack Wind Up Speed and +3s Melee Combo Duration
+#   rank 3: Squad receives +20% Heavy Attack Wind Up Speed and +4s Melee Combo Duration
+#   rank 4: Squad receives +25% Heavy Attack Wind Up Speed and +5s Melee Combo Duration
+#   rank 5: Squad receives +30% Heavy Attack Wind Up Speed and +6s Melee Combo Duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/WarframeAuraWickedStrikesMod"
+name = "Swift Momentum"
+kind = "aura"
+status = "verified"
+sources = ["W:Swift_Momentum L2-33", "04 §5.8", "07 E-7.12 (Σflat)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +30% Heavy Attack Wind Up Speed and +6s Melee Combo Duration", sha256 = "950b1cd5cc2b9f17b18538f853bdcd79fe2d95120438941baf4e1b8a3970f5ea" }
+notes = """Heavy-attack wind-up speed +0.30 and melee combo duration +6 s (W:Swift_Momentum L5-23; 04 §5.8): `wind_up` and the flat combo-duration seconds `combo_dur_flat` (07 E-7.12). Not on Exalted Ironbride's wind-up (L33; whether it reaches that weapon's combo duration is unclear on the page)."""
+
+[[effect]]
+stat = "wind_up"
+value = { max = 0.30, bind = "n1%" }
+
+[[effect]]
+id = "combo_duration"
+stat = "combo_dur_flat"
+value = { max = 6.0, bind = "n2" }

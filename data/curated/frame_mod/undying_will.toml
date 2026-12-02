@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7% Bleedout Reduction
+#   rank 1: +14% Bleedout Reduction
+#   rank 2: +21% Bleedout Reduction
+#   rank 3: +28% Bleedout Reduction
+#   rank 4: +35% Bleedout Reduction
+#   rank 5: +42% Bleedout Reduction
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarBleedoutDelayMod"
+name = "Undying Will"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+42% Bleedout Reduction", sha256 = "e802dd13b59e053f7abb14a308ee618b417b53956a144e295536cc0154dc0e29" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Bleedout reduction. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

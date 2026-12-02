@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Killing an enemy has a 10% chance to amuse a certain Void entity. Cooldown: 20s.
+#   rank 1: Killing an enemy has a 20% chance to amuse a certain Void entity. Cooldown: 20s.
+#   rank 2: Killing an enemy has a 30% chance to amuse a certain Void entity. Cooldown: 20s.
+#   rank 3: Killing an enemy has a 40% chance to amuse a certain Void entity. Cooldown: 20s.
+#   rank 4: Killing an enemy has a 50% chance to amuse a certain Void entity. Cooldown: 20s.
+#   rank 5: Killing an enemy has a 60% chance to amuse a certain Void entity. Cooldown: 20s.
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Peculiars/EvilSpiritMod"
+name = "Peculiar Audience"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Killing an enemy has a 60% chance to amuse a certain Void entity. Cooldown: 20s.", sha256 = "fab69fd4272f4d65e4d915333e505a0b0d81882b7669e41a7fe51f72fef3ee5b" }
+ignore_numbers = [
+  { token = "n1", reason = "cosmetic" },
+  { token = "n2", reason = "cosmetic" },
+]
+notes = """Void-entity amusement on kill. A cosmetic Peculiar mod: no damage effect."""

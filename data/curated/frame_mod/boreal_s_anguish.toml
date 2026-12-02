@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: -12.5% Gravity while Aim Gliding / +10% Aim Glide/Wall Latch Duration
+#   rank 1: -25% Gravity while Aim Gliding / +20% Aim Glide/Wall Latch Duration
+#   rank 2: -37.5% Gravity while Aim Gliding / +30% Aim Glide/Wall Latch Duration
+#   rank 3: -50% Gravity while Aim Gliding / +40% Aim Glide/Wall Latch Duration
+#   rank 4: -62.5% Gravity while Aim Gliding / +50% Aim Glide/Wall Latch Duration
+#   rank 5: -75% Gravity while Aim Gliding / +60% Aim Glide/Wall Latch Duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Boreal/BorealExilusMod"
+name = "Boreal's Anguish"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "-75% Gravity while Aim Gliding\n+60% Aim Glide/Wall Latch Duration", sha256 = "0cdb437ef0c827f7b8d67ce141769fda40d52b06ec1b51c49c6d5bc54df9d35b" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Gravity and aim-glide duration. Boreal set: damage reduction while airborne (PE ExportModSet BorealSetMod). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Toxin FX on Bullet Jump
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/PoisonParkourPvPMod"
+name = "Venomous Rise"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "Toxin FX on Bullet Jump", sha256 = "f4ddd2afa5833c7160ff7758fbe29c383839680e820b902b7d41971aebbd44ad" }
+notes = """Bullet-jump effect. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

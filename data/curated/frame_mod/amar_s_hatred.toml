@@ -1,0 +1,22 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +4% Armor / +2.5% Ability Strength
+#   rank 1: +8% Armor / +5% Ability Strength
+#   rank 2: +13% Armor / +7.5% Ability Strength
+#   rank 3: +17% Armor / +10% Ability Strength
+#   rank 4: +21% Armor / +12.5% Ability Strength
+#   rank 5: +25% Armor / +15% Ability Strength
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Amar/AmarWarframeMod"
+name = "Amar's Hatred"
+kind = "frame_mod"
+status = "verified"
+sources = ["04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+25% Armor\n+15% Ability Strength", sha256 = "dbf0179ba21733cd4e0d5a8590c82e40454737c56321d00f3689f4fa64bf791e" }
+ignore_numbers = [
+  { token = "n1", reason = "armor (no damage effect)" },
+]
+notes = """Ability Strength +0.15 (WFCD levelStats); the +25 % armor has no damage effect. Amar set bonus: teleport on heavy attack (PE ExportModSet AmarSetMod), no damage effect. Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.15, bind = "n2%" }

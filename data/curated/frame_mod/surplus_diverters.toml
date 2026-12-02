@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Gain +1 energy, upon replenishing shields completely after they have been deactivated.
+#   rank 1: Gain +2 energy, upon replenishing shields completely after they have been deactivated.
+#   rank 2: Gain +3 energy, upon replenishing shields completely after they have been deactivated.
+#   rank 3: Gain +4 energy, upon replenishing shields completely after they have been deactivated.
+#   rank 4: Gain +5 energy, upon replenishing shields completely after they have been deactivated.
+#   rank 5: Gain +6 energy, upon replenishing shields completely after they have been deactivated.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/EnergyOnFullShieldRegenMod"
+name = "Surplus Diverters"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Gain +6 energy, upon replenishing shields completely after they have been deactivated.", sha256 = "13d627b8a48d1c875cfe5835a4f566d89cdbb39be1c89c4bffe8794852f2aa0b" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+]
+notes = """Energy on shield replenishment. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

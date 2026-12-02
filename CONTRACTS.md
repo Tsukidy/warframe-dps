@@ -6175,3 +6175,100 @@ Blood Rush, Weeping Wounds, Power Throw, Flawed Power Throw fail by T22-R4), DoD
   defect is the tool's; the manager accepts the red item or T19 fixes the tool). `report --coverage` and
   `effect-smoke --dir` still do not exist (T22-R5).
 
+
+---
+
+## 2026-12-02 · T24 · Curation batch: Archon shards, auras, warframe mods
+
+T24 writes data only: `data/curated/shard/<colour>/` (27 files, every bonus of 09 E-9.31), `data/curated/aura/` (36,
+every aura), `data/curated/frame_mod/` (178: the 166 warframe mods under `/Lotus/Upgrades/` and the 12 parity augments),
+`data/validation/coverage/T24.toml` (`shard = 26`, `aura = 36`, `frame_mod = 166`) and the regenerated
+`data/generated/`. Order of work: `data/curated/priority.toml` (parity set first). No interface or code changed.
+Every number cites a wiki page (cached raw pages, `research/external/cache/wiki/`), WFCD `levelStats`, the Public
+Export or a spec row; the notes give each decision.
+
+### Items and statuses
+
+| Directory | verified | draft | no_damage_effect | unmodelled (reason in `notes`, `allow_unmodelled`) |
+|---|---|---|---|---|
+| `shard/` (27) | 9 | 0 | 17 | 1 (Crimson Ability Duration, T24-R2) |
+| `aura/` (36) | 16 | 0 | 20 | 0 |
+| `frame_mod/` (178) | 35 | 2 (Thermal Transfer, Biting Frost) | 129 | 12 |
+
+- Shards (09 §9, 04 §5.9, `W:Archon_Shard` L181, L253-406): Crimson melee critical damage (`cd_rel`, category
+  `Melee`: melee and exalted melee), primary status chance (`sc_rel`, category `Primary`), secondary critical chance
+  (`cc_rel`, category `Pistol`), Ability Strength (`strength`); Emerald Toxin status damage (`status_dmg_type.TOX`) and
+  Corrosion stack cap (`stack_cap.COR`, `tauforged_values = [3]`); Topaz secondary critical chance per Heat kill (0.01
+  per `on_kill` stack, 50 stacks, no timer); Violet primary Electricity (E-4.12, domain-model.md §16.9: `Linear` with
+  `shard_count`, `order = "innate"`) and melee critical damage (0.25 plus a second 0.25 under `energy_level`, the
+  "> 500 maximum Energy" doubling). The three ability-damage bonuses are `no_damage_effect` (abilities only, never
+  exalted weapons, D-068); Amber and Azure have no weapon effect (Azure and Crimson still count in N_cav, which reads
+  the colour). Tauforged values come from `tauforged_factor = 1.5` (engine `compile/lower.rs`).
+- Auras (04 §5.8 and the aura pages): Steel Charge, Rifle / Pistol / Shotgun Amp, Dead Eye (A by weapon category),
+  Holster Amp (A on non-melee classes under `on_holster`, `base_dmg_universal` on melee for the A_w bucket of melee
+  projectiles, 04 §3.4), Worthy Comradery (`cc_rel` on weak-point hits), Corrosive Projection (`strip_aura`), Shield
+  Disruption (`shield_strip_aura`), Growing Power (`strength` under `on_any_status`, 6 s), Power Donation (`strength`
+  −0.30), Empowered Blades (heavy-attack `sc_rel` and `status_dmg`), Mecha Empowered (domain-model.md §16.13 encoding:
+  `mult = "mecha"`, marked, set-piece uptime), Swift Momentum (`wind_up`, `combo_dur_flat`), Ready Steel
+  (`initial_combo`), Melee Guidance (own `combo_dur_flat` −6 s; no 04 row, WFCD only, UNVERIFIED). Squadmates' copies of
+  auras are T25 buffs, or the T-23 options for Corrosive Projection and Shield Disruption (M-19).
+- Warframe mods: 10 Strength sources (Intensify, Flawed Intensify, Blind Rage, Transient Fortitude, Overextended,
+  Power Drift, Augur Secrets, Amar's Hatred, Umbral Intensify, Archon Intensify with its conditional line in
+  `excluded_lines`), Vigorous Swap (as Holster Amp), Tek Collateral (`cd_rel` 1.00 `in_zone`), Archon Continuity and
+  Archon Vitality (02 E-2.17a: `proc_on_event` on exalted-weapon instances only), and 11 members of damage sets
+  without an own damage line (Gladiator ×3, Nira's ×2, Vigilante ×2, Mecha Pulse, Strain Consume, Umbral Fiber, Umbral
+  Vitality) as `verified` with no effects, so they stay counting pieces in the optimizer pool (T22's stance
+  precedent; T20-R12). Conclave mods (wiki `Conclave = true`), Peculiar mods, survivability, mobility, energy, range,
+  efficiency and casting-speed mods are `no_damage_effect` (04 §4.4 reads Strength and Duration only).
+- Parity augments (frame_mod files written by hand: `curate scaffold` would put a `/Lotus/Powersuits/` augment under
+  `weapon_mod/`, T24-R14): Fireball Frenzy, Freeze Force, Shock Trooper, Smite Infusion, Venom Dose (non-combining
+  element × Strength under `on_ability_cast`, not exalted, 04 §5.6, 01 Table 4.10-B), Enraged (A and CC_rel 3.50 on the
+  Valkyr Talons), Primal Rage (the 1.50 cap under `on_kill` on the Iron Staff), Merulina Guardian (secondary fire rate
+  and reload, timing stats), Champion's Blessing (CC_rel 3.50 primary and secondary), Smoke Shadow (CC_rel 1.50
+  `while_invisible`); `draft`: Thermal Transfer (T22-R3, T24-R11), Biting Frost (T24-R12). Chromatic Blade and
+  Reactive Storm stay T22's `weapon_mod/exalted/` files (T22-R2).
+- Tier-1 review: frame items have no tier 1 (T19 library contract); every verified file's rank values were checked
+  by `check` against WFCD `levelStats` (the Rank-scaling validator), and the wiki stats tables were read for each
+  damage item (rank tables of the augments, Dead Eye's rounded display, Growing Power's 1-6 s).
+
+### Remaining (not curated by this batch)
+
+201 of the 215 warframe augment mods (`/Lotus/Powersuits/…`, bundle kind `frame_mod`, status `unmodelled` by default).
+With a weapon-damage effect, to curate next (04 rows where named): Valence Formation, Rift Torrent, Shadow Haze,
+Ballistic Bullseye, Conductive Sphere (04 §5.6), Empowered Quiver (04 §5.11), Gastroparesis (04 §6.1 extra hit),
+Total Eclipse, the exalted-weapon augments Concentrated Arrow, Accumulating Whipclaw, Blending Talons, Rubble Heap,
+Aegis Gale, Hysterical Assault (T22-R2), and Airburst Rounds, Beguiling Lantern, Critical Surge, Elusive Retribution,
+Furious Javelin, Piercing Navigator, Razor Mortar, Razorwing Blitz, Teeming Virulence, Tharros Lethality, Thrall
+Pact, Spectral Spirit, Rising Storm, Surging Dash, Eternal War, Lasting Covenant. The other ~170 act on abilities
+only (ability damage and utility are outside the scope, 00 §1.3) and need a `no_damage_effect` file each. T24-R10
+(double counting with T25's buffs) should be ruled before the squad-buff augments among them are curated.
+
+### Requests and findings for the manager (provisional choices in the files; nothing edited outside T24's directories)
+
+| # | Point | State |
+|---|---|---|
+| T24-R1 | Shards have no upstream record (T18-R10: `wfd:shard/…` items): their `upstream` is a hand transcription of the `W:Archon_Shard` Shard Buffs row (normal value), `field = "W:Archon_Shard"`, which no reader resolves, so it binds the numbers but is never fingerprint-checked or auto-patched | provisional; a wiki page-text reader (T05/T19) would close it |
+| T24-R2 | Ability Duration has no stat-registry row: Dur_e is the manual T-33 input (04 §4.4, E-4.10; 00 §6.1 T-33), while 04 §5.9 gives the Crimson Duration bonus the bucket "duration" | Crimson Ability Duration and the 7 Duration-only mods are `unmodelled` (allow-listed); the Duration lines of Transient Fortitude, Archon Continuity and Nira's Hatred are ignored numbers. Proposal: T-33 `derive` also for Duration with a `duration` source row |
+| T24-R3 | Scopes of the primary/secondary shard bonuses: the wiki names primary / secondary weapons and states exalted weapons of the class for Crimson (`W:Archon_Shard` L257-267); U32.1.4 restricted Crimson to its slot (`W:Crimson_Archon_Shard` L54-57); the inspiration also tags arch-guns (`primary-archgun`, min.pretty.js@7bb6 L5266-5409); domain-model.md §16.9 scopes the Violet Electricity example to the primary and arch-gun slots | categories `Primary` / `Pistol` / `Melee` (exalted weapons of the class included, arch-guns excluded); Violet Electricity on exalted primaries is UNVERIFIED. Requests: the architecture owner aligns §16.9; the spec owner records the inspiration difference in 04 §13 (CLAUDE.md) |
+| T24-R4 | Coaction Drift (04 E-4.11: own aura ×1.15², enemy-debuff auras ×1.15) has no construct: no registry row or factor scales the effects of the build's aura slot | `unmodelled`; the own auras enter ×1. Proposal: an `aura_strength` row read when lowering aura-slot effects |
+| T24-R5 | Mecha Empowered does not count towards the Mecha set (04 §9, OQ-439; `W:Mecha_Empowered` L42); its uptime table is indexed by `set_piece` | T23's Mecha set file must list it in `noncounting`, else the aura alone counts as one piece (uptime 3 s / 60 s without any companion piece) |
+| T24-R6 | Engine: Growing Power is a conditional (class (b)) `strength` term; with a Strength-reading effect in the build under T-33 = derive, L2 rejects the build (`compile/build.rs` `finalize_pending`: a dynamic `strength` coefficient with a `Per::Strength` reader is `UnsupportedMechanic`) | encoded per 04 §5.8; owner of `compile/build.rs` (T06/T13) to decide (expected Strength, or a switch) |
+| T24-R7 | Umbral set: "enhances" Umbral Intensify's Strength by 25 % / 75 % with 2 / 3 pieces (`W:Umbral_Intensify` L45); Umbral Fiber and Vitality have no damage line | T23: `member_scale = [1.0, 1.25, 1.75]` in the Umbral set file encodes exactly this; Fiber and Vitality are counting members (`verified`, no effects) |
+| T24-R8 | Precision Intensify (+90 % Strength for the fourth ability only): Strength is one build-wide source | `unmodelled`; needs a per-ability Strength scope |
+| T24-R9 | Provoked (+1.10 during bleedout): 04 §5.11 lists it as A, class (u); a frame mod's activation is the build's bleedout state, which has no trigger id | Provoked and Flawed Provoked `unmodelled`; ruling: a `while_downed` trigger, or a T25 buff only |
+| T24-R10 | Augments that buff the squad (Fireball Frenzy, Freeze Force, Shock Trooper, Smite Infusion, Venom Dose, Thermal Transfer, Smoke Shadow; also Champion's Blessing, Merulina Guardian) are catalogued in 04 §5.6 as class (u) buffs; as frame mods of the build they are the build's own cast | encoded on the frame mod as class (c) `on_ability_cast` with the build's Strength (Per::Strength); a T25 buff of the same name would count a self-cast twice. Proposal: as M-19, T25's buffs for these are squadmates' casts only (default caster `ally`), and a validator flags a scenario with both for one caster |
+| T24-R11 | Thermal Transfer with both fields: Heat and Cold become Blast with the sum (`W:Thermal_Transfer` L25-27): no construct (an element that replaces two buffs when both are up) | one field by the item parameter `element`; `draft` also because item parameters do not reach the bundle (T22-R3) |
+| T24-R12 | Biting Frost critical damage: `W:Biting_Frost` stats table and 04 §5.11 (UNVERIFIED) +200 % at max rank (+130 / 150 / 175 / 200), WFCD `levelStats` +100 % (+29 / 50 / 75 / 100) | encoded with the wiki and spec value, `draft` (the critical-damage effect is left unbound so the WFCD rank check does not run on it); spec owner to settle |
+| T24-R13 | `cargo xtask effect-smoke --dir shard|aura|frame_mod` evaluates nothing ("item kind the smoke cannot equip yet", T19 "Not done", T22-R13) | assigned to T19b. Evidence meanwhile: a local, uncommitted 18-line change to `xtask/src/effect_smoke.rs` (an `Equip::Frame` variant: frame mod in `frame.gen[0]`, aura in `frame.auras[0]`, shard in `frame.shards[0]`, the candidate weapons of a buff) evaluated 9 shards, 16 auras and 26 frame mods: every effect reached its declared stats in and only in scope (57 effects; Worthy Comradery not probed: T-03 body part), except Thermal Transfer (L2 `UnsupportedMechanic`: the missing `element` parameter, T22-R3). T19b may adopt that variant |
+| T24-R14 | Tooling: `curate::cli::todo_kind` classifies a `/Lotus/Powersuits/` augment (no wiki mod record) as `weapon_mod`, so `curate todo --kind frame_mod` omits all 215 augments and `scaffold_path` would write them under `weapon_mod/melee/` | owner T19: classify by the PE type (`WARFRAME`) or the bundle kind |
+| T24-R15 | Aero (Hawk) set: its bonus is an aim-glide damage pulse and sleep (PE `ExportModSet` HawkSetMod), not weapon damage, and 04 §9 does not list the set; T20 kept Aero Periphery `verified` as a set member (T20-R12) | Aero Vantage is `no_damage_effect` here; T20/T23 to align |
+| T24-R16 | The branch head e106828 carried a `data/generated/REPORT.md` and `report.json` that did not match a build of its own sources (T20/T22 counts missing) | regenerated; a second build reproduces it |
+| T24-R17 | Inspiration differences to record in 04 §13 (spec owner, CLAUDE.md): arch-guns on the Crimson, Topaz and Violet bonuses; the Violet ability-damage bonus on exalted weapons; Holster Amp and Vigorous Swap on guns only (04 §3.4 keeps them off normal melee and puts them in A_w of melee projectiles); Enraged at the pre-U39 +2.00; Violet melee critical damage always doubled | the wiki and the spec are followed in the files; each file's notes cite the inspiration lines |
+
+### Acceptance
+
+`cargo run -p wfd-datagen -- check`: exit 0 (322 warnings; this batch adds one, the excluded conditional line of
+Archon Intensify). `build --offline` into `data/generated/` and `build --offline --out target/gen`, `diff -r`: identical.
+Coverage: `check` enforces `data/validation/coverage/T24.toml` (`frame_mod = 167` fails with `data.check.coverage`);
+`report --coverage` does not exist yet (T19b). `cargo xtask effect-smoke --dir shard`, `--dir aura`, `--dir
+frame_mod`: exit 0 with 0 items evaluated (T24-R13). DoD list of work-breakdown.md §2.3.

@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives 12.5% Companion and Summon Damage
+#   rank 1: Squad receives 25% Companion and Summon Damage
+#   rank 2: Squad receives 37.5% Companion and Summon Damage
+#   rank 3: Squad receives 50% Companion and Summon Damage
+#   rank 4: Squad receives 62.5% Companion and Summon Damage
+#   rank 5: Squad receives 75% Companion and Summon Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerCompanionSummonDamageAuraMod"
+name = "Summoner's Wrath"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives 75% Companion and Summon Damage", sha256 = "5732f080b9c99dae1e9bcf0e6f2f430870510c7d67e58c50b4346746e07db84a" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Companion and summon damage: companion damage is outside the scope (00 §1.3). No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

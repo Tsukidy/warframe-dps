@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Status Effect with Weapon: Squad increases personal Ability Strength by 4% for 1s.
+#   rank 1: On Status Effect with Weapon: Squad increases personal Ability Strength by 8% for 2s.
+#   rank 2: On Status Effect with Weapon: Squad increases personal Ability Strength by 13% for 3s.
+#   rank 3: On Status Effect with Weapon: Squad increases personal Ability Strength by 17% for 4s.
+#   rank 4: On Status Effect with Weapon: Squad increases personal Ability Strength by 21% for 5s.
+#   rank 5: On Status Effect with Weapon: Squad increases personal Ability Strength by 25% for 6s.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestCritToAbilityAuraMod"
+name = "Growing Power"
+kind = "aura"
+status = "verified"
+sources = ["W:Growing_Power L2-43", "04 §5.8", "04 §4.4 (Strength sources)", "04 §4.1 (on_status, class (b))", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Status Effect with Weapon: Squad increases personal Ability Strength by 25% for 6s.", sha256 = "52b1ac287e6516f04e2ae7137f7706a05fc7e183c9b6bc42fc6b497ad95f1fdd" }
+notes = """Ability Strength +0.25 for 6 s after a status effect inflicted with a weapon (W:Growing_Power L2, L33-38; 04 §5.8 class (b)), additive with the other Strength sources (L43; 04 §4.4); duration 1-6 s by rank, not scaled by Ability Duration (L42). Encoded as `on_any_status` (≥ 1 delivered proc of the build's weapon). Strength reaches damage only through Strength-scaled buffs under T-33 = derive (04 E-4.10). Engine note: a conditional Strength term next to a Strength-reading effect under T-33 = derive is rejected by L2 (`compile/build.rs` finalize_pending: a dynamic `strength` coefficient with a `Per::Strength` reader is UnsupportedMechanic); reported as T24-R6."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.25, bind = "n1%" }
+when = { trigger = "on_any_status" }
+stacks = { max = 1, duration = 6.0, bind_duration = "n2", duration_rank = "linear" }

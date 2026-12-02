@@ -14,7 +14,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1244,
     "image": null,
@@ -33,8 +33,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L300-303"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/amber/casting_speed",
     "upstream_text": null
   },
@@ -53,7 +58,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1245,
     "image": null,
@@ -72,8 +77,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L279-282"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/amber/energy_on_spawn",
     "upstream_text": null
   },
@@ -92,7 +102,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1246,
     "image": null,
@@ -111,8 +121,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L291-299"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/amber/energy_orb_effectiveness",
     "upstream_text": null
   },
@@ -131,7 +146,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1247,
     "image": null,
@@ -150,8 +165,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L283-290"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/amber/health_orb_effectiveness",
     "upstream_text": null
   },
@@ -170,7 +190,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1248,
     "image": null,
@@ -189,8 +209,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L304-307"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/amber/parkour_velocity",
     "upstream_text": null
   },
@@ -209,7 +234,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1249,
     "image": null,
@@ -228,8 +253,14 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L324-327",
+      "09 §9 (N_cav)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/azure/armor",
     "upstream_text": null
   },
@@ -248,7 +279,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1250,
     "image": null,
@@ -267,8 +298,15 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L319-323",
+      "09 §9 (N_cav)",
+      "04 §5.9 (Violet melee critical damage)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/azure/energy_max",
     "upstream_text": null
   },
@@ -287,7 +325,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1251,
     "image": null,
@@ -306,8 +344,15 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L310-313",
+      "09 §9 (N_cav)",
+      "EC-09-36"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/azure/health",
     "upstream_text": null
   },
@@ -326,7 +371,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1252,
     "image": null,
@@ -345,8 +390,14 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L328-331",
+      "09 §9 (N_cav)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/azure/health_regeneration",
     "upstream_text": null
   },
@@ -365,7 +416,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1253,
     "image": null,
@@ -384,8 +435,14 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L314-318",
+      "09 §9 (N_cav)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/azure/shield_capacity",
     "upstream_text": null
   },
@@ -404,7 +461,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1254,
     "image": null,
@@ -423,10 +480,18 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L273-276",
+      "04 §4.4",
+      "04 §5.9 (bucket \"duration\")",
+      "00 §6.1 T-33"
+    ],
     "status": "unmodelled",
     "unique_name": "wfd:shard/crimson/ability_duration",
-    "upstream_text": null
+    "upstream_text": "+10% Ability Duration"
   },
   {
     "auto_patched": false,
@@ -443,8 +508,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.1
+        }
+      }
+    ],
     "id": 1255,
     "image": null,
     "incompat": [],
@@ -462,10 +536,17 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L269-272",
+      "04 §4.4 (Strength sources, T-33)",
+      "F:buffs §0"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/crimson/ability_strength",
-    "upstream_text": null
+    "upstream_text": "+10% Ability Strength"
   },
   {
     "auto_patched": false,
@@ -482,8 +563,51 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.25
+        }
+      }
+    ],
     "id": 1256,
     "image": null,
     "incompat": [],
@@ -501,10 +625,18 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L254-258",
+      "W:Crimson_Archon_Shard L25-29",
+      "F:buffs §5",
+      "02 §4 (ΣCD_rel members)"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/crimson/melee_critical_damage",
-    "upstream_text": null
+    "upstream_text": "+25% Melee Critical Damage"
   },
   {
     "auto_patched": false,
@@ -521,8 +653,51 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Primary"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.25
+        }
+      }
+    ],
     "id": 1257,
     "image": null,
     "incompat": [],
@@ -540,10 +715,17 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L259-263",
+      "W:Crimson_Archon_Shard L54-57 (U32.1.4: restricted to primary weapons)",
+      "F:buffs §5"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/crimson/primary_status_chance",
-    "upstream_text": null
+    "upstream_text": "+25% Primary Status Chance"
   },
   {
     "auto_patched": false,
@@ -560,8 +742,51 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Pistol"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.25
+        }
+      }
+    ],
     "id": 1258,
     "image": null,
     "incompat": [],
@@ -579,10 +804,17 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L264-268",
+      "W:Crimson_Archon_Shard L54-57 (U32.1.4: restricted to secondary weapons)",
+      "F:buffs §5"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/crimson/secondary_critical_chance",
-    "upstream_text": null
+    "upstream_text": "+25% Secondary Critical Chance"
   },
   {
     "auto_patched": false,
@@ -599,7 +831,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1259,
     "image": null,
@@ -618,8 +850,16 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L344-350",
+      "04 §5.9",
+      "D-068",
+      "00 §1.3"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/emerald/corrosion_ability_damage",
     "upstream_text": null
   },
@@ -638,8 +878,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "stack_cap.COR",
+        "tauforged_values": [
+          3.0
+        ],
+        "value": {
+          "bind": "n1",
+          "max": 2.0
+        }
+      }
+    ],
     "id": 1260,
     "image": null,
     "incompat": [],
@@ -657,10 +909,18 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L351-355",
+      "F:buffs §5",
+      "domain-model.md §16.13 (Emerald shard Corrosion cap)",
+      "03 CD-07"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/emerald/corrosive_stack",
-    "upstream_text": null
+    "upstream_text": "Increase max stacks of Corrosion Status by +2."
   },
   {
     "auto_patched": false,
@@ -677,8 +937,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "status_dmg_type.TOX",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        }
+      }
+    ],
     "id": 1261,
     "image": null,
     "incompat": [],
@@ -696,10 +965,18 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L334-338",
+      "F:buffs §5",
+      "domain-model.md §17 (status_dmg_type)",
+      "03 E-3 (A_sd,s)"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/emerald/toxin_status_damage",
-    "upstream_text": null
+    "upstream_text": "Toxin Status Effects deal +30% more damage."
   },
   {
     "auto_patched": false,
@@ -716,7 +993,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1262,
     "image": null,
@@ -735,8 +1012,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L339-343"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/emerald/toxin_tick_health",
     "upstream_text": null
   },
@@ -755,7 +1037,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1263,
     "image": null,
@@ -774,8 +1056,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L358-362"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/topaz/blast_kill_health",
     "upstream_text": null
   },
@@ -794,7 +1081,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1264,
     "image": null,
@@ -813,8 +1100,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L363-367"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/topaz/blast_kill_shield",
     "upstream_text": null
   },
@@ -833,8 +1125,75 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Pistol"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": "n2",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 50,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.01
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 1265,
     "image": null,
     "incompat": [],
@@ -852,10 +1211,18 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L368-373",
+      "04 §5.9 (Topaz row, class (c))",
+      "04 §4.1 (kills are external)",
+      "F:buffs §5"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/topaz/heat_kill_secondary_critical_chance",
-    "upstream_text": null
+    "upstream_text": "Increase Secondary Critical Chance by 1% every time you kill an enemy affected by Heat Status. Max 50%."
   },
   {
     "auto_patched": false,
@@ -872,7 +1239,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1266,
     "image": null,
@@ -891,8 +1258,16 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L374-381",
+      "04 §5.9",
+      "D-068",
+      "00 §1.3"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/topaz/radiation_ability_damage",
     "upstream_text": null
   },
@@ -911,7 +1286,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1267,
     "image": null,
@@ -930,8 +1305,16 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L383-389",
+      "04 §5.9",
+      "D-068",
+      "00 §1.3"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/violet/electricity_ability_damage",
     "upstream_text": null
   },
@@ -950,8 +1333,97 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.25
+        }
+      },
+      {
+        "id": "energy_over_500",
+        "note": "the doubling while maximum Energy > 500 (class (c), user uptime)",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.25
+        },
+        "when": {
+          "trigger": "energy_level"
+        }
+      }
+    ],
     "id": 1268,
     "image": null,
     "incompat": [],
@@ -969,10 +1441,19 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L394-399",
+      "W:Violet_Archon_Shard L55-57 (U42: Arcane Battery counts)",
+      "04 §5.9",
+      "EC-04-57",
+      "04 §4.1 (energy_level, class (c))"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/violet/melee_critical_damage",
-    "upstream_text": null
+    "upstream_text": "Gain +25% Melee Critical Damage. When Max Energy is over 500, the damage boost doubles."
   },
   {
     "auto_patched": false,
@@ -989,7 +1470,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1269,
     "image": null,
@@ -1008,8 +1489,13 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L400-406"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "wfd:shard/violet/orb_conversion",
     "upstream_text": null
   },
@@ -1028,8 +1514,66 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "ELE",
+        "id": "e0",
+        "note": "bound numbers: base 0.30 = n1%, step 0.10 = n2% (a Linear value carries no bind field)",
+        "order": "innate",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Primary"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "add": [
+            {
+              "coeff": 0.1,
+              "per": [
+                {
+                  "shard_count": [
+                    "crimson",
+                    "azure",
+                    "violet"
+                  ]
+                }
+              ]
+            }
+          ],
+          "base": 0.3
+        }
+      }
+    ],
     "id": 1270,
     "image": null,
     "incompat": [],
@@ -1047,9 +1591,21 @@
     "polarity": null,
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)",
+      "09 §9 E-9.31",
+      "04 §5.9",
+      "W:Archon_Shard L390-393",
+      "W:Violet_Archon_Shard L35-43",
+      "04 §5.9 E-4.12",
+      "01 §4.10.2 (innate group, HCET)",
+      "domain-model.md §16.9",
+      "D-006",
+      "TV-01-07",
+      "TV-01-32"
+    ],
+    "status": "verified",
     "unique_name": "wfd:shard/violet/primary_electricity",
-    "upstream_text": null
+    "upstream_text": "Gain +30% Primary Electricity Damage. Gain an additional +10% per Crimson, Azure, or Violet Archon Shard equipped. Electricity will combine with Mods."
   }
 ]

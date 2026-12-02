@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: -5% Shield Recharge Delay / -5 Shield Capacity
+#   rank 1: -10% Shield Recharge Delay / -10 Shield Capacity
+#   rank 2: -15% Shield Recharge Delay / -15 Shield Capacity
+#   rank 3: -20% Shield Recharge Delay / -20 Shield Capacity
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/ReduceShieldRechargeDelayWarframe"
+name = "Quick Charge"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "-20% Shield Recharge Delay\n-20 Shield Capacity", sha256 = "c38be2fec402cd609ee6933c7b9337842a21e80d26018fcc5d615ec8300c9c79" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Shield recharge delay and capacity. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

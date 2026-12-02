@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7% Shield Capacity / +7% Health
+#   rank 1: +14% Shield Capacity / +14% Health
+#   rank 2: +20% Shield Capacity / +20% Health
+#   rank 3: +27% Shield Capacity / +27% Health
+#   rank 4: +34% Shield Capacity / +34% Health
+#   rank 5: +41% Shield Capacity / +41% Health
+#   rank 6: +48% Shield Capacity / +48% Health
+#   rank 7: +55% Shield Capacity / +55% Health
+#   rank 8: +61% Shield Capacity / +61% Health
+#   rank 9: +68% Shield Capacity / +68% Health
+#   rank 10: +75% Shield Capacity / +75% Health
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Expert/VigorModExpert"
+name = "Primed Vigor"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+75% Shield Capacity\n+75% Health", sha256 = "d0263ff8d5e5e15817ed7668426fe6fbb8a7c1b9195437214cd5ea1af994d2b4" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Shield capacity and health. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +3% Shotgun Damage
+#   rank 1: Squad receives +6% Shotgun Damage
+#   rank 2: Squad receives +9% Shotgun Damage
+#   rank 3: Squad receives +12% Shotgun Damage
+#   rank 4: Squad receives +15% Shotgun Damage
+#   rank 5: Squad receives +18% Shotgun Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerShellDamageAuraMod"
+name = "Shotgun Amp"
+kind = "aura"
+status = "verified"
+sources = ["W:Shotgun_Amp", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +18% Shotgun Damage", sha256 = "ddcde5412b84fed817b4d8dd87cbc8b986d61d89989724d6116f15bde1b28ccf" }
+notes = """A +0.18 on shotguns (W:Shotgun_Amp; 04 §5.8), 3 % per rank. Scope: the weapon category `Shotgun` (the 38 primary shotguns; shotgun sidearms carry only `Pistol` and are left out: the page names shotguns, UNVERIFIED for sidearms)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.18, bind = "n1%" }
+scope = { weapon = { categories = ["Shotgun"] } }

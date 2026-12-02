@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Health pickups give +8% Energy. Energy pickups give +8% Health.
+#   rank 1: Health pickups give +16% Energy. Energy pickups give +16% Health.
+#   rank 2: Health pickups give +24% Energy. Energy pickups give +24% Health.
+#   rank 3: Health pickups give +32% Energy. Energy pickups give +32% Health.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarPickupBonusModBeginner"
+name = "Flawed Equilibrium"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Health pickups give +32% Energy. Energy pickups give +32% Health.", sha256 = "daf2493b7373b814eddfd3ca89c284a5626c2beb66f300a93747ac98c885f5cc" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Orb conversion. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

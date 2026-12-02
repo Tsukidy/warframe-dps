@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +0.3 Health Regen/s / +12.5% Shield Recharge Delay
+#   rank 1: +0.5 Health Regen/s / +25% Shield Recharge Delay
+#   rank 2: +0.8 Health Regen/s / +37.5% Shield Recharge Delay
+#   rank 3: +1 Health Regen/s / +50% Shield Recharge Delay
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/HealthRegenLongerShieldRecharge"
+name = "Vital Systems Bypass"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+1 Health Regen/s\n+50% Shield Recharge Delay", sha256 = "10b71d74c936e208bf9d675b60db40d9b1961cf1dc85c07e3737aa9e15474f03" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Health regeneration and shield recharge delay. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

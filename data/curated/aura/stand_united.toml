@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +4% Armor
+#   rank 1: Squad receives +8% Armor
+#   rank 2: Squad receives +13% Armor
+#   rank 3: Squad receives +17% Armor
+#   rank 4: Squad receives +21% Armor
+#   rank 5: Squad receives +25% Armor
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestThornsAuraMod"
+name = "Stand United"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +25% Armor", sha256 = "8b1668ed9d941f399a32e8c74dea7987bf0514cedaf4ad8cc497259df7e52370" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Warframe armor. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

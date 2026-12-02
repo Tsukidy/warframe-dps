@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.5% Sprint Speed / +7% Armor
+#   rank 1: +5% Sprint Speed / +13% Armor
+#   rank 2: +7.5% Sprint Speed / +20% Armor
+#   rank 3: +10% Sprint Speed / +27% Armor
+#   rank 4: +12.5% Sprint Speed / +33% Armor
+#   rank 5: +15% Sprint Speed / +40% Armor
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/RunSpeedArmorMod"
+name = "Armored Agility"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+15% Sprint Speed\n+40% Armor", sha256 = "4fd0d0449377a12a32d3e0e8976354872adb96f7c06dead0735d93c58bf3ee46" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Sprint speed and armor. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

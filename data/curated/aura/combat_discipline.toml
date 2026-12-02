@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: You lose <LOWER_IS_BETTER>1 Health on kill\nSquadmates gain 5 Health on kill
+#   rank 1: You lose <LOWER_IS_BETTER>2 Health on kill\nSquadmates gain 8 Health on kill
+#   rank 2: You lose <LOWER_IS_BETTER>4 Health on kill\nSquadmates gain 11 Health on kill
+#   rank 3: You lose <LOWER_IS_BETTER>6 Health on kill\nSquadmates gain 14 Health on kill
+#   rank 4: You lose <LOWER_IS_BETTER>8 Health on kill\nSquadmates gain 17 Health on kill
+#   rank 5: You lose <LOWER_IS_BETTER>10 Health on kill\nSquadmates gain 20 Health on kill
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/WarframeAuraBloodLetterMod"
+name = "Combat Discipline"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "You lose <LOWER_IS_BETTER>10 Health on kill\\nSquadmates gain 20 Health on kill", sha256 = "c3370c569b06e14aebf1d645c2b4c396ffff33615c21a5297e719e27ebae51c9" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Health lost and gained on kill. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

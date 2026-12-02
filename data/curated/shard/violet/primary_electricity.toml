@@ -1,0 +1,21 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/violet/primary_electricity"
+name = "Violet Archon Shard: Primary Electricity Damage"
+kind = "shard"
+color = "violet"
+tauforged_factor = 1.5
+status = "verified"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L390-393", "W:Violet_Archon_Shard L35-43", "04 §5.9 E-4.12", "01 §4.10.2 (innate group, HCET)", "domain-model.md §16.9", "D-006", "TV-01-07", "TV-01-32"]
+upstream = { field = "W:Archon_Shard", text = "Gain +30% Primary Electricity Damage. Gain an additional +10% per Crimson, Azure, or Violet Archon Shard equipped. Electricity will combine with Mods.", sha256 = "f5348440b4281466da4b575b020027ac3d2de533406fbf6d80c539f8a399a368" }
+ignore_numbers = [{ token = "n1%", reason = "base term 0.30 of the Linear value (E-4.12)" }, { token = "n2%", reason = "per-shard step 0.10 of the Linear value (E-4.12)" }]
+notes = """E-4.12: ELE += 0.30 + 0.10·N_cav per shard carrying the bonus, N_cav = equipped Crimson, Azure and Violet shards, this one included (W:Violet_Archon_Shard L35-39: one Tauforged alone 0.60, five 6.00); Tauforged 0.45 + 0.15·N_cav (the 1.5 factor scales both terms). A combining element in the innate group, HCET order (01 §4.10.2, D-006: `order = "innate"`); additive with Stormbringer (L392). Scope: the wiki says "Primary"; the weapon category `Primary` includes the exalted primaries, which no source confirms or excludes for this bonus (UNVERIFIED; the Crimson bonuses state it, W:Archon_Shard L262). domain-model.md §16.9 scopes the example to the primary and arch-gun slots and the inspiration tags it `primary-archgun` (min.pretty.js@7bb6 L5392-5409); no wiki or spec text puts arch-guns in scope, so they are left out (request T24-R3)."""
+
+[[effect]]
+element = "ELE"
+order = "innate"
+value = { base = 0.30, add = [{ coeff = 0.10, per = [{ shard_count = ["crimson", "azure", "violet"] }] }] }
+scope = { weapon = { categories = ["Primary"] } }
+note = "bound numbers: base 0.30 = n1%, step 0.10 = n2% (a Linear value carries no bind field)"

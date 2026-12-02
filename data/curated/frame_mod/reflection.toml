@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +6.7% chance to Stagger on Block / +1.7% chance to Stun on Block
+#   rank 1: +13.3% chance to Stagger on Block / +3.3% chance to Stun on Block
+#   rank 2: +20% chance to Stagger on Block / +5% chance to Stun on Block
+#   rank 3: +26.6% chance to Stagger on Block / +6.7% chance to Stun on Block
+#   rank 4: +33.3% chance to Stagger on Block / +8.3% chance to Stun on Block
+#   rank 5: +40% chance to Stagger on Block / +10% chance to Stun on Block
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarParryReflectMod"
+name = "Reflection"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% chance to Stagger on Block\n+10% chance to Stun on Block", sha256 = "751a9a8c90530aa6af776d494e04125ae0e896741a00efb004bec993677d87d4" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Stagger and stun chance on block. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

@@ -1,0 +1,26 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path). Rank texts:
+#   rank 0: Spores Augment: Hold to cast will grant all allies within 15m an additional 50% <DT_CORROSIVE_COLOR>Corrosive Damage to their attacks for 28s.
+#   rank 1: Spores Augment: Hold to cast will grant all allies within 15m an additional 65% <DT_CORROSIVE_COLOR>Corrosive Damage to their attacks for 32s.
+#   rank 2: Spores Augment: Hold to cast will grant all allies within 15m an additional 80% <DT_CORROSIVE_COLOR>Corrosive Damage to their attacks for 36s.
+#   rank 3: Spores Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_CORROSIVE_COLOR>Corrosive Damage to their attacks for 40s.
+schema = 1
+id = "/Lotus/Powersuits/Saryn/PoisonAugmentCard"
+name = "Venom Dose"
+kind = "frame_mod"
+status = "verified"
+sources = ["W:Venom_Dose L14-38", "04 §5.6 (Spores, Saryn)", "01 Table 4.10-B, EC-01-62", "04 §4.4 E-4.10", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Spores Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_CORROSIVE_COLOR>Corrosive Damage to their attacks for 40s.", sha256 = "41a4b5400b6eb23feeba703a32c6c0d34c09cd45d30d86bbb22b3b42d5a10b9f" }
+ignore_numbers = [
+  { token = "n1", reason = "cast range 15 m (no damage effect)" },
+]
+notes = """Hold-cast Spores, Saryn grants the caster and allies within 15 m +1.00 × Strength Corrosive for 40 s × Duration (04 §5.6; W:Venom_Dose L14-38): a non-combining element additive with elemental mods (U38), not on exalted weapons or abilities (`weapon_class_scope`, 01 Table 4.10-B, EC-01-62); several casts do not stack (the highest Strength wins). Per rank 0.50 / 0.65 / 0.80 / 1.00 and 28 / 32 / 36 / 40 s (stats table, WFCD; not linear). As a frame mod of the build its activation is the build's own cast: class (c) `on_ability_cast` (04 §4.1) with the build's Strength (Per::Strength; the self-cast value under T-33). A squadmate's cast is a buff (T25), never this item: the user must not add both for one cast (request T24-R10). Inspiration: the same element on its frame-mod entry (min.pretty.js@7bb6 L4952-4957 and neighbours)."""
+
+[[effect]]
+element = "COR"
+order = "non_combining"
+value = { max = 1.00, rank = { table = [0.50, 0.65, 0.80, 1.00] }, bind = "n2%" }
+per = ["strength"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 1, duration = 40.0, bind_duration = "n3", duration_rank = { table = [28.0, 32.0, 36.0, 40.0] } }
+scope = { weapon = { exalted = "never" } }

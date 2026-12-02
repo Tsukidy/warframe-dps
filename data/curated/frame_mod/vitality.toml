@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9% Health
+#   rank 1: +18% Health
+#   rank 2: +27% Health
+#   rank 3: +36% Health
+#   rank 4: +45% Health
+#   rank 5: +55% Health
+#   rank 6: +64% Health
+#   rank 7: +73% Health
+#   rank 8: +82% Health
+#   rank 9: +91% Health
+#   rank 10: +100% Health
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarHealthMaxMod"
+name = "Vitality"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Health", sha256 = "b27b3c30591acca20b2eda2535d6f8668001ef2f879a41b5d7b61305c7fc71ef" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Health. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

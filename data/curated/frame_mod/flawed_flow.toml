@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +13% Energy Max
+#   rank 1: +25% Energy Max
+#   rank 2: +38% Energy Max
+#   rank 3: +50% Energy Max
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarPowerMaxModBeginner"
+name = "Flawed Flow"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+50% Energy Max", sha256 = "ef3c91aa1c4f0584a06762f585dd6edbbd35291318ea7ffa7aaebfb12c3b078e" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Maximum energy (see Flow). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

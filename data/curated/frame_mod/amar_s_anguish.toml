@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.5% to Parkour Velocity / +2.5% Sprint Speed
+#   rank 1: +5% to Parkour Velocity / +5% Sprint Speed
+#   rank 2: +7.5% to Parkour Velocity / +7.5% Sprint Speed
+#   rank 3: +10% to Parkour Velocity / +10% Sprint Speed
+#   rank 4: +12.5% to Parkour Velocity / +12.5% Sprint Speed
+#   rank 5: +15% to Parkour Velocity / +15% Sprint Speed
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Amar/AmarExilusMod"
+name = "Amar's Anguish"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+15% to Parkour Velocity\n+15% Sprint Speed", sha256 = "faf075272901efc37ab5d5447eb9eeb4ae22128c9a4a7b4d49db13abb9638568" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Parkour velocity and sprint speed. Amar set: teleport on heavy attack (PE ExportModSet AmarSetMod). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

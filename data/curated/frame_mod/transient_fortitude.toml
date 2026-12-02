@@ -1,0 +1,27 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Ability Strength / -2.5% Ability Duration
+#   rank 1: +10% Ability Strength / -5% Ability Duration
+#   rank 2: +15% Ability Strength / -7.5% Ability Duration
+#   rank 3: +20% Ability Strength / -10% Ability Duration
+#   rank 4: +25% Ability Strength / -12.5% Ability Duration
+#   rank 5: +30% Ability Strength / -15% Ability Duration
+#   rank 6: +35% Ability Strength / -17.5% Ability Duration
+#   rank 7: +40% Ability Strength / -20% Ability Duration
+#   rank 8: +45% Ability Strength / -22.5% Ability Duration
+#   rank 9: +50% Ability Strength / -25% Ability Duration
+#   rank 10: +55% Ability Strength / -27.5% Ability Duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedPowerStrengthPowerDurationWarframe"
+name = "Transient Fortitude"
+kind = "frame_mod"
+status = "verified"
+sources = ["W:Transient_Fortitude", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+55% Ability Strength\n-27.5% Ability Duration", sha256 = "63699f232fdd66729c4d578d085553f1e47f3944426dacb36ce8d8be30c4eb89" }
+ignore_numbers = [
+  { token = "n2", reason = "Ability Duration: no stat-registry row; Dur_e is the manual T-33 input (04 §4.4; request T24-R2)" },
+]
+notes = """Ability Strength +0.55 (W:Transient_Fortitude); the −27.5 % Ability Duration has no registry row (T-33 Dur_e is a manual input, request T24-R2). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.55, bind = "n1%" }

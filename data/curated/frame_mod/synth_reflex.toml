@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Equip:\n+10% Bullet Jump for 2s
+#   rank 1: On Equip:\n+20% Bullet Jump for 2s
+#   rank 2: On Equip:\n+30% Bullet Jump for 2s
+#   rank 3: On Equip:\n+40% Bullet Jump for 2s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Synth/WarframeSynthReflexMod"
+name = "Synth Reflex"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Equip:\\n+40% Bullet Jump for 2s", sha256 = "beeeceb34df2b19e0493b669c184cc38e3cc2155c033338d8f5ff234fcc46723" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Bullet-jump boost after a swap. Synth set bonus: holstered reload (04 §9: no damage effect). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

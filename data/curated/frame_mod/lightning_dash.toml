@@ -1,0 +1,25 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.2% to Parkour Velocity / +2.2% Aim Glide/Wall Latch Duration / +25% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 1: +4.4% to Parkour Velocity / +4.4% Aim Glide/Wall Latch Duration / +50% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 2: +6.6% to Parkour Velocity / +6.6% Aim Glide/Wall Latch Duration / +75% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 3: +8.8% to Parkour Velocity / +8.8% Aim Glide/Wall Latch Duration / +100% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 4: +11% to Parkour Velocity / +11% Aim Glide/Wall Latch Duration / +125% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 5: +13.2% to Parkour Velocity / +13.2% Aim Glide/Wall Latch Duration / +150% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 6: +15.4% to Parkour Velocity / +15.4% Aim Glide/Wall Latch Duration / +175% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 7: +17.6% to Parkour Velocity / +17.6% Aim Glide/Wall Latch Duration / +200% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 8: +19.8% to Parkour Velocity / +19.8% Aim Glide/Wall Latch Duration / +225% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 9: +22% to Parkour Velocity / +22% Aim Glide/Wall Latch Duration / +250% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+#   rank 10: +24.2% to Parkour Velocity / +24.2% Aim Glide/Wall Latch Duration / +275% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/ElectricalParkourTwoMod"
+name = "Lightning Dash"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+24.2% to Parkour Velocity\n+24.2% Aim Glide/Wall Latch Duration\n+275% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump", sha256 = "3aa4409024d56cab3b8633d94ae1e94ce321fd8e8cbab9cfc4df7f6632917736" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Bullet-jump speed, aim-glide duration and Electricity damage on bullet jump: not a weapon attack. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

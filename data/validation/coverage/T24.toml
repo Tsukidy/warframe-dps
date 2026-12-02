@@ -1,0 +1,80 @@
+# Coverage file of curation batch T24 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"): Archon
+# shards, auras, warframe mods. `min_modelled` counts the curated files under `dirs` whose status is not `unmodelled`
+# (validate::coverage::counts), per kind directory; it is the count this batch reached, so it only ratchets up.
+schema = 1
+task = "T24"
+dirs = ["shard", "aura", "frame_mod"]
+notes = """
+State after T24 (2026-12-02).
+shard 26 of 27 files: 9 verified (Crimson melee critical damage, primary status chance, secondary critical chance,
+Ability Strength; Emerald Toxin status damage, Corrosion max stacks; Topaz secondary critical chance per Heat kill;
+Violet primary Electricity, melee critical damage), 17 no_damage_effect (Amber, Azure, the health/shield/orb bonuses
+and the three ability-damage bonuses: abilities are outside the scope, never exalted weapons, D-068), 1 unmodelled
+(Crimson Ability Duration).
+aura 36 of 36: 16 verified, 20 no_damage_effect.
+frame_mod 166 of 178 files: 35 verified (10 Strength sources, Vigorous Swap, Tek Collateral, Archon Continuity and
+Vitality, 11 set members of damage sets with no own effect, 10 parity augments), 2 draft (Thermal Transfer: item
+parameters do not reach the bundle, T22-R3; Biting Frost: WFCD and the wiki disagree on its critical damage),
+129 no_damage_effect, 12 unmodelled (below).
+Not curated yet: 201 of the 215 warframe augment mods (/Lotus/Powersuits/…, bundle kind frame_mod, `curate todo` lists
+them under weapon_mod because they have no wiki mod record): the parity augments are done (Chromatic Blade and
+Reactive Storm are T22's weapon_mod/exalted files, T22-R2); the others are listed in CONTRACTS.md "T24".
+effect-smoke equips weapon mods only (T19 "Not done"; T22-R13): no item of shard/, aura/ or frame_mod/ is evaluated.
+"""
+
+[min_modelled]
+shard = 26
+aura = 36
+frame_mod = 166
+
+[[allow_unmodelled]]
+id = "wfd:shard/crimson/ability_duration"
+reason = "Ability Duration has no stat-registry row: Dur_e is the manual T-33 input (04 §4.4, E-4.10); request T24-R2"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityDurationMod"
+reason = "Continuity: Ability Duration only (no registry row; T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityDurationModBeginner"
+reason = "Flawed Continuity: Ability Duration only (T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/Expert/AvatarAbilityDurationModExpert"
+reason = "Primed Continuity: Ability Duration only (T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Sets/Augur/WarframeAugurMessageMod"
+reason = "Augur Message: Ability Duration only (T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/ConstitutionMod"
+reason = "Constitution: Ability Duration and knockdown recovery (T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedDurationRangeWarframe"
+reason = "Narrow Minded: Ability Duration and Range (T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedEfficiencyDurationWarframe"
+reason = "Fleeting Expertise: Ability Efficiency and Duration (T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityFourStrengthMod"
+reason = "Precision Intensify: Strength of the fourth ability only; Strength is one build-wide source (04 §4.4); T24-R8"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/EnergyPickupGivesStrengthMod"
+reason = "Energy Conversion: conditional Strength on the next cast, no 04 §5 row (04 §5.3 excludes uncatalogued conditional lines)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModCollaboration"
+reason = "Coaction Drift: aura strength and effectiveness (04 E-4.11) have no construct; T24-R4"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarGroundFireDmgMod"
+reason = "Provoked: damage during bleedout has no condition id; T24-R9"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarGroundFireDmgModBeginner"
+reason = "Flawed Provoked: as Provoked; T24-R9"

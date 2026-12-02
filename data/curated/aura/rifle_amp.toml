@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +4.5% Rifle Damage
+#   rank 1: Squad receives +9% Rifle Damage
+#   rank 2: Squad receives +13.5% Rifle Damage
+#   rank 3: Squad receives +18% Rifle Damage
+#   rank 4: Squad receives +22.5% Rifle Damage
+#   rank 5: Squad receives +27% Rifle Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerRifleDamageAuraMod"
+name = "Rifle Amp"
+kind = "aura"
+status = "verified"
+sources = ["W:Rifle_Amp L5-21, L27-31", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +27% Rifle Damage", sha256 = "b5c1a755268c3a1ec20eee612e86a70bbc722e61994e7f82bd93ed77164480b7" }
+notes = """A +0.27 on rifles, bows, sniper rifles and launchers, not shotguns (W:Rifle_Amp L27; 04 §5.8), additive with Serration (L28-29). Scope: the weapon category `Rifle`, which every primary except the shotguns carries (rifles, snipers, bows, launchers, spearguns, crossbows) and the exalted primaries Artemis Bow, Exalted Sniper and Exalted Guitar; whether those exalted weapons take it is UNVERIFIED (W:Pistol_Amp states it for the exalted secondaries). Squadmates' copies are T25 buffs."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.27, bind = "n1%" }
+scope = { weapon = { categories = ["Rifle"] } }

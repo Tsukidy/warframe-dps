@@ -1,0 +1,12 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/azure/energy_max"
+name = "Azure Archon Shard: Energy Max"
+kind = "shard"
+color = "azure"
+tauforged_factor = 1.5
+status = "no_damage_effect"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L319-323", "09 §9 (N_cav)", "04 §5.9 (Violet melee critical damage)"]
+notes = """+50 (+75) maximum Energy: no weapon-damage effect of its own (04 §5.9); counts in N_cav (09 E-9.31). The 500-Energy threshold of the Violet melee critical damage bonus is a class (c) `energy_level` condition (user uptime), not derived from Energy sources."""

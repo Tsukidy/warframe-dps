@@ -1,0 +1,26 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path). Rank texts:
+#   rank 0: Freeze Augment: Hold to cast will grant all allies within 15m an additional 50% <DT_FREEZE_COLOR>Cold Damage to their attacks for 28s.
+#   rank 1: Freeze Augment: Hold to cast will grant all allies within 15m an additional 65% <DT_FREEZE_COLOR>Cold Damage to their attacks for 32s.
+#   rank 2: Freeze Augment: Hold to cast will grant all allies within 15m an additional 80% <DT_FREEZE_COLOR>Cold Damage to their attacks for 36s.
+#   rank 3: Freeze Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_FREEZE_COLOR>Cold Damage to their attacks for 40s.
+schema = 1
+id = "/Lotus/Powersuits/Frost/IcicleAugmentCard"
+name = "Freeze Force"
+kind = "frame_mod"
+status = "verified"
+sources = ["W:Freeze_Force L13-31", "04 §5.6 (Freeze, Frost)", "01 Table 4.10-B, EC-01-62", "04 §4.4 E-4.10", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Freeze Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_FREEZE_COLOR>Cold Damage to their attacks for 40s.", sha256 = "ab46c627dbee11bc6f286ce2c64bbcb9939ea618196210205cd2b5caa70f6e2f" }
+ignore_numbers = [
+  { token = "n1", reason = "cast range 15 m (no damage effect)" },
+]
+notes = """Hold-cast Freeze, Frost grants the caster and allies within 15 m +1.00 × Strength Cold for 40 s × Duration (04 §5.6; W:Freeze_Force L13-31): a non-combining element additive with elemental mods (U38), not on exalted weapons or abilities (`weapon_class_scope`, 01 Table 4.10-B, EC-01-62); several casts do not stack (the highest Strength wins). Per rank 0.50 / 0.65 / 0.80 / 1.00 and 28 / 32 / 36 / 40 s (stats table, WFCD; not linear). As a frame mod of the build its activation is the build's own cast: class (c) `on_ability_cast` (04 §4.1) with the build's Strength (Per::Strength; the self-cast value under T-33). A squadmate's cast is a buff (T25), never this item: the user must not add both for one cast (request T24-R10). Inspiration: the same element on its frame-mod entry (min.pretty.js@7bb6 L4952-4957 and neighbours)."""
+
+[[effect]]
+element = "COL"
+order = "non_combining"
+value = { max = 1.00, rank = { table = [0.50, 0.65, 0.80, 1.00] }, bind = "n2%" }
+per = ["strength"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 1, duration = 40.0, bind_duration = "n3", duration_rank = { table = [28.0, 32.0, 36.0, 40.0] } }
+scope = { weapon = { exalted = "never" } }

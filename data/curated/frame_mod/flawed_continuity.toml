@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +3% Ability Duration
+#   rank 1: +6% Ability Duration
+#   rank 2: +9% Ability Duration
+#   rank 3: +12% Ability Duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityDurationModBeginner"
+name = "Flawed Continuity"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §4.4", "00 §6.1 T-33", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+12% Ability Duration", sha256 = "fefe009447ec552c1ee2db41cccca5771f5225f3e8e019aed6b16cf7221b75d2" }
+ignore_numbers = [
+  { token = "n1", reason = "Ability Duration (no registry row) or a non-damage stat" },
+]
+notes = """Ability Duration +0.12. Ability Duration changes damage only through duration-scaled buffs (04 E-4.10, Per::AbilityDuration), whose Dur_e is the manual T-33 input; no stat-registry row takes Duration sources from the build, so the mod cannot be encoded (request T24-R2)."""

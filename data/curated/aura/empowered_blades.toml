@@ -1,0 +1,29 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +10% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>15 Shields per hit.
+#   rank 1: Squad receives +20% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>30 Shields per hit.
+#   rank 2: Squad receives +30% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>45 Shields per hit.
+#   rank 3: Squad receives +40% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>60 Shields per hit.
+#   rank 4: Squad receives +50% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>75 Shields per hit.
+#   rank 5: Squad receives +60% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>90 Shields per hit.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestShieldsToCritAuraMod"
+name = "Empowered Blades"
+kind = "aura"
+status = "verified"
+sources = ["W:Empowered_Blades L2-42", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +60% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>90 Shields per hit.", sha256 = "baca6ea489880b5d5685305f88518531e6147f5a232b9584b57b0921f0d4ecdb" }
+ignore_numbers = [
+  { token = "n2", reason = "shield drain per hit (no warframe-side model)" },
+]
+notes = """SC_rel +0.60 and status damage +0.60 on heavy attacks (W:Empowered_Blades L2, L33-37; 04 §5.8); the status-damage part acts on the DoT procs only (L33), which is where A_sd enters (03). Requires shields and drains 90 shields per hit (L38-41): the shield cost is not modelled. Exalted melee weapons are not affected except Garuda's Talons (L42), which the bundle carries as an ordinary melee weapon: scope slot `melee`, heavy attacks."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.60, bind = "n1%" }
+scope = { weapon = { slots = ["melee"] }, attacks = { any_of = ["heavy"] } }
+
+[[effect]]
+id = "status_damage"
+stat = "status_dmg"
+value = { max = 0.60, bind = "n1%" }
+scope = { weapon = { slots = ["melee"] }, attacks = { any_of = ["heavy"] } }

@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Warframe receives +0.5 Energy Regen/s
+#   rank 1: Warframe receives +1 Energy Regen/s
+#   rank 2: Warframe receives +1.5 Energy Regen/s
+#   rank 3: Warframe receives +2 Energy Regen/s
+#   rank 4: Warframe receives +2.5 Energy Regen/s
+#   rank 5: Warframe receives +3 Energy Regen/s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarEnergyRegenMod"
+name = "Energy Nexus"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Warframe receives +3 Energy Regen/s", sha256 = "517b9b16baad1e417ffe483b1e60ba997eb6f65e8154958f7e646ea6447f6723" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Energy regeneration. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

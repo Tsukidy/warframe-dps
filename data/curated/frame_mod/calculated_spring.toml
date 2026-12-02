@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: -2.5% Mobility / +6.3% Health
+#   rank 1: -5% Mobility / +12.5% Health
+#   rank 2: -7.5% Mobility / +18.8% Health
+#   rank 3: -10% Mobility / +25% Health
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreHealthLessBulletJumpMod"
+name = "Calculated Spring"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "-10% Mobility\n+25% Health", sha256 = "fc811e51cf1be4745dd8ce0d25b73bdc7a943c1845692bded8c8394806450efb" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Mobility and health. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

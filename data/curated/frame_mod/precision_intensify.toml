@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +15% Ability Strength for your 4th Ability
+#   rank 1: +30% Ability Strength for your 4th Ability
+#   rank 2: +45% Ability Strength for your 4th Ability
+#   rank 3: +60% Ability Strength for your 4th Ability
+#   rank 4: +75% Ability Strength for your 4th Ability
+#   rank 5: +90% Ability Strength for your 4th Ability
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityFourStrengthMod"
+name = "Precision Intensify"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["W:Precision_Intensify", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+90% Ability Strength for your 4th Ability", sha256 = "def8776ed633827f7172a02a7ea2831e53cb0406c93c33fc17bd23d13487993a" }
+ignore_numbers = [
+  { token = "n1", reason = "Strength of the fourth ability only (no per-ability Strength)" },
+  { token = "n2", reason = "Strength of the fourth ability only (no per-ability Strength)" },
+]
+notes = """Ability Strength +0.90 for the fourth ability only (W:Precision_Intensify). Strength in the model is one build-wide source (04 §4.4); no scope ties a Strength source to one ability, so the mod cannot be encoded without overstating every other buff (request T24-R8)."""

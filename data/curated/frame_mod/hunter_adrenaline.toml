@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Convert +7.5% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health.
+#   rank 1: Convert +15% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health.
+#   rank 2: Convert +22.5% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health.
+#   rank 3: Convert +30% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health.
+#   rank 4: Convert +37.5% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health.
+#   rank 5: Convert +45% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hunter/WarframeHunterAdrenalineMod"
+name = "Hunter Adrenaline"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Convert +45% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health.", sha256 = "7f6eb5c5d1083d084673b7ff924953c70a60764fab26d6d6beb6b4cb8bdb6910" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Damage taken converted to energy. Hunter set bonus: companion damage only (04 §9, out of scope). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

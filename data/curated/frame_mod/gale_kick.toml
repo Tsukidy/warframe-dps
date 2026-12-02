@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +25% of Melee Damage converted to <DT_IMPACT_COLOR>Impact Damage on Jump Kick, knocking down nearby enemies on kill.
+#   rank 1: +50% of Melee Damage converted to <DT_IMPACT_COLOR>Impact Damage on Jump Kick, knocking down nearby enemies on kill.
+#   rank 2: +75% of Melee Damage converted to <DT_IMPACT_COLOR>Impact Damage on Jump Kick, knocking down nearby enemies on kill.
+#   rank 3: +100% of Melee Damage converted to <DT_IMPACT_COLOR>Impact Damage on Jump Kick, knocking down nearby enemies on kill.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/WarframeMightyKickMod"
+name = "Gale Kick"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% of Melee Damage converted to <DT_IMPACT_COLOR>Impact Damage on Jump Kick, knocking down nearby enemies on kill.", sha256 = "e0988838c2ea2f105cc5b1e7283978fc3f9937aeac60d43e2f698c20c94792dd" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Melee damage converted to Impact on a jump kick, knockdown on kill. A jump kick is not an attack of any melee plan (07), so nothing applies it. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

@@ -1,0 +1,14 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/crimson/ability_duration"
+name = "Crimson Archon Shard: Ability Duration"
+kind = "shard"
+color = "crimson"
+tauforged_factor = 1.5
+status = "unmodelled"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L273-276", "04 §4.4", "04 §5.9 (bucket \"duration\")", "00 §6.1 T-33"]
+upstream = { field = "W:Archon_Shard", text = "+10% Ability Duration", sha256 = "84676be83314a7ad818e13d685826b78c3350145966f6a74c7c5c64282c43476" }
+ignore_numbers = [{ token = "n1%", reason = "Ability Duration: no registry row (T-33 Dur_e is a manual input)" }]
+notes = """Ability Duration +0.10 (Tauforged +0.15). 04 §5.9 gives it the bucket "duration", but no stat-registry row holds Ability Duration sources: Dur_e is the manual T-33 input (04 §4.4, E-4.10; 00 §6.1 T-33 "self-cast Ability Duration Dur_e (default 1.0)"), so the shard cannot change it. Unmodelled until a `duration` source row exists (request T24-R2)."""

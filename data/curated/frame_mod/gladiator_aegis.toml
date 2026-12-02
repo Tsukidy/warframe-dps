@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7% Armor
+#   rank 1: +13% Armor
+#   rank 2: +20% Armor
+#   rank 3: +27% Armor
+#   rank 4: +33% Armor
+#   rank 5: +40% Armor
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Gladiator/WarframeGladiatorAegisMod"
+name = "Gladiator Aegis"
+kind = "frame_mod"
+status = "verified"
+sources = ["W:Gladiator_Aegis", "04 §9 (Gladiator)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% Armor", sha256 = "8d0a659426ff5a473b70c374cc00a087d4fdf4f1e7ed71401d2f2e21229fa980" }
+ignore_numbers = [
+  { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """+40 % armor (W:Gladiator_Aegis). Its own lines have no weapon-damage effect; it is a member of the Gladiator set (melee CC_rel +0.10·N·(M(c) − 1), 04 §9 E-4.19), whose set bonus is a damage effect (the set file, T23), so it stays in the optimizer pool as a counting piece. `verified` with no effects, as T22's stances (I-6: `no_damage_effect` would drop it from the pool; T20-R12)."""

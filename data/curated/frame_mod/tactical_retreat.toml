@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Low Health:\n+2.5% Mobility for 1s
+#   rank 1: On Low Health:\n+5% Mobility for 2s
+#   rank 2: On Low Health:\n+7.5% Mobility for 3s
+#   rank 3: On Low Health:\n+10% Mobility for 4s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/IncreasedMobilityOnLowHealth"
+name = "Tactical Retreat"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Low Health:\\n+10% Mobility for 4s", sha256 = "716bf607b89b150b4aa7aa07942352d8d72b3812b9dab2d08309ed0a6b1abb5c" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Mobility at low health. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Ice FX on Bullet Jump
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/FreezeParkourPvPMod"
+name = "Rime Vault"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "Ice FX on Bullet Jump", sha256 = "35b1363e912a38426fb2414b3f29001c9807b970a8422922c9247eee3fac7de4" }
+notes = """Bullet-jump effect. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

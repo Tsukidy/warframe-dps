@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2% Sprint Speed / +2.5% Casting Speed
+#   rank 1: +4% Sprint Speed / +5% Casting Speed
+#   rank 2: +6% Sprint Speed / +7.5% Casting Speed
+#   rank 3: +8% Sprint Speed / +10% Casting Speed
+#   rank 4: +10% Sprint Speed / +12.5% Casting Speed
+#   rank 5: +12% Sprint Speed / +15% Casting Speed
+schema = 1
+id = "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModSpeed"
+name = "Speed Drift"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+12% Sprint Speed\n+15% Casting Speed", sha256 = "da0ece26971c39a293b862942580fc79cb8d2e929419b5161e1ba867a6041e0b" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Sprint and casting speed. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

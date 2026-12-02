@@ -1,0 +1,12 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/emerald/corrosion_ability_damage"
+name = "Emerald Archon Shard: Ability Damage vs Corrosion"
+kind = "shard"
+color = "emerald"
+tauforged_factor = 1.5
+status = "no_damage_effect"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L344-350", "04 §5.9", "D-068", "00 §1.3"]
+notes = """+10% (+15%) ability damage against Corrosion-affected enemies: abilities only, "does not apply to Exalted Weapons" (W:Archon_Shard L347; 04 §5.9, D-068). Ability damage is outside the calculator's scope (00 §1.3), so no weapon effect. Inspiration difference: it applies its Electricity counterpart to exalted weapons (`POWER_WEAPON` tag, min.pretty.js@7bb6 L5410-5427)."""

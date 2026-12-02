@@ -1,0 +1,31 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Equip:\nSquad gains 10% Weapon Damage for 3s
+#   rank 1: On Equip:\nSquad gains 20% Weapon Damage for 3s
+#   rank 2: On Equip:\nSquad gains 30% Weapon Damage for 3s
+#   rank 3: On Equip:\nSquad gains 40% Weapon Damage for 3s
+#   rank 4: On Equip:\nSquad gains 50% Weapon Damage for 3s
+#   rank 5: On Equip:\nSquad gains 60% Weapon Damage for 3s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerHolsterSpeedAuraMod"
+name = "Holster Amp"
+kind = "aura"
+status = "verified"
+sources = ["W:Holster_Amp L2-41", "04 §5.8", "04 §3.4 (W bucket; not on normal melee)", "04 §4.1 (on_holster, class (c))", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Equip:\\nSquad gains 60% Weapon Damage for 3s", sha256 = "a19bf75a58f02b2dd7ad477d22e40bc76dbe57ccfea3cb5cc60f62aa72784b48" }
+notes = """+0.60 weapon damage for 3 s after a weapon swap (W:Holster_Amp L2, L29-40; 04 §5.8), class (c) `on_holster` (04 §4.1). 04 §3.4: Holster Amp is a universal weapon-damage source that does not apply to normal melee attacks and belongs to the A_w bucket of melee projectiles. Encoded as A on every non-melee weapon (gun classes, arch-guns and exalted ranged weapons; L41 "Archwing weapons ... are affected") and as `base_dmg_universal` on melee weapons, which the engine reads only on melee projectiles (A_w, `mproj` other than standard). Inspiration: the same value on guns only (min.pretty.js@7bb6 L4873-4878)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.60, bind = "n1%" }
+when = { trigger = "on_holster" }
+stacks = { max = 1, duration = 3.0, bind_duration = "n2" }
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { max = 0.60, bind = "n1%" }
+when = { trigger = "on_holster" }
+stacks = { max = 1, duration = 3.0, bind_duration = "n2" }
+scope = { weapon = { categories = ["Melee"] } }
+note = "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal"

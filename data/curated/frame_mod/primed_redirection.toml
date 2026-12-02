@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: +180% Shield Capacity
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarShieldMaxModExpert"
+name = "Primed Redirection"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "+180% Shield Capacity", sha256 = "15b757aec0f6036992ced6eea4c9bdb216dcfe759d51f4f8487017a4f24ca450" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Shield capacity. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

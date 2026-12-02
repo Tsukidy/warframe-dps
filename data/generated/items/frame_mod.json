@@ -624,8 +624,111 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": [
+              "/Lotus/Powersuits/Berserker/BerserkerMelee",
+              "/Lotus/Powersuits/Berserker/BerserkerMeleePrime"
+            ]
+          }
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 3.5,
+          "rank": {
+            "table": [
+              2.0,
+              2.5,
+              3.0,
+              3.5
+            ]
+          }
+        }
+      },
+      {
+        "id": "crit",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": [
+              "/Lotus/Powersuits/Berserker/BerserkerMelee",
+              "/Lotus/Powersuits/Berserker/BerserkerMeleePrime"
+            ]
+          }
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n2%",
+          "max": 3.5,
+          "rank": {
+            "table": [
+              2.0,
+              2.5,
+              3.0,
+              3.5
+            ]
+          }
+        }
+      }
+    ],
     "id": 779,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/ValkyrHysteriaTwoAugment.jpg!00_ql5J0My+GwcfU50T1UGbvw",
     "incompat": [
@@ -644,8 +747,13 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Enraged L3-34",
+      "04 §5.6 (Enraged)",
+      "D-413",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Berserker/LastStandAugmentTwoCard",
     "upstream_text": "Hysteria Augment: Damage increased by 350%, Critical Chance increased by 350%. Hysteria lasts for 15s, and receives a matching cooldown."
   },
@@ -1734,8 +1842,89 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "HEA",
+        "id": "e0",
+        "order": "non_combining",
+        "per": [
+          "strength"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "never",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 40.0,
+          "duration_rank": {
+            "table": [
+              28.0,
+              32.0,
+              36.0,
+              40.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n2%",
+          "max": 1.0,
+          "rank": {
+            "table": [
+              0.5,
+              0.65,
+              0.8,
+              1.0
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 808,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/EmberFireballAugment2.jpg!00_RYnW6VUTIGfN5qxPDiRV4Q",
     "incompat": [],
@@ -1752,8 +1941,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Fireball_Frenzy L3, L14-33",
+      "04 §5.6 (Fireball, Ember)",
+      "01 Table 4.10-B, EC-01-62",
+      "04 §4.4 E-4.10",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Ember/FireBallAugmentCard",
     "upstream_text": "Fireball Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_FIRE_COLOR>Heat Damage to their attacks for 40s."
   },
@@ -2507,8 +2702,47 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 2.0,
+          "rank": {
+            "table": [
+              1.3,
+              1.5,
+              1.75,
+              2.0
+            ]
+          }
+        },
+        "when": {
+          "target": "frozen"
+        }
+      },
+      {
+        "id": "crit_damage",
+        "note": "wiki stats table and 04 §5.11 (+200 %); WFCD levelStats says +100 % (T24-R12)",
+        "stat": "cd_rel",
+        "value": {
+          "max": 2.0,
+          "rank": {
+            "table": [
+              1.3,
+              1.5,
+              1.75,
+              2.0
+            ]
+          }
+        },
+        "when": {
+          "target": "frozen"
+        }
+      }
+    ],
     "id": 825,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/FrostPassiveAugment.jpg!00_uF-bGdautSmeWP0ZDj2c2Q",
     "incompat": [],
@@ -2525,10 +2759,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Biting_Frost L3-45",
+      "04 §5.11 (Biting Frost, UNVERIFIED there)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Powersuits/Frost/FrostPassiveAugmentCard",
-    "upstream_text": "Frost gains +200% Critical Chance and +200% Critical Damage against frozen enemies."
+    "upstream_text": "Frost gains +200% Critical Chance and +100% Critical Damage against frozen enemies."
   },
   {
     "auto_patched": false,
@@ -2621,8 +2859,89 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "COL",
+        "id": "e0",
+        "order": "non_combining",
+        "per": [
+          "strength"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "never",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 40.0,
+          "duration_rank": {
+            "table": [
+              28.0,
+              32.0,
+              36.0,
+              40.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n2%",
+          "max": 1.0,
+          "rank": {
+            "table": [
+              0.5,
+              0.65,
+              0.8,
+              1.0
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 828,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/FrostFreezeAugment2.jpg!00_H9bzjd-BBBvxQ9In2sFdIA",
     "incompat": [],
@@ -2639,8 +2958,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Freeze_Force L13-31",
+      "04 §5.6 (Freeze, Frost)",
+      "01 Table 4.10-B, EC-01-62",
+      "04 §4.4 E-4.10",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Frost/IcicleAugmentCard",
     "upstream_text": "Freeze Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_FREEZE_COLOR>Cold Damage to their attacks for 40s."
   },
@@ -4724,8 +5049,53 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "note": "the 150 % cap of W:Primal_Rage L11-20, L27 (not in the upstream text)",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": [
+              "/Lotus/Powersuits/MonkeyKing/MonkeyKingStaff",
+              "/Lotus/Powersuits/MonkeyKing/WukongPrimeStaff"
+            ]
+          }
+        },
+        "stat": "cc_rel",
+        "value": 1.5,
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 883,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/MonkeyStaffAugment.jpg!00_TVcf1xcOxsfYtnzqLQtFsA",
     "incompat": [],
@@ -4742,8 +5112,13 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primal_Rage L3-35",
+      "04 §5.6 (Primal Rage)",
+      "04 §4.1 (kills are external)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/MonkeyKing/MonkeyStaffAugmentCard",
     "upstream_text": "Primal Fury Augment: Killing an enemy increases Critical Chance by 15%. The increase decays by 1%/s"
   },
@@ -5256,8 +5631,28 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n2%",
+          "max": 1.5,
+          "rank": {
+            "table": [
+              0.6,
+              0.9,
+              1.2,
+              1.5
+            ]
+          }
+        },
+        "when": {
+          "trigger": "while_invisible"
+        }
+      }
+    ],
     "id": 897,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/AshSmokeScreenAugment2.jpg!00_a0MekvgtASmVyWsMIRDZFw",
     "incompat": [],
@@ -5274,8 +5669,13 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Smoke_Shadow L3-36",
+      "04 §5.6 (Smoke Shadow)",
+      "04 §4.3 (\"while invisible\")",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Ninja/SmokeScreenAugmentCard",
     "upstream_text": "Smoke Screen Augment: Conceals allies within 15m and grants 150% Critical Chance while invisible."
   },
@@ -5896,8 +6296,89 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "RAD",
+        "id": "e0",
+        "order": "non_combining",
+        "per": [
+          "strength"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "never",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 40.0,
+          "duration_rank": {
+            "table": [
+              28.0,
+              32.0,
+              36.0,
+              40.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n2%",
+          "max": 1.0,
+          "rank": {
+            "table": [
+              0.5,
+              0.65,
+              0.8,
+              1.0
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 911,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/OberonSmiteAugment1.jpg!00_tomo6NEjiPhhpsOGjf+W1w",
     "incompat": [],
@@ -5914,8 +6395,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Smite_Infusion L13-37",
+      "04 §5.6 (Smite, Oberon)",
+      "01 Table 4.10-B, EC-01-62",
+      "04 §4.4 E-4.10",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Paladin/SmiteAugmentCard",
     "upstream_text": "Smite Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_RADIATION_COLOR>Radiation Damage to their attacks for 40s."
   },
@@ -6812,8 +7299,91 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": {
+          "param": "element"
+        },
+        "id": "e0",
+        "order": "non_combining",
+        "per": [
+          "strength"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "never",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 30.0,
+          "duration_rank": {
+            "table": [
+              18.0,
+              22.0,
+              26.0,
+              30.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.75,
+          "rank": {
+            "table": [
+              0.4,
+              0.5,
+              0.6,
+              0.75
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 935,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/RunnerTransferAugment.jpg!00_3No2o7eSe7OOwsZG5FgmtA",
     "incompat": [],
@@ -6830,8 +7400,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Thermal_Transfer L2-46",
+      "04 §5.6 (Thermal Transfer)",
+      "01 D-107",
+      "CONTRACTS.md T22-R3 (item params)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Powersuits/Runner/RunnerTransferAugmentCard",
     "upstream_text": "Thermal Sunder Augment: Allies in range gain 75% bonus Elemental Damage for 30s."
   },
@@ -6964,8 +7540,89 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "COR",
+        "id": "e0",
+        "order": "non_combining",
+        "per": [
+          "strength"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "never",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 40.0,
+          "duration_rank": {
+            "table": [
+              28.0,
+              32.0,
+              36.0,
+              40.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n2%",
+          "max": 1.0,
+          "rank": {
+            "table": [
+              0.5,
+              0.65,
+              0.8,
+              1.0
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 939,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/SarynVenomAugment2.jpg!00_3h4ut-PiixMxbwsgafCZ0A",
     "incompat": [],
@@ -6982,8 +7639,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Venom_Dose L14-38",
+      "04 §5.6 (Spores, Saryn)",
+      "01 Table 4.10-B, EC-01-62",
+      "04 §4.4 E-4.10",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Saryn/PoisonAugmentCard",
     "upstream_text": "Spores Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_CORROSIVE_COLOR>Corrosive Damage to their attacks for 40s."
   },
@@ -7496,8 +8159,81 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "primary",
+              "secondary"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n1",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 30.0,
+          "duration_rank": {
+            "table": [
+              12.0,
+              18.0,
+              24.0,
+              30.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n2%",
+          "max": 3.5,
+          "rank": "fixed"
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 953,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/TrinityBlessingAugment.jpg!00_xcOhLYxK+qjNFOYymJkRTA",
     "incompat": [],
@@ -7514,8 +8250,12 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Champion%27s_Blessing L1-35",
+      "04 §5.6 (Champion's Blessing)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Trinity/BlessingAugmentCard",
     "upstream_text": "Blessing Augment: Gain Primary and Secondary Critical Chance for 30s for each percent you heal on allies up to 350%."
   },
@@ -7766,8 +8506,89 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "ELE",
+        "id": "e0",
+        "order": "non_combining",
+        "per": [
+          "strength"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "never",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 40.0,
+          "duration_rank": {
+            "table": [
+              28.0,
+              32.0,
+              36.0,
+              40.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n2%",
+          "max": 1.0,
+          "rank": {
+            "table": [
+              0.5,
+              0.65,
+              0.8,
+              1.0
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 960,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/VoltShockAugment3.jpg!00_yR-ogr8hlMLJyQ-typEaKw",
     "incompat": [],
@@ -7784,8 +8605,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Shock_Trooper L14-46",
+      "04 §5.6 (Shock, Volt)",
+      "01 Table 4.10-B, EC-01-62",
+      "04 §4.4 E-4.10",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Volt/ShockAugmentCard",
     "upstream_text": "Shock Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_ELECTRICITY_COLOR>Electricity Damage to their attacks for 40s."
   },
@@ -8146,8 +8973,149 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "secondary"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": {
+            "table": [
+              8.0,
+              12.0,
+              16.0,
+              20.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n2%",
+          "max": 2.0
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      },
+      {
+        "id": "reload",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "secondary"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": {
+            "table": [
+              8.0,
+              12.0,
+              16.0,
+              20.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n2%",
+          "max": 2.0
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 970,
     "image": "/Lotus/Interface/Cards/Images/AbilityAugments/YareliBoardAugment.jpg!00_0EbaDEuZyr8BVQjPS-C2Kw",
     "incompat": [],
@@ -8164,8 +9132,13 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Merulina_Guardian L14-42",
+      "04 §5.6 (Merulina Guardian)",
+      "04 §4.3 (timing stats)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Powersuits/Yareli/YareliBoardAugmentCard",
     "upstream_text": "Merulina Augment: Enemies eliminated during Sea Snares heal 20% of Merulina's health. Upon healing, gain +200% Reload Speed and Fire Rate on Secondary weapons for 20s."
   },
@@ -8452,7 +9425,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 978,
     "image": "/Lotus/Interface/Cards/Images/Perculiars/DissolveEnemyMod.jpg!00_VhCnN-zT0id7kU14C-VaNw",
@@ -8474,8 +9447,10 @@
     "polarity": "naramon",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Peculiars/DissolveEnemyMod",
     "upstream_text": "Finisher kills have a 100% chance to dissolve enemies in dread."
   },
@@ -8496,7 +9471,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 979,
     "image": "/Lotus/Interface/Cards/Images/Perculiars/EvilSpiritMod.jpg!00_OqamIVC0elPcfe9+3IHFew",
@@ -8518,8 +9493,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Peculiars/EvilSpiritMod",
     "upstream_text": "Killing an enemy has a 60% chance to amuse a certain Void entity. Cooldown: 20s."
   },
@@ -8540,7 +9517,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 980,
     "image": "/Lotus/Interface/Cards/Images/Perculiars/FlowerPowerMod.jpg!00_Y8ix-A2TFstY+aCbuDC1VA",
@@ -8562,8 +9539,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Peculiars/FlowerPowerMod",
     "upstream_text": "Critical hits cause flowers to grow from the wounds."
   },
@@ -8584,7 +9563,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 981,
     "image": "/Lotus/Interface/Cards/Images/Perculiars/InflationMod.jpg!00_l3aSAle9xx6dBaTQWKxwtA",
@@ -8606,8 +9585,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Peculiars/InflationMod",
     "upstream_text": "Damaging an enemy will inflate the body part hit for 6s."
   },
@@ -8628,7 +9609,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 982,
     "image": "/Lotus/Interface/Cards/Images/OrokinMoonChallenges/OrokinChallengeModAgility.jpg!00_IG-yhWePBRA2hFFlLur2lA",
@@ -8646,10 +9627,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModAgility",
-    "upstream_text": "Reduced damage by 12% while airborne\r\n-6% Enemy Accuracy when targeting Warframe"
+    "upstream_text": "Reduced damage by 12% while airborne\n<LOWER_IS_BETTER>-6% Enemy Accuracy when targeting Warframe"
   },
   {
     "auto_patched": false,
@@ -8668,7 +9651,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 983,
     "image": "/Lotus/Interface/Cards/Images/OrokinMoonChallenges/OrokinChallengeModCollaboration.jpg!00_fpJA3ig9qQXbCHYE2UOGQg",
@@ -8686,10 +9669,15 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Coaction_Drift",
+      "04 §5.8 E-4.11",
+      "05 E-5.10, E-5.16",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModCollaboration",
-    "upstream_text": "Squad benefits +15% more from Auras\r\nYou benefit an additional +15% from Auras"
+    "upstream_text": "Squad benefits +15% more from Auras\nYou benefit an additional +15% from Auras"
   },
   {
     "auto_patched": false,
@@ -8708,7 +9696,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 984,
     "image": "/Lotus/Interface/Cards/Images/OrokinMoonChallenges/OrokinChallengeModCunning.jpg!00_Pd3M-3oGSmh7SveVwncxsQ",
@@ -8726,10 +9714,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModCunning",
-    "upstream_text": "+12% Slide\r\n-30% Friction\r\n+15% Ability Range"
+    "upstream_text": "+12% Slide\n-30% Friction\n+15% Ability Range"
   },
   {
     "auto_patched": false,
@@ -8748,7 +9738,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 985,
     "image": "/Lotus/Interface/Cards/Images/OrokinMoonChallenges/OrokinChallengeModEndurance.jpg!00_ighSCxLtxpRvb3eF1TLysQ",
@@ -8766,10 +9756,12 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModEndurance",
-    "upstream_text": "+10% Energy Max\r\n+12% Parkour Velocity"
+    "upstream_text": "+10% Energy Max\n+12% Parkour Velocity"
   },
   {
     "auto_patched": false,
@@ -8788,8 +9780,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.15
+        }
+      }
+    ],
     "id": 986,
     "image": "/Lotus/Interface/Cards/Images/OrokinMoonChallenges/OrokinChallengeModPower.jpg!00_dQNIaX42McFOXotKxEqbnw",
     "incompat": [],
@@ -8806,10 +9807,14 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Power_Drift",
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModPower",
-    "upstream_text": "+15% Ability Strength\r\n+30% Chance to Resist Knockdown"
+    "upstream_text": "+15% Ability Strength\n+30% Chance to Resist Knockdown"
   },
   {
     "auto_patched": false,
@@ -8828,7 +9833,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 987,
     "image": "/Lotus/Interface/Cards/Images/OrokinMoonChallenges/OrokinChallengeModSpeed.jpg!00_eBKUSoYXOQ+qtiyijVc-RQ",
@@ -8846,10 +9851,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModSpeed",
-    "upstream_text": "+12% Sprint Speed\r\n+15% Casting Speed"
+    "upstream_text": "+12% Sprint Speed\n+15% Casting Speed"
   },
   {
     "auto_patched": false,
@@ -8868,7 +9875,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 988,
     "image": "/Lotus/Interface/Cards/Images/OrokinMoonChallenges/OrokinChallengeModStealth.jpg!00_5BQ7G1AwQ9o9eOvK+5QATA",
@@ -8886,10 +9893,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModStealth",
-    "upstream_text": "+18m Enemy Radar\r\n+12% Aim Glide/Wall Latch Duration"
+    "upstream_text": "+18m Enemy Radar\n+12% Aim Glide/Wall Latch Duration"
   },
   {
     "auto_patched": false,
@@ -8910,7 +9919,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 989,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/AirSlideBoost.jpg!00_14JJugd0-z02M-80tbeBrA",
@@ -8933,10 +9942,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/AirSlideBoost",
-    "upstream_text": "+100% Slide Boost when Airborne\r\n-20% Mobility"
+    "upstream_text": "+100% Slide Boost when Airborne\n-20% Mobility"
   },
   {
     "auto_patched": false,
@@ -8955,7 +9967,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 990,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/BlastResist.jpg!00_IIfGQGJ3bpFleutjt1antQ",
@@ -8973,10 +9985,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/BlastResist",
-    "upstream_text": "+20 <DT_EXPLOSION_COLOR>Blast Resistance\r\n-10% Mobility"
+    "upstream_text": "+20 <DT_EXPLOSION_COLOR>Blast Resistance\n-10% Mobility"
   },
   {
     "auto_patched": false,
@@ -8995,7 +10010,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 991,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/BulletJumpDamageResistance.jpg!00_hd9D-TsRUxPhEYEdlD6L1A",
@@ -9013,10 +10028,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/DamageResistanceLessMobility",
-    "upstream_text": "+20% Damage Resistance during Bullet Jump\r\n-10% Mobility"
+    "upstream_text": "+20% Damage Resistance during Bullet Jump\n-10% Mobility"
   },
   {
     "auto_patched": false,
@@ -9035,7 +10053,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 992,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/DodgeDamageResistance.jpg!00_w64udrpK8WRJ-EIe69Tu7A",
@@ -9053,10 +10071,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/DamageResistanceLessSlide",
-    "upstream_text": "+40% Damage Resistance while Dodging\r\n-10% Mobility"
+    "upstream_text": "+40% Damage Resistance while Dodging\n-10% Mobility"
   },
   {
     "auto_patched": false,
@@ -9075,7 +10096,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 993,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/EffectOnFullEnergyMod.jpg!00_KhU52-jhvQ1CJQkZRFAI8Q",
@@ -9093,8 +10114,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/EffectOnFullEnergyMod",
     "upstream_text": "Exposes enemies at maximum Energy Capacity within 30m."
   },
@@ -9115,7 +10139,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 994,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/ElectricityParkour.jpg!00_4jYeMVj4BwkSIrFeONLKhg",
@@ -9133,8 +10157,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/ElectricityParkourPvPMod",
     "upstream_text": "Electrical FX on Bullet Jump"
   },
@@ -9157,7 +10184,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 995,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/EnergyOnFullShieldRegen.jpg!00_0dxnsvWoqTNVYoHQBE8q4Q",
@@ -9175,8 +10202,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/EnergyOnFullShieldRegenMod",
     "upstream_text": "Gain +6 energy, upon replenishing shields completely after they have been deactivated."
   },
@@ -9197,7 +10227,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 996,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/EnergyOnKill.jpg!00_rwzJJ2UsVqwkuxakRX7u1w",
@@ -9215,10 +10245,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/EnergyOnKill",
-    "upstream_text": "On Respawn:\r\n+10 Energy"
+    "upstream_text": "+10 Energy"
   },
   {
     "auto_patched": false,
@@ -9239,7 +10272,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 997,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/EnergyToOvershieldsOnSpawnMod.jpg!00_HxQUpMSpBHC7wsSceTW2OA",
@@ -9257,10 +10290,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/EnergyToOvershieldsOnSpawnMod",
-    "upstream_text": "On Respawn:\r\nConverts up to 50 Energy to Overshields at a rate of 100%."
+    "upstream_text": "Converts up to 50 Energy to Overshields at a rate of 100%."
   },
   {
     "auto_patched": false,
@@ -9279,7 +10315,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 998,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/FasterCastingHigherEnergyCostMod.jpg!00_8ukWcyjGgjVT-46CvQTc9Q",
@@ -9299,10 +10335,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/FasterCastingHigherEnergyCostMod",
-    "upstream_text": "+20% Casting Speed\r\n-20% Ability Efficiency"
+    "upstream_text": "+20% Casting Speed\n-20% Ability Efficiency"
   },
   {
     "auto_patched": false,
@@ -9323,7 +10362,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 999,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/FasterSprintLessShield.jpg!00_pdx-MlzirebLoDHO-pHvlg",
@@ -9341,10 +10380,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/FasterSprintLessShield",
-    "upstream_text": "+20% Sprint Speed\r\n-20% Shield Capacity"
+    "upstream_text": "+20% Sprint Speed\n-20% Shield Capacity"
   },
   {
     "auto_patched": false,
@@ -9363,7 +10405,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1000,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/FireParkour.jpg!00_-Tb3kpBkWQdRDCsWwmTMJg",
@@ -9381,8 +10423,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/FireParkourPvPMod",
     "upstream_text": "Fire FX on Bullet Jump"
   },
@@ -9403,7 +10448,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1001,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/FreezeParkour.jpg!00_Tj2qH5jTWKbFd5FlbZ3tYw",
@@ -9421,8 +10466,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/FreezeParkourPvPMod",
     "upstream_text": "Ice FX on Bullet Jump"
   },
@@ -9445,7 +10493,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1002,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/HealthRegenLongerShieldRecharge.jpg!00_kL1bIO1Ay4pOAgd+XDu6oA",
@@ -9463,10 +10511,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/HealthRegenLongerShieldRecharge",
-    "upstream_text": "+1 Health Regen/s\r\n+50% Shield Recharge Delay"
+    "upstream_text": "+1 Health Regen/s\n+50% Shield Recharge Delay"
   },
   {
     "auto_patched": false,
@@ -9485,7 +10536,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1003,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/IncreasedEfficiencyOnLowHealth.jpg!00_vd8H9+jJhkg7ao4PF+DiEw",
@@ -9503,10 +10554,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/IncreasedEfficiencyOnLowHealth",
-    "upstream_text": "On Low Health:\r\n+30% Ability Strength\r\n+30% Casting Speed for 8s"
+    "upstream_text": "On Low Health:\\n+30% Ability Strength\\n+30% Casting Speed for 8s"
   },
   {
     "auto_patched": false,
@@ -9525,7 +10579,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1004,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/IncreasedMobilityOnLowHealth.jpg!00_gqIFlbvqQwIAJZG6M79Q8g",
@@ -9543,10 +10597,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/IncreasedMobilityOnLowHealth",
-    "upstream_text": "On Low Health:\r\n+10% Mobility for 4s"
+    "upstream_text": "On Low Health:\\n+10% Mobility for 4s"
   },
   {
     "auto_patched": false,
@@ -9565,7 +10622,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1005,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/MoreBulletJumpLessEnergy.jpg!00_2ShCfHb1PS6di85N6fWP1Q",
@@ -9583,10 +10640,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreBulletJumpLessEnergy",
-    "upstream_text": "+10% Mobility\r\n0 Energy Rate"
+    "upstream_text": "+10% Mobility\n0 Energy Rate"
   },
   {
     "auto_patched": false,
@@ -9605,7 +10665,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1006,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/MoreBulletJumpLessHealthMod.jpg!00_65mw1TRWWWZWfelBSy0Eeg",
@@ -9628,10 +10688,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreBulletJumpLessHealthMod",
-    "upstream_text": "+10% Mobility\r\n-25 Health"
+    "upstream_text": "+10% Mobility\n-25 Health"
   },
   {
     "auto_patched": false,
@@ -9652,7 +10715,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1007,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/MoreBulletJumpLessShieldMod.jpg!00_pTHeaxKwE1VXtqhZXww5gQ",
@@ -9675,10 +10738,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreBulletJumpLessShieldMod",
-    "upstream_text": "+10% Mobility\r\n-30 Shield Capacity"
+    "upstream_text": "+10% Mobility\n-30 Shield Capacity"
   },
   {
     "auto_patched": false,
@@ -9697,7 +10763,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1008,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/MoreEnergyLessHealthMod.jpg!00_oUxfm7JD5NlRIiosY-Sf9Q",
@@ -9717,10 +10783,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreEnergyLessHealthMod",
-    "upstream_text": "+50% Energy\r\n-20% Health"
+    "upstream_text": "+50% Energy\n-20% Health"
   },
   {
     "auto_patched": false,
@@ -9739,7 +10808,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1009,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/MoreHealthLessBulletJumpMod.jpg!00_0+o2XOjmHPz1vdrGqZccfg",
@@ -9762,10 +10831,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreHealthLessBulletJumpMod",
-    "upstream_text": "-10% Mobility\r\n+25% Health"
+    "upstream_text": "-10% Mobility\n+25% Health"
   },
   {
     "auto_patched": false,
@@ -9786,7 +10858,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1010,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/MoreShieldLessBulletJumpMod.jpg!00_-9CPZS8AogiFLteYsZKnIQ",
@@ -9809,10 +10881,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreShieldLessBulletJumpMod",
-    "upstream_text": "-10% Mobility\r\n+30 Shield Capacity"
+    "upstream_text": "-10% Mobility\n+30 Shield Capacity"
   },
   {
     "auto_patched": false,
@@ -9831,7 +10906,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1011,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/PoisonParkour.jpg!00_ocDLfxjX2ERESweIL0GgUg",
@@ -9849,8 +10924,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/PoisonParkourPvPMod",
     "upstream_text": "Toxin FX on Bullet Jump"
   },
@@ -9871,7 +10949,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1012,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/RagdollImmunityMod.jpg!00_T3FQwj40YohP8EILsEVkrQ",
@@ -9889,10 +10967,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/RagdollImmunityMod",
-    "upstream_text": "+50% Damage Resistance when knocked down\r\n-20% Slide"
+    "upstream_text": "+50% Damage Resistance when knocked down\n-20% Slide"
   },
   {
     "auto_patched": false,
@@ -9913,7 +10994,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1013,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/PowerShields.jpg!00_cbVUbMjtBSI2XGwO0wxxUQ",
@@ -9931,10 +11012,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/ReduceShieldRechargeDelayWarframe",
-    "upstream_text": "-20% Shield Recharge Delay\r\n-20 Shield Capacity"
+    "upstream_text": "-20% Shield Recharge Delay\n-20 Shield Capacity"
   },
   {
     "auto_patched": false,
@@ -9953,7 +11037,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1014,
     "image": "/Lotus/Interface/Cards/Images/PvP/Warframe/StaggerImmunityMod.jpg!00_LDxgo0e8qebfF71mwTFxkw",
@@ -9971,10 +11055,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "Module:Mods/data rev 2822705 `Conclave = true`",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Warframe/StaggerImmunityMod",
-    "upstream_text": "Immune to Knockdown for an additional +4s after being knocked down.\r\nImmune to Stagger for an additional +4s after being Staggered."
+    "upstream_text": "Immune to Knockdown for an additional +4s after being knocked down.\nImmune to Stagger for an additional +4s after being Staggered."
   },
   {
     "auto_patched": false,
@@ -9993,7 +11080,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1015,
     "image": "/Lotus/Interface/Cards/Images/Sets/Amar/AmarExilusMod.jpg!00_velIafbU0xumwB+PAk7MaA",
@@ -10014,10 +11101,12 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": 0,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Amar/AmarExilusMod",
-    "upstream_text": "+15% to Parkour Velocity\r\n+15% Sprint Speed"
+    "upstream_text": "+15% to Parkour Velocity\n+15% Sprint Speed"
   },
   {
     "auto_patched": false,
@@ -10036,8 +11125,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n2%",
+          "max": 0.15
+        }
+      }
+    ],
     "id": 1016,
     "image": "/Lotus/Interface/Cards/Images/Sets/Amar/AmarWarframeMod.jpg!00_ubZM7Pp2Qk2g6i6WrGBXdQ",
     "incompat": [
@@ -10057,10 +11155,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": 0,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Amar/AmarWarframeMod",
-    "upstream_text": "+25% Armor\r\n+15% Ability Strength"
+    "upstream_text": "+25% Armor\n+15% Ability Strength"
   },
   {
     "auto_patched": false,
@@ -10079,7 +11180,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1017,
     "image": "/Lotus/Interface/Cards/Images/Sets/Ashen/AshenCarapace.jpg!00_cjPqLy6WvCLTr01tGRw3Zw",
@@ -10097,10 +11198,12 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": 1,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Ashen/AshenCarapaceMod",
-    "upstream_text": "+55% Armor\r\n+20% Health"
+    "upstream_text": "+55% Armor\n+20% Health"
   },
   {
     "auto_patched": false,
@@ -10119,7 +11222,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1018,
     "image": "/Lotus/Interface/Cards/Images/Sets/Augur/AugurAccord.jpg!00_Rhiq7QK4qt3-mI2dNtubpw",
@@ -10137,8 +11240,10 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": 2,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/WarframeAugurAccordMod",
     "upstream_text": "+70% Shield Capacity"
   },
@@ -10159,7 +11264,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1019,
     "image": "/Lotus/Interface/Cards/Images/Sets/Augur/AugurMessage.jpg!00_UryhKRIsOhGFHMy6PshA+Q",
@@ -10177,7 +11282,11 @@
     "polarity": "naramon",
     "rarity": "common",
     "set": 2,
-    "sources": [],
+    "sources": [
+      "04 §4.4",
+      "00 §6.1 T-33",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/WarframeAugurMessageMod",
     "upstream_text": "+24% Ability Duration"
@@ -10199,7 +11308,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1020,
     "image": "/Lotus/Interface/Cards/Images/Sets/Augur/AugurReach.jpg!00_pE9sTDfzUE0JlwJnYSpgrA",
@@ -10217,8 +11326,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": 2,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/WarframeAugurReachMod",
     "upstream_text": "+30% Ability Range"
   },
@@ -10239,8 +11350,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.24
+        }
+      }
+    ],
     "id": 1021,
     "image": "/Lotus/Interface/Cards/Images/Sets/Augur/AugurSecrets.jpg!00_vyTkmJraPw1Lu1OAX-grzQ",
     "incompat": [],
@@ -10257,8 +11377,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": 2,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Augur_Secrets",
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/WarframeAugurSecretsMod",
     "upstream_text": "+24% Ability Strength"
   },
@@ -10279,7 +11403,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1022,
     "image": "/Lotus/Interface/Cards/Images/Sets/Boneblade/BonebladeCarapace.jpg!00_DCoznHtLtFjGdNIs7Mx3zg",
@@ -10297,10 +11421,12 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": 3,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeCarapaceMod",
-    "upstream_text": "+55% Armor\r\n+20% Health"
+    "upstream_text": "+55% Armor\n+20% Health"
   },
   {
     "auto_patched": false,
@@ -10319,7 +11445,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1023,
     "image": "/Lotus/Interface/Cards/Images/Sets/Boreal/BorealExilusMod.jpg!00_JZVzuteXHm5wMeHvyE+BiQ",
@@ -10340,10 +11466,12 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": 4,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Boreal/BorealExilusMod",
-    "upstream_text": "-75% Gravity while Aim Gliding\r\n+60% Aim Glide/Wall Latch Duration"
+    "upstream_text": "-75% Gravity while Aim Gliding\n+60% Aim Glide/Wall Latch Duration"
   },
   {
     "auto_patched": false,
@@ -10362,7 +11490,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1024,
     "image": "/Lotus/Interface/Cards/Images/Sets/Boreal/BorealWarframeMod.jpg!00_EkmOt0MkuPMwL4EcKxfmxw",
@@ -10383,10 +11511,12 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": 4,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Boreal/BorealWarframeMod",
-    "upstream_text": "+65% Shield Capacity\r\n+15% Ability Efficiency"
+    "upstream_text": "+65% Shield Capacity\n+15% Ability Efficiency"
   },
   {
     "auto_patched": false,
@@ -10405,7 +11535,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1025,
     "image": "/Lotus/Interface/Cards/Images/Sets/Femur/FemurCarapace.jpg!00_tQxY8M8WuK0v22EY+Sm-jA",
@@ -10423,10 +11553,12 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": 5,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurCarapaceMod",
-    "upstream_text": "+55% Armor\r\n+20% Health"
+    "upstream_text": "+55% Armor\n+20% Health"
   },
   {
     "auto_patched": false,
@@ -10445,7 +11577,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1026,
     "image": "/Lotus/Interface/Cards/Images/Sets/Gladiator/GladiatorAegis.jpg!00_mfxsSd6MxepPEg8auZyFSQ",
@@ -10463,8 +11595,13 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": 6,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Gladiator_Aegis",
+      "04 §9 (Gladiator)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Gladiator/WarframeGladiatorAegisMod",
     "upstream_text": "+40% Armor"
   },
@@ -10485,7 +11622,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1027,
     "image": "/Lotus/Interface/Cards/Images/Sets/Gladiator/GladiatorFinesse.jpg!00_9wV2wLglLPT2lpHf3v6A8A",
@@ -10503,10 +11640,15 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": 6,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Gladiator_Finesse",
+      "04 §9 (Gladiator)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Gladiator/WarframeGladiatorFinesseMod",
-    "upstream_text": "Drains Energy to stop Lethal Damage with 60% Efficiency."
+    "upstream_text": "Drains Energy to stop Lethal Damage with +60% Efficiency."
   },
   {
     "auto_patched": false,
@@ -10525,7 +11667,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1028,
     "image": "/Lotus/Interface/Cards/Images/Sets/Gladiator/GladiatorResolve.jpg!00_4U3EvbsvrggSeJ05V7azIA",
@@ -10543,8 +11685,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": 6,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Gladiator_Resolve",
+      "04 §9 (Gladiator)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Gladiator/WarframeGladiatorResolveMod",
     "upstream_text": "+40% Health"
   },
@@ -10565,7 +11712,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1029,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hawk/HawksVantage.jpg!00_2YupddH54U9zquY3i3YtqA",
@@ -10583,8 +11730,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": 7,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModA",
     "upstream_text": "-100% Gravity while Aim Gliding"
   },
@@ -10605,7 +11754,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1030,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hunter/HunterAdrenaline.jpg!00_sVL5MUErLZhz-NeGwN7+1w",
@@ -10623,8 +11772,10 @@
     "polarity": "madurai",
     "rarity": "common",
     "set": 8,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hunter/WarframeHunterAdrenalineMod",
     "upstream_text": "Convert +45% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health."
   },
@@ -10647,7 +11798,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1031,
     "image": "/Lotus/Interface/Cards/Images/Sets/Mecha/WarframeMechaPulseMod.jpg!00_Z1oPbitfx0JqkdtFJULVEw",
@@ -10665,8 +11816,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 9,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §9 (Mecha)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Mecha/WarframeMechaPulseMod",
     "upstream_text": "Killing a Marked Enemy grants +60% Armor for 20s for each enemy within 30m."
   },
@@ -10687,7 +11842,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1032,
     "image": "/Lotus/Interface/Cards/Images/Sets/Nira/NiraExilusMod.jpg!00_P0MW96it9fxz4ouwSFzQnQ",
@@ -10708,10 +11863,15 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": 10,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Nira%27s_Anguish",
+      "04 §9 (Nira's)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Nira/NiraExilusMod",
-    "upstream_text": "+15% to Parkour Velocity\r\n+15% Aim Glide/Wall Latch Duration"
+    "upstream_text": "+15% to Parkour Velocity\n+15% Aim Glide/Wall Latch Duration"
   },
   {
     "auto_patched": false,
@@ -10730,7 +11890,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1033,
     "image": "/Lotus/Interface/Cards/Images/Sets/Nira/NiraWarframeMod.jpg!00_m-b43o5LBAJpSgTz3vWi2Q",
@@ -10751,10 +11911,15 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": 10,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Nira%27s_Hatred",
+      "04 §9 (Nira's)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Nira/NiraWarframeMod",
-    "upstream_text": "+35% Health\r\n+15% Ability Duration"
+    "upstream_text": "+35% Health\n+15% Ability Duration"
   },
   {
     "auto_patched": false,
@@ -10773,7 +11938,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1034,
     "image": "/Lotus/Interface/Cards/Images/Sets/Raptor/RaptorsFrenzy.jpg!00_3ZUarU3K+v3feK-RPp8hZQ",
@@ -10791,8 +11956,10 @@
     "polarity": "naramon",
     "rarity": "common",
     "set": 11,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModA",
     "upstream_text": "Increase Double Jump strength by +200%."
   },
@@ -10813,7 +11980,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1035,
     "image": "/Lotus/Interface/Cards/Images/Sets/Spider/SpiderLeap.jpg!00_1KTxh-rDTZXH5Thk+c-exQ",
@@ -10831,8 +11998,10 @@
     "polarity": "naramon",
     "rarity": "common",
     "set": 13,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModA",
     "upstream_text": "Wall Dashing grants +100% Bullet Jump Speed."
   },
@@ -10853,7 +12022,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1036,
     "image": "/Lotus/Interface/Cards/Images/Sets/Strain/WarframeStrainConsumeMod.jpg!00_9xhb26rAAE9QXRisohPbJg",
@@ -10871,8 +12040,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": 14,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §9 (Strain)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Strain/WarframeStrainConsumeMod",
     "upstream_text": "Dead Maggots within 10m are consumed, increasing Max Health by 4% and increasing Health Regen by 2/sec for 45sec."
   },
@@ -10893,7 +12066,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1037,
     "image": "/Lotus/Interface/Cards/Images/Sets/Synth/WarframeSynthReflexMod.jpg!00_IuN4rQnCQGJgI3hp0Xh9Jw",
@@ -10911,10 +12084,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 15,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/WarframeSynthReflexMod",
-    "upstream_text": "On Equip:\r\n+40% Bullet Jump for 2s"
+    "upstream_text": "On Equip:\\n+40% Bullet Jump for 2s"
   },
   {
     "auto_patched": false,
@@ -10933,8 +12108,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.0
+        },
+        "when": {
+          "trigger": "in_zone"
+        }
+      }
+    ],
     "id": 1038,
     "image": "/Lotus/Interface/Cards/Images/Sets/Tek/WarframeTekCollateralMod.jpg!00_st2bnOLpCLFjlUbFaWPYHQ",
     "incompat": [],
@@ -10951,10 +12138,16 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": 16,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Tek_Collateral",
+      "04 §5.11",
+      "04 §9 (Tek)",
+      "04 §4.1 (in_zone, class (c))",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Tek/WarframeTekCollateralMod",
-    "upstream_text": "Increased Pistol Ammo recovery.\r\n+100% Critical Damage when inside the Marked Zone."
+    "upstream_text": "+100% Critical Damage when inside the Marked Zone."
   },
   {
     "auto_patched": false,
@@ -10973,7 +12166,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1039,
     "image": "/Lotus/Interface/Cards/Images/Sets/Umbra/WarframeUmbraModA.jpg!00_vjK-+aPxmSogQNEgpLyB1w",
@@ -10996,10 +12189,14 @@
     "polarity": "umbra",
     "rarity": "legendary",
     "set": 17,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Umbral_Intensify L45",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Umbra/WarframeUmbraModA",
-    "upstream_text": "+100% Health\r\n+11% <DT_SENTIENT>Tau Resistance"
+    "upstream_text": "+100% Health\n+11% <DT_SENTIENT>Tau Resistance"
   },
   {
     "auto_patched": false,
@@ -11018,7 +12215,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1040,
     "image": "/Lotus/Interface/Cards/Images/Sets/Umbra/WarframeUmbraModB.jpg!00_GU+YzC0IvPonLtFrZWiiXg",
@@ -11039,10 +12236,14 @@
     "polarity": "umbra",
     "rarity": "legendary",
     "set": 17,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Umbral_Intensify L45",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Umbra/WarframeUmbraModB",
-    "upstream_text": "+100% Armor\r\n+11% <DT_SENTIENT>Tau Resistance"
+    "upstream_text": "+100% Armor\n+11% <DT_SENTIENT>Tau Resistance"
   },
   {
     "auto_patched": false,
@@ -11061,8 +12262,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.44
+        }
+      }
+    ],
     "id": 1041,
     "image": "/Lotus/Interface/Cards/Images/Sets/Umbra/WarframeUmbraModC.jpg!00_sPJsgVuCsx0fn5UA1CiEEw",
     "incompat": [
@@ -11084,10 +12294,14 @@
     "polarity": "umbra",
     "rarity": "legendary",
     "set": 17,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Umbral_Intensify L6-46",
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Umbra/WarframeUmbraModC",
-    "upstream_text": "+44% Ability Strength\r\n+11% <DT_SENTIENT>Tau Resistance"
+    "upstream_text": "+44% Ability Strength\n+11% <DT_SENTIENT>Tau Resistance"
   },
   {
     "auto_patched": false,
@@ -11106,7 +12320,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1042,
     "image": "/Lotus/Interface/Cards/Images/Sets/Vigilante/VigilantePursuit.jpg!00_AxgqFjbV8Y-yLu+YXsS23A",
@@ -11124,8 +12338,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": 18,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Vigilante_Pursuit",
+      "04 §9 (Vigilante)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Vigilante/WarframeVigilantePursuitMod",
     "upstream_text": "+30m Enemy Radar"
   },
@@ -11146,7 +12365,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1043,
     "image": "/Lotus/Interface/Cards/Images/Sets/Vigilante/VigilanteVigor.jpg!00_sqwBo2y1J3mSV0WktMl7kA",
@@ -11164,10 +12383,15 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": 18,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Vigilante_Vigor",
+      "04 §9 (Vigilante)",
+      "09 E-9.40 (set counting)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Vigilante/WarframeVigilanteVigorMod",
-    "upstream_text": "+60% Shield Recharge\r\n-30% Shield Recharge Delay"
+    "upstream_text": "+60% Shield Recharge\n-30% Shield Recharge Delay"
   },
   {
     "auto_patched": false,
@@ -11186,7 +12410,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1044,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityDurationMod.jpg!00_NWWbuqD1sDS5jzP0mjX+4A",
@@ -11208,7 +12432,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §4.4",
+      "00 §6.1 T-33",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityDurationMod",
     "upstream_text": "+30% Ability Duration"
@@ -11230,7 +12458,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1045,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityEfficiencyMod.jpg!00_abgKHq7hGj2t6odg+WJS5Q",
@@ -11250,8 +12478,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityEfficiencyMod",
     "upstream_text": "+30% Ability Efficiency"
   },
@@ -11272,7 +12502,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1046,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarAbilityFourStrengthMod.jpg!00_JNuwYccJKIB32yQlHT2dVg",
@@ -11295,7 +12525,10 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Precision_Intensify",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityFourStrengthMod",
     "upstream_text": "+90% Ability Strength for your 4th Ability"
@@ -11317,7 +12550,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1047,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityRangeMod.jpg!00_19hOG5xbldPQ8ZA867+SKw",
@@ -11338,8 +12571,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityRangeMod",
     "upstream_text": "+45% Ability Range"
   },
@@ -11360,8 +12595,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        }
+      }
+    ],
     "id": 1048,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityStrengthMod.jpg!00_15fxIiyrHkJG566ZMuzHJA",
     "incompat": [
@@ -11383,8 +12627,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Intensify",
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityStrengthMod",
     "upstream_text": "+30% Ability Strength"
   },
@@ -11405,7 +12653,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1049,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ArmourMod.jpg!00_pjsWvpwUkQbuV1XLwgqZuQ",
@@ -11426,8 +12674,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarArmourMod",
     "upstream_text": "+100% Armor"
   },
@@ -11448,7 +12698,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1050,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarBlockReflectionMod.jpg!00_33+Ap5lVsMDxH2iscmJfmQ",
@@ -11466,8 +12716,10 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarAutoParryMod",
     "upstream_text": "+100% Combo Count Chance while Blocking"
   },
@@ -11488,7 +12740,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1051,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarUndyingWillMod.jpg!00_0GW1ghK+HvzCOtt8V7SfqA",
@@ -11506,8 +12758,10 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarBleedoutDelayMod",
     "upstream_text": "+42% Bleedout Reduction"
   },
@@ -11528,7 +12782,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1052,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarCastSpeedMod.jpg!00_cA4CLY0MuzsisasfxmiVFA",
@@ -11546,10 +12800,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarCastingSpeedMod",
-    "upstream_text": "Improves Casting Speed on Warframe abilities if applicable.\r\n+50% Casting Speed"
+    "upstream_text": "+50% Casting Speed"
   },
   {
     "auto_patched": false,
@@ -11568,7 +12824,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1053,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarChanceToLootMod.jpg!00_qOWnQdeKK5x5eOJ6vNQsCg",
@@ -11586,8 +12842,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarChanceToLoot",
     "upstream_text": "+40% chance to unlock locked lockers."
   },
@@ -11608,7 +12866,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1054,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageReductionInAir.jpg!00_xuKy6W6kMM6uURoImJkEoQ",
@@ -11628,8 +12886,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarDamageReductionInAir",
     "upstream_text": "Reduced damage by 40% while airborne"
   },
@@ -11650,7 +12910,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1055,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistanceElectricity.jpg!00_HklBAtPRzcw06Mo6QTi71w",
@@ -11670,8 +12930,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarDamageResistanceElectricity",
     "upstream_text": "+60% <DT_ELECTRICITY_COLOR>Electricity Resistance"
   },
@@ -11692,7 +12954,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1056,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistanceFire.jpg!00_3Pkv0paqiPqXM9Zr4ch4Qg",
@@ -11712,8 +12974,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarDamageResistanceFire",
     "upstream_text": "+60% <DT_FIRE_COLOR>Heat Resistance"
   },
@@ -11734,7 +12998,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1057,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistanceIce.jpg!00_P2q5mBeYuERqI+DX3q-uuQ",
@@ -11754,8 +13018,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarDamageResistanceIce",
     "upstream_text": "+60% <DT_FREEZE_COLOR>Cold Resistance"
   },
@@ -11776,7 +13042,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1058,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ShockAbsorbersMod.jpg!00_y3l1PNSnR0z+mE31glmigg",
@@ -11794,8 +13060,10 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarDamageResistanceKnockdown",
     "upstream_text": "+20% Physical Damage Resistance"
   },
@@ -11816,7 +13084,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1059,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistanceLaser.jpg!00_JFkWrSsV-hc-YEX3tVhHQw",
@@ -11836,8 +13104,10 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarDamageResistanceLaser",
     "upstream_text": "+45% <DT_RADIATION_COLOR>Radiation Resistance"
   },
@@ -11858,7 +13128,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1060,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistancePoison.jpg!00_Y5lL50dWDSJf250qSPMkuw",
@@ -11878,8 +13148,10 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarDamageResistancePoison",
     "upstream_text": "+45% <DT_POISON_COLOR>Toxin Resistance"
   },
@@ -11900,7 +13172,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1061,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageToEnergyMod.jpg!00_Yn4qvye69xvMhqNUIdhHsw",
@@ -11918,8 +13190,10 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarDamageToEnergyMod",
     "upstream_text": "Convert +40% of Damage on Health to Energy. Without Shields, ally Overguard imitates Health."
   },
@@ -11940,7 +13214,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1062,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/EnemyRadarMod.jpg!00_V1dFlepMx23WxWeuWcDtRA",
@@ -11960,8 +13234,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarEnemyRadarMod",
     "upstream_text": "+30m Enemy Radar"
   },
@@ -11982,7 +13258,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1063,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarEnergyRegenMod.jpg!00_CfE8MTPe3j7spU0zaAZc6Q",
@@ -12000,8 +13276,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarEnergyRegenMod",
     "upstream_text": "Warframe receives +3 Energy Regen/s"
   },
@@ -12022,7 +13300,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1064,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarHeavyImpactMod.jpg!00_i1kwC57Zk+d0sXW5FwEu6A",
@@ -12042,8 +13320,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarFallingImpactMod",
     "upstream_text": "Create 6m seismic shockwaves from heavy landings, dealing 300 Damage and knocking foes off their feet."
   },
@@ -12064,7 +13344,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1065,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarProvokedMod.jpg!00_fAvBanGFSxUrNOi2bA9Lug",
@@ -12084,7 +13364,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §5.11 (Provoked, A +1.10, (u))",
+      "04 §3.4 (W bucket)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarGroundFireDmgMod",
     "upstream_text": "+110% Damage during Bleedout"
@@ -12106,7 +13390,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1066,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/HealthMaxMod.jpg!00_TDrQUvHbp8gOnvi1CLZ59g",
@@ -12129,8 +13413,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarHealthMaxMod",
     "upstream_text": "+100% Health"
   },
@@ -12151,8 +13437,150 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [
+              "rifle",
+              "shotgun",
+              "sniper",
+              "bow",
+              "launcher",
+              "speargun",
+              "crossbow",
+              "pistol",
+              "dual_pistols",
+              "thrown",
+              "shotgun_sidearm",
+              "dual_shotguns",
+              "tome",
+              "arch_gun",
+              "exalted_ranged"
+            ],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 3.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 1.65
+        },
+        "when": {
+          "trigger": "on_holster"
+        }
+      },
+      {
+        "id": "melee_projectiles",
+        "note": "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 3.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg_universal",
+        "value": {
+          "bind": "n1%",
+          "max": 1.65
+        },
+        "when": {
+          "trigger": "on_holster"
+        }
+      }
+    ],
     "id": 1067,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarHolsterDamageMod.jpg!00_-7nYIEo9a3uhfXSIcSK3pg",
     "incompat": [],
@@ -12169,10 +13597,16 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Vigorous_Swap L2-56",
+      "04 §5.11",
+      "04 §3.4 (W bucket; not on normal melee)",
+      "04 §4.1 (on_holster, class (c))",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarHolsterDamageMod",
-    "upstream_text": "On Equip:\r\n+165% Damage for 3s"
+    "upstream_text": "On Equip:\\n+165% Damage for 3s"
   },
   {
     "auto_patched": false,
@@ -12191,7 +13625,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1068,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarInvulnOnRollMod.jpg!00_0Fb0sk7iSIFqlsJhFoa4ng",
@@ -12209,10 +13643,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarInvulnOnRollMod",
-    "upstream_text": "On Dodge:\r\nBecome invulnerable for 3s and remove all Status Effects. 7s cooldown."
+    "upstream_text": "On Dodge:\\nBecome invulnerable for 3s and remove all Status Effects. <LOWER_IS_BETTER>7s cooldown."
   },
   {
     "auto_patched": false,
@@ -12231,7 +13667,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1069,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/NinjaRecoveryMod.jpg!00_z31eFBi2O4W-64DidIMLCQ",
@@ -12249,8 +13685,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarKnockdownRecoveryMod",
     "upstream_text": "+160% Faster Knockdown Recovery"
   },
@@ -12271,7 +13709,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1070,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarSureFootedMod.jpg!00_Ksz+Z0Z9SD-C2fNESQcBew",
@@ -12291,8 +13729,10 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarKnockdownResistanceMod",
     "upstream_text": "+60% Chance to Resist Knockdown"
   },
@@ -12313,7 +13753,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1071,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/LootRadarMod.jpg!00_Hg9Y99-z72Bb8J6DFwFBJg",
@@ -12333,10 +13773,12 @@
     "polarity": "naramon",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarLootRadarMod",
-    "upstream_text": "Minimap shows loot crates.\r\n+42m Loot Radar"
+    "upstream_text": "+42m Loot Radar"
   },
   {
     "auto_patched": false,
@@ -12355,7 +13797,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1072,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarMissionSpecificResistanceIce.jpg!00_SCAohb92KXlKjaCRUeZjyg",
@@ -12373,8 +13815,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarMissionSpecificResistanceIce",
     "upstream_text": "+12% Shield Resistance to Environmental Ice Hazards"
   },
@@ -12395,7 +13839,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1073,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarParryReflectMod.jpg!00_1FHai0B0NJxQWWnPK-N-UA",
@@ -12415,10 +13859,12 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarParryReflectMod",
-    "upstream_text": "+40% chance to Stagger on Block\r\n+10% chance to Stun on Block"
+    "upstream_text": "+40% chance to Stagger on Block\n+10% chance to Stun on Block"
   },
   {
     "auto_patched": false,
@@ -12437,7 +13883,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1074,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarPickupBonusMod.jpg!00_KEMz9w1B+AUVT+RqtHsvOg",
@@ -12458,8 +13904,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarPickupBonusMod",
     "upstream_text": "Health pickups give +110% Energy. Energy pickups give +110% Health."
   },
@@ -12480,7 +13928,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1075,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/PowerMaxMod.jpg!00_C8ivWmHKR4TVuZg7HNTaRg",
@@ -12502,8 +13950,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarPowerMaxMod",
     "upstream_text": "+100% Energy Max"
   },
@@ -12524,7 +13974,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1076,
     "image": null,
@@ -12544,8 +13994,10 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarPowerToHealthOnDeathMod",
     "upstream_text": "Drains Energy to stop Lethal Damage with 240% Efficiency."
   },
@@ -12566,7 +14018,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1077,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarProcTimeMod.jpg!00_OZ8tZ3xhHsoBmhH7gPrXyg",
@@ -12584,8 +14036,10 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarProcTimeMod",
     "upstream_text": "-75% Status Duration on Self"
   },
@@ -12606,7 +14060,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1078,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarResistanceOnDamageMod.jpg!00_LDNLCFu2OGPjqLUZBTxi0w",
@@ -12624,10 +14078,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarResistanceOnDamageMod",
-    "upstream_text": "When Damaged:\r\n+10% Resistance to that Damage Type for 20s. Stacks up to 90%."
+    "upstream_text": "When Damaged:\\n+10% Resistance to that Damage Type for 20s. Stacks up to 90%."
   },
   {
     "auto_patched": false,
@@ -12646,7 +14102,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1079,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ShockingBarrierMod.jpg!00_+FFGsdMswW-X9eTKgbyHUw",
@@ -12664,10 +14120,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarRevengeDamageMelee",
-    "upstream_text": "+60% Chance to deal Electrical Damage when shield struck by melee enemies.\r\n+80 <DT_ELECTRICITY_COLOR>Electricity"
+    "upstream_text": "+60% Chance to deal Electrical Damage when shield struck by melee enemies.\n+80 <DT_ELECTRICITY_COLOR>Electricity"
   },
   {
     "auto_patched": false,
@@ -12686,7 +14144,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1080,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ShieldMaxMod.jpg!00_C2LfyFlL2OulI26OHRIA7w",
@@ -12707,8 +14165,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarShieldMaxMod",
     "upstream_text": "+100% Shield Capacity"
   },
@@ -12729,7 +14189,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1081,
     "image": null,
@@ -12750,8 +14210,10 @@
     "polarity": "vazarin",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarShieldMaxModExpert",
     "upstream_text": "+180% Shield Capacity"
   },
@@ -12772,7 +14234,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1082,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ShieldRechargeRate.jpg!00_VQDaW0hBUsouJ74XmlKp5w",
@@ -12792,10 +14254,12 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarShieldRechargeRateMod",
-    "upstream_text": "+90% Shield Recharge\r\n-45% Shield Recharge Delay"
+    "upstream_text": "+90% Shield Recharge\n-45% Shield Recharge Delay"
   },
   {
     "auto_patched": false,
@@ -12814,7 +14278,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1083,
     "image": null,
@@ -12834,8 +14298,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarSlideBoostMod",
     "upstream_text": "+30% Slide\r\n-30% Friction"
   },
@@ -12856,7 +14322,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1084,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarSpawnEnergyMod.jpg!00_Ylc4jOQJEaKuvDKdmlFV-w",
@@ -12874,8 +14340,10 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarSpawnEnergyMod",
     "upstream_text": "+100% Maximum Energy is filled on Spawn"
   },
@@ -12896,7 +14364,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1085,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/SprintSpeedMod.jpg!00_FiYXd87Z+F7WKwYqgFF99Q",
@@ -12916,8 +14384,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/AvatarSprintSpeedMod",
     "upstream_text": "+30% Sprint Speed"
   },
@@ -12938,7 +14408,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1086,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityDurationMod.jpg!00_NWWbuqD1sDS5jzP0mjX+4A",
@@ -12960,7 +14430,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §4.4",
+      "00 §6.1 T-33",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityDurationModBeginner",
     "upstream_text": "+12% Ability Duration"
@@ -12982,7 +14456,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1087,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityEfficiencyMod.jpg!00_abgKHq7hGj2t6odg+WJS5Q",
@@ -13002,8 +14476,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityEfficiencyModBeginner",
     "upstream_text": "+12% Ability Efficiency"
   },
@@ -13024,7 +14500,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1088,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityRangeMod.jpg!00_19hOG5xbldPQ8ZA867+SKw",
@@ -13045,8 +14521,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityRangeModBeginner",
     "upstream_text": "+20% Ability Range"
   },
@@ -13067,8 +14545,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.12
+        }
+      }
+    ],
     "id": 1089,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityStrengthMod.jpg!00_15fxIiyrHkJG566ZMuzHJA",
     "incompat": [
@@ -13090,8 +14577,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityStrengthModBeginner",
     "upstream_text": "+12% Ability Strength"
   },
@@ -13112,7 +14602,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1090,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ArmourMod.jpg!00_pjsWvpwUkQbuV1XLwgqZuQ",
@@ -13133,8 +14623,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarArmourModBeginner",
     "upstream_text": "+32% Armor"
   },
@@ -13155,7 +14647,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1091,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistanceElectricity.jpg!00_HklBAtPRzcw06Mo6QTi71w",
@@ -13175,8 +14667,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarDamageResistanceElectricityBeginner",
     "upstream_text": "+20% <DT_ELECTRICITY_COLOR>Electricity Resistance"
   },
@@ -13197,7 +14691,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1092,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistanceFire.jpg!00_3Pkv0paqiPqXM9Zr4ch4Qg",
@@ -13217,8 +14711,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarDamageResistanceFireBeginner",
     "upstream_text": "+20% <DT_FIRE_COLOR>Heat Resistance"
   },
@@ -13239,7 +14735,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1093,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistanceIce.jpg!00_P2q5mBeYuERqI+DX3q-uuQ",
@@ -13259,8 +14755,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarDamageResistanceIceBeginner",
     "upstream_text": "+20% <DT_FREEZE_COLOR>Cold Resistance"
   },
@@ -13281,7 +14779,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1094,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistanceLaser.jpg!00_JFkWrSsV-hc-YEX3tVhHQw",
@@ -13301,8 +14799,10 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarDamageResistanceLaserBeginner",
     "upstream_text": "+20% <DT_RADIATION_COLOR>Radiation Resistance"
   },
@@ -13323,7 +14823,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1095,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarDamageResistancePoison.jpg!00_Y5lL50dWDSJf250qSPMkuw",
@@ -13343,8 +14843,10 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarDamageResistancePoisonBeginner",
     "upstream_text": "+20% <DT_POISON_COLOR>Toxin Resistance"
   },
@@ -13365,7 +14867,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1096,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/EnemyRadarMod.jpg!00_V1dFlepMx23WxWeuWcDtRA",
@@ -13385,8 +14887,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarEnemyRadarModBeginner",
     "upstream_text": "+12m Enemy Radar"
   },
@@ -13407,7 +14911,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1097,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarHeavyImpactMod.jpg!00_i1kwC57Zk+d0sXW5FwEu6A",
@@ -13427,8 +14931,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarFallingImpactModBeginner",
     "upstream_text": "Create 2m seismic shockwaves from heavy landings, dealing 200 Damage and knocking foes off their feet."
   },
@@ -13449,7 +14955,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1098,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarProvokedMod.jpg!00_fAvBanGFSxUrNOi2bA9Lug",
@@ -13469,7 +14975,10 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §5.11 (Provoked)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarGroundFireDmgModBeginner",
     "upstream_text": "+20% Damage during Bleedout"
@@ -13491,7 +15000,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1099,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/HealthMaxMod.jpg!00_TDrQUvHbp8gOnvi1CLZ59g",
@@ -13514,8 +15023,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarHealthMaxModBeginner",
     "upstream_text": "+25% Health"
   },
@@ -13536,7 +15047,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1100,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/LootRadarMod.jpg!00_Hg9Y99-z72Bb8J6DFwFBJg",
@@ -13556,10 +15067,12 @@
     "polarity": "naramon",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarLootRadarModBeginner",
-    "upstream_text": "Minimap shows loot crates.\r\n+20m Loot Radar"
+    "upstream_text": "+20m Loot Radar"
   },
   {
     "auto_patched": false,
@@ -13578,7 +15091,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1101,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarParryReflectMod.jpg!00_1FHai0B0NJxQWWnPK-N-UA",
@@ -13598,8 +15111,10 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarParryReflectModBeginner",
     "upstream_text": "+48% Damage taken is reflected when Blocking attacks while Channeling"
   },
@@ -13620,7 +15135,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1102,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarPickupBonusMod.jpg!00_KEMz9w1B+AUVT+RqtHsvOg",
@@ -13641,8 +15156,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarPickupBonusModBeginner",
     "upstream_text": "Health pickups give +32% Energy. Energy pickups give +32% Health."
   },
@@ -13663,7 +15180,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1103,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/PowerMaxMod.jpg!00_C8ivWmHKR4TVuZg7HNTaRg",
@@ -13685,8 +15202,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarPowerMaxModBeginner",
     "upstream_text": "+50% Energy Max"
   },
@@ -13707,7 +15226,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1104,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarQuickThinkingMod.jpg!00_OTBRO1Z80D03lPHM3bNkEQ",
@@ -13727,10 +15246,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarPowerToHealthOnDeathModBeginner",
-    "upstream_text": "Drains Energy to stop Lethal Damage with 80% Efficiency."
+    "upstream_text": "Drains Energy to stop Lethal Damage with +80% Efficiency."
   },
   {
     "auto_patched": false,
@@ -13749,7 +15270,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1105,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ShieldMaxMod.jpg!00_C2LfyFlL2OulI26OHRIA7w",
@@ -13770,8 +15291,10 @@
     "polarity": "vazarin",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarShieldMaxModBeginner",
     "upstream_text": "+25% Shield Capacity"
   },
@@ -13792,7 +15315,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1106,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ShieldRechargeRate.jpg!00_VQDaW0hBUsouJ74XmlKp5w",
@@ -13812,8 +15335,10 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarShieldRechargeRateModBeginner",
     "upstream_text": "+40% Shield Recharge"
   },
@@ -13834,7 +15359,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1107,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/SlideResistanceDecreaseMod.jpg!00_MHjspXAbg7eqx-OhWdxFVA",
@@ -13854,10 +15379,12 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarSlideBoostModBeginner",
-    "upstream_text": "+20% Slide\r\n-20% Friction"
+    "upstream_text": "+20% Slide\n-20% Friction"
   },
   {
     "auto_patched": false,
@@ -13876,7 +15403,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1108,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/SprintSpeedMod.jpg!00_FiYXd87Z+F7WKwYqgFF99Q",
@@ -13896,8 +15423,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarSprintSpeedModBeginner",
     "upstream_text": "+10% Sprint Speed"
   },
@@ -13918,7 +15447,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1109,
     "image": "/Lotus/Interface/Cards/Images/DoubleMods/WarframeConstitutionMod.jpg!00_ipqZUvFnfOtYinZ9V47tOQ",
@@ -13936,10 +15465,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §4.4",
+      "00 §6.1 T-33",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/ConstitutionMod",
-    "upstream_text": "+40% Faster Knockdown Recovery\r\n+28% Ability Duration"
+    "upstream_text": "+40% Faster Knockdown Recovery\n+28% Ability Duration"
   },
   {
     "auto_patched": false,
@@ -13958,7 +15491,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1110,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/CorruptedEfficiencyForDurationMod.jpg!00_2y8pmxfqOOITWZ8qX4TZHw",
@@ -13976,10 +15509,14 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §4.4",
+      "00 §6.1 T-33",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedDurationRangeWarframe",
-    "upstream_text": "+99% Ability Duration\r\n-66% Ability Range"
+    "upstream_text": "+99% Ability Duration\n-66% Ability Range"
   },
   {
     "auto_patched": false,
@@ -13998,7 +15535,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1111,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/CorruptedDurationForRangeMod.jpg!00_va23N3CguBWSxAIJuZT+mA",
@@ -14016,10 +15553,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §4.4",
+      "00 §6.1 T-33",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedEfficiencyDurationWarframe",
-    "upstream_text": "+60% Ability Efficiency\r\n-60% Ability Duration"
+    "upstream_text": "+60% Ability Efficiency\n-60% Ability Duration"
   },
   {
     "auto_patched": false,
@@ -14038,8 +15579,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.99
+        }
+      }
+    ],
     "id": 1112,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/CorruptedPowerForEfficiencyMod.jpg!00_pQWqKTkvQUg8PRQKvRfx5Q",
     "incompat": [],
@@ -14056,10 +15606,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Blind_Rage",
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedPowerEfficiencyWarframe",
-    "upstream_text": "+99% Ability Strength\r\n-55% Ability Efficiency"
+    "upstream_text": "+99% Ability Strength\n-55% Ability Efficiency"
   },
   {
     "auto_patched": false,
@@ -14078,8 +15632,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.55
+        }
+      }
+    ],
     "id": 1113,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/CorruptedPowerStrengthPowerDurationWarframeMod.jpg!00_rrIBJN33idfE41SBhsZyFg",
     "incompat": [],
@@ -14096,10 +15659,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Transient_Fortitude",
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedPowerStrengthPowerDurationWarframe",
-    "upstream_text": "+55% Ability Strength\r\n-27.5% Ability Duration"
+    "upstream_text": "+55% Ability Strength\n-27.5% Ability Duration"
   },
   {
     "auto_patched": false,
@@ -14118,8 +15685,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n2%",
+          "max": -0.6
+        }
+      }
+    ],
     "id": 1114,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/CorruptedRangeForPowerMod.jpg!00_SLsf6CkDLRTLnHO6TF-Tvw",
     "incompat": [],
@@ -14136,10 +15712,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedRangePowerWarframe",
-    "upstream_text": "+90% Ability Range\r\n-60% Ability Strength"
+    "upstream_text": "+90% Ability Range\n-60% Ability Strength"
   },
   {
     "auto_patched": false,
@@ -14158,7 +15737,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1115,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/FixedShieldAndShieldGatingDuration.jpg!00_kQqBmEn6LwpdTzhgLdgSuw",
@@ -14176,10 +15755,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/FixedShieldAndShieldGatingDuration",
-    "upstream_text": "x0.20 Max Shield Capacity\r\n1.33s Full Shield Gate immunity duration"
+    "upstream_text": "x0.20 Max Shield Capacity\n1.33s Full Shield Gate immunity duration"
   },
   {
     "auto_patched": false,
@@ -14198,7 +15779,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1116,
     "image": "/Lotus/Interface/Cards/Images/DoubleMods/WarframeFortitudeMod.jpg!00_GzYbomml9vwdp-xWABVaxA",
@@ -14216,10 +15797,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/FortitudeMod",
-    "upstream_text": "+40% Chance to Resist Knockdown\r\n+100% Shield Recharge"
+    "upstream_text": "+40% Chance to Resist Knockdown\n+100% Shield Recharge"
   },
   {
     "auto_patched": false,
@@ -14238,7 +15821,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1117,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/HolsterSpeedSlideBoostMod.jpg!00_MOR8bRaBtoSrtgFGHzPuhg",
@@ -14256,10 +15839,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/HolsterSpeedSlideBoostMod",
-    "upstream_text": "+30% Slide\r\n-30% Friction"
+    "upstream_text": "+30% Slide\n-30% Friction"
   },
   {
     "auto_patched": false,
@@ -14278,7 +15863,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1118,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/ArmoredAgility.jpg!00_ZMxWbEpoMzlc1TDMA0au-A",
@@ -14296,10 +15881,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/RunSpeedArmorMod",
-    "upstream_text": "+15% Sprint Speed\r\n+40% Armor"
+    "upstream_text": "+15% Sprint Speed\n+40% Armor"
   },
   {
     "auto_patched": false,
@@ -14318,7 +15905,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1119,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/Vigor.jpg!00_6PMrSLV5c4O47d-IE9djDQ",
@@ -14338,10 +15925,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/DualStat/VigorMod",
-    "upstream_text": "+50% Shield Capacity\r\n+50% Health"
+    "upstream_text": "+50% Shield Capacity\n+50% Health"
   },
   {
     "auto_patched": false,
@@ -14360,7 +15949,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1120,
     "image": "/Lotus/Interface/Cards/Images/Parkour/ElectricityParkourTwoMod.jpg!00_q0vzpAmPLVfV965eLTVVFA",
@@ -14387,10 +15976,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/ElectricalParkourTwoMod",
-    "upstream_text": "+24.2% to Bullet Jump\r\n+24.2% Aim Glide/Wall Latch Duration\r\n+275% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump"
+    "upstream_text": "+24.2% to Parkour Velocity\n+24.2% Aim Glide/Wall Latch Duration\n+275% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump"
   },
   {
     "auto_patched": false,
@@ -14409,7 +16000,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1121,
     "image": "/Lotus/Interface/Cards/Images/Simaris/EnergyPickupGivesStrengthMod.jpg!00_T1pGX3W-Oq2dstIgmHrFxw",
@@ -14427,7 +16018,10 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §5.3 (uncatalogued conditional lines)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/EnergyPickupGivesStrengthMod",
     "upstream_text": "Energy Orbs grant 50% more Ability Strength to your next cast."
@@ -14449,7 +16043,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1122,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarStaggerRecoveryMod.jpg!00_eQIY3KfBowfdAePO1klygQ",
@@ -14467,8 +16061,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Events/AvatarStaggerRecoveryMod",
     "upstream_text": "+160% Faster Stagger Recovery"
   },
@@ -14489,7 +16085,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1123,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AbilityDurationMod.jpg!00_NWWbuqD1sDS5jzP0mjX+4A",
@@ -14511,7 +16107,12 @@
     "polarity": "madurai",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Primed_Continuity",
+      "04 §4.4",
+      "00 §6.1 T-33",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Expert/AvatarAbilityDurationModExpert",
     "upstream_text": "+55% Ability Duration"
@@ -14533,7 +16134,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1124,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/AvatarSureFootedMod.jpg!00_Ksz+Z0Z9SD-C2fNESQcBew",
@@ -14553,8 +16154,10 @@
     "polarity": "vazarin",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Expert/AvatarKnockdownResistanceModExpert",
     "upstream_text": "+100% Chance to Resist Knockdown"
   },
@@ -14575,7 +16178,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1125,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/PowerMaxMod.jpg!00_C8ivWmHKR4TVuZg7HNTaRg",
@@ -14597,8 +16200,10 @@
     "polarity": "naramon",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Expert/AvatarPowerMaxModExpert",
     "upstream_text": "+185% Energy Max"
   },
@@ -14619,7 +16224,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1126,
     "image": "/Lotus/Interface/Cards/Images/AvatarMods/Vigor.jpg!00_6PMrSLV5c4O47d-IE9djDQ",
@@ -14639,10 +16244,12 @@
     "polarity": "vazarin",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Expert/VigorModExpert",
-    "upstream_text": "+75% Shield Capacity\r\n+75% Health"
+    "upstream_text": "+75% Shield Capacity\n+75% Health"
   },
   {
     "auto_patched": false,
@@ -14661,7 +16268,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1127,
     "image": "/Lotus/Interface/Cards/Images/Parkour/FireParkourTwoMod.jpg!00_hOyHrqPzEENKexVk2AK86w",
@@ -14688,10 +16295,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/FireParkourTwoMod",
-    "upstream_text": "+24.2% to Bullet Jump\r\n+24.2% Aim Glide/Wall Latch Duration\r\n+275% <DT_FIRE_COLOR>Heat on Bullet Jump"
+    "upstream_text": "+24.2% to Parkour Velocity\n+24.2% Aim Glide/Wall Latch Duration\n+275% <DT_FIRE_COLOR>Heat on Bullet Jump"
   },
   {
     "auto_patched": false,
@@ -14710,7 +16319,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1128,
     "image": "/Lotus/Interface/Cards/Images/Simaris/HealthPickupGivesArmourMod.jpg!00_eTVD6suO0AQ-hwIMhUHB4Q",
@@ -14728,8 +16337,10 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/HealthPickupGivesArmourMod",
     "upstream_text": "Health Orbs grant 450 Armor, stacking up to 3x. Taking damage will consume a stack after 3s."
   },
@@ -14750,7 +16361,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1129,
     "image": "/Lotus/Interface/Cards/Images/Parkour/IceParkourTwoMod.jpg!00_dXUsoIovgA0K3IDVI5LK8g",
@@ -14777,10 +16388,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/IceParkourTwoMod",
-    "upstream_text": "+24.2% to Bullet Jump\r\n+24.2% Aim Glide/Wall Latch Duration\r\n+275% <DT_FREEZE_COLOR>Cold on Bullet Jump"
+    "upstream_text": "+24.2% to Parkour Velocity\n+24.2% Aim Glide/Wall Latch Duration\n+275% <DT_FREEZE_COLOR>Cold on Bullet Jump"
   },
   {
     "auto_patched": false,
@@ -14799,7 +16412,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1130,
     "image": "/Lotus/Interface/Cards/Images/Parkour/ImpactParkourTwoMod.jpg!00_m4STdfplSCg2CP8w2Q7Udg",
@@ -14826,10 +16439,12 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/ImpactParkourTwoMod",
-    "upstream_text": "+18% to Bullet Jump\r\n+18% Aim Glide/Wall Latch Duration\r\n+60% <DT_IMPACT_COLOR>Impact on Bullet Jump"
+    "upstream_text": "+18% to Parkour Velocity\n+18% Aim Glide/Wall Latch Duration\n+60% <DT_IMPACT_COLOR>Impact on Bullet Jump"
   },
   {
     "auto_patched": false,
@@ -14848,7 +16463,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1131,
     "image": null,
@@ -14869,8 +16484,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Intermediate/AvatarPickupBonusModIntermediate",
     "upstream_text": "Health pickups give +60% Energy. Energy pickups give +60% Health."
   },
@@ -14891,8 +16508,52 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "proc_on_event",
+        "params": {
+          "count": 1,
+          "on": "proc",
+          "on_status": "TOX",
+          "proc": "COR"
+        },
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "only",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": 1.0
+      }
+    ],
     "id": 1132,
     "image": "/Lotus/Interface/Cards/Images/Kahl/KahlAvatarAbilityDurationMod.jpg!00_Tiv8aBLJf6dL64ayH8UYkg",
     "incompat": [
@@ -14913,10 +16574,16 @@
     "polarity": "madurai",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Continuity",
+      "02 E-2.17a",
+      "D-204",
+      "domain-model.md §11.2 (proc_on_event users)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityDurationMod",
-    "upstream_text": "+55% Ability Duration\r\nAbilities that inflict a <DT_POISON_COLOR>Toxin status effect will also apply a <DT_CORROSIVE_COLOR>Corrosive status effect."
+    "upstream_text": "+55% Ability Duration\nAbilities that inflict a <DT_POISON_COLOR>Toxin status effect will also apply a <DT_CORROSIVE_COLOR>Corrosive status effect."
   },
   {
     "auto_patched": false,
@@ -14935,7 +16602,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1133,
     "image": "/Lotus/Interface/Cards/Images/Kahl/KahlAvatarAbilityRangeMod.jpg!00_343bR3mJcyt1q9K29itc3A",
@@ -14956,10 +16623,12 @@
     "polarity": "naramon",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityRangeMod",
-    "upstream_text": "+45% Ability Range\r\nAbilities that deal <DT_ELECTRICITY_COLOR>Electricity Damage restore +2 Energy/s over 5s."
+    "upstream_text": "+45% Ability Range\nAbilities that deal <DT_ELECTRICITY_COLOR>Electricity Damage restore +2 Energy/s over 5s."
   },
   {
     "auto_patched": false,
@@ -14978,8 +16647,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        }
+      }
+    ],
     "id": 1134,
     "image": "/Lotus/Interface/Cards/Images/Kahl/KahlAvatarAbilityStrengthMod.jpg!00_CFBFYmWwXCBUVRbIUnc60Q",
     "incompat": [
@@ -15001,10 +16679,15 @@
     "polarity": "madurai",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Intensify",
+      "04 §5.3 (uncatalogued conditional lines)",
+      "04 §4.4 (Strength sources, T-33)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityStrengthMod",
-    "upstream_text": "+30% Ability Strength\r\nRestoring health with abilities grants +30% Ability Strength for 10s."
+    "upstream_text": "+30% Ability Strength\nRestoring health with abilities grants +30% Ability Strength for 10s."
   },
   {
     "auto_patched": false,
@@ -15023,8 +16706,52 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "proc_on_event",
+        "params": {
+          "count": 1,
+          "on": "proc",
+          "on_status": "HEA",
+          "proc": "HEA"
+        },
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "only",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": 1.0
+      }
+    ],
     "id": 1135,
     "image": "/Lotus/Interface/Cards/Images/Kahl/KahlAvatarHealthMaxMod.jpg!00_PASr6EbbWgxDYtVp5wXwow",
     "incompat": [
@@ -15046,10 +16773,15 @@
     "polarity": "vazarin",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Archon_Vitality",
+      "02 E-2.17a",
+      "D-204",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarHealthMaxMod",
-    "upstream_text": "+100% Health\r\nStatus Effects from abilities that deal <DT_FIRE_COLOR>Heat Damage will be applied twice."
+    "upstream_text": "+100% Health\nStatus Effects from abilities that deal <DT_FIRE_COLOR>Heat Damage will be applied twice."
   },
   {
     "auto_patched": false,
@@ -15068,7 +16800,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1136,
     "image": "/Lotus/Interface/Cards/Images/Kahl/KahlAvatarPowerMaxMod.jpg!00_SDAVqv2ThXRFDXfHJyY77A",
@@ -15090,10 +16822,12 @@
     "polarity": "naramon",
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarPowerMaxMod",
-    "upstream_text": "+185% Energy Max\r\nEnemies killed by <DT_FREEZE_COLOR>Cold Abilities have 10% chance to drop an Energy Orb. Cooldown: 10s"
+    "upstream_text": "+185% Energy Max\nEnemies killed by <DT_FREEZE_COLOR>Cold Abilities have 10% chance to drop an Energy Orb. Cooldown: 10s"
   },
   {
     "auto_patched": false,
@@ -15112,7 +16846,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1137,
     "image": "/Lotus/Interface/Cards/Images/Parkour/StaggerParkourTwoMod.jpg!00_rSy5OqIGmmTAFNrfs+Ei5A",
@@ -15139,10 +16873,12 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/ParkourTwoMod",
-    "upstream_text": "+20% to Parkour Velocity\r\n+20% Aim Glide/Wall Latch Duration"
+    "upstream_text": "+20% to Parkour Velocity\n+20% Aim Glide/Wall Latch Duration"
   },
   {
     "auto_patched": false,
@@ -15161,7 +16897,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1138,
     "image": "/Lotus/Interface/Cards/Images/Parkour/PunctureParkourTwoMod.jpg!00_iAZN088dlSCk9Jw2JaDw+w",
@@ -15188,10 +16924,12 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/PunctureParkourTwoMod",
-    "upstream_text": "+18% to Bullet Jump\r\n+18% Aim Glide/Wall Latch Duration\r\n+60% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump"
+    "upstream_text": "+18% to Parkour Velocity\n+18% Aim Glide/Wall Latch Duration\n+60% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump"
   },
   {
     "auto_patched": false,
@@ -15210,7 +16948,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1139,
     "image": "/Lotus/Interface/Cards/Images/Parkour/SlashParkourTwoMod.jpg!00_10lNSYcTO4pJjkzfWTU1Vg",
@@ -15237,10 +16975,12 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/SlashParkourTwoMod",
-    "upstream_text": "+18% to Bullet Jump\r\n+18% Aim Glide/Wall Latch Duration\r\n+60% <DT_SLASH_COLOR>Slash on Bullet Jump"
+    "upstream_text": "+18% to Parkour Velocity\n+18% Aim Glide/Wall Latch Duration\n+60% <DT_SLASH_COLOR>Slash on Bullet Jump"
   },
   {
     "auto_patched": false,
@@ -15259,7 +16999,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1140,
     "image": "/Lotus/Interface/Cards/Images/Parkour/SuperGlideParkourTwoMod.jpg!00_MW1oThXZ7SoKqDE8J+BH7g",
@@ -15286,8 +17026,10 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/SuperGlideParkourTwoMod",
     "upstream_text": "+90% Aim Glide/Wall Latch Duration"
   },
@@ -15308,7 +17050,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1141,
     "image": "/Lotus/Interface/Cards/Images/Parkour/ToxicParkourTwoMod.jpg!00_6r4tc5YqPt5JaPxx+z9Jpw",
@@ -15335,10 +17077,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/ToxinParkourTwoMod",
-    "upstream_text": "+24.2% to Bullet Jump\r\n+24.2% Aim Glide/Wall Latch Duration\r\n+275% <DT_POISON_COLOR>Toxin on Bullet Jump"
+    "upstream_text": "+24.2% to Parkour Velocity\n+24.2% Aim Glide/Wall Latch Duration\n+275% <DT_POISON_COLOR>Toxin on Bullet Jump"
   },
   {
     "auto_patched": false,
@@ -15357,7 +17101,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1142,
     "image": "/Lotus/Interface/Cards/Images/Parkour/KavatsGrace.jpg!00_OGZwZPaRPwGEstidsd0fqw",
@@ -15375,8 +17119,10 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/WarframeCatMod",
     "upstream_text": "Falling is 100% less likely to result in a hard landing."
   },
@@ -15397,7 +17143,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1143,
     "image": "/Lotus/Interface/Cards/Images/Parkour/GaleKick.jpg!00_4o30da8slQqHaJ0az-kTNg",
@@ -15415,8 +17161,10 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Warframe/WarframeMightyKickMod",
     "upstream_text": "+100% of Melee Damage converted to <DT_IMPACT_COLOR>Impact Damage on Jump Kick, knocking down nearby enemies on kill."
   }

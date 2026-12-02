@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +40% Faster Knockdown Recovery
+#   rank 1: +80% Faster Knockdown Recovery
+#   rank 2: +120% Faster Knockdown Recovery
+#   rank 3: +160% Faster Knockdown Recovery
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarKnockdownRecoveryMod"
+name = "Handspring"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+160% Faster Knockdown Recovery", sha256 = "78f8f41ad4a469a2c905388fc3e19d856a06c98c0e6ee13782d10607053e6025" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Knockdown recovery. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

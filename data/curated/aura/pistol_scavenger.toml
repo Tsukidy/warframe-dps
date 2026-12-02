@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +25% Pistol Ammo Recovery
+#   rank 1: Squad receives +50% Pistol Ammo Recovery
+#   rank 2: Squad receives +75% Pistol Ammo Recovery
+#   rank 3: Squad receives +100% Pistol Ammo Recovery
+#   rank 4: Squad receives +125% Pistol Ammo Recovery
+#   rank 5: Squad receives +150% Pistol Ammo Recovery
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerPistolAmmoAuraMod"
+name = "Pistol Scavenger"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +150% Pistol Ammo Recovery", sha256 = "85a5a8a26c5b83832a5c043677f9c79b1012a6323890e4561f857276125ebd4a" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Ammo recovery. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +15% Shield Recharge / -7.5% Shield Recharge Delay
+#   rank 1: +30% Shield Recharge / -15% Shield Recharge Delay
+#   rank 2: +45% Shield Recharge / -22.5% Shield Recharge Delay
+#   rank 3: +60% Shield Recharge / -30% Shield Recharge Delay
+#   rank 4: +75% Shield Recharge / -37.5% Shield Recharge Delay
+#   rank 5: +90% Shield Recharge / -45% Shield Recharge Delay
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarShieldRechargeRateMod"
+name = "Fast Deflection"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+90% Shield Recharge\n-45% Shield Recharge Delay", sha256 = "fa18128397938a4c2477a2b7537adaac1dea7e568b3467ce7fc1d149475a802d" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Shield recharge. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

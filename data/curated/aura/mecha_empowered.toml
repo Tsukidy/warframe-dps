@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad deals +25% extra Damage against a Marked Enemy
+#   rank 1: Squad deals +50% extra Damage against a Marked Enemy
+#   rank 2: Squad deals +75% extra Damage against a Marked Enemy
+#   rank 3: Squad deals +100% extra Damage against a Marked Enemy
+#   rank 4: Squad deals +125% extra Damage against a Marked Enemy
+#   rank 5: Squad deals +150% extra Damage against a Marked Enemy
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Mecha/WarframeAuraMechaEmpowerMod"
+name = "Mecha Empowered"
+kind = "aura"
+status = "verified"
+sources = ["W:Mecha_Empowered L2-60", "04 §5.8", "04 §3.2", "04 §9 (Mecha)", "domain-model.md §16.13 (Mecha Empowered)", "D-041", "TV-04-41", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad deals +150% extra Damage against a Marked Enemy", sha256 = "ab587bd2cc6b4f1b860643842ae27f5882bfd2bf040e7d85f901ea49f0f6ef6e" }
+notes = """+1.50 multiplicative damage against a marked enemy, applied twice to damaging DoT procs (W:Mecha_Empowered L2, L31-33; 04 §3.2: the group `mecha`, stage G, dot = twice). Weapons and abilities; enemies marked by allies' Kubrows count too (L36). Class (a) `marked` with the default uptime of the Mecha set mark (04 §9: every 60/45/30/15 s for 3/6/9/12 s by the number of Mecha pieces; UNVERIFIED there), as domain-model.md §16.13. 04 §9 and the page (L42) say this aura gives no set bonus and does not count: the Mecha set file (T23) must list it in `noncounting`, else the aura alone counts as one piece (request T24-R5). The mark needs a Kubrow or Predasite with Mecha pieces (L35)."""
+
+[[effect]]
+mult = "mecha"
+value = { max = 1.50, bind = "n1%" }
+when = { target = "marked" }
+uptime = { on = { scalar = "set_piece", values = [3.0, 6.0, 9.0, 12.0] }, period = { scalar = "set_piece", values = [60.0, 45.0, 30.0, 15.0] } }

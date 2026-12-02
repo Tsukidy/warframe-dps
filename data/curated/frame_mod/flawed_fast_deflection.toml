@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Shield Recharge
+#   rank 1: +20% Shield Recharge
+#   rank 2: +30% Shield Recharge
+#   rank 3: +40% Shield Recharge
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarShieldRechargeRateModBeginner"
+name = "Flawed Fast Deflection"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% Shield Recharge", sha256 = "ea6d69d389035d060f9fa3b0f911b685dcb4a7f2915ece977f818242272a6ce2" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Shield recharge. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

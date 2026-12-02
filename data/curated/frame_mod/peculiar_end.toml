@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Finisher kills have a 50% chance to dissolve enemies in dread.
+#   rank 1: Finisher kills have a 60% chance to dissolve enemies in dread.
+#   rank 2: Finisher kills have a 70% chance to dissolve enemies in dread.
+#   rank 3: Finisher kills have a 80% chance to dissolve enemies in dread.
+#   rank 4: Finisher kills have a 90% chance to dissolve enemies in dread.
+#   rank 5: Finisher kills have a 100% chance to dissolve enemies in dread.
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Peculiars/DissolveEnemyMod"
+name = "Peculiar End"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Finisher kills have a 100% chance to dissolve enemies in dread.", sha256 = "633f636cbdadc2aa53fbb29f4a2822e8d0c343f231fc68ee1bf5457671d407e6" }
+ignore_numbers = [
+  { token = "n1", reason = "cosmetic" },
+]
+notes = """Dissolving finisher kills. A cosmetic Peculiar mod: no damage effect."""

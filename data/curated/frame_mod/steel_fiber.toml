@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9% Armor
+#   rank 1: +18% Armor
+#   rank 2: +27% Armor
+#   rank 3: +36% Armor
+#   rank 4: +45% Armor
+#   rank 5: +55% Armor
+#   rank 6: +64% Armor
+#   rank 7: +73% Armor
+#   rank 8: +82% Armor
+#   rank 9: +91% Armor
+#   rank 10: +100% Armor
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarArmourMod"
+name = "Steel Fiber"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Armor", sha256 = "a1445078c4244f4f9ed57849c25b59d7d7f64cc3e4f5c9388f5342a50223dfb4" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Armor. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

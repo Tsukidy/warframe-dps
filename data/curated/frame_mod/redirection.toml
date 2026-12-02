@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9% Shield Capacity
+#   rank 1: +18% Shield Capacity
+#   rank 2: +27% Shield Capacity
+#   rank 3: +36% Shield Capacity
+#   rank 4: +45% Shield Capacity
+#   rank 5: +55% Shield Capacity
+#   rank 6: +64% Shield Capacity
+#   rank 7: +73% Shield Capacity
+#   rank 8: +82% Shield Capacity
+#   rank 9: +91% Shield Capacity
+#   rank 10: +100% Shield Capacity
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarShieldMaxMod"
+name = "Redirection"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Shield Capacity", sha256 = "2085a05ed0428efb6f7db4c2636540a927f5f2b015c7952d789c5706e9a76425" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Shield capacity. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

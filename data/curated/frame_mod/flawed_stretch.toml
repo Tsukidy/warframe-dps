@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Ability Range
+#   rank 1: +10% Ability Range
+#   rank 2: +15% Ability Range
+#   rank 3: +20% Ability Range
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityRangeModBeginner"
+name = "Flawed Stretch"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% Ability Range", sha256 = "e4cdb4366e829cc35bef653ee5323de0a9181e7ae6aab5d249f73e6d3b21edef" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Ability Range. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

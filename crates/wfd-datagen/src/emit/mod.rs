@@ -369,6 +369,7 @@ pub fn merge_report(a: &mut Report, b: Report) {
     a.conflicts.extend(b.conflicts);
     a.corrections.extend(b.corrections);
     a.unmatched.extend(b.unmatched);
+    a.set_bonuses.extend(b.set_bonuses);
     for (t, m) in b.unknown_fields {
         for (f, n) in m {
             *a.unknown_fields

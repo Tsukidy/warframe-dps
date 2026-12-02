@@ -18,5 +18,10 @@ clap = { workspace = true }
 regex = { workspace = true }
 serde_json = { workspace = true }
 
+[dev-dependencies]
+# T18b: `effect_smoke::tests::smoke_evaluates_placed_files_of_a_datagen_build` runs the datagen build on a curated
+# overlay and the smoke on its output (full_cache, ignored by default).
+wfd-datagen = { workspace = true }
+
 [lints]
 workspace = true

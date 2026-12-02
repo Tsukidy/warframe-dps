@@ -2,6 +2,8 @@
 schema = 1
 family = "placement_test"
 variants = { placement_rifle = "/Lotus/Weapons/Test/PlacementRifle" }
+# A native line (5 evolutions, 09 E-9.60 T(W)), so evolution V is placed; a Genesis line stops at IV.
+native = true
 sources = ["T18b placement fixture"]
 
 [[perk]]

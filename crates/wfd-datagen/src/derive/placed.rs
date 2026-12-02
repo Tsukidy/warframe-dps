@@ -84,13 +84,25 @@ pub fn place_families(
             .filter_map(|(u, t, i)| item_by_un.get(u).map(|id| (*t, *i, *id)))
             .collect();
         perks.sort_unstable();
+        let top = crate::join::placed::evolutions(f.native);
         for (t, _, id) in perks {
             // The item derived from the perk is in the bundle (placement rejected the bad ones).
             debug_assert!(matches!(
                 items[id.0 as usize].kind,
                 ItemKind::IncarnonPerk { .. }
             ));
-            def.tiers[usize::from(t) - 1].push(id);
+            // `JoinedIncarnon` is public: a record not built by `join::placed` may carry any tier. Evolutions run
+            // 1..=T(W) (09 E-9.60).
+            match def.tiers.get_mut(usize::from(t).wrapping_sub(1)) {
+                Some(slot) if t <= top => slot.push(id),
+                _ => incarnon_error(
+                    report,
+                    f,
+                    format!(
+                        "a perk has tier {t}, outside the line's evolutions 1..={top} (09 E-9.60)"
+                    ),
+                ),
+            }
         }
         for (variant, u) in &f.variants {
             let Some(&wi) = by_un.get(u) else {
@@ -255,5 +267,72 @@ mod tests {
             weapons[1].incarnon.as_ref().map(|i| &*i.variant),
             Some("b1")
         );
+    }
+
+    /// A hand-built family whose perk tiers are outside 1..=T(W) (tier 0, tier 6, tier 5 on a Genesis line) is
+    /// reported, never indexed out of range (09 E-9.60).
+    #[test]
+    fn placed_families_reject_tiers_outside_the_line() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/fixtures/mini");
+        let b = wfd_data::GameData::from_json_dir(&dir)
+            .unwrap()
+            .bundle()
+            .clone();
+        let mut weapons = b.weapons.clone();
+        for w in &mut weapons {
+            w.incarnon = None;
+            w.family = None;
+        }
+        let ids: Vec<(UniqueName, ItemId)> = b
+            .items
+            .iter()
+            .take(4)
+            .map(|it| (it.unique_name.clone(), it.id))
+            .collect();
+        let fam = JoinedIncarnon {
+            file: "incarnon/primary/g.toml".into(),
+            family: "g".into(),
+            variants: [("g".into(), weapons[0].unique_name.clone())].into(),
+            native: false,
+            perks: vec![
+                (ids[0].0.clone(), 0, 0),
+                (ids[1].0.clone(), 6, 0),
+                (ids[2].0.clone(), 5, 0),
+                (ids[3].0.clone(), 4, 0),
+            ],
+            ..JoinedIncarnon::default()
+        };
+        let j = Joined {
+            incarnon: vec![fam],
+            ..Joined::default()
+        };
+        let by_un: BTreeMap<UniqueName, ItemId> = ids.into_iter().collect();
+        let items: Vec<Item> = b
+            .items
+            .iter()
+            .cloned()
+            .map(|mut it| {
+                it.kind = ItemKind::IncarnonPerk {
+                    family: FamilyId(0),
+                    tier: 2,
+                    index: 0,
+                };
+                it
+            })
+            .collect();
+        let mut r = Report::default();
+        place_families(&j, &family_ids(&j), &mut weapons, &items, &by_un, &mut r);
+        let e = errors(&r);
+        for t in [0, 6, 5] {
+            assert!(
+                e.iter().any(|m| m.contains(&format!(
+                    "a perk has tier {t}, outside the line's evolutions 1..=4"
+                ))),
+                "{t}: {e:?}"
+            );
+        }
+        let inc = weapons[0].incarnon.as_ref().unwrap();
+        assert_eq!(inc.tiers.iter().map(|t| t.len()).sum::<usize>(), 1);
+        assert_eq!(inc.tiers[3].len(), 1);
     }
 }

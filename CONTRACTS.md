@@ -5780,9 +5780,54 @@ uniqueName order, so the ids of the sets between the Augur and Gladiator paths c
 their members in `items/{weapon_mod,frame_mod}.json`), `names/en.json` (the Augur Set is named "Augur Set" again), one new stable key,
 one correction in `REPORT.md`/`report.json`. Licence: AD-11 interim rule unchanged.
 
+### Review fixes
+
+An independent review of 6486adc raised nine points; all were verified against the code, the task section and 09.
+
+- **Unknown `wfd:` ids of catalogue kinds** (`join/placed.rs`): a `weapon_mod`, `frame_mod`, `aura`, `stance`,
+  arcane or `shard` file whose `wfd:` id has no catalogue record (a misspelled `wfd:shard/…`) is a `data.check.references`
+  error of the placement. The References check of `validate` accepts every `wfd:` id, and T18b had removed the
+  merge's "not placed" warning that used to list such files, so they were dropped silently. Test
+  `placed_only_noncatalogue_buffs_and_custom_stats` now expects the error (and a misspelled shard id).
+- **09 E-9.60 T(W)** (spec conflict, the spec wins; work-breakdown.md §2.4): T19's `check_incarnon` asked for perks at
+  tiers 2..=5 for every family, so a correctly authored Genesis family (domain-model.md §16.10 Furis: tiers 2-4)
+  failed `check`, while an evolution-V perk on a Genesis line was placed and then rejected by `wfd-data`'s legality
+  (`rules.rs`, `catalog.rs`: 4 tiers when not native). Now `join::placed::evolutions(native)` is T(W) (5 native, 4
+  Genesis); placement rejects a perk above T(W); `check_incarnon` (T19's `validate/checks.rs`) asks for 2..=T(W);
+  derive (`derive::placed::place_families`) reports a perk outside 1..=T(W) instead of indexing out of range; the smoke
+  probes only tiers 2..=T(W) and no longer indexes `Build.incarnon` unchecked. The placement fixture family is
+  `native = true` (it keeps an evolution-V perk). T19's own fixture `tests/fixtures/curated/incarnon/pass.toml`
+  (Braton, not native, with a tier-5 perk) still passes `check_incarnon`, which tests completeness only; placed, its
+  tier-5 perk would be an error (left unchanged: T19's completeness fixture). Tests
+  `placed_genesis_family_is_complete_without_evolution_five`, `placed_family_errors` (Genesis tier 5),
+  `validate::tests::validate_incarnon_completeness_per_line`, `derive::placed::tests::placed_families_reject_tiers_outside_the_line`.
+- **Set-bonus status** (`report/mod.rs`, `emit::merge_report`): `Report.set_bonuses` (set uniqueName → effect status,
+  `#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`, so `report.json` without set files is unchanged)
+  and a "Set bonuses" table in `REPORT.md`; `SetDef` itself has no status (request T18b-R3).
+- **Perk `upstream`**: placement warns (`data.check.fingerprint`, one line per family file) when perks carry an
+  `upstream` text: no upstream record carries perk text, so it is neither fingerprint-checked, auto-patched nor bound
+  (T18b-R1 stays open).
+- **effect-smoke**: `--dir <d>` (repeatable; relative to `data/curated/` or a path): the ids of the item and set files
+  (files with `kind`) and of the perks under `d` join the slug list; an id the bundle lacks is a problem; a directory
+  without item files (`overrides/…`) evaluates nothing. This is the batch acceptance of T20-T29 and closes T20-R2.
+  `--data <dir>` reads another generated directory. The whole chain (curated files → datagen build → generated files
+  → `wfd-data` → smoke) is tested by `effect_smoke::tests::smoke_evaluates_placed_files_of_a_datagen_build`
+  (`#[ignore = "full_cache: …"]`, like the datagen full-cache tests; it passes here): the committed `data/curated/`
+  plus one buff, one custom stat, an Aero Set bonus and a Genesis family on the Braton Prime, built from the source
+  cache; each kind is evaluated (6 subjects, evolution I not probed). `curated_ids_of_a_directory` tests `--dir`.
+  `xtask/Cargo.toml` (T01c's) gains the dev-dependency `wfd-datagen` for that test.
+- **Docs**: the seven fields of `curated::merge::CuratedParts`.
+- **Duplicate set uniqueName**: the warning for a uniqueName shared by two wiki set records uses
+  `data.check.references` instead of `data.correction` (no correction was made).
+
+Unchanged: `data/generated/` (the build is identical), the weapon-mod smoke results (382 items, 470 effects, 1,118
+ids).
+
 ### Requests to the manager (work-breakdown.md §2.4)
 
 | # | Point | State |
 |---|---|---|
-| T18b-R1 | The validators of pipeline.md §7 run per curated item file (`validate::check_item`); Incarnon perks get only `check_incarnon` (tiers 2-5 present, variant weapons exist), not the schema, class, element-order, binding, unbound-number or range checks of an item | provisional: placement checks the perk structure (tiers, indices, ids); running `check_item`'s per-effect checks on perks is T19's validator code. Proposed for T26 (first Incarnon batch) or a T19 follow-up |
+| T18b-R1 | The validators of pipeline.md §7 run per curated item file (`validate::check_item`); Incarnon perks get only `check_incarnon` (tiers 2..=T(W) present, variant weapons exist) and the placement's structure checks (tiers, indices, ids), not the schema, class, element-order, binding, unbound-number or range checks of an item; and a perk's `upstream` (domain-model.md §16.10 `wiki.Genesis`) is stored but never fingerprint-checked or auto-patched, because no upstream record carries perk text (`effects::current_text` returns `None`). Buffs and custom stats get `check_item` (binding against the stored text) but the same stale-detection gap: no upstream record carries ability text | provisional: placement warns per family file whose perks carry `upstream` (review fix). Running `check_item`'s per-effect checks on perks and reading Incarnon Genesis text (a wiki page reader, `DS:wiki` wikitext) are T19 validator / T05 fetch follow-ups. Proposed before T26 (first Incarnon batch) |
 | T18b-R2 | `IncarnonDef.tiers[0]` (evolution I, the form) has no `Build.incarnon` slot | its perks are placed (tier 1) and counted as "not probed" by the smoke; how the engine applies an evolution-I perk is the engine's (09 §13) |
+| T18b-R3 | domain-model.md §15.3 marks `draft` entries in results and gives `stale` entries an "auto-updated, not reviewed" badge; `SetDef` (T01a's `wfd-model`) has no status, so a draft or stale set bonus looks verified to the UI, the optimizer and `CalcReport` | provisional: the status is in `Report.set_bonuses` and `REPORT.md` only. Request: a `SetDef.status: EffectStatus` field (`#[serde(default)]` = `verified`; a `wfd-model` change with `BUNDLE_SCHEMA_VERSION`, TS types and JSON schema) for T01a's owner, read by the engine's result marks and the UI badges |
+| T18b-R4 | The Gladiator/Augur mod-set identity fix (`join/mod.rs`, PE `modSet` of the members over the wiki's `InternalName`; pipeline.md §5.1 "identity PE first") is outside T18b's Provides and renumbers the `SetId`s between the Augur and Gladiator paths in `data/generated/` (`sets.json`, the `set` field of member items), which T20 and T22 also regenerate | kept: without it no `set/` file can name the Gladiator Set (both records had one uniqueName). Asks the manager to approve it as part of T18b; the merges of T20/T22 resolve `data/generated/` by regenerating |

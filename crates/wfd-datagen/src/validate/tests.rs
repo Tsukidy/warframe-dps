@@ -368,6 +368,43 @@ fn validate_incarnon_completeness() {
     }
 }
 
+/// Incarnon completeness per line (09 E-9.60 T(W); T18b): a Genesis family (`native = false`) is complete with
+/// evolutions II-IV (domain-model.md §16.10 Furis), a native family needs evolution V as well.
+#[test]
+fn validate_incarnon_completeness_per_line() {
+    let weapons: BTreeMap<&str, &str> = [("/Lotus/Weapons/W", "W")].into();
+    let perk = |t: u8| {
+        format!(
+            "[[perk]]\nid = \"wfd:perk/f/p{t}\"\nname = \"P{t}\"\ntier = {t}\nindex = 0\nstatus = \"draft\"\n"
+        )
+    };
+    let genesis = format!(
+        "schema = 1\nfamily = \"f\"\nvariants = {{ f = \"/Lotus/Weapons/W\" }}\n{}{}{}{}",
+        perk(1),
+        perk(2),
+        perk(3),
+        perk(4)
+    );
+    let native = genesis.replace("family = \"f\"\n", "family = \"f\"\nnative = true\n");
+    for (text, missing) in [(genesis, false), (native, true)] {
+        let p = PathBuf::from("incarnon/primary/f.toml");
+        let f: IncarnonFamilyFile = wfd_model::curated::parse_curated(&p, &text).unwrap();
+        let tree = wfd_model::curated::CuratedTree {
+            incarnon: vec![(p, f)],
+            ..Default::default()
+        };
+        let mut r = Report::default();
+        checks::check_incarnon(&tree, &weapons, &mut r);
+        let msgs: Vec<String> = r.errors.iter().map(|m| format!("{m:?}")).collect();
+        assert_eq!(
+            msgs.iter().any(|m| m.contains("tier 5 has no perk")),
+            missing,
+            "{msgs:?}"
+        );
+        assert_eq!(msgs.len(), usize::from(missing), "{msgs:?}");
+    }
+}
+
 /// Coverage: a stated minimum above the batch's modelled count is an error; minimum 0 never blocks (ratchet).
 #[test]
 fn validate_coverage_minimums() {

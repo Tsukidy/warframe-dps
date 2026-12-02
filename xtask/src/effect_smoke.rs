@@ -40,7 +40,11 @@
 //!    implements them once this list is not empty.
 //!
 //! With slugs, only the items whose slug (`slugify(name)`) or uniqueName is listed are evaluated (the curator's run of
-//! pipeline.md §6.3 step 4).
+//! pipeline.md §6.3 step 4). With `--dir <d>` (repeatable; the batch acceptance of work-breakdown.md T20-T29, T20-R2),
+//! the ids of the curated files under `data/curated/<d>/` are added to that list: every item file's `id` (a set
+//! file's mod-set path) and every perk `id` of an Incarnon family file; an id the bundle lacks is a problem (the bundle
+//! was not regenerated), and a directory without item files (`overrides/…`) evaluates nothing. `--data <dir>` reads
+//! the bundle from another generated directory than `data/generated/` (a build of a curated overlay, T18b).
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -65,6 +69,13 @@ struct Args {
     /// Workspace root (default: this workspace).
     #[arg(long)]
     root: Option<PathBuf>,
+    /// Also the items, perks and set bonuses of the curated files under this directory (relative to
+    /// `data/curated/`, or a path); repeatable.
+    #[arg(long = "dir")]
+    dirs: Vec<PathBuf>,
+    /// The generated bundle directory (default: `data/generated/` of the root).
+    #[arg(long)]
+    data: Option<PathBuf>,
     /// Print every evaluated item.
     #[arg(long)]
     verbose: bool,
@@ -98,11 +109,54 @@ pub struct Outcome {
 pub fn run(args: &[String]) -> Result<()> {
     let args: Args = crate::parse_args("effect-smoke", args);
     let root = args.root.unwrap_or_else(crate::workspace_root);
-    let dir = root.join("data/generated");
+    let dir = args.data.unwrap_or_else(|| root.join("data/generated"));
     let gd = wfd_data::GameData::from_json_dir(&dir)
         .with_context(|| format!("loading {}", dir.display()))?;
     let refs = reference_weapons(&root)?;
-    let o = smoke(gd.bundle(), &refs, &args.items, args.verbose)?;
+    let mut only = args.items.clone();
+    let mut missing: Vec<String> = Vec::new();
+    if !args.dirs.is_empty() {
+        let curated = root.join("data/curated");
+        let mut ids: Vec<String> = Vec::new();
+        for d in &args.dirs {
+            let d = if !d.is_absolute() && curated.join(d).is_dir() {
+                curated.join(d)
+            } else {
+                d.clone()
+            };
+            let found = curated_ids(&d)?;
+            println!(
+                "effect-smoke: {} item, perk or set id(s) under {}",
+                found.len(),
+                d.display()
+            );
+            ids.extend(found);
+        }
+        let b = gd.bundle();
+        let known: BTreeSet<&str> = b
+            .items
+            .iter()
+            .map(|i| i.unique_name.as_str())
+            .chain(b.sets.iter().map(|s| s.unique_name.as_str()))
+            .collect();
+        missing = ids
+            .iter()
+            .filter(|u| !known.contains(u.as_str()))
+            .map(|u| {
+                format!(
+                    "{u}: a curated file's id that is not in the bundle (regenerate data/generated)"
+                )
+            })
+            .collect();
+        only.extend(ids);
+        if only.is_empty() {
+            // No item file under the directories (an `overrides/` batch): nothing to evaluate, but the bundle-wide
+            // checks still run. "/" is neither a slug nor a uniqueName, so it selects nothing.
+            only.push("/".into());
+        }
+    }
+    let mut o = smoke(gd.bundle(), &refs, &only, args.verbose)?;
+    o.problems.extend(missing);
     let not_probed: usize = o.not_probed.values().sum();
     let widest = if o.max_signatures.0 == 0 {
         "no weapon's pool has one".to_owned()
@@ -144,6 +198,51 @@ pub fn run(args: &[String]) -> Result<()> {
         eprintln!("{p}");
     }
     bail!("effect-smoke: {} problem(s)", o.problems.len())
+}
+
+/// The ids of the curated files under `dir` (recursively, `*.toml`): an item or set file's `id` (a file with `kind`)
+/// and the `id` of every `[[perk]]` of an Incarnon family file. Other files (weapon and attack overrides, rule tables,
+/// aliases) add nothing.
+pub fn curated_ids(dir: &std::path::Path) -> Result<Vec<String>> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    if !dir.is_dir() {
+        bail!("{} is not a directory", dir.display());
+    }
+    let mut files = Vec::new();
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).with_context(|| d.display().to_string())? {
+            let p = e?.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| x == "toml") {
+                files.push(p);
+            }
+        }
+    }
+    files.sort();
+    for p in files {
+        let text = std::fs::read_to_string(&p).with_context(|| p.display().to_string())?;
+        let v: serde_json::Value =
+            wfd_model::curated::parse_toml(&p, &text).map_err(|e| anyhow::anyhow!("{e}"))?;
+        // An item or set file has a `kind`; a weapon override's `id` names a weapon, not an item.
+        if v.get("kind").is_some()
+            && let Some(id) = v.get("id").and_then(|x| x.as_str())
+        {
+            out.push(id.to_owned());
+        }
+        for perk in v
+            .get("perk")
+            .and_then(|x| x.as_array())
+            .into_iter()
+            .flatten()
+        {
+            if let Some(id) = perk.get("id").and_then(|x| x.as_str()) {
+                out.push(id.to_owned());
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// `data/fixtures/reference_weapons.toml`: class key → weapon uniqueName.
@@ -808,7 +907,10 @@ fn probe_item(
             Equip::Buff(bi) => sc_with.buffs.push(bi.clone()),
             Equip::Custom { item, value } => sc_with.custom.push((*item, *value)),
             Equip::Perk { tier, index } => {
-                with.incarnon[usize::from(*tier) - 2] = Some(*index);
+                // Evolutions II-V have a slot; the caller only probes tiers 2..=T(W).
+                if let Some(slot) = with.incarnon.get_mut(usize::from(*tier).wrapping_sub(2)) {
+                    *slot = Some(*index);
+                }
             }
             Equip::Set { .. } => {}
         }
@@ -1233,10 +1335,13 @@ pub fn smoke(
                     .weapons
                     .iter()
                     .filter(|w| {
+                        // An evolution above T(W) (5 native, 4 Genesis; 09 E-9.60) has no choice.
                         w.incarnon.as_ref().is_some_and(|inc| {
-                            inc.tiers
-                                .get(usize::from(*tier) - 1)
-                                .is_some_and(|t| t.get(usize::from(*index)) == Some(&it.id))
+                            *tier <= if inc.native { 5 } else { 4 }
+                                && inc
+                                    .tiers
+                                    .get(usize::from(*tier) - 1)
+                                    .is_some_and(|t| t.get(usize::from(*index)) == Some(&it.id))
                         })
                     })
                     .collect();
@@ -1590,6 +1695,157 @@ mod tests {
             o.problems.iter().any(|p| p.contains("matches no attack")),
             "{:?}",
             o.problems
+        );
+    }
+
+    /// `--dir`: the ids of a curated directory are its item files' and set files' `id`s and its perks' `id`s (the T18b
+    /// placement fixture tree: a buff, a custom stat, a set file, an Incarnon family).
+    #[test]
+    fn curated_ids_of_a_directory() {
+        let dir = crate::workspace_root().join("crates/wfd-datagen/tests/fixtures/placed/curated");
+        let ids = curated_ids(&dir).unwrap();
+        for id in [
+            "wfd:buff/placement_test",
+            "wfd:custom/placement_test",
+            "/Lotus/Upgrades/Mods/Sets/Test/PlacementSetMod",
+            "wfd:perk/placement_test/form",
+            "wfd:perk/placement_test/fifth",
+        ] {
+            assert!(ids.iter().any(|i| i == id), "{id}: {ids:?}");
+        }
+        assert_eq!(ids.len(), 3 + 6);
+        assert!(curated_ids(&dir.join("missing")).is_err());
+    }
+
+    /// The curated overlay of [`smoke_evaluates_placed_files_of_a_datagen_build`]: one file of each placed kind on
+    /// real records (the Braton Prime's Genesis line, the Aero Set). Test data, not game data.
+    const CHAIN_FILES: [(&str, &str); 4] = [
+        (
+            "buff/ability/smoke_chain_buff.toml",
+            "schema = 1\nid = \"wfd:buff/smoke_chain\"\nname = \"Smoke Chain Buff\"\nkind = \"buff\"\n\
+             status = \"draft\"\nsources = [\"T18b smoke chain test\"]\n\
+             [[effect]]\nstat = \"base_dmg\"\nvalue = 0.5\n",
+        ),
+        (
+            "custom/smoke_chain_custom.toml",
+            "schema = 1\nid = \"wfd:custom/smoke_chain\"\nname = \"Smoke Chain Custom Stat\"\n\
+             kind = \"custom_stat\"\nstatus = \"draft\"\ninspiration_key = \"p.smoke_chain\"\n\
+             sources = [\"T18b smoke chain test\"]\n\
+             [[param]]\nkey = \"value\"\nkind = \"number\"\nmin = -100.0\nmax = 1000.0\nstep = 0.0\ndefault = 0.0\n\
+             [[effect]]\nstat = \"sc_abs\"\nvalue = { param = \"value\" }\n",
+        ),
+        (
+            "set/smoke_chain_set.toml",
+            "schema = 1\nid = \"/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod\"\nname = \"Aero Set\"\nkind = \"set\"\n\
+             status = \"draft\"\nsources = [\"T18b smoke chain test\"]\n\
+             [[effect]]\nid = \"bonus\"\nstat = \"cc_rel\"\nvalue = 0.1\nper = [\"set_piece\"]\n",
+        ),
+        (
+            "incarnon/primary/smoke_chain.toml",
+            "schema = 1\nfamily = \"smoke_chain\"\n\
+             variants = { braton_prime = \"/Lotus/Weapons/Tenno/Rifle/BratonPrime\" }\n\
+             sources = [\"T18b smoke chain test\"]\n\
+             [[perk]]\nid = \"wfd:perk/smoke_chain/form\"\nname = \"Smoke Chain Form\"\ntier = 1\nindex = 0\n\
+             status = \"draft\"\n  [[perk.effect]]\n  stat = \"base_dmg\"\n  value = 0.1\n\
+             [[perk]]\nid = \"wfd:perk/smoke_chain/two\"\nname = \"Smoke Chain Two\"\ntier = 2\nindex = 0\n\
+             status = \"draft\"\n  [[perk.effect]]\n  stat = \"cd_base_add\"\n  value = 0.2\n\
+             [[perk]]\nid = \"wfd:perk/smoke_chain/three\"\nname = \"Smoke Chain Three\"\ntier = 3\nindex = 0\n\
+             status = \"draft\"\n  [[perk.effect]]\n  stat = \"base_dmg\"\n  value = 0.2\n\
+             [[perk]]\nid = \"wfd:perk/smoke_chain/four\"\nname = \"Smoke Chain Four\"\ntier = 4\nindex = 0\n\
+             status = \"draft\"\n  [[perk.effect]]\n  stat = \"cc_base_add\"\n  value = 0.1\n",
+        ),
+    ];
+
+    fn copy_tree(from: &std::path::Path, to: &std::path::Path, skip: &dyn Fn(&str) -> bool) {
+        std::fs::create_dir_all(to).unwrap();
+        for e in std::fs::read_dir(from).unwrap() {
+            let p = e.unwrap().path();
+            let t = to.join(p.file_name().unwrap());
+            if p.is_dir() {
+                copy_tree(&p, &t, skip);
+            } else {
+                let text = std::fs::read(&p).unwrap();
+                if !skip(&String::from_utf8_lossy(&text)) {
+                    std::fs::write(&t, text).unwrap();
+                }
+            }
+        }
+    }
+
+    /// T18b, the whole chain: curated files of each placed kind (a buff, a custom stat, a set bonus, a Genesis
+    /// Incarnon family; [`CHAIN_FILES`]) added to `data/curated/` go through the datagen build (join, placement, merge,
+    /// validation, derive, emit) from the source cache, are written as a `data/generated/` directory, loaded by
+    /// `wfd-data` and evaluated by the smoke, selected by `--dir` ids. Every kind is evaluated and reaches its stat.
+    #[test]
+    #[ignore = "full_cache: needs `wfd-datagen fetch --from-lock` (a datagen build from the source cache)"]
+    fn smoke_evaluates_placed_files_of_a_datagen_build() {
+        let root = crate::workspace_root();
+        let tmp = std::env::temp_dir().join(format!("xtask-smoke-chain-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        let (overlay, curated, generated) = (
+            tmp.join("overlay"),
+            tmp.join("curated"),
+            tmp.join("generated"),
+        );
+        for (rel, text) in CHAIN_FILES {
+            let p = overlay.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, text).unwrap();
+        }
+        // The committed curated tree without a file that names the overlay's set or weapon line (a later batch may
+        // author them), then the overlay.
+        copy_tree(&root.join("data/curated"), &curated, &|text| {
+            text.contains("/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod")
+                || (text.contains("[[perk]]")
+                    && text.contains("\"/Lotus/Weapons/Tenno/Rifle/BratonPrime\""))
+        });
+        copy_tree(&overlay, &curated, &|_| false);
+        let mut cfg = wfd_datagen::PipelineConfig::developer(&root);
+        cfg.curated = wfd_datagen::InputTree::Dir(curated);
+        cfg.offline = true;
+        // The batches' coverage minimums count `data/curated/`, not this overlay.
+        cfg.validation = None;
+        let out = wfd_datagen::build(
+            &cfg,
+            &wfd_datagen::NoProgress,
+            &std::sync::atomic::AtomicBool::new(false),
+        )
+        .expect("the datagen build of the overlay");
+        assert!(out.report.errors.is_empty(), "{:?}", out.report.errors);
+        assert_eq!(
+            out.report.set_bonuses.get(&UniqueName::from(
+                "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod"
+            )),
+            Some(&wfd_model::EffectStatus::Draft)
+        );
+        out.json
+            .write(&generated)
+            .expect("write the generated files");
+        let gd = wfd_data::GameData::from_json_dir(&generated).expect("the generated files load");
+        let refs = reference_weapons(&root).unwrap();
+        let only = curated_ids(&overlay).unwrap();
+        assert_eq!(only.len(), 3 + 4);
+        let o = smoke(gd.bundle(), &refs, &only, false).unwrap();
+        let _ = std::fs::remove_dir_all(&tmp);
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        for (kind, n) in [
+            ("buff", 1),
+            ("custom_stat", 1),
+            ("incarnon_perk", 3),
+            ("set", 1),
+        ] {
+            assert_eq!(
+                o.evaluated_by_kind.get(kind),
+                Some(&n),
+                "{kind}: {:?}",
+                o.evaluated_by_kind
+            );
+        }
+        assert_eq!(o.evaluated, 6);
+        assert_eq!(o.probed, 6);
+        assert_eq!(
+            o.not_probed.get("Incarnon evolution I (no perk slot)"),
+            Some(&1)
         );
     }
 

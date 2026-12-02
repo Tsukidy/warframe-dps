@@ -12,9 +12,11 @@
 //! Each record goes through the merge of its effects like a catalogue item (`curated::merge::apply_parts`: ids, the
 //! item-level scope, stale detection, the R-2 `draft` cap). Derive turns the items into `Item` records, the families
 //! into `Weapon.incarnon`/`Weapon.family`, the set fields into `SetDef` (`derive::placed`). A file whose id names
-//! nothing (a set path without a mod set, a catalogue kind with an unknown id) is not placed: it is the References
-//! check's error (validate). Placement errors (a buff without a group, a custom stat without `inspiration_key`, a
-//! duplicate id or a perk outside tiers 1..=5) fail the build.
+//! nothing (a set path without a mod set, a catalogue kind with an unknown DE id) is not placed: it is the References
+//! check's error (validate); a catalogue kind with an unknown `wfd:` id is a References error of the placement (the
+//! check accepts every `wfd:` id). Placement errors (a buff without a group, a custom stat without `inspiration_key`,
+//! a duplicate id, a perk outside tiers 1..=5 or above the line's T(W) of 09 E-9.60) fail the build. The status of
+//! every placed set bonus goes into [`Report::set_bonuses`] (`SetDef` has no status; CONTRACTS.md T18b-R3).
 
 use super::{Joined, JoinedIncarnon, JoinedItem, JoinedItemSource, JoinedSet, PlacedItem};
 use crate::Report;
@@ -185,7 +187,20 @@ pub fn place_noncatalogue(j: &mut Joined, tree: &CuratedTree, report: &mut Repor
                 );
                 j.items.push(it);
             }
-            // Any other kind without a catalogue record: the References check's error.
+            // A catalogue kind (mods, arcanes, shards, stances) with a `wfd:` id the catalogue lacks: nothing places it
+            // (only `buff/` and `custom/` files create `wfd:` items, pipeline.md §6.1), and the References check
+            // accepts every `wfd:` id, so the misspelled or invented id is reported here.
+            _ if f.id.as_str().starts_with("wfd:") => {
+                report.error(DataKey::CheckReferences.message().arg("file", &*file).arg(
+                    "id",
+                    format!(
+                        "{}: no catalogue record of kind `{}`; only buff/ and custom/ files place new `wfd:` items",
+                        f.id,
+                        f.kind.dir()
+                    ),
+                ));
+            }
+            // Any other id without a catalogue record: the References check's error (validate).
             _ => {}
         }
     }
@@ -219,6 +234,7 @@ fn place_set(s: &mut JoinedSet, file: &str, f: &CuratedItemFile, report: &mut Re
     );
     s.curated = Some(file.into());
     s.status = Some(tmp.status);
+    report.set_bonuses.insert(s.unique_name.clone(), tmp.status);
     s.bonus = if tmp.status.in_optimizer_pool() {
         tmp.effects
     } else {
@@ -229,8 +245,14 @@ fn place_set(s: &mut JoinedSet, file: &str, f: &CuratedItemFile, report: &mut Re
     s.sources = tmp.sources;
 }
 
-/// An Incarnon family file: the family record and one item per perk (09 §13). Tiers outside 1..=5, a duplicate
-/// (tier, index) and a perk id already in the catalogue are errors.
+/// T(W) of 09 E-9.60: the evolutions of an Incarnon line, 5 for a native Incarnon weapon, 4 for a Genesis.
+pub fn evolutions(native: bool) -> u8 {
+    if native { 5 } else { 4 }
+}
+
+/// An Incarnon family file: the family record and one item per perk (09 §13). Tiers outside 1..=T(W) (09 E-9.60: 5
+/// evolutions on a native line, 4 on a Genesis line, "no choice for t > T(W)"), a duplicate (tier, index) and a perk
+/// id already in the catalogue are errors.
 fn place_family(
     j: &mut Joined,
     file: &str,
@@ -248,6 +270,7 @@ fn place_family(
         perks: Vec::new(),
     };
     let mut slots: BTreeSet<(u8, u8)> = BTreeSet::new();
+    let mut unchecked: Vec<&str> = Vec::new();
     for p in &fam.perks {
         let bad = |detail: String, report: &mut Report| {
             report.error(
@@ -259,6 +282,16 @@ fn place_family(
         if !(1..=5).contains(&p.tier) {
             bad(
                 format!("perk {} has tier {} (1..=5, 09 §13)", p.id, p.tier),
+                report,
+            );
+            continue;
+        }
+        if p.tier > evolutions(fam.native) {
+            bad(
+                format!(
+                    "perk {} has tier {}, but a Genesis line has 4 evolutions (`native = false`; 09 E-9.60 T(W))",
+                    p.id, p.tier
+                ),
                 report,
             );
             continue;
@@ -295,8 +328,26 @@ fn place_family(
         if it.sources.is_empty() {
             it.sources = fam.sources.clone();
         }
+        if p.upstream.is_some() {
+            unchecked.push(p.id.as_str());
+        }
         rec.perks.push((p.id.clone(), p.tier, p.index));
         j.items.push(it);
+    }
+    // No upstream record carries Incarnon perk text yet (`effects::current_text` reads the catalogue's wiki and PE
+    // records, which a perk has none of), and `validate::check_item` runs on item files only: a perk's `upstream` is
+    // stored but neither fingerprint-checked, auto-patched nor bound. Reported so it is not mistaken for a checked
+    // text (CONTRACTS.md T18b-R1).
+    if !unchecked.is_empty() {
+        report.warning(DataKey::CheckFingerprint.message().arg(
+            "item",
+            format!(
+                "{} ({file}): the `upstream` text of perks {} is not checked (no fingerprint check, auto-patch or \
+                 binding runs on Incarnon perks yet; T18b-R1)",
+                fam.family,
+                unchecked.join(", ")
+            ),
+        ));
     }
     // Perk indices of each tier are positions in `IncarnonDef.tiers[t - 1]` (`Pick::Perk.index`), so they run 0..n.
     for t in 1..=5u8 {
@@ -413,7 +464,7 @@ mod tests {
     }
 
     /// An id of the catalogue is the merge's (never placed twice); a catalogue kind with an unknown `wfd:` id is not
-    /// placed (the References check reports it).
+    /// placed and is a References error here (the References check of validate accepts every `wfd:` id).
     #[test]
     fn placed_only_noncatalogue_buffs_and_custom_stats() {
         let mut j = Joined::default();
@@ -432,9 +483,30 @@ mod tests {
             ),
             &mut r,
         );
-        assert!(r.errors.is_empty(), "{:?}", errors(&r));
+        assert_eq!(r.errors.len(), 1, "{:?}", errors(&r));
+        assert!(
+            errors(&r)[0].contains("wfd:weapon_mod/z: no catalogue record of kind `weapon_mod`"),
+            "{:?}",
+            errors(&r)
+        );
         assert_eq!(j.items.len(), 1);
         assert_eq!(j.items[0].source, JoinedItemSource::Mod);
+        // A misspelled shard id (a catalogue kind whose `wfd:` items come from the join) is reported the same way.
+        let shard = "schema = 1\nid = \"wfd:shard/violet/primary_electricty\"\nname = \"S\"\nkind = \"shard\"\n\
+                     status = \"draft\"\n";
+        let mut r = Report::default();
+        place_noncatalogue(
+            &mut Joined::default(),
+            &tree(&[("shard/s.toml", shard)], &[]),
+            &mut r,
+        );
+        assert!(
+            errors(&r)
+                .iter()
+                .any(|e| e.contains("no catalogue record of kind `shard`")),
+            "{:?}",
+            errors(&r)
+        );
     }
 
     fn set_joined(desc: &str) -> Joined {
@@ -471,11 +543,21 @@ mod tests {
         assert_eq!(s.noncounting.len(), 1);
         assert_eq!(s.member_scale.as_deref(), Some(&[1.0, 2.0][..]));
         assert_eq!(&*s.sources, &["W:S".into()]);
+        // The status reaches the report (`SetDef` has no status, T18b-R3).
+        assert_eq!(
+            r.set_bonuses
+                .get(&UniqueName::from("/Lotus/Upgrades/Mods/Sets/S")),
+            Some(&EffectStatus::Verified)
+        );
         let mut j = set_joined("+15% Critical Chance per piece");
         let mut r = Report::default();
         place_noncatalogue(&mut j, &tree(&[("set/s.toml", SET)], &[]), &mut r);
         let s = &j.sets[0];
         assert_eq!(s.status, Some(EffectStatus::Stale));
+        assert_eq!(
+            r.set_bonuses.get(&s.unique_name),
+            Some(&EffectStatus::Stale)
+        );
         assert!(
             matches!(&s.bonus[0].value, wfd_model::ValueExpr::Ranked { max, .. } if (max - 0.15).abs() < 1e-12)
         );
@@ -493,7 +575,7 @@ mod tests {
         );
     }
 
-    /// I-6: an `unmodelled` set file places no bonus (its status is kept for the report).
+    /// I-6: an `unmodelled` set file places no bonus; its status is in the report.
     #[test]
     fn placed_set_unmodelled_has_no_bonus() {
         let mut j = set_joined("");
@@ -502,6 +584,10 @@ mod tests {
         place_noncatalogue(&mut j, &tree(&[("set/s.toml", f.as_str())], &[]), &mut r);
         assert_eq!(j.sets[0].status, Some(EffectStatus::Unmodelled));
         assert!(j.sets[0].bonus.is_empty());
+        assert_eq!(
+            r.set_bonuses.get(&j.sets[0].unique_name),
+            Some(&EffectStatus::Unmodelled)
+        );
     }
 
     const FAMILY: &str = "schema = 1\nfamily = \"f\"\nvariants = { f = \"/Lotus/Weapons/W\" }\nsources = [\"W:F\"]\n";
@@ -541,12 +627,45 @@ mod tests {
         assert_eq!(&*b.sources, &["W:F".into()]);
     }
 
-    /// Perk errors: a tier outside 1..=5, two perks at one (tier, index), indices that are not 0..n, a perk id used
-    /// twice, two files of one family.
+    /// A Genesis family with evolutions I-IV (domain-model.md §16.10 Furis) is placed without error (09 E-9.60: T(W) =
+    /// 4; `validate::tests::validate_incarnon_completeness_per_line` checks completeness). A perk's `upstream` text is
+    /// reported as unchecked (T18b-R1).
+    #[test]
+    fn placed_genesis_family_is_complete_without_evolution_five() {
+        let genesis = format!(
+            "{FAMILY}{}{}{}{}",
+            perk("form", 1, 0),
+            perk("two", 2, 0),
+            perk("three", 3, 0),
+            perk("four", 4, 0)
+        )
+        .replace(
+            "id = \"wfd:perk/f/four\"",
+            "id = \"wfd:perk/f/four\"\nupstream = { field = \"wiki.Genesis\", text = \"+3x\" }",
+        );
+        let mut r = Report::default();
+        let t = tree(&[], &[&genesis]);
+        place_noncatalogue(&mut Joined::default(), &t, &mut r);
+        assert!(r.errors.is_empty(), "{:?}", errors(&r));
+        assert!(
+            r.warnings
+                .iter()
+                .any(|m| format!("{m:?}").contains("perks wfd:perk/f/four is not checked")),
+            "{:?}",
+            r.warnings
+        );
+    }
+
+    /// Perk errors: a tier outside 1..=5, an evolution V perk on a Genesis line (09 E-9.60 T(W) = 4), two perks at
+    /// one (tier, index), indices that are not 0..n, a perk id used twice, two files of one family.
     #[test]
     fn placed_family_errors() {
         for (text, needle) in [
             (format!("{FAMILY}{}", perk("a", 6, 0)), "has tier 6"),
+            (
+                format!("{FAMILY}{}", perk("a", 5, 0)),
+                "a Genesis line has 4 evolutions",
+            ),
             (
                 format!("{FAMILY}{}{}", perk("a", 2, 0), perk("b", 2, 0)),
                 "two perks at tier 2 index 0",
@@ -566,6 +685,15 @@ mod tests {
                 errors(&r)
             );
         }
+        // Native: evolution V is placed.
+        let native = format!(
+            "{}{}",
+            FAMILY.replace("sources", "native = true\nsources"),
+            perk("a", 5, 0)
+        );
+        let mut r = Report::default();
+        place_noncatalogue(&mut Joined::default(), &tree(&[], &[&native]), &mut r);
+        assert!(r.errors.is_empty(), "{:?}", errors(&r));
         let mut j = Joined::default();
         let mut r = Report::default();
         place_noncatalogue(&mut j, &tree(&[], &[FAMILY, FAMILY]), &mut r);

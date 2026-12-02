@@ -267,7 +267,8 @@ fn placed_incarnon_family_reaches_the_bundle() {
     let inc = w.incarnon.as_ref().expect("the rifle's Incarnon line");
     assert_eq!(w.family, Some(inc.family));
     assert_eq!(&*inc.variant, "placement_rifle");
-    assert!(!inc.native);
+    // A native line: five evolutions (09 E-9.60 T(W)); placement rejects evolution V on a Genesis line.
+    assert!(inc.native);
     let names: Vec<Vec<&str>> = inc
         .tiers
         .iter()

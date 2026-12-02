@@ -868,18 +868,20 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
             ..JoinedSet::default()
         });
     }
+    // A uniqueName still shared by two wiki set records is a references problem (no correction was made): a `set/`
+    // file naming it would fill the first record only.
     let mut seen_sets: BTreeSet<&UniqueName> = BTreeSet::new();
     for s in &j.sets {
         if !seen_sets.insert(&s.unique_name) {
             j.report.warning(
-                DataKey::Correction
+                DataKey::CheckReferences
                     .message()
-                    .arg("what", format!("mod set {}", s.name))
+                    .arg("file", "Module:Mods/data Sets")
                     .arg(
-                        "detail",
+                        "id",
                         format!(
-                            "{} is the uniqueName of two wiki set records",
-                            s.unique_name
+                            "{}: the uniqueName of two wiki set records (the second is {})",
+                            s.unique_name, s.name
                         ),
                     ),
             );

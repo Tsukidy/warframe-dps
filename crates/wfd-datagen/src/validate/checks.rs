@@ -648,12 +648,13 @@ pub fn check_fire_charge_rate(cx: &ItemCtx<'_>, report: &mut Report) {
     }
 }
 
-/// Incarnon completeness: every curated family has perks for tiers 2-5 (error, the file exists) and its variants name
-/// catalogue weapons (References).
+/// Incarnon completeness: every curated family has perks for the evolutions with a choice, 2..=T(W) (09 E-9.60: T(W)
+/// = 5 for a native line, 4 for a Genesis; error, the file exists; T18b) and its variants name catalogue weapons
+/// (References). A perk above T(W) is a placement error (`join::placed`).
 pub fn check_incarnon(tree: &CuratedTree, weapons: &BTreeMap<&str, &str>, report: &mut Report) {
     for (path, f) in &tree.incarnon {
         let tiers: BTreeSet<u8> = f.perks.iter().map(|p| p.tier).collect();
-        for t in 2..=5u8 {
+        for t in 2..=crate::join::placed::evolutions(f.native) {
             if !tiers.contains(&t) {
                 report.error(
                     DataKey::CheckIncarnon

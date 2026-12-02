@@ -10,7 +10,7 @@ use crate::SourceKind;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use wfd_model::message::{Message, Severity};
-use wfd_model::{Coverage, EffectTier, UniqueName};
+use wfd_model::{Coverage, EffectStatus, EffectTier, UniqueName};
 
 /// What a pipeline run found. Errors stop a build (pipeline.md §7); everything else is information for the curator and
 /// the UI (`DataReport` of the in-app refresh). `#[non_exhaustive]`: build one with `Report::default()`; a field added
@@ -47,6 +47,11 @@ pub struct Report {
     pub stale: Vec<UniqueName>,
     /// Stale curated items whose numbers were patched from the new text (pipeline.md §7).
     pub auto_patched: Vec<UniqueName>,
+    /// The effect status of every set bonus placed from a `set/` file (domain-model.md §15.3), by the set's
+    /// uniqueName: `SetDef` has no status field, so a `draft` or `stale` bonus is visible here only (T18b; CONTRACTS.md
+    /// T18b-R3). Absent from a `report.json` without set files.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub set_bonuses: BTreeMap<UniqueName, EffectStatus>,
 }
 
 impl Report {
@@ -147,6 +152,14 @@ pub enum UnmatchedReason {
     Unexplained,
 }
 
+/// The data name of an effect status (`draft`, `no_damage_effect`).
+fn status_name(st: EffectStatus) -> String {
+    serde_json::to_value(st)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
 /// The text of one message for `REPORT.md`: its key and arguments (`data.conflict path=… chosen=…`).
 fn line(m: &Message) -> String {
     let mut s = m.key.as_str().to_owned();
@@ -215,11 +228,7 @@ pub fn render_markdown(
     s.push_str("\n## Coverage (items per kind and effect status)\n\n| Kind | Status | Count |\n|---|---|---|\n");
     for (k, m) in &r.coverage.0 {
         for (st, n) in m {
-            let st = serde_json::to_value(st)
-                .ok()
-                .and_then(|v| v.as_str().map(str::to_owned))
-                .unwrap_or_default();
-            s.push_str(&format!("| {k} | {st} | {n} |\n"));
+            s.push_str(&format!("| {k} | {} | {n} |\n", status_name(*st)));
         }
     }
     // Tiers and targets (T19; pipeline.md §6.2 "the coverage report counts each tier", §7 "Coverage" targets).
@@ -246,6 +255,14 @@ pub fn render_markdown(
                 "| {} | {} | {} |\n",
                 t.target, t.modelled, t.total
             ));
+        }
+    }
+    if !r.set_bonuses.is_empty() {
+        s.push_str(
+            "\n## Set bonuses (effect status per curated set file; domain-model.md §15.3)\n\n| Set | Status |\n|---|---|\n",
+        );
+        for (u, st) in &r.set_bonuses {
+            s.push_str(&format!("| {u} | {} |\n", status_name(*st)));
         }
     }
     let mut section = |title: &str, list: &[Message]| {
@@ -348,6 +365,10 @@ mod tests {
         r.new_items
             .push(UniqueName::from("/Lotus/Upgrades/Mods/Example"));
         r.count_tier("aura", Some(EffectTier::Curated));
+        r.set_bonuses.insert(
+            UniqueName::from("/Lotus/Upgrades/Mods/Sets/Example"),
+            EffectStatus::Draft,
+        );
         r.targets.push(TargetProgress {
             target: "parity_set".into(),
             modelled: 1,

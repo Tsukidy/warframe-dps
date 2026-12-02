@@ -274,12 +274,19 @@ pub fn merge_curated(j: &mut Joined, tree: &CuratedTree, report: &mut Report) {
 /// ([`CuratedPerk`], T18b).
 #[derive(Debug, Clone, Copy)]
 pub struct CuratedParts<'a> {
+    /// The `[[effect]]` rows as written (lowered and given ids by the merge).
     pub effects: &'a [EffectDef],
+    /// The record-level `scope`, merged into every effect's scope.
     pub scope: Option<&'a Scope>,
+    /// The curated status (`stale` and the R-2 `draft` cap may lower it).
     pub status: EffectStatus,
+    /// The reviewed upstream text and its field, for stale detection and auto-patching (pipeline.md §7).
     pub upstream: Option<&'a Upstream>,
+    /// Conditional upstream lines no effect implements (04 §5.3).
     pub excluded_lines: &'a [ExcludedLine],
+    /// Source citations of the record.
     pub sources: &'a [Box<str>],
+    /// The inspiration's name of the record, when it differs (an item file's `inspiration_name`; `None` for a perk).
     pub inspiration_name: Option<&'a str>,
 }
 

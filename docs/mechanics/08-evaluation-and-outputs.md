@@ -242,8 +242,8 @@ their time tests on it (OQ-807, closed). The other ε = 1e-9 tests of this docum
 
 **Expiry never cancels a tick.** A DoT instance removed in P1 at its expiry time keeps its tick scheduled at that time,
 which lands in P2 (`03` E-3.6, §7.3: "Every scheduled tick lands, including a tick at the instance's own expiry
-time"); only replacement or cap removal (`03` §6.2) and DoT detonation (`03` §9.7) cancel ticks. With SD = 0 the sixth
-Slash or Toxin tick lands at `t_p + 6`, the expiry time (TV-08-18).
+time"); only replacement or cap removal (`03` §6.2) and DoT detonation (`03` §9.7; MC only, A-14) cancel ticks. With
+SD = 0 the sixth Slash or Toxin tick lands at `t_p + 6`, the expiry time (TV-08-18).
 
 Additions owned here:
 
@@ -354,8 +354,9 @@ and as a gap class (section 12).
 | A-9 | Blast: each stack deals its host hit at fuse expiry; detonation timing and the clearing of stacks at detonation are ignored. Host damage per stack is unchanged by detonation (`03` E-3.9: one 0.3·H instance per stack either way). Xata's Whisper detonation extra hits (`04` E-4.13a) are not produced in EV. | approximation of timing (gap G-4); detonation extra hits omitted (gap G-15) |
 | A-10 | Steady mode (5.9): the unit's steady period repeats from an infinite past with every per-event quantity at the steady state, and each consumer reads the live counts, presences and the Heat state at its **arrival** in that periodic schedule (overview 4.2 and 2.4 `stack_mean`, adopted from OQ-806; for a shot of a constant-rate schedule `μ_s = η_s·#{k ≥ 1 : k·T_per < D_s}`); rates that depend on the target state or on conditional stacks are solved as a joint fixed point (E-8.13). `dps_sustained` thins the arrival windows by ρ (the cycle-average proc rate of overview 4.1). | definition of the steady metrics (overview 4.1, 4.2); the sustained thinning is an approximation by definition (overview 4.1) |
 | A-11 | Heat pulses (E-8.8): the CO term of each pooled proc's seed reads statuses at its proc time that the pulse reads again at its landing time; the pool value and the pulse-time enemy factor are multiplied as expectations (Heat's own presence is conditioned exactly, E-8.8). | approximation (gap G-12) |
-| A-12 | Class (c) and (u) effects with uptime `u_e < 1` used nonlinearly are an on/off mixture (`04` 4.3) whose state is the same for an instance and every tick of the DoT it seeds (perfect correlation); MC draws an alternating on/off process (E-8.18). | approximation of the correlation in EV (gap G-17) |
+| A-12 | Class (c) and (u) effects with uptime `u_e < 1` (as the T-02 mode reads it, E-8.9 step 4c) used nonlinearly are an on/off mixture (`04` 4.3) whose state is the same for an instance and every tick of the DoT it seeds (perfect correlation); MC draws an alternating on/off process (E-8.18; its on-time and period for a user uptime are a Decision, UNVERIFIED). | approximation of the correlation in EV (gap G-17) |
 | A-13 | Ragdoll state (`03` E-3.13, `02` E-2.13a): each proc event is evaluated in the two branches RAG = 0 and RAG = 1 and mixed with ρ_RAG,e of E-8.27; the RAG state at t_e is treated as independent of the status groups at t_e and of the RAG states of other events (A-1 applied to the entry events). | exact when every ρ_RAG,e ∈ {0, 1} (deterministic forced Ragdoll procs, immune targets); otherwise an approximation: a ragdolled stretch delivers no Impact, so RAG and n_IMP are negatively correlated, and consecutive events share RAG (gap G-18) |
+| A-14 | DoT detonation (`03` §9.7, E-3.14, E-3.15; attacks with the `dot_detonate` trait: Harmony heavy attacks) is not produced in EV, in window and steady mode: the detonating attack's instances are ordinary instances, every DoT tick and Heat pulse lands at its scheduled time (or is removed by replacement, E-8.11) and reads the target there, the detonated statuses stay present, no Heat episode ends at a detonation (later joins keep the pool live, E-8.8), and under T-43 external Heat every own Heat proc stays in the pool to the end of the evaluation (E-8.8). | approximation (gap G-19) |
 
 ### 5.2 Per-event expectations
 
@@ -572,7 +573,8 @@ E-8.8  Heat pool damage, window (per-ignition decomposition; exact under A-1 and
   Status-capped targets (cap_HEA = 4): Σ_live W_l is replaced by (W/N̄)·E[min(Np, cap)], with N̄ the analogous
   expected-count sum (v replaced by η) and Np ~ 1 + Poisson(N̄/P − 1) (Decision, gap G-7)
   External Heat (T-43, 03 §6.3): one episode, live from t = 0 to the end of the evaluation, never ignited by own
-  procs; pulses at g = 1, 2, ...; P_H ≡ 1 and P_kh(4) ≡ 1; every own Heat proc applied before g is in the pool:
+  procs; pulses at g = 1, 2, ...; P_H ≡ 1 and P_kh(4) ≡ 1; every own Heat proc applied before g is in the pool
+  (no DoT detonation in EV, A-14):
       V(g) = Σ_{events e before g} v_e  +  a·Σ_{e before g} P(e applies the first own Heat proc)·X̄_e
       P(e applies the first own Heat proc) = π_e·Π_{f < e} (1 − π_f);  X̄_e as above, with the external source's
       inherited E^dot_HEA and F_tick (03 §10.3); cap_HEA as in the rule above
@@ -646,8 +648,14 @@ E-8.9  Expectation of one damage instance on view v at time τ
         conditional expectation is the ordinary one with η_{g,f} = c_{g,f} = π_{g,f} = 0 for every proc f in W_g(t)
         (E-8.3 recomputed from the remaining events; Heat: E-8.6 with π_f = 0). Exact under A-1 for presence; the
         count part follows E-8.3 (A-3) (TV-08-19).
-     4c. Class (c)/(u) effects with u_e < 1 that enter a nonlinear use, or a product of two of their own factors
-        (Mecha Empowered and Vauban passive on a DoT: seed and tick, M_dot), are one on/off group:
+     4c. Class (c)/(u) effects with u_e < 1 (u_e as the T-02 mode reads it, 04 4.3 "User uptime outside `simulated`":
+        an uptime that T-02 governs, the default one or a user's, is read only under `simulated`; these are a class
+        (c) uptime (the Mecha mark), the uptime of a target state the engine does not simulate, also as the class (a)
+        sub-condition of a class (u) buff (Vauban passive's incapacitated target), "while aiming", "while invisible",
+        and timing stats with random triggers; under `all_max` and `none` such an effect is the mode's point mass, on
+        or off for the whole window, and forms no group; the uptime of a class (u) buff itself is read in every mode)
+        that enter a nonlinear use, or a product of two of their own factors (Mecha Empowered and Vauban passive on a
+        DoT: seed and tick, M_dot), are one on/off group:
         E = u_e·E[term | on] + (1 − u_e)·E[term | off], with the same state for the instance and every tick of the
         DoT it seeds (04 4.3: E = 1 + u·((1 + v)² − 1), not (1 + u·v)²; TV-04-41; A-12). Linear uses keep u_e·v·m_e.
   5. ARM (05 E-5.10 in full; 05 §19):
@@ -750,6 +758,7 @@ E-8.11 DoT procs of s ∈ {SLA, TOX, ELE, GAS} created by event e (weapon side p
      tick of a CO + Viral build)
   ticks at u = t_e + δ_s + m, m = 0 .. N_s − 1 (03 E-3.6); ELE and GAS tick 0 at P4c of e; every one of the N_s ticks
      lands, including the tick at the instance's own expiry time t_e + D_s (03 §7.3); only replacement removes ticks
+     (DoT detonation is not produced in EV, A-14)
   ELE, GAS "+1" (one per tick group, 03 E-3.5): for each distinct landing point (u, phase), add
      a·X̄·(1 − Π_{e ticking at (u, phase)} (1 − π_{s,e}·R̄_s(e, u))) · E[F_s(u)]
      R̄_s(e, u) = Σ_ι η_{s,ι}·R_s(ι, u) / η_{s,e} (π·R̄ = the presence of a surviving proc of e: exact when
@@ -793,7 +802,8 @@ E-8.12 EV window walk for a unit, horizon T_end (t_win for window metrics, t_ttk
   Heat: E-8.8 over all events
   landed[v] = Σ direct + extra hits + duplicate copies + ticks + Heat pulses + Blast hits with landing time ≤ T_end + ε
   dps_window[v] = landed[v](T_end = t_win) / t_win
-  not produced in EV: Xata's Whisper detonation extra hits (04 E-4.13a; gap G-15)
+  not produced in EV: Xata's Whisper detonation extra hits (04 E-4.13a; gap G-15); DoT detonation (03 §9.7; A-14,
+     gap G-19)
 ```
 
 The walk is causal: the expectations of event e depend only on earlier events, so rates that depend on the target state
@@ -954,10 +964,12 @@ E-8.15b Steady state of one class (b) effect (rate λ of successful triggers; Po
 
 `all_max` and `none` need no walk (point masses, `04` 4.3), except effects without a maximum (Secondary Enervate),
 which E-8.15 walks under `all_max` as under `simulated` (`04` 4.3). Class (c) and (u) effects enter linear uses as
-`u_e·v·m_e`; a nonlinear use, or a product of two of their own factors, uses the on/off mixture of E-8.9 step 4c with
-one state per instance and its DoT (A-12). Composition and quantization (ST-2, ST-3) are such a nonlinear use for every
-conditional contribution that enters them: they follow `01` E-1.14 (state distributions of E-8.15 for class (b), the
-on/off states with probability u_e for class (c) and (u), never the point value `u_e·v·m_e`; `01` TV-01-28).
+`u_e·v·m_e`, with u_e the uptime the T-02 mode reads (E-8.9 step 4c; under `all_max` and `none` an uptime that T-02
+governs is not read and the effect is the mode's point mass, `04` 4.3 "User uptime outside `simulated`"); a nonlinear
+use, or a product of two of their own factors, uses the on/off mixture of E-8.9 step 4c with one state per instance
+and its DoT (A-12). Composition and quantization (ST-2, ST-3) are such a nonlinear use for every conditional
+contribution that enters them: they follow `01` E-1.14 (state distributions of E-8.15 for class (b), the on/off states
+with probability u_e (as in E-8.9 step 4c) for class (c) and (u), never the point value `u_e·v·m_e`; `01` TV-01-28).
 
 ### 5.11 Complexity notes
 
@@ -1059,8 +1071,24 @@ Event heap: key (τ̂, phase, sub_key, seq) (4.3)
 ```text
 E-8.18 One pass of one run (r)
   start: draw the phase φ ~ U[0, T_period) of every class (c)/(u) on/off process (per-run anchor, E-8.16); the
-     effect is on during [φ + k·T_period, φ + k·T_period + u_e·T_period) (04 4.3: on-time and period of the effect,
-     e.g. the Mecha mark duration and interval)
+     effect is on during [φ + k·T_period, φ + k·T_period + T_on) for every integer k, k < 0 included (a run can start
+     inside an on-interval, so P(on at t) = u_e at every t); φ, T_on and T_period are each converted to the grid once
+     (E-8.0a) and the switch times are integer sums. A process exists only for 0 < u_e < 1 (TV-08-33), with u_e as
+     the T-02 mode reads it (04 4.3, E-8.9 step 4c): an uptime that T-02 governs (E-8.9 step 4c: class (c), or a
+     target state the engine does not simulate, Vauban passive's incapacitated target included) has a process only
+     under `simulated`.
+     (T_on, T_period), with T_on = u_e·T_period in exact arithmetic:
+       u_e from the effect's default uptime (on, period) (04 4.3, e.g. the Mecha mark duration and interval):
+                                                                   (on, period)
+       u_e set by the user for the effect (04 4.1, 4.3: the uptime input of an effect that T-02 governs (E-8.9
+       step 4c), read only under `simulated` (under `all_max` and `none` the effect is a point mass and has no
+       process), or the uptime of a class (u) buff itself, read in every mode; Decision, UNVERIFIED: a user uptime
+       states no period):
+          the effect has a default uptime (on, period):            (u_e·period, period)
+          else it has a stack duration 0 < D < ∞ (04 4.2 `duration`, at the build's rank, 04 4.4 Duration):
+                                                                   (D, D/u_e)
+          else (a unit cycle):                                     (u_e, 1) s
+     EV reads only u_e (E-8.9 step 4c, A-12), so this choice changes MC results only, never EV
   events: shot (from the schedule, inserted lazily), stack/DoT expiry (removes presence only; never cancels a tick,
      4.3), Frozen end, ragdoll end (03 E-3.13), Heat strip step, condition expiry or decay step, combo expiry (07),
      sniper decay (06), DoT tick (one per instance and tick; ELE/GAS grouped at processing time), Heat pulse, Heat
@@ -1083,6 +1111,15 @@ E-8.18 One pass of one run (r)
         until no tick, pulse or fuse remains (pending, credited); layered passes: at the kill (HP ≤ 0) or when no
         event ≤ t_ttk_max remains
 ```
+
+The cycle of a user uptime (Decision, UNVERIFIED; adopted from T13b's provisional rule, CONTRACTS.md request
+R-T13b-1): the user's uptime input is a fraction and states no on-time or period, and no source gives one. Keeping the
+default period reproduces the default process when the user's u_e equals the default uptime (TV-08-33 (b)). Without a
+default uptime, D is the shortest on-interval one trigger produces (Proton Snap: 20 s per wall latch; a refresh only
+lengthens it), so the period is D/u_e. Without either, no time scale exists and the 1 s cycle is a convention; MC's
+state then changes several times within a DoT's duration, the case in which G-17 is largest. The choice moves MC's
+nonlinear uses (G-17) and the spread over runs; the MC mean of a linear use (`u_e·v·m_e` at every t) and every EV
+output do not depend on it.
 
 ### 6.4 Passes
 
@@ -1557,8 +1594,9 @@ expected sign and size of the gap are part of the test. Gap classes (the EV appr
 | G-14 | One status with procs of different durations in one unit on a capped target (A-4: a status-duration effect whose value changes during the window; a source-specific base duration such as Nightwatch Napalm's 3 s Heat procs; Toxic Lash is no longer a case, overview D-037) | capped targets only; direction and size not yet measured (UNVERIFIED) |
 | G-15 | Xata's Whisper detonation extra hits are not produced in EV (A-9; `04` E-4.13a) | EV low by their damage; Xata's Whisper with Blast procs only |
 | G-16 | The flat armor strip s_flat (E-8.9 step 5) enters at its expectation where it is random (Melee Duplicate copies, Metal Auger ticks with existence probabilities) | EV low (1 − DR is convex in A_eff, which is linear in s_flat); small |
-| G-17 | Class (c)/(u) on/off effects: EV keeps the state of the inducing instance for every tick of its DoT (perfect correlation, `04` 4.3), MC switches at the process boundaries (A-12) | EV high on products such as the Mecha Empowered and Vauban second dip when the on-time is short against the DoT duration; size not yet measured |
+| G-17 | Class (c)/(u) on/off effects: EV keeps the state of the inducing instance for every tick of its DoT (perfect correlation, `04` 4.3), MC switches at the process boundaries (A-12) | EV high on products such as the Mecha Empowered and Vauban second dip when the on-time is short against the DoT duration (most of all the 1 s unit cycle of a user uptime, E-8.18); size not yet measured |
 | G-18 | Ragdoll mixture (A-13): RAG at an event independent of its status groups and of other events' RAG | only when 0 < ρ_RAG < 1 (random Ragdoll entries: forced Ragdoll on a fractional pellet, Lifted procs on a Lifted target); Impact presence and the CO count; size not yet measured (UNVERIFIED) |
+| G-19 | DoT detonation is not produced in EV (A-14; `03` §9.7, E-3.14, E-3.15) | attacks with `dot_detonate` only (Harmony heavy attacks). EV low on window metrics by the detonated ticks and pulses scheduled after t_win (MC lands them at τ) and, on status-capped targets, by detonated ticks that a later replacement cancels in EV. EV high after each detonation on n (CO terms), the presence of the detonated statuses and the Heat strip of an own episode (MC removes them, ends the episode and ramps the strip down, `03` E-3.14), and by the pulses a detonated own pool deals in EV after its t_exp at τ when later joins extend the episode (MC: a new episode of the later procs only). Under T-43 external Heat EV high by every pulse a detonated own Heat proc would deal after τ + D_det (`03` E-3.15; TV-03-41: 1010.0 in EV against 404.0 in MC for one proc). The detonated ticks read the enemy side at τ in MC and at their own times in EV. Size otherwise not yet measured (UNVERIFIED) |
 
 The steady metrics (`dps_burst`, `dps_sustained`) have no MC counterpart and are not tested by E-8.24; `dps_burst` is
 checked against the average of a long uninterrupted MC run over a whole number of steady periods after every stack
@@ -2002,6 +2040,24 @@ certain), D_VIR = 6, cap 10, weapon damage 100, CC 0, health view, neutral. Pres
 at T_per = 1/EFR (K = 23 for both shots) would give 1,268.8192214026 (+0.94 %). The exact long-run mean (Binomial(22,
 0.25) and Binomial(23, 0.25) live stacks, capped at 10) is 1,260.2910407913 (gap −0.26 %, G-1 at the cap).
 
+**TV-08-33 On/off process of a class (c)/(u) effect (E-8.18).** (T_on, T_period) in s, grid values in µs. (a) Default
+uptime, Mecha N = 2 (`04` §9: 6 s every 45 s): u_e = **0.1333333333**, (6, 45), grid (6,000,000, 45,000,000). (b) The
+same effect with a user uptime 0.5: (**22.5, 45**), grid (22,500,000, 45,000,000); a user uptime equal to the default
+(u_e = 6/45) gives (6, 45), the process of (a). (c) A user uptime on an effect with stack duration D = 20 and no
+default uptime (Proton Snap, `04` 5.3, TV-01-28 (c)): u_e = 0.5 gives (**20, 40**), u_e = 0.25 gives (**20, 80**).
+(d) A user uptime 0.3 on an effect with neither a default uptime nor a stack duration: (**0.3, 1**), grid (300,000,
+1,000,000). (e) Process (c) at u_e = 0.5 with φ = 30: on during [−10, 10), [30, 50), [70, 90) …; at t = 0, 9.999999,
+10, 29.999999, 30, 49.999999, 50, 70: **on, on, off, off, on, on, off, on**. Over φ ~ U[0, 40), P(on at t = 5) =
+**0.5** = u_e; counting only k ≥ 0 would give 5/40 = 0.125 (wrong). EV reads u_e only: TV-01-28 (c) is the same for
+every cycle. Cases (a) to (e) are under T-02 `simulated`. (f) Under `all_max` and `none` the class (c) effects of (a)
+to (c), the Mecha mark and Proton Snap, have **no process**: each is a point mass, on for the whole window under
+`all_max` and off under `none`, whatever the default or user uptime (`04` 4.3, TV-04-51); the user uptime 0.3 of (d),
+set on the uptime of a class (u) buff itself, keeps its process (0.3, 1) in every mode. A user uptime 0.3 on Vauban
+passive (v = 0.25; a class (u) buff whose uptime is that of its class (a) sub-condition, the incapacitated target, a
+target state the engine does not simulate; no default uptime, no stack duration) has the process (0.3, 1) under
+`simulated` only (EV: direct **1.075**, DoT seed × tick **1.16875**). Under `all_max` it has no process and is on for
+the whole window (**1.25** and **1.5625**); under `none` it is off (**1.00** and **1.00**) (`04` 4.3, first item).
+
 ---
 
 ## 18. Review notes
@@ -2148,3 +2204,49 @@ Spec round on the wave-1 follow-up review (2026-12-01), two checker issues; both
   an exalted bow drops the nock and fires every CT + 1/FR, denser than its steady period T_per = 1/EFR = CT + T_rel.
   Their uninterrupted schedule is now their real E-6.11 schedule with the nock; E-8.14 also states that dps_sustained
   = dps_burst for them (ρ = 1 and one schedule). No id or test vector changed (no TV-08 vector uses a bow).
+
+Spec round on the engine requests of T14 and T13b (2026-12-02; CONTRACTS.md T13b request R-T13b-1, manager ruling 7),
+one checker issue; checked against E-8.18, A-12, `04` 4.3 (including that round's new "User uptime outside
+`simulated`" paragraph, which leaves R-T13b-1 to this document), CONTRACTS.md's T13b section and the provisional code
+(`compile/conditions.rs` `decide`), and applied, none rejected:
+
+- E-8.18: the on-time and period of a user uptime. A user's uptime is a fraction without a period; T13b's provisional
+  rule is adopted as a Decision (UNVERIFIED, no source gives a cycle): the effect's default period with on-time
+  u_e·period, else its stack duration D as the on-time and period D/u_e, else a 1 s cycle; the reasons follow
+  E-8.18. No better-supported rule was found (an optional period input on the override, R-T13b-1's alternative, would
+  be a model change and is left to the manager). E-8.18 also states k ∈ ℤ (a run can start inside an on-interval,
+  needed for P(on at t) = u_e at every t), the grid conversion of φ, T_on and T_period, and 0 < u_e < 1; A-12 and G-17
+  name the rule; new TV-08-33. EV is unchanged (it reads u_e only).
+
+Tail round on R-T14-3 and R-T13b-4 (2026-12-02; CONTRACTS.md T14 request R-T14-3, T13b requests R-T13b-1 and
+R-T13b-4, manager ruling 7), two checker issues; checked against `03` §9.7 (E-3.14, E-3.15, TV-03-41, recomputed with
+`python3`: 20 × 50.5 = 1010.0 without the heavy, 2 × 50.5 + 6 × 50.5 = 404.0 with it), `04` §4.3 (class (c) cells,
+"User uptime outside `simulated`", EC-04-100, TV-04-51), overview §6.2 and `compile/conditions.rs` `decide`; both
+applied, none rejected:
+
+- DoT detonation in EV. 08 had no EV rule for `03` §9.7 and listed none as an approximation, while E-3.15 now removes
+  the own Heat procs of T-43 external Heat at a detonation (one proc: 1010.0 in EV against 404.0 in MC). Following the
+  precedent of A-9 and G-15 (Xata's Whisper), EV does not produce the detonation: new A-14 and G-19; E-8.8 (external
+  Heat), E-8.11, E-8.12 and the 4.3 tick paragraph point to A-14. Two directions beyond the checker's text were added
+  to G-19: an own Heat episode stays live in EV after the detonation, so later joins let the detonated pool deal
+  pulses past its t_exp at τ (EV high), and on status-capped targets EV loses detonated ticks to later replacement
+  (EV low). Modelling the detonation in EV would be a model change and is left to the manager.
+- The T-02 mode of an uptime in E-8.18 and E-8.9 step 4c. Both now say that u_e is the uptime the T-02 mode reads
+  (`04` 4.3): a class (c) uptime, the default one or a user's, only under `simulated`, a class (u) buff's own uptime
+  in every mode. The checker's text qualified only the user branch of E-8.18; the default branch (the Mecha mark's
+  default uptime) had the same gap, so the qualification also stands on E-8.18's "a process exists only" sentence.
+  TV-08-33 gained case (f): no process under `all_max` and `none` for the class (c) cases, a class (u) user uptime
+  keeps its process.
+
+Tail of the spec round on R-T14-3, R-T13b-1 and R-T13b-4 (2026-12-02), one checker issue; checked against `04` §3.2
+(Vauban passive class (a)), §4.1 (target-state sub-conditions of class (u) buffs are class (a) and follow T-02), §4.3
+"User uptime outside `simulated`" (first item: the uptime of a target state the engine does not simulate, Vauban's
+incapacitated target included, also as the class (a) sub-condition of a class (u) buff; second item), §5.6 and
+TV-04-51, and applied, none rejected:
+
+- The mode qualification of E-8.9 step 4c and E-8.18 named only class (c) and class (u) uptimes, so a user's uptime on
+  Vauban passive (a class (u) buff whose uptime is its class (a) target state) read as a class (u) uptime and kept its
+  mixture and process under `all_max` and `none`, against `04`'s point masses. Step 4c now lists the uptimes that T-02
+  governs as `04` 4.3 does and states the point mass; E-8.18's "process exists only" sentence and user branch refer to
+  that list; §5.10 and A-12 take u_e as the T-02 mode reads it; TV-08-33 (f) gained the Vauban case (v = 0.25,
+  u = 0.3; python3: `simulated` 1.075 and 1.16875, `all_max` 1.25 and 1.5625, `none` 1.00 and 1.00).

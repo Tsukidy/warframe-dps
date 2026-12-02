@@ -209,7 +209,7 @@ fn tennokai_enabled(sv: &StatVecF) -> bool {
 /// for `ScheduleInputs`. T08b.
 ///
 /// `m_ab` is `Some(1.0)` for the four ability-combo weapons (E-7.44: M_ab = 1 without T-11) and `None` otherwise;
-/// L3 replaces it with T-11's value. Power Spike has no stat row yet, so `power_spike` is 0 (CONTRACTS.md T08b).
+/// L3 replaces it with T-11's value. `power_spike` is the `combo_decay` row (CONTRACTS.md "T19", T08b-4).
 /// The stat vector is the attack's own (scopes already applied), so `heavy_eff_slam` equals `heavy_eff` of the same
 /// vector: on a heavy slam attack it holds the heavy-slam-scoped sources.
 pub fn melee_resolved(
@@ -268,7 +268,8 @@ pub fn melee_resolved(
         tennokai_every,
         // E-7.4: the Tennokai wind-up ignores ΣWU; s_tk = 0 (OQ-708).
         wind_up_tk: md.wind_up,
-        power_spike: 0.0,
+        // 07 E-7.14 δ_PS: the registry row `combo_decay` (a `max` row; 0 = no Power Spike; CONTRACTS.md "T19").
+        power_spike: sv.get(StatKey::ComboDecay).max(0.0),
         combo_gain_ext: sv.get(StatKey::ComboGainExt).max(0.0),
         heavy_eff_slam: eta,
         stealth_sdb: None,
@@ -708,6 +709,10 @@ mod tests {
         // No Tennokai row: no window.
         let m = melee_resolved(&ctx, md, &sv_with(&[]), &t);
         assert_eq!((m.tennokai_chance, m.tennokai_every), (0.0, 0));
+        assert_eq!(m.power_spike, 0.0);
+        // Power Spike (07 E-7.14): the registry row `combo_decay` is δ_PS (CONTRACTS.md "T19", T08b-4).
+        let m = melee_resolved(&ctx, md, &sv_with(&[(StatKey::ComboDecay, 5.0)]), &t);
+        assert_eq!(m.power_spike, 5.0);
     }
 
     #[test]

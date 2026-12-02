@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/MentorsLegacy"
+name = "Mentor's Legacy"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "Enables Tennokai." }
+
+[[effect]]
+stat = "tennokai_window"
+value = 2.0
+note = "07 E-7.17: T_tk = 2 s enables Tennokai"

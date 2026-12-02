@@ -222,6 +222,32 @@ pub fn render_markdown(
             s.push_str(&format!("| {k} | {st} | {n} |\n"));
         }
     }
+    // Tiers and targets (T19; pipeline.md §6.2 "the coverage report counts each tier", §7 "Coverage" targets).
+    s.push_str(
+        "\n## Effect tiers (items per kind and the tier that produced their effects; pipeline.md §6.2)\n\n\
+         | Kind | Tier 1 (stat lines) | Tier 2 (spec tables) | Tier 3 (curated) | None | Tier-1 share |\n|---|---|---|---|---|---|\n",
+    );
+    for (k, c) in &r.tiers {
+        let total = c.stat_line + c.spec_table + c.curated + c.none;
+        let share = if total == 0 {
+            0.0
+        } else {
+            100.0 * f64::from(c.stat_line) / f64::from(total)
+        };
+        s.push_str(&format!(
+            "| {k} | {} | {} | {} | {} | {share:.1} % |\n",
+            c.stat_line, c.spec_table, c.curated, c.none
+        ));
+    }
+    if !r.targets.is_empty() {
+        s.push_str("\n## Coverage targets (progress, never an error; pipeline.md §7)\n\n| Target | Modelled | Of |\n|---|---|---|\n");
+        for t in &r.targets {
+            s.push_str(&format!(
+                "| {} | {} | {} |\n",
+                t.target, t.modelled, t.total
+            ));
+        }
+    }
     let mut section = |title: &str, list: &[Message]| {
         s.push_str(&format!("\n## {title} ({})\n\n", list.len()));
         for m in list {

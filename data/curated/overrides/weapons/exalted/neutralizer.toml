@@ -1,0 +1,9 @@
+# Neutralizer (Cyte-09's exalted weapon): the D-104 marker only (manager ruling R-T13-4, CONTRACTS.md "T19").
+# The inspiration applies a separate factor 1.25·strengthMult on every damage type when `strengthType == "cyte"`
+# (min.pretty.js@7bb6 L9359-9362); 01 §7 register row D-104 names Neutralizer as that weapon. The compatibility
+# branch of D-104 (T17) reads `WeaponTraits::CYTE_STRENGTH`; the default profile uses model 2 of 01 E-1.1.
+# T29 adds the `exalted` model of 01 Table 4.3-A to this file (overrides/weapons/exalted/ is T29's directory).
+schema = 1
+sources = ["min.pretty.js@7bb6 L9359-9362", "01 §7 D-104"]
+id = "/Lotus/Powersuits/Frumentarius/ExaltedSniper"
+cyte_strength = true

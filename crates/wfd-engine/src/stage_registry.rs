@@ -346,9 +346,11 @@ pub(crate) fn ctx_parts(v: &Value) -> R<(Rules, CompatFlags)> {
     Ok((rules, flags))
 }
 
-/// `{ <stat registry row>: value }` into a stat vector (other slots 0).
+/// `{ <stat registry row>: value }` into a stat vector (other slots 0, except `fire_mult`, whose neutral value is the
+/// factor 1: ΠM_fr of 06 E-6.2, a `sum→(1+x)` row added by T19, CONTRACTS.md "T19").
 fn stats_vec(v: &Value, k: &str) -> R<StatVecF> {
     let mut sv = StatVecF([0.0; wfd_model::N_STATS]);
+    sv.0[StatKey::FireMult.index()] = 1.0;
     if let Some(x) = v.get(k) {
         for (name, val) in obj(x, k)? {
             let key =

@@ -639,13 +639,15 @@ fn resolve_with(
         rho,
         b_co,
         kappa: atk.co.ms_proj_factor.unwrap_or(1.0),
-        c_flat: sv.get(StatKey::CoFlat),
+        // C_x ⊆ C (04 E-4.3 row 36, OQ-442): the `co_flat_excluded` row adds to C and is its flat-excluded part
+        // (CONTRACTS.md "T19", R-T13-5).
+        c_flat: sv.get(StatKey::CoFlat) + sv.get(StatKey::CoFlatExcluded),
         c_status: sv.get(StatKey::CoPerStatus),
         c_cold: sv.get(StatKey::CoPerColdStack),
         multiplicative: t.co_multiplicative,
         flags: atk.co.flags,
         mproj: atk.co.mproj,
-        c_x: 0.0,
+        c_x: sv.get(StatKey::CoFlatExcluded),
         count: t.co_status_count.mode,
         count_manual: match t.co_status_count.mode {
             wfd_model::CoCountMode::Manual => t.co_status_count.n.unwrap_or(0),
@@ -1378,6 +1380,8 @@ fn target_terms(b: &Bundle, cs: &CompiledScenario, sv: &StatVecF) -> TargetTerms
             points: sv.get(StatKey::StripPoints),
         },
         flat_per_hit: sv.get(StatKey::StripFlatPerHit),
+        shields_first: sv.get(StatKey::StripAbilitySf),
+        shield_aura: sv.get(StatKey::ShieldStripAura),
     }
 }
 

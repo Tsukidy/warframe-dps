@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/EximusAdvantage"
+name = "Eximus Advantage"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "On Headshot:\n60% chance for +600% Damage to Eximus for 10s" }
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 6.0, bind = "n2%" }
+when = { all = [{ trigger = "on_headshot", chance = 0.60, bind_chance = "n1%" }, { target = "eximus" }] }
+stacks = { max = 1, duration = 10.0, bind_duration = "n3" }

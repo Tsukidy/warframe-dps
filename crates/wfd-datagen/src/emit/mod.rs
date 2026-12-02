@@ -330,14 +330,22 @@ pub fn run_build(
     let prev = prev_keys(cfg)?;
     check_cancel(cancel)?;
     // Effects (tier 1, tier 3: T19's `effects::attach_effects`) and the checks of pipeline.md §7 (T19's
-    // `validate::validate`) attach here once T19 lands; until then every item is `unmodelled` and tier 2 is the CO data
-    // and `Rules` that derive writes (CONTRACTS.md "T18").
+    // `validate::validate` on the catalogue, `validate::validate_bundle` on the derived bundle); tier 2 is the CO data
+    // and `Rules` that derive writes (CONTRACTS.md "T18", "T19").
     progress.step(PipelineStep::Effects, 0, 1);
+    crate::effects::attach_effects(
+        &mut j,
+        &crate::effects::EffectInputs::from_curated(&curated),
+        &mut report,
+    )?;
+    let vcfg = crate::validate::ValidationConfig::load(cfg, &curated, &ov)?;
+    crate::validate::validate(&j, &vcfg, &mut report)?;
     let derived =
         derive::derive_bundle(&j, &p.stances_raw, &curated, &ov, &spec, &prev, &mut report)?;
     check_cancel(cancel)?;
     progress.step(PipelineStep::Validate, 0, 1);
     crate::join::base::cross_source(&j, &derived.bundle, &base, &mut report);
+    crate::validate::validate_bundle(&derived.bundle, &vcfg, &mut report);
     report.new_items = if prev.live.is_empty() && prev.retired.is_empty() {
         Vec::new()
     } else {

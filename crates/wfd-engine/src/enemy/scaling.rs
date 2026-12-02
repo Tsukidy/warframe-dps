@@ -131,6 +131,10 @@ pub struct ScaledEnemyExt {
     pub shield_removed: bool,
     /// T-23 `pt_shield_type` (05 E-5.26): the one type that damages a `displayed_type` shield.
     pub pt_shield_type: Option<DamageType>,
+    /// Σ 0.18·aura_str of the squad's Shield Disruptions (T-23 `squad_shield_disruption`, 05 E-5.16) before the cap,
+    /// already applied to `pools[SH]`; [`ScaledEnemy::layered_pools_with_aura`] joins the build's own auras under the
+    /// shared cap. Addition, CONTRACTS.md "T19" (T07-R4).
+    pub squad_sd: f64,
     /// Notes and result flags (05 §4.3, §13.1, §15, E-5.26).
     pub notes: EnemyNotes,
     /// The flags of `ScaledEnemy.parts[i]` that [`ScaledPart`] does not carry (05 §4.3), index for index.
@@ -146,6 +150,7 @@ impl Default for ScaledEnemyExt {
             flat_strip_rate: 0.0,
             shield_removed: false,
             pt_shield_type: None,
+            squad_sd: 0.0,
             notes: EnemyNotes::NONE,
             part_flags: [PartFlags::default(); 2],
         }
@@ -323,6 +328,28 @@ impl ScaledEnemy {
     /// `shield_points` are the build's "shields first" casts of 05 §9.3 (Pillage as an ability shield strip s·Str,
     /// Polarize 400·Str; the arguments of [`ScaledEnemy::target_strips`]); the ability term is 0 on a
     /// `shield_strip_immune` target (E-5.16). Both are dropped at lowering against `ability_debuff_immune = all`.
+    /// `own_aura` is the build's Σ 0.18·aura_str of Shield Disruption (`TargetTerms.shield_aura`), joined with the
+    /// squad's (T-23) under the cap 0.80 (05 E-5.16); 0 gives [`ScaledEnemy::layered_pools`]. Addition, CONTRACTS.md
+    /// "T19" (T07-R4).
+    pub fn layered_pools_with_aura(
+        &self,
+        shield_ability: f64,
+        shield_points: f64,
+        own_aura: f64,
+    ) -> Pools {
+        if own_aura <= 0.0 || self.flags.contains(EnemyFlags::SHIELD_STRIP_IMMUNE) {
+            return self.layered_pools(shield_ability, shield_points);
+        }
+        // E-5.16: SH_max·(1 − min(0.80, Σ_squad + Σ_own)); `pools[SH]` holds the squad's factor (≥ 0.20).
+        let squad = 1.0 - self.ext.squad_sd.min(SHIELD_DISRUPTION_CAP);
+        let both = 1.0 - (self.ext.squad_sd + own_aura).min(SHIELD_DISRUPTION_CAP);
+        let mut e = self.clone();
+        e.pools[Layer::SH.index()] *= both / squad;
+        e.layered_pools(shield_ability, shield_points)
+    }
+
+    /// The pools at the start of a layered pass without the build's own Shield Disruption (see
+    /// [`ScaledEnemy::layered_pools_with_aura`]; 05 E-5.25, E-5.16).
     pub fn layered_pools(&self, shield_ability: f64, shield_points: f64) -> Pools {
         let sh = if self.ext.shield_removed {
             0.0
@@ -1153,6 +1180,11 @@ pub fn scale_enemy(
             flat_strip_rate: setup.flat_strip_rate,
             shield_removed,
             pt_shield_type: setup.pt_shield_type,
+            squad_sd: aura_sum(
+                setup.squad_shield_disruption.count,
+                setup.squad_shield_disruption.coaction_drift,
+                SHIELD_DISRUPTION_STRIP,
+            ),
             notes,
             part_flags,
         },
@@ -1670,6 +1702,39 @@ pub(crate) mod tests {
             coaction_drift: 0,
         };
         assert!(near(sh(&scale(&r, &e, &s)), 8200.0));
+    }
+
+    /// E-5.16 with the build's own Shield Disruption (`shield_strip_aura`, CONTRACTS.md "T19"): it joins the squad's
+    /// auras under the shared cap 0.80 (three squad auras with Coaction Drift 0.621 plus one own aura 0.18 → 0.80).
+    #[test]
+    fn enemy_own_shield_disruption_joins_the_cap() {
+        let r = rules();
+        let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b;
+        let mut e = custom(100.0, 1250.0, 0.0, 1);
+        e.scaling = 1;
+        let mut s = setup(&e, 1);
+        s.mission = Some(MissionModifier::Icebind);
+        s.party = 5;
+        let none = scale(&r, &e, &s);
+        assert!(near(
+            none.layered_pools_with_aura(0.0, 0.0, 0.18).sh,
+            10000.0 * 0.82
+        ));
+        assert_eq!(
+            none.layered_pools_with_aura(0.0, 0.0, 0.0),
+            none.layered_pools(0.0, 0.0)
+        );
+        s.squad_shield_disruption = SquadAuras {
+            count: 3,
+            coaction_drift: 3,
+        };
+        let en = scale(&r, &e, &s);
+        assert!(near(en.ext.squad_sd, 0.621));
+        assert!(near(en.layered_pools_with_aura(0.0, 0.0, 0.18).sh, 2000.0));
+        assert!(near(en.layered_pools_with_aura(0.5, 0.0, 0.18).sh, 1000.0));
+        e.flags = EnemyFlags::SHIELD_STRIP_IMMUNE;
+        let imm = scale(&r, &e, &s);
+        assert_eq!(imm.layered_pools_with_aura(0.0, 0.0, 0.18).sh, 10000.0);
     }
 
     /// TV-05-28: Icebind and Empowered factors (Lancer armor, health 1000).

@@ -1,0 +1,10 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/Serration"
+name = "Serration"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.65, bind = "n1%" }

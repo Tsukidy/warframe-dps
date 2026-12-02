@@ -918,7 +918,12 @@ fn ability_gated(env: &Env<'_>, src: &Source<'_>, t: &Target) -> bool {
     }
     match t {
         Target::VulnAdd => true,
-        Target::Stat(StatKey::VulnAdd(_) | StatKey::StripAbility | StatKey::StripPoints) => true,
+        Target::Stat(
+            StatKey::VulnAdd(_)
+            | StatKey::StripAbility
+            | StatKey::StripAbilitySf
+            | StatKey::StripPoints,
+        ) => true,
         Target::Mult(g) => {
             mult_group(env, g).is_some_and(|(_, d)| d.stage == MultStage::TargetVuln)
         }

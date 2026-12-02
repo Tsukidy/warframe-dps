@@ -3,3 +3,4 @@
 //! `wfd-datagen curate todo|scaffold|rebind|render` ([`cli`]). Owner: T19.
 
 pub mod cli;
+pub mod merge;

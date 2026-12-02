@@ -461,8 +461,13 @@ mod tests {
     fn stubs_are_skipped_with_their_owner() {
         let root = crate::workspace_root();
         let mut env = Env::new(&root);
-        let r = env.skip_reason(Kind::Xtask("effect-smoke", &[])).unwrap();
-        assert_eq!(r.as_deref(), Some("not implemented yet, owned by T19"));
+        // `effect-smoke` (T19) is implemented since CONTRACTS.md "T19"; `oracle-record` (T36) is still a stub.
+        let r = env.skip_reason(Kind::Xtask("oracle-record", &[])).unwrap();
+        assert_eq!(r.as_deref(), Some("not implemented yet, owned by T36"));
+        assert_eq!(
+            env.skip_reason(Kind::Xtask("effect-smoke", &[])).unwrap(),
+            None
+        );
         assert_eq!(
             env.skip_reason(Kind::Xtask("spec-sync", &["--check"]))
                 .unwrap(),

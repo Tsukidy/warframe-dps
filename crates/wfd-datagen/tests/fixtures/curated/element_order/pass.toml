@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/InfectedClip"
+name = "Infected Clip"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+90% <DT_POISON_COLOR>Toxin" }
+
+[[effect]]
+element = "TOX"
+value = { max = 0.90, bind = "n1%" }

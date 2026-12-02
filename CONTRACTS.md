@@ -5526,3 +5526,166 @@ apply the text below or rule otherwise.
 The code shows no spec error. Open point for the manager: `direct_target_only` (04 §2.9, D4, TV-04-06's and TV-04-50's
 other-target cases) has no engine reader yet (`CoResolved.flags` carries it; no evaluator selects `none` for the other
 targets of a radial); the pending cases name T17v, which will need the multi-target evaluator's owner.
+
+---
+
+## 2026-12-02 · T19 · Effects machinery, validators, curation tools, effect smoke
+
+T19 implements the T02c skeleton bodies of its modules (`crates/wfd-datagen/src/{effects,curated,validate,render}/**`),
+writes `data/curated/rules/stat_lines.toml` and `data/curated/priority.toml`, adds `xtask/src/effect_smoke.rs`, and
+regenerates `data/generated/` (tier 1: 475 of 701 weapon mods, 67.8 %: 400 `auto`, 75 `no_damage_effect`; REPORT.md
+"Effect tiers"; counts after the review fixes below). It also does the carried items of its task section (wave 1, T13, T18). No frozen signature of T02c
+changed (`attach_effects`, `validate`, `curate` CLI); `EffectInputs` and `ValidationConfig` got their fields.
+
+### Interface additions (work-breakdown.md §2.1)
+
+| Addition | File (owner) | Why |
+|---|---|---|
+| Registry rows `co_flat_excluded` (after `co_flat`; sum, Inc), `fire_mult` (after `lock_fire_rate`; `sum→(1+x)`, Inc), `multishot_ammo` (after `infinite_ammo`; any, Dec), `combo_decay` (after `combo_gain_ext`; max, Unknown: 0 = full reset), `strip_ability_sf` and `shield_strip_aura` (after `strip_points`; sum, Inc) | `wfd-model/src/stats.rs` (T01a) | T08b-4 (07 E-7.14), T08a-R2 (f) and (h) (06 E-6.7, E-6.2), R-T13-5 (04 E-4.3 row 36, OQ-442), T07-R4 (05 E-5.16). One `N_STATS` change with the next row |
+| `MultSlot` 48 → 64 slots (`mult.<n>`, n < 64) | `stats.rs` | `rules/mult_groups.toml` declares 57 groups and L0 allocates one slot per group (`compile/sources.rs`), so every scenario on the real bundle failed with `MissingData { what: "mult.<n> slots" }` (found by the effect smoke). `N_STATS` 310 → 332; names travel as strings, no persisted document changes |
+| `WeaponTraits::CYTE_STRENGTH` (bit 16, `cyte_strength`) and `WeaponOverrideFile.cyte_strength: Option<bool>` | `enums.rs`, `curated.rs` (T01a) | R-T13-4: the D-104 marker as a weapon field (a trait bit is the smallest change: no struct field on `Weapon`). Data: `data/curated/overrides/weapons/exalted/neutralizer.toml` (`cyte_strength = true`, cited to `min.pretty.js@7bb6` L9359-9362 and 01 §7 D-104); T18's `derive::weapons` maps it onto the trait. T17's compat wiring reads it; the D-104 branch in `resolve/point.rs` is unchanged |
+| `AttackFireOverride.return_time: Option<f64>` | `curated.rs` | T18-R16: T_ret of a returning projectile (06 §6.4); `derive::weapons` copies it to `Attack.reload_override` after the data and the `CEDO_GLAIVE_RETURN` fallback. The constant stays until T20 authors both Cedo glaives (ruling 5 on T18) |
+| `StatLineRule.template: EffectDef` → `Option<EffectDef>` | `curated.rs` | A rule without template maps a line without damage effect silently (04 §5.3), the convention of `rules/riven_traits.toml`. Breaking only for constructors; none existed (no file had been written) |
+| Message area `effect` (`message/effect.rs`, new): `EffectKey` (13 keys: `effect.stat`, `.element`, `.faction`, `.mult`, `.mechanic`, `.vuln`, `.param`, `.when`, `.per`, `.stacks`, `.scope`, `.scope_factor`, `.set_bonus`) and `effect_messages(e, rank, max_rank) -> Vec<Message>`, `scope_text`, `value_at`; `KnownKey::Effect` | `wfd-model/src/message/{effect,mod}.rs` (T01b) | T04-R2: the effect message area and the render function beside the English renderer; T35 fills `effects_text`, `SetView.bonus_text`, `EffectView.scope_text`. English strings in `frontend/src/i18n/en/server.json` (T12's), `messageKeys.ts` regenerated |
+| `TargetTerms.shields_first`, `TargetTerms.shield_aura` | `wfd-engine/src/resolve/mod.rs` (T13) | L3 copies `strip_ability_sf` and `shield_strip_aura` for the evaluators (T07-R4) |
+| `ScaledEnemyExt.squad_sd`, `ScaledEnemy::layered_pools_with_aura(shield_ability, shield_points, own_aura)` | `wfd-engine/src/enemy/scaling.rs` (T07) | E-5.16: the build's own Shield Disruption joins the squad's (T-23) under the shared cap 0.80; `layered_pools` is unchanged (`own_aura` 0). Test `enemy_own_shield_disruption_joins_the_cap` |
+
+`data/curated/schema.json` and `frontend/src/api/generated/` regenerated (`cargo xtask gen-schema`, `gen-ts`).
+
+### Edits in other owners' files (for the integrator; T13b overlaps are marked)
+
+- `crates/wfd-engine/src/resolve/point.rs` (T13; **T13b also edits this file**): `CoResolved.c_flat` adds and `c_x`
+  copies `co_flat_excluded` (3 lines in the CO block); `target_terms` fills the two new `TargetTerms` fields.
+- `crates/wfd-engine/src/resolve/mod.rs` (T13; **T13b also edits this file**): the two `TargetTerms` fields.
+- `crates/wfd-engine/src/resolve/firing.rs` (T08a): `fire_mult: sv.get(StatKey::FireMult)` (was 1.0); the Munitions
+  Grit form cost `cost0·MS/MS0` in Incarnon form when `multishot_ammo` is on (TV-06-38); doc; the test helper `sv`
+  sets the neutral `fire_mult` 1; test `t19_fire_mult_and_multishot_ammo_rows`.
+- `crates/wfd-engine/src/resolve/melee.rs` (T08b): `power_spike` from `combo_decay`; two assertions in
+  `melee_tv_07_*`'s resolved test.
+- `crates/wfd-engine/src/compile/monotone.rs` (T06): `FireMult` joins the schedule-mark fed slots.
+- `crates/wfd-engine/src/enemy/scaling.rs` (T07): `squad_sd`, `layered_pools_with_aura`, one test.
+- `crates/wfd-engine/src/stage_registry.rs` (T09): `stats_vec` starts `fire_mult` at its neutral factor 1.
+- `crates/wfd-datagen/src/emit/mod.rs` (T18): `run_build` calls `effects::attach_effects`, `validate::validate`
+  (before derive) and `validate::validate_bundle` (after derive), at the comment T18 left (approved edit).
+- `crates/wfd-datagen/src/report/mod.rs` (T18): REPORT.md tables "Effect tiers" and "Coverage targets".
+- `crates/wfd-datagen/src/derive/weapons.rs` (T18): the `return_time` and `cyte_strength` readers; the
+  `CEDO_GLAIVE_RETURN` doc.
+- `crates/wfd-datagen/src/fetch/{client,mod}.rs` (T05): the flaky `hosts_are_spaced_across_threads_and_clients`
+  reads the gate's own send times (`HostGate::sent`, `#[cfg(test)]`) instead of the mock server's receive stamps,
+  which a loaded machine can delay for one request and not the next; the bounds (≥ 300 ms, one at a time ≥ 380 ms)
+  and the request counts are unchanged.
+- `xtask/src/main.rs` (T01c): `mod effect_smoke;` and its `run` (C-21). `xtask/src/ci.rs` (T01c): the test
+  `stubs_are_skipped_with_their_owner` used `effect-smoke` as its stub example; it now uses `oracle-record` (T36) and
+  asserts that `effect-smoke` is no longer skipped.
+- `frontend/src/i18n/en/server.json` (T12): the 13 `effect.*` strings.
+- `data/curated/overrides/weapons/exalted/neutralizer.toml` (T29's directory): the D-104 marker only; T29 adds the
+  `exalted` model there.
+
+### Library contract (for T20-T29, T34, T35)
+
+- Tier 1 (`effects::stat_lines`, `rules/stat_lines.toml`): weapon mods only (frame mods, auras, arcanes and stances
+  are curated); the rank texts are WFCD `levelStats`, else Public Export `levelStats`, else the wiki `Description`
+  (pipeline.md §5.1: descriptions WFCD first). An item is `auto` when every line maps, `no_damage_effect` when every
+  mapped line is a weapon-panel stat or without effect; a line after a condition header ("On Kill:") must be one
+  without damage effect, else the item stays `unmodelled` (04 §5.3); a set member whose only line is the set line
+  stays `unmodelled` (its effect is the set bonus). Values: `Ranked { max, bind: "nK%"|"nKx"|"nK" }`, `linear` when
+  every rank matches 09 E-9.13 within one display unit of the written number (09 §5.3: ±1 integer, ±0.1 one decimal),
+  else a `table` of the written rank values (an X-RANK series). An import whose effect the item's slot cannot use is dropped (Harkonar
+  Scope's "+12s Combo Duration" is the sniper combo, 06 E-6.16, not `combo_dur_flat`).
+- Tier 3 (`curated::merge`): a file replaces the automatic effects; ids `e<i>` are assigned; the item-level `scope`
+  fills effects with the default scope; the upstream fingerprint is checked against the current text of
+  `upstream.field` (`wiki.Description`, `wfcd.levelStats`, `pe.levelStats`, `wfcd.description`): a change makes the
+  item `stale`, and with the same token structure the bound values (`value`, `chance`, `stacks.max`,
+  `stacks.duration`) are patched in the generated data (`auto_patched`); only `verified` and `draft` files become
+  `stale`, and a changed value with a `table` curve is not patched (the item is `stale` without `auto_patched`). A `verified` file with an R-2 construct is
+  capped at `draft` (a `data.correction` line names the construct).
+- Validation (`validate`): every check of pipeline.md §7 plus the Tennokai window rule (T08b-3: every Tennokai mod
+  carries `tennokai_window ≥ 2`; `tennokai_chance = 0` is no substitute) and the "Fire/Charge Rate" rule (T08a-R1:
+  one `fire_rate` row, never `charge_rate`). Each has a passing and a failing fixture
+  (`crates/wfd-datagen/tests/fixtures/curated/<check>/`). Coverage files: `data/validation/coverage/<task>.toml` with
+  `task`, `dirs`, `[min_modelled]` per kind directory (T29 also `exalted`: the weapons with an `exalted` entry) and
+  `[[allow_unmodelled]]`; absent files mean minimum 0. Targets `parity_set` (`priority.toml`) and `damage_arcanes`
+  are reported in `report.json` and REPORT.md.
+- `wfd-datagen curate todo|scaffold|rebind|render` work on the joined catalogue with every tier attached
+  (`curated::cli::catalogue`); `scaffold` writes under the batch directory of the item's class (`weapon_mod/rifle/`…)
+  and never overwrites; `rebind` rewrites the one `upstream = { … }` line and prints the binding, unbound-number and
+  rank checks.
+- `cargo xtask effect-smoke [<slug>…]`: tier-1 and curated weapon mods, with and without the item and every
+  conditional effect forced on, compared per stat slot (static and gated coefficients), element and mechanic outcome
+  on every attack of the reference weapons, against each effect's declared scope read from the data (in scope:
+  changed in the declared direction; outside: unchanged; undeclared slots: unchanged; a scope matching no attack of
+  the slot's reference weapons is a problem; banes also against an enemy of their faction); FNV-1a distinctness of
+  every mechanic id string, the `N_MECH`/8 extra-hit bound per weapon over a superset of its search pool (every mod
+  slot for exalted weapons), and the lists of curated items that need `Cond::Any`, `Cond::Attack` or a
+  parameter-typed `target_vuln` group (all empty today). On the committed data: 382 items evaluated, 470 effects
+  probed in and out of scope, 1,118 ids.
+
+### Decisions where the documents leave room (provisional; requests to the manager, work-breakdown.md §2.4)
+
+| # | Point | Choice |
+|---|---|---|
+| T19-R1 | `fire_mult` aggregate: 06 says "product of the static multiplicative factors"; no catalogue row gives two | `sum→(1+x)` (several sources add inside the factor; Decision, UNVERIFIED) |
+| T19-R2 | `co_flat_excluded` authoring: C_x ⊆ C | an entry is written on `co_flat_excluded` only; L3 adds it to `c_flat` and copies it to `c_x` |
+| T19-R3 | `combo_decay` monotone class | `Unknown` (0 is the full reset, so neither more nor less is always better) |
+| T19-R4 | pipeline.md §6.2 names WFCD `levelStats` and the wiki `Description` without an order | WFCD first, then Public Export, then wiki (§5.1 "descriptions: WFCD, wiki"); Primary Acuity's wiki text lacks its "+350% Weak Point Damage" line |
+| T19-R5 | "Exalted and zoom gates" where T19 can check: 06 §9.1 has no per-weapon zoom table | `exalted` values are compared with 01 Table 4.3-A parsed from the spec (developer builds only, `SpecSource::Docs`); a zoom level must exist on the weapon |
+| T19-R6 | "Ranges and units: fractions plausible per stat (declared in the stat registry)": the registry declares no ranges | finite and |v| ≤ 1000, stacks ≥ 1, gain ≥ 1, durations ≥ 0, chances in [0, 1], Tauforged 1.5; a registry range column would sharpen it |
+| T19-R7 | Rule invariant "every attack has ≥ 1 damage type": the bundle keeps the kitgun placeholder and the two Simulor `orb_launch` attacks with zero damage (01 EC-01-13) | a warning per attack, not an error (an error would fail every build) |
+
+### Not done (left undone; reasons)
+
+- **Non-catalogue curated items are not placed in the bundle** (buffs, custom stats, set bonuses and Incarnon perks):
+  they are loaded and validated, and the build warns once, but creating their `Item` records (and Incarnon families)
+  needs a `JoinedItemSource` variant and derive support in T18's `join/` and `derive/items.rs`. Affects T23 (sets),
+  T25 (buffs, custom stats), T26-T28 (Incarnon). Proposed: a T18 follow-up or an explicit assignment.
+- The WFCD-versus-wiki comparison of tier-1 values (both texts mapped, values compared) is not implemented.
+- `Multishot` is not downgraded to `Unknown` when `multishot_ammo` makes the form cost read it (domain-model.md §10
+  reader table); no item sets the row yet.
+- The effect smoke evaluates weapon mods only (no arcane, frame item or buff is modelled yet) and archmelee mods are
+  not probed (archmelee damage is out of scope, 00 §1.3); the derived mechanic-id strings are the engine.md §8.2 forms
+  (`eff/<item>#<effect>` …), which T16 may refine.
+
+### Review fixes (independent review of T19)
+
+- Tier 1 and the Rank-scaling check accept a linear curve within one display unit (09 §5.3: "MUST equal the PE text
+  within one display unit"; `render::display_unit`), so DE's rounded or truncated displays follow E-9.13: Primary and
+  Pistol Acuity, Amalgam Serration, Critical Delay and nine more lost their `table`s (none is left in
+  `weapon_mod.json`). Tests `effects_display_rounding_stays_linear`, `validate_rank_scaling_display_unit`.
+- `curated::merge`: `auto_patch` returns `Err` (and patches nothing) when a changed bound value has a `table` curve;
+  the item is `stale` without `auto_patched` and a `data.correction` warning says to re-curate. A fingerprint change
+  makes only `verified` and `draft` files `stale` (domain-model.md §15.3); `unmodelled` and `no_damage_effect` keep
+  their status (I-6) and still report the fingerprint.
+- Validators: the exalted gate compares each `[[attack]] exalted_s` with the row's own or attack series of 01 Table
+  4.3-A (`ExaltedRow.attack_values`; remarks marked UNVERIFIED excluded); rule invariants check a fire model per attack
+  (a rate or charge time; children and modular parts inherit theirs) and a Neutral combo per melee weapon by E-7.0b,
+  exempting the weapons E-7.0b names (Bayonet class, pseudo-exalted, Diwata without a stance table); a `verified` file
+  without `upstream` gets the Binding and Unbound-number errors; chances are range-checked inside `all`/`any` and
+  `stacks.gain_on`; the Fire/Charge-Rate rule rejects any `charge_rate` row (bound or not); the Tennokai rule requires
+  the window the text names ("opportunity window to 4.0s"). Each with passing and failing cases (new fixture
+  directories `rank_scaling_display`, `ranges_nested_chance`, `binding_no_upstream`, `tennokai_named_window`,
+  `fire_charge_rate_const`; bundle cases in `validate::tests`).
+- `rules/stat_lines.toml`: no `beam_range` rule (beam length is a 04 §5.1 damage-relevant row, 06 §8.4; Sinister Reach,
+  Ruinous Extension, Sequence Burn are `unmodelled`); the "+1 'Truth'" line is `syndicate_piece`, UNVERIFIED, and
+  makes the importer treat the item like a set member (Winds of Purity `unmodelled`).
+- `priority.toml`: `parity` is the inspiration's `modsProps` list (`min.pretty.js@7bb6` L2-5442, 584 catalogue names);
+  priority names the catalogue lacks are a `data.check.references` warning; `CoverageFile`, `PriorityFile` and
+  `AllowUnmodelled` fields documented.
+- `xtask effect-smoke` reworked to the testing.md §3 contract (Library contract above); `smoke_*` tests.
+- Engine (edits of T06's files): `compile/lower.rs::ability_gated` drops `strip_ability_sf` of an ability-source buff
+  against `ability_debuff_immune` (05 E-5.16), `compile/buffs.rs` doc, test
+  `compile_buff_ability_gate_drops_shields_first_strip` in `compile/tests.rs`.
+
+### Requests to the manager (review fixes)
+
+| # | Point | State |
+|---|---|---|
+| T19-R8 | Non-catalogue curated files (`wfd:` buffs and custom stats, `set/` bonuses, `incarnon/` families) are loaded and validated but not placed in the bundle: that needs `JoinedItemSource` variants and derive support in T18's `join/` and `derive/` (the `CuratedItemFile.noncounting` doc already says "T18 fills `SetDef.noncounting`"). Neither T18's nor T19's Provides line names the placement | needs an explicit assignment (a T18 follow-up) before T23 (sets), T25 (buffs, custom stats) and T26-T28 (Incarnon) start; until then the build warns once per run, listing the files |
+| T19-R9 | The consumers of `TargetTerms.strips`, `.shields_first` and `.shield_aura`: L3 fills them; no production code calls `ScaledEnemy::target_strips` or `layered_pools(_with_aura)` yet (the existing strip rows have no caller either) | the evaluator that builds the target state (T15a steady, T15b exact windows) passes them; please confirm the owner |
+| T19-R10 | `data/curated/overrides/weapons/exalted/neutralizer.toml` (T29's directory) carries only the D-104 marker `cyte_strength = true`; `MultSlot` 48 → 64 (`N_STATS` 310 → 332) was not asked by the task section but every real-bundle scenario failed without it (57 groups in `rules/mult_groups.toml`) | approval of both, or a ruling to move the marker |
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo test -p wfd-datagen -- effects curated validate render` (51 tests after the review fixes),
+`cargo run -p wfd-datagen -- check` (exit 0), `build --offline --out target/gen && diff -r target/gen data/generated`
+(identical), `cargo xtask effect-smoke` (pass), `cargo xtask spec-sync --check`.

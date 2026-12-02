@@ -1,0 +1,11 @@
++15% Damage
++30% Damage
++45% Damage
++60% Damage
++75% Damage
++90% Damage
++105% Damage
++120% Damage
++135% Damage
++150% Damage
++165% Damage

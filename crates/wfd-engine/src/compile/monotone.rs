@@ -137,6 +137,8 @@ pub fn fed_slots(q: ReadQuantity) -> Vec<StatKey> {
                 FireRate,
                 ReloadSpeed,
                 ChargeRate,
+                // ΠM_fr feeds the fire rate like `fire_rate` (06 E-6.2; row of CONTRACTS.md "T19").
+                FireMult,
             ]);
         }
         ReadQuantity::Resolved(stat) => match stat {

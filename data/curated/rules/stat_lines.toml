@@ -1,0 +1,609 @@
+# Tier-1 stat-line import (pipeline.md §6.2; owner T19): the stat-line → bucket table of 04 §5.1 as anchored regex
+# patterns over the lines of the upstream text (WFCD `levelStats` per rank, else the wiki `Description` at max rank).
+#
+# The importer normalises each line first: `\r\n`, `\n` (also the literal two characters `\n` of WFCD strings) and
+# `<LINE_SEPARATOR>` split lines; `<LOWER_IS_BETTER>` is dropped; a sentence break ". X" inside a line splits it; a
+# trailing "." is dropped; whitespace is trimmed. A line ending in ":" ("On Kill:", "On Equip:") is a condition header:
+# every later line is conditional and may only be a line without damage effect (04 §5.3 "Uncatalogued conditional
+# lines": a conditional stat line enters a bucket only through a curated entry, never as unconditional).
+#
+# `pattern` is anchored and names the value group `v` (signed); a pattern without `v` gives the value 1 (locks).
+# `unit`: percent (v/100), multiplier ("x1.55" → 0.55), absolute. `template` is the effect without its value; a rule
+# without `template` maps a line that has no damage effect (silently excluded, 04 §5.3). A `[[suffix]]` is cut from the
+# end of a line before the rules run and adds its scope factor to the effect ("(x2 for Bows)", "(x2 for Heavy
+# Attacks)"). An item is imported (`status = "auto"`, tier 1) only when every line of its text maps; its values are
+# the WFCD rank values (linear curve when they follow 09 E-9.13 within one display unit, 09 §5.3, else a table).
+schema = 1
+sources = ["04 §5.1", "04 §5.3", "pipeline.md §6.2", "domain-model.md §16.6 (riven trait templates)"]
+notes = "Templates follow the riven trait templates of rules/riven_traits.toml (04 §8.1) where both exist."
+
+[color_token]
+"<DT_IMPACT_COLOR>" = "IMP"
+"<DT_PUNCTURE_COLOR>" = "PUN"
+"<DT_SLASH_COLOR>" = "SLA"
+"<DT_FIRE_COLOR>" = "HEA"
+"<DT_FREEZE_COLOR>" = "COL"
+"<DT_ELECTRICITY_COLOR>" = "ELE"
+"<DT_POISON_COLOR>" = "TOX"
+"<DT_EXPLOSION_COLOR>" = "BLA"
+"<DT_CORROSIVE_COLOR>" = "COR"
+"<DT_GAS_COLOR>" = "GAS"
+"<DT_MAGNETIC_COLOR>" = "MAG"
+"<DT_RADIATION_COLOR>" = "RAD"
+"<DT_VIRAL_COLOR>" = "VIR"
+
+[[suffix]]
+pattern = ' \(x2 for Bows\)$'
+scope_factor = { when = { weapon = { classes = ["bow"] } }, factor = 2.0 }
+source = "04 §5.1 (\"x2 for Bows\"); 06 E-6.1 bow weighting"
+
+[[suffix]]
+pattern = ' \(x2 for Heavy Attacks\)$'
+scope_factor = { when = { attacks = { any_of = ["heavy"] } }, factor = 2.0 }
+source = "04 §5.1 (melee crit lines \"x2 for Heavy Attacks\")"
+
+[[line]]
+id = "damage"
+pattern = '^(?P<v>[+-][\d.]+)% Damage$'
+unit = "percent"
+template = { stat = "base_dmg" }
+source = "04 §5.1"
+
+[[line]]
+id = "melee_damage"
+pattern = '^(?P<v>[+-][\d.]+)% Melee Damage$'
+unit = "percent"
+template = { stat = "base_dmg" }
+source = "04 §5.1"
+
+[[line]]
+id = "melee_damage_heavy"
+pattern = '^(?P<v>[+-][\d.]+)% Melee Damage On Heavy Attack$'
+unit = "percent"
+template = { stat = "base_dmg", scope = { attacks = { any_of = ["heavy"] } } }
+source = "04 §5.1 (gate: heavy attacks), §5.3 Killing Blow"
+
+[[line]]
+id = "phys_imp"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_IMPACT_COLOR>Impact$'
+unit = "percent"
+template = { stat = "phys.IMP" }
+source = "04 §5.1"
+
+[[line]]
+id = "phys_pun"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_PUNCTURE_COLOR>Puncture$'
+unit = "percent"
+template = { stat = "phys.PUN" }
+source = "04 §5.1"
+
+[[line]]
+id = "phys_sla"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_SLASH_COLOR>Slash$'
+unit = "percent"
+template = { stat = "phys.SLA" }
+source = "04 §5.1"
+
+[[line]]
+id = "element_hea"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_FIRE_COLOR>Heat$'
+unit = "percent"
+template = { element = "HEA" }
+source = "04 §5.1 (element combination, order derived: mod slot)"
+
+[[line]]
+id = "element_col"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_FREEZE_COLOR>Cold$'
+unit = "percent"
+template = { element = "COL" }
+source = "04 §5.1 (element combination, order derived: mod slot)"
+
+[[line]]
+id = "element_ele"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_ELECTRICITY_COLOR>Electricity$'
+unit = "percent"
+template = { element = "ELE" }
+source = "04 §5.1 (element combination, order derived: mod slot)"
+
+[[line]]
+id = "element_tox"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_POISON_COLOR>Toxin$'
+unit = "percent"
+template = { element = "TOX" }
+source = "04 §5.1 (element combination, order derived: mod slot)"
+
+[[line]]
+id = "element_bla"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_EXPLOSION_COLOR>Blast$'
+unit = "percent"
+template = { element = "BLA", order = "non_combining" }
+source = "04 §5.1 (E[t], non-combining)"
+
+[[line]]
+id = "element_cor"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_CORROSIVE_COLOR>Corrosive$'
+unit = "percent"
+template = { element = "COR", order = "non_combining" }
+source = "04 §5.1 (E[t], non-combining)"
+
+[[line]]
+id = "element_gas"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_GAS_COLOR>Gas$'
+unit = "percent"
+template = { element = "GAS", order = "non_combining" }
+source = "04 §5.1 (E[t], non-combining)"
+
+[[line]]
+id = "element_mag"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_MAGNETIC_COLOR>Magnetic$'
+unit = "percent"
+template = { element = "MAG", order = "non_combining" }
+source = "04 §5.1 (E[t], non-combining)"
+
+[[line]]
+id = "element_rad"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_RADIATION_COLOR>Radiation$'
+unit = "percent"
+template = { element = "RAD", order = "non_combining" }
+source = "04 §5.1 (E[t], non-combining)"
+
+[[line]]
+id = "element_vir"
+pattern = '^(?P<v>[+-][\d.]+)% <DT_VIRAL_COLOR>Viral$'
+unit = "percent"
+template = { element = "VIR", order = "non_combining" }
+source = "04 §5.1 (E[t], non-combining)"
+
+[[line]]
+id = "faction_grineer"
+pattern = '^x(?P<v>[\d.]+) Damage to Grineer$'
+unit = "multiplier"
+template = { faction = ["grineer"] }
+source = "04 §5.1 (F)"
+
+[[line]]
+id = "faction_corpus"
+pattern = '^x(?P<v>[\d.]+) Damage to Corpus$'
+unit = "multiplier"
+template = { faction = ["corpus"] }
+source = "04 §5.1 (F)"
+
+[[line]]
+id = "faction_infested"
+pattern = '^x(?P<v>[\d.]+) Damage to Infested$'
+unit = "multiplier"
+template = { faction = ["infested"] }
+source = "04 §5.1 (F)"
+
+[[line]]
+id = "faction_orokin"
+pattern = '^x(?P<v>[\d.]+) Damage to Orokin$'
+unit = "multiplier"
+template = { faction = ["orokin"] }
+source = "04 §5.1 (F)"
+
+[[line]]
+id = "faction_murmur"
+pattern = '^x(?P<v>[\d.]+) Damage to Murmur$'
+unit = "multiplier"
+template = { faction = ["murmur"] }
+source = "04 §5.1 (F)"
+
+[[line]]
+id = "faction_sentient"
+pattern = '^x(?P<v>[\d.]+) Damage to Sentients$'
+unit = "multiplier"
+template = { faction = ["sentient"] }
+source = "04 §5.1 (F)"
+
+[[line]]
+id = "crit_chance"
+pattern = '^(?P<v>[+-][\d.]+)% Critical Chance$'
+unit = "percent"
+template = { stat = "cc_rel" }
+source = "04 §5.1"
+
+[[line]]
+id = "crit_damage"
+pattern = '^(?P<v>[+-][\d.]+)% Critical Damage$'
+unit = "percent"
+template = { stat = "cd_rel" }
+source = "04 §5.1"
+
+[[line]]
+id = "multishot"
+pattern = '^(?P<v>[+-][\d.]+)% Multishot$'
+unit = "percent"
+template = { stat = "multishot" }
+source = "04 §5.1"
+
+[[line]]
+id = "status_chance"
+pattern = '^(?P<v>[+-][\d.]+)% Status Chance$'
+unit = "percent"
+template = { stat = "sc_rel" }
+source = "04 §5.1"
+
+[[line]]
+id = "status_duration"
+pattern = '^(?P<v>[+-][\d.]+)% Status Duration$'
+unit = "percent"
+template = { stat = "status_dur" }
+source = "04 §5.1"
+
+[[line]]
+id = "status_damage"
+pattern = '^(?P<v>[+-][\d.]+)% Status Damage$'
+unit = "percent"
+template = { stat = "status_dmg" }
+source = "04 §5.1"
+
+[[line]]
+id = "weak_point_damage"
+pattern = '^(?P<v>[+-][\d.]+)% Weak Point Damage$'
+unit = "percent"
+template = { stat = "wp_dmg" }
+source = "04 §5.1"
+
+[[line]]
+id = "weak_point_crit_chance"
+pattern = '^(?P<v>[+-][\d.]+)% Weak Point Critical Chance$'
+unit = "percent"
+template = { stat = "cc_rel", scope = { hit = { body_part = ["weak_point"] } } }
+source = "04 §5.1"
+
+[[line]]
+id = "headshot_multiplier"
+pattern = '^(?P<v>[+-][\d.]+)% to Headshot Multiplier$'
+unit = "percent"
+template = { stat = "hs_mult" }
+source = "04 §5.1"
+
+[[line]]
+id = "fire_rate"
+pattern = '^(?P<v>[+-][\d.]+)% Fire Rate$'
+unit = "percent"
+template = { stat = "fire_rate" }
+source = "04 §5.1; 06 §5.1"
+
+[[line]]
+id = "fire_charge_rate"
+pattern = '^(?P<v>[+-][\d.]+)% Fire/Charge Rate$'
+unit = "percent"
+template = { stat = "fire_rate" }
+source = "04 §5.3 Archgun Ace; 06 E-6.4 (one bonus through ΣFR, never also ΣCR)"
+
+[[line]]
+id = "charge_rate"
+pattern = '^(?P<v>[+-][\d.]+)% Charge Rate$'
+unit = "percent"
+template = { stat = "charge_rate" }
+source = "04 §5.1; 06 E-6.4"
+
+[[line]]
+id = "attack_speed"
+pattern = '^(?P<v>[+-][\d.]+)% Attack Speed$'
+unit = "percent"
+template = { stat = "attack_speed" }
+source = "04 §5.1; 07"
+
+[[line]]
+id = "reload_speed"
+pattern = '^(?P<v>[+-][\d.]+)% Reload Speed$'
+unit = "percent"
+template = { stat = "reload_speed" }
+source = "04 §5.1; 06 §5.7"
+
+[[line]]
+id = "magazine"
+pattern = '^(?P<v>[+-][\d.]+)% Magazine Capacity$'
+unit = "percent"
+template = { stat = "magazine" }
+source = "04 §5.1; 06 §5.5"
+
+[[line]]
+id = "magazine_flat"
+pattern = '^(?P<v>[+-][\d.]+) Magazine Capacity$'
+unit = "absolute"
+template = { stat = "magazine_flat" }
+source = "04 §5.1; 06 §5.5"
+
+[[line]]
+id = "ammo_efficiency"
+pattern = '^(?P<v>[+-][\d.]+)% Ammo Efficiency$'
+unit = "percent"
+template = { stat = "ammo_eff" }
+source = "04 §5.1; 06 §5.6"
+
+[[line]]
+id = "projectile_speed"
+pattern = '^(?P<v>[+-][\d.]+)% Projectile Speed$'
+unit = "percent"
+template = { stat = "projectile_speed" }
+source = "04 §5.1; 06 E-6.20, E-6.22"
+
+[[line]]
+id = "blast_radius"
+pattern = '^(?P<v>[+-][\d.]+)% Blast (?:Range|Radius)$'
+unit = "percent"
+template = { stat = "radius" }
+source = "04 §5.1; 06 E-6.20"
+
+[[line]]
+id = "finisher_damage"
+pattern = '^(?P<v>[+-][\d.]+)% Finisher Damage$'
+unit = "percent"
+template = { mult = "finisher" }
+source = "04 §5.1 (finisher factor, §7)"
+
+[[line]]
+id = "slam_damage"
+pattern = '^(?P<v>[+-][\d.]+)% Slam Attack Damage$'
+unit = "percent"
+template = { mult = "slam" }
+source = "04 §5.1 (Slam Damage factor in G, 07)"
+
+[[line]]
+id = "combo_duration_flat"
+pattern = '^(?P<v>[+-][\d.]+)s Combo Duration$'
+unit = "absolute"
+template = { stat = "combo_dur_flat" }
+source = "04 §5.1; 07 E-7.12"
+
+[[line]]
+id = "combo_duration"
+pattern = '^(?P<v>[+-][\d.]+)% Combo Duration$'
+unit = "percent"
+template = { stat = "combo_dur" }
+source = "04 §5.1; 07 E-7.12"
+
+[[line]]
+id = "initial_combo"
+pattern = '^(?P<v>[+-][\d.]+) Initial Combo$'
+unit = "absolute"
+template = { stat = "initial_combo" }
+source = "04 §5.1; 07 E-7.15"
+
+[[line]]
+id = "additional_combo_chance"
+pattern = '^(?P<v>[+-][\d.]+)% Additional Combo Count Chance$'
+unit = "percent"
+template = { stat = "combo_acc" }
+source = "04 §5.1; 07 E-7.13 p_acc"
+
+[[line]]
+id = "heavy_efficiency"
+pattern = '^(?P<v>[+-][\d.]+)% Heavy Attack Efficiency$'
+unit = "percent"
+template = { stat = "heavy_eff" }
+source = "04 §5.1; 07 E-7.16"
+
+[[line]]
+id = "wind_up"
+pattern = '^(?P<v>[+-][\d.]+)% Heavy Attack Wind Up Speed$'
+unit = "percent"
+template = { stat = "wind_up" }
+source = "04 §5.1; 07"
+
+[[line]]
+id = "multishot_lock"
+pattern = '^Multishot cannot be modified$'
+unit = "absolute"
+template = { stat = "lock_multishot" }
+source = "04 §5.1 (Acuity lock, 02 E-10)"
+
+[[line]]
+id = "fire_rate_lock"
+pattern = '^Fire Rate cannot be modified$'
+unit = "absolute"
+template = { stat = "lock_fire_rate" }
+source = "04 §5.1 (Cannonade lock, 06 E-6.1)"
+
+[[line]]
+id = "punch_through"
+pattern = '^(?P<v>[+-][\d.]+) Punch Through$'
+unit = "absolute"
+template = { stat = "display.punch_through" }
+source = "04 §5.1 (no damage effect)"
+
+[[line]]
+id = "recoil"
+pattern = '^(?P<v>[+-][\d.]+)% Weapon Recoil$'
+unit = "percent"
+template = { stat = "display.recoil" }
+source = "04 §5.1 (no damage effect)"
+
+[[line]]
+id = "accuracy"
+pattern = '^(?P<v>[+-][\d.]+)% Accuracy$'
+unit = "percent"
+template = { stat = "display.accuracy" }
+source = "04 §5.1 (no damage effect)"
+
+[[line]]
+id = "zoom"
+pattern = '^(?P<v>[+-][\d.]+)% Zoom$'
+unit = "percent"
+template = { stat = "display.zoom" }
+source = "04 §5.1 (no damage effect)"
+
+[[line]]
+id = "ammo_maximum"
+pattern = '^(?P<v>[+-][\d.]+)% Ammo Maximum$'
+unit = "percent"
+template = { stat = "display.ammo_max" }
+source = "04 §5.1 (no damage effect)"
+
+[[line]]
+id = "range"
+pattern = '^(?P<v>[+-][\d.]+) (?:Melee )?Range$'
+unit = "absolute"
+template = { stat = "display.range" }
+source = "04 §5.1 (melee range: no damage effect)"
+
+# "+Nm Beam Range" has no rule on purpose: beam length is a 04 §5.1 row beside ΣPS and ΣRadius (owner 06 §8.4: a
+# hitscan attack deals no damage beyond its beam length; "Beam-length bonuses (Sinister Reach) extend HELD ranges"),
+# so it changes damage at distance and is no `display` stat. Until the registry has a beam-length row, items with the
+# line (Sinister Reach, Ruinous Extension, Sequence Burn) stay `unmodelled`.
+
+[[line]]
+id = "compat_semi_auto"
+pattern = '^Only compatible with Semi-Auto Trigger$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "sprint_speed"
+pattern = '^(?P<v>[+-][\d.]+)% Sprint Speed$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "dodge_speed"
+pattern = '^(?P<v>[+-][\d.]+)% Dodge Speed$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "mobility"
+pattern = '^(?P<v>[+-][\d.]+)% Mobility(?: for [\d.]+s)?$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "movement_aiming"
+pattern = '^(?P<v>[+-][\d.]+)% Movement Speed when Aiming$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "accuracy_aiming"
+pattern = '^(?P<v>[+-][\d.]+)% Accuracy when Aiming(?: for [\d.]+s)?$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "accuracy_sliding"
+pattern = '^and (?P<v>[+-][\d.]+)% Accuracy when Sliding$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "recoil_accuracy_timed"
+pattern = '^(?P<v>[+-][\d.]+)% Weapon Recoil and (?P<w>[+-][\d.]+)% Accuracy for [\d.]+s$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "life_steal"
+pattern = '^(?P<v>[+-][\d.]+)% Life Steal$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "health_orbs"
+pattern = '^(?P<v>[+-][\d.]+)% from Health Orbs$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "heal_rate"
+pattern = '^(?P<v>[+-][\d.]+) Heal Rate for [\d.]+s$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "shield_recharge_delay"
+pattern = '^(?P<v>[+-][\d.]+)% Shield Recharge Delay for [\d.]+s$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "shield_recharge"
+pattern = '^(?P<v>[+-][\d.]+)% Shield Recharge$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "holster_reload"
+pattern = '^(?P<v>[+-][\d.]+)% Magazine Reloaded/s when Holstered$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "zoom_aim_glide"
+pattern = '^(?P<v>[+-][\d.]+)% Zoom while Aim Gliding$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "parry_angle"
+pattern = '^(?P<v>[+-][\d.]+) Parry Angle$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "damage_block"
+pattern = '^(?P<v>[+-][\d.]+)% Damage Block$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "revive_speed"
+pattern = '^(?P<v>[+-][\d.]+)% Revive Speed$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "energy"
+pattern = '^(?P<v>[+-][\d.]+) Energy$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "energy_rate"
+pattern = '^(?P<v>[+-][\d.]+)%? Energy Rate(?: for [\d.]+s)?$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "attraction_range"
+pattern = '^(?P<v>[+-][\d.]+) Attraction Range \(In Space\)$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "ammo_conversion"
+pattern = '^Converts (?:Primary|Secondary) ammo pickups to [\d.]+% of Ammo Pick Up$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "noise"
+pattern = '^Reduces the chance an enemy will hear gunfire by [\d.]+%$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "minimap"
+pattern = '^Reveals target on Minimap for \+[\d.]+s$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "stagger_resist"
+pattern = '^(?P<v>[+-][\d.]+)% Chance to Resist Staggers/Knockdowns when Aiming$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"
+
+[[line]]
+id = "syndicate_piece"
+pattern = "^\\+1 '\\w+'$"
+unit = "absolute"
+source = "UNVERIFIED: the syndicate augments' \"+1 'Truth'\" … \"+1 'Entropy'\" line; no 04 row states its effect. The importer treats an item with the line like a set member (effects/mod.rs): imported only when another line has a damage effect, else `unmodelled`"
+
+[[line]]
+id = "glaive_bounce"
+pattern = '^(?P<v>[+-][\d.]+) Bounce$'
+unit = "absolute"
+source = "04 §5.3 (no damage effect, excluded silently)"

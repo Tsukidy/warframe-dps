@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/Serration"
+name = "Serration"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+165% Damage" }
+
+[[effect]]
+stat = "multishot"
+value = { max = 1.65, bind = "n1%" }

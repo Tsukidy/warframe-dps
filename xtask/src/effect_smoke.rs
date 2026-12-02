@@ -1,0 +1,1117 @@
+//! `cargo xtask effect-smoke [<slug>…]` (testing.md §3; owner T19): the effect smoke test over the generated bundle
+//! (`data/generated/`).
+//!
+//! 1. Every curated item and every tier-1 item in the optimizer pool that is a weapon mod is evaluated on its
+//!    reference weapon (`data/fixtures/reference_weapons.toml`, by the item's compatibility class) against the Lancer
+//!    (`wfd:enemy/grineer/lancer`, T-02 `all_max`), with and without the item, with every conditional effect of the
+//!    item forced on (`CondOverride::Force`), L0-L2 (`Engine::compile_scenario`, `compile_build`) over every attack of
+//!    the weapon. Per build attack the smoke compares, slot by slot, the stat vector (`CompiledBuild.sv`) and the
+//!    dynamic coefficients (`CompiledBuild.coeffs`, per-instance gates), and the element and mechanic outcomes. Each
+//!    effect's declared scope is read from the data (weapon filter, attack roles and triggers, form, hit kinds, gates,
+//!    distance; body-part scopes depend on T-03 and are not judged) on each attack:
+//!    - in scope: every declared target changes, in the direction of the effect's value (for summed rows);
+//!    - outside the scope: the target does not change (unless another effect of the item covers it there);
+//!    - a scope that matches no attack of any reference weapon of the item's slot (or of the weapons it names) is a
+//!      problem: the effect would silently do nothing;
+//!    - a slot that no effect of the item declares never changes.
+//!
+//!    When the class weapon has no attack inside (or, for a scoped effect, outside) an effect's scope, the other
+//!    reference weapons of the item's slot are tried, and the weapons the scope names. An item whose class has no
+//!    reference weapon is a problem. Targets without an observable slot (weapon-panel stats, values typed by a
+//!    parameter) and items of other kinds (arcanes, frame items, buffs: no curated record yet) are counted as not
+//!    probed.
+//! 2. Every mechanic id of the bundle (the fixed list of 08 E-8.17 and the derived `eff/<item>#<effect>`,
+//!    `eff/<item>#<effect>/phase`, `xh/<item>/<effect>`, `dup/<item>#<effect>` ids of engine.md §8.2) hashes to a
+//!    distinct FNV-1a value (`MechIdTable::insert`).
+//! 3. For every weapon, the items legal in some position of its search (a superset: the weapon mods of its slot,
+//!    every slot for an exalted weapon, the weapon arcanes, the frame's mods, auras, arcanes and shards, and every
+//!    Incarnon perk) need at most `N_MECH` (16) `mech.<n>` signatures and 8 extra-hit kinds (engine.md §3, ENG-R8,
+//!    P3-1).
+//! 4. The curated items that need `Cond::Any`, `Cond::Attack` or a `target_vuln` group with a parameter type are
+//!    listed: L2 reports them as `UnsupportedMechanic` (T06 request 3, rulings R-T13-6), and an engine follow-up
+//!    implements them once this list is not empty.
+//!
+//! With slugs, only the items whose slug (`slugify(name)`) or uniqueName is listed are evaluated (the curator's run of
+//! pipeline.md §6.3 step 4).
+
+use anyhow::{Context, Result, bail};
+use clap::Parser;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
+use wfd_engine::Engine;
+use wfd_engine::compile::CompiledBuild;
+use wfd_engine::mc::keys::{FIXED_MECHANIC_IDS, MechIdTable};
+use wfd_model::{
+    Aggregate, Attack, AttackRoles, BodyPartSel, Build, Bundle, ComboType, Cond, CondOverride,
+    ConditionMode, ConditionPolicy, CritOutcome, EffectDef, EffectKey, EffectTier, EnemyInstance,
+    EvalSettings, ExaltedSel, EximusKind, FactionSel, FormSel, FrameLoadout, HitKind, Item,
+    ItemKind, LayerSet, Mechanic, ModSlotType, Monotone, PelletSel, ProcOutcome, Profile, Scenario,
+    Scope, Slot, SquadAuras, StatKey, Target, Toggles, TypeSel, ValueExpr, Variant, Weapon,
+    WeaponItem, WeaponSlot, WeaponTraits,
+};
+
+#[derive(Parser, Debug)]
+struct Args {
+    /// Only these items (slug of the English name, or uniqueName).
+    items: Vec<String>,
+    /// Workspace root (default: this workspace).
+    #[arg(long)]
+    root: Option<PathBuf>,
+    /// Print every evaluated item.
+    #[arg(long)]
+    verbose: bool,
+}
+
+/// What the smoke run found.
+#[derive(Debug, Default)]
+pub struct Outcome {
+    /// Items evaluated with and without themselves.
+    pub evaluated: usize,
+    /// Effects probed in scope (their declared targets changed as declared on at least one attack).
+    pub probed: usize,
+    /// Effects not probed, by reason.
+    pub not_probed: BTreeMap<String, usize>,
+    /// Failures (the run fails when this is not empty).
+    pub problems: Vec<String>,
+    /// Distinct mechanic ids of the bundle.
+    pub mech_ids: usize,
+    /// The largest `mech.<n>` signature count of a weapon's search pool and that weapon (the first one on a tie).
+    pub max_signatures: (usize, String),
+    /// Curated items that need `Cond::Any`.
+    pub needs_any: Vec<String>,
+    /// Curated items that need `Cond::Attack`.
+    pub needs_attack: Vec<String>,
+    /// Curated items that need a parameter-typed `target_vuln` group.
+    pub needs_param_vuln: Vec<String>,
+}
+
+pub fn run(args: &[String]) -> Result<()> {
+    let args: Args = crate::parse_args("effect-smoke", args);
+    let root = args.root.unwrap_or_else(crate::workspace_root);
+    let dir = root.join("data/generated");
+    let gd = wfd_data::GameData::from_json_dir(&dir)
+        .with_context(|| format!("loading {}", dir.display()))?;
+    let refs = reference_weapons(&root)?;
+    let o = smoke(gd.bundle(), &refs, &args.items, args.verbose)?;
+    let not_probed: usize = o.not_probed.values().sum();
+    let widest = if o.max_signatures.0 == 0 {
+        "no weapon's pool has one".to_owned()
+    } else {
+        o.max_signatures.1.clone()
+    };
+    println!(
+        "effect-smoke: {} items evaluated, {} effects probed in and out of scope, {} not probed, {} mechanic ids \
+         distinct, at most {} mech.<n> signatures ({widest})",
+        o.evaluated, o.probed, not_probed, o.mech_ids, o.max_signatures.0
+    );
+    for (why, n) in &o.not_probed {
+        println!("  not probed: {n} ({why})");
+    }
+    for (what, list) in [
+        ("Cond::Any (T06 request 3)", &o.needs_any),
+        ("Cond::Attack (T06 request 3)", &o.needs_attack),
+        (
+            "target_vuln group with a parameter type (R-T13-6)",
+            &o.needs_param_vuln,
+        ),
+    ] {
+        println!(
+            "curated items that need {what}: {}",
+            if list.is_empty() {
+                "none".to_owned()
+            } else {
+                list.join(", ")
+            }
+        );
+    }
+    if o.problems.is_empty() {
+        return Ok(());
+    }
+    for p in &o.problems {
+        eprintln!("{p}");
+    }
+    bail!("effect-smoke: {} problem(s)", o.problems.len())
+}
+
+/// `data/fixtures/reference_weapons.toml`: class key → weapon uniqueName.
+pub fn reference_weapons(root: &std::path::Path) -> Result<BTreeMap<String, String>> {
+    let p = root.join("data/fixtures/reference_weapons.toml");
+    let text = std::fs::read_to_string(&p).with_context(|| p.display().to_string())?;
+    let v: serde_json::Value =
+        wfd_model::curated::parse_toml(&p, &text).map_err(|e| anyhow::anyhow!("{e}"))?;
+    let mut out = BTreeMap::new();
+    if let Some(m) = v.get("weapons").and_then(|w| w.as_object()) {
+        for (k, u) in m {
+            if let Some(u) = u.as_str() {
+                out.insert(k.clone(), u.to_owned());
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn slug(s: &str) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.ends_with('_') {
+            out.push('_');
+        }
+    }
+    out.trim_matches('_').to_owned()
+}
+
+/// The reference class of a weapon mod: a category name of its compatibility (Shotgun, Sniper, Bow, Pistol …),
+/// else its slot.
+fn class_of(b: &Bundle, it: &Item) -> Option<&'static str> {
+    let names: Vec<String> = it
+        .compat
+        .categories
+        .indices()
+        .iter()
+        .filter_map(|i| {
+            b.rules
+                .categories
+                .iter()
+                .find(|c| c.bit == *i)
+                .map(|c| c.name.to_lowercase())
+        })
+        .collect();
+    for (cat, class) in [
+        ("shotgun", "shotgun"),
+        ("sniper", "sniper"),
+        ("bow", "bow"),
+        ("glaive", "glaive"),
+        ("pistol", "pistol"),
+        ("rifle", "rifle"),
+    ] {
+        if names.iter().any(|n| n == cat) {
+            return Some(class);
+        }
+    }
+    Some(match it.compat.slot_type? {
+        ModSlotType::Primary => "rifle",
+        ModSlotType::Secondary => "pistol",
+        ModSlotType::Melee => "melee",
+        ModSlotType::ArchGun => "arch_gun",
+        // Archmelee damage is out of scope (00 §1.3): the Veritux has no melee model to show attack speed on.
+        ModSlotType::ArchMelee => return None,
+        ModSlotType::Companion => "companion_weapon",
+        _ => return None,
+    })
+}
+
+fn scenario(b: &Bundle) -> Option<Scenario> {
+    let e = b
+        .enemies
+        .iter()
+        .find(|e| e.unique_name.as_str() == "wfd:enemy/grineer/lancer")?;
+    Some(Scenario {
+        enemy: EnemyInstance {
+            enemy: e.id,
+            level: e.base_level,
+            steel_path: false,
+            eximus: false,
+            party: 1,
+            mission: None,
+            context_overguard: false,
+            eximus_kind: EximusKind::default(),
+            armor_hydroid: false,
+            squad_cp: SquadAuras::default(),
+            squad_shield_disruption: SquadAuras::default(),
+            shield_strips: Vec::new(),
+            flat_strip_rate: 0.0,
+            aura_guardian: false,
+            aura_prosecutor: Vec::new(),
+            shield_removed_externally: false,
+            pt_shield_type: None,
+        },
+        toggles: Toggles::default(),
+        buffs: Default::default(),
+        custom: Default::default(),
+        conditions: ConditionPolicy {
+            mode: ConditionMode::AllMax,
+            overrides: Default::default(),
+        },
+        eval: EvalSettings::default(),
+        profile: Profile::Game,
+    })
+}
+
+fn build(w: &Weapon) -> Build {
+    Build {
+        weapon: w.id,
+        item: WeaponItem {
+            rank: 30,
+            catalyst: true,
+            capacity_override: None,
+            polarities: Default::default(),
+        },
+        variant: Variant::default(),
+        r#gen: Default::default(),
+        exilus: Slot::Empty,
+        stance: None,
+        stance_rank: None,
+        combo: ComboType::Neutral,
+        arcanes: [None, None],
+        genesis_installed: false,
+        incarnon: [None; 4],
+        frame: FrameLoadout::default(),
+        companion_set_mods: Default::default(),
+        companion_kind: Default::default(),
+    }
+}
+
+/// The mod slot type of a weapon slot (`None` for exalted weapons, which take the mods of their own kind: every slot
+/// is a superset of their pool).
+fn mod_slot(s: WeaponSlot) -> Option<ModSlotType> {
+    match s {
+        WeaponSlot::Primary => Some(ModSlotType::Primary),
+        WeaponSlot::Secondary => Some(ModSlotType::Secondary),
+        WeaponSlot::Melee => Some(ModSlotType::Melee),
+        WeaponSlot::ArchGun => Some(ModSlotType::ArchGun),
+        WeaponSlot::ArchMelee => Some(ModSlotType::ArchMelee),
+        WeaponSlot::Companion => Some(ModSlotType::Companion),
+        WeaponSlot::Exalted => None,
+    }
+}
+
+fn effect_key(it: &Item, e: &EffectDef) -> String {
+    format!("{}#{}", it.unique_name, e.id)
+}
+
+/// The derived mechanic ids of one effect (engine.md §8.2).
+fn derived_ids(it: &Item, e: &EffectDef) -> Vec<String> {
+    let k = effect_key(it, e);
+    let mut v = vec![format!("eff/{k}"), format!("eff/{k}/phase")];
+    match &e.target {
+        Target::Mechanic(Mechanic::ExtraHit(_)) => {
+            v.push(format!("xh/{}/{}", it.unique_name, e.id))
+        }
+        Target::Mechanic(Mechanic::RepeatHit(_)) => v.push(format!("dup/{k}")),
+        _ => {}
+    }
+    v
+}
+
+fn conds(c: &Cond, out: &mut Vec<Cond>) {
+    out.push(c.clone());
+    if let Cond::All(v) | Cond::Any(v) = c {
+        for x in v {
+            conds(x, out);
+        }
+    }
+}
+
+// ---- 1. Evaluation with and without each item ----
+
+/// Where an effect's declared target shows on a build attack.
+#[derive(Debug, Clone, PartialEq)]
+enum Probe {
+    /// These stat slots (any of them for a group target); `sign` is the declared direction of a summed row (+1 or
+    /// −1), `None` when the row's aggregate or the value does not fix it.
+    Slots { slots: Vec<u16>, sign: Option<f64> },
+    /// The element outcome (01 §4.10).
+    Elements,
+    /// The mechanic set or its `mech.<n>` / extra-hit slots.
+    Mechanic,
+}
+
+/// The maximum-rank number of a value, if it has one.
+fn value_of(v: &ValueExpr) -> Option<f64> {
+    match v {
+        ValueExpr::Const(x) => Some(*x),
+        ValueExpr::Ranked { max, .. } => Some(*max),
+        ValueExpr::Linear { base, .. } => value_of(base),
+        _ => None,
+    }
+}
+
+/// The probe of an effect's target, or why it has none.
+fn probe_of(e: &EffectDef) -> Result<Probe, &'static str> {
+    let sign = |k: StatKey| {
+        matches!(
+            k.meta().aggregate,
+            Aggregate::Sum | Aggregate::SumClamp | Aggregate::SumFactor | Aggregate::SumProduct
+        )
+        .then(|| value_of(&e.value))
+        .flatten()
+        .filter(|v| *v != 0.0)
+        .map(f64::signum)
+    };
+    match &e.target {
+        Target::Stat(StatKey::ElemNc(_)) | Target::Element(_) => Ok(Probe::Elements),
+        Target::Stat(k) if k.meta().monotone == Monotone::None => {
+            Err("weapon-panel stat (no damage slot)")
+        }
+        Target::Stat(k) => Ok(Probe::Slots {
+            slots: vec![k.index() as u16],
+            sign: sign(*k),
+        }),
+        Target::Faction(_) => Ok(Probe::Slots {
+            slots: vec![StatKey::Faction.index() as u16],
+            sign: sign(StatKey::Faction),
+        }),
+        Target::Mult(_) => Ok(Probe::Slots {
+            slots: slots_named("mult."),
+            sign: None,
+        }),
+        Target::VulnAdd => Ok(Probe::Slots {
+            slots: slots_named("vuln_add."),
+            sign: value_of(&e.value).filter(|v| *v != 0.0).map(f64::signum),
+        }),
+        Target::Mechanic(_) => Ok(Probe::Mechanic),
+    }
+}
+
+/// Every stat slot whose registry name starts with `prefix`.
+fn slots_named(prefix: &str) -> Vec<u16> {
+    (0..wfd_model::N_STATS)
+        .filter_map(|i| {
+            StatKey::from_index(i)
+                .filter(|k| k.name().starts_with(prefix))
+                .map(|_| i as u16)
+        })
+        .collect()
+}
+
+/// The mechanic slots (`mech.<n>`, extra-hit rows) a mechanic target may also move.
+fn mechanic_slots() -> Vec<u16> {
+    let mut v = slots_named("mech.");
+    v.extend(slots_named("xh."));
+    v
+}
+
+/// The declared scope of an effect on one attack of one weapon, read from the data (domain-model.md §11.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum InScope {
+    /// Every instance of the attack.
+    Yes,
+    /// Some instances (a per-instance gate: hit outcome, instance flag, extra pellets, DoT ticks or extra hits only,
+    /// layers): the target changes through a gated coefficient or a static term.
+    Gated,
+    /// None of the attack.
+    No,
+    /// Not decidable from the data alone (a body-part scope: T-03 and the enemy's parts).
+    Unknown,
+}
+
+fn weapon_in(b: &Bundle, w: &Weapon, s: &Scope) -> bool {
+    let f = &s.weapon;
+    let named = |names: &[Box<str>], table: &dyn Fn(&str) -> bool| {
+        names.is_empty() || names.iter().any(|n| table(n))
+    };
+    (f.slots.is_empty() || f.slots.contains(&w.slot))
+        && (f.classes.is_empty() || f.classes.contains(&w.class))
+        && (f.melee_classes.is_empty()
+            || w.melee
+                .as_ref()
+                .is_some_and(|m| f.melee_classes.contains(&m.class)))
+        && named(&f.categories, &|n| {
+            b.rules
+                .categories
+                .iter()
+                .find(|c| &*c.name == n)
+                .is_some_and(|c| w.categories.contains(wfd_model::CategorySet::bit(c.bit)))
+        })
+        && named(&f.tags, &|n| {
+            b.rules
+                .tags
+                .iter()
+                .find(|t| &*t.name == n)
+                .is_some_and(|t| w.compat_tags.contains(&t.id))
+        })
+        && w.traits.contains(f.traits)
+        && !w.traits.intersects(f.none_traits)
+        && match f.exalted {
+            ExaltedSel::Any => true,
+            ExaltedSel::Never => !w.traits.contains(WeaponTraits::EXALTED),
+            ExaltedSel::Only => w.traits.contains(WeaponTraits::EXALTED),
+        }
+        && (f.weapons.is_empty() || f.weapons.contains(&w.unique_name))
+}
+
+fn in_scope(b: &Bundle, toggles: &Toggles, w: &Weapon, a: &Attack, s: &Scope) -> InScope {
+    if !weapon_in(b, w, s) {
+        return InScope::No;
+    }
+    let r = &s.attacks;
+    if (!r.any_of.is_empty() && !a.roles.intersects(r.any_of))
+        || a.roles.intersects(r.none_of)
+        || (!r.triggers.is_empty() && !r.triggers.contains(&a.fire.trigger))
+    {
+        return InScope::No;
+    }
+    let incarnon = a.roles.contains(AttackRoles::INCARNON_FORM);
+    if (s.form == FormSel::Normal && incarnon) || (s.form == FormSel::Incarnon && !incarnon) {
+        return InScope::No;
+    }
+    let h = &s.hit;
+    if let Some(d) = h.min_distance
+        && toggles.distance_m <= d
+    {
+        return InScope::No;
+    }
+    let mut gated = false;
+    if !h.kinds.is_empty() {
+        let own = if a.roles.contains(AttackRoles::RADIAL) {
+            HitKind::Radial
+        } else {
+            HitKind::Direct
+        };
+        if !h.kinds.contains(&own) {
+            if !h
+                .kinds
+                .iter()
+                .any(|k| matches!(k, HitKind::DotTick | HitKind::ExtraHit))
+            {
+                return InScope::No;
+            }
+            gated = true;
+        }
+    }
+    if s.layers.is_empty() {
+        return InScope::No;
+    }
+    gated |= h
+        .outcome
+        .as_ref()
+        .is_some_and(|o| o.crit != CritOutcome::Any || o.status != ProcOutcome::Any)
+        || !h.flags.is_empty()
+        || h.pellet == PelletSel::ExtraOnly
+        || s.layers != LayerSet::all();
+    if !h.body_part.is_empty()
+        && !(h.body_part.contains(&BodyPartSel::Body)
+            && h.body_part.contains(&BodyPartSel::Head)
+            && h.body_part.contains(&BodyPartSel::WeakPoint))
+    {
+        return InScope::Unknown;
+    }
+    if gated { InScope::Gated } else { InScope::Yes }
+}
+
+/// The item's observable change on one build attack: per slot, the static change (`sv`) and the change of the summed
+/// dynamic coefficients; whether the element outcome and the mechanic set changed.
+#[derive(Debug, Default)]
+struct Delta {
+    slots: BTreeMap<u16, f64>,
+    elements: bool,
+    mechanics: bool,
+}
+
+fn delta(base: &CompiledBuild, with: &CompiledBuild, k: usize) -> Delta {
+    let mut d = Delta::default();
+    let scale = wfd_engine::stats::FIXED_SCALE as f64;
+    for (i, (x, y)) in base.sv[k].0.iter().zip(with.sv[k].0.iter()).enumerate() {
+        if x != y {
+            *d.slots.entry(i as u16).or_default() += (y - x) as f64 / scale;
+        }
+    }
+    let mut coef: BTreeMap<u16, f64> = BTreeMap::new();
+    for c in &with.coeffs[k] {
+        *coef.entry(c.slot).or_default() += c.coef;
+    }
+    for c in &base.coeffs[k] {
+        *coef.entry(c.slot).or_default() -= c.coef;
+    }
+    for (slot, v) in coef {
+        if v.abs() > 1e-12 {
+            *d.slots.entry(slot).or_default() += v;
+        }
+    }
+    d.slots.retain(|_, v| v.abs() > 1e-12);
+    d.elements = format!("{:?}", base.elements[k]) != format!("{:?}", with.elements[k]);
+    d.mechanics = format!("{:?}", base.mechanics[k]) != format!("{:?}", with.mechanics[k]);
+    d
+}
+
+/// Whether the probe's target moved on this attack, and in the declared direction (`None` = moved, direction not
+/// checked or not moved).
+fn moved(p: &Probe, d: &Delta) -> (bool, bool) {
+    match p {
+        Probe::Slots { slots, sign } => {
+            let vals: Vec<f64> = slots
+                .iter()
+                .filter_map(|s| d.slots.get(s))
+                .copied()
+                .collect();
+            let any = !vals.is_empty();
+            let dir = match sign {
+                Some(sg) => vals.iter().all(|v| v * sg > 0.0),
+                None => true,
+            };
+            (any, any && dir)
+        }
+        Probe::Elements => (d.elements, d.elements),
+        Probe::Mechanic => {
+            let m = d.mechanics || mechanic_slots().iter().any(|s| d.slots.contains_key(s));
+            (m, m)
+        }
+    }
+}
+
+/// The slots a probe may move (for the "nothing outside the declared targets" check).
+fn declared_slots(p: &Probe) -> Vec<u16> {
+    match p {
+        Probe::Slots { slots, .. } => slots.clone(),
+        Probe::Elements => Vec::new(),
+        Probe::Mechanic => mechanic_slots(),
+    }
+}
+
+/// The weapons an item is tried on: its class weapon first, then the reference weapons of its slot, then the weapons
+/// its effects' scopes name.
+fn candidate_weapons<'b>(
+    b: &'b Bundle,
+    refs: &BTreeMap<String, String>,
+    it: &Item,
+    class: &str,
+) -> Vec<&'b Weapon> {
+    let by_name = |u: &str| b.weapons.iter().find(|w| w.unique_name.as_str() == u);
+    let mut out: Vec<&Weapon> = Vec::new();
+    let push = |w: &'b Weapon, out: &mut Vec<&'b Weapon>| {
+        if !out.iter().any(|x| x.id == w.id) {
+            out.push(w);
+        }
+    };
+    if let Some(w) = refs.get(class).and_then(|u| by_name(u)) {
+        push(w, &mut out);
+    }
+    let slot = it.compat.slot_type;
+    for u in refs.values() {
+        if let Some(w) = by_name(u)
+            && w.modular.is_none()
+            && slot.is_some()
+            && mod_slot(w.slot) == slot
+        {
+            push(w, &mut out);
+        }
+    }
+    for e in &it.effects {
+        for u in &e.scope.weapon.weapons {
+            if let Some(w) = by_name(u.as_str()) {
+                push(w, &mut out);
+            }
+        }
+    }
+    out
+}
+
+/// The per-effect findings of one item over the weapons tried.
+#[derive(Debug, Default, Clone)]
+struct EffectProbe {
+    in_seen: bool,
+    out_seen: bool,
+    ok_in: bool,
+}
+
+/// Whether a faction bonus applies to the scenario's target (01 §4.15, D-008: the target's faction takes the bonuses
+/// of the factions in its `bane_of`).
+fn faction_applies(b: &Bundle, sc: &Scenario, sel: &FactionSel) -> bool {
+    let FactionSel::Of(slugs) = sel else {
+        return true;
+    };
+    let Some(target) = b
+        .enemies
+        .get(sc.enemy.enemy.idx())
+        .and_then(|e| b.rules.factions.get(e.faction.idx()))
+    else {
+        return false;
+    };
+    slugs.iter().any(|s| {
+        b.rules
+            .factions
+            .iter()
+            .find(|f| &f.slug == s)
+            .is_some_and(|f| target.bane_of.contains(&f.id))
+    })
+}
+
+/// The scenario against the first enemy of the bundle that takes a faction bonus of `sel` (the in-scope probe of a
+/// bane for another faction than the Lancer's).
+fn faction_scenario(b: &Bundle, base: &Scenario, sel: &FactionSel) -> Option<Scenario> {
+    b.enemies.iter().find_map(|e| {
+        let mut sc = base.clone();
+        sc.enemy.enemy = e.id;
+        sc.enemy.level = e.base_level;
+        faction_applies(b, &sc, sel).then_some(sc)
+    })
+}
+
+/// Probes one item. Returns the problems found.
+#[allow(clippy::too_many_arguments)]
+fn probe_item(
+    b: &Bundle,
+    engine: &Engine<'_>,
+    lancer: &Scenario,
+    it: &Item,
+    name: &str,
+    weapons: &[&Weapon],
+    probes: &[Option<Probe>],
+    o: &mut Outcome,
+    verbose: bool,
+) -> Vec<String> {
+    let en = |k: &wfd_model::NameKey| b.names.get("en", k).unwrap_or_default().to_owned();
+    let mut problems = Vec::new();
+    let mut seen: Vec<EffectProbe> = vec![EffectProbe::default(); it.effects.len()];
+    // Every conditional effect forced on (testing.md §3).
+    let mut sc = lancer.clone();
+    for e in &it.effects {
+        if !e.when.is_always() {
+            sc.conditions.overrides.insert(
+                EffectKey::of(&it.unique_name, &e.id),
+                CondOverride::Force(true),
+            );
+        }
+    }
+    // The Lancer on every weapon; a bane of another faction also against an enemy of that faction, on the class
+    // weapon.
+    let mut runs: Vec<(Scenario, &Weapon)> = weapons.iter().map(|w| (sc.clone(), *w)).collect();
+    for e in &it.effects {
+        if let Target::Faction(sel) = &e.target
+            && !faction_applies(b, &sc, sel)
+            && let Some(f) = faction_scenario(b, &sc, sel)
+        {
+            runs.insert(1.min(runs.len()), (f, weapons[0]));
+        }
+    }
+    for (wi, (sc, w)) in runs.iter().enumerate() {
+        // After the first run, another is only needed while an effect lacks an in-scope probe (or, with a
+        // non-default scope or a faction target, an out-of-scope one).
+        if wi > 0
+            && !it.effects.iter().zip(&seen).zip(probes).any(|((e, s), p)| {
+                p.is_some()
+                    && (!s.in_seen
+                        || ((!e.scope.is_any() || matches!(e.target, Target::Faction(_)))
+                            && !s.out_seen))
+            })
+        {
+            break;
+        }
+        let base = build(w);
+        let mut with = base.clone();
+        with.r#gen[0] = Slot::Mod {
+            item: it.id,
+            rank: it.max_rank,
+            params: Default::default(),
+        };
+        let compile = |bd: &Build| -> Result<CompiledBuild, String> {
+            let cs = engine
+                .compile_scenario(bd, sc, None)
+                .map_err(|e| format!("L0: {e}"))?;
+            engine
+                .compile_build(&cs, bd)
+                .map_err(|e| format!("L2: {e}"))
+        };
+        let (cb0, cb1) = match (compile(&base), compile(&with)) {
+            (Ok(x), Ok(y)) => (x, y),
+            (Err(e), _) | (_, Err(e)) => {
+                problems.push(format!("{name} on {}: {e}", en(&w.name)));
+                continue;
+            }
+        };
+        let toggles = &sc.toggles;
+        for (k, a_idx) in cb1.attacks.iter().enumerate() {
+            let Some(a) = w.attacks.get(a_idx.idx()) else {
+                continue;
+            };
+            let d = delta(&cb0, &cb1, k);
+            let at = format!("{} / {}", en(&w.name), a.key.slug);
+            let mut covered: BTreeSet<u16> = BTreeSet::new();
+            let mut elements_ok = false;
+            let mut mech_ok = false;
+            let scopes: Vec<InScope> = it
+                .effects
+                .iter()
+                .map(|e| match &e.target {
+                    // A bane is in scope against a target of its faction only (01 §4.15).
+                    Target::Faction(sel) if !faction_applies(b, sc, sel) => InScope::No,
+                    _ => in_scope(b, toggles, w, a, &e.scope),
+                })
+                .collect();
+            for (i, (e, p)) in it.effects.iter().zip(probes).enumerate() {
+                let Some(p) = p else { continue };
+                if scopes[i] != InScope::No {
+                    covered.extend(declared_slots(p));
+                    elements_ok |= *p == Probe::Elements;
+                    mech_ok |= *p == Probe::Mechanic;
+                }
+                let (any, dir) = moved(p, &d);
+                match scopes[i] {
+                    InScope::Yes | InScope::Gated => {
+                        seen[i].in_seen = true;
+                        if dir {
+                            seen[i].ok_in = true;
+                        } else if !any {
+                            problems.push(format!(
+                                "{name}#{}: no change of its target on {at} (in scope)",
+                                e.id
+                            ));
+                        } else {
+                            problems.push(format!(
+                                "{name}#{}: its target moves against the declared direction on {at}",
+                                e.id
+                            ));
+                        }
+                    }
+                    InScope::No => {
+                        seen[i].out_seen = true;
+                        // Another effect of the item in scope here may move the same target.
+                        let shared =
+                            it.effects
+                                .iter()
+                                .zip(probes)
+                                .enumerate()
+                                .any(|(j, (_, q))| {
+                                    j != i
+                                        && scopes[j] != InScope::No
+                                        && q.as_ref().is_some_and(|q| {
+                                            *q == *p
+                                                || declared_slots(q)
+                                                    .iter()
+                                                    .any(|s| declared_slots(p).contains(s))
+                                        })
+                                });
+                        if any && !shared {
+                            problems.push(format!(
+                                "{name}#{}: changes its target on {at}, outside its scope",
+                                e.id
+                            ));
+                        }
+                    }
+                    InScope::Unknown => {}
+                }
+            }
+            let unknown = scopes.contains(&InScope::Unknown) || probes.iter().any(Option::is_none);
+            if !unknown {
+                for (slot, v) in &d.slots {
+                    if !covered.contains(slot) {
+                        let key = StatKey::from_index(usize::from(*slot))
+                            .map(|k| k.name())
+                            .unwrap_or_default();
+                        problems.push(format!(
+                            "{name}: changes {key} by {v} on {at}, which no effect in scope declares"
+                        ));
+                    }
+                }
+                if d.elements && !elements_ok {
+                    problems.push(format!(
+                        "{name}: changes the element outcome on {at}, which no effect in scope declares"
+                    ));
+                }
+                if d.mechanics && !mech_ok {
+                    problems.push(format!(
+                        "{name}: changes the mechanics on {at}, which no effect in scope declares"
+                    ));
+                }
+            }
+        }
+    }
+    for (i, (e, p)) in it.effects.iter().zip(probes).enumerate() {
+        if p.is_none() {
+            continue;
+        }
+        if !seen[i].in_seen {
+            if scope_undecidable(&e.scope) {
+                *o.not_probed
+                    .entry("scope decided by T-03 (body part)".into())
+                    .or_default() += 1;
+            } else {
+                problems.push(format!(
+                    "{name}#{}: its scope matches no attack of the reference weapons of its slot ({}): the effect \
+                     would do nothing",
+                    e.id,
+                    weapons
+                        .iter()
+                        .map(|w| en(&w.name))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ));
+            }
+        } else if seen[i].ok_in {
+            o.probed += 1;
+        }
+    }
+    if verbose && problems.is_empty() {
+        println!("ok {name}");
+    }
+    problems
+}
+
+fn scope_undecidable(s: &Scope) -> bool {
+    !s.hit.body_part.is_empty()
+}
+
+/// The smoke run on a bundle.
+pub fn smoke(
+    b: &Bundle,
+    refs: &BTreeMap<String, String>,
+    only: &[String],
+    verbose: bool,
+) -> Result<Outcome> {
+    let mut o = Outcome::default();
+    let en = |k: &wfd_model::NameKey| b.names.get("en", k).unwrap_or_default().to_owned();
+    // 2. Mechanic ids.
+    let mut ids = MechIdTable::new();
+    for id in FIXED_MECHANIC_IDS {
+        if let Err(e) = ids.insert(id) {
+            o.problems.push(format!("mechanic id collision: {e}"));
+        }
+    }
+    for it in &b.items {
+        for e in &it.effects {
+            for id in derived_ids(it, e) {
+                if let Err(err) = ids.insert(&id) {
+                    o.problems.push(format!("mechanic id collision: {err}"));
+                }
+            }
+        }
+    }
+    o.mech_ids = ids.len();
+    // 4. Constructs L2 does not lower yet.
+    let groups: BTreeMap<&str, &wfd_model::MultGroupDef> =
+        b.rules.mult_groups.iter().map(|g| (&*g.id, g)).collect();
+    for it in b
+        .items
+        .iter()
+        .filter(|i| i.effect_tier == Some(EffectTier::Curated))
+    {
+        let name = format!("{} ({})", en(&it.name), it.unique_name);
+        for e in &it.effects {
+            let mut cs = Vec::new();
+            conds(&e.when, &mut cs);
+            if let Some(g) = e.stacks.as_ref().and_then(|s| s.gain_on.as_ref()) {
+                conds(g, &mut cs);
+            }
+            if cs.iter().any(|c| matches!(c, Cond::Any(_))) && !o.needs_any.contains(&name) {
+                o.needs_any.push(name.clone());
+            }
+            if cs.iter().any(|c| matches!(c, Cond::Attack(_))) && !o.needs_attack.contains(&name) {
+                o.needs_attack.push(name.clone());
+            }
+            if let Target::Mult(g) = &e.target {
+                let param = e
+                    .vuln
+                    .as_ref()
+                    .is_some_and(|m| matches!(m.types, TypeSel::Param(_)))
+                    || groups
+                        .get(&**g)
+                        .and_then(|d| d.vuln.as_ref())
+                        .is_some_and(|m| matches!(m.types, TypeSel::Param(_)));
+                if param && !o.needs_param_vuln.contains(&name) {
+                    o.needs_param_vuln.push(name.clone());
+                }
+            }
+        }
+    }
+    // 3. N_MECH per weapon over a superset of its search pool.
+    let sig_of = |it: &Item| -> (BTreeSet<String>, BTreeSet<String>) {
+        let mut m = BTreeSet::new();
+        let mut x = BTreeSet::new();
+        for e in &it.effects {
+            if let Target::Mechanic(mech) = &e.target {
+                let s = serde_json::to_string(mech).unwrap_or_default();
+                if matches!(mech, Mechanic::ExtraHit(_)) {
+                    x.insert(s);
+                } else {
+                    m.insert(s);
+                }
+            }
+        }
+        (m, x)
+    };
+    let mut frame_side = (BTreeSet::new(), BTreeSet::new());
+    let mut by_slot: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
+    for it in &b.items {
+        let (m, x) = sig_of(it);
+        if m.is_empty() && x.is_empty() {
+            continue;
+        }
+        let key = match (&it.kind, it.compat.slot_type) {
+            (ItemKind::WeaponMod { .. }, Some(s)) => format!("{s:?}"),
+            (
+                ItemKind::FrameMod { .. }
+                | ItemKind::Aura
+                | ItemKind::FrameArcane
+                | ItemKind::Shard { .. },
+                _,
+            ) => {
+                frame_side.0.extend(m);
+                frame_side.1.extend(x);
+                continue;
+            }
+            _ => "any".to_owned(),
+        };
+        let e = by_slot.entry(key).or_default();
+        e.0.extend(m);
+        e.1.extend(x);
+    }
+    for w in &b.weapons {
+        // An exalted weapon takes the mods of its kind (Artemis Bow primary, Regulators secondary, Exalted Blade
+        // melee): the union of every slot is a superset of its pool.
+        let slots: Vec<String> = match mod_slot(w.slot) {
+            Some(s) => vec![format!("{s:?}")],
+            None => [
+                ModSlotType::Primary,
+                ModSlotType::Secondary,
+                ModSlotType::Melee,
+            ]
+            .iter()
+            .map(|s| format!("{s:?}"))
+            .collect(),
+        };
+        let mut m = frame_side.0.clone();
+        let mut x = frame_side.1.clone();
+        for key in slots.iter().map(String::as_str).chain(["any"]) {
+            if let Some((a, c)) = by_slot.get(key) {
+                m.extend(a.iter().cloned());
+                x.extend(c.iter().cloned());
+            }
+        }
+        if m.len() > o.max_signatures.0 {
+            o.max_signatures = (m.len(), en(&w.name));
+        }
+        if m.len() > wfd_engine::resolve::N_MECH || x.len() > wfd_engine::resolve::N_XH {
+            o.problems.push(format!(
+                "{}: {} mechanic signatures (N_MECH {}), {} extra-hit kinds (8) in its search pool",
+                en(&w.name),
+                m.len(),
+                wfd_engine::resolve::N_MECH,
+                x.len()
+            ));
+        }
+    }
+    // 1. Evaluation with and without each item.
+    let Some(sc) = scenario(b) else {
+        bail!("the Lancer (wfd:enemy/grineer/lancer) is not in the bundle");
+    };
+    let engine = Engine::new(b);
+    for it in &b.items {
+        let tier = it.effect_tier;
+        if !matches!(tier, Some(EffectTier::Curated | EffectTier::StatLine))
+            || !it.status.in_optimizer_pool()
+        {
+            continue;
+        }
+        let name = en(&it.name);
+        if !only.is_empty()
+            && !only
+                .iter()
+                .any(|s| *s == slug(&name) || s.as_str() == it.unique_name.as_str())
+        {
+            continue;
+        }
+        let ItemKind::WeaponMod { .. } = it.kind else {
+            *o.not_probed
+                .entry("item kind the smoke cannot equip yet".into())
+                .or_default() += it.effects.len();
+            continue;
+        };
+        let probes: Vec<Option<Probe>> = it
+            .effects
+            .iter()
+            .map(|e| match probe_of(e) {
+                Ok(p) => Some(p),
+                Err(why) => {
+                    *o.not_probed.entry(why.into()).or_default() += 1;
+                    None
+                }
+            })
+            .collect();
+        if probes.iter().all(Option::is_none) {
+            continue;
+        }
+        let Some(class) = class_of(b, it) else {
+            // Archmelee damage is out of scope (00 §1.3).
+            *o.not_probed
+                .entry("archmelee or unslotted mod (00 §1.3)".into())
+                .or_default() += probes.iter().filter(|p| p.is_some()).count();
+            continue;
+        };
+        if !refs.contains_key(class) {
+            o.problems.push(format!(
+                "{name}: class {class} has no reference weapon in data/fixtures/reference_weapons.toml"
+            ));
+            continue;
+        }
+        let weapons = candidate_weapons(b, refs, it, class);
+        if weapons.is_empty() {
+            o.problems.push(format!(
+                "{name}: reference weapon {} ({class}) is not in the bundle",
+                refs[class]
+            ));
+            continue;
+        }
+        o.evaluated += 1;
+        let p = probe_item(
+            b, &engine, &sc, it, &name, &weapons, &probes, &mut o, verbose,
+        );
+        o.problems.extend(p);
+    }
+    Ok(o)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bundle() -> (Bundle, BTreeMap<String, String>) {
+        let root = crate::workspace_root();
+        let gd = wfd_data::GameData::from_json_dir(&root.join("data/generated")).expect("bundle");
+        (
+            gd.bundle().clone(),
+            reference_weapons(&root).expect("references"),
+        )
+    }
+
+    fn serration(b: &mut Bundle) -> &mut Item {
+        b.items
+            .iter_mut()
+            .find(|i| i.unique_name.as_str() == "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountMod")
+            .expect("Serration")
+    }
+
+    /// testing.md §3 on the committed data: Serration's `base_dmg` changes on every attack of the Braton Prime, in
+    /// the declared direction; a conditional copy is forced on.
+    #[test]
+    fn smoke_serration_passes_and_conditions_are_forced() {
+        let (mut b, refs) = bundle();
+        let o = smoke(&b, &refs, &["serration".into()], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!((o.evaluated, o.probed), (1, 1));
+        serration(&mut b).effects[0].when = Cond::Trigger {
+            trigger: wfd_model::TriggerId::OnKill,
+            chance: 1.0,
+            chance_rank: None,
+            bind_chance: None,
+            hit_unit: Default::default(),
+        };
+        let o = smoke(&b, &refs, &["serration".into()], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!(o.probed, 1);
+    }
+
+    /// A mis-scoped effect that would silently do nothing (a rifle mod scoped to heavy attacks) is a problem.
+    #[test]
+    fn smoke_reports_a_scope_that_matches_nothing() {
+        let (mut b, refs) = bundle();
+        serration(&mut b).effects[0].scope.attacks.any_of = AttackRoles::HEAVY;
+        let o = smoke(&b, &refs, &["serration".into()], false).unwrap();
+        assert!(
+            o.problems.iter().any(|p| p.contains("matches no attack")),
+            "{:?}",
+            o.problems
+        );
+    }
+
+    /// A bane of another faction is probed against an enemy of that faction (in scope) and the Lancer (out of
+    /// scope).
+    #[test]
+    fn smoke_probes_banes_on_their_faction() {
+        let (b, refs) = bundle();
+        let o = smoke(&b, &refs, &["bane_of_corpus".into()], false).unwrap();
+        assert!(o.problems.is_empty(), "{:?}", o.problems);
+        assert_eq!(o.probed, 1);
+    }
+}

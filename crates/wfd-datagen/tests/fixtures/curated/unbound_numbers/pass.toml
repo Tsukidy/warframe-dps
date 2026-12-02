@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/Shred"
+name = "Shred"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+30% Fire Rate (x2 for Bows)\n+1.2 Punch Through" }
+ignore_numbers = [{ token = "n2", reason = "the bow factor, scope_factor" }, { token = "n3", reason = "punch through: no damage effect" }]
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 0.30, bind = "n1%" }
+scope_factor = [{ when = { weapon = { classes = ["bow"] } }, factor = 2.0 }]

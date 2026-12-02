@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/PrimaryAcuity"
+name = "Primary Acuity"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+350% Weak Point Damage" }
+
+[[effect]]
+stat = "wp_dmg"
+value = { max = 3.5, bind = "n1%" }

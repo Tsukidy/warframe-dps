@@ -85,6 +85,10 @@ struct State {
 #[derive(Debug, Default)]
 pub(crate) struct HostGate {
     hosts: Mutex<BTreeMap<String, Arc<HostSlot>>>,
+    /// Tests: when each turn was taken, by host (the send times §3.1 spaces; a mock server's receive stamps can be
+    /// late under load, so the spacing tests read these; CONTRACTS.md "T19").
+    #[cfg(test)]
+    pub(crate) sent: Mutex<Vec<(String, Instant)>>,
 }
 
 #[derive(Debug, Default)]
@@ -161,8 +165,14 @@ impl HostGate {
                 .0;
         }
         st.busy = true;
-        st.last = Some(Instant::now());
+        let now = Instant::now();
+        st.last = Some(now);
         drop(st);
+        #[cfg(test)]
+        self.sent
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push((host.to_owned(), now));
         Ok(Turn { slot })
     }
 }

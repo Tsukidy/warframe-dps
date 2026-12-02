@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/OpportunitysReach"
+name = "Opportunity's Reach"
+kind = "weapon_mod"
+status = "draft"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "Enables Tennokai. Increases opportunity window to 4.0s and melee range by 3m for Tennokai attacks." }
+
+[[effect]]
+stat = "tennokai_window"
+value = { max = 2.0 }
+note = "07 E-7.17: Opportunity's Reach sets T_tk = 4 s (the larger value wins)"

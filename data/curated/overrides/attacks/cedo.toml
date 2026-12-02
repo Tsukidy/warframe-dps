@@ -1,7 +1,7 @@
 # Attack overrides of Cedo (pipeline.md §5.3; owner T18): the alt-fire glaive is a returning projectile (06 §4.3, §6.4).
 schema = 1
 sources = [
-  "docs/mechanics/06-ranged-firing-model.md §4.3 hand list 'returning projectiles' (L240: Cedo glaive), row L400 and §6.4 (no ammo, one glaive in flight, T_ret = 5 s not scaled by RS: the value is the pipeline constant CEDO_GLAIVE_RETURN of derive::weapons, CONTRACTS.md T18-R16); EC-06-87 (W:Cedo L48, L67; UNVERIFIED value, OQ-626)",
+  "docs/mechanics/06-ranged-firing-model.md §4.3 hand list 'returning projectiles' (L240: Cedo glaive), row L400 and §6.4 (no ammo, one glaive in flight, T_ret = 5 s not scaled by RS: the value is `return_time` of data/curated/overrides/weapons/primary/cedo.toml (T20), which replaced the removed pipeline constant CEDO_GLAIVE_RETURN, CONTRACTS.md T18-R16, T19b); EC-06-87 (W:Cedo L48, L67; UNVERIFIED value, OQ-626)",
 ]
 weapon = "/Lotus/Weapons/Tenno/LongGuns/TnAlchemistShotgun/TnAlchemistShotgun"
 

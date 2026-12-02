@@ -7712,3 +7712,127 @@ which fail on the same 36 N_MECH lines (T26b-R1). Licence: AD-11 interim rule (w
 | T26b-R1 | The 36 "17 mechanic signatures (N_MECH 16)" lines and the 5 xtask smoke tests above appear with the regenerated `data/generated/`: before T26b it held no perk (`items/incarnon.json` was `[]`, the T25 build), now it holds T26's 161 perks, and the smoke's superset pool (`xtask/src/effect_smoke.rs` step 3, also in T19c's worktree) puts every item that is neither a weapon mod nor a frame item, Incarnon perks included, into the `"any"` pool of every weapon. Devouring Attrition (Phenmor) and Devastating Attrition (Felarx) add the `random_multiplier` signature to Valkyr Talons, Higasa and the other weapons already at 16 (T23-R2), although only Phenmor and Felarx can take those perks (09 E-9.60: a weapon's Incarnon perks are its own line's) | left failing (not T26b's file; the perks' encoding is the spec's, 04 §3.2, §5.12). Request T19c (owner of `effect_smoke.rs`) or the manager: key an Incarnon perk's signatures by its family's variant weapons (`WeaponDef.incarnon`), not `"any"`; then rerun the smoke tests and `effect-smoke --dir incarnon/primary` (expected: the 2 T26-R1 lines only). Confirmed by the review (`cargo test --workspace --no-fail-fast`: 5 failed in `-p xtask --bin xtask`; T19c's worktree still pools them as `"any"`, its `effect_smoke.rs` L1770). **Merge order**: do not merge T26b alone onto the dev branch, which would turn its `cargo test` red; merge it together with, or after, the `effect_smoke.rs` step 3 fix (added to T19c or a small fix task) |
 | T26b-R2 | Encoded damage numbers with no binding: a mechanic parameter or a condition/trigger parameter has no binding field (domain-model.md §15.2 binds only `value`, `stacks.max`, `stacks.duration` and the trigger chance), so these go to `ignore_numbers` and the Binding check does not verify them: Phenmor Devouring Attrition n2% (`params.factor` 21, verified), Phenmor Spiteful Defilement n1 (`when.target.distinct_below` 3, verified), Felarx Devastating Attrition n2% (`params.factor` 21, draft), Phenmor Lingering Judgement n1, n2 (`count_within` n 2, window 2 s, draft). The auto-patch (pipeline.md §7, `curated/merge.rs` `auto_patch_values`) rewrites bound fields only: if one of these numbers drifts, the perk becomes `stale` with `auto_patched` and the bound chance updated, but the factor or threshold keeps its old value, labelled "auto-updated" (T18b-R1: no fingerprint check runs on perk text yet, so nothing patches perks today). T27's `laetum.toml` uses the same workaround | open; request to the datagen/model owner (T19b's `validate/`, `curated/merge.rs`; T01a's `wfd-model` for a field): either binding fields for mechanic and condition parameters (e.g. `params.bind_factor`, `bind` inside `when.target`, `count_within.bind_n`/`bind_window`), or make `auto_patch` refuse (stale without patching) when a token listed in `ignore_numbers` changes value |
 | T26b-R3 | Felarx Brutal Edge and Racking Wrath: the normal form's status chance is the page number ÷ 4 (`W:Felarx` L125, L140; 0.025 = n2%/4, 0.05 = n1%/4), a constant, because a binding must equal its token; the token binds the form's undivided value (UNVERIFIED, T26-R12). An auto-patch of n1/n2 would rewrite the form's value and leave the normal form's constant, the documented one, inconsistent | open, low impact (both perks `draft`); a comment beside each constant in `felarx.toml` says to re-curate it with the token. Remove the constant once a binding can carry a scale factor (a request on the same owner as T26b-R2, e.g. `bind = "n2%"` with `bind_scale = 0.25`) |
+
+---
+
+## 2026-12-02 · T19c · Effect-smoke coverage
+
+T19c implements rulings 4 and 5 of "Rulings on T19b" (T24-R13, T21-R10a/b/c, T19b request 4) in
+`xtask/src/effect_smoke.rs` (T19's file) and corrects the sources of T18's two Cedo attack overrides. No frozen
+interface changed; no dependency added; `xtask/src/main.rs` and `xtask/Cargo.toml` are untouched. New public items of
+the module: `check_overrides`, `OverrideOutcome`, `resolve_dir`, `Outcome.with_effects_by_kind`.
+
+### What changed (each with a test)
+
+- **Every item kind has an equip path** (T24-R13; the "item kind the smoke cannot equip yet" branch is gone, the match
+  over `ItemKind` is exhaustive): a warframe mod in `frame.gen[0]` (exalted-weapon augments as before), an aura in
+  `frame.auras[0]`, an Archon shard in `frame.shards[0]`, evaluated twice (normal, and Tauforged as the kind
+  `shard (tauforged)`), a warframe arcane in `frame.arcanes[0]`; these four are tried like a buff (the weapons their
+  scopes name, then every reference weapon, rifle first), and an exalted weapon is probed with its own frame
+  equipped. A weapon arcane sits in `arcane0` on the reference weapons of its `ArcaneClass` (Primary → rifle,
+  Akimbo → dual pistols, Kitgun/Zaw → the assembled kitgun/zaw reference, Frame → like a buff); the neutral build of a
+  kitgun or zaw now takes its first grip and loader/link, so assembled weapons compile. A stance with effects is
+  equipped in both builds on the melee weapons of its class, "without" being the bundle without the stance item's
+  effects (no committed stance carries effects). The same in-scope, out-of-scope, direction and undeclared-slot checks
+  apply unchanged. Tests `smoke_equips_frame_mods_auras_and_shards` (Intensify, Tek Collateral, Rifle Amp, Corrosive
+  Projection, a Crimson shard), `smoke_reports_misscoped_frame_side_items` (a warframe mod, an aura and a shard, normal
+  and Tauforged, scoped to nothing fail), `smoke_equips_arcanes_and_stances` (a test weapon arcane, warframe arcane and
+  Tranquil Cleave with an effect pass; mis-scoped copies fail), `smoke_builds_assembled_reference_weapons`,
+  `smoke_full_run_evaluates_every_kind`.
+- **Target gates** (T21-R10a): an effect whose `when` or `stacks.gain_on` holds `target = eximus` (top level or in
+  an `all`) is also run against the Eximus Lancer (`eximus_scenario`: the Lancer when its record allows an Eximus,
+  else the first enemy that does, with its first kind), right after each plain run, and is in scope there only;
+  against the plain Lancer it must not move (out of scope). Banes keep their faction run. Eximus is the only static
+  target gate of the DSL (`TargetPred` doc; the other target predicates are assumed under `all_max`). Test
+  `smoke_runs_eximus_gated_items_against_an_eximus` (Eximus Advantage passes; with no Eximus-capable enemy it "matches
+  no attack"; a mis-scoped copy fails).
+- **Override directories** (T21-R10b, `check_overrides`): `--dir` collects every `*.toml` under the directories; a
+  file with `id` and no `kind` is a weapon override (`overrides/weapons/<slot>/`), one with `weapon` an attack override
+  (`overrides/attacks/`), anything else (rule tables, the Primary Compression rows) is counted, not checked. Each
+  named attack must exist (by its English name), each named field must hold the override's value in the bundle, and a
+  field the schedule reads must reach it: the schedules (neutral build, Lancer, `try_schedule` over 10 s, compared as
+  their full `Debug` text; an error counts as a schedule) of the field's attack, its parents and its children (every
+  attack for a weapon-level field) differ from those of a copy of the weapon with the field at its neutral value.
+  Neutral values: absent (spool, Kohm, semi cap, gauge, sniper combo, parent links, the schedule roles
+  `reload_triggered`, `reload_from_empty`, `whole_magazine`, `returning`, `gauge_gated`, `speargun_throw`); absent
+  then twice the value (charge time, Incarnon magazine, return time); 06 §7.1's ramp start 0.2 then half the value;
+  another trigger, reload, magazine size or flag. A semi-auto cap is compared with the attack firing at four times the
+  cap (06 §5.2: it binds only above it). Fields that act through scopes, effects or mods (other roles, `charge_fixed`,
+  passives, `exalted`, `exalted_s`, `bow`, `cyte_strength`, volleys, groups, headshot fields, forced procs, zoom
+  level) are checked in the bundle only. A field the schedule reads only through its second neutral value is a note
+  (Miter's Incarnon magazine 20 equals its weapon magazine). Tests `overrides_reach_the_bundle_and_the_schedule`
+  (Kohmak, Cestra, Embolist, Catabolyst, Epitaph, Athodai, Cedo: 11 fields, 10 reach the schedule),
+  `overrides_report_missing_wrong_and_inert_fields` (a missing attack, a value the bundle does not hold, Komorex's cap
+  on an attack made automatic).
+- **Missing batch directory** (T21-R10c, `resolve_dir`): a `--dir` that does not exist while its parent does
+  (`overrides/weapons/modular`) prints "no curated file yet" and evaluates nothing; a path whose parent is missing too
+  is still an error (a typo). Test `missing_batch_directory_is_empty_not_an_error`.
+- **Output**: one line per item kind (all twelve, with zeros), with the number of pool items of that kind that carry
+  effects.
+
+### Edits in other owners' files
+
+- `data/curated/overrides/attacks/cedo.toml`, `cedo_prime.toml` (T18; ruling 4 on T19b): the `sources` line cites
+  `return_time` of T20's `overrides/weapons/primary/cedo{,_prime}.toml` instead of the removed `CEDO_GLAIVE_RETURN`.
+  Values and roles unchanged.
+- `data/generated/` regenerated (`build --offline`): the curated revision and data version in `manifest.json` and
+  `REPORT.md` (the Cedo files changed); a second build reproduces it. Licence: AD-11 interim rule unchanged.
+
+### Results on the committed data
+
+`cargo xtask effect-smoke`: 0 problems; 527 items evaluated (460 weapon mods, 32 warframe mods, 17 auras, 9 shards and
+their 9 Tauforged runs; no arcane, stance, buff, custom stat, Incarnon perk or set bonus carries effects yet), 656
+effects probed in and out of scope; not probed: 24 archmelee or unslotted, 3 body-part scopes (T-03), 29 weapon-panel
+stats. All 49 effect-bearing T24 items pass, and Eximus Advantage (T21) now passes. `--dir shard --dir aura --dir
+frame_mod --dir overrides/weapons/secondary`: 65 items evaluated (30 warframe mods: Chromatic Blade and Reactive
+Storm live under T22's `weapon_mod/exalted/`), 15 override files (2 name no field: Athodai, Athodai Prime, T21-R2), 20
+fields in the bundle, 18 of them reach the schedule, 0 problems (38 s in a debug build). `--dir overrides` (all 69 override files of one weapon):
+83 fields in the bundle, 76 reach the schedule, 0 problems, one note (Miter). No data error was found in other
+batches' files.
+
+### Notes for the batches and the manager
+
+- T24 (and T21 for Eximus Advantage) can raise their `draft` items now that the smoke proves them (ruling 5). T23
+  (arcanes, sets) and T25 (buffs, custom stats) run `effect-smoke --dir <their dirs>` as their acceptance.
+- `--dir` on override directories is slow in a debug build: `try_schedule`'s steady cycle (06 §10) of some attacks
+  (Sepulcrum, Stug, Tenet Plinx) takes about a second per call, independent of the horizon; `--dir overrides`
+  takes about 5 minutes, `--dir overrides/weapons/secondary` about 40 s. The plain `cargo xtask effect-smoke` does
+  not run the override check (it stays a few seconds). An engine owner may look at the steady-cycle cost.
+- testing.md §3 still describes the smoke without the override check, the Eximus run and the frame-side kinds; a doc
+  line for the manager (not edited: T19c owns no doc).
+
+### Review fixes (T19c review round)
+
+- **`--dir` typos fail again** (`resolve_dir`, new public `BATCH_DIRS`): a missing directory is accepted as empty only
+  when it is one of the directories T20-T29 own (work-breakdown.md; `overrides/weapons/<slot>` for the slots of
+  pipeline.md §8.1). Any other missing path fails as before T21-R10c, whether its parent exists or not (`shrad`,
+  `weapon_mod/pistl`, `overrides/weapons/secondray`). A new batch directory goes into `BATCH_DIRS`. Test
+  `missing_batch_directory_is_empty_not_an_error`.
+- **Kitgun and Zaw arcanes sit in `arcane1`** (09 E-9.30 `slots(W)`, `weapon_arcane_slot`); every other weapon arcane
+  stays in `arcane0`. Test `smoke_equips_kitgun_and_zaw_arcanes_in_arcane1` (on the assembled kitgun and zaw
+  references; mis-scoped copies fail).
+- **Mis-scoped custom stats and set bonuses fail** (test `smoke_reports_misscoped_custom_stats_and_set_bonuses`).
+- **Tauforged values are checked** (09 §9, `tauforged_problems`, new `Outcome.tauforged_compared`): on the first
+  weapon where an effect's slot moves, the Tauforged change of each slot is the normal change × `tauforged_factor`,
+  or × `tauforged_values[0] / value` (Emerald's Corrosion cap 2 → 3). A shard whose only target is an element or a
+  mechanic (Violet's Primary Electricity) is not comparable and is listed under "not probed". On the committed data 8
+  of 9 shards are compared. Tests `tauforged_comparison_needs_the_tauforged_ratio` (an ignored factor fails),
+  `smoke_equips_frame_mods_auras_and_shards`.
+- **Set bonuses follow `SetDef.status`**: only a bonus whose status is in the optimizer pool is counted and evaluated,
+  as for items.
+- **`[[passive]]` overrides are checked by value**: each authored effect (weapon or attack level) must be in the
+  bundle's passives, not just as many of them. Test `overrides_check_passives_by_value`.
+- **Item files under `--dir`** (those with `kind`, and Incarnon family files) are skipped by the override check and
+  not counted as "other files". Test `override_check_skips_item_files`.
+- `smoke_full_run_evaluates_every_kind` now checks that, kind by kind, every effect-bearing pool item is evaluated.
+  The only exclusions are the ones the rules make: an item with no probe-able effect, an archmelee or unslotted
+  weapon mod, and Incarnon evolution I. The old "cannot equip" assertion was vacuous and is gone.
+- `check_overrides` doc: the schedules run over `SCHEDULE_HORIZON` (10 s), not 30 s.
+
+**Request T19c-R1 (manager ruling)**: the acceptance line "`cargo xtask effect-smoke` … every item kind is
+evaluated". On the committed data no stance, weapon arcane, warframe arcane, Incarnon perk, buff, custom stat or set
+bonus carries effects, so the CLI evaluates 0 of each. It prints "none yet: equip path covered by the unit tests"
+for these kinds. Their equip paths, and the mis-scoped failure of each, are proven only by the unit tests on placed
+test items. Proposal: count the line as met through those tests. T23 (arcanes, sets), T25 (buffs, custom stats),
+T22 (stances with effects, if any) and T26-T28 (Incarnon perks) then show a non-zero `evaluated` count for their
+kinds in their own `effect-smoke --dir` acceptance.

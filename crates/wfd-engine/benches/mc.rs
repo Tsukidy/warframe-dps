@@ -52,7 +52,13 @@ fn bench_mc(c: &mut Criterion) {
             &[View::Health, View::Armor, View::Layered][..],
         ),
     ] {
-        let plan = Plan::new(&prep, views, false);
+        let mut plan = Plan::new(&prep, views, false);
+        if !views.contains(&View::Layered) {
+            // The acceptance configuration of engine.md §13: one view, pass V only (Plan::new adds pass L, which
+            // `Engine::mc` always runs).
+            plan.layered = false;
+            plan.layered_view = false;
+        }
         let n = events(&prep, &plan, &mut scratch);
         eprintln!("{name}: {n} events per iteration of {RUNS} runs");
         g.throughput(Throughput::Elements(n));

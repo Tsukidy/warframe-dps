@@ -624,7 +624,10 @@ fn tv_08_03_crit_only_mc_reference() {
         }
     }
     assert_eq!((hist[1], hist[2]), (27930, 11916));
-    // Analytic per-run sd: per pellet 100·c_k with P(k = 2) = 0.3 (c 2.5, 4.0), N = 1 + Bernoulli(0.9).
+    // The analytic per-run sd of the vector (per pellet 100·c_k with P(k = 2) = 0.3, c 2.5 and 4.0; N = 1 +
+    // Bernoulli(0.9) pellets per shot; 21 shots): first the vector's arithmetic, then the simulator against it. The
+    // sample sd of R = 1000 runs has a standard error of about σ/√(2(R − 1)); the simulator's 57.968942532 is within
+    // 3 of them of 59.414202847.
     let (mu, var_x) = (
         100.0 * (0.7 * 2.5 + 0.3 * 4.0),
         100.0f64.powi(2) * 0.21 * 1.5f64.powi(2),
@@ -633,6 +636,14 @@ fn tv_08_03_crit_only_mc_reference() {
     let sd = (21.0 * var_shot).sqrt() / 10.0;
     assert!((sd - 59.414202847).abs() < 5e-7);
     assert!((sd / 1000f64.sqrt() - 1.878842).abs() < 5e-7);
+    let se_sd = sd / (2.0 * 999.0f64).sqrt();
+    assert!(
+        (s.sd.unwrap() - sd).abs() < 3.0 * se_sd,
+        "empirical sd {} vs analytic {sd} (SE {se_sd})",
+        s.sd.unwrap()
+    );
+    // The mean against its analytic value 21·1.9·295/10 = 1177.05 within 3 SE.
+    assert!((s.mean - 21.0 * 1.9 * mu / 10.0).abs() < 3.0 * sd / 1000f64.sqrt());
 }
 
 /// TV-08-18 (08 §4.3, E-8.11): one Slash proc at t = 0, SD = 0, tick value 100: ticks at 1 … 6 s, the sixth at the
@@ -1253,4 +1264,826 @@ fn tv_02_26_mc_random_type_and_chance_procs() {
     ] {
         assert!((got - want).abs() <= 0.002, "{what}: {got} vs {want}");
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Review fixes: schedule children, sniper combo, melee record kinds, anchors, timeline, outputs
+
+/// Hand-made families (a firing attack and child attacks) for the child paths of 06 E-6.23-E-6.25.
+mod family {
+    use smallvec::SmallVec;
+    use wfd_model::{AttackIdx, DamageType, N_ST, View};
+
+    use super::*;
+    use crate::mc::live::{LiveAttack, LiveCache};
+    use crate::mc::rng::OrdinalTable;
+    use crate::mc::sim::{FiringPrep, LinkPrep, Pass, PassKind, PassOut, Prepared, attack_prep};
+    use crate::resolve::{ChildLink, ResolvedAttack};
+    use crate::schedule::{CcMask, ChildHits, MeleeHit, MeleeKind, Schedule};
+    use crate::stats::MechSet;
+    use crate::{CompiledScenario, StageCtx};
+
+    /// A plain attack `a` (PUN, `total` per instance, MS `ms`, no crit, no status) with T-41 fraction `f`.
+    pub fn atk(base: &ResolvedAttack, a: u8, total: f64, ms: f64, f: f64) -> ResolvedAttack {
+        let mut ra = synth::plain(
+            base,
+            total,
+            &[(DamageType::PUN, 1.0)],
+            ms,
+            0.0,
+            1.0,
+            0.0,
+            &[],
+        );
+        ra.attack = AttackIdx(a);
+        ra.hit_fraction = f;
+        ra
+    }
+
+    /// One schedule-children record of shot `parent` for `link` at `times`.
+    pub fn hits(parent: u32, link: &ChildLink, times: &[f64]) -> ChildHits {
+        ChildHits {
+            parent,
+            attack: link.attack,
+            count: link.split,
+            headshot_gate: link.needs_head,
+            stun_gate: link.needs_stun,
+            times: times.iter().copied().collect(),
+        }
+    }
+
+    /// The prepared family: `ras[0]` fires `sched`; `links` hang the other attacks off it.
+    pub fn prepared<'a>(
+        b: &'a wfd_model::Bundle,
+        cs: &'a CompiledScenario,
+        ras: Vec<ResolvedAttack>,
+        sched: Schedule,
+        links: &[ChildLink],
+    ) -> Prepared<'a> {
+        let ctx = StageCtx::new(&b.rules, cs.profile);
+        let attacks: Vec<_> = ras
+            .into_iter()
+            .map(|ra| {
+                let live = LiveAttack::fixed(b, cs, &ctx, ra, MechSet::default());
+                attack_prep(b, cs, &ctx, live, true)
+            })
+            .collect();
+        let n = sched.shots.len();
+        let mut order: Vec<u32> = (0..n as u32).collect();
+        order.sort_by_key(|i| (crate::schedule::grid(sched.shots[*i as usize].hit), *i));
+        let mut children = vec![SmallVec::new(); n];
+        for (e, c) in sched.children.iter().enumerate() {
+            children[c.parent as usize].push(e as u32);
+        }
+        let links: SmallVec<[LinkPrep; 4]> = links
+            .iter()
+            .map(|l| LinkPrep {
+                link: *l,
+                pos: attacks
+                    .iter()
+                    .position(|a| a.live.attack == l.attack)
+                    .expect("child attack"),
+            })
+            .collect();
+        let link_of = sched
+            .children
+            .iter()
+            .map(|c| {
+                links
+                    .iter()
+                    .position(|l| l.link.attack == c.attack)
+                    .map(|i| i as u8)
+            })
+            .collect();
+        let f = FiringPrep {
+            pos: 0,
+            sched,
+            order,
+            children,
+            links,
+            link_of,
+        };
+        Prepared::assemble(b, cs, ctx, attacks, vec![f], 0.25, false)
+    }
+
+    /// One pass V run (`og`: the overguard timeline) of run `run`, seed 0.
+    pub fn run(p: &Prepared, og: bool, run: u32) -> PassOut {
+        let mut ord = OrdinalTable::new();
+        let mut cache = LiveCache::new();
+        let view = if og { View::Overguard } else { View::Health };
+        Pass::new(
+            p,
+            PassKind::View { og },
+            &[view],
+            0,
+            run,
+            &mut ord,
+            &mut cache,
+        )
+        .run()
+        .expect("pass")
+    }
+
+    /// Direct damage of attack `a` in the first view of a pass.
+    pub fn of(out: &PassOut, a: u8) -> f64 {
+        out.views[0]
+            .breakdown
+            .iter()
+            .filter(|((x, s), _)| {
+                *x == AttackIdx(a) && matches!(s, crate::outputs::SourceKind::Direct(_))
+            })
+            .map(|(_, v)| *v)
+            .sum()
+    }
+
+    /// The melee fields of a hand-made hit record of kind `kind`.
+    pub fn melee_hit(kind: MeleeKind) -> MeleeHit {
+        MeleeHit {
+            kind,
+            input: 0,
+            strike: 0,
+            s_phys: [0.0; 3],
+            forced: [0.0; N_ST],
+            r_in: 1.0,
+            heavy: 0,
+            m: 1.0,
+            m_dmg: 1.0,
+            m_b: 1.0,
+            gain: 0.0,
+            gain_extra: 0.0,
+            n_anim: 0,
+            n_thr: 0,
+            gunblade_pellets: false,
+            cc: CcMask::NONE,
+        }
+    }
+}
+
+/// 06 E-6.24 with T-41 (08 E-8.17): a projectile parent's children hang off every projectile, whether it hit or not
+/// (the counts are not thinned by the parent's fraction); a delayed explosion lands at h + delay (and not at all
+/// after t_win in pass V).
+#[test]
+fn children_hang_off_every_projectile_and_land_at_their_delay() {
+    use crate::resolve::ChildLink;
+    use wfd_model::AttackIdx;
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 1.0, 1.0, 0.0, 1e12);
+    let inline = ChildLink {
+        attack: AttackIdx(1),
+        per_projectile: true,
+        split: 1.0,
+        root: AttackIdx(0),
+        ..ChildLink::default()
+    };
+    let delayed = ChildLink {
+        attack: AttackIdx(2),
+        per_projectile: true,
+        split: 1.0,
+        delay: 0.5,
+        root: AttackIdx(0),
+        ..ChildLink::default()
+    };
+    let mut sched = synth::shots(&[0.0, 0.8]);
+    sched.children = vec![
+        family::hits(0, &inline, &[0.0]),
+        family::hits(0, &delayed, &[0.5]),
+        family::hits(1, &inline, &[0.8]),
+        family::hits(1, &delayed, &[1.3]),
+    ];
+    let p = family::prepared(
+        fx.gd.bundle(),
+        &cs,
+        vec![
+            family::atk(&base_ra, 0, 1.0, 3.0, 0.5),
+            family::atk(&base_ra, 1, 10.0, 1.0, 1.0),
+            family::atk(&base_ra, 2, 100.0, 1.0, 1.0),
+        ],
+        sched,
+        &[inline, delayed],
+    );
+    let mut thinned = false;
+    for r in 0..32 {
+        let out = family::run(&p, false, r);
+        let parent = family::of(&out, 0);
+        thinned |= parent < 6.0;
+        // 2 shots × 3 projectiles, each with one inline child, whatever the parent's hit draws.
+        assert_eq!(family::of(&out, 1), 60.0, "run {r}");
+        // The delayed explosion of shot 0 lands at 0.5 (bin 2 of 0.25 s); shot 1's at 1.3 > t_win is not processed.
+        assert_eq!(family::of(&out, 2), 300.0, "run {r}");
+        assert_eq!(out.views[0].bins[2], 300.0, "run {r}");
+        assert_eq!(out.views[0].pending, 0.0);
+    }
+    assert!(thinned, "the parent's T-41 draws missed some projectile");
+}
+
+/// 06 E-6.24: headshot-only children exist only for parent instances that hit: the projectiles whose T-41 draw hit,
+/// and for a grandchild the parent child instances whose own `hit_frac` draw hit.
+#[test]
+fn headshot_only_children_exist_for_hits_only() {
+    use crate::resolve::ChildLink;
+    use wfd_model::AttackIdx;
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 1.0, 1.0, 0.0, 1e12);
+    let child = ChildLink {
+        attack: AttackIdx(1),
+        per_projectile: true,
+        split: 1.0,
+        needs_head: true,
+        root: AttackIdx(0),
+        ..ChildLink::default()
+    };
+    let grand = ChildLink {
+        attack: AttackIdx(2),
+        parent: Some(0),
+        split: 2.0,
+        needs_head: true,
+        root: AttackIdx(0),
+        ..ChildLink::default()
+    };
+    let mut sched = synth::shots(&[0.0]);
+    sched.children = vec![
+        family::hits(0, &child, &[0.0]),
+        family::hits(0, &grand, &[0.0]),
+    ];
+    let mut root = family::atk(&base_ra, 0, 1.0, 3.0, 0.5);
+    root.part.direct.headshot = true;
+    let p = family::prepared(
+        fx.gd.bundle(),
+        &cs,
+        vec![
+            root,
+            family::atk(&base_ra, 1, 10.0, 1.0, 0.5),
+            family::atk(&base_ra, 2, 100.0, 1.0, 1.0),
+        ],
+        sched.clone(),
+        &[child, grand],
+    );
+    let (mut some, mut none) = (false, false);
+    for r in 0..64 {
+        let out = family::run(&p, false, r);
+        let parent_hits = family::of(&out, 0);
+        let child_dmg = family::of(&out, 1);
+        let grand_dmg = family::of(&out, 2);
+        // Each hit child instance (10) carries two grandchildren (100 each); a missed one carries none.
+        assert_eq!(grand_dmg, 20.0 * child_dmg, "run {r}");
+        assert!(child_dmg <= 10.0 * parent_hits, "run {r}");
+        some |= child_dmg > 0.0;
+        none |= child_dmg < 10.0 * parent_hits;
+    }
+    assert!(some && none, "both outcomes of the child's draw occur");
+    // A body hit: no headshot-only child at all.
+    let mut body = family::atk(&base_ra, 0, 1.0, 3.0, 0.5);
+    body.part.direct.headshot = false;
+    let p = family::prepared(
+        fx.gd.bundle(),
+        &cs,
+        vec![
+            body,
+            family::atk(&base_ra, 1, 10.0, 1.0, 0.5),
+            family::atk(&base_ra, 2, 100.0, 1.0, 1.0),
+        ],
+        sched,
+        &[child, grand],
+    );
+    let out = family::run(&p, false, 0);
+    assert_eq!((family::of(&out, 1), family::of(&out, 2)), (0.0, 0.0));
+}
+
+/// TV-06-27's Zymos outcomes through the simulator (T08a-R5): a headshot on a stunnable target gives 1 "Headshot
+/// Explosion", 6 spore contacts and 6 spore explosions per projectile; on the overguard timeline (no stun) the
+/// explosion only; a body hit nothing.
+#[test]
+fn tv_06_27_zymos_outcomes_in_the_simulator() {
+    use crate::resolve::ChildLink;
+    use wfd_model::AttackIdx;
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 2.0, 2.0, 0.0, 1e12);
+    let gated = |attack: u8, parent: Option<u8>, split: f64| ChildLink {
+        attack: AttackIdx(attack),
+        parent,
+        per_projectile: true,
+        split,
+        needs_head: true,
+        needs_stun: true,
+        root: AttackIdx(0),
+        ..ChildLink::default()
+    };
+    let links = [
+        gated(1, None, 1.0),
+        gated(2, Some(0), 6.0),
+        gated(3, Some(1), 1.0),
+    ];
+    let mut sched = synth::shots(&[0.0]);
+    sched.children = vec![
+        family::hits(0, &links[0], &[1.1]),
+        family::hits(0, &links[1], &[1.1]),
+        family::hits(0, &links[2], &[1.1]),
+    ];
+    let counts = |head: bool, og: bool| -> [f64; 3] {
+        let mut root = family::atk(&base_ra, 0, 1.0, 1.0, 1.0);
+        root.part.direct.headshot = head;
+        let p = family::prepared(
+            fx.gd.bundle(),
+            &cs,
+            vec![
+                root,
+                family::atk(&base_ra, 1, 1.0, 1.0, 1.0),
+                family::atk(&base_ra, 2, 1.0, 1.0, 1.0),
+                family::atk(&base_ra, 3, 1.0, 1.0, 1.0),
+            ],
+            sched.clone(),
+            &links,
+        );
+        let out = family::run(&p, og, 0);
+        [
+            family::of(&out, 1),
+            family::of(&out, 2),
+            family::of(&out, 3),
+        ]
+    };
+    assert_eq!(counts(true, false), [1.0, 6.0, 6.0], "head, stunnable");
+    assert_eq!(counts(true, true), [1.0, 0.0, 0.0], "head, overguard");
+    assert_eq!(counts(false, false), [0.0, 0.0, 0.0], "body");
+}
+
+/// 06 E-6.25, 08 E-8.0: the ticks of a lingering child are their own instances at h_spawn + m/FR with anchors
+/// (c, i, ((p·K_c + q) << 8) | m): each tick draws its own T-41 `hit_frac` there.
+#[test]
+fn lingering_ticks_draw_at_their_own_anchors() {
+    use crate::mc::{Anchor, McRng, MechanicId, OrdinalTable, rng_mech};
+    use crate::resolve::ChildLink;
+    use crate::resolve::firing::LingerInputs;
+    use wfd_model::AttackIdx;
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 5.0, 5.0, 0.0, 1e12);
+    let linger = ChildLink {
+        attack: AttackIdx(1),
+        per_projectile: true,
+        split: 1.0,
+        root: AttackIdx(0),
+        lingering: Some(LingerInputs {
+            duration: 3.0,
+            rate: 1.0,
+        }),
+        ..ChildLink::default()
+    };
+    let mut sched = synth::shots(&[0.0]);
+    sched.children = vec![family::hits(0, &linger, &[0.0, 1.0, 2.0])];
+    let p = family::prepared(
+        fx.gd.bundle(),
+        &cs,
+        vec![
+            family::atk(&base_ra, 0, 1.0, 2.0, 1.0),
+            family::atk(&base_ra, 1, 10.0, 1.0, 0.5),
+        ],
+        sched,
+        &[linger],
+    );
+    let hit_frac = MechanicId(rng_mech("hit_frac"));
+    for r in 0..8 {
+        let out = family::run(&p, false, r);
+        let mut ord = OrdinalTable::new();
+        let rng = McRng::new(0, r, &mut ord);
+        let mut want = 0.0;
+        for jj in 0..2u16 {
+            for m in 0..3u16 {
+                let a = Anchor {
+                    a: 1,
+                    i: 0,
+                    j: (jj << 8) | m,
+                };
+                if rng.peek_first(a, hit_frac).expect("anchor") < 0.5 {
+                    want += 10.0;
+                }
+            }
+        }
+        assert_eq!(family::of(&out, 1), want, "run {r}");
+    }
+}
+
+/// 08 E-8.0, E-8.16: a pellet index at or above 0xFF00 is an error, not a saturated or wrapped anchor.
+#[test]
+fn pellet_index_out_of_range_is_an_error() {
+    use crate::mc::live::LiveCache;
+    use crate::mc::rng::OrdinalTable;
+    use crate::mc::sim::{Pass, PassKind};
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 1.0, 1.0, 0.0, 1e12);
+    let ra = family::atk(&base_ra, 0, 1.0, 70_000.0, 1.0);
+    let p = synth::prepared(
+        fx.gd.bundle(),
+        &cs,
+        ra,
+        Default::default(),
+        synth::shots(&[0.0]),
+        1.0,
+    );
+    let mut ord = OrdinalTable::new();
+    let mut cache = LiveCache::new();
+    let r = Pass::new(
+        &p,
+        PassKind::View { og: false },
+        &[View::Health],
+        0,
+        0,
+        &mut ord,
+        &mut cache,
+    )
+    .run();
+    assert!(
+        matches!(r, Err(crate::EngineError::RngIndexRange { .. })),
+        "{r:?}"
+    );
+}
+
+/// 06 E-6.16: every instance of shot i uses M_snp of the counter after shot i: on the Rubico (C_min = 1) the first
+/// shot's projectiles already take 1.5 (the counter is ≥ 1 after them).
+#[test]
+fn sniper_combo_counts_the_shot_before_its_instances() {
+    use crate::mc::live::LiveCache;
+    use crate::mc::rng::OrdinalTable;
+    use crate::mc::sim::{Pass, PassKind, Prepared};
+    let fx = Fx::mini();
+    let (cs, cb) = fx.compile(RUBICO);
+    let b = fx.gd.bundle();
+    let first_hit = |sniper: bool| -> f64 {
+        let mut p = Prepared::new(b, &cs, &cb, &[cb.attacks[0]], 1.0, false).expect("prepared");
+        let s = &mut p.attacks[0].live.base.ra.firing.sched.sniper;
+        assert!(s.is_some_and(|x| x.min == 1 && x.aiming && x.fixed.is_none()));
+        if !sniper {
+            *s = None;
+        }
+        let mut ord = OrdinalTable::new();
+        let mut cache = LiveCache::new();
+        let mut pass = Pass::new(
+            &p,
+            PassKind::View { og: false },
+            &[View::Health],
+            0,
+            0,
+            &mut ord,
+            &mut cache,
+        );
+        pass.record_timeline(View::Health, 4);
+        let out = pass.run().expect("pass");
+        out.timeline.expect("timeline").hits[0].damage
+    };
+    let (with, without) = (first_hit(true), first_hit(false));
+    assert!(without > 0.0);
+    assert!((with / without - 1.5).abs() < 1e-9, "{with} / {without}");
+}
+
+/// 07 §7.1 (OQ-710): a Slam-typed stance entry (schedule weight 0) keeps its slot but deals no damage, rolls nothing
+/// and applies none of its procs.
+#[test]
+fn slam_parts_deal_nothing() {
+    use crate::schedule::MeleeKind;
+    use wfd_model::StatusType;
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 2.0, 2.0, 0.0, 1e12);
+    let ra = family::atk(&base_ra, 0, 100.0, 1.0, 1.0);
+    let mut sched = synth::shots(&[0.0, 0.5]);
+    sched.shots[0].melee = Some(family::melee_hit(MeleeKind::Light));
+    let mut slam = family::melee_hit(MeleeKind::SlamPart);
+    slam.forced[StatusType::SLA.index()] = 1.0;
+    sched.shots[1].melee = Some(slam);
+    sched.shots[1].weight = 0.0;
+    let p = synth::prepared(fx.gd.bundle(), &cs, ra, Default::default(), sched, 1.0);
+    let out = synth::runs(&p, &[View::Health], false, 0, 1);
+    let main = out[0].main.as_ref().unwrap();
+    assert_eq!(main.views[0].landed, 100.0);
+    assert_eq!(main.procs[StatusType::SLA.index()], 0);
+    assert_eq!(main.crit_hist.iter().sum::<u64>(), 1);
+}
+
+/// 07 E-7.36: a Volatile explosion (schedule weight p_vol) exists with a draw Bernoulli(p_vol), `glaive_volatile`, at
+/// the anchor of its throw hit.
+#[test]
+fn volatile_explosions_are_drawn_at_the_throw() {
+    use crate::mc::{Anchor, McRng, MechanicId, OrdinalTable, rng_mech};
+    use crate::schedule::MeleeKind;
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 2.0, 2.0, 0.0, 1e12);
+    let ra = family::atk(&base_ra, 0, 100.0, 1.0, 1.0);
+    let mut sched = synth::shots(&[0.5, 0.5]);
+    sched.shots[0].melee = Some(family::melee_hit(MeleeKind::Thrown));
+    sched.shots[1].melee = Some(family::melee_hit(MeleeKind::Explosion));
+    sched.shots[1].weight = 0.25;
+    let p = synth::prepared(fx.gd.bundle(), &cs, ra, Default::default(), sched, 1.0);
+    let id = MechanicId(rng_mech("glaive_volatile"));
+    let mut seen = [false; 2];
+    let out = synth::runs(&p, &[View::Health], false, 0, 64);
+    for (r, o) in out.iter().enumerate() {
+        let mut ord = OrdinalTable::new();
+        let rng = McRng::new(0, r as u32, &mut ord);
+        let exists = rng
+            .peek_first(Anchor { a: 0, i: 0, j: 0 }, id)
+            .expect("anchor")
+            < 0.25;
+        seen[usize::from(exists)] = true;
+        let want = if exists { 200.0 } else { 100.0 };
+        assert_eq!(o.main.as_ref().unwrap().views[0].landed, want, "run {r}");
+    }
+    assert_eq!(seen, [true, true]);
+}
+
+/// 04 E-4.13a: Xata's Whisper on a Blast host hit: the fuse expires at 1.5 s (H_det = 0.3·H = 30) and its detonation
+/// extra hit `H_det·p_xh·(1 + F)·(1 + E_all)` = 30·0.26 lands right after it.
+#[test]
+fn xata_detonation_extra_hit_follows_the_blast_host_hit() {
+    use wfd_model::StatusType;
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 5.0, 5.0, 0.0, 1e12);
+    let mut ra = family::atk(&base_ra, 0, 100.0, 1.0, 1.0);
+    ra.status.forced[StatusType::BLA.index()] = 1.0;
+    ra.compose.elem = Default::default();
+    // The kind in extra-hit slot xh.0 with p_xh 0.26 (L3 resolves `ra.xh[k]`, 04 §6).
+    ra.xh[0] = crate::resolve::ExtraHitResolved {
+        p: 0.26,
+        ty: Some(wfd_model::DamageType::VOI),
+        part: true,
+        status: crate::resolve::XhProc::Roll,
+        dur_add: 0.0,
+        on_pellet: false,
+        on_detonation: true,
+    };
+    let mut xata = cross::mech(
+        serde_json::json!({ "extra_hit": { "element": "VOI", "part": "twice",
+            "status": "roll_weapon_sc", "melee_factor": 1.0, "status_duration_add": 0.0,
+            "triggers": ["blast_detonation"] } }),
+        0,
+    );
+    xata.slot = Some(
+        u16::try_from(wfd_model::StatKey::Xh(wfd_model::XhSlot::new(0).unwrap()).index()).unwrap(),
+    );
+    let set = crate::stats::MechSet {
+        insts: smallvec::smallvec![xata],
+    };
+    let p = synth::prepared(fx.gd.bundle(), &cs, ra, set, synth::shots(&[0.0]), 0.5);
+    let out = synth::runs(&p, &[View::Health], false, 0, 1);
+    let v = &out[0].main.as_ref().unwrap().views[0];
+    // 100 direct at 0, 30 Blast at 1.5, 7.8 Void extra hit at 1.5 (bin 3 of 0.5 s).
+    assert!((v.landed - 137.8).abs() < 1e-9, "{}", v.landed);
+    assert!((v.bins[3] - 37.8).abs() < 1e-9, "{:?}", v.bins);
+    let xh: f64 = v
+        .breakdown
+        .iter()
+        .filter(|((_, s), _)| matches!(s, crate::outputs::SourceKind::ExtraHit(_)))
+        .map(|(_, x)| *x)
+        .sum();
+    assert!((xh - 7.8).abs() < 1e-9, "{xh}");
+}
+
+/// 08 §8.9: the timeline's one-tick value of a DoT proc is the proc's own E-13 tick (faction, status damage), the
+/// value its ticks land with.
+#[test]
+fn timeline_tick_values_are_the_procs_ticks() {
+    use crate::mc::live::LiveCache;
+    use crate::mc::rng::OrdinalTable;
+    use crate::mc::sim::{Pass, PassKind};
+    use wfd_model::StatusType;
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 10.0, 10.0, 0.0, 1e12);
+    let mut ra = family::atk(&base_ra, 0, 100.0, 1.0, 1.0);
+    ra.status.forced[StatusType::SLA.index()] = 1.0;
+    ra.faction = 0.5;
+    ra.status.a_sd = 0.3;
+    let p = synth::prepared(
+        fx.gd.bundle(),
+        &cs,
+        ra,
+        Default::default(),
+        synth::shots(&[0.0]),
+        10.0,
+    );
+    let mut ord = OrdinalTable::new();
+    let mut cache = LiveCache::new();
+    let mut pass = Pass::new(
+        &p,
+        PassKind::View { og: false },
+        &[View::Health],
+        0,
+        0,
+        &mut ord,
+        &mut cache,
+    );
+    pass.record_timeline(View::Health, 4);
+    let out = pass.run().expect("pass");
+    let tick = out.timeline.as_ref().unwrap().hits[0]
+        .tick_values
+        .iter()
+        .find(|(s, _)| *s == StatusType::SLA)
+        .map(|x| x.1)
+        .expect("a Slash tick value");
+    let sla: f64 = out.views[0]
+        .breakdown
+        .iter()
+        .filter(|((_, s), _)| *s == crate::outputs::SourceKind::Dot(StatusType::SLA))
+        .map(|(_, x)| *x)
+        .sum();
+    // Six ticks at 1 … 6 s, each the proc's one-tick value (faction twice and A_sd included).
+    assert!((sla - 6.0 * tick).abs() < 1e-9 * sla, "{sla} vs 6 × {tick}");
+    assert!(tick > 0.35 * 150.0 * 1.5 * 1.3 * 0.999);
+}
+
+/// API-1, C-32: the timeline of a T-22-off unit replays its members as `Engine::mc` evaluates them (each on its own
+/// timeline, merged by time); its layered view has no group TTK.
+#[test]
+fn timeline_of_a_t22_off_unit_replays_each_member() {
+    let fx = Fx::mini();
+    let (cs, cb) = fx.compile(BRATON);
+    let e = Engine::new(fx.gd.bundle());
+    let req = TimelineReq {
+        seed: 0,
+        run: 0,
+        limit: 100_000,
+    };
+    let one = EvalUnit {
+        attacks: smallvec::smallvec![cb.attacks[0]],
+        combined: false,
+    };
+    let two = EvalUnit {
+        attacks: smallvec::smallvec![cb.attacks[0], cb.attacks[0]],
+        combined: false,
+    };
+    let a = e
+        .timeline(&cs, &cb, &one, View::Health, &req)
+        .expect("timeline");
+    let b = e
+        .timeline(&cs, &cb, &two, View::Health, &req)
+        .expect("timeline");
+    // Each member's run is the single attack's run: the merged log holds every hit twice, in time order.
+    let mut want: Vec<(f64, f64)> = a
+        .hits
+        .iter()
+        .flat_map(|h| [(h.t, h.damage), (h.t, h.damage)])
+        .collect();
+    let mut got: Vec<(f64, f64)> = b.hits.iter().map(|h| (h.t, h.damage)).collect();
+    assert!(got.windows(2).all(|w| w[0].0 <= w[1].0));
+    want.sort_by(|x, y| x.partial_cmp(y).unwrap());
+    got.sort_by(|x, y| x.partial_cmp(y).unwrap());
+    assert_eq!(got, want);
+    assert!(matches!(
+        e.timeline(&cs, &cb, &two, View::Layered, &req),
+        Err(crate::EngineError::MissingData { .. })
+    ));
+}
+
+/// engine.md §8.3: pass L always runs, so the layered view and its TTK are always reported; 08 §8.8: parity rows for
+/// integer t_win only; T-29: no runs is an error.
+#[test]
+fn pass_l_always_and_parity_for_integer_windows_only() {
+    let fx = Fx::mini();
+    let (mut cs, cb) = fx.compile(BRATON);
+    let out = mc(&fx, &cs, &cb, 4, &[View::Health], true);
+    let layered = out
+        .views
+        .iter()
+        .find(|(v, _)| *v == View::Layered)
+        .expect("the layered view");
+    assert!(layered.1.ttk.is_some());
+    assert!(
+        out.views
+            .iter()
+            .any(|(v, m)| *v == View::Health && m.parity.is_some())
+    );
+    cs.window += 0.5;
+    let out = mc(&fx, &cs, &cb, 4, &[View::Health], true);
+    assert!(out.views.iter().all(|(_, m)| m.parity.is_none()));
+    let e = Engine::new(fx.gd.bundle());
+    let unit = EvalUnit {
+        attacks: smallvec::smallvec![cb.attacks[0]],
+        combined: false,
+    };
+    let r = e.mc(
+        &cs,
+        &unit,
+        &McRequest {
+            build: &cb,
+            runs: 0,
+            seed: 0,
+            views: &[View::Health],
+            series_bin_s: 1.0,
+            parity: false,
+            breakdown: true,
+        },
+        &CancelToken::new(),
+    );
+    assert!(matches!(r, Err(crate::EngineError::MissingData { .. })));
+}
+
+/// Layer-scoped terms (`Scope.layers`, `StateVar::Layers`): a shield-only damage bonus changes the shield view's
+/// damage, not the health view's.
+#[test]
+fn layer_scoped_terms_apply_on_their_layer_only() {
+    use crate::mc::live::LiveCache;
+    use crate::mc::rng::OrdinalTable;
+    use crate::mc::sim::{Pass, PassKind, Prepared};
+    use crate::state::StateVar;
+    let fx = Fx::mini();
+    let (cs, cb) = fx.compile(BRATON);
+    let b = fx.gd.bundle();
+    let first = |scoped: bool, view: View| -> f64 {
+        let mut p = Prepared::new(b, &cs, &cb, &[cb.attacks[0]], 1.0, false).expect("prepared");
+        if scoped {
+            p.attacks[0].live.push_coeff(crate::stats::Coeff {
+                slot: u16::try_from(wfd_model::StatKey::BaseDmg.index()).unwrap(),
+                coef: 1.0,
+                vars: smallvec::smallvec![StateVar::Layers(wfd_model::LayerSet::SH)],
+            });
+        }
+        let mut ord = OrdinalTable::new();
+        let mut cache = LiveCache::new();
+        let mut pass = Pass::new(
+            &p,
+            PassKind::View { og: false },
+            &[view],
+            0,
+            0,
+            &mut ord,
+            &mut cache,
+        );
+        pass.record_timeline(view, 2);
+        pass.run().expect("pass").timeline.expect("timeline").hits[0].damage
+    };
+    assert_eq!(first(true, View::Health), first(false, View::Health));
+    assert!(first(true, View::Shield) > first(false, View::Shield) * 1.01);
+}
+
+/// 07 §7.2, 01 E-1.9 (EC-01-34): a strike with a stance physical bonus S^phys takes its own composition: an Impact
+/// bonus on every strike of the Nikana Prime loop raises the Impact share of its direct damage.
+#[test]
+fn strikes_recompose_with_their_stance_physical_bonus() {
+    use crate::mc::live::LiveCache;
+    use crate::mc::rng::OrdinalTable;
+    use crate::mc::sim::{Pass, PassKind, Prepared};
+    use crate::outputs::SourceKind;
+    use wfd_model::DamageType;
+    let fx = Fx::mini();
+    let (cs, cb) = fx.compile(NIKANA);
+    let b = fx.gd.bundle();
+    let share = |bonus: bool| -> f64 {
+        let mut p = Prepared::new(b, &cs, &cb, &[cb.attacks[0]], 1.0, false).expect("prepared");
+        for f in &mut p.firing {
+            for s in &mut f.sched.shots {
+                if let Some(m) = s.melee.as_mut() {
+                    m.s_phys = if bonus { [1.0, 0.0, 0.0] } else { [0.0; 3] };
+                }
+            }
+        }
+        let mut ord = OrdinalTable::new();
+        let mut cache = LiveCache::new();
+        let out = Pass::new(
+            &p,
+            PassKind::View { og: false },
+            &[View::Health],
+            0,
+            0,
+            &mut ord,
+            &mut cache,
+        )
+        .run()
+        .expect("pass");
+        let direct = |t: Option<DamageType>| -> f64 {
+            out.views[0]
+                .breakdown
+                .iter()
+                .filter(|((_, s), _)| match (s, t) {
+                    (SourceKind::Direct(x), Some(t)) => *x == t,
+                    (SourceKind::Direct(_), None) => true,
+                    _ => false,
+                })
+                .map(|(_, v)| *v)
+                .sum()
+        };
+        direct(Some(DamageType::IMP)) / direct(None)
+    };
+    let (plain, bonus) = (share(false), share(true));
+    assert!(plain > 0.0);
+    assert!(bonus > plain * 1.2, "IMP share {plain} → {bonus}");
+}
+
+/// 06 E-6.18: a Kohm-family shot fires MS·n_k pellets (`ShotRec.pellets` = n_k, MS0_k = n_k).
+#[test]
+fn kohm_spool_pellets_scale_the_pellet_draw() {
+    let fx = Fx::mini();
+    let (base_cs, base_ra) = braton_base(&fx);
+    let cs = synth::neutral(&base_cs, 2.0, 2.0, 0.0, 1e12);
+    let ra = family::atk(&base_ra, 0, 100.0, 1.5, 1.0);
+    let mut sched = synth::shots(&[0.0, 1.0]);
+    sched.shots[0].pellets = 2.0;
+    sched.shots[1].pellets = 4.0;
+    let p = synth::prepared(fx.gd.bundle(), &cs, ra, Default::default(), sched, 1.0);
+    let out = synth::runs(&p, &[View::Health], false, 0, 1);
+    // MS·n_k = 3 and 6 pellets of 100.
+    assert_eq!(out[0].main.as_ref().unwrap().views[0].landed, 900.0);
 }

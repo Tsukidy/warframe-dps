@@ -242,13 +242,14 @@ impl MechanicMc for SpawnAttack {
         } else if let Some(l) = &p.template.lingering
             && ticks > 1
         {
-            // 06 E-6.25: tick m at t + m/FR_child; ticks m ≥ 1 land at their own times through the carrier.
+            // 06 E-6.25: tick m at t + m/FR_child; ticks m ≥ 1 land at their own times through the carrier. The
+            // offset is put on the grid and added as an integer (08 E-8.0a: t̂ = t̂_p + round(offset·10^6)).
             let fr = if l.tick_rate > 0.0 { l.tick_rate } else { 1.0 };
             for m in 1..ticks {
-                let t = ev.t + f64::from(m) / fr;
+                let t_us = ev.t_us + crate::schedule::grid(f64::from(m) / fr);
                 sink.events.push(McEvent {
-                    t,
-                    t_us: crate::schedule::grid(t),
+                    t: t_us as f64 / crate::spec_constants::TIME_GRID_PER_S,
+                    t_us,
                     phase: ev.phase,
                     sub_key: ev.sub_key,
                     seq: 0,

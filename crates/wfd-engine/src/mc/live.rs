@@ -109,6 +109,10 @@ pub struct VarCtx<'a> {
     pub health_view_value: f64,
     /// The instance's own rolled outcome (tier k, at least one delivered proc), after its rolls; `None` before them.
     pub outcome: Option<(u32, bool)>,
+    /// The layer the instance is applied to (`StateVar::Layers`, `Scope.layers`): health for the rolls and the
+    /// health, armor and layered-health damage; the simulator resolves an attack with layer-scoped terms again for the
+    /// shield and overguard damage (`LiveAttack::reads_layers`).
+    pub layer: wfd_model::Layer,
 }
 
 /// An attack of the evaluation unit with its static parts and its dynamic terms (shared by every worker).
@@ -132,6 +136,9 @@ pub struct LiveAttack {
     pub dynamic: bool,
     /// Whether a term reads the instance's outcome.
     pub reads_outcome: bool,
+    /// Whether a term is layer-scoped (`StateVar::Layers`): the damage of the overguard and shield layers is then
+    /// resolved with their own layer (the simulator's instance path).
+    pub reads_layers: bool,
 }
 
 /// The cache key of one live resolution: the attack, the live slot deltas and the active gated elements.
@@ -214,6 +221,9 @@ impl LiveAttack {
             reads_outcome: coeffs
                 .iter()
                 .any(|c| c.vars.iter().any(|v| matches!(v, StateVar::Outcome { .. }))),
+            reads_layers: coeffs
+                .iter()
+                .any(|c| c.vars.iter().any(|v| matches!(v, StateVar::Layers(_)))),
             sv,
             el,
             coeffs,
@@ -241,6 +251,7 @@ impl LiveAttack {
             conditions: SmallVec::new(),
             dynamic: false,
             reads_outcome: false,
+            reads_layers: false,
         }
     }
 
@@ -380,6 +391,17 @@ impl LiveAttack {
     }
 }
 
+#[cfg(test)]
+impl LiveAttack {
+    /// Adds a dynamic term (unit tests of the simulator's live paths, e.g. a layer-scoped term).
+    pub(crate) fn push_coeff(&mut self, c: Coeff) {
+        self.reads_outcome |= c.vars.iter().any(|v| matches!(v, StateVar::Outcome { .. }));
+        self.reads_layers |= c.vars.iter().any(|v| matches!(v, StateVar::Layers(_)));
+        self.coeffs.push(c);
+        self.dynamic = true;
+    }
+}
+
 /// L3 (`resolve::point::resolve_point`) of `attack` on a one-attack build point with stat vector `sv`, element
 /// outcome `el` and no dynamic term, with the derived parts of [`Res`].
 #[allow(clippy::too_many_arguments)]
@@ -513,10 +535,9 @@ pub fn var_value(v: &StateVar, vx: &VarCtx, cs: &CompiledScenario) -> Option<f64
         }
         StateVar::ExtraPellet => b(vx.pellet >= 1),
         StateVar::HitKinds(mask) => b(mask & vx.kind_bit != 0),
-        // A layer scope (`Scope.layers`): the simulator evaluates an instance once for every view, so the term is
-        // taken at the health layer, where the views' damage and the layered pass's HP are counted (Decision; the
-        // per-layer resolution is not modelled: CONTRACTS.md "T16", known gaps).
-        StateVar::Layers(set) => b(set.contains(wfd_model::LayerSet::HP)),
+        // A layer scope (`Scope.layers`; the variable's doc: "1 while the instance is applied to a layer of the
+        // set"): the layer the instance is evaluated on (`VarCtx.layer`).
+        StateVar::Layers(set) => b(set.contains(wfd_model::LayerSet::of(vx.layer))),
         StateVar::ComboAtLeast(n) => b(vx.combo_m >= f64::from(*n)),
     })
 }

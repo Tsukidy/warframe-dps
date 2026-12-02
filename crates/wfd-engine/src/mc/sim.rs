@@ -15,13 +15,21 @@
 //!   on/off switches and the reload starts (class (b) gains "on reload", `reset_on` counters; 06 §5.9); P2 the DoT tick groups (ELE/GAS grouped at processing time, 03 E-3.5), Heat pulses and Blast
 //!   fuses ordered by their oldest proc's creation number; P3 the Heat episode end; P4 a shot with its steps a-d
 //!   (03 §7.1);
-//! - P4a evaluates each instance of the shot against σ_S (CD-04): the live resolution, the rolls of 02 4.8
-//!   (`hit_frac`, `ms_pellets`, `crit_roll`, `crit_vig`, `sc_count`, `sc_type`), the weapon side of 00 E-12 with the
-//!   CO count of σ_S^{<j} (04 E-4.1), the mechanics (`mc_before`, `mc_instance`, the instance contract of
-//!   `crate::instance`), the enemy side once per view (pass V) or the routing (passes L, L0), and the derived hits
-//!   after their parent (a Melee Duplicate copy evaluated as the next instance with the `"dup/"` ids);
-//! - P4b applies the shot's procs in instance order (`status::apply`), then the condition gains; P4c lands the
-//!   zero-delay ELE/GAS ticks; P4d detonates DoTs after a `dot_detonate` instance (03 E-3.14).
+//! - P4a evaluates each instance of the shot against σ_S (CD-04): the shot's `ms_pellets` (× the Kohm base pellets
+//!   n_k) and the T-41 `hit_frac` draws of its projectiles, the sniper counter of the shot (06 E-6.16: every instance
+//!   of the shot, its children included, uses M_snp after the shot), then per instance the live resolution (a melee
+//!   strike recomposed with its stance physical bonus, 07 §7.2), the rolls of 02 4.8 (`crit_roll`, `crit_vig`,
+//!   `sc_count`, `sc_type`), the weapon side of 00 E-12 with the CO count of σ_S^{<j} (04 E-4.1), the mechanics
+//!   (`mc_before`, `mc_instance`, the instance contract of `crate::instance`), the enemy side once per view (pass V)
+//!   or the routing (passes L, L0; a layer-scoped term resolved per layer), and the derived hits after their parent
+//!   (a Melee Duplicate copy evaluated as the next instance with the `"dup/"` ids); then the children of the shot
+//!   (06 E-6.24: counts not thinned by T-41 except for headshot-only children). A Slam-typed stance entry does
+//!   nothing; a Volatile explosion exists with its `glaive_volatile` draw (07 §7.1, E-7.36);
+//! - P4b applies the shot's procs in instance order (`status::apply`), each Magnetic break proc of a layer broken in
+//!   P4a right after the procs of the instance that broke it, then the condition gains; P4c lands the zero-delay ELE,
+//!   GAS and break ticks; P4d detonates DoTs after a `dot_detonate` instance (03 E-3.14). Every Blast host hit is
+//!   followed by Xata's Whisper's detonation extra hit (04 E-4.13a); a Slash proc of a melee instance and each of its
+//!   ticks roll Relentless Combination (07 E-7.13b).
 //!
 //! Melee combo and sniper combo are attacker state read only by instances, so they advance lazily to each hit's time
 //! (07 E-7.14 expiry, E-7.15 regeneration, E-7.16 heavy spend at the heavy's execution time; 06 E-6.16 decays), which
@@ -91,6 +99,10 @@ pub struct IdSet {
     pub combo_acc: MechanicId,
     /// `"combo_curse"` (07 E-7.13).
     pub combo_curse: MechanicId,
+    /// `"combo_rc"` (07 E-7.13b, Relentless Combination).
+    pub combo_rc: MechanicId,
+    /// `"glaive_volatile"` (07 E-7.36: a Volatile explosion exists with Bernoulli(p_vol)).
+    pub glaive_volatile: MechanicId,
 }
 
 impl IdSet {
@@ -106,6 +118,8 @@ impl IdSet {
             sc_type: id("sc_type"),
             combo_acc: id("combo_acc"),
             combo_curse: id("combo_curse"),
+            combo_rc: id("combo_rc"),
+            glaive_volatile: id("glaive_volatile"),
         }
     }
 }
@@ -192,8 +206,13 @@ pub struct Prepared<'a> {
     pub thresholds: SmallVec<[f64; 4]>,
     /// The view value of a health-threshold predicate (08 §4.5: 1 under `all_max`, 0 otherwise).
     pub health_view_value: f64,
-    /// Record parity hits (08 §8.8).
+    /// Record parity hits (08 §8.8): requested and t_win an integer ("for integer t_win only").
     pub parity: bool,
+    /// The attack whose parity rows the unit reports (08 §8.8 "computed per attack"): the unit's first member, the
+    /// firing attack of a combined family; the rows of another member come from its own unit.
+    pub parity_attack: Option<AttackIdx>,
+    /// Accumulate the per-source breakdowns (08 §8.2; `McRequest.breakdown`).
+    pub breakdown: bool,
 }
 
 impl<'a> Prepared<'a> {
@@ -307,6 +326,7 @@ impl<'a> Prepared<'a> {
         let bin_us = grid(bin).max(1);
         let t_win_us = grid(t_win);
         let n_bins = (((t_win_us + bin_us - 1) / bin_us).max(1)) as usize;
+        let parity_attack = attacks.iter().find(|a| a.member).map(|a| a.live.attack);
         let thresholds = cs
             .state_vars
             .vars
@@ -335,7 +355,9 @@ impl<'a> Prepared<'a> {
             } else {
                 0.0
             },
-            parity,
+            parity: parity && t_win_us % (TIME_GRID_PER_S as i64) == 0,
+            parity_attack,
+            breakdown: true,
         }
     }
 
@@ -572,13 +594,37 @@ impl Ord for HeapEv {
 }
 
 /// What a damaging proc carries besides its snapshot: the class of its inducing instance (05 E-5.20 inheritance),
-/// its source, and the parity hit it credits (08 §4.6).
+/// its source, the parity hit it credits (08 §4.6), the anchor of its inducing instance (the `"xd/"` draws of a
+/// Xata's Whisper detonation extra hit, 08 E-8.16; Relentless Combination, 07 E-7.13b), the grid time it was applied
+/// (pending damage: procs applied at or before t_win, 08 §4.6) and the SC of its inducing instance (04 E-4.13a: the
+/// detonation extra hit's Void roll).
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct ProcMeta {
     class: InstanceClass,
     source: AttackIdx,
     owner: Option<u32>,
     anchor: Anchor,
+    t_us: i64,
+    sc: f64,
+}
+
+impl ProcMeta {
+    /// The metadata of a proc whose inducing instance is unknown (a defensive default: no owner, applied at 0).
+    fn unknown(source: AttackIdx, anchor: Anchor) -> ProcMeta {
+        ProcMeta {
+            class: InstanceClass {
+                radial: false,
+                melee: None,
+                tick: true,
+                ms_att: 1.0,
+            },
+            source,
+            owner: None,
+            anchor,
+            t_us: 0,
+            sc: 0.0,
+        }
+    }
 }
 
 /// One proc waiting for P4b of the current shot.
@@ -591,7 +637,10 @@ struct Pending {
 /// A damage instance ready for the enemy side: its weapon side per type (crit and G applied), its class and terms.
 #[derive(Debug, Clone, Copy)]
 struct Dmg<'v> {
+    /// The weapon side on the health layer (health, armor and layered-health damage).
     w: wfd_model::DamageVec,
+    /// The weapon side on the shield layer (`w` unless a layer-scoped term differs there).
+    w_sh: wfd_model::DamageVec,
     /// The same weapon side on the overguard layer (its own composition q^OG, × M_OG).
     w_og: wfd_model::DamageVec,
     class: InstanceClass,
@@ -604,6 +653,9 @@ struct Dmg<'v> {
     m_dps: f64,
     vuln: &'v [wfd_model::DamageVec; Layer::N],
     strips: crate::enemy::ArmorStrips,
+    /// The share of the damage that is pending when it lands after t_win (08 §4.6: damage of procs applied at or
+    /// before t_win): 0 for a direct instance or an extra hit of one, the share of such procs for status damage.
+    pending_frac: f64,
 }
 
 /// V = 1 on every layer and type (a source without a resolved attack).
@@ -640,7 +692,7 @@ pub struct Pass<'p, 'r> {
     heat_end_at: Option<i64>,
     strip_at: Option<i64>,
     /// Delayed children of a shot: (firing, entry) → the instance indices that exist (06 E-6.24 with the gates).
-    child_insts: HashMap<(u8, u32), SmallVec<[u32; 8]>>,
+    child_insts: HashMap<(u8, u32), DelayedChildren>,
     /// Live melee combo (07 §6): next heavy record to execute, the M_h of the current heavy, the regeneration start.
     heavy_next: usize,
     heavy_m: f64,
@@ -662,14 +714,51 @@ pub struct Pass<'p, 'r> {
     tl: Option<(View, u32)>,
     /// The caps of 03 E-3.2 per attack position, without and with `og_present` (computed once per pass).
     caps_cache: [Vec<Option<[u8; N_ST]>>; 2],
-    /// P4a of a shot runs: a layer break's Magnetic break proc waits for P4b (03 §7.1 P4b).
-    in_p4a: bool,
-    /// Layer breaks of the current shot's P4a (03 §13: their break procs after the shot's procs).
+    /// The step of 03 §7.1 being processed: where a layer break's Magnetic break proc goes and when its m = 0 tick
+    /// lands.
+    step: Step,
+    /// Layer breaks of the current instance in P4a (03 §7.1 P4b: their break procs come after the procs of the
+    /// instance that broke the layer; [`Pass::flush_breaks`] moves them to the shot's context).
     pending_breaks: SmallVec<[Layer; 2]>,
-    /// The parents of pending `Spawned` events (R-T14-1): event seq → (attack position, the parent's outcome).
-    spawned: HashMap<u64, (usize, InstanceOutcome<'p>)>,
+    /// σ of the current event before its first state change: the stack counts, and the effective armor for the last
+    /// strips and layered flag asked. Valid until the event changes the state: reset at each event and when P4b
+    /// starts (P4a never changes the stacks or the armor, 03 §7.1), so every instance of a shot reads σ_S from here.
+    sigma: Option<[u8; N_ST]>,
+    sigma_armor: Option<(crate::enemy::ArmorStrips, bool, f64)>,
+    /// The parents of pending `Spawned` events (R-T14-1): event seq → (attack position, the parent's outcome, the
+    /// `McSink.g_mult` the spawning mechanic saw when it emitted tick 0).
+    spawned: HashMap<u64, (usize, InstanceOutcome<'p>, f64)>,
     /// Statuses delivered by the current shot (diagnostic) and the mechanics that added procs in it.
     diag_shot: ([bool; N_ST], SmallVec<[u16; 4]>, [bool; N_ST]),
+}
+
+/// The delayed child instances of one schedule-children record: their indices p·K_c + q and the M_snp of their shot
+/// (06 E-6.16).
+type DelayedChildren = (SmallVec<[u32; 8]>, f64);
+
+/// The rolled facts of an instance that its per-layer weapon sides reuse ([`Pass::layer_side`]).
+struct LayerRoll<'a> {
+    rec: &'a ShotRec,
+    pellet: u32,
+    b: f64,
+    kind: InstanceKind,
+    k: u32,
+    any: bool,
+    part: HitPart,
+    g_mult: f64,
+}
+
+/// The step of 03 §7.1 a pass is in (only P4a, P4b and P4c change what a layer break does).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Step {
+    /// P1-P3 (a break proc is created and its m = 0 tick lands at once, 03 §7.1 P2).
+    Other,
+    /// P4a: the instances of a shot (a break proc waits for the procs of the instance that broke the layer).
+    P4a,
+    /// P4b: the procs of a shot (a break proc is created at once; its m = 0 tick lands in step c).
+    P4b,
+    /// P4c: the zero-delay ticks (a break proc is created at once and its m = 0 tick lands next, still in c).
+    P4c,
 }
 
 /// The result of one instance's rolls and weapon side (P4a).
@@ -764,8 +853,10 @@ impl<'p, 'r> Pass<'p, 'r> {
             diag_shot: ([false; N_ST], SmallVec::new(), [false; N_ST]),
             spawned: HashMap::new(),
             caps_cache: [vec![None; p.attacks.len()], vec![None; p.attacks.len()]],
-            in_p4a: false,
+            step: Step::Other,
             pending_breaks: SmallVec::new(),
+            sigma: None,
+            sigma_armor: None,
         };
         if matches!(kind, PassKind::Layered { .. }) {
             pass.out.ttk = Some(TtkPass {
@@ -898,6 +989,8 @@ impl<'p, 'r> Pass<'p, 'r> {
                 return Ok(false);
             }
             self.out.events += 1;
+            self.sigma = None;
+            self.sigma_armor = None;
             self.integrate(ev.t_us);
             self.st.t_us = ev.t_us;
             match ev.kind {
@@ -929,7 +1022,7 @@ impl<'p, 'r> Pass<'p, 'r> {
                 }
                 McEventKind::ConditionExpiry { cond } => self.cond_expiry(cond, ev.t_us),
                 McEventKind::Switch { cond } => self.switch(cond, ev.t_us),
-                McEventKind::DotTick { id } => self.dot_tick(id, ev.t_us)?,
+                McEventKind::DotTick { id } => self.dot_tick(id, ev.sub_key.0, ev.t_us)?,
                 McEventKind::HeatPulse => self.heat_pulse(ev.t_us)?,
                 McEventKind::HeatEnd => {
                     if self.heat_end_at == Some(ev.t_us) {
@@ -944,7 +1037,9 @@ impl<'p, 'r> Pass<'p, 'r> {
                     }
                 }
                 McEventKind::BlastFuse { id } => self.blast_fuse(u64::from(id), ev.t_us)?,
-                McEventKind::MagneticBreakTick { id } => self.dot_tick(id, ev.t_us)?,
+                McEventKind::MagneticBreakTick { id } => {
+                    self.dot_tick(id, ev.sub_key.0, ev.t_us)?;
+                }
                 McEventKind::ComboExpiry | McEventKind::SniperDecay => {}
                 McEventKind::Spawned { mech, .. } => self.spawned_tick(mech, &ev)?,
                 McEventKind::Reload { firing, reload } => {
@@ -986,14 +1081,19 @@ impl<'p, 'r> Pass<'p, 'r> {
             self.t_int = self.t_int.max(t.min(self.p.t_win_us));
             return;
         }
+        // The state at the event's start: a shot's σ_S, which its instances read in P4a (`Pass::sigma`).
         let counts = distinct::stack_counts(&self.st);
+        self.sigma = Some(counts);
         // A status with live stacks is present (03 E-3.12); the presence rule decides the others (Heat's episode,
         // Frozen).
+        let mut any = false;
         let present: [bool; N_ST] = std::array::from_fn(|i| {
             let s = StatusType::ALL[i];
-            (counts[i] > 0 && s != StatusType::HEA) || distinct::present(&self.st, s)
+            let x = (counts[i] > 0 && s != StatusType::HEA) || distinct::present(&self.st, s);
+            any |= x || counts[i] > 0;
+            x
         });
-        if counts.iter().all(|n| *n == 0) && !present.iter().any(|x| *x) {
+        if !any {
             self.t_int = end;
             return;
         }
@@ -1317,8 +1417,10 @@ impl<'p, 'r> Pass<'p, 'r> {
 
     // ---- P4: shots ----
 
-    /// Advances the live melee combo to `t` (07 E-7.14 expiry, E-7.15 regeneration, E-7.16 heavy executions).
-    fn combo_to(&mut self, f: usize, t: i64) {
+    /// Advances the live melee combo to `t` (07 E-7.14 expiry, E-7.15 regeneration, E-7.16 heavy executions). The
+    /// heavy executions at `t` itself are P4 events: `heavies_at_t` false leaves them for the shot (a P2 event at `t`,
+    /// 03 §7.1).
+    fn combo_to(&mut self, f: usize, t: i64, heavies_at_t: bool) {
         let Some(m) = self.p.attacks[self.p.firing[f].pos].live.base.ra.melee else {
             return;
         };
@@ -1332,7 +1434,7 @@ impl<'p, 'r> Pass<'p, 'r> {
             let exec = heavies
                 .get(self.heavy_next)
                 .map(|h| (grid(h.exec), h.tennokai))
-                .filter(|(e, _)| *e <= t);
+                .filter(|(e, _)| *e < t || (heavies_at_t && *e == t));
             let exp = self.st.combo.expires_us.filter(|e| *e <= t);
             match (exec, exp) {
                 (Some((e, tk)), x) if x.is_none_or(|x| e <= x) => {
@@ -1413,61 +1515,97 @@ impl<'p, 'r> Pass<'p, 'r> {
         let Some(pos) = p.pos(rec.attack) else {
             return Ok(());
         };
+        // 07 §7.1, OQ-710: a Slam-typed stance entry (weight 0) keeps its strike slot in the schedule but has no
+        // single-target damage, gain or procs: no draw, no instance.
+        if rec.melee.is_some_and(|m| m.kind == MeleeKind::SlamPart) || rec.weight <= 0.0 {
+            return Ok(());
+        }
         let ap = &p.attacks[pos];
         let t = ev.t_us;
-        self.combo_to(f, t);
+        self.combo_to(f, t, true);
         let ra0 = &ap.live.base.ra;
         let a = u16::from(rec.attack.0);
-        // Shot-level draws (j = 0xFFFF): the pellet count (02 E-2.2) or the merged beam count (E-2.3).
+        // 07 E-7.36: a Volatile explosion (expected weight p_vol < 1 in the schedule) exists with Bernoulli(p_vol),
+        // drawn with `glaive_volatile` at the anchor of its glaive throw hit (08 E-8.16 melee draws).
+        if rec.weight < 1.0 {
+            let throw = volatile_throw(&fp.sched.shots, i as usize);
+            let anchor = throw.map_or(
+                Anchor {
+                    a,
+                    i: rec.index,
+                    j: 0,
+                },
+                |r| Anchor {
+                    a: u16::from(r.attack.0),
+                    i: r.index,
+                    j: 0,
+                },
+            );
+            self.rng.set_anchor(anchor)?;
+            if !draw_bernoulli(&mut self.rng, p.ids[0].glaive_volatile, rec.weight) {
+                return Ok(());
+            }
+        }
+        // Shot-level draws (j = 0xFFFF): the pellet count (02 E-2.2, with the Kohm base pellets n_k of 06 E-6.18:
+        // MS0_k = n_k, `ShotRec.pellets`) or the merged beam count (E-2.3).
         self.rng.set_anchor(Anchor {
             a,
             i: rec.index,
             j: Anchor::SHOT_LEVEL_J,
         })?;
-        let ms = ra0.ms;
         let gunblade = rec.melee.is_some_and(|m| m.gunblade_pellets);
         let n = if ra0.melee.is_some() && !gunblade {
             1
         } else {
-            draw_floor_bernoulli(&mut self.rng, p.ids[0].ms_pellets, ms.max(0.0))
+            let base = if rec.melee.is_none() {
+                rec.pellets.max(0.0)
+            } else {
+                1.0
+            };
+            draw_floor_bernoulli(&mut self.rng, p.ids[0].ms_pellets, ra0.ms.max(0.0) * base)
         };
         let (n_inst, beams) = if ap.beam { (1, n) } else { (n, 1) };
         let out_of_range = ra0.firing.sched.out_of_range;
-        let mut ctx = ShotCtx::new(self, rec, t);
-        ctx.parent_shot = true;
-        self.in_p4a = true;
-        // Pellets (P4a): the T-41 hit draw first, then the instance.
+        // The T-41 hit draws of every projectile first (keyed by the projectile's anchor, so their place in the
+        // processing order changes no draw): the sniper counter of 06 E-6.16 counts the projectiles that hit, and every
+        // instance of the shot (pellets, children, DoT seeds) uses M_snp of the count after the shot.
         let mut hit_pellets: SmallVec<[u32; 8]> = SmallVec::new();
         if !out_of_range {
             for j in 0..n_inst {
-                let anchor = Anchor {
-                    a,
-                    i: rec.index,
-                    j: u16::try_from(j).unwrap_or(u16::MAX),
-                };
-                self.rng.set_anchor(anchor)?;
-                if ap.hit_fraction < 1.0
-                    && !draw_bernoulli(&mut self.rng, p.ids[0].hit_frac, ap.hit_fraction)
-                {
-                    continue;
+                let anchor = instance_anchor(a, rec.index, j)?;
+                if ap.hit_fraction < 1.0 {
+                    self.rng.set_anchor(anchor)?;
+                    if !draw_bernoulli(&mut self.rng, p.ids[0].hit_frac, ap.hit_fraction) {
+                        continue;
+                    }
                 }
                 hit_pellets.push(j);
-                if ap.member && self.killed.is_none() {
-                    let kind = if ap.radial || rec.flags.contains(ShotFlags::RADIAL) {
-                        InstanceKind::Radial
-                    } else {
-                        InstanceKind::Direct
-                    };
-                    self.instance(&mut ctx, pos, rec, anchor, kind, j, f64::from(beams), ev)?;
-                }
             }
         }
-        // 06 E-6.16: the sniper counter counts the projectiles that hit.
         self.sniper(ra0, t, hit_pellets.len() as u32);
+        let mut ctx = ShotCtx::new(self, rec, t);
+        ctx.parent_shot = true;
+        self.step = Step::P4a;
+        // Pellets (P4a) in order.
+        if ap.member {
+            let kind = if ap.radial || rec.flags.contains(ShotFlags::RADIAL) {
+                InstanceKind::Radial
+            } else {
+                InstanceKind::Direct
+            };
+            for j in hit_pellets.iter().copied() {
+                if self.killed.is_some() {
+                    break;
+                }
+                let anchor = instance_anchor(a, rec.index, j)?;
+                self.rng.set_anchor(anchor)?;
+                self.instance(&mut ctx, pos, rec, anchor, kind, j, f64::from(beams), ev)?;
+            }
+        }
         // Children of the shot (06 E-6.24): those at the shot's hit time are instances of S after its pellets; the
         // delayed ones are their own events.
         if !out_of_range {
-            self.children_of_shot(&mut ctx, f, i, &hit_pellets, ev)?;
+            self.children_of_shot(&mut ctx, f, i, n_inst, &hit_pellets, ev)?;
         }
         if self.layered() {
             self.shots_done += 1;
@@ -1476,14 +1614,20 @@ impl<'p, 'r> Pass<'p, 'r> {
         self.finish_shot(ctx, t, ev)
     }
 
-    /// The child instances of shot `i` (06 E-6.23-E-6.25): per link, the instance indices p·K_c + q that exist
-    /// (gates: the root instance hit a headshot part; a stunnable target), then the inline ones (same time) or the
-    /// delayed events.
+    /// The child instances of shot `i` (06 E-6.23-E-6.25; 08 E-8.0): per link, the parent instances it hangs off
+    /// (a first-level link: every projectile of the shot, `n_proj` = p_i, or the shot itself; a grandchild: every
+    /// instance of its parent link) and, for each, the copies q < K_c, giving the instance indices p·K_c + q; then the
+    /// inline ones (same time) or the delayed events. The gates of E-6.24: a headshot-only link exists only for parent
+    /// instances that hit (T-41: the projectiles in `hit`; for a grandchild, the parent child instances whose own
+    /// `hit_frac` draw succeeds) and a part with the headshot flag; the stun gate of [`child_gate`]. The counts are not
+    /// thinned by the parent's T-41 fraction otherwise (06 E-6.24): each child instance draws its own `hit_frac`.
+    #[allow(clippy::too_many_arguments)]
     fn children_of_shot(
         &mut self,
         ctx: &mut ShotCtx,
         f: usize,
         i: u32,
+        n_proj: u32,
         hit: &[u32],
         ev: &McEvent,
     ) -> Result<(), EngineError> {
@@ -1497,7 +1641,9 @@ impl<'p, 'r> Pass<'p, 'r> {
         let root_pos = p.pos(rec.attack).unwrap_or(fp.pos);
         let root_part = p.attacks[root_pos].live.base.ra.part.direct;
         let stunnable = !p.cs.enemy.flags.contains(EnemyFlags::CC_IMMUNE) && !self.og_present();
-        let mut n_link: SmallVec<[u32; 4]> = SmallVec::from_elem(0, fp.links.len());
+        // Per link: the instance indices p·K_c + q of this shot (a grandchild's p is its parent's instance index).
+        let mut link_idx: SmallVec<[SmallVec<[u32; 8]>; 4]> =
+            SmallVec::from_elem(SmallVec::new(), fp.links.len());
         let t_shot = grid(rec.hit);
         for e in entries {
             let c = &fp.sched.children[e as usize];
@@ -1506,16 +1652,6 @@ impl<'p, 'r> Pass<'p, 'r> {
             };
             let l = fp.links[usize::from(li)];
             let count = c.count.max(0.0).round() as u32;
-            let parents = match l.link.parent {
-                None => {
-                    if l.link.per_projectile {
-                        hit.len() as u32
-                    } else {
-                        u32::from(!hit.is_empty())
-                    }
-                }
-                Some(pl) => n_link.get(usize::from(pl)).copied().unwrap_or(0),
-            };
             let parent_stun = l
                 .link
                 .parent
@@ -1528,35 +1664,79 @@ impl<'p, 'r> Pass<'p, 'r> {
                 root_part.headshot,
                 stunnable,
             );
-            let n = if gate_ok { parents * count } else { 0 };
-            if let Some(x) = n_link.get_mut(usize::from(li)) {
-                *x = n;
-            }
-            if n == 0 {
-                continue;
-            }
-            // Instance indices: p·K_c + q, with p the pellet index of a first-level per-projectile link.
+            let parents: SmallVec<[u32; 8]> = if !gate_ok {
+                SmallVec::new()
+            } else {
+                match l.link.parent {
+                    None if l.link.per_projectile => {
+                        if c.headshot_gate {
+                            hit.iter().copied().collect()
+                        } else {
+                            (0..n_proj).collect()
+                        }
+                    }
+                    None => {
+                        // One per shot (hitscan or HELD parent), whatever the T-41 draws; none when the shot fired no
+                        // projectile, or for a headshot-only child when none hit.
+                        if n_proj == 0 || (c.headshot_gate && hit.is_empty()) {
+                            SmallVec::new()
+                        } else {
+                            smallvec::smallvec![0]
+                        }
+                    }
+                    Some(pl) => {
+                        let par = link_idx.get(usize::from(pl)).cloned().unwrap_or_default();
+                        let pl_link = fp.links.get(usize::from(pl));
+                        match pl_link {
+                            Some(q) if c.headshot_gate && q.link.lingering.is_none() => {
+                                let pa = &p.attacks[q.pos];
+                                let mut kept = SmallVec::new();
+                                for jj in par {
+                                    if self.child_hits(pa, rec.index, jj)? {
+                                        kept.push(jj);
+                                    }
+                                }
+                                kept
+                            }
+                            _ => par,
+                        }
+                    }
+                }
+            };
+            let lingering = l.link.lingering.is_some();
             let mut idx: SmallVec<[u32; 8]> = SmallVec::new();
-            for pi in 0..parents {
-                let pp = if l.link.parent.is_none() && l.link.per_projectile {
-                    hit.get(pi as usize).copied().unwrap_or(pi)
-                } else {
-                    pi
-                };
+            for pp in parents.iter().copied() {
                 for q in 0..count {
-                    idx.push(pp * count + q);
+                    let jj = pp.saturating_mul(count).saturating_add(q);
+                    // 08 E-8.0: j < 0xFF00; a lingering child p·K_c + q < 255 (its ticks put m in the low byte).
+                    if jj >= 0xFF00 || (lingering && jj >= 0xFF) {
+                        return Err(EngineError::RngIndexRange {
+                            what: "child instance index p·K_c + q".into(),
+                            value: u64::from(jj),
+                        });
+                    }
+                    idx.push(jj);
                 }
             }
-            let lingering = l.link.lingering.is_some();
+            if let Some(x) = link_idx.get_mut(usize::from(li)) {
+                *x = idx.clone();
+            }
+            if idx.is_empty() {
+                continue;
+            }
+            if lingering && c.times.len() > 256 {
+                return Err(EngineError::RngIndexRange {
+                    what: "lingering tick index m".into(),
+                    value: c.times.len() as u64 - 1,
+                });
+            }
             let mut delayed = false;
             for (m, time) in c.times.iter().enumerate() {
                 let tm = grid(*time);
                 if tm == t_shot {
                     if p.attacks[l.pos].member {
                         for jj in &idx {
-                            self.child_instance(
-                                ctx, f, e, l.pos, rec, *jj, m as u32, lingering, ev,
-                            )?;
+                            self.child_instance(ctx, l.pos, rec, *jj, m as u32, lingering, ev)?;
                         }
                     }
                 } else if tm <= self.horizon_us() {
@@ -1580,19 +1760,31 @@ impl<'p, 'r> Pass<'p, 'r> {
             }
             if delayed {
                 self.child_insts
-                    .insert((u8::try_from(f).unwrap_or(u8::MAX), e), idx);
+                    .insert((u8::try_from(f).unwrap_or(u8::MAX), e), (idx, ctx.sniper_m));
             }
         }
         Ok(())
     }
 
-    /// One child instance (06 E-6.24, E-6.25; 08 E-8.0 anchors).
+    /// Whether the (non-lingering) child instance `jj` of attack `pa` of shot `i` hits the target: its T-41 `hit_frac`
+    /// draw, the first draw of that mechanic at its anchor (08 E-8.17), read without taking it so that the instance
+    /// draws the same value when it is processed.
+    fn child_hits(&mut self, pa: &AttackPrep, i: u32, jj: u32) -> Result<bool, EngineError> {
+        if pa.hit_fraction >= 1.0 {
+            return Ok(true);
+        }
+        if pa.hit_fraction <= 0.0 {
+            return Ok(false);
+        }
+        let anchor = instance_anchor(u16::from(pa.live.attack.0), i, jj)?;
+        Ok(self.rng.peek_first(anchor, self.p.ids[0].hit_frac)? < pa.hit_fraction)
+    }
+
+    /// One child instance (06 E-6.24, E-6.25; 08 E-8.0 anchors): its own T-41 draw, then the instance.
     #[allow(clippy::too_many_arguments)]
     fn child_instance(
         &mut self,
         ctx: &mut ShotCtx,
-        _f: usize,
-        _entry: u32,
         pos: usize,
         rec: &'p ShotRec,
         jj: u32,
@@ -1604,21 +1796,14 @@ impl<'p, 'r> Pass<'p, 'r> {
             return Ok(());
         }
         let ap = &self.p.attacks[pos];
-        let j = if lingering { (jj << 8) | m } else { jj };
-        let anchor = Anchor {
-            a: u16::from(ap.live.attack.0),
-            i: rec.index,
-            j: u16::try_from(j).map_err(|_| EngineError::RngIndexRange {
-                what: "sub-instance index j".into(),
-                value: u64::from(j),
-            })?,
-        };
-        if anchor.j >= 0xFF00 {
+        if lingering && (m >= 256 || jj >= 0xFF) {
             return Err(EngineError::RngIndexRange {
-                what: "sub-instance index j".into(),
-                value: u64::from(anchor.j),
+                what: "lingering tick anchor ((p·K_c + q) << 8) | m".into(),
+                value: (u64::from(jj) << 8) | u64::from(m),
             });
         }
+        let j = if lingering { (jj << 8) | m } else { jj };
+        let anchor = instance_anchor(u16::from(ap.live.attack.0), rec.index, j)?;
         self.rng.set_anchor(anchor)?;
         if ap.hit_fraction < 1.0
             && !draw_bernoulli(&mut self.rng, self.p.ids[0].hit_frac, ap.hit_fraction)
@@ -1651,7 +1836,7 @@ impl<'p, 'r> Pass<'p, 'r> {
             return Ok(());
         };
         let key = (u8::try_from(f).unwrap_or(u8::MAX), entry);
-        let Some(idx) = self.child_insts.get(&key).cloned() else {
+        let Some((idx, sniper_m)) = self.child_insts.get(&key).cloned() else {
             return Ok(());
         };
         if usize::from(tick) + 1 >= c.times.len() {
@@ -1667,12 +1852,12 @@ impl<'p, 'r> Pass<'p, 'r> {
         let rec = &fp.sched.shots[c.parent as usize];
         let t = ev.t_us;
         let mut ctx = ShotCtx::new(self, rec, t);
-        self.in_p4a = true;
+        // 06 E-6.16: a delayed child of shot i uses M_snp of the count after shot i.
+        ctx.sniper_m = sniper_m;
+        self.step = Step::P4a;
         for jj in idx {
             self.child_instance(
                 &mut ctx,
-                f,
-                entry,
                 l.pos,
                 rec,
                 jj,
@@ -1686,8 +1871,12 @@ impl<'p, 'r> Pass<'p, 'r> {
 
     /// P4b-P4d of the shot (03 §7.1): its procs in instance order, the crowd-control entries and Lifted ends, the
     /// condition gains; the zero-delay ticks; the DoT detonation.
-    fn finish_shot(&mut self, ctx: ShotCtx, t: i64, ev: &McEvent) -> Result<(), EngineError> {
-        self.in_p4a = false;
+    fn finish_shot(&mut self, mut ctx: ShotCtx, t: i64, ev: &McEvent) -> Result<(), EngineError> {
+        // Breaks not yet attributed to an instance (none in practice) follow every proc of the shot.
+        self.flush_breaks(&mut ctx);
+        self.step = Step::P4b;
+        self.sigma = None;
+        self.sigma_armor = None;
         if let Some(dg) = self.out.diag.as_mut() {
             dg.shots += 1;
             for (i, x) in self.diag_shot.0.iter().enumerate() {
@@ -1706,10 +1895,25 @@ impl<'p, 'r> Pass<'p, 'r> {
             }
         }
         self.diag_shot = ([false; N_ST], SmallVec::new(), [false; N_ST]);
-        // (b) procs.
+        // (b) procs in instance order; the Magnetic break proc of a layer broken in P4a right after the procs of the
+        // instance that broke it (03 §7.1 P4b, §13), its m = 0 tick in step c.
+        let breaks = std::mem::take(&mut ctx.breaks);
+        let mut bi = 0;
         for (i, pend) in ctx.procs.iter().enumerate() {
-            let _ = i;
+            while let Some((at, layer)) = breaks.get(bi).copied()
+                && at <= i
+            {
+                bi += 1;
+                if self.killed.is_none() {
+                    self.magnetic_break(layer, t)?;
+                }
+            }
             self.apply_proc(pend, t, ctx.rag)?;
+        }
+        for (_, layer) in breaks.iter().skip(bi).copied() {
+            if self.killed.is_none() {
+                self.magnetic_break(layer, t)?;
+            }
         }
         for (a, cc) in &ctx.cc {
             let cx = self.apply_ctx(*a, ctx.rag);
@@ -1743,14 +1947,11 @@ impl<'p, 'r> Pass<'p, 'r> {
         for (cond, anchor) in &ctx.gains {
             self.cond_gain(*cond, *anchor, t)?;
         }
-        for layer in std::mem::take(&mut self.pending_breaks) {
-            if self.killed.is_none() {
-                self.magnetic_break(layer, t)?;
-            }
-        }
-        // (c) zero-delay ticks (ELE, GAS m = 0) against the state after (b).
+        // (c) zero-delay ticks (ELE, GAS and Magnetic-break m = 0) against the state after (b).
+        self.step = Step::P4c;
         self.land_due_ticks(t, true)?;
         // (d) DoT detonation (03 E-3.14).
+        self.step = Step::Other;
         if ctx.detonate {
             for (s, v) in apply::detonate(&self.p.ctx, &mut self.st, t, 1.0) {
                 let meta = ProcMeta {
@@ -1763,8 +1964,11 @@ impl<'p, 'r> Pass<'p, 'r> {
                     source: ctx.attack,
                     owner: None,
                     anchor: ev.anchor,
+                    t_us: t,
+                    sc: 0.0,
                 };
-                self.land_status_damage(s, v, v, &meta, t, None, SourceKind::Dot(s))?;
+                // The detonation is damage of the detonating instance at t, not pending DoT (08 §4.6).
+                self.land_status_damage(s, v, v, &meta, t, None, SourceKind::Dot(s), 0.0)?;
             }
             self.push_heat_events();
         }
@@ -1850,7 +2054,7 @@ impl<'p, 'r> Pass<'p, 'r> {
                 p,
                 &self.st,
                 layered,
-                self.sniper_m,
+                ctx.sniper_m,
                 rec,
                 t,
                 pellet,
@@ -1861,6 +2065,7 @@ impl<'p, 'r> Pass<'p, 'r> {
         } else {
             crate::mc::live::ResRef::Base(&ap.live.base)
         };
+        let res = self.strike_res(res, rec);
         let cx = EvalCtx {
             stage: p.ctx,
             cs: p.cs,
@@ -1880,7 +2085,7 @@ impl<'p, 'r> Pass<'p, 'r> {
                 p,
                 &self.st,
                 layered,
-                self.sniper_m,
+                ctx.sniper_m,
                 rec,
                 t,
                 pellet,
@@ -1888,6 +2093,7 @@ impl<'p, 'r> Pass<'p, 'r> {
                 Some((rolled.k, rolled.any_delivered)),
             );
             let r2 = ap.live.resolve(p.b, p.cs, &p.ctx, &vx, &mut *self.cache);
+            let r2 = self.strike_res(r2, rec);
             let again = self.weapon_side(&r2, ctx, rec, pellet, b, radial, rolled.part);
             rolled.w1 = again.0;
             rolled.seed1 = again.1;
@@ -1928,7 +2134,10 @@ impl<'p, 'r> Pass<'p, 'r> {
         // Mechanics (P4a, after the instance's own rolls): one call per instance (never per view).
         let mut sink = McSink::new();
         let mut sink_marks: SmallVec<[usize; 4]> = SmallVec::new();
+        // Per mechanic call: the `g_mult` it saw (a spawning mechanic's later ticks see the same, R-T14-1).
+        let mut g_seen: SmallVec<[(usize, f64); 4]> = SmallVec::new();
         for m in &res.mechs {
+            g_seen.push((sink.events.len(), sink.g_mult));
             mechanics::mechanic_impl(&m.mechanic).mc_instance(
                 &cx,
                 m,
@@ -1941,13 +2150,19 @@ impl<'p, 'r> Pass<'p, 'r> {
             );
             sink_marks.push(sink.procs.len());
         }
-        // Events the mechanics emit: the later ticks of a spawned lingering attack (R-T14-1, `Spawned`).
-        for e in &sink.events {
+        // Events the mechanics emit: the later ticks of a spawned lingering attack (R-T14-1, `Spawned`), called
+        // again with the parent's outcome and the `g_mult` the spawning mechanic saw for tick 0.
+        for (k, e) in sink.events.iter().enumerate() {
             if let McEventKind::Spawned { .. } = e.kind
                 && e.t_us <= self.horizon_us()
             {
+                let g = g_seen
+                    .iter()
+                    .rev()
+                    .find(|(start, _)| *start <= k)
+                    .map_or(1.0, |x| x.1);
                 self.push(e.t_us, Phase::Shot, e.sub_key, e.kind, e.anchor);
-                self.spawned.insert(self.seq, (pos, out));
+                self.spawned.insert(self.seq, (pos, out, g));
             }
         }
         let g_mult = sink.g_mult;
@@ -1968,11 +2183,33 @@ impl<'p, 'r> Pass<'p, 'r> {
             }
             None => w,
         };
+        // Layer-scoped terms (`Scope.layers`, `StateVar::Layers`): the shield and overguard damage from the
+        // resolution of their own layer, with the instance's rolls (its tier and procs, drawn once on the health
+        // resolution).
+        let (w_sh, w_og) = if ap.live.reads_layers {
+            let lr = LayerRoll {
+                rec,
+                pellet,
+                b,
+                kind,
+                k: rolled.k,
+                any: rolled.any_delivered,
+                part: rolled.part,
+                g_mult,
+            };
+            (
+                self.layer_side(ap, ctx, &lr, Layer::SH),
+                self.layer_side(ap, ctx, &lr, Layer::OG),
+            )
+        } else {
+            (w, scale(&w_og, ra.m_og))
+        };
         let parity_owner = self.parity_hit(ap, kind);
         self.cur_owner = parity_owner;
         let sdmg = Dmg {
             w,
-            w_og: scale(&w_og, ra.m_og),
+            w_sh,
+            w_og,
             class: out.class,
             part_index: usize::from(radial),
             part_dr: part_dr(p, radial),
@@ -1983,6 +2220,7 @@ impl<'p, 'r> Pass<'p, 'r> {
             m_dps: ap.m_dps,
             vuln: &ra.target.vuln,
             strips: ra.target.strips,
+            pending_frac: 0.0,
         };
         let killed_before = self.killed.is_some();
         let direct = self.land_now(&sdmg, t, true)?;
@@ -2003,6 +2241,8 @@ impl<'p, 'r> Pass<'p, 'r> {
             source: ap.live.attack,
             owner: parity_owner,
             anchor,
+            t_us: t,
+            sc: rolled.sc,
         };
         let hit = InducingHit {
             y: 0.0,
@@ -2013,6 +2253,8 @@ impl<'p, 'r> Pass<'p, 'r> {
             v_sd_live: 0.0,
             t: ev.t,
         };
+        let mut tick_values: SmallVec<[(StatusType, f64); 4]> = SmallVec::new();
+        let own_start = ctx.procs.len();
         for s in StatusType::ALL {
             let n = rolled.procs[s.index()];
             for _ in 0..n {
@@ -2028,6 +2270,15 @@ impl<'p, 'r> Pass<'p, 'r> {
                 }
             }
         }
+        if self.tl.is_some() {
+            // 08 §8.9: the one-tick weapon-side value of each DoT proc applied, from the procs' own snapshots.
+            for pend in &ctx.procs[own_start..] {
+                timeline_tick(&p.ctx, &pend.p, &mut tick_values);
+            }
+            for pa in &sink.procs {
+                timeline_tick(&p.ctx, pa, &mut tick_values);
+            }
+        }
         // The mechanics' procs, after the instance's own (P4b).
         for pa in &sink.procs {
             ctx.procs.push(Pending { p: *pa, meta });
@@ -2040,6 +2291,8 @@ impl<'p, 'r> Pass<'p, 'r> {
                 ctx.seq_add(*s, n);
             }
         }
+        // A layer this instance broke: its break proc after the instance's procs (03 §7.1 P4b).
+        self.flush_breaks(ctx);
         // Lifted ends (03 §8.9), flat armor strip per qualifying hit (05 E-5.11), DoT detonation (03 E-3.14).
         ctx.lifted_ends.push((kind, ap.melee));
         if !radial && ra.target.flat_per_hit > 0.0 {
@@ -2089,7 +2342,7 @@ impl<'p, 'r> Pass<'p, 'r> {
                     added: sink.procs.iter().map(|x| x.status).collect(),
                     stacks: stacks_before,
                     flags: rec.flags,
-                    seed: rolled.seed_g * rolled.c * g_mult,
+                    tick_values,
                     attack: ap.live.attack,
                     extra: Vec::new(),
                 });
@@ -2182,7 +2435,8 @@ impl<'p, 'r> Pass<'p, 'r> {
                     }
                 }
                 _ => {
-                    self.derived(ctx, ap, h, ra, t, parity_owner)?;
+                    self.derived(Some(&mut *ctx), ap, h, ra, t, parity_owner, 0.0)?;
+                    self.flush_breaks(ctx);
                 }
             }
         }
@@ -2190,20 +2444,109 @@ impl<'p, 'r> Pass<'p, 'r> {
         Ok(())
     }
 
+    /// The weapon side of an instance on `layer` (OG or SH) for an attack with layer-scoped terms: the attack
+    /// resolved with `VarCtx.layer = layer` and the instance's outcome, the CDM and weapon side of that resolution at
+    /// the rolled tier, × the mechanics' `g_mult`; on overguard the overguard composition and M_OG of that resolution
+    /// (00 E-12). The tier and the procs are the instance's (one draw each, on the health resolution: a
+    /// layer-scoped crit or status chance term does not change them, CONTRACTS.md "T16").
+    fn layer_side(
+        &mut self,
+        ap: &AttackPrep,
+        ctx: &ShotCtx,
+        lr: &LayerRoll,
+        layer: Layer,
+    ) -> wfd_model::DamageVec {
+        let p = self.p;
+        let mut vx = make_vx(
+            p,
+            &self.st,
+            self.layered(),
+            ctx.sniper_m,
+            lr.rec,
+            self.st.t_us,
+            lr.pellet,
+            lr.kind,
+            Some((lr.k, lr.any)),
+        );
+        vx.layer = layer;
+        let rl = ap.live.resolve(p.b, p.cs, &p.ctx, &vx, &mut *self.cache);
+        let rl = self.strike_res(rl, lr.rec);
+        let radial = lr.kind == InstanceKind::Radial;
+        let cc = self.crit_chance_of(&rl, radial);
+        let c = self.crit_factor_of(&rl, lr.rec, lr.k, lr.part, radial, cc);
+        let side = self
+            .weapon_side(&rl, ctx, lr.rec, lr.pellet, lr.b, radial, lr.part)
+            .0;
+        let w = scale(&side.w, c * lr.g_mult);
+        if layer != Layer::OG {
+            return w;
+        }
+        let ra = &rl.ra;
+        match ra.ratio_q_og {
+            Some(q) => std::array::from_fn(|t| {
+                let r = if ra.ratio_q[t] != 0.0 {
+                    q[t] / ra.ratio_q[t]
+                } else {
+                    0.0
+                };
+                w[t] * r * ra.m_og
+            }),
+            None => scale(&w, ra.m_og),
+        }
+    }
+
+    /// 07 §7.2, 01 E-1.9 (EC-01-34): a melee strike whose stance physical multipliers S^phys_{j,t} (`MeleeHit.s_phys`)
+    /// differ from the attack's own (the resolution composes with none) takes its own composition, quantization and
+    /// proc weights (`resolve::composition::compose`, on the overguard layer too when the attack has an overguard
+    /// row); every other term of the resolution is the attack's.
+    fn strike_res<'x>(
+        &self,
+        res: crate::mc::live::ResRef<'x>,
+        rec: &ShotRec,
+    ) -> crate::mc::live::ResRef<'x> {
+        let Some(m) = rec.melee else {
+            return res;
+        };
+        if m.s_phys.iter().all(|x| *x == 0.0) {
+            return res;
+        }
+        let ctx = &self.p.ctx;
+        let immune = self.p.cs.enemy.immune;
+        let mut ra = res.ra;
+        let main = crate::resolve::composition::compose(ctx, &ra.compose, m.s_phys, false, immune);
+        ra.ratio = main.ratio;
+        ra.ratio_q = main.ratio_q;
+        ra.status.w = main.w;
+        if ra.ratio_q_og.is_some() || ra.status.w_og.is_some() {
+            let og = crate::resolve::composition::compose(ctx, &ra.compose, m.s_phys, true, immune);
+            ra.ratio_q_og = Some(og.ratio_q);
+            ra.status.w_og = Some(og.w);
+        }
+        crate::mc::live::ResRef::Live(std::rc::Rc::new(Res {
+            ra,
+            y: res.y,
+            mechs: res.mechs.clone(),
+            cc_set: res.cc_set,
+            sc_set: res.sc_set,
+        }))
+    }
+
     /// A derived hit (extra hit, flat damage on proc, spawned tick) on every view or routed; its procs are the
     /// emitting mechanic's (`sink.procs`), never rolled here (contract review ENG-R4).
     #[allow(clippy::too_many_arguments)]
     fn derived(
         &mut self,
-        ctx: &mut ShotCtx,
+        ctx: Option<&mut ShotCtx>,
         ap: &AttackPrep,
         h: &DerivedHit,
         ra: &ResolvedAttack,
         t: i64,
         owner: Option<u32>,
+        pending_frac: f64,
     ) -> Result<(), EngineError> {
         let d = Dmg {
             w: h.w,
+            w_sh: h.w,
             w_og: scale(&h.w, ra.m_og),
             class: h.class,
             part_index: 0,
@@ -2215,6 +2558,7 @@ impl<'p, 'r> Pass<'p, 'r> {
             m_dps: ap.m_dps,
             vuln: &ra.target.vuln,
             strips: ra.target.strips,
+            pending_frac,
         };
         let vd = self.land_now(&d, t, false)?;
         if let Some(o) = owner {
@@ -2227,7 +2571,14 @@ impl<'p, 'r> Pass<'p, 'r> {
             }
         }
         if h.kind == InstanceKind::ExtraHit {
-            ctx.lifted_ends.push((InstanceKind::ExtraHit, ap.melee));
+            // 03 §8.9: an extra hit ends Lifted in P4b of its shot, or at once outside a shot's P4 (a Blast host
+            // hit's extra hit in P2 or inside step b).
+            match ctx {
+                Some(c) => c.lifted_ends.push((InstanceKind::ExtraHit, ap.melee)),
+                None => {
+                    apply::end_lifted(&mut self.st, InstanceKind::ExtraHit, ap.melee);
+                }
+            }
         }
         Ok(())
     }
@@ -2236,7 +2587,7 @@ impl<'p, 'r> Pass<'p, 'r> {
     /// tick's hit and procs with the parent's outcome; the hit lands at the tick's time against the current state,
     /// its procs in P4b of the tick.
     fn spawned_tick(&mut self, mech: u16, ev: &McEvent) -> Result<(), EngineError> {
-        let Some((pos, out)) = self.spawned.remove(&ev.seq) else {
+        let Some((pos, out, g_seen)) = self.spawned.remove(&ev.seq) else {
             return Ok(());
         };
         if self.killed.is_some() {
@@ -2256,9 +2607,11 @@ impl<'p, 'r> Pass<'p, 'r> {
         };
         let t = ev.t_us;
         let mut ctx = ShotCtx::new(self, out.inst.shot, t);
-        self.in_p4a = true;
+        self.step = Step::P4a;
         self.rng.set_anchor(out.inst.anchor)?;
         let mut sink = McSink::new();
+        // The same inputs as the call that emitted tick 0: the parent's outcome and the `g_mult` it saw.
+        sink.g_mult = g_seen;
         mechanics::mechanic_impl(&m.mechanic).mc_instance(
             &cx,
             m,
@@ -2278,21 +2631,29 @@ impl<'p, 'r> Pass<'p, 'r> {
             source: ap.live.attack,
             owner: None,
             anchor: out.inst.anchor,
+            t_us: t,
+            sc: out.sc,
         };
-        for h in &sink.hits {
-            self.derived(&mut ctx, ap, h, &res.ra, t, None)?;
-        }
         for pa in &sink.procs {
             ctx.procs.push(Pending { p: *pa, meta });
             ctx.seq_add(pa.status, pa.stacks);
         }
+        for h in &sink.hits {
+            self.derived(Some(&mut ctx), ap, h, &res.ra, t, None, 0.0)?;
+        }
+        self.flush_breaks(&mut ctx);
         self.finish_shot(ctx, t, ev)
     }
 
     /// The parity hit index of a member instance (08 §8.8: direct instances, Melee Duplicate copies and the
     /// instances of child attacks are hits; extra hits are not), when parity is recorded.
     fn parity_hit(&mut self, ap: &AttackPrep, kind: InstanceKind) -> Option<u32> {
-        if !self.p.parity || self.layered() || !ap.member || kind == InstanceKind::ExtraHit {
+        if !self.p.parity
+            || self.layered()
+            || !ap.member
+            || kind == InstanceKind::ExtraHit
+            || self.p.parity_attack != Some(ap.live.attack)
+        {
             return None;
         }
         if self.st.t_us > self.p.t_win_us {
@@ -2342,25 +2703,9 @@ impl<'p, 'r> Pass<'p, 'r> {
         } else {
             ra.part.direct
         };
-        let sigma = &self.st;
-        let rad1 = if radial { 0.0 } else { 1.0 };
-        let n_pun = distinct::stacks(sigma, StatusType::PUN);
-        let n_col = distinct::stacks(sigma, StatusType::COL);
-        let frozen = sigma.frozen_until.is_some();
-        // 02 E-2.4: CC with the Puncture stacks of σ_S (non-radial); a set-override replaces every term.
         let cr = &ra.crit;
-        let cc = if res.cc_set {
-            cr.cc
-        } else {
-            crit_chance(
-                cr.cc0,
-                cr.cc_base_add,
-                cr.cc_rel,
-                cr.cc_abs + rad1 * punc_cc(&p.ctx, n_pun),
-                cr.cc_floor,
-                cr.cc_final_mul,
-            )
-        };
+        // 02 E-2.4: CC with the Puncture stacks of σ_S.
+        let cc = self.crit_chance_of(res, radial);
         // 02 E-2.6: tier (crit_roll, crit_vig, promotion); none on a crit-disabled part or an object.
         let k = if part.crit_disabled || p.cs.enemy.is_object {
             0
@@ -2371,18 +2716,7 @@ impl<'p, 'r> Pass<'p, 'r> {
             }
             k0 + u32::from(part.tier_add)
         };
-        // 02 E-2.5: CDM with the Prelude step, Cold (non-radial) and Doughty.
-        let q = match cr.theta_p {
-            Some(th) if cc < th => cr.q_cond.q,
-            _ => cr.q.q,
-        };
-        let cdm = (q * (1.0 + cr.cd_rel) + cr.cd_abs + rad1 * cold_cd(n_col, frozen) + cr.doughty)
-            * cr.m_cdf;
-        let sdb = match (ra.melee.and_then(|m| m.stealth_sdb), rec.flags) {
-            (Some(s), f) if f.contains(ShotFlags::STEALTH_OK) => s,
-            _ => 0.0,
-        };
-        let c = crit_factor(k, cdm, part.h, sdb);
+        let c = self.crit_factor_of(res, rec, k, part, radial, cc);
         // 02 E-2.11-E-2.13: SC with the Tau stacks of σ_S; N = floor + Bernoulli; types by the weights.
         let status_ok = !p.cs.enemy.is_object;
         let n_tau = distinct::stacks(&self.st, StatusType::TAU);
@@ -2438,6 +2772,54 @@ impl<'p, 'r> Pass<'p, 'r> {
             sc,
             part,
         })
+    }
+
+    /// 02 E-2.4: CC of an instance of the resolution `res` with the Puncture stacks of σ_S (non-radial); a
+    /// set-override replaces every term.
+    fn crit_chance_of(&self, res: &Res, radial: bool) -> f64 {
+        let cr = &res.ra.crit;
+        if res.cc_set {
+            return cr.cc;
+        }
+        let rad1 = if radial { 0.0 } else { 1.0 };
+        let n_pun = distinct::stacks(&self.st, StatusType::PUN);
+        crit_chance(
+            cr.cc0,
+            cr.cc_base_add,
+            cr.cc_rel,
+            cr.cc_abs + rad1 * punc_cc(&self.p.ctx, n_pun),
+            cr.cc_floor,
+            cr.cc_final_mul,
+        )
+    }
+
+    /// 02 E-2.5, E-2.7: the crit factor c_k of tier `k` for the resolution `res` (CDM with the Prelude step at CC
+    /// `cc`, Cold of σ_S on a non-radial instance, Doughty; the head multiplier of the part; the stealth bonus).
+    fn crit_factor_of(
+        &self,
+        res: &Res,
+        rec: &ShotRec,
+        k: u32,
+        part: HitPart,
+        radial: bool,
+        cc: f64,
+    ) -> f64 {
+        let ra = &res.ra;
+        let cr = &ra.crit;
+        let rad1 = if radial { 0.0 } else { 1.0 };
+        let n_col = distinct::stacks(&self.st, StatusType::COL);
+        let frozen = self.st.frozen_until.is_some();
+        let q = match cr.theta_p {
+            Some(th) if cc < th => cr.q_cond.q,
+            _ => cr.q.q,
+        };
+        let cdm = (q * (1.0 + cr.cd_rel) + cr.cd_abs + rad1 * cold_cd(n_col, frozen) + cr.doughty)
+            * cr.m_cdf;
+        let sdb = match (ra.melee.and_then(|m| m.stealth_sdb), rec.flags) {
+            (Some(s), f) if f.contains(ShotFlags::STEALTH_OK) => s,
+            _ => 0.0,
+        };
+        crit_factor(k, cdm, part.h, sdb)
     }
 
     /// 00 E-12 at c = 1 for the instance: `W_t = q_t·Y·(1 + F)·G·Part·b` with Y from the CO count of σ_S^{<j}
@@ -2505,6 +2887,8 @@ impl<'p, 'r> Pass<'p, 'r> {
         if let Some(pm) = ra.firing.sched.peacemaker {
             g *= crate::schedule::peacemaker_mult(rec.peacemaker_burst, &pm);
         }
+        // 06 E-6.16: M_snp of the shot, a member of G (overview `mult_other`) for every instance of the shot.
+        g *= ctx.sniper_m;
         if let Some(m) = melee {
             if m.heavy > 0 {
                 g *= self.heavy_m; // 07 E-7.16: M_h of the live count at the heavy's execution
@@ -2593,7 +2977,7 @@ impl<'p, 'r> Pass<'p, 'r> {
                     self.p,
                     &self.st,
                     self.layered(),
-                    self.sniper_m,
+                    ctx.sniper_m,
                     rec,
                     self.st.t_us,
                     0,
@@ -2633,6 +3017,38 @@ impl<'p, 'r> Pass<'p, 'r> {
         Ok(())
     }
 
+    /// 07 E-7.13b, one Relentless Combination event at `t` (a Slash proc of a melee instance applied, or one of its
+    /// ticks): one point with chance p_RC (`combo_rc`), which rolls x_cb (`combo_acc`) and the riven curse p_gain
+    /// (`combo_curse`), at the anchor of the instance that carried the proc (08 E-8.16 melee draws); a point refreshes
+    /// the combo timer as a gain (E-7.14). Nothing when D_cb is undefined.
+    fn combo_rc(&mut self, anchor: Anchor, t: i64) -> Result<(), EngineError> {
+        let p = self.p;
+        let Some((f, m)) = p
+            .firing
+            .iter()
+            .enumerate()
+            .find_map(|(f, fp)| p.attacks[fp.pos].live.base.ra.melee.map(|m| (f, m)))
+        else {
+            return Ok(());
+        };
+        if m.p_rc <= 0.0 || m.combo_dur <= 0.0 {
+            return Ok(());
+        }
+        self.combo_to(f, t, self.step != Step::Other);
+        self.rng.set_anchor(anchor)?;
+        let ids = p.ids[0];
+        if !draw_bernoulli(&mut self.rng, ids.combo_rc, m.p_rc) {
+            return Ok(());
+        }
+        let x = draw_floor_bernoulli(&mut self.rng, ids.combo_acc, m.p_acc);
+        if m.p_gain < 1.0 && !draw_bernoulli(&mut self.rng, ids.combo_curse, m.p_gain) {
+            return Ok(());
+        }
+        self.st.combo.count += 1.0 + f64::from(x);
+        self.st.combo.expires_us = combo_timer(t, m.combo_dur);
+        Ok(())
+    }
+
     // ---- damage ----
 
     /// Effective armor at σ (05 E-5.10 with the Heat strip of 03 E-3.8, Corrosive, the flat strip s_flat).
@@ -2653,10 +3069,22 @@ impl<'p, 'r> Pass<'p, 'r> {
     }
 
     /// The target state an instance sees (05 E-12): the stacks of σ, A_eff, the build's vulnerabilities, the class.
-    fn tsv_of(&self, sigma: &McState, d: &Dmg) -> TargetStateView {
+    fn tsv_of(&mut self, d: &Dmg) -> TargetStateView {
+        let layered = self.layered();
+        let stacks = self.sigma_counts();
+        let armor_eff = match self.sigma_armor {
+            Some((s, l, a)) if self.step == Step::P4a && s == d.strips && l == layered => a,
+            _ => {
+                let a = self.armor_eff(&self.st, &d.strips, layered);
+                if self.step == Step::P4a {
+                    self.sigma_armor = Some((d.strips, layered, a));
+                }
+                a
+            }
+        };
         TargetStateView {
-            stacks: distinct::stack_counts(sigma),
-            armor_eff: self.armor_eff(sigma, &d.strips, self.layered()),
+            stacks,
+            armor_eff,
             vuln: *d.vuln,
             status_instance: d.status_instance,
             part_dr: d.part_dr,
@@ -2670,8 +3098,25 @@ impl<'p, 'r> Pass<'p, 'r> {
     /// against the current state: σ_S during P4a (the shot's procs wait for P4b), the target at landing
     /// time for status damage (CD-05).
     fn land_now(&mut self, d: &Dmg, t: i64, direct: bool) -> Result<ViewDamage, EngineError> {
-        let mut tsv = self.tsv_of(&self.st, d);
+        let mut tsv = self.tsv_of(d);
         self.land_tsv(d, &mut tsv, t, direct)
+    }
+
+    /// The stack counts of the current state. During P4a, where the state cannot change (03 §7.1: the shot's procs
+    /// wait for P4b), they are σ_S, cached in `Pass::sigma` (filled at the event's start by the uptime integral, which
+    /// reads the same state); elsewhere they are read afresh.
+    fn sigma_counts(&mut self) -> [u8; N_ST] {
+        if self.step != Step::P4a {
+            return distinct::stack_counts(&self.st);
+        }
+        match self.sigma {
+            Some(c) => c,
+            None => {
+                let c = distinct::stack_counts(&self.st);
+                self.sigma = Some(c);
+                c
+            }
+        }
     }
 
     fn land_tsv(
@@ -2691,7 +3136,7 @@ impl<'p, 'r> Pass<'p, 'r> {
                     let view = self.views[vi];
                     let (w, layer, hterms) = match view {
                         View::Overguard => (&d.w_og, Layer::OG, terms),
-                        View::Shield => (&d.w, Layer::SH, terms),
+                        View::Shield => (&d.w_sh, Layer::SH, terms),
                         View::Armor => (&d.w, Layer::HP, terms),
                         _ => (&d.w, Layer::HP, terms.health_view()),
                     };
@@ -2718,7 +3163,7 @@ impl<'p, 'r> Pass<'p, 'r> {
                     [0.0; N_DT]
                 };
                 let sh = if self.st.pools.sh > 0.0 {
-                    instance_on_layer_types_with(&p.ctx, &d.w, Layer::SH, tsv, &hterms, en)
+                    instance_on_layer_types_with(&p.ctx, &d.w_sh, Layer::SH, tsv, &hterms, en)
                 } else {
                     [0.0; N_DT]
                 };
@@ -2760,13 +3205,15 @@ impl<'p, 'r> Pass<'p, 'r> {
             v.landed += total;
             let k = ((t / p.bin_us) as usize).min(p.n_bins - 1);
             v.bins[k] += total;
-            if direct {
-                v.add_direct(d.attack, types);
-            } else if total != 0.0 {
-                v.add_source((d.attack, d.source), total);
+            if p.breakdown {
+                if direct {
+                    v.add_direct(d.attack, types);
+                } else if total != 0.0 {
+                    v.add_source((d.attack, d.source), total);
+                }
             }
         } else {
-            v.pending += total;
+            v.pending += total * d.pending_frac;
         }
     }
 
@@ -2805,7 +3252,9 @@ impl<'p, 'r> Pass<'p, 'r> {
             true,
         );
         let dealt: f64 = r.dealt.iter().sum();
-        if let Some(x) = self.out.ttk.as_mut() {
+        if p.breakdown
+            && let Some(x) = self.out.ttk.as_mut()
+        {
             match x.breakdown.iter_mut().find(|(k, _)| *k == (attack, source)) {
                 Some((_, v)) => *v += dealt,
                 None => x.breakdown.push(((attack, source), dealt)),
@@ -2816,8 +3265,8 @@ impl<'p, 'r> Pass<'p, 'r> {
         }
         if (r.og_broken || r.sh_broken) && self.killed.is_none() {
             let layer = if r.og_broken { Layer::OG } else { Layer::SH };
-            if self.in_p4a {
-                // 03 §7.1 P4b: the break proc of an instance of S after the procs of S.
+            if self.step == Step::P4a {
+                // 03 §7.1 P4b: the break proc of an instance of S after the procs of that instance.
                 self.pending_breaks.push(layer);
             } else {
                 self.magnetic_break(layer, t)?;
@@ -2826,7 +3275,17 @@ impl<'p, 'r> Pass<'p, 'r> {
         Ok(dealt)
     }
 
-    /// 03 E-3.10: the Magnetic break proc of a layer break (layered passes), its m = 0 tick at once.
+    /// Moves the layer breaks of the instance just processed (P4a) to the shot's context: their break procs go right
+    /// after the procs pushed so far, i.e. after the procs of the instance that broke the layer (03 §7.1 P4b).
+    fn flush_breaks(&mut self, ctx: &mut ShotCtx) {
+        let at = ctx.procs.len();
+        for layer in self.pending_breaks.drain(..) {
+            ctx.breaks.push((at, layer));
+        }
+    }
+
+    /// 03 E-3.10, §13: the Magnetic break proc of a layer break (layered passes). Its m = 0 tick lands at once (a
+    /// break in P2 or in step c: before the next group), or in step c when the proc is created in step b (03 §7.1).
     fn magnetic_break(&mut self, layer: Layer, t: i64) -> Result<(), EngineError> {
         let n_mag = distinct::stacks(&self.st, StatusType::MAG);
         if n_mag == 0 {
@@ -2859,11 +3318,14 @@ impl<'p, 'r> Pass<'p, 'r> {
                     source: newest,
                     owner: None,
                     anchor: Anchor::default(),
+                    t_us: t,
+                    sc: 0.0,
                 },
             );
             self.push_expiry(StatusType::ELE, e.seq, e.t_expire_us);
-            // m = 0 at once.
-            self.land_one_dot(idx, t)?;
+            if self.step != Step::P4b {
+                self.land_one_dot(idx, t)?;
+            }
         }
         Ok(())
     }
@@ -2898,6 +3360,13 @@ impl<'p, 'r> Pass<'p, 'r> {
         let s = pa.status;
         if let Some(e) = a.entry {
             self.push_expiry(s, e.seq, e.t_expire_us);
+        }
+        // 07 E-7.13b: the application of a Slash proc carried by a melee instance is a Relentless Combination event.
+        if s == StatusType::SLA
+            && meta.class.melee == Some(true)
+            && (a.entry.is_some() || a.dot.is_some())
+        {
+            self.combo_rc(meta.anchor, t)?;
         }
         if let Some(idx) = a.dot {
             self.set_dot_meta(idx, *meta);
@@ -2958,20 +3427,127 @@ impl<'p, 'r> Pass<'p, 'r> {
         }
         if let Some(h) = a.blast_now {
             let v = blast::host_hit(&self.p.ctx, h, 1.0);
-            self.land_status_damage(
-                StatusType::BLA,
-                v,
-                v,
-                meta,
-                t,
-                meta.owner,
-                SourceKind::Blast,
-            )?;
+            let m_og = pa.snap.map_or(1.0, |x| x.m_og);
+            self.blast_host_hit(v, v * m_og, meta, t)?;
         }
         for f in &a.blast.detonated {
             let v = blast::host_hit(&self.p.ctx, blast::stack_value(&f.snap), 1.0);
             let m = self.proc_meta.remove(&f.seq).unwrap_or(*meta);
-            self.land_status_damage(StatusType::BLA, v, v, &m, t, m.owner, SourceKind::Blast)?;
+            self.blast_host_hit(v, v * f.snap.m_og, &m, t)?;
+        }
+        Ok(())
+    }
+
+    /// One Blast host instance H_det (03 E-3.9: natural expiry in P2, a detonation or an SD ≤ −1 proc in P4b) of the
+    /// stack described by `meta`, then Xata's Whisper's detonation extra hit right after it (04 E-4.13a; 03 §7.1 P2
+    /// and P4b): for each extra-hit kind of the stack's source attack with the `blast_detonation` trigger,
+    /// `XH_det = H_det·p_xh·(1 + F)·(1 + E_all)` on the weapon side, its Void roll with `"xd/<effect key>/sc_count"`
+    /// at the anchor of the instance whose proc created the stack (08 E-8.16) and that instance's SC; its procs are
+    /// applied at once.
+    fn blast_host_hit(
+        &mut self,
+        v: f64,
+        v_og: f64,
+        meta: &ProcMeta,
+        t: i64,
+    ) -> Result<(), EngineError> {
+        let p = self.p;
+        let pending = if meta.t_us <= p.t_win_us { 1.0 } else { 0.0 };
+        self.land_status_damage(
+            StatusType::BLA,
+            v,
+            v_og,
+            meta,
+            t,
+            meta.owner,
+            SourceKind::Blast,
+            pending,
+        )?;
+        let Some(pos) = p.pos(meta.source) else {
+            return Ok(());
+        };
+        if self.killed.is_some() {
+            return Ok(());
+        }
+        let ap = &p.attacks[pos];
+        let res = &ap.live.base;
+        if !res.mechs.iter().any(|m| {
+            matches!(&m.mechanic, wfd_model::Mechanic::ExtraHit(x)
+                if x.triggers.contains(&wfd_model::XhTrigger::BlastDetonation))
+        }) {
+            return Ok(());
+        }
+        // The parent outcome the mechanic reads: the stack's inducing instance (anchor, attack, SC, class); the
+        // schedule record is only read for a Lifted duration (none here).
+        let Some(shot) = p
+            .firing
+            .iter()
+            .flat_map(|f| f.sched.shots.iter())
+            .find(|r| r.index == meta.anchor.i && u16::from(r.attack.0) == meta.anchor.a)
+            .or_else(|| p.firing.iter().find_map(|f| f.sched.shots.first()))
+        else {
+            return Ok(());
+        };
+        let ra = &res.ra;
+        let parent = InstanceOutcome {
+            inst: Instance {
+                kind: InstanceKind::Direct,
+                anchor: meta.anchor,
+                attack: meta.source,
+                shot,
+            },
+            part: ra.part.direct,
+            w: HitWeaponSide {
+                w: [0.0; N_DT],
+                total: 0.0,
+                faction: ra.faction,
+                part: ra.part.direct.factor,
+            },
+            tier: TierOutcome::Rolled { k: 0, c: 1.0 },
+            procs: ProcOutcome::Rolled([0; N_ST]),
+            seed: 0.0,
+            sc: meta.sc,
+            class: InstanceClass {
+                tick: false,
+                ..meta.class
+            },
+            v_sd: ra.status.dot_vuln,
+        };
+        let cx = EvalCtx {
+            stage: p.ctx,
+            cs: p.cs,
+            coeffs: ap.live.coeffs(),
+            conditions: ap.live.conditions(),
+        };
+        self.rng.set_anchor(meta.anchor)?;
+        let mut sink = McSink::new();
+        for m in &res.mechs {
+            mechanics::extra_hit::on_blast_hit(
+                &cx,
+                m,
+                ra,
+                &parent,
+                v,
+                t as f64 / TIME_GRID_PER_S,
+                meta.anchor,
+                &mut self.rng,
+                &mut sink,
+            );
+        }
+        for h in &sink.hits {
+            self.derived(None, ap, h, ra, t, meta.owner, pending)?;
+        }
+        let rag = self.st.ragdoll_until.is_some_and(|u| t < u);
+        let xmeta = ProcMeta { t_us: t, ..*meta };
+        for pa in &sink.procs {
+            self.apply_proc(
+                &Pending {
+                    p: *pa,
+                    meta: xmeta,
+                },
+                t,
+                rag,
+            )?;
         }
         Ok(())
     }
@@ -3034,14 +3610,23 @@ impl<'p, 'r> Pass<'p, 'r> {
 
     // ---- P2 damage ----
 
-    /// A DoT tick event: lands the tick group of the instance (ELE and GAS grouped with every instance of the status
-    /// due at this time, 03 E-3.5) unless it already landed with an older group.
-    fn dot_tick(&mut self, idx: u32, t: i64) -> Result<(), EngineError> {
+    /// A DoT tick event of the DoT instance with creation number `seq` in slab slot `idx` (the event's sub-key is
+    /// that number, so an event of a freed slot that a newer DoT reuses is stale): lands the tick group of the
+    /// instance (ELE and GAS grouped with every instance of the status due at this time, 03 E-3.5) unless it already
+    /// landed with an older group. A DoT cancelled by a cap replacement (03 §6.2) frees its slot when its pending tick
+    /// comes up.
+    fn dot_tick(&mut self, idx: u32, seq: u64, t: i64) -> Result<(), EngineError> {
         let Some(Some(d)) = self.st.dots.get(idx as usize).copied() else {
             return Ok(());
         };
-        if d.cancelled
-            || d.next_tick >= d.snap.ticks
+        if d.seq != seq {
+            return Ok(());
+        }
+        if d.cancelled {
+            self.st.dots[idx as usize] = None;
+            return Ok(());
+        }
+        if d.next_tick >= d.snap.ticks
             || dot::tick_time_us(&self.p.ctx, d.status, grid(d.snap.t_proc), d.next_tick) != t
         {
             return Ok(());
@@ -3049,8 +3634,19 @@ impl<'p, 'r> Pass<'p, 'r> {
         self.land_group(idx, t)
     }
 
-    /// Lands every zero-delay tick due at `t` (P4c), grouped.
+    /// Lands every zero-delay tick due at `t` (P4c), grouped. A zero-delay DoT cancelled before its m = 0 tick (a cap
+    /// replacement in the same step b) has no pending event: its slot is freed here.
     fn land_due_ticks(&mut self, t: i64, zero_only: bool) -> Result<(), EngineError> {
+        let ctx = self.p.ctx;
+        for d in self.st.dots.iter_mut() {
+            if d.is_some_and(|x| {
+                x.cancelled
+                    && x.next_tick == 0
+                    && dot::tick_time_us(&ctx, x.status, grid(x.snap.t_proc), 0) == t
+            }) {
+                *d = None;
+            }
+        }
         let mut due: Vec<(u64, u32)> = self
             .st
             .dots
@@ -3167,23 +3763,31 @@ impl<'p, 'r> Pass<'p, 'r> {
             .get(idx as usize)
             .copied()
             .flatten()
-            .unwrap_or(ProcMeta {
-                class: InstanceClass {
-                    radial: false,
-                    melee: None,
-                    tick: true,
-                    ms_att: 1.0,
-                },
-                source: AttackIdx(0),
-                owner: None,
-                anchor: Anchor::default(),
-            });
+            .unwrap_or(ProcMeta::unknown(AttackIdx(0), Anchor::default()));
         let source = if d0.magnetic_break {
             SourceKind::MagneticBreak
         } else {
             SourceKind::Dot(s)
         };
-        let per_view = self.land_status_damage(s, value, value_og, &meta, t, None, source)?;
+        // 07 E-7.13b: each tick of a Slash proc carried by a melee instance is a Relentless Combination event.
+        if s == StatusType::SLA && !d0.magnetic_break && meta.class.melee == Some(true) {
+            self.combo_rc(meta.anchor, t)?;
+        }
+        // Pending share (08 §4.6): the members' shares whose proc was applied at or before t_win.
+        let t_win = self.p.t_win_us;
+        let pending: f64 = shares
+            .iter()
+            .filter(|(k, _)| {
+                self.dot_meta
+                    .get(*k as usize)
+                    .copied()
+                    .flatten()
+                    .is_none_or(|m| m.t_us <= t_win)
+            })
+            .map(|(_, x)| *x)
+            .sum();
+        let per_view =
+            self.land_status_damage(s, value, value_og, &meta, t, None, source, pending)?;
         // Credit (08 §4.6): each proc's share to its parity hit.
         for (k, share) in shares.iter() {
             let owner = self
@@ -3220,6 +3824,7 @@ impl<'p, 'r> Pass<'p, 'r> {
         t: i64,
         owner: Option<u32>,
         source: SourceKind,
+        pending_frac: f64,
     ) -> Result<SmallVec<[f64; 4]>, EngineError> {
         let ty = s.damage_type().unwrap_or(DamageType::TRU);
         let mut w = [0.0; N_DT];
@@ -3230,6 +3835,7 @@ impl<'p, 'r> Pass<'p, 'r> {
         let src_ra = p.pos(meta.source).map(|i| &p.attacks[i].live.base.ra);
         let d = Dmg {
             w,
+            w_sh: w,
             w_og,
             class: meta.class,
             part_index: 0,
@@ -3241,6 +3847,7 @@ impl<'p, 'r> Pass<'p, 'r> {
             m_dps: 1.0,
             vuln: src_ra.map_or(&NEUTRAL_VULN, |r| &r.target.vuln),
             strips: src_ra.map_or_else(crate::enemy::ArmorStrips::default, |r| r.target.strips),
+            pending_frac,
         };
         let per = self.land_now(&d, t, false)?;
         if let Some(o) = owner {
@@ -3294,23 +3901,36 @@ impl<'p, 'r> Pass<'p, 'r> {
         let meta = pool
             .first()
             .and_then(|(s, _)| self.proc_meta.get(s).copied())
-            .unwrap_or(ProcMeta {
-                class: InstanceClass {
-                    radial: false,
-                    melee: None,
-                    tick: true,
-                    ms_att: 1.0,
-                },
-                source: AttackIdx(0),
-                owner: None,
-                anchor: Anchor::default(),
-            });
+            .unwrap_or(ProcMeta::unknown(AttackIdx(0), Anchor::default()));
+        let total: f64 = pool.iter().map(|(_, y)| y).sum();
+        // Pending share (08 §4.6): the pool procs applied at or before t_win.
+        let pending = if total > 0.0 {
+            pool.iter()
+                .filter(|(seq, _)| {
+                    self.proc_meta
+                        .get(seq)
+                        .is_none_or(|m| m.t_us <= self.p.t_win_us)
+                })
+                .map(|(_, y)| y)
+                .sum::<f64>()
+                / total
+        } else {
+            1.0
+        };
         let per = if v > 0.0 || v_og > 0.0 {
-            self.land_status_damage(StatusType::HEA, v, v_og, &meta, t, None, SourceKind::Heat)?
+            self.land_status_damage(
+                StatusType::HEA,
+                v,
+                v_og,
+                &meta,
+                t,
+                None,
+                SourceKind::Heat,
+                pending,
+            )?
         } else {
             SmallVec::new()
         };
-        let total: f64 = pool.iter().map(|(_, y)| y).sum();
         if total > 0.0 {
             for (seq, y) in &pool {
                 if let Some(o) = self.proc_meta.get(seq).and_then(|m| m.owner) {
@@ -3339,27 +3959,11 @@ impl<'p, 'r> Pass<'p, 'r> {
             return Ok(());
         }
         let v = blast::host_hit(&self.p.ctx, blast::stack_value(&f.snap), 1.0);
-        let meta = self.proc_meta.remove(&seq).unwrap_or(ProcMeta {
-            class: InstanceClass {
-                radial: false,
-                melee: None,
-                tick: true,
-                ms_att: 1.0,
-            },
-            source: f.source,
-            owner: None,
-            anchor: f.anchor,
-        });
-        self.land_status_damage(
-            StatusType::BLA,
-            v,
-            v * f.snap.m_og,
-            &meta,
-            t,
-            meta.owner,
-            SourceKind::Blast,
-        )?;
-        Ok(())
+        let meta = self
+            .proc_meta
+            .remove(&seq)
+            .unwrap_or(ProcMeta::unknown(f.source, f.anchor));
+        self.blast_host_hit(v, v * f.snap.m_og, &meta, t)
     }
 }
 
@@ -3376,6 +3980,8 @@ struct ShotCtx {
     lifted_ends: SmallVec<[(InstanceKind, bool); 4]>,
     flat_strip: SmallVec<[f64; 2]>,
     gains: SmallVec<[(u16, Anchor); 2]>,
+    /// Magnetic break procs of layers broken in P4a: (index in `procs` before which the break proc goes, layer).
+    breaks: SmallVec<[(usize, Layer); 1]>,
     /// Conditions whose `reset_on` event an instance of the shot was (applied in P4b before the gains).
     resets: SmallVec<[u16; 2]>,
     /// The step is a parent shot of the schedule (a delayed child event is not a use of 04 E-4.8 `consume_on`).
@@ -3383,6 +3989,9 @@ struct ShotCtx {
     /// The parent shot is a heavy attack (`consume_on = next_heavy`).
     heavy: bool,
     detonate: bool,
+    /// M_snp of the shot (06 E-6.16: every damage instance of shot i, its children and DoT seeds included, uses
+    /// M_snp(c after shot i); a member of G, overview `mult_other`).
+    sniper_m: f64,
 }
 
 impl ShotCtx {
@@ -3405,10 +4014,12 @@ impl ShotCtx {
             lifted_ends: SmallVec::new(),
             flat_strip: SmallVec::new(),
             gains: SmallVec::new(),
+            breaks: SmallVec::new(),
             resets: SmallVec::new(),
             parent_shot: false,
             heavy: rec.melee.is_some_and(|m| m.heavy > 0),
             detonate: false,
+            sniper_m: pass.sniper_m,
         }
     }
 
@@ -3435,6 +4046,49 @@ pub(crate) fn child_gate(
     stunnable: bool,
 ) -> bool {
     (!needs_head || head) && !(needs_stun && parent_stun && !stunnable)
+}
+
+/// Adds the one-tick weapon-side value of a DoT proc to a timeline record (08 §8.9; 03 E-3.5 with the proc's
+/// snapshot), one value per status (the first proc of a status gives it). Blast and the non-damaging statuses have
+/// no tick.
+fn timeline_tick(ctx: &StageCtx, pa: &ProcApply, out: &mut SmallVec<[(StatusType, f64); 4]>) {
+    let s = pa.status;
+    if s == StatusType::BLA || out.iter().any(|(x, _)| *x == s) {
+        return;
+    }
+    if let Some(snap) = &pa.snap {
+        out.push((s, dot::dot_tick(ctx, snap, s)));
+    }
+}
+
+/// The anchor (a, i, j) of a damage instance (08 E-8.0): j < 0xFF00 and i < 0xFFFFF, below the sentinel anchors of
+/// E-8.16 (`RngIndexRange` otherwise; never saturated or wrapped).
+fn instance_anchor(a: u16, i: u32, j: u32) -> Result<Anchor, EngineError> {
+    if j >= 0xFF00 {
+        return Err(EngineError::RngIndexRange {
+            what: "sub-instance index j".into(),
+            value: u64::from(j),
+        });
+    }
+    if i >= Anchor::RUN_I {
+        return Err(EngineError::RngIndexRange {
+            what: "shot index i".into(),
+            value: u64::from(i),
+        });
+    }
+    Ok(Anchor { a, i, j: j as u16 })
+}
+
+/// The glaive throw hit of a Volatile explosion record (07 E-7.36): the schedule emits the explosion right after its
+/// throw, at the throw's hit time.
+fn volatile_throw(shots: &[ShotRec], i: usize) -> Option<&ShotRec> {
+    let rec = shots.get(i)?;
+    let t = grid(rec.hit);
+    shots[..i]
+        .iter()
+        .rev()
+        .take_while(|s| grid(s.hit) == t)
+        .find(|s| s.melee.is_some_and(|m| m.kind == MeleeKind::Thrown))
 }
 
 /// The `VarCtx` of an instance (live variables, `crate::mc::live`): σ_S is the current run state during P4a (the
@@ -3477,6 +4131,7 @@ fn make_vx<'v>(
         reloaded_fraction: reloaded_fraction(p, rec),
         health_view_value: p.health_view_value,
         outcome,
+        layer: Layer::HP,
     }
 }
 
@@ -3840,5 +4495,239 @@ mod cond_event_tests {
         assert_eq!((stacks(&pass, 0), stacks(&pass, 1)), (1, 1));
         run_to(&mut pass, 3.5);
         assert_eq!(stacks(&pass, 0), 0, "expired at 1.5 + 2");
+    }
+}
+
+#[cfg(test)]
+mod review_fix_tests {
+    #![allow(clippy::float_cmp)] // integer combo counts and exact zero sums
+    use wfd_model::{DamageType, StatusType, View};
+
+    use super::*;
+    use crate::mc::rng::OrdinalTable;
+    use crate::mc::tests::{Fx, NIKANA, braton_base, synth};
+    use crate::schedule::{CcMask, MeleeHit};
+    use crate::status::dot::ProcSnapshot;
+
+    fn melee_hit(kind: MeleeKind) -> MeleeHit {
+        MeleeHit {
+            kind,
+            input: 0,
+            strike: 0,
+            s_phys: [0.0; 3],
+            forced: [0.0; N_ST],
+            r_in: 1.0,
+            heavy: 0,
+            m: 1.0,
+            m_dmg: 1.0,
+            m_b: 1.0,
+            gain: 0.0,
+            gain_extra: 0.0,
+            n_anim: 0,
+            n_thr: 0,
+            gunblade_pellets: false,
+            cc: CcMask::NONE,
+        }
+    }
+
+    /// Processes every event at or before `t` (s).
+    fn run_to(pass: &mut Pass, t: f64) {
+        while pass
+            .heap
+            .peek()
+            .is_some_and(|Reverse(HeapEv(e))| e.t_us <= grid(t))
+        {
+            assert!(pass.step().expect("an event"));
+        }
+    }
+
+    /// 07 E-7.13b in MC: with p_RC = 1 each Slash proc of a melee instance adds one point when it is applied and one
+    /// at each of its ticks (`combo_rc`); with p_RC = 0 none.
+    #[test]
+    fn relentless_combination_events_follow_the_slash_proc_and_its_ticks() {
+        let fx = Fx::mini();
+        let (base_cs, base_ra) = braton_base(&fx);
+        let (n_cs, n_cb) = fx.compile(NIKANA);
+        let nikana = crate::Engine::new(fx.gd.bundle()).resolve(&n_cs, &n_cb, n_cb.attacks[0]);
+        let mut m = nikana.melee.expect("a melee attack");
+        m.combo_dur = 100.0;
+        m.initial_combo = 0.0;
+        m.p_acc = 0.0;
+        m.p_gain = 1.0;
+        let cs = synth::neutral(&base_cs, 10.0, 10.0, 0.0, 1e12);
+        for (p_rc, want) in [(1.0, [1.0, 7.0]), (0.0, [0.0, 0.0])] {
+            let mut ra = synth::plain(
+                &base_ra,
+                100.0,
+                &[(DamageType::PUN, 1.0)],
+                1.0,
+                0.0,
+                1.0,
+                0.0,
+                &[],
+            );
+            ra.melee = Some(crate::resolve::MeleeResolved { p_rc, ..m });
+            let mut sched = synth::shots(&[0.0]);
+            let mut h = melee_hit(MeleeKind::Light);
+            h.forced[StatusType::SLA.index()] = 1.0;
+            sched.shots[0].melee = Some(h);
+            let p = synth::prepared(fx.gd.bundle(), &cs, ra, Default::default(), sched, 1.0);
+            let mut ord = OrdinalTable::new();
+            let mut cache = LiveCache::new();
+            let mut pass = Pass::new(
+                &p,
+                PassKind::View { og: false },
+                &[View::Health],
+                0,
+                0,
+                &mut ord,
+                &mut cache,
+            );
+            pass.start().expect("start");
+            run_to(&mut pass, 0.0);
+            assert_eq!(pass.st.combo.count, want[0], "p_RC {p_rc}: after the hit");
+            run_to(&mut pass, 6.0);
+            assert_eq!(
+                pass.st.combo.count, want[1],
+                "p_RC {p_rc}: after the six ticks"
+            );
+        }
+    }
+
+    /// A DoT tick event is valid only for the DoT it was pushed for (its creation number is the event's sub-key): a
+    /// newer DoT reusing the slot is not landed by the stale event; a cancelled DoT frees its slot at its event.
+    #[test]
+    fn stale_dot_tick_events_do_not_land() {
+        let fx = Fx::mini();
+        let (base_cs, base_ra) = braton_base(&fx);
+        let cs = synth::neutral(&base_cs, 10.0, 10.0, 0.0, 1e12);
+        let ra = synth::plain(
+            &base_ra,
+            100.0,
+            &[(DamageType::PUN, 1.0)],
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            &[],
+        );
+        let p = synth::prepared(
+            fx.gd.bundle(),
+            &cs,
+            ra,
+            Default::default(),
+            synth::shots(&[]),
+            1.0,
+        );
+        let mut ord = OrdinalTable::new();
+        let mut cache = LiveCache::new();
+        let mut pass = Pass::new(
+            &p,
+            PassKind::View { og: false },
+            &[View::Health],
+            0,
+            0,
+            &mut ord,
+            &mut cache,
+        );
+        let snap = ProcSnapshot {
+            seed: 100.0,
+            elem_dot: 0.0,
+            f_tick: 0.0,
+            a_sd: 0.0,
+            a_sd_type: 0.0,
+            v_sd: 1.0,
+            m_og: 1.0,
+            t_proc: 0.0,
+            ticks: 6,
+            mbd: 0.0,
+            plus_one: false,
+        };
+        pass.st.dots.push(Some(crate::mc::state::DotInst {
+            status: StatusType::SLA,
+            seq: 7,
+            snap,
+            next_tick: 0,
+            cancelled: false,
+            magnetic_break: false,
+        }));
+        let t1 = grid(1.0);
+        pass.dot_tick(0, 3, t1).expect("stale event");
+        assert_eq!(pass.st.dots[0].map(|d| d.next_tick), Some(0));
+        assert_eq!(pass.out.views[0].landed, 0.0);
+        pass.dot_tick(0, 7, t1).expect("its event");
+        assert_eq!(pass.st.dots[0].map(|d| d.next_tick), Some(1));
+        assert!(pass.out.views[0].landed > 0.0);
+        if let Some(d) = pass.st.dots[0].as_mut() {
+            d.cancelled = true;
+        }
+        pass.dot_tick(0, 7, grid(2.0)).expect("cancelled");
+        assert!(
+            pass.st.dots[0].is_none(),
+            "the cancelled DoT's slot is freed"
+        );
+    }
+
+    /// 03 §7.1 P4b: a layer broken in P4a gets its Magnetic break proc right after the procs of the instance that
+    /// broke it (before the next instance's procs), and its m = 0 tick lands in step c.
+    #[test]
+    fn break_procs_follow_the_breaking_instance() {
+        let fx = Fx::mini();
+        let (base_cs, base_ra) = braton_base(&fx);
+        let cs = synth::neutral(&base_cs, 10.0, 10.0, 50.0, 1e12);
+        let ra = synth::plain(
+            &base_ra,
+            100.0,
+            &[(DamageType::PUN, 1.0)],
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            &[],
+        );
+        let p = synth::prepared(
+            fx.gd.bundle(),
+            &cs,
+            ra,
+            Default::default(),
+            synth::shots(&[]),
+            1.0,
+        );
+        let mut ord = OrdinalTable::new();
+        let mut cache = LiveCache::new();
+        let mut pass = Pass::new(
+            &p,
+            PassKind::Layered {
+                armor_ignored: false,
+            },
+            &[View::Layered],
+            0,
+            0,
+            &mut ord,
+            &mut cache,
+        );
+        let rec = &p.firing[0].sched.shots;
+        assert!(rec.is_empty());
+        let shot = synth::shots(&[0.0]).shots[0];
+        let mut ctx = ShotCtx::new(&mut pass, &shot, 0);
+        let pend = |a: u16| Pending {
+            p: ProcApply {
+                status: StatusType::IMP,
+                anchor: Anchor { a, i: 0, j: 0 },
+                source: AttackIdx(0),
+                stacks: 1,
+                duration: 6.0,
+                snap: None,
+            },
+            meta: ProcMeta::unknown(AttackIdx(0), Anchor::default()),
+        };
+        // Instance 0 pushes two procs and breaks the shield; instance 1 pushes one.
+        ctx.procs.push(pend(0));
+        ctx.procs.push(pend(0));
+        pass.step = Step::P4a;
+        pass.pending_breaks.push(Layer::SH);
+        pass.flush_breaks(&mut ctx);
+        ctx.procs.push(pend(1));
+        assert_eq!(ctx.breaks.as_slice(), &[(2, Layer::SH)]);
     }
 }

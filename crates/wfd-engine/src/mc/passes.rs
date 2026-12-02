@@ -6,9 +6,13 @@
 //!
 //! - pass V on the timeline of the `health`, `armor` and `shield` views (`og_present` false), and on an enemy with
 //!   overguard a second timeline for the `overguard` view (`og_present` true, 08 §4.5);
-//! - pass L when the layered view or the parity rows are requested (the Armor row's TTK, D-802);
+//! - pass L always (engine.md §8.3: TTK, shots and ammo to kill; the Armor row's parity TTK, D-802), reported as the
+//!   layered view with its TTK distribution;
 //! - pass L0 when the parity rows are requested and the enemy has armor (A0 > 0; the Health, Shield and Overguard
 //!   rows' TTK).
+//!
+//! A unit with T-22 off and several members (08 E-8.23) sums its members' per-run damage on every view, the layered
+//! one included; it has no group TTK and no parity rows ([`Plan::group_sum`]).
 //!
 //! Per-run results are stored by run index and reduced in run order, so `McOut` is bit-identical for any thread
 //! count (overview 4.3, 08 §6.5).
@@ -42,8 +46,11 @@ pub struct Plan {
     pub l0: bool,
     /// The layered view is reported.
     pub layered_view: bool,
-    /// Parity rows.
+    /// Parity rows (requested and t_win an integer, 08 §8.8).
     pub parity: bool,
+    /// The runs are per-run sums of separately evaluated members (T-22 off, 08 E-8.23): no TTK and no parity rows are
+    /// reported.
+    pub group_sum: bool,
 }
 
 impl Plan {
@@ -63,14 +70,16 @@ impl Plan {
                 main.push(v);
             }
         }
-        let layered_view = views.contains(&View::Layered);
+        // 08 §8.8: parity rows for integer t_win only (`Prepared::parity` holds the test).
+        let parity = parity && p.parity;
         Plan {
             main,
             og: views.contains(&View::Overguard) && has(View::Overguard),
-            layered: layered_view || parity,
+            layered: true,
             l0: parity && en.armor0 > 0.0,
-            layered_view,
+            layered_view: true,
             parity,
+            group_sum: false,
         }
     }
 }
@@ -224,12 +233,14 @@ pub fn source_id(p: &Prepared, attack: AttackIdx, s: SourceKind) -> Box<str> {
 }
 
 /// The reported `ViewMc` of one view from the runs' `ViewRun`s and timeline outputs (08 §6.5, §8.1-§8.4, §8.7).
+#[allow(clippy::too_many_arguments)]
 fn view_mc(
     p: &Prepared,
     runs_n: u32,
     seed: u64,
     view: View,
     per_run: &[(&ViewRun, &PassOut)],
+    parity_on: bool,
     parity_ttk: Option<&[f64]>,
 ) -> ViewMc {
     let t_win = p.t_win;
@@ -329,8 +340,8 @@ fn view_mc(
         }
     }
     let pending = per_run.iter().map(|(v, _)| v.pending).sum::<f64>() / r;
-    let parity = (p.parity && view != View::Layered).then(|| {
-        let t_int = t_win.round().max(0.0) as u32;
+    let parity = (parity_on && view != View::Layered).then(|| {
+        let t_int = (p.t_win_us / crate::spec_constants::TIME_GRID_PER_S as i64).max(0) as u32;
         let runs: Vec<ParityRun> = per_run
             .iter()
             .map(|(v, _)| parity_run(t_int, &v.parity))
@@ -401,7 +412,7 @@ pub fn reduce(p: &Prepared, plan: &Plan, seed: u64, runs: &[RunOut]) -> McOut {
         } else {
             health_rows
         };
-        views.push((*v, view_mc(p, n, seed, *v, &per, ttk)));
+        views.push((*v, view_mc(p, n, seed, *v, &per, plan.parity, ttk)));
     }
     if plan.og {
         let per: Vec<(&ViewRun, &PassOut)> = runs
@@ -413,7 +424,7 @@ pub fn reduce(p: &Prepared, plan: &Plan, seed: u64, runs: &[RunOut]) -> McOut {
             .collect();
         views.push((
             View::Overguard,
-            view_mc(p, n, seed, View::Overguard, &per, health_rows),
+            view_mc(p, n, seed, View::Overguard, &per, plan.parity, health_rows),
         ));
     }
     if plan.layered_view {
@@ -424,13 +435,15 @@ pub fn reduce(p: &Prepared, plan: &Plan, seed: u64, runs: &[RunOut]) -> McOut {
                 Some((o.views.first()?, o))
             })
             .collect();
-        let mut vm = view_mc(p, n, seed, View::Layered, &per, None);
-        let ts: Vec<&TtkPass> = runs
-            .iter()
-            .filter_map(|r| r.l.as_ref()?.ttk.as_ref())
-            .collect();
-        let regen = p.cs.enemy.shield_regen_possible && ts.iter().any(|t| t.shield_regen);
-        vm.ttk = Some(ttk_dist(&ttk_runs(p, &ts), regen));
+        let mut vm = view_mc(p, n, seed, View::Layered, &per, false, None);
+        if !plan.group_sum {
+            let ts: Vec<&TtkPass> = runs
+                .iter()
+                .filter_map(|r| r.l.as_ref()?.ttk.as_ref())
+                .collect();
+            let regen = p.cs.enemy.shield_regen_possible && ts.iter().any(|t| t.shield_regen);
+            vm.ttk = Some(ttk_dist(&ttk_runs(p, &ts), regen));
+        }
         views.push((View::Layered, vm));
     }
     McOut {
@@ -457,7 +470,8 @@ pub fn proc_counts(runs: &[RunOut]) -> ([u64; N_ST], [u64; N_ST]) {
 }
 
 /// Adds the per-run damage of a separately evaluated member to a group's run (08 E-8.23, T-22 off): window, pending,
-/// bins, breakdown and crit counts of every timeline's views (the members report the same views).
+/// bins, breakdown and crit counts of every timeline's views, the layered view included (the members report the same
+/// views); no TTK or parity record is summed.
 pub fn add_runs(x: &mut RunOut, y: &RunOut) {
     fn add(a: &mut Option<PassOut>, b: &Option<PassOut>) {
         let (Some(a), Some(b)) = (a.as_mut(), b.as_ref()) else {
@@ -482,4 +496,5 @@ pub fn add_runs(x: &mut RunOut, y: &RunOut) {
     }
     add(&mut x.main, &y.main);
     add(&mut x.og, &y.og);
+    add(&mut x.l, &y.l);
 }

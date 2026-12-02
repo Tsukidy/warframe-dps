@@ -230,7 +230,7 @@ expect = { "attack[normal_attack].view[health].e_c" = 2.95, "attack[normal_attac
 [[vector."TV-08-03".case]]
 name = "analytic per-run sd"
 kind = "external"
-executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_03_crit_only_mc_reference (the analytic per-run sd and SE at 1000 runs; the probe path is T17's)"
+executor = "T16: cargo test -p wfd-engine --lib -- mc::tests::tv_08_03_crit_only_mc_reference (a spec arithmetic check of the closed form, then the simulator's sample sd and mean of 1000 runs against it within 3 standard errors; the probe path is T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[normal_attack].view[health].mc.sd_analytic" = 59.414202847, "attack[normal_attack].view[health].mc.se1000" = 1.878842 }
 

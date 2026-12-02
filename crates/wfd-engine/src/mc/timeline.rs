@@ -13,7 +13,6 @@ use crate::StageCtx;
 use crate::enemy::armor_dr;
 use crate::outputs::SourceKind;
 use crate::schedule::{ReloadRec, ShotFlags};
-use crate::status::dot::{dot_tick, is_damaging};
 
 /// One parent hit as the pass records it.
 #[derive(Debug, Clone, PartialEq)]
@@ -40,8 +39,10 @@ pub struct HitLog {
     pub stacks: [u8; N_ST],
     /// The record's flags.
     pub flags: ShotFlags,
-    /// The DoT seed of the hit's own procs (c_k and the G factor applied).
-    pub seed: f64,
+    /// The one-tick weapon-side value of each DoT proc the hit applied (E-13 of the proc's own snapshot: seed, the
+    /// "+1", K·(1 + E^dot)·(1 + F)·(1 + A_sd + A_sd,s)·V_sd of 03 E-3.4): own procs first, then the procs the
+    /// mechanics added (Primary Debilitate's components), one value per status.
+    pub tick_values: SmallVec<[(StatusType, f64); 4]>,
     /// The attack.
     pub attack: AttackIdx,
     /// Extra hits after it: (source, damage on the view).
@@ -85,9 +86,14 @@ impl TimelineLog {
     }
 }
 
-/// The `kind` label of an extra hit (`TimelineHit.extra_hits`): the effect key of its mechanic when known.
-fn extra_kind(source: SourceKind, keys: &dyn Fn(SourceKind) -> Option<Box<str>>) -> Box<str> {
-    keys(source).unwrap_or_else(|| match source {
+/// The `kind` label of an extra hit (`TimelineHit.extra_hits`): the effect key of its mechanic (of the hit's attack)
+/// when known.
+fn extra_kind(
+    attack: AttackIdx,
+    source: SourceKind,
+    keys: &dyn Fn(AttackIdx, SourceKind) -> Option<Box<str>>,
+) -> Box<str> {
+    keys(attack, source).unwrap_or_else(|| match source {
         SourceKind::Duplicate => "duplicate".into(),
         SourceKind::Child(_) => "child".into(),
         _ => "extra_hit".into(),
@@ -95,14 +101,15 @@ fn extra_kind(source: SourceKind, keys: &dyn Fn(SourceKind) -> Option<Box<str>>)
 }
 
 /// The 08 §8.9 timeline from a pass's log: hits numbered from 1 in time order, the one-tick weapon-side value of each
-/// damaging proc applied (E-13 with the hit's seed), live stacks before the hit, the armor DR at A_eff, the reload
-/// records of the schedule up to the end, the Heat episodes (an episode still live at the end closes there).
+/// DoT proc applied (recorded from the proc's snapshot, [`HitLog::tick_values`]), live stacks before the hit, the
+/// armor DR at A_eff, the reload records of the schedule up to the end, the Heat episodes (an episode still live at
+/// the end closes there).
 pub fn build(
-    ctx: &StageCtx,
+    _ctx: &StageCtx,
     log: &TimelineLog,
     reloads: &[ReloadRec],
     duration: f64,
-    keys: &dyn Fn(SourceKind) -> Option<Box<str>>,
+    keys: &dyn Fn(AttackIdx, SourceKind) -> Option<Box<str>>,
 ) -> Timeline {
     let hits = log
         .hits
@@ -110,26 +117,13 @@ pub fn build(
         .enumerate()
         .map(|(n, h)| {
             let mut tick_values = BTreeMap::new();
+            for (s, v) in &h.tick_values {
+                tick_values.entry(*s).or_insert(*v);
+            }
             let mut applied = Vec::new();
             for s in StatusType::ALL {
                 if h.procs[s.index()] > 0 {
                     applied.push(*s);
-                    if is_damaging(*s) && *s != StatusType::BLA {
-                        let snap = crate::status::dot::ProcSnapshot {
-                            seed: h.seed,
-                            elem_dot: 0.0,
-                            f_tick: 0.0,
-                            a_sd: 0.0,
-                            a_sd_type: 0.0,
-                            v_sd: 1.0,
-                            m_og: 1.0,
-                            t_proc: h.t,
-                            ticks: 1,
-                            mbd: 0.0,
-                            plus_one: true,
-                        };
-                        tick_values.insert(*s, dot_tick(ctx, &snap, *s));
-                    }
                 }
             }
             let mut stacks = BTreeMap::new();
@@ -163,7 +157,7 @@ pub fn build(
                     .extra
                     .iter()
                     .map(|(s, d)| ExtraHitRecord {
-                        kind: extra_kind(*s, keys),
+                        kind: extra_kind(h.attack, *s, keys),
                         damage: *d,
                     })
                     .collect(),
@@ -213,7 +207,7 @@ mod tests {
         log.heat_ignite(9.0);
         let rules = crate::test_support::mini_rules();
         let ctx = StageCtx::new(&rules, wfd_model::CompatFlags::empty());
-        let t = build(&ctx, &log, &[], 20.0, &|_| None);
+        let t = build(&ctx, &log, &[], 20.0, &|_, _| None);
         assert_eq!(t.heat_episodes.len(), 2);
         assert!((t.heat_episodes[0].end - 7.0).abs() < 1e-12);
         assert!((t.heat_episodes[1].end - 20.0).abs() < 1e-12);

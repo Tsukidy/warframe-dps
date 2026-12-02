@@ -39,13 +39,15 @@ pub struct McRequest<'r> {
     pub runs: u32,
     /// Seed (T-29).
     pub seed: u64,
-    /// Views of pass V (the present non-layered views; `Layered` adds pass L).
+    /// Views of pass V (the present non-layered views). Pass L always runs (engine.md §8.3) and is always reported
+    /// as the layered view with its TTK distribution.
     pub views: &'r [View],
     /// Width of the series bins (s).
     pub series_bin_s: f64,
-    /// Parity rows of 08 §8.8 (pass L0 when A0 > 0).
+    /// Parity rows of 08 §8.8 (pass L0 when A0 > 0), for integer t_win only and per attack: the rows of the unit's
+    /// first attack.
     pub parity: bool,
-    /// Per-source breakdowns.
+    /// Per-source breakdowns (08 §8.2: `ViewMc.breakdown`, `TtkDist.breakdown`); empty when false.
     pub breakdown: bool,
 }
 
@@ -65,7 +67,10 @@ pub struct TimelineReq {
 /// `Engine::mc` (engine.md §1, §8): prepares the unit (live resolutions, schedules, child links), runs the passes of
 /// 08 §6.4 for every run (in parallel with feature `parallel`, reduced in run order) and reports `McOut`. A unit with
 /// `combined` false and several members (T-22 off, 08 §9) evaluates each member on its own timeline and sums the
-/// per-run damage (E-8.23: "per-run MC sums"; no group TTK, no group parity rows).
+/// per-run damage on every view, the layered one included (E-8.23: "per-run MC sums"); it reports no TTK (the
+/// layered view's `ttk` is absent: "no group TTK") and no parity rows (`parity` absent: the rows are per attack,
+/// 08 §8.8, and each member's come from its own unit). `runs` = 0 is `EngineError::MissingData` (T-29 needs at least
+/// one run).
 pub fn evaluate(
     engine: &Engine,
     cs: &CompiledScenario,
@@ -74,8 +79,13 @@ pub fn evaluate(
     cancel: &CancelToken,
 ) -> Result<McOut, EngineError> {
     let b = engine.bundle();
+    if req.runs == 0 {
+        return Err(EngineError::MissingData {
+            what: "Monte Carlo runs (T-29: n_runs ≥ 1)".into(),
+        });
+    }
     if unit.combined || unit.attacks.len() <= 1 {
-        let prep = sim::Prepared::new(
+        let mut prep = sim::Prepared::new(
             b,
             cs,
             req.build,
@@ -83,6 +93,7 @@ pub fn evaluate(
             req.series_bin_s,
             req.parity,
         )?;
+        prep.breakdown = req.breakdown;
         let plan = passes::Plan::new(&prep, req.views, req.parity);
         let runs = passes::run_all(&prep, &plan, req.seed, req.runs, cancel)?;
         return Ok(passes::reduce(&prep, &plan, req.seed, &runs));
@@ -90,10 +101,10 @@ pub fn evaluate(
     // T-22 off: one unit per member, the per-run damage summed (E-8.23).
     let mut acc: Option<(sim::Prepared, passes::Plan, Vec<passes::RunOut>)> = None;
     for a in &unit.attacks {
-        let prep = sim::Prepared::new(b, cs, req.build, &[*a], req.series_bin_s, false)?;
+        let mut prep = sim::Prepared::new(b, cs, req.build, &[*a], req.series_bin_s, false)?;
+        prep.breakdown = req.breakdown;
         let mut plan = passes::Plan::new(&prep, req.views, false);
-        plan.layered = false;
-        plan.layered_view = false;
+        plan.group_sum = true;
         let runs = passes::run_all(&prep, &plan, req.seed, req.runs, cancel)?;
         match acc.as_mut() {
             None => acc = Some((prep, plan, runs)),
@@ -113,7 +124,11 @@ pub fn evaluate(
 }
 
 /// `Engine::timeline` (08 §8.9): run `req.run` of `req.seed` replayed on `view` (pass V; the layered view replays
-/// pass L), its parent hits up to `req.limit`, the reloads and the Heat episodes.
+/// pass L), its parent hits up to `req.limit`, the reloads and the Heat episodes. It replays exactly what
+/// [`evaluate`] ran for that seed and unit: a combined unit (or a single attack) on one timeline; a unit with
+/// `combined` false and several members (T-22 off, 08 E-8.23) member by member, each on its own status timeline as
+/// [`evaluate`] sums them, with the hit logs merged by time (ties in member order) and each member's Heat episodes.
+/// Such a unit has no group TTK (E-8.23), so its layered view is `EngineError::MissingData`.
 pub fn timeline_of(
     engine: &Engine,
     cs: &CompiledScenario,
@@ -123,7 +138,17 @@ pub fn timeline_of(
     req: &TimelineReq,
 ) -> Result<Timeline, EngineError> {
     let b = engine.bundle();
-    let prep = sim::Prepared::new(b, cs, cb, &unit.attacks, 0.0, false)?;
+    let separate = !unit.combined && unit.attacks.len() > 1;
+    if separate && view == View::Layered {
+        return Err(EngineError::MissingData {
+            what: "the layered timeline of a unit with T-22 off (08 E-8.23: no group TTK)".into(),
+        });
+    }
+    let groups: Vec<&[wfd_model::AttackIdx]> = if separate {
+        unit.attacks.iter().map(std::slice::from_ref).collect()
+    } else {
+        vec![&unit.attacks[..]]
+    };
     let (kind, views): (sim::PassKind, &[View]) = match view {
         View::Layered => (
             sim::PassKind::Layered {
@@ -136,32 +161,59 @@ pub fn timeline_of(
         View::Armor => (sim::PassKind::View { og: false }, &[View::Armor]),
         View::Shield => (sim::PassKind::View { og: false }, &[View::Shield]),
     };
-    let mut ord = rng::OrdinalTable::new();
-    let mut cache = live::LiveCache::new();
-    let mut pass = sim::Pass::new(&prep, kind, views, req.seed, req.run, &mut ord, &mut cache);
-    pass.record_timeline(view, req.limit);
-    let out = pass.run()?;
-    let duration = match (&out.ttk, view) {
-        (Some(t), View::Layered) if t.ttk.is_finite() => t.ttk,
-        (_, View::Layered) => prep.ttk_max,
-        _ => prep.t_win,
-    };
-    let reloads: Vec<crate::schedule::ReloadRec> = prep
-        .firing
-        .iter()
-        .flat_map(|f| f.sched.reloads.iter().copied())
-        .collect();
-    let log = out.timeline.unwrap_or_default();
-    let keys = |s: crate::outputs::SourceKind| -> Option<Box<str>> {
+    let mut preps = Vec::with_capacity(groups.len());
+    let mut log = timeline::TimelineLog::default();
+    let mut duration: f64 = 0.0;
+    let mut reloads: Vec<crate::schedule::ReloadRec> = Vec::new();
+    for members in groups {
+        let prep = sim::Prepared::new(b, cs, cb, members, 0.0, false)?;
+        let mut ord = rng::OrdinalTable::new();
+        let mut cache = live::LiveCache::new();
+        let mut pass = sim::Pass::new(&prep, kind, views, req.seed, req.run, &mut ord, &mut cache);
+        pass.record_timeline(view, req.limit);
+        let out = pass.run()?;
+        duration = duration.max(match (&out.ttk, view) {
+            (Some(t), View::Layered) if t.ttk.is_finite() => t.ttk,
+            (_, View::Layered) => prep.ttk_max,
+            _ => prep.t_win,
+        });
+        for r in prep.firing.iter().flat_map(|f| f.sched.reloads.iter()) {
+            if !reloads
+                .iter()
+                .any(|x| x.attack == r.attack && x.index == r.index)
+            {
+                reloads.push(*r);
+            }
+        }
+        let one = out.timeline.unwrap_or_default();
+        log.hits.extend(one.hits);
+        log.heat.extend(one.heat);
+        log.truncated |= one.truncated;
+        preps.push(prep);
+    }
+    if separate {
+        // Merged by time; the sort is stable, so equal times keep the member order.
+        log.hits.sort_by(|x, y| x.t.total_cmp(&y.t));
+        log.heat.sort_by(|x, y| x.0.total_cmp(&y.0));
+        reloads.sort_by(|x, y| x.start.total_cmp(&y.start));
+        let limit = req.limit as usize;
+        if log.hits.len() > limit {
+            log.hits.truncate(limit);
+            log.truncated = true;
+        }
+    }
+    let keys = |attack: wfd_model::AttackIdx, s: crate::outputs::SourceKind| -> Option<Box<str>> {
         match s {
             crate::outputs::SourceKind::ExtraHit(_) | crate::outputs::SourceKind::FlatOnProc(_) => {
-                let id = passes::source_id(&prep, unit.attacks.first().copied()?, s);
+                let prep = preps.iter().find(|p| p.pos(attack).is_some())?;
+                let id = passes::source_id(prep, attack, s);
                 id.strip_prefix("xh.").map(Into::into)
             }
             _ => None,
         }
     };
-    Ok(timeline::build(&prep.ctx, &log, &reloads, duration, &keys))
+    let ctx = crate::StageCtx::new(&b.rules, cs.profile);
+    Ok(timeline::build(&ctx, &log, &reloads, duration, &keys))
 }
 
 #[cfg(test)]

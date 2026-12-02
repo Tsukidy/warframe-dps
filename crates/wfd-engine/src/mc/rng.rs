@@ -219,6 +219,34 @@ impl<'r> McRng<'r> {
         m as f64 * UNIT_53
     }
 
+    /// The draw of ordinal 0 of mechanic `mech` at `anchor`, without taking it or moving the current anchor: the value
+    /// the first [`McRng::next_u`] of that mechanic at that anchor returns. The simulator reads a child instance's
+    /// T-41 `hit_frac` draw (always its first draw of that mechanic, 08 E-8.17) before the instance is processed, to
+    /// know whether its headshot-only children exist (06 E-6.24). A range error as [`McRng::set_anchor`].
+    pub fn peek_first(&self, anchor: Anchor, mech: MechanicId) -> Result<f64, EngineError> {
+        if anchor.a >= ANCHOR_A_LIMIT {
+            return Err(EngineError::RngIndexRange {
+                what: "attack index a".into(),
+                value: u64::from(anchor.a),
+            });
+        }
+        if anchor.i >= ANCHOR_I_LIMIT {
+            return Err(EngineError::RngIndexRange {
+                what: "shot index i".into(),
+                value: u64::from(anchor.i),
+            });
+        }
+        let ctr = [
+            self.run,
+            mech.0,
+            (u32::from(anchor.a) << 20) | anchor.i,
+            u32::from(anchor.j) << 16,
+        ];
+        let x = philox4x32_10(ctr, self.key);
+        let m = ((u64::from(x[1]) << 32) | u64::from(x[0])) >> 11;
+        Ok(m as f64 * UNIT_53)
+    }
+
     /// The first range error of this run, if any (08 E-8.16; engine.md §8.2).
     pub fn error(&self) -> Option<&EngineError> {
         self.error.as_ref()
@@ -284,6 +312,21 @@ mod tests {
         })
         .expect("anchor in range");
         assert!((rng.next_u(MechanicId(0xf351e291)) - 0.8861288082231514).abs() < 1e-15);
+    }
+
+    #[test]
+    #[allow(clippy::float_cmp)] // the same keyed draw, bit for bit
+    fn peek_first_is_the_first_draw_and_takes_nothing() {
+        let mut ord = OrdinalTable::new();
+        let mut rng = McRng::new(0, 3, &mut ord);
+        let a = Anchor { a: 1, i: 5, j: 2 };
+        let crit = MechanicId(0xa4bc7899);
+        let peek = rng.peek_first(a, crit).expect("in range");
+        assert!((peek - 0.5926430734280415).abs() < 1e-15);
+        rng.set_anchor(a).expect("in range");
+        assert_eq!(rng.next_u(crit), peek);
+        assert!((rng.next_u(crit) - 0.6150167835743386).abs() < 1e-15);
+        assert_eq!(rng.peek_first(a, crit).expect("in range"), peek);
     }
 
     #[test]

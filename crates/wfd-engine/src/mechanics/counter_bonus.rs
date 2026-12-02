@@ -83,9 +83,15 @@ fn cap(p: &CounterBonusParams) -> f64 {
 }
 
 /// The count an input or throw counter has at the schedule record `shot` (07 §7.5: n_anim for input counters on the
-/// heavies and `anim_read` instances that read them, n_thr for throw counters), capped at `max`; `None` for a hit
-/// counter or a record without melee fields.
-pub fn schedule_count(p: &CounterBonusParams, shot: &ShotRec) -> Option<f64> {
+/// heavies and `anim_read` instances that read them, n_thr for throw counters), capped at `max` at the pick's rank
+/// `rank` (`MechInst::rank`, [`ranked`]: both evaluators read the cap of the rank, R-T14-2); `None` for a hit counter
+/// or a record without melee fields.
+pub fn schedule_count(
+    p: &CounterBonusParams,
+    rank: Option<(u8, u8)>,
+    shot: &ShotRec,
+) -> Option<f64> {
+    let p = &*ranked(p, rank);
     let m = shot.melee?;
     let n = match p.per_event {
         CounterEvent::Input(_) | CounterEvent::AnyInput => f64::from(m.n_anim),
@@ -248,7 +254,7 @@ impl MechanicMc for CounterBonus {
         let Some(n) = inst.mech_slot.map(usize::from) else {
             return;
         };
-        if let Some(c) = schedule_count(p, shot) {
+        if let Some(c) = schedule_count(p, None, shot) {
             st.counters[n] = c;
             return;
         }
@@ -439,6 +445,14 @@ mod tests {
         };
         assert!((cap(&ranked(&q, Some((1, 3)))) - 20.0).abs() < 1e-12);
         assert!((cap(&ranked(&q, None)) - 40.0).abs() < 1e-12);
+        // The schedule counters (the EV-facing helper as well) cap at the pick's rank.
+        let anim = CounterBonusParams {
+            max_rank: Some(wfd_model::RankCurve::Table(vec![4.0, 6.0, 8.0, 10.0])),
+            ..params(CounterEvent::AnyInput, 10, Some(CounterReset::Heavy))
+        };
+        let rec = melee_rec(MeleeKind::Heavy, 9, 0);
+        assert_eq!(schedule_count(&anim, Some((1, 3)), &rec), Some(6.0));
+        assert_eq!(schedule_count(&anim, None, &rec), Some(9.0));
     }
 
     #[test]
@@ -448,11 +462,11 @@ mod tests {
         // other_input` (04 §3.4, n_thr). The schedule carries the counts with their resets; the counter caps them.
         let anim = params(CounterEvent::AnyInput, 10, Some(CounterReset::Heavy));
         assert_eq!(
-            schedule_count(&anim, &melee_rec(MeleeKind::Heavy, 7, 0)),
+            schedule_count(&anim, None, &melee_rec(MeleeKind::Heavy, 7, 0)),
             Some(7.0)
         );
         assert_eq!(
-            schedule_count(&anim, &melee_rec(MeleeKind::Heavy, 10, 0)),
+            schedule_count(&anim, None, &melee_rec(MeleeKind::Heavy, 10, 0)),
             Some(10.0)
         );
         let light = params(
@@ -461,27 +475,27 @@ mod tests {
             Some(CounterReset::Heavy),
         );
         assert_eq!(
-            schedule_count(&light, &melee_rec(MeleeKind::Light, 4, 0)),
+            schedule_count(&light, None, &melee_rec(MeleeKind::Light, 4, 0)),
             Some(4.0)
         );
         let throw = params(CounterEvent::Throw, 3, Some(CounterReset::OtherInput));
         assert_eq!(
-            schedule_count(&throw, &melee_rec(MeleeKind::Thrown, 0, 2)),
+            schedule_count(&throw, None, &melee_rec(MeleeKind::Thrown, 0, 2)),
             Some(2.0)
         );
         assert_eq!(
-            schedule_count(&throw, &melee_rec(MeleeKind::Thrown, 0, 5)),
+            schedule_count(&throw, None, &melee_rec(MeleeKind::Thrown, 0, 5)),
             Some(3.0)
         );
         // A hit counter has no schedule count; neither has a gun shot.
         let hit = params(CounterEvent::Hit, 10, Some(CounterReset::Heavy));
         assert_eq!(
-            schedule_count(&hit, &melee_rec(MeleeKind::Light, 4, 0)),
+            schedule_count(&hit, None, &melee_rec(MeleeKind::Light, 4, 0)),
             None
         );
         let mut gun = melee_rec(MeleeKind::Light, 4, 0);
         gun.melee = None;
-        assert_eq!(schedule_count(&anim, &gun), None);
+        assert_eq!(schedule_count(&anim, None, &gun), None);
     }
 
     #[test]

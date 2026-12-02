@@ -5,7 +5,9 @@
 # derive come from `overrides/attacks/` (`AttackRecord.roles`, 02 §4.10; `stun_gated`, 06 E-6.24, M-9; `returning`
 # of the 06 §4.3 hand list: speargun throws and the Cedo glaive, 06 §6.4) and `overrides/weapons/`
 # (`AttackFireOverride.roles`: whole_magazine, reload_triggered, 06 §6.4, §9.5). `feeder` (T19b) marks a data attack
-# that only feeds another attack's fields and is not evaluated on its own (06 §7.4).
+# that only feeds another attack's fields and is not evaluated on its own (06 §7.4). `unsupported` (T18c, T21-R7) marks a
+# data attack the engine does not schedule (06 §6.4, §9.1, §9.4 "not scheduled, flagged unsupported"); `derive::weapons`
+# also sets it on a `DoT` attack without `EffectDuration` (06 §9.4). The attack lists skip feeder and unsupported attacks.
 schema = 1
 sources = [
   "docs/data/pipeline.md §5.3 (Attack roles)",
@@ -93,3 +95,18 @@ source = "06 §9.2 (headshot-only children: Vectis 'Incarnon Form Headshot AoE',
 pattern = "^(Balla|Cyath|Dehtat|Dokrahm|Kronsh|Mewan|Ooltha|Plague Keewar|Plague Kripath|Rabvee|Sepfahn) Strike$"
 roles = ["normal"]
 source = "07 E-7.42 (a zaw's strike attack is its normal attack; wiki Module:Weapons/data/modular names it '<strike> Strike')"
+
+[[rule]]
+pattern = "^Turret Expiry$"
+roles = ["unsupported"]
+source = "06 §6.4 (Azima \"Turret Expiry\", AmmoCost 75 = Mag: not scheduled, flagged unsupported because the deployed turret's own fire is not in the data; Decision), EC-06-88; CONTRACTS.md T21-R7, T18c"
+
+[[rule]]
+pattern = "^Cube \\(shot by player\\)$"
+roles = ["unsupported"]
+source = "06 §9.1 table (Quanta, Quanta Vandal, Tenet Quanta \"Cube (shot by player)\": not scheduled, flagged unsupported; the data give no timing for the cube, UNVERIFIED), EC-06-88; CONTRACTS.md T21-R7, T18c"
+
+[[rule]]
+pattern = "Singularity$"
+roles = ["unsupported"]
+source = "06 §9.4 (Alternox/Simulor singularity attacks are not scheduled, flagged as unsupported; Decision): Simulor \"Fully Stacked Orb Singularity\"; CONTRACTS.md T18c"

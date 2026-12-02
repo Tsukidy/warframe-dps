@@ -421,6 +421,14 @@ pub(crate) fn resolve(
             caster: p.caster.clone().unwrap_or_else(|| default_caster.caster()),
         });
     }
+    // T24-R10: a squadmate's augment buff cast by the build itself next to the same augment in its frame (a warning).
+    for (buff, m) in crate::validate::squadmate_augment_double_counts(b, &build.frame, &buffs) {
+        is.warnings.push(
+            Message::new(DocKey::BuffDoubleCount)
+                .arg("buff", &*gd.name(&b.items[buff.idx()].name))
+                .arg("item", &*gd.name(&b.items[m.idx()].name)),
+        );
+    }
     let mut custom: SmallVec<[(ItemId, f64); 4]> = SmallVec::new();
     for (id, x) in &sd.custom {
         if &**id == ABILITY_COMBO {

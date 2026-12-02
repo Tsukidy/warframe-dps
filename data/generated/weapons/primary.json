@@ -3817,7 +3817,9 @@
         "radius": null,
         "range": 6.0,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "unsupported"
+        ],
         "sc": 0.26,
         "shot": "hit_scan",
         "sniper_combo": null,
@@ -8862,7 +8864,9 @@
         "radius": null,
         "range": 6.0,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "unsupported"
+        ],
         "sc": 0.26,
         "shot": "hit_scan",
         "sniper_combo": null,
@@ -9309,7 +9313,9 @@
         "radius": null,
         "range": 6.0,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "unsupported"
+        ],
         "sc": 0.26,
         "shot": "hit_scan",
         "sniper_combo": null,
@@ -26267,7 +26273,9 @@
         "radius": null,
         "range": null,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "unsupported"
+        ],
         "sc": 0.0,
         "shot": "discharge",
         "sniper_combo": null,

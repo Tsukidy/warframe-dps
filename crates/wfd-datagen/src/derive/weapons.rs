@@ -556,6 +556,11 @@ pub fn derive_weapon(
         if held {
             roles |= AttackRoles::BEAM;
         }
+        // 06 §9.4: "Attacks whose ShotType is DoT without EffectDuration … are not scheduled (flagged as unsupported)"
+        // (Decision); the named cases (Azima, Quanta, singularities) are rules of `rules/attack_roles.toml` (T21-R7).
+        if shot == ShotType::Discharge && a.effect_duration.is_none() {
+            roles |= AttackRoles::UNSUPPORTED;
+        }
         if is_melee_weapon
             && !is_child
             && matches!(
@@ -929,6 +934,7 @@ pub fn derive_weapon(
     if let Some(o) = ov {
         apply_weapon_override(&mut weapon, &attack_names, o, &mut overridden, report);
     }
+    settle_held(&mut weapon.attacks);
     // 06 §4.3, §6.4: a returning projectile that is not a speargun throw (the Cedo glaive, row L400) returns after its
     // T_ret, authored as `AttackFireOverride.return_time` (`overrides/weapons/primary/cedo*.toml`, 5 s; T18-R16) and
     // written into `Attack.reload_override` (CONTRACTS.md "T08a" data conventions); speargun throws keep their data
@@ -954,6 +960,55 @@ pub fn derive_weapon(
         weapon,
         names: names_out,
         attack_names,
+    }
+}
+
+/// 06 §7.1: "Reload-triggered attacks (9.5) are not HELD and get no ramp"; and a hand trigger override (06 §4.3
+/// "Precedence") replaces the data class of the attack and of the children that took it (06 §4.2: children take their
+/// parent's class). After the overrides, an attack is HELD only when its firing attack's class is HELD and neither the
+/// attack nor its firing attack is reload-triggered; every other attack loses what `derive_weapon` gave it for HELD: the
+/// role `beam`, the `held` ramp spec, the `Beam` shot type (back to hit-scan, `names::shot_type`) and the class itself
+/// (a child takes its firing attack's class; a reload-triggered attack with the data's Held class becomes SEMI, one
+/// instance per reload start, 06 §9.5: Decision, the reload path ignores the class except to exclude HELD). T21-R5:
+/// the Catabolyst grenade then keeps Synth Charge (scope `none_of = ["beam"]`; `W:Synth_Charge` L35, 04 §3.2).
+fn settle_held(attacks: &mut [Attack]) {
+    let n = attacks.len();
+    let root_of = |i: usize| {
+        let mut r = i;
+        let mut hops = 0;
+        while let Some(p) = attacks[r].parent {
+            hops += 1;
+            if hops > n || p.0 as usize >= n {
+                break;
+            }
+            r = p.0 as usize;
+        }
+        r
+    };
+    let plan: Vec<(Trigger, bool)> = (0..n)
+        .map(|i| {
+            let r = root_of(i);
+            let reload =
+                (attacks[i].roles | attacks[r].roles).contains(AttackRoles::RELOAD_TRIGGERED);
+            (attacks[r].fire.trigger, reload)
+        })
+        .collect();
+    for (a, (root_trigger, reload)) in attacks.iter_mut().zip(plan) {
+        if root_trigger == Trigger::Held && !reload {
+            continue;
+        }
+        if a.fire.trigger == Trigger::Held {
+            a.fire.trigger = if root_trigger == Trigger::Held {
+                Trigger::Semi
+            } else {
+                root_trigger
+            };
+        }
+        a.fire.held = None;
+        a.roles.remove(AttackRoles::BEAM);
+        if a.shot == ShotType::Beam {
+            a.shot = ShotType::HitScan;
+        }
     }
 }
 
@@ -1199,11 +1254,165 @@ fn apply_weapon_override(
         if let Some(t) = a.return_time {
             at.reload_override = Some(t);
         }
+        // 06 §4.2 (table: Athodai "Alt-Fire" MAG_BURST with BD0 = 1/FR0), E-6.5: the hand burst delay BD0 when the data
+        // has no `BurstDelay` (`AttackFireOverride.burst_delay`, T21-R2); the data `BurstCount` keeps its count, else
+        // BC = 1 (06 §4.1, `M:Weapons.lua` L476; MAG_BURST takes BC from the magazine, E-6.11).
+        if let Some(d) = a.burst_delay {
+            let count = at.fire.burst.as_ref().map_or(1, |b| b.count);
+            at.fire.burst = Some(Burst { count, delay: d });
+        }
         at.roles |= a.roles;
         at.passives.extend(a.passives.iter().cloned());
         if let Some(s) = a.exalted_s {
             at.exalted_s = Some(s);
         }
         overridden.push(format!("attacks.{}.fire", at.key.slug).into());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The first weapon of the mini fixture with `n` copies of its first attack, all firing (no parent).
+    fn weapon(n: usize) -> Weapon {
+        let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../data/fixtures/mini/weapons/primary.json");
+        let ws: Vec<Weapon> = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
+        let mut w = ws.into_iter().next().unwrap();
+        let a = w.attacks[0].clone();
+        w.attacks = (0..n)
+            .map(|i| {
+                let mut x = a.clone();
+                x.key.idx = i as u8;
+                x.parent = None;
+                x.roles = AttackRoles::empty();
+                x.fire.burst = None;
+                x
+            })
+            .collect();
+        w
+    }
+
+    /// What `derive_weapon` gives an attack of the HELD class (06 §7.1).
+    fn make_held(a: &mut Attack) {
+        a.fire.trigger = Trigger::Held;
+        a.fire.held = Some(Held {
+            tick_rate: 12.0,
+            ramp_start: 0.2,
+            ramp_time: 0.6,
+        });
+        a.roles |= AttackRoles::BEAM;
+        a.shot = ShotType::Beam;
+    }
+
+    fn override_file(toml_text: &str) -> WeaponOverrideFile {
+        toml::from_str(toml_text).unwrap_or_else(|e| panic!("{e}"))
+    }
+
+    /// T21-R5 (06 §7.1, §9.5): the Catabolyst shape. The primary beam stays HELD; the reload-triggered grenade and its
+    /// explosion child lose the role `beam`, the ramp and the HELD class, so Synth Charge's `none_of = ["beam"]` scope
+    /// admits them (`W:Synth_Charge` L35).
+    #[test]
+    fn reload_triggered_attacks_are_not_held() {
+        let mut w = weapon(3);
+        for a in &mut w.attacks {
+            make_held(a);
+        }
+        w.attacks[0].roles |= AttackRoles::NORMAL;
+        w.attacks[1].roles |= AttackRoles::RELOAD_TRIGGERED;
+        w.attacks[1].shot = ShotType::Projectile;
+        // The explosion: a child of the grenade (its name rule gives it reload_triggered too; here only the parent has
+        // it, so the chain is what matters).
+        w.attacks[2].parent = Some(AttackIdx(1));
+        w.attacks[2].roles |= AttackRoles::CHILD | AttackRoles::RADIAL;
+        w.attacks[2].shot = ShotType::Aoe;
+        settle_held(&mut w.attacks);
+        let primary = &w.attacks[0];
+        assert_eq!(primary.fire.trigger, Trigger::Held);
+        assert!(primary.roles.contains(AttackRoles::BEAM) && primary.fire.held.is_some());
+        assert_eq!(primary.shot, ShotType::Beam);
+        for a in &w.attacks[1..] {
+            assert_eq!(a.fire.trigger, Trigger::Semi, "{}", a.key.slug);
+            assert!(!a.roles.contains(AttackRoles::BEAM), "{:?}", a.roles);
+            assert!(a.fire.held.is_none());
+        }
+        assert_eq!(w.attacks[1].shot, ShotType::Projectile);
+        assert_eq!(w.attacks[2].shot, ShotType::Aoe);
+        // The scope of Synth Charge (`data/curated/weapon_mod/.../synth_charge.toml`) admits the grenade now.
+        let none_of = AttackRoles::BEAM | AttackRoles::INCARNON_FORM | AttackRoles::WHOLE_MAGAZINE;
+        assert!(!w.attacks[1].roles.intersects(none_of));
+    }
+
+    /// T21-R5: a hand trigger that is not HELD (06 §4.3 precedence) clears what HELD gave the attack and its children,
+    /// which take the new class; a hit-scan beam becomes hit-scan again.
+    #[test]
+    fn a_non_held_trigger_override_clears_the_beam() {
+        let mut w = weapon(2);
+        for a in &mut w.attacks {
+            make_held(a);
+        }
+        w.attacks[1].parent = Some(AttackIdx(0));
+        w.attacks[1].roles |= AttackRoles::CHILD;
+        let names: Vec<Box<str>> = vec!["Alt-Fire".into(), "Alt-Fire AoE".into()];
+        let o = override_file(
+            r#"
+            id = "/Lotus/Weapons/Test"
+            [[attack]]
+            name = "Alt-Fire"
+            trigger = "auto"
+            "#,
+        );
+        let mut report = Report::default();
+        apply_weapon_override(&mut w, &names, &o, &mut Vec::new(), &mut report);
+        settle_held(&mut w.attacks);
+        assert!(report.errors.is_empty(), "{:?}", report.errors);
+        for a in &w.attacks {
+            assert_eq!(a.fire.trigger, Trigger::Auto, "{}", a.key.slug);
+            assert!(!a.roles.contains(AttackRoles::BEAM) && a.fire.held.is_none());
+            assert_eq!(a.shot, ShotType::HitScan);
+        }
+    }
+
+    /// T21-R2 (06 §4.2 table, E-6.5): `burst_delay` is copied into `FireSpec.burst`; without a data `BurstCount` the
+    /// count is 1 (MAG_BURST takes it from the magazine, E-6.11), with one the data count is kept.
+    #[test]
+    fn burst_delay_reaches_the_fire_spec() {
+        let mut w = weapon(2);
+        w.attacks[1].fire.burst = Some(Burst {
+            count: 3,
+            delay: 0.0,
+        });
+        let names: Vec<Box<str>> = vec!["Alt-Fire".into(), "Burst Shot".into()];
+        let o = override_file(
+            r#"
+            id = "/Lotus/Weapons/Test"
+            [[attack]]
+            name = "Alt-Fire"
+            trigger = "mag_burst"
+            burst_delay = 0.08333333333333333
+            [[attack]]
+            name = "Burst Shot"
+            burst_delay = 0.05
+            "#,
+        );
+        let mut report = Report::default();
+        apply_weapon_override(&mut w, &names, &o, &mut Vec::new(), &mut report);
+        assert!(report.errors.is_empty(), "{:?}", report.errors);
+        assert_eq!(w.attacks[0].fire.trigger, Trigger::MagBurst);
+        assert_eq!(
+            w.attacks[0].fire.burst,
+            Some(Burst {
+                count: 1,
+                delay: 1.0 / 12.0
+            })
+        );
+        assert_eq!(
+            w.attacks[1].fire.burst,
+            Some(Burst {
+                count: 3,
+                delay: 0.05
+            })
+        );
     }
 }

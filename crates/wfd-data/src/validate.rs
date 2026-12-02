@@ -5,7 +5,10 @@
 
 use crate::error::DataError;
 use std::collections::{BTreeMap, BTreeSet};
-use wfd_model::{Bundle, EffectDef, ItemKind, ShardColor, StableKey, Target, UniqueName};
+use wfd_model::{
+    BuffInstance, Bundle, Caster, EffectDef, FrameLoadout, ItemId, ItemKind, ShardColor, Slot,
+    StableKey, Target, UniqueName,
+};
 
 /// Checks `b`; every problem is one entry of [`DataError::Invalid`].
 pub fn validate(b: &Bundle) -> Result<(), DataError> {
@@ -242,4 +245,55 @@ pub(crate) fn shard_name_color(u: &UniqueName) -> Option<ShardColor> {
         "topaz" => ShardColor::Topaz,
         _ => return None,
     })
+}
+
+/// The suffix of a squadmate's buff named after a Warframe augment (T25's `buff/ability/*`, "Fireball Frenzy
+/// (squadmate)").
+const SQUADMATE_SUFFIX: &str = " (squadmate)";
+
+/// The scenario check of T24-R10 (CONTRACTS.md "2026-12-02 · Manager · Rulings on the curation batches T20-T25 and
+/// T29", ruling 4; "2026-12-02 · T18c · Derive and import follow-up"): an augment buff "<augment> (squadmate)" is a
+/// squadmate's cast (T25, default caster `ally`); the build's own augment is the warframe mod of that name in its frame
+/// (T24, class (c) `on_ability_cast` with the build's Strength; 04 §5.6). A pick of the buff with `caster = self` next
+/// to that mod in `frame.gen` or `frame.exilus` counts the build's cast twice. Returns (buff, frame mod) per such pick,
+/// in buff order. Auras are not augments: a squadmate's aura stacks with the build's own ("Rifle Amp (squadmate)" next
+/// to Rifle Amp is two auras), so only `ItemKind::FrameMod` items match. Names are compared in English (`Bundle.names`,
+/// the curated `name` of both files).
+pub(crate) fn squadmate_augment_double_counts(
+    b: &Bundle,
+    frame: &FrameLoadout,
+    buffs: &[BuffInstance],
+) -> Vec<(ItemId, ItemId)> {
+    let name = |id: ItemId| {
+        b.items
+            .get(id.idx())
+            .and_then(|it| b.names.get("en", &it.name))
+    };
+    let mods: Vec<ItemId> = frame
+        .r#gen
+        .iter()
+        .chain(std::iter::once(&frame.exilus))
+        .filter_map(|s| match s {
+            Slot::Mod { item, .. } => Some(*item),
+            _ => None,
+        })
+        .filter(|id| {
+            b.items
+                .get(id.idx())
+                .is_some_and(|it| matches!(it.kind, ItemKind::FrameMod { .. }))
+        })
+        .collect();
+    let mut out = Vec::new();
+    for bi in buffs {
+        if bi.caster != Caster::SelfCast {
+            continue;
+        }
+        let Some(augment) = name(bi.item).and_then(|n| n.strip_suffix(SQUADMATE_SUFFIX)) else {
+            continue;
+        };
+        if let Some(m) = mods.iter().find(|m| name(**m) == Some(augment)) {
+            out.push((bi.item, *m));
+        }
+    }
+    out
 }

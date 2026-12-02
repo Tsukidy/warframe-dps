@@ -30,6 +30,7 @@ export const MESSAGE_KEYS = {
   "doc.variant_invalid": { area: "doc", args: ["field"] },
   "doc.attack_unknown": { area: "doc", args: ["field", "attack"] },
   "doc.attack_duplicate": { area: "doc", args: ["field", "attack"] },
+  "doc.buff_double_count": { area: "doc", args: ["buff", "item"] },
   "item.unmodelled": { area: "engine", args: ["item"] },
   "item.stale": { area: "engine", args: ["item"] },
   "item.draft": { area: "engine", args: ["item"] },

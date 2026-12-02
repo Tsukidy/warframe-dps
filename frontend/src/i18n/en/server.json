@@ -27,6 +27,7 @@
   "doc.variant_invalid": "Invalid weapon variant setting {field}.",
   "doc.attack_unknown": "{field} names an unknown attack {attack}.",
   "doc.attack_duplicate": "{field} has more than one entry for attack {attack}.",
+  "doc.buff_double_count": "{buff} is set to the build's own cast while the frame carries {item}: the augment counts twice. Pick a squadmate as caster or remove the buff.",
   "item.unmodelled": "{item} is not modelled: it adds nothing to the result.",
   "item.stale": "{item} changed in the game since its effects were reviewed.",
   "item.draft": "{item} uses draft effects that are not reviewed yet.",

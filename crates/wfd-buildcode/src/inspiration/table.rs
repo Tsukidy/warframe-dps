@@ -49,6 +49,14 @@ pub const CUSTOM_KEYS: [(&str, &str); 26] = [
 /// The custom stat that is the T-11 value, not an effect (00 §6.3; contract review M-18).
 pub const ABILITY_COMBO_STAT: &str = "abilityCombo";
 
+/// The one custom stat the link stores in percent points, not in model units (T25-R11, CONTRACTS.md "2026-12-02 · T18c
+/// · Derive and import follow-up"): its form field has `data-d="0"` (index.html L1175), so the form handler keeps the
+/// typed number (`setCustomStat(y, 1 == z ? K / 100 : K)`, min.pretty.js@7bb6 L15237-15250), `reCalc` writes it to
+/// `p.l` (L9739), and `getStatusChance` adds it next to the status-chance mod sums inside a status chance kept in
+/// percent (L9918-9945): `p.l = 50` is +50 status-chance points, +0.50 in model units (`custom/absolute_status_chance`,
+/// a fraction feeding `sc_abs`, 00 §6.3). Import divides by 100, export multiplies by 100.
+pub const PERCENT_POINT_STAT: &str = "absolute_status_chance";
+
 /// The riven catalogue of the site's riven popup: link key `p` → (label `t`, tag `a`) (min.pretty.js@7bb6
 /// L14709-14752). The tag decides how the site applies the value (`showRiven`, L7281-7349: `element`, `phys` and
 /// `SMITE` rows go into that action group), so an exported row must carry it.

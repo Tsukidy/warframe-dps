@@ -493,6 +493,11 @@ bitflags::bitflags! {
     /// `FEEDER` is an addition of T19b (CONTRACTS.md "T19b", request T20-R14): a data attack that only feeds the fields
     /// of another attack and is not evaluated on its own (06 §7.4 E-6.18: the Kohm family's "Single Pellet" feeds the
     /// one spooling attack "Fully Spooled"); `rules/attack_roles.toml` sets it by name.
+    /// `UNSUPPORTED` is an addition of T18c (CONTRACTS.md "2026-12-02 · T18c · Derive and import follow-up", request
+    /// T21-R7): a data attack the engine does not schedule (06 §6.4 Azima "Turret Expiry", §9.1 the Quanta family's
+    /// "Cube (shot by player)", §9.4 singularity attacks and `DoT` attacks without `EffectDuration`: "not scheduled,
+    /// flagged unsupported"); set by `rules/attack_roles.toml` and `derive::weapons`. Like `FEEDER`, the attack lists of
+    /// the calculator and the objective skip it (engine follow-up, carried to T17).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
     pub struct AttackRoles: u32 {
         const NORMAL = 1 << 0;
@@ -526,6 +531,7 @@ bitflags::bitflags! {
         const STUN_GATED = 1 << 28;
         const RELOAD_FROM_EMPTY = 1 << 29;
         const FEEDER = 1 << 30;
+        const UNSUPPORTED = 1 << 31;
     }
 }
 flags_serde!(AttackRoles, u32, Lower);

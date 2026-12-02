@@ -52,6 +52,11 @@ message_keys! {
         /// Two entries for one attack in `toggles.melee_plans` or `toggles.pellet_hit` (T-30, T-41); the document is
         /// rejected, like `doc.slot_duplicate` (domain-model.md §9.3; CONTRACTS.md T01d).
         AttackDuplicate = "doc.attack_duplicate" [field, attack],
+        /// A squadmate's augment buff (`buff` = its name, "… (squadmate)") picked with `caster = self` while the build's
+        /// frame carries the same augment (`item` = the frame mod's name): the build's own augment is the frame mod
+        /// (04 §5.6 class (c), `on_ability_cast`), so the self-cast buff counts it a second time (a warning; the
+        /// document still resolves). Addition, CONTRACTS.md "2026-12-02 · T18c · Derive and import follow-up" (T24-R10).
+        BuffDoubleCount = "doc.buff_double_count" [buff, item],
     }
 }
 

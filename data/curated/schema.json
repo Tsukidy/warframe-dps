@@ -288,6 +288,15 @@
       "description": "Firing overrides of one attack (06 §4.3 per-attack rows), keyed by the data `AttackName`; absent fields keep the\ndata value.",
       "type": "object",
       "properties": {
+        "burst_delay": {
+          "description": "Burst delay BD0 (s) between the shots of a burst (06 §4.2, E-6.5), for an attack whose data has no `BurstDelay`\n(Athodai, Athodai Prime \"Alt-Fire\": MAG_BURST with BD0 = 1/FR0 = 1/12 s, 06 §4.2 table). Copied into\n`FireSpec.burst.delay` (the data `BurstCount`, else BC = 1, keeps its count). Addition, CONTRACTS.md\n\"2026-12-02 · T18c · Derive and import follow-up\" (T21-R2).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
         "charge_fixed": {
           "description": "Charge time not affected by mods (Phantasma; 06 E-6.4).",
           "type": [
@@ -764,7 +773,8 @@
           "dot_detonate",
           "stun_gated",
           "reload_from_empty",
-          "feeder"
+          "feeder",
+          "unsupported"
         ]
       },
       "uniqueItems": true

@@ -152,6 +152,57 @@ pub enum UnmatchedReason {
     Unexplained,
 }
 
+/// One firing attack whose ammo cost is at least its magazine (06 §6.4): `cost0 ≥ Mag0 > 1`, not in the whole-magazine
+/// hand list (role `whole_magazine`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct MagazineCostAttack {
+    /// The weapon's uniqueName.
+    pub weapon: UniqueName,
+    /// The weapon's English name.
+    pub weapon_name: Box<str>,
+    /// The attack's slug (`AttackKey.slug`).
+    pub attack: Box<str>,
+    /// Ammo cost cost0 per shot.
+    pub cost: f64,
+    /// Magazine Mag0: the attack's own (`Attack.magazine_override`, Incarnon forms) or the weapon's.
+    pub magazine: f64,
+    /// The attack's roles (readable names): `unsupported`, `incarnon_form`, `alt` … tell how each is handled.
+    pub roles: Vec<String>,
+}
+
+/// 06 §6.4: "The data build MUST report every attack with `cost0 ≥ Mag0 > 1` that is not in the [whole-magazine]
+/// list" (T21-R7). Firing attacks only: a child's data `AmmoCost` is never paid (06 §9.1, children are not scheduled on
+/// their own; Tenet Tetra "Grenade AoE"). In bundle order.
+pub fn magazine_cost_attacks(b: &wfd_model::Bundle) -> Vec<MagazineCostAttack> {
+    let mut out = Vec::new();
+    for w in &b.weapons {
+        let mag = w.magazine.as_ref().map(|m| m.size);
+        for a in &w.attacks {
+            if a.parent.is_some() || a.roles.contains(wfd_model::AttackRoles::WHOLE_MAGAZINE) {
+                continue;
+            }
+            let Some(m) = a.magazine_override.or(mag) else {
+                continue;
+            };
+            if m > 1.0 && a.ammo_cost >= m {
+                out.push(MagazineCostAttack {
+                    weapon: w.unique_name.clone(),
+                    weapon_name: b
+                        .names
+                        .get("en", &w.name)
+                        .unwrap_or(w.unique_name.as_str())
+                        .into(),
+                    attack: a.key.slug.clone(),
+                    cost: a.ammo_cost,
+                    magazine: m,
+                    roles: a.roles.names(),
+                });
+            }
+        }
+    }
+    out
+}
+
 /// The data name of an effect status (`draft`, `no_damage_effect`).
 fn status_name(st: EffectStatus) -> String {
     serde_json::to_value(st)
@@ -264,6 +315,25 @@ pub fn render_markdown(
         for (u, st) in &r.set_bonuses {
             s.push_str(&format!("| {u} | {} |\n", status_name(*st)));
         }
+    }
+    // 06 §6.4 (T21-R7): ammo cost ≥ magazine outside the whole-magazine hand list.
+    let heavy = magazine_cost_attacks(b);
+    s.push_str(&format!(
+        "\n## Attacks with ammo cost ≥ magazine > 1 outside the whole-magazine list (06 §6.4) ({})\n\n\
+         Each is an ordinary shot, an Incarnon form attack (06 §6.6) or `unsupported` (not scheduled); a new line here \
+         needs a decision (06 §6.4 hand list).\n\n| Weapon | Attack | cost0 | Mag0 | Roles |\n|---|---|---|---|---|\n",
+        heavy.len()
+    ));
+    for h in &heavy {
+        s.push_str(&format!(
+            "| {} (`{}`) | {} | {} | {} | {} |\n",
+            h.weapon_name,
+            h.weapon,
+            h.attack,
+            h.cost,
+            h.magazine,
+            h.roles.join(", ")
+        ));
     }
     let mut section = |title: &str, list: &[Message]| {
         s.push_str(&format!("\n## {title} ({})\n\n", list.len()));

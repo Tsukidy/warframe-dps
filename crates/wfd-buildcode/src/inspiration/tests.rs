@@ -316,6 +316,46 @@ fn ability_combo_custom_stat_is_t11() {
     assert_eq!(import_value(&v).0.scenario.toggles.ability_combo, Some(9));
 }
 
+/// T25-R11: `p.l` (`absolute_status_chance`) is in percent points in the link (its form field `data-d="0"`,
+/// min.pretty.js@7bb6 L15237-15250; added inside a status chance kept in percent, L9918-9945): `l = 50` imports as
+/// +0.50 (not +50 = +5,000 %), reported as a conversion, and exports back as 50. Its neighbours `p.j` (data-d 1, the
+/// site divides by 100) and `p.q` (a raw fraction) are already in model units and stay as they are.
+#[test]
+fn absolute_status_chance_is_in_percent_points() {
+    let mut v = base_link();
+    v["p"] = json!({ "l": 50, "j": 0.5, "q": 0.5 });
+    let (doc, report) = import_value(&v);
+    let custom = &doc.scenario.custom;
+    assert_eq!(custom.get("absolute_status_chance"), Some(&0.5), "p.l");
+    assert_eq!(custom.get("status_chance"), Some(&0.5), "p.j");
+    assert_eq!(custom.get("multishot"), Some(&0.5), "p.q");
+    assert!(report.unmapped.is_empty(), "{:?}", report.unmapped);
+    assert!(
+        report
+            .converted
+            .iter()
+            .any(|m| m.args.get("field") == Some(&MsgArg::Str("p.l".into()))),
+        "{:?}",
+        report.converted
+    );
+
+    // Export writes percent points again, and the link round-trips.
+    let url = export_bundle(&doc, mini()).unwrap_or_else(|e| panic!("{e:?}"));
+    let (link, _) = super::link::read_link(&url).unwrap();
+    assert_eq!(link["p"]["l"], json!(50.0), "{link}");
+    assert_eq!(link["p"]["j"], json!(0.5), "{link}");
+    let (back, _, _) = import_bundle(&url, mini()).unwrap();
+    assert_eq!(back.scenario.custom, doc.scenario.custom);
+
+    // Fractional points keep their decimals (`shift_decimal`, no binary noise): 12.5 points = 0.125.
+    v["p"] = json!({ "l": 12.5 });
+    let (doc, _) = import_value(&v);
+    assert_eq!(
+        doc.scenario.custom.get("absolute_status_chance"),
+        Some(&0.125)
+    );
+}
+
 /// Progenitor, Incarnon perks, shards, arcanes, frame slots: export → import identity.
 #[test]
 fn export_import_identity_on_supported_scenarios() {

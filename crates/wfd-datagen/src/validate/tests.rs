@@ -186,6 +186,18 @@ fn validate_rank_scaling_display_unit() {
     );
 }
 
+/// T20-R17: the Rank-scaling check compares bound stack durations too: Argon Scope's 2, 3, 5, 6, 8, 9 s pass with
+/// `duration_rank = "linear"` (09 E-9.13, within one display unit) and fail without it (9 s at every rank).
+#[test]
+fn validate_rank_scaling_duration() {
+    pair(
+        "rank_scaling_duration",
+        "data.check.rank_scaling",
+        true,
+        checks::check_rank_scaling,
+    );
+}
+
 /// Ranges and units: a negative duration (DC-21: ≥ 0, 0 = no expiry).
 #[test]
 fn validate_ranges() {
@@ -714,4 +726,158 @@ fn validate_exalted_minimum_and_zoom_level() {
             r.errors
         );
     }
+}
+
+/// T19b (09 E-9.60): a Genesis family (`incarnon/pass.toml`, `native = false`) with a perk at evolution V fails: the
+/// line has 4 evolutions ("no choice for t > T(W)"); the same perk on a native line passes.
+#[test]
+fn validate_incarnon_rejects_a_perk_above_the_line() {
+    let weapons: BTreeMap<&str, &str> =
+        [("/Lotus/Weapons/Tenno/Rifle/BratonPrime", "Braton Prime")].into();
+    let p = fixture_dir().join("incarnon/pass.toml");
+    let text = std::fs::read_to_string(&p).unwrap();
+    let five = "\n[[perk]]\nid = \"wfd:perk/braton/t5_0\"\nname = \"Perk 5.0\"\ntier = 5\nindex = 0\n\
+                status = \"unmodelled\"\n";
+    for (text, fails) in [
+        (format!("{text}{five}"), true),
+        (
+            format!(
+                "{}{five}",
+                text.replace(
+                    "family = \"braton\"\n",
+                    "family = \"braton\"\nnative = true\n"
+                )
+            ),
+            false,
+        ),
+    ] {
+        let f: IncarnonFamilyFile = wfd_model::curated::parse_curated(&p, &text).unwrap();
+        let tree = wfd_model::curated::CuratedTree {
+            incarnon: vec![(p.clone(), f)],
+            ..Default::default()
+        };
+        let mut r = Report::default();
+        checks::check_incarnon(&tree, &weapons, &mut r);
+        assert_eq!(!r.errors.is_empty(), fails, "{:?}", r.errors);
+    }
+}
+
+/// T22-R2: two curated files with one id are an error naming both; distinct ids pass; a perk id that is also an item
+/// file's id is the same error.
+#[test]
+fn validate_duplicate_ids() {
+    let file = |name: &str| {
+        let p = fixture_dir().join("duplicate_ids").join(name);
+        let f: CuratedItemFile =
+            wfd_model::curated::parse_curated(&p, &std::fs::read_to_string(&p).unwrap()).unwrap();
+        (PathBuf::from(format!("duplicate_ids/{name}")), f)
+    };
+    for (names, fails) in [(["a.toml", "c.toml"], false), (["a.toml", "b.toml"], true)] {
+        let tree = wfd_model::curated::CuratedTree {
+            items: names.iter().map(|n| file(n)).collect(),
+            ..Default::default()
+        };
+        let mut r = Report::default();
+        checks::check_duplicate_ids(&tree, &mut r);
+        assert_eq!(
+            keys(&r, true).iter().any(|k| k == "data.check.references"),
+            fails,
+            "{names:?}: {:?}",
+            r.errors
+        );
+        if fails {
+            let m = format!("{:?}", r.errors);
+            assert!(
+                m.contains("duplicate_ids/a.toml") && m.contains("duplicate_ids/b.toml"),
+                "{m}"
+            );
+        }
+    }
+    // A perk whose id is an item file's id.
+    let p = fixture_dir().join("incarnon_perks/pass.toml");
+    let text = std::fs::read_to_string(&p).unwrap().replace(
+        "wfd:perk/braton/t3_0",
+        "/Lotus/Upgrades/Mods/Test/Serration",
+    );
+    let fam: IncarnonFamilyFile = wfd_model::curated::parse_curated(&p, &text).unwrap();
+    let tree = wfd_model::curated::CuratedTree {
+        items: vec![file("a.toml")],
+        incarnon: vec![(p, fam)],
+        ..Default::default()
+    };
+    let mut r = Report::default();
+    checks::check_duplicate_ids(&tree, &mut r);
+    assert_eq!(r.errors.len(), 1, "{:?}", r.errors);
+}
+
+/// T18b-R1: the perks of an Incarnon family file get the item checks: a perk whose bound value differs from its
+/// `upstream` text fails the Binding check (an error for a `verified` perk); the passing family has none.
+#[test]
+fn validate_perks_get_the_item_checks() {
+    let weapons: BTreeMap<&str, &str> =
+        [("/Lotus/Weapons/Tenno/Rifle/BratonPrime", "Braton Prime")].into();
+    let rules = rules();
+    for which in ["pass", "fail"] {
+        let p = fixture_dir()
+            .join("incarnon_perks")
+            .join(format!("{which}.toml"));
+        let f: IncarnonFamilyFile =
+            wfd_model::curated::parse_curated(&p, &std::fs::read_to_string(&p).unwrap()).unwrap();
+        let tree = wfd_model::curated::CuratedTree {
+            incarnon: vec![(p.clone(), f)],
+            ..Default::default()
+        };
+        let mut r = Report::default();
+        checks::check_perks(&tree, &rules, &weapons, &mut r);
+        checks::check_incarnon(&tree, &weapons, &mut r);
+        assert_eq!(
+            keys(&r, true).iter().any(|k| k == "data.check.binding"),
+            which == "fail",
+            "{which}: {:?}",
+            r.errors
+        );
+        if which == "pass" {
+            assert!(r.errors.is_empty(), "{:?}", r.errors);
+        }
+    }
+}
+
+/// `report --coverage` (T20-R3, T22-R5): the rows of a coverage file give each stated minimum with the batch's count
+/// on the curated tree; a minimum above the count does not hold, minimum 0 always does.
+#[test]
+fn coverage_rows_of_a_batch() {
+    let tree = wfd_model::curated::CuratedTree {
+        items: vec![
+            (
+                PathBuf::from("weapon_mod/rifle/serration.toml"),
+                load("references", "pass"),
+            ),
+            (
+                PathBuf::from("weapon_mod/melee/x.toml"),
+                load("references", "pass"),
+            ),
+        ],
+        ..Default::default()
+    };
+    let f = |min: u32| CoverageFile {
+        task: "T20".into(),
+        dirs: vec!["weapon_mod/rifle".into()],
+        min_modelled: [("weapon_mod".into(), min), ("stance".into(), 0)].into(),
+        ..Default::default()
+    };
+    let rows = coverage_rows(&f(1), &tree, 0);
+    assert_eq!(
+        rows.iter()
+            .map(|r| (&*r.kind, r.count, r.minimum, r.holds()))
+            .collect::<Vec<_>>(),
+        [("stance", 0, 0, true), ("weapon_mod", 1, 1, true)]
+    );
+    let rows = coverage_rows(&f(2), &tree, 0);
+    assert!(
+        !rows
+            .iter()
+            .find(|r| &*r.kind == "weapon_mod")
+            .unwrap()
+            .holds()
+    );
 }

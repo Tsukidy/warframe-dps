@@ -1,22 +1,17 @@
 {
   "coverage": {
     "aura": {
-      "draft": 17,
-      "no_damage_effect": 19
+      "unmodelled": 36
     },
     "frame_arcane": {
       "unmodelled": 64
     },
     "frame_mod": {
-      "draft": 32,
-      "no_damage_effect": 288,
-      "unmodelled": 50,
-      "verified": 11
+      "draft": 2,
+      "unmodelled": 379
     },
     "shard": {
-      "draft": 9,
-      "no_damage_effect": 17,
-      "unmodelled": 1
+      "unmodelled": 27
     },
     "stance": {
       "no_damage_effect": 26,
@@ -27,16 +22,16 @@
       "unmodelled": 62
     },
     "weapon_mod": {
-      "auto": 396,
+      "auto": 397,
       "draft": 4,
-      "no_damage_effect": 107,
-      "unmodelled": 113,
-      "verified": 81
+      "no_damage_effect": 98,
+      "unmodelled": 137,
+      "verified": 65
     }
   },
   "created_at": "2026-11-21T02:03:16Z",
-  "curated_rev": "sha256:ddfba172ac4d9b89",
-  "data_version": "index-20261028T171419Z+21c1486e",
+  "curated_rev": "sha256:3b00f052451fc7b6",
+  "data_version": "index-20261028T171419Z+f858f0a2",
   "game_baseline": "Hotfix 44.1.4",
   "licences": [
     {
@@ -178,7 +173,7 @@
       "url": "https://github.com/WFCD/warframe-items"
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "sources": [
     {
       "id": "Module:Arcane/data",
@@ -464,7 +459,7 @@
     },
     {
       "id": "data/curated",
-      "revision": "sha256:ddfba172ac4d9b89",
+      "revision": "sha256:3b00f052451fc7b6",
       "source": "curated",
       "timestamp": null
     }

@@ -1,0 +1,35 @@
+schema = 1
+family = "braton"
+sources = ["fixture"]
+# A Genesis line (09 E-9.60 T(W) = 4). The perks are checked like item files (T18b-R1): binding, unbound numbers,
+# ranges and the rest of `check_item`, against each perk's own `upstream` text.
+
+[variants]
+braton_prime = "/Lotus/Weapons/Tenno/Rifle/BratonPrime"
+
+[[perk]]
+id = "wfd:perk/braton/t2_0"
+name = "Perk 2.0"
+tier = 2
+index = 0
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Genesis", text = "+30% Critical Chance" }
+
+[[perk.effect]]
+stat = "cc_rel"
+value = { max = 0.30, bind = "n1%" }
+
+[[perk]]
+id = "wfd:perk/braton/t3_0"
+name = "Perk 3.0"
+tier = 3
+index = 0
+status = "unmodelled"
+
+[[perk]]
+id = "wfd:perk/braton/t4_0"
+name = "Perk 4.0"
+tier = 4
+index = 0
+status = "unmodelled"

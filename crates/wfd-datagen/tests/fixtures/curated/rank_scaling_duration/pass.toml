@@ -1,0 +1,15 @@
+# Argon Scope (W:Argon_Scope, WFCD levelStats in ranks.txt): the duration scales with rank, 9·(r + 1)/6 s shown
+# rounded (09 E-9.13, §5.3), so the duration needs `duration_rank = "linear"` (T20-R17).
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/ArgonScope"
+name = "Argon Scope"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "On Weak Point Hit: +135% Critical Chance when Aiming for 9s" }
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.35, bind = "n1%" }
+when = { trigger = "while_aiming" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n2", duration_rank = "linear", refresh = "refresh", gain_on = { trigger = "on_weak_point_hit" } }

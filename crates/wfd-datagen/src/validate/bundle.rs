@@ -275,6 +275,21 @@ pub fn check_spec_anchors(b: &Bundle, report: &mut Report) {
     }
 }
 
+/// The exalted weapons of a bundle (pseudo-exalted ones excluded) with an `exalted` entry, and all of them: the count
+/// of T29's `min_modelled.exalted` (pipeline.md §7, P3-2).
+pub fn exalted_counts(b: &Bundle) -> (u32, u32) {
+    let exalted: Vec<&wfd_model::Weapon> = b
+        .weapons
+        .iter()
+        .filter(|w| {
+            w.traits.contains(WeaponTraits::EXALTED)
+                && !w.traits.contains(WeaponTraits::PSEUDO_EXALTED)
+        })
+        .collect();
+    let present = exalted.iter().filter(|w| w.exalted.is_some()).count() as u32;
+    (present, exalted.len() as u32)
+}
+
 /// Exalted and zoom gates (pipeline.md §7, contract review N-1, P3-2): each `exalted` override that cites 01 Table
 /// 4.3-A equals the row naming the weapon (model and per-rank values), and each `[[attack]]` `exalted_s` of such a
 /// file equals one series of that row (the weapon's own, or an attack's: Noctua's active attack) on a model-1 row;
@@ -332,16 +347,8 @@ pub fn check_exalted_and_zoom(b: &Bundle, v: &ValidationConfig, report: &mut Rep
             ));
         }
     }
-    let exalted: Vec<&wfd_model::Weapon> = b
-        .weapons
-        .iter()
-        .filter(|w| {
-            w.traits.contains(WeaponTraits::EXALTED)
-                && !w.traits.contains(WeaponTraits::PSEUDO_EXALTED)
-        })
-        .collect();
-    let present = exalted.iter().filter(|w| w.exalted.is_some()).count() as u32;
-    let missing = exalted.len() as u32 - present;
+    let (present, total) = exalted_counts(b);
+    let missing = total - present;
     let min = v
         .coverage
         .iter()

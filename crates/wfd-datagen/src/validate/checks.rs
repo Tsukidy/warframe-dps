@@ -416,7 +416,9 @@ pub fn check_unbound_numbers(cx: &ItemCtx<'_>, report: &mut Report) {
 }
 
 /// Rank scaling: for every rank of WFCD `levelStats`, the bound value at that rank (09 E-9.13), rendered by the
-/// canonical English renderer, matches the rank text's number within one display unit (09 §5.3, `DS:wfcd` §3.4). Ranks
+/// canonical English renderer, matches the rank text's number within one display unit (09 §5.3, `DS:wfcd` §3.4). The
+/// bound numbers checked are the value (`value.rank`) and the stack duration (`stacks.duration_rank`; `None` = the
+/// same duration at every rank; T20-R17: a missing `duration_rank` on a duration that scales with rank fails). Ranks
 /// whose text has another number structure (rank-gated lines) are skipped. Error for `verified`.
 pub fn check_rank_scaling(cx: &ItemCtx<'_>, report: &mut Report) {
     let Some(it) = cx.item else { return };
@@ -427,47 +429,65 @@ pub fn check_rank_scaling(cx: &ItemCtx<'_>, report: &mut Report) {
     let r_max = (ranks.len() - 1).min(255) as u8;
     let top_n = number_tokens(top).len();
     for (i, e) in cx.file.effects.iter().enumerate() {
-        let ValueExpr::Ranked {
+        // (field, bound value at maximum rank, its rank curve (`None` = constant), binding)
+        let mut bound: Vec<(
+            &str,
+            f64,
+            Option<&wfd_model::RankCurve>,
+            &wfd_model::Binding,
+        )> = Vec::new();
+        if let ValueExpr::Ranked {
             max,
             rank,
             bind: Some(b),
         } = &e.value
-        else {
-            continue;
-        };
-        let Some(tok) = BindingToken::parse(&b.0) else {
-            continue;
-        };
-        let form = match tok.conv {
-            BindConv::Percent => Written::Percent,
-            BindConv::Multiplier => Written::Multiplier,
-            BindConv::Raw => Written::Absolute,
-        };
-        for (r, text) in ranks.iter().enumerate() {
-            let toks = number_tokens(text);
-            if toks.len() != top_n {
-                continue;
-            }
-            let Some(w) = toks.get(tok.k - 1) else {
+        {
+            bound.push(("value", *max, Some(rank), b));
+        }
+        if let Some(s) = &e.stacks
+            && let Some(b) = &s.bind_duration
+        {
+            bound.push(("stacks.duration", s.duration, s.duration_rank.as_ref(), b));
+        }
+        for (what, max, curve, b) in bound {
+            let Some(tok) = BindingToken::parse(&b.0) else {
                 continue;
             };
-            let dec = text[w.span.0..w.span.1]
-                .split_once('.')
-                .map_or(0, |(_, d)| d.len().min(9) as u8);
-            let v = rank.value(*max, r as u8, r_max);
-            if !matches_written_dec(v, form, w.value, dec) {
-                let shown = render_effect(e, r as u8, r_max).unwrap_or_default();
-                cx.strict(
-                    report,
-                    DataKey::CheckRankScaling
-                        .message()
-                        .arg(
-                            "item",
-                            format!("{} ({shown} vs {})", cx.effect_name(e, i), w.value),
-                        )
-                        .arg("rank", r as u32),
-                );
-                break;
+            let form = match tok.conv {
+                BindConv::Percent => Written::Percent,
+                BindConv::Multiplier => Written::Multiplier,
+                BindConv::Raw => Written::Absolute,
+            };
+            for (r, text) in ranks.iter().enumerate() {
+                let toks = number_tokens(text);
+                if toks.len() != top_n {
+                    continue;
+                }
+                let Some(w) = toks.get(tok.k - 1) else {
+                    continue;
+                };
+                let dec = text[w.span.0..w.span.1]
+                    .split_once('.')
+                    .map_or(0, |(_, d)| d.len().min(9) as u8);
+                let v = curve.map_or(max, |c| c.value(max, r as u8, r_max));
+                if !matches_written_dec(v, form, w.value, dec) {
+                    let shown = if what == "value" {
+                        render_effect(e, r as u8, r_max).unwrap_or_default()
+                    } else {
+                        format!("{what} {v}")
+                    };
+                    cx.strict(
+                        report,
+                        DataKey::CheckRankScaling
+                            .message()
+                            .arg(
+                                "item",
+                                format!("{} ({shown} vs {})", cx.effect_name(e, i), w.value),
+                            )
+                            .arg("rank", r as u32),
+                    );
+                    break;
+                }
             }
         }
     }
@@ -648,13 +668,116 @@ pub fn check_fire_charge_rate(cx: &ItemCtx<'_>, report: &mut Report) {
     }
 }
 
+/// One id per curated record (T22-R2): two item files with one `id` would both apply to the same catalogue item (the
+/// later one silently winning), and a perk id is an item id too, so every id of the tree (item and set files, the
+/// perks of Incarnon family files) names one file or perk. Error, naming both files.
+pub fn check_duplicate_ids(tree: &CuratedTree, report: &mut Report) {
+    let mut seen: BTreeMap<&str, String> = BTreeMap::new();
+    let records = tree
+        .items
+        .iter()
+        .map(|(p, f)| (f.id.as_str(), p.display().to_string()))
+        .chain(tree.incarnon.iter().flat_map(|(p, f)| {
+            f.perks
+                .iter()
+                .map(move |k| (k.id.as_str(), format!("{} (perk)", p.display())))
+        }));
+    for (id, file) in records {
+        if let Some(first) = seen.get(id) {
+            report.error(
+                DataKey::CheckReferences
+                    .message()
+                    .arg("file", file.clone())
+                    .arg(
+                        "id",
+                        format!("{id}: the id of {first} as well (one curated file per id)"),
+                    ),
+            );
+        } else {
+            seen.insert(id, file);
+        }
+    }
+}
+
+/// The item checks of pipeline.md §7 on every perk of every Incarnon family file (T18b-R1): a perk is checked like an
+/// item file of a weapon-slot kind (its element entries take the `Slot` order of the perk slot `inc<t>`,
+/// domain-model.md §13), against its own `upstream` text. No upstream record carries perk text, so a perk has no
+/// catalogue item: the Rank-scaling check does not apply (perks have no ranks) and binding reads the stored text.
+pub fn check_perks(
+    tree: &CuratedTree,
+    rules: &CuratedRules,
+    weapons: &BTreeMap<&str, &str>,
+    report: &mut Report,
+) {
+    for (path, fam) in &tree.incarnon {
+        for p in &fam.perks {
+            let f = perk_file(p, fam);
+            let cx = ItemCtx {
+                path,
+                file: &f,
+                item: None,
+                rules,
+                weapons,
+                set_exists: false,
+            };
+            check_item(&cx, report);
+        }
+    }
+}
+
+/// A perk as an item file for the item checks (kind `weapon_mod`: a weapon-slot item, domain-model.md §13).
+pub fn perk_file(
+    p: &wfd_model::curated::CuratedPerk,
+    fam: &wfd_model::curated::IncarnonFamilyFile,
+) -> CuratedItemFile {
+    CuratedItemFile {
+        schema: fam.schema,
+        id: p.id.clone(),
+        name: p.name.clone(),
+        kind: CuratedKind::WeaponMod,
+        status: p.status,
+        sources: p.sources.clone(),
+        upstream: p.upstream.clone(),
+        ignore_numbers: p.ignore_numbers.clone(),
+        excluded_lines: p.excluded_lines.clone(),
+        notes: p.notes.clone(),
+        scope: p.scope.clone(),
+        effects: p.effects.clone(),
+        group: None,
+        toggle: None,
+        strength_scaled: None,
+        duration_scaled: None,
+        default_caster: None,
+        subsumable: None,
+        color: None,
+        tauforged_factor: None,
+        inspiration_key: None,
+        inspiration_name: None,
+        max_rank: None,
+        member_scale: None,
+        noncounting: Vec::new(),
+        ability_source: None,
+        params: Vec::new(),
+    }
+}
+
 /// Incarnon completeness: every curated family has perks for the evolutions with a choice, 2..=T(W) (09 E-9.60: T(W)
-/// = 5 for a native line, 4 for a Genesis; error, the file exists; T18b) and its variants name catalogue weapons
-/// (References). A perk above T(W) is a placement error (`join::placed`).
+/// = 5 for a native line, 4 for a Genesis; error, the file exists; T18b), no perk above T(W) ("no choice for t >
+/// T(W)"; also a placement error, `join::placed`), and its variants name catalogue weapons (References).
 pub fn check_incarnon(tree: &CuratedTree, weapons: &BTreeMap<&str, &str>, report: &mut Report) {
     for (path, f) in &tree.incarnon {
         let tiers: BTreeSet<u8> = f.perks.iter().map(|p| p.tier).collect();
-        for t in 2..=crate::join::placed::evolutions(f.native) {
+        let tw = crate::join::placed::evolutions(f.native);
+        if let Some(t) = tiers.iter().copied().find(|t| *t > tw) {
+            report.error(DataKey::CheckIncarnon.message().arg(
+                "family",
+                format!(
+                    "{} (a perk at tier {t}, but the line has {tw} evolutions; 09 E-9.60 T(W))",
+                    f.family
+                ),
+            ));
+        }
+        for t in 2..=tw {
             if !tiers.contains(&t) {
                 report.error(
                     DataKey::CheckIncarnon

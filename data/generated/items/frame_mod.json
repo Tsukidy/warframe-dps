@@ -2684,7 +2684,31 @@
     },
     "max_rank": 3,
     "name": "/Lotus/Powersuits/Excalibur/SwordOfDoomAugmentCard",
-    "params": [],
+    "params": [
+      {
+        "choices": [
+          {
+            "label": null,
+            "value": "HEA"
+          },
+          {
+            "label": null,
+            "value": "TOX"
+          },
+          {
+            "label": null,
+            "value": "COL"
+          },
+          {
+            "label": null,
+            "value": "ELE"
+          }
+        ],
+        "default": "HEA",
+        "key": "element",
+        "kind": "choice"
+      }
+    ],
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,

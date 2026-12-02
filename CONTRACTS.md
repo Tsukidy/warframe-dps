@@ -6912,3 +6912,173 @@ task: T16b (Monte Carlo follow-ups, high; work-breakdown.md).
    section of `spec_constants.rs`.
 7. **Noted**: T16's CONTRACTS note that T15a does not recompose strikes with s_phys is stale (T15a's review fixes added
    it, ENG-4).
+
+---
+
+## 2026-12-02 · T19b · Curation tools follow-up
+
+T19b implements ruling 3 of "Rulings on T18b, T20 and T22": the tool fixes the curation batches depend on. No frozen
+signature changed (`attach_effects`, `validate`, `check_item`, `merge_curated`, `apply_parts`, `derive_bundle`, `build`,
+`curate` CLI); `validate::coverage::counts` keeps its signature. `cargo xtask effect-smoke` reports **0 problems** on
+the committed data (447 items evaluated: 445 weapon mods and the 2 exalted-weapon augments; 560 effects probed in and
+out of scope; 1,310 mechanic ids distinct; at most 6 `mech.<n>` signatures), down from 34.
+
+### Interface additions (work-breakdown.md §2.1)
+
+| Addition | File (owner) | Why |
+|---|---|---|
+| `SetDef.status: EffectStatus` (`#[serde(default)]` = `verified` for documents without it); `BUNDLE_SCHEMA_VERSION` 1 → 2 | `wfd-model/src/item.rs`, `bundle.rs` (T01a) | T18b-R3: draft and stale set bonuses are marked like items (domain-model.md §15.3). The pipeline writes the status of the set's curated file and `unmodelled` for a set without one (`derive_bundle`). The engine's result marks read it (T17); nothing reads it yet. `SetDef` is a bundle type with no TypeScript or schema export, and the set DTOs (`SetSummary`, `SetView`) carry no status, so the UI cannot badge it until they do (manager request 2 under "Review fixes" below) |
+| `AttackRoles::FEEDER = 1 << 30` (`feeder`) | `wfd-model/src/enums.rs` (T01a) | T20-R14: a data attack that only feeds another attack's fields and is not evaluated on its own (06 §7.4 E-6.18: Kohm, Kuva Kohm, Kohmak, Twin Kohmak "Single Pellet"). Set by a name rule of `rules/attack_roles.toml`. **Engine follow-up (T15a/T16/T17 owners)**: the attack lists of the calculator and the objective should skip `feeder` attacks; today they are still evaluated like any firing attack. The precedent is T08a's `RELOAD_FROM_EMPTY` |
+| `wfd-datagen report --coverage <FILE>` | `crates/wfd-datagen/src/main.rs` (T18) | T20-R3, T22-R5: the batch acceptance. Runs the pipeline as `check` does (a validation error fails it, the committed coverage files included), prints each key of the given file (`kind count minimum ok/FAILS`) and exits 1 with a `data.check.coverage` error when a minimum fails; writes nothing (a candidate file outside `data/validation/coverage/` can be tried) |
+| `validate::{coverage_rows, CoverageRow, exalted_counts}`, `validate::coverage::counts_in` | `validate/{coverage,bundle,mod}.rs` (T19) | the library side of `report --coverage` (`exalted` counted on the run's bundle as in the Exalted gate) |
+| `validate::checks::{check_duplicate_ids, check_perks, perk_file}` | `validate/checks.rs` (T19) | T22-R2 and T18b-R1, run by `validate` |
+| `effects::field::PE_ABILITY_DESCRIPTION` (`"pe.ability.description"`), `effects::{ability_texts, placed_current_text}` | `effects/mod.rs` (T19) | T18b-R1: the upstream reader of ability buffs (below) |
+
+`frontend/src/api/generated/{AttackDetail,VisibilitySchema}.ts` and `data/curated/schema.json` regenerated (`cargo
+xtask gen-ts`, `gen-schema`; the role list gains `feeder`). `data/fixtures/mini/manifest.json` (T03's) takes
+`schema_version: 2` (the fixture is loaded by tests that compare it with `BUNDLE_SCHEMA_VERSION`; its `sets.json` has no
+`status` and reads `verified`).
+
+### What changed (each with a test)
+
+- **effect-smoke (T22-R4)** (`xtask/src/effect_smoke.rs`): dynamic coefficients are compared term by term, keyed by
+  (slot, state variables), so `Per::ComboTierAboveOne` (`coef·M − coef`, sum 0 on the slot) is a change; the direction
+  of a dynamic change is read at a probe state (indicators 1, counts and multipliers such as M(c̄) at 2). A
+  `counter_bonus` is probed on its `params.stat` (a constant under `all_max`, lower.rs) or on the mechanics, inside its
+  `applies_to`. A `convert_damage` is probed on the mechanics or the element outcome (a conversion to an element
+  combines, 01 E-1.13; Chromatic Blade). Nothing was relaxed: a target moving outside its scope or against its
+  direction, an undeclared slot, and a scope that matches no attack still fail. Tests
+  `smoke_dynamic_terms_and_counters_pass` (Blood Rush, Weeping Wounds, Power Throw, Flawed Power Throw on the
+  committed data), `smoke_direction_reads_dynamic_terms_at_the_probe_state` (a reversed `M − 1` fails its direction),
+  `smoke_reports_a_misscoped_counter` (Power Throw scoped to primaries), the existing
+  `smoke_reports_a_scope_that_matches_nothing`.
+- **effect-smoke (T22-R13)**: a warframe mod whose effects all name exalted weapons (Chromatic Blade, Reactive Storm;
+  bundle kind `frame_mod`) is equipped in `Build.frame.gen[0]` and tried on those weapons. Test
+  `smoke_equips_an_exalted_augment` (both pass; Reactive Storm's status scoped to throws fails). Both files can leave
+  `draft` once T22 reviews them (their notes name T22-R3 and T22-R13 as the reason).
+- **Curated item parameters (T22-R3)** (`derive/mod.rs`): `derive_bundle` copies a catalogue item's curated
+  `[[param]]` list into `Item.params` (placed items already carried theirs); Chromatic Blade's `element` reaches L1.
+  Test `generated_fields::curated_item_parameters_reach_the_bundle`.
+- **Duplicate ids (T22-R2)** (`validate/checks.rs`): two item files, or an item file and a perk, with one id are a
+  `data.check.references` error naming both files. Fixture `tests/fixtures/curated/duplicate_ids/`, test
+  `validate_duplicate_ids`.
+- **Rank scaling of durations (T20-R17)**: the Rank-scaling check also compares a bound `stacks.duration` with each
+  rank text (`duration_rank`, `None` = the same at every rank, within one display unit). Fixture
+  `rank_scaling_duration/` (Argon Scope 2/3/5/6/8/9 s), test `validate_rank_scaling_duration`. The committed data
+  passes (`check` exit 0).
+- **Incarnon perks (T18b-R1)**: `check_perks` runs `check_item` on every perk (as a weapon-slot item: schema,
+  references, class, element order, binding against the perk's stored `upstream`, unbound numbers, ranges, Tennokai,
+  Fire/Charge Rate; no rank scaling: perks have no ranks). Fixture `incarnon_perks/`, test
+  `validate_perks_get_the_item_checks`. Stale detection: an ability buff whose `upstream.field` is
+  `pe.ability.description` is fingerprint-checked (and auto-patched) against the Public Export description of the
+  ability with its English name (frames' `abilities` and `ExportAbilities`; a name with two texts has none). **Limit**:
+  PE ability descriptions are short prose without numbers (Roar: "Grants all nearby Warframes increased damage for a
+  short duration."), so the field is a fingerprint only: a buff that binds numbers (`bind = "nK"`) cannot use it (its
+  bindings fail the Binding check), and stale detection of bound buff values stays open (T18b-R1 partly open: it needs
+  a source that carries the numbers, e.g. the wiki ability data, which no reader parses yet). No upstream
+  record carries Incarnon perk or custom-stat text, so those stay unchecked; placement says so per file (a warning for
+  a buff or custom stat whose field has no reader; the perk warning now says bindings are checked). Test
+  `effects_placed_buff_reads_the_pe_ability_text`.
+- **`SetDef.status` (T18b-R3)**: above. Test `generated_fields::sets_carry_a_status`.
+- **Incarnon fixture (09 E-9.60)**: `tests/fixtures/curated/incarnon/{pass,fail}.toml` (Braton, a Genesis line) no
+  longer carry an evolution-V perk; `check_incarnon` now also rejects a perk above T(W) (a placement error before).
+  Test `validate_incarnon_rejects_a_perk_above_the_line`.
+- **`CEDO_GLAIVE_RETURN` removed (T20-R4)** (`derive/weapons.rs`): T_ret comes from `return_time` only; a returning
+  attack that is not a speargun throw and has none is a `data.correction` warning (none on the committed data). Both
+  Cedo glaives keep 5 s; their provenance loses the derived `attacks.alt_fire_glaive.reload_override` entry. Test
+  `generated_fields::cedo_glaive_return_comes_from_the_override`.
+- **Kohm feeder (T20-R14)**: `rules/attack_roles.toml` rule `^Single Pellet$` → `feeder`. Test
+  `generated_fields::kohm_single_pellet_is_a_feeder`. T20 and T21 need not author anything.
+- **Glaive heavy detonations (T22-R9)**: `rules/attack_roles.toml` rule `Throw Recall Explosion$` → `heavy` (07 §9.4;
+  the engine's glaive schedule already looks for an `explosion` with `heavy`, `schedule/melee.rs`). Test
+  `generated_fields::glaive_recall_explosions_are_heavy`.
+- **`scaffold_path` (T22-R10)** (`curated/cli.rs`): a wiki `Type` in braces (Flawed Sure Shot `{Pistol}`) is stripped.
+  Test `scaffold_path_strips_the_braces_of_a_type`.
+
+### Edits in other owners' files
+
+- `crates/wfd-datagen/src/main.rs`, `tests/cli.rs` (T18, shared): the `report --coverage` option; tests
+  `report_takes_a_coverage_file`, `report_coverage_full_cache` (`#[ignore = "full_cache: …"]`, passes here).
+- `crates/wfd-datagen/src/derive/{mod,weapons}.rs` (T18): the params copy, `SetDef.status`, the `CEDO_GLAIVE_RETURN`
+  removal (all named by the task section).
+- `crates/wfd-datagen/src/join/placed.rs` (T18b/T18): buffs and custom stats read their upstream text through
+  `effects::placed_current_text` (the ability reader) and warn when their field has no reader; the perk warning text;
+  its test expectation (`placed_genesis_family_is_complete_without_evolution_five`).
+- `data/curated/rules/attack_roles.toml` (T18): two rules (`heavy`, `feeder`).
+- `crates/wfd-model/src/{item,bundle,enums,sets}.rs`, `crates/wfd-model/tests/documents.rs` (T01a): `SetDef.status`,
+  the version bump, `FEEDER`; the two `SetDef` literals.
+- `data/fixtures/mini/manifest.json` (T03): `schema_version: 2`.
+- `crates/wfd-datagen/tests/generated_fields.rs` (new, T19b): the generated fields above.
+
+### Regenerated
+
+`data/generated/`: `items/frame_mod.json` (Chromatic Blade's `params`), `sets.json` (`status` on every set: all
+`unmodelled`, no set file exists yet), `weapons/{primary,secondary}.json` (`feeder` on the four "Single Pellet" attacks;
+the Cedo provenance), `weapons/melee.json` (`heavy` on the recall explosions of every glaive), `manifest.json`
+(`schema_version` 2, curated revision, data version), `REPORT.md` (data version). Warnings unchanged (321). A second
+build reproduces it. Licence: AD-11 interim rule unchanged.
+
+### Notes for the batches and the manager
+
+- T21 and T24 run the new tools on their directories: `effect-smoke --dir`, `report --coverage`; a T21 secondary mod
+  whose duration scales with rank now needs `duration_rank` (T20-R17 names Hydraulic Crosshairs, Sharpened Bullets,
+  Embedded Catalyzer, Pressurized Magazine; they are not curated yet, so nothing fails today). A second curated file
+  for an id (T24 and the exalted augments, T22-R2) now fails `check`.
+- Warframe mods other than exalted-weapon augments, auras, shards and arcanes are still "not probed" by the smoke
+  (T24, T23 add their equip paths when they author such items, or a later T19 follow-up).
+- The `feeder` role is data only until the engine skips such attacks (above).
+
+### Checks
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo test -p wfd-datagen -- --ignored full_cache`, `cargo xtask spec-sync --check`, `cargo xtask effect-smoke`
+(0 problems), `cargo run -p wfd-datagen -- report --coverage data/validation/coverage/T20.toml` and `T22.toml`
+(exit 0), `build --offline --out target/gen && diff -r target/gen data/generated` (identical), `check` (exit 0, 321
+warnings).
+
+### Review fixes (independent review of 2e1eccb)
+
+- **`curate rebind` on ability buffs** (`curated/cli.rs`): `rebind_file` read `effects::current_text`, which has no
+  reader for `pe.ability.description`, and wrote `text = ""` (and the empty string's SHA), so the next build marked the
+  buff `stale`. It now reads `effects::placed_current_text` (the reader placement uses; a buff file without `upstream`
+  defaults to `pe.ability.description` when its name has an ability text) and refuses, leaving the file unchanged, when
+  the field yields no text. Test `rebind_reads_the_pe_ability_text_of_a_buff`; checked by hand on a scratch copy of
+  `data/curated/` with the locked cache (Roar's PE text and its SHA are stored).
+- **Tests**: `tests/derive_status.rs` (new, T19b): `set_status_reaches_the_set_def` (`JoinedSet.status` `draft` /
+  `stale` / none → `SetDef.status` `draft` / `stale` / `unmodelled`; placement's own tests cover file → `JoinedSet`),
+  `returning_attack_without_t_ret_is_reported` (Cedo with the committed overrides: T_ret 5 s, no warning; without its
+  weapon override: the `data.correction` "has no T_ret" warning and no `reload_override`).
+- **effect-smoke**: an exalted-weapon augment is probed with the weapon's own frame equipped in both builds
+  (`own_frame`: the base frame whose uniqueName shares the weapon's Public Export directory, `Powersuits/Excalibur/`,
+  `Powersuits/Pacifist/`); the distinct-status predicates are read at the probe's own count n = 2 (`DistinctAtLeast(k)`
+  = 1{2 ≥ k}, `DistinctBelow(k)` = 1{2 < k}). Still 0 problems on the committed data (447 items, 560 effects).
+  Tests in `smoke_equips_an_exalted_augment`, `smoke_direction_reads_dynamic_terms_at_the_probe_state`.
+- **`report_coverage_full_cache`** (`tests/cli.rs`): asserts that neither run changes a file under `data/generated/`
+  (length and modification time). The `full_cache` tests need `ROOT/.cache` (a fresh worktree has none: `wfd-datagen
+  fetch --from-lock`, or a link to a checkout's cache); with it all four pass.
+- Three comments that still said "`SetDef` has no status" (`join/placed.rs`, `report/mod.rs`) now name `SetDef.status`.
+
+### Requests to the manager
+
+1. **Edits outside the Owns line** (accept under ruling 3, or have them moved): `join/placed.rs` (T18b/T18: buffs and
+   custom stats read through the ability reader; comments), `main.rs` and `tests/cli.rs` (T18: `report --coverage`;
+   `main.rs` is not among the T18 shared files of §2.2), `data/fixtures/mini/manifest.json` (T03: `schema_version: 2`,
+   needed because tests compare the fixture with `BUNDLE_SCHEMA_VERSION`; §2.2 prefers `extra/<task>.json`, which
+   cannot change the manifest), and `wfd-model` beyond one field (`AttackRoles::FEEDER` for T20-R14, the
+   `BUNDLE_SCHEMA_VERSION` bump, the `SetDef` literals in `sets.rs` and `tests/documents.rs`).
+2. **Set status in the API DTOs** (T01a's `wfd-model/src/api/catalog.rs`, T04's `wfd-data/src/catalog.rs`, then
+   T31/T35): `SetSummary` and `SetView` have no `status`, so the UI cannot badge a `draft` or `stale` set bonus.
+   Proposed (backward-compatible): `status: EffectStatus` on both, filled from `SetDef.status`, TypeScript regenerated
+   (`frontend/src/mocks/fixtures.ts` builds `SetView` from the digest and needs the field). Not done here: the files
+   belong to T01a/T04 and the frontend mocks to T30/T31.
+3. **Documentation updates** (CLAUDE.md: docs are the source of truth): domain-model.md §§3, 15 (the `SetDef` block
+   L432 gains `status: EffectStatus`; the `AttackRoles` list L124 gains `FEEDER`); pipeline.md §7 (the validator table
+   gains a duplicate-id row, "two curated files with one id: error", and the Incarnon perk checks, "`check_item` on
+   every perk, no rank scaling", and the Rank-scaling row names `stacks.duration`); pipeline.md §1 (the Public Export
+   row's "Not used for: effects (display text only)" should say that the ability `description` is the upstream
+   fingerprint field `pe.ability.description` of ability buffs: stale detection only, never a value).
+4. **Stale citations in curated files** (not edited: T18's and T20's files; an edit changes the curated revision):
+   `overrides/attacks/cedo{,_prime}.toml` `sources` still say the value "is the pipeline constant CEDO_GLAIVE_RETURN of
+   derive::weapons"; it is now `return_time` in `overrides/weapons/primary/cedo{,_prime}.toml`.
+5. **T18b-R1 stays partly open**: bound buff values have no upstream reader (above); a later T19 follow-up or T25 may
+   add a wiki ability-data reader.

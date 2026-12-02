@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/HeavyCaliber"
+name = "Heavy Caliber"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wiki.Description", text = "+165% Damage (other item)" }
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.65, bind = "n1%" }

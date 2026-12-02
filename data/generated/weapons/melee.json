@@ -7624,6 +7624,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.2,
@@ -7996,6 +7997,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.18,
@@ -8556,6 +8558,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.38,
@@ -8927,6 +8930,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.36,
@@ -19336,6 +19340,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.33,
@@ -19707,6 +19712,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.31,
@@ -20270,6 +20276,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.41,
@@ -20641,6 +20648,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.39,
@@ -30052,6 +30060,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.38,
@@ -30422,6 +30431,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.36,
@@ -31479,6 +31489,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.3,
@@ -31849,6 +31860,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.3,
@@ -32414,6 +32426,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.35,
@@ -32784,6 +32797,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.33,
@@ -60010,6 +60024,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.14,
@@ -60379,6 +60394,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.12,
@@ -60940,6 +60956,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.16,
@@ -61309,6 +61326,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.14,
@@ -61873,6 +61891,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.34,
@@ -62248,6 +62267,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.32,
@@ -62814,6 +62834,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.4,
@@ -63183,6 +63204,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.4,
@@ -63746,6 +63768,7 @@
         "roles": [
           "charged",
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.22,
@@ -64115,6 +64138,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.2,
@@ -69106,6 +69130,7 @@
         "reload_override": null,
         "roles": [
           "radial",
+          "heavy",
           "explosion"
         ],
         "sc": 0.5,

@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ChannelKillEnergyRate"
+name = "Exodia Brave"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Exodia Triumph, Valor, Brave, Hunt, Might, Epidemic: combo count, energy, utility)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Heavy Attack Kill:\r\n+5 Energy Rate for 4s. Stacks up to 3x.", sha256 = "68063963742c949044599c079639c109954374c7926d7708fe584977d4030b2a" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Energy rate on heavy-attack kills: no weapon-damage effect (04 §5.4)."""

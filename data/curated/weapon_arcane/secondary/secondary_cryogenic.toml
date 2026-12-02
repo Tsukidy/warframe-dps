@@ -1,0 +1,24 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryColdOnPuncture"
+name = "Secondary Cryogenic"
+kind = "weapon_arcane"
+status = "unmodelled"
+sources = ["W:Secondary_Cryogenic L5-36", "04 §5.4 (Secondary Cryogenic row)", "02 §4.7.3-4.7.5", "domain-model.md §11.2 (proc_on_event)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On <DT_PUNCTURE_COLOR>Puncture: Apply 3 <DT_FREEZE_COLOR>Cold stacks on targets within 15m.", sha256 = "426b89fcc404641da99a3d751e3ecff3a081b3d02a5e4c1e415e9d60a3456a92" }
+ignore_numbers = [
+  { token = "n1", reason = "3 Cold stacks: params.count (rank 5)" },
+  { token = "n2", reason = "15 m radius: other enemies (single-target metric)" },
+]
+notes = """**Status `unmodelled` (blockers):** (1) the encoding below is right at rank 5 only: `proc_on_event.count` has no per-rank rule, so ranks 0-4 would get 3 Cold stacks instead of 1 / 1 / 2 / 2 / 3 (request T23-R7); (2) with it in the bundle the committed `effect-smoke` superset pool of every exalted weapon reaches 17 mechanic signatures (N_MECH 16) and the smoke unit tests on the committed data fail (`xtask/src/effect_smoke.rs`, request T23-R2: the smoke counts every weapon arcane for every weapon; with the 09 E-9.30 arcane families the pools are at most 12). T19b (merged) did not lift (2): with T19b's smoke, the encoding below uncommented and the status `draft`, `cargo xtask effect-smoke` still reports "17 mechanic signatures (N_MECH 16)" for the 35 exalted weapons (Valkyr Talons, Landslide Fists, Exalted Blade, …; rerun on 2026-12-02); T19b's Provides line does not name the 09 E-9.30 arcane families, and no task names it yet (T23-R2 asks the manager for one: T19c, which now owns the smoke, or an `N_MECH` accounting change). The item stays out of the optimizer pool and the encoding is kept commented out below until both are lifted; then it returns as `draft` with a per-rank count of 1 / 1 / 2 / 2 / 3 / 3 (WFCD `levelStats`, T23-R7). On a Puncture proc, 3 Cold stacks on the target and on enemies within 15 m (W:Secondary_Cryogenic §Notes: "Also applies cold status to the main target"; the Cold proc does not combine with modded elements and takes the weapon's status duration). Mechanic `proc_on_event` (`on = "proc"`, `on_status = "PUN"`, `proc = "COL"`, `count = 3`, chance 1). The page gives 1 / 1 / 2 / 2 / 3 / 3 stacks by rank; `count` has no per-rank rule, so only rank 5 is right (lower ranks overstate; request T23-R7)."""
+
+# Encoding kept for when the blocker in `notes` is lifted (status `unmodelled` until then):
+# [[effect]]
+# mechanic = "proc_on_event"
+# value = 1.0
+# note = "count 3 at rank 5; ranks 0-4 give 1, 1, 2, 2, 3 (no per-rank count: request T23-R7)"
+#
+# [effect.params]
+# on = "proc"
+# on_status = "PUN"
+# proc = "COL"
+# count = 3

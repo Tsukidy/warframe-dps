@@ -5,7 +5,9 @@
       "no_damage_effect": 19
     },
     "frame_arcane": {
-      "unmodelled": 64
+      "draft": 24,
+      "no_damage_effect": 34,
+      "unmodelled": 6
     },
     "frame_mod": {
       "draft": 32,
@@ -24,7 +26,9 @@
       "verified": 63
     },
     "weapon_arcane": {
-      "unmodelled": 62
+      "draft": 39,
+      "no_damage_effect": 18,
+      "unmodelled": 5
     },
     "weapon_mod": {
       "auto": 396,
@@ -35,8 +39,8 @@
     }
   },
   "created_at": "2026-11-21T02:03:16Z",
-  "curated_rev": "sha256:ddcd592b262867ae",
-  "data_version": "index-20261028T171419Z+d818430e",
+  "curated_rev": "sha256:ff1a2762a9f5b8de",
+  "data_version": "index-20261028T171419Z+4d03176a",
   "game_baseline": "Hotfix 44.1.4",
   "licences": [
     {
@@ -464,7 +468,7 @@
     },
     {
       "id": "data/curated",
-      "revision": "sha256:ddcd592b262867ae",
+      "revision": "sha256:ff1a2762a9f5b8de",
       "source": "curated",
       "timestamp": null
     }

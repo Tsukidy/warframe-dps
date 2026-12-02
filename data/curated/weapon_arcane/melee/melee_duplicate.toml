@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ReplayLightCritHits"
+name = "Melee Duplicate"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Melee_Duplicate L4-39", "04 §5.4 (Melee Duplicate row), §6.4, E-4.15", "08 E-8.12", "EC-04-46", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Base Critical Hits: 100% chance for your attack to strike a second time", sha256 = "c0f736c6e1fe004dff578e9128a1c116279e4553a76c2cdd4b7dcd493eed5051" }
+notes = """On a tier-1 crit (k = 1), the hit repeats with probability 25 / 40 / 55 / 70 / 85 / 100 % by rank (page table, WFCD: a rank table); the repeat rolls its own crit tier and status (§Notes; 04 E-4.15). Mechanic `repeat_hit` with `on = { crit_tier_eq = 1 }` (domain-model.md §16.13). Moved here from T22 (T22-R1: a weapon arcane, not a mod). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mechanic = "repeat_hit"
+value = { max = 1.0, rank = { table = [0.25, 0.40, 0.55, 0.70, 0.85, 1.0] }, bind = "n1%" }
+
+[effect.params]
+on = { crit_tier_eq = 1 }

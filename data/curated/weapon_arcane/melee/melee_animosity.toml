@@ -1,0 +1,22 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HeavyCritOnRegularMelee"
+name = "Melee Animosity"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Melee_Animosity L4-44", "04 §5.4 (Melee Animosity row), §5.12", "07 §7.5", "EC-07-28", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Melee Hit: Gain 42% Critical Chance on your next Heavy Attack, up to 420%", sha256 = "c4eb9f845de22ea2968e5d7895cb24e69cee362376403c105676de4530fb926e" }
+ignore_numbers = [
+  { token = "n2", reason = "cap +420 %: params.max 10 (= 4.20 / 0.42)" },
+]
+notes = """CC_rel +0.42 per stack on heavy attacks, max 10 stacks (+4.20), one stack per light, slide, aerial or wall input (not per strike or enemy; slams and heavies add none), consumed by the next heavy that connects (W:Melee_Animosity §Notes, §Bugs; 04 §5.4). Encoding of domain-model.md §16.13 (`counter_bonus`, `per_event = "any_input"`, `reset_on = "heavy"`, applies to heavies). Linear in rank (7 % at rank 0). Moved here from T22 (T22-R1: a weapon arcane, not a mod). `counter_bonus.reset_on = heavy` is an R-2 construct (pipeline.md §6.2): `draft` in any case. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mechanic = "counter_bonus"
+value = { max = 0.42, bind = "n1%" }
+
+[effect.params]
+stat = "cc_rel"
+per_event = "any_input"
+max = 10
+reset_on = "heavy"
+applies_to = { attacks = { any_of = ["heavy"] } }

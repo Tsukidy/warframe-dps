@@ -1,0 +1,18 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MultishotForMaxEnergy"
+name = "Primary Overcharge"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Overcharge L4-41 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Primary Overcharge row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "While at or above 90% Energy: Gain 35% of Max Energy as Multishot, capped at 350%.", sha256 = "b32ee87b1239214e1c6ac8c5d3c7625930b12fef8c8003c3e07211bc176621c4" }
+ignore_numbers = [
+  { token = "n1", reason = "energy threshold 90 %: the class (c) energy_level condition" },
+  { token = "n2", reason = "35 % of max energy: the cap is encoded (Decision, UNVERIFIED; request T23-R5)" },
+]
+notes = """MS +0.0035 per point of maximum energy (35 % of max energy), capped at +3.50, while energy is at least 90 % (class (c) `energy_level`). The cap by rank is 100 / 150 / 200 / 250 / 300 / 350 % (W:Primary_Overcharge table, WFCD): a rank table. The encoded value is the cap, reached with at least 1,000 maximum energy at rank 5 (286 at rank 0, the page's "Max Energy Required" column); below that the bonus is 0.35·E_max (Decision, UNVERIFIED: the build's maximum energy is not an input; request T23-R5). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "multishot"
+value = { max = 3.50, rank = { table = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5] }, bind = "n3%" }
+when = { trigger = "energy_level" }
+note = "the cap; reached with max energy >= 1000 at rank 5 (W:Primary_Overcharge table); UNVERIFIED below it"

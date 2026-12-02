@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Defensive/FreezeProcResist"
+name = "Arcane Warmth"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "+102% chance to resist a <DT_FREEZE_COLOR>Cold Status effect.", sha256 = "e6e9b72078d586f3bc1e64d08e6e9f108d04775c3af17a231d942fedda3e10a2" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Cold status resistance: no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

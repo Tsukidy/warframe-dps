@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/GolemArcaneAimGlideOnHeadshot"
+name = "Arcane Consequence"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "On Headshot:\r\n+60% Parkour Velocity for 18s", sha256 = "02b239068ad55b1c27afaaefdd19f0232982a4af3b0f8e1a1fd87ab8f19cfd63" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Parkour velocity: no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

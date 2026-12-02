@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/AbilityRadiationProcsCreateUniversalOrbsOnKill"
+name = "Arcane Universal Fallout"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "Each <DT_RADIATION_COLOR>Radiation Status Effect inflicted on enemies by Abilities gives a 6% chance to drop a Universal Orb on enemy death.", sha256 = "d34b5aa8ea5c0709c339e65d57f19bb99e3a9bc9ee3e9cff2a826aa1a0d14883" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Orb drops: no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

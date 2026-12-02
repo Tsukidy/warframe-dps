@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Ashen/AshenSetMod"
+name = "Carnis Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (Augur, Hunter, Carnis, Jugulus, Saxum, Umbral: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Killing an enemy with a Heavy Attack reduces Enemy Accuracy against Warframe by 10% and grants immunity to Status Effects for 2s\nKilling an enemy with a Heavy Attack reduces Enemy Accuracy against Warframe by 20% and grants immunity to Status Effects for 4s\nKilling an enemy with a Heavy Attack reduces Enemy Accuracy against Warframe by 30% and grants immunity to Status Effects for 6s", sha256 = "6cccdde65e6bbfd237d220ed88f699ceefc023948c834c79648489d069f19136" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+  { token = "n5", reason = "no weapon-damage effect" },
+  { token = "n6", reason = "no weapon-damage effect" },
+]
+notes = """Evasion and status immunity on heavy-attack kills: no weapon-damage set effect (04 §9)."""

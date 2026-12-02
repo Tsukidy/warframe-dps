@@ -1,0 +1,14 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/RadialHealOnHealthPickup"
+name = "Arcane Pulse"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "On Health Pickup:\r\n60% chance to restore 500 Health to allies within 25m\r\n15s cooldown", sha256 = "2347a9eef5ca165e77f09abc6f180f934b136d929ca6228bbbadc3f491d0ab6f" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+]
+notes = """Ally healing: no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

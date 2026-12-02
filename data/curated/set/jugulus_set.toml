@@ -1,0 +1,22 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeSetMod"
+name = "Jugulus Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (Augur, Hunter, Carnis, Jugulus, Saxum, Umbral: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Slam attacks manifest Tendrils to lash enemies within 3m, stunning them for 1s and dealing 25 <DT_PUNCTURE_COLOR>Puncture Damage. Cooldown: 12s\nSlam attacks manifest Tendrils to lash enemies within 6m, stunning them for 2s and dealing 50 <DT_PUNCTURE_COLOR>Puncture Damage. Cooldown: 9s\nSlam attacks manifest Tendrils to lash enemies within 10m, stunning them for 3s and dealing 75 <DT_PUNCTURE_COLOR>Puncture Damage. Cooldown: 6s", sha256 = "4ea38dcd87676a75ab31a8f3de92378705d3267192169b20d0d01e9d213283e4" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+  { token = "n5", reason = "no weapon-damage effect" },
+  { token = "n6", reason = "no weapon-damage effect" },
+  { token = "n7", reason = "no weapon-damage effect" },
+  { token = "n8", reason = "no weapon-damage effect" },
+  { token = "n9", reason = "no weapon-damage effect" },
+  { token = "n10", reason = "no weapon-damage effect" },
+  { token = "n11", reason = "no weapon-damage effect" },
+  { token = "n12", reason = "no weapon-damage effect" },
+]
+notes = """Slam tendrils that stun and deal a fixed Puncture damage with a cooldown (not weapon damage, 04 §9): no weapon-damage set effect (04 §9)."""

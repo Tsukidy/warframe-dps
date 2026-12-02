@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/EnergyEfficiencyOnHeadshot"
+name = "Pax Bolt"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Headshot Kill:\r\n+30% Ability Efficiency and +30% Ability Strength on the next Ability used within 4s.", sha256 = "736a1a75774ac7410e276f40010cb67a9991f34ae05ac41af66681f92953ece2" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Ability strength and efficiency on the next ability after a headshot kill (abilities are outside the scope; 04 §5.4): no weapon damage (04 §5.4)."""

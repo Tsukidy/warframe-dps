@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeProcsSpread"
+name = "Melee Influence"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["W:Melee_Influence L4-59", "04 §5.4 (Melee Influence: multi-target status spread)", "04 EC-04-89", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Melee <DT_ELECTRICITY_COLOR>Electricity Status: 20% chance for elemental Melee Status Effects to apply to enemies within 20m for 18s. Cannot refresh while active.", sha256 = "0020ac522d569777b3a57b7426487cd6e4ad665fe6597ec9035b44f98ebad88d" }
+ignore_numbers = [
+  { token = "n1", reason = "multi-target status spread (04 EC-04-89)" },
+  { token = "n2", reason = "multi-target status spread (04 EC-04-89)" },
+  { token = "n3", reason = "multi-target status spread (04 EC-04-89)" },
+]
+notes = """Spreads elemental melee statuses to enemies within 20 m: multi-target, outside the single-target metric (04 §5.4, EC-04-89)."""

@@ -1,0 +1,17 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AbilityHeatProcsGiveCritChance"
+name = "Arcane Hot Shot"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Hot_Shot L4-64", "04 §5.5 (Arcane Hot Shot row)", "04 §4.2 (`shared_lose_all`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Gain 6% weapon Critical Chance for 10s, when using abilities to inflict <DT_FIRE_COLOR>Heat Status effect on enemies. Maximum 50x stacks.", sha256 = "afa04c2eca4dcde5ac75b64099ecb356504076bfc33fbe15fd72c62f7bf93791" }
+notes = """CC_rel +0.06 per stack, 50 stacks (+3.00), all weapon types, per Heat status inflicted by abilities, 10 s, all stacks expire together (W:Arcane_Hot_Shot L60; 04 §4.2). Class (c): no trigger id names "Heat status from an ability", so `on_ability_cast` stands for it (Decision, UNVERIFIED); the stack count is the user count. Linear in rank. Weapons of the Warframe (no companion slot, Decision as T24-R3). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.06, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 50, bind_max = "n3", duration = 10.0, bind_duration = "n2", stack_timer = "shared_lose_all" }
+scope = { weapon = { slots = ["primary", "secondary", "melee", "exalted", "arch_gun", "arch_melee"] } }
+note = "gained per Heat status from abilities; on_ability_cast stands for it (Decision, UNVERIFIED)"

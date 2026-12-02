@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PowerStrengthOnKill"
+name = "Molt Augmented"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Molt_Augmented L4-46", "04 §5.5 (Molt Augmented row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Kill:\r\n+0.24% Ability Strength. Stacks up to 250x.", sha256 = "1ca3c2389256865b60c54e1f9f2628504317541e325456b0f95c901c57c3c251" }
+notes = """Strength +0.0024 per kill, 250 kills (+0.60), kept until death (stack duration 0 = no expiry); the kill count is the class (c) user count (04 §4.2). Linear in rank (0.04 % at rank 0). Strength reaches weapon damage only through Strength-scaled effects (exalted weapons, own buffs; 04 §4.4). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.0024, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 250, bind_max = "n2", duration = 0.0 }

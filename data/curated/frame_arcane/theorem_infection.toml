@@ -1,0 +1,14 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CompanionDamageOnResidualContact"
+name = "Theorem Infection"
+kind = "frame_arcane"
+status = "unmodelled"
+sources = ["W:Theorem_Infection L6-83 (raw wikitext fetched 2026-12-02)", "04 §5.5 (no row)", "00 §1.2 (companion weapons in scope)"]
+upstream = { field = "wiki.Description", text = "Standing in a zone created by a Residual Arcane increases damage of companions and summoned allies within 90m by 24%/s stacking up to 15x. Effect persists for 20s upon leaving the zone.", sha256 = "7349e354249bde64591de187bf1deb3122bd317e3c190b42936cce8c567b6ebd" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded: no 04 §5.5 row (request T23-R9)" },
+  { token = "n2", reason = "not encoded: no 04 §5.5 row (request T23-R9)" },
+  { token = "n3", reason = "not encoded: no 04 §5.5 row (request T23-R9)" },
+  { token = "n4", reason = "not encoded: no 04 §5.5 row (request T23-R9)" },
+]
+notes = """Damage of companions and summoned allies +24 % per second in a Residual zone, up to 15 stacks: companion damage is in scope for robotic weapons (00 §1.2), but 04 has no row (bucket, which companion attacks), so it is not encoded. Allow-listed in T23.toml; request T23-R9."""

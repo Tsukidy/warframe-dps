@@ -1,0 +1,22 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Strain/StrainSetMod"
+name = "Strain Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["W:Strain_Set L14-37", "04 §9 (Strain row)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Grows up to 2 Cysts over 6s that erupt every 25s to spawn a maggot.\nGrows up to 4 Cysts over 12s that erupt every 25s to spawn a maggot.\nGrows up to 6 Cysts over 18s that erupt every 25s to spawn a maggot.\nGrows up to 8 Cysts over 24s that erupt every 25s to spawn a maggot.", sha256 = "5d18d29a8f9a2a16b49a557aeb103986ceea6c1840b35c3502058c637d2e24e9" }
+ignore_numbers = [
+  { token = "n1", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n2", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n3", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n4", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n5", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n6", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n7", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n8", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n9", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n10", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n11", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+  { token = "n12", reason = "cysts and maggots: no weapon-damage effect (Strain Infection reads set_piece itself)" },
+]
+notes = """Grows up to 2 / 4 / 6 / 8 Cysts that spawn maggots: no weapon-damage effect of the set itself. Strain Infection's +0.20 CD per Cyst reads the piece count (`per = ["set_piece"]`) in its own file (weapon_mod/melee/strain_infection.toml, T22)."""

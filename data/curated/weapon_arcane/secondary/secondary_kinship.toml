@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryCritChancePerBuff"
+name = "Secondary Kinship"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Secondary_Kinship L4-230", "04 §5.4 (Secondary Kinship row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "While Buffing Ally Warframes: +20% Critical Chance per buff", sha256 = "9cb4c2960566db2f7fbcb36a6f31c3ce1ea47332a0794e1f9005cdb1ac8bcd2f" }
+notes = """CC_rel +0.20 per Warframe buff on allies (class (c) `ally_buffs`; additive with Pistol Gambit, §Notes). The number of buffs is a user count without a cap (`unbounded`, default 1; the page lists per-ability "potential stacks"). The page table gives 20.04 % at rank 5 (3.34 % per rank); the description and WFCD give 20 % (3 / 6 / 10 / 13 / 17 / 20 %): the linear 0.20·(r + 1)/6 matches both within rounding and binds the description (Decision). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.20, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "ally_buffs" }
+stacks = { max = 1, unbounded = true }
+note = "m_e = number of ally buffs (user count, default 1); page table 20.04 % at rank 5"

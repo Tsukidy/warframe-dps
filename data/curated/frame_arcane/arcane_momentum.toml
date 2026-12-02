@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcaneSniperSpeedOnCrit"
+name = "Arcane Momentum"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Momentum L6-38 (raw wikitext fetched 2026-12-02)", "04 §5.5 (Arcane Momentum row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Critical Hit:\r\n60% chance for +150% Reload Speed to Sniper Rifles for 12s", sha256 = "242901f8cf5ec73ca08550b7281ee84cd68b00ffe692b4148c22c3c0f22c0828" }
+notes = """Reload speed +1.50 to sniper rifles for 12 s, 60 % chance on a critical hit (class (b)); reload only, a timing stat (04 §5.5, D-416). Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 1.5, bind = "n2%" }
+when = { trigger = "on_crit", chance = 0.6, bind_chance = "n1%" }
+stacks = { max = 1, duration = 12.0, bind_duration = "n3" }
+scope = { weapon = { categories = ["Sniper"], slots = ["primary", "exalted"] } }

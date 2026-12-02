@@ -10,7 +10,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Amar/AmarSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Amar/AmarSetMod"
   },
   {
@@ -24,7 +24,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Ashen/AshenSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Ashen/AshenSetMod"
   },
   {
@@ -41,7 +41,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod"
   },
   {
@@ -55,7 +55,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeSetMod"
   },
   {
@@ -69,7 +69,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Boreal/BorealSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Boreal/BorealSetMod"
   },
   {
@@ -83,11 +83,62 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod"
   },
   {
-    "bonus": [],
+    "bonus": [
+      {
+        "id": "bonus",
+        "per": [
+          "set_piece",
+          "combo_tier_above_one"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.1,
+          "rank": "fixed"
+        }
+      }
+    ],
     "id": 6,
     "member_scale": null,
     "members": [
@@ -100,7 +151,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod"
   },
   {
@@ -114,7 +165,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod"
   },
   {
@@ -131,7 +182,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod"
   },
   {
@@ -145,12 +196,67 @@
       1179
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod",
-    "noncounting": [],
-    "status": "unmodelled",
+    "noncounting": [
+      1179
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod"
   },
   {
-    "bonus": [],
+    "bonus": [
+      {
+        "id": "bonus",
+        "mult": "slam",
+        "per": [
+          "set_piece"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [
+              "slam",
+              "heavy_slam"
+            ],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 1.5,
+          "rank": "fixed"
+        }
+      }
+    ],
     "id": 10,
     "member_scale": null,
     "members": [
@@ -160,7 +266,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Nira/NiraSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Nira/NiraSetMod"
   },
   {
@@ -174,20 +280,23 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorSetMod"
   },
   {
     "bonus": [],
     "id": 12,
-    "member_scale": null,
+    "member_scale": [
+      1.0,
+      1.25
+    ],
     "members": [
       565,
       566
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod"
   },
   {
@@ -201,7 +310,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Spider/SpiderSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Spider/SpiderSetMod"
   },
   {
@@ -216,7 +325,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Strain/StrainSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Strain/StrainSetMod"
   },
   {
@@ -231,7 +340,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Synth/SynthSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/SynthSetMod"
   },
   {
@@ -246,13 +355,17 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Tek/TekSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Tek/TekSetMod"
   },
   {
     "bonus": [],
     "id": 17,
-    "member_scale": null,
+    "member_scale": [
+      1.0,
+      1.25,
+      1.75
+    ],
     "members": [
       1039,
       1040,
@@ -260,11 +373,61 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod"
   },
   {
-    "bonus": [],
+    "bonus": [
+      {
+        "id": "bonus",
+        "per": [
+          "set_piece"
+        ],
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Primary"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "tier_raise",
+        "value": {
+          "bind": "n1%",
+          "max": 0.05,
+          "rank": "fixed"
+        }
+      }
+    ],
     "id": 18,
     "member_scale": null,
     "members": [
@@ -277,7 +440,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Vigilante/VigilanteSetMod",
     "noncounting": [],
-    "status": "unmodelled",
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Vigilante/VigilanteSetMod"
   }
 ]

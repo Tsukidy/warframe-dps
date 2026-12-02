@@ -1,0 +1,14 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/LightningStrikeOnKill"
+name = "Residual Shock"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Kitgun Kill:\r\n20% chance to spawn an electrified spike for 12s, dealing 200 <DT_ELECTRICITY_COLOR>Electricity Damage to enemies within 10m. Standing in the area applies <DT_ELECTRICITY_COLOR>Electricity Damage to Theorem Arcanes.", sha256 = "4322e309ee0ca0402c36dfb0c84edd5e916d0d950e5eb24bb25129708b9153e5" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+]
+notes = """An Electricity spike zone; the zone feeds the Theorem arcanes: no weapon damage (04 §5.4)."""

@@ -1,0 +1,20 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SplitStatusProcsOnStackedStatusHit"
+name = "Primary Debilitate"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Debilitate L4-35", "04 §5.4 (Primary Debilitate row), §6.5", "02 E-2.17b", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "If an enemy has 10 stacks of a combined Status Effect, inflicting the same Status Effect again has a 100% chance to inflict one of the base Status Effects it is composed of.", sha256 = "986bde4ab075891958a56586508a9ae05b8641cb52e81e12ded4c1e8ec6b79e3" }
+ignore_numbers = [
+  { token = "n1", reason = "10 stacks: params.stacks_at_least" },
+]
+notes = """When an instance applies a combined status whose target already has 10 stacks of it, a draw with p_deb adds one proc of a component of that status (04 §6.5, 02 E-2.17b); p_deb 50 / 60 / 70 / 80 / 90 / 100 % by rank (page table, WFCD): a rank table. Mechanic `proc_after_ticks` (domain-model.md §16.13). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mechanic = "proc_after_ticks"
+value = { max = 1.0, rank = { table = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0] }, bind = "n2%" }
+
+[effect.params]
+combined = ["BLA", "RAD", "GAS", "MAG", "VIR", "COR"]
+stacks_at_least = 10
+adds = "component"

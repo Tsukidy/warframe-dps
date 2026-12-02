@@ -1,0 +1,23 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod"
+name = "Mecha Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["W:Mecha_Set L16-48", "04 §9 (Mecha row), §3.2 (Mecha Empowered)", "09 E-9.40 (set_noncounting = Mecha Empowered)", "W:Mecha_Empowered L42 (via 09 E-9.40)", "T24-R5", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Companion marks a target every 60s for 3s. Killing the target applies their Status Effects to all enemies within 7.5m.\nCompanion marks a target every 45s for 6s. Killing the target applies their Status Effects to all enemies within 15m.\nCompanion marks a target every 30s for 9s. Killing the target applies their Status Effects to all enemies within 22.5m.\nCompanion marks a target every 15s for 12s. Killing the target applies their Status Effects to all enemies within 30m.", sha256 = "97c94c056fb340fcccc4ea323bf6c74d1fbc1867004707cd386c0d02d234bc31" }
+ignore_numbers = [
+  { token = "n1", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n2", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n3", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n4", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n5", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n6", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n7", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n8", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n9", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n10", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n11", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+  { token = "n12", reason = "mark interval, duration and spread radius: the uptime is Mecha Empowered's effect (T24)" },
+]
+notes = """The companion marks a target every 60 / 45 / 30 / 15 s for 3 / 6 / 9 / 12 s (N = 1 … 4); killing it spreads its statuses (multi-target). The mark's only weapon-damage use is Mecha Empowered's ×2.5 vs marked targets, whose uptime table (per `set_piece`) is the aura's effect (aura/mecha_empowered.toml, T24); the set bonus itself has no weapon-damage effect. `noncounting`: Mecha Empowered is a set member that does not count towards N (09 E-9.40, 04 §9, OQ-439: the engine follows the bug), else the aura alone would count as one piece (T24-R5)."""
+noncounting = ["/Lotus/Upgrades/Mods/Sets/Mecha/WarframeAuraMechaEmpowerMod"]

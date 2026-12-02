@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GolemArcanePistolDamageOnHeadshot"
+name = "Arcane Precision"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Precision L6-48", "04 §5.5 (Arcane Precision row)", "04 §4.2 (single stack, `no_refresh_while_active`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Weak Point Hit:\r\n+300% Damage for 18s on Secondary Weapon", sha256 = "d38dda628bb9f72af730060fd5dea45fa1860a29908eb1495f36be43ba1557da" }
+notes = """A +3.00 secondary-weapon damage for 18 s on a weak-point hit (since U44; was headshot, 04 §5.5), class (b); not refreshed while active (W:Arcane_Precision "not refreshed by further hits"). Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, not refreshed while active (`IsRefreshable = false`; 04 §4.2). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 3.0, bind = "n1%" }
+when = { trigger = "on_weak_point_hit" }
+stacks = { max = 1, duration = 18.0, bind_duration = "n2", refresh = "no_refresh_while_active" }
+scope = { weapon = { categories = ["Pistol"], slots = ["secondary", "exalted"] } }

@@ -1,0 +1,24 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryHeadshotCritMultOnHeadshot"
+name = "Primary Blight"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Blight L4-43 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Primary Blight row)", "04 §4.2 (`shared_lose_all`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On <DT_POISON_COLOR>Toxin Status Effect:\r\n+3.6% Critical Damage and +1.8% Multishot for 12s. Stacks up to 40x.", sha256 = "12d0133bc2d3fcdb16a4406374d7f5402a74ff2c533a5e39683f3acd614c1667" }
+notes = """CD_rel +0.036 and MS +0.018 per stack, 40 stacks at every rank, 12 s, all stacks lost on expiry (W:Primary_Blight §Notes). Linear in rank (0.6 % / 0.3 % at rank 0). Only the primary's own Toxin procs stack it (§Notes; 04 §5.4): `on_status(TOX)`, class (b). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "cd"
+stat = "cd_rel"
+value = { max = 0.036, bind = "n1%" }
+per = ["stack"]
+when = { trigger = { on_status = "TOX" } }
+stacks = { max = 40, bind_max = "n4", duration = 12.0, bind_duration = "n3", stack_timer = "shared_lose_all" }
+
+[[effect]]
+id = "ms"
+stat = "multishot"
+value = { max = 0.018, bind = "n2%" }
+per = ["stack"]
+when = { trigger = { on_status = "TOX" } }
+stacks = { max = 40, bind_max = "n4", duration = 12.0, bind_duration = "n3", stack_timer = "shared_lose_all" }

@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Amar/AmarSetMod"
+name = "Amar Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (not listed: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Teleport to a target within 10m on using a Heavy Attack.\nTeleport to a target within 20m on using a Heavy Attack.\nTeleport to a target within 30m on using a Heavy Attack.", sha256 = "94af02837f56eb4bd4f02141f9d1ffdd0d4273c3fbf27acf4fefc50714a52cf1" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Teleport to a target on a heavy attack: no weapon-damage set effect (04 §9)."""

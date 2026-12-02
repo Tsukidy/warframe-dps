@@ -1,0 +1,24 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/StatusAndAmmoEfficiencyOnWeakpointHit"
+name = "Primary Crux"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Crux L3-43 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Primary Crux row)", "04 §4.2", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Weak Point Hit: Gain +30% Status Chance and +6% Ammo Efficiency for 10s. Stacks up to 10x.", sha256 = "b0e3276e7cde70c80d94598d0ef2eba67bc6ff97f610ea3220058264a335079a" }
+notes = """SC_rel +0.30 (additive with Rifle Aptitude, §Notes) and ammo efficiency +0.06 per stack, 10 stacks, 10 s, on weak-point hits of the primary (§Notes: other weapons do not count). "All stacks are lost when the buff's duration expires" (W:Primary_Crux §Notes) sources `shared_lose_all` (04 §4.2 lists it as UNVERIFIED; the page decides). Linear in rank. Pellets of one shot can build several stacks (§Notes): `hit_unit` pellet (default). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "sc"
+stat = "sc_rel"
+value = { max = 0.30, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_weak_point_hit" }
+stacks = { max = 10, bind_max = "n4", duration = 10.0, bind_duration = "n3", stack_timer = "shared_lose_all" }
+
+[[effect]]
+id = "ammo"
+stat = "ammo_eff"
+value = { max = 0.06, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_weak_point_hit" }
+stacks = { max = 10, bind_max = "n4", duration = 10.0, bind_duration = "n3", stack_timer = "shared_lose_all" }

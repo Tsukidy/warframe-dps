@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AmmoEfficiencyOnSliding"
+name = "Akimbo Slip Shot"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Primary Exhilarate, Primary Obstruct, Akimbo Slip Shot: no damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "While sliding or aim gliding: Gain 65% ammo efficiency with Dual Pistols.", sha256 = "88da1c4dde5fcf546ace3182358ff3914f28489d70a48fd12d7fd4defefb3fe5" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Ammo efficiency while sliding or aim gliding with dual pistols: no weapon-damage effect (04 §5.4)."""

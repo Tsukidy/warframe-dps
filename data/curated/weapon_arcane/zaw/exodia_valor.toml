@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CritChannelingDamage"
+name = "Exodia Valor"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Exodia_Valor L4-21 (raw wikitext fetched 2026-12-02)", "07 E-7.13, EC-07-06 (Exodia Valor: Lifted, zaws)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "+200% Additional Combo Count Chance on Lifted enemies", sha256 = "20b96e3908f7ef6e49b29abae57e9f3a1d294e883cc0ec6bab0fb53f6a79c06a" }
+notes = """Additional combo count chance +2.00 on Lifted enemies (07 EC-07-06), linear in rank (50 % at rank 0, max rank 3); class (a) `has_status(LIF)` (Decision: whether the schedule tracks Lifted on the target is the engine's; UNVERIFIED). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "combo_acc"
+value = { max = 2.00, bind = "n1%" }
+when = { target = { has_status = "LIF" } }

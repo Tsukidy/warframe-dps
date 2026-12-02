@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod"
+name = "Aero Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (not listed: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Damage enemies while Aim Gliding and put up to 5 of them to Sleep for 3s on landing.\nDamage enemies while Aim Gliding and put up to 5 of them to Sleep for 6s on landing.\nDamage enemies while Aim Gliding and put up to 5 of them to Sleep for 9s on landing.", sha256 = "ddc0ce2b4e2aad94cfbd635ab802d1cfdf95466705600140d8cc45b6c2936b1b" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+  { token = "n4", reason = "no weapon-damage effect" },
+  { token = "n5", reason = "no weapon-damage effect" },
+  { token = "n6", reason = "no weapon-damage effect" },
+]
+notes = """An aim-glide damage pulse and sleep on landing, not weapon damage (T24-R15): no weapon-damage set effect (04 §9)."""

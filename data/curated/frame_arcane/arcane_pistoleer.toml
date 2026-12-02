@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AmmoEfficiencyOnPistolHeadshot"
+name = "Arcane Pistoleer"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Pistoleer L6-40", "04 §5.5 (Arcane Pistoleer row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Pistol Weak Point Kill:\r\n60% chance for Infinite Ammo for 12s", sha256 = "bc68e6c54fa2b65a5af4e0c676ae719a81da3adaa9035fa67a19b9bbdd178faf" }
+notes = """Infinite ammo for 12 s (since Hotfix 44.1.3), 60 % chance on a pistol weak-point kill (class (c)); no damage bucket: the infinite-ammo state of 06 §5.9 (D-415, domain-model.md §16.13). The chance is 10 … 60 % by rank (WFCD); `chance` has no per-rank rule, so ranks below 5 overstate it (request T23-R7). Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "infinite_ammo"
+value = 1.0
+when = { trigger = "on_weak_point_kill", chance = 0.6, bind_chance = "n1%" }
+stacks = { max = 1, duration = 12.0, bind_duration = "n2" }
+scope = { weapon = { categories = ["Pistol"], slots = ["secondary", "exalted"] } }

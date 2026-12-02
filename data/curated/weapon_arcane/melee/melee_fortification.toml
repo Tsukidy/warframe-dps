@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ArmorOnMeleeKill"
+name = "Melee Fortification"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["W:Melee_Fortification L4-32 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Melee Influence, Vortex, Fortification, Crescendo row)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Melee Kill: +210 Armor for 10s", sha256 = "bf573d40ce4775c1faad188276389afa8215ed04e1d8b486319db72cd885a831" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Armor on melee kill: no weapon-damage effect (04 §5.4)."""

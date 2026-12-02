@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/OverguardSteal"
+name = "Secondary Fortifier"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Secondary_Fortifier L4-42", "overview E-12 (M_OG)", "04 §5.4 (Secondary Fortifier row)", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Gain 1 Overguard for every 100 Damage dealt to an enemy's Overguard.\r\nDeals x8 Extra Damage to Overguard.", sha256 = "e5e39ceecca48e2c0514461f2b78b96392e42725ce685f54ff659c5e4189a6f0" }
+ignore_numbers = [
+  { token = "n1", reason = "overguard stolen: no damage effect" },
+  { token = "n2", reason = "per 100 damage: overguard steal, no damage effect" },
+]
+notes = """Damage to overguard ×3 … ×8 by rank (page table): `mult = "fortifier"` (stage `OverguardOnly`), value = factor − 1. The overguard steal (1 per 100 damage) has no damage effect. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mult = "fortifier"
+value = { max = 7.0, rank = { table = [2.0, 3.0, 4.0, 5.0, 6.0, 7.0] }, bind = "n3x" }

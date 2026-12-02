@@ -1,0 +1,9 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod"
+name = "Umbral Set"
+kind = "set"
+status = "draft"
+sources = ["W:Umbral_Intensify L10-56 (raw wikitext fetched 2026-12-02)", "04 §9 (Umbral: no weapon-damage set effect)", "T24-R7", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Enhance mods in this set.\nEnhance mods in this set.\nEnhance mods in this set.", sha256 = "a4f447568d9657545987d0d3c9a9340bd193e42e840cf13ca96e5f8a9911e5ed" }
+notes = """"Enhance mods in this set": Umbral Intensify's Strength +25 % of the mod's value with 2 pieces and +75 % with 3 (W:Umbral_Intensify table and §Notes; PE modSetValues [0.25, 0.75]): `member_scale = [1.0, 1.25, 1.75]` (T24-R7). Umbral Fiber and Vitality use +30 % / +80 % (PE modSetValues [0.3, 0.8]), but they carry no effect (armor, health), so the set-level scale is exact for every effect of the set. Strength reaches weapons only through Strength-scaled effects (04 §4.4). `draft`: effect-smoke does not evaluate `member_scale`."""
+member_scale = [1.0, 1.25, 1.75]

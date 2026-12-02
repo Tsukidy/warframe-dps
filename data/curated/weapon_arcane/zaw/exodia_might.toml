@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/FinisherLifesteal"
+name = "Exodia Might"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Exodia Triumph, Valor, Brave, Hunt, Might, Epidemic: combo count, energy, utility)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Finisher Kill:\r\n50% chance for +30% Life Steal for 8s", sha256 = "2df2d108c75e9982b0d66120c0e0400753d58405db07f5efc5405d7352f25e1c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Life steal on finisher kills: no weapon-damage effect (04 §5.4)."""

@@ -14,7 +14,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 701,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCT.png!00_NJG8lKgnRfWF73hJho4WJQ",
@@ -32,8 +32,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Primary Exhilarate, Primary Obstruct, Akimbo Slip Shot: no damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AmmoEfficiencyOnSliding",
     "upstream_text": "While sliding or aim gliding: Gain 65% ammo efficiency with Dual Pistols."
   },
@@ -52,7 +55,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 702,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDA.png!00_LcJk-7YvlxsTElHoJNH4JQ",
@@ -70,8 +73,12 @@
     "polarity": null,
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Fortification L4-32 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Melee Influence, Vortex, Fortification, Crescendo row)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ArmorOnMeleeKill",
     "upstream_text": "On Melee Kill: +210 Armor for 10s"
   },
@@ -90,8 +97,48 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "secondary_surge",
+        "note": "m_e = Σ energy left after the casts (user count, 04 §4.2); +0.005 per point, cap 2.00 + rank (TV-04-24)",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "next_shot",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1400,
+          "max_rank": {
+            "table": [
+              400.0,
+              600.0,
+              800.0,
+              1000.0,
+              1200.0,
+              1400.0
+            ]
+          },
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": 0.005,
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 703,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDE.png!00_O+fSEem9EzsRZpdMe9f-Ig",
     "incompat": [],
@@ -108,8 +155,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Surge L4-42",
+      "04 §3.2 (Secondary Surge, G)",
+      "TV-04-24",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/BonusDamageNextShotForCurEnergy",
     "upstream_text": "On Ability Cast: Next shot gains a Damage Multiplier for every 200 current Energy, up to x8."
   },
@@ -128,7 +181,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 704,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneA.png!00_5EscfvKZE0V4vDRcWw5SqA",
@@ -146,8 +199,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Exodia Triumph, Valor, Brave, Hunt, Might, Epidemic: combo count, energy, utility)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ChannelKillEnergyRate",
     "upstream_text": "On Heavy Attack Kill:\r\n+5 Energy Rate for 4s. Stacks up to 3x."
   },
@@ -166,8 +222,52 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "COR",
+        "id": "e0",
+        "note": "cap 2.40 at every rank; rank 4 whole stacks give 2.00 (UNVERIFIED, T20-R15 reading (b))",
+        "order": "non_combining",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 25.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 4,
+          "max_rank": {
+            "table": [
+              24.0,
+              12.0,
+              8.0,
+              6.0,
+              4.0,
+              4.0
+            ]
+          },
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 705,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCY.png!00_w9iyvSA5BmZ7vAqKXh6ngw",
     "incompat": [],
@@ -184,8 +284,15 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Exposure L6-61",
+      "04 §5.4 (Melee Exposure row)",
+      "01 §4.10.3, EC-01-29 (non-combining)",
+      "04 §4.2 (`shared_lose_all`, UNVERIFIED, OQ-427)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CorrosiveMeleePerAbilityCast",
     "upstream_text": "On Ability Cast: Gain 60% Corrosive Damage on Melee strikes for 25s. Stacks up to 240%."
   },
@@ -204,8 +311,22 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "combo_acc",
+        "value": {
+          "bind": "n1%",
+          "max": 2.0
+        },
+        "when": {
+          "target": {
+            "has_status": "LIF"
+          }
+        }
+      }
+    ],
     "id": 706,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneB.png!00_AkOTSwQwHTC5npOQk6wgOg",
     "incompat": [],
@@ -222,8 +343,13 @@
     "polarity": null,
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Exodia_Valor L4-21 (raw wikitext fetched 2026-12-02)",
+      "07 E-7.13, EC-07-06 (Exodia Valor: Lifted, zaws)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CritChannelingDamage",
     "upstream_text": "+200% Additional Combo Count Chance on Lifted enemies"
   },
@@ -242,8 +368,28 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "note": "b_r of 02 E-2.5a; the crit stage computes the CD_abs term (ruling C-37)",
+        "stat": "doughty_rank",
+        "value": {
+          "bind": "n1",
+          "max": 1.0,
+          "rank": {
+            "table": [
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ]
+          }
+        }
+      }
+    ],
     "id": 707,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDM.png!00_W6KnK2OVzmX54w78Tv0nVA",
     "incompat": [],
@@ -260,8 +406,16 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Doughty L3-43",
+      "04 §5.4 (Melee Doughty row)",
+      "02 E-2.5a",
+      "TV-04-22",
+      "domain-model.md §16.13 (ruling C-37)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CritDamageForPunctureStatus",
     "upstream_text": "Gain 1.0x Critical Damage for every 10% <DT_PUNCTURE_COLOR>Puncture Status chance on your Melee Weapon."
   },
@@ -280,8 +434,51 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 500,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.01,
+          "rank": {
+            "table": [
+              0.005,
+              0.006,
+              0.007,
+              0.008,
+              0.009,
+              0.01
+            ]
+          }
+        },
+        "when": {
+          "trigger": "armor_level"
+        }
+      }
+    ],
     "id": 708,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDU.png!00_+AFobvwMninc4nCKLdRiMA",
     "incompat": [],
@@ -298,8 +495,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Bulwark L4-38 (§Bugs L37-38)",
+      "04 §5.4 (Primary Bulwark row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/DamageForBonusArmour",
     "upstream_text": "Gain +1% damage for each unit of armor past 1,000, up to a max of +500%."
   },
@@ -318,8 +520,24 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "stack_present_statuses",
+        "params": {
+          "ragdoll": true,
+          "statuses": [
+            "KND",
+            "LIF"
+          ]
+        },
+        "value": {
+          "bind": "n1",
+          "max": 6.0
+        }
+      }
+    ],
     "id": 709,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDH.png!00_oMK3CXCDLuNiGuahSSC3xg",
     "incompat": [],
@@ -336,8 +554,15 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Afflictions L5-200",
+      "04 §5.4 (Melee Afflictions row), §6.6, E-4.20",
+      "TV-04-26",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/DuplicateStatusOnKnock",
     "upstream_text": "Enemies affected by Status Effects gain 6 additional stacks when they're knocked down or flung by melee attacks."
   },
@@ -356,7 +581,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 710,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/SolarisEyeInTheSky.png!00_Cf5wZz0TypoOf39UNCum4A",
@@ -374,8 +599,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/EyeInTheSky",
     "upstream_text": "+50% Accuracy while Airborne\r\n-50% Weapon Recoil while Airborne\r\n+5s Aim Glide/Wall Latch Duration"
   },
@@ -394,7 +622,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 711,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneC.png!00_yXtbuMXD8rYNT+26tsZM0g",
@@ -412,8 +640,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Exodia Triumph, Valor, Brave, Hunt, Might, Epidemic: combo count, energy, utility)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/FinisherLifesteal",
     "upstream_text": "On Finisher Kill:\r\n50% chance for +30% Life Steal for 8s"
   },
@@ -432,7 +663,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 712,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneE.png!00_6bcore9ww1odrgLGurSEqQ",
@@ -450,8 +681,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Exodia Triumph, Valor, Brave, Hunt, Might, Epidemic: combo count, energy, utility)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/GroundSlamPull",
     "upstream_text": "On Ground Slam:\r\n50% chance to pull enemies within 12m into melee range."
   },
@@ -470,8 +704,72 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [
+              "heavy"
+            ],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 1.5
+        },
+        "when": {
+          "trigger": "on_shield_break"
+        }
+      }
+    ],
     "id": 713,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneShieldBreakMeleeUp.png!00_cn1w3JMvwlCjiXecfK554Q",
     "incompat": [],
@@ -488,8 +786,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Assimilation L5-56",
+      "04 §5.4 (Melee Assimilation row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HeavyAttackDamageAndShieldOnShieldBreak",
     "upstream_text": "On Shield Break: +150% Melee Damage on Heavy Attack and Heavy Attack kills restore +30% of max Shields for 20s."
   },
@@ -508,8 +811,58 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "counter_bonus",
+        "params": {
+          "applies_to": {
+            "attacks": {
+              "any_of": [
+                "heavy"
+              ],
+              "none_of": [],
+              "triggers": []
+            },
+            "form": "any",
+            "hit": {
+              "body_part": [],
+              "flags": [],
+              "kinds": [],
+              "min_distance": null,
+              "outcome": null,
+              "pellet": "any"
+            },
+            "layers": [
+              "OG",
+              "SH",
+              "HP"
+            ],
+            "weapon": {
+              "categories": [],
+              "classes": [],
+              "exalted": "any",
+              "melee_classes": [],
+              "none_traits": [],
+              "slots": [],
+              "tags": [],
+              "traits": [],
+              "weapons": []
+            }
+          },
+          "hit_unit": "pellet",
+          "max": 10,
+          "per_event": "any_input",
+          "reset_on": "heavy",
+          "stat": "cc_rel"
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.42
+        }
+      }
+    ],
     "id": 714,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCV.png!00_E7aLi-jDRokL+wXVhLP3mA",
     "incompat": [],
@@ -526,8 +879,16 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Animosity L4-44",
+      "04 §5.4 (Melee Animosity row), §5.12",
+      "07 §7.5",
+      "EC-07-28",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HeavyCritOnRegularMelee",
     "upstream_text": "On Melee Hit: Gain 42% Critical Chance on your next Heavy Attack, up to 420%"
   },
@@ -546,8 +907,72 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "longbow_sharpshot",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Bow"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "next_shot",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 3.0
+        },
+        "when": {
+          "trigger": "on_weak_point_hit"
+        }
+      }
+    ],
     "id": 715,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCL.png!00_2i-QJpxbyBwSWPkjDInaVQ",
     "incompat": [],
@@ -564,8 +989,14 @@
     "polarity": null,
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Longbow_Sharpshot L4-36",
+      "04 §3.1 (Longbow Sharpshot, G_F)",
+      "04 §5.4 (Longbow Sharpshot row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongbowDamageOnHeadshot",
     "upstream_text": "On Weak Point Hit: Gain +300% damage on your next shot."
   },
@@ -584,7 +1015,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 716,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneProjectileOnJump.png!00_bzB06MZVXv28x3RV0bhoEw",
@@ -602,7 +1033,13 @@
     "polarity": null,
     "rarity": "legendary",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Exodia_Contagion L4-140",
+      "04 §2.14 row 155 (no_data_attack)",
+      "04 §3.4 (two_bucket)",
+      "07 (the attack)",
+      "Module:Arcane/data rev 2825196"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeArcaneProjectileOnJump",
     "upstream_text": "After a Bullet Jump or Double Jump:\r\nMelee while Aim Gliding launches a projectile that explodes on impact"
@@ -622,7 +1059,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 717,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneShockwaveOnJump.png!00_3fVlzEzZ9IzxKoVz2wDijA",
@@ -640,7 +1077,11 @@
     "polarity": null,
     "rarity": "legendary",
     "set": null,
-    "sources": [],
+    "sources": [
+      "04 §3.4 (M3: Exodia Epidemic projectile, a 07 attack, single_bucket)",
+      "04 §5.4 (Exodia … Epidemic: \"combo count, energy, utility\")",
+      "Module:Arcane/data rev 2825196"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeArcaneShockwaveOnJump",
     "upstream_text": "After a Bullet Jump or Double Jump:\r\nSlam emits a shockwave forwards that suspends enemies in the air for a short period"
@@ -660,8 +1101,51 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "note": "m_e = 200-shield steps (overshields count half)",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 14,
+          "max_rank": {
+            "table": [
+              84.0,
+              42.0,
+              28.0,
+              21.0,
+              16.0,
+              14.0
+            ]
+          },
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": "shield_level"
+        }
+      }
+    ],
     "id": 718,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCX.png!00_iX+SXZw+GCO4wQkcdz4fog",
     "incompat": [],
@@ -678,8 +1162,13 @@
     "polarity": null,
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Retaliation L4-62",
+      "04 §5.4 (Melee Retaliation row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeDamageForActiveShields",
     "upstream_text": "Gain 30% Melee Damage for every 200 current Shields, up to 420%. Bonus halved for Overshields."
   },
@@ -698,7 +1187,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 719,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCZ.png!00_dsyghPT1glDDUAzmHlS4SA",
@@ -716,8 +1205,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Influence L4-59",
+      "04 §5.4 (Melee Influence: multi-target status spread)",
+      "04 EC-04-89",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeProcsSpread",
     "upstream_text": "On Melee <DT_ELECTRICITY_COLOR>Electricity Status: 20% chance for elemental Melee Status Effects to apply to enemies within 20m for 18s. Cannot refresh while active."
   },
@@ -736,8 +1230,94 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "cc",
+        "note": "m_e = combo multiplier consumed (12; 13 with Venka Prime)",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 30.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 12,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2,
+          "rank": {
+            "table": [
+              0.05,
+              0.07,
+              0.09,
+              0.12,
+              0.16,
+              0.2
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_holster"
+        }
+      },
+      {
+        "id": "cd",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 30.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 12,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2,
+          "rank": {
+            "table": [
+              0.05,
+              0.07,
+              0.09,
+              0.12,
+              0.16,
+              0.2
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_holster"
+        }
+      }
+    ],
     "id": 720,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCU.png!00_QUqHYyAsHABPWkLS-b0YMw",
     "incompat": [],
@@ -754,8 +1334,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Outburst L4-53",
+      "04 §5.4 (Secondary Outburst row)",
+      "04 §4.2 (user-driven state)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MultishotForCombo",
     "upstream_text": "On swapping to Secondary Weapon, consume all Combo Multipliers to increase Secondary Weapon Critical Chance and Critical Damage by 20% per Combo consumed for 30s."
   },
@@ -774,8 +1360,31 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "note": "the cap; reached with max energy >= 1000 at rank 5 (W:Primary_Overcharge table); UNVERIFIED below it",
+        "stat": "multishot",
+        "value": {
+          "bind": "n3%",
+          "max": 3.5,
+          "rank": {
+            "table": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5
+            ]
+          }
+        },
+        "when": {
+          "trigger": "energy_level"
+        }
+      }
+    ],
     "id": 721,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionEA.png!00_Pg-p0AgfQ3SAoDGrY2QIFw",
     "incompat": [],
@@ -792,8 +1401,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Overcharge L4-41 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Primary Overcharge row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MultishotForMaxEnergy",
     "upstream_text": "While at or above 90% Energy: Gain 35% of Max Energy as Multishot, capped at 350%."
   },
@@ -812,8 +1426,27 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "fortifier",
+        "value": {
+          "bind": "n3x",
+          "max": 7.0,
+          "rank": {
+            "table": [
+              2.0,
+              3.0,
+              4.0,
+              5.0,
+              6.0,
+              7.0
+            ]
+          }
+        }
+      }
+    ],
     "id": 722,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDG.png!00_DfQSe4cpOE-AfDgNEDOrbg",
     "incompat": [],
@@ -830,8 +1463,15 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Fortifier L4-42",
+      "overview E-12 (M_OG)",
+      "04 §5.4 (Secondary Fortifier row)",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/OverguardSteal",
     "upstream_text": "Gain 1 Overguard for every 100 Damage dealt to an enemy's Overguard.\r\nDeals x8 Extra Damage to Overguard."
   },
@@ -850,8 +1490,39 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "note": "m_e = finisher kills this mission (user count, default 1)",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": true
+        },
+        "stat": "initial_combo",
+        "value": {
+          "bind": "n1",
+          "max": 6.0
+        }
+      }
+    ],
     "id": 723,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDB.png!00_+9cfcx7vh+eGMB0ttzDuIA",
     "incompat": [],
@@ -868,8 +1539,15 @@
     "polarity": null,
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Crescendo L4-32",
+      "07 E-7.15",
+      "07 EC-07-16, EC-07-24",
+      "04 §5.4",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PermaComboOnFinisher",
     "upstream_text": "On Finisher Kill: Gain 6 Initial Combo for the rest of your mission"
   },
@@ -888,8 +1566,77 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "cd",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 40,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.03
+        },
+        "when": {
+          "trigger": {
+            "on_status": "COL"
+          }
+        }
+      },
+      {
+        "id": "ms",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 40,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n2%",
+          "max": 0.0225
+        },
+        "when": {
+          "trigger": {
+            "on_status": "COL"
+          }
+        }
+      }
+    ],
     "id": 724,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCC.png!00_pfyV5cWWOKznfPlAnDLVFQ",
     "incompat": [],
@@ -906,8 +1653,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Frostbite L5-58",
+      "04 §5.4 (Primary Frostbite row)",
+      "04 §4.2 (`shared_lose_all`)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryCritDmgAndMultishotOnColdProc",
     "upstream_text": "On <DT_FREEZE_COLOR>Cold Status Effect:\r\n+3% Critical Damage and +2.25% Multishot for 12s. Stacks up to 40x."
   },
@@ -926,8 +1679,59 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "dmg",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": "n3",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 4.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 12,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      },
+      {
+        "id": "reload",
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n4%",
+          "max": 0.3,
+          "rank": {
+            "table": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.3
+            ]
+          }
+        }
+      }
+    ],
     "id": 725,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionSteelPathWarcrimesB.png!00_GF5MHuW9EvuC9o6rMdNvfw",
     "incompat": [],
@@ -944,8 +1748,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Merciless L6-39",
+      "04 §5.4 (Primary / Secondary Merciless row)",
+      "04 §4.2 (`shared_lose_one`: W:Primary_Merciless §Notes \"When the buff times out, one stack is lost\")",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill",
     "upstream_text": "On Kill:\r\n+30% Damage for 4s. Stacks up to 12x.\r\n+30% Reload Speed"
   },
@@ -964,8 +1774,41 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "dmg",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": "n3",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 6,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "trigger": "on_melee_kill"
+        }
+      }
+    ],
     "id": 726,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionSteelPathMeleeToolsB.png!00_ir-UC1k7eJ6HdPoC+fo7EA",
     "incompat": [],
@@ -982,8 +1825,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Dexterity L6-33",
+      "04 §5.4 (Primary / Secondary Dexterity row)",
+      "04 §4.2 (`shared_lose_one`: W:Primary_Dexterity §Notes \"one stack is lost and the buff duration resets\")",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnMeleeKill",
     "upstream_text": "On Melee Kill:\r\n+60% Damage for 20s. Stacks up to 6x.\r\n+7.5s Combo Duration"
   },
@@ -1002,8 +1851,60 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "dmg",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": "n3",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 24.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 3,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "on_weak_point_kill"
+        }
+      },
+      {
+        "id": "hs",
+        "note": "ΣHS, additive with Target Acquired (W:Primary_Deadhead §Notes; 04 §5.4); rank 5 only",
+        "stat": "hs_mult",
+        "value": {
+          "bind": "n4%",
+          "max": 0.3,
+          "rank": {
+            "table": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.3
+            ]
+          }
+        }
+      }
+    ],
     "id": 727,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionSteelPathPrecisionHeadshotB.png!00_gRTh3hanyLSOoZPxgOwlDQ",
     "incompat": [],
@@ -1020,8 +1921,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Deadhead L6-38",
+      "04 §5.4 (Primary / Secondary Deadhead row)",
+      "04 §4.2 (`shared_lose_one`: W:Primary_Deadhead §Notes \"one stack is lost and the buff duration resets\")",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnNoMelee",
     "upstream_text": "On Weak Point Kill:\r\n+120% Damage for 24s. Stacks up to 3x.\r\n+30% to Headshot Multiplier\r\n-50% Weapon Recoil"
   },
@@ -1040,8 +1947,58 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          {
+            "resolved": {
+              "curve": {
+                "pow": {
+                  "exp": 0.5,
+                  "scale": 5.0
+                }
+              },
+              "stat": "magazine_normal_form"
+            }
+          },
+          "reloaded_fraction"
+        ],
+        "stacks": {
+          "bind_duration": "n1",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 10.0,
+          "duration_rank": {
+            "table": [
+              3.0,
+              4.0,
+              5.0,
+              6.0,
+              8.0,
+              10.0
+            ]
+          },
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": 0.15,
+        "when": {
+          "trigger": "on_reload"
+        }
+      }
+    ],
     "id": 728,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCH.png!00_iIUidwuSlzEln12SNh7HCQ",
     "incompat": [],
@@ -1058,8 +2015,16 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Plated_Round L4-74",
+      "04 §5.4 (Primary Plated Round row)",
+      "D-401",
+      "TV-04-16",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamagePerAmmoOnReload",
     "upstream_text": "On Reload: Deal increased damage per round loaded based on max magazine size. Lasts for 10s."
   },
@@ -1078,7 +2043,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 729,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCN.png!00_VV9cz2XAiJzoj4MooqflUg",
@@ -1096,8 +2061,12 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Exhilarate",
+      "04 §5.4 (Primary Exhilarate, Primary Obstruct, Akimbo Slip Shot: no damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryEnergyRegenOnImpactProc",
     "upstream_text": "On Weapon <DT_IMPACT_COLOR>Impact Status Effect:\r\n+1.2 Energy Regen/s for 10s. Stacks up to 3x."
   },
@@ -1116,8 +2085,77 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "cd",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 40,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.036
+        },
+        "when": {
+          "trigger": {
+            "on_status": "TOX"
+          }
+        }
+      },
+      {
+        "id": "ms",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 40,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n2%",
+          "max": 0.018
+        },
+        "when": {
+          "trigger": {
+            "on_status": "TOX"
+          }
+        }
+      }
+    ],
     "id": 730,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCS.png!00_x2neUkt4aj0GJ0AUy50wxw",
     "incompat": [],
@@ -1134,8 +2172,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Blight L4-43 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Primary Blight row)",
+      "04 §4.2 (`shared_lose_all`)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryHeadshotCritMultOnHeadshot",
     "upstream_text": "On <DT_POISON_COLOR>Toxin Status Effect:\r\n+3.6% Critical Damage and +1.8% Multishot for 12s. Stacks up to 40x."
   },
@@ -1154,7 +2198,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 731,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCM.png!00_NC+Z88RSh7AGCCiP4Q4aCA",
@@ -1172,8 +2216,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Primary Exhilarate, Primary Obstruct, Akimbo Slip Shot: no damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryJamEnemyWeaponsOnMagneticProc",
     "upstream_text": "On Weapon <DT_MAGNETIC_COLOR>Magnetic Status Effect: Enemy weapons jam within 15m of target. Cooldown 10s."
   },
@@ -1192,7 +2239,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 732,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDC.png!00_OzXYyp4fYLlVkGqd+LkmnA",
@@ -1210,8 +2257,12 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Vortex L4-41 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Melee Influence, Vortex, Fortification, Crescendo row)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PullEnemiesOnMeleeKill",
     "upstream_text": "Kill an enemy affected by <DT_MAGNETIC_COLOR>Magnetic Status for a 45% chance to pull in enemies within 18m radius"
   },
@@ -1230,7 +2281,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 733,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDV.png!00_yVdXXkzbsqtsIjPgeJO2zA",
@@ -1248,8 +2299,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Irradiate L4-62 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Secondary Irradiate: multi-target only)",
+      "04 EC-04-89",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/RadialDamageOnMaxRadiationStackHit",
     "upstream_text": "On hitting enemies afflicted by 10 stacks of <DT_RADIATION_COLOR>Radiation: Deal 180% of the hit damage to enemies within 7m."
   },
@@ -1268,8 +2324,32 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "repeat_hit",
+        "params": {
+          "on": {
+            "crit_tier_eq": 1
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 1.0,
+          "rank": {
+            "table": [
+              0.25,
+              0.4,
+              0.55,
+              0.7,
+              0.85,
+              1.0
+            ]
+          }
+        }
+      }
+    ],
     "id": 734,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCW.png!00_LEstytWWDh+PhmOqxXQoyw",
     "incompat": [],
@@ -1286,8 +2366,16 @@
     "polarity": null,
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Duplicate L4-39",
+      "04 §5.4 (Melee Duplicate row), §6.4, E-4.15",
+      "08 E-8.12",
+      "EC-04-46",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ReplayLightCritHits",
     "upstream_text": "On Base Critical Hits: 100% chance for your attack to strike a second time"
   },
@@ -1306,7 +2394,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 735,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/SecondaryCritStrikeColdPunct.png!00_ce6H9-FzZpXgm8tRNNaq1Q",
@@ -1324,7 +2412,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Secondary_Cryogenic L5-36",
+      "04 §5.4 (Secondary Cryogenic row)",
+      "02 §4.7.3-4.7.5",
+      "domain-model.md §11.2 (proc_on_event)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryColdOnPuncture",
     "upstream_text": "On <DT_PUNCTURE_COLOR>Puncture: Apply 3 <DT_FREEZE_COLOR>Cold stacks on targets within 15m."
@@ -1344,8 +2439,42 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "note": "m_e = number of ally buffs (user count, default 1); page table 20.04 % at rank 5",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": true
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2
+        },
+        "when": {
+          "trigger": "ally_buffs"
+        }
+      }
+    ],
     "id": 736,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCI.png!00_sNS0ir2BBnw8GRS6mHo0hw",
     "incompat": [],
@@ -1362,8 +2491,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Kinship L4-230",
+      "04 §5.4 (Secondary Kinship row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryCritChancePerBuff",
     "upstream_text": "While Buffing Ally Warframes: +20% Critical Chance per buff"
   },
@@ -1382,8 +2516,29 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "counter_bonus",
+        "params": {
+          "hit_unit": "shot",
+          "per_event": "hit",
+          "reset_after": 6,
+          "reset_after_rank": "linear",
+          "reset_on": {
+            "crit_tier_at_least": 2
+          },
+          "stat": "cc_abs",
+          "unbounded": true
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.1,
+          "rank": "fixed"
+        }
+      }
+    ],
     "id": 737,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDL.png!00_B2Oek7joCNZv97DCqhF09w",
     "incompat": [],
@@ -1400,8 +2555,15 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Enervate L3-75",
+      "04 §5.4 (Secondary Enervate row), E-4.21",
+      "TV-04-21",
+      "domain-model.md §11.2 (counter_bonus)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryCritOnHit",
     "upstream_text": "On Hit: Increase Critical Chance by 10%. Resets after 6 Big Critical Hit."
   },
@@ -1420,8 +2582,43 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 10.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 40,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.12
+        },
+        "when": {
+          "trigger": {
+            "on_status": "HEA"
+          }
+        }
+      }
+    ],
     "id": 738,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionBY.png!00_TuV0tinjdoP80hUN6DquzA",
     "incompat": [],
@@ -1438,8 +2635,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Cascadia_Flare L4-59",
+      "04 §5.4 (Cascadia Flare row)",
+      "04 §4.2 (`shared_lose_all`)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnHeatProc",
     "upstream_text": "On <DT_FIRE_COLOR>Heat Status Effect:\r\n+12% Damage for 10s. Stacks up to 480%."
   },
@@ -1458,8 +2661,59 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "dmg",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": "n3",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 4.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 12,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      },
+      {
+        "id": "reload",
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n4%",
+          "max": 0.3,
+          "rank": {
+            "table": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.3
+            ]
+          }
+        }
+      }
+    ],
     "id": 739,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionSteelPathWarcrimesA.png!00_jUgf2NWeaFIelCnTLp64fQ",
     "incompat": [],
@@ -1476,8 +2730,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Merciless L6-39",
+      "04 §5.4 (Secondary / Primary Merciless row)",
+      "04 §4.2 (`shared_lose_one`: W:Secondary_Merciless §Notes; 04 §4.2 table)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnKill",
     "upstream_text": "On Kill:\r\n+30% Damage for 4s. Stacks up to 12x.\r\n+30% Reload Speed"
   },
@@ -1496,8 +2756,41 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "dmg",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": "n3",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 6,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "trigger": "on_melee_kill"
+        }
+      }
+    ],
     "id": 740,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionSteelPathMeleeToolsA.png!00_DzUia8yKj8UW+wi6iIvrUA",
     "incompat": [],
@@ -1514,8 +2807,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Dexterity L6-33",
+      "04 §5.4 (Secondary / Primary Dexterity row)",
+      "04 §4.2 (`shared_lose_one`: W:Secondary_Dexterity §Notes \"one stack is lost and the buff duration resets\")",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnMeleeKill",
     "upstream_text": "On Melee Kill:\r\n+60% Damage for 20s. Stacks up to 6x.\r\n+7.5s Combo Duration\r\n"
   },
@@ -1534,8 +2833,60 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "dmg",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": "n3",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 24.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 3,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "on_weak_point_kill"
+        }
+      },
+      {
+        "id": "hs",
+        "note": "ΣHS, additive with Target Acquired (W:Primary_Deadhead §Notes; 04 §5.4); rank 5 only",
+        "stat": "hs_mult",
+        "value": {
+          "bind": "n4%",
+          "max": 0.3,
+          "rank": {
+            "table": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.3
+            ]
+          }
+        }
+      }
+    ],
     "id": 741,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionSteelPathPrecisionHeadshotA.png!00_lQfjfrRQ3HzMQrZrwwNkBw",
     "incompat": [],
@@ -1552,8 +2903,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Deadhead L6-37",
+      "04 §5.4 (Secondary / Primary Deadhead row)",
+      "04 §4.2 (`shared_lose_one`: W:Secondary_Deadhead §Notes \"one stack is lost and the buff duration resets\")",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnNoMelee",
     "upstream_text": "On Weak Point Kill:\r\n+120% Damage for 24s. Stacks up to 3x.\r\n+30% to Headshot Multiplier\r\n-50% Weapon Recoil"
   },
@@ -1572,8 +2929,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "co_per_cold_stack",
+        "value": {
+          "bind": "n1%",
+          "max": 0.45
+        }
+      }
+    ],
     "id": 742,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCP.png!00_F2mZRCVd-NCc9vYebe4bkQ",
     "incompat": [],
@@ -1590,8 +2956,15 @@
     "polarity": null,
     "rarity": "legendary",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Shiver L4-36",
+      "04 §5.4 (Secondary Shiver row), §2.1",
+      "D-060",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryExtraDamagePerFreezeStack",
     "upstream_text": "Enemies take +45% damage per <DT_FREEZE_COLOR>Cold Status"
   },
@@ -1610,8 +2983,78 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "ms",
+        "note": "stack timer kind UNVERIFIED (04 §4.2, OQ-427)",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 40,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n2%",
+          "max": 0.03
+        },
+        "when": {
+          "trigger": {
+            "on_status": "ELE"
+          }
+        }
+      },
+      {
+        "id": "reload",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 40,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n1%",
+          "max": 0.015
+        },
+        "when": {
+          "trigger": {
+            "on_status": "ELE"
+          }
+        }
+      }
+    ],
     "id": 743,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCD.png!00_7d05yzmZqjDBgfE32hX+YA",
     "incompat": [],
@@ -1628,8 +3071,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Conjunction_Voltage L4-51 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Conjunction Voltage row)",
+      "04 §4.2 (`shared_lose_all`, UNVERIFIED for this arcane; OQ-427)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryReloadSpeedAndMultishotOnElectricProc",
     "upstream_text": "On <DT_ELECTRICITY_COLOR>Electricity Status Effect:\r\n+1.5% Reload Speed and +3% Multishot for 12s. Stacks up to 40x."
   },
@@ -1648,7 +3097,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 744,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/SolarisSeekerProjOnHeadshotKill.png!00_UkFOAWtaBELVvHxXBgPFDw",
@@ -1666,8 +3115,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SeekerProjOnHeadshotKill",
     "upstream_text": "On Headshot Kill:\r\n4 projectiles burst from the target and seek the heads of nearby enemies."
   },
@@ -1686,8 +3138,136 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "ms",
+        "note": "additivity with multishot mods UNVERIFIED (04 §5.4)",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Shotgun"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n4",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 15.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n2%",
+          "max": 1.8
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      },
+      {
+        "id": "reload",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Shotgun"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n4",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 15.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n3%",
+          "max": 0.75
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 745,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCO.png!00_ld3sZ9ZUPUr5u5DJ+jJzdg",
     "incompat": [],
@@ -1704,8 +3284,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Shotgun_Vendetta L4-30",
+      "04 §5.4 (Shotgun Vendetta row)",
+      "09 E-9.30 (Shotgun arcanes limited to shotguns, OQ-914)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ShotgunMultishotAndReloadSpeedOnCloseKill",
     "upstream_text": "On shotgun kill within 5m of target:\r\n+180% Multishot and +75% Reload Speed for 15s."
   },
@@ -1724,8 +3310,39 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "proc_after_ticks",
+        "params": {
+          "adds": "component",
+          "combined": [
+            "BLA",
+            "RAD",
+            "GAS",
+            "MAG",
+            "VIR",
+            "COR"
+          ],
+          "stacks_at_least": 10
+        },
+        "value": {
+          "bind": "n2%",
+          "max": 1.0,
+          "rank": {
+            "table": [
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ]
+          }
+        }
+      }
+    ],
     "id": 746,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDW.png!00_tdnStNuIpYGZQy44BP-LPg",
     "incompat": [],
@@ -1742,8 +3359,15 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Debilitate L4-35",
+      "04 §5.4 (Primary Debilitate row), §6.5",
+      "02 E-2.17b",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SplitStatusProcsOnStackedStatusHit",
     "upstream_text": "If an enemy has 10 stacks of a combined Status Effect, inflicting the same Status Effect again has a 100% chance to inflict one of the base Status Effects it is composed of."
   },
@@ -1762,8 +3386,73 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "sc",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 10.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 10,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": "on_weak_point_hit"
+        }
+      },
+      {
+        "id": "ammo",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 10.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 10,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "ammo_eff",
+        "value": {
+          "bind": "n2%",
+          "max": 0.06
+        },
+        "when": {
+          "trigger": "on_weak_point_hit"
+        }
+      }
+    ],
     "id": 747,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDK.png!00_pxFHR1YEKqu9gQEUsKH88A",
     "incompat": [],
@@ -1780,8 +3469,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primary_Crux L3-43 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Primary Crux row)",
+      "04 §4.2",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/StatusAndAmmoEfficiencyOnWeakpointHit",
     "upstream_text": "On Weak Point Hit: Gain +30% Status Chance and +6% Ammo Efficiency for 10s. Stacks up to 10x."
   },
@@ -1800,8 +3495,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "combo_acc",
+        "value": {
+          "bind": "n1%",
+          "max": 0.5
+        }
+      }
+    ],
     "id": 748,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneD.png!00_Fu0Akz5CHQ8-Z7xlZlI1Rg",
     "incompat": [],
@@ -1818,8 +3522,13 @@
     "polarity": null,
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Exodia_Triumph L4-25 (raw wikitext fetched 2026-12-02)",
+      "07 E-7.13, EC-07-06 (additional combo count chance)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/StatusChannelingDamage",
     "upstream_text": "+50% Additional Combo Count Chance"
   },
@@ -1838,7 +3547,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 749,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/MeleeArcaneF.png!00_nKcbNOai8iuk1cCPQO5L-w",
@@ -1856,7 +3565,12 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Exodia_Force L5-33 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Exodia Force row)",
+      "04 EC-04-89",
+      "Module:Arcane/data rev 2825196"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/StatusTriggerRadialDamage",
     "upstream_text": "On Status Effect:\r\n50% chance to deal 200% Weapon Damage to enemies within 6m."
@@ -1876,7 +3590,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 750,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/SolarisBulletToBattery.png!00_OJfdm4WtWfE42gnYoKR5Qw",
@@ -1894,8 +3608,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/BulletToBattery",
     "upstream_text": "Battery Recharge Delay is reduced by +50%"
   },
@@ -1914,7 +3631,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 751,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ResidualLesions.png!00_NP9BIjH1tZ959UbsPoiJGw",
@@ -1932,8 +3649,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/BurningCystOnKill",
     "upstream_text": "On Kitgun Kill:\r\n20% chance to spawn volatile hives for 12s that explode when enemies approach for 80 <DT_FIRE_COLOR>Heat Damage in 10m. Standing in the area applies <DT_FIRE_COLOR>Heat Damage type to Theorem Arcanes."
   },
@@ -1952,7 +3672,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 752,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/PrimaryRadialAttack.png!00_me7URJNJ2cgpumyAXHWkGQ",
@@ -1970,7 +3690,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Primary_Compression L5-455",
+      "04 §3.1 (Primary Compression)",
+      "TV-04-15",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/ConvergeRadialAttackOnAim",
     "upstream_text": "On aim: x0.2 explosion radius, +100% damage and +5.5% ammo efficiency for every 1m radius lost."
@@ -1990,7 +3717,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 753,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/SolarisEnergyEfficiency.png!00_o5yXSo5kPmA4wXkIHbDKfA",
@@ -2008,8 +3735,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/EnergyEfficiencyOnHeadshot",
     "upstream_text": "On Headshot Kill:\r\n+30% Ability Efficiency and +30% Ability Strength on the next Ability used within 4s."
   },
@@ -2028,8 +3758,39 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "proc_on_event",
+        "params": {
+          "count": 1,
+          "limit": "per_event",
+          "on": "proc",
+          "proc": {
+            "random": [
+              "IMP",
+              "PUN",
+              "SLA",
+              "HEA",
+              "COL",
+              "ELE",
+              "TOX",
+              "BLA",
+              "RAD",
+              "GAS",
+              "MAG",
+              "VIR",
+              "COR"
+            ]
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.24
+        }
+      }
+    ],
     "id": 754,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionCG.png!00_3vECDRIeMpsRITfAXi9JSA",
     "incompat": [],
@@ -2046,8 +3807,16 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Secondary_Encumber L6-55 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Secondary Encumber row)",
+      "02 §4.7.5, E-2.17, E-2.18",
+      "D-021",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/ExtraProcOnProc",
     "upstream_text": "On Status Effect: +24% chance to trigger a second random Status Effect."
   },
@@ -2066,8 +3835,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "careen",
+        "value": {
+          "bind": "n1x",
+          "max": 1.5
+        },
+        "when": {
+          "target": "frozen"
+        }
+      }
+    ],
     "id": 755,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionDX.png!00_CeqsWyIdPalVFhYxXz0rew",
     "incompat": [],
@@ -2084,8 +3865,16 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Careen L5-59",
+      "04 §3.2 (Melee Careen, G)",
+      "04 §5.4 (Melee Careen row)",
+      "D-068",
+      "domain-model.md §16.13",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/FreezeEnemiesOnRoll",
     "upstream_text": "x2.50 Melee Damage against Frozen enemies. On Roll: <DT_FREEZE_COLOR> Freeze enemies in a 5.5m radius with a 2s Cooldown."
   },
@@ -2104,7 +3893,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 756,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ResidualMiasma.png!00_9UBUcERdGlJEkyingj334w",
@@ -2122,8 +3911,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/IceMistOnKill",
     "upstream_text": "On Kitgun Kill:\r\n20% chance to create a frigid mist for 12s, dealing 40 <DT_FREEZE_COLOR>Cold Damage/s. Standing in the area applies <DT_FREEZE_COLOR>Cold Damage to Theorem Arcanes."
   },
@@ -2142,7 +3934,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 757,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ResidualShock.png!00_jXApO1qNm8vRPq+6p3SiUg",
@@ -2160,8 +3952,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/LightningStrikeOnKill",
     "upstream_text": "On Kitgun Kill:\r\n20% chance to spawn an electrified spike for 12s, dealing 200 <DT_ELECTRICITY_COLOR>Electricity Damage to enemies within 10m. Standing in the area applies <DT_ELECTRICITY_COLOR>Electricity Damage to Theorem Arcanes."
   },
@@ -2180,7 +3975,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 758,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ResidualViremia.png!00_LXOHVjLOrnncEX5pdy3UuA",
@@ -2198,8 +3993,11 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Utility/ToxicBloodOnKill",
     "upstream_text": "On Kitgun Kill:\r\n20% chance to create pool of toxic blood for 12s, dealing 40 <DT_POISON_COLOR>Toxin Damage/s. Standing in the area applies the <DT_POISON_COLOR>Toxin Damage to Theorem Arcanes."
   },
@@ -2218,8 +4016,38 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 5.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n1%",
+          "max": 2.4
+        },
+        "when": {
+          "trigger": "on_ability_cast"
+        }
+      }
+    ],
     "id": 759,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionBO.png!00_bFhqwz+tEfo3ZN2HtzFauA",
     "incompat": [],
@@ -2236,8 +4064,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Fractalized_Reset L3-31 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Fractalized Reset row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/PrimaryOnAbilityReloadSpeed",
     "upstream_text": "On Ability Cast:\r\n+240% Reload Speed for 5s"
   },
@@ -2256,8 +4089,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 3.0
+        },
+        "when": {
+          "trigger": "while_overshields"
+        }
+      }
+    ],
     "id": 760,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionBL.png!00_umSgsdDrchvN6LZ8U0kC+w",
     "incompat": [],
@@ -2274,8 +4119,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Cascadia_Overcharge L3-31 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Cascadia Overcharge row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnOvershieldCritChance",
     "upstream_text": "While Overshields Active: +300% Critical Chance"
   },
@@ -2294,8 +4144,72 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [
+              "weak_point"
+            ],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 4.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 3.0
+        },
+        "when": {
+          "trigger": "on_roll"
+        }
+      }
+    ],
     "id": 761,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionBU.png!00_m84SHzgBsK52QlBA4---DA",
     "incompat": [],
@@ -2312,8 +4226,13 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Cascadia_Accuracy L3-30 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Cascadia Accuracy row)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnRollCritChanceOnHeadshot",
     "upstream_text": "On Roll:\r\n+300% Critical Chance on Weak Point Hits for 4s"
   },
@@ -2332,8 +4251,46 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "flat_damage_on_proc",
+        "note": "scaling of the flat damage UNVERIFIED (04 §5.4)",
+        "params": {
+          "scaling": "none",
+          "statuses": [
+            "IMP",
+            "PUN",
+            "SLA",
+            "HEA",
+            "COL",
+            "ELE",
+            "TOX",
+            "BLA",
+            "RAD",
+            "GAS",
+            "MAG",
+            "VIR",
+            "COR"
+          ]
+        },
+        "value": {
+          "bind": "n1",
+          "max": 750.0,
+          "rank": {
+            "table": [
+              250.0,
+              350.0,
+              450.0,
+              550.0,
+              650.0,
+              750.0
+            ]
+          }
+        }
+      }
+    ],
     "id": 762,
     "image": "/Lotus/Interface/Icons/CosmeticEnhancers/Arcanes/Projections/ArcaneProjectionBT.png!00_OVXnr7TDKKnHVo0PMXYGCA",
     "incompat": [],
@@ -2350,8 +4307,14 @@
     "polarity": null,
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Cascadia_Empowered L4-44 (raw wikitext fetched 2026-12-02)",
+      "04 §5.4 (Cascadia Empowered row, UNVERIFIED)",
+      "domain-model.md §11.2 (flat_damage_on_proc)",
+      "WFCD Arcanes.json levelStats (v1.1276.51)",
+      "Module:Arcane/data rev 2825196"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnStatusProcBonusDamage",
     "upstream_text": "On Status Effect:\r\nDeals +750 Damage matching the Damage Type of the Status Effect"
   }

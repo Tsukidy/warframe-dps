@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryExtraDamagePerFreezeStack"
+name = "Secondary Shiver"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Secondary_Shiver L4-36", "04 §5.4 (Secondary Shiver row), §2.1", "D-060", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Enemies take +45% damage per <DT_FREEZE_COLOR>Cold Status", sha256 = "1828b60b347635653871d10c95b28c8b39523fc7d9871412f0b2de8a02da6f3c" }
+notes = """+0.45 per Cold stack on the target as a CO-family coefficient of the Cold stack count (04 §2.1, D-060; `co_per_cold_stack`); linear in rank (7.5 % at rank 0, page table). Domain-model.md §16.13 scopes the example to `slots = ["secondary"]`; the file has no slot scope, because the arcane slot (09 E-9.30) already limits it and an exalted secondary can carry it (the T22-R12 reasoning). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "co_per_cold_stack"
+value = { max = 0.45, bind = "n1%" }

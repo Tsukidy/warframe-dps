@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/DuplicateStatusOnKnock"
+name = "Melee Afflictions"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Melee_Afflictions L5-200", "04 §5.4 (Melee Afflictions row), §6.6, E-4.20", "TV-04-26", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Enemies affected by Status Effects gain 6 additional stacks when they're knocked down or flung by melee attacks.", sha256 = "94339bcef6173673b73f08656ca410c006483740118d1f1c72cf621af8bcc8e9" }
+notes = """When a melee instance knocks down, ragdolls or lifts the target, rank + 1 (6) extra stacks of every status present, with an averaged seed (04 §6.6, E-4.20). Mechanic `stack_present_statuses` (domain-model.md §16.13). Linear in rank. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mechanic = "stack_present_statuses"
+value = { max = 6.0, bind = "n1" }
+
+[effect.params]
+statuses = ["KND", "LIF"]
+ragdoll = true

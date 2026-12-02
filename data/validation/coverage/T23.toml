@@ -1,0 +1,70 @@
+# Coverage file of curation batch T23 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"): weapon
+# and warframe arcanes and set bonuses. `min_modelled` counts the curated files under `dirs` whose status is not
+# `unmodelled` (validate::coverage::counts), per kind directory; it is the count this batch reached, so it only ratchets.
+schema = 1
+task = "T23"
+dirs = ["weapon_arcane", "frame_arcane", "set"]
+notes = """
+State after T23 (2026-12-02). Every catalogue arcane (62 weapon arcanes, 64 warframe arcanes) and every mod set (19)
+has a file.
+weapon_arcane 57 of 62 files modelled: 39 draft (every weapon arcane with a damage effect but the unmodelled ones,
+including Melee Duplicate and Melee Animosity moved here from T22, T22-R1, and Secondary Enervate, T21-R1), 18
+no_damage_effect, 5 unmodelled (below).
+frame_arcane 58 of 64: 24 draft, 34 no_damage_effect, 6 unmodelled (below).
+set 19 of 19: 3 verified (Vigilante, Gladiator, Nira: effect-smoke evaluates set bonuses; Gladiator's 13 "no change"
+lines are the T22-R4 tool defect), 2 draft (Sacrificial and Umbral: `member_scale` only, which the smoke does not
+evaluate), 14 no_damage_effect (Mecha with `noncounting` Mecha Empowered).
+`draft` instead of `verified` for every arcane with effects: effect-smoke cannot equip arcanes (request T23-R1; the
+T24-R13 / T22-R13 precedent).
+Devouring Attrition and Overwhelming Attrition (named in the T23 row) are Incarnon perks of Phenmor and Laetum, not
+arcanes: no catalogue record exists for this batch's directories (request T23-R3; incarnon/ is T26's and T27's).
+"""
+
+[min_modelled]
+weapon_arcane = 57
+frame_arcane = 58
+set = 19
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/ConvergeRadialAttackOnAim"
+reason = "Primary Compression: the encoded `mult` with Per::Resolved on radius and Per::CompressionEff makes L2 reject the build (UnsupportedMechanic); request T23-R6"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeArcaneProjectileOnJump"
+reason = "Exodia Contagion: adds a 07 attack (04 §2.14 row 155, no_data_attack) that no bundle zaw carries; request T23-R8"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeArcaneShockwaveOnJump"
+reason = "Exodia Epidemic: its shockwave projectile is a 07 attack (04 §3.4 M3) that no bundle zaw carries; request T23-R8"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/StatusTriggerRadialDamage"
+reason = "Exodia Force: multi-target; effect on the struck target UNVERIFIED (04 §5.4, EC-04-89)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Defensive/RadialViralAttackOnOverguardGain"
+reason = "Arcane Truculence: max Viral stacks on enemies, no 04 §5.5 row (04 §5.3 excludes uncatalogued lines); request T23-R9"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CompanionDamageOnResidualContact"
+reason = "Theorem Infection: companion damage, no 04 §5.5 row; request T23-R9"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/WeaponDamageOnResidualContact"
+reason = "Theorem Demulcent: its item parameters do not reach the bundle (T22-R3), L2 rejects the encoded effects; request T23-R10"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/OrbsOnResidualContact"
+reason = "Theorem Contagion: vuln_add typed by an item parameter (T22-R3, R-T13-6), L2 rejects the encoded effect; request T23-R10"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/AbilityDurationOnCast"
+reason = "Arcane Concentration: Ability Duration only, no stat-registry row (T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Zariman/WarframeOnShieldUptimePowerDuration"
+reason = "Molt Efficiency: Ability Duration only, no stat-registry row (T24-R2)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryColdOnPuncture"
+reason = "Secondary Cryogenic: proc count not rank-scaled (T23-R7); its mechanic signature pushes the smoke's exalted-weapon superset pool to 17 > N_MECH (T23-R2; still so with T19b's smoke, no task yet lifts it)"

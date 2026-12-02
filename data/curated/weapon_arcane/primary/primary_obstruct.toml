@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryJamEnemyWeaponsOnMagneticProc"
+name = "Primary Obstruct"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Primary Exhilarate, Primary Obstruct, Akimbo Slip Shot: no damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Weapon <DT_MAGNETIC_COLOR>Magnetic Status Effect: Enemy weapons jam within 15m of target. Cooldown 10s.", sha256 = "91932858b8b053b96299aafa719e00449ec68c03aa82028ad8cbc164b1dce4de" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Enemy weapons jam near a Magnetic-affected target: crowd control, no weapon-damage effect (04 §5.4)."""

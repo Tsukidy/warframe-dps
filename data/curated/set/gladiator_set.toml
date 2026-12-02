@@ -1,0 +1,22 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod"
+name = "Gladiator Set"
+kind = "set"
+status = "verified"
+sources = ["W:Gladiator_Set L16-43", "04 §9 (Gladiator row), E-4.19", "09 E-9.40", "domain-model.md §16.13", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "10% Melee Critical Chance per Combo Multiplier\n20% Melee Critical Chance per Combo Multiplier\n30% Melee Critical Chance per Combo Multiplier\n40% Melee Critical Chance per Combo Multiplier\n50% Melee Critical Chance per Combo Multiplier\n60% Melee Critical Chance per Combo Multiplier", sha256 = "ae26e212fd5e6cc92cbe11824f2eda52bf32b5c56120ef83dca778a7dfdaf394" }
+ignore_numbers = [
+  { token = "n2", reason = "the bonus at 2-6 pieces: 0.10 per set_piece" },
+  { token = "n3", reason = "the bonus at 2-6 pieces: 0.10 per set_piece" },
+  { token = "n4", reason = "the bonus at 2-6 pieces: 0.10 per set_piece" },
+  { token = "n5", reason = "the bonus at 2-6 pieces: 0.10 per set_piece" },
+  { token = "n6", reason = "the bonus at 2-6 pieces: 0.10 per set_piece" },
+]
+notes = """Melee CC_rel +0.10·N·(M(c) − 1), additive with Blood Rush and True Steel (04 E-4.19; PE stats 10 … 60 % per combo multiplier for N = 1 … 6; W:Gladiator_Set "110 = 10 × 11" at 12×). `cc_rel` per `set_piece` and `combo_tier_above_one`; melee and exalted melee (category Melee, slots melee and exalted: exalted weapons count and benefit since U38.5, 09 §11; the T22-R12 reasoning). The wiki set record (Module:Mods/data) still says "10% Critical Chance per Combo Multiplier" and carried the Augur Set's InternalName (T18b-R4); the PE text is the current one."""
+
+[[effect]]
+id = "bonus"
+stat = "cc_rel"
+value = { max = 0.10, rank = "fixed", bind = "n1%" }
+per = ["set_piece", "combo_tier_above_one"]
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }

@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Spider/SpiderSetMod"
+name = "Proton Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (not listed: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "During a Wall Latch gain +17% Damage Reduction\nDuring a Wall Latch gain +33% Damage Reduction\nDuring a Wall Latch gain +50% Damage Reduction", sha256 = "5cf59e221815f9f175f6c01b2e330cd7aee9153da84654dbdc7b8c4691a54512" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Damage reduction during a wall latch: no weapon-damage set effect (04 §9)."""

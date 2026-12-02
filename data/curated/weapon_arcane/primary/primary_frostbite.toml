@@ -1,0 +1,24 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryCritDmgAndMultishotOnColdProc"
+name = "Primary Frostbite"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Frostbite L5-58", "04 §5.4 (Primary Frostbite row)", "04 §4.2 (`shared_lose_all`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On <DT_FREEZE_COLOR>Cold Status Effect:\r\n+3% Critical Damage and +2.25% Multishot for 12s. Stacks up to 40x.", sha256 = "b2066374c288ecef1fbf6bbfc28121d877af495e9367e25ccc25c13ac85d837d" }
+notes = """CD_rel +0.03 and MS +0.0225 per stack, 40 stacks at every rank (W:Primary_Frostbite §Notes "it will take 40 Cold procs"), 12 s, all stacks lost when the timer runs out (`shared_lose_all`, §Notes). Linear in rank (0.5 % / 0.375 % at rank 0). Trigger `on_status(COL)`: the weapon's own Cold procs (class (b)). The page and 04 §5.4 add Cold procs from any source (abilities, other weapons, even while holstered); those are external and enter as a class (c) proc-rate input (04 §5.4), which no construct of the file carries: under `simulated` only the weapon's own procs stack it (known gap, request T23-R4). A fully frozen target (10 Cold stacks) cannot receive a Cold proc and gives no stack (04 §5.4). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "cd"
+stat = "cd_rel"
+value = { max = 0.03, bind = "n1%" }
+per = ["stack"]
+when = { trigger = { on_status = "COL" } }
+stacks = { max = 40, bind_max = "n4", duration = 12.0, bind_duration = "n3", stack_timer = "shared_lose_all" }
+
+[[effect]]
+id = "ms"
+stat = "multishot"
+value = { max = 0.0225, bind = "n2%" }
+per = ["stack"]
+when = { trigger = { on_status = "COL" } }
+stacks = { max = 40, bind_max = "n4", duration = 12.0, bind_duration = "n3", stack_timer = "shared_lose_all" }

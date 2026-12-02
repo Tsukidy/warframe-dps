@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/NoCostCastChanceOnCast"
+name = "Arcane Steadfast"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "On Ability Cast: 20% chance that the next three Abilities will not cost Energy.", sha256 = "34bbb2b8fa087acf6e42e49beb5d7242fdbfc710bcd7ceb267e3a78f414827d9" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Free ability casts: no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

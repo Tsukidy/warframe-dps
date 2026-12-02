@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Zariman/SecondaryOnOvershieldCritChance"
+name = "Cascadia Overcharge"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Cascadia_Overcharge L3-31 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Cascadia Overcharge row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "While Overshields Active: +300% Critical Chance", sha256 = "054009207d3856c86075b009e16da5795e7fb410c2de3a2f76f4c09ccf8a4121" }
+notes = """CC_rel +3.00 while overshields are active (class (c) `while_overshields`). Linear in rank (50 % at rank 0). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 3.00, bind = "n1%" }
+when = { trigger = "while_overshields" }

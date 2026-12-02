@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Defensive/MagneticProcResist"
+name = "Arcane Nullifier"
+kind = "frame_arcane"
+status = "no_damage_effect"
+sources = ["Module:Arcane/data rev 2825196", "04 §4.4 (Strength and Duration only)", "00 §1.3"]
+upstream = { field = "wiki.Description", text = "+102% chance to resist a <DT_MAGNETIC_COLOR>Magnetic Status effect.", sha256 = "b37f58b475c89de6e374441ad8ffd26334984569219a209ab759bd36cf2e0f68" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Magnetic status resistance: no weapon-damage effect (Warframe survivability, mobility, energy and utility enter no damage formula of the spec; 04 §4.4 reads Strength and Duration only; 00 §1.3)."""

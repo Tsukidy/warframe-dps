@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/LongGunSpeedOnCrit"
+name = "Arcane Acceleration"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Acceleration L6-42", "04 §5.5 (Arcane Acceleration row)", "04 §4.2 (single stack, `refresh`)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Critical Hit:\r\n30% chance for +90% Fire Rate to Primary Weapons (Excludes Shotguns) for 9s", sha256 = "e6a6b1f4e082ab53d11b3a2127c14e63e290f471068aac5ec749cba0ff3e3c7a" }
+notes = """Fire rate +0.90 to primaries except shotguns, not doubled for bows (04 §5.5), for 9 s, 30 % chance on a critical hit (class (b)): category Rifle (every primary that is not a shotgun: bows and snipers are Rifle sub-categories, 09 §3.1). Linear in rank (WFCD rank texts: 1/6 of the maximum at rank 0). Single stack, refreshed by a new trigger (Module:Arcane/data `IsRefreshable = true`). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 0.9, bind = "n2%" }
+when = { trigger = "on_crit", chance = 0.3, bind_chance = "n1%" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n3" }
+scope = { weapon = { categories = ["Rifle"], slots = ["primary", "exalted"] } }

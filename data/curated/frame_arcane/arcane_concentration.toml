@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/AbilityDurationOnCast"
+name = "Arcane Concentration"
+kind = "frame_arcane"
+status = "unmodelled"
+sources = ["W:Arcane_Concentration L4-33 (raw wikitext fetched 2026-12-02)", "04 §4.4, E-4.10 (Dur_e: manual T-33 input)", "T24-R2"]
+upstream = { field = "wiki.Description", text = "On Ability Cast:\r\n+60% Ability Duration for 3s", sha256 = "a66c884e48167a68069fc0079ad6ce7dca24129f3ad678c0767a7e3b09630ada" }
+ignore_numbers = [
+  { token = "n1", reason = "Ability Duration: no stat-registry row (T24-R2)" },
+  { token = "n2", reason = "Ability Duration: no stat-registry row (T24-R2)" },
+]
+notes = """Ability Duration +0.60 for 3 s on cast: Ability Duration has no stat-registry row (Dur_e is the manual T-33 input; T24-R2). Allow-listed in T23.toml."""

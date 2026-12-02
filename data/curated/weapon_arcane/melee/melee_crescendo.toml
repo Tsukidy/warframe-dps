@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PermaComboOnFinisher"
+name = "Melee Crescendo"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Melee_Crescendo L4-32", "07 E-7.15", "07 EC-07-16, EC-07-24", "04 §5.4", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Finisher Kill: Gain 6 Initial Combo for the rest of your mission", sha256 = "ecfc3508abac39a97c6e9f183fba660e7522168929418d6daa088c8966efe515" }
+notes = """Initial combo +6 per finisher kill for the rest of the mission (1 … 6 by rank, linear), unbounded (07 E-7.15, EC-07-16: "Melee Crescendo 6 per stack", no cap). The number of finisher kills is a user input (07 EC-07-24): a class (c) user count without a cap (`unbounded`, default 1, Decision). 04 §5.4 lists it with "combo only"; the initial combo changes the combo multiplier and so the damage (07). Gate NO_FINISHER is legality (09 E-9.30a). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "initial_combo"
+value = { max = 6.0, bind = "n1" }
+per = ["stack"]
+stacks = { max = 1, unbounded = true }
+note = "m_e = finisher kills this mission (user count, default 1)"

@@ -1,0 +1,20 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeDamageForActiveShields"
+name = "Melee Retaliation"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Melee_Retaliation L4-62", "04 §5.4 (Melee Retaliation row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Gain 30% Melee Damage for every 200 current Shields, up to 420%. Bonus halved for Overshields.", sha256 = "10cfe0a38b4db8744345c3d0f91c3cafc7a8b2f1b1dd13d81533858dfdfd7bcf" }
+ignore_numbers = [
+  { token = "n2", reason = "per 200 shields: the user count m_e counts 200-shield steps" },
+  { token = "n3", reason = "cap +420 %: stacks.max 14 (= 4.20 / 0.30) with the per-rank table" },
+]
+notes = """A +0.30 per 200 current shields, capped at +4.20 at every rank (page table: 5 % … 30 % per step); overshields count half (the user count m_e is the number of 200-shield steps, overshield halving included). Class (c) `shield_level`. The step cap is 4.20 / value: 84 / 42 / 28 / 21 / 16.8 / 14 (`max_rank` with whole steps; rank 4 reading as Melee Exposure, UNVERIFIED). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.30, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "shield_level" }
+stacks = { max = 14, max_rank = { table = [84.0, 42.0, 28.0, 21.0, 16.0, 14.0] } }
+note = "m_e = 200-shield steps (overshields count half)"

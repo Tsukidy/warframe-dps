@@ -1,0 +1,16 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CritDamageForPunctureStatus"
+name = "Melee Doughty"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Melee_Doughty L3-43", "04 §5.4 (Melee Doughty row)", "02 E-2.5a", "TV-04-22", "domain-model.md §16.13 (ruling C-37)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Gain 1.0x Critical Damage for every 10% <DT_PUNCTURE_COLOR>Puncture Status chance on your Melee Weapon.", sha256 = "d219f550d14e723ad1f7fe868ca372bfab0f5db9a2232f02adcd5f292336073a" }
+ignore_numbers = [
+  { token = "n2", reason = "per 10 % Puncture status chance: the factor 10 inside 02 E-2.5a" },
+]
+notes = """CD_abs term doughty = min(50, round1(10·(r_PUN/Σ r_t)·SC_w·b_r)), b_r = 0.5 + 0.1·rank (02 E-2.5a, 04 §5.4): the file carries b_r (`doughty_rank`, rank table 0.5 … 1.0, WFCD "0.5x" … "1.0x"); the crit stage computes the term per instance (ruling C-37). Applies only to the Puncture-bearing part of an attack (U38.6). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "doughty_rank"
+value = { max = 1.0, rank = { table = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0] }, bind = "n1" }
+note = "b_r of 02 E-2.5a; the crit stage computes the CD_abs term (ruling C-37)"

@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorSetMod"
+name = "Motus Set"
+kind = "set"
+status = "no_damage_effect"
+sources = ["04 §9 (not listed: no weapon-damage set effect)", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "+33% chance to become immune to Knockdown effects while airborne.\n+67% chance to become immune to Knockdown effects while airborne.\n+100% chance to become immune to Knockdown effects while airborne.", sha256 = "a150a92e42f4d4e5fa78edc7580a72bed8550a10e8374f247549ca9ac7767969" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Knockdown immunity while airborne: no weapon-damage set effect (04 §9)."""

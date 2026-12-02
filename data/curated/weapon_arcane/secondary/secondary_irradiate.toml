@@ -1,0 +1,13 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/RadialDamageOnMaxRadiationStackHit"
+name = "Secondary Irradiate"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["W:Secondary_Irradiate L4-62 (raw wikitext fetched 2026-12-02)", "04 §5.4 (Secondary Irradiate: multi-target only)", "04 EC-04-89", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On hitting enemies afflicted by 10 stacks of <DT_RADIATION_COLOR>Radiation: Deal 180% of the hit damage to enemies within 7m.", sha256 = "b9cad4de2b8d684acb5436bf3bc1b7e2275dc62e6bd184119b9858e844e5345d" }
+ignore_numbers = [
+  { token = "n1", reason = "multi-target damage to other enemies (04 EC-04-89)" },
+  { token = "n2", reason = "multi-target damage to other enemies (04 EC-04-89)" },
+  { token = "n3", reason = "multi-target damage to other enemies (04 EC-04-89)" },
+]
+notes = """180 % of the hit to *other* enemies within 7 m of a target with 10 Radiation stacks: multi-target only, outside the single-target metric (04 §5.4, EC-04-89)."""

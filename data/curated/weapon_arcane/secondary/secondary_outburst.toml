@@ -1,0 +1,25 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MultishotForCombo"
+name = "Secondary Outburst"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Secondary_Outburst L4-53", "04 §5.4 (Secondary Outburst row)", "04 §4.2 (user-driven state)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On swapping to Secondary Weapon, consume all Combo Multipliers to increase Secondary Weapon Critical Chance and Critical Damage by 20% per Combo consumed for 30s.", sha256 = "facf50807f25f0de5556c19b35b25922f09fd8fb5a94f4eb231cc627b3c8abe2" }
+notes = """CC_rel and CD_rel +0.20 per combo multiplier consumed on swapping to the secondary, 30 s (class (c) `on_holster`, the weapon-swap event; the consumed multiplier is the user count m_e, default 12, 13 with Venka Prime: page table). Per-combo value by rank 5 / 7 / 9 / 12 / 16 / 20 % (page table, WFCD): a rank table. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+id = "cc"
+stat = "cc_rel"
+value = { max = 0.20, rank = { table = [0.05, 0.07, 0.09, 0.12, 0.16, 0.20] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_holster" }
+stacks = { max = 12, duration = 30.0, bind_duration = "n2" }
+note = "m_e = combo multiplier consumed (12; 13 with Venka Prime)"
+
+[[effect]]
+id = "cd"
+stat = "cd_rel"
+value = { max = 0.20, rank = { table = [0.05, 0.07, 0.09, 0.12, 0.16, 0.20] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_holster" }
+stacks = { max = 12, duration = 30.0, bind_duration = "n2" }

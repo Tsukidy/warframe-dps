@@ -1,0 +1,18 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HeavyAttackDamageAndShieldOnShieldBreak"
+name = "Melee Assimilation"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Melee_Assimilation L5-56", "04 §5.4 (Melee Assimilation row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Shield Break: +150% Melee Damage on Heavy Attack and Heavy Attack kills restore +30% of max Shields for 20s.", sha256 = "8f79e763b697c81d3ceb4af9364efec81b7564bbf63b62e3fe13f58642c71071" }
+ignore_numbers = [
+  { token = "n2", reason = "shields restored on heavy kills: no damage effect" },
+]
+notes = """A +1.50 on heavy attacks for 20 s after the user's shields break (class (c) `on_shield_break`; additive with Pressure Point, §Notes). Linear in rank (25 % at rank 0). Heavy attacks only (04 §5.4 "gate heavy"; the `heavy` role, as T22's Killing Blow); whether heavy slams count is UNVERIFIED (the page mentions heavy slams for the shield part only). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.50, bind = "n1%" }
+when = { trigger = "on_shield_break" }
+stacks = { max = 1, duration = 20.0, bind_duration = "n3" }
+scope = { attacks = { any_of = ["heavy"] } }

@@ -1,0 +1,19 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/DamageForBonusArmour"
+name = "Primary Bulwark"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Bulwark L4-38 (§Bugs L37-38)", "04 §5.4 (Primary Bulwark row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Gain +1% damage for each unit of armor past 1,000, up to a max of +500%.", sha256 = "24eb6705fec0186c7a9021463dc93de63b9a77dd0ed3f21c47c69f086480babc" }
+ignore_numbers = [
+  { token = "n2", reason = "armor threshold 1,000: the user count m_e counts the points above it" },
+  { token = "n3", reason = "cap +500 %: stacks.max 500 (= 5.00 / 0.01; 500 points at every rank)" },
+]
+notes = """A +0.01 per armor point above 1,000, capped at +5.00 (additive with Serration, W:Primary_Bulwark L32; 04 §5.4). Class (c) `armor_level` with the armor points above 1,000 as the user count m_e (default 500, the cap). The page table gives 0.5 % … 1 % per point and a cap of 250 % … 500 %: 500 points at every rank, so the count cap is constant and the per-point value is a rank table. Source disagreement: WFCD `levelStats` (v1.1276.51) show +1 % per point at every rank with only the cap scaling (250 % … 500 %); the page's §Bugs (W:Primary_Bulwark L37-38) says the per-rank bonus "is rounded to the nearest percent in the UI", which explains the WFCD text, so the page table is used. The datagen rank-scaling check (pipeline.md §7, `check_rank_scaling`) does compare this table with the WFCD `levelStats`, within one display unit of the written number (09 §5.3): 0.5 % … 0.9 % against a written "1%" is inside that tolerance, so the check passes for both readings and cannot decide between them; the page table is the source of the per-rank values. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.01, rank = { table = [0.005, 0.006, 0.007, 0.008, 0.009, 0.01] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "armor_level" }
+stacks = { max = 500 }

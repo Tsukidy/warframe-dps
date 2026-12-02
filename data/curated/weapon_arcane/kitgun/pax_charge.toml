@@ -1,0 +1,11 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Utility/BulletToBattery"
+name = "Pax Charge"
+kind = "weapon_arcane"
+status = "no_damage_effect"
+sources = ["04 §5.4 (Pax and Residual (kitgun) arcanes: no weapon damage)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "Battery Recharge Delay is reduced by +50%", sha256 = "b8b6d28a5338c546f4085c7000572c34673e2b95f8af56db39749a5fddd3daeb" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Battery recharge delay: no weapon damage (04 §5.4)."""

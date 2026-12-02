@@ -1,0 +1,8 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeArcaneProjectileOnJump"
+name = "Exodia Contagion"
+kind = "weapon_arcane"
+status = "unmodelled"
+sources = ["W:Exodia_Contagion L4-140", "04 §2.14 row 155 (no_data_attack)", "04 §3.4 (two_bucket)", "07 (the attack)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "After a Bullet Jump or Double Jump:\r\nMelee while Aim Gliding launches a projectile that explodes on impact", sha256 = "84b75b932b999769c954e5c83e9972e56c9128a7c2aba3dadc405ae2a27b0a28" }
+notes = """Adds the aerial projectile attack "2× Zaw Base" (04 §2.14 row 155, `wdmg_mode = two_bucket`, `no_data_attack`): an attack that 07 defines and no bundle zaw carries; a weapon arcane cannot add an attack (no `spawn_attack` template of the 07 attack). Allow-listed in T23.toml; request T23-R8."""

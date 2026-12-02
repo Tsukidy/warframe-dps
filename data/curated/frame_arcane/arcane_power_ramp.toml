@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AbilityStrengthOnCast"
+name = "Arcane Power Ramp"
+kind = "frame_arcane"
+status = "draft"
+sources = ["W:Arcane_Power_Ramp L4-33 (raw wikitext fetched 2026-12-02)", "04 §5.5 (Power Ramp row)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Ability Cast: Next Ability cast gains +9% Ability Strength, stacking up to 4x. Resets when the same ability is recast consecutively.", sha256 = "c2343aa908b73c07e61704e10a5faf03b6b7001c467c8802516670fcf1809ee9" }
+notes = """Strength +0.09 per stack, 4 stacks, gained per ability cast and reset when the same ability is cast twice in a row (class (c)); 2 / 3 / 4.5 / 6 / 7.5 / 9 % by rank (WFCD): a rank table. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.09, rank = { table = [0.02, 0.03, 0.045, 0.06, 0.075, 0.09] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 4, bind_max = "n2" }

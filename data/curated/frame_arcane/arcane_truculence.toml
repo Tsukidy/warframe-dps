@@ -1,0 +1,12 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Defensive/RadialViralAttackOnOverguardGain"
+name = "Arcane Truculence"
+kind = "frame_arcane"
+status = "unmodelled"
+sources = ["Module:Arcane/data rev 2825196", "04 §5.5 (no row)", "04 §5.3 (\"Uncatalogued conditional lines\")", "T-06 (external stacks)"]
+upstream = { field = "wiki.Description", text = "When gaining 3,000 or more Overguard threshold, release a 30m Radial Attack that applies max <DT_VIRAL_COLOR>Viral Status stacks.", sha256 = "ab894afaa8475ee7b2c76f30c1fa9e9898ff987c8fe54c0b613a50446475cc62" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded: no 04 §5.5 row (request T23-R9)" },
+  { token = "n2", reason = "not encoded: no 04 §5.5 row (request T23-R9)" },
+]
+notes = """On reaching 3,000 overguard, a radial attack that applies the maximum Viral stacks to enemies within 30 m: it changes the target's Viral stacks (a damage effect) but 04 §5.5 has no row, so the data-build rule of 04 §5.3 excludes the line; a user can enter the Viral stacks with T-06. Allow-listed in T23.toml; request T23-R9."""

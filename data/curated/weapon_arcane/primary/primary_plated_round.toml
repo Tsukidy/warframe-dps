@@ -1,0 +1,15 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamagePerAmmoOnReload"
+name = "Primary Plated Round"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Primary_Plated_Round L4-74", "04 §5.4 (Primary Plated Round row)", "D-401", "TV-04-16", "domain-model.md §16.13", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Reload: Deal increased damage per round loaded based on max magazine size. Lasts for 10s.", sha256 = "78047725dce5749a3a3be2ca0155cd70462bd9b85110f72a62733d92a84d2178" }
+notes = """A +0.15·sqrt(5·Mag)·(Mag − left)/Mag on reload, additive with Serration (W:Primary_Plated_Round §Damage Bonus); the value does not depend on rank, the duration does: 3 / 4 / 5 / 6 / 8 / 10 s (page table). Encoding of domain-model.md §16.13 (`Per::Resolved` on the normal-form magazine with `pow` 5, 0.5; `Per::ReloadedFraction`; TV-04-16 covers this form). `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+stat = "base_dmg"
+value = 0.15
+per = [{ resolved = { stat = "magazine_normal_form", curve = { pow = { scale = 5.0, exp = 0.5 } } } }, "reloaded_fraction"]
+when = { trigger = "on_reload" }
+stacks = { max = 1, duration = 10.0, bind_duration = "n1", duration_rank = { table = [3.0, 4.0, 5.0, 6.0, 8.0, 10.0] } }

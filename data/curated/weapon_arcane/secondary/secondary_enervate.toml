@@ -1,0 +1,24 @@
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryCritOnHit"
+name = "Secondary Enervate"
+kind = "weapon_arcane"
+status = "draft"
+sources = ["W:Secondary_Enervate L3-75", "04 §5.4 (Secondary Enervate row), E-4.21", "TV-04-21", "domain-model.md §11.2 (counter_bonus)", "WFCD Arcanes.json levelStats (v1.1276.51)", "Module:Arcane/data rev 2825196"]
+upstream = { field = "wiki.Description", text = "On Hit: Increase Critical Chance by 10%. Resets after 6 Big Critical Hit.", sha256 = "bb1fb4ec406208240a97ab8da827533d6866ad3b967d74fcb46fc3173eb36588" }
+ignore_numbers = [
+  { token = "n2", reason = "reset after 6 big crits: params.reset_after (rank + 1, reset_after_rank linear)" },
+]
+notes = """CC_abs +0.10 per hit unit since the last reset (04 E-4.21: one unit per shot, `hit_unit` shot), unbounded, reset after rank + 1 big crits (k ≥ 2; 6 at rank 5, `reset_after_rank` linear); +10 % at every rank (WFCD rank texts). Mechanic `counter_bonus` (domain-model.md §11.2); `reset_on` crit tiers is an R-2 construct without a spec vector (pipeline.md §6.2): `draft` in any case. `draft`, not `verified`: `cargo xtask effect-smoke` cannot equip arcanes yet (`xtask/src/effect_smoke.rs` "item kind the smoke cannot equip yet"; the T24-R13 / T22-R13 precedent), so no run shows the effects reaching their stats; raised to `verified` once the smoke covers arcanes (request T23-R1)."""
+
+[[effect]]
+mechanic = "counter_bonus"
+value = { max = 0.10, rank = "fixed", bind = "n1%" }
+
+[effect.params]
+stat = "cc_abs"
+per_event = "hit"
+unbounded = true
+reset_on = { crit_tier_at_least = 2 }
+reset_after = 6
+reset_after_rank = "linear"
+hit_unit = "shot"

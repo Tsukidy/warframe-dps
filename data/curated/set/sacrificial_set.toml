@@ -1,0 +1,9 @@
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod"
+name = "Sacrificial Set"
+kind = "set"
+status = "draft"
+sources = ["W:Sacrificial_Set L1-29", "W:Sacrificial_Steel L11-50 (raw wikitext fetched 2026-12-02)", "04 §9 (Sacrificial row)", "OQ-415", "domain-model.md §16.13", "Public Export ExportUpgrades ExportModSet", "Module:Mods/data rev 2822705 (Sets)"]
+upstream = { field = "pe.levelStats", text = "Enhance mods in this set.\nEnhance mods in this set.", sha256 = "899fa6ebf7365c3aabadfd28fd37ad2715758f4b66e769d916a4a63c4c8d9674" }
+notes = """"Enhance mods in this set": with 2 pieces each member's values ×1.25 (W:Sacrificial_Steel table: Set Level 1 +220 % critical chance, Set Level 2 +275 %; 04 §9: Pressure A 1.10 → 1.375). `member_scale = [1.0, 1.25]` (index = pieces − 1). The members' "x1.33 Damage to Sentients" column is not linear in the scale (×1.32 → ×1.65 at max rank, W:Sacrificial_Steel L40; OQ-415): scaling the bonus part gives ×1.40, the game ×1.65 (known gap of the member items, T22's tier-1 files). `draft`: effect-smoke evaluates set bonus effects, not `member_scale`."""
+member_scale = [1.0, 1.25]

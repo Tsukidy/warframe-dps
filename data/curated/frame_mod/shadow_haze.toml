@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Reap Augment: Increase Critical Chance by 35% on enemies inflicted with Death Harvest. A new Shadow emerges from those enemies when they perish. Limit of 3 Shadows.
+#   rank 1: Reap Augment: Increase Critical Chance by 40% on enemies inflicted with Death Harvest. A new Shadow emerges from those enemies when they perish. Limit of 3 Shadows.
+#   rank 2: Reap Augment: Increase Critical Chance by 45% on enemies inflicted with Death Harvest. A new Shadow emerges from those enemies when they perish. Limit of 3 Shadows.
+#   rank 3: Reap Augment: Increase Critical Chance by 50% on enemies inflicted with Death Harvest. A new Shadow emerges from those enemies when they perish. Limit of 3 Shadows.
+schema = 1
+id = "/Lotus/Powersuits/Wraith/WraithReapAugmentCard"
+name = "Shadow Haze"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.6", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Reap Augment: Increase Critical Chance by 50% on enemies inflicted with Death Harvest. A new Shadow emerges from those enemies when they perish. Limit of 3 Shadows.", sha256 = "8478ffefcd311c2abb2967c4f6320a9052bf68c1fa372ae9dc832dbaf3f5f6be" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Reap augment for Sevagoth. It affects weapon damage, but is not encoded: 04 §5.6 row (CC_abs +0.50 × Str vs Reap- or Death's-Harvest-affected targets): no condition id for that target state; request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

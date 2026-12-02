@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Lantern Augment: Attracted enemies take 25% more Weapon Damage.
+#   rank 1: Lantern Augment: Attracted enemies take 50% more Weapon Damage.
+#   rank 2: Lantern Augment: Attracted enemies take 75% more Weapon Damage.
+#   rank 3: Lantern Augment: Attracted enemies take 100% more Weapon Damage.
+schema = 1
+id = "/Lotus/Powersuits/Fairy/FairyLightAugmentCard"
+name = "Beguiling Lantern"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.7", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Lantern Augment: Attracted enemies take 100% more Weapon Damage.", sha256 = "ccc252664f640c8cab959d2d638c4b4c3eb227d1eb9410cd02615ae6c4ca5f98" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Lantern augment for Titania. It affects weapon damage, but is not encoded: weapon-damage vulnerability of 04 §5.7 (value not researched, OQ-417), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

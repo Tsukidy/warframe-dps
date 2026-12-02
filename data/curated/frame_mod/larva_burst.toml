@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Larva Augment: Reactivate Larva to detonate and deal 300 <DT_POISON_COLOR>Toxin Damage in a 2m radius. This damage and Status Effect stacks for every enemy grabbed by the Larva.
+#   rank 1: Larva Augment: Reactivate Larva to detonate and deal 400 <DT_POISON_COLOR>Toxin Damage in a 4m radius. This damage and Status Effect stacks for every enemy grabbed by the Larva.
+#   rank 2: Larva Augment: Reactivate Larva to detonate and deal 500 <DT_POISON_COLOR>Toxin Damage in a 6m radius. This damage and Status Effect stacks for every enemy grabbed by the Larva.
+#   rank 3: Larva Augment: Reactivate Larva to detonate and deal 600 <DT_POISON_COLOR>Toxin Damage in a 8m radius. This damage and Status Effect stacks for every enemy grabbed by the Larva.
+schema = 1
+id = "/Lotus/Powersuits/Infestation/InfestTendrilsAugmentCard"
+name = "Larva Burst"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Larva Augment: Reactivate Larva to detonate and deal 600 <DT_POISON_COLOR>Toxin Damage in a 8m radius. This damage and Status Effect stacks for every enemy grabbed by the Larva.", sha256 = "23ea3f90a7975c1b3086bd2ad55d9ea1ffd1b0e17f9e713397343d6491d88826" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Larva augment for Nidus. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

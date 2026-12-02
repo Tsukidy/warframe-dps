@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Passive Augment: Nidus gains an additional 150 max stacks of Mutation. Undying has a 30s cooldown.
+#   rank 1: Passive Augment: Nidus gains an additional 200 max stacks of Mutation. Undying has a 30s cooldown.
+#   rank 2: Passive Augment: Nidus gains an additional 250 max stacks of Mutation. Undying has a 30s cooldown.
+#   rank 3: Passive Augment: Nidus gains an additional 300 max stacks of Mutation. Undying has a 30s cooldown.
+schema = 1
+id = "/Lotus/Powersuits/Infestation/InfestPassiveAugmentCard"
+name = "Abundant Mutation"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Passive Augment: Nidus gains an additional 300 max stacks of Mutation. Undying has a 30s cooldown.", sha256 = "e5ef83fb627ebcd4c9594f42863d63d79bfeff78c9872e10539c6505e8ec6b42" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Passive augment for Nidus. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only). Mutation stacks feed Nidus's survivability; Parasitic Link's Strength factor (04 §4.4) does not read them."""

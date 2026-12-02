@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Reduced damage by 10% while airborne
+#   rank 1: Reduced damage by 20% while airborne
+#   rank 2: Reduced damage by 30% while airborne
+#   rank 3: Reduced damage by 40% while airborne
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarDamageReductionInAir"
+name = "Aviator"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Reduced damage by 40% while airborne", sha256 = "ff549574e070d8e3b8a76e2218f8a200072303d19ab8d247a97519fa717b2349" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Damage reduction while airborne. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

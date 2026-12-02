@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Physical Damage Resistance
+#   rank 1: +10% Physical Damage Resistance
+#   rank 2: +15% Physical Damage Resistance
+#   rank 3: +20% Physical Damage Resistance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarDamageResistanceKnockdown"
+name = "Shock Absorbers"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% Physical Damage Resistance", sha256 = "0600d833e8af861d8bd34ba9feff8086ff5ccf08b1b556c6f1b04500c09dc625" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Physical damage resistance. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

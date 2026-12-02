@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +0.05 Energy Regen/s and +0.25 Health Regen/s
+#   rank 1: Squad receives +0.1 Energy Regen/s and +0.5 Health Regen/s
+#   rank 2: Squad receives +0.15 Energy Regen/s and +0.75 Health Regen/s
+#   rank 3: Squad receives +0.2 Energy Regen/s and +1 Health Regen/s
+#   rank 4: Squad receives +0.25 Energy Regen/s and +1.25 Health Regen/s
+#   rank 5: Squad receives +0.3 Energy Regen/s and +1.5 Health Regen/s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerEnergyHealthRegenAuraMod"
+name = "Dreamer's Bond"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +0.3 Energy Regen/s and +1.5 Health Regen/s", sha256 = "1590fe72ffc98cf22acb106d85d584725c9ea89680cd849ebc13ac1fafe3e7f4" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Energy and health regeneration. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

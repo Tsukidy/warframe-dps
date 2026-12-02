@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +12.5% Damage Resistance when knocked down / -5% Slide
+#   rank 1: +25% Damage Resistance when knocked down / -10% Slide
+#   rank 2: +37.5% Damage Resistance when knocked down / -15% Slide
+#   rank 3: +50% Damage Resistance when knocked down / -20% Slide
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/RagdollImmunityMod"
+name = "Armored Recovery"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+50% Damage Resistance when knocked down\n-20% Slide", sha256 = "549fb08bfed27244112eb6fd86ce1996d5bfedc76bcf086ee072f6f419198443" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Damage resistance when knocked down. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

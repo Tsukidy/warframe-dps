@@ -1,0 +1,12 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/violet/electricity_ability_damage"
+name = "Violet Archon Shard: Ability Damage vs Electricity"
+kind = "shard"
+color = "violet"
+tauforged_factor = 1.5
+status = "no_damage_effect"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L383-389", "04 §5.9", "D-068", "00 §1.3"]
+notes = """+10% (+15%) ability damage against Electricity-affected enemies: abilities only, "does not apply to Exalted Weapons" (W:Archon_Shard L386; 04 §5.9, D-068); ability damage is outside the scope (00 §1.3). Inspiration difference: `electricityShardAbilityDmg` on its exalted weapons (`POWER_WEAPON`, min.pretty.js@7bb6 L5410-5427); the wiki and the spec are followed."""

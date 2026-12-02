@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Radial Blind Augment: Blinded enemies take 150% more Finisher Damage.
+#   rank 1: Radial Blind Augment: Blinded enemies take 200% more Finisher Damage.
+#   rank 2: Radial Blind Augment: Blinded enemies take 250% more Finisher Damage.
+#   rank 3: Radial Blind Augment: Blinded enemies take 300% more Finisher Damage.
+schema = 1
+id = "/Lotus/Powersuits/Excalibur/RadialBlindAugmentCard"
+name = "Radiant Finish"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.7", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Radial Blind Augment: Blinded enemies take 300% more Finisher Damage.", sha256 = "b82c13a8fff079f69b939dc360055921ad06188a54574a7fbe5f38450dca591e" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Radial Blind augment for Excalibur. It affects weapon damage, but is not encoded: finisher vulnerability of 04 §5.7 (value not researched, OQ-417), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

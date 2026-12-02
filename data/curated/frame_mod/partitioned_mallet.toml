@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Mallet Augment: Create an additional Mallet with <LOWER_IS_BETTER>65% reduced range.
+#   rank 1: Mallet Augment: Create an additional Mallet with <LOWER_IS_BETTER>50% reduced range.
+#   rank 2: Mallet Augment: Create an additional Mallet with <LOWER_IS_BETTER>35% reduced range.
+#   rank 3: Mallet Augment: Create an additional Mallet with <LOWER_IS_BETTER>20% reduced range.
+schema = 1
+id = "/Lotus/Powersuits/Bard/BardMusicAugmentCard"
+name = "Partitioned Mallet"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Mallet Augment: Create an additional Mallet with <LOWER_IS_BETTER>20% reduced range.", sha256 = "09d75a4cd28ee90fe1f7d48dedb68f26602711ce902f39be28425b08b02a4e15" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Mallet augment for Octavia. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

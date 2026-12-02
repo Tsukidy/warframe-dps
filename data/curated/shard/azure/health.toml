@@ -1,0 +1,12 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/azure/health"
+name = "Azure Archon Shard: Health"
+kind = "shard"
+color = "azure"
+tauforged_factor = 1.5
+status = "no_damage_effect"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L310-313", "09 §9 (N_cav)", "EC-09-36"]
+notes = """+150 (+225) maximum Health: no weapon-damage effect (04 §5.9). The shard still counts in N_cav of the Violet Electricity bonus (09 E-9.31, EC-09-36), which reads the shard's colour, not its effects."""

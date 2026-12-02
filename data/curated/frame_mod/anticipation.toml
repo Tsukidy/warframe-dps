@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Immune to Knockdown for an additional +1s after being knocked down. / Immune to Stagger for an additional +1s after being Staggered.
+#   rank 1: Immune to Knockdown for an additional +2s after being knocked down. / Immune to Stagger for an additional +2s after being Staggered.
+#   rank 2: Immune to Knockdown for an additional +3s after being knocked down. / Immune to Stagger for an additional +3s after being Staggered.
+#   rank 3: Immune to Knockdown for an additional +4s after being knocked down. / Immune to Stagger for an additional +4s after being Staggered.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/StaggerImmunityMod"
+name = "Anticipation"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Immune to Knockdown for an additional +4s after being knocked down.\nImmune to Stagger for an additional +4s after being Staggered.", sha256 = "dee8b007522f3155cea323616d82ad1c2576509cc8b03d0d3591c8c094115e0f" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Knockdown and stagger immunity. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

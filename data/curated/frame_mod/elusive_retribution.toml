@@ -1,0 +1,19 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Elude Augment: Every attack Baruuk Eludes increases his Melee Attack Speed and Melee Critical Damage by 5% up to 3 stacks. Stacks last 6s.
+#   rank 1: Elude Augment: Every attack Baruuk Eludes increases his Melee Attack Speed and Melee Critical Damage by 5% up to 4 stacks. Stacks last 6s.
+#   rank 2: Elude Augment: Every attack Baruuk Eludes increases his Melee Attack Speed and Melee Critical Damage by 5% up to 5 stacks. Stacks last 6s.
+#   rank 3: Elude Augment: Every attack Baruuk Eludes increases his Melee Attack Speed and Melee Critical Damage by 5% up to 6 stacks. Stacks last 6s.
+schema = 1
+id = "/Lotus/Powersuits/Pacifist/PacifistDodgeAugmentCard"
+name = "Elusive Retribution"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Elude Augment: Every attack Baruuk Eludes increases his Melee Attack Speed and Melee Critical Damage by 5% up to 6 stacks. Stacks last 6s.", sha256 = "3c2ae98ba672759b22984d607ccf870e53a1d8cdccf8f1c265f44638da9684b0" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n3", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Elude augment for Baruuk. It affects weapon damage, but is not encoded: melee attack speed and critical damage +0.05 per eluded attack (6 stacks, 6 s): conditional, no 04 §5 row (04 §5.3); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

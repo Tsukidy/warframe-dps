@@ -1,0 +1,21 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Blade Storm Augment: Blade Storm attacks increase your Ability Combo Counter by 1.\nPassive: +10s Combo Duration
+#   rank 1: Blade Storm Augment: Blade Storm attacks increase your Ability Combo Counter by 2.\nPassive: +10s Combo Duration
+#   rank 2: Blade Storm Augment: Blade Storm attacks increase your Ability Combo Counter by 3.\nPassive: +10s Combo Duration
+#   rank 3: Blade Storm Augment: Blade Storm attacks increase your Ability Combo Counter by 4.\nPassive: +10s Combo Duration
+schema = 1
+id = "/Lotus/Powersuits/Ninja/NinjaStormAugmentCard"
+name = "Rising Storm"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Rising_Storm L3, L5-20, L26-28 (fetched 2026-12-02)", "07 E-7.12 (Σflat)", "07 E-7.13 (external gain sources)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Blade Storm Augment: Blade Storm attacks increase your Ability Combo Counter by 4.\\nPassive: +10s Combo Duration", sha256 = "edd85aae6603efcaf346dd7c12e9d1fb38790e6b7fc0ee1e80a4f7274be13c68" }
+ignore_numbers = [
+  { token = "n1", reason = "Blade Storm's combo points per clone attack: an external combo gain (07 E-7.13 user rate)" },
+]
+notes = """Blade Storm augment for Ash. Passive: melee combo duration +10 s at every rank, not affected by Ability Duration (W:Rising_Storm L5-20, L27): the flat combo-duration seconds `combo_dur_flat` (07 E-7.12; rank curve `fixed`). The combo points Blade Storm's clone attacks add (1-4 by rank, Strength-scaled, L26) are an external combo gain, a user rate of 07 E-7.13 (class (c), default 0), not an effect of this item. No 04 §5 row: the combo duration is a 07 stat, as Melee Guidance and Swift Momentum. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "combo_dur_flat"
+value = { max = 10.0, rank = "fixed", bind = "n2" }

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Arcsphere Augment: Projectiles that pass through Arcsphere have guaranteed <DT_ELECTRICITY_COLOR>Electricity Status Effect and +15% <DT_ELECTRICITY_COLOR>Electricity Damage.
+#   rank 1: Arcsphere Augment: Projectiles that pass through Arcsphere have guaranteed <DT_ELECTRICITY_COLOR>Electricity Status Effect and +35% <DT_ELECTRICITY_COLOR>Electricity Damage.
+#   rank 2: Arcsphere Augment: Projectiles that pass through Arcsphere have guaranteed <DT_ELECTRICITY_COLOR>Electricity Status Effect and +55% <DT_ELECTRICITY_COLOR>Electricity Damage.
+#   rank 3: Arcsphere Augment: Projectiles that pass through Arcsphere have guaranteed <DT_ELECTRICITY_COLOR>Electricity Status Effect and +75% <DT_ELECTRICITY_COLOR>Electricity Damage.
+schema = 1
+id = "/Lotus/Powersuits/Gyre/GyrePulseAugmentCard"
+name = "Conductive Sphere"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.6", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Arcsphere Augment: Projectiles that pass through Arcsphere have guaranteed <DT_ELECTRICITY_COLOR>Electricity Status Effect and +75% <DT_ELECTRICITY_COLOR>Electricity Damage.", sha256 = "ca97ec953b3f7ffd9703f9a72f09e8cf0fb3446c24a2a6c424e80a2f80d5d1b9" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Arcsphere augment for Gyre. It affects weapon damage, but is not encoded: 04 §5.6 row (E[ELE] +0.75 × Str, A_sd,ELE +0.75 × Str and a forced Electricity proc per field): a buffing field crossed by the shot has no frame-mod construct (one field source per shot, 04 §5.6 Electric Shield); request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

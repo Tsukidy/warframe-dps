@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Warding Halo Augment: 35% of the casting cost returned based on how much protection is left.
+#   rank 1: Warding Halo Augment: 40% of the casting cost returned based on how much protection is left.
+#   rank 2: Warding Halo Augment: 45% of the casting cost returned based on how much protection is left.
+#   rank 3: Warding Halo Augment: 50% of the casting cost returned based on how much protection is left.
+schema = 1
+id = "/Lotus/Powersuits/Nezha/NezhaSashPvPAugmentCard"
+name = "Ward Recovery"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Warding Halo Augment: 50% of the casting cost returned based on how much protection is left.", sha256 = "d837c7a247338a2c3f027a661f899148cc9800e5a3b7b3dd0410f5dcc2bf1fad" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Warding Halo augment for Nezha. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

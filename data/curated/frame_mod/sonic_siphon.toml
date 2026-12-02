@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Sonic Boom Augment: Gain Armor for each enemy hit by Sonic Boom for 12s.
+#   rank 1: Sonic Boom Augment: Gain Armor for each enemy hit by Sonic Boom for 15s.
+#   rank 2: Sonic Boom Augment: Gain Armor for each enemy hit by Sonic Boom for 18s.
+#   rank 3: Sonic Boom Augment: Gain Armor for each enemy hit by Sonic Boom for 20s.
+schema = 1
+id = "/Lotus/Powersuits/Banshee/PushAugmentCard"
+name = "Sonic Siphon"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Sonic Boom Augment: Gain Armor for each enemy hit by Sonic Boom for 20s.", sha256 = "9cc5c00ea8af1e81fd88051172f7e6796e6cc0b90b65beaf7cf32f8956681392" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Sonic Boom augment for Banshee. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Dodge:\nBecome invulnerable for 2s and remove all Status Effects. <LOWER_IS_BETTER>12s cooldown.
+#   rank 1: On Dodge:\nBecome invulnerable for 2.1s and remove all Status Effects. <LOWER_IS_BETTER>11.5s cooldown.
+#   rank 2: On Dodge:\nBecome invulnerable for 2.2s and remove all Status Effects. <LOWER_IS_BETTER>11s cooldown.
+#   rank 3: On Dodge:\nBecome invulnerable for 2.3s and remove all Status Effects. <LOWER_IS_BETTER>10.5s cooldown.
+#   rank 4: On Dodge:\nBecome invulnerable for 2.4s and remove all Status Effects. <LOWER_IS_BETTER>10s cooldown.
+#   rank 5: On Dodge:\nBecome invulnerable for 2.5s and remove all Status Effects. <LOWER_IS_BETTER>9.5s cooldown.
+#   rank 6: On Dodge:\nBecome invulnerable for 2.6s and remove all Status Effects. <LOWER_IS_BETTER>9s cooldown.
+#   rank 7: On Dodge:\nBecome invulnerable for 2.7s and remove all Status Effects. <LOWER_IS_BETTER>8.5s cooldown.
+#   rank 8: On Dodge:\nBecome invulnerable for 2.8s and remove all Status Effects. <LOWER_IS_BETTER>8s cooldown.
+#   rank 9: On Dodge:\nBecome invulnerable for 2.9s and remove all Status Effects. <LOWER_IS_BETTER>7.5s cooldown.
+#   rank 10: On Dodge:\nBecome invulnerable for 3s and remove all Status Effects. <LOWER_IS_BETTER>7s cooldown.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarInvulnOnRollMod"
+name = "Rolling Guard"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Dodge:\\nBecome invulnerable for 3s and remove all Status Effects. <LOWER_IS_BETTER>7s cooldown.", sha256 = "3a1149fe8803632d7cdfaa7aec40cb2d9e7580050667fe6ca7cb9e00c57b0e98" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Invulnerability on dodge. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

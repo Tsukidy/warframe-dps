@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% <DT_FREEZE_COLOR>Cold Resistance
+#   rank 1: +10% <DT_FREEZE_COLOR>Cold Resistance
+#   rank 2: +15% <DT_FREEZE_COLOR>Cold Resistance
+#   rank 3: +20% <DT_FREEZE_COLOR>Cold Resistance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarDamageResistanceIceBeginner"
+name = "Flawed Insulation"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% <DT_FREEZE_COLOR>Cold Resistance", sha256 = "ab483496f33296ee88106ce09d6448f0cf05e935e7e354138f45351ead95e6ed" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Cold resistance. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

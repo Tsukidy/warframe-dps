@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Reckoning Augment: Health Orbs become unusable by enemies for 2.5s.
+#   rank 1: Reckoning Augment: Health Orbs become unusable by enemies for 5s.
+#   rank 2: Reckoning Augment: Health Orbs become unusable by enemies for 7.5s.
+#   rank 3: Reckoning Augment: Health Orbs become unusable by enemies for 10s.
+schema = 1
+id = "/Lotus/Powersuits/Paladin/ReckoningPvPAugmentCard"
+name = "Defiled Reckoning"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Reckoning Augment: Health Orbs become unusable by enemies for 10s.", sha256 = "fff570dabd3fe9610e988ddd7449bbd175824165f52ee8cd6429bbb693de2ae6" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Reckoning augment for Oberon. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

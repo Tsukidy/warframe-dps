@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +12.5% Weak Point Critical Chance
+#   rank 1: Squad receives +25% Weak Point Critical Chance
+#   rank 2: Squad receives +37.5% Weak Point Critical Chance
+#   rank 3: Squad receives +50% Weak Point Critical Chance
+#   rank 4: Squad receives +62.5% Weak Point Critical Chance
+#   rank 5: Squad receives +75% Weak Point Critical Chance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerWeakpointCriticalChanceAuraMod"
+name = "Worthy Comradery"
+kind = "aura"
+status = "draft"
+sources = ["W:Worthy_Comradery L4-33", "04 §5.8", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +75% Weak Point Critical Chance", sha256 = "c22ccaefd3321433da4fedb229054babf7e0927966be3569d947aeafc34536bb" }
+notes = """CC_rel +0.75 on weak-point hits, additive with Point Strike and the Acuity mods (W:Worthy_Comradery L31-32; 04 §5.8); Sonar weak spots count as weak points (L33: the T-32 spot makes wp = 1, 04 §4.1). Every weapon. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.75, bind = "n1%" }
+scope = { hit = { body_part = ["weak_point"] } }

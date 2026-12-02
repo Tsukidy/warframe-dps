@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% <DT_ELECTRICITY_COLOR>Electricity Resistance
+#   rank 1: +20% <DT_ELECTRICITY_COLOR>Electricity Resistance
+#   rank 2: +30% <DT_ELECTRICITY_COLOR>Electricity Resistance
+#   rank 3: +40% <DT_ELECTRICITY_COLOR>Electricity Resistance
+#   rank 4: +50% <DT_ELECTRICITY_COLOR>Electricity Resistance
+#   rank 5: +60% <DT_ELECTRICITY_COLOR>Electricity Resistance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarDamageResistanceElectricity"
+name = "Lightning Rod"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+60% <DT_ELECTRICITY_COLOR>Electricity Resistance", sha256 = "f056c29ff7a9553f5f4a6a0837767afa53dff06b82fba6aef25e66ad8d222b8b" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Electricity resistance. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

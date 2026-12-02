@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Passive Augment: Each enemy consumed adds 6% <DT_GAS_COLOR> Extra Gas Damage to Primary and Secondary Weapons.
+#   rank 1: Passive Augment: Each enemy consumed adds 9% <DT_GAS_COLOR> Extra Gas Damage to Primary and Secondary Weapons.
+#   rank 2: Passive Augment: Each enemy consumed adds 12% <DT_GAS_COLOR> Extra Gas Damage to Primary and Secondary Weapons.
+#   rank 3: Passive Augment: Each enemy consumed adds 15% <DT_GAS_COLOR> Extra Gas Damage to Primary and Secondary Weapons.
+schema = 1
+id = "/Lotus/Powersuits/Devourer/DevourerPassiveAugmentCard"
+name = "Gastroparesis"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §6.1", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Passive Augment: Each enemy consumed adds 15% <DT_GAS_COLOR> Extra Gas Damage to Primary and Secondary Weapons.", sha256 = "89b0b0e4f4884a175e454b6174acf43d413661e6255e4a009b5b674dde33704a" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Passive augment for Grendel. It affects weapon damage, but is not encoded: 04 §6.1 extra hit (Gas, 0.15 per enemy consumed, primary and secondary): the consumed count is an item parameter that does not reach the bundle (T22-R3); request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

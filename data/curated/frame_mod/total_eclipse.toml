@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Eclipse Augment: While active, allies within 8m benefit from Eclipse.
+#   rank 1: Eclipse Augment: While active, allies within 10m benefit from Eclipse.
+#   rank 2: Eclipse Augment: While active, allies within 12m benefit from Eclipse.
+#   rank 3: Eclipse Augment: While active, allies within 15m benefit from Eclipse.
+schema = 1
+id = "/Lotus/Powersuits/Harlequin/LightAugmentCard"
+name = "Total Eclipse"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.1", "04 §5.6", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Eclipse Augment: While active, allies within 15m benefit from Eclipse.", sha256 = "1a96f03cf63a16fb563cbcceee005118854fd96cfc18d9dc4bc48e98287c3636" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Eclipse augment for Mirage. It changes what allies receive from the ability; the build's own weapons gain nothing from it (a squadmate's buff is a T25 entry, 04 §4.1 class (u)). Eclipse on the caster is T-14 / a T25 buff (04 §5.6); allies' Eclipse from this augment is their buff."""

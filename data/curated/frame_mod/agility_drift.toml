@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Reduced damage by 2% while airborne / <LOWER_IS_BETTER>-1% Enemy Accuracy when targeting Warframe
+#   rank 1: Reduced damage by 4% while airborne / <LOWER_IS_BETTER>-2% Enemy Accuracy when targeting Warframe
+#   rank 2: Reduced damage by 6% while airborne / <LOWER_IS_BETTER>-3% Enemy Accuracy when targeting Warframe
+#   rank 3: Reduced damage by 8% while airborne / <LOWER_IS_BETTER>-4% Enemy Accuracy when targeting Warframe
+#   rank 4: Reduced damage by 10% while airborne / <LOWER_IS_BETTER>-5% Enemy Accuracy when targeting Warframe
+#   rank 5: Reduced damage by 12% while airborne / <LOWER_IS_BETTER>-6% Enemy Accuracy when targeting Warframe
+schema = 1
+id = "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModAgility"
+name = "Agility Drift"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Reduced damage by 12% while airborne\n<LOWER_IS_BETTER>-6% Enemy Accuracy when targeting Warframe", sha256 = "76d5731279b5340f8ac8cda73eb44ea75b5fcf25c2bbcfefaf7f7db23d3ea6d7" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Damage reduction while airborne and enemy accuracy. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

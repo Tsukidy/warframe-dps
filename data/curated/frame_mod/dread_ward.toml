@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Dread Mirror Augment: Become unkillable for 4s when Dread Mirror kills a target by ripping its life force.
+#   rank 1: Dread Mirror Augment: Become unkillable for 5s when Dread Mirror kills a target by ripping its life force.
+#   rank 2: Dread Mirror Augment: Become unkillable for 6s when Dread Mirror kills a target by ripping its life force.
+#   rank 3: Dread Mirror Augment: Become unkillable for 8s when Dread Mirror kills a target by ripping its life force.
+schema = 1
+id = "/Lotus/Powersuits/Garuda/GarudaShieldAugmentCard"
+name = "Dread Ward"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Dread Mirror Augment: Become unkillable for 8s when Dread Mirror kills a target by ripping its life force.", sha256 = "3ce33782e5e66cde816b774ea5d14685309f73affa09d0611a221b316674959a" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Dread Mirror augment for Garuda. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

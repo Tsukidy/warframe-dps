@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Increase Double Jump strength by +50%.
+#   rank 1: Increase Double Jump strength by +100%.
+#   rank 2: Increase Double Jump strength by +150%.
+#   rank 3: Increase Double Jump strength by +200%.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModA"
+name = "Motus Signal"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Increase Double Jump strength by +200%.", sha256 = "85e4c9862ae0b57a02780bce43ec7f492132b7ad18e0c3880b5a19800c25cf2e" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Double-jump strength. Motus (Raptor) set bonus: knockdown immunity (PE ExportModSet RaptorSetMod). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

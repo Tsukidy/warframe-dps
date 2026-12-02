@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Photon Strike Augment: If Photon Strike hits at least <LOWER_IS_BETTER>8 enemies, the next cast will cost no Energy and fire two additional strikes.
+#   rank 1: Photon Strike Augment: If Photon Strike hits at least <LOWER_IS_BETTER>7 enemies, the next cast will cost no Energy and fire two additional strikes.
+#   rank 2: Photon Strike Augment: If Photon Strike hits at least <LOWER_IS_BETTER>6 enemies, the next cast will cost no Energy and fire two additional strikes.
+#   rank 3: Photon Strike Augment: If Photon Strike hits at least <LOWER_IS_BETTER>5 enemies, the next cast will cost no Energy and fire two additional strikes.
+schema = 1
+id = "/Lotus/Powersuits/Trapper/MagHoleAugmentCard"
+name = "Photon Repeater"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Photon Strike Augment: If Photon Strike hits at least <LOWER_IS_BETTER>5 enemies, the next cast will cost no Energy and fire two additional strikes.", sha256 = "fc482a7c10b4ff6646ad639c2293085b704980273d320452b9e300739062a1ac" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Photon Strike augment for Vauban. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

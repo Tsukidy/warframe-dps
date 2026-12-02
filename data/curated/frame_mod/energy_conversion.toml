@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Energy Orbs grant 10% more Ability Strength to your next cast.
+#   rank 1: Energy Orbs grant 18% more Ability Strength to your next cast.
+#   rank 2: Energy Orbs grant 26% more Ability Strength to your next cast.
+#   rank 3: Energy Orbs grant 34% more Ability Strength to your next cast.
+#   rank 4: Energy Orbs grant 42% more Ability Strength to your next cast.
+#   rank 5: Energy Orbs grant 50% more Ability Strength to your next cast.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/EnergyPickupGivesStrengthMod"
+name = "Energy Conversion"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.3 (uncatalogued conditional lines)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Energy Orbs grant 50% more Ability Strength to your next cast.", sha256 = "c2116166c6ddbb8292c9c0e52524869633e529ed2445d0206339db738256eb13" }
+ignore_numbers = [
+  { token = "n1", reason = "conditional Strength on the next cast (no 04 §5 row)" },
+]
+notes = """+50 % Ability Strength on the next cast after an Energy Orb: a conditional Strength source with no 04 §5 row and no trigger id; 04 §5.3 excludes uncatalogued conditional lines, so the item has no encodable line (T20 precedent: Aero Agility)."""

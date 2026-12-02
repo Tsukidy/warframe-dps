@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.5% <DT_POISON_COLOR>Toxin Resistance
+#   rank 1: +5% <DT_POISON_COLOR>Toxin Resistance
+#   rank 2: +7.5% <DT_POISON_COLOR>Toxin Resistance
+#   rank 3: +10% <DT_POISON_COLOR>Toxin Resistance
+#   rank 4: +12.5% <DT_POISON_COLOR>Toxin Resistance
+#   rank 5: +15% <DT_POISON_COLOR>Toxin Resistance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerPoisonImmunityAuraMod"
+name = "Toxin Resistance"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+15% <DT_POISON_COLOR>Toxin Resistance", sha256 = "c3d46361c4ba974ae13a568e364b97bd7c7ae869a6bde5ccc13882bc78ec16a0" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Toxin resistance. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

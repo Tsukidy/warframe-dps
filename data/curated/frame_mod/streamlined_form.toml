@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Slide / -5% Friction
+#   rank 1: +10% Slide / -10% Friction
+#   rank 2: +15% Slide / -15% Friction
+#   rank 3: +20% Slide / -20% Friction
+#   rank 4: +25% Slide / -25% Friction
+#   rank 5: +30% Slide / -30% Friction
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/HolsterSpeedSlideBoostMod"
+name = "Streamlined Form"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+30% Slide\n-30% Friction", sha256 = "7d30b86252f7fde79d2fec2a2d08402afa509b56ca24001f8bd2213ac1acc6e5" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Slide and friction. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

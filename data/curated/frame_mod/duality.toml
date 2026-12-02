@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Metamorphosis Augment: Equinox's other half breaks free for 7s, dealing 100% Damage.
+#   rank 1: Metamorphosis Augment: Equinox's other half breaks free for 8s, dealing 150% Damage.
+#   rank 2: Metamorphosis Augment: Equinox's other half breaks free for 9s, dealing 200% Damage.
+#   rank 3: Metamorphosis Augment: Equinox's other half breaks free for 10s, dealing 300% Damage.
+schema = 1
+id = "/Lotus/Powersuits/YinYang/YinYangSwitchAugmentCard"
+name = "Duality"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Metamorphosis Augment: Equinox's other half breaks free for 10s, dealing 300% Damage.", sha256 = "11bc7e7fe15bc43f3cf76fa03b7e5573d37e1a6e4d06665e67a8d75a74d8042f" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Metamorphosis augment for Equinox. Damage of summons, specters, clones or controlled enemies: companion and specter AI damage is outside the scope (00 §1.3). No weapon stat of the build changes."""

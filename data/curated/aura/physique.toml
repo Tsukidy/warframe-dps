@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad gains +3% Maximum Health
+#   rank 1: Squad gains +7% Maximum Health
+#   rank 2: Squad gains +10% Maximum Health
+#   rank 3: Squad gains +13% Maximum Health
+#   rank 4: Squad gains +17% Maximum Health
+#   rank 5: Squad gains +20% Maximum Health
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerHealthAuraMod"
+name = "Physique"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad gains +20% Maximum Health", sha256 = "a9edade67c1f382bcf2fc6ddb227ef8e8ea1ddb136cb0cf6f97c9782c0b8eed2" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Maximum health. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

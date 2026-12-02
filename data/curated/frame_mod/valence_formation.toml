@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Passive Augment: Casting an Ability imbued with extra Elemental Damage applies that Element as a 50% bonus to your weapons with guaranteed Status for 20s.
+#   rank 1: Passive Augment: Casting an Ability imbued with extra Elemental Damage applies that Element as a 100% bonus to your weapons with guaranteed Status for 20s.
+#   rank 2: Passive Augment: Casting an Ability imbued with extra Elemental Damage applies that Element as a 150% bonus to your weapons with guaranteed Status for 20s.
+#   rank 3: Passive Augment: Casting an Ability imbued with extra Elemental Damage applies that Element as a 200% bonus to your weapons with guaranteed Status for 20s.
+schema = 1
+id = "/Lotus/Powersuits/Alchemist/AlchemistPassiveAugmentCard"
+name = "Valence Formation"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.6", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Passive Augment: Casting an Ability imbued with extra Elemental Damage applies that Element as a 200% bonus to your weapons with guaranteed Status for 20s.", sha256 = "4496723188fdecc3b3976541e20e069436ebe88db41e58d40038133cb2fac564" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Passive augment for Lavos. It affects weapon damage, but is not encoded: 04 §5.6 row (E[elem] +2.00 non-combining and +2.00 on that element's DoT): the element is the one the cast imbues, an item parameter that does not reach the bundle (T22-R3), and the guaranteed status has no catalogue value; request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

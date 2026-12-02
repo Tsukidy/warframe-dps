@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Disable vacuum in Razorwing. Reduced Damage by 10% while Airborne.
+#   rank 1: Disable vacuum in Razorwing. Reduced Damage by 20% while Airborne.
+#   rank 2: Disable vacuum in Razorwing. Reduced Damage by 30% while Airborne.
+#   rank 3: Disable vacuum in Razorwing. Reduced Damage by 40% while Airborne.
+schema = 1
+id = "/Lotus/Powersuits/Fairy/FairyDisablePassiveMod"
+name = "Ironclad Flight"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Disable vacuum in Razorwing. Reduced Damage by 40% while Airborne.", sha256 = "dc248bbcce089084810b54e96aa955c5771206ec201f6770feded204299dc860" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Augment for Titania. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

@@ -1,0 +1,17 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/emerald/toxin_status_damage"
+name = "Emerald Archon Shard: Toxin Status Damage"
+kind = "shard"
+color = "emerald"
+tauforged_factor = 1.5
+status = "draft"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L334-338", "F:buffs §5", "domain-model.md §17 (status_dmg_type)", "03 E-3 (A_sd,s)"]
+upstream = { field = "W:Archon_Shard", text = "Toxin Status Effects deal +30% more damage.", sha256 = "05a72a72bf6ff1abbcaccc4ac11f1da6efeaa7b7f1d2a8a9be1a490ea6c12bed" }
+notes = """A_sd,TOX +0.30 (Tauforged +0.45): Toxin status effects deal more damage, from weapons and abilities (W:Archon_Shard L336), additive with the Elementalist mods (L337; 04 §5.9 bucket A_sd,TOX). Every weapon (no scope). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "status_dmg_type.TOX"
+value = { max = 0.30, bind = "n1%" }

@@ -1,0 +1,29 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path). Rank texts:
+#   rank 0: Thermal Sunder Augment: Allies in range gain 40% bonus Elemental Damage for 18s.
+#   rank 1: Thermal Sunder Augment: Allies in range gain 50% bonus Elemental Damage for 22s.
+#   rank 2: Thermal Sunder Augment: Allies in range gain 60% bonus Elemental Damage for 26s.
+#   rank 3: Thermal Sunder Augment: Allies in range gain 75% bonus Elemental Damage for 30s.
+schema = 1
+id = "/Lotus/Powersuits/Runner/RunnerTransferAugmentCard"
+name = "Thermal Transfer"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Thermal_Transfer L2-46", "04 §5.6 (Thermal Transfer)", "01 D-107", "CONTRACTS.md T22-R3 (item params)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Thermal Sunder Augment: Allies in range gain 75% bonus Elemental Damage for 30s.", sha256 = "451b7a74eae718b7ce8a2dee2c8c78b951f3b0cfce092f8ba510598e9e591df1" }
+notes = """Allies (and Gauss) in the Thermal Sunder field gain +0.75 × Strength of an element for 30 s × Duration (W:Thermal_Transfer L7-35; 04 §5.6): Heat for a hold cast, Cold for a tap cast, both at once combine into Blast with the sum (+1.50 × Str) instead (L25-27; Heat scales its DoT, Blast does not, L36). Non-combining, not on exalted weapons or abilities (L28-29). Per rank 0.40 / 0.50 / 0.60 / 0.75 and 18 / 22 / 26 / 30 s. Encoded with the item parameter `element` (Heat or Cold: one field); the both-fields Blast case has no construct (an element that replaces two others when both buffs are up; request T24-R11). Class (c) `on_ability_cast` with the build's Strength, as the other elemental augments (request T24-R10). DRAFT: catalogue-item parameters do not reach the bundle (`derive/items.rs` writes `params: []`, T22-R3), so `{ param = "element" }` has nothing to read."""
+
+[[param]]
+key = "element"
+kind = "choice"
+default = "HEA"
+choices = [{ value = "HEA" }, { value = "COL" }]
+
+[[effect]]
+element = { param = "element" }
+order = "non_combining"
+value = { max = 0.75, rank = { table = [0.40, 0.50, 0.60, 0.75] }, bind = "n1%" }
+per = ["strength"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 1, duration = 30.0, bind_duration = "n2", duration_rank = { table = [18.0, 22.0, 26.0, 30.0] } }
+scope = { weapon = { exalted = "never" } }

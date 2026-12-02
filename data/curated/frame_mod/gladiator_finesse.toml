@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Drains Energy to stop Lethal Damage with +10% Efficiency.
+#   rank 1: Drains Energy to stop Lethal Damage with +20% Efficiency.
+#   rank 2: Drains Energy to stop Lethal Damage with +30% Efficiency.
+#   rank 3: Drains Energy to stop Lethal Damage with +40% Efficiency.
+#   rank 4: Drains Energy to stop Lethal Damage with +50% Efficiency.
+#   rank 5: Drains Energy to stop Lethal Damage with +60% Efficiency.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Gladiator/WarframeGladiatorFinesseMod"
+name = "Gladiator Finesse"
+kind = "frame_mod"
+status = "verified"
+sources = ["W:Gladiator_Finesse L2, L4-22", "04 §9 (Gladiator)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Drains Energy to stop Lethal Damage with +60% Efficiency.", sha256 = "d75cd429b8fea88b60b7682f7588bdb5199442198f27a6535ed433429d186570" }
+ignore_numbers = [
+  { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """Energy drained to stop lethal damage (W:Gladiator_Finesse). Its own lines have no weapon-damage effect; it is a member of the Gladiator set (04 §9 E-4.19), whose set bonus is a damage effect (the set file, T23), so it stays in the optimizer pool as a counting piece. `verified` with no effects, as T22's stances (I-6: `no_damage_effect` would drop it from the pool; T20-R12)."""

@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Exposes enemies at maximum Energy Capacity within 5m.
+#   rank 1: Exposes enemies at maximum Energy Capacity within 10m.
+#   rank 2: Exposes enemies at maximum Energy Capacity within 15m.
+#   rank 3: Exposes enemies at maximum Energy Capacity within 20m.
+#   rank 4: Exposes enemies at maximum Energy Capacity within 25m.
+#   rank 5: Exposes enemies at maximum Energy Capacity within 30m.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/EffectOnFullEnergyMod"
+name = "Overcharge Detectors"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Exposes enemies at maximum Energy Capacity within 30m.", sha256 = "db8c68b50d1d296185ce01c5c3049b0c0fba4994f7f8099ebce0c34ef3da63e3" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+]
+notes = """Enemy exposure at maximum energy. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Iron Skin Augment: Recasting Iron Skin will cause it to detonate, dealing 40% of its remaining Health as <DT_PUNCTURE_COLOR>Puncture Damage, and knocking down enemies.
+#   rank 1: Iron Skin Augment: Recasting Iron Skin will cause it to detonate, dealing 60% of its remaining Health as <DT_PUNCTURE_COLOR>Puncture Damage, and knocking down enemies.
+#   rank 2: Iron Skin Augment: Recasting Iron Skin will cause it to detonate, dealing 80% of its remaining Health as <DT_PUNCTURE_COLOR>Puncture Damage, and knocking down enemies.
+#   rank 3: Iron Skin Augment: Recasting Iron Skin will cause it to detonate, dealing 100% of its remaining Health as <DT_PUNCTURE_COLOR>Puncture Damage, and knocking down enemies.
+schema = 1
+id = "/Lotus/Powersuits/Rhino/IronSkinAugmentCard"
+name = "Iron Shrapnel"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Iron Skin Augment: Recasting Iron Skin will cause it to detonate, dealing 100% of its remaining Health as <DT_PUNCTURE_COLOR>Puncture Damage, and knocking down enemies.", sha256 = "f98c653fc12ecad571ff027fa6c6f977b61838cc84689ebcf87e6d45bb47fa1b" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Iron Skin augment for Rhino. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

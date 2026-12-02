@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +15% Aim Glide/Wall Latch Duration
+#   rank 1: +30% Aim Glide/Wall Latch Duration
+#   rank 2: +45% Aim Glide/Wall Latch Duration
+#   rank 3: +60% Aim Glide/Wall Latch Duration
+#   rank 4: +75% Aim Glide/Wall Latch Duration
+#   rank 5: +90% Aim Glide/Wall Latch Duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/SuperGlideParkourTwoMod"
+name = "Patagium"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+90% Aim Glide/Wall Latch Duration", sha256 = "b980a8e61c94dd41d704ce1fc15fbf927d259223b2ca771b24612e3b526a66a8" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Aim-glide and wall-latch duration. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

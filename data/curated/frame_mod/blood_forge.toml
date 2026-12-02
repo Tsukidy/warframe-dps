@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Bloodletting Augment: Garuda's equipped weapon is reloaded up to 25%.
+#   rank 1: Bloodletting Augment: Garuda's equipped weapon is reloaded up to 50%.
+#   rank 2: Bloodletting Augment: Garuda's equipped weapon is reloaded up to 75%.
+#   rank 3: Bloodletting Augment: Garuda's equipped weapon is reloaded up to 100%.
+schema = 1
+id = "/Lotus/Powersuits/Garuda/GarudaBloodAugmentCard"
+name = "Blood Forge"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Bloodletting Augment: Garuda's equipped weapon is reloaded up to 100%.", sha256 = "d82f42516edab1c1231cf425f2b4ee328a1a0394492242cd5336fda76265a866" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Bloodletting augment for Garuda. It affects weapon damage, but is not encoded: Bloodletting reloads the equipped weapon: a reload event outside the weapon's schedule, no 04 §5 row; request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

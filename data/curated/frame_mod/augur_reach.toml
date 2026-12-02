@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Ability Range
+#   rank 1: +10% Ability Range
+#   rank 2: +15% Ability Range
+#   rank 3: +20% Ability Range
+#   rank 4: +25% Ability Range
+#   rank 5: +30% Ability Range
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Augur/WarframeAugurReachMod"
+name = "Augur Reach"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+30% Ability Range", sha256 = "b1396991174b447e4ad695043c2d369d0372fa6e6375a7075b8322a2ae758426" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Ability Range. Augur set: no weapon-damage set effect (04 §9). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

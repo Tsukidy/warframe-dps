@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad begins the mission with +4 Initial Combo
+#   rank 1: Squad begins the mission with +8 Initial Combo
+#   rank 2: Squad begins the mission with +12 Initial Combo
+#   rank 3: Squad begins the mission with +16 Initial Combo
+#   rank 4: Squad begins the mission with +20 Initial Combo
+#   rank 5: Squad begins the mission with +24 Initial Combo
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerMeleeStartingComboAuraMod"
+name = "Ready Steel"
+kind = "aura"
+status = "draft"
+sources = ["W:Ready_Steel L2-33", "04 §5.8", "07 (initial combo)", "domain-model.md §16 (fixture encoding)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad begins the mission with +24 Initial Combo", sha256 = "5b7afe8f04e132e16aea0f82c84cc0af2ff7fc1d8d66b088da5ea3bb4751b870" }
+notes = """Initial combo +24 (W:Ready_Steel L11-21, L30-33; 04 §5.8), applied while the wearer is alive in the mission (L33). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "initial_combo"
+value = { max = 24.0, bind = "n1" }

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Soul Punch Augment: Use on a downed ally to revive them with 15% Health.
+#   rank 1: Soul Punch Augment: Use on a downed ally to revive them with 20% Health.
+#   rank 2: Soul Punch Augment: Use on a downed ally to revive them with 25% Health.
+#   rank 3: Soul Punch Augment: Use on a downed ally to revive them with 30% Health.
+schema = 1
+id = "/Lotus/Powersuits/Necro/SoulPunchAugmentCard"
+name = "Soul Survivor"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Soul Punch Augment: Use on a downed ally to revive them with 30% Health.", sha256 = "3dcc8cbd3cee6202ef653eae344036c8e0f14d5b99d7f4653f6519dd70b902dd" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Soul Punch augment for Nekros. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

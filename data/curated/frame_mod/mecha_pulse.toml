@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Killing a Marked Enemy grants +15% Armor for 5s for each enemy within 7.5m.
+#   rank 1: Killing a Marked Enemy grants +30% Armor for 10s for each enemy within 15m.
+#   rank 2: Killing a Marked Enemy grants +45% Armor for 15s for each enemy within 22.5m.
+#   rank 3: Killing a Marked Enemy grants +60% Armor for 20s for each enemy within 30m.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Mecha/WarframeMechaPulseMod"
+name = "Mecha Pulse"
+kind = "frame_mod"
+status = "verified"
+sources = ["04 §9 (Mecha)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Killing a Marked Enemy grants +60% Armor for 20s for each enemy within 30m.", sha256 = "21c4f8f79f56fab4b7f72f4d6e1933f775cc56a8d2c4390314524eb19538377d" }
+ignore_numbers = [
+  { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+  { token = "n2", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+  { token = "n3", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """Armor on killing a marked enemy. Its own lines have no weapon-damage effect; it is a member of the Mecha set (the companion's marks that Mecha Empowered multiplies against, 04 §9), whose set bonus is a damage effect (the set file, T23), so it stays in the optimizer pool as a counting piece. `verified` with no effects, as T22's stances (I-6: `no_damage_effect` would drop it from the pool; T20-R12)."""

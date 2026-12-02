@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Drains Energy to stop Lethal Damage with +20% Efficiency.
+#   rank 1: Drains Energy to stop Lethal Damage with +40% Efficiency.
+#   rank 2: Drains Energy to stop Lethal Damage with +60% Efficiency.
+#   rank 3: Drains Energy to stop Lethal Damage with +80% Efficiency.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarPowerToHealthOnDeathModBeginner"
+name = "Flawed Quick Thinking"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Drains Energy to stop Lethal Damage with +80% Efficiency.", sha256 = "72540c8436a2d796c10ad26d9135cb5424b2004b287b53401599e0ab0eb5f7d2" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Energy drained to stop lethal damage. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

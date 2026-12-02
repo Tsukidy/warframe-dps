@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Create 0.5m seismic shockwaves from heavy landings, dealing 50 Damage and knocking foes off their feet.
+#   rank 1: Create 1m seismic shockwaves from heavy landings, dealing 100 Damage and knocking foes off their feet.
+#   rank 2: Create 1.5m seismic shockwaves from heavy landings, dealing 150 Damage and knocking foes off their feet.
+#   rank 3: Create 2m seismic shockwaves from heavy landings, dealing 200 Damage and knocking foes off their feet.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarFallingImpactModBeginner"
+name = "Flawed Heavy Impact"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Create 2m seismic shockwaves from heavy landings, dealing 200 Damage and knocking foes off their feet.", sha256 = "1050d3680ef0e2f8c5761ef6e4692913bae8ebf6c5f02ed6c179a65e21451779" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """A seismic shockwave on heavy landings (200 damage): not a weapon attack (00 §1.3). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

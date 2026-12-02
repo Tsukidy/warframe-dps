@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Shuriken Augment: Hits expose weaknesses on enemies, reducing their Armor by 35% for 2s.
+#   rank 1: Shuriken Augment: Hits expose weaknesses on enemies, reducing their Armor by 45% for 4s.
+#   rank 2: Shuriken Augment: Hits expose weaknesses on enemies, reducing their Armor by 55% for 6s.
+#   rank 3: Shuriken Augment: Hits expose weaknesses on enemies, reducing their Armor by 70% for 8s.
+schema = 1
+id = "/Lotus/Powersuits/Ninja/GlaiveAugmentCard"
+name = "Seeking Shuriken"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.7", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Shuriken Augment: Hits expose weaknesses on enemies, reducing their Armor by 70% for 8s.", sha256 = "277a2ec319618910608e28b611e18623db4ae54cfad9cbee78752c19b871d346" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Shuriken augment for Ash. It affects weapon damage, but is not encoded: armor strip 0.70 × Str for 8 s (04 §5.7 list), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

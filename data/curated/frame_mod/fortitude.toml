@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Chance to Resist Knockdown / +25% Shield Recharge
+#   rank 1: +20% Chance to Resist Knockdown / +50% Shield Recharge
+#   rank 2: +30% Chance to Resist Knockdown / +75% Shield Recharge
+#   rank 3: +40% Chance to Resist Knockdown / +100% Shield Recharge
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/FortitudeMod"
+name = "Fortitude"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% Chance to Resist Knockdown\n+100% Shield Recharge", sha256 = "dfc688ac7ea200ebb6757cfc5ea68388c079b2879b9cd97b9372e9cd4712965c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Knockdown resistance and shield recharge. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

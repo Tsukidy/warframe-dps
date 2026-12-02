@@ -1,0 +1,19 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Crush Augment: Crush gains +50% casting speed. The armor of surviving enemies decreases by 30% and they are unable to move for 4s.
+#   rank 1: Crush Augment: Crush gains +50% casting speed. The armor of surviving enemies decreases by 45% and they are unable to move for 5s.
+#   rank 2: Crush Augment: Crush gains +50% casting speed. The armor of surviving enemies decreases by 60% and they are unable to move for 6s.
+#   rank 3: Crush Augment: Crush gains +50% casting speed. The armor of surviving enemies decreases by 75% and they are unable to move for 7s.
+schema = 1
+id = "/Lotus/Powersuits/Mag/CrushAugmentCard"
+name = "Fracturing Crush"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.7", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Crush Augment: Crush gains +50% casting speed. The armor of surviving enemies decreases by 75% and they are unable to move for 7s.", sha256 = "419f7abf33d6e85de58087424384a2c163f33fad526cfcf30f0efce566f71024" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n3", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Crush augment for Mag. It affects weapon damage, but is not encoded: armor strip 0.75 × Str (04 §5.7 list), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Shadows of the Dead Augment: Each Shadow within 50m take 3% of the Damage done to Nekros in his stead.
+#   rank 1: Shadows of the Dead Augment: Each Shadow within 50m take 4% of the Damage done to Nekros in his stead.
+#   rank 2: Shadows of the Dead Augment: Each Shadow within 50m take 5% of the Damage done to Nekros in his stead.
+#   rank 3: Shadows of the Dead Augment: Each Shadow within 50m take 6% of the Damage done to Nekros in his stead.
+schema = 1
+id = "/Lotus/Powersuits/Necro/CloneTheDeadAugmentCard"
+name = "Shield of Shadows"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Shadows of the Dead Augment: Each Shadow within 50m take 6% of the Damage done to Nekros in his stead.", sha256 = "37a02f4bbe2b5d76dcc1dbc0833ff95b8f179825160664b966a70c2701f6e24d" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Shadows of the Dead augment for Nekros. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

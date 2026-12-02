@@ -1,0 +1,29 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path). Rank texts:
+#   rank 0: Frost gains +130% Critical Chance and +29% Critical Damage against frozen enemies.
+#   rank 1: Frost gains +150% Critical Chance and +50% Critical Damage against frozen enemies.
+#   rank 2: Frost gains +175% Critical Chance and +75% Critical Damage against frozen enemies.
+#   rank 3: Frost gains +200% Critical Chance and +100% Critical Damage against frozen enemies.
+schema = 1
+id = "/Lotus/Powersuits/Frost/FrostPassiveAugmentCard"
+name = "Biting Frost"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Biting_Frost L3-45", "04 §5.11 (Biting Frost, UNVERIFIED there)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Frost gains +200% Critical Chance and +100% Critical Damage against frozen enemies.", sha256 = "5dd7c87da909025a3621a07dd9136a504c49febb50e37b2cd90c307aad6a6687" }
+ignore_numbers = [
+  { token = "n2", reason = "critical damage: WFCD +100 %, wiki and 04 §5.11 +200 % (T24-R12)" },
+]
+notes = """Frost's weapons gain critical chance and critical damage against frozen enemies (10 Cold stacks), additive with Point Strike and Vital Sense, not affected by Strength, on all weapon types (W:Biting_Frost L3, L27-30; 04 §5.11 class (a) frozen). The sources disagree on the critical damage: W:Biting_Frost's stats table gives +130 / 150 / 175 / 200 % for both (L14-20; 04 §5.11 follows it, UNVERIFIED), WFCD levelStats (the in-game text) +29 / 50 / 75 / 100 %. Encoded with the wiki and spec value (the spec wins, work-breakdown.md §2.4) and left DRAFT until the conflict is ruled (request T24-R12); the rank check against WFCD fails for the critical damage effect."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 2.00, rank = { table = [1.30, 1.50, 1.75, 2.00] }, bind = "n1%" }
+when = { target = "frozen" }
+
+[[effect]]
+id = "crit_damage"
+stat = "cd_rel"
+value = { max = 2.00, rank = { table = [1.30, 1.50, 1.75, 2.00] } }
+when = { target = "frozen" }
+note = "wiki stats table and 04 §5.11 (+200 %); WFCD levelStats says +100 % (T24-R12)"

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Rumblers Augment: Atlas becomes a Rumbler with Rock Armor that grants Overguard and absorbs up to 200% of damage to Max Health.
+#   rank 1: Rumblers Augment: Atlas becomes a Rumbler with Rock Armor that grants Overguard and absorbs up to 234% of damage to Max Health.
+#   rank 2: Rumblers Augment: Atlas becomes a Rumbler with Rock Armor that grants Overguard and absorbs up to 265% of damage to Max Health.
+#   rank 3: Rumblers Augment: Atlas becomes a Rumbler with Rock Armor that grants Overguard and absorbs up to 300% of damage to Max Health.
+schema = 1
+id = "/Lotus/Powersuits/Brawler/BrawlerSummonPvPAugmentCard"
+name = "Rumbled"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Rumblers Augment: Atlas becomes a Rumbler with Rock Armor that grants Overguard and absorbs up to 300% of damage to Max Health.", sha256 = "ed5560f13c2c56bd9c80db8357f3f29810dc8be1da14d22e65c88debd2494256" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Rumblers augment for Atlas. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only). Atlas becomes a Rumbler and uses no weapon while it lasts."""

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Fire Blast Augment: Allies hit by the expanding ring of fire are cured of Status Effects and granted 1s of Status Immunity.
+#   rank 1: Fire Blast Augment: Allies hit by the expanding ring of fire are cured of Status Effects and granted 2s of Status Immunity.
+#   rank 2: Fire Blast Augment: Allies hit by the expanding ring of fire are cured of Status Effects and granted 3s of Status Immunity.
+#   rank 3: Fire Blast Augment: Allies hit by the expanding ring of fire are cured of Status Effects and granted 4s of Status Immunity.
+schema = 1
+id = "/Lotus/Powersuits/Ember/FireBlastPvPAugmentCard"
+name = "Purifying Flames"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Fire Blast Augment: Allies hit by the expanding ring of fire are cured of Status Effects and granted 4s of Status Immunity.", sha256 = "f4c455982c0c965f77d757eb827209d45340411b373ef708e93ae29816b5a99d" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Fire Blast augment for Ember. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9% Armor / +3% Health
+#   rank 1: +18% Armor / +7% Health
+#   rank 2: +28% Armor / +10% Health
+#   rank 3: +37% Armor / +13% Health
+#   rank 4: +46% Armor / +17% Health
+#   rank 5: +55% Armor / +20% Health
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeCarapaceMod"
+name = "Jugulus Carapace"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+55% Armor\n+20% Health", sha256 = "83a7f9f061c22ffac9abc843a87a2679b30f89aed186d715d30875ba188daee9" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Armor and health. Jugulus set: no weapon-damage set effect (04 §9). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

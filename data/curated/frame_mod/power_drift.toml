@@ -1,0 +1,22 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.5% Ability Strength / +5% Chance to Resist Knockdown
+#   rank 1: +5% Ability Strength / +10% Chance to Resist Knockdown
+#   rank 2: +7.5% Ability Strength / +15% Chance to Resist Knockdown
+#   rank 3: +10% Ability Strength / +20% Chance to Resist Knockdown
+#   rank 4: +12.5% Ability Strength / +25% Chance to Resist Knockdown
+#   rank 5: +15% Ability Strength / +30% Chance to Resist Knockdown
+schema = 1
+id = "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModPower"
+name = "Power Drift"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Power_Drift L2, L4-24", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+15% Ability Strength\n+30% Chance to Resist Knockdown", sha256 = "286a026ae16c02f74520512683639851acbc1bf8e5d03fcf9dc171491059becf" }
+ignore_numbers = [
+  { token = "n2", reason = "knockdown resistance (no damage effect)" },
+]
+notes = """Ability Strength +0.15 (W:Power_Drift); the knockdown resistance has no damage effect. Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.15, bind = "n1%" }

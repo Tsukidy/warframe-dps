@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Wall Dashing grants +25% Bullet Jump Speed.
+#   rank 1: Wall Dashing grants +50% Bullet Jump Speed.
+#   rank 2: Wall Dashing grants +75% Bullet Jump Speed.
+#   rank 3: Wall Dashing grants +100% Bullet Jump Speed.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModA"
+name = "Proton Pulse"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Wall Dashing grants +100% Bullet Jump Speed.", sha256 = "ac2a136b63c3c7c06f2ac6042b8833e65e9c52b560ea2c5bf9e6c1e51ee440d1" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Bullet-jump speed after a wall dash. Proton (Spider) set bonus: damage reduction on wall latch (PE ExportModSet SpiderSetMod). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

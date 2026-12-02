@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad's Companions receive +50 Health and +30 Armor
+#   rank 1: Squad's Companions receive +100 Health and +60 Armor
+#   rank 2: Squad's Companions receive +150 Health and +90 Armor
+#   rank 3: Squad's Companions receive +200 Health and +120 Armor
+#   rank 4: Squad's Companions receive +250 Health and +150 Armor
+#   rank 5: Squad's Companions receive +300 Health and +180 Armor
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/WarframeAuraLoyalHerdMod"
+name = "Shepherd"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad's Companions receive +300 Health and +180 Armor", sha256 = "3692045e8e8bf6cfd56ca2764ee3038457c08dff099be0ddd262e02c6f16add5" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Companion health and armor. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

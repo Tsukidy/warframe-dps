@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7.5% Ability Range
+#   rank 1: +15% Ability Range
+#   rank 2: +22.5% Ability Range
+#   rank 3: +30% Ability Range
+#   rank 4: +37.5% Ability Range
+#   rank 5: +45% Ability Range
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityRangeMod"
+name = "Stretch"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+45% Ability Range", sha256 = "7ac52f8c69d875ac9c351d056b7e63deb7da0ce17de0bea0b8d366f02bde0f0c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Ability Range. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

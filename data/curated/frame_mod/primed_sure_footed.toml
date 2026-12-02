@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9% Chance to Resist Knockdown
+#   rank 1: +18% Chance to Resist Knockdown
+#   rank 2: +27% Chance to Resist Knockdown
+#   rank 3: +36% Chance to Resist Knockdown
+#   rank 4: +45% Chance to Resist Knockdown
+#   rank 5: +55% Chance to Resist Knockdown
+#   rank 6: +64% Chance to Resist Knockdown
+#   rank 7: +73% Chance to Resist Knockdown
+#   rank 8: +82% Chance to Resist Knockdown
+#   rank 9: +91% Chance to Resist Knockdown
+#   rank 10: +100% Chance to Resist Knockdown
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Expert/AvatarKnockdownResistanceModExpert"
+name = "Primed Sure Footed"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Chance to Resist Knockdown", sha256 = "68050670e33348b61b2830f8a82459ce66f83702b54c49f1e35cb962c86e1bbf" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Knockdown resistance. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

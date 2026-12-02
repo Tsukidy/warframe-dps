@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Sprint Speed
+#   rank 1: +10% Sprint Speed
+#   rank 2: +15% Sprint Speed
+#   rank 3: +20% Sprint Speed
+#   rank 4: +25% Sprint Speed
+#   rank 5: +30% Sprint Speed
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarSprintSpeedMod"
+name = "Rush"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+30% Sprint Speed", sha256 = "c6addab6e7fc39343af8131b80643270c51a9bb669ce08ed2ff37837d2114241" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Sprint speed. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

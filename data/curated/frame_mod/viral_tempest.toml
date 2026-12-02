@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Tempest Barrage Augment: Each projectile has a 60% chance of inflicting a <DT_VIRAL_COLOR>Viral Status Effect.
+#   rank 1: Tempest Barrage Augment: Each projectile has a 70% chance of inflicting a <DT_VIRAL_COLOR>Viral Status Effect.
+#   rank 2: Tempest Barrage Augment: Each projectile has a 80% chance of inflicting a <DT_VIRAL_COLOR>Viral Status Effect.
+#   rank 3: Tempest Barrage Augment: Each projectile has a 100% chance of inflicting a <DT_VIRAL_COLOR>Viral Status Effect.
+schema = 1
+id = "/Lotus/Powersuits/Pirate/CannonBarrageAugmentCard"
+name = "Corroding Barrage"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Tempest Barrage Augment: Each projectile has a 100% chance of inflicting a <DT_VIRAL_COLOR>Viral Status Effect.", sha256 = "7478ef5583bc0bdfc99d6f8db03e4914b941b018509386f9c8ac51e283c4328d" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Tempest Barrage augment for Hydroid. Its weapon-relevant part is a status the ability applies to enemies: ability procs enter a scenario only as the user's external statuses (T-43), never as an effect of this item (00 §1.3: abilities enter only as buffs and debuffs). No weapon stat of the build changes. Name: the mod is Viral Tempest (Public Export ExportUpgrades and WFCD, whose text this file binds); the catalogue name `Corroding Barrage` is the retired card that shares its uniqueName (Module:Mods/data holds two records for it and the join keeps the old one; request T24-R20), so `name` follows the catalogue to pass the reference check."""

@@ -1,0 +1,22 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path). Rank texts:
+#   rank 0: Smoke Screen Augment: Conceals allies within 8m and grants 60% Critical Chance while invisible.
+#   rank 1: Smoke Screen Augment: Conceals allies within 10m and grants 90% Critical Chance while invisible.
+#   rank 2: Smoke Screen Augment: Conceals allies within 12m and grants 120% Critical Chance while invisible.
+#   rank 3: Smoke Screen Augment: Conceals allies within 15m and grants 150% Critical Chance while invisible.
+schema = 1
+id = "/Lotus/Powersuits/Ninja/SmokeScreenAugmentCard"
+name = "Smoke Shadow"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Smoke_Shadow L3-36", "04 §5.6 (Smoke Shadow)", "04 §4.3 (\"while invisible\")", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Smoke Screen Augment: Conceals allies within 15m and grants 150% Critical Chance while invisible.", sha256 = "c5a108b5879b1579557775dbdf2b0c4ab8583e87c9622f331053f7c7a2bcb31f" }
+ignore_numbers = [
+  { token = "n1", reason = "cloak range (no damage effect)" },
+]
+notes = """Allies within range (and Ash) cloaked by Smoke Screen gain CC_rel +1.50 while invisible from it, additive with Point Strike, not affected by mods, on every weapon type including arch-guns and exalted weapons (W:Smoke_Shadow L11-34; 04 §5.6). Per rank 0.60 / 0.90 / 1.20 / 1.50 (table). `while_invisible` (04 §4.3: a condition, true under all_max, user uptime under simulated). Several Ashes stack (L35): squadmates' casts are buffs (T25). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.50, rank = { table = [0.60, 0.90, 1.20, 1.50] }, bind = "n2%" }
+when = { trigger = "while_invisible" }

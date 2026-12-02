@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Regurgitate Augment: Regurgitated enemies bounce up to 3 times, creating gas clouds that last 3s and inflict nearby enemies with <DT_GAS_COLOR> Gas Status Effect.
+#   rank 1: Regurgitate Augment: Regurgitated enemies bounce up to 3 times, creating gas clouds that last 5s and inflict nearby enemies with <DT_GAS_COLOR> Gas Status Effect.
+#   rank 2: Regurgitate Augment: Regurgitated enemies bounce up to 3 times, creating gas clouds that last 6s and inflict nearby enemies with <DT_GAS_COLOR> Gas Status Effect.
+#   rank 3: Regurgitate Augment: Regurgitated enemies bounce up to 3 times, creating gas clouds that last 8s and inflict nearby enemies with <DT_GAS_COLOR> Gas Status Effect.
+schema = 1
+id = "/Lotus/Powersuits/Devourer/DevourerRegurgitateAugmentCard"
+name = "Gastro"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Regurgitate Augment: Regurgitated enemies bounce up to 3 times, creating gas clouds that last 8s and inflict nearby enemies with <DT_GAS_COLOR> Gas Status Effect.", sha256 = "bfdc64eb6ece617466ee20395de1917addc0e5e65544d790be88cf4e97991c6f" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Regurgitate augment for Grendel. Its weapon-relevant part is a status the ability applies to enemies: ability procs enter a scenario only as the user's external statuses (T-43), never as an effect of this item (00 §1.3: abilities enter only as buffs and debuffs). No weapon stat of the build changes."""

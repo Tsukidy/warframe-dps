@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Low Health:\n+7.5% Ability Strength\n+7.5% Casting Speed for 2s
+#   rank 1: On Low Health:\n+15% Ability Strength\n+15% Casting Speed for 4s
+#   rank 2: On Low Health:\n+22.5% Ability Strength\n+22.5% Casting Speed for 6s
+#   rank 3: On Low Health:\n+30% Ability Strength\n+30% Casting Speed for 8s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/IncreasedEfficiencyOnLowHealth"
+name = "Final Act"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Low Health:\\n+30% Ability Strength\\n+30% Casting Speed for 8s", sha256 = "3f7ffe9659032df111034af1269f813b8a336b2aa9081ac3372be3531e806f6b" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+  { token = "n3", reason = "Conclave-only mod" },
+]
+notes = """Ability Strength and casting speed at low health. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

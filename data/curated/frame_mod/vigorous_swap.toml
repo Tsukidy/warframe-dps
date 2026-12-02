@@ -1,0 +1,36 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Equip:\n+15% Damage for 3s
+#   rank 1: On Equip:\n+30% Damage for 3s
+#   rank 2: On Equip:\n+45% Damage for 3s
+#   rank 3: On Equip:\n+60% Damage for 3s
+#   rank 4: On Equip:\n+75% Damage for 3s
+#   rank 5: On Equip:\n+90% Damage for 3s
+#   rank 6: On Equip:\n+105% Damage for 3s
+#   rank 7: On Equip:\n+120% Damage for 3s
+#   rank 8: On Equip:\n+135% Damage for 3s
+#   rank 9: On Equip:\n+150% Damage for 3s
+#   rank 10: On Equip:\n+165% Damage for 3s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarHolsterDamageMod"
+name = "Vigorous Swap"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Vigorous_Swap L2-56", "04 §5.11", "04 §3.4 (W bucket; not on normal melee)", "04 §4.1 (on_holster, class (c))", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On Equip:\\n+165% Damage for 3s", sha256 = "6b25a7044fc48a9a7ff3decb80331b0ffc215533f44b0090e091cb285a3286e1" }
+notes = """+1.65 weapon damage for 3 s after a weapon swap (W:Vigorous_Swap L2, L11-31, L38-50; 04 §5.11 class (c)), additive with Serration and Holster Amp (L38). 04 §3.4: a universal weapon-damage source that does not apply to normal melee attacks and belongs to the A_w bucket of melee projectiles. Encoded as A on every non-melee weapon (gun classes, arch-guns, exalted ranged weapons; L50 "Archwing weapons ... are affected") and as `base_dmg_universal` on melee weapons, which the engine reads only on melee projectiles. Inspiration: the conditional +1.65 on guns only (min.pretty.js@7bb6 L5037-5042). Companion robotic weapons (slot `companion`) carry the same categories in the bundle (sentinel and MOA rifles `Primary`/`Rifle`, Burst Laser `Pistol`, the glaives and Zanuka claws `Melee`) but are excluded by the slot list: no wiki page or spec row puts this bonus on robotic weapons (Decision, UNVERIFIED; request T24-R3). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.65, bind = "n1%" }
+when = { trigger = "on_holster" }
+stacks = { max = 1, duration = 3.0, bind_duration = "n2" }
+scope = { weapon = { classes = ["rifle", "shotgun", "sniper", "bow", "launcher", "speargun", "crossbow", "pistol", "dual_pistols", "thrown", "shotgun_sidearm", "dual_shotguns", "tome", "arch_gun", "exalted_ranged"] } }
+
+[[effect]]
+id = "melee_projectiles"
+stat = "base_dmg_universal"
+value = { max = 1.65, bind = "n1%" }
+when = { trigger = "on_holster" }
+stacks = { max = 1, duration = 3.0, bind_duration = "n2" }
+scope = { weapon = { categories = ["Melee"], slots = ["melee", "exalted"] } }
+note = "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal"

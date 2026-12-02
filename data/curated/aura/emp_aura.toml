@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemy Corpus lose -2.5% Accuracy
+#   rank 1: Enemy Corpus lose -5% Accuracy
+#   rank 2: Enemy Corpus lose -7.5% Accuracy
+#   rank 3: Enemy Corpus lose -10% Accuracy
+#   rank 4: Enemy Corpus lose -12.5% Accuracy
+#   rank 5: Enemy Corpus lose -15% Accuracy
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/RobotPoorAimAuraMod"
+name = "EMP Aura"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Enemy Corpus lose -15% Accuracy", sha256 = "e3a3ffacb4bee34920d0f8bf55a6a27ffe7ad73a4fac03d552f4103150d8545a" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Corpus accuracy reduction. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

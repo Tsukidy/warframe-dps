@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +3% to Parkour Velocity / +3% Aim Glide/Wall Latch Duration / +10% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump
+#   rank 1: +6% to Parkour Velocity / +6% Aim Glide/Wall Latch Duration / +20% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump
+#   rank 2: +9% to Parkour Velocity / +9% Aim Glide/Wall Latch Duration / +30% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump
+#   rank 3: +12% to Parkour Velocity / +12% Aim Glide/Wall Latch Duration / +40% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump
+#   rank 4: +15% to Parkour Velocity / +15% Aim Glide/Wall Latch Duration / +50% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump
+#   rank 5: +18% to Parkour Velocity / +18% Aim Glide/Wall Latch Duration / +60% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/PunctureParkourTwoMod"
+name = "Piercing Step"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+18% to Parkour Velocity\n+18% Aim Glide/Wall Latch Duration\n+60% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump", sha256 = "80ed18cea9f0d0cd39fd0877b6e81263d4b9c21d9af7424c595666a658356f2b" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Bullet-jump speed, aim-glide duration and Puncture damage on bullet jump: not a weapon attack. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

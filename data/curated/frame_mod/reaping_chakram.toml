@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Blazing Chakram Augment: Each enemy hit increases the ring's Damage by 1.25x and the chance for enemies to drop Health Orbs on death by +0.10x.
+#   rank 1: Blazing Chakram Augment: Each enemy hit increases the ring's Damage by 1.5x and the chance for enemies to drop Health Orbs on death by +0.15x.
+#   rank 2: Blazing Chakram Augment: Each enemy hit increases the ring's Damage by 1.75x and the chance for enemies to drop Health Orbs on death by +0.20x.
+#   rank 3: Blazing Chakram Augment: Each enemy hit increases the ring's Damage by 2x and the chance for enemies to drop Health Orbs on death by +0.25x.
+schema = 1
+id = "/Lotus/Powersuits/Nezha/NezhaRingAugmentCard"
+name = "Reaping Chakram"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Blazing Chakram Augment: Each enemy hit increases the ring's Damage by 2x and the chance for enemies to drop Health Orbs on death by +0.25x.", sha256 = "8e08892869ca5d634d30593c3aadda9d981384ec4ac2b7879b418dcb7c5ef2b5" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Blazing Chakram augment for Nezha. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

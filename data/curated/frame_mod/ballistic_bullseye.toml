@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Ballistic Battery Augment: The shot gains a +20% Final Critical Chance bonus, based on the amount charged.
+#   rank 1: Ballistic Battery Augment: The shot gains a +30% Final Critical Chance bonus, based on the amount charged.
+#   rank 2: Ballistic Battery Augment: The shot gains a +40% Final Critical Chance bonus, based on the amount charged.
+#   rank 3: Ballistic Battery Augment: The shot gains a +50% Final Critical Chance bonus, based on the amount charged.
+schema = 1
+id = "/Lotus/Powersuits/Cowgirl/BallisticBatteryAugmentCard"
+name = "Ballistic Bullseye"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.6", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Ballistic Battery Augment: The shot gains a +50% Final Critical Chance bonus, based on the amount charged.", sha256 = "755adddcaa54681a2c902d68d198e375e54f3cad993dee1e438e6f3c86b71668" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Ballistic Battery augment for Mesa. It affects weapon damage, but is not encoded: 04 §5.6 row (CC_abs up to +0.50 × Str by charge) on the Ballistic Battery shot, whose flat addition is outside the scope (00 §1.3); the charge fraction is a user value with no item parameter in the bundle (T22-R3) and a single boosted shot has no construct; request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

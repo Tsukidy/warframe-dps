@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Sow Augment: Enemies killed while inflicted with Sow spread its effect in a 9m radius. Shadow's Death Harvest also inflicts Sow.
+#   rank 1: Sow Augment: Enemies killed while inflicted with Sow spread its effect in a 11m radius. Shadow's Death Harvest also inflicts Sow.
+#   rank 2: Sow Augment: Enemies killed while inflicted with Sow spread its effect in a 13m radius. Shadow's Death Harvest also inflicts Sow.
+#   rank 3: Sow Augment: Enemies killed while inflicted with Sow spread its effect in a 15m radius. Shadow's Death Harvest also inflicts Sow.
+schema = 1
+id = "/Lotus/Powersuits/Wraith/WraithSowAugmentCard"
+name = "Dark Propagation"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Sow Augment: Enemies killed while inflicted with Sow spread its effect in a 15m radius. Shadow's Death Harvest also inflicts Sow.", sha256 = "4348fb92df2cc475eb1aef974d5ecc8604f66483b5ea8161d50ecb9f62dfcfec" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Sow augment for Sevagoth. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

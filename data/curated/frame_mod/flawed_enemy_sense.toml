@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +3m Enemy Radar
+#   rank 1: +6m Enemy Radar
+#   rank 2: +9m Enemy Radar
+#   rank 3: +12m Enemy Radar
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarEnemyRadarModBeginner"
+name = "Flawed Enemy Sense"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+12m Enemy Radar", sha256 = "51e2fb3fd59013eba3f4196fa9ab75a81ebd8278030c74f8f6bf1770be1408ca" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Enemy radar. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

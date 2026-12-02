@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +10% Melee Damage
+#   rank 1: Squad receives +20% Melee Damage
+#   rank 2: Squad receives +30% Melee Damage
+#   rank 3: Squad receives +40% Melee Damage
+#   rank 4: Squad receives +50% Melee Damage
+#   rank 5: Squad receives +60% Melee Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerMeleeAuraMod"
+name = "Steel Charge"
+kind = "aura"
+status = "draft"
+sources = ["W:Steel_Charge L5-22, L28-37", "04 §5.8", "04 §3.4 (M bucket)", "F:buffs §4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +60% Melee Damage", sha256 = "939e21537e96fed61fd92adfca294074d570b1c2e2d1679f90be48b91c48b13f" }
+notes = """A +0.60 (melee damage, additive with Pressure Point, W:Steel_Charge L30) on melee weapons, exalted melee weapons, thrown glaives and Archmelee (L36; 04 §5.8); on melee projectiles it is a member of the melee-damage bucket A_m (04 §3.4), the bucket `base_dmg` feeds. Scope: categories `Melee` (melee and exalted melee) and `Archmelee`. The build's own aura on itself; squadmates' Steel Charge auras are buffs (T25). Coaction Drift's ×1.15² on the own aura is not applied (Coaction Drift unmodelled, request T24-R4). Companion robotic weapons (slot `companion`) carry the same categories in the bundle (sentinel and MOA rifles `Primary`/`Rifle`, Burst Laser `Pistol`, the glaives and Zanuka claws `Melee`) but are excluded by the slot list: no wiki page or spec row puts this bonus on robotic weapons (Decision, UNVERIFIED; request T24-R3). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.60, bind = "n1%" }
+scope = { weapon = { categories = ["Melee", "Archmelee"], slots = ["melee", "exalted", "arch_melee"] } }

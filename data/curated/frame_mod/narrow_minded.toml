@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9% Ability Duration / -6% Ability Range
+#   rank 1: +18% Ability Duration / -12% Ability Range
+#   rank 2: +27% Ability Duration / -18% Ability Range
+#   rank 3: +36% Ability Duration / -24% Ability Range
+#   rank 4: +45% Ability Duration / -30% Ability Range
+#   rank 5: +54% Ability Duration / -36% Ability Range
+#   rank 6: +63% Ability Duration / -42% Ability Range
+#   rank 7: +72% Ability Duration / -48% Ability Range
+#   rank 8: +81% Ability Duration / -54% Ability Range
+#   rank 9: +90% Ability Duration / -60% Ability Range
+#   rank 10: +99% Ability Duration / -66% Ability Range
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/CorruptedDurationRangeWarframe"
+name = "Narrow Minded"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §4.4", "00 §6.1 T-33", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+99% Ability Duration\n-66% Ability Range", sha256 = "4465576b97a5fe74936ca2f55c0c5f7e8f33808acdf4c1329a0317415443852b" }
+ignore_numbers = [
+  { token = "n1", reason = "Ability Duration (no registry row) or a non-damage stat" },
+  { token = "n2", reason = "Ability Duration (no registry row) or a non-damage stat" },
+]
+notes = """Ability Duration +0.99 and Ability Range −0.66. Ability Duration changes damage only through duration-scaled buffs (04 E-4.10, Per::AbilityDuration), whose Dur_e is the manual T-33 input; no stat-registry row takes Duration sources from the build, so the mod cannot be encoded (request T24-R2)."""

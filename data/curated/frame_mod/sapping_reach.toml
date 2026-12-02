@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Pull Augment: Steals up to 10 Energy from the target.
+#   rank 1: Pull Augment: Steals up to 15 Energy from the target.
+#   rank 2: Pull Augment: Steals up to 20 Energy from the target.
+#   rank 3: Pull Augment: Steals up to 25 Energy from the target.
+schema = 1
+id = "/Lotus/Powersuits/Mag/PullPvPAugmentCard"
+name = "Sapping Reach"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Pull Augment: Steals up to 25 Energy from the target.", sha256 = "35ddd822b2e69def2223972b70520bd8f5fa2b872ea58a595346b139693152c1" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Pull augment for Mag. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Enthrall Augment: Gain +10% Primary Weapon Damage for each active Thrall.
+#   rank 1: Enthrall Augment: Gain +15% Primary Weapon Damage for each active Thrall.
+#   rank 2: Enthrall Augment: Gain +20% Primary Weapon Damage for each active Thrall.
+#   rank 3: Enthrall Augment: Gain +25% Primary Weapon Damage for each active Thrall.
+schema = 1
+id = "/Lotus/Powersuits/Revenant/RevenantMarkAugmentCard"
+name = "Thrall Pact"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Enthrall Augment: Gain +25% Primary Weapon Damage for each active Thrall.", sha256 = "ca9a6f5b725def15164e6e444ff3f36191d7c5254ad6dbf3421a24da3fd8d6c6" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Enthrall augment for Revenant. It affects weapon damage, but is not encoded: primary weapon damage +0.25 per active Thrall: conditional count, no 04 §5 row (04 §5.3); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

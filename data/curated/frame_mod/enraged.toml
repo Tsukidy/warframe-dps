@@ -1,0 +1,28 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path). Rank texts:
+#   rank 0: Hysteria Augment: Damage increased by 200%, Critical Chance increased by 200%. Hysteria lasts for 15s, and receives a matching cooldown.
+#   rank 1: Hysteria Augment: Damage increased by 250%, Critical Chance increased by 250%. Hysteria lasts for 15s, and receives a matching cooldown.
+#   rank 2: Hysteria Augment: Damage increased by 300%, Critical Chance increased by 300%. Hysteria lasts for 15s, and receives a matching cooldown.
+#   rank 3: Hysteria Augment: Damage increased by 350%, Critical Chance increased by 350%. Hysteria lasts for 15s, and receives a matching cooldown.
+schema = 1
+id = "/Lotus/Powersuits/Berserker/LastStandAugmentTwoCard"
+name = "Enraged"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Enraged L3-34", "04 §5.6 (Enraged)", "D-413", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Hysteria Augment: Damage increased by 350%, Critical Chance increased by 350%. Hysteria lasts for 15s, and receives a matching cooldown.", sha256 = "3477664ec94648a0844879d93244c942fb23ecf90a955b8129fcdd13a24373ed" }
+ignore_numbers = [
+  { token = "n3", reason = "Hysteria duration 15 s (exalted-weapon uptime)" },
+]
+notes = """Hysteria (Valkyr Talons) damage +3.50 and critical chance +3.50, "not affected by mods" and additive with Pressure Point and True Steel (W:Enraged L28-31; 04 §5.6): A and CC_rel on the two Valkyr Talons records. Per rank 2.00 / 2.50 / 3.00 / 3.50 (L15-22, WFCD). Unconditional: the talons exist only while Hysteria is active. The fixed 15 s duration and cooldown (L11-12) bound the uptime of the exalted weapon, not its damage. Inspiration: +2.00 each (the pre-U39 values, min.pretty.js@7bb6 L4974-4979). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 3.50, rank = { table = [2.00, 2.50, 3.00, 3.50] }, bind = "n1%" }
+scope = { weapon = { weapons = ["/Lotus/Powersuits/Berserker/BerserkerMelee", "/Lotus/Powersuits/Berserker/BerserkerMeleePrime"] } }
+
+[[effect]]
+id = "crit"
+stat = "cc_rel"
+value = { max = 3.50, rank = { table = [2.00, 2.50, 3.00, 3.50] }, bind = "n2%" }
+scope = { weapon = { weapons = ["/Lotus/Powersuits/Berserker/BerserkerMelee", "/Lotus/Powersuits/Berserker/BerserkerMeleePrime"] } }

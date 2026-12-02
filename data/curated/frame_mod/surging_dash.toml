@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Slash Dash Augment: Each enemy hit during Slash Dash further increases your Melee Counter by 2.
+#   rank 1: Slash Dash Augment: Each enemy hit during Slash Dash further increases your Melee Counter by 4.
+#   rank 2: Slash Dash Augment: Each enemy hit during Slash Dash further increases your Melee Counter by 6.
+#   rank 3: Slash Dash Augment: Each enemy hit during Slash Dash further increases your Melee Counter by 8.
+schema = 1
+id = "/Lotus/Powersuits/Excalibur/SlashDashAugmentCard"
+name = "Surging Dash"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["07 E-7.13", "04 §5", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Slash Dash Augment: Each enemy hit during Slash Dash further increases your Melee Counter by 8.", sha256 = "eb3310135476ca8bee57584dbde7ed42d008f2b748cc058a94f824fdc7dd77be" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Slash Dash augment for Excalibur. It affects weapon damage, but is not encoded: +8 melee combo per enemy hit by Slash Dash: an external combo gain (07 E-7.13 user rate), no 04 §5 row; request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

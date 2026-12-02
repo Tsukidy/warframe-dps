@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Casting Speed / -5% Ability Efficiency
+#   rank 1: +10% Casting Speed / -10% Ability Efficiency
+#   rank 2: +15% Casting Speed / -15% Ability Efficiency
+#   rank 3: +20% Casting Speed / -20% Ability Efficiency
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/FasterCastingHigherEnergyCostMod"
+name = "Heightened Reflexes"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% Casting Speed\n-20% Ability Efficiency", sha256 = "24791d4b8f22b1099511fe8140c8073e6b652cec379572236725c02433bdab16" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Casting speed and Ability Efficiency. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

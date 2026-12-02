@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Converts up to 50 Energy to Overshields at a rate of 0%.
+#   rank 1: Converts up to 50 Energy to Overshields at a rate of 20%.
+#   rank 2: Converts up to 50 Energy to Overshields at a rate of 40%.
+#   rank 3: Converts up to 50 Energy to Overshields at a rate of 60%.
+#   rank 4: Converts up to 50 Energy to Overshields at a rate of 80%.
+#   rank 5: Converts up to 50 Energy to Overshields at a rate of 100%.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/EnergyToOvershieldsOnSpawnMod"
+name = "Overcharged"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Converts up to 50 Energy to Overshields at a rate of 100%.", sha256 = "87937ec96588d43296afb8e28184d4850358172a8ec92e07814bfb5b9ef9ae40" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Overshields on respawn. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

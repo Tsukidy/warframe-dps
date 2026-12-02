@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Damage during Bleedout
+#   rank 1: +20% Damage during Bleedout
+#   rank 2: +30% Damage during Bleedout
+#   rank 3: +40% Damage during Bleedout
+#   rank 4: +50% Damage during Bleedout
+#   rank 5: +60% Damage during Bleedout
+#   rank 6: +70% Damage during Bleedout
+#   rank 7: +80% Damage during Bleedout
+#   rank 8: +90% Damage during Bleedout
+#   rank 9: +100% Damage during Bleedout
+#   rank 10: +110% Damage during Bleedout
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarGroundFireDmgMod"
+name = "Provoked"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.11 (Provoked, A +1.10, (u))", "04 §3.4 (W bucket)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+110% Damage during Bleedout", sha256 = "db29a7aa66a455836f9544c557c2c9db3fb208d90ef94580e48c72976dbeda4a" }
+ignore_numbers = [
+  { token = "n1", reason = "damage during bleedout (no condition id)" },
+]
+notes = """+1.10 damage while in bleedout (downed). 04 §5.11 catalogues Provoked as A +1.10 of class (u); as a frame mod its activation is the build's bleedout state, which has no trigger id (no `while_downed` condition), and the downed state limits the weapon to the secondary. Unmodelled (request T24-R9)."""

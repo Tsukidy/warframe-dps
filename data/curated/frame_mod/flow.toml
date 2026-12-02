@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +17% Energy Max
+#   rank 1: +33% Energy Max
+#   rank 2: +50% Energy Max
+#   rank 3: +67% Energy Max
+#   rank 4: +83% Energy Max
+#   rank 5: +100% Energy Max
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarPowerMaxMod"
+name = "Flow"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Energy Max", sha256 = "1bf67cc82cf874c9569807ac6360caa3852050a6ab28b0307d927c17660000ba" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Maximum energy. The Violet shard's 500-Energy threshold is a class (c) `energy_level` condition (user uptime), not derived from Energy sources. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

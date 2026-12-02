@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Cataclysm Augment: Duration increased by 0.30s for each enemy killed.
+#   rank 1: Cataclysm Augment: Duration increased by 0.5s for each enemy killed.
+#   rank 2: Cataclysm Augment: Duration increased by 0.69s for each enemy killed.
+#   rank 3: Cataclysm Augment: Duration increased by 1s for each enemy killed.
+schema = 1
+id = "/Lotus/Powersuits/Magician/TearInSpaceAugmentCard"
+name = "Cataclysmic Continuum"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Cataclysm Augment: Duration increased by 1s for each enemy killed.", sha256 = "69460e7058dc981fa9fd9a12d8d839185bf0b48c1be0793c4afa8f1ffd381f09" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Cataclysm augment for Limbo. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

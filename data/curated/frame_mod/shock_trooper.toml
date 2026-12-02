@@ -1,0 +1,26 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path). Rank texts:
+#   rank 0: Shock Augment: Hold to cast will grant all allies within 15m an additional 50% <DT_ELECTRICITY_COLOR>Electricity Damage to their attacks for 28s.
+#   rank 1: Shock Augment: Hold to cast will grant all allies within 15m an additional 65% <DT_ELECTRICITY_COLOR>Electricity Damage to their attacks for 32s.
+#   rank 2: Shock Augment: Hold to cast will grant all allies within 15m an additional 80% <DT_ELECTRICITY_COLOR>Electricity Damage to their attacks for 36s.
+#   rank 3: Shock Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_ELECTRICITY_COLOR>Electricity Damage to their attacks for 40s.
+schema = 1
+id = "/Lotus/Powersuits/Volt/ShockAugmentCard"
+name = "Shock Trooper"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Shock_Trooper L14-46", "04 §5.6 (Shock, Volt)", "01 Table 4.10-B, EC-01-62", "04 §4.4 E-4.10", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Shock Augment: Hold to cast will grant all allies within 15m an additional 100% <DT_ELECTRICITY_COLOR>Electricity Damage to their attacks for 40s.", sha256 = "8609194424ebbc9e9a5baba3565a6edbaafd0a117e70d3600e54c927469bffe2" }
+ignore_numbers = [
+  { token = "n1", reason = "cast range 15 m (no damage effect)" },
+]
+notes = """Hold-cast Shock, Volt grants the caster and allies within 15 m +1.00 × Strength Electricity (scales Electricity DoT since the U38 fix) for 40 s × Duration (04 §5.6; W:Shock_Trooper L14-46): a non-combining element additive with elemental mods (U38), not on exalted weapons or abilities (`weapon_class_scope`, 01 Table 4.10-B, EC-01-62); several casts do not stack (the highest Strength wins). Per rank 0.50 / 0.65 / 0.80 / 1.00 and 28 / 32 / 36 / 40 s (stats table, WFCD; not linear). As a frame mod of the build its activation is the build's own cast: class (c) `on_ability_cast` (04 §4.1) with the build's Strength (Per::Strength; the self-cast value under T-33). A squadmate's cast is a buff (T25), never this item: the user must not add both for one cast (request T24-R10). Inspiration: the same element on its frame-mod entry (min.pretty.js@7bb6 L4952-4957 and neighbours). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+element = "ELE"
+order = "non_combining"
+value = { max = 1.00, rank = { table = [0.50, 0.65, 0.80, 1.00] }, bind = "n2%" }
+per = ["strength"]
+when = { trigger = "on_ability_cast" }
+stacks = { max = 1, duration = 40.0, bind_duration = "n3", duration_rank = { table = [28.0, 32.0, 36.0, 40.0] } }
+scope = { weapon = { exalted = "never" } }

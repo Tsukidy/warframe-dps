@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Shield Recharge / -5% Shield Recharge Delay
+#   rank 1: +20% Shield Recharge / -10% Shield Recharge Delay
+#   rank 2: +30% Shield Recharge / -15% Shield Recharge Delay
+#   rank 3: +40% Shield Recharge / -20% Shield Recharge Delay
+#   rank 4: +50% Shield Recharge / -25% Shield Recharge Delay
+#   rank 5: +60% Shield Recharge / -30% Shield Recharge Delay
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Vigilante/WarframeVigilanteVigorMod"
+name = "Vigilante Vigor"
+kind = "frame_mod"
+status = "verified"
+sources = ["W:Vigilante_Vigor L2, L4-23", "04 §9 (Vigilante)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+60% Shield Recharge\n-30% Shield Recharge Delay", sha256 = "38aefa9e157ff9736b4dd882d9ebb93b605fb56faf333abd34dfc2f3bb94dd00" }
+ignore_numbers = [
+  { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+  { token = "n2", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """Shield recharge rate and delay (W:Vigilante_Vigor). Its own lines have no weapon-damage effect; it is a member of the Vigilante set (04 §9), whose set bonus is a damage effect (the set file, T23), so it stays in the optimizer pool as a counting piece. `verified` with no effects, as T22's stances (I-6: `no_damage_effect` would drop it from the pool; T20-R12)."""

@@ -1,0 +1,18 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Passive Augment: Gain 25 Overguard when using an Ability on the Backbeat. Amount doubles up to 400 per Beat, but resets if the Beat is missed.
+#   rank 1: Passive Augment: Gain 50 Overguard when using an Ability on the Backbeat. Amount doubles up to 800 per Beat, but resets if the Beat is missed.
+#   rank 2: Passive Augment: Gain 75 Overguard when using an Ability on the Backbeat. Amount doubles up to 1200 per Beat, but resets if the Beat is missed.
+#   rank 3: Passive Augment: Gain 100 Overguard when using an Ability on the Backbeat. Amount doubles up to 1600 per Beat, but resets if the Beat is missed.
+schema = 1
+id = "/Lotus/Powersuits/Temple/TemplePassiveAugment1Card"
+name = "Rhythm Guard"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Passive Augment: Gain 100 Overguard when using an Ability on the Backbeat. Amount doubles up to 1600 per Beat, but resets if the Beat is missed.", sha256 = "706e4bb5a08fb4cd3eb6351b7db1b8ccbf092e721b3f02d48ddb5f985942b4e0" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Passive augment for Temple. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

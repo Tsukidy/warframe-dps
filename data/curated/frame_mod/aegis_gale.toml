@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Aegis Storm Augment: Balefire has an Alternate Fire during Aegis Storm. The blast deals 9% of Hildryn's Max Shield as additional damage.
+#   rank 1: Aegis Storm Augment: Balefire has an Alternate Fire during Aegis Storm. The blast deals 11% of Hildryn's Max Shield as additional damage.
+#   rank 2: Aegis Storm Augment: Balefire has an Alternate Fire during Aegis Storm. The blast deals 13% of Hildryn's Max Shield as additional damage.
+#   rank 3: Aegis Storm Augment: Balefire has an Alternate Fire during Aegis Storm. The blast deals 15% of Hildryn's Max Shield as additional damage.
+schema = 1
+id = "/Lotus/Powersuits/IronFrame/IronFrameEruptionAugmentCard"
+name = "Aegis Gale"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Aegis Storm Augment: Balefire has an Alternate Fire during Aegis Storm. The blast deals 15% of Hildryn's Max Shield as additional damage.", sha256 = "71eaafa3be4dfcbd68212c1c191ac8a337ed45f4874256183ebe61190fc22588" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Aegis Storm augment for Hildryn. It affects weapon damage, but is not encoded: an alternate fire of Balefire (exalted) during Aegis Storm, its damage from Hildryn's maximum shields: a new attack with no attack data and no 04 §5 row; exalted-weapon augment (T22-R2); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

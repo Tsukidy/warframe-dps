@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +25% Sniper Rifle Ammo Recovery
+#   rank 1: Squad receives +50% Sniper Rifle Ammo Recovery
+#   rank 2: Squad receives +75% Sniper Rifle Ammo Recovery
+#   rank 3: Squad receives +100% Sniper Rifle Ammo Recovery
+#   rank 4: Squad receives +125% Sniper Rifle Ammo Recovery
+#   rank 5: Squad receives +150% Sniper Rifle Ammo Recovery
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerSniperAmmoAuraMod"
+name = "Sniper Scavenger"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +150% Sniper Rifle Ammo Recovery", sha256 = "d89ee8eea01e822f739b8f80dd3fc5623ec56b44db373d92422fa7a854324078" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Ammo recovery. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

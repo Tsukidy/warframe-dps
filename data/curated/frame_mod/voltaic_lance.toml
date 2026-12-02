@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Electrical FX on Bullet Jump
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/ElectricityParkourPvPMod"
+name = "Voltaic Lance"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wiki.Description", text = "Electrical FX on Bullet Jump", sha256 = "385f9caa39a2fdd7bc74914b6c67804764a5853dddaa9ccb2e93d8e0e5b40485" }
+notes = """Bullet-jump effect. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

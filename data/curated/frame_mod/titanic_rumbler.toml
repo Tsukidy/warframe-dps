@@ -1,0 +1,19 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Rumblers Augment: Create a single rumbler with 200% Health and 200% Damage.\nReactivating will cause him to slam the floor and knockdown enemies in 15m.
+#   rank 1: Rumblers Augment: Create a single rumbler with 225% Health and 250% Damage.\nReactivating will cause him to slam the floor and knockdown enemies in 15m.
+#   rank 2: Rumblers Augment: Create a single rumbler with 265% Health and 300% Damage.\nReactivating will cause him to slam the floor and knockdown enemies in 15m.
+#   rank 3: Rumblers Augment: Create a single rumbler with 300% Health and 400% Damage.\nReactivating will cause him to slam the floor and knockdown enemies in 15m.
+schema = 1
+id = "/Lotus/Powersuits/Brawler/BrawlerSummonAugmentCard"
+name = "Titanic Rumbler"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Rumblers Augment: Create a single rumbler with 300% Health and 400% Damage.\\nReactivating will cause him to slam the floor and knockdown enemies in 15m.", sha256 = "137aa0e422e5338849cecbfeafe024ca95575f2a8da22ba6c784ea12477fc733" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Rumblers augment for Atlas. Damage of summons, specters, clones or controlled enemies: companion and specter AI damage is outside the scope (00 §1.3). No weapon stat of the build changes."""

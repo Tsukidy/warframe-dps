@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Radial Disarm Augment: Enemies will be affected by <DT_RADIATION_COLOR>Radiation Status for 4s
+#   rank 1: Radial Disarm Augment: Enemies will be affected by <DT_RADIATION_COLOR>Radiation Status for 5s
+#   rank 2: Radial Disarm Augment: Enemies will be affected by <DT_RADIATION_COLOR>Radiation Status for 7s
+#   rank 3: Radial Disarm Augment: Enemies will be affected by <DT_RADIATION_COLOR>Radiation Status for 9s
+schema = 1
+id = "/Lotus/Powersuits/Loki/DisarmAugmentCard"
+name = "Irradiating Disarm"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Radial Disarm Augment: Enemies will be affected by <DT_RADIATION_COLOR>Radiation Status for 9s", sha256 = "531c868efc881df21bb8ccdef908bcd6404870cd6c52bb63cd121292c7c25de4" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Radial Disarm augment for Loki. Its weapon-relevant part is a status the ability applies to enemies: ability procs enter a scenario only as the user's external statuses (T-43), never as an effect of this item (00 §1.3: abilities enter only as buffs and debuffs). No weapon stat of the build changes."""

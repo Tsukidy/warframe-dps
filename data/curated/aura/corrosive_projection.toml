@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemies lose -3% Armor
+#   rank 1: Enemies lose -6% Armor
+#   rank 2: Enemies lose -9% Armor
+#   rank 3: Enemies lose -12% Armor
+#   rank 4: Enemies lose -15% Armor
+#   rank 5: Enemies lose -18% Armor
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/EnemyArmorReductionAuraMod"
+name = "Corrosive Projection"
+kind = "aura"
+status = "draft"
+sources = ["W:Corrosive_Projection L5-31", "04 §5.8", "05 E-5.10 (Σ_CP)", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Enemies lose -18% Armor", sha256 = "e7cf5bd63218890f843a3f5671bc8d03684a07841c889b70117eb276a8465e76" }
+notes = """Enemy armor −0.18 per aura (U27.2), additive with other Corrosive Projections and ability strips (W:Corrosive_Projection L31-33; 05 E-5.10): the build's own aura through `strip_aura`. Squadmates' Corrosive Projections are the T-23 option `squad_cp`, never a buff (05 E-5.10, M-19). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "strip_aura"
+value = { max = 0.18, bind = "n1%" }

@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +1.7% Energy Max / +2% Parkour Velocity
+#   rank 1: +3.3% Energy Max / +4% Parkour Velocity
+#   rank 2: +5% Energy Max / +6% Parkour Velocity
+#   rank 3: +6.7% Energy Max / +8% Parkour Velocity
+#   rank 4: +8.3% Energy Max / +10% Parkour Velocity
+#   rank 5: +10% Energy Max / +12% Parkour Velocity
+schema = 1
+id = "/Lotus/Upgrades/Mods/OrokinChallenge/OrokinChallengeModEndurance"
+name = "Endurance Drift"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+10% Energy Max\n+12% Parkour Velocity", sha256 = "d980b55fac718fea9c5c95971d98882ff2e532ba6926ecd80bf4f1d87a0897bc" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Maximum energy and parkour velocity. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

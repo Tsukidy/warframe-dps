@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9.1% Combo Count Chance while Blocking
+#   rank 1: +18.2% Combo Count Chance while Blocking
+#   rank 2: +27.3% Combo Count Chance while Blocking
+#   rank 3: +36.4% Combo Count Chance while Blocking
+#   rank 4: +45.5% Combo Count Chance while Blocking
+#   rank 5: +54.5% Combo Count Chance while Blocking
+#   rank 6: +63.6% Combo Count Chance while Blocking
+#   rank 7: +72.7% Combo Count Chance while Blocking
+#   rank 8: +81.8% Combo Count Chance while Blocking
+#   rank 9: +90.9% Combo Count Chance while Blocking
+#   rank 10: +100% Combo Count Chance while Blocking
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarAutoParryMod"
+name = "Reflex Guard"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Combo Count Chance while Blocking", sha256 = "3f5f8c4ca286acaa15762de468c25617a1ec2c3f7d6b0697480537c249c49acf" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Combo count chance while blocking: no melee plan blocks (07 §8.1), as T22's Parry. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

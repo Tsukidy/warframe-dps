@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Peacemaker Augment: Mesa can move at 35% Speed while using Peacemaker.
+#   rank 1: Peacemaker Augment: Mesa can move at 40% Speed while using Peacemaker.
+#   rank 2: Peacemaker Augment: Mesa can move at 45% Speed while using Peacemaker.
+#   rank 3: Peacemaker Augment: Mesa can move at 50% Speed while using Peacemaker.
+schema = 1
+id = "/Lotus/Powersuits/Cowgirl/GunFuPvPAugmentCard"
+name = "Mesa's Waltz"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Peacemaker Augment: Mesa can move at 50% Speed while using Peacemaker.", sha256 = "c7b77009bc83a17d1e8275bc8e863c787e0a20e6a25d75ad955b0001b1c97c53" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Peacemaker augment for Mesa. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only). Movement while Peacemaker (an exalted weapon) is active; its damage is unchanged."""

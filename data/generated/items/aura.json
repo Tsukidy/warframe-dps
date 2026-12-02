@@ -16,8 +16,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": -0.3
+        }
+      }
+    ],
     "id": 1144,
     "image": "/Lotus/Interface/Cards/Images/Auras/AvatarAuraPowerMaxMod.jpg!00_iJuOo+UBdJnN2ilQpyt3Ig",
     "incompat": [],
@@ -30,10 +39,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Power_Donation L2-37",
+      "04 §5.8",
+      "04 §4.4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/AvatarAuraPowerMaxMod",
-    "upstream_text": "You lose 30% Ability Strength\r\nSquadmates gain 30% Ability Strength"
+    "upstream_text": "You lose <LOWER_IS_BETTER>30% Ability Strength\\nSquadmates gain 30% Ability Strength"
   },
   {
     "auto_patched": false,
@@ -52,8 +66,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "strip_aura",
+        "value": {
+          "bind": "n1%",
+          "max": 0.18
+        }
+      }
+    ],
     "id": 1145,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/EnemyArmorReductionBuff.jpg!00_mjCUkuBBQm9idvVOP-GHaQ",
     "incompat": [],
@@ -66,8 +89,14 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Corrosive_Projection L5-31",
+      "04 §5.8",
+      "05 E-5.10 (Σ_CP)",
+      "domain-model.md §16.13",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/EnemyArmorReductionAuraMod",
     "upstream_text": "Enemies lose -18% Armor"
   },
@@ -88,8 +117,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "shield_strip_aura",
+        "value": {
+          "bind": "n1%",
+          "max": 0.18
+        }
+      }
+    ],
     "id": 1146,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/EnemyShieldReductionBuff.jpg!00_fg+z32yrKSa7PaLpkqvs3w",
     "incompat": [],
@@ -102,8 +140,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Shield_Disruption L2-40",
+      "05 E-5.16",
+      "CONTRACTS.md T19 (shield_strip_aura, T07-R4)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/EnemyShieldReductionAuraMod",
     "upstream_text": "Enemies lose -18% Shield Capacity"
   },
@@ -124,7 +167,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1147,
     "image": "/Lotus/Interface/Cards/Images/Auras/FairyQuestAbilityToShieldsAura.jpg!00_k+TeLTd9oSGdW8Fm-dE4KQ",
@@ -138,10 +181,13 @@
     "polarity": "zenurik",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestAbilityToShieldsAuraMod",
-    "upstream_text": "On Ability Cast:\r\nSquad converts 150% of Energy spent to Shields while Overshields are inactive"
+    "upstream_text": "Squad converts 150% of Energy spent to Shields while Overshields are inactive"
   },
   {
     "auto_patched": false,
@@ -160,8 +206,38 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 6.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "strength",
+        "value": {
+          "bind": "n1%",
+          "max": 0.25
+        },
+        "when": {
+          "trigger": "on_any_status"
+        }
+      }
+    ],
     "id": 1148,
     "image": "/Lotus/Interface/Cards/Images/Auras/FairyQuestCritToAbilityAura.jpg!00_QIBCZigcyE44Ufjb+U+8TQ",
     "incompat": [],
@@ -174,8 +250,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Growing_Power L2-43",
+      "04 §5.8",
+      "04 §4.4 (Strength sources)",
+      "04 §4.1 (on_status, class (b))",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestCritToAbilityAuraMod",
     "upstream_text": "On Status Effect with Weapon: Squad increases personal Ability Strength by 25% for 6s."
   },
@@ -196,8 +278,97 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [
+              "heavy"
+            ],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        }
+      },
+      {
+        "id": "status_damage",
+        "scope": {
+          "attacks": {
+            "any_of": [
+              "heavy"
+            ],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "status_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        }
+      }
+    ],
     "id": 1149,
     "image": "/Lotus/Interface/Cards/Images/Auras/FairyQuestShieldsToCritAura.jpg!00_wArw048EeORd2NBkaSV1-Q",
     "incompat": [],
@@ -210,10 +381,15 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Empowered_Blades L2-42",
+      "04 §5.8",
+      "F:buffs §4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestShieldsToCritAuraMod",
-    "upstream_text": "Squad receives +60% Status Chance and Status Damage on Heavy Attacks, but lose 90 Shields per hit."
+    "upstream_text": "Squad receives +60% Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>90 Shields per hit."
   },
   {
     "auto_patched": false,
@@ -232,7 +408,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1150,
     "image": "/Lotus/Interface/Cards/Images/Auras/FairyQuestStandUnited.jpg!00_YecXij-02JYur6IILItPwg",
@@ -246,8 +422,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/FairyQuest/FairyQuestThornsAuraMod",
     "upstream_text": "Squad receives +25% Armor"
   },
@@ -268,7 +447,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1151,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/EnemyInfestationSpeedReductionBuff.jpg!00_V+nxK9w7IYlGJXkRuJMaUw",
@@ -282,8 +461,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/InfestationSpeedReductionAuraMod",
     "upstream_text": "Enemy Infested lose -18% Speed"
   },
@@ -304,8 +486,51 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "faction": "any",
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "companion"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.75
+        }
+      }
+    ],
     "id": 1152,
     "image": "/Lotus/Interface/Cards/Images/Auras/PlayerCompanionSummonDamageAuraMod.jpg!00_W-towRtFNC2aSPxSaxULyw",
     "incompat": [],
@@ -318,8 +543,14 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Summoner%27s_Wrath L3, L5-23, L28-37",
+      "04 §5.13 (Summoner's Wrath aura)",
+      "01 §4.12 (F members), EC-01-52, OQ-114",
+      "00 §1.2 (companion robotic weapons in scope)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerCompanionSummonDamageAuraMod",
     "upstream_text": "Squad receives 75% Companion and Summon Damage"
   },
@@ -340,7 +571,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1153,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerEnemyRadarBuff.jpg!00_WXRmSdSTo3zqmQixhC0SUQ",
@@ -354,10 +585,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerEnemyRadarAuraMod",
-    "upstream_text": "Highlights enemies on the Minimap\r\nSquad receives +30 Enemy Radar"
+    "upstream_text": "Squad receives +30 Enemy Radar"
   },
   {
     "auto_patched": false,
@@ -376,7 +610,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1154,
     "image": "/Lotus/Interface/Cards/Images/Auras/PlayerEnergyHealthRegenAuraMod.jpg!00_H9f-0+UH93dKq5rLTXn2Hg",
@@ -390,8 +624,11 @@
     "polarity": "any",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerEnergyHealthRegenAuraMod",
     "upstream_text": "Squad receives +0.3 Energy Regen/s and +1.5 Health Regen/s"
   },
@@ -412,7 +649,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1155,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerEnergyRegenBuff.jpg!00_tPjU3UlNZpfg8nwvITM+bA",
@@ -426,8 +663,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerEnergyRegenAuraMod",
     "upstream_text": "Squad receives +0.6 Energy Regen/s"
   },
@@ -448,7 +688,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1156,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerHealthBuff.jpg!00_ONJ90htmXrVfJDxTWhYC-A",
@@ -462,8 +702,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerHealthAuraMod",
     "upstream_text": "Squad gains +20% Maximum Health"
   },
@@ -484,7 +727,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1157,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerHealthRegenBuff.jpg!00_JTfFn7531TktjP0wr-tDbg",
@@ -498,8 +741,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerHealthRegenAuraMod",
     "upstream_text": "Squad receives +3 Health Regen/s"
   },
@@ -520,8 +766,153 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [
+              "rifle",
+              "shotgun",
+              "sniper",
+              "bow",
+              "launcher",
+              "speargun",
+              "crossbow",
+              "pistol",
+              "dual_pistols",
+              "thrown",
+              "shotgun_sidearm",
+              "dual_shotguns",
+              "tome",
+              "arch_gun",
+              "exalted_ranged"
+            ],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 3.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "trigger": "on_holster"
+        }
+      },
+      {
+        "id": "melee_projectiles",
+        "note": "A_w of melee projectiles only (04 §3.4); standard melee attacks do not read base_dmg_universal",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 3.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg_universal",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "trigger": "on_holster"
+        }
+      }
+    ],
     "id": 1158,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerWeaponSwitchSpeedBuff.jpg!00_LhCndK47a7qTK9u768ODtw",
     "incompat": [],
@@ -534,10 +925,17 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Holster_Amp L2-41",
+      "04 §5.8",
+      "04 §3.4 (W bucket; not on normal melee)",
+      "04 §4.1 (on_holster, class (c))",
+      "F:buffs §4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerHolsterSpeedAuraMod",
-    "upstream_text": "On Equip:\r\nSquad gains 60% Weapon Damage for 3s"
+    "upstream_text": "On Equip:\\nSquad gains 60% Weapon Damage for 3s"
   },
   {
     "auto_patched": false,
@@ -556,7 +954,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1159,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerLootRadarBuff.jpg!00_1ZDIqChWD7lqL8TOIsZpEw",
@@ -570,10 +968,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerLootRadarAuraMod",
-    "upstream_text": "Minimap shows loot crates.\r\nSquad receives +30m Loot Radar"
+    "upstream_text": "Squad receives +30m Loot Radar"
   },
   {
     "auto_patched": false,
@@ -592,8 +993,56 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Melee",
+              "Archmelee"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "melee",
+              "exalted",
+              "arch_melee"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        }
+      }
+    ],
     "id": 1160,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerMeleeBuff.jpg!00_uqQ5EO2NHTy2DJKCd3OPlA",
     "incompat": [],
@@ -606,8 +1055,14 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Steel_Charge L5-22, L28-37",
+      "04 §5.8",
+      "04 §3.4 (M bucket)",
+      "F:buffs §4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerMeleeAuraMod",
     "upstream_text": "Squad receives +60% Melee Damage"
   },
@@ -628,8 +1083,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "initial_combo",
+        "value": {
+          "bind": "n1",
+          "max": 24.0
+        }
+      }
+    ],
     "id": 1161,
     "image": "/Lotus/Interface/Cards/Images/Auras/PlayerMeleeStartingComboAuraMod.jpg!00_y0g6CFeN0gZqZ3v9Wbx9xw",
     "incompat": [],
@@ -642,8 +1106,14 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Ready_Steel L2-33",
+      "04 §5.8",
+      "07 (initial combo)",
+      "domain-model.md §16 (fixture encoding)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerMeleeStartingComboAuraMod",
     "upstream_text": "Squad begins the mission with +24 Initial Combo"
   },
@@ -664,7 +1134,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1162,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerPistolAmmoBuff.jpg!00_DP0FODYx3PrR1+nrllr+hw",
@@ -678,8 +1148,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerPistolAmmoAuraMod",
     "upstream_text": "Squad receives +150% Pistol Ammo Recovery"
   },
@@ -700,8 +1173,54 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Pistol"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "secondary",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.27
+        }
+      }
+    ],
     "id": 1163,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerPistolDamageBuff.jpg!00_lB24hPrDjbhB4atbn+GZKw",
     "incompat": [],
@@ -714,8 +1233,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Pistol_Amp L3, L5-23, L33-35",
+      "04 §5.8",
+      "F:buffs §4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerPistolDamageAuraMod",
     "upstream_text": "Squad receives +27% Pistol Damage"
   },
@@ -736,7 +1260,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1164,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerPoisonImmunityBuff.jpg!00_Nhb95ZVZE-q1QsMFqDaREQ",
@@ -750,8 +1274,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerPoisonImmunityAuraMod",
     "upstream_text": "+15% <DT_POISON_COLOR>Toxin Resistance"
   },
@@ -772,7 +1299,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1165,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerRifleAmmoBuff.jpg!00_tfe69uIv5HRmjqXDM+ntAg",
@@ -786,8 +1313,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerRifleAmmoAuraMod",
     "upstream_text": "Squad receives +150% Rifle Ammo Recovery"
   },
@@ -808,8 +1338,54 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Rifle"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.27
+        }
+      }
+    ],
     "id": 1166,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerRifleDamageBuff.jpg!00_GBVYnUV8IDAnC0GekGUv9Q",
     "incompat": [],
@@ -822,8 +1398,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Rifle_Amp L5-21, L27-31",
+      "04 §5.8",
+      "F:buffs §4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerRifleDamageAuraMod",
     "upstream_text": "Squad receives +27% Rifle Damage"
   },
@@ -844,7 +1425,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1167,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerShellAmmoBuff.jpg!00_ngQp8YO433i2G0pAd80gcw",
@@ -858,8 +1439,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerShellAmmoAuraMod",
     "upstream_text": "Squad receives +150% Shotgun Ammo Recovery"
   },
@@ -880,8 +1464,54 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Shotgun"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.18
+        }
+      }
+    ],
     "id": 1168,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerShellDamageBuff.jpg!00_VNqbnBCemnIsGKbuU6JQdA",
     "incompat": [],
@@ -894,8 +1524,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Shotgun_Amp L3, L5-23, L33",
+      "04 §5.8",
+      "F:buffs §4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerShellDamageAuraMod",
     "upstream_text": "Squad receives +18% Shotgun Damage"
   },
@@ -916,7 +1551,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1169,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerSniperAmmoBuff.jpg!00_eCquKhIxEcvu5QWjG2oekw",
@@ -930,8 +1565,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerSniperAmmoAuraMod",
     "upstream_text": "Squad receives +150% Sniper Rifle Ammo Recovery"
   },
@@ -952,8 +1590,54 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [
+              "Sniper"
+            ],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [
+              "primary",
+              "exalted"
+            ],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.525
+        }
+      }
+    ],
     "id": 1170,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerSniperDamageBuff.jpg!00_8HALPyCjlapvYy9LQQp0FA",
     "incompat": [],
@@ -966,8 +1650,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Dead_Eye L2-22, L28-32",
+      "04 §5.8",
+      "F:buffs §4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerSniperDamageAuraMod",
     "upstream_text": "Squad receives +52.5% Sniper Rifle Damage"
   },
@@ -988,7 +1677,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1171,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/PlayerSprintBuff.jpg!00_OCSfMSk+vae9RLoSABUNPg",
@@ -1002,8 +1691,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerSprintAuraMod",
     "upstream_text": "Squad receives +15% Sprint Speed"
   },
@@ -1024,8 +1716,51 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "scope": {
+          "attacks": {
+            "any_of": [],
+            "none_of": [],
+            "triggers": []
+          },
+          "form": "any",
+          "hit": {
+            "body_part": [
+              "weak_point"
+            ],
+            "flags": [],
+            "kinds": [],
+            "min_distance": null,
+            "outcome": null,
+            "pellet": "any"
+          },
+          "layers": [
+            "OG",
+            "SH",
+            "HP"
+          ],
+          "weapon": {
+            "categories": [],
+            "classes": [],
+            "exalted": "any",
+            "melee_classes": [],
+            "none_traits": [],
+            "slots": [],
+            "tags": [],
+            "traits": [],
+            "weapons": []
+          }
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.75
+        }
+      }
+    ],
     "id": 1172,
     "image": "/Lotus/Interface/Cards/Images/Auras/PlayerWeakpointCriticalChanceAuraMod.jpg!00_LMBmLAHjDy0HX890tW7B0w",
     "incompat": [],
@@ -1038,8 +1773,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Worthy_Comradery L4-33",
+      "04 §5.8",
+      "F:buffs §4",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/PlayerWeakpointCriticalChanceAuraMod",
     "upstream_text": "Squad receives +75% Weak Point Critical Chance"
   },
@@ -1060,7 +1800,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1173,
     "image": "/Lotus/Interface/Cards/Images/MissionBuffs/EnemyRobotPoorAimBuff.jpg!00_JKVkrKA9R-D+MVuLAfZkTA",
@@ -1074,8 +1814,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/RobotPoorAimAuraMod",
     "upstream_text": "Enemy Corpus lose -15% Accuracy"
   },
@@ -1096,8 +1839,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "combo_dur_flat",
+        "value": {
+          "bind": "n1",
+          "max": -6.0
+        }
+      }
+    ],
     "id": 1174,
     "image": "/Lotus/Interface/Cards/Images/Auras/WarframeAuraBladedRestraintMod.jpg!00_k-N1FqstWp4-BpfHMi9yLg",
     "incompat": [],
@@ -1110,10 +1862,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Melee_Guidance L2, L4-24, L31-32 (fetched 2026-12-02)",
+      "07 E-7.12 (Σflat)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/WarframeAuraBladedRestraintMod",
-    "upstream_text": "You lose 6s Melee Combo Duration\r\nSquadmates gain 12s Melee Combo Duration"
+    "upstream_text": "You lose <LOWER_IS_BETTER>6s Melee Combo Duration\\nSquadmates gain 12s Melee Combo Duration"
   },
   {
     "auto_patched": false,
@@ -1132,7 +1888,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1175,
     "image": "/Lotus/Interface/Cards/Images/Auras/WarframeAuraBloodLetterMod.jpg!00_5JGUbP1dA1YI+z+ll+vfTA",
@@ -1146,10 +1902,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/WarframeAuraBloodLetterMod",
-    "upstream_text": "You lose 10 Health on kill\r\nSquadmates gain 20 Health on kill"
+    "upstream_text": "You lose <LOWER_IS_BETTER>10 Health on kill\\nSquadmates gain 20 Health on kill"
   },
   {
     "auto_patched": false,
@@ -1168,7 +1927,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1176,
     "image": "/Lotus/Interface/Cards/Images/Auras/WarframeAuraLoyalHerdMod.jpg!00_qXP1yis4gsrCKoyP7P7SJA",
@@ -1182,8 +1941,11 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/WarframeAuraLoyalHerdMod",
     "upstream_text": "Squad's Companions receive +300 Health and +180 Armor"
   },
@@ -1204,7 +1966,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1177,
     "image": "/Lotus/Interface/Cards/Images/Auras/WarframeAuraVerticalityMod.jpg!00_CXwYSl20Dm29s30MusPTKA",
@@ -1218,8 +1980,11 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "04 §5.8",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/WarframeAuraVerticalityMod",
     "upstream_text": "Squad takes 24% reduced damage while airborne, gains +6s Aim Glide and +12s Wall Latch"
   },
@@ -1240,8 +2005,25 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "wind_up",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        }
+      },
+      {
+        "id": "combo_duration",
+        "stat": "combo_dur_flat",
+        "value": {
+          "bind": "n2",
+          "max": 6.0
+        }
+      }
+    ],
     "id": 1178,
     "image": "/Lotus/Interface/Cards/Images/Auras/WarframeAuraWickedStrikesMod.jpg!00_xKN1tcTdDwxguGZ7MsoSQw",
     "incompat": [],
@@ -1254,8 +2036,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Swift_Momentum L2-33",
+      "04 §5.8",
+      "07 E-7.12 (Σflat)",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Aura/WarframeAuraWickedStrikesMod",
     "upstream_text": "Squad receives +30% Heavy Attack Wind Up Speed and +6s Melee Combo Duration"
   },
@@ -1278,8 +2065,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "mecha",
+        "uptime": {
+          "on": {
+            "scalar": "set_piece",
+            "values": [
+              3.0,
+              6.0,
+              9.0,
+              12.0
+            ]
+          },
+          "period": {
+            "scalar": "set_piece",
+            "values": [
+              60.0,
+              45.0,
+              30.0,
+              15.0
+            ]
+          }
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 1.5
+        },
+        "when": {
+          "target": "marked"
+        }
+      }
+    ],
     "id": 1179,
     "image": "/Lotus/Interface/Cards/Images/Sets/Mecha/AuraMechaEmpowerMod.jpg!00_3Plg7FtHyn4jX-Av9h+xAQ",
     "incompat": [],
@@ -1292,9 +2111,18 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": 9,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Mecha_Empowered L2-60",
+      "04 §5.8",
+      "04 §3.2",
+      "04 §9 (Mecha)",
+      "domain-model.md §16.13 (Mecha Empowered)",
+      "D-041",
+      "TV-04-41",
+      "WFCD Mods.json levelStats (v1.1276.51)"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Mecha/WarframeAuraMechaEmpowerMod",
-    "upstream_text": "Increased Pistol Ammo recovery.\r\nSquad deals +150% extra Damage against a Marked Enemy"
+    "upstream_text": "Squad deals +150% extra Damage against a Marked Enemy"
   }
 ]

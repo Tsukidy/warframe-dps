@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Tentacle Swarm Augment: Enemies held by tentacles have a 25% chance at additional drops.
+#   rank 1: Tentacle Swarm Augment: Enemies held by tentacles have a 50% chance at additional drops.
+#   rank 2: Tentacle Swarm Augment: Enemies held by tentacles have a 75% chance at additional drops.
+#   rank 3: Tentacle Swarm Augment: Enemies held by tentacles have a 100% chance at additional drops.
+schema = 1
+id = "/Lotus/Powersuits/Pirate/KrakenAugmentCard"
+name = "Pilfering Swarm"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Tentacle Swarm Augment: Enemies held by tentacles have a 100% chance at additional drops.", sha256 = "44d14ca210c2c8fa71a645f0119cbbb324fcb2e9c17fb4e5ad0f714e41bf335c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Tentacle Swarm augment for Hydroid. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

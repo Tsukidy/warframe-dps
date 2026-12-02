@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Ability Strength
+#   rank 1: +10% Ability Strength
+#   rank 2: +15% Ability Strength
+#   rank 3: +20% Ability Strength
+#   rank 4: +25% Ability Strength
+#   rank 5: +30% Ability Strength
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityStrengthMod"
+name = "Intensify"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Intensify L2, L4-24", "04 §4.4 (Strength sources, T-33)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+30% Ability Strength", sha256 = "9c67908ad82c46401cfed90eea3e0f32edd8aebf9061833446a5b047ff65c669" }
+notes = """Ability Strength +0.30 (W:Intensify), additive with the other Strength sources (04 §4.4). Strength reaches damage only through Strength-scaled self-cast buffs under T-33 = derive (04 §4.4, E-4.10); under T-33 = manual (default) the user's T-20 total is used. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "strength"
+value = { max = 0.3, bind = "n1%" }

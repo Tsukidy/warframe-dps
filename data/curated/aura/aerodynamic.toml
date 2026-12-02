@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad takes 4% reduced damage while airborne, gains +1s Aim Glide and +2s Wall Latch
+#   rank 1: Squad takes 8% reduced damage while airborne, gains +2s Aim Glide and +4s Wall Latch
+#   rank 2: Squad takes 12% reduced damage while airborne, gains +3s Aim Glide and +6s Wall Latch
+#   rank 3: Squad takes 16% reduced damage while airborne, gains +4s Aim Glide and +8s Wall Latch
+#   rank 4: Squad takes 20% reduced damage while airborne, gains +5s Aim Glide and +10s Wall Latch
+#   rank 5: Squad takes 24% reduced damage while airborne, gains +6s Aim Glide and +12s Wall Latch
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/WarframeAuraVerticalityMod"
+name = "Aerodynamic"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad takes 24% reduced damage while airborne, gains +6s Aim Glide and +12s Wall Latch", sha256 = "be8cb80416540e7b7f4761a13512743120b9e404680efc8c8106d0aa96b8da63" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+  { token = "n3", reason = "no weapon-damage effect" },
+]
+notes = """Damage reduction while airborne, aim glide and wall latch duration. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

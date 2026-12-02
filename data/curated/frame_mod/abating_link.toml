@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Link Augment: Reduces Armor Rating by 30% on enemies targeted by Link.
+#   rank 1: Link Augment: Reduces Armor Rating by 40% on enemies targeted by Link.
+#   rank 2: Link Augment: Reduces Armor Rating by 50% on enemies targeted by Link.
+#   rank 3: Link Augment: Reduces Armor Rating by 60% on enemies targeted by Link.
+schema = 1
+id = "/Lotus/Powersuits/Trinity/LinkAugmentCard"
+name = "Abating Link"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.7", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Link Augment: Reduces Armor Rating by 60% on enemies targeted by Link.", sha256 = "5811d2574866335d95d30fbeae9b90410ed658ad802ea292f967a02a33c0606a" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Link augment for Trinity. It affects weapon damage, but is not encoded: armor strip 0.60 × Str (04 §5.7 list), a target debuff of an ability: T25 debuff entry or a frame-mod encoding, request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

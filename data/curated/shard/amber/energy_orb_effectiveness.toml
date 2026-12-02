@@ -1,0 +1,12 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/amber/energy_orb_effectiveness"
+name = "Amber Archon Shard: Energy Orb Effectiveness"
+kind = "shard"
+color = "amber"
+tauforged_factor = 1.5
+status = "no_damage_effect"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L291-299"]
+notes = """+50% (+75%) Energy Orb effectiveness: no weapon-damage effect (04 §5.9)."""

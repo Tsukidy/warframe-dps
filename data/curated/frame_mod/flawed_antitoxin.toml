@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% <DT_POISON_COLOR>Toxin Resistance
+#   rank 1: +10% <DT_POISON_COLOR>Toxin Resistance
+#   rank 2: +15% <DT_POISON_COLOR>Toxin Resistance
+#   rank 3: +20% <DT_POISON_COLOR>Toxin Resistance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarDamageResistancePoisonBeginner"
+name = "Flawed Antitoxin"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% <DT_POISON_COLOR>Toxin Resistance", sha256 = "92e0008cbafd7435207dff31b21ffb67855a38f0c71d0e8f1a6580d2121b92db" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Toxin resistance. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

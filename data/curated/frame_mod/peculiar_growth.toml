@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Damaging an enemy will inflate the body part hit for 1s.
+#   rank 1: Damaging an enemy will inflate the body part hit for 2s.
+#   rank 2: Damaging an enemy will inflate the body part hit for 3s.
+#   rank 3: Damaging an enemy will inflate the body part hit for 4s.
+#   rank 4: Damaging an enemy will inflate the body part hit for 5s.
+#   rank 5: Damaging an enemy will inflate the body part hit for 6s.
+schema = 1
+id = "/Lotus/Upgrades/CosmeticEnhancers/Peculiars/InflationMod"
+name = "Peculiar Growth"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Damaging an enemy will inflate the body part hit for 6s.", sha256 = "3c0d18d5eb3f4bcb66eb99e25b6795de8ad911fb8e8dd15d64389018b305362f" }
+ignore_numbers = [
+  { token = "n1", reason = "cosmetic" },
+]
+notes = """Inflated body parts. A cosmetic Peculiar mod: no damage effect."""

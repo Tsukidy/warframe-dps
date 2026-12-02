@@ -1,0 +1,18 @@
+# Archon shard bonus (09 §9 E-9.31; T18-R10: one catalogue item per bonus, no upstream record). The upstream text is
+# the normal-value wording of the W:Archon_Shard Shard Buffs table row (Tauforged values in parentheses dropped); no
+# upstream record carries it, so it is never fingerprint-checked (request T24-R1).
+schema = 1
+id = "wfd:shard/emerald/corrosive_stack"
+name = "Emerald Archon Shard: Corrosion Max Stacks"
+kind = "shard"
+color = "emerald"
+tauforged_factor = 1.5
+status = "draft"
+sources = ["W:Archon_Shard L181 (one bonus per shard; Tauforged 1.5x)", "09 §9 E-9.31", "04 §5.9", "W:Archon_Shard L351-355", "F:buffs §5", "domain-model.md §16.13 (Emerald shard Corrosion cap)", "03 CD-07"]
+upstream = { field = "W:Archon_Shard", text = "Increase max stacks of Corrosion Status by +2.", sha256 = "4f9b71d2dd213c3edea52d7722fa0bc941ffd071fdd95775ffdcb5276c781774" }
+notes = """Corrosion stack cap +2 (Tauforged +3: `tauforged_values` replaces the 1.5 factor for the integer stat, domain-model.md §16.13), for weapon and ability Corrosion (W:Archon_Shard L353-354). Every weapon (no scope). Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "stack_cap.COR"
+value = { max = 2.0, bind = "n1" }
+tauforged_values = [3.0]

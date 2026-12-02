@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +9% Health / +1% <DT_SENTIENT>Tau Resistance
+#   rank 1: +18% Health / +2% <DT_SENTIENT>Tau Resistance
+#   rank 2: +27% Health / +3% <DT_SENTIENT>Tau Resistance
+#   rank 3: +36% Health / +4% <DT_SENTIENT>Tau Resistance
+#   rank 4: +45% Health / +5% <DT_SENTIENT>Tau Resistance
+#   rank 5: +55% Health / +6% <DT_SENTIENT>Tau Resistance
+#   rank 6: +64% Health / +7% <DT_SENTIENT>Tau Resistance
+#   rank 7: +73% Health / +8% <DT_SENTIENT>Tau Resistance
+#   rank 8: +82% Health / +9% <DT_SENTIENT>Tau Resistance
+#   rank 9: +91% Health / +10% <DT_SENTIENT>Tau Resistance
+#   rank 10: +100% Health / +11% <DT_SENTIENT>Tau Resistance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Umbra/WarframeUmbraModA"
+name = "Umbral Vitality"
+kind = "frame_mod"
+status = "verified"
+sources = ["W:Umbral_Intensify L45", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Health\n+11% <DT_SENTIENT>Tau Resistance", sha256 = "7a8db213b36040286409990a3231d9c04e8bf59eabde5abaa0e36ba3c456dea3" }
+ignore_numbers = [
+  { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+  { token = "n2", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """+100 % health and Tau resistance. Its own lines have no weapon-damage effect; it is a member of the Umbral set (enhances Umbral Intensify's Strength, request T24-R7), whose set bonus is a damage effect (the set file, T23), so it stays in the optimizer pool as a counting piece. `verified` with no effects, as T22's stances (I-6: `no_damage_effect` would drop it from the pool; T20-R12)."""

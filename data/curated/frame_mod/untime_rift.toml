@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: The Vast Untime Augment: Creates a Rift that connects to enemies suffering from <DT_RADIANT_COLOR> Void Status Effect within 9m, doubling debuffs applied by The Vast Untime and maintaining <DT_RADIANT_COLOR> Void Status.
+#   rank 1: The Vast Untime Augment: Creates a Rift that connects to enemies suffering from <DT_RADIANT_COLOR> Void Status Effect within 11m, doubling debuffs applied by The Vast Untime and maintaining <DT_RADIANT_COLOR> Void Status.
+#   rank 2: The Vast Untime Augment: Creates a Rift that connects to enemies suffering from <DT_RADIANT_COLOR> Void Status Effect within 13m, doubling debuffs applied by The Vast Untime and maintaining <DT_RADIANT_COLOR> Void Status.
+#   rank 3: The Vast Untime Augment: Creates a Rift that connects to enemies suffering from <DT_RADIANT_COLOR> Void Status Effect within 15m, doubling debuffs applied by The Vast Untime and maintaining <DT_RADIANT_COLOR> Void Status.
+schema = 1
+id = "/Lotus/Powersuits/BrokenFrame/BrokenDestructAugmentCard"
+name = "Untime Rift"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.7", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "The Vast Untime Augment: Creates a Rift that connects to enemies suffering from <DT_RADIANT_COLOR> Void Status Effect within 15m, doubling debuffs applied by The Vast Untime and maintaining <DT_RADIANT_COLOR> Void Status.", sha256 = "2694348da0f5346d86b0243431b034b451ad22805efa80dd5d1a39e80f7b65b6" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """The Vast Untime augment for Xaku. It affects weapon damage, but is not encoded: doubles The Vast Untime's debuffs (04 §5.7 Vast Untime +0.50 on Void): no catalogue value for the doubled debuff; target debuff, request T24-R18. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

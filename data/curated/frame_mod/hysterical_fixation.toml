@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Hysteria Augment: While Hysteria is active, each kill restores 5% Maximum Shields.
+#   rank 1: Hysteria Augment: While Hysteria is active, each kill restores 10% Maximum Shields.
+#   rank 2: Hysteria Augment: While Hysteria is active, each kill restores 15% Maximum Shields.
+#   rank 3: Hysteria Augment: While Hysteria is active, each kill restores 20% Maximum Shields.
+schema = 1
+id = "/Lotus/Powersuits/Berserker/LastStandPvPAugmentCard"
+name = "Hysterical Fixation"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Hysteria Augment: While Hysteria is active, each kill restores 20% Maximum Shields.", sha256 = "ffe71a0a1bda323b8acb15af28eac0ecbafb04b46c104c009bcb6dd5bb0c2580" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Hysteria augment for Valkyr. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

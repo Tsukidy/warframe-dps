@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5m Loot Radar
+#   rank 1: +10m Loot Radar
+#   rank 2: +15m Loot Radar
+#   rank 3: +20m Loot Radar
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarLootRadarModBeginner"
+name = "Flawed Thief's Wit"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20m Loot Radar", sha256 = "266ab248a835fcd3bbdf198270d797d9be9d42ee2243816301c1c948173e4080" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Loot radar. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

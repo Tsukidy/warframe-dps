@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +4% Ability Duration
+#   rank 1: +8% Ability Duration
+#   rank 2: +12% Ability Duration
+#   rank 3: +16% Ability Duration
+#   rank 4: +20% Ability Duration
+#   rank 5: +24% Ability Duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Augur/WarframeAugurMessageMod"
+name = "Augur Message"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §4.4", "00 §6.1 T-33", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+24% Ability Duration", sha256 = "31cf2e119e17d2c6128369067faea3309b93c6a2d58df957c457d295bad708de" }
+ignore_numbers = [
+  { token = "n1", reason = "Ability Duration (no registry row) or a non-damage stat" },
+]
+notes = """Ability Duration +0.24. Augur set: no weapon-damage set effect (04 §9). Ability Duration changes damage only through duration-scaled buffs (04 E-4.10, Per::AbilityDuration), whose Dur_e is the manual T-33 input; no stat-registry row takes Duration sources from the build, so the mod cannot be encoded (request T24-R2)."""

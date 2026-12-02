@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5 <DT_EXPLOSION_COLOR>Blast Resistance / -2.5% Mobility
+#   rank 1: +10 <DT_EXPLOSION_COLOR>Blast Resistance / -5% Mobility
+#   rank 2: +15 <DT_EXPLOSION_COLOR>Blast Resistance / -7.5% Mobility
+#   rank 3: +20 <DT_EXPLOSION_COLOR>Blast Resistance / -10% Mobility
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/BlastResist"
+name = "Anti-Flak Plating"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20 <DT_EXPLOSION_COLOR>Blast Resistance\n-10% Mobility", sha256 = "10911819ab241510e27c45ab48a122d56b9d5267c57695555682a35c7dbbd2b1" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Blast resistance and mobility. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

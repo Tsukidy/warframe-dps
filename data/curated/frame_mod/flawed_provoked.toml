@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Damage during Bleedout
+#   rank 1: +10% Damage during Bleedout
+#   rank 2: +15% Damage during Bleedout
+#   rank 3: +20% Damage during Bleedout
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarGroundFireDmgModBeginner"
+name = "Flawed Provoked"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5.11 (Provoked)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% Damage during Bleedout", sha256 = "d1e844b703f1c77a393640585183483368de67607953491a16066ce6b0ff5c85" }
+ignore_numbers = [
+  { token = "n1", reason = "damage during bleedout (no condition id)" },
+]
+notes = """+0.20 damage while in bleedout: as Provoked (no bleedout condition id; request T24-R9)."""

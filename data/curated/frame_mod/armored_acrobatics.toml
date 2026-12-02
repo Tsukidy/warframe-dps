@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Damage Resistance during Bullet Jump / -2.5% Mobility
+#   rank 1: +10% Damage Resistance during Bullet Jump / -5% Mobility
+#   rank 2: +15% Damage Resistance during Bullet Jump / -7.5% Mobility
+#   rank 3: +20% Damage Resistance during Bullet Jump / -10% Mobility
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/DamageResistanceLessMobility"
+name = "Armored Acrobatics"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+20% Damage Resistance during Bullet Jump\n-10% Mobility", sha256 = "0d5c08f8f3baade0b619f2a57f3c9aaedc7c16e718fbdad1a968559925c4513c" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Damage resistance during bullet jump. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

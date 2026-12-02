@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Speed Augment: Running into an opponent increases the duration of Speed by 1s.
+#   rank 1: Speed Augment: Running into an opponent increases the duration of Speed by 2s.
+#   rank 2: Speed Augment: Running into an opponent increases the duration of Speed by 3s.
+#   rank 3: Speed Augment: Running into an opponent increases the duration of Speed by 4s.
+schema = 1
+id = "/Lotus/Powersuits/Volt/SpeedPvPAugmentCard"
+name = "Kinetic Collision"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.4", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Speed Augment: Running into an opponent increases the duration of Speed by 4s.", sha256 = "7a5adc8e7002c1b199cbf05048d46c67289814f32cd225d35c9bd085c59e5e02" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Speed augment for Volt. Survivability, mobility, energy, loot or detection only: no damage formula of the spec reads it (00 §1.3; 04 §4.4 reads Strength and Duration only)."""

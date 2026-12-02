@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Dead Maggots within 10m are consumed, increasing Max Health by 1% and increasing Health Regen by 0.5/sec for 45sec.
+#   rank 1: Dead Maggots within 10m are consumed, increasing Max Health by 2% and increasing Health Regen by 1/sec for 45sec.
+#   rank 2: Dead Maggots within 10m are consumed, increasing Max Health by 3% and increasing Health Regen by 1.5/sec for 45sec.
+#   rank 3: Dead Maggots within 10m are consumed, increasing Max Health by 4% and increasing Health Regen by 2/sec for 45sec.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Strain/WarframeStrainConsumeMod"
+name = "Strain Consume"
+kind = "frame_mod"
+status = "verified"
+sources = ["04 §9 (Strain)", "09 E-9.40 (set counting)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Dead Maggots within 10m are consumed, increasing Max Health by 4% and increasing Health Regen by 2/sec for 45sec.", sha256 = "73735c35c0db81594dc8c0fc197daf3a20cbdf090cc02da4f4ac0e01e1d60110" }
+ignore_numbers = [
+  { token = "n1", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+  { token = "n2", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+  { token = "n3", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+  { token = "n4", reason = "own stat without weapon-damage effect (the set bonus is the set file's)" },
+]
+notes = """Maggots consumed for health. Its own lines have no weapon-damage effect; it is a member of the Strain set (Strain Infection +0.20 CD per Cyst, 04 §9), whose set bonus is a damage effect (the set file, T23), so it stays in the optimizer pool as a counting piece. `verified` with no effects, as T22's stances (I-6: `no_damage_effect` would drop it from the pool; T20-R12)."""

@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Squad receives +5m Loot Radar
+#   rank 1: Squad receives +10m Loot Radar
+#   rank 2: Squad receives +15m Loot Radar
+#   rank 3: Squad receives +20m Loot Radar
+#   rank 4: Squad receives +25m Loot Radar
+#   rank 5: Squad receives +30m Loot Radar
+schema = 1
+id = "/Lotus/Upgrades/Mods/Aura/PlayerLootRadarAuraMod"
+name = "Loot Detector"
+kind = "aura"
+status = "no_damage_effect"
+sources = ["04 §5.8", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Squad receives +30m Loot Radar", sha256 = "5357e4496fdbde9d9f2a6baad6e148706d3691241e35022eeb6d891a7cb0bda9" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Loot radar. No weapon-damage effect (04 §5.8 lists the damage-relevant auras; 00 §1.3)."""

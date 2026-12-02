@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: x0.80 Max Shield Capacity / 0.33s Full Shield Gate immunity duration
+#   rank 1: x0.60 Max Shield Capacity / 0.67s Full Shield Gate immunity duration
+#   rank 2: x0.40 Max Shield Capacity / 1.0s Full Shield Gate immunity duration
+#   rank 3: x0.20 Max Shield Capacity / 1.33s Full Shield Gate immunity duration
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/DualStat/FixedShieldAndShieldGatingDuration"
+name = "Catalyzing Shields"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "x0.20 Max Shield Capacity\n1.33s Full Shield Gate immunity duration", sha256 = "02f2ae788cccb011e14aa6a2063fa2e69144770811a67af7158ce06a0024306c" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Shield capacity and shield-gate duration. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

@@ -1,0 +1,19 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Whipclaw Augment: Hitting 3 enemies will grant a 10% stacking Damage Bonus to subsequent Whipclaws. Bonus will decay after 10s.
+#   rank 1: Whipclaw Augment: Hitting 3 enemies will grant a 15% stacking Damage Bonus to subsequent Whipclaws. Bonus will decay after 10s.
+#   rank 2: Whipclaw Augment: Hitting 3 enemies will grant a 20% stacking Damage Bonus to subsequent Whipclaws. Bonus will decay after 10s.
+#   rank 3: Whipclaw Augment: Hitting 3 enemies will grant a 35% stacking Damage Bonus to subsequent Whipclaws. Bonus will decay after 10s.
+schema = 1
+id = "/Lotus/Powersuits/Khora/KhoraCrackAugmentCard"
+name = "Accumulating Whipclaw"
+kind = "frame_mod"
+status = "unmodelled"
+sources = ["04 §5", "04 §5.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Whipclaw Augment: Hitting 3 enemies will grant a 35% stacking Damage Bonus to subsequent Whipclaws. Bonus will decay after 10s.", sha256 = "ca6d35c432b9fac0b0fd80bc8f65e155b678311a2a7f53bf0e50dae8812abbd9" }
+ignore_numbers = [
+  { token = "n1", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n2", reason = "not encoded (status unmodelled, see notes)" },
+  { token = "n3", reason = "not encoded (status unmodelled, see notes)" },
+]
+notes = """Whipclaw augment for Khora. It affects weapon damage, but is not encoded: stacking +0.35 damage per qualifying Whipclaw (the bundle's exalted Whipclaw weapon): no 04 §5 row (04 §5.3); exalted-weapon augment (T22-R2); request T24-R19. Unmodelled (stays out of the optimizer pool, I-6; listed in `allow_unmodelled` of data/validation/coverage/T24.toml)."""

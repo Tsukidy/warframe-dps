@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +11% Shield Capacity / +2.5% Ability Efficiency
+#   rank 1: +22% Shield Capacity / +5% Ability Efficiency
+#   rank 2: +33% Shield Capacity / +7.5% Ability Efficiency
+#   rank 3: +43% Shield Capacity / +10% Ability Efficiency
+#   rank 4: +54% Shield Capacity / +12.5% Ability Efficiency
+#   rank 5: +65% Shield Capacity / +15% Ability Efficiency
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Boreal/BorealWarframeMod"
+name = "Boreal's Hatred"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+65% Shield Capacity\n+15% Ability Efficiency", sha256 = "eab0ca73cffda5d7040cb72d282f2c330dcef88153eb62a832bb97b6752f14a1" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+  { token = "n2", reason = "no weapon-damage effect" },
+]
+notes = """Shield capacity and Ability Efficiency. Boreal set: damage reduction (PE ExportModSet BorealSetMod). No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Condemn Augment: Other players will trigger 40% of the effects of Penance and Thurible when attacking chained enemies.
+#   rank 1: Condemn Augment: Other players will trigger 60% of the effects of Penance and Thurible when attacking chained enemies.
+#   rank 2: Condemn Augment: Other players will trigger 80% of the effects of Penance and Thurible when attacking chained enemies.
+#   rank 3: Condemn Augment: Other players will trigger 100% of the effects of Penance and Thurible when attacking chained enemies.
+schema = 1
+id = "/Lotus/Powersuits/Priest/PriestCondemnAugmentCard"
+name = "Tribunal"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "04 §4.1", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Condemn Augment: Other players will trigger 100% of the effects of Penance and Thurible when attacking chained enemies.", sha256 = "e50a573088becebeeaac9fa7c2e0f892aca3d5b19b974bca4ad221d48de7d2bf" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Condemn augment for Harrow. It changes what allies receive from the ability; the build's own weapons gain nothing from it (a squadmate's buff is a T25 entry, 04 §4.1 class (u))."""

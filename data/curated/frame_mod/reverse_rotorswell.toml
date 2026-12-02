@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Rotorswell Augment: 20% of damage received is redirected toward the instigator as <DT_ELECTRICITY_COLOR> Electricity Damage.
+#   rank 1: Rotorswell Augment: 25% of damage received is redirected toward the instigator as <DT_ELECTRICITY_COLOR> Electricity Damage.
+#   rank 2: Rotorswell Augment: 30% of damage received is redirected toward the instigator as <DT_ELECTRICITY_COLOR> Electricity Damage.
+#   rank 3: Rotorswell Augment: 35% of damage received is redirected toward the instigator as <DT_ELECTRICITY_COLOR> Electricity Damage.
+schema = 1
+id = "/Lotus/Powersuits/Gyre/GyreOverchargedAugmentCard"
+name = "Reverse Rotorswell"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Rotorswell Augment: 35% of damage received is redirected toward the instigator as <DT_ELECTRICITY_COLOR> Electricity Damage.", sha256 = "581daf60cb7cb4c9db55bc5e563d88ab949cf0a4c8eeafd831a9a00c9299ec2e" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Rotorswell augment for Gyre. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

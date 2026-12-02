@@ -1,0 +1,17 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path, T24-R14). Rank texts:
+#   rank 0: Polarize Augment: Enemy weapons are jammed and robotics are disabled for 2s when hit by Polarize.
+#   rank 1: Polarize Augment: Enemy weapons are jammed and robotics are disabled for 2.5s when hit by Polarize.
+#   rank 2: Polarize Augment: Enemy weapons are jammed and robotics are disabled for 3s when hit by Polarize.
+#   rank 3: Polarize Augment: Enemy weapons are jammed and robotics are disabled for 4s when hit by Polarize.
+schema = 1
+id = "/Lotus/Powersuits/Mag/ShieldRegenAugmentCard"
+name = "Counter Pulse"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["00 §1.3 (ability damage and AI damage out of scope)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Polarize Augment: Enemy weapons are jammed and robotics are disabled for 4s when hit by Polarize.", sha256 = "c9ff26e3251f74b9fffd0cfbd1a55642fc320f126c9fdb95e434bf406aa13b98" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Polarize augment for Mag. It changes the ability itself (its damage, area, crowd control, cost or behaviour): ability damage is outside the scope (00 §1.3) and no weapon stat of the build changes."""

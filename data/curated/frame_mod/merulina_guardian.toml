@@ -1,0 +1,32 @@
+# Hand-written for T24 from wfcd.levelStats (pipeline.md §6.3; the scaffold would place a Powersuits augment under
+# weapon_mod/, curate::cli::scaffold_path). Rank texts:
+#   rank 0: Merulina Augment: Enemies eliminated during Sea Snares heal 5% of Merulina's health. Upon healing, gain +50% Reload Speed and Fire Rate on Secondary weapons for 8s.
+#   rank 1: Merulina Augment: Enemies eliminated during Sea Snares heal 10% of Merulina's health. Upon healing, gain +100% Reload Speed and Fire Rate on Secondary weapons for 12s.
+#   rank 2: Merulina Augment: Enemies eliminated during Sea Snares heal 15% of Merulina's health. Upon healing, gain +150% Reload Speed and Fire Rate on Secondary weapons for 16s.
+#   rank 3: Merulina Augment: Enemies eliminated during Sea Snares heal 20% of Merulina's health. Upon healing, gain +200% Reload Speed and Fire Rate on Secondary weapons for 20s.
+schema = 1
+id = "/Lotus/Powersuits/Yareli/YareliBoardAugmentCard"
+name = "Merulina Guardian"
+kind = "frame_mod"
+status = "draft"
+sources = ["W:Merulina_Guardian L14-42", "04 §5.6 (Merulina Guardian)", "04 §4.3 (timing stats)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Merulina Augment: Enemies eliminated during Sea Snares heal 20% of Merulina's health. Upon healing, gain +200% Reload Speed and Fire Rate on Secondary weapons for 20s.", sha256 = "d273c073a7880836bc1d697f8df7d3f14a47cf4e440225ac8cb4c7b41ecd9a79" }
+ignore_numbers = [
+  { token = "n1", reason = "Merulina heal fraction (no damage effect)" },
+]
+notes = """After Merulina heals (enemies eliminated during Sea Snare), secondary fire rate +2.00 and reload speed +2.00 for 20 s (04 §5.6; WFCD): timing stats with an external trigger, which enter as u_e × max value (04 §4.3), class (c) `on_kill`. Per rank 0.50-2.00 (linear) and 8 / 12 / 16 / 20 s (table). Semi-Pistol Cannonade's lock blocks the fire-rate part (04 §5.6; the lock is that mod's). Scope: slot `secondary`. Status `draft`: no effect-smoke proof yet (`cargo xtask effect-smoke` cannot equip an aura, a shard or a warframe mod; request T24-R13, as T22's Reactive Storm, T22-R13); back to `verified` once the smoke evaluates it."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 2.00, bind = "n2%" }
+when = { trigger = "on_kill" }
+stacks = { max = 1, duration = 20.0, bind_duration = "n3", duration_rank = { table = [8.0, 12.0, 16.0, 20.0] } }
+scope = { weapon = { slots = ["secondary"] } }
+
+[[effect]]
+id = "reload"
+stat = "reload_speed"
+value = { max = 2.00, bind = "n2%" }
+when = { trigger = "on_kill" }
+stacks = { max = 1, duration = 20.0, bind_duration = "n3", duration_rank = { table = [8.0, 12.0, 16.0, 20.0] } }
+scope = { weapon = { slots = ["secondary"] } }

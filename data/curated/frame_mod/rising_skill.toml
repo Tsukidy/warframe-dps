@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.5% Mobility / -7.5 Shield Capacity
+#   rank 1: +5% Mobility / -15 Shield Capacity
+#   rank 2: +7.5% Mobility / -22.5 Shield Capacity
+#   rank 3: +10% Mobility / -30 Shield Capacity
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreBulletJumpLessShieldMod"
+name = "Rising Skill"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["Module:Mods/data rev 2822705 `Conclave = true`", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+10% Mobility\n-30 Shield Capacity", sha256 = "43f278977e50a66cad9d6eb848c7ff71781e33d40cd2a8630bb6f5d8bb5fdace" }
+ignore_numbers = [
+  { token = "n1", reason = "Conclave-only mod" },
+  { token = "n2", reason = "Conclave-only mod" },
+]
+notes = """Mobility and shield capacity. A Conclave (PvP) mod (wiki `Conclave = true`; uniqueName under `PvPMods/`): no PvE weapon-damage effect."""

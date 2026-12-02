@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: -12.5% Status Duration on Self
+#   rank 1: -25% Status Duration on Self
+#   rank 2: -37.5% Status Duration on Self
+#   rank 3: -50% Status Duration on Self
+#   rank 4: -62.5% Status Duration on Self
+#   rank 5: -75% Status Duration on Self
+schema = 1
+id = "/Lotus/Upgrades/Mods/Warframe/AvatarProcTimeMod"
+name = "Rapid Resilience"
+kind = "frame_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "-75% Status Duration on Self", sha256 = "274c7fb46f5a619ac55be048f6602946045220d477d1dd98910d209d794d6513" }
+ignore_numbers = [
+  { token = "n1", reason = "no weapon-damage effect" },
+]
+notes = """Status duration on self. No weapon-damage effect: warframe survivability, mobility, energy, ability range, efficiency and casting speed enter no damage formula of the spec (04 §4.4 reads Strength and Duration only; 00 §1.3)."""

@@ -8039,7 +8039,23 @@
     },
     "max_rank": 3,
     "name": "/Lotus/Powersuits/Runner/RunnerTransferAugmentCard",
-    "params": [],
+    "params": [
+      {
+        "choices": [
+          {
+            "label": null,
+            "value": "HEA"
+          },
+          {
+            "label": null,
+            "value": "COL"
+          }
+        ],
+        "default": "HEA",
+        "key": "element",
+        "kind": "choice"
+      }
+    ],
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,

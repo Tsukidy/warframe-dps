@@ -1,17 +1,22 @@
 {
   "coverage": {
     "aura": {
-      "unmodelled": 36
+      "draft": 17,
+      "no_damage_effect": 19
     },
     "frame_arcane": {
       "unmodelled": 64
     },
     "frame_mod": {
-      "draft": 2,
-      "unmodelled": 379
+      "draft": 32,
+      "no_damage_effect": 288,
+      "unmodelled": 50,
+      "verified": 11
     },
     "shard": {
-      "unmodelled": 27
+      "draft": 9,
+      "no_damage_effect": 17,
+      "unmodelled": 1
     },
     "stance": {
       "no_damage_effect": 26,
@@ -22,16 +27,16 @@
       "unmodelled": 62
     },
     "weapon_mod": {
-      "auto": 397,
+      "auto": 396,
       "draft": 4,
-      "no_damage_effect": 98,
-      "unmodelled": 137,
-      "verified": 65
+      "no_damage_effect": 107,
+      "unmodelled": 113,
+      "verified": 81
     }
   },
   "created_at": "2026-11-21T02:03:16Z",
-  "curated_rev": "sha256:3b00f052451fc7b6",
-  "data_version": "index-20261028T171419Z+f858f0a2",
+  "curated_rev": "sha256:ddcd592b262867ae",
+  "data_version": "index-20261028T171419Z+d818430e",
   "game_baseline": "Hotfix 44.1.4",
   "licences": [
     {
@@ -459,7 +464,7 @@
     },
     {
       "id": "data/curated",
-      "revision": "sha256:3b00f052451fc7b6",
+      "revision": "sha256:ddcd592b262867ae",
       "source": "curated",
       "timestamp": null
     }

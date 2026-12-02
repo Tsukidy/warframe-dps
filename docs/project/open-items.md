@@ -269,3 +269,13 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T18".
 | — | compression radius of a direct impact attack (`compile/build.rs`, TV-04-15) | T15a |
 | — | flaky timing test `fetch::tests::hosts_are_spaced_across_threads_and_clients` | T19 |
 
+## 10. T30 and T31 requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T30 and T31".
+
+| Request | Item | Owner |
+|---|---|---|
+| T30-R1, T30-R10, T31-R10, T31-R11 | binding weapon-stats region; edits outside the Owns lines; mock composition | done |
+| T30-R2, R7, R8, R9, T31-R9 | optional DTO fields (weakness and damage faction, riven trait sign, riven family, stance polarity, part DR) | T34 |
+| T31-R6 | parity specs' `openBuild` with real codes on the server target | T34, T38 |
+

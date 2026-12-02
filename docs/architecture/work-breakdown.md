@@ -1417,6 +1417,12 @@ EC-09-56 (a never-polarized weapon may need one Forma to unlock Swap Polarity) h
 with T35); T10-1, optional: an import whose `w` or `e` has no mapping could fall back to the scenario's default enemy
 with a warning instead of `import.unmapped`.
 
+**From T30 and T31** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T30 and T31"): the optional DTO fields
+`FactionSummary.weakness`, `EnemySummary.damage_faction` (T30-R2), `RivenTraitSchema.negated` (T30-R7),
+`WeaponSummary.riven_family` (T30-R8), `WeaponDetail.stance_polarity` (T30-R9) and part damage reduction in
+`BodyPartView` (T31-R9), filled from the engine and the bundle, with `gen-ts` and `gen-schema`; a value the bundle lacks
+is requested from T19 or the owning curation batch.
+
 **Acceptance**:
 
 ```text

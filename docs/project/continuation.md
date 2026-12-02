@@ -175,6 +175,12 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    Stage B: `W2-engine-T14-T13b` (T14 xhigh, T13b high, merge false; run wf_940d7e15-bb1), launched 2026-12-02;
    resumed stage A runs keep their ids (T18 wf_918596be-3bd, frontend wf_6630a66f-f78). Merge every finished branch
    with one `merge_only` run at a time. T03d (high) once stage A is merged; T17v after T17.
+   Stage A closed 2026-12-02: T18 merged (8863b54, run wf_a4f9415f-7ce; `data/generated/` committed under the AD-11
+   interim rule, the user still has not answered Q-U1; rulings 2af5dae), T30 and T31 merged (8d9a2bf, run
+   wf_1da5ecdd-a2c; rulings in CONTRACTS.md "Rulings on T30 and T31"). The fetch cache is in the main tree's gitignored
+   `.cache/wfd-sources` (copy it into a worktree to rebuild `data/generated/` offline). Running: `W2-data-T19` (T19
+   high, merge false; wf_0e0b2b0e-e69), `W2-engine-T14-T13b` (wf_940d7e15-bb1). Next: the spec round for T18-R12 and
+   R15 (`docs/project/inputs/spec-issues-T18.json`, spec-converge.js with `args.issues`), T03d; after T14: T15a, T16.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

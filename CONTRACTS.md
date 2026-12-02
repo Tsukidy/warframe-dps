@@ -4889,3 +4889,25 @@ type, generated file, shell or foundation file changed; no dependency added.
 `npm --prefix frontend run lint`, `run typecheck`, `test -- --run`; `npx --prefix frontend playwright test
 e2e/parity/PAR-02 e2e/parity/PAR-04 e2e/parity/PAR-17 … e2e/parity/PAR-29 e2e/a11y.spec.ts e2e/shell.spec.ts
 --trace off` (MSW target, dark and light); `npm --prefix frontend run build`.
+
+---
+
+## 2026-12-02 · Manager · Rulings on T30 and T31
+
+Input: the T30 and T31 sections above. Both merged (799a3de, 930d889) with the mock composition of T31-R11
+(8d9a2bf); every parity spec of T30 and T31 passes against MSW, PAR-05 included.
+
+1. **Approved after the fact**: T30-R10 (T30's edit of `frontend/e2e/shell.spec.ts`, T12's file) and T31-R10 (T31's
+   `describe` block in `frontend/e2e/a11y.spec.ts`, which stays T38's file; `frontend/e2e/parity/t31-helpers.ts` and
+   `frontend/src/mocks/extra/T31.ts` with `T31.toggles.json` are T31's). T30-R1 (the region named /weapon stats/i is a
+   binding interface) is satisfied by T31's `WeaponStatsPanel` and stays binding. T31-R11 is applied; a later feature
+   task that adds MSW extras composes on the T30/T31 helpers the same way (T35).
+2. **Additive DTO fields to T34** (server integration fills the API from the engine and the bundle; each is optional,
+   so the frontend's fallbacks stay valid until then): T30-R2 `FactionSummary.weakness` and `EnemySummary.damage_faction`
+   (01 Table 4.10-A keyed on 05's `damage_faction`); T30-R7 `RivenTraitSchema.negated` (sign of b, 09 E-9.54); T30-R8
+   `WeaponSummary.riven_family` (09 E-9.51); T30-R9 `WeaponDetail.stance_polarity` (from `Weapon.stance_polarity`);
+   T31-R9 part damage reduction in `BodyPartView` (05 §4.3). T34 adds them with `cargo xtask gen-ts` and `gen-schema`
+   and records them in its CONTRACTS.md entry; a value the bundle does not carry (a riven family, part DR) is requested
+   from T19 or the curation batch that owns it.
+3. **T31-R6** stays as written: T34/T38 switch the parity specs' `openBuild` to real codes for the server target.
+

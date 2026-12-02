@@ -969,6 +969,11 @@ vector moves above; the schedules T15a reads follow the 06 §5.9 Decisions of T0
 stack gates (08 E-8.15) and target predicates (08 E-8.9), or linearizes them beyond the split limit with its own mean
 (engine.md §7.4); T13b's element gates appear in `ResolvedAttack.gates` like any other gate.
 
+**From T18** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T18"): `compile/build.rs` (T06's) takes the Primary
+Compression radius from the attack's own radius, so a direct impact attack (Acceltra Rocket Impact) gets no bonus;
+TV-04-15 expects its radial child's radius: fix it with a unit test, as an edit of T06's file through the CONTRACTS.md
+entry.
+
 **Acceptance**:
 
 ```text
@@ -1231,6 +1236,13 @@ to `min.pretty.js@7bb6`), as a curated rules entry or a weapon field, whichever 
 effect-smoke lists every curated item that needs `Cond::Attack` (T06 req 3) or a parameter-typed `target_vuln` group
 (R-T13-6).
 
+**From T18** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T18"): R16, an `AttackFireOverride` field for a returning
+projectile's return time T_ret (06 §6.4; model change with the generated TypeScript and schema) that the pipeline reads,
+so T20 can author the Cedo glaive's 5 s and `derive::weapons::CEDO_GLAIVE_RETURN` can go (an edit of T18's file through
+the CONTRACTS.md entry); the flaky timing test `fetch::tests::hosts_are_spaced_across_threads_and_clients` (T05's)
+failed once on the loaded 4-core machine: make it robust to load without weakening what it checks (an edit of T05's
+file).
+
 **Acceptance** (independent of curation progress: coverage minimums are 0 until a batch raises its own):
 
 ```text
@@ -1272,6 +1284,12 @@ either sets `verified` with sources (or `draft` for R-2 constructs) or justifies
 **Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7): T29,
 the `[enemies]` aliases of `data/curated/aliases/inspiration.toml` for the site names that differ from the wiki slug
 (T10-2; through a CONTRACTS.md edit of T10's file, or T18 adds them).
+
+**From T18** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T18"): T20, the Cedo and Cedo Prime glaive's T_ret = 5 s
+once T19's field exists, and the conditional Primary Compression values the import leaves out (Mausolon, Quanta's
+player-shot cube, Simulor, Sporothrix; Trumna's alt-fire) as known gaps in its notes; T22, Quassus Prime's heavy daggers
+(the 9-C row names a Public Export path the wiki record does not carry: an alias or the corrected path, through a
+CONTRACTS.md edit of T03c's file); T25, the Helminth host abilities (`wfd:buff/*`; nine warnings in `REPORT.md`).
 
 **Acceptance (each)**:
 

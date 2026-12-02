@@ -4660,3 +4660,37 @@ keys (1 retired: Enkaus, T18-R8). Joins (the minimums of `data/validation/base.t
 mods → PE 1,438/1,530, wiki warframes → PE 119/119. Report: 273 warnings, 207 corrections, 529 unmatched records (after the review fixes; 183 attacks carry a Primary Compression value).
 `data/generated/` 13 MB of canonical JSON; the encoded bundle (postcard + zstd) 745,540 bytes; `cargo bench -p
 wfd-data --bench load -- --quick` 14.7 ms (target < 100 ms, pipeline.md §8.2).
+
+## 2026-12-02 · Manager · Rulings on T18
+
+Input: the T18 section above (its table "Decisions where the documents leave room", rows T18-R1 … R16, "Review fixes"
+and the items it left). Licence: the user has not answered Q-U1; `data/generated/` is committed under the AD-11 interim
+rule (this private repository, `data/generated/LICENSE`, `data/NOTICE.md`, nothing published).
+
+1. **Provisional choices accepted**: R1 (`W:Primary_Compression` imported as a curated transcription with the page's
+   line numbers; its conditional second values, Mausolon, Quanta's player-shot cube, Simulor and Sporothrix, and
+   Trumna's alt-fire are known gaps for T20 and T40), R2, R3 (English names are the wiki `Name`; pipeline.md §5.1
+   amended by the manager), R5, R7, R8, R10, R11, R13, R14. R6 (Toxin Cloud's per-parent CO, 04 §2.14 rows 27-28) is a
+   known gap: a per-parent CO needs a model field; T40 decides whether it matters.
+2. **R4 (join thresholds)**: the minimums measured on the pinned inputs are the thresholds (WFCD weapons → PE 668/668,
+   wiki weapons → PE 711/743, wiki mods → PE 1,438/1,530, frames 119/119). `data/validation/base.toml` is their source
+   of truth; a lock update re-measures them and may only raise a minimum (a lower count is a join regression to
+   explain in `REPORT.md`). testing.md §4 and pipeline.md §5.1 amended by the manager.
+3. **R9 (enemy slugs)**: accepted: `wfd:enemy/<sub-module>/<slug of the wiki key>` (the 05 §4.1 id; Name slugs clash
+   10 times, keys never). domain-model.md §2 amended by the manager.
+4. **R12 (E-7.1 tolerance)** and **R15 (04 §2.6 against §2.14, family-row CO ratios)**: spec round (07 E-7.1 states the
+   1e-5 tolerance for Public Export rates stored to 6 significant digits; 04 decides between the per-variant
+   recomputation of §2.6 and the kept ratio of §2.14 on the evidence). Until the round, the pipeline keeps its current
+   behaviour (§2.14 applied; 1e-5).
+5. **R16 (T_ret)**: T19 adds the override field for a returning projectile's return time to `AttackFireOverride`
+   (model change with the generated TypeScript and schema; its CONTRACTS.md entry names it) and the pipeline reads it;
+   T20 authors the Cedo and Cedo Prime glaive's 5 s in `overrides/weapons/primary/`, after which T19 or T20 removes
+   `derive::weapons::CEDO_GLAIVE_RETURN` (an edit of T18's file through the CONTRACTS.md entry).
+6. **Items T18 left**: Quassus Prime's heavy daggers (the 9-C row names a Public Export path the wiki record does not
+   carry) → T22 (an alias or the corrected path, through a CONTRACTS.md edit of T03c's file); the Helminth host
+   abilities (`wfd:buff/*`, nine warnings) → T25; the compression radius of a direct impact attack (engine,
+   `compile/build.rs` reads the attack's own radius; TV-04-15 expects its radial child's) → T15a, as an edit of T06's
+   file through its CONTRACTS.md entry.
+7. **Edits in other owners' files** approved after the fact: T01a's `wfd-model/src/{weapon,curated}.rs` and
+   `tests/documents.rs`, T01b's `message/data.rs`, T08a's `resolve/firing.rs` and `schedule/ranged.rs` test literals,
+   T08b's `compile/melee.rs` (as listed in the T18 section). The owners keep their ownership.

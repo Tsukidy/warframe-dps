@@ -88,7 +88,8 @@ pub struct ComboKey(pub Box<str>);   // combo type slug of 07 E-7.0b: "neutral",
 ```
 
 Enemies have no DE export (`DS:pe` TL;DR); their `UniqueName` is synthetic: `wfd:enemy/<wiki sub-module>/<slug of
-the wiki Name>`, so a renamed wiki entry keeps its key only through `data/curated/aliases/enemies.toml`.
+the wiki key>` (the key of the 05 §4.1 id `<sub-module>:<key>`; wiki `Name` slugs clash inside a sub-module, keys never:
+T18-R9, CONTRACTS.md "2026-12-02 · Manager · Rulings on T18"), so a renamed wiki entry keeps its key only through `data/curated/aliases/enemies.toml`.
 
 ---
 

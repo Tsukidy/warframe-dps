@@ -203,7 +203,8 @@ Everything is joined on `uniqueName` (`DS:pe` §1.8); names are never join keys.
 | identity, slot, trigger, mastery, polarities, drain, max rank, rarity, mod sets | PE | wiki | report only |
 | top-level weapon crit, status, fire rate, magazine, reload | wiki (per attack) | PE | relative difference > 1e-4 reported; PE sums attacks for some weapons (Kuva Bramma), allow-list in `data/validation/base.toml` |
 | attacks, forced procs, falloff, charge, burst, spool, Incarnon form attacks | wiki | — | — |
-| names, descriptions, images, locales | WFCD | wiki `Name` | — |
+| English names | wiki `Name` | WFCD (letter case differs: WFCD title-cases) | a WFCD name that differs other than in letter case is reported (T18-R3) |
+| descriptions, images, locales | WFCD | wiki | — |
 | enemies (all fields) | wiki | — | WFCD enemies never used (`DS:wfcd` §6) |
 | warframes (identity, polarities, aura and exilus polarity, abilities) | PE `ExportWarframes` (uniqueName, polarities) | wiki `Warframes/data` | polarity differences reported; aura slot count and Helminth host from curated rules |
 | image path | PE `ExportManifest` `textureLocation` | WFCD `imageName` (name only) | — |
@@ -213,8 +214,8 @@ Everything is joined on `uniqueName` (`DS:pe` §1.8); names are never join keys.
 | effects | curated > tier 2 > tier 1 | — | a curated entry replaces automatic effects of that item entirely |
 
 Unmatched records are listed with a reason class (beast weapons, innate upgrades, Antique arcanes, railjack). Expected
-match rates are asserted (testing.md §4): WFCD→PE 668/668 weapons; wiki weapons→PE ≥ 825/872; wiki mods→PE ≥
-1,451/1,635.
+match rates are asserted (testing.md §4) against the minimums of `data/validation/base.toml`, measured on the pinned
+inputs (T18-R4, CONTRACTS.md "2026-12-02 · Manager · Rulings on T18").
 
 ### 5.2 Spec-table ingestion
 
@@ -274,7 +275,7 @@ JSON is stale against the Markdown, so the embedded form cannot drift from the s
 | Trigger | normalisation of the 33 wiki strings (06 §4.2) and per-attack overrides |
 | Hand tables of 06 §4.3 | spool cadence, Kohm family, beam ramp start, per-shell reload, semi-cap overrides, bow doubling (`bow`, mapped onto `WeaponTraits::BOW`), fixed charge time, no-reload weapons, exalted ammo mode, reload-triggered attacks, whole-magazine attacks, sniper combo exclusions, weapon and attack passives: `data/curated/overrides/weapons/<slot>/<slug>.toml` (`WeaponOverrideFile`), where `<slot>` is the name of the bundle weapon file the weapon lands in (`primary`, `secondary`, `melee`, `archgun`, `archmelee`, `exalted`, `companion`, `modular`; §8.1; contract review N-9) |
 | Exalted Strength and zoom gates | hand-authored, no data source states them (01 §4.3, 06 §9.1): `WeaponOverrideFile.exalted` → `Weapon.exalted` (model and per-rank values of 01 Table 4.3-A, every `Class = "Exalted Weapon"` entry, under `overrides/weapons/exalted/`), `AttackFireOverride.exalted_s` → `Attack.exalted_s` (an attack's own model-1 table: Noctua's active attack), `AttackRecord.zoom_level` (`overrides/attacks/`) → `Weapon.zoom[n].enables` and the role `zoom_only` (Komorex "3.5x Zoom Radial Attack" at its 3.5× level, EC-06-13); each value cites the Table 4.3-A or 06 §9.1 row in the file's `sources`, and T19 checks them against those rows where it can (manager ruling N-1, path (a)) |
-| Primary Compression | the per-attack effectiveness and mode of `W:Primary_Compression` (`Multiplies`, `Adds`, "Doesn't Work") → `Attack.compression_eff` and `Attack.compression_mode` (04 §3.1, TV-04-15; contract review DC-8) |
+| Primary Compression | the per-attack effectiveness and mode of `W:Primary_Compression` (`Multiplies`, `Adds`, "Doesn't Work") → `Attack.compression_eff` and `Attack.compression_mode` (04 §3.1, TV-04-15; contract review DC-8); the page is not a pipeline source but a curated transcription with its line numbers, `data/curated/overrides/attacks/compression/primary_compression.toml` (T18-R1) |
 | Enemy body parts | parse `Multis` prose into `BodyPart`s; head-crit capability by the rules of 05 §4.3; overrides in `data/curated/overrides/enemies/*.toml` (`EnemyOverrideFile`: part rows, `replace_parts`, `default_part`); renamed wiki enemies through `aliases/enemies.toml` (`EnemyAliasFile`) |
 | Enemy special DR | 05 §4.5 table in `data/curated/rules/special_dr.toml`; Protea is the record `corpus:Protea Specter` (the Deadlock Protocol quest boss, in the `attenuation = unknown` row); a row without a module record (the data gaps with `enemies = []`: Kuva Liches, Sisters of Parvos and their Hounds, the Technocyte Coda, whose spawn form the Coda Duets are, and Lich Thralls) is reported, not an error, and attached when the record appears (request T03b-R3; contract review NEW-CR-3) |
 | Compatibility | wiki `Type` → categories via `Mods/itemCompatibility/data`; compat tags; `uncomptag`; Semi-only trigger requirement |

@@ -252,3 +252,20 @@ Rulings: `CONTRACTS.md` "2026-12-02 · Manager · Rulings on T13". The wave-1 ro
 | R-T13-6 | `target_vuln` group with a parameter type (`UnsupportedMechanic` at L2) | effect-smoke rule (T19 lists users) |
 | R-T13-7 | zaw slam radius: no falloff while the evaluation is single-target at the epicentre (07 E-7.32) | precondition of any multi-target evaluation |
 | T06 req 1 | `ElemOutcome.gated` (E-1.14), TV-01-28 | T13b |
+
+## 9. T18 requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T18".
+
+| Request | Item | Owner |
+|---|---|---|
+| T18-R1 | Primary Compression as a curated transcription; conditional second values and Trumna's alt-fire not imported | done; known gaps: T20, T40 |
+| T18-R3, R4, R9 | names from the wiki `Name`; join minimums measured on the pinned inputs; enemy slug of the wiki key | done (pipeline.md §5.1, testing.md §4, domain-model.md §2 amended) |
+| T18-R6 | Toxin Cloud's per-parent CO (04 §2.14 rows 27-28) needs a model field | known gap; T40 |
+| T18-R12, R15 | 07 E-7.1 tolerance 1e-5; 04 §2.6 against §2.14 (family-row CO ratios) | spec round |
+| T18-R16 | `AttackFireOverride` field for T_ret; the Cedo glaive's 5 s | T19 (field), T20 (value) |
+| — | Quassus Prime's heavy daggers (9-C path) | T22 |
+| — | Helminth host abilities | T25 |
+| — | compression radius of a direct impact attack (`compile/build.rs`, TV-04-15) | T15a |
+| — | flaky timing test `fetch::tests::hosts_are_spaced_across_threads_and_clients` | T19 |
+

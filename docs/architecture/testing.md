@@ -142,9 +142,12 @@ It also asserts that every derived MC mechanic id of the real bundle hashes to a
 - **Lua sandbox**: no `io`/`os`/`package`/`load`; instruction and memory limits trip on hostile fixture modules;
   every cached module converts (an ignored test runs over the full cache locally).
 - **Typos and unknown fields**: alias fixtures; unknown fields counted in the report.
-- **Join thresholds**: WFCD→PE 668/668 weapons; wiki weapons→PE ≥ 825/872; wiki mods→PE ≥ 1,451/1,635; warframes wiki→PE: every
-  record of the 126 frames (archwings, necramechs and operators are excluded) (full-data tests, run by T18 and in the
-  data-update workflow).
+- **Join thresholds**: the minimums of `data/validation/base.toml`, measured on the pinned inputs of
+  `data/sources.lock.toml` (2026-12-02: WFCD→PE 668/668 weapons; wiki weapons→PE ≥ 711/743, the records whose wiki
+  internal name is a DE path; wiki mods→PE ≥ 1,438/1,530; warframes wiki→PE 119/119, every record of
+  `Warframes/data`; archwings, necramechs and operators are excluded). A lock update re-measures them and may only
+  raise a minimum; a lower count is a join regression explained in `REPORT.md` (T18-R4, CONTRACTS.md "2026-12-02 ·
+  Manager · Rulings on T18"). Full-data tests, run by T18 and in the data-update workflow.
 - **Reproducible build**: `build --offline` twice, then `git diff --exit-code data/generated` (exit code 1 on any
   difference).
 - **Modular assembly**: `assemble` equals every pre-expanded wiki kitgun combo (1,200) on damage and fire rate.

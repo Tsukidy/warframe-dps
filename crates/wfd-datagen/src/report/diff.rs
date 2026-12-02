@@ -435,10 +435,18 @@ mod tests {
             .find(|e| e.unique_name.as_str() == "wfd:enemy/grineer/lancer")
             .unwrap();
         e.armor = 150.0;
-        let removed = new.items.pop().unwrap();
-        let mut added = removed.clone();
-        added.unique_name = wfd_model::UniqueName::from("/Lotus/Upgrades/Mods/Test/NewMod");
-        new.items.push(added);
+        // A named item of the base fixture (Serration, `data/fixtures/mini/items/weapon_mod.json`) is removed and a
+        // new one takes its place, so the snapshot does not depend on which item a fixture extension file adds last
+        // and no other record's item index moves (T18b; ruling 2 on T19).
+        let pos = new
+            .items
+            .iter()
+            .position(|i| {
+                i.unique_name.as_str() == "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountMod"
+            })
+            .expect("Serration is in the mini fixture");
+        new.items[pos].unique_name =
+            wfd_model::UniqueName::from("/Lotus/Upgrades/Mods/Test/NewMod");
         let d = diff_bundles(&old, &new);
         let mut lines: Vec<String> = Vec::new();
         for r in &d.added {

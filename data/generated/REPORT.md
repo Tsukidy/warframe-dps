@@ -45,7 +45,7 @@ Public Export: index-20261028T171419Z; WFCD v1.1276.51.
 | zaw strikes | 11 |
 | frames | 119 |
 | enemies | 1020 |
-| stable keys (live) | 3282 |
+| stable keys (live) | 3283 |
 | stable keys (retired) | 1 |
 
 ## Coverage (items per kind and effect status)
@@ -545,8 +545,9 @@ Public Export: index-20261028T171419Z; WFCD v1.1276.51.
 - data.conflict chosen=PE 9 other=wiki 0 path=/Lotus/Upgrades/Mods/Randomized/LotusModularMeleeRandomModRare/base_drain
 - data.conflict chosen=joined to /Lotus/Powersuits/SiriusOrion/SiriusSuit by name other=the wiki record has no matching InternalName path=frame Sirius & Orion
 
-## Corrections (207)
+## Corrections (208)
 
+- data.correction detail=wiki InternalName /Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod; its members' Public Export modSet /Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod is the uniqueName (pipeline.md §5.1: identity PE first) what=mod set Gladiator Set
 - data.correction detail=Conclave-only: dropped (07 E-7.0b) what=stance table Argent Scourge
 - data.correction detail=Conclave-only: dropped (07 E-7.0b) what=stance table Biting Piranha
 - data.correction detail=Procs is a map with holes: read as a list, a missing index has no proc (E-7.0 step 2) what=Blind Justice Forward Block input 3

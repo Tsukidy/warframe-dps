@@ -1,0 +1,15 @@
+# T18b placement fixture (README.md): the bonus of the mod set `Placement Test Set`; not game data.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Test/PlacementSetMod"
+name = "Placement Test Set"
+kind = "set"
+status = "draft"
+noncounting = ["/Lotus/Upgrades/Mods/Test/PlacementSetPieceC"]
+member_scale = [1.0, 1.5, 2.0]
+sources = ["T18b placement fixture"]
+
+[[effect]]
+id = "bonus"
+stat = "cc_rel"
+value = 0.1
+per = ["set_piece"]

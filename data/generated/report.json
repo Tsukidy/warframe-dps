@@ -1325,6 +1325,13 @@
   "corrections": [
     {
       "args": {
+        "detail": "wiki InternalName /Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod; its members' Public Export modSet /Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod is the uniqueName (pipeline.md §5.1: identity PE first)",
+        "what": "mod set Gladiator Set"
+      },
+      "key": "data.correction"
+    },
+    {
+      "args": {
         "detail": "Conclave-only: dropped (07 E-7.0b)",
         "what": "stance table Argent Scourge"
       },

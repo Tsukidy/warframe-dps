@@ -7,7 +7,7 @@ use crate::Report;
 use crate::effects::text::{BindingToken, fingerprint, number_tokens, token_structure};
 use crate::join::{Joined, JoinedItem, JoinedItemSource};
 use std::collections::BTreeMap;
-use wfd_model::curated::{CuratedItemFile, CuratedTree};
+use wfd_model::curated::{CuratedItemFile, CuratedPerk, CuratedTree, ExcludedLine, Upstream};
 use wfd_model::message::DataKey;
 use wfd_model::{
     Binding, Cond, CounterReset, EffectDef, EffectStatus, EffectTier, Mechanic, Per, RankCurve,
@@ -36,6 +36,7 @@ pub fn bare_item(name: &str) -> JoinedItem {
         sources: Vec::new(),
         upstream_text: None,
         inspiration_name: None,
+        placed: None,
     }
 }
 
@@ -249,7 +250,9 @@ pub fn stale_state(stored: &wfd_model::curated::Upstream, current: &str) -> Opti
     Some(token_structure(current) == token_structure(&stored.text))
 }
 
-/// Merges the curated item files into the catalogue (tier 3).
+/// Merges the curated item files into the catalogue (tier 3): a file whose id is a catalogue item replaces that item's
+/// effects; the non-catalogue files (`wfd:` buffs and custom stats, `set/` bonuses, `incarnon/` families) are placed
+/// by [`crate::join::placed::place_noncatalogue`] (T18b), which applies them the same way.
 pub fn merge_curated(j: &mut Joined, tree: &CuratedTree, report: &mut Report) {
     let index: BTreeMap<UniqueName, usize> = j
         .items
@@ -257,38 +260,76 @@ pub fn merge_curated(j: &mut Joined, tree: &CuratedTree, report: &mut Report) {
         .enumerate()
         .map(|(i, it)| (it.unique_name.clone(), i))
         .collect();
-    let mut unplaced: Vec<String> = Vec::new();
-    for (path, f) in &tree.items {
-        let Some(&i) = index.get(&f.id) else {
-            // A `wfd:` item (buff, custom stat) or a set path has no catalogue record; an unknown id is the
-            // References check's error (validate).
-            if f.id.as_str().starts_with("wfd:") || f.kind == wfd_model::curated::CuratedKind::Set {
-                unplaced.push(path.display().to_string());
-            }
-            continue;
-        };
-        apply_file(&mut j.items[i], f, report);
+    for (_, f) in &tree.items {
+        // A file without a catalogue record is placed below or, with an unknown id, the References check's error
+        // (validate).
+        if let Some(&i) = index.get(&f.id) {
+            apply_file(&mut j.items[i], f, report);
+        }
     }
-    for (path, _) in &tree.incarnon {
-        unplaced.push(path.display().to_string());
+    crate::join::placed::place_noncatalogue(j, tree, report);
+}
+
+/// The fields of a curated record that the merge reads: an item file ([`CuratedItemFile`]) or an Incarnon perk
+/// ([`CuratedPerk`], T18b).
+#[derive(Debug, Clone, Copy)]
+pub struct CuratedParts<'a> {
+    pub effects: &'a [EffectDef],
+    pub scope: Option<&'a Scope>,
+    pub status: EffectStatus,
+    pub upstream: Option<&'a Upstream>,
+    pub excluded_lines: &'a [ExcludedLine],
+    pub sources: &'a [Box<str>],
+    pub inspiration_name: Option<&'a str>,
+}
+
+impl<'a> From<&'a CuratedItemFile> for CuratedParts<'a> {
+    fn from(f: &'a CuratedItemFile) -> Self {
+        CuratedParts {
+            effects: &f.effects,
+            scope: f.scope.as_ref(),
+            status: f.status,
+            upstream: f.upstream.as_ref(),
+            excluded_lines: &f.excluded_lines,
+            sources: &f.sources,
+            inspiration_name: f.inspiration_name.as_deref(),
+        }
     }
-    if !unplaced.is_empty() {
-        report.warning(DataKey::CheckReferences.message().arg("file", unplaced.join(", ")).arg(
-            "id",
-            "non-catalogue curated items (buffs, custom stats, set bonuses, Incarnon perks) are validated but not \
-             placed in the bundle yet (CONTRACTS.md \"T19\", left undone)",
-        ));
+}
+
+impl<'a> From<&'a CuratedPerk> for CuratedParts<'a> {
+    fn from(p: &'a CuratedPerk) -> Self {
+        CuratedParts {
+            effects: &p.effects,
+            scope: p.scope.as_ref(),
+            status: p.status,
+            upstream: p.upstream.as_ref(),
+            excluded_lines: &p.excluded_lines,
+            sources: &p.sources,
+            inspiration_name: None,
+        }
     }
 }
 
 /// Applies one curated file to its catalogue item.
 pub fn apply_file(it: &mut JoinedItem, f: &CuratedItemFile, report: &mut Report) {
-    let mut effects = lower_effects(&f.effects, f.scope.as_ref());
+    apply_parts(it, &f.into(), &crate::effects::current_text, report);
+}
+
+/// Applies the fields of a curated record to an item: `current(item, field)` is the current upstream text of a
+/// field (`effects::current_text` for catalogue items; a mod set's own texts for set bonuses, T18b).
+pub fn apply_parts(
+    it: &mut JoinedItem,
+    f: &CuratedParts<'_>,
+    current: &dyn Fn(&JoinedItem, &str) -> Option<String>,
+    report: &mut Report,
+) {
+    let mut effects = lower_effects(f.effects, f.scope);
     let mut status = f.status;
-    let mut text = f.upstream.as_ref().map(|u| u.text.clone());
+    let mut text = f.upstream.map(|u| u.text.clone());
     let mut patched = false;
-    if let Some(up) = &f.upstream
-        && let Some(cur) = crate::effects::current_text(it, &up.field)
+    if let Some(up) = f.upstream
+        && let Some(cur) = current(it, &up.field)
         && let Some(same_structure) = stale_state(up, &cur)
     {
         report.warning(
@@ -353,7 +394,7 @@ pub fn apply_file(it: &mut JoinedItem, f: &CuratedItemFile, report: &mut Report)
             );
         }
     }
-    for l in &f.excluded_lines {
+    for l in f.excluded_lines {
         report.warning(
             DataKey::CheckConditionalLineExcluded
                 .message()
@@ -365,12 +406,12 @@ pub fn apply_file(it: &mut JoinedItem, f: &CuratedItemFile, report: &mut Report)
     it.status = status;
     it.effect_tier = Some(EffectTier::Curated);
     it.auto_patched = patched;
-    it.sources = f.sources.clone();
+    it.sources = f.sources.to_vec();
     if text.is_some() {
         it.upstream_text = text;
     }
-    if f.inspiration_name.is_some() {
-        it.inspiration_name = f.inspiration_name.clone();
+    if let Some(n) = f.inspiration_name {
+        it.inspiration_name = Some(n.into());
     }
 }
 

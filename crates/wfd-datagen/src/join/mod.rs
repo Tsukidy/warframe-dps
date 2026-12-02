@@ -14,6 +14,7 @@
 //! synthetic `wfd:weapon/<slug of the wiki name>` (domain-model.md §2: things DE does not export use our namespace).
 
 pub mod base;
+pub mod placed;
 
 use crate::derive::names::slugify;
 use crate::pe::{PeArcane, PeUpgrade, PeWarframe, PeWeapon};
@@ -107,10 +108,14 @@ pub const PRECEDENCE: [PrecedenceRow; 13] = [
 pub struct Joined {
     /// Every wiki weapon that is not ignored, with its Public Export and WFCD partners, sorted by uniqueName.
     pub weapons: Vec<JoinedWeapon>,
-    /// Mods (stances and auras included), arcanes and Archon shards, sorted by uniqueName.
+    /// Mods (stances and auras included), arcanes and Archon shards, and the buffs, custom stats and Incarnon perks
+    /// placed from their curated files ([`placed`], T18b), sorted by uniqueName.
     pub items: Vec<JoinedItem>,
     /// Mod sets (`Mods/data.Sets`, kept with `ignore_entry = true`, T05-R4) with their PE partners.
     pub sets: Vec<JoinedSet>,
+    /// Incarnon families placed from `data/curated/incarnon/**` ([`placed::place_noncatalogue`], T18b), sorted by
+    /// family slug; their perks are items of source [`JoinedItemSource::IncarnonPerk`].
+    pub incarnon: Vec<JoinedIncarnon>,
     /// Enemies (wiki only), sorted by uniqueName.
     pub enemies: Vec<JoinedEnemy>,
     /// Warframes (`Warframes/data` × `ExportWarframes`), sorted by uniqueName.
@@ -157,6 +162,48 @@ pub enum JoinedItemSource {
     Arcane,
     /// An Archon shard bonus (09 §9; synthetic `wfd:shard/<colour>/<bonus>`, domain-model.md §2).
     Shard,
+    /// A buff (`data/curated/buff/<group>/<slug>.toml`, `wfd:buff/…`): no upstream record, placed from its curated file
+    /// ([`placed`], T18b; domain-model.md §6 `ItemKind::Buff`).
+    Buff,
+    /// A custom stat of spec 00 §6.3 (`data/curated/custom/<slug>.toml`, `wfd:custom/…`; placed, T18b).
+    CustomStat,
+    /// An Incarnon evolution perk of a curated family file (`data/curated/incarnon/<slot>/<family>.toml`,
+    /// `wfd:perk/<family>/<slug>`; placed, T18b; 09 §13).
+    IncarnonPerk,
+}
+
+/// The record of an item placed from its curated file (sources `Buff`, `CustomStat`, `IncarnonPerk`; T18b): what
+/// derive needs besides the effect fields, which the merge fills as for every other item.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlacedItem {
+    /// The curated file (relative to `data/curated/`).
+    pub file: Box<str>,
+    /// The item kind with its kind fields. For a perk, `ItemKind::IncarnonPerk.family` is a placeholder that derive
+    /// replaces with the `FamilyId` of [`PlacedItem::family`].
+    pub kind: wfd_model::ItemKind,
+    /// The Incarnon family slug of a perk.
+    pub family: Option<Box<str>>,
+    /// The maximum rank (`max_rank` of the file, 0 when absent).
+    pub max_rank: u8,
+    /// User parameters (`[[param]]`).
+    pub params: Vec<wfd_model::ParamSpec>,
+}
+
+/// An Incarnon family file placed in the catalogue (09 §13, domain-model.md §16.10; T18b).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct JoinedIncarnon {
+    /// The curated file (relative to `data/curated/`).
+    pub file: Box<str>,
+    /// The family slug (`"furis"`).
+    pub family: Box<str>,
+    /// Variant column → weapon uniqueName.
+    pub variants: BTreeMap<Box<str>, UniqueName>,
+    /// Native Incarnon weapon (5 evolutions) instead of a Genesis (4), 09 E-9.60.
+    pub native: bool,
+    /// Citation keys of the family file.
+    pub sources: Vec<Box<str>>,
+    /// The perks: (uniqueName, tier 1..=5, index), in file order.
+    pub perks: Vec<(UniqueName, u8, u8)>,
 }
 
 /// One item of the catalogue with its upstream records and the effect fields the effects stage (T19) fills.
@@ -187,6 +234,9 @@ pub struct JoinedItem {
     pub upstream_text: Option<Box<str>>,
     /// The inspiration's name of the item (curated headers; link import only).
     pub inspiration_name: Option<Box<str>>,
+    /// The curated record of a placed item (sources `Buff`, `CustomStat`, `IncarnonPerk`; T18b); `None` for catalogue
+    /// items.
+    pub placed: Option<PlacedItem>,
 }
 
 impl JoinedItem {
@@ -208,17 +258,31 @@ impl JoinedItem {
             sources: Vec::new(),
             upstream_text: None,
             inspiration_name: None,
+            placed: None,
         }
     }
 }
 
-/// A mod set: `Mods/data.Sets` × `ExportModSet`.
+/// A mod set: `Mods/data.Sets` × `ExportModSet`, with the bonus of its curated `set/<slug>.toml` file (T18b).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct JoinedSet {
     pub unique_name: UniqueName,
     pub name: Box<str>,
     pub wiki: Option<WikiModSet>,
     pub pe: Option<crate::pe::PeModSet>,
+    /// The curated set file (relative to `data/curated/`), when one exists.
+    pub curated: Option<Box<str>>,
+    /// The bonus effects (`per = set_piece`; ids assigned, item-level scope applied; empty unless the curated status
+    /// is in the optimizer pool, I-6).
+    pub bonus: Vec<EffectDef>,
+    /// The effect status of the curated file after the merge (stale detection, R-2 cap); `None` without a file.
+    pub status: Option<EffectStatus>,
+    /// Members that never count (`set_noncounting`, 09 E-9.40: Mecha Empowered), by uniqueName.
+    pub noncounting: Vec<UniqueName>,
+    /// Sacrificial-style member scale (index = pieces − 1).
+    pub member_scale: Option<Vec<f64>>,
+    /// Citation keys of the curated file.
+    pub sources: Vec<Box<str>>,
 }
 
 /// An enemy record (wiki `Module:Enemies/data/<sub-module>`), with its synthetic uniqueName
@@ -768,12 +832,58 @@ pub fn join(w: &WikiRecords, pe: &PeRecords, wfcd: &WfcdRecords) -> Result<Joine
         let Some(internal) = s.internal_name.as_deref().filter(|n| !n.is_empty()) else {
             continue;
         };
+        // Identity is PE's (pipeline.md §5.1 "mod sets"): when the wiki's `InternalName` is not the `modSet` of the
+        // set's members, and every member with a Public Export record names one `ExportModSet` path, that path is the
+        // set's uniqueName (T18b: the wiki's Gladiator Set carries the Augur Set's InternalName, so the two sets shared
+        // one uniqueName and a `set/` file could not name Gladiator). Reported as a correction.
+        let member_sets: BTreeSet<&str> = j
+            .items
+            .iter()
+            .filter(|it| it.wiki_mod.as_ref().and_then(|m| m.set.as_deref()) == Some(&*s.name))
+            .filter_map(|it| it.pe_upgrade.as_ref().and_then(|p| p.mod_set.as_deref()))
+            .collect();
+        let un = match member_sets.iter().next() {
+            Some(m) if member_sets.len() == 1 && *m != internal && pe_sets.contains_key(m) => {
+                j.report.corrections.push(
+                    DataKey::Correction
+                        .message()
+                        .arg("what", format!("mod set {}", s.name))
+                        .arg(
+                            "detail",
+                            format!(
+                                "wiki InternalName {internal}; its members' Public Export modSet {m} is the uniqueName \
+                                 (pipeline.md §5.1: identity PE first)"
+                            ),
+                        ),
+                );
+                *m
+            }
+            _ => internal,
+        };
         j.sets.push(JoinedSet {
-            unique_name: UniqueName::from(internal),
+            unique_name: UniqueName::from(un),
             name: s.name.clone(),
             wiki: Some(s.clone()),
-            pe: pe_sets.get(internal).map(|p| (*p).clone()),
+            pe: pe_sets.get(un).map(|p| (*p).clone()),
+            ..JoinedSet::default()
         });
+    }
+    let mut seen_sets: BTreeSet<&UniqueName> = BTreeSet::new();
+    for s in &j.sets {
+        if !seen_sets.insert(&s.unique_name) {
+            j.report.warning(
+                DataKey::Correction
+                    .message()
+                    .arg("what", format!("mod set {}", s.name))
+                    .arg(
+                        "detail",
+                        format!(
+                            "{} is the uniqueName of two wiki set records",
+                            s.unique_name
+                        ),
+                    ),
+            );
+        }
     }
 
     // ---- enemies ----

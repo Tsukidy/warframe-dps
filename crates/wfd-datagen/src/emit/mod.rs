@@ -445,6 +445,34 @@ fn emit(
         ),
         coverage: Coverage(cov),
     };
+    let mut files = bundle_files(&bundle, &d.weapon_files, &d.enemy_files);
+    for (rel, text) in spec.json_files() {
+        files.insert(rel, text);
+    }
+    files.insert(PathBuf::from("LICENSE"), LICENSE_TEXT.to_owned());
+    files.insert(PathBuf::from("report.json"), canonical_json(&report));
+    files.insert(
+        PathBuf::from("REPORT.md"),
+        crate::report::render_markdown(&report, &bundle, &p.lock, stats),
+    );
+    Ok(BuildOutput {
+        bundle,
+        json: GeneratedJson { files },
+        report,
+    })
+}
+
+/// The bundle records as the canonical JSON files of the `data/generated/` layout (pipeline.md §8.1): `manifest.json`,
+/// `weapons/<file>.json`, `items/<file>.json` (every kind of `derive::ITEM_FILES`, the placed buffs, custom stats and
+/// Incarnon perks included, T18b), `enemies/<module>.json`, `sets.json`, `stances.json`, `combo_tables.json`,
+/// `modular.json`, `frames.json`, `rules.json`, `names/<locale>.json`, `stable_keys.json` and `retired_keys.json`
+/// (when not empty). `weapon_files` and `enemy_files` name the file of each weapon and enemy (index = id). The spec
+/// tables, the licence and the report are added by the build.
+pub fn bundle_files(
+    bundle: &wfd_model::Bundle,
+    weapon_files: &[&str],
+    enemy_files: &[Box<str>],
+) -> BTreeMap<PathBuf, String> {
     let mut files: BTreeMap<PathBuf, String> = BTreeMap::new();
     let mut put = |rel: &str, text: String| {
         files.insert(PathBuf::from(rel), text);
@@ -454,7 +482,7 @@ fn emit(
         let list: Vec<&wfd_model::Weapon> = bundle
             .weapons
             .iter()
-            .zip(&d.weapon_files)
+            .zip(weapon_files)
             .filter(|(_, wf)| **wf == f)
             .map(|(w, _)| w)
             .collect();
@@ -469,7 +497,7 @@ fn emit(
         put(&format!("items/{f}.json"), canonical_json(&list));
     }
     let mut by_file: BTreeMap<&str, Vec<&wfd_model::Enemy>> = BTreeMap::new();
-    for (e, f) in bundle.enemies.iter().zip(&d.enemy_files) {
+    for (e, f) in bundle.enemies.iter().zip(enemy_files) {
         by_file.entry(f).or_default().push(e);
     }
     for (f, list) in by_file {
@@ -488,20 +516,7 @@ fn emit(
     if !bundle.retired_keys.is_empty() {
         put("retired_keys.json", canonical_json(&bundle.retired_keys));
     }
-    for (rel, text) in spec.json_files() {
-        files.insert(rel, text);
-    }
-    files.insert(PathBuf::from("LICENSE"), LICENSE_TEXT.to_owned());
-    files.insert(PathBuf::from("report.json"), canonical_json(&report));
-    files.insert(
-        PathBuf::from("REPORT.md"),
-        crate::report::render_markdown(&report, &bundle, &p.lock, stats),
-    );
-    Ok(BuildOutput {
-        bundle,
-        json: GeneratedJson { files },
-        report,
-    })
+    files
 }
 
 #[cfg(test)]
@@ -712,6 +727,23 @@ mod tests {
             no_heavy.is_empty(),
             "9-C heavy rows without a HeavyDef: {no_heavy:?}"
         );
+        // pipeline.md §5.1 "mod sets" (identity PE first; T18b): every set has its own uniqueName, and the wiki's
+        // Gladiator Set (whose InternalName is the Augur Set's) takes its members' Public Export modSet.
+        let mut set_names: Vec<&str> = b.sets.iter().map(|s| s.unique_name.as_str()).collect();
+        set_names.sort_unstable();
+        let n = set_names.len();
+        set_names.dedup();
+        assert_eq!(set_names.len(), n, "two sets share a uniqueName");
+        let gladiator = b
+            .sets
+            .iter()
+            .find(|s| en(&s.name) == "Gladiator Set")
+            .expect("Gladiator Set");
+        assert_eq!(
+            gladiator.unique_name.as_str(),
+            "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod"
+        );
+        assert_eq!(gladiator.members.len(), 6);
     }
 
     /// testing.md §4 "Modular assembly" on the pipeline side: the kitgun tables reproduce every pre-expanded combo

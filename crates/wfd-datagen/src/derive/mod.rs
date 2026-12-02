@@ -19,6 +19,7 @@ pub mod melee;
 pub mod modular;
 pub mod names;
 pub mod overrides;
+pub mod placed;
 pub mod rules;
 mod stances;
 pub mod weapons;
@@ -300,9 +301,10 @@ pub fn derive_bundle(
     let mut item_by_name: BTreeMap<String, ItemId> = BTreeMap::new();
     let mut item_by_un: BTreeMap<UniqueName, ItemId> = BTreeMap::new();
     let mut stance_n = 0u16;
+    let family_ids = placed::family_ids(j);
     for (k, (it, kind, slot, _)) in item_plan.iter().enumerate() {
         let kind = match kind {
-            items::Kind::Item(k) => k.clone(),
+            items::Kind::Item(k) => placed::number_family(k.clone(), it, &family_ids),
             items::Kind::Stance => {
                 stance_n += 1;
                 ItemKind::Stance {
@@ -343,18 +345,22 @@ pub fn derive_bundle(
         .enumerate()
         .map(|(i, s)| {
             names.insert(name_key(&s.unique_name), s.name.clone());
+            let members: Vec<ItemId> = items_out
+                .iter()
+                .filter(|it| it.set == Some(SetId(i as u16)))
+                .map(|it| it.id)
+                .collect();
+            // The curated set file (T18b, `join::placed`): bonus, noncounting, member scale.
+            let (bonus, noncounting, member_scale) =
+                placed::set_fields(s, &members, &item_by_un, report);
             SetDef {
                 id: SetId(i as u16),
                 unique_name: s.unique_name.clone(),
                 name: name_key(&s.unique_name),
-                members: items_out
-                    .iter()
-                    .filter(|it| it.set == Some(SetId(i as u16)))
-                    .map(|it| it.id)
-                    .collect(),
-                noncounting: Default::default(),
-                bonus: Vec::new(),
-                member_scale: None,
+                members: members.into_iter().collect(),
+                noncounting: noncounting.into_iter().collect(),
+                bonus,
+                member_scale,
             }
         })
         .collect();
@@ -599,6 +605,16 @@ pub fn derive_bundle(
         &attack_names,
         &english,
         &ov.compression,
+        report,
+    );
+
+    // ---- Incarnon families (T18b, `join::placed`; 09 §13) ----
+    placed::place_families(
+        j,
+        &family_ids,
+        &mut weapon_vec,
+        &items_out,
+        &item_by_un,
         report,
     );
 

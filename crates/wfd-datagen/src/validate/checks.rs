@@ -191,6 +191,11 @@ pub fn check_references(cx: &ItemCtx<'_>, report: &mut Report) {
                     matches!(k, CuratedKind::WeaponArcane | CuratedKind::FrameArcane)
                 }
                 JoinedItemSource::Shard => k == CuratedKind::Shard,
+                // Placed from this very file (T18b, `join::placed`).
+                JoinedItemSource::Buff => k == CuratedKind::Buff,
+                JoinedItemSource::CustomStat => k == CuratedKind::CustomStat,
+                // A perk id is never an item file's id.
+                JoinedItemSource::IncarnonPerk => false,
             };
             if !ok {
                 report.error(msg(format!(

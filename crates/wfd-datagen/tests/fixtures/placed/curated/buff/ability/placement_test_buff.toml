@@ -1,0 +1,21 @@
+# T18b placement fixture (README.md): a buff with a `wfd:` id and its kind fields; not game data.
+schema = 1
+id = "wfd:buff/placement_test"
+name = "Placement Test Buff"
+kind = "buff"
+status = "draft"
+group = "ability"
+toggle = "T-13"
+strength_scaled = true
+duration_scaled = true
+default_caster = "ally"
+subsumable = true
+ability_source = true
+inspiration_key = "o.test"
+max_rank = 3
+sources = ["T18b placement fixture"]
+notes = "Test data for tests/placement.rs."
+
+[[effect]]
+stat = "base_dmg"
+value = 0.5

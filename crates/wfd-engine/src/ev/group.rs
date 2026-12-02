@@ -1071,4 +1071,35 @@ mod tests {
         }
         assert!(close(0.3 * 1.25 * 1.25 + 0.7, 1.16875, 1e-15));
     }
+
+    #[test]
+    fn tv_00_01_step_10_state_b() {
+        // 00 §3.8 step 10, state B (10 COR and 5 PUN certain on the Lancer, armor view): direct burst 32,219.10, Slash DoT
+        // by Little's law 2,152.50, dps_burst 34,371.60, dps_sustained (× ρ) 23,879.07, the event of the prepared unit's
+        // first shot at that state.
+        let f = Fixture::braton();
+        let e = Engine::new(f.gd.bundle());
+        let p = UnitPrep::new(e, &f.cs, &f.cb, &[f.cb.attacks[0]]).expect("unit");
+        let ua = &p.attacks[0];
+        let cx = p.cx(0);
+        let mut pt = crate::ev::kernel::fresh_point();
+        pt.certain[wfd_model::StatusType::COR.index()] = 10;
+        pt.certain[wfd_model::StatusType::PUN.index()] = 5;
+        let st = crate::ev::kernel::EvState::of(&pt, &ua.ra, View::Armor);
+        let shot = p.firing[0].sched.shots[0];
+        let ev = crate::ev::kernel::event(&cx, &ua.mechs, &ua.ra, &shot, &st, View::Armor);
+        let efr = ua.ra.firing.efr;
+        let direct = ev.direct * efr;
+        let dot: f64 = ev
+            .dots
+            .iter()
+            .filter(|d| d.status == wfd_model::StatusType::SLA)
+            .map(|d| f64::from(d.ticks) * d.tick(1.0, &|_| 1.0))
+            .sum::<f64>()
+            * efr;
+        assert!((direct - 32219.10).abs() < 5e-3, "{direct}");
+        assert!((dot - 2152.50).abs() < 5e-3, "{dot}");
+        assert!((direct + dot - 34371.60).abs() < 5e-3);
+        assert!(((direct + dot) * ua.ra.firing.duty - 23879.07).abs() < 5e-3);
+    }
 }

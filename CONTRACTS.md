@@ -7594,3 +7594,126 @@ T22's 34, T26-R14's 2, T26-R1's 2). T26 stays open on these two items until then
 failed (embedded file count differed from `data/curated/` right after the 17 new files appeared; a rebuild passes it, and
 so did the full rerun): a stale embedded tree, likely the compile cache; noted for T11's owner, no change made.
 Licence: AD-11 interim rule (wiki values, CC BY-NC-SA, as for every curated file).
+
+---
+
+## 2026-12-02 · T15b · EV window walk
+
+T15b implements the window walk of 08 E-8.12 (`ev::window_exact`), Heat in the window (E-8.5, E-8.6 through prefix
+products, the pool of E-8.8 and the T-43 external episode; `ev::heat`), the evaluation units of 08 §9 and `Engine::ev`
+(`ev::group`), the bins and curves of 08 §8.1-§8.4 (`ev::series`), the window chain of a class (b) condition (E-8.15,
+`ev::window_exact::CondWalk`), and the outcome of the spec round on the T15a/T16 requests on the EV side (docs a4468f5).
+Affected tasks: T15c (`Kernel::score` and TTK on the walk: `UnitPrep`, `window_exact`), T16b (the MC side of the per-unit
+trigger forms, M_tick and Encumber on derived instances), T17 (probes and `CalcReport` read `EvOut`; the deviation
+flag's G-20 to G-25).
+
+### Additions (T15b's files; nothing frozen changes)
+
+| Item | File | What |
+|---|---|---|
+| `WindowReq`, `WindowOut` (`landed`, `dps_window`, `pending`, `direct`, `dot`, `heat`, `per_type`, `per_source`, `per_attack`, `bins`, `series`, `uptime`, `crit_tiers`, `events`, `add`), `EventRec`, `window_exact` | `ev/window_exact.rs` | E-8.12 on a prepared unit, one view: the state before each proc event from the earlier events (E-8.4 by a backward scan bounded by the longest duration; E-8.27 with the forced ragdoll of melee strikes; E-8.5/E-8.6; the E-8.15 chains; s_flat; the shot's sniper multiplier and reloaded fraction), the event by the kernel with L3's gates and the build's switches split and the evaluator's dynamic terms re-resolved (engine.md §7.4, 08 §5.10), every DoT registration tick by tick at its landing point (E-8.11: survival, two-time conditional, ELE/GAS group "+1"), the Heat pool, the pending DoT (08 §4.6) and the curves |
+| `event_units`, `inst_p`, `xh_p`, `p_miss`, `count_within_p`, `count_within_period`, `EnervateUnit`, `enervate_forward`, `CondWalk`, `forced_ragdoll`, `ragdoll_entry`, `steady_heat`, `fresh_heat` | `ev/window_exact.rs` | the per-unit trigger forms of 04 E-4.9 / 08 E-8.15 as revised (one function the window chain and `ev::steady` share), the E-8.15 chain over (k, t_l, c, r) with the per-shot miss step, 04 E-4.21's forward pass, E-8.27's r_f, E-8.14's Heat window means and the Heat credit of `hit_fresh` |
+| `HeatTrack` (`push`, `presence`, `omega`, `iota`, `k0_law`, `strip`, `strip_without`), `HeatEvent`, `HeatParams`, `pool_pulses`, `external_pulses`; re-exports `strip_counter`, `steady_strip` (R-T15a-3) | `ev/heat.rs` | E-8.5, E-8.6, E-8.8 (TV-08-06 (a), (b) exact; a brute-force enumeration test) |
+| `UnitAttack`, `FiringPlan`, `UnitPrep` (`new`, `assemble`, `cx`, `links`, `child_n`, `events`, `zero_delay_links`, `child_times_at`, `source`), `EventKind`, `WalkEvent`, `timelines`, `evaluate`, `SteadyMetrics`, `steady_metrics`, `hit_fresh_unit` | `ev/group.rs` | 08 §4.1-§4.3, §9 (T-22 combined units on one timeline, T-22 off member by member, a child member on its parent's schedule); `Engine::ev` |
+| `Bins`, `crit_tiers` | `ev/series.rs` | 08 §8.1 bins on the grid (TV-08-27), the bin averages of §8.3, §8.4 |
+| `benches/window.rs` | (T15c's file, created for T15b's acceptance like T15a's `steady.rs`) | `window_exact` and `Engine::ev` on the 00 §3.8 scenario |
+| section `08 EV window walk (T15b)` | `spec_constants.rs` (T13's) | `EV_HEAT_PULSE_STEP_US` (03 E-3.7, 08 E-8.8), `EV_HEAT_IGNITION_EPS` (08 E-8.8), `ENCUMBER_TYPES` (02 E-2.17) |
+
+### Edits in other owners' files (each with a test)
+
+- `lib.rs` (T17): the body of `Engine::ev` is `ev::group::evaluate` (R-T15a-5; the label `T15a` of its doc changed).
+- `ev/kernel.rs` (T15a): `EventEv.{heat_xeta, tiers, tier_w, child_units}`, `InstanceEv.{heat_xeta, unit}`,
+  `InstanceSummary.unit`, `UnitTrig`, `XhUnit`, `MAX_XH_UNITS` (the trigger-unit view of an instance: its own A_s, P(no
+  proc), P(plain) without its extra hits' procs, which are units of their own, and its extra hits); `child_event` (a
+  delayed child's own proc event, R-T15a-12 (b) in the window walk); `mix_list` (the instance mixing of `mix_events`
+  for both lists); M_tick applied to every DoT registration, Heat value and Blast host hit of an instance (ruling 2);
+  the `child_instances` doc after 06 E-6.24's revision.
+- `ev/steady.rs` (T15a): `strip_counter` counts an ignition at the consumer's own time that precedes it as a young
+  episode (E-8.6 "each ignition event e < τ" in the order of 4.3; it was put at k_h = 4: a bug for DUPLEX and
+  instant bursts; test `ev::heat::tests::a_same_time_ignition_is_a_young_episode`); the trigger rates rewritten on the
+  per-unit forms (`period_units`, `trigger_per_period` with `count_within` exact over the period's units, `next_shot_after`
+  as its inner trigger's units, the first/last-shot marks from the 06 §10.4 fractions, `combo`/`while_*` no events);
+  `cond_states` takes the per-use product for a single refresh stack consumed by the next shot or heavy (TV-04-54) and
+  the per-shot renewal for `reset_on = (on_miss, count)` (TV-08-34 (b)); `EventCounts::of` adds the forced ragdoll of
+  the strike (R-T15a-8); `s_flat_points` takes the real schedule for `dps_sustained` (R-T15a-9).
+- `ev/cond_stacks.rs` (T15a): `consume_units` (E-8.15b's per-use product), `reset_shot_cycle_mean`.
+- `ev/distinct.rs` (T15a): `EncInstance`, `encumber_pass` (02 E-2.17 over extra hits and Melee Duplicate copies, TV-02-12's
+  new rows), `PassStep`, `encumber_presence_pass` (08 E-8.2's (z°, z¹) pass, TV-08-35).
+- `ev/gates.rs` (T15a): the binary form's doc (01 E-1.14 `binary`, gap G-25); the code already did it.
+- `ev/joint.rs` (T15a): `CritModel::of` reads `CritResolved.cc_set` (R-T15a-10); the comparison heuristic is gone.
+- `resolve/mod.rs`, `resolve/point.rs` (T13): `CritResolved.cc_set: Option<f64>` (R-T15a-10); `StatusResolved.sc_listed`
+  (the listed SC0's share of SC, which alone the Kohm family divides, ruling 3 (g); the kernel uses it, the MC side is
+  T16b's); `ResolvedAttack.twice: TwiceTicks` with `m_tick()` (the `dot = "twice"` groups' factors of the resolution:
+  the M_tick carrier of ruling 2, engine.md §4; L3 fills it from the groups' `mult.<n>` rows, so a pin or a T-02 point
+  mass is in it and a gating switch is the evaluator's branch). Test `ev::group::tests::m_tick_and_a_class_u_switch_in_every_mode`
+  (also the EV test of ruling 3 that splits a class (u) switch under `all_max` and `none`: 1.45 and the seed × tick
+  mixture 2.575, not 1.45², in every mode; Vauban under `all_max` 1.25 and 1.5625).
+- `mechanics/mod.rs` (T14): `call_order` ranks a `proc_on_event` on `hit` before Internal Bleeding, Hunter Munitions and
+  Encumber (R-T16-2, 02 §4.8 steps 8-9). `mechanics/proc_on_event.rs` (T14): the MC triggers of E-2.15 and E-2.17 count
+  the procs those members added (`McSink.forced`, `mc/events.rs`, T16's: a new field with its default). `mc/tests.rs`
+  (T16): `tv_02_26_mc_random_type_and_chance_procs` un-ignored; it read the Encumber member's diagnostics at index 2,
+  which is 1 (the test never ran). The TV-02-26 MC case is `external` on it.
+- `mechanics/conditions.rs` (T14): `count_within` keeps its window after firing (04 E-4.9, OQ-443: every k-th or later
+  success within Δt fires; its test extended).
+- `mc/sim.rs` (T16) `child_gate` and `wfd-model` `AttackRoles::STUN_GATED` (T01a): doc comments after 06 E-6.24's
+  revision (the stun gate is on the children of the stun-gated attack).
+- `crates/wfd-engine/Cargo.toml` (T17): `[[bench]] name = "window"`.
+- Twins (T09's): the 7 `pending = "T15b"` vectors are `external` cases on T15b's tests (TV-08-03 EV, -05 EV, -06 (a),
+  (b), -12 (a), (b), -18 EV, -20 EV, -27); TV-08-12's compat case is `pending = "T17"` (the D-086 credited accounting
+  is T17's compatibility profile). New twins: TV-02-12's three rows (external on `ev::distinct`) and its MC row
+  (pending T16b), TV-04-52 to TV-04-56 (external), TV-08-34 (a) and (b) (external) with the MC case pending T16b, TV-08-35
+  (external) with the MC case pending T16b. `pending_t15b`: 0 cases. Stage registry: `heat_strip_counter` already
+  takes the window inputs (T15a), so T15b adds no entry (P3-5).
+
+### Choices where the spec leaves room or the implementation approximates (documented in the code)
+
+1. The walk runs once per view (the overguard view has its own caps and no ragdoll; the other views share the status
+   timeline but are walked separately, the cost ×views).
+2. A delayed child's event uses the child attack's mean resolution (no gate split, no dynamic deltas); the zero-delay
+   children of a root that is not a member (a child-only unit) are events of their own at the root's hit time, one per
+   child link.
+3. Heat: v^ign and v^live (E-8.8: the seeds' Heat indicator fixed at 0 and 1) scale the event's v by the plain event at
+   the state with the episode dead and live, when the attack has a CO term; the pulses' enemy factor is that of the
+   member whose Heat source sets D (08 §5.4) and the pulses are credited to it; under T-43 external Heat X̄ is the own
+   proc's; pending pulses are bounded by the horizon.
+4. E-8.15 chains: independent timers that also carry `consume_on` or `reset_on` walk a single t_l (as shared_lose_one);
+   value decay is not applied in the window chain; Secondary Enervate (a `counter_bonus`) keeps T14's expected-path
+   counter in the kernel: `enervate_forward` implements E-4.21's per-unit step (TV-04-56 (d)) but is not wired into the
+   counter (open item 04 E-4.21, below).
+5. Trigger units: the shot unit's `on_status(s)` is the product over its pellets (the π' pass without the Encumber
+   coupling, which the kernel takes as independent, T14's approximation of open-items.md §11; `encumber_presence_pass`
+   is the exact pass, tested on TV-08-35 but not wired into the kernel's events).
+6. `Engine::ev`: `WindowFast` falls back to `WindowExact` (T15c); the layered view walks the armor view's quantities and
+   has no `ttk` (T15c); `form_duration_s` is absent (not computed); the steady metrics of a unit with several members
+   are the sum of each member's own steady metrics, and those of a child-only unit are absent (below, R-T15b-2).
+
+### Requests to the manager (work-breakdown.md §2.4)
+
+- **R-T15b-1 (open items of open-items.md §17, applied as the manager note says).** 02 E-2.17 `w_i'` (open item 6):
+  `encumber_pass` takes the conditional existence of the proposed fix (1 for the parent chain and the parent's extra
+  hits before i), which coincides with the text on TV-02-12's rows. 04 E-4.9 / 08 E-8.15 `on_plain_hit` of a Xata's
+  Whisper extra hit under Encumber (open items 4 and 5): `xh_p` returns 1, the text as written, since the kernel lands
+  no Encumber proc on extra hits (marked in the code). 04 E-4.21 / 08 E-8.15 Enervate per-unit rules (open items 1, 2):
+  `enervate_forward` follows the text (extra-hit units raise h, never b; TV-04-56 (d)); the child-unit, once-per-grid-
+  time and per-position steady rules of the proposed fix are not implemented, because the kernel's Enervate counter is
+  T14's homogeneous renewal. 03 §9.8 (open item 3): no seed is formed for an Encumber proc on an extra hit (the kernel
+  lands none). Proposed: wire Encumber on derived instances into the kernel's event pass (the `encumber_pass` /
+  `encumber_presence_pass` functions) after the next spec round settles items 1-3, together with T16b's MC side.
+- **R-T15b-2 (not done: R-T15a-12 (b) in the steady evaluation).** Delayed children enter the window walk as events of
+  their own (`child_event`), but `ev::steady` still evaluates one attack's period: `Engine::ev`'s `dps_burst` and
+  `dps_sustained` of a family unit leave its children out (zero-delay children too: `steady_build` passes none). Proposed:
+  T15c, whose `Kernel::score` needs the same unit period, adds the child slots (zero-delay as `ChildUnit`s, delayed as
+  events at the parent's rate with their own arrival state) and `Engine::ev` reads them.
+- **R-T15b-3 (performance, informational).** `cargo bench -p wfd-engine --bench window -- --quick` (load of the shared
+  machine): `window_exact` on the 00 §3.8 scenario (225 events and their Slash ticks, armor view) 3.95 ms [3.79, 3.99],
+  about 17.6 µs per event against engine.md §13's 0.2 µs; `Engine::ev` with two views 10.0 ms. Most of the time is the
+  kernel event (≈3 µs) and the tick states (a live count per tick); T37's tuning and T15c's `WindowFast`.
+
+### Acceptance
+
+`cargo test -p wfd-engine -- ev::window ev::heat ev::group` (TV-08-03 EV, -05, -06 (a) through the walk and E-8.8 (a),
+(b), -07, -12, -18, -20 (EV, 1e-9), -21 (T15a's), -27 in `ev::series`; 00 §3.8 step 10 state B in
+`ev::group::tests::tv_00_01_step_10_state_b` on the prepared unit (and T15a's kernel test); TV-08-11 through
+`Engine::ev`), the new twins' tests in
+`ev::window_exact`, `ev::cond_stacks`, `ev::distinct`, `cargo bench -p wfd-engine --bench window -- --quick` (baseline
+above), `cargo xtask spec-vectors --check` (no T15b line), `cargo test -p wfd-engine --test spec_conformance`.

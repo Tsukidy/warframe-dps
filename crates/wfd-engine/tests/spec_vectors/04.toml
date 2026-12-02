@@ -115,10 +115,11 @@ source = "04 §15"
 title = ": sequential pellets (EV of the rule E-4.2, computed as `08` E-8.10)."
 kind = "scenario"
 setup = "Fresh target (nothing present), SC = 0.5, two status types with w = (0.25, 0.75), no forced procs, no Encumber, MS = 2.6 (pellets 0 and 1 certain, pellet 2 with weight 0.6), b_co = 0.8, B' = B_ref = 100, A = 1.65"
-pending = "T15a"
 note = "EV of E-4.2 computed as 08 E-8.10 (the kernel's sequential-pellet expectation)"
 
 [[vector."TV-04-08".case]]
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::distinct::tests::tv_04_08_sequential_pellets (A_s per pellet of 02 E-2.18, E[n_j] of 08 E-8.10 through the forward pass `SiblingPass`, Σ w·E[C] and Σ w·E[Y]; the probe paths are T17's)"
 expect = { "attack[normal_attack].proc.any[0]" = 0.125, "attack[normal_attack].proc.any[1]" = 0.375, "attack[normal_attack].co.e_n[1]" = 0.5, "attack[normal_attack].co.e_n[2]" = 0.84375, "attack[normal_attack].co.e_c_sum" = 0.805, "attack[normal_attack].co.e_y_sum" = 769.5 }
 
 [vector."TV-04-09"]
@@ -364,8 +365,7 @@ source = "04 §15"
 title = ": condition state machine (E-4.8, E-4.9)."
 kind = "scenario"
 setup = "- Galvanized Shot, 3 stacks at t = 0, no further kills (`shared_lose_one`, D = 14 s): stacks at t = 0, 13.9 → 3 (b_co 1.2); t = 14, 27.9 → 2 (0.8); t = 28, 41.9 → 1 (0.4); t = 42 → **0**. - Galvanized Scope stacks gained at t = 0, 1, 2, 3, 4 (`independent`, 12 s): at t = 12.5 → **4** stacks; with the weak-point-hit part active, CC_rel = 1.20 + 4 × 0.40 = **2.80**. - Single stack, refresh: λ = 0.075 /s (Arcane Rage: 0.5 headshots/s × 0.15), D = 24 s → E[value]/v = `1 − e^(−1.8)` = **0.834701**. - `shared_lose_one`, m = 3, g = 1, λ·D = 0.5: stationary post-event π = (0.426882, 0.276927, 0.296191) for k = 1, 2, 3; time-average E[stacks] = **0.985851** (three Monte Carlo runs of 3 × 10^6 Poisson events each gave 0.98408 to 0.98647). - `independent`, m = 5, λ·D = 3.0: E[min(N, 5)] = **2.865379**."
-pending = "T15a"
-note = "the time-walk cases are the MC condition state machine (T14's mechanics); the stationary EV forms of E-4.9 are T15a's (ev/cond_stacks.rs); engine.md §14 names no task for this vector"
+note = "the time-walk cases are the MC condition state machine (T14's mechanics); the stationary EV forms of E-4.9 are T15a's (ev/cond_stacks.rs, stage `cond_steady`); engine.md §14 names no task for this vector"
 
 [[vector."TV-04-14".case]]
 kind = "external"
@@ -387,13 +387,19 @@ expect = { "attack[normal_attack].cc_rel" = 2.8 }
 
 [[vector."TV-04-14".case]]
 name = "single stack, refresh (Arcane Rage)"
+kind = "stage"
+stage = "cond_steady"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].cond.mean_fraction" = 0.834701 }
+input = { timer = "refresh", d = 24, lambda = 0.075 }
+expect = { mean_fraction = 0.834701 }
 
 [[vector."TV-04-14".case]]
 name = "shared_lose_one, m 3, λ·D 0.5"
+kind = "stage"
+stage = "cond_steady"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].cond.pi[1]" = 0.426882, "attack[normal_attack].cond.pi[2]" = 0.276927, "attack[normal_attack].cond.pi[3]" = 0.296191, "attack[normal_attack].cond.mean" = 0.985851 }
+input = { timer = "shared_lose_one", m = 3, g = 1, d = 1, lambda = 0.5 }
+expect = { "pi[1]" = 0.426882, "pi[2]" = 0.276927, "pi[3]" = 0.296191, mean = 0.985851 }
 
 [[vector."TV-04-14".case]]
 name = "independent, m 5, λ·D 3.0"
@@ -785,22 +791,26 @@ setup = "Instances per parent `1 + p_dup·P(k = 1)`, p_vig = 0: rank 5, CC 0.6 �
 
 [[vector."TV-04-28".case]]
 name = "instances per parent [r5_cc0.6]"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_04_28_melee_duplicate_instances_per_parent (1 + p_dup·P(k = 1): the instance weights of `ev::kernel::event` with the `repeat_hit` mechanic, the copy an instance of weight p_dup·P(k = 1); the probe path is T17's)"
 expect = { "attack[normal_attack].dup.instances" = 1.6 }
 
 [[vector."TV-04-28".case]]
 name = "instances per parent [r5_cc1.4]"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_04_28_melee_duplicate_instances_per_parent (1 + p_dup·P(k = 1): the instance weights of `ev::kernel::event` with the `repeat_hit` mechanic, the copy an instance of weight p_dup·P(k = 1); the probe path is T17's)"
 expect = { "attack[normal_attack].dup.instances" = 1.6 }
 
 [[vector."TV-04-28".case]]
 name = "instances per parent [r5_cc2.5]"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_04_28_melee_duplicate_instances_per_parent (1 + p_dup·P(k = 1): the instance weights of `ev::kernel::event` with the `repeat_hit` mechanic, the copy an instance of weight p_dup·P(k = 1); the probe path is T17's)"
 expect = { "attack[normal_attack].dup.instances" = 1.0 }
 
 [[vector."TV-04-28".case]]
 name = "instances per parent [r0_cc0.6]"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_04_28_melee_duplicate_instances_per_parent (1 + p_dup·P(k = 1): the instance weights of `ev::kernel::event` with the `repeat_hit` mechanic, the copy an instance of weight p_dup·P(k = 1); the probe path is T17's)"
 expect = { "attack[normal_attack].dup.instances" = 1.15 }
 
 [[vector."TV-04-28".case]]
@@ -1083,17 +1093,22 @@ source = "04 §15"
 title = ": Laetum Overwhelming Attrition under `simulated` (§5.12, E-4.9)."
 kind = "scenario"
 setup = "Illustrative: 2.0 pellet units per second on the target, CC 0.90 (P(k = 0) = 0.10), SC 0.50 (no on-crit or forced proc: P(no delivered proc | k = 0) = 1 − SC = 0.50), D = 10 s, m = 3, g = 1. P(`on_plain_hit`) per unit = 0.05, λ = 0.10 /s, λ·D = 1.0: stationary post-event π = (0.093075, 0.159930, 0.746995) for k = 1, 2, 3; time-average E[stacks] = **2.126111**, so A += 4.00 × 2.126111 = **8.504443** on every instance (three Monte Carlo runs of 2 × 10^6 s gave 2.1214 to 2.1291). With Xata's Whisper (one extra hit per pellet, probability 1 each): λ = 2.10 /s, λ·D = 21, E[stacks] = **3.000000**, A += **12.000000**. Under `all_max`: A += 12.00 on every instance, crit or not; under `none`: 0."
-pending = "T15a"
 
 [[vector."TV-04-47".case]]
 name = "simulated"
+kind = "stage"
+stage = "cond_steady"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].cond.pi[1]" = 0.093075, "attack[normal_attack].cond.pi[2]" = 0.15993, "attack[normal_attack].cond.pi[3]" = 0.746995, "attack[normal_attack].cond.mean" = 2.126111, "attack[normal_attack].a_add" = 8.504443 }
+input = { timer = "shared_lose_one", m = 3, g = 1, d = 10, rate = 2.0, trigger = "on_plain_hit", cc = 0.9, sc = 0.5, value = 4.0 }
+expect = { "pi[1]" = 0.093075, "pi[2]" = 0.15993, "pi[3]" = 0.746995, mean = 2.126111, a_add = 8.504443 }
 
 [[vector."TV-04-47".case]]
 name = "with Xata's Whisper"
+kind = "stage"
+stage = "cond_steady"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
-expect = { "attack[normal_attack].cond.mean" = 3.0, "attack[normal_attack].a_add" = 12.0 }
+input = { timer = "shared_lose_one", m = 3, g = 1, d = 10, rate = 2.0, trigger = "on_plain_hit", cc = 0.9, sc = 0.5, extra_rate = 2.0, value = 4.0 }
+expect = { mean = 3.0, a_add = 12.0 }
 
 [[vector."TV-04-47".case]]
 name = "all_max and none [all_max]"

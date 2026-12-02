@@ -6207,3 +6207,231 @@ work-breakdown.md).
 6. **Frontend**: two `LoadoutPane.test.tsx` tests timed out at 5 s once under load at the T20/T22 merge and passed on
    rerun; T38 (end-to-end completion) makes them robust (open-items.md §14).
 
+---
+
+## 2026-12-02 · T15a · EV kernel and steady metrics
+
+T15a implements the EV kernel of 08 E-8.9 (engine.md §7.1), the live-count law of E-8.3, the sequential-pellet CO
+count of E-8.10, the proc event of E-8.2 with the RAG mixing of E-8.27, DoT registrations with the two-time
+expectations of E-8.9 step 4b and the cap survival of E-8.11, gate splitting (engine.md §7.4), the steady fixed point
+and metrics of E-8.13/E-8.14 (Little's law, E-8.6 at the arrival, E-8.7), the steady condition forms of 04 E-4.9 /
+08 E-8.15b, the hit metrics of 08 §10 and the `Score` constructors. `instance.rs` (T14) is not changed: the kernel
+builds `InstanceOutcome` as engine.md §2.1 (R-T14-8) states. Affected tasks: T15b (`Engine::ev`, the window walk reads
+`ev::kernel::event` per shot, `EvState`, `DotTerm::tick`/`survival`, `ev::steady::strip_counter`), T15c (`Kernel::score`
+on `ev::steady`, bounds), T16 (EV vs MC), T17 (probes of these quantities).
+
+### Additions (all new public items of T15a's files; nothing frozen changes)
+
+| Item | File | What |
+|---|---|---|
+| `point(cx, ra, inst, st, view) -> PointOut` | `ev/kernel.rs` | the frozen point form, now implemented: pellet `st.pellet` with the earlier pellets of the same attack as siblings; Heat split from the marginals (`HeatDist::from_marginals`); no mechanics (it has none) |
+| `EvState { point, live: [LiveCount; N_ST], heat: HeatDist }`, `EvState::{of, fresh, fresh_in, presence}`, `fresh_point`, `switch_uptimes` | `ev/kernel.rs` | the consumer state the kernel reads: E-8.3 inputs per status under the view's caps (`caps_og` on the overguard view), the Heat live/dead split of E-8.6. `PointState` lacks the split and the siblings; T15b/T15c use `EvState` and `event` |
+| `InstanceSpec`, `InstanceEv`, `instance(cx, mechs, ra, shot, spec, es, sib, view, rag)` | `ev/kernel.rs` | one instance in one RAG branch: E-8.9 steps 1-6 (`GroupModel`: E[Y·c·Deb·Arm] as a sum of products over the groups PUN, COL, VIR/MAG, ARM and the sibling-extended CO indicators), own procs (E-2.12-E-2.14 with the Tau law, beams E-2.3, nullified procs), the mechanics through `mechanic_impl` (`ev_instance`, `ev_procs`, `ev_tier_factor`), derived hits on the enemy side, DoT registrations |
+| `EventEv`, `InstanceSummary`, `event(cx, mechs, ra, shot, es, view)`, `shot_instances` | `ev/kernel.rs` | one proc event (E-8.2): pellets with weights (frac(MS), T-41, shot weight), Melee Duplicate copies as later instances (08 §4.2), η, π (forward pass), c, m, v, the DoTs with the event's later procs (`DotTerm::later`), RAG branches mixed per event (TV-08-30) |
+| `CoTerm`, `TickSide`, `tick_side`, `tick_type`, `view_layer`, `ragdoll_rho` (E-8.27), `child_instances` (06 E-6.24 in the evaluators) | `ev/kernel.rs` | |
+| `LiveCount` (`poisson`, `of_events`, `for_each`, `expect`, `pmf`, `mean`, `presence`, `p_zero`, `p_cap`, `lambda0`, `max_n`), `zt_lambda`, `poisson_binomial`; `capped_poisson_mean` implemented | `ev/poisson.rs` | E-8.3 in log space (no underflow at large μ) |
+| `CritModel`, `CritDeltas`, `TierMarginal` (`three()` for `TierOutcome::Expected`), `ArmModel`, `HeatDist`, `arm_expect`, `expect_with_distinct_pred` (E-8.9 step 4a) | `ev/joint.rs` | |
+| `Siblings`, `SiblingPass`, `group_of`, `group_presence`, `indicator`, `expected_n`, `distinct_law`, `own_procs` | `ev/distinct.rs` | E-8.10 (KND and LIF one group) |
+| `ProcCount`, `surviving`, `DotTerm` (`tick`, `survival`, `scaled`), `stream_survival` | `ev/dot.rs` | E-8.11 |
+| `refresh_single`, `independent`, `shared_lose_one`, `shared_lose_all`, `no_refresh_single`, `consume_single`, `steady_stacks`, `SteadyStacks`, `plain_hit`, `reset_cycle_mean` | `ev/cond_stacks.rs` | 04 E-4.9, 08 E-8.15b |
+| `GateCase`, `gate_prob`, `split`, `resolutions` | `ev/gates.rs` | engine.md §7.4 with T13b's priority (the order of `GateSet.ids`); `linearized` or `elem_approx` → `ev.approx.gate_split_limit` (R-T13b-2) |
+| `Slot`, `Period` (`one`, `of_ranged`, `of_melee`, `count`), `EventCounts`, `durations_us`, `strip_counter` (E-8.6), `steady_strip` (E-8.7), `Arrival`, `SteadyIn`, `SteadyView`, `SteadyOut`, `steady_view`, `steady_of`, `steady_ranged`, `steady_melee`, `sniper_pmf`, `SniperShot` | `ev/steady.rs` | E-8.13, E-8.14; 06 E-6.16a |
+| `HitOut`, `hit_infight`, `hit_fresh`, `ammo_window`, `first_shot`, `fresh_event` | `ev/hit.rs` | 08 §10 |
+| `Score::{of_value, ttk_killed, ttk_extrapolated, ttk_never, as_bound}` | `ev/score.rs` | E-8.26 constructors |
+
+### Stage-registry entries (`stage_registry.rs`, T09's file, the C-21 rule)
+
+`heat_strip_counter` (steady `{ lambda, d, h_up, h_dn }` → E-8.7; window `{ d, h_up, h_dn, events: [[t, η]], tau }` →
+E-8.6; one entry, P3-5: the window function exists because the steady arrival state needs E-8.6 on the periodic list,
+so T15b has nothing left to extend), `live_count` (E-8.3), `dot_survival` (E-8.11, Little's law), `cond_steady` (04
+E-4.9, 08 E-8.15b), `sniper_combo` (06 E-6.16a on the shots of T08a's `schedule` adapter), `steady_period` (E-8.14 on
+a melee period of E-7.37). Inputs and outputs are in each adapter's doc.
+
+### Edits in other owners' files
+
+- `stage_registry.rs` (T09): the six entries above and two sentences of the module doc.
+- `spec_constants.rs` (T13): section `08 EV kernel and steady metrics (T15a)` with `EV_LAMBDA0_REL_TOL` (E-8.3),
+  `EV_POINT_MASS_EPS` (E-8.3), `EV_TAIL_EPS` (E-8.3), `EV_STEADY_TOL`, `EV_STEADY_MAX_ITER`, `EV_STEADY_DAMP_FROM`
+  (E-8.13), `EV_CHAIN_REPEAT_TOL`, `EV_RENEWAL_MASS_EPS` (E-8.15b).
+- `crates/wfd-engine/Cargo.toml` (T17): dev-dependency `criterion = { workspace = true }` and `[[bench]] name =
+  "steady"` (no new workspace dependency).
+- New test files beside T15a's: `ev/kernel_tests.rs` and `ev/steady_tests.rs`, the `#[cfg(test)]` modules of
+  `kernel.rs` and `steady.rs` (`#[path]`; `kernel::tests` is `pub(crate)` for the fixture helpers the other `ev` tests
+  share); T15a's files by extension of its Owns line.
+- `crates/wfd-engine/benches/steady.rs` (T15c's Owns line): created for T15a's acceptance line (the Braton steady
+  evaluation and one kernel event); T15c extends it.
+- Twins (T09's, R-T09-6): every `pending = "T15a"` line is gone (35): stage cases of the adapters above (TV-02-13,
+  TV-04-14, TV-04-47, TV-06-08(b), (c), TV-07-28's two dps_burst cases, TV-08-04, -08, -10, -24, -26, -29) and
+  `external` cases naming the T15a unit test that checks every expected value (TV-00-01 steps 5, 8 (both), 9, 10 state
+  A; TV-04-08, TV-04-28 (4); TV-06-27 Kuva Bramma per shot, Zymos [body], [head]; TV-08-09, -11, -17, -19, -25 (a),
+  (b), -28 (2), -30, -31, -32 (3)). No case was re-pointed to T17v. Cases of other tasks that T15a's code makes pass
+  (the rule of this task): TV-08-07 (4 window cases, `heat_strip_counter`), TV-08-21 (both cases; the second external
+  on `ev::joint::tests::tv_08_21_corrosive_and_heat`) and TV-00-01 step 10 state B (external on
+  `ev::kernel::tests::tv_00_01_step_10_state_b`) were pending on T15b; their markers are removed.
+
+### Choices where the spec leaves room or the implementation approximates (documented in the code)
+
+Revised by the review fixes below: what the first version listed as items 5, 7 and 10 is now implemented as the spec
+states; the remaining departures are requests (next section), not choices.
+
+1. `TierMarginal::three`: when Puncture moves CC across an integer the marginal tier law spans more than the three
+   tiers of `TierDist`; the tiers above base + 2 fold into base + 2 with their crit mass (E[c] unchanged).
+2. Mechanic procs (`ev_procs`) join the instance's presence as independent of its own procs; the Encumber coupling of
+   02 E-2.17/E-2.18 (y0, y1 of the forward pass) is not modelled (the T14 approximation of open-items.md §11).
+3. Derived hits: `weight·E[c]·Σ w_t·u_t·E[Deb]·E[A]` with the parent's E[Y] in `w`; the CO correlation of an extra hit
+   with the debuff groups is not expanded.
+4. ELE/GAS "+1" per tick group: shared by the group's events in proportion to their presence π (Decision of E-8.11);
+   the group is formed from the periodic occurrences whose ticks land on the same grid time.
+5. Hit metrics: one parent hit is one shot record (slot) of the period; `hit_infight` adds the period's Little's-law
+   DoT per slot.
+6. Every class (c)/(u) switch a term of the build reads is evaluated on and off (E-8.9 step 4c; a `Switch` condition
+   exists only for a nonlinear use, `compile::conditions`), together with L3's gates, up to `MAX_SPLIT_GATES` (4);
+   beyond, switches stay at u_e and `ev.approx.gate_split_limit` is warned (engine.md §7.4).
+
+### Requests to the manager (work-breakdown.md §2.4)
+
+- **R-T15a-1 (spec conflict).** 06 E-6.24 puts the Zymos stun gate on the headshot-only children ("and, for Zymos,
+  the target can be stunned"), so the explosion itself would vanish on an overguarded target; TV-06-27 gives 1
+  explosion and 0 spores there. Provisional: the vector (`child_instances` gates the descendants of the stun-gated
+  attack, not the attack itself). Proposed: 06 E-6.24 "… and, for the children of a stun-gated attack (Zymos spores),
+  the target can be stunned".
+- **R-T15a-2 (performance; acceptance item not met).** `cargo bench -p wfd-engine --bench steady -- --quick` on this
+  machine (4 cores shared with other agents' builds while measuring): `steady_ranged` (burst + sustained, armor view,
+  Braton) 37.5 µs [36.0, 37.9], one kernel event of 2 pellets 2.57 µs [2.55, 2.65] after the review fixes (the first
+  version measured 24.5 µs and 1.9 µs on a quieter machine); engine.md §13's `Steady` target is ≤ 1 µs (CI within
+  2×). The acceptance line is not met and stays visibly failing. The cost is the exact
+  enumerations of E-8.9 (PUN × COL, COR × Heat per instance), the per-tick states of Little's law and the per-view
+  fixed point. The review fixes removed the per-iteration window counting (`Windows`, computed once per period) and
+  the heap allocation of the Heat event lists; the remaining `Vec`s (`SteadyView.events`, `arrivals`, the window
+  table) are per call, not per iteration. Proposed: the 1 µs `Steady` target applies to T15c's optimizer kernel
+  (`Kernel::score` with tables precomputed per scenario, engine.md §7.9), and T15a's acceptance measures the reference
+  evaluator against a target the manager sets (or is ruled informational until T15c).
+- **R-T15a-3.** E-8.6 lives in `ev/steady.rs` (`strip_counter`), not in T15b's `ev/heat.rs`: the steady arrival state
+  needs it; T15b's window walk calls it (or moves it with a re-export).
+- **R-T15a-4 (frozen signature).** The frozen `point(cx, ra, inst, st, view)` carries no mechanics (`EvalCtx` holds
+  the attack's dynamic terms, not its `MechSet`), while engine.md §7.1 says it calls them. Done: `point_with(cx, mechs,
+  ra, inst, st, view)` (a new function, the smallest backward-compatible change) calls them and applies the enemy side
+  to their derived hits; `point` is `point_with` with none. Proposed engine.md §7.1: "`point_with(cx, mechs, …)` …
+  calls the attack's mechanics …; `point` is the form without mechanics; the evaluators use `event_unit` (one proc
+  event with its zero-delay children)". The point forms cannot be exact for the Heat live/dead correlation (the
+  marginals of `PointState`); the evaluators use `EvState`.
+- **R-T15a-5.** `Engine::ev` (`lib.rs`, T17's file) still reads `todo!("T15a")`, while work-breakdown.md gives
+  `Engine::ev` to T15b (its Provides line); T15a leaves it to T15b, whose window walk produces `EvOut`
+  (`dps_window`, series, pending DoT). The label is not edited here (T17's file).
+- **R-T15a-6 (departure: stack gates).** A split class (b) gate (L3's `GateSet`) is a binary state on with probability
+  `E[stacks]/m` at its full count (mean-preserving, exact for a single stack); 01 E-1.14 / 08 E-8.15 ask for the state
+  distribution P(stacks = k), k = 0..m, with a resolution per k. Provisional: the binary split. Affected: multi-stack
+  gated element and set-override rows (no vector yet). Proposed: keep it (bounded cost) or extend `ev::gates` with
+  per-k resolutions for m ≤ 4.
+- **R-T15a-7 (departure: DoT seeds).** The DoT seed of an instance takes `E[Y·c·N] = E[Y·c]·E[N]`: the Tau indicator of
+  the CO count and the Tau-dependent proc count are not expanded jointly (E-8.11 wants the pairs of S_ι with m_{s,ι}
+  expanded); `co_dot_mode = per_tick` reads the seed-time count. Affected: Tau builds with CO (no vector). Proposed:
+  accept as a documented approximation (gap class G-2) or expand the Tau group in the seed (cost ×|Tau support|).
+- **R-T15a-8 (data: forced ragdoll).** E-8.27's r_f has a forced part (`CrowdControl::Ragdoll` of weapon or stance
+  data, 02 E-2.13); the bundle carries no forced crowd control yet (R-T14-4, T16's note "none in the bundle yet"), so
+  the steady r_f is the Lifted part `π_LIF,f·P_LIF(t_f)` only. When the data arrives, `EventEv` needs the forced part
+  per instance (`ShotRec.melee` or `ResolvedAttack`).
+- **R-T15a-9 (Decision: s_flat window mean).** E-8.13's ARM factor of permanent flat strips is the mean over the shots
+  of [0, t_win] of the uninterrupted (burst) or real (sustained) schedule. Provisional: the steady period repeated from
+  t = 0 (the uninterrupted schedule of a constant-rate attack), stretched by 1/ρ for `dps_sustained` instead of the
+  real schedule with its reloads; qualifying hits are the direct (non-radial) instances with their weights (as the
+  simulator counts them, 05 §9.4 not refined); a DoT tick uses its seed shot's s_flat. Affected: Shattering Impact and
+  Metal Auger steady metrics.
+- **R-T15a-10 (T13's struct).** `CritModel` detects a crit-chance set-override by comparing `CritResolved.cc` with the
+  formula recomputed from the same rows (`resolve::crit::crit_chance`): a CC_set equal to the formula value would be
+  misread (Puncture added on top, 02 E-2.4). Proposed: T13 adds `CritResolved.cc_set: Option<f64>` (or a flag) through a
+  CONTRACTS entry, which `CritModel::of` reads; the heuristic stays until then.
+- **R-T15a-11 (ownership).** Files outside T15a's Owns line: `crates/wfd-engine/src/ev/{kernel_tests,steady_tests}.rs`
+  (the `#[path]` test modules of `kernel.rs` and `steady.rs`) and `crates/wfd-engine/benches/steady.rs` (T15c's, created
+  for T15a's acceptance line). Proposed §8 amendment: "T15a: `ev/{…}.rs` and their `#[path]` test files; T15a creates
+  `benches/steady.rs`, T15c extends it".
+- **R-T15a-12 (departures of the steady evaluator).** (a) Dynamic terms on schedule rows (06 timing other than L3's
+  timing buffs, 07 melee timing) are not applied: the period is the static resolution's (a stack-dependent fire rate
+  would make T_per part of the fixed point). (b) Delayed children (`ChildLink.delay > 0`) are not in the steady events
+  (only zero-delay children, `event_unit`); a child unit with delayed instances is T15b's group walk. (c) `ExtraPellet`
+  terms on rows other than L3's G members, and evaluator-row terms whose variables differ per pellet, are taken at
+  pellet 0. (d) On the evaluator's re-resolved rows a hit-outcome gate is weighed by the slot's first instance of the
+  previous iteration and a distinct predicate by its probability (the exact forms are on the kernel rows). (e) In step
+  6 (minimum of 1, attenuation) a step-4a predicate is taken at its probability. (f) Trigger rates beyond 04 E-4.9:
+  `count_within` with a Poisson count of `of` in the window, `next_shot_after(x)` = min(rate of x, shot rate),
+  `combo(c)` the hits at M ≥ c, `on_melee_input` the input starts; other triggers (user-driven, kills, throws) 0.
+  (g) Kohm family: L3 does not split the listed SC from its additions, so the kernel divides the whole SC by n_k/P_max
+  (02 E-6.18 division; flat SC additions on a Kohm are divided too). Proposed: accept as documented approximations, each
+  with its gap class, or assign them.
+
+### Tests (acceptance `cargo test -p wfd-engine -- ev::kernel ev::steady ev::hit`)
+
+`ev::kernel::tests` (TV-00-01 steps 5, 8, 9, 10 states A and B; TV-08-09, -28, -30, -31; TV-04-28; TV-06-27; the point
+form), `ev::steady::tests` (TV-08-11 with 00 §3.8 step 8 and 08 §13, TV-08-17, -32, -08, -07, TV-06-08(b), (c), a
+class (b) condition in the fixed point, the melee light loop), `ev::hit::tests`, `ev::poisson::tests` (TV-08-04, -29,
+TV-02-13), `ev::joint::tests` (TV-08-25 (a), (b), -21, -31), `ev::dot::tests` (TV-08-10, -19, -24),
+`ev::cond_stacks::tests` (TV-04-14, -47, TV-08-26), `ev::distinct::tests` (TV-04-08), `ev::gates::tests`,
+`ev::score::tests`. `cargo test -p wfd-engine --test spec_vectors -- --ignored --exact pending_t15a`: 0 pending.
+
+### Review fixes (2026-12-02)
+
+An independent review of the first version found 23 issues; each was checked against the code, this task's section of
+work-breakdown.md and 08/06/04. Changes (all in T15a's files and the two twins; nothing frozen changes except the
+additions below, which are backward compatible):
+
+- **Dynamic terms on every row** (E-8.9 steps 2-4, 08 §5.10; `StatVec::to_f64` doc). The kernel applies its rows (A,
+  F, CO, ΣCC, ΣCD; `ev::kernel::kernel_row`) per instance, now with the hit-outcome gates of engine.md §7.1 inside the
+  crit sum (`D += P_S·(D_on|F − D_base|F)`, `OutcomeFilter` crit × status, domain-model.md §11.1) and the distinct-count
+  predicates of step 4a exactly (`GroupModel::expect_masked`: presence cases of the groups each term reads, the
+  Poisson-binomial law of the others; TV-08-25(b) through `instance`). Every other row the evaluators own (the `mult`
+  groups, MS, SC, SD, status damage, vulnerabilities, strips, forced procs …; not L3's composition/set-override rows,
+  `ExtraPellet` G members and timing buffs, and not schedule rows, R-T15a-12) is applied by re-resolving the attack
+  with the expectations of its terms (`ev::steady::AttackSource::resolve`, `dyn_deltas`, `evaluator_term`; cached per
+  branch, slot and mark case). Primed Chamber (a `FirstShot` term on `mult.chamber`) and a stack-gated multishot are
+  tested (`ev::steady::tests::primed_chamber_first_shot_term_in_steady`, `stack_gated_multishot_in_the_fixed_point`).
+  T15b's window walk re-resolves per shot the same way.
+- **Gate splitting inside the fixed point** (engine.md §7.4, E-8.9 step 4c). `steady_build(cx, AttackSource, view, ws)`
+  resolves the attack at its mean, splits L3's gates (`GateAssign::Fixed`) and every class (c)/(u) switch the build's
+  terms read (on/off with u_e), up to 4, and mixes the branches' events per slot inside the fixed point
+  (`ev::kernel::mix_events`); the branch weights come from `ev::gates::gate_prob` on the arrival state. `gate_prob` now
+  takes `&EvState` and reads the kernel's laws: `Frozen` = P(n_COL = 10) on a freezable target, `StatusCountAtLeast`
+  and `DistinctBelow` from the distinct law, `HasStatus` the presence (Heat episode for HEA), `Eximus` the scenario's
+  switch, an explicit `switch_on` 0 is off; `Marked`, `Incapacitated` and `Debuffed` stay 1 (not simulated; their
+  uptime is a switch of its own, domain-model.md §12.2, as `mc::sim::target_pred`). `split` and `resolutions` take
+  `&EvState` too.
+- **06 §10.4 steady means** (E-8.13, E-8.14): `ShotMeans` (beam ramp 1 or η_rmp; Kohm n_k = P_max or η_pel·P_max with
+  the 02 E-6.18 SC division in the kernel; first/last-shot marks mixed with their fractions; Peacemaker at
+  `max_bursts`, M_pm = 2.5; η_snp of 06 E-6.16a on the attack's window schedule, `sniper_mean`), from
+  `steady_cycle(...).means`. The kernel's G now carries M_pm(b_pm) (06 E-6.19) on every ranged shot.
+- **Arrival state** (E-8.13): ρ_RAG by E-8.27 over the periodic list (`EventCounts.rag_in` = π_LIF·P_LIF; 0 on
+  `cc_immune` targets and the overguard view; the forced part is R-T15a-8); s_flat as the window mean of E-8.13
+  (`s_flat_points`, R-T15a-9); the window counts of every slot and status computed once per period (`Windows`).
+- **Two-time conditional** (E-8.9 step 4b): W_g(t_e) now leaves out the earlier instances of the seed's shot
+  (`Siblings::count`, `DotTerm::sib`, `without_siblings`), and Heat is E-8.6 with π_f = 0 for the events of W_HEA
+  (`HeatSkip`), not "no Heat".
+- **Triggers** (04 E-4.9, 08 E-8.15): `on_plain_hit` (per instance P(k = 0)·P(no delivered proc | k = 0) with the
+  mechanics' procs at tier 0; per shot the product inside each RAG branch, `EventEv.shot`), `on_tier1_crit`, shot
+  units for the crit triggers (P(some instance …)), `on_any_status`, and the melee and composite triggers of
+  R-T15a-12(f).
+- **Zero-delay children** (08 §4.2, E-8.10, E-8.13): `event_unit(cx, mechs, ra, shot, es, view, &[ChildUnit])` puts them
+  after the pellets in the forward pass, reports their damage in `EventEv.child` and their DoT with `DotTerm::owner`;
+  `SteadyIn.children` and `SteadyView.children` give the child unit's steady DPS; `hit_fresh_unit` includes them.
+- **ENG-4**: a stance strike whose `MeleeHit.s_phys` is not zero is recomposed (`resolve::compose`) for its q and w,
+  unless `GateSet.elem_mixed` (R-T13b-2: the split resolves each element state).
+- **Smaller fixes**: mechanic proc mass from per-tier calls (C1 for crit-only procs, E-8.2); a DoT registration's own
+  count before the mechanics' procs join it; the Blast host hit `max(1, 0.3·H)` per tier; nullified procs never
+  delivered (also for P(no proc)); permanent statuses (no duration) presence-only at their cap; per-component damping
+  only where the update changes sign (a non-monotone coupling, E-8.13); `libm` for every transcendental of `ev/` (AD-19,
+  engine.md §12); `SteadyView::h` with `with_heat` for T15b's H_burst/H_sust (E-8.14) and the Heat credit of
+  `hit_infight`; `point_with` (R-T15a-4).
+
+New or changed public items (T15a's files): `ev::kernel::{point_with, kernel_row, event_unit, ChildUnit, mix_events,
+ShotTriggers, var_mean (crate)}`, `EventEv::{shot, lif, child}`, `InstanceEv::{p_tier1, p_plain, p_none}`,
+`InstanceSummary::{p_tier1, p_plain, p_none}`; `ev::steady::{ShotMeans, AttackSource, steady_build, steady_of_means,
+sniper_mean, dyn_deltas, evaluator_term}`, `SteadyIn::{means, src, children, new}`, `SteadyView::{h, with_heat,
+lambda, children, t_per, rho}`, `EventCounts::rag_in`; `ev::dot::DotTerm::{sib, owner}`; `ev::distinct::{Siblings::{eta,
+certain, count}, own_no_proc}`; `ev::gates::{gate_prob, split, resolutions}` take `&EvState`; `ev::hit::hit_fresh_unit`.
+
+Twins: TV-08-25(b) is an `external` case on `ev::kernel::tests::tv_08_25b_spiteful_defilement_through_the_kernel`
+(the engine path), TV-07-28's `dps_burst` an `external` case on
+`ev::steady::tests::tv_07_28_dps_burst_of_a_heavy_plan_period` (T15a's melee period through `steady_view`: 170,488.8215);
+the `[m7]` per-hit case stays on stage `steady_period`.
+
+Rejected or partly rejected review points: `Marked`/`Incapacitated`/`Debuffed` gate probabilities stay 1 (see above);
+the `Steady` benchmark target is not met (R-T15a-2); the ownership of the test files and the bench needs the manager
+(R-T15a-11); `CritResolved.cc_set` is T13's struct (R-T15a-10).

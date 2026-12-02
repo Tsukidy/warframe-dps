@@ -166,15 +166,15 @@ expect = { "shots[0]" = 0, "shots[1]" = 0.374532, "shots[2]" = 0.749064, "shots[
 
 [[vector."TV-06-08".case]]
 name = "(b) MS 1.9 (EV, exact pmf)"
-pending = "T15a"
-note = "the pmf means of E-6.16a and eta_snp (06 §10.4) are the EV evaluator's (T08a-R5); the schedule adapter reports the MS-1 counter only"
+stage = "sniper_combo"
+note = "the pmf means of E-6.16a and eta_snp (06 §10.4) are the EV evaluator's (T08a-R5): stage `sniper_combo` (T15a) on the shots of T08a's `schedule` adapter"
 input = { trigger = "semi", fr0 = 2.67, mag = 5, r0 = 2.4, sniper_min = 1, sniper_decay = 2.0, t_win = 20, ms = 1.9 }
 expect = { "sniper_counter_mean[0]" = 1.9, "sniper_counter_mean[1]" = 3.8, "sniper_counter_mean[2]" = 5.7, "sniper_counter_mean[3]" = 7.6, "sniper_counter_mean[4]" = 9.5, "sniper_counter_mean[5]" = 10.4, "sniper_counter_mean[6]" = 12.3, "m_snp_mean[0]" = 1.5, "m_snp_mean[1]" = 1.995, "m_snp_mean[2]" = 2.0, "m_snp_mean[3]" = 2.0, "m_snp_mean[4]" = 2.45927, "m_snp_mean[5]" = 2.492075, "m_snp_mean[6]" = 2.499912, "m_snp_mean[7]" = 2.5, "m_snp_mean[8]" = 2.5, "m_snp_mean[9]" = 2.5, "m_snp_mean[10]" = 2.5, "m_snp_mean[11]" = 2.5, "m_snp_pellet_weighted[0]" = 1.5, "m_snp_pellet_weighted[1]" = 1.997368, "m_snp_pellet_weighted[2]" = 2.0, "m_snp_pellet_weighted[3]" = 2.0, "m_snp_pellet_weighted[4]" = 2.466176, "m_snp_pellet_weighted[5]" = 2.493802, eta_snp = 2.605233 }
 
 [[vector."TV-06-08".case]]
 name = "(c) Lanka (C_min 2), MS 1.9"
-pending = "T15a"
-note = "the pmf mean of E-6.16a is the EV evaluator's (T08a-R5)"
+stage = "sniper_combo"
+note = "the pmf mean of E-6.16a is the EV evaluator's (T08a-R5): stage `sniper_combo` (T15a)"
 input = { trigger = "semi", fr0 = 2.67, mag = 5, r0 = 2.4, sniper_min = 2, sniper_decay = 2.0, t_win = 20, ms = 1.9 }
 expect = { "m_snp_mean[0]" = 1.45 }
 
@@ -566,7 +566,8 @@ expect = { "attack[normal_attack].children_per_arrow.radial_attack" = 1, "attack
 
 [[vector."TV-06-27".case]]
 name = "Kuva Bramma per shot"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_06_27_child_counts_and_gates (06 E-6.24 in the evaluators, `ev::kernel::child_instances`: n_inst of a projectile parent E[p] = MS times the split, the headshot gate on the root part and the stun gate on the stun-gated attack's descendants; the probe paths are T17's)"
 note = "n_inst of a projectile parent is its pellet count, E[p] = MS: the evaluators multiply the schedule's per-instance counts (E-6.24; T08a-R5)"
 expect = { "attack[normal_attack].children_per_shot.radial_attack" = 1.6, "attack[normal_attack].children_per_shot.cluster_bomb_contact" = 4.8, "attack[normal_attack].children_per_shot.cluster_bomb_explosion" = 4.8 }
 
@@ -578,13 +579,15 @@ expect = { "attack[normal_attack].children_per_shot.charged_shot_aoe" = 1 }
 
 [[vector."TV-06-27".case]]
 name = "Zymos [body]"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_06_27_child_counts_and_gates (06 E-6.24 in the evaluators, `ev::kernel::child_instances`: n_inst of a projectile parent E[p] = MS times the split, the headshot gate on the root part and the stun gate on the stun-gated attack's descendants; the probe paths are T17's)"
 note = "the headshot and stun gates of the child records are applied by the evaluators (T15a, T16; T08a-R5)"
 expect = { "attack[normal_attack].children_per_shot.headshot_explosion" = 0 }
 
 [[vector."TV-06-27".case]]
 name = "Zymos [head]"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::kernel::tests::tv_06_27_child_counts_and_gates (06 E-6.24 in the evaluators, `ev::kernel::child_instances`: n_inst of a projectile parent E[p] = MS times the split, the headshot gate on the root part and the stun gate on the stun-gated attack's descendants; the probe paths are T17's)"
 note = "the headshot and stun gates of the child records are applied by the evaluators (T15a, T16; T08a-R5)"
 expect = { "attack[normal_attack].children_per_shot.headshot_explosion" = 1, "attack[normal_attack].children_per_projectile.spore_contact" = 6 }
 

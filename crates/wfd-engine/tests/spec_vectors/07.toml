@@ -888,15 +888,18 @@ expect = { "attack[melee].steady.timer_remaining" = 1.6875, "attack[melee].stead
 
 [[vector."TV-07-28".case]]
 name = "dps_burst"
-pending = "T15a"
+kind = "external"
+executor = "T15a: cargo test -p wfd-engine --lib -- ev::steady::tests::tv_07_28_dps_burst_of_a_heavy_plan_period (08 E-8.14 on T15a's melee path: `Period::of_melee` of the TV-07-05 plan with ΣAS 2.0 and `back_to_back` (3.125 s, heavies 37 and 38 at M_h 7), `steady_of`/`steady_view` with TV-07-03's heavy (Y 6237, CC 1.36, CDM 4.7511601210) through the kernel; the probe path is T17's)"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[melee].view[health].dps_burst" = 170488.8215 }
 
 [[vector."TV-07-28".case]]
 name = "dps_burst [m7]"
-pending = "T15a"
+kind = "stage"
+stage = "steady_period"
 tolerance = { abs = 5.0e-05 }
-expect = { "attack[melee].heavy.e_damage" = 266388.7836 }
+input = { period = 3.125, hits = [{ m = 7 }], y = 6237, cc = 1.36, cdm = 4.751160121 }
+expect = { "e_damage[0]" = 266388.7836 }
 
 [vector."TV-07-29"]
 source = "07 §14"

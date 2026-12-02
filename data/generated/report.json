@@ -8175,6 +8175,14 @@
     },
     {
       "args": {
+        "item": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AmmoEfficiencyOnPistolHeadshot#e0 (when.chance 0.6 vs 40)",
+        "rank": 3.0
+      },
+      "key": "data.check.rank_scaling",
+      "severity": "warning"
+    },
+    {
+      "args": {
         "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod",
         "number": "n1 = 20"
       },

@@ -198,6 +198,76 @@ fn validate_rank_scaling_duration() {
     );
 }
 
+/// T13d (T23-R7): a bound trigger chance is compared per rank like the value: Arcane Pistoleer's form passes with
+/// `chance_rank = "linear"` and fails without it (60 % at every rank).
+#[test]
+fn validate_rank_scaling_chance() {
+    pair(
+        "rank_scaling_chance",
+        "data.check.rank_scaling",
+        true,
+        checks::check_rank_scaling,
+    );
+}
+
+/// T13d (T23-R7, T29-R7): the shape of `count_rank` and `min_distance_rank` (one table entry per rank, the field's
+/// value at the maximum rank). Each failing file breaks one rule, and the test checks that exactly that rule fires
+/// (the message's `item` argument names the effect and the reason): a five-entry count table (`fail.toml`), a
+/// well-shaped count table that is not the rank texts' counts (`fail_count_text.toml`), a distance table whose
+/// rank-5 entry is not the field (`fail_distance.toml`), a `min_distance_rank` in a `counter_bonus` `applies_to`
+/// without `min_distance` (`fail_distance_field.toml`).
+#[test]
+fn validate_rank_scaling_curves() {
+    let check = "rank_scaling_curves";
+    pair(
+        check,
+        "data.check.rank_scaling",
+        true,
+        checks::check_rank_scaling,
+    );
+    let rules = rules();
+    let weapons: BTreeMap<&str, &str> = BTreeMap::new();
+    let item = joined(check);
+    for (which, expect) in [
+        ("fail", "#procs (count): 5 entries for ranks 0 ..= 5"),
+        (
+            "fail_count_text",
+            "#procs (count): rank 1 gives 2, the rank text another count",
+        ),
+        (
+            "fail_distance",
+            "#far (min_distance): rank 5 gives 21, the field 15",
+        ),
+        (
+            "fail_distance_field",
+            "#far_counter (min_distance_rank without min_distance)",
+        ),
+    ] {
+        let f = load(check, which);
+        let path = PathBuf::from(format!("{check}/{which}.toml"));
+        let cx = ItemCtx {
+            path: &path,
+            file: &f,
+            item: Some(&item),
+            rules: &rules,
+            weapons: &weapons,
+            set_exists: false,
+        };
+        let mut r = Report::default();
+        checks::check_rank_scaling(&cx, &mut r);
+        let items: Vec<String> = r
+            .errors
+            .iter()
+            .map(|m| match m.args.get("item") {
+                Some(wfd_model::MsgArg::Str(s)) => s.to_string(),
+                other => format!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(items.len(), 1, "{which}: {items:?} {:?}", r.warnings);
+        assert!(items[0].ends_with(expect), "{which}: {items:?}");
+    }
+}
+
 /// Ranges and units: a negative duration (DC-21: ≥ 0, 0 = no expiry).
 #[test]
 fn validate_ranges() {

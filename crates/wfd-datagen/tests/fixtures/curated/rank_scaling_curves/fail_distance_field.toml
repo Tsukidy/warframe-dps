@@ -1,0 +1,19 @@
+# A failing case: `min_distance_rank` inside a `counter_bonus` `applies_to` without the `min_distance` it scales
+# (L1 would ignore the curve).
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/RankCurves"
+name = "Rank Curves"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "On Hit: inflict 3 Cold Status Effects" }
+
+[[effect]]
+id = "far_counter"
+mechanic = "counter_bonus"
+value = 0.1
+[effect.params]
+stat = "base_dmg"
+per_event = "hit"
+max = 3
+applies_to = { hit = { min_distance_rank = { table = [45.0, 39.0, 33.0, 27.0, 21.0, 15.0] } } }

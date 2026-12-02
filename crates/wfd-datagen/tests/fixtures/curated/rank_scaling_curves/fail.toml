@@ -1,0 +1,18 @@
+# A failing case (one rule per file, T13d review): a count table of five entries for six ranks.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/RankCurves"
+name = "Rank Curves"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "On Hit: inflict 3 Cold Status Effects" }
+
+[[effect]]
+id = "procs"
+mechanic = "proc_on_event"
+value = 1.0
+[effect.params]
+on = "hit"
+proc = "COL"
+count = 3
+count_rank = { table = [1, 2, 2, 3, 3] }

@@ -93,6 +93,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -146,6 +148,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -256,6 +260,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -313,7 +319,8 @@
             1.5,
             1.75,
             2.0
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -689,7 +696,8 @@
             0.5,
             0.75,
             1.0
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -1194,6 +1202,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -1447,6 +1457,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -1602,6 +1614,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -1795,6 +1809,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -1860,7 +1876,8 @@
             0.4,
             0.45,
             0.5
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "vulnerability",
         "kind": "percent",
@@ -2013,7 +2030,8 @@
             1.0,
             1.5,
             2.0
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -2074,6 +2092,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2148,6 +2168,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2260,6 +2282,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2317,6 +2341,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2414,6 +2440,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2475,6 +2503,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2652,6 +2682,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2691,6 +2723,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2828,6 +2862,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2873,6 +2909,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2918,6 +2956,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -2962,6 +3002,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -3182,6 +3224,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -3465,6 +3509,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -4091,6 +4137,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -4147,6 +4195,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -4242,6 +4292,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -4316,6 +4368,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -4482,6 +4536,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -4576,6 +4632,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -4701,6 +4759,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -5357,6 +5417,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -5399,6 +5461,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -5495,6 +5559,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -5551,6 +5617,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -5608,7 +5676,8 @@
             0.15,
             0.2,
             0.25
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -5664,6 +5733,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -5713,6 +5784,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -5962,7 +6035,8 @@
             0.5,
             0.6,
             0.75
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -6017,6 +6091,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -6351,6 +6427,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -6716,6 +6794,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -7186,7 +7266,8 @@
             1.0,
             1.25,
             1.5
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -7599,7 +7680,8 @@
             2.0,
             2.5,
             3.0
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -7977,6 +8059,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -8032,6 +8116,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -8076,6 +8162,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -8316,6 +8404,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -8465,6 +8555,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -8599,7 +8691,8 @@
             0.45,
             0.6,
             0.75
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -8671,7 +8764,8 @@
             0.15,
             0.25,
             0.5
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -8736,6 +8830,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -8850,7 +8946,8 @@
             2.0,
             2.5,
             3.0
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -9305,7 +9402,8 @@
             0.8,
             1.6,
             2.4
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -9361,6 +9459,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -9512,6 +9612,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -9632,6 +9734,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -9674,6 +9778,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -9716,6 +9822,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -9758,6 +9866,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -9863,6 +9973,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -10254,6 +10366,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -10723,6 +10837,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -10797,7 +10913,8 @@
           "formula": "rank_value * (1 + 0.15 * coaction_drift)",
           "rank_values": [
             0.6
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -10914,6 +11031,8 @@
                 "flags": [],
                 "kinds": [],
                 "min_distance": null,
+                "min_distance_rank": null,
+                "mproj_mode": [],
                 "outcome": null,
                 "pellet": "any"
               },
@@ -11022,6 +11141,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -11067,6 +11188,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -11174,6 +11297,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -11605,6 +11730,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -11666,6 +11793,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -11801,7 +11930,8 @@
             0.24,
             0.26,
             0.3
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -11990,6 +12120,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -12294,6 +12426,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -12395,6 +12529,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -12452,7 +12588,8 @@
             2.25,
             2.5,
             2.75
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -12505,6 +12642,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -12607,6 +12746,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -12664,7 +12805,8 @@
             0.2,
             0.25,
             0.5
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -12781,6 +12923,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -12896,6 +13040,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },
@@ -12953,7 +13099,8 @@
             1.0,
             1.5,
             2.0
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -13035,7 +13182,8 @@
             0.23,
             0.23,
             0.26
-          ]
+          ],
+          "subsumed_rank_values": []
         },
         "key": "value",
         "kind": "percent",
@@ -13091,6 +13239,8 @@
             "flags": [],
             "kinds": [],
             "min_distance": null,
+            "min_distance_rank": null,
+            "mproj_mode": [],
             "outcome": null,
             "pellet": "any"
           },

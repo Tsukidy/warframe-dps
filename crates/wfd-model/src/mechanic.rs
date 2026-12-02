@@ -9,6 +9,7 @@
 
 use crate::effect::{ElemSel, HitUnit, RankCurve, Scope};
 use crate::enums::{DamageType, DamageTypeSet, InputKind, StatusSet, StatusType};
+use crate::ids::ParamKey;
 use crate::stats::StatKey;
 use crate::weapon::Lingering;
 use serde::{Deserialize, Serialize};
@@ -93,7 +94,8 @@ impl Mechanic {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ExtraHitParams {
-    /// Damage type of the extra hit (e_xh).
+    /// Damage type of the extra hit (e_xh). With `element_param` it is only a placeholder (`TRU`) until L1 replaces it
+    /// with the parameter's choice.
     pub element: DamageType,
     /// E-14 `(Xata ? Part : 1)`.
     pub part: XhPart,
@@ -108,6 +110,12 @@ pub struct ExtraHitParams {
     /// Events that cause an extra hit.
     #[cfg_attr(feature = "ts", ts(as = "Vec<XhTrigger>"))]
     pub triggers: SmallVec<[XhTrigger; 2]>,
+    /// The item parameter (a damage-type choice) that names e_xh (Resupply: the element chosen in the gear wheel, 04
+    /// §6.1); readable `element = { param = "element" }`, the `ElemSel::Param` form of `convert_damage.to`. L1
+    /// resolves it into `element` and clears it, so the evaluators read `element` only. `None` = `element` is the
+    /// type. Addition, CONTRACTS.md T13d (T25-R4).
+    #[serde(default)]
+    pub element_param: Option<ParamKey>,
 }
 
 /// Body-part factor of an extra hit.
@@ -156,8 +164,13 @@ pub struct ProcOnEventParams {
     pub on_status: Option<StatusType>,
     /// The proc applied.
     pub proc: ProcSel,
-    /// Procs per event (default 1).
+    /// Procs per event at the maximum rank (default 1).
     pub count: u8,
+    /// Per-rank rule of `count` (09 E-9.13; Secondary Cryogenic 1 / 1 / 2 / 2 / 3 / 3: a table); `None` = the same
+    /// count at every rank. L1 evaluates it at the pick's rank (rounded, at least 1) and clears it. Addition,
+    /// CONTRACTS.md T13d (T23-R7).
+    #[serde(default)]
+    pub count_rank: Option<RankCurve>,
     /// Chance factors (Internal Bleeding ×2 below 2.5 shots/s).
     #[cfg_attr(feature = "ts", ts(as = "Vec<ChanceIf>"))]
     pub chance_if: SmallVec<[ChanceIf; 1]>,
@@ -543,8 +556,9 @@ pub struct SpawnTemplate {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct MechanicParamsRepr {
     // extra_hit
+    /// A damage type, or `{ param = "<key>" }` naming a type-choice item parameter (T13d, T25-R4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub element: Option<DamageType>,
+    pub element: Option<ElemSel>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub part: Option<XhPart>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -564,6 +578,8 @@ pub struct MechanicParamsRepr {
     pub proc: Option<ProcSelRepr>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub count: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub count_rank: Option<RankCurve>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chance_if: Option<Vec<ChanceIf>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -670,6 +686,7 @@ macro_rules! take {
         if $p.on_status.is_some() { present.push("on_status"); }
         if $p.proc.is_some() { present.push("proc"); }
         if $p.count.is_some() { present.push("count"); }
+        if $p.count_rank.is_some() { present.push("count_rank"); }
         if $p.chance_if.is_some() { present.push("chance_if"); }
         if $p.exclusive_group.is_some() { present.push("exclusive_group"); }
         if $p.limit.is_some() { present.push("limit"); }
@@ -721,8 +738,18 @@ impl Mechanic {
         Ok(match kind {
             MechanicKind::ExtraHit => {
                 take!(p, "extra_hit", allowed: [element, part, status, melee_factor, status_duration_add, triggers]);
+                let (element, element_param) = match need(p.element, "extra_hit", "element")? {
+                    ElemSel::Type(t) => (t, None),
+                    ElemSel::Param(k) => (DamageType::TRU, Some(k)),
+                    ElemSel::TargetWeakness => {
+                        return Err(
+                            "mechanic `extra_hit`: `element` is a damage type or `{ param = \"…\" }`".into(),
+                        );
+                    }
+                };
                 Mechanic::ExtraHit(ExtraHitParams {
-                    element: need(p.element, "extra_hit", "element")?,
+                    element,
+                    element_param,
                     part: p.part.unwrap_or_default(),
                     status: p.status.unwrap_or_default(),
                     melee_factor: p.melee_factor.unwrap_or(1.0),
@@ -734,7 +761,7 @@ impl Mechanic {
                 })
             }
             MechanicKind::ProcOnEvent => {
-                take!(p, "proc_on_event", allowed: [on, on_status, proc, count, chance_if, exclusive_group, limit]);
+                take!(p, "proc_on_event", allowed: [on, on_status, proc, count, count_rank, chance_if, exclusive_group, limit]);
                 let on = match need(p.on, "proc_on_event", "on")? {
                     MechOn::CritInstance => ProcEvent::CritInstance,
                     MechOn::Tier1Crit => ProcEvent::Tier1Crit,
@@ -756,6 +783,7 @@ impl Mechanic {
                     on_status: p.on_status,
                     proc: ProcSel::try_from(need(p.proc, "proc_on_event", "proc")?)?,
                     count: p.count.unwrap_or(1),
+                    count_rank: p.count_rank,
                     chance_if: p.chance_if.unwrap_or_default().into_iter().collect(),
                     exclusive_group: p.exclusive_group,
                     limit: p.limit.unwrap_or_default(),
@@ -877,7 +905,10 @@ impl From<&Mechanic> for MechanicParamsRepr {
         };
         match m {
             Mechanic::ExtraHit(x) => MechanicParamsRepr {
-                element: Some(x.element),
+                element: Some(match &x.element_param {
+                    Some(k) => ElemSel::Param(k.clone()),
+                    None => ElemSel::Type(x.element),
+                }),
                 part: Some(x.part),
                 status: Some(x.status),
                 melee_factor: Some(x.melee_factor),
@@ -895,6 +926,7 @@ impl From<&Mechanic> for MechanicParamsRepr {
                 on_status: x.on_status,
                 proc: Some(ProcSelRepr::from(&x.proc)),
                 count: Some(x.count),
+                count_rank: x.count_rank.clone(),
                 chance_if: (!x.chance_if.is_empty()).then(|| x.chance_if.to_vec()),
                 exclusive_group: x.exclusive_group.clone(),
                 limit: (x.limit != ProcLimit::PerInstance).then_some(x.limit),

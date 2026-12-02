@@ -692,6 +692,7 @@ pub(crate) fn compile_scenario(
             .iter()
             .flat_map(|x| x.vars.iter())
             .chain(c.statics.iter().flat_map(|x| x.vars.iter()))
+            .chain(c.vuln_folds.iter().flat_map(|x| x.vars.iter()))
         {
             vars.insert(*v);
         }

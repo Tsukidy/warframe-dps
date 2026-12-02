@@ -1,0 +1,14 @@
+# The failing case: no `chance_rank`, so the 60 % of rank 5 would apply at every rank (T23-R7).
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/ChancePistoleer"
+name = "Chance Pistoleer"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "On Weak Point Kill: 60% chance for no Ammo cost for 12s" }
+
+[[effect]]
+stat = "infinite_ammo"
+value = 1.0
+when = { trigger = "on_weak_point_kill", chance = 0.6, bind_chance = "n1%" }
+stacks = { max = 1, duration = 12.0, bind_duration = "n2" }

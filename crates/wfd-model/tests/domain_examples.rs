@@ -249,7 +249,10 @@ fn encoded_examples_have_the_documented_meaning() {
         .unwrap();
     let furis: IncarnonFamilyFile = parse_toml(Path::new("16.10"), &body).unwrap();
     assert_eq!(furis.perks.len(), 3);
-    assert_eq!(furis.perks[0].effects[0].scope.form, FormSel::Normal);
+    // Haven Foray's flat reaches both forms (01 §4.6; 04 §2.14 row 119; T27-R8); Extended Volley stays normal-only.
+    assert_eq!(furis.perks[0].effects[0].scope.form, FormSel::Any);
+    assert!(furis.perks[0].effects[0].scope.is_any());
+    assert_eq!(furis.perks[1].effects[0].scope.form, FormSel::Normal);
     // Prelude of Might: CDM0c and θ_P of 02 E-2.5 as their own registry rows, unconditional (the crit stage applies
     // the strict CC_i < θ_P test per instance; contract review ENG-R7, NEW-CR-8).
     let prelude = &furis.perks[2].effects;
@@ -309,10 +312,10 @@ value = { param = "value" }"#,
 value = 0.30"#,
     ),
     (
+        // No slot scope: the arcane slot limits it, exalted secondaries keep it (T22-R12 reasoning; T23-R13).
         "Secondary Shiver",
         r#"stat = "co_per_cold_stack"
 value = 0.45
-scope = { weapon = { slots = ["secondary"] } }
 class = ["a"]"#,
     ),
     (
@@ -863,6 +866,91 @@ fn gain_events_filter_by_attack_role_and_by_pellets_of_one_shot() {
         }
         other => panic!("{other:?}"),
     }
+}
+
+/// T23-R13: the §16.13 Secondary Shiver row has no slot scope (exalted secondaries keep it, the T22-R12 reasoning).
+#[test]
+fn secondary_shiver_row_has_no_slot_scope() {
+    let shiver = row("Secondary Shiver");
+    assert_eq!(shiver.target, Target::Stat(StatKey::CoPerColdStack));
+    assert!(shiver.scope.is_any(), "{:?}", shiver.scope);
+}
+
+/// The effect constructs of T13d (CONTRACTS.md "2026-12-02 · T13d · Effect constructs follow-up") in their readable
+/// form, with TOML, JSON and postcard round trips: the `slide` instance flag (T22-R6), `count_rank` (T23-R7),
+/// `min_distance_rank` (T29-R7), the extra-hit element parameter (T25-R4), the `mproj_mode` selector (T25-R10) and
+/// the `aura_strength` row (T24-R4).
+#[test]
+fn t13d_constructs_round_trip() {
+    let rows = [
+        "stat = \"cc_rel\"\nvalue = 1.50\nscope = { hit = { flags = [\"slide\"] } }",
+        "mechanic = \"proc_on_event\"\nvalue = 1.0\n[params]\non = \"hit\"\nproc = \"COL\"\ncount = 3\ncount_rank = { table = [1, 1, 2, 2, 3, 3] }",
+        "mult = \"spring_loaded_broadhead\"\nvalue = 0.40\nscope = { hit = { min_distance = 15.0, min_distance_rank = { table = [45.0, 39.0, 33.0, 27.0, 21.0, 15.0] } } }",
+        "mechanic = \"extra_hit\"\nvalue = 0.25\nper = [\"strength\"]\n[params]\nelement = { param = \"element\" }\nstatus = \"forced\"",
+        "stat = \"base_dmg_universal\"\nvalue = 0.25\nscope = { hit = { mproj_mode = [\"two_bucket\", \"universal_only\"] } }",
+        "stat = \"aura_strength\"\nvalue = { max = 0.15, bind = \"n1%\" }",
+    ];
+    for body in rows {
+        let e: EffectDef = toml::from_str(body).unwrap_or_else(|err| panic!("{body}: {err}"));
+        let t = toml::to_string(&e).unwrap();
+        assert_eq!(toml::from_str::<EffectDef>(&t).unwrap(), e, "{t}");
+        let j = serde_json::to_string(&e).unwrap();
+        assert_eq!(serde_json::from_str::<EffectDef>(&j).unwrap(), e, "{j}");
+        let p = postcard::to_stdvec(&e).unwrap();
+        assert_eq!(postcard::from_bytes::<EffectDef>(&p).unwrap(), e, "{body}");
+    }
+    let slide: EffectDef = toml::from_str(rows[0]).unwrap();
+    assert_eq!(slide.scope.hit.flags, InstanceFlags::SLIDE);
+    let cryo: EffectDef = toml::from_str(rows[1]).unwrap();
+    match &cryo.target {
+        Target::Mechanic(Mechanic::ProcOnEvent(p)) => {
+            assert_eq!(p.count, 3);
+            assert_eq!(
+                p.count_rank,
+                Some(RankCurve::Table(vec![1.0, 1.0, 2.0, 2.0, 3.0, 3.0]))
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+    let broadhead: EffectDef = toml::from_str(rows[2]).unwrap();
+    assert_eq!(broadhead.scope.hit.min_distance, Some(15.0));
+    assert_eq!(
+        broadhead
+            .scope
+            .hit
+            .min_distance_rank
+            .as_ref()
+            .map(|c| c.value(15.0, 0, 5)),
+        Some(45.0)
+    );
+    let resupply: EffectDef = toml::from_str(rows[3]).unwrap();
+    match &resupply.target {
+        Target::Mechanic(Mechanic::ExtraHit(x)) => {
+            assert_eq!(x.element_param, Some(ParamKey::new("element")));
+            assert_eq!(x.status, XhStatus::Forced);
+        }
+        other => panic!("{other:?}"),
+    }
+    let gallery: EffectDef = toml::from_str(rows[4]).unwrap();
+    assert_eq!(
+        gallery.scope.hit.mproj_mode.as_slice(),
+        &[MprojMode::TwoBucket, MprojMode::UniversalOnly]
+    );
+    assert_eq!(
+        StatKey::AuraStrength.meta().aggregate,
+        wfd_model::Aggregate::Sum
+    );
+    assert_eq!(
+        StatKey::AuraStrength.meta().monotone,
+        wfd_model::Monotone::Inc
+    );
+    // A target-weakness extra hit has no meaning (the element is a type or a type parameter).
+    assert!(
+        toml::from_str::<EffectDef>(
+            "mechanic = \"extra_hit\"\nvalue = 0.25\n[params]\nelement = \"target_weakness\""
+        )
+        .is_err()
+    );
 }
 
 #[test]

@@ -1,0 +1,19 @@
+# A failing case: a well-shaped count table (six entries, 3 at rank 5) that is not the rank texts' 1 / 1 / 2 / 2 / 3 /
+# 3 (`ranks.txt`): rank 1 gives 2.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/RankCurves"
+name = "Rank Curves"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "On Hit: inflict 3 Cold Status Effects" }
+
+[[effect]]
+id = "procs"
+mechanic = "proc_on_event"
+value = 1.0
+[effect.params]
+on = "hit"
+proc = "COL"
+count = 3
+count_rank = { table = [1, 2, 2, 3, 3, 3] }

@@ -22,6 +22,8 @@ pub mod sources;
 pub(crate) mod testkit;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_constructs;
 
 pub use build::{AttackSum, BuildSum, CompiledBuild, Placement, SourceRow, finalize};
 pub use conditions::{CompiledCondition, CondKind, StackCond};

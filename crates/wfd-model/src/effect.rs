@@ -19,6 +19,7 @@ use crate::ids::{ParamKey, UniqueName};
 use crate::mechanic::{Mechanic, MechanicKind, MechanicParamsRepr};
 use crate::serde_util::{dual_serde, flags_serde, string_serde};
 use crate::stats::StatKey;
+use crate::weapon::MprojMode;
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
 use std::collections::BTreeMap;
@@ -1717,6 +1718,18 @@ pub struct HitFilter {
     /// property, in every mode"). A gate, never assumed. Addition, contract review DC-7.
     #[serde(default)]
     pub min_distance: Option<f64>,
+    /// Per-rank rule of `min_distance` (09 E-9.13; Spring-Loaded Broadhead `45 − 6·r` m, 09 §5 row: a table); `None` =
+    /// the same distance at every rank. L1 evaluates it at the pick's rank with [`RankCurve::value`]. Addition,
+    /// CONTRACTS.md T13d (T29-R7).
+    #[serde(default)]
+    pub min_distance_rank: Option<RankCurve>,
+    /// The attack's melee-projectile bucket rule (`Attack.co.mproj`, 04 §3.4 `mproj_mode`) is one of these; empty =
+    /// any. A static selector resolved per attack at L1, so one item can put `base_dmg` on `standard` attacks and
+    /// `base_dmg_universal` on the `two_bucket` and `universal_only` ones (Shooting Gallery, 04 §3.4). Addition,
+    /// CONTRACTS.md T13d (T25-R10).
+    #[serde(default)]
+    #[cfg_attr(feature = "ts", ts(as = "Vec<MprojMode>"))]
+    pub mproj_mode: SmallVec<[MprojMode; 2]>,
 }
 
 bitflags::bitflags! {
@@ -1725,6 +1738,9 @@ bitflags::bitflags! {
     pub struct InstanceFlags: u16 {
         /// A heavy or heavy slam executed inside a Tennokai window (07 E-7.17, §7.5 `tennokai`).
         const TENNOKAI = 1 << 0;
+        /// A slide strike (07 §7.5 `slide`: the strikes of the shared Slide combo; slide-only crit chance of the
+        /// Maiming Strike family and riven lines, EC-07-39). Addition, CONTRACTS.md T13d (T22-R6).
+        const SLIDE = 1 << 1;
     }
 }
 flags_serde!(InstanceFlags, u16, Lower);

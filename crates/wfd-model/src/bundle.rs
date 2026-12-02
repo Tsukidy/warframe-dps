@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 
 /// Layout version of [`Bundle`]: bumped on any change of the serialized layout of the bundle types (postcard is not
 /// self-describing). The server loads only user bundles with this version (server-api.md §1.2).
-pub const BUNDLE_SCHEMA_VERSION: u32 = 2;
+pub const BUNDLE_SCHEMA_VERSION: u32 = 3;
 
 /// The game data of one data version.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

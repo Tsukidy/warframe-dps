@@ -1,0 +1,6 @@
+On Weak Point Kill: 10% chance for no Ammo cost for 12s
+On Weak Point Kill: 20% chance for no Ammo cost for 12s
+On Weak Point Kill: 30% chance for no Ammo cost for 12s
+On Weak Point Kill: 40% chance for no Ammo cost for 12s
+On Weak Point Kill: 50% chance for no Ammo cost for 12s
+On Weak Point Kill: 60% chance for no Ammo cost for 12s

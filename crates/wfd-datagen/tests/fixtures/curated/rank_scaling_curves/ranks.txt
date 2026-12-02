@@ -1,0 +1,6 @@
+On Hit: inflict 1 Cold Status Effects
+On Hit: inflict 1 Cold Status Effects
+On Hit: inflict 2 Cold Status Effects
+On Hit: inflict 2 Cold Status Effects
+On Hit: inflict 3 Cold Status Effects
+On Hit: inflict 3 Cold Status Effects

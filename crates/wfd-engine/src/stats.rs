@@ -223,6 +223,28 @@ pub struct SparseContrib {
     /// outcomes). Their positions are fixed at L2 like `elements`; L2 carries them into `ElemOutcome.gated` and L3
     /// recombines per gate assignment. Addition (CONTRACTS.md T13b, T06 request 1).
     pub gated_elements: Vec<ElemGated>,
+    /// Members of `target_vuln` groups whose type is an item parameter (R-T13-6), folded by L2 into the additive slot
+    /// of the chosen type ([`VulnFold`]). Addition (CONTRACTS.md T13d, T23-R10).
+    pub vuln_folds: Vec<VulnFold>,
+}
+
+/// A member of a multiplicative `target_vuln` group (05 E-5.19) whose damage type is an item parameter (R-T13-6;
+/// domain-model.md §17 "param type"): the `mult.<n>` slot and L3 hold one type set per group, so the member's factor
+/// `1 + Σx` on `vuln[ℓ][t]` is carried as the term `(1 + Σadd_{ℓ,t})·x` of the additive slot `vuln_add.<ℓ>.<t>`, which
+/// L2 (`compile::build::finalize`) completes once Σadd is final: `(1 + Σadd + (1 + Σadd)·Σx)·Π_other (1 + x_g)` is the
+/// product of 05 E-5.19. Addition (CONTRACTS.md T13d, T23-R10).
+#[derive(Debug, Clone, PartialEq)]
+pub struct VulnFold {
+    /// The multiplier group (`Rules.mult_groups` index): members of one group add inside one factor.
+    pub group: u16,
+    /// `StatKey` index of the `vuln_add.<ℓ>.<t>` slot of the chosen type.
+    pub slot: u16,
+    /// The member's value x (model units).
+    pub coef: f64,
+    /// State variables multiplied in (a class (b)/(c) condition, a per-instance gate).
+    pub vars: SmallVec<[StateVar; 2]>,
+    /// The effect it came from.
+    pub source: EffectRef,
 }
 
 /// A combining element contribution gated by dynamic conditions (`SparseContrib::gated_elements`; 01 E-1.14).

@@ -10,7 +10,9 @@
 //!   attack's `incarnon_form` role) against the attack;
 //! - the hit filter's instance kind (direct or radial, by the attack's `radial` role), body part (T-03: the evaluated
 //!   part of a direct instance, the body part of a radial one, 02 E-2.10; the scaled enemy's parts when the enemy
-//!   side has chosen them, else the T-03 toggle) and minimum distance (T-27, strictly greater, 04 §3.2).
+//!   side has chosen them, else the T-03 toggle) and minimum distance (T-27, strictly greater, 04 §3.2; at the
+//!   pick's rank with `min_distance_rank`, [`at_rank`], T13d);
+//! - the melee-projectile bucket selector `hit.mproj_mode` against the attack's `co.mproj` (04 §3.4; T13d, T25-R10).
 //!
 //! What varies per instance inside one attack is a **per-instance gate**, never assumed and applied in every mode
 //! (domain-model.md §12.1, §12.2 "gated per instance"): [`ScopeRes::Gated`] names the 0/1 state variables the terms
@@ -127,6 +129,10 @@ pub fn applies_with(
             return ScopeRes::No;
         }
     }
+    // 04 §3.4: the attack's weapon-damage bucket rule (`mproj_mode`) is static per attack (T13d, T25-R10).
+    if !h.mproj_mode.is_empty() && !h.mproj_mode.contains(&attack.co.mproj) {
+        return ScopeRes::No;
+    }
     if !h.body_part.is_empty() {
         let (head, weak, body) = part_of(env, radial);
         let hit = h.body_part.iter().any(|p| match p {
@@ -148,6 +154,21 @@ pub fn applies_with(
         ScopeRes::Yes
     } else {
         ScopeRes::Gated(gates)
+    }
+}
+
+/// The scope of an effect at the pick's rank r of R (09 E-9.13): `hit.min_distance` evaluated by
+/// `hit.min_distance_rank` ([`wfd_model::RankCurve::value`]; Spring-Loaded Broadhead `45 − 6·r` m, T29-R7), the rest
+/// unchanged. Borrowed when the scope has no rank rule. Addition, CONTRACTS.md T13d.
+pub fn at_rank(scope: &Scope, r: u8, max_rank: u8) -> std::borrow::Cow<'_, Scope> {
+    match (&scope.hit.min_distance_rank, scope.hit.min_distance) {
+        (Some(curve), Some(d)) => {
+            let mut s = scope.clone();
+            s.hit.min_distance = Some(curve.value(d, r, max_rank));
+            s.hit.min_distance_rank = None;
+            std::borrow::Cow::Owned(s)
+        }
+        _ => std::borrow::Cow::Borrowed(scope),
     }
 }
 

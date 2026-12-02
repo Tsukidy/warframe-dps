@@ -93,7 +93,9 @@ impl CoCatalogueRow {
     }
 
     /// The row's `CoSpec` (04 §2.4-2.6): behaviour, ρ_co, co_ref, B_co^abs and the engine flags; `off_with` is
-    /// resolved to items by derive.
+    /// resolved to items by derive. `flat_excluded` and `cond_flat_excluded` both set `CoFlags::FLAT_EXCLUDED`: on an
+    /// `adding` row it documents E-4.3 (B_co from B_ref), on the `multiplying` row 36 it selects E-4.3's
+    /// `cond_flat_excluded` form.
     pub fn co_spec(&self) -> CoSpec {
         let mut flags = CoFlags::empty();
         for (name, bit) in [
@@ -103,6 +105,9 @@ impl CoCatalogueRow {
             ("no_embedded_dot_co", CoFlags::NO_DOT_CO),
             ("dot_recalc_per_tick", CoFlags::DOT_RECALC_PER_TICK),
             ("flat_excluded", CoFlags::FLAT_EXCLUDED),
+            // 04 E-4.3 row 36 (OQ-442): on a `multiplying` row the engine reads FLAT_EXCLUDED as the
+            // `cond_flat_excluded` form (the C_x entries multiply B_ref; `wfd-engine` `resolve::scalar`).
+            ("cond_flat_excluded", CoFlags::FLAT_EXCLUDED),
             ("flat_included", CoFlags::FLAT_INCLUDED),
             ("no_data_attack", CoFlags::NO_DATA_ATTACK),
         ] {
@@ -428,5 +433,45 @@ mod tests {
         assert_eq!(&*d[0].name, "Energy Disk");
         let d = parse_data_attacks("Blob Embed; Blob Explosion", "x", &w);
         assert_eq!(d.len(), 2);
+    }
+
+    /// 04 §2.14 row 36 (`cond_flat_excluded`, E-4.3, OQ-442) reaches the engine as `CoFlags::FLAT_EXCLUDED` on its
+    /// `multiplying` spec, the flag `resolve::scalar` reads for the C_x term; the Incarnon radial rows 11, 14 and 148
+    /// carry `direct_target_only` and `flat_excluded` on an `adding` `self` spec at ρ_co = 1.
+    #[test]
+    fn catalogue_flags_reach_the_co_spec() {
+        let row = |no: u16, behaviour, flags: &[&str]| CoCatalogueRow {
+            row: no,
+            class: "Primary".into(),
+            weapon_cell: "x".into(),
+            weapons: vec!["x".into()],
+            attack: "a".into(),
+            data_attacks: Vec::new(),
+            behaviour,
+            b_listed: "400".into(),
+            b_co_wiki: "400".into(),
+            ratio: 1.0,
+            co_ref: CoRef::SelfAttack,
+            fixed_abs: None,
+            flags: flags.iter().map(|f| (*f).into()).collect(),
+        };
+        let dread = row(36, CoBehaviour::Multiplying, &["cond_flat_excluded"]).co_spec();
+        assert_eq!(dread.flags, CoFlags::FLAT_EXCLUDED);
+        assert_eq!(dread.behaviour, CoBehaviour::Multiplying);
+        let radial = row(
+            148,
+            CoBehaviour::Adding,
+            &["direct_target_only", "flat_excluded"],
+        )
+        .co_spec();
+        assert_eq!(
+            radial.flags,
+            CoFlags::DIRECT_TARGET_ONLY | CoFlags::FLAT_EXCLUDED
+        );
+        assert_eq!((radial.ratio, radial.co_ref), (1.0, CoRef::SelfAttack));
+        assert_eq!(
+            row(1, CoBehaviour::Adding, &[]).co_spec().flags,
+            CoFlags::empty()
+        );
     }
 }

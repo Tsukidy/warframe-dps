@@ -5769,28 +5769,21 @@
     },
     {
       "args": {
-        "what": "04 §2.14 row 11 Braton `Incarnon Form AoE`: B listed 74 vs data total base 50; ratio 0.9459 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+        "what": "04 §2.14 row 11 Braton `Incarnon Form AoE`: B listed 70 or 74 (with Evolution II; the page lists 74) vs data total base 50; ratio 1 kept (04 §2.14 column notes)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"
     },
     {
       "args": {
-        "what": "04 §2.14 row 11 Mk1-Braton `Incarnon Form AoE`: B listed 74 vs data total base 50; ratio 0.9459 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+        "what": "04 §2.14 row 11 Mk1-Braton `Incarnon Form AoE`: B listed 70 or 74 (with Evolution II; the page lists 74) vs data total base 50; ratio 1 kept (04 §2.14 column notes)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"
     },
     {
       "args": {
-        "what": "04 §2.14 row 11 Braton Prime `Incarnon Form AoE`: B listed 74 vs data total base 70; ratio 0.9459 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
-      },
-      "key": "data.check.rule_invariants",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "what": "04 §2.14 row 11 Braton Vandal `Incarnon Form AoE`: B listed 74 vs data total base 65; ratio 0.9459 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+        "what": "04 §2.14 row 11 Braton Vandal `Incarnon Form AoE`: B listed 70 or 74 (with Evolution II; the page lists 74) vs data total base 65; ratio 1 kept (04 §2.14 column notes)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"
@@ -5804,14 +5797,7 @@
     },
     {
       "args": {
-        "what": "04 §2.14 row 14 Burston `Incarnon Form Radial Attack`: B listed 55 vs data total base 3; ratio 0.2364 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
-      },
-      "key": "data.check.rule_invariants",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "what": "04 §2.14 row 14 Burston Prime `Incarnon Form Radial Attack`: B listed 55 vs data total base 13; ratio 0.2364 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 1.0000, not applied (T18-R15)"
+        "what": "04 §2.14 row 14 Burston `Incarnon Form Radial Attack`: B listed 13 or 55 (with Evolution II; the page lists 55) vs data total base 3; ratio 1 kept (04 §2.14 column notes)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"
@@ -6000,14 +5986,7 @@
     },
     {
       "args": {
-        "what": "04 §2.14 row 148 Zylok `Incarnon Form Radial Attack`: B listed 776 vs data total base 600; ratio 0.9021 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 0.6667, not applied (T18-R15)"
-      },
-      "key": "data.check.rule_invariants",
-      "severity": "warning"
-    },
-    {
-      "args": {
-        "what": "04 §2.14 row 148 Zylok Prime `Incarnon Form Radial Attack`: B listed 776 vs data total base 700; ratio 0.9021 kept (04 §2.14 column notes); family row with co_ref = parent: 04 §2.6 per-variant ratio B(parent)/B(a) = 0.7143, not applied (T18-R15)"
+        "what": "04 §2.14 row 148 Zylok `Incarnon Form Radial Attack`: B listed 700 or 776 (with Evolution II; the page lists 776, the Prime's X = 30 gives 730) vs data total base 600; ratio 1 kept (04 §2.14 column notes)"
       },
       "key": "data.check.rule_invariants",
       "severity": "warning"

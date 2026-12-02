@@ -14,8 +14,8 @@ use wfd_model::{
 };
 
 /// 07 E-7.1: FR_w, the base attack speed snapped to k/60 when within the tolerance. The Public Export value is
-/// rounded to 6 significant digits on import (pipeline.md §4.2), so its tolerance is 1e-5 (Decision; the spec's 1e-6
-/// is for the unrounded f32 value); the wiki value's is 0.005.
+/// rounded to 6 significant digits on import (pipeline.md §4.2), so its tolerance is 1e-5 (07 E-7.1; CONTRACTS.md
+/// T18-R12); the wiki value's is 0.005.
 pub fn fr_base(jw: &JoinedWeapon, normal_rate: f64) -> f64 {
     let zaw = jw
         .wiki

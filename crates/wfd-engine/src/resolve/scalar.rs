@@ -174,3 +174,87 @@ pub fn a_factor(mode: MprojMode, a: ABuckets) -> f64 {
         MprojMode::UniversalOnly => (1.0 + a.a_w).max(0.0),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64) -> bool {
+        (a - b).abs() <= 1e-12 * b.abs().max(1.0)
+    }
+
+    /// TV-04-50 (04 §2.14 "Incarnon radial rows" 11, 14, 148; E-4.3): `adding`, `co_ref = self`, ρ_co = 1, flags
+    /// `direct_target_only` and `flat_excluded` (the row's spec as the pipeline writes it). B' = B_ref + X, A = 1.65,
+    /// C = 1.6, G_F = 1: the directly hit target gets Y = B'·2.65 + B_ref·1.6 (B_co = ρ_co·B_ref, the flat excluded);
+    /// any other target in the radius gets the `none` form B'·2.65 (selecting `none` there is the multi-target
+    /// evaluator's, still pending). The rejected readings of the vector (the §2.6 parent ratio on the Zylok lines and
+    /// the withdrawn listed ratios) come out of the same function with their ρ_co.
+    #[test]
+    fn tv_04_50_incarnon_radial_rows() {
+        let rules = crate::test_support::mini_rules();
+        let ctx = StageCtx::new(&rules, CompatFlags::empty());
+        let row = CoSpec {
+            behaviour: CoBehaviour::Adding,
+            ratio: 1.0,
+            co_ref: CoRef::SelfAttack,
+            flags: CoFlags::DIRECT_TARGET_ONLY | CoFlags::FLAT_EXCLUDED,
+            ..CoSpec::default()
+        };
+        let none = CoSpec {
+            behaviour: CoBehaviour::None,
+            ..row.clone()
+        };
+        let a = ABuckets { a: 1.65, a_w: 0.0 };
+        let y = |b_ref: f64, x: f64, spec: &CoSpec| {
+            let hea = wfd_model::DamageType::HEA.index();
+            let (mut b, mut xv) = ([0.0; wfd_model::N_DT], [0.0; wfd_model::N_DT]);
+            b[hea] = b_ref + x;
+            xv[hea] = x;
+            let base = BaseVector {
+                b,
+                total: b_ref + x,
+                b_ref,
+                x: xv,
+            };
+            base_scalar(&ctx, &base, a, 1.0, spec).at(1.6)
+        };
+        // (B_ref, X, direct, other target): Zylok, Zylok Prime, Zylok Prime with X = 30, Braton Prime with X = 4,
+        // Burston Prime with X = 42.
+        for (b_ref, x, direct, other) in [
+            (600.0, 0.0, 2550.0, 1590.0),
+            (700.0, 0.0, 2975.0, 1855.0),
+            (700.0, 30.0, 3054.5, 1934.5),
+            (70.0, 4.0, 308.1, 196.1),
+            (13.0, 42.0, 166.55, 145.75),
+        ] {
+            assert!(
+                close(y(b_ref, x, &row), direct),
+                "{b_ref} + {x}: {}",
+                y(b_ref, x, &row)
+            );
+            assert!(
+                close(y(b_ref, x, &none), other),
+                "{b_ref} + {x}: {}",
+                y(b_ref, x, &none)
+            );
+        }
+        // Rejected: the §2.6 parent ratio (Zylok 400/600, Zylok Prime 500/700) and the withdrawn listed ratios.
+        let with = |ratio: f64| CoSpec {
+            ratio,
+            ..row.clone()
+        };
+        for (b_ref, x, ratio, want) in [
+            (600.0, 0.0, 400.0 / 600.0, 2230.0),
+            (700.0, 0.0, 500.0 / 700.0, 2655.0),
+            (700.0, 30.0, 500.0 / 700.0, 2734.5),
+            (600.0, 0.0, 0.9021, 2456.016),
+            (700.0, 0.0, 0.9021, 2865.352),
+            (700.0, 30.0, 0.9021, 2944.852),
+            (70.0, 4.0, 0.9459, 302.0408),
+            (13.0, 42.0, 0.2364, 150.6671),
+        ] {
+            let got = y(b_ref, x, &with(ratio));
+            assert!((got - want).abs() < 5e-5, "{b_ref} + {x} at {ratio}: {got}");
+        }
+    }
+}

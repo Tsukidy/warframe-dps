@@ -260,18 +260,19 @@ expression: t.co_catalogue
       {
         "weapon": null,
         "name": "Incarnon Form AoE",
-        "parent": "Incarnon Form",
+        "parent": null,
         "parent_variant": null
       }
     ],
     "behaviour": "adding",
-    "b_listed": "74",
+    "b_listed": "70 or 74 (with Evolution II; the page lists 74)",
     "b_co_wiki": "70",
-    "ratio": 0.9459,
-    "co_ref": "parent",
+    "ratio": 1.0,
+    "co_ref": "self",
     "fixed_abs": null,
     "flags": [
-      "direct_target_only"
+      "direct_target_only",
+      "flat_excluded"
     ]
   },
   {
@@ -340,13 +341,14 @@ expression: t.co_catalogue
       }
     ],
     "behaviour": "adding",
-    "b_listed": "55",
+    "b_listed": "13 or 55 (with Evolution II; the page lists 55)",
     "b_co_wiki": "13",
-    "ratio": 0.2364,
-    "co_ref": "parent",
+    "ratio": 1.0,
+    "co_ref": "self",
     "fixed_abs": null,
     "flags": [
-      "direct_target_only"
+      "direct_target_only",
+      "flat_excluded"
     ]
   },
   {
@@ -3637,13 +3639,14 @@ expression: t.co_catalogue
       }
     ],
     "behaviour": "adding",
-    "b_listed": "776",
+    "b_listed": "700 or 776 (with Evolution II; the page lists 776, the Prime's X = 30 gives 730)",
     "b_co_wiki": "700",
-    "ratio": 0.9021,
-    "co_ref": "parent",
+    "ratio": 1.0,
+    "co_ref": "self",
     "fixed_abs": null,
     "flags": [
-      "direct_target_only"
+      "direct_target_only",
+      "flat_excluded"
     ]
   },
   {

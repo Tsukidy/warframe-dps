@@ -244,23 +244,24 @@
   {
     "attack": "Incarnon Form Radial Attack",
     "b_co_wiki": "70",
-    "b_listed": "74",
+    "b_listed": "70 or 74 (with Evolution II; the page lists 74)",
     "behaviour": "adding",
     "class": "Primary",
-    "co_ref": "parent",
+    "co_ref": "self",
     "data_attacks": [
       {
         "name": "Incarnon Form AoE",
-        "parent": "Incarnon Form",
+        "parent": null,
         "parent_variant": null,
         "weapon": null
       }
     ],
     "fixed_abs": null,
     "flags": [
-      "direct_target_only"
+      "direct_target_only",
+      "flat_excluded"
     ],
-    "ratio": 0.9459,
+    "ratio": 1.0,
     "row": 11,
     "weapon_cell": "Braton/Mk1/Prime/Vandal",
     "weapons": [
@@ -321,10 +322,10 @@
   {
     "attack": "Incarnon Form Radial Attack",
     "b_co_wiki": "13",
-    "b_listed": "55",
+    "b_listed": "13 or 55 (with Evolution II; the page lists 55)",
     "behaviour": "adding",
     "class": "Primary",
-    "co_ref": "parent",
+    "co_ref": "self",
     "data_attacks": [
       {
         "name": "Incarnon Form Radial Attack",
@@ -335,9 +336,10 @@
     ],
     "fixed_abs": null,
     "flags": [
-      "direct_target_only"
+      "direct_target_only",
+      "flat_excluded"
     ],
-    "ratio": 0.2364,
+    "ratio": 1.0,
     "row": 14,
     "weapon_cell": "Burston/Burston Prime",
     "weapons": [
@@ -3618,10 +3620,10 @@
   {
     "attack": "Incarnon Form Radial Attack",
     "b_co_wiki": "700",
-    "b_listed": "776",
+    "b_listed": "700 or 776 (with Evolution II; the page lists 776, the Prime's X = 30 gives 730)",
     "behaviour": "adding",
     "class": "Secondary",
-    "co_ref": "parent",
+    "co_ref": "self",
     "data_attacks": [
       {
         "name": "Incarnon Form Radial Attack",
@@ -3632,9 +3634,10 @@
     ],
     "fixed_abs": null,
     "flags": [
-      "direct_target_only"
+      "direct_target_only",
+      "flat_excluded"
     ],
-    "ratio": 0.9021,
+    "ratio": 1.0,
     "row": 148,
     "weapon_cell": "Zylok/Zylok Prime",
     "weapons": [

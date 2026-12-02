@@ -29795,7 +29795,9 @@
           "behaviour": "multiplying",
           "co_ref": "self",
           "fixed_abs": null,
-          "flags": [],
+          "flags": [
+            "flat_excluded"
+          ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
@@ -34594,15 +34596,16 @@
         "cd": 3.0,
         "co": {
           "behaviour": "adding",
-          "co_ref": "parent",
+          "co_ref": "self",
           "fixed_abs": null,
           "flags": [
-            "direct_target_only"
+            "direct_target_only",
+            "flat_excluded"
           ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
-          "ratio": 0.2364,
+          "ratio": 1.0,
           "row": 14
         },
         "compression_eff": 1.0,
@@ -47361,15 +47364,16 @@
         "cd": 3.0,
         "co": {
           "behaviour": "adding",
-          "co_ref": "parent",
+          "co_ref": "self",
           "fixed_abs": null,
           "flags": [
-            "direct_target_only"
+            "direct_target_only",
+            "flat_excluded"
           ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
-          "ratio": 0.9459,
+          "ratio": 1.0,
           "row": 11
         },
         "compression_eff": 1.0,
@@ -47716,15 +47720,16 @@
         "cd": 3.0,
         "co": {
           "behaviour": "adding",
-          "co_ref": "parent",
+          "co_ref": "self",
           "fixed_abs": null,
           "flags": [
-            "direct_target_only"
+            "direct_target_only",
+            "flat_excluded"
           ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
-          "ratio": 0.2364,
+          "ratio": 1.0,
           "row": 14
         },
         "compression_eff": 1.0,
@@ -48776,15 +48781,16 @@
         "cd": 3.0,
         "co": {
           "behaviour": "adding",
-          "co_ref": "parent",
+          "co_ref": "self",
           "fixed_abs": null,
           "flags": [
-            "direct_target_only"
+            "direct_target_only",
+            "flat_excluded"
           ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
-          "ratio": 0.9459,
+          "ratio": 1.0,
           "row": 11
         },
         "compression_eff": 1.0,
@@ -49655,15 +49661,16 @@
         "cd": 2.4,
         "co": {
           "behaviour": "adding",
-          "co_ref": "parent",
+          "co_ref": "self",
           "fixed_abs": null,
           "flags": [
-            "direct_target_only"
+            "direct_target_only",
+            "flat_excluded"
           ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
-          "ratio": 0.9459,
+          "ratio": 1.0,
           "row": 11
         },
         "compression_eff": 1.0,
@@ -50737,15 +50744,16 @@
         "cd": 3.2,
         "co": {
           "behaviour": "adding",
-          "co_ref": "parent",
+          "co_ref": "self",
           "fixed_abs": null,
           "flags": [
-            "direct_target_only"
+            "direct_target_only",
+            "flat_excluded"
           ],
           "mproj": "standard",
           "ms_proj_factor": null,
           "off_with": [],
-          "ratio": 0.9459,
+          "ratio": 1.0,
           "row": 11
         },
         "compression_eff": 1.0,

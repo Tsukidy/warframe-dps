@@ -32487,7 +32487,8 @@
         "reload_override": null,
         "roles": [
           "alt",
-          "child"
+          "child",
+          "unsupported"
         ],
         "sc": 0.44,
         "shot": "hit_scan",
@@ -34224,7 +34225,8 @@
         "reload_override": null,
         "roles": [
           "alt",
-          "child"
+          "child",
+          "unsupported"
         ],
         "sc": 0.5,
         "shot": "hit_scan",

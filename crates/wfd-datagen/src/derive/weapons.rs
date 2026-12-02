@@ -969,8 +969,11 @@ pub fn derive_weapon(
 /// attack nor its firing attack is reload-triggered; every other attack loses what `derive_weapon` gave it for HELD: the
 /// role `beam`, the `held` ramp spec, the `Beam` shot type (back to hit-scan, `names::shot_type`) and the class itself
 /// (a child takes its firing attack's class; a reload-triggered attack with the data's Held class becomes SEMI, one
-/// instance per reload start, 06 §9.5: Decision, the reload path ignores the class except to exclude HELD). T21-R5:
-/// the Catabolyst grenade then keeps Synth Charge (scope `none_of = ["beam"]`; `W:Synth_Charge` L35, 04 §3.2).
+/// instance per reload start: a Decision not yet in 06 §9.5, UNVERIFIED, request T18c-R5). Besides the beam ramp and
+/// flag, the engine reads the class for the 06 E-6.24 child count: a non-HELD `Projectile` parent gives one child per
+/// parent projectile (n_inst = p_i), so the Catabolyst explosion now scales with the impact's multishot (CONTRACTS.md
+/// T18c). T21-R5: the Catabolyst grenade then keeps Synth Charge (scope `none_of = ["beam"]`; `W:Synth_Charge` L35,
+/// 04 §3.2).
 fn settle_held(attacks: &mut [Attack]) {
     let n = attacks.len();
     let root_of = |i: usize| {
@@ -1256,10 +1259,26 @@ fn apply_weapon_override(
         }
         // 06 §4.2 (table: Athodai "Alt-Fire" MAG_BURST with BD0 = 1/FR0), E-6.5: the hand burst delay BD0 when the data
         // has no `BurstDelay` (`AttackFireOverride.burst_delay`, T21-R2); the data `BurstCount` keeps its count, else
-        // BC = 1 (06 §4.1, `M:Weapons.lua` L476; MAG_BURST takes BC from the magazine, E-6.11).
+        // BC = 1 (06 §4.1, `M:Weapons.lua` L476; MAG_BURST takes BC from the magazine, E-6.11). A delay is a time:
+        // a value that is not finite or is below 0 is an error and is not copied.
         if let Some(d) = a.burst_delay {
-            let count = at.fire.burst.as_ref().map_or(1, |b| b.count);
-            at.fire.burst = Some(Burst { count, delay: d });
+            if d.is_finite() && d >= 0.0 {
+                let count = at.fire.burst.as_ref().map_or(1, |b| b.count);
+                at.fire.burst = Some(Burst { count, delay: d });
+            } else {
+                report.error(
+                    DataKey::CheckRanges
+                        .message()
+                        .arg(
+                            "effect",
+                            format!(
+                                "overrides/weapons ({}) {} burst_delay",
+                                w.unique_name, a.name
+                            ),
+                        )
+                        .arg("value", d.to_string()),
+                );
+            }
         }
         at.roles |= a.roles;
         at.passives.extend(a.passives.iter().cloned());
@@ -1414,5 +1433,26 @@ mod tests {
                 delay: 0.05
             })
         );
+    }
+
+    /// A curated `burst_delay` that is negative or not finite is an error and leaves `FireSpec.burst` as derived.
+    #[test]
+    fn burst_delay_out_of_range_is_an_error() {
+        for bad in ["-0.1", "nan", "inf"] {
+            let mut w = weapon(2);
+            let names: Vec<Box<str>> = vec!["Alt-Fire".into(), "Burst Shot".into()];
+            let o = override_file(&format!(
+                r#"
+                id = "/Lotus/Weapons/Test"
+                [[attack]]
+                name = "Alt-Fire"
+                burst_delay = {bad}
+                "#
+            ));
+            let mut report = Report::default();
+            apply_weapon_override(&mut w, &names, &o, &mut Vec::new(), &mut report);
+            assert_eq!(report.errors.len(), 1, "{bad}: {:?}", report.errors);
+            assert_eq!(w.attacks[0].fire.burst, None, "{bad}");
+        }
     }
 }

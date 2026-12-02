@@ -68,10 +68,13 @@ fn catabolyst_reload_grenades_are_not_held() {
     }
 }
 
-/// T21-R5 (04 §3.2 "except Catabolyst reload grenade", `W:Synth_Charge` L35, 06 E-6.13): Synth Charge's scope admits
-/// the reload grenades of both Catabolysts (they were dropped by `none_of = ["beam"]`), with its G factor 1 + 2.00 = ×3
-/// at max rank. The engine evaluation of the ×3 on a scheduled grenade (the `last` flag of 06 E-6.13 on the
-/// reload-triggered instance) is a spec-vector case for T17v, which owns the probe path; this test pins the data side.
+/// T21-R5 (04 §3.2 "except Catabolyst reload grenade", `W:Synth_Charge` L35, 06 E-6.13): the data side of Synth
+/// Charge's ×3 on the reload grenades of both Catabolysts. It checks the three inputs the engine combines: the scope
+/// admits the grenades (they were dropped by `none_of = ["beam"]`), the gate `when.shot.last_of_magazine {
+/// min_base_magazine = 6 }` opens on these weapons (base magazine ≥ 6, the item's compatibility minimum agrees), and the
+/// G factor is 1 + 2.00 = ×3 at max rank. What it does not check is the engine evaluation: that a scheduled grenade
+/// carries the `last` flag (06 E-6.13; `wfd-engine` `schedule/ranged.rs` gives the reload-triggered instances that
+/// flag) and is multiplied by 3. That is an engine spec vector in T09's `spec_vectors/` (request T18c-R3 to T17v).
 #[test]
 fn synth_charge_scope_admits_the_catabolyst_reload_grenade() {
     let b = bundle();
@@ -84,9 +87,24 @@ fn synth_charge_scope_admits_the_catabolyst_reload_grenade() {
     let e = &synth.effects[0];
     let f = &e.scope.attacks;
     let v = serde_json::to_value(&e.value).unwrap();
-    assert_eq!(v["max"], 2.0, "G factor 1 + 2.00 at max rank: {v}");
+    let g = 1.0 + v["max"].as_f64().expect("a numeric max");
+    assert_eq!(g, 3.0, "G factor 1 + 2.00 at max rank: {v}");
+    let when = serde_json::to_value(&e.when).unwrap();
+    assert_eq!(
+        when,
+        serde_json::json!({ "shot": { "last_of_magazine": { "min_base_magazine": 6 } } }),
+        "the last-shot gate (06 E-6.13, 09 E-9.7)"
+    );
+    let compat = serde_json::to_value(&synth.compat).unwrap();
+    assert_eq!(compat["min_base_magazine"], 6.0, "{compat}");
     for suffix in ["/InfBeamPistol", "/CodaCatabolyst"] {
         let w = weapon(suffix);
+        let mag = serde_json::to_value(&w.magazine).unwrap();
+        let size = mag["size"].as_f64().expect("a magazine size");
+        assert!(
+            size >= 6.0,
+            "{suffix}: base magazine {size} < 6 closes the gate"
+        );
         for slug in RELOAD_ATTACKS {
             let a = attack(w, slug);
             let admitted = !a.roles.intersects(f.none_of)
@@ -100,7 +118,8 @@ fn synth_charge_scope_admits_the_catabolyst_reload_grenade() {
 }
 
 /// T21-R7 (06 §6.4, §9.1, §9.4, EC-06-88): Azima "Turret Expiry", the Quanta family's "Cube (shot by player)" and the
-/// Simulor singularity are `unsupported`; the attacks next to them are not.
+/// Alternox/Simulor singularity attacks (Simulor "Fully Stacked Orb Singularity", Alternox and Alternox Prime "Alt-Fire
+/// Damage over Time") are `unsupported`; the attacks next to them are not.
 #[test]
 fn unscheduled_attacks_are_unsupported() {
     let cases = [
@@ -109,6 +128,8 @@ fn unscheduled_attacks_are_unsupported() {
         ("/QuantaVandal", "cube_shot_by_player"),
         ("/CrpBEQuanta", "cube_shot_by_player"),
         ("/CSSimulor", "fully_stacked_orb_singularity"),
+        ("/GyreRifleWeapon", "alt_fire_damage_over_time"),
+        ("/PrimeAlternoxWeapon", "alt_fire_damage_over_time"),
     ];
     for (w, slug) in cases {
         let a = attack(weapon(w), slug);
@@ -117,6 +138,9 @@ fn unscheduled_attacks_are_unsupported() {
     for (w, slug) in [
         ("/SundialPistol", "normal_attack"),
         ("/CrpShockRifle", "cube_direct_hit"),
+        ("/GyreRifleWeapon", "alt_fire_contact"),
+        ("/GyreRifleWeapon", "alt_fire_explosion"),
+        ("/PrimeAlternoxWeapon", "alt_fire_explosion"),
     ] {
         let a = attack(weapon(w), slug);
         assert!(!a.roles.contains(AttackRoles::UNSUPPORTED), "{w} {slug}");

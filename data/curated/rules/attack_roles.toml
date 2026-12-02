@@ -110,3 +110,9 @@ source = "06 §9.1 table (Quanta, Quanta Vandal, Tenet Quanta \"Cube (shot by pl
 pattern = "Singularity$"
 roles = ["unsupported"]
 source = "06 §9.4 (Alternox/Simulor singularity attacks are not scheduled, flagged as unsupported; Decision): Simulor \"Fully Stacked Orb Singularity\"; CONTRACTS.md T18c"
+
+[[rule]]
+pattern = "^Alt-Fire Damage over Time$"
+child = true
+roles = ["unsupported"]
+source = "06 §9.4 (Alternox/Simulor singularity attacks are not scheduled, flagged as unsupported; Decision): Alternox and Alternox Prime \"Alt-Fire Damage over Time\", the singularity's lingering child (wiki Module:Weapons/data/primary: AttackParentIndex 2, Trigger \"DoT\", EffectDuration 10; the only attacks of that name); CONTRACTS.md T18c"

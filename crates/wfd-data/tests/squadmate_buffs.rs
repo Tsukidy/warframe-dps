@@ -108,3 +108,95 @@ fn squadmate_casts_and_buffs_without_the_augment_do_not_warn() {
     doc.scenario.buffs = vec![pick(aura_buff, Some(Caster::SelfCast))];
     assert!(warning_keys(&gd, &doc).is_empty());
 }
+
+/// The committed bundle (`data/generated/`): the check links a buff to its augment by English name, so this pins the
+/// link on the real data, where a rename of either curated file (T25's buff, T24's frame mod) would otherwise turn the
+/// warning off silently. Every T25 augment buff "<augment> (squadmate)" (default caster `ally`) has exactly one frame
+/// mod "<augment>", and resolving each pair with `caster = self` warns; the self-cast aura buffs pair with auras only,
+/// and "Regurgitate (squadmate)" (an ability, not an augment) has no frame mod of that name.
+#[test]
+fn committed_augment_buffs_pair_with_their_frame_mods() {
+    const AUGMENTS: [&str; 18] = [
+        "Abating Link",
+        "Beguiling Lantern",
+        "Empowered Quiver",
+        "Fireball Frenzy",
+        "Fracturing Crush",
+        "Freeze Force",
+        "Prey of Dynar",
+        "Radiant Finish",
+        "Rift Torrent",
+        "Savage Silence",
+        "Seeking Shuriken",
+        "Shadow Haze",
+        "Shock Trooper",
+        "Smite Infusion",
+        "Smoke Shadow",
+        "Temporal Erosion",
+        "Thermal Transfer",
+        "Venom Dose",
+    ];
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/generated");
+    let gd = GameData::from_json_dir(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
+    let b = gd.bundle();
+    let en = |it: &Item| b.names.get("en", &it.name).unwrap_or_default().to_owned();
+    let frame_mods = |name: &str| -> Vec<&Item> {
+        b.items
+            .iter()
+            .filter(|it| matches!(it.kind, ItemKind::FrameMod { .. }) && en(it) == name)
+            .collect()
+    };
+    let mut paired = Vec::new();
+    for it in &b.items {
+        let ItemKind::Buff { default_caster, .. } = &it.kind else {
+            continue;
+        };
+        let name = en(it);
+        let Some(augment) = name.strip_suffix(" (squadmate)") else {
+            continue;
+        };
+        let mods = frame_mods(augment);
+        match default_caster {
+            CasterKind::Ally if augment == "Regurgitate" => assert!(mods.is_empty(), "{name}"),
+            CasterKind::Ally => {
+                assert_eq!(mods.len(), 1, "{name}: frame mods {}", mods.len());
+                paired.push((augment.to_owned(), it.key, mods[0].key));
+            }
+            _ => assert!(
+                mods.is_empty(),
+                "{name}: a self-cast aura buff pairs with a frame mod"
+            ),
+        }
+    }
+    let got: Vec<&str> = paired.iter().map(|(a, _, _)| a.as_str()).collect();
+    let mut sorted = got.clone();
+    sorted.sort_unstable();
+    assert_eq!(sorted, AUGMENTS, "the augment buffs of T25 that pair");
+
+    // The resolution path on the committed data: each pair warns once.
+    let mut doc = braton_doc();
+    doc.build.weapon = b
+        .weapons
+        .iter()
+        .find(|w| w.unique_name.as_str().ends_with("/BratonPrime"))
+        .expect("Braton Prime")
+        .key;
+    doc.scenario.enemy.enemy = b.enemies[0].key;
+    for (augment, buff, m) in &paired {
+        doc.build.slots = vec![slot(SlotId::FGen(0), *m)];
+        doc.scenario.buffs = vec![pick(*buff, Some(Caster::SelfCast))];
+        let (_, w) = gd
+            .resolve(&doc)
+            .unwrap_or_else(|e| panic!("{augment}: {e:?}"));
+        let hits: Vec<_> = w
+            .iter()
+            .filter(|m| m.key.as_str() == "doc.buff_double_count")
+            .collect();
+        assert_eq!(hits.len(), 1, "{augment}: {w:?}");
+        assert_eq!(
+            hits[0].args.get("item"),
+            Some(&MsgArg::Str(augment.as_str().into())),
+            "{augment}"
+        );
+    }
+}

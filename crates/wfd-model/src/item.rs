@@ -518,6 +518,15 @@ pub struct SetDef {
     pub bonus: Vec<EffectDef>,
     /// Sacrificial: index = pieces − 1.
     pub member_scale: Option<Vec<f64>>,
+    /// The effect status of the bonus (domain-model.md §15.3): `draft` and `stale` bonuses are marked in results
+    /// and badged in the UI like items. The pipeline writes the status of the set's curated file (`unmodelled` for a
+    /// set without one); absent in a document = `verified`. Addition, CONTRACTS.md T19b (T18b-R3).
+    #[serde(default = "verified")]
+    pub status: EffectStatus,
+}
+
+fn verified() -> EffectStatus {
+    EffectStatus::Verified
 }
 
 /// An Incarnon line of a weapon family (09 §13).

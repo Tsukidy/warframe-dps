@@ -1,0 +1,6 @@
+On Weak Point Hit: +22.5% Critical Chance when Aiming for 2s
+On Weak Point Hit: +45% Critical Chance when Aiming for 3s
+On Weak Point Hit: +67.5% Critical Chance when Aiming for 5s
+On Weak Point Hit: +90% Critical Chance when Aiming for 6s
+On Weak Point Hit: +112.5% Critical Chance when Aiming for 8s
+On Weak Point Hit: +135% Critical Chance when Aiming for 9s

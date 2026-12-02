@@ -17,6 +17,7 @@ pub mod text;
 use crate::join::{JoinedItem, JoinedItemSource};
 use crate::{DatagenError, Joined, Report};
 use stat_lines::{NotImported, StatLines};
+use std::collections::BTreeMap;
 use wfd_model::EffectTier;
 use wfd_model::curated::{CuratedTree, StatLinesFile};
 
@@ -54,6 +55,10 @@ pub mod field {
     pub const PE_LEVEL_STATS: &str = "pe.levelStats";
     /// The WFCD `description`.
     pub const WFCD_DESCRIPTION: &str = "wfcd.description";
+    /// The Public Export `description` of the ability whose `abilityName` is the record's English name
+    /// (`ExportWarframes` abilities and `ExportAbilities`): the upstream text of an ability buff (`buff/ability/`,
+    /// T18b-R1, T19b). Not a tier-1 field.
+    pub const PE_ABILITY_DESCRIPTION: &str = "pe.ability.description";
     /// Every field, in the order the importer tries them.
     pub const ALL: [&str; 4] = [
         WFCD_LEVEL_STATS,
@@ -92,6 +97,46 @@ pub fn rank_texts(it: &JoinedItem, f: &str) -> Option<Vec<String>> {
         _ => return None,
     };
     (!v.is_empty() && v.last().is_some_and(|t| !t.trim().is_empty())).then_some(v)
+}
+
+/// The PE ability descriptions by `abilityName` (frames' `abilities` and `ExportAbilities`): the reader of
+/// [`field::PE_ABILITY_DESCRIPTION`] for the stale detection of placed buffs (T18b-R1). A name whose records disagree on
+/// the text maps to `None` (no single upstream text).
+pub fn ability_texts(j: &Joined) -> BTreeMap<String, Option<String>> {
+    let mut out: BTreeMap<String, Option<String>> = BTreeMap::new();
+    let all = j
+        .frames
+        .iter()
+        .filter_map(|f| f.pe.as_ref())
+        .flat_map(|p| p.abilities.iter())
+        .chain(j.pe_abilities.iter());
+    for a in all {
+        let Some(d) = a.description.as_deref().filter(|d| !d.trim().is_empty()) else {
+            continue;
+        };
+        out.entry(a.ability_name.to_string())
+            .and_modify(|e| {
+                if e.as_deref() != Some(d) {
+                    *e = None;
+                }
+            })
+            .or_insert_with(|| Some(d.to_owned()));
+    }
+    out
+}
+
+/// The current upstream text of a placed record (a buff, a custom stat, an Incarnon perk; T18b-R1): the ability text
+/// of [`field::PE_ABILITY_DESCRIPTION`] for the record's English name, else [`current_text`] (which reads catalogue
+/// records, so a placed record has none). `None`: no upstream reader for the field, so the stored text is not checked.
+pub fn placed_current_text(
+    abilities: &BTreeMap<String, Option<String>>,
+    it: &JoinedItem,
+    f: &str,
+) -> Option<String> {
+    if f == field::PE_ABILITY_DESCRIPTION {
+        return abilities.get(&*it.name).cloned().flatten();
+    }
+    current_text(it, f)
 }
 
 /// The current maximum-rank text of `field` (the text a curated `upstream` stores).
@@ -287,6 +332,61 @@ pub(crate) mod tests {
             it.wfcd = Some(w);
         }
         it
+    }
+
+    /// T18b-R1 (T19b): a placed ability buff reads its upstream text from the PE ability of its name (frames'
+    /// `abilities` and `ExportAbilities`); a name with two different texts has none; other fields fall back to the
+    /// catalogue reader, which a placed record has nothing for. A changed ability text makes a verified buff stale.
+    #[test]
+    fn effects_placed_buff_reads_the_pe_ability_text() {
+        let ability = |name: &str, d: &str| -> crate::pe::PeAbility {
+            serde_json::from_value(serde_json::json!({
+                "abilityUniqueName": format!("/Lotus/A/{name}"), "abilityName": name, "description": d
+            }))
+            .unwrap()
+        };
+        let mut j = Joined::default();
+        let pe = crate::pe::PeWarframe {
+            abilities: vec![
+                ability("Roar", "Allies deal more damage."),
+                ability("Twin", "a"),
+            ],
+            ..Default::default()
+        };
+        j.frames.push(crate::join::JoinedFrame {
+            pe: Some(pe),
+            ..Default::default()
+        });
+        j.pe_abilities = vec![ability("Twin", "b"), ability("Pillage", "Strip shields.")];
+        let texts = ability_texts(&j);
+        assert_eq!(texts["Roar"].as_deref(), Some("Allies deal more damage."));
+        assert_eq!(texts["Pillage"].as_deref(), Some("Strip shields."));
+        assert_eq!(texts["Twin"], None);
+        let roar = crate::curated::merge::bare_item("Roar");
+        assert_eq!(
+            placed_current_text(&texts, &roar, field::PE_ABILITY_DESCRIPTION).as_deref(),
+            Some("Allies deal more damage.")
+        );
+        assert_eq!(
+            placed_current_text(&texts, &roar, field::WIKI_DESCRIPTION),
+            None
+        );
+        // Stale detection through the reader: the stored text differs from the current one.
+        let f: wfd_model::curated::CuratedItemFile = wfd_model::curated::parse_curated(
+            std::path::Path::new("buff/ability/roar.toml"),
+            "schema = 1\nid = \"wfd:buff/roar\"\nname = \"Roar\"\nkind = \"buff\"\nstatus = \"verified\"\n\
+             upstream = { field = \"pe.ability.description\", text = \"Allies deal damage.\" }\n",
+        )
+        .unwrap();
+        let mut it = crate::curated::merge::bare_item("Roar");
+        let mut r = Report::default();
+        crate::curated::merge::apply_parts(
+            &mut it,
+            &(&f).into(),
+            &|it, fl| placed_current_text(&texts, it, fl),
+            &mut r,
+        );
+        assert_eq!(it.status, EffectStatus::Stale);
     }
 
     /// Tier 1 prefers the WFCD rank texts (pipeline.md §5.1 "descriptions: WFCD first") and stores the maximum-rank

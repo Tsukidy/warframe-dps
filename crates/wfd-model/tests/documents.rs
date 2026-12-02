@@ -1614,6 +1614,7 @@ fn bundle() -> Bundle {
             noncounting: smallvec![],
             bonus: effects_of_every_kind(),
             member_scale: Some(vec![1.0, 1.25]),
+            status: EffectStatus::Draft,
         }],
         stances: vec![Stance {
             id: StanceId(0),

@@ -30,8 +30,8 @@
     }
   },
   "created_at": "2026-11-21T02:03:16Z",
-  "curated_rev": "sha256:505efb40e9b51bb6",
-  "data_version": "index-20261028T171419Z+9910b194",
+  "curated_rev": "sha256:3b00f052451fc7b6",
+  "data_version": "index-20261028T171419Z+f858f0a2",
   "game_baseline": "Hotfix 44.1.4",
   "licences": [
     {
@@ -173,7 +173,7 @@
       "url": "https://github.com/WFCD/warframe-items"
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "sources": [
     {
       "id": "Module:Arcane/data",
@@ -459,7 +459,7 @@
     },
     {
       "id": "data/curated",
-      "revision": "sha256:505efb40e9b51bb6",
+      "revision": "sha256:3b00f052451fc7b6",
       "source": "curated",
       "timestamp": null
     }

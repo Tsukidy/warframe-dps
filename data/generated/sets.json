@@ -10,6 +10,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Amar/AmarSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Amar/AmarSetMod"
   },
   {
@@ -23,6 +24,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Ashen/AshenSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Ashen/AshenSetMod"
   },
   {
@@ -39,6 +41,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod"
   },
   {
@@ -52,6 +55,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeSetMod"
   },
   {
@@ -65,6 +69,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Boreal/BorealSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Boreal/BorealSetMod"
   },
   {
@@ -78,6 +83,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod"
   },
   {
@@ -94,6 +100,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Gladiator/GladiatorSetMod"
   },
   {
@@ -107,6 +114,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod"
   },
   {
@@ -123,6 +131,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod"
   },
   {
@@ -137,6 +146,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod"
   },
   {
@@ -150,6 +160,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Nira/NiraSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Nira/NiraSetMod"
   },
   {
@@ -163,6 +174,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorSetMod"
   },
   {
@@ -175,6 +187,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod"
   },
   {
@@ -188,6 +201,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Spider/SpiderSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Spider/SpiderSetMod"
   },
   {
@@ -202,6 +216,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Strain/StrainSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Strain/StrainSetMod"
   },
   {
@@ -216,6 +231,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Synth/SynthSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/SynthSetMod"
   },
   {
@@ -230,6 +246,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Tek/TekSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Tek/TekSetMod"
   },
   {
@@ -243,6 +260,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod"
   },
   {
@@ -259,6 +277,7 @@
     ],
     "name": "/Lotus/Upgrades/Mods/Sets/Vigilante/VigilanteSetMod",
     "noncounting": [],
+    "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Vigilante/VigilanteSetMod"
   }
 ]

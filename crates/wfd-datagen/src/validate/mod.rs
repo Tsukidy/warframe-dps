@@ -18,9 +18,11 @@ mod coverage;
 #[cfg(test)]
 mod tests;
 
-pub use bundle::{MELEE_ROLES, SPEC_ANCHORS, melee_only, ranged_only, validate_bundle};
+pub use bundle::{
+    MELEE_ROLES, SPEC_ANCHORS, exalted_counts, melee_only, ranged_only, validate_bundle,
+};
 pub use checks::{ItemCtx, check_item};
-pub use coverage::{AllowUnmodelled, CoverageFile, PriorityFile};
+pub use coverage::{AllowUnmodelled, CoverageFile, CoverageRow, PriorityFile, coverage_rows};
 
 use crate::derive::overrides::Overrides;
 use crate::{DatagenError, Joined, PipelineConfig, Report, SpecSource};
@@ -235,6 +237,8 @@ pub fn validate(j: &Joined, v: &ValidationConfig, report: &mut Report) -> Result
         };
         check_item(&cx, report);
     }
+    checks::check_duplicate_ids(&v.curated, report);
+    checks::check_perks(&v.curated, &v.curated.rules, &weapons, report);
     checks::check_incarnon(&v.curated, &weapons, report);
     // Upgrade types: every item with effects (tier 1 included).
     for it in &j.items {

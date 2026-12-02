@@ -356,7 +356,10 @@ pub fn scaffold_path(it: &JoinedItem) -> PathBuf {
             if m.is_some_and(|m| m.is_weapon_augment) {
                 "augment".to_owned()
             } else {
-                match m.and_then(|m| m.kind.as_deref()).unwrap_or("") {
+                // The wiki `Type`, braces stripped: Flawed Sure Shot has `Type = "{Pistol}"` (a data typo,
+                // `Module:Mods/data`; T22-R10), which must not fall to the default branch.
+                let kind = m.and_then(|m| m.kind.as_deref()).unwrap_or("");
+                match kind.trim_matches(|c: char| c == '{' || c == '}' || c.is_whitespace()) {
                     "Rifle" | "Assault Rifle" => "rifle".to_owned(),
                     "Shotgun" => "shotgun".to_owned(),
                     "Sniper" => "sniper".to_owned(),
@@ -773,6 +776,30 @@ mod tests {
         assert!(b.contains("\"z\"") && !b.contains("\"y\""));
         let out = render_file(&parsed, Some(&it));
         assert!(out.contains("+80% Status Chance"), "{out}");
+    }
+
+    /// T22-R10: a wiki `Type` in braces (Flawed Sure Shot, `Type = "{Pistol}"`) scaffolds into its family's directory,
+    /// not into the default `melee/`.
+    #[test]
+    fn scaffold_path_strips_the_braces_of_a_type() {
+        let mut it = crate::curated::merge::bare_item("Flawed Sure Shot");
+        for (t, dir) in [
+            ("{Pistol}", "pistol"),
+            ("Pistol", "pistol"),
+            ("{ Shotgun }", "shotgun"),
+        ] {
+            it.wiki_mod = Some(
+                serde_json::from_value(
+                    serde_json::json!({ "Name": "Flawed Sure Shot", "Type": t }),
+                )
+                .unwrap(),
+            );
+            assert_eq!(
+                scaffold_path(&it),
+                PathBuf::from(format!("weapon_mod/{dir}/flawed_sure_shot.toml")),
+                "{t}"
+            );
+        }
     }
 
     /// Every item-kind name of the API is accepted too and selects the directory of that kind's files.

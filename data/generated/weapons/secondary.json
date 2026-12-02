@@ -8061,7 +8061,9 @@
         "radius": null,
         "range": 300.0,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "feeder"
+        ],
         "sc": 0.69,
         "shot": "hit_scan",
         "sniper_combo": null,
@@ -8309,7 +8311,9 @@
         "radius": null,
         "range": 300.0,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "feeder"
+        ],
         "sc": 0.69,
         "shot": "hit_scan",
         "sniper_combo": null,

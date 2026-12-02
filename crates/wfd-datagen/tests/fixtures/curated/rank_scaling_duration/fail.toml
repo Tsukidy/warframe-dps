@@ -1,0 +1,14 @@
+# The failing case: no `duration_rank`, so the 9 s of rank 5 would apply at every rank (T20-R17).
+schema = 1
+id = "/Lotus/Upgrades/Mods/Test/ArgonScope"
+name = "Argon Scope"
+kind = "weapon_mod"
+status = "verified"
+sources = ["fixture"]
+upstream = { field = "wfcd.levelStats", text = "On Weak Point Hit: +135% Critical Chance when Aiming for 9s" }
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.35, bind = "n1%" }
+when = { trigger = "while_aiming" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n2", refresh = "refresh", gain_on = { trigger = "on_weak_point_hit" } }

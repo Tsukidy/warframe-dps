@@ -60,6 +60,7 @@ Everything else runs at high. Never `max` without asking.
 | Converge loop | Triage of the residual tail → fixers → recheck, at most two rounds | Two fix rounds applied; final recheck stopped at the pause (open-items §5). |
 | Recheck (2026-11-27) | xhigh triage of commit 90ed29c → fixers → recheck; then the six-item tail | All fixes verified; tail closed; recheck clean. |
 | Inspiration update (2026-11-27) | xhigh cross-check of the update analysis against the new bundle → fixers in 00, 02, 04, 08 → recheck | D-014 and D-056 updated (new Compat flag D056_CO_STATUS_COUNT), TV-02-23 and TV-04-49; D-410 unchanged; game columns unchanged (OQ-016 stays open). |
+| T18 requests (2026-12-02) | xhigh spec round on T18-R12 and R15 (issues passed in) → fixers in 04, 07, then 00 → recheck | 04: the Braton, Burston and Zylok Incarnon radial rows (11, 14, 148) are `self` rows at ρ_co 1 without the Incarnon flat; §2.6 holds the per-variant rule for family `parent` rows; TV-04-50 added. 07 E-7.1: PE tolerance 1e-5. Two minor recheck items (00 review note, 06 EC-06-37) applied verbatim. Code follow-up: task SF18 on branch `wip/SF18`. |
 
 ## 5. Candidate standing corrections
 

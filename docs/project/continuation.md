@@ -181,6 +181,11 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    `.cache/wfd-sources` (copy it into a worktree to rebuild `data/generated/` offline). Running: `W2-data-T19` (T19
    high, merge false; wf_0e0b2b0e-e69), `W2-engine-T14-T13b` (wf_940d7e15-bb1). Next: the spec round for T18-R12 and
    R15 (`docs/project/inputs/spec-issues-T18.json`, spec-converge.js with `args.issues`), T03d; after T14: T15a, T16.
+   The spec round ran (wf_37dc8449-ad9, three rounds, converged; two minor recheck items applied verbatim by the
+   manager). Its docs commit 58f3f7d sits on branch `wip/SF18` (not on the dev branch, because the docs alone break
+   three wfd-datagen tests and the TV-04-50 twin check); task SF18 (high, manager-assigned, contract in its run's note;
+   run wf_d47e4365-99c) adds the code follow-up on that branch, and the two are merged together. T03d runs as
+   wf_ddd5faba-d02.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

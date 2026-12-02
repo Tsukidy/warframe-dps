@@ -217,6 +217,12 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    T19c (wf_c4b8eac2-566), T26b (wf_5936b91d-a4a), T27 and T28 (wf_3e8e7517-ec0). Merge order: T26b, then T27/T28
    (regenerate data/generated after each), T19c; then the curation requests triage (T20-T29), the next datagen tools
    task (open-items §17), T16b after T15b.
+   Since: T26b, T19c, T27 and T28 merged together (15072e6; the integrator built effect-smoke's N_MECH pool from
+   `allocation_pool`); rulings "Rulings on the curation batches T20-T25 and T29" with the new tasks T13d, T18c, T19d and
+   T29b. The dev branch is red on one test, `smoke_full_run_evaluates_every_kind` (6 T29-R13 problems), until T19d.
+   Running: T15b; T19d, T13d and T18c (wf_aeaa6487-7a2); the triage of the T19c and T26-T28 requests
+   (wf_9c7b8d90-3c7). Next: merge T19d first (green), then T13d and T18c; after T15b merges, the spec round
+   (open-items §17 and §18), then T29b, T16b, T15c.
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On 4 Hits within 0.05s:\n+25% Damage for 0.05s
+#   rank 1: On 4 Hits within 0.05s:\n+50% Damage for 0.1s
+#   rank 2: On 4 Hits within 0.05s:\n+75% Damage for 0.15s
+#   rank 3: On 4 Hits within 0.05s:\n+100% Damage for 0.2s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/HindDamageonFifthHit"
+name = "Final Tap"
+kind = "weapon_mod"
+status = "draft"
+sources = ["W:Final_Tap", "04 §5.3", "domain-model.md §16.13 (Final Tap)", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On 4 Hits within 0.05s:\\n+100% Damage for 0.2s", sha256 = "0a189376696f1bf8b3347a05e5e5ba20a5fdadcab21ac8751cdd86345772a781" }
+ignore_numbers = [
+  { token = "n1", reason = "hit count n of count_within (trigger parameter)" },
+  { token = "n2", reason = "window of count_within (trigger parameter)" },
+]
+notes = """On 4 hits within 0.05 s: +100 % damage (bucket A) for 0.2 s (04 §5.3): `count_within` of on_hit, hit_unit pellet (UNVERIFIED, 04 §5.3). `count_within` has no spec vector yet (overview R-2), so the item is draft (pipeline.md §6.2). The duration scales linearly with rank. Wiki stats table and WFCD agree (25-100 %, 0.05-0.2 s)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 1.0, bind = "n3%" }
+when = { trigger = { count_within = { of = "on_hit", n = 4, window = 0.05 } }, hit_unit = "pellet" }
+stacks = { max = 1, duration = 0.2, bind_duration = "n4", refresh = "refresh", duration_rank = "linear" }

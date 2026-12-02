@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On 2 Hits within 0.02s:\n+10% Damage for 0.05s
+#   rank 1: On 2 Hits within 0.02s:\n+20% Damage for 0.1s
+#   rank 2: On 2 Hits within 0.02s:\n+30% Damage for 0.15s
+#   rank 3: On 2 Hits within 0.02s:\n+40% Damage for 0.2s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonMultiHitRifleMod"
+name = "Triple Tap"
+kind = "weapon_mod"
+status = "draft"
+sources = ["W:Triple_Tap", "04 §5.3", "domain-model.md §16.13 (Final Tap)", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On 2 Hits within 0.02s:\\n+40% Damage for 0.2s", sha256 = "f12a98660b52a48363bc88678913f75819f5b96a2b680974e0292475c32e5b35" }
+ignore_numbers = [
+  { token = "n1", reason = "hit count n of count_within (trigger parameter)" },
+  { token = "n2", reason = "window of count_within (trigger parameter)" },
+]
+notes = """On 2 hits within 0.02 s: +40 % damage (bucket A) for 0.2 s (04 §5.3): `count_within` of on_hit, hit_unit pellet (UNVERIFIED, 04 §5.3). `count_within` has no spec vector yet (overview R-2), so the item is draft (pipeline.md §6.2). The duration scales linearly with rank. Discrepancy: the description (WFCD levelStats, Module:Mods/data, 04 §5.3) gives 0.2 s at rank 3; the W:Triple_Tap stats table gives 0.5 s (0.125 / 0.25 / 0.375 / 0.5). The description is followed (UNVERIFIED)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.4, bind = "n3%" }
+when = { trigger = { count_within = { of = "on_hit", n = 2, window = 0.02 } }, hit_unit = "pellet" }
+stacks = { max = 1, duration = 0.2, bind_duration = "n4", refresh = "refresh", duration_rank = "linear" }

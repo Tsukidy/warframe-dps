@@ -1,0 +1,35 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Weak Point Kill:\n+25% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s
+#   rank 1: On Weak Point Kill:\n+50% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s
+#   rank 2: On Weak Point Kill:\n+75% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s
+#   rank 3: On Weak Point Kill:\n+100% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s
+#   rank 4: On Weak Point Kill:\n+125% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s
+#   rank 5: On Weak Point Kill:\n+150% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Nightwave/NightwaveTC2024AK47AugmentMod"
+name = "Biotic Rounds"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Biotic_Rounds", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Weak Point Kill:\\n+150% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s", sha256 = "9ddb7402d4c100127bdf8c516036b566c62495850e83a7d1f9d660516ed6c807" }
+notes = """On weak-point kill, for 15 s: +150 % Viral, +150 % Magnetic (non-combining elements, 04 §5.1) and +150 % status chance (relative); "the bonus shown on the mod is the bonus for each effect" (W:Biotic_Rounds §Notes). Further weak-point kills refresh the duration. Class (c)."""
+
+[[effect]]
+element = "VIR"
+order = "non_combining"
+value = { max = 1.50, bind = "n1%" }
+when = { trigger = "on_weak_point_kill" }
+stacks = { max = 1, duration = 15.0, bind_duration = "n2", refresh = "refresh" }
+
+[[effect]]
+element = "MAG"
+order = "non_combining"
+value = { max = 1.50, bind = "n1%" }
+when = { trigger = "on_weak_point_kill" }
+stacks = { max = 1, duration = 15.0, bind_duration = "n2", refresh = "refresh" }
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 1.50, bind = "n1%" }
+when = { trigger = "on_weak_point_kill" }
+stacks = { max = 1, duration = 15.0, bind_duration = "n2", refresh = "refresh" }

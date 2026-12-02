@@ -1,0 +1,29 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Reload: Next Magazine has Status Chance and Multishot increased by 5% per shot landed with current Magazine. Max 15 stacks.
+#   rank 1: On Reload: Next Magazine has Status Chance and Multishot increased by 7% per shot landed with current Magazine. Max 15 stacks.
+#   rank 2: On Reload: Next Magazine has Status Chance and Multishot increased by 9% per shot landed with current Magazine. Max 15 stacks.
+#   rank 3: On Reload: Next Magazine has Status Chance and Multishot increased by 11% per shot landed with current Magazine. Max 15 stacks.
+#   rank 4: On Reload: Next Magazine has Status Chance and Multishot increased by 13% per shot landed with current Magazine. Max 15 stacks.
+#   rank 5: On Reload: Next Magazine has Status Chance and Multishot increased by 15% per shot landed with current Magazine. Max 15 stacks.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Nightwave/SobekNightwaveMod"
+name = "Clip Delegation"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Clip_Delegation", "04 §5.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Reload: Next Magazine has Status Chance and Multishot increased by 15% per shot landed with current Magazine. Max 15 stacks.", sha256 = "9bf6b3e0f3b8c856398b4481e963e4ffad54da1d1925aea509a92262a77bd4af" }
+notes = """On reload the next magazine gets +15 % status chance and +15 % multishot per shot of the previous magazine that landed, max 15 stacks (04 §5.3). Stacks count per trigger pull, not per pellet (W:Clip_Delegation §Notes). Encoding: each reload gains 15 stacks (gain 15) that last until the next reload: exact on a single target when every shot of the previous magazine hits and the magazine holds at least 15 shots (Sobek 20, Kuva Sobek 25; 04 §5.3 "on a single target every shot"); the first magazine has no bonus. Rank step 5 / 7 / 9 / 11 / 13 / 15 %."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.15, rank = { table = [0.05, 0.07, 0.09, 0.11, 0.13, 0.15] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_reload" }
+stacks = { max = 15, bind_max = "n2", gain = 15 }
+
+[[effect]]
+stat = "multishot"
+value = { max = 0.15, rank = { table = [0.05, 0.07, 0.09, 0.11, 0.13, 0.15] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "on_reload" }
+stacks = { max = 15, bind_max = "n2", gain = 15 }

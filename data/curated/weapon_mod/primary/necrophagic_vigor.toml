@@ -1,0 +1,33 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Reloading drains up to half your Health based on ammo created, increasing Critical Chance and Critical Damage by +10% for every 20 Health drained. Capped at 360%.
+#   rank 1: Reloading drains up to half your Health based on ammo created, increasing Critical Chance and Critical Damage by +12% for every 20 Health drained. Capped at 360%.
+#   rank 2: Reloading drains up to half your Health based on ammo created, increasing Critical Chance and Critical Damage by +14% for every 20 Health drained. Capped at 360%.
+#   rank 3: Reloading drains up to half your Health based on ammo created, increasing Critical Chance and Critical Damage by +16% for every 20 Health drained. Capped at 360%.
+#   rank 4: Reloading drains up to half your Health based on ammo created, increasing Critical Chance and Critical Damage by +18% for every 20 Health drained. Capped at 360%.
+#   rank 5: Reloading drains up to half your Health based on ammo created, increasing Critical Chance and Critical Damage by +20% for every 20 Health drained. Capped at 360%.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveHemaAugmentMod"
+name = "Necrophagic Vigor"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Necrophagic_Vigor", "04 §5.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Reloading drains up to half your Health based on ammo created, increasing Critical Chance and Critical Damage by +20% for every 20 Health drained. Capped at 360%.", sha256 = "b6dabee8261efdb811a804d78fbea18b76d8ad079c792d7e9ae62ef319930390" }
+ignore_numbers = [
+  { token = "n2", reason = "20 health per step: the user count m_e" },
+  { token = "n3", reason = "cap 360 %: stacks.max 18 = 360 / 20" },
+]
+notes = """+20 % critical chance and +20 % critical damage per 20 health drained by the last reload, capped at +360 % each (18 steps at rank 5), until the next reload. 04 §5.3: class (c) user input, default the cap (Decision, UNVERIFIED); encoded as the user count m_e of a health_level condition (default 18). The page: the drain is proportional to the fraction of the magazine reloaded and needs 720 maximum health for the cap (W:Necrophagic_Vigor §Notes), so under continuous fire with full reloads the cap is reached. Per rank the step is 10 / 12 / 14 / 16 / 18 / 20 % with the cap 360 % at every rank: 36 / 30 / 25 / 22 / 20 / 18 steps (UNVERIFIED for a partial last step). Bug noted on the page (no buff for clients) not modelled."""
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.20, rank = { table = [0.10, 0.12, 0.14, 0.16, 0.18, 0.20] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "health_level" }
+stacks = { max = 18, max_rank = { table = [36.0, 30.0, 25.0, 22.0, 20.0, 18.0] } }
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 0.20, rank = { table = [0.10, 0.12, 0.14, 0.16, 0.18, 0.20] }, bind = "n1%" }
+per = ["stack"]
+when = { trigger = "health_level" }
+stacks = { max = 18, max_rank = { table = [36.0, 30.0, 25.0, 22.0, 20.0, 18.0] } }

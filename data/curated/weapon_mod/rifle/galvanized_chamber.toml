@@ -1,0 +1,32 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7.3% Multishot / On Kill:\n+2.7% Multishot for 20s. Stacks up to 5x.
+#   rank 1: +14.5% Multishot / On Kill:\n+5.5% Multishot for 20s. Stacks up to 5x.
+#   rank 2: +21.8% Multishot / On Kill:\n+8.2% Multishot for 20s. Stacks up to 5x.
+#   rank 3: +29.1% Multishot / On Kill:\n+10.9% Multishot for 20s. Stacks up to 5x.
+#   rank 4: +36.4% Multishot / On Kill:\n+13.6% Multishot for 20s. Stacks up to 5x.
+#   rank 5: +43.6% Multishot / On Kill:\n+16.4% Multishot for 20s. Stacks up to 5x.
+#   rank 6: +50.9% Multishot / On Kill:\n+19.1% Multishot for 20s. Stacks up to 5x.
+#   rank 7: +58.2% Multishot / On Kill:\n+21.8% Multishot for 20s. Stacks up to 5x.
+#   rank 8: +65.5% Multishot / On Kill:\n+24.5% Multishot for 20s. Stacks up to 5x.
+#   rank 9: +72.7% Multishot / On Kill:\n+27.3% Multishot for 20s. Stacks up to 5x.
+#   rank 10: +80% Multishot / On Kill:\n+30% Multishot for 20s. Stacks up to 5x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsSPMod"
+name = "Galvanized Chamber"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Galvanized_Chamber", "04 §5.2", "04 §4.2", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+80% Multishot\nOn Kill:\\n+30% Multishot for 20s. Stacks up to 5x.", sha256 = "0a233c605efb9e13d669a7dc50500440894b78308925156f02b0c65be819cc82" }
+notes = """Wiki stats table and WFCD levelStats agree (+80 % multishot; +30 % per stack, 5 stacks, 20 s at rank 10). Stacks on kills with this weapon (status kills included), one stack lost per timeout (W:Galvanized_Chamber §Notes; 04 §4.2 shared_lose_one)."""
+
+[[effect]]
+stat = "multishot"
+value = { max = 0.80, bind = "n1%" }
+
+[[effect]]
+id = "stack"
+stat = "multishot"
+value = { max = 0.30, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_kill" }
+stacks = { max = 5, bind_max = "n4", duration = 20.0, bind_duration = "n3", stack_timer = "shared_lose_one" }

@@ -1,0 +1,17 @@
+# Hand table of 06 §4.3 for Convectrix (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 beam ramp start, §7.1 E-6.15 (Convectrix 0.6, alt 0.8)",
+  "W:Continuous_Weapon L123-126 (U22.14)",
+  "W:Convectrix L24",
+]
+notes = """Beam damage ramp start s_rmp: primary fire 60 %, alt-fire 80 % (06 §7.1)."""
+id = "/Lotus/Weapons/Corpus/LongGuns/CrpSplitLaser/CrpSplitLaser"
+
+[[attack]]
+name = "Normal Attack"
+ramp_start = 0.6
+
+[[attack]]
+name = "Alt-Fire"
+ramp_start = 0.8

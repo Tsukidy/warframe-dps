@@ -5718,3 +5718,57 @@ T18b (bundle placement of non-catalogue curated files, high; work-breakdown.md).
    ρ_co column; Decision); SF18-R3 (the doc comment of `CoFlags::FLAT_EXCLUDED`, T01a's `wfd-model/src/weapon.rs`) →
    T13c; SF18-R4 noted (row 36's flag has no numeric effect until T19's `co_flat_excluded` row reaches `c_x`; T19 has
    added the row and the L3 copy).
+
+---
+
+## 2026-12-02 · T20 · Curation batch: primary weapon mods and primary hand tables
+
+T20 writes data only: `data/curated/weapon_mod/{rifle,shotgun,sniper,bow,primary}/` (64 files; `launcher/` has no
+item: no primary mod has the wiki Type `Launcher`), `data/curated/overrides/weapons/primary/` (33 files),
+`data/validation/coverage/T20.toml` (`min_modelled.weapon_mod = 48`) and the regenerated `data/generated/`. No frozen
+interface changed; no code changed.
+
+### What the data hold
+
+- Weapon mods (each file cites its wiki page, the 04 row and WFCD; notes give the decisions): 39 `verified` (the
+  Galvanized mods Aptitude, Savvy, Chamber, Hell, Scope; the aiming family Argon Scope, Laser Sight, Bladed Rounds,
+  Shrapnel Shot, Catalyzer Link, Nano-Applicator, Spring-Loaded Chamber, Repeater Clip; Primed and Charged Chamber
+  (`mult = "chamber"`, first shot); Hunter Munitions, Internal Bleeding, Magnetic Welt (`proc_on_event`); Spectral
+  Serration, Proton Jet, Split Flights, Biotic Rounds, Photon Overcharge, Metamorphic Magazine, Dreadful Killshot,
+  Necrophagic Vigor, Clip Delegation, Gorgon Frenzy, Kill Switch, Emergent Aftermath, Lie In Wait, Soaring Strike, Aero
+  Agility, Aero Periphery, Vigilante Offense, Vigilante Supplies; re-curated tier-1 items Semi-Rifle Cannonade,
+  Semi-Shotgun Cannonade, Measured Burst), 3 `draft` (Final Tap, Triple Tap, Sudden Justice: `count_within`, R-2),
+  6 `no_damage_effect`, 16 `unmodelled` with the reason in `notes`.
+- Primary hand tables of 06 §4.3: Cedo and Cedo Prime `return_time = 5.0` (T18-R16); spool cadences (06 §7.3) of
+  Gorgon, Gorgon Wraith, Prisma Gorgon, Soma, Soma Prime, Supra, Supra Vandal, Tenora, Tenora Prime; Kohm and Kuva
+  Kohm (`kohm` + `spool`, 06 E-6.18); beam ramp starts of Convectrix (0.6 / 0.8), Phage (0.7), Phantasma and Phantasma
+  Prime (0.15); Phantasma `charge_fixed`; per-shell reload splits of Strun, Mk1-Strun, Strun Prime, Strun Wraith,
+  Corinth, Felarx, Zarr, Kuva Zarr (weapon pages); Komorex `semi_cap = 8`; Tenet Tetra "Grenade Impact"
+  `whole_magazine`; gauges of Trumna, Trumna Prime, Battacor (3), Higasa; Miter form magazine 20; Paracyst "Infested
+  Harpoon" trigger CHARGE (06 §4.2).
+- Tier-1 review (ruling 5 on T19): all 202 non-augment tier-1 primary mods compared with the pinned wiki descriptions:
+  numbers identical for all 202; wording differs for 7, of which 3 change the effect (below, fixed by curated files).
+
+### Requests and findings for the manager (provisional choices in the files; nothing edited outside T20's directories)
+
+| # | Point | State |
+|---|---|---|
+| T20-R1 | The tier-1 importer reads WFCD `levelStats` first (T19-R4); WFCD drops the first line of three wiki descriptions: Semi-Rifle and Semi-Shotgun Cannonade lose "Fire Rate cannot be modified." (the lock), Measured Burst loses "When Aiming:" (applied unconditionally) | fixed for these three by curated files with `upstream.field = "wiki.Description"`; proposal for T18b or T19's owner: when the wiki description has a line WFCD lacks, report it (or prefer the wiki text) so other kinds (T21, T22) are caught too |
+| T20-R2 | `cargo xtask effect-smoke --dir <dir>` (the batch acceptance) does not exist: `effect-smoke` takes item slugs only (`xtask/src/effect_smoke.rs`, T19) | ran `cargo xtask effect-smoke <every T20 slug>` (36 evaluated, all ok) and the full run; the `--dir` option needs T19's file |
+| T20-R3 | `wfd-datagen report --coverage <file>` (the batch acceptance) does not exist ("unexpected argument"); `check` enforces the coverage minimums (`data.check.coverage` error below `min_modelled`, verified with 49) | `check` used as the gate; the flag needs T18/T19's CLI |
+| T20-R4 | `derive::weapons::CEDO_GLAIVE_RETURN` can go now that both Cedo files author `return_time` (ruling 5 on T18) | not removed: T18b is changing `wfd-datagen` in parallel and T20's scope is data; the authored value already wins |
+| T20-R5 | 06 §7.1 lists the ramp starts of Convectrix, Phage and Embolist (U22.14) but not Phantasma / Phantasma Prime, whose pages give 15 % (`W:Phantasma` L31, `W:Phantasma_Prime` L29) | authored 0.15 from the pages; 06 §7.1 should add them |
+| T20-R6 | 06 §6.7 says the Battacor charge multiplier ("3 charges does 3x damage", `W:Battacor` L38) is a 04 passive; 04 has no row and `rules/mult_groups.toml` no group | not authored; needs a 04 row and a group (T03b's file) |
+| T20-R7 | Motus Setup (04 §5.3, class (c) "after a double / bullet jump landing") has no trigger id; Galvanized Acceleration and Sinister Reach need a beam-length registry row (06 §8.4) | `unmodelled` (allow-listed in T20.toml); requests: trigger `on_landing`, registry row `beam_range` |
+| T20-R8 | Volatile Variant: 04 §5.3 puts its +50 % status chance on direct barb hits; `W:Volatile_Variant` §Notes says it "only applies to the explosion" | `unmodelled` pending a ruling (spec round) |
+| T20-R9 | Triple Tap duration: description (WFCD, Module:Mods/data, 04 §5.3) 0.2 s at rank 3; the `W:Triple_Tap` stats table 0.5 s | description followed (draft, UNVERIFIED) |
+| T20-R10 | Dreadful Killshot: 04 §5.3 reads maximum health (Decision, UNVERIFIED); `W:Dreadful_Killshot` §Notes says current health | encoded as a user count (health_level, default the cap), which covers both; 04 §5.3 may cite the page |
+| T20-R11 | Aero Agility / Aero Periphery "while Aim Gliding": no aim-glide condition; encoded as `while_airborne` (Decision, UNVERIFIED) | verified with the decision in notes |
+| T20-R12 | Set members whose own lines have no damage effect (Vigilante Offense, Vigilante Supplies, Aero Periphery) carry `display.*` effects and `verified`, so they stay in the optimizer pool for their set bonus (T23); `no_damage_effect` would drop them (domain-model.md §15.3) | provisional; the optimizer may want a set-member rule instead |
+
+### Acceptance
+
+`cargo run -p wfd-datagen -- check` (exit 0, 317 warnings: the added ones are unbound numbers of the 16 `unmodelled`
+files); `build --offline --out target/gen1`, `--out target/gen2`, `diff -r` with each other and with `data/generated`
+(identical); coverage minimum enforced by `check` (T20-R3); `cargo xtask effect-smoke` over every T20 item and the full
+run (418 items, 1,220 mechanic ids distinct, at most 3 `mech.<n>` signatures) (T20-R2).

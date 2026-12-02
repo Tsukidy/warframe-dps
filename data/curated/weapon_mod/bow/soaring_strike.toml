@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +12.5% Fire Rate when Airborne
+#   rank 1: +25% Fire Rate when Airborne
+#   rank 2: +37.5% Fire Rate when Airborne
+#   rank 3: +50% Fire Rate when Airborne
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterChargeInAirBowMod"
+name = "Soaring Strike"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Soaring_Strike", "04 §5.3", "04 §4.3", "06 E-6.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+50% Fire Rate when Airborne", sha256 = "e876163a753a019b2f61ab5f94f88fbda7abeaa51f36f9ea4b28052f0ae828d8" }
+notes = """+50 % fire rate while airborne, class (c) while_airborne; timing stat (04 §5.3). The card carries no "(x2 for Bows)", so the bow weight is 1 (06 E-6.1). Conclave mod usable in PvE."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 0.50, bind = "n1%" }
+when = { trigger = "while_airborne" }

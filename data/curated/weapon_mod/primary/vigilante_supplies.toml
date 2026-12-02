@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Converts Secondary ammo pickups to 5% of Ammo Pick Up.
+#   rank 1: Converts Secondary ammo pickups to 10% of Ammo Pick Up.
+#   rank 2: Converts Secondary ammo pickups to 15% of Ammo Pick Up.
+#   rank 3: Converts Secondary ammo pickups to 20% of Ammo Pick Up.
+#   rank 4: Converts Secondary ammo pickups to 25% of Ammo Pick Up.
+#   rank 5: Converts Secondary ammo pickups to 30% of Ammo Pick Up.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Vigilante/PrimaryVigilanteSuppliesMod"
+name = "Vigilante Supplies"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Vigilante_Supplies", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Converts Secondary ammo pickups to 30% of Ammo Pick Up.", sha256 = "1c32cd1358843b674bb89e9817113ece7e2d4950c7f6143e0192b137d45eaba1" }
+notes = """Converts secondary ammo pickups into primary ammo at 30 % of a pickup: ammo economy without damage effect (04 §5.1). Kept as a display effect (ammo pickup) so the item stays a Vigilante set member for the set bonus (set/, T23); W:Vigilante_Supplies §Tips: the set bonus is the reason to equip it."""
+
+[[effect]]
+stat = "display.ammo_pickup"
+value = { max = 0.30, bind = "n1%" }

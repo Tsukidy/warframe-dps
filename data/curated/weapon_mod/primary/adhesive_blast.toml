@@ -1,0 +1,15 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Grenades have 17% chance to stick to surfaces.
+#   rank 1: Grenades have 33% chance to stick to surfaces.
+#   rank 2: Grenades have 50% chance to stick to surfaces.
+#   rank 3: Grenades have 67% chance to stick to surfaces.
+#   rank 4: Grenades have 83% chance to stick to surfaces.
+#   rank 5: Grenades have 100% chance to stick to surfaces.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponGrenadeStickyMod"
+name = "Adhesive Blast"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Adhesive_Blast", "W:Zarr", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Grenades have 100% chance to stick to surfaces.", sha256 = "c3273fd33c33ec36f71325b6513652b7ec1dfbc34a1d40021b9309a05ae05875" }
+notes = """Grenades stick to surfaces. On a single target a sticking grenade can change when its explosion happens (Zarr cannonballs get a 3 s timer, W:Zarr L74), which the schedule would need as an explosion delay; no catalogue row (04 §5) describes the effect per weapon. Left unmodelled until such a row exists."""

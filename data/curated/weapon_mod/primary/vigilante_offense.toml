@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +0.3 Punch Through
+#   rank 1: +0.5 Punch Through
+#   rank 2: +0.8 Punch Through
+#   rank 3: +1 Punch Through
+#   rank 4: +1.3 Punch Through
+#   rank 5: +1.5 Punch Through
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Vigilante/PrimaryVigilanteOffenseMod"
+name = "Vigilante Offense"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Vigilante_Offense", "04 §5.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+1.5 Punch Through", sha256 = "869ad041b7ca2a23ef5f80a2e19b798d0e7a8ee80d4a1e733a3d82660d0c7f69" }
+notes = """+1.5 m punch through (the in-game card rounds it; the wiki table gives 0.25 m per rank). Punch through has no single-target damage effect (04 §5.1); the display effect keeps the item a Vigilante set member for the set bonus (set/, T23). WFCD's rank texts (+0.3 … +1.5) are the rounded card values: linear within one display unit."""
+
+[[effect]]
+stat = "display.punch_through"
+value = { max = 1.5, bind = "n1" }

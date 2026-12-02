@@ -1,0 +1,13 @@
+# Hand table of 06 §4.3 for Paracyst (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.2 hand-authored trigger overrides (Paracyst \"Infested Harpoon\": CHARGE, CT0 0.25)",
+  "W:Paracyst L49 (\"listed as burst fire, despite actually being a charge firing mode\")",
+]
+notes = """The harpoon alt-fire is a charge attack (CT0 0.25 from the data), not a burst (06 §4.2). The contact child follows its parent."""
+id = "/Lotus/Weapons/Infested/LongGuns/QuantaFullyInfested/InfQuantaRifle"
+
+[[attack]]
+name = "Infested Harpoon"
+trigger = "charge"
+charge_time = 0.25

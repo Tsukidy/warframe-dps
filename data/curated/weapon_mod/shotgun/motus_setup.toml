@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: 25% Critical and Status Chance for 1s after landing from a Double or Bullet Jump.
+#   rank 1: 50% Critical and Status Chance for 2s after landing from a Double or Bullet Jump.
+#   rank 2: 75% Critical and Status Chance for 3s after landing from a Double or Bullet Jump.
+#   rank 3: 100% Critical and Status Chance for 4s after landing from a Double or Bullet Jump.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModB"
+name = "Motus Setup"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Motus_Setup", "04 §5.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "100% Critical and Status Chance for 4s after landing from a Double or Bullet Jump.", sha256 = "f9833bcd36ff0fe7d90832428b5a9cd5c6ada0b0f2e8289e2c4bd94db51e4433" }
+notes = """+100 % critical and status chance for 4 s after landing from a double or bullet jump (04 §5.3, class (c)). Not encoded: no trigger id names the landing event (04 §4.1, domain-model.md §11.1 TriggerId); a proxy such as while_airborne would describe the opposite state. Request: a class (c) trigger `on_landing` (model and 04 §4.1), then cc_rel 1.00 and sc_rel 1.00 with stacks { max = 1, duration = 4 }."""

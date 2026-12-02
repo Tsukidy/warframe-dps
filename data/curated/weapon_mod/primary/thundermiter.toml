@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +25% chance charged Projectiles explode / -15% Magazine Capacity
+#   rank 1: +50% chance charged Projectiles explode / -30% Magazine Capacity
+#   rank 2: +75% chance charged Projectiles explode / -45% Magazine Capacity
+#   rank 3: +100% chance charged Projectiles explode / -60% Magazine Capacity
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/ExplodingMiterBlades"
+name = "Thundermiter"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Thundermiter", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+100% chance charged Projectiles explode\n-60% Magazine Capacity", sha256 = "94d1b5368038e92847a77918dcf2e65c44bf7d547e7602c28b262da27e6e9fad" }
+notes = """Conclave mod for the Miter: charged projectiles always explode (2 m AoE), −60 % magazine. The explosion is an attack the data do not hold and no 04 catalogue row describes; left unmodelled."""

@@ -1,0 +1,15 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Shots have +3 Punch Through and barbs explode instantly. Barbs that strike enemies directly have +4m radius and +25% Status Chance.
+#   rank 1: Shots have +3 Punch Through and barbs explode instantly. Barbs that strike enemies directly have +4m radius and +30% Status Chance.
+#   rank 2: Shots have +3 Punch Through and barbs explode instantly. Barbs that strike enemies directly have +4m radius and +35% Status Chance.
+#   rank 3: Shots have +3 Punch Through and barbs explode instantly. Barbs that strike enemies directly have +4m radius and +40% Status Chance.
+#   rank 4: Shots have +3 Punch Through and barbs explode instantly. Barbs that strike enemies directly have +4m radius and +45% Status Chance.
+#   rank 5: Shots have +3 Punch Through and barbs explode instantly. Barbs that strike enemies directly have +4m radius and +50% Status Chance.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveSporothrixAugmentMod"
+name = "Volatile Variant"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Volatile_Variant", "04 §5.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "Shots have +3 Punch Through and barbs explode instantly. Barbs that strike enemies directly have +4m radius and +50% Status Chance.", sha256 = "3e47a4ee38d6ce322db82709649a5af6f8b3954a8e3dcfa7a927b3e6d8d5e231" }
+notes = """Sporothrix: +3 punch through, barbs explode instantly (no embed delay), direct barb hits get +4 m radius and +50 % status chance. Discrepancy: 04 §5.3 applies the status chance to direct barb hits, not the explosions; W:Volatile_Variant §Notes says it "only applies to the explosion". The flat +4 m radius (not affected by Firestorm and not seen by Primary Compression, W:Volatile_Variant §Notes) and the removed embed delay change the attack itself. Left unmodelled pending a ruling on the status-chance target and an attack override for the instant explosion."""

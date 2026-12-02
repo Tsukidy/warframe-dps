@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Hit:\n+5% Secondary Weapon Fire Rate for 0.75s
+#   rank 1: On Hit:\n+10% Secondary Weapon Fire Rate for 2s
+#   rank 2: On Hit:\n+15% Secondary Weapon Fire Rate for 2s
+#   rank 3: On Hit:\n+20% Secondary Weapon Fire Rate for 3s
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod"
+name = "Plan B"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Plan_B", "04 §5.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Hit:\\n+20% Secondary Weapon Fire Rate for 3s", sha256 = "33094ef9b418aa9d9bfc74133576b90bd0ed31153ba89f40c7aeb560de332080" }
+notes = """On a bow hit: +20 % fire rate for the secondary weapon for 3 s (04 §5.3). The effect changes another weapon's timing; a build evaluates one weapon, and an effect of a primary mod on the secondary has no representation (the effect scope selects attacks of the weapon carrying the item). Left unmodelled."""

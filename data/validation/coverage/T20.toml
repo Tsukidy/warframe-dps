@@ -1,0 +1,68 @@
+# Coverage file of curation batch T20 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"):
+# primary weapon mods (rifle, shotgun, sniper, bow, primary, launcher) and the primary hand tables of 06 §4.3
+# (overrides/weapons/primary/). `min_modelled.weapon_mod` counts the curated files under `dirs` whose status is not
+# `unmodelled` (validate::coverage::counts); it is the count this batch reached, so it only ratchets up.
+schema = 1
+task = "T20"
+dirs = [
+  "weapon_mod/rifle",
+  "weapon_mod/shotgun",
+  "weapon_mod/sniper",
+  "weapon_mod/bow",
+  "weapon_mod/primary",
+  "weapon_mod/launcher",
+  "overrides/weapons/primary",
+]
+notes = """
+State after T20 (2026-12-02). Curated weapon-mod files: 64 (39 verified, 3 draft for the R-2 construct count_within,
+6 no_damage_effect, 16 unmodelled with the reason in each file's notes). Every unmodelled primary mod of the tier-1
+import that is not a weapon augment (augments are T29's weapon_mod/augment/) now has a file; 3 tier-1 items were
+re-curated (Semi-Rifle Cannonade, Semi-Shotgun Cannonade: the fire-rate lock; Measured Burst: the while-aiming
+condition), because WFCD's levelStats text, which the importer reads first (T19-R4), drops the wiki description's
+first line.
+
+Tier-1 review (ruling 5 on T19): all 202 tier-1 primary mods that are not augments (auto or no_damage_effect) were
+compared with the wiki description of Module:Mods/data (pinned revision) by number sequence (202 of 202 identical) and
+by text without numbers; the only wording differences are the three items above, Firestorm and Primed Firestorm
+(an extra explanatory sentence on the wiki), and Apex Predator and Bounty Hunter ("On Hit:" header, no damage effect).
+Their tier-1 mappings were read one by one (stat, bucket, bow factor, binding): no other error found.
+
+Primary hand tables of 06 §4.3 (overrides/weapons/primary/, 33 files): Cedo and Cedo Prime glaive T_ret 5 s; spool
+cadences of the 06 §7.3 table for the primary Auto-Spool weapons (Gorgon, Gorgon Wraith, Prisma Gorgon, Soma, Soma
+Prime, Supra, Supra Vandal, Tenora, Tenora Prime); the Kohm family (Kohm, Kuva Kohm); beam ramp starts (Convectrix,
+Phage, Phantasma, Phantasma Prime); Phantasma's fixed charge time; per-shell reload splits (Strun, Mk1-Strun, Strun
+Prime, Strun Wraith, Corinth, Felarx, Zarr, Kuva Zarr); Komorex semi cap; Tenet Tetra whole-magazine grenade; gauges
+(Trumna, Trumna Prime, Battacor, Higasa); Miter form magazine; Paracyst harpoon trigger. Not authored: Vadarya Prime's
+no_first_flag (the data hold no lightning-strike attack); the Battacor charge multiplier (no 04 row or mult group);
+the rows of other slots (Cestra, Athodai, Kohmak, Arca Scisco, Knell, Stug, Epitaph: T21; Imperator Vandal, Grattler,
+Phaedra, Arbucep, Vulcax, Artemis Bow, Mausolon, Morgha, Cortege: T29).
+
+Primary Compression, known gaps (T18-R1, ruling 1 on T18): the conditional second values that the import of
+overrides/attacks/compression/primary_compression.toml leaves out are not modelled: Quanta's player-shot cube (the
+import uses the unconditional 8 %), Simulor (value by multishot), Sporothrix with Volatile Variant (Volatile Variant is
+unmodelled; its +4 m radius is not seen by Primary Compression, W:Volatile_Variant §Notes), Trumna and Trumna Prime
+alt-fire ("127 %*", "Both", "Merged": no CompressionMode, not imported). Mausolon (archgun) is T29's.
+"""
+
+[min_modelled]
+weapon_mod = 48
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModB"
+reason = "Motus Setup: no trigger id for landing from a double or bullet jump (04 §4.1); request on_landing"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod"
+reason = "Galvanized Acceleration: beam range has no stat-registry row (06 §8.4); request beam_range"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod"
+reason = "Sinister Reach: beam range has no stat-registry row (06 §8.4); request beam_range"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveBattacorAugmentMod"
+reason = "Sentient Barrage: removes a data attack and needs a full-charge trigger (04 §5.3)"
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveSporothrixAugmentMod"
+reason = "Volatile Variant: 04 §5.3 and W:Volatile_Variant disagree on the status-chance target; instant explosion needs an attack override"

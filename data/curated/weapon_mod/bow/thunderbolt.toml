@@ -1,0 +1,13 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7.5% Chance to Explode (Use with Caution)
+#   rank 1: +15% Chance to Explode (Use with Caution)
+#   rank 2: +22.5% Chance to Explode (Use with Caution)
+#   rank 3: +30% Chance to Explode (Use with Caution)
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/BowExplosionChanceMod"
+name = "Thunderbolt"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Thunderbolt", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+30% Chance to Explode (Use with Caution)", sha256 = "54b56d4eb9fe9a77201488cf6804bcc6259b772411b89a7adffa6748da9aa8c3" }
+notes = """Bow arrows have a 30 % chance to explode for 250 Blast in 10 m, a damage not raised by the bow's damage or elemental mods but by Bane mods; the arrow is consumed (W:Thunderbolt §Notes). This needs a spawned attack (`spawn_attack` with an authored template) that no 04 catalogue row describes; left unmodelled."""

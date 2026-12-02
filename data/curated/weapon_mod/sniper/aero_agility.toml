@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: 25% Reload Speed while Aim Gliding
+#   rank 1: 50% Reload Speed while Aim Gliding
+#   rank 2: 75% Reload Speed while Aim Gliding
+#   rank 3: 100% Reload Speed while Aim Gliding
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModB"
+name = "Aero Agility"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Aero_Agility", "04 §4.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "100% Reload Speed while Aim Gliding", sha256 = "23c87ef6364577d53956a764260447e4e8ca282002aa4322e76c7b3b5e1bd4d4" }
+notes = """+100 % reload speed during an aim glide (additive with other reload-speed mods, W:Aero_Agility §Notes). An aim glide is aiming while airborne; the effect uses the class (c) condition while_airborne, whose user uptime is the aim-glide time (Decision, UNVERIFIED: no aim-glide condition exists; 04 §4.1 has no catalogue row for this mod). Timing stat: on at the maximum under all_max (04 §4.3). The Aero set bonus is the set's (set/, T23)."""
+
+[[effect]]
+stat = "reload_speed"
+value = { max = 1.00, bind = "n1%" }
+when = { trigger = "while_airborne" }

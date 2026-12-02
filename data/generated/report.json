@@ -2793,9 +2793,11 @@
       "unmodelled": 62
     },
     "weapon_mod": {
-      "auto": 400,
-      "no_damage_effect": 75,
-      "unmodelled": 226
+      "auto": 397,
+      "draft": 3,
+      "no_damage_effect": 81,
+      "unmodelled": 181,
+      "verified": 39
     }
   },
   "errors": [],
@@ -2804,13 +2806,9 @@
   "targets": [
     {
       "missing": [
-        "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountInvisibleMod",
         "/Lotus/Upgrades/Mods/Nightwave/NightwaveTnJetTurbinePistolAugmentMod",
-        "/Lotus/Upgrades/Mods/Rifle/WeaponStatusChanceSPMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponStatusChanceSPMod",
-        "/Lotus/Upgrades/Mods/Shotgun/WeaponStatusChanceSPMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponDamageIfVictimProcActive",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveBasmuAugmentMod",
         "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveStalkerScytheAugmentMod",
         "/Lotus/Upgrades/Mods/Melee/Event/ProjectNightwatch/RipkasNightwatchMod",
         "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveOcucorAugmentMod",
@@ -2818,39 +2816,25 @@
         "/Lotus/Upgrades/Mods/PvPMods/Rifle/DaikyuMoreDamageOverDistanceMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeStatusChanceSPMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponCritChanceSPMod",
-        "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModB",
         "/Lotus/Upgrades/Mods/Nightwave/MagnusNightwaveMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/CritChanceWhileAimingRifleMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/CritChanceWhileAimingRifleSPMod",
         "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolMod",
         "/Lotus/Upgrades/Mods/Pistol/Event/CritChanceWhileAimingPistolSPMod",
         "/Lotus/Upgrades/Mods/Melee/Event/ComboCritChanceMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/GrnHarpoonGunArbitrationMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/SomaCritChanceOnHitMod",
-        "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModB",
         "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModC",
-        "/Lotus/Upgrades/Mods/Rifle/Event/CritDamageWhileAimingRifleMod",
         "/Lotus/Upgrades/Mods/Bows/Event/Nightwave/NightwaveStalkerBowAugmentMod",
-        "/Lotus/Upgrades/Mods/Shotgun/Event/CritChanceWhileAimingShotgunMod",
-        "/Lotus/Upgrades/Mods/Shotgun/Event/CritDamageWhileAimingShotgunMod",
         "/Lotus/Upgrades/Mods/Pistol/Event/CritDamageWhileAimingPistolMod",
         "/Lotus/Upgrades/EmpoweredHeavyMelee/FocusedAttack",
-        "/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsSPMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsSPMod",
-        "/Lotus/Upgrades/Mods/Shotgun/WeaponFireIterationsSPMod",
-        "/Lotus/Upgrades/Mods/Rifle/BowMultiShotOnHitMod",
         "/Lotus/Upgrades/Mods/Pistol/Event/Nightwave/NightwaveCatabolystAugmentMod",
         "/Lotus/Upgrades/Mods/Pistol/Event/FireRateWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Shotgun/Event/FireRateWhileAimingShotgunMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/FireRateWhileAimingRifleMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponCritFireRateBonusMod",
         "/Lotus/Upgrades/Mods/Melee/Channel/ChannelFireRateMod",
-        "/Lotus/Upgrades/Mods/Sets/Vigilante/PrimaryVigilanteSuppliesMod",
         "/Lotus/Upgrades/Mods/DualSource/Rifle/DaikyuKatanaMod",
         "/Lotus/Upgrades/Mods/Rifle/GrenadeLauncherProjectileMod",
         "/Lotus/Upgrades/Mods/Syndicate/SupraMod",
         "/Lotus/Upgrades/Mods/Shotgun/Event/ProjectNightwatch/SobekNightwatchMod",
-        "/Lotus/Upgrades/Mods/Nightwave/SobekNightwaveMod",
         "/Lotus/Upgrades/Mods/Syndicate/FurisMod",
         "/Lotus/Upgrades/Mods/Nightwave/BroncoNightwaveMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/CorpusArena/FluxRifleCorpusArenaMod",
@@ -2859,13 +2843,10 @@
         "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveAkjagaraAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveZylokAugmentMod",
         "/Lotus/Upgrades/Mods/Rifle/Event/ParisHealOnStatusMod",
-        "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModB",
-        "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterReloadOnKillSniperMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponBlockingTauntMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveGorgonAugmentMod",
         "/Lotus/Upgrades/Mods/DualSource/Rifle/JavlokSwordShieldMod",
         "/Lotus/Upgrades/Mods/Pistol/Event/AkstilettoEfficiencyWhileAirborneMod",
         "/Lotus/Upgrades/Mods/PvPMods/Pistol/ViperUnlimitedAmmo",
@@ -2874,18 +2855,12 @@
         "/Lotus/Upgrades/Mods/Melee/WeaponMeleeHeavyDamageMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponHeavyAttackEfficiencySPMod",
         "/Lotus/Upgrades/Mods/Melee/Event/ComboStatusChanceMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/StatusProcWhileAimingRifleMod",
-        "/Lotus/Upgrades/Mods/Shotgun/Event/StatusProcWhileAimingShotgunMod",
         "/Lotus/Upgrades/Mods/Pistol/Event/StatusProcWhileAimingPistolMod",
-        "/Lotus/Upgrades/Mods/Sets/Hunter/PrimaryHunterMunitionsMod",
-        "/Lotus/Upgrades/Mods/Rifle/WeaponBleedOnImpactProcRifleMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponBleedOnImpactPistolMod",
-        "/Lotus/Upgrades/Mods/Shotgun/WeaponMagneticOnImpactShotgunMod",
         "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
         "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeRangeIncModExpert",
         "/Lotus/Upgrades/Mods/Syndicate/MeleeRangeOnProcMod",
         "/Lotus/Upgrades/Mods/Nightwave/NightwaveLasSilencedPistolAugmentMod",
-        "/Lotus/Upgrades/Mods/Nightwave/NightwaveTC2024AK47AugmentMod",
         "/Lotus/Upgrades/Mods/Melee/Channel/ChannelProcTimeExtendOnHitMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponPunctureDepthMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponPunctureDepthMod",
@@ -2898,12 +2873,7 @@
         "/Lotus/Upgrades/Mods/Rifle/Expert/WeaponSnipersConvertAmmoModExpert",
         "/Lotus/Upgrades/Mods/Rifle/EnergyOnHeadshotRifle",
         "/Lotus/Upgrades/Mods/Melee/WeaponGlaivePowerthrowMod",
-        "/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod",
-        "/Lotus/Upgrades/Mods/Rifle/EventSniperReloadDamageMod",
         "/Lotus/Upgrades/Mods/Sets/Synth/PistolSynthChargeMod",
-        "/Lotus/Upgrades/Mods/Sets/Vigilante/PrimaryVigilanteOffenseMod",
-        "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
-        "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod",
         "/Lotus/Upgrades/Mods/Rifle/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Shotgun/WeaponRecoilReductionMod",
         "/Lotus/Upgrades/Mods/Pistol/WeaponRecoilReductionMod",
@@ -2927,8 +2897,6 @@
         "/Lotus/Upgrades/Mods/Rifle/Event/ProjectNightwatch/OgrisNightwatchMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/PrimedArchwingDamageAfterReloadMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleCritChanceDamageAimingMod",
-        "/Lotus/Upgrades/Mods/Nightwave/GlaxionNightwaveMod",
-        "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveHemaAugmentMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingDamageAfterReloadMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingRifleAmmoMaxMod",
         "/Lotus/Upgrades/Mods/Archwing/Rifle/Expert/ArchwingRifleAmmoMaxModExpert",
@@ -3119,7 +3087,7 @@
         "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarAbilityDurationMod",
         "/Lotus/Upgrades/Mods/Warframe/Kahl/KahlAvatarHealthMaxMod"
       ],
-      "modelled": 270,
+      "modelled": 301,
       "target": "parity_set",
       "total": 584
     },
@@ -3200,10 +3168,10 @@
       "stat_line": 0
     },
     "weapon_mod": {
-      "curated": 0,
-      "none": 226,
+      "curated": 64,
+      "none": 165,
       "spec_table": 0,
-      "stat_line": 475
+      "stat_line": 472
     }
   },
   "unknown_fields": {},
@@ -5867,6 +5835,222 @@
         "what": "Module:Weapons/data/misc:Hand Grenade: InternalName `NpcThrowGrenadeWeapon` is not a DE path: synthetic uniqueName (domain-model.md §2, T18-R8)"
       },
       "key": "data.check.rule_invariants",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod",
+        "number": "n2 = 3"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/BowExplosionChanceMod",
+        "number": "n1 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/WeaponGrenadeStickyMod",
+        "number": "n1 = 100"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveLasGooAKAugmentMod",
+        "number": "n1 = 120"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveLasGooAKAugmentMod",
+        "number": "n2 = 50"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveBattacorAugmentMod",
+        "number": "n1 = 300"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod",
+        "number": "n1 = 12"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/ExplodingMiterBlades",
+        "number": "n1 = 100"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/ExplodingMiterBlades",
+        "number": "n2 = 60"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveSporothrixAugmentMod",
+        "number": "n1 = 3"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveSporothrixAugmentMod",
+        "number": "n2 = 4"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveSporothrixAugmentMod",
+        "number": "n3 = 50"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasImpactRifleMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasPunctureRifleMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasSlashRifleMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/DamageBiasImpactShotgunMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/DamageBiasSlashShotgunMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
+        "number": "n1 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
+        "number": "n2 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
+        "number": "n3 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
+        "number": "n4 = 30"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
+        "number": "n5 = 10"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
+        "number": "n6 = 2"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModB",
+        "number": "n1 = 100"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModB",
+        "number": "n2 = 4"
+      },
+      "key": "data.check.unbound_numbers",
+      "severity": "warning"
+    },
+    {
+      "args": {
+        "item": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/DamageBiasPunctureShotgunMod",
+        "number": "n1 = 20"
+      },
+      "key": "data.check.unbound_numbers",
       "severity": "warning"
     },
     {

@@ -1,0 +1,29 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0:  <DT_IMPACT_COLOR>Impact Status Effects have 10% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 1:  <DT_IMPACT_COLOR>Impact Status Effects have 15% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 2:  <DT_IMPACT_COLOR>Impact Status Effects have 20% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 3:  <DT_IMPACT_COLOR>Impact Status Effects have 25% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 4:  <DT_IMPACT_COLOR>Impact Status Effects have 30% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below 2.5)
+#   rank 5:  <DT_IMPACT_COLOR>Impact Status Effects have 35% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below 2.5)
+schema = 1
+id = "/Lotus/Upgrades/Mods/Shotgun/WeaponMagneticOnImpactShotgunMod"
+name = "Magnetic Welt"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Magnetic_Welt", "04 §5.3", "02 E-2.15", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = " <DT_IMPACT_COLOR>Impact Status Effects have 35% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below 2.5)", sha256 = "fa21b2e01b010fe01180c157824eb4cc5b239d0e471bc31ebce71b2f496a9734" }
+ignore_numbers = [
+  { token = "n2", reason = "x2 factor: params.chance_if.factor" },
+  { token = "n3", reason = "fire-rate threshold: params.chance_if.fire_rate_below" },
+]
+notes = """As Internal Bleeding with a Magnetic proc (04 §5.3): an Impact proc forces a Magnetic proc with chance 0.35, doubled below fire rate 2.5. No exclusive group (the forced-Slash group is Slash only)."""
+
+[[effect]]
+mechanic = "proc_on_event"
+value = { max = 0.35, rank = { table = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35] }, bind = "n1%" }
+
+[effect.params]
+on = "proc"
+on_status = "IMP"
+proc = "MAG"
+chance_if = [{ fire_rate_below = 2.5, factor = 2.0 }]

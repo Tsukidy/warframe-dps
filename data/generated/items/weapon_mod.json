@@ -10211,8 +10211,17 @@
         26
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.9
+        }
+      }
+    ],
     "id": 191,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/GlaxionNightwaveMod.jpg!00_KCOzaEUjdHFa1Vh-7f1KYg",
     "incompat": [],
@@ -10230,10 +10239,15 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Photon_Overcharge",
+      "04 §5.3",
+      "D-420",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Nightwave/GlaxionNightwaveMod",
-    "upstream_text": "+90% Critical Damage\r\nOn Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them."
+    "upstream_text": "+90% Critical Damage\nOn Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them."
   },
   {
     "auto_patched": false,
@@ -10379,8 +10393,98 @@
         85
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "element": "VIR",
+        "id": "e0",
+        "order": "non_combining",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 15.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 1.5
+        },
+        "when": {
+          "trigger": "on_weak_point_kill"
+        }
+      },
+      {
+        "element": "MAG",
+        "id": "e1",
+        "order": "non_combining",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 15.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 1.5
+        },
+        "when": {
+          "trigger": "on_weak_point_kill"
+        }
+      },
+      {
+        "id": "e2",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 15.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.5
+        },
+        "when": {
+          "trigger": "on_weak_point_kill"
+        }
+      }
+    ],
     "id": 195,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveTC2024AK47AugmentMod.jpg!00_pWWr-4ndqghbQPPIcfJhJQ",
     "incompat": [],
@@ -10398,10 +10502,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Biotic_Rounds",
+      "04 §5.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Nightwave/NightwaveTC2024AK47AugmentMod",
-    "upstream_text": "On Weak Point Kill:\r\n+150% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s"
+    "upstream_text": "On Weak Point Kill:\\n+150% <DT_VIRAL_COLOR>Viral and <DT_MAGNETIC_COLOR>Magnetic Damage and Status Chance for 15s"
   },
   {
     "auto_patched": false,
@@ -10463,8 +10571,93 @@
         185
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": "n2",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 15,
+          "gain_on": null,
+          "max": 15,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.15,
+          "rank": {
+            "table": [
+              0.05,
+              0.07,
+              0.09,
+              0.11,
+              0.13,
+              0.15
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_reload"
+        }
+      },
+      {
+        "id": "e1",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": "n2",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 15,
+          "gain_on": null,
+          "max": 15,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n1%",
+          "max": 0.15,
+          "rank": {
+            "table": [
+              0.05,
+              0.07,
+              0.09,
+              0.11,
+              0.13,
+              0.15
+            ]
+          }
+        },
+        "when": {
+          "trigger": "on_reload"
+        }
+      }
+    ],
     "id": 197,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/SobekNightwaveMod.jpg!00_FHd736CJ-qo+04Aqh9SYvQ",
     "incompat": [],
@@ -10482,8 +10675,12 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Clip_Delegation",
+      "04 §5.3",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Nightwave/SobekNightwaveMod",
     "upstream_text": "On Reload: Next Magazine has Status Chance and Multishot increased by 15% per shot landed with current Magazine. Max 15 stacks."
   },
@@ -17811,7 +18008,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 333,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/DamageBiasImpactRifleMod.jpg!00_IB5kqMEJ06BWpUZnH5x+Eg",
@@ -17833,7 +18030,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Comet_Rounds",
+      "01 §4.4",
+      "01 EC-01-40",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasImpactRifleMod",
     "upstream_text": "20% of Damage converted into <DT_IMPACT_COLOR>Impact"
@@ -17855,7 +18058,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 334,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/DamageBiasPunctureRifleMod.jpg!00_aQVsjK31yNM5CQYTb2zeXg",
@@ -17877,7 +18080,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Ripper_Rounds",
+      "01 §4.4",
+      "01 EC-01-40",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasPunctureRifleMod",
     "upstream_text": "20% of Damage converted into <DT_PUNCTURE_COLOR>Puncture"
@@ -17899,7 +18108,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 335,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/DamageBiasSlashRifleMod.jpg!00_2YRWKqDY067428DG21J+EQ",
@@ -17921,7 +18130,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Serrated_Rounds",
+      "01 §4.4",
+      "01 EC-01-40",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/DamageBiasSlashRifleMod",
     "upstream_text": "20% of Damage converted into <DT_SLASH_COLOR>Slash"
@@ -17945,7 +18160,7 @@
         57
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 336,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/ExplodingMiter.jpg!00_Bf7g8fiOzdei97niGF6eaQ",
@@ -17964,10 +18179,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Thundermiter",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/ExplodingMiterBlades",
-    "upstream_text": "+100% chance charged Projectiles explode\r\n-60% Magazine Capacity"
+    "upstream_text": "+100% chance charged Projectiles explode\n-60% Magazine Capacity"
   },
   {
     "auto_patched": false,
@@ -18037,8 +18255,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n1%",
+          "max": 0.5
+        },
+        "when": {
+          "trigger": "while_airborne"
+        }
+      }
+    ],
     "id": 338,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/FasterChargeinAirBowMod.jpg!00_XW3SU4-wZu8zJjEWPB6rtA",
     "incompat": [],
@@ -18056,8 +18286,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Soaring_Strike",
+      "04 §5.3",
+      "04 §4.3",
+      "06 E-6.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterChargeInAirBowMod",
     "upstream_text": "+50% Fire Rate when Airborne"
   },
@@ -18128,7 +18364,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 340,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/FasterPistolRoFOnHitBowMod.jpg!00_b77G0AHFQHPz8ng6KQx+hA",
@@ -18147,10 +18383,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Plan_B",
+      "04 §5.3",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterPistolRoFOnHitBowMod",
-    "upstream_text": "On Hit:\r\n+20% Secondary Weapon Fire Rate for 3s"
+    "upstream_text": "On Hit:\\n+20% Secondary Weapon Fire Rate for 3s"
   },
   {
     "auto_patched": false,
@@ -18240,8 +18480,38 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 3.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n1%",
+          "max": 0.5
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 342,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/FasterReloadOnKillSniper.jpg!00_kZ13V-t6xbjTlCs2Odwp+Q",
     "incompat": [],
@@ -18259,10 +18529,16 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Emergent_Aftermath",
+      "04 §5.3",
+      "04 §4.3",
+      "06 §5.9",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterReloadOnKillSniperMod",
-    "upstream_text": "On Kill:\r\n+50% Reload Speed for 3s"
+    "upstream_text": "On Kill:\\n+50% Reload Speed for 3s"
   },
   {
     "auto_patched": false,
@@ -18283,8 +18559,38 @@
         175
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 3.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 343,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/FasterRoFonKillGorgon.jpg!00_neAaSFTBOrRf3FmHZky4ow",
     "incompat": [],
@@ -18302,10 +18608,16 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Gorgon_Frenzy",
+      "04 §5.3",
+      "04 §4.3",
+      "06 §5.9",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/FasterRoFonKillGorgonMod",
-    "upstream_text": "On Kill:\r\n+30% Fire Rate for 3s"
+    "upstream_text": "On Kill:\\n+30% Fire Rate for 3s"
   },
   {
     "auto_patched": false,
@@ -18370,8 +18682,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2
+        },
+        "when": {
+          "trigger": "while_crouching"
+        }
+      }
+    ],
     "id": 345,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/HigherAimedDamageMoreRecoilSniperMod.jpg!00_2LaxjrfknHvpB4FEBFmWKg",
     "incompat": [],
@@ -18389,10 +18713,15 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Lie_In_Wait",
+      "04 §5.3",
+      "04 §4.3",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/HigherAimedDamageMoreRecoilSniperMod",
-    "upstream_text": "+20% Fire Rate when Crouching\r\n+100% Weapon Recoil"
+    "upstream_text": "+20% Fire Rate when Crouching\n+100% Weapon Recoil"
   },
   {
     "auto_patched": false,
@@ -18595,8 +18924,44 @@
         50
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n4",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.2,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n3%",
+          "max": 1.0
+        },
+        "when": {
+          "trigger": {
+            "count_within": {
+              "n": 4,
+              "of": "on_hit",
+              "window": 0.05
+            }
+          }
+        }
+      }
+    ],
     "id": 349,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/HindFinalTap.jpg!00_Ldg881+7AWx1sEFklgBUiA",
     "incompat": [],
@@ -18614,10 +18979,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Final_Tap",
+      "04 §5.3",
+      "domain-model.md §16.13 (Final Tap)",
+      "DS:wfcd levelStats"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/HindDamageonFifthHit",
-    "upstream_text": "On 4 Hits within 0.05s:\r\n+100% Damage for 0.2s"
+    "upstream_text": "On 4 Hits within 0.05s:\\n+100% Damage for 0.2s"
   },
   {
     "auto_patched": false,
@@ -18965,8 +19335,44 @@
         174
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n4",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.2,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n3%",
+          "max": 0.4
+        },
+        "when": {
+          "trigger": {
+            "count_within": {
+              "n": 2,
+              "of": "on_hit",
+              "window": 0.02
+            }
+          }
+        }
+      }
+    ],
     "id": 356,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/MoreDamageonMultiHitRifleMod.jpg!00_-mRlk7gd4IS4ykIpqsPV5A",
     "incompat": [],
@@ -18984,10 +19390,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Triple_Tap",
+      "04 §5.3",
+      "domain-model.md §16.13 (Final Tap)",
+      "DS:wfcd levelStats"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/MoreDamageonMultiHitRifleMod",
-    "upstream_text": "On 2 Hits within 0.02s:\r\n+40% Damage for 0.2s"
+    "upstream_text": "On 2 Hits within 0.02s:\\n+40% Damage for 0.2s"
   },
   {
     "auto_patched": false,
@@ -19295,8 +19706,44 @@
         168
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n4",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 2.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n3%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": {
+            "count_within": {
+              "n": 2,
+              "of": "on_hit",
+              "window": 0.2
+            }
+          }
+        }
+      }
+    ],
     "id": 363,
     "image": "/Lotus/Interface/Cards/Images/PvP/Rifle/SybarisIncreaseRoF.jpg!00_gUv1Ezmukgg6bTS4cpUG+g",
     "incompat": [],
@@ -19314,10 +19761,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Sudden_Justice",
+      "04 §5.3",
+      "domain-model.md §16.13 (Final Tap)",
+      "DS:wfcd levelStats"
+    ],
+    "status": "draft",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/SybarisIncreaseRoFonHit",
-    "upstream_text": "On 2 Hits within 0.2s:\r\n+30% Fire Rate for 2s"
+    "upstream_text": "On 2 Hits within 0.2s:\\n+30% Fire Rate for 2s"
   },
   {
     "auto_patched": false,
@@ -19393,7 +19845,7 @@
         144
       ]
     },
-    "effect_tier": "stat_line",
+    "effect_tier": "curated",
     "effects": [
       {
         "id": "e0",
@@ -19401,6 +19853,9 @@
         "value": {
           "bind": "n1%",
           "max": -0.6
+        },
+        "when": {
+          "trigger": "while_aiming"
         }
       },
       {
@@ -19409,6 +19864,9 @@
         "value": {
           "bind": "n2%",
           "max": 0.3
+        },
+        "when": {
+          "trigger": "while_aiming"
         }
       }
     ],
@@ -19430,13 +19888,15 @@
     "rarity": "rare",
     "set": null,
     "sources": [
-      "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
+      "W:Measured_Burst",
+      "04 §5.3",
+      "04 §4.3",
+      "wiki.Description (Module:Mods/data)",
+      "DS:wfcd levelStats"
     ],
-    "status": "auto",
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Rifle/TiberonLowRoFAiming",
-    "upstream_text": "-60% Fire Rate\n+30% Damage"
+    "upstream_text": "When Aiming:\r\n-60% Fire Rate\r\n+30% Damage"
   },
   {
     "auto_patched": false,
@@ -19524,7 +19984,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 367,
     "image": "/Lotus/Interface/Cards/Images/PvP/Shotgun/DamageBiasImpactShotgunMod.jpg!00_o8TP0DJtkez9bzEOlDWo0A",
@@ -19546,7 +20006,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Crash_Shot",
+      "01 §4.4",
+      "01 EC-01-40",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/DamageBiasImpactShotgunMod",
     "upstream_text": "20% of Damage converted into <DT_IMPACT_COLOR>Impact"
@@ -19568,7 +20034,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 368,
     "image": "/Lotus/Interface/Cards/Images/PvP/Shotgun/DamageBiasPunctureShotgunMod.jpg!00_oPXwuyibwANaStpcK2MFsw",
@@ -19590,7 +20056,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Shred_Shot",
+      "01 §4.4",
+      "01 EC-01-40",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/DamageBiasPunctureShotgunMod",
     "upstream_text": "20% of Damage converted into <DT_PUNCTURE_COLOR>Puncture"
@@ -19612,7 +20084,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 369,
     "image": "/Lotus/Interface/Cards/Images/PvP/Shotgun/DamageBiasSlashShotgunMod.jpg!00_ndqm0CklMD-4Z+icAbUb5w",
@@ -19634,7 +20106,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Flak_Shot",
+      "01 §4.4",
+      "01 EC-01-40",
+      "D-009",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/DamageBiasSlashShotgunMod",
     "upstream_text": "20% of Damage converted into <DT_SLASH_COLOR>Slash"
@@ -19768,8 +20246,38 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 3.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n1%",
+          "max": 0.5
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 372,
     "image": "/Lotus/Interface/Cards/Images/PvP/Shotgun/FasterReloadonKill.jpg!00_lXf-SV00TMTXnixC1NrEkQ",
     "incompat": [],
@@ -19787,10 +20295,16 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Kill_Switch",
+      "04 §5.3",
+      "04 §4.3",
+      "06 §5.9",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/FasterReloadOnKillShotgunMod",
-    "upstream_text": "On Kill:\r\n+50% Reload Speed for 3s"
+    "upstream_text": "On Kill:\\n+50% Reload Speed for 3s"
   },
   {
     "auto_patched": false,
@@ -20407,7 +20921,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 385,
     "image": "/Lotus/Interface/Cards/Images/OmegaMod.png!00_ruOfTkt9sdkVr+7q0FwRig",
@@ -20431,8 +20945,12 @@
     "polarity": "any",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Riven_Mods",
+      "04 §8",
+      "DS:wfcd levelStats"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Randomized/LotusShotgunRandomModRare",
     "upstream_text": "You will need to prove yourself before I reveal the beauty within this work."
   },
@@ -21681,7 +22199,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 407,
     "image": "/Lotus/Interface/Cards/Images/Rifle/RambowMod.jpg!00_4+lA9KkjREfm0hksj-vtyw",
@@ -21702,7 +22220,10 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Thunderbolt",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/BowExplosionChanceMod",
     "upstream_text": "+30% Chance to Explode (Use with Caution)"
@@ -21731,8 +22252,41 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 2.0,
+          "duration_rank": "linear",
+          "gain": 1,
+          "gain_on": null,
+          "max": 4,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_all",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n1%",
+          "max": 1.0
+        },
+        "when": {
+          "trigger": "on_hit"
+        }
+      }
+    ],
     "id": 408,
     "image": "/Lotus/Interface/Cards/Images/Rifle/BowMultiShotOnHitMod.jpg!00_0xsPvCRIz4XIPNcYLZNT6Q",
     "incompat": [
@@ -21754,10 +22308,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Split_Flights",
+      "04 §5.3",
+      "04 §4.2",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/BowMultiShotOnHitMod",
-    "upstream_text": "On Hit:\r\n+100% Multishot\r\n-180% Accuracy for 2s. Stacks up to 4x.\r\n(Non-AOE Bows)"
+    "upstream_text": "On Hit:\\n+100% Multishot\\n-180% Accuracy for 2s. Stacks up to 4x.\\n(Non-AOE Bows)"
   },
   {
     "auto_patched": false,
@@ -23284,7 +23843,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 432,
     "image": "/Lotus/Interface/Cards/Images/Rifle/JumpRefreshOnKillRifleMod.jpg!00_IwqYUPMyvo9lOKwo4euRuA",
@@ -23303,10 +23862,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Aerial_Ace",
+      "DS:wfcd levelStats"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/JumpRefreshOnKillRifleMod",
-    "upstream_text": "On Kill:\r\nRefresh Double Jump up to 6x while Airborne."
+    "upstream_text": "On Kill:\\nRefresh Double Jump up to 6x while Airborne."
   },
   {
     "auto_patched": false,
@@ -23328,7 +23890,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 433,
     "image": "/Lotus/Interface/Cards/Images/Rifle/ShootPickupRifleMod.jpg!00_gyZae6gXpin-Mq5vAyu6AA",
@@ -23349,8 +23911,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Mending_Shot",
+      "DS:wfcd levelStats"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/ShootPickUpRifleMod",
     "upstream_text": "Shoot Health Orbs to obtain them with +110% extra effect."
   },
@@ -23556,8 +24121,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_weak_point_hit"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.35
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 438,
     "image": "/Lotus/Interface/Cards/Images/Rifle/CritChanceWhileAiming.jpg!00_CNFkcJr0EjsPVdjufbB7EA",
     "incompat": [
@@ -23577,10 +24174,16 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Argon_Scope",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/CritChanceWhileAimingRifleMod",
-    "upstream_text": "On Weak Point Hit:\r\n+135% Critical Chance when Aiming for 9s"
+    "upstream_text": "On Weak Point Hit:\\n+135% Critical Chance when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -23603,8 +24206,74 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "hit",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_weak_point_hit"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      },
+      {
+        "id": "kill",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n4",
+          "bind_max": "n5",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 12.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_weak_point_kill"
+          },
+          "max": 5,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "independent",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n3%",
+          "max": 0.4
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 439,
     "image": "/Lotus/Interface/Cards/Images/Rifle/Galvanized/CritChanceWhileAimingRifleSPMod.jpg!00_OpDK+FSgIVUQLBJS9swyrA",
     "incompat": [
@@ -23624,10 +24293,16 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Galvanized_Scope",
+      "04 §5.2",
+      "04 §4.2",
+      "domain-model.md §16.13 (Galvanized Scope)",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/CritChanceWhileAimingRifleSPMod",
-    "upstream_text": "On Weak Point Hit:\r\n+120% Critical Chance when Aiming for 12s\r\nOn Weak Point Kill:\r\n+40% Critical Chance when Aiming for 12s. Stacks up to 5x."
+    "upstream_text": "On Weak Point Hit:\\n+120% Critical Chance when Aiming for 12s\\nOn Weak Point Kill:\\n+40% Critical Chance when Aiming for 12s. Stacks up to 5x."
   },
   {
     "auto_patched": false,
@@ -23650,8 +24325,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_kill"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 440,
     "image": "/Lotus/Interface/Cards/Images/Rifle/CritDamageWhileAiming.jpg!00_XM-U0sbwICKRFxdUv9b12A",
     "incompat": [],
@@ -23669,10 +24376,16 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Bladed_Rounds",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/CritDamageWhileAimingRifleMod",
-    "upstream_text": "On Kill:\r\n+120% Critical Damage when Aiming for 9s"
+    "upstream_text": "On Kill:\\n+120% Critical Damage when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -23693,8 +24406,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_reload"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n1%",
+          "max": 0.75
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 441,
     "image": "/Lotus/Interface/Cards/Images/Rifle/FireRateWhileAiming.jpg!00_s-rFHcYnSuCXjUhQswI4VA",
     "incompat": [],
@@ -23712,10 +24457,16 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Spring-Loaded_Chamber",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/FireRateWhileAimingRifleMod",
-    "upstream_text": "On Reload:\r\n+75% Fire Rate when Aiming for 9s"
+    "upstream_text": "On Reload:\\n+75% Fire Rate when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -23778,8 +24529,111 @@
         91
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 18,
+          "max_rank": {
+            "table": [
+              36.0,
+              30.0,
+              25.0,
+              22.0,
+              20.0,
+              18.0
+            ]
+          },
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2,
+          "rank": {
+            "table": [
+              0.1,
+              0.12,
+              0.14,
+              0.16,
+              0.18,
+              0.2
+            ]
+          }
+        },
+        "when": {
+          "trigger": "health_level"
+        }
+      },
+      {
+        "id": "e1",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 18,
+          "max_rank": {
+            "table": [
+              36.0,
+              30.0,
+              25.0,
+              22.0,
+              20.0,
+              18.0
+            ]
+          },
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2,
+          "rank": {
+            "table": [
+              0.1,
+              0.12,
+              0.14,
+              0.16,
+              0.18,
+              0.2
+            ]
+          }
+        },
+        "when": {
+          "trigger": "health_level"
+        }
+      }
+    ],
     "id": 443,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveBasmuAugmentMod.jpg!00_w4ZMIvS-3NTzxSjo7ukSMA",
     "incompat": [],
@@ -23797,8 +24651,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Dreadful_Killshot",
+      "04 §5.3",
+      "D-422",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveBasmuAugmentMod",
     "upstream_text": "Increased Damage and Status Chance by +20% for every 75 Warframe Health. Capped at 360%"
   },
@@ -23819,7 +24678,7 @@
         29
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 444,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveBattacorAugmentMod.jpg!00_DvKFPihG39rEKOFKvlwPBg",
@@ -23838,7 +24697,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Sentient_Barrage",
+      "04 §5.3",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveBattacorAugmentMod",
     "upstream_text": "Discharge from Alt-Fire now has infinite Body Punch Through but no longer explodes on contact. Each enemy hit will refill one charge, and reaching a full charge will increase the Critical Chance and Critical Damage of the next discharge by 300%."
@@ -23903,8 +24766,25 @@
         175
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "magazine",
+        "value": {
+          "bind": "n1%",
+          "max": 0.9
+        }
+      },
+      {
+        "id": "e1",
+        "stat": "display.ammo_max",
+        "value": {
+          "bind": "n2%",
+          "max": 0.9
+        }
+      }
+    ],
     "id": 446,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveGorgonAugmentMod.jpg!00_6XjDi1PfHcGA3fQvgxQO1Q",
     "incompat": [],
@@ -23922,10 +24802,14 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Metamorphic_Magazine",
+      "04 §5.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveGorgonAugmentMod",
-    "upstream_text": "+90% Magazine Capacity\r\n+90% Ammo Maximum\r\nInflicting 20 cumulative attacks on an enemy will petrify them for 5s."
+    "upstream_text": "+90% Magazine Capacity\n+90% Ammo Maximum\nInflicting 20 cumulative attacks on an enemy will petrify them for 5s."
   },
   {
     "auto_patched": false,
@@ -23945,8 +24829,111 @@
         81
       ]
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 18,
+          "max_rank": {
+            "table": [
+              36.0,
+              30.0,
+              25.0,
+              22.0,
+              20.0,
+              18.0
+            ]
+          },
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2,
+          "rank": {
+            "table": [
+              0.1,
+              0.12,
+              0.14,
+              0.16,
+              0.18,
+              0.2
+            ]
+          }
+        },
+        "when": {
+          "trigger": "health_level"
+        }
+      },
+      {
+        "id": "e1",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": null,
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 0.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 18,
+          "max_rank": {
+            "table": [
+              36.0,
+              30.0,
+              25.0,
+              22.0,
+              20.0,
+              18.0
+            ]
+          },
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.2,
+          "rank": {
+            "table": [
+              0.1,
+              0.12,
+              0.14,
+              0.16,
+              0.18,
+              0.2
+            ]
+          }
+        },
+        "when": {
+          "trigger": "health_level"
+        }
+      }
+    ],
     "id": 447,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveHemaAugmentMod.jpg!00_kiZ1RGuL+d3V+4W4py8TzA",
     "incompat": [],
@@ -23964,8 +24951,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Necrophagic_Vigor",
+      "04 §5.3",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveHemaAugmentMod",
     "upstream_text": "Reloading drains up to half your Health based on ammo created, increasing Critical Chance and Critical Damage by +20% for every 20 Health drained. Capped at 360%."
   },
@@ -23986,7 +24977,7 @@
         86
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 448,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveLasGooAKAugmentMod.jpg!00_RAYa8bk1+cpHel94KKV4wQ",
@@ -24005,7 +24996,10 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Overpressured_Rounds",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveLasGooAKAugmentMod",
     "upstream_text": "Rifle kills add 120% Falloff Distance and decrease Spread for next attack with Buckshot. Buckshot kills restore 50% of the current Magazine."
@@ -24028,7 +25022,7 @@
         80
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 449,
     "image": "/Lotus/Interface/Cards/Images/Nightwave/NightwaveSporothrixAugmentMod.jpg!00_pTuqihIZxRgdSCBmOEb3Cg",
@@ -24047,7 +25041,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Volatile_Variant",
+      "04 §5.3",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/Nightwave/NightwaveSporothrixAugmentMod",
     "upstream_text": "Shots have +3 Punch Through and barbs explode instantly. Barbs that strike enemies directly have +4m radius and +50% Status Chance."
@@ -24375,8 +25373,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_ability_cast"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.6
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 457,
     "image": "/Lotus/Interface/Cards/Images/Rifle/StatusChanceWhileAiming.jpg!00_8FwwvJyjsUaBTqM9BfARUw",
     "incompat": [],
@@ -24394,10 +25424,16 @@
     "polarity": "madurai",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Catalyzer_Link",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/Event/StatusProcWhileAimingRifleMod",
-    "upstream_text": "On Ability Cast:\r\n+60% Status Chance when Aiming for 9s"
+    "upstream_text": "On Ability Cast:\\n+60% Status Chance when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -24416,8 +25452,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "chamber",
+        "value": {
+          "bind": "n1%",
+          "max": 1.0
+        },
+        "when": {
+          "shot": "first_of_magazine"
+        }
+      }
+    ],
     "id": 458,
     "image": "/Lotus/Interface/Cards/Images/Rifle/RifleChargedChamberMod.jpg!00_rFZc-JEClkneAva7kBmpRQ",
     "incompat": [],
@@ -24435,8 +25483,14 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Primed_Chamber",
+      "04 §3.2",
+      "domain-model.md §16.13",
+      "rules/mult_groups.toml chamber",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/EventSniperReloadDamageMod",
     "upstream_text": "+100% Damage on first shot in Magazine"
   },
@@ -25184,7 +26238,7 @@
       "trigger": "semi",
       "weapons": []
     },
-    "effect_tier": "stat_line",
+    "effect_tier": "curated",
     "effects": [
       {
         "id": "e0",
@@ -25201,6 +26255,11 @@
           "bind": "n2",
           "max": 1.5
         }
+      },
+      {
+        "id": "e2",
+        "stat": "lock_fire_rate",
+        "value": 1.0
       }
     ],
     "id": 472,
@@ -25221,13 +26280,16 @@
     "rarity": "uncommon",
     "set": null,
     "sources": [
+      "W:Semi-Rifle_Cannonade",
       "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
+      "domain-model.md §16.13 (Semi-Rifle Cannonade)",
+      "06 E-6.1 (lock)",
+      "wiki.Description (Module:Mods/data)",
+      "DS:wfcd levelStats"
     ],
-    "status": "auto",
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/RifleSemiAutoFantasyMod",
-    "upstream_text": "+240% Damage\n+1.5 Punch Through"
+    "upstream_text": "Only compatible with Semi-Auto Trigger. Fire Rate cannot be modified.\r\n+240% Damage\r\n+1.5 Punch Through"
   },
   {
     "auto_patched": false,
@@ -25362,8 +26424,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mult": "chamber",
+        "value": {
+          "bind": "n1%",
+          "max": 0.4
+        },
+        "when": {
+          "shot": "first_of_magazine"
+        }
+      }
+    ],
     "id": 475,
     "image": "/Lotus/Interface/Cards/Images/Rifle/RifleChargedChamberMod.jpg!00_rFZc-JEClkneAva7kBmpRQ",
     "incompat": [],
@@ -25381,8 +26455,14 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Charged_Chamber",
+      "04 §3.2",
+      "domain-model.md §16.13",
+      "rules/mult_groups.toml chamber",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod",
     "upstream_text": "+40% Damage on first shot in Magazine"
   },
@@ -25517,7 +26597,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 478,
     "image": "/Lotus/Interface/Cards/Images/Rifle/WeaponBeamDistanceRifleMod.jpg!00_jOiDxGoPP97WmeeSgKD9hQ",
@@ -25536,7 +26616,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Sinister_Reach",
+      "06 §8.4",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod",
     "upstream_text": "+12m Beam Range"
@@ -25560,7 +26644,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 479,
     "image": "/Lotus/Interface/Cards/Images/Unique/WeaponBeamExplodeOnDeathMod.jpg!00_B0nszK8P2HvhqEo89RrH6Q",
@@ -25579,8 +26663,12 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Combustion_Beam",
+      "04 §5.3",
+      "DS:wfcd levelStats"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponBeamExplodeOnDeath",
     "upstream_text": "Enemies killed explode, dealing 600 Damage shortly after death."
   },
@@ -25601,8 +26689,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "proc_on_event",
+        "params": {
+          "chance_if": [
+            {
+              "factor": 2.0,
+              "fire_rate_below": 2.5
+            }
+          ],
+          "count": 1,
+          "exclusive_group": "forced_slash",
+          "on": "proc",
+          "on_status": "IMP",
+          "proc": "SLA"
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.35,
+          "rank": {
+            "table": [
+              0.1,
+              0.15,
+              0.2,
+              0.25,
+              0.3,
+              0.35
+            ]
+          }
+        }
+      }
+    ],
     "id": 480,
     "image": "/Lotus/Interface/Cards/Images/Rifle/WeaponBleedOnImpactProcRifleMod.jpg!00_F00EOGNgR2T2npg7oxCo+w",
     "incompat": [],
@@ -25620,8 +26740,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Internal_Bleeding",
+      "04 §5.3",
+      "02 §4.7.3",
+      "02 E-2.15",
+      "domain-model.md §16.5",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponBleedOnImpactProcRifleMod",
     "upstream_text": " <DT_IMPACT_COLOR>Impact Status Effects have 35% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below 2.5)"
   },
@@ -25858,8 +26985,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "base_dmg",
+        "value": {
+          "bind": "n1%",
+          "max": 3.3
+        },
+        "when": {
+          "trigger": "while_invisible"
+        }
+      }
+    ],
     "id": 485,
     "image": "/Lotus/Interface/Cards/Images/Rifle/WeaponDamageAmountInvisibleMod.jpg!00_SPFVjdyGi6Ny+iQT7RdOeA",
     "incompat": [
@@ -25882,8 +27021,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Spectral_Serration",
+      "04 §5.3",
+      "04 §4.3",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountInvisibleMod",
     "upstream_text": "+330% Damage while Invisible"
   },
@@ -26588,8 +27732,49 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "multishot",
+        "value": {
+          "bind": "n1%",
+          "max": 0.8
+        }
+      },
+      {
+        "id": "stack",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 5,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n2%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 498,
     "image": "/Lotus/Interface/Cards/Images/Rifle/Galvanized/WeaponFireIterationsSPMod.jpg!00_SPJDpUKjOxInk8FgZRqJLw",
     "incompat": [
@@ -26611,10 +27796,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Galvanized_Chamber",
+      "04 §5.2",
+      "04 §4.2",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsSPMod",
-    "upstream_text": "+80% Multishot\r\nOn Kill:\r\n+30% Multishot for 20s. Stacks up to 5x."
+    "upstream_text": "+80% Multishot\nOn Kill:\\n+30% Multishot for 20s. Stacks up to 5x."
   },
   {
     "auto_patched": false,
@@ -26787,7 +27977,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 501,
     "image": "/Lotus/Interface/Cards/Images/Unique/WeaponGrenadeStickyMod.jpg!00_wZgXmEKklm2LfQgLrz0ZBg",
@@ -26806,7 +27996,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Adhesive_Blast",
+      "W:Zarr",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponGrenadeStickyMod",
     "upstream_text": "Grenades have 100% chance to stick to surfaces."
@@ -27265,7 +28459,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 510,
     "image": "/Lotus/Interface/Cards/Images/Rifle/WeaponResistSelfDamageMod.jpg!00_iyRSOf8IXY1YMh9JEuoDjQ",
@@ -27284,8 +28478,11 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Cautious_Shot",
+      "DS:wfcd levelStats"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponResistSelfDamageMod",
     "upstream_text": "+100% chance to reduce the Stagger effect from self-imposed Radial Attacks"
   },
@@ -27461,7 +28658,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 514,
     "image": "/Lotus/Interface/Cards/Images/Rifle/WeaponSpreadFreezeProcsMod.jpg!00_gQ07ZCYgfRONB5bE40SruQ",
@@ -27480,8 +28677,11 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Shivering_Contagion",
+      "DS:wfcd levelStats"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponSpreadFreezeProcsMod",
     "upstream_text": "On <DT_FREEZE_COLOR>Cold Status Effect: 100% chance to spread that status to other enemies within 6m."
   },
@@ -27502,8 +28702,49 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.8
+        }
+      },
+      {
+        "id": "co",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 2,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "co_per_status",
+        "value": {
+          "bind": "n2%",
+          "max": 0.4
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 515,
     "image": "/Lotus/Interface/Cards/Images/Rifle/Galvanized/WeaponStatusChanceSPMod.jpg!00_F5pweg8gm+RR03zRXuDixQ",
     "incompat": [
@@ -27524,10 +28765,16 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Galvanized_Aptitude",
+      "04 §5.2",
+      "04 §4.2",
+      "domain-model.md §16.2",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponStatusChanceSPMod",
-    "upstream_text": "+80% Status Chance\r\nOn Kill:\r\n+40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x."
+    "upstream_text": "+80% Status Chance\nOn Kill:\\n+40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x."
   },
   {
     "auto_patched": false,
@@ -29630,8 +30877,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "reload_speed",
+        "value": {
+          "bind": "n1%",
+          "max": 1.0
+        },
+        "when": {
+          "trigger": "while_airborne"
+        }
+      }
+    ],
     "id": 553,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hawk/HawksFinesse.jpg!00_nGyxu64rwmQRZUfoXuGhrg",
     "incompat": [],
@@ -29649,8 +30908,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": 7,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Aero_Agility",
+      "04 §4.3",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModB",
     "upstream_text": "100% Reload Speed while Aim Gliding"
   },
@@ -29671,8 +30934,20 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "display.zoom",
+        "value": {
+          "bind": "n1%",
+          "max": -0.5
+        },
+        "when": {
+          "trigger": "while_airborne"
+        }
+      }
+    ],
     "id": 554,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hawk/HawksPeriphery.jpg!00_rSCoNWGniE93TBi1jdi4vA",
     "incompat": [],
@@ -29690,8 +30965,12 @@
     "polarity": "naramon",
     "rarity": "common",
     "set": 7,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Aero_Periphery",
+      "04 §5.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkModC",
     "upstream_text": "-50% Zoom while Aim Gliding"
   },
@@ -29835,8 +31114,23 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "proc_on_event",
+        "params": {
+          "count": 1,
+          "exclusive_group": "forced_slash",
+          "on": "crit_instance",
+          "proc": "SLA"
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        }
+      }
+    ],
     "id": 558,
     "image": "/Lotus/Interface/Cards/Images/Sets/Hunter/HunterMunitions.jpg!00_k8sRbu-ZSThNrHKpDmGO4A",
     "incompat": [],
@@ -29854,8 +31148,15 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": 8,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Hunter_Munitions",
+      "04 §5.3",
+      "02 §4.7.4",
+      "D-016",
+      "domain-model.md §16.5",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Hunter/PrimaryHunterMunitionsMod",
     "upstream_text": "+30% chance to apply <DT_SLASH_COLOR> on Critical"
   },
@@ -30082,7 +31383,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 563,
     "image": "/Lotus/Interface/Cards/Images/Sets/Raptor/RaptorsAmbush.jpg!00_SmUPS65aF8YCf0wwBEHhRw",
@@ -30101,7 +31402,11 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": 11,
-    "sources": [],
+    "sources": [
+      "W:Motus_Setup",
+      "04 §5.3",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorModB",
     "upstream_text": "100% Critical and Status Chance for 4s after landing from a Double or Bullet Jump."
@@ -30348,8 +31653,31 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "on_wall_latch"
+        }
+      },
+      {
+        "id": "e1",
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "on_wall_latch"
+        }
+      }
+    ],
     "id": 567,
     "image": "/Lotus/Interface/Cards/Images/Sets/Spider/SpiderVenom.jpg!00_16oKyDhdjKGabnOxTDEKKA",
     "incompat": [],
@@ -30367,8 +31695,12 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": 13,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Proton_Jet",
+      "04 §5.3",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModB",
     "upstream_text": "During a Wall Latch gain +120% Status Chance and Critical Chance."
   },
@@ -30961,8 +32293,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "display.punch_through",
+        "value": {
+          "bind": "n1",
+          "max": 1.5
+        }
+      }
+    ],
     "id": 580,
     "image": "/Lotus/Interface/Cards/Images/Sets/Vigilante/VigilanteOffense.jpg!00_383wFQrj3QwXGsT7LJmTOg",
     "incompat": [],
@@ -30980,8 +32321,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": 18,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Vigilante_Offense",
+      "04 §5.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Vigilante/PrimaryVigilanteOffenseMod",
     "upstream_text": "+1.5 Punch Through"
   },
@@ -31002,8 +32347,17 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "display.ammo_pickup",
+        "value": {
+          "bind": "n1%",
+          "max": 0.3
+        }
+      }
+    ],
     "id": 581,
     "image": "/Lotus/Interface/Cards/Images/Sets/Vigilante/VigilanteSupplies.jpg!00_Qd4x9KUiqfdyAgR4Nl-cLg",
     "incompat": [],
@@ -31021,8 +32375,12 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": 18,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Vigilante_Supplies",
+      "04 §5.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Sets/Vigilante/PrimaryVigilanteSuppliesMod",
     "upstream_text": "Converts Secondary ammo pickups to 30% of Ammo Pick Up."
   },
@@ -33159,8 +34517,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_weak_point_hit"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 1.2
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 618,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/CritChanceWhileAiming.jpg!00_bC33H0LQe9PqMJPnayBu6w",
     "incompat": [],
@@ -33178,10 +34568,16 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Laser_Sight",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/Event/CritChanceWhileAimingShotgunMod",
-    "upstream_text": "On Weak Point Hit:\r\n+120% Critical Chance when Aiming for 9s"
+    "upstream_text": "On Weak Point Hit:\\n+120% Critical Chance when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -33202,8 +34598,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_kill"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "cd_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.99
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 619,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/CritDamageWhileAiming.jpg!00_HR-6bKmM0hPk7GFIEuXEiQ",
     "incompat": [],
@@ -33221,10 +34649,16 @@
     "polarity": "madurai",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Shrapnel_Shot",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/Event/CritDamageWhileAimingShotgunMod",
-    "upstream_text": "On Kill:\r\n+99% Critical Damage when Aiming for 9s"
+    "upstream_text": "On Kill:\\n+99% Critical Damage when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -33245,8 +34679,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_reload"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "fire_rate",
+        "value": {
+          "bind": "n1%",
+          "max": 1.05
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 620,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/FireRateWhileAiming.jpg!00_z41Jvk5iR9xtUjtNMT0YCA",
     "incompat": [],
@@ -33264,10 +34730,16 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Repeater_Clip",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/Event/FireRateWhileAimingShotgunMod",
-    "upstream_text": "On Reload:\r\n+105% Fire Rate when Aiming for 9s"
+    "upstream_text": "On Reload:\\n+105% Fire Rate when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -33421,8 +34893,40 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stacks": {
+          "bind_duration": "n2",
+          "bind_max": null,
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 9.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": {
+            "trigger": "on_ability_cast"
+          },
+          "max": 1,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.9
+        },
+        "when": {
+          "trigger": "while_aiming"
+        }
+      }
+    ],
     "id": 624,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/StatusChanceWhileAiming.jpg!00_k730llmsKpwbqV246OYj4Q",
     "incompat": [],
@@ -33440,10 +34944,16 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Nano-Applicator",
+      "04 §5.3",
+      "04 §4.3",
+      "domain-model.md §12.1",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/Event/StatusProcWhileAimingShotgunMod",
-    "upstream_text": "On Ability Cast:\r\n+90% Status Chance when Aiming for 9s"
+    "upstream_text": "On Ability Cast:\\n+90% Status Chance when Aiming for 9s"
   },
   {
     "auto_patched": false,
@@ -34204,7 +35714,7 @@
       "trigger": "semi",
       "weapons": []
     },
-    "effect_tier": "stat_line",
+    "effect_tier": "curated",
     "effects": [
       {
         "id": "e0",
@@ -34221,6 +35731,11 @@
           "bind": "n2",
           "max": 1.5
         }
+      },
+      {
+        "id": "e2",
+        "stat": "lock_fire_rate",
+        "value": 1.0
       }
     ],
     "id": 638,
@@ -34241,13 +35756,16 @@
     "rarity": "uncommon",
     "set": null,
     "sources": [
+      "W:Semi-Shotgun_Cannonade",
       "04 §5.1",
-      "rules/stat_lines.toml",
-      "wfcd.levelStats"
+      "domain-model.md §16.13 (Semi-Rifle Cannonade)",
+      "06 E-6.1 (lock)",
+      "wiki.Description (Module:Mods/data)",
+      "DS:wfcd levelStats"
     ],
-    "status": "auto",
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/ShotgunSemiAutoFantasyMod",
-    "upstream_text": "+240% Damage\n+1.5 Punch Through"
+    "upstream_text": "Only compatible with Semi-Auto Trigger. Fire Rate cannot be modified.\r\n+240% Damage\r\n+1.5 Punch Through"
   },
   {
     "auto_patched": false,
@@ -35000,8 +36518,49 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "multishot",
+        "value": {
+          "bind": "n1%",
+          "max": 1.1
+        }
+      },
+      {
+        "id": "stack",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 4,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "multishot",
+        "value": {
+          "bind": "n2%",
+          "max": 0.3
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 652,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/Galvanized/WeaponFireIterationsSPMod.jpg!00_19NsnGcdAWQpxzaXP+eXZw",
     "incompat": [
@@ -35022,10 +36581,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Galvanized_Hell",
+      "04 §5.2",
+      "04 §4.2",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/WeaponFireIterationsSPMod",
-    "upstream_text": "+110% Multishot\r\nOn Kill:\r\n+30% Multishot for 20s. Stacks up to 4x."
+    "upstream_text": "+110% Multishot\nOn Kill:\\n+30% Multishot for 20s. Stacks up to 4x."
   },
   {
     "auto_patched": false,
@@ -35214,8 +36778,39 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "mechanic": "proc_on_event",
+        "params": {
+          "chance_if": [
+            {
+              "factor": 2.0,
+              "fire_rate_below": 2.5
+            }
+          ],
+          "count": 1,
+          "on": "proc",
+          "on_status": "IMP",
+          "proc": "MAG"
+        },
+        "value": {
+          "bind": "n1%",
+          "max": 0.35,
+          "rank": {
+            "table": [
+              0.1,
+              0.15,
+              0.2,
+              0.25,
+              0.3,
+              0.35
+            ]
+          }
+        }
+      }
+    ],
     "id": 656,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/WeaponMagneticOnImpactShotgunMod.jpg!00_OEP9uMmdo-NFQhm6xjuuWg",
     "incompat": [],
@@ -35233,8 +36828,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Magnetic_Welt",
+      "04 §5.3",
+      "02 E-2.15",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/WeaponMagneticOnImpactShotgunMod",
     "upstream_text": " <DT_IMPACT_COLOR>Impact Status Effects have 35% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below 2.5)"
   },
@@ -35365,7 +36965,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 659,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/Galvanized/WeaponProjectileSpeedSPMod.jpg!00_DtyNgInszaXEm8GS2GjBqg",
@@ -35386,10 +36986,15 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
+    "sources": [
+      "W:Galvanized_Acceleration",
+      "04 §5.2",
+      "06 §8.4",
+      "DS:wfcd levelStats"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod",
-    "upstream_text": "+30% Projectile Speed and +30% Beam Range\r\nOn Kill:\r\n+30% Projectile Speed and +30% Beam Range for 10s. Stacks up to 2x."
+    "upstream_text": "+30% Projectile Speed and +30% Beam Range\nOn Kill:\\n+30% Projectile Speed and +30% Beam Range for 10s. Stacks up to 2x."
   },
   {
     "auto_patched": false,
@@ -35973,8 +37578,49 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
-    "effects": [],
+    "effect_tier": "curated",
+    "effects": [
+      {
+        "id": "e0",
+        "stat": "sc_rel",
+        "value": {
+          "bind": "n1%",
+          "max": 0.8
+        }
+      },
+      {
+        "id": "co",
+        "per": [
+          "stack"
+        ],
+        "stacks": {
+          "bind_duration": "n3",
+          "bind_max": "n4",
+          "consume_on": "none",
+          "decay": "none",
+          "default_count": null,
+          "duration": 20.0,
+          "duration_rank": null,
+          "gain": 1,
+          "gain_on": null,
+          "max": 2,
+          "max_rank": null,
+          "read": "before_instance",
+          "refresh": "refresh",
+          "reset_on": null,
+          "stack_timer": "shared_lose_one",
+          "unbounded": false
+        },
+        "stat": "co_per_status",
+        "value": {
+          "bind": "n2%",
+          "max": 0.4
+        },
+        "when": {
+          "trigger": "on_kill"
+        }
+      }
+    ],
     "id": 670,
     "image": "/Lotus/Interface/Cards/Images/Shotgun/Galvanized/WeaponStatusChanceSPMod.jpg!00_T44R2edKRLQNWy7mrtVVhg",
     "incompat": [
@@ -35995,10 +37641,16 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Galvanized_Savvy",
+      "04 §5.2",
+      "04 §4.2",
+      "domain-model.md §16.2",
+      "DS:wfcd levelStats"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Shotgun/WeaponStatusChanceSPMod",
-    "upstream_text": "+80% Status Chance\r\nOn Kill:\r\n+40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x."
+    "upstream_text": "+80% Status Chance\nOn Kill:\\n+40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x."
   },
   {
     "auto_patched": false,

@@ -1,0 +1,22 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +15% Critical Damage / On Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them.
+#   rank 1: +30% Critical Damage / On Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them.
+#   rank 2: +45% Critical Damage / On Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them.
+#   rank 3: +60% Critical Damage / On Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them.
+#   rank 4: +75% Critical Damage / On Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them.
+#   rank 5: +90% Critical Damage / On Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Nightwave/GlaxionNightwaveMod"
+name = "Photon Overcharge"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Photon_Overcharge", "04 §5.3", "D-420", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+90% Critical Damage\nOn Kill or Assist: Slain enemies have a 2% chance to drop an Energy Orb per <DT_FREEZE_COLOR>Cold Status affecting them.", sha256 = "93e556ee1a4ed0477447c74ce84de4f00ac7461e672d5bb98c098fc768ed755b" }
+ignore_numbers = [
+  { token = "n2", reason = "energy-orb drop chance: no damage effect" },
+]
+notes = """+90 % critical damage is unconditional (04 §5.3; the inspiration makes it conditional, D-420). The energy-orb line has no damage effect."""
+
+[[effect]]
+stat = "cd_rel"
+value = { max = 0.90, bind = "n1%" }

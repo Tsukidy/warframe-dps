@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +2.7% Projectile Speed and +2.7% Beam Range / On Kill:\n+2.7% Projectile Speed and +2.7% Beam Range for 10s. Stacks up to 2x.
+#   rank 1: +5.5% Projectile Speed and +5.5% Beam Range / On Kill:\n+5.5% Projectile Speed and +5.5% Beam Range for 10s. Stacks up to 2x.
+#   rank 2: +8.2% Projectile Speed and +8.2% Beam Range / On Kill:\n+8.2% Projectile Speed and +8.2% Beam Range for 10s. Stacks up to 2x.
+#   rank 3: +10.9% Projectile Speed and +10.9% Beam Range / On Kill:\n+10.9% Projectile Speed and +10.9% Beam Range for 10s. Stacks up to 2x.
+#   rank 4: +13.6% Projectile Speed and +13.6% Beam Range / On Kill:\n+13.6% Projectile Speed and +13.6% Beam Range for 10s. Stacks up to 2x.
+#   rank 5: +16.4% Projectile Speed and +16.4% Beam Range / On Kill:\n+16.4% Projectile Speed and +16.4% Beam Range for 10s. Stacks up to 2x.
+#   rank 6: +19.1% Projectile Speed and +19.1% Beam Range / On Kill:\n+19.1% Projectile Speed and +19.1% Beam Range for 10s. Stacks up to 2x.
+#   rank 7: +21.8% Projectile Speed and +21.8% Beam Range / On Kill:\n+21.8% Projectile Speed and +21.8% Beam Range for 10s. Stacks up to 2x.
+#   rank 8: +24.5% Projectile Speed and +24.5% Beam Range / On Kill:\n+24.5% Projectile Speed and +24.5% Beam Range for 10s. Stacks up to 2x.
+#   rank 9: +27.3% Projectile Speed and +27.3% Beam Range / On Kill:\n+27.3% Projectile Speed and +27.3% Beam Range for 10s. Stacks up to 2x.
+#   rank 10: +30% Projectile Speed and +30% Beam Range / On Kill:\n+30% Projectile Speed and +30% Beam Range for 10s. Stacks up to 2x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Shotgun/WeaponProjectileSpeedSPMod"
+name = "Galvanized Acceleration"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["W:Galvanized_Acceleration", "04 §5.2", "06 §8.4", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+30% Projectile Speed and +30% Beam Range\nOn Kill:\\n+30% Projectile Speed and +30% Beam Range for 10s. Stacks up to 2x.", sha256 = "c98f4240320797f54382983b616b1e8cc6fdb115464624866a9778f2c5d67ed0" }
+notes = """+30 % projectile speed and +30 % beam range, plus +30 % of each per stack on kill (2 stacks, 10 s, one stack lost per timeout; 04 §5.2, W:Galvanized_Acceleration §Notes). Projectile speed maps to `projectile_speed`, but the beam-range part has no stat-registry row (beam length, 06 §8.4; the same gap keeps Sinister Reach unmodelled), so the item cannot be encoded completely. Request: a `beam_range` registry row."""

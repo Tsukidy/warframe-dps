@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: -15% Fire Rate / +7.5% Damage
+#   rank 1: -30% Fire Rate / +15% Damage
+#   rank 2: -45% Fire Rate / +22.5% Damage
+#   rank 3: -60% Fire Rate / +30% Damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/TiberonLowRoFAiming"
+name = "Measured Burst"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Measured_Burst", "04 §5.3", "04 §4.3", "wiki.Description (Module:Mods/data)", "DS:wfcd levelStats"]
+upstream = { field = "wiki.Description", text = "When Aiming:\r\n-60% Fire Rate\r\n+30% Damage", sha256 = "fdf267c24220a9bd849b9d66ae22eb43025d012951420cd8d235ab33c37dbf03" }
+notes = """Tiberon: while aiming, −60 % fire rate and +30 % damage (bucket A); class (b) while_aiming, a condition (true under all_max, user uptime under simulated; 04 §5.3, §4.3); the fire rate is a timing stat. Tier-1 review: WFCD's levelStats text drops the header "When Aiming:" that the wiki description carries, so the automatic import applied both lines unconditionally; this file follows the wiki text (numbers agree)."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = -0.60, bind = "n1%" }
+when = { trigger = "while_aiming" }
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.30, bind = "n2%" }
+when = { trigger = "while_aiming" }

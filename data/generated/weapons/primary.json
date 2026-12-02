@@ -1355,7 +1355,11 @@
           "rate": 12.5,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 5,
+            "start_frac": 0.1,
+            "step": 0.225
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -1425,7 +1429,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -3948,7 +3954,9 @@
         "radius": null,
         "range": null,
         "reload_override": 1.8,
-        "roles": [],
+        "roles": [
+          "whole_magazine"
+        ],
         "sc": 0.3,
         "shot": "projectile",
         "sniper_combo": null,
@@ -4097,7 +4105,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.grenade_impact.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -7684,7 +7694,7 @@
           "peacemaker": null,
           "rate": 5.0,
           "reload_delay_zero": false,
-          "semi_cap": null,
+          "semi_cap": 8.0,
           "spool": null,
           "trigger": "semi"
         },
@@ -7771,7 +7781,8 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
-        "attacks.3_5x_zoom_radial_attack"
+        "attacks.3_5x_zoom_radial_attack",
+        "attacks.normal_attack.fire"
       ],
       "sources": [
         {
@@ -7950,7 +7961,9 @@
           "burst_reload_delay": null,
           "charge_fixed": false,
           "charge_time": 0.4,
-          "gauge": null,
+          "gauge": {
+            "charges": 3
+          },
           "held": null,
           "kohm": null,
           "no_first_flag": false,
@@ -7983,7 +7996,8 @@
         "range": 300.0,
         "reload_override": null,
         "roles": [
-          "alt"
+          "alt",
+          "gauge_gated"
         ],
         "sc": 0.08,
         "shot": "hit_scan",
@@ -8138,7 +8152,8 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
-        "attacks.secondary_fire_aoe"
+        "attacks.secondary_fire_aoe",
+        "attacks.secondary_fire.fire"
       ],
       "sources": [
         {
@@ -9431,7 +9446,7 @@
           "charge_time": null,
           "gauge": null,
           "held": {
-            "ramp_start": 0.2,
+            "ramp_start": 0.6,
             "ramp_time": 0.6,
             "tick_rate": 12.0
           },
@@ -9525,7 +9540,7 @@
           "charge_time": null,
           "gauge": null,
           "held": {
-            "ramp_start": 0.2,
+            "ramp_start": 0.8,
             "ramp_time": 0.6,
             "tick_rate": 16.0
           },
@@ -9609,7 +9624,10 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.normal_attack.fire",
+        "attacks.alt_fire.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -10213,7 +10231,11 @@
           "rate": 12.5,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 4,
+            "start_frac": 0.4,
+            "step": 0.2
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -10286,7 +10308,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -12269,14 +12293,21 @@
           "charge_time": null,
           "gauge": null,
           "held": null,
-          "kohm": null,
+          "kohm": {
+            "max_pellets": 12,
+            "start_frac": 0.1998
+          },
           "no_first_flag": false,
           "partial_charge": null,
           "peacemaker": null,
           "rate": 4.17,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 5,
+            "start_frac": 0.1998,
+            "step": null
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -12435,7 +12466,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -13910,7 +13943,8 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
-        "attacks.cannon_mode_cluster_bomb_contact"
+        "attacks.cannon_mode_cluster_bomb_contact",
+        "reload"
       ],
       "sources": [
         {
@@ -13923,8 +13957,8 @@
     "release": "30.5",
     "reload": {
       "per_shell": {
-        "per_shell": 0.96,
-        "start_end": 0.0
+        "per_shell": 0.75,
+        "start_end": 1.05
       }
     },
     "riven_class": "rifle",
@@ -15456,7 +15490,7 @@
           "slug": "incarnon_form"
         },
         "lingering": null,
-        "magazine_override": null,
+        "magazine_override": 20.0,
         "multishot": 1.0,
         "name": "/Lotus/Weapons/Grineer/LongGuns/GrineerSawbladeGun/SawBladeGun#incarnon_form",
         "parent": null,
@@ -15624,7 +15658,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.incarnon_form.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -16520,7 +16556,8 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
-        "attacks.cannon_mode_cluster_bomb_contact"
+        "attacks.cannon_mode_cluster_bomb_contact",
+        "reload"
       ],
       "sources": [
         {
@@ -16533,8 +16570,8 @@
     "release": "19",
     "reload": {
       "per_shell": {
-        "per_shell": 0.75,
-        "start_end": 0.0
+        "per_shell": 0.5,
+        "start_end": 0.75
       }
     },
     "riven_class": "rifle",
@@ -18402,14 +18439,21 @@
           "charge_time": null,
           "gauge": null,
           "held": null,
-          "kohm": null,
+          "kohm": {
+            "max_pellets": 12,
+            "start_frac": 0.1998
+          },
           "no_first_flag": false,
           "partial_charge": null,
           "peacemaker": null,
           "rate": 3.67,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 5,
+            "start_frac": 0.1998,
+            "step": null
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -18568,7 +18612,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -18895,7 +18941,11 @@
           "rate": 14.17,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 7,
+            "start_frac": 0.2,
+            "step": 0.1333
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -19160,7 +19210,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -19246,7 +19298,11 @@
           "rate": 13.33,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 6,
+            "start_frac": 0.2,
+            "step": 0.16
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -19511,7 +19567,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -22558,7 +22616,7 @@
           "reload_delay_zero": false,
           "semi_cap": null,
           "spool": null,
-          "trigger": "burst"
+          "trigger": "charge"
         },
         "forced": [],
         "forced_cond": [],
@@ -22730,7 +22788,8 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
-        "attacks.infested_harpoon_contact"
+        "attacks.infested_harpoon_contact",
+        "attacks.infested_harpoon.fire"
       ],
       "sources": [
         {
@@ -22808,7 +22867,7 @@
           "charge_time": null,
           "gauge": null,
           "held": {
-            "ramp_start": 0.2,
+            "ramp_start": 0.7,
             "ramp_time": 0.6,
             "tick_rate": 12.0
           },
@@ -22892,7 +22951,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.normal_attack.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -24154,7 +24215,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "reload"
+      ],
       "sources": [
         {
           "group": "base",
@@ -24166,8 +24229,8 @@
     "release": "14.0",
     "reload": {
       "per_shell": {
-        "per_shell": 0.625,
-        "start_end": 0.0
+        "per_shell": 0.5,
+        "start_end": 0.75
       }
     },
     "riven_class": "shotgun",
@@ -31411,7 +31474,9 @@
           "burst_reload_delay": null,
           "charge_fixed": false,
           "charge_time": 1.0,
-          "gauge": null,
+          "gauge": {
+            "charges": 1
+          },
           "held": null,
           "kohm": null,
           "no_first_flag": false,
@@ -31444,7 +31509,8 @@
         "range": 300.0,
         "reload_override": null,
         "roles": [
-          "charged"
+          "charged",
+          "gauge_gated"
         ],
         "sc": 0.18,
         "shot": "hit_scan",
@@ -31491,7 +31557,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.charged_shot.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -35076,7 +35144,8 @@
     "provenance": {
       "overridden": [
         "attacks.alt_fire_glaive",
-        "attacks.alt_fire_glaive.reload_override"
+        "attacks.alt_fire_glaive.reload_override",
+        "attacks.alt_fire_glaive.fire"
       ],
       "sources": [
         {
@@ -36717,7 +36786,7 @@
           "charge_time": null,
           "gauge": null,
           "held": {
-            "ramp_start": 0.2,
+            "ramp_start": 0.15,
             "ramp_time": 0.6,
             "tick_rate": 12.0
           },
@@ -37179,7 +37248,8 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
-        "attacks.cluster_bombs_impact"
+        "attacks.cluster_bombs_impact",
+        "attacks.beam.fire"
       ],
       "sources": [
         {
@@ -37728,7 +37798,11 @@
           "rate": 15.0,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 4,
+            "start_frac": 0.25,
+            "step": 0.3
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -37893,7 +37967,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -38663,7 +38739,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "reload"
+      ],
       "sources": [
         {
           "group": "base",
@@ -38675,8 +38753,8 @@
     "release": "30.7",
     "reload": {
       "per_shell": {
-        "per_shell": 0.45999999999999996,
-        "start_end": 0.0
+        "per_shell": 0.4,
+        "start_end": 0.6
       }
     },
     "riven_class": "shotgun",
@@ -39010,7 +39088,11 @@
           "rate": 12.67,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 9,
+            "start_frac": 0.4,
+            "step": 0.075
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -39171,7 +39253,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -39929,7 +40013,9 @@
           "burst_reload_delay": null,
           "charge_fixed": false,
           "charge_time": null,
-          "gauge": null,
+          "gauge": {
+            "charges": 1
+          },
           "held": null,
           "kohm": null,
           "no_first_flag": false,
@@ -39961,7 +40047,9 @@
         "radius": null,
         "range": 300.0,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "gauge_gated"
+        ],
         "sc": 0.5,
         "shot": "hit_scan",
         "sniper_combo": null,
@@ -40126,7 +40214,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.grenade_impact.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -41106,7 +41196,7 @@
           "charge_time": null,
           "gauge": null,
           "held": {
-            "ramp_start": 0.2,
+            "ramp_start": 0.15,
             "ramp_time": 0.6,
             "tick_rate": 12.0
           },
@@ -41195,7 +41285,7 @@
         "fire": {
           "burst": null,
           "burst_reload_delay": null,
-          "charge_fixed": false,
+          "charge_fixed": true,
           "charge_time": 1.0,
           "gauge": null,
           "held": null,
@@ -41567,7 +41657,9 @@
     "progenitor": null,
     "provenance": {
       "overridden": [
-        "attacks.cluster_bombs_impact"
+        "attacks.cluster_bombs_impact",
+        "attacks.beam.fire",
+        "attacks.plasma_bomb_impact.fire"
       ],
       "sources": [
         {
@@ -42608,7 +42700,8 @@
     "provenance": {
       "overridden": [
         "attacks.alt_fire_glaive",
-        "attacks.alt_fire_glaive.reload_override"
+        "attacks.alt_fire_glaive.reload_override",
+        "attacks.alt_fire_glaive.fire"
       ],
       "sources": [
         {
@@ -42693,7 +42786,11 @@
           "rate": 11.67,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 9,
+            "start_frac": 0.4,
+            "step": 0.075
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -42851,7 +42948,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -43629,7 +43728,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "reload"
+      ],
       "sources": [
         {
           "group": "base",
@@ -43641,8 +43742,8 @@
     "release": "22.8",
     "reload": {
       "per_shell": {
-        "per_shell": 0.45999999999999996,
-        "start_end": 0.0
+        "per_shell": 0.22,
+        "start_end": 1.2
       }
     },
     "riven_class": "shotgun",
@@ -47927,7 +48028,11 @@
           "rate": 12.5,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 9,
+            "start_frac": 0.2,
+            "step": 0.10667
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -48192,7 +48297,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -49866,7 +49973,11 @@
           "rate": 15.0,
           "reload_delay_zero": false,
           "semi_cap": null,
-          "spool": null,
+          "spool": {
+            "shots": 6,
+            "start_frac": 0.25,
+            "step": 0.15
+          },
           "trigger": "auto_spool"
         },
         "forced": [],
@@ -50031,7 +50142,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.fully_spooled.fire"
+      ],
       "sources": [
         {
           "group": "base",
@@ -52220,7 +52333,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "reload"
+      ],
       "sources": [
         {
           "group": "base",
@@ -52232,8 +52347,8 @@
     "release": "Vanilla",
     "reload": {
       "per_shell": {
-        "per_shell": 0.625,
-        "start_end": 0.0
+        "per_shell": 0.5,
+        "start_end": 0.75
       }
     },
     "riven_class": "shotgun",
@@ -52581,7 +52696,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "reload"
+      ],
       "sources": [
         {
           "group": "base",
@@ -52593,8 +52710,8 @@
     "release": "9.7.2",
     "reload": {
       "per_shell": {
-        "per_shell": 0.5,
-        "start_end": 0.0
+        "per_shell": 0.45,
+        "start_end": 0.5
       }
     },
     "riven_class": "shotgun",
@@ -52831,7 +52948,9 @@
     ],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "reload"
+      ],
       "sources": [
         {
           "group": "base",
@@ -52843,8 +52962,8 @@
     "release": "31.6",
     "reload": {
       "per_shell": {
-        "per_shell": 0.6166666666666667,
-        "start_end": 0.0
+        "per_shell": 0.4,
+        "start_end": 1.3
       }
     },
     "riven_class": "shotgun",
@@ -53338,7 +53457,9 @@
           "burst_reload_delay": null,
           "charge_fixed": false,
           "charge_time": null,
-          "gauge": null,
+          "gauge": {
+            "charges": 1
+          },
           "held": null,
           "kohm": null,
           "no_first_flag": false,
@@ -53370,7 +53491,9 @@
         "radius": null,
         "range": 300.0,
         "reload_override": null,
-        "roles": [],
+        "roles": [
+          "gauge_gated"
+        ],
         "sc": 0.5,
         "shot": "hit_scan",
         "sniper_combo": null,
@@ -53532,7 +53655,9 @@
     "polarities": [],
     "progenitor": null,
     "provenance": {
-      "overridden": [],
+      "overridden": [
+        "attacks.grenade_impact.fire"
+      ],
       "sources": [
         {
           "group": "base",

@@ -1,0 +1,25 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +30% Damage while Invisible
+#   rank 1: +60% Damage while Invisible
+#   rank 2: +90% Damage while Invisible
+#   rank 3: +120% Damage while Invisible
+#   rank 4: +150% Damage while Invisible
+#   rank 5: +180% Damage while Invisible
+#   rank 6: +210% Damage while Invisible
+#   rank 7: +240% Damage while Invisible
+#   rank 8: +270% Damage while Invisible
+#   rank 9: +300% Damage while Invisible
+#   rank 10: +330% Damage while Invisible
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountInvisibleMod"
+name = "Spectral Serration"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Spectral_Serration", "04 §5.3", "04 §4.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+330% Damage while Invisible", sha256 = "16d404b3b70297aa3acaef11a6840cfab8ae3c19729fd75ae7c193ce8a18557f" }
+notes = """+330 % base damage (bucket A) while invisible, class (c) while_invisible (04 §5.3); any invisibility counts. Wiki and WFCD agree (+30 % per rank, 330 % at rank 10)."""
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 3.30, bind = "n1%" }
+when = { trigger = "while_invisible" }

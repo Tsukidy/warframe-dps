@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Kill:\nRefresh Double Jump up to 1x while Airborne.
+#   rank 1: On Kill:\nRefresh Double Jump up to 2x while Airborne.
+#   rank 2: On Kill:\nRefresh Double Jump up to 3x while Airborne.
+#   rank 3: On Kill:\nRefresh Double Jump up to 4x while Airborne.
+#   rank 4: On Kill:\nRefresh Double Jump up to 5x while Airborne.
+#   rank 5: On Kill:\nRefresh Double Jump up to 6x while Airborne.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/Arbitration/JumpRefreshOnKillRifleMod"
+name = "Aerial Ace"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["W:Aerial_Ace", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Kill:\\nRefresh Double Jump up to 6x while Airborne.", sha256 = "7ee326c3da129389f02aa703285b6f6856eeac367c05fb417a52eae524ca7087" }
+ignore_numbers = [
+  { token = "n1", reason = "double-jump refreshes: movement utility" },
+]
+notes = """On kill, refreshes double jumps while airborne: movement utility, no damage effect (04 §5.1)."""

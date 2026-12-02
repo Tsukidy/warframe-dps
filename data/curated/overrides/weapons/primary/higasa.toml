@@ -1,0 +1,12 @@
+# Hand table of 06 §4.3 for Higasa (owner T20; overrides/weapons/primary/, pipeline.md §6.1; read by T18's derive::weapons).
+schema = 1
+sources = [
+  "06 §4.3 gauge-gated attacks, §6.7 E-6.14a (Higasa, AmmoCost = 0 alt-fire of §5.6)",
+  "W:Higasa L11-14 (\"Cannot fire without a full gauge\"; kills fill 10 %)",
+]
+notes = """The alt-fire laser is gauge-gated (no ammo, a full gauge to fire; 06 §6.7)."""
+id = "/Lotus/Weapons/Tenno/LongGuns/Gunbrella/ShrineMaidenGunbrellaWeapon"
+
+[[attack]]
+name = "Charged Shot"
+gauge = { charges = 1 }

@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Fire Rate when Crouching / +25% Weapon Recoil
+#   rank 1: +10% Fire Rate when Crouching / +50% Weapon Recoil
+#   rank 2: +15% Fire Rate when Crouching / +75% Weapon Recoil
+#   rank 3: +20% Fire Rate when Crouching / +100% Weapon Recoil
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Rifle/HigherAimedDamageMoreRecoilSniperMod"
+name = "Lie In Wait"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Lie_In_Wait", "04 §5.3", "04 §4.3", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "+20% Fire Rate when Crouching\n+100% Weapon Recoil", sha256 = "72226647d2d81cd3300d61564b071bc81ec31cd344b0e7bd6077bc7e86adfcc8" }
+ignore_numbers = [
+  { token = "n2", reason = "recoil: no damage effect (04 §5.1)" },
+]
+notes = """+20 % fire rate while crouching, class (c) while_crouching; timing stat (04 §5.3, §4.3). The recoil line has no damage effect. Conclave mod usable in PvE."""
+
+[[effect]]
+stat = "fire_rate"
+value = { max = 0.20, bind = "n1%" }
+when = { trigger = "while_crouching" }

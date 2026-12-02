@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Ability Cast:\n+10% Status Chance when Aiming for 2s
+#   rank 1: On Ability Cast:\n+20% Status Chance when Aiming for 3s
+#   rank 2: On Ability Cast:\n+30% Status Chance when Aiming for 5s
+#   rank 3: On Ability Cast:\n+40% Status Chance when Aiming for 6s
+#   rank 4: On Ability Cast:\n+50% Status Chance when Aiming for 8s
+#   rank 5: On Ability Cast:\n+60% Status Chance when Aiming for 9s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Rifle/Event/StatusProcWhileAimingRifleMod"
+name = "Catalyzer Link"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Catalyzer_Link", "04 §5.3", "04 §4.3", "domain-model.md §12.1", "DS:wfcd levelStats"]
+upstream = { field = "wfcd.levelStats", text = "On Ability Cast:\\n+60% Status Chance when Aiming for 9s", sha256 = "31f61a6de37f79b2840fbfcd6b2147dea2bb6957bbd5f78f3841cecf73f5637a" }
+notes = """While aiming, for 9 s after the gain event (on_ability_cast): the buff is gained on the event and used only while aiming (stacks.gain_on, domain-model.md §12.1; "while aiming" is a condition, true under all_max, a user uptime under simulated, 04 §4.3). Re-triggering refreshes the timer. Additive with other status-chance mods (W:Catalyzer_Link §Notes)."""
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.6, bind = "n1%" }
+when = { trigger = "while_aiming" }
+stacks = { max = 1, duration = 9.0, bind_duration = "n2", refresh = "refresh", gain_on = { trigger = "on_ability_cast" } }

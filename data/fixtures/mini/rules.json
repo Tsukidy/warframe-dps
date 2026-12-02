@@ -124,6 +124,14 @@
     {
       "bit": 18,
       "name": "Glaives"
+    },
+    {
+      "bit": 19,
+      "name": "Assault Rifle"
+    },
+    {
+      "bit": 20,
+      "name": "Exalted Weapon"
     }
   ],
   "co_default": {

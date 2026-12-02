@@ -1045,7 +1045,7 @@
   },
   {
     "auto_patched": false,
-    "base_drain": 4,
+    "base_drain": 6,
     "compat": {
       "categories": [
         5
@@ -1088,7 +1088,8 @@
     "rarity": "rare",
     "set": null,
     "sources": [
-      "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Barrel Diffusion"
+      "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Barrel Diffusion",
+      "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsMod (baseDrain 6; EC-09-73: PE wins over M:Mods BaseDrain 4)"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsMod",
@@ -1371,7 +1372,7 @@
         "exilus": false
       }
     },
-    "max_rank": 5,
+    "max_rank": 3,
     "name": "/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod",
     "params": [],
     "polarity": "madurai",
@@ -1380,7 +1381,8 @@
     "sources": [
       "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Charged Chamber",
       "04 §3.2",
-      "W:Charged_Chamber"
+      "W:Charged_Chamber",
+      "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod (fusionLimit 3, levelStats +10/+20/+30/+40 %; EC-09-73: PE wins over M:Mods MaxRank 5)"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod",
@@ -1454,7 +1456,7 @@
   },
   {
     "auto_patched": false,
-    "base_drain": 2,
+    "base_drain": 4,
     "compat": {
       "categories": [
         1
@@ -1498,7 +1500,8 @@
     "set": null,
     "sources": [
       "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Point Strike",
-      "00 §3.8"
+      "00 §3.8",
+      "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Rifle/WeaponCritChanceMod (baseDrain 4; EC-09-73: PE wins over M:Mods BaseDrain 2)"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponCritChanceMod",
@@ -1506,7 +1509,7 @@
   },
   {
     "auto_patched": false,
-    "base_drain": 2,
+    "base_drain": 4,
     "compat": {
       "categories": [
         1
@@ -1550,7 +1553,8 @@
     "set": null,
     "sources": [
       "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Vital Sense",
-      "00 §3.8"
+      "00 §3.8",
+      "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Rifle/WeaponCritDamageMod (baseDrain 4; EC-09-73: PE wins over M:Mods BaseDrain 2)"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponCritDamageMod",
@@ -1665,7 +1669,7 @@
   },
   {
     "auto_patched": false,
-    "base_drain": 4,
+    "base_drain": 10,
     "compat": {
       "categories": [
         1
@@ -1709,7 +1713,8 @@
     "set": null,
     "sources": [
       "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Split Chamber",
-      "00 §3.8"
+      "00 §3.8",
+      "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsMod (baseDrain 10; EC-09-73: PE wins over M:Mods BaseDrain 4)"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsMod",
@@ -1782,7 +1787,7 @@
   },
   {
     "auto_patched": false,
-    "base_drain": 2,
+    "base_drain": 4,
     "compat": {
       "categories": [
         1
@@ -1826,7 +1831,8 @@
     "set": null,
     "sources": [
       "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Rupture",
-      "01 §4.6"
+      "01 §4.6",
+      "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Rifle/WeaponImpactDamageMod (baseDrain 4; EC-09-73: PE wins over M:Mods BaseDrain 2)"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponImpactDamageMod",
@@ -1912,7 +1918,7 @@
   },
   {
     "auto_patched": false,
-    "base_drain": 2,
+    "base_drain": 4,
     "compat": {
       "categories": [
         1
@@ -1957,7 +1963,8 @@
     "rarity": "uncommon",
     "set": null,
     "sources": [
-      "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Rifle Aptitude"
+      "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Rifle Aptitude",
+      "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Rifle/WeaponStunChanceMod (baseDrain 4; EC-09-73: PE wins over M:Mods BaseDrain 2)"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponStunChanceMod",
@@ -1965,7 +1972,7 @@
   },
   {
     "auto_patched": false,
-    "base_drain": 4,
+    "base_drain": 6,
     "compat": {
       "categories": [
         1
@@ -2011,7 +2018,8 @@
     "sources": [
       "wiki:Module:Mods/data@2026-11-01T23:35:48Z#Infected Clip",
       "00 §3.8",
-      "01 §4.10"
+      "01 §4.10",
+      "pe:ExportUpgrades#/Lotus/Upgrades/Mods/Rifle/WeaponToxinDamageMod (baseDrain 6; EC-09-73: PE wins over M:Mods BaseDrain 4)"
     ],
     "status": "verified",
     "unique_name": "/Lotus/Upgrades/Mods/Rifle/WeaponToxinDamageMod",

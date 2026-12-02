@@ -127,6 +127,15 @@ Stable keys follow server-api.md §4 where it names them (Braton Prime 1204, the
 - Enemies (7): Lancer, Heavy Gunner (Eximus scenario, TV-05-05), Kuva Trokarian (overguard, Kuva Grineer),
   Corrupted Heavy Gunner, Elite Crewman (shields, TV-05-08), Hemocyte (boss with attenuation), Rogue Culverin
   (critical promotion part).
+- Melee durations: the combo tables are the cached `Module:Stances/data` revision of `manifest.json`, converted by
+  `tools/stance_e70.py` (`tools/check_combo_tables.py` recomputes them). That module has no `Duration` for any
+  stanceless Neutral combo or any heavy combo of the fixture's tables (Nikana, Tonfa, Dagger, Machete, Glaive, the
+  Telos Boltace's unique table and Blind Justice's heavy): only Blind Justice's Neutral, Forward, Block and Forward
+  Block combos and the Slide of every table carry one (rechecked by T03d on the manifest's revision and on the fetch
+  cache's revision 2815256). So the fixture has no f_sl for a stanceless light loop and no τ_heavy (07 §8), and the
+  stanceless light loops and heavy plans of its melee weapons stop at `MissingData`. A scenario that needs one adds a
+  table that has a Duration through its own extension pair (`extra/<task>.json` and `.SOURCES.md`, "Extension
+  files"), citing the module entry it comes from; the base tables are never given a Duration the module lacks.
 - Frames: Jade (two aura slots), Excalibur, Rhino (Helminth host of Roar, 09 E-9.32 H3) and Saryn (frame passive
   SD +0.25, `Frame.passives`, which T-16 Toxic Lash implies; 04 E-4.14).
 - Rules: the subset the scenarios need (status table complete; factions, scaling, multiplier groups incl. `slam`,
@@ -180,9 +189,10 @@ where `[]` would now mean "every attack its own unit"; and the T-13 Roar buff ca
 | `history/contract_review_pass3_tail_2026_11_27.py` | the data edit of the whole-contract review, pass 3 tail (CONTRACTS.md "Contract review fixes (pass 3 tail)"): the Mandonel field's Radiation line `dot_scaling = false` (P3-3) and `data_version` |
 | `history/wave1_followup_2026_12_01.py` | the data edits of the wave-1 follow-up (CONTRACTS.md "Wave-1 follow-up fixes (docs and data)"): Blind Justice's `NIKANAS_STANCE` tag (T04-1), Nourish's Viral line `dot_scaling = false` (open-items.md §4b) and `data_version` |
 | `history/t13_2026_12_02.py` | the data edit of T13 (CONTRACTS.md "T13 · Engine resolve (ST-1..ST-7) and assembly"): `MeleeData.fr_base` and the Normal Attack's `FireRate` snapped by 07 E-7.1 (Nikana Prime and the Telos Boltace 1.08 → 65/60, Machete 0.917 → 55/60; T08b-2) and `data_version` |
+| `history/t03d_2026_12_02.py` | the data edits of T03d (CONTRACTS.md "T03d · Fixture round"; the rest of T08b-2): the Public Export drains of Point Strike, Vital Sense, Infected Clip, Barrel Diffusion, Split Chamber, Rupture and Rifle Aptitude and Charged Chamber's maximum rank 3 (09 EC-09-73: PE wins), the Braton scenario's capacity re-derived (6 Forma, U = 57), the categories `Assault Rifle` and `Exalted Weapon` with the 09 §3.1 chains of Torid, the other Primary / Rifle weapons and Glory, and `data_version` |
 
 The `history/` scripts are records of one-time edits (each restores or expects a specific base); new fixture data goes
 into `mini/extra/<task>.json` (above). The original T03 run's generator was not kept; its records are audited by
 `tests/fixtures.rs` and, for the combo tables, by `check_combo_tables.py`. `SOURCES.md`, `COVERAGE.md` and this file
 are edited by hand. `manifest.json` `spec_rev` names the `docs/mechanics` commit the records follow (fc67d67, the
-contract-review spec round); `data_version` is bumped whenever the content changes (`fixture-mini.7`).
+contract-review spec round); `data_version` is bumped whenever the content changes (`fixture-mini.8`).

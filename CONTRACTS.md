@@ -4911,3 +4911,99 @@ Input: the T30 and T31 sections above. Both merged (799a3de, 930d889) with the m
    from T19 or the curation batch that owns it.
 3. **T31-R6** stays as written: T34/T38 switch the parity specs' `openBuild` to real codes for the server target.
 
+
+---
+
+## 2026-12-02 · T03d · Fixture round
+
+The rest of T08b-2 (W1F-V2; CONTRACTS.md "2026-12-02 · Manager · Rulings on T13", ruling 9; open-items.md §7, the
+three T08b-2 (rest) rows). Every data change is made by `data/fixtures/tools/history/t03d_2026_12_02.py` (run once on
+the fixture of ccr-659c593d-av1db8 at 096ae78; its docstring holds the derivations). No interface changed: no
+`wfd-model` type, crate API, DTO or JSON layout; `Rules.categories` gains two rows (bits 19 and 20, appended, so no
+existing bit moves). `data_version` fixture-mini.7 → fixture-mini.8.
+
+### Data (`data/fixtures/mini/`, T03's files)
+
+- **PE drains (09 §5.2, EC-09-73: PE wins).** Source: `ExportUpgrades_en.json!00_iIR9VcbRzLg4-0-6Yn7IrA` of the fetch
+  cache (sha256 df5c898b…ad2, Last-Modified 2026-10-22), byte-identical to
+  `research/external/cache/public-export/manifests/ExportUpgrades_en.json`. `base_drain`: Point Strike 2 → 4, Vital
+  Sense 2 → 4, Infected Clip 4 → 6, Barrel Diffusion 4 → 6, Split Chamber 4 → 10, Rupture 2 → 4, Rifle Aptitude 2 → 4
+  (the fixture held `M:Mods.BaseDrain`). Each record's `sources` and its `SOURCES.md` row cite
+  `pe:ExportUpgrades#<uniqueName>`; `manifest.json`'s `ExportUpgrades_en.json` source names that snapshot (index
+  line, Last-Modified 2026-10-22T18:32:53Z, sha256) instead of the cache directory of 2026-11-23.
+- **Beyond the seven (found by the same comparison).** Every fixture item (base and `extra/T10.json`) was compared with
+  PE on `baseDrain`, `fusionLimit` and `polarity`; the one other difference is Charged Chamber's `fusionLimit` 3 where
+  the fixture held `M:Mods.MaxRank` 5. EC-09-73 names it ("Reach and Charged Chamber maximum rank 5 vs 3"), and PE's
+  levelStats (+10/+20/+30/+40 % Damage on first shot in Magazine) are E-9.13 with x_max 0.40 at R = 3, so `max_rank`
+  is 3 (the effect's maximum 0.40 is unchanged; no test or scenario uses the mod below maximum rank). Included because
+  the round's purpose is that the fixture's drains and ranks match PE; the manager may rule it out (it is one field).
+- **Categories (09 §3.1, E-9.4 chain(W)).** New rows `Assault Rifle` (bit 19) and `Exalted Weapon` (bit 20), both
+  named in `data/curated/rules/categories.toml`. Torid (`M:Weapons` Primary / Launcher) Primary → Primary, Rifle,
+  Assault Rifle; Glory (Secondary / Exalted Weapon) none → Pistol, Exalted Weapon. The other Primary / Rifle weapons
+  (Braton Prime, Kuva Karak, Gorgon, Amprex, Acceltra, Stahlta) gain Assault Rifle: the same chain row, which the
+  fixture could not express without the row (T18's generated bundle gives every one of them the same three nodes).
+  Each weapon cites the chain row in `provenance.sources` (group `categories`) and in its `SOURCES.md` row. Effect on
+  legality: Rifle mods now fit Torid (they failed `compat.type`); Glory's slot type follows its Pistol node (E-9.4),
+  so its mods are checked against that node and X-EXALT instead of fitting nothing. No fixture mod has the Assault
+  Rifle or Exalted Weapon type, so no other weapon's legality changes.
+- **Durations note** (`data/fixtures/README.md` "Contents"): the cached `Module:Stances/data` (the manifest's revision
+  and the fetch cache's revision 2815256, both converted with `tools/stance_e70.py`; `check_combo_tables.py` reports
+  every table equal) has no `Duration` for any stanceless Neutral or any heavy combo of the fixture's tables; only
+  Blind Justice's Neutral, Forward, Block and Forward Block and every table's Slide carry one. A scenario that needs
+  one adds a table with a Duration through its own extension pair.
+- `README.md` "Tools" row and version; `SOURCES.md` rows and the `categories` line of "Rules".
+
+### Braton scenario re-derived (`scenarios/braton_prime_lancer_l100_sp.json`, unchanged)
+
+E-9.12 ξ(r) = baseDrain + r at maximum rank: Serration 14, Split Chamber 9 → 15, Point Strike 7 → 9, Vital Sense 7 → 9,
+Infected Clip (N) 9 → 11, Stormbringer (N) 11, Primed Bane of Grineer 14, Speed Trigger 9: unpolarized U 80 → 92 on
+capacity 60 (no innate polarity, Catalyst). A matching Forma saves ξ − ⌈ξ/2⌉ (E-9.14): 7, 7, 7, 5, 5, 4, 4, 4. E-9.19:
+before 4 Forma (U 57); after 5 Forma save 31 < 32, six save 35: **6 Forma, U = 57**; Budget(5) leaves U = 61. Under the
+default T-35 `any_forma` the scenario stays legal (no violation), so no existing assertion changed value.
+
+### Tests (edits of other owners' files, as the T03d Owns line allows)
+
+- `crates/wfd-model/tests/fixtures.rs` (T03): new `mod_drains_follow_the_public_export` (the eight PE values, the
+  `pe:ExportUpgrades#` citation, Charged Chamber's x_max, always). The full comparison of every fixture item with the
+  PE snapshot on drain, rank and polarity runs only when the cache file (`$WFD_EXTERNAL`, else `research/external`)
+  has the cited sha256 (`PE_UPGRADES_SHA256`, checked by a small SHA-256 in the test file, FIPS examples in
+  `sha256_hex_matches_the_fips_examples`, so `wfd-model`'s Cargo.toml is unchanged); absent or another snapshot, it
+  prints why and skips, so `cargo test` does not depend on the unpinned PE cache (research/tools/README.md; §2.3).
+- `crates/wfd-data/tests/legality.rs` (T04): new `braton_scenario_capacity_follows_the_pe_drains` (the drains, U 92,
+  6 Forma and U 57, `cap.exceeded` under `current` 92 and `budget 5` 61, none under `budget 6` and `any_forma`; the
+  derivation in its doc) and `weapon_categories_follow_the_compatibility_chain` (the 09 §3.1 chain of each of the 11
+  fixture primary weapons by class, and Glory's; Serration fits Torid; Hornet Strike and Barrel Diffusion fit Glory
+  (E-9.4 Pistol node, E-9.5 with X-EXALT: no tag conflict), Serration fails `compat.type` on Glory).
+- `crates/wfd-data/tests/spec_vectors_09.rs` (T04): TV-09-07's setup no longer sets Torid's categories to the launcher
+  chain; it asserts the fixture record carries it (stronger, same vector).
+- `crates/wfd-server/tests/routes.rs` (T11): the six `"fixture-mini.7"` literals → `"fixture-mini.8"`.
+- T10's `crates/wfd-buildcode/tests/**`: no change needed (codes carry stable keys, not drains or categories; all pass).
+
+### Effect on the frontend mocks (T30/T34; not edited here)
+
+`frontend/scripts/gen-mocks.mjs` copies each item's `base_drain` into the MSW digest, and T30's
+`withLoadoutReport` (`frontend/src/mocks/extra/T30.ts`) synthesizes capacity as Σ(drain + rank) with `forma` 0 up to
+capacity, 2 up to 1.5 × capacity, else `null` plus a `cap.exceeded` violation. The reference Braton build now sums to
+92 > 90, so in mock mode it shows `cap.exceeded` and `forma: null`, while the server reports it legal with 6 Forma
+under `any_forma` (E-9.19). No unit or e2e test reads that value: on fixture-mini.8 vitest 202 passed, typecheck and
+lint are clean, and the Playwright parity suite on the mock target passed 35 of 35 (dark project; the full 90-test
+run did not finish within 15 minutes on the shared machine, and the server target was not run). **T03d-3** (request to T30/T34): replace the 1.5 × heuristic, for example
+by the E-9.14/E-9.19 savings (ξ − ⌈ξ/2⌉ per slot, greedy, which is exact without innate polarities), or keep the
+heuristic and accept that the mock differs from the server on heavy builds.
+
+Checks: `cargo test -p wfd-model --test fixtures` (22 passed; the full PE comparison ran with `WFD_EXTERNAL` on the
+cited snapshot and was skipped, with its message, on a copy changed by one byte);
+`cargo test -p wfd-data -p wfd-buildcode -p wfd-server -p wfd-engine`; the §2.3 list (fmt, clippy, `cargo test
+--workspace`, `cargo xtask spec-sync --check`).
+
+### Seen, not changed (requests to the manager, work-breakdown.md §2.4)
+
+- **T03d-1.** Other fixture categories differ from 09 §3.1 and from T18's generated bundle: the Telos Boltace holds
+  Melee only (chain: Melee, Tonfas); the Furis and the Catchmoon carry a `Secondary` node that no chain row names
+  (generated: Pistol only). Outside this round's list; proposed for the next fixture round with a check of the tests
+  that read them.
+- **T03d-2** (resolved in this round after review). `manifest.json` cited `ExportUpgrades_en.json` as
+  "research/external/cache/public-export (2026-11-23)"; it now names the snapshot this round compared (see Data). The
+  `ExportWeapons_en.json` and `ExportWarframes_en.json` sources keep the old form (this round took nothing from them).
+- **T03d-3.** The frontend mock capacity heuristic (see "Effect on the frontend mocks").
+- open-items.md §7: the three T08b-2 (rest) rows are done by this entry (the manager's file; not edited here).

@@ -828,8 +828,10 @@ fn tv_09_07_compatibility() {
         w.attacks.push(form);
         w.incarnon = furis_line;
     }
-    // Launchers sit under Primary, Rifle, Assault Rifle (09 §3.1); the fixture's Torid lists Primary only.
-    fx.b.weapons[torid.idx()].categories = fx.cats(&["Primary", "Rifle", "Assault Rifle"]);
+    // Launchers sit under Primary, Rifle, Assault Rifle (09 §3.1); the fixture's Torid carries that chain since T03d
+    // (`data/fixtures/tools/history/t03d_2026_12_02.py`), where this test used to set it.
+    let launcher_chain = fx.cats(&["Primary", "Rifle", "Assault Rifle"]);
+    assert_eq!(fx.b.weapons[torid.idx()].categories, launcher_chain);
     // Kitgun loaders: Zip (tier Lowest, Mag0 5) and Arcroid (Med, 9).
     let loader0 = fx.b.modular.loaders[0].clone();
     let mut loaders = Vec::new();

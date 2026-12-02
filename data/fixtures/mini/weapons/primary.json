@@ -173,7 +173,9 @@
       }
     ],
     "categories": [
-      0
+      0,
+      1,
+      19
     ],
     "class": "launcher",
     "compat_tags": [
@@ -232,6 +234,11 @@
           "group": "spec",
           "revision": "-",
           "source": "Incarnon Form attack omitted from the fixture"
+        },
+        {
+          "group": "categories",
+          "revision": "-",
+          "source": "09 §3.1 E-9.4 chain(W) (W:Mod/Compatibility L4-201), Primary / Launcher: Primary, Rifle, Assault Rifle; M:Weapons (Module:Weapons/data/primary#Torid) Class \"Launcher\""
         }
       ]
     },
@@ -688,7 +695,8 @@
     ],
     "categories": [
       0,
-      1
+      1,
+      19
     ],
     "class": "rifle",
     "compat_tags": [
@@ -738,6 +746,11 @@
           "group": "spec",
           "revision": "-",
           "source": "TV-06-07"
+        },
+        {
+          "group": "categories",
+          "revision": "-",
+          "source": "09 §3.1 E-9.4 chain(W) (W:Mod/Compatibility L4-201), Primary / Rifle: Primary, Rifle, Assault Rifle; M:Weapons (Module:Weapons/data/primary#Amprex) Class \"Rifle\""
         }
       ]
     },
@@ -1016,7 +1029,8 @@
     ],
     "categories": [
       0,
-      1
+      1,
+      19
     ],
     "class": "rifle",
     "compat_tags": [
@@ -1078,6 +1092,11 @@
           "group": "spec",
           "revision": "-",
           "source": "04 §2.5 D3 (radial children of a projectile: none)"
+        },
+        {
+          "group": "categories",
+          "revision": "-",
+          "source": "09 §3.1 E-9.4 chain(W) (W:Mod/Compatibility L4-201), Primary / Rifle: Primary, Rifle, Assault Rifle; M:Weapons (Module:Weapons/data/primary#Stahlta) Class \"Rifle\""
         }
       ]
     },
@@ -1336,7 +1355,8 @@
     ],
     "categories": [
       0,
-      1
+      1,
+      19
     ],
     "class": "rifle",
     "compat_tags": [
@@ -1409,6 +1429,11 @@
           "group": "spec",
           "revision": "-",
           "source": "09 E-9.70"
+        },
+        {
+          "group": "categories",
+          "revision": "-",
+          "source": "09 §3.1 E-9.4 chain(W) (W:Mod/Compatibility L4-201), Primary / Rifle: Primary, Rifle, Assault Rifle; M:Weapons (Module:Weapons/data/primary#Kuva Karak) Class \"Rifle\""
         }
       ]
     },
@@ -2036,7 +2061,8 @@
     ],
     "categories": [
       0,
-      1
+      1,
+      19
     ],
     "class": "rifle",
     "compat_tags": [
@@ -2103,6 +2129,11 @@
           "group": "spec",
           "revision": "-",
           "source": "06 E-6.23"
+        },
+        {
+          "group": "categories",
+          "revision": "-",
+          "source": "09 §3.1 E-9.4 chain(W) (W:Mod/Compatibility L4-201), Primary / Rifle: Primary, Rifle, Assault Rifle; M:Weapons (Module:Weapons/data/primary#Acceltra) Class \"Rifle\""
         }
       ]
     },
@@ -2208,7 +2239,8 @@
     ],
     "categories": [
       0,
-      1
+      1,
+      19
     ],
     "class": "rifle",
     "compat_tags": [
@@ -2251,6 +2283,11 @@
           "group": "spec",
           "revision": "-",
           "source": "00 §3.8 (Normal Attack only; the Incarnon attacks are omitted from the fixture)"
+        },
+        {
+          "group": "categories",
+          "revision": "-",
+          "source": "09 §3.1 E-9.4 chain(W) (W:Mod/Compatibility L4-201), Primary / Rifle: Primary, Rifle, Assault Rifle; M:Weapons (Module:Weapons/data/primary#Braton Prime) Class \"Rifle\""
         }
       ]
     },
@@ -2360,7 +2397,8 @@
     ],
     "categories": [
       0,
-      1
+      1,
+      19
     ],
     "class": "rifle",
     "compat_tags": [
@@ -2413,6 +2451,11 @@
           "group": "spec",
           "revision": "-",
           "source": "Incarnon attacks omitted from the fixture"
+        },
+        {
+          "group": "categories",
+          "revision": "-",
+          "source": "09 §3.1 E-9.4 chain(W) (W:Mod/Compatibility L4-201), Primary / Rifle: Primary, Rifle, Assault Rifle; M:Weapons (Module:Weapons/data/primary#Gorgon) Class \"Rifle\""
         }
       ]
     },

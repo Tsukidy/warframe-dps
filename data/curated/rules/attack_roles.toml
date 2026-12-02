@@ -1,0 +1,83 @@
+# Attack roles from wiki `AttackName`s (pipeline.md §5.3 "Attack roles"; owner T18). Every rule whose pattern matches
+# an attack's name (and whose `shot` / `child` filters, when given, hold) adds its roles; the roles of a data shape are
+# derived in code: `child` (a parent link, 06 E-6.23), `radial` (ShotType AoE), `beam` (trigger class HELD, 06 §7.1),
+# `melee_projectile` (a direct projectile or hit-scan attack of a melee weapon, 07 §9.4-9.7). Roles no name rule can
+# derive come from `overrides/attacks/` (`AttackRecord.roles`, 02 §4.10; `stun_gated`, 06 E-6.24, M-9) and
+# `overrides/weapons/` (`AttackFireOverride.roles`: whole_magazine, returning, 06 §6.4).
+schema = 1
+sources = [
+  "docs/data/pipeline.md §5.3 (Attack roles)",
+  "docs/architecture/domain-model.md §3 (AttackRoles)",
+  "wiki Module:Weapons/data (AttackName values, pinned revisions of data/sources.lock.toml)",
+]
+
+[[rule]]
+pattern = "^Normal (Attack|Shot)$"
+roles = ["normal"]
+source = "domain-model.md §3 NORMAL: the weapon's normal attack (07 §4.3 'Normal Attack')"
+
+[[rule]]
+pattern = "^Incarnon Form"
+roles = ["incarnon_form"]
+source = "06 §6.6 (Incarnon form attacks and their children)"
+
+[[rule]]
+pattern = "\\bCharged\\b|^Charge$|Charge (Attack|Radial Attack)$|^Fully Charged"
+roles = ["charged"]
+source = "06 §5.3, §6.4 (charged attacks are separate data attacks)"
+
+[[rule]]
+pattern = "Uncharged|^Quick Shot"
+roles = ["uncharged"]
+source = "06 §6.4 (uncharged and quick shots: Lanka, Cinta)"
+
+[[rule]]
+pattern = "^Alt|Alternate Fire|^Secondary Fire"
+roles = ["alt"]
+source = "domain-model.md §3 ALT (alt-fire attacks)"
+
+[[rule]]
+pattern = "^(Tactical Combo )?Slam Attack$"
+roles = ["slam"]
+source = "07 §4.3, §9.2 (normal slam)"
+
+[[rule]]
+pattern = "^Heavy Slam Attack$"
+roles = ["heavy_slam"]
+source = "07 §4.3, §9.2 (heavy slam)"
+
+[[rule]]
+pattern = "Slide Attack$"
+roles = ["slide"]
+source = "07 §9.3 (slide attacks)"
+
+[[rule]]
+pattern = "^(Charged )?Throw$|^(Spear|Shield|Polearm) Throw$|^Spear Throw Impact$"
+roles = ["thrown"]
+source = "07 §9.4 (thrown glaives), 06 §6.4 (speargun throws)"
+
+[[rule]]
+pattern = "Throw (Bounce|Recall) Explosion$"
+roles = ["explosion"]
+source = "07 §9.4 (glaive explosions)"
+
+[[rule]]
+pattern = "^Reload From Empty"
+roles = ["reload_triggered", "reload_from_empty"]
+source = "06 §9.5 (Catabolyst 'Reload From Empty …'; RELOAD_FROM_EMPTY, CONTRACTS.md T08a)"
+
+[[rule]]
+pattern = "^Partial Reload"
+roles = ["reload_triggered"]
+source = "06 §9.5 (Catabolyst 'Partial Reload …')"
+
+[[rule]]
+pattern = "Headshot (Explosion|AoE)$"
+child = true
+roles = ["headshot_only"]
+source = "06 §9.2 (headshot-only children: Vectis 'Incarnon Form Headshot AoE', Zymos 'Headshot Explosion', Artemis Bow 'Concentrated Arrow … Headshot Explosion')"
+
+[[rule]]
+pattern = "^(Balla|Cyath|Dehtat|Dokrahm|Kronsh|Mewan|Ooltha|Plague Keewar|Plague Kripath|Rabvee|Sepfahn) Strike$"
+roles = ["normal"]
+source = "07 E-7.42 (a zaw's strike attack is its normal attack; wiki Module:Weapons/data/modular names it '<strike> Strike')"

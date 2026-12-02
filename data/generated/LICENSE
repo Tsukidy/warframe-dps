@@ -1,0 +1,9 @@
+The data in this directory is derived from the Warframe Wiki (wiki.warframe.com) Lua data modules, licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported licence
+(CC BY-NC-SA 3.0): https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+Changes: converted from Lua to JSON, joined with the DE Public Export (identifiers and numbers) and WFCD
+warframe-items (MIT, Copyright (c) 2017 Kaptard), normalized. The module titles and revision ids are listed in
+manifest.json (`licences`) and in data/NOTICE.md. You may share and adapt this data for non-commercial purposes
+under the same licence, with attribution.
+
+Warframe content and data © Digital Extremes Ltd. This project is not affiliated with Digital Extremes.

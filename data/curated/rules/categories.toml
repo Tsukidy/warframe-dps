@@ -203,6 +203,79 @@ name = "Warframe"   # 09 §3.1; Module:Mods/itemCompatibility/data
 bit = 42
 name = "Aura"   # 09 §3.1; Module:Mods/itemCompatibility/data
 
+# Companion and beast-claw nodes of 09 E-9.41 (`cnodes(k)`, W:Mod/Compatibility L203-253): a companion set mod's
+# `compat.categories` carry norm_type(Type) whatever its PE type (Mecha Overdrive `Kubrow Claws`, PE MELEE), which
+# wfd-data `legality::companion_type_ok` reads (added by T18, CONTRACTS.md "T18"; carried line 09 E-9.41). "Claws"
+# here is the beast-claw node; melee Claws weapons keep the chain [Melee] (above).
+
+[[category]]
+bit = 43
+name = "Companion"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 44
+name = "Beast"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 45
+name = "Kubrow"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 46
+name = "Kavat"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 47
+name = "Predasite"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 48
+name = "Vulpaphyla"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 49
+name = "Helminth Charger"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 50
+name = "Claws"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 51
+name = "Kubrow Claws"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 52
+name = "Kavat Claws"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 53
+name = "Predasite Claws"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 54
+name = "Vulpaphyla Claws"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 55
+name = "Helminth Claws"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 56
+name = "Robotic"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 57
+name = "Sentinel"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 58
+name = "MOA"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
+[[category]]
+bit = 59
+name = "Hound"   # 09 E-9.41 cnodes; W:Mod/Compatibility L203-253
+
 [[chain]]
 slot = "Primary"
 class = "Rifle"

@@ -356,6 +356,14 @@
           "description": "The data `AttackName`.",
           "type": "string"
         },
+        "no_first_flag": {
+          "description": "The attack's shots never carry the `first` flag (06 E-6.13 exception: Vadarya Prime lightning strikes), copied to\n`FireSpec.no_first_flag`. Addition, CONTRACTS.md \"T18\" (T08a-R2 (e)).",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
         "passive": {
           "description": "Attack-level innate effects appended to `Attack.passives`: `[[attack.passive]]`.",
           "type": "array",
@@ -863,6 +871,11 @@
           "description": "Recharge rate ρ_rech (rounds/s, `ReloadRate`).",
           "type": "number",
           "format": "double"
+        },
+        "rs_scales_delay": {
+          "description": "Reload speed scales the recharge delay (06 E-6.9 `δ_rech' = max(min(δ0, 0.5), δ0 / (1 + RS))`); `false` for the\nShedu exception (`δ_rech' = δ0`), authored in `overrides/weapons/` (`MagazineOverride.battery`). Default `true`.\nAddition, CONTRACTS.md \"T18\" (T08a-R2 (b)).",
+          "type": "boolean",
+          "default": true
         }
       },
       "additionalProperties": false,
@@ -1225,6 +1238,17 @@
           "format": "double",
           "default": null
         },
+        "heavy_slam_entries": {
+          "description": "`ComboSpecials.heavy_slam_entries` (07 §9.8; Hysteria `[1]`). Addition, CONTRACTS.md \"T18\" (T08b-8).",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "integer",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0
+          }
+        },
         "initial_combo": {
           "type": [
             "number",
@@ -1254,6 +1278,17 @@
           "minimum": 0
         },
         "m_cap": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "default": null,
+          "maximum": 255,
+          "minimum": 0
+        },
+        "slam_gain": {
+          "description": "`ComboSpecials.slam_gain` (07 E-7.13; Desert Wind family 0). Addition, CONTRACTS.md \"T18\" (T08b-8).",
           "type": [
             "integer",
             "null"
@@ -6645,6 +6680,18 @@
         "stance": {
           "description": "Stance name as on the wiki page (the pipeline maps it to the stance item).",
           "type": "string"
+        },
+        "stance_id": {
+          "description": "The stance the row belongs to, resolved by the pipeline from `stance` (and by T03c for the fixture); the engine\njoins a stance to its row by this id first and by the name only when it is absent (07 E-7.21). Addition,\nCONTRACTS.md \"T18\" (T08b-13).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StanceId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "additionalProperties": false,
@@ -6654,6 +6701,13 @@
         "cells",
         "source"
       ]
+    },
+    "StanceId": {
+      "description": "Index into `Bundle.stances`.",
+      "type": "integer",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
     },
     "StatKey": {
       "type": "string",

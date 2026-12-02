@@ -1,0 +1,19 @@
+# data/validation/base.toml (pipeline.md §7; owner T18): join thresholds (testing.md §4) and the cross-source
+# allow-list (pipeline.md §5.1). The minimums are the counts measured on the pinned inputs of data/sources.lock.toml
+# (wiki baseline of T05-R5, Public Export index 2026-10-28, WFCD v1.1276.51); a data task that moves the pins raises
+# or lowers them with its data and says why in its commit. testing.md §4's figures (WFCD→PE 668/668, wiki weapons→PE
+# ≥ 825/872, wiki mods→PE ≥ 1,451/1,635) were counted over other module sets (railjack included, T05-R2) and are
+# reported against these measured ones in REPORT.md.
+schema = 1
+sources = ["docs/architecture/testing.md §4 (Join thresholds)", "docs/data/pipeline.md §5.1, §7"]
+
+[join]
+wfcd_weapons_in_pe = { min_matched = 668, of = 668 }
+wiki_weapons_in_pe = { min_matched = 711, of = 745 }
+wiki_mods_in_pe = { min_matched = 1438, of = 1530 }
+wiki_frames_in_pe = { min_matched = 119, of = 119 }
+
+[cross_source]
+tolerance = 1e-4
+# Weapons whose Public Export top-level stats sum several attacks or follow another convention (pipeline.md §5.1).
+allow = []

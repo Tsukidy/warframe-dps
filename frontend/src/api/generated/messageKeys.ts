@@ -112,6 +112,7 @@ export const MESSAGE_KEYS = {
   "data.check.coverage": { area: "data", args: ["kind", "count", "minimum"] },
   "data.check.spec_anchors": { area: "data", args: ["item"] },
   "data.conflict": { area: "data", args: ["path", "chosen", "other"] },
+  "data.correction": { area: "data", args: ["what", "detail"] },
   "data.refresh_failed": { area: "data", args: ["step", "detail"] },
   "import.unrecognized": { area: "import", args: [] },
   "import.corrupt": { area: "import", args: ["stage"] },

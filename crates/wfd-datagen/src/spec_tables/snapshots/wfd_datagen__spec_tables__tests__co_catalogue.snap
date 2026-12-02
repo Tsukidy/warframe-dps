@@ -1,0 +1,4974 @@
+---
+source: crates/wfd-datagen/src/spec_tables/mod.rs
+expression: t.co_catalogue
+---
+[
+  {
+    "row": 1,
+    "class": "Primary",
+    "weapon_cell": "Acceltra",
+    "weapons": [
+      "Acceltra"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Rocket Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "35",
+    "b_co_wiki": "26",
+    "ratio": 0.7429,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 2,
+    "class": "Primary",
+    "weapon_cell": "Aeolak",
+    "weapons": [
+      "Aeolak"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "60",
+    "b_co_wiki": "60",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 3,
+    "class": "Primary",
+    "weapon_cell": "Aeolak",
+    "weapons": [
+      "Aeolak"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Alt-Fire",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "97",
+    "b_co_wiki": "97",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 4,
+    "class": "Primary",
+    "weapon_cell": "Alternox",
+    "weapons": [
+      "Alternox"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "62",
+    "b_co_wiki": "62",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 5,
+    "class": "Primary",
+    "weapon_cell": "Alternox Prime",
+    "weapons": [
+      "Alternox Prime"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "75",
+    "b_co_wiki": "75",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 6,
+    "class": "Primary",
+    "weapon_cell": "Ambassador",
+    "weapons": [
+      "Ambassador"
+    ],
+    "attack": "Alt-fire Hitscan Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged AoE",
+        "parent": "Charge",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "800",
+    "b_co_wiki": "600",
+    "ratio": 0.75,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 7,
+    "class": "Primary",
+    "weapon_cell": "Arca Plasmor",
+    "weapons": [
+      "Arca Plasmor"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "600",
+    "b_co_wiki": "600",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 8,
+    "class": "Primary",
+    "weapon_cell": "Tenet Arca Plasmor",
+    "weapons": [
+      "Tenet Arca Plasmor"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "760",
+    "b_co_wiki": "760",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 9,
+    "class": "Primary",
+    "weapon_cell": "Basmu",
+    "weapons": [
+      "Basmu"
+    ],
+    "attack": "Main-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Auto",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "39",
+    "b_co_wiki": "39",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 10,
+    "class": "Primary",
+    "weapon_cell": "Battacor",
+    "weapons": [
+      "Battacor"
+    ],
+    "attack": "Main-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "66",
+    "b_co_wiki": "66",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 11,
+    "class": "Primary",
+    "weapon_cell": "Braton/Mk1/Prime/Vandal",
+    "weapons": [
+      "Braton",
+      "Mk1-Braton",
+      "Braton Prime",
+      "Braton Vandal"
+    ],
+    "attack": "Incarnon Form Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form AoE",
+        "parent": "Incarnon Form",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "74",
+    "b_co_wiki": "70",
+    "ratio": 0.9459,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 12,
+    "class": "Primary",
+    "weapon_cell": "Bubonico",
+    "weapons": [
+      "Bubonico"
+    ],
+    "attack": "Main-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Auto",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "287",
+    "b_co_wiki": "287",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 13,
+    "class": "Primary",
+    "weapon_cell": "Bubonico",
+    "weapons": [
+      "Bubonico"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Burst",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "9",
+    "b_co_wiki": "9",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 14,
+    "class": "Primary",
+    "weapon_cell": "Burston/Burston Prime",
+    "weapons": [
+      "Burston",
+      "Burston Prime"
+    ],
+    "attack": "Incarnon Form Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form Radial Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "55",
+    "b_co_wiki": "13",
+    "ratio": 0.2364,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 15,
+    "class": "Primary",
+    "weapon_cell": "Buzlok",
+    "weapons": [
+      "Buzlok"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "60",
+    "b_co_wiki": "60",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 16,
+    "class": "Primary",
+    "weapon_cell": "Buzlok",
+    "weapons": [
+      "Buzlok"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Beacon",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "3",
+    "b_co_wiki": "3",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 17,
+    "class": "Primary",
+    "weapon_cell": "Catchmoon (Primary) (Tremor)",
+    "weapons": [
+      "Catchmoon (Primary)"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": "Catchmoon (Primary)",
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "216",
+    "b_co_wiki": "216",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 18,
+    "class": "Primary",
+    "weapon_cell": "Cedo/Cedo Prime",
+    "weapons": [
+      "Cedo",
+      "Cedo Prime"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Alt-Fire Glaive",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "20",
+    "b_co_wiki": "20",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 19,
+    "class": "Primary",
+    "weapon_cell": "Cernos",
+    "weapons": [
+      "Cernos"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "380",
+    "b_co_wiki": "190",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 20,
+    "class": "Primary",
+    "weapon_cell": "Cernos Prime",
+    "weapons": [
+      "Cernos Prime"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Horizontal/Vertical Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "552",
+    "b_co_wiki": "276",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 21,
+    "class": "Primary",
+    "weapon_cell": "Coda Bassocyst",
+    "weapons": [
+      "Coda Bassocyst"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "808",
+    "b_co_wiki": "808",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 22,
+    "class": "Primary",
+    "weapon_cell": "Coda Bassocyst",
+    "weapons": [
+      "Coda Bassocyst"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Alt-Fire",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "303",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 23,
+    "class": "Primary",
+    "weapon_cell": "Coda Hema",
+    "weapons": [
+      "Coda Hema"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "52",
+    "b_co_wiki": "52",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 24,
+    "class": "Primary",
+    "weapon_cell": "Rakta Cernos",
+    "weapons": [
+      "Rakta Cernos"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "470",
+    "b_co_wiki": "235",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 25,
+    "class": "Primary",
+    "weapon_cell": "Mutalist Cernos",
+    "weapons": [
+      "Mutalist Cernos"
+    ],
+    "attack": "Uncharged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Uncharged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "205",
+    "b_co_wiki": "205",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 26,
+    "class": "Primary",
+    "weapon_cell": "Mutalist Cernos",
+    "weapons": [
+      "Mutalist Cernos"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "410",
+    "b_co_wiki": "205",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 27,
+    "class": "Primary",
+    "weapon_cell": "Mutalist Cernos",
+    "weapons": [
+      "Mutalist Cernos"
+    ],
+    "attack": "Uncharged AoE Toxin Cloud",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Toxin Cloud",
+        "parent": null,
+        "parent_variant": "Uncharged Shot"
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "5",
+    "b_co_wiki": "5",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 28,
+    "class": "Primary",
+    "weapon_cell": "Mutalist Cernos",
+    "weapons": [
+      "Mutalist Cernos"
+    ],
+    "attack": "Charged AoE Toxin Cloud",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Toxin Cloud",
+        "parent": null,
+        "parent_variant": "Charged Shot"
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "5",
+    "b_co_wiki": "205",
+    "ratio": 41.0,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 29,
+    "class": "Primary",
+    "weapon_cell": "Cinta",
+    "weapons": [
+      "Cinta"
+    ],
+    "attack": "Uncharged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Quick Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "450",
+    "b_co_wiki": "450",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 30,
+    "class": "Primary",
+    "weapon_cell": "Cinta",
+    "weapons": [
+      "Cinta"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "800",
+    "b_co_wiki": "800",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 31,
+    "class": "Primary",
+    "weapon_cell": "Cinta",
+    "weapons": [
+      "Cinta"
+    ],
+    "attack": "Perfect Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Perfect Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "600",
+    "b_co_wiki": "600",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 32,
+    "class": "Primary",
+    "weapon_cell": "Daikyu Prime",
+    "weapons": [
+      "Daikyu Prime"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "750",
+    "b_co_wiki": "375",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 33,
+    "class": "Primary",
+    "weapon_cell": "Drakgoon",
+    "weapons": [
+      "Drakgoon"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "700",
+    "b_co_wiki": "400",
+    "ratio": 0.5714,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 34,
+    "class": "Primary",
+    "weapon_cell": "Kuva Drakgoon",
+    "weapons": [
+      "Kuva Drakgoon"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "460",
+    "b_co_wiki": "230",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 35,
+    "class": "Primary",
+    "weapon_cell": "Dread",
+    "weapons": [
+      "Dread"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "336",
+    "b_co_wiki": "168",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 36,
+    "class": "Primary",
+    "weapon_cell": "Dread",
+    "weapons": [
+      "Dread"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "400",
+    "b_co_wiki": "400",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "cond_flat_excluded"
+    ]
+  },
+  {
+    "row": 37,
+    "class": "Primary",
+    "weapon_cell": "Evensong",
+    "weapons": [
+      "Evensong"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "500",
+    "b_co_wiki": "325",
+    "ratio": 0.65,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 38,
+    "class": "Primary",
+    "weapon_cell": "Evensong",
+    "weapons": [
+      "Evensong"
+    ],
+    "attack": "Charged Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Radial Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "150",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 39,
+    "class": "Primary",
+    "weapon_cell": "Exergis",
+    "weapons": [
+      "Exergis"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "1620",
+    "b_co_wiki": "1620",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 40,
+    "class": "Primary",
+    "weapon_cell": "Felarx",
+    "weapons": [
+      "Felarx"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "760",
+    "b_co_wiki": "760",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 41,
+    "class": "Primary",
+    "weapon_cell": "Felarx",
+    "weapons": [
+      "Felarx"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "600",
+    "b_co_wiki": "600",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 42,
+    "class": "Primary",
+    "weapon_cell": "Ferrox",
+    "weapons": [
+      "Ferrox"
+    ],
+    "attack": "Hitscan AoE Direct",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Radial Attack",
+        "parent": "Charged Shot",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "100",
+    "b_co_wiki": "350",
+    "ratio": 3.5,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 43,
+    "class": "Primary",
+    "weapon_cell": "Tenet Ferrox",
+    "weapons": [
+      "Tenet Ferrox"
+    ],
+    "attack": "Hitscan AoE Direct",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Radial Attack",
+        "parent": "Charged Shot",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "60",
+    "b_co_wiki": "200",
+    "ratio": 3.3333,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 44,
+    "class": "Primary",
+    "weapon_cell": "Fulmin",
+    "weapons": [
+      "Fulmin"
+    ],
+    "attack": "Semi-Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Semi-Auto Mode",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "500",
+    "b_co_wiki": "500",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 45,
+    "class": "Primary",
+    "weapon_cell": "Glaxion Vandal",
+    "weapons": [
+      "Glaxion Vandal"
+    ],
+    "attack": "Normal Attack Hitscan AoE",
+    "data_attacks": [],
+    "behaviour": "adding",
+    "b_listed": "29",
+    "b_co_wiki": "29",
+    "ratio": 1.0,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "no_data_attack"
+    ]
+  },
+  {
+    "row": 46,
+    "class": "Primary",
+    "weapon_cell": "Harpak",
+    "weapons": [
+      "Harpak"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Harpoon",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "100",
+    "b_co_wiki": "100",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 47,
+    "class": "Primary",
+    "weapon_cell": "Hema",
+    "weapons": [
+      "Hema"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "47",
+    "b_co_wiki": "47",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 48,
+    "class": "Primary",
+    "weapon_cell": "Javlok",
+    "weapons": [
+      "Javlok"
+    ],
+    "attack": "Main-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Projectile Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "160",
+    "b_co_wiki": "160",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 49,
+    "class": "Primary",
+    "weapon_cell": "Latron/Latron Prime",
+    "weapons": [
+      "Latron",
+      "Latron Prime"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "50",
+    "b_co_wiki": "50",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "child_aoe=none"
+    ]
+  },
+  {
+    "row": 50,
+    "class": "Primary",
+    "weapon_cell": "Lanka",
+    "weapons": [
+      "Lanka"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "525",
+    "b_co_wiki": "200",
+    "ratio": 0.381,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 51,
+    "class": "Primary",
+    "weapon_cell": "Miter",
+    "weapons": [
+      "Miter"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "500",
+    "b_co_wiki": "200",
+    "ratio": 0.4,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 52,
+    "class": "Primary",
+    "weapon_cell": "Miter",
+    "weapons": [
+      "Miter"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "60",
+    "b_co_wiki": "60",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 53,
+    "class": "Primary",
+    "weapon_cell": "Nataruk",
+    "weapons": [
+      "Nataruk"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "900",
+    "b_co_wiki": "900",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 54,
+    "class": "Primary",
+    "weapon_cell": "Nataruk",
+    "weapons": [
+      "Nataruk"
+    ],
+    "attack": "Perfect Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Perfect Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "900",
+    "b_co_wiki": "900",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 55,
+    "class": "Primary",
+    "weapon_cell": "Nunchasa",
+    "weapons": [
+      "Nunchasa"
+    ],
+    "attack": "Alternate Fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Alt-Fire",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "1000",
+    "b_co_wiki": "1000",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 56,
+    "class": "Primary",
+    "weapon_cell": "Opticor",
+    "weapons": [
+      "Opticor"
+    ],
+    "attack": "Charged Hitscan Direct Hit Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot AoE",
+        "parent": "Charged Shot",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "400",
+    "b_co_wiki": "1000",
+    "ratio": 2.5,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 57,
+    "class": "Primary",
+    "weapon_cell": "Opticor Vandal",
+    "weapons": [
+      "Opticor Vandal"
+    ],
+    "attack": "Charged Hitscan Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot AoE",
+        "parent": "Charged Shot",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "200",
+    "b_co_wiki": "400",
+    "ratio": 2.0,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 58,
+    "class": "Primary",
+    "weapon_cell": "Paracyst",
+    "weapons": [
+      "Paracyst"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Infested Harpoon",
+        "parent": null,
+        "parent_variant": null
+      },
+      {
+        "weapon": null,
+        "name": "Infested Harpoon Contact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "15",
+    "b_co_wiki": "15",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 59,
+    "class": "Primary",
+    "weapon_cell": "Paris",
+    "weapons": [
+      "Paris"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "320",
+    "b_co_wiki": "160",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 60,
+    "class": "Primary",
+    "weapon_cell": "Paris Prime",
+    "weapons": [
+      "Paris Prime"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "360",
+    "b_co_wiki": "180",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 61,
+    "class": "Primary",
+    "weapon_cell": "Mk1-Paris",
+    "weapons": [
+      "Mk1-Paris"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "230",
+    "b_co_wiki": "115",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 62,
+    "class": "Primary",
+    "weapon_cell": "Paris/Paris Prime",
+    "weapons": [
+      "Paris",
+      "Paris Prime"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "520",
+    "b_co_wiki": "520",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 63,
+    "class": "Primary",
+    "weapon_cell": "Phantasma",
+    "weapons": [
+      "Phantasma"
+    ],
+    "attack": "Alt-fire Child Bomb",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Cluster Bombs Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "3",
+    "b_co_wiki": "3",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 64,
+    "class": "Primary",
+    "weapon_cell": "Phantasma Prime",
+    "weapons": [
+      "Phantasma Prime"
+    ],
+    "attack": "Alt-fire Child Bomb",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Cluster Bombs Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "3",
+    "b_co_wiki": "3",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 65,
+    "class": "Primary",
+    "weapon_cell": "Proboscis Cernos",
+    "weapons": [
+      "Proboscis Cernos"
+    ],
+    "attack": "Radial attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot Explosion",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "1003",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 66,
+    "class": "Primary",
+    "weapon_cell": "Proboscis Cernos",
+    "weapons": [
+      "Proboscis Cernos"
+    ],
+    "attack": "Tendrils",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Appendages",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "90",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 67,
+    "class": "Primary",
+    "weapon_cell": "Quellor",
+    "weapons": [
+      "Quellor"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Alt-Fire",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "1400",
+    "b_co_wiki": "1400",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 68,
+    "class": "Primary",
+    "weapon_cell": "Scourge",
+    "weapons": [
+      "Scourge"
+    ],
+    "attack": "Throw",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Spear Throw Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "150",
+    "b_co_wiki": "150",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 69,
+    "class": "Primary",
+    "weapon_cell": "Scourge Prime",
+    "weapons": [
+      "Scourge Prime"
+    ],
+    "attack": "Throw",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Spear Throw",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "200",
+    "b_co_wiki": "200",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 70,
+    "class": "Primary",
+    "weapon_cell": "Shedu",
+    "weapons": [
+      "Shedu"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "71",
+    "b_co_wiki": "71",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 71,
+    "class": "Primary",
+    "weapon_cell": "Sporelacer (Primary) (Tremor)",
+    "weapons": [
+      "Sporelacer (Primary)"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": "Sporelacer (Primary)",
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "127",
+    "b_co_wiki": "127",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 72,
+    "class": "Primary",
+    "weapon_cell": "Stahlta",
+    "weapons": [
+      "Stahlta"
+    ],
+    "attack": "Main-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Auto",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "52",
+    "b_co_wiki": "52",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 73,
+    "class": "Primary",
+    "weapon_cell": "Stahlta",
+    "weapons": [
+      "Stahlta"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Alt-Fire",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "600",
+    "b_co_wiki": "600",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 74,
+    "class": "Primary",
+    "weapon_cell": "Steflos/Steflos Prime",
+    "weapons": [
+      "Steflos",
+      "Steflos Prime"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "320",
+    "b_co_wiki": "320",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 75,
+    "class": "Primary",
+    "weapon_cell": "Tenet Envoy",
+    "weapons": [
+      "Tenet Envoy"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Grenade Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "100",
+    "b_co_wiki": "100",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 76,
+    "class": "Primary",
+    "weapon_cell": "Tenet Tetra",
+    "weapons": [
+      "Tenet Tetra"
+    ],
+    "attack": "Alt-fire AoE",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Grenade AoE",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "1000",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 77,
+    "class": "Primary",
+    "weapon_cell": "Tombfinger (Primary) (Brash)",
+    "weapons": [
+      "Tombfinger (Primary)"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": "Tombfinger (Primary)",
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "38",
+    "b_co_wiki": "38",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 78,
+    "class": "Primary",
+    "weapon_cell": "Torid",
+    "weapons": [
+      "Torid"
+    ],
+    "attack": "Main-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Grenade Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "100",
+    "b_co_wiki": "100",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 79,
+    "class": "Primary",
+    "weapon_cell": "Torid",
+    "weapons": [
+      "Torid"
+    ],
+    "attack": "Toxin AoE Cloud",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Poison Cloud",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "40",
+    "b_co_wiki": "40",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 80,
+    "class": "Primary",
+    "weapon_cell": "Trumna",
+    "weapons": [
+      "Trumna"
+    ],
+    "attack": "Main-fire Hitscan Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Auto AoE",
+        "parent": "Auto",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "50",
+    "b_co_wiki": "82",
+    "ratio": 1.64,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 81,
+    "class": "Primary",
+    "weapon_cell": "Trumna",
+    "weapons": [
+      "Trumna"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Grenade Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "100",
+    "b_co_wiki": "100",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 82,
+    "class": "Primary",
+    "weapon_cell": "Vadarya Prime",
+    "weapons": [
+      "Vadarya Prime"
+    ],
+    "attack": "Primary Fire Lightning Strikes",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "400",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 83,
+    "class": "Primary",
+    "weapon_cell": "Zarr",
+    "weapons": [
+      "Zarr"
+    ],
+    "attack": "Cannon Child Bomb",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Cannon Mode Cluster Bomb Contact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "15",
+    "b_co_wiki": "25",
+    "ratio": 1.6667,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 84,
+    "class": "Primary",
+    "weapon_cell": "Kuva Zarr",
+    "weapons": [
+      "Kuva Zarr"
+    ],
+    "attack": "Cannon Child Bomb",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Cannon Mode Cluster Bomb Contact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "15",
+    "b_co_wiki": "50",
+    "ratio": 3.3333,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 85,
+    "class": "Primary",
+    "weapon_cell": "Zenith",
+    "weapons": [
+      "Zenith"
+    ],
+    "attack": "Alt-fire Disk Bonk",
+    "data_attacks": [],
+    "behaviour": "multiplying",
+    "b_listed": "10",
+    "b_co_wiki": "10",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_data_attack"
+    ]
+  },
+  {
+    "row": 86,
+    "class": "Primary",
+    "weapon_cell": "Zhuge Prime",
+    "weapons": [
+      "Zhuge Prime"
+    ],
+    "attack": "Arrow Direct Hit",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Arrow Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "50",
+    "b_co_wiki": "50",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "note_quantized_48.4375"
+    ]
+  },
+  {
+    "row": 87,
+    "class": "Primary",
+    "weapon_cell": "Zhuge Prime",
+    "weapons": [
+      "Zhuge Prime"
+    ],
+    "attack": "Arrow Embedded Explosion",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Arrow Explosion",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "40",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 88,
+    "class": "Secondary",
+    "weapon_cell": "Acrid",
+    "weapons": [
+      "Acrid"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "43",
+    "b_co_wiki": "43",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 89,
+    "class": "Secondary",
+    "weapon_cell": "Akarius Prime",
+    "weapons": [
+      "Akarius Prime"
+    ],
+    "attack": "Rocket Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Rocket Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "68",
+    "b_co_wiki": "68",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 90,
+    "class": "Secondary",
+    "weapon_cell": "Akarius Prime",
+    "weapons": [
+      "Akarius Prime"
+    ],
+    "attack": "Rocket Detonation",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Rocket Detonation",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "509",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 91,
+    "class": "Secondary",
+    "weapon_cell": "Atomos",
+    "weapons": [
+      "Atomos"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "100 or 124 (with Evolution II)",
+    "b_co_wiki": "100",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 92,
+    "class": "Secondary",
+    "weapon_cell": "Aegrit",
+    "weapons": [
+      "Aegrit"
+    ],
+    "attack": "Direct Hit",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Direct Hit",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "9",
+    "b_co_wiki": "9",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 93,
+    "class": "Secondary",
+    "weapon_cell": "Angstrum/Prisma Angstrum",
+    "weapons": [
+      "Angstrum",
+      "Prisma Angstrum"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "30",
+    "b_co_wiki": "30",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 94,
+    "class": "Secondary",
+    "weapon_cell": "Azima",
+    "weapons": [
+      "Azima"
+    ],
+    "attack": "Alt-Fire Turret Bullets",
+    "data_attacks": [],
+    "behaviour": "none",
+    "b_listed": "20",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_data_attack"
+    ]
+  },
+  {
+    "row": 95,
+    "class": "Secondary",
+    "weapon_cell": "Balefire Charger",
+    "weapons": [
+      "Balefire Charger"
+    ],
+    "attack": "Uncharged Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Uncharged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "500",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 96,
+    "class": "Secondary",
+    "weapon_cell": "Balefire Charger",
+    "weapons": [
+      "Balefire Charger"
+    ],
+    "attack": "Charged Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "1000",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 97,
+    "class": "Secondary",
+    "weapon_cell": "Ballistica",
+    "weapons": [
+      "Ballistica"
+    ],
+    "attack": "Charged Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "100",
+    "b_co_wiki": "25",
+    "ratio": 0.25,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 98,
+    "class": "Secondary",
+    "weapon_cell": "Ballistica Prime",
+    "weapons": [
+      "Ballistica Prime"
+    ],
+    "attack": "Charged Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "76",
+    "b_co_wiki": "38",
+    "ratio": 0.5,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 99,
+    "class": "Secondary",
+    "weapon_cell": "Ballistica Prime",
+    "weapons": [
+      "Ballistica Prime"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "833",
+    "b_co_wiki": "833",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 100,
+    "class": "Secondary",
+    "weapon_cell": "Rakta Ballistica",
+    "weapons": [
+      "Rakta Ballistica"
+    ],
+    "attack": "Charged Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "300",
+    "b_co_wiki": "75",
+    "ratio": 0.25,
+    "co_ref": "uncharged",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 101,
+    "class": "Secondary",
+    "weapon_cell": "Bronco Prime",
+    "weapons": [
+      "Bronco Prime"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "238 or 448 (with Evolution II Perk 1)",
+    "b_co_wiki": "238",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 102,
+    "class": "Secondary",
+    "weapon_cell": "Castanas",
+    "weapons": [
+      "Castanas"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Mid-Flight Detonation",
+        "parent": null,
+        "parent_variant": null
+      },
+      {
+        "weapon": null,
+        "name": "Embedded Detonation",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "160",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 103,
+    "class": "Secondary",
+    "weapon_cell": "Sancti Castanas",
+    "weapons": [
+      "Sancti Castanas"
+    ],
+    "attack": "Mid-Flight Detonation",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Mid-Flight Detonation",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "300",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 104,
+    "class": "Secondary",
+    "weapon_cell": "Sancti Castanas",
+    "weapons": [
+      "Sancti Castanas"
+    ],
+    "attack": "Embedded Detonation",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Embedded Detonation",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "300",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 105,
+    "class": "Secondary",
+    "weapon_cell": "Catabolyst",
+    "weapons": [
+      "Catabolyst"
+    ],
+    "attack": "Partial Reload Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Partial Reload Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "11",
+    "b_co_wiki": "11",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 106,
+    "class": "Secondary",
+    "weapon_cell": "Catabolyst",
+    "weapons": [
+      "Catabolyst"
+    ],
+    "attack": "Reload From Empty Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Reload From Empty Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "11",
+    "b_co_wiki": "11",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 107,
+    "class": "Secondary",
+    "weapon_cell": "Catchmoon (Secondary)",
+    "weapons": [
+      "Catchmoon (Secondary)"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "256",
+    "b_co_wiki": "256",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 108,
+    "class": "Secondary",
+    "weapon_cell": "Cestra",
+    "weapons": [
+      "Cestra"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "26 or 36 (with Evolution II)",
+    "b_co_wiki": "26",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 109,
+    "class": "Secondary",
+    "weapon_cell": "Cestra",
+    "weapons": [
+      "Cestra"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "50 or 60 (with Evolution II)",
+    "b_co_wiki": "50",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 110,
+    "class": "Secondary",
+    "weapon_cell": "Cyanex",
+    "weapons": [
+      "Cyanex"
+    ],
+    "attack": "Projectile Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Projectile Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "50",
+    "b_co_wiki": "50",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 111,
+    "class": "Secondary",
+    "weapon_cell": "Cyanex",
+    "weapons": [
+      "Cyanex"
+    ],
+    "attack": "Burst Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Burst Mode",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "72",
+    "b_co_wiki": "72",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 112,
+    "class": "Secondary",
+    "weapon_cell": "Despair",
+    "weapons": [
+      "Despair"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "60 or 120 (with Evolution II Perk 2)",
+    "b_co_wiki": "60",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 113,
+    "class": "Secondary",
+    "weapon_cell": "Mara Detron",
+    "weapons": [
+      "Mara Detron"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "40",
+    "b_co_wiki": "40",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 114,
+    "class": "Secondary",
+    "weapon_cell": "Tenet Detron",
+    "weapons": [
+      "Tenet Detron"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "26",
+    "b_co_wiki": "26",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "ms_proj_factor=0.65"
+    ]
+  },
+  {
+    "row": 115,
+    "class": "Secondary",
+    "weapon_cell": "Tenet Detron",
+    "weapons": [
+      "Tenet Detron"
+    ],
+    "attack": "Burst Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Burst Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "26",
+    "b_co_wiki": "26",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 116,
+    "class": "Secondary",
+    "weapon_cell": "Dual Toxocyst",
+    "weapons": [
+      "Dual Toxocyst"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "75 or 135 (with Evolution II Perk 1)",
+    "b_co_wiki": "75",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 117,
+    "class": "Secondary",
+    "weapon_cell": "Epitaph",
+    "weapons": [
+      "Epitaph"
+    ],
+    "attack": "Charged Shot",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "300",
+    "b_co_wiki": "300",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 118,
+    "class": "Secondary",
+    "weapon_cell": "Epitaph",
+    "weapons": [
+      "Epitaph"
+    ],
+    "attack": "Uncharged Direct Hit",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Uncharged Direct Hit",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "100",
+    "b_co_wiki": "100",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 119,
+    "class": "Secondary",
+    "weapon_cell": "Furis",
+    "weapons": [
+      "Furis"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "100 or 128 (with Evolution II)",
+    "b_co_wiki": "100",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 120,
+    "class": "Secondary",
+    "weapon_cell": "Kompressa Prime",
+    "weapons": [
+      "Kompressa Prime"
+    ],
+    "attack": "Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Explosion",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "184",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 121,
+    "class": "Secondary",
+    "weapon_cell": "Kulstar",
+    "weapons": [
+      "Kulstar"
+    ],
+    "attack": "Cluster Bombs",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Cluster Bombs",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "75",
+    "b_co_wiki": "200",
+    "ratio": 2.6667,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "table_pct_257_vs_267"
+    ]
+  },
+  {
+    "row": 122,
+    "class": "Secondary",
+    "weapon_cell": "Kunai",
+    "weapons": [
+      "Kunai"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "46",
+    "b_co_wiki": "46",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 123,
+    "class": "Secondary",
+    "weapon_cell": "Kunai",
+    "weapons": [
+      "Kunai"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "40",
+    "b_co_wiki": "40",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_included",
+      "swift_conclusion_in_C"
+    ]
+  },
+  {
+    "row": 124,
+    "class": "Secondary",
+    "weapon_cell": "Mk1-Kunai",
+    "weapons": [
+      "Mk1-Kunai"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "24",
+    "b_co_wiki": "24",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_included",
+      "swift_conclusion_in_C"
+    ]
+  },
+  {
+    "row": 125,
+    "class": "Secondary",
+    "weapon_cell": "Laetum",
+    "weapons": [
+      "Laetum"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "160",
+    "b_co_wiki": "160",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "note_devouring_attrition_ok"
+    ]
+  },
+  {
+    "row": 126,
+    "class": "Secondary",
+    "weapon_cell": "Laetum",
+    "weapons": [
+      "Laetum"
+    ],
+    "attack": "Incarnon Form",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "100",
+    "b_co_wiki": "100",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "note_devouring_attrition_ok"
+    ]
+  },
+  {
+    "row": 127,
+    "class": "Secondary",
+    "weapon_cell": "Lato Vandal",
+    "weapons": [
+      "Lato Vandal"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "152 or 174 (with Evolution II Perk 1)",
+    "b_co_wiki": "152",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 128,
+    "class": "Secondary",
+    "weapon_cell": "Lex Prime",
+    "weapons": [
+      "Lex Prime"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "1200 or 1220 (with Evolution II)",
+    "b_co_wiki": "1200",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 129,
+    "class": "Secondary",
+    "weapon_cell": "Tenet Plinx",
+    "weapons": [
+      "Tenet Plinx"
+    ],
+    "attack": "Alt Fire Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Alt-Fire",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "1000",
+    "b_co_wiki": "1000",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "mag_mult_in_G"
+    ]
+  },
+  {
+    "row": 130,
+    "class": "Secondary",
+    "weapon_cell": "Pox",
+    "weapons": [
+      "Pox"
+    ],
+    "attack": "DoT Cloud",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Poison Cloud",
+        "parent": "Spore Impact",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "20",
+    "b_co_wiki": "50",
+    "ratio": 2.5,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "dot_recalc_per_tick"
+    ]
+  },
+  {
+    "row": 131,
+    "class": "Secondary",
+    "weapon_cell": "Seer",
+    "weapons": [
+      "Seer"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "101.01",
+    "b_co_wiki": "101.01",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 132,
+    "class": "Secondary",
+    "weapon_cell": "Kuva Seer",
+    "weapons": [
+      "Kuva Seer"
+    ],
+    "attack": "Projectile Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Projectile Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "131",
+    "b_co_wiki": "131",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 133,
+    "class": "Secondary",
+    "weapon_cell": "Sepulcrum",
+    "weapons": [
+      "Sepulcrum"
+    ],
+    "attack": "Primary-Fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Primary-Fire",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "48",
+    "b_co_wiki": "48",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 134,
+    "class": "Secondary",
+    "weapon_cell": "Sepulcrum",
+    "weapons": [
+      "Sepulcrum"
+    ],
+    "attack": "Lock-On Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Lock-On Mode",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "96",
+    "b_co_wiki": "96",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 135,
+    "class": "Secondary",
+    "weapon_cell": "Sonicor",
+    "weapons": [
+      "Sonicor"
+    ],
+    "attack": "Projectile Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Projectile Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "150",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 136,
+    "class": "Secondary",
+    "weapon_cell": "Sporelacer (Secondary)",
+    "weapons": [
+      "Sporelacer (Secondary)"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "90.5",
+    "b_co_wiki": "57",
+    "ratio": 0.6298,
+    "co_ref": "fixed",
+    "fixed_abs": 57.0,
+    "flags": []
+  },
+  {
+    "row": 137,
+    "class": "Secondary",
+    "weapon_cell": "Sporelacer (Secondary)",
+    "weapons": [
+      "Sporelacer (Secondary)"
+    ],
+    "attack": "Bomblet Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Bomblet Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "9",
+    "b_co_wiki": "57",
+    "ratio": 6.3333,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 138,
+    "class": "Secondary",
+    "weapon_cell": "Stug",
+    "weapons": [
+      "Stug"
+    ],
+    "attack": "Blob Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Blob Embed",
+        "parent": null,
+        "parent_variant": null
+      },
+      {
+        "weapon": null,
+        "name": "Blob Explosion",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "4",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 139,
+    "class": "Secondary",
+    "weapon_cell": "Stug",
+    "weapons": [
+      "Stug"
+    ],
+    "attack": "Incarnon Form",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form Blob Embed",
+        "parent": null,
+        "parent_variant": null
+      },
+      {
+        "weapon": null,
+        "name": "Incarnon Form Blob Explosion",
+        "parent": null,
+        "parent_variant": null
+      },
+      {
+        "weapon": null,
+        "name": "Incarnon Form Bounce Explosion",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "50",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 140,
+    "class": "Secondary",
+    "weapon_cell": "Scyotid",
+    "weapons": [
+      "Scyotid"
+    ],
+    "attack": "Alt-Fire Grab",
+    "data_attacks": [],
+    "behaviour": "none",
+    "b_listed": "320",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_data_attack"
+    ]
+  },
+  {
+    "row": 141,
+    "class": "Secondary",
+    "weapon_cell": "Sonicor",
+    "weapons": [
+      "Sonicor"
+    ],
+    "attack": "Projectile Wave",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Explosion",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "none",
+    "b_listed": "150",
+    "b_co_wiki": "0",
+    "ratio": 0.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 142,
+    "class": "Secondary",
+    "weapon_cell": "Tenet Diplos",
+    "weapons": [
+      "Tenet Diplos"
+    ],
+    "attack": "Lock-on Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Lock-on Mode",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "28",
+    "b_co_wiki": "28",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 143,
+    "class": "Secondary",
+    "weapon_cell": "Tenet Spirex",
+    "weapons": [
+      "Tenet Spirex"
+    ],
+    "attack": "Slug Impact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Slug Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "120",
+    "b_co_wiki": "120",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 144,
+    "class": "Secondary",
+    "weapon_cell": "Tombfinger (Secondary)",
+    "weapons": [
+      "Tombfinger (Secondary)"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "18",
+    "b_co_wiki": "18",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 145,
+    "class": "Secondary",
+    "weapon_cell": "Tysis",
+    "weapons": [
+      "Tysis"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "49",
+    "b_co_wiki": "49",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_dot_co"
+    ]
+  },
+  {
+    "row": 146,
+    "class": "Secondary",
+    "weapon_cell": "Vasto Prime",
+    "weapons": [
+      "Vasto Prime"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "420 or 564 (with Evolution II Perk 2)",
+    "b_co_wiki": "420",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 147,
+    "class": "Secondary",
+    "weapon_cell": "Zakti/Zakti Prime",
+    "weapons": [
+      "Zakti",
+      "Zakti Prime"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": "Zakti",
+        "name": "Dart Impact",
+        "parent": null,
+        "parent_variant": null
+      },
+      {
+        "weapon": "Zakti Prime",
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "30",
+    "b_co_wiki": "30",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 148,
+    "class": "Secondary",
+    "weapon_cell": "Zylok/Zylok Prime",
+    "weapons": [
+      "Zylok",
+      "Zylok Prime"
+    ],
+    "attack": "Incarnon Form Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form Radial Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "776",
+    "b_co_wiki": "700",
+    "ratio": 0.9021,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 149,
+    "class": "Secondary",
+    "weapon_cell": "Zylok Prime",
+    "weapons": [
+      "Zylok Prime"
+    ],
+    "attack": "Incarnon Mode",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Incarnon Form",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "500 or 530 (with Evolution II)",
+    "b_co_wiki": "500",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "flat_excluded"
+    ]
+  },
+  {
+    "row": 150,
+    "class": "Secondary",
+    "weapon_cell": "Zymos",
+    "weapons": [
+      "Zymos"
+    ],
+    "attack": "Homing Spore Contact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Homing Spore Contact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "23",
+    "b_co_wiki": "23",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 151,
+    "class": "Melee",
+    "weapon_cell": "Argo & Vel",
+    "weapons": [
+      "Argo & Vel"
+    ],
+    "attack": "Thrown Glaive",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Heavy Attack Glaive",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "600",
+    "b_co_wiki": "200",
+    "ratio": 0.3333,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_combo"
+    ]
+  },
+  {
+    "row": 152,
+    "class": "Melee",
+    "weapon_cell": "Corufell",
+    "weapons": [
+      "Corufell"
+    ],
+    "attack": "Heavy Attack Projectile",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Projectile",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "1200",
+    "b_co_wiki": "1200",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 153,
+    "class": "Melee",
+    "weapon_cell": "Destreza/Destreza Prime",
+    "weapons": [
+      "Destreza",
+      "Destreza Prime"
+    ],
+    "attack": "Spectral Rapiers",
+    "data_attacks": [],
+    "behaviour": "adding",
+    "b_listed": "765",
+    "b_co_wiki": "1530",
+    "ratio": 2.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_data_attack"
+    ]
+  },
+  {
+    "row": 154,
+    "class": "Melee",
+    "weapon_cell": "Edun",
+    "weapons": [
+      "Edun"
+    ],
+    "attack": "Heavy Attack Projectile",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Polearm Throw",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "480",
+    "b_co_wiki": "120",
+    "ratio": 0.25,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 155,
+    "class": "Melee",
+    "weapon_cell": "Exodia Contagion",
+    "weapons": [
+      "Exodia Contagion"
+    ],
+    "attack": "Aerial Projectile",
+    "data_attacks": [],
+    "behaviour": "multiplying",
+    "b_listed": "2x Zaw Base",
+    "b_co_wiki": "2x Zaw Base",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "wdmg_mode=two_bucket",
+      "no_data_attack"
+    ]
+  },
+  {
+    "row": 156,
+    "class": "Melee",
+    "weapon_cell": "Innodem",
+    "weapons": [
+      "Innodem"
+    ],
+    "attack": "Aerial Incarnon Projectile",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Dagger Projectile",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "360",
+    "b_co_wiki": "720",
+    "ratio": 2.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 157,
+    "class": "Melee",
+    "weapon_cell": "Nepheri",
+    "weapons": [
+      "Nepheri"
+    ],
+    "attack": "Neutral Combo Fireball",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Fireballs",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "131",
+    "b_co_wiki": "131",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 158,
+    "class": "Melee",
+    "weapon_cell": "Arum Spinosa",
+    "weapons": [
+      "Arum Spinosa"
+    ],
+    "attack": "Heavy Attack 1 Daggers",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "First Heavy Attack - Toxic Spines",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "175",
+    "b_co_wiki": "35",
+    "ratio": 0.2,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_combo"
+    ]
+  },
+  {
+    "row": 159,
+    "class": "Melee",
+    "weapon_cell": "Arum Spinosa",
+    "weapons": [
+      "Arum Spinosa"
+    ],
+    "attack": "Heavy Attack 2 Daggers",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Second Heavy Attack - Toxic Spines",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "175",
+    "b_co_wiki": "18",
+    "ratio": 0.1029,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_combo"
+    ]
+  },
+  {
+    "row": 160,
+    "class": "Melee",
+    "weapon_cell": "Quassus Prime",
+    "weapons": [
+      "Quassus Prime"
+    ],
+    "attack": "Heavy Attack 1 Daggers",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "First Heavy Attack - Ethereal Daggers",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "190",
+    "b_co_wiki": "76",
+    "ratio": 0.4,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_combo"
+    ]
+  },
+  {
+    "row": 161,
+    "class": "Melee",
+    "weapon_cell": "Quassus Prime",
+    "weapons": [
+      "Quassus Prime"
+    ],
+    "attack": "Heavy Attack 2 Daggers",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Second Heavy Attack - Ethereal Daggers",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "380",
+    "b_co_wiki": "76",
+    "ratio": 0.2,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_combo"
+    ]
+  },
+  {
+    "row": 162,
+    "class": "Melee",
+    "weapon_cell": "Stropha",
+    "weapons": [
+      "Stropha"
+    ],
+    "attack": "Heavy Attack Projectile",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Ranged Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "2800",
+    "b_co_wiki": "700",
+    "ratio": 0.25,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 163,
+    "class": "Melee",
+    "weapon_cell": "Syam",
+    "weapons": [
+      "Syam"
+    ],
+    "attack": "Heavy Attack Wave 1",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "First Shockwave",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "500",
+    "b_co_wiki": "500",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 164,
+    "class": "Melee",
+    "weapon_cell": "Syam",
+    "weapons": [
+      "Syam"
+    ],
+    "attack": "Heavy Attack Wave 2",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Second Shockwave",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "1500",
+    "b_co_wiki": "1500",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 165,
+    "class": "Melee",
+    "weapon_cell": "Tenet Agendus",
+    "weapons": [
+      "Tenet Agendus"
+    ],
+    "attack": "Heavy Attack Wave 1",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Energy Disk",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "2800",
+    "b_co_wiki": "560",
+    "ratio": 0.2,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 166,
+    "class": "Melee",
+    "weapon_cell": "Tenet Agendus",
+    "weapons": [
+      "Tenet Agendus"
+    ],
+    "attack": "Heavy Attack Wave 2",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Energy Disk",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "3600",
+    "b_co_wiki": "720",
+    "ratio": 0.2,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 167,
+    "class": "Melee",
+    "weapon_cell": "Tenet Grigori",
+    "weapons": [
+      "Tenet Grigori"
+    ],
+    "attack": "Energy Disk",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Energy Disk",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "4080",
+    "b_co_wiki": "4080",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "wdmg_mode=universal_only"
+    ]
+  },
+  {
+    "row": 168,
+    "class": "Melee",
+    "weapon_cell": "Verdilac",
+    "weapons": [
+      "Verdilac"
+    ],
+    "attack": "Energy Wave",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Energy Wave",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "213",
+    "b_co_wiki": "213",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 169,
+    "class": "Melee",
+    "weapon_cell": "Zenistar",
+    "weapons": [
+      "Zenistar"
+    ],
+    "attack": "Heavy Disc",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Disc Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "75",
+    "b_co_wiki": "780",
+    "ratio": 10.4,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 170,
+    "class": "Archgun",
+    "weapon_cell": "Arbucep",
+    "weapons": [
+      "Arbucep"
+    ],
+    "attack": "Direct Hit",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "1st Attack … 6th Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "child_aoe=none"
+    ]
+  },
+  {
+    "row": 171,
+    "class": "Archgun",
+    "weapon_cell": "Kuva Ayanga",
+    "weapons": [
+      "Kuva Ayanga"
+    ],
+    "attack": "Direct Hit",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Grenade Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 172,
+    "class": "Archgun",
+    "weapon_cell": "Corvas (Atmosphere)",
+    "weapons": [
+      "Corvas (Atmosphere)"
+    ],
+    "attack": "Normal attack",
+    "data_attacks": [
+      {
+        "weapon": "Corvas (Atmosphere)",
+        "name": "Uncharged Shot",
+        "parent": null,
+        "parent_variant": null
+      },
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 173,
+    "class": "Archgun",
+    "weapon_cell": "Corvas Prime",
+    "weapons": [
+      "Corvas Prime"
+    ],
+    "attack": "Uncharged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Uncharged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 174,
+    "class": "Archgun",
+    "weapon_cell": "Corvas Prime",
+    "weapons": [
+      "Corvas Prime"
+    ],
+    "attack": "Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 175,
+    "class": "Archgun",
+    "weapon_cell": "Fluctus",
+    "weapons": [
+      "Fluctus"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 176,
+    "class": "Archgun",
+    "weapon_cell": "Grattler",
+    "weapons": [
+      "Grattler"
+    ],
+    "attack": "Normal attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Projectile Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 177,
+    "class": "Archgun",
+    "weapon_cell": "Larkspur Prime",
+    "weapons": [
+      "Larkspur Prime"
+    ],
+    "attack": "Alt-fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Alt-Fire Projectile Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 178,
+    "class": "Archgun",
+    "weapon_cell": "Mandonel",
+    "weapons": [
+      "Mandonel"
+    ],
+    "attack": "Uncharged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Horizontal Spread",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 179,
+    "class": "Archgun",
+    "weapon_cell": "Mandonel",
+    "weapons": [
+      "Mandonel"
+    ],
+    "attack": "Charged attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charge",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 180,
+    "class": "Archgun",
+    "weapon_cell": "Mausolon",
+    "weapons": [
+      "Mausolon"
+    ],
+    "attack": "Main-fire Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Auto Radial Attack",
+        "parent": "Auto",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 2.5,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only"
+    ]
+  },
+  {
+    "row": 181,
+    "class": "Archgun",
+    "weapon_cell": "Mausolon",
+    "weapons": [
+      "Mausolon"
+    ],
+    "attack": "Alt-fire Radial Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot Explosion",
+        "parent": "Charged Shot Laser",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 0.33,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "direct_target_only",
+      "ui_5x_UNVERIFIED"
+    ]
+  },
+  {
+    "row": 182,
+    "class": "Archgun",
+    "weapon_cell": "Velocitus",
+    "weapons": [
+      "Velocitus"
+    ],
+    "attack": "Uncharged attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Uncharged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 183,
+    "class": "Archgun",
+    "weapon_cell": "Velocitus",
+    "weapons": [
+      "Velocitus"
+    ],
+    "attack": "Charged attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "–",
+    "b_co_wiki": "–",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 184,
+    "class": "Exalted",
+    "weapon_cell": "Noctua",
+    "weapons": [
+      "Noctua"
+    ],
+    "attack": "Noctua Primary Fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "250",
+    "b_co_wiki": "200",
+    "ratio": 0.8,
+    "co_ref": "fixed",
+    "fixed_abs": 200.0,
+    "flags": []
+  },
+  {
+    "row": 185,
+    "class": "Exalted",
+    "weapon_cell": "Noctua",
+    "weapons": [
+      "Noctua"
+    ],
+    "attack": "Noctua Alt Fire",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Active Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "2750",
+    "b_co_wiki": "2500",
+    "ratio": 0.9091,
+    "co_ref": "fixed",
+    "fixed_abs": 2500.0,
+    "flags": []
+  },
+  {
+    "row": 186,
+    "class": "Exalted",
+    "weapon_cell": "Noctua",
+    "weapons": [
+      "Noctua"
+    ],
+    "attack": "Final Verse Wordwarden",
+    "data_attacks": [],
+    "behaviour": "adding",
+    "b_listed": "125",
+    "b_co_wiki": "200",
+    "ratio": 1.6,
+    "co_ref": "fixed",
+    "fixed_abs": 200.0,
+    "flags": [
+      "no_data_attack"
+    ]
+  },
+  {
+    "row": 187,
+    "class": "Exalted",
+    "weapon_cell": "Artemis Bow",
+    "weapons": [
+      "Artemis Bow"
+    ],
+    "attack": "Uncharged/Charged Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Base Uncharged Shot",
+        "parent": null,
+        "parent_variant": null
+      },
+      {
+        "weapon": null,
+        "name": "Base Charged Shot",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "1680",
+    "b_co_wiki": "525",
+    "ratio": 0.3125,
+    "co_ref": "fixed",
+    "fixed_abs": 75.0,
+    "flags": [
+      "off_with=Concentrated Arrow"
+    ]
+  },
+  {
+    "row": 188,
+    "class": "Exalted",
+    "weapon_cell": "Exalted Blade/Exalted Prime Blade/Exalted Umbra Blade",
+    "weapons": [
+      "Exalted Blade",
+      "Exalted Prime Blade",
+      "Exalted Umbra Blade"
+    ],
+    "attack": "Light Waves",
+    "data_attacks": [],
+    "behaviour": "adding",
+    "b_listed": "250",
+    "b_co_wiki": "500",
+    "ratio": 2.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_data_attack",
+      "note_tested_umbra_only"
+    ]
+  },
+  {
+    "row": 189,
+    "class": "Exalted",
+    "weapon_cell": "Exalted Blade/Exalted Prime Blade/Exalted Umbra Blade",
+    "weapons": [
+      "Exalted Blade",
+      "Exalted Prime Blade",
+      "Exalted Umbra Blade"
+    ],
+    "attack": "Heavy Waves",
+    "data_attacks": [],
+    "behaviour": "multiplying",
+    "b_listed": "250",
+    "b_co_wiki": "250",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_data_attack",
+      "note_tested_umbra_only"
+    ]
+  },
+  {
+    "row": 190,
+    "class": "Robotic",
+    "weapon_cell": "Burst Laser/Prisma Burst Laser/Burst Laser Prime",
+    "weapons": [
+      "Burst Laser",
+      "Prisma Burst Laser",
+      "Burst Laser Prime"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "25",
+    "b_co_wiki": "25",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 191,
+    "class": "Robotic",
+    "weapon_cell": "Cryotra",
+    "weapons": [
+      "Cryotra"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Direct Hit",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "10",
+    "b_co_wiki": "10",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "child_aoe=none"
+    ]
+  },
+  {
+    "row": 192,
+    "class": "Robotic",
+    "weapon_cell": "Helstrum",
+    "weapons": [
+      "Helstrum"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "9",
+    "b_co_wiki": "9",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 193,
+    "class": "Robotic",
+    "weapon_cell": "Prime Laser Rifle",
+    "weapons": [
+      "Prime Laser Rifle"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "55",
+    "b_co_wiki": "55",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 194,
+    "class": "Robotic",
+    "weapon_cell": "Laser Rifle",
+    "weapons": [
+      "Laser Rifle"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "45",
+    "b_co_wiki": "45",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 195,
+    "class": "Robotic",
+    "weapon_cell": "Multron",
+    "weapons": [
+      "Multron"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Projectile Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "10",
+    "b_co_wiki": "10",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 196,
+    "class": "Robotic",
+    "weapon_cell": "Stinger",
+    "weapons": [
+      "Stinger"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "15",
+    "b_co_wiki": "15",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "no_embedded_dot_co"
+    ]
+  },
+  {
+    "row": 197,
+    "class": "Robotic",
+    "weapon_cell": "Vulcax",
+    "weapons": [
+      "Vulcax"
+    ],
+    "attack": "Normal Attack + AoE",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Impact",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "500 + 100",
+    "b_co_wiki": "1000",
+    "ratio": 2.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": [
+      "aoe_child=none"
+    ]
+  },
+  {
+    "row": 198,
+    "class": "Robotic",
+    "weapon_cell": "Vulklok",
+    "weapons": [
+      "Vulklok"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "175",
+    "b_co_wiki": "175",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 199,
+    "class": "Amp",
+    "weapon_cell": "Shwaak Prism",
+    "weapons": [
+      "Shwaak Prism"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Normal Attack",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "3500",
+    "b_co_wiki": "3500",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 200,
+    "class": "Amp",
+    "weapon_cell": "Phahd Scaffold",
+    "weapons": [
+      "Phahd Scaffold"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Direct Hit",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "3000",
+    "b_co_wiki": "3000",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 201,
+    "class": "Amp",
+    "weapon_cell": "Shraksun Scaffold",
+    "weapons": [
+      "Shraksun Scaffold"
+    ],
+    "attack": "Normal Attack",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Direct Hit",
+        "parent": null,
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "multiplying",
+    "b_listed": "3000",
+    "b_co_wiki": "3000",
+    "ratio": 1.0,
+    "co_ref": "self",
+    "fixed_abs": null,
+    "flags": []
+  },
+  {
+    "row": 202,
+    "class": "Primary",
+    "weapon_cell": "Kuva Bramma",
+    "weapons": [
+      "Kuva Bramma"
+    ],
+    "attack": "Cluster Bomb Contact",
+    "data_attacks": [
+      {
+        "weapon": null,
+        "name": "Cluster Bomb Contact",
+        "parent": "Charged Shot",
+        "parent_variant": null
+      }
+    ],
+    "behaviour": "adding",
+    "b_listed": "49",
+    "b_co_wiki": "187 (parent, computed)",
+    "ratio": 3.8163,
+    "co_ref": "parent",
+    "fixed_abs": null,
+    "flags": [
+      "prose_row",
+      "co_tested=false"
+    ]
+  }
+]

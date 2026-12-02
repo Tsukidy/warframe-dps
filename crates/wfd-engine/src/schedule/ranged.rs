@@ -2192,6 +2192,7 @@ mod tests {
             delay,
             delay_empty,
             rate,
+            rs_scales_delay: true,
         });
         w.reload = ReloadSpec::Regenerate;
     }

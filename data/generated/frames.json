@@ -1,0 +1,4522 @@
+[
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Alchemist/Alchemist#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Alchemist/Alchemist#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Alchemist/Alchemist#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Alchemist/Alchemist#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 0,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Lavos.png!00_xdi6ETM1MD1S61AXK0HlcA",
+    "key": 4,
+    "name": "/Lotus/Powersuits/Alchemist/Alchemist",
+    "passives": [
+      {
+        "per": [
+          "ability_duration"
+        ],
+        "stat": "status_dur",
+        "value": 1.0
+      }
+    ],
+    "polarities": [
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Alchemist/Alchemist",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Alchemist/LavosPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Alchemist/LavosPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Alchemist/LavosPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Alchemist/LavosPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 1,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/LavosPrime.png!00_KVj3X11yKZfeddkWwhWoLg",
+    "key": 7,
+    "name": "/Lotus/Powersuits/Alchemist/LavosPrime",
+    "passives": [
+      {
+        "per": [
+          "ability_duration"
+        ],
+        "stat": "status_dur",
+        "value": 1.0
+      }
+    ],
+    "polarities": [
+      "vazarin",
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Alchemist/LavosPrime",
+    "variant_of": 0
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/AntiMatter/Anti#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/AntiMatter/Anti#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/AntiMatter/Anti#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/AntiMatter/Anti#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 2,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Nova.png!00_5wi+1lIJLVkGnt8AZutijw",
+    "key": 8,
+    "name": "/Lotus/Powersuits/AntiMatter/Anti",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/AntiMatter/Anti",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/AntiMatter/NovaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/AntiMatter/NovaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/AntiMatter/NovaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/AntiMatter/NovaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 3,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/NovaPrime.png!00_a+NPjSMFV7xpjBsNRgMCVA",
+    "key": 12,
+    "name": "/Lotus/Powersuits/AntiMatter/NovaPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/AntiMatter/NovaPrime",
+    "variant_of": 2
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Banshee/Banshee#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Banshee/Banshee#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Banshee/Banshee#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Banshee/Banshee#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 4,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Banshee.png!00_sV1lVQHM-vI699vTXgvY8A",
+    "key": 15,
+    "name": "/Lotus/Powersuits/Banshee/Banshee",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Banshee/Banshee",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Banshee/BansheePrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Banshee/BansheePrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Banshee/BansheePrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Banshee/BansheePrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 5,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/BansheePrime.png!00_5b4oq1tfQPHE-ElkZ31n6w",
+    "key": 16,
+    "name": "/Lotus/Powersuits/Banshee/BansheePrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Banshee/BansheePrime",
+    "variant_of": 4
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Bard/Bard#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Bard/Bard#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Bard/Bard#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Bard/Bard#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 6,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Octavia.png!00_fAUTEhyM+ICMmYqVNadvpw",
+    "key": 21,
+    "name": "/Lotus/Powersuits/Bard/Bard",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Bard/Bard",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Bard/OctaviaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Bard/OctaviaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Bard/OctaviaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Bard/OctaviaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 7,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/OctaviaPrime.png!00_8eCWTWgPeE-2hMgNpcNbqg",
+    "key": 24,
+    "name": "/Lotus/Powersuits/Bard/OctaviaPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Bard/OctaviaPrime",
+    "variant_of": 6
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Berserker/Berserker#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Berserker/Berserker#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Berserker/Berserker#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Berserker/Berserker#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 8,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Valkyr.png!00_ATEsw2Va6suN12ximV0gbw",
+    "key": 25,
+    "name": "/Lotus/Powersuits/Berserker/Berserker",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Berserker/Berserker",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Berserker/ValkyrPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Berserker/ValkyrPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Berserker/ValkyrPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Berserker/ValkyrPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 9,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/ValkyrPrime.png!00_ARG3TxJCTQyXJh8X1kNXOA",
+    "key": 34,
+    "name": "/Lotus/Powersuits/Berserker/ValkyrPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Berserker/ValkyrPrime",
+    "variant_of": 8
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Brawler/AtlasPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Brawler/AtlasPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Brawler/AtlasPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Brawler/AtlasPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 10,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/AtlasPrime.png!00_Inx7E8wYqxmegxxTnWmM3g",
+    "key": 35,
+    "name": "/Lotus/Powersuits/Brawler/AtlasPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Brawler/AtlasPrime",
+    "variant_of": 11
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Brawler/Brawler#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Brawler/Brawler#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Brawler/Brawler#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Brawler/Brawler#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 11,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Atlas.png!00_Nj7Et1j3wLsXoMfj1Iy3kg",
+    "key": 38,
+    "name": "/Lotus/Powersuits/Brawler/Brawler",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Brawler/Brawler",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/BrokenFrame/BrokenFrame#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/BrokenFrame/BrokenFrame#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/BrokenFrame/BrokenFrame#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/BrokenFrame/BrokenFrame#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 12,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/BrokenFrame.png!00_FqwcoYz5PuvfDjkFRLff8A",
+    "key": 46,
+    "name": "/Lotus/Powersuits/BrokenFrame/BrokenFrame",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/BrokenFrame/BrokenFrame",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/BrokenFrame/XakuPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/BrokenFrame/XakuPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/BrokenFrame/XakuPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/BrokenFrame/XakuPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 13,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/XakuPrime.png!00_eVKJD9fuAql+all9vH83Vw",
+    "key": 47,
+    "name": "/Lotus/Powersuits/BrokenFrame/XakuPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/BrokenFrame/XakuPrime",
+    "variant_of": 12
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Choir/Choir#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Choir/Choir#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Choir/Choir#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Choir/Choir#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "any",
+      "vazarin"
+    ],
+    "aura_slots": 2,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 14,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Jade.png!00_wVqsFXwhLYkBZ2qEBMy3Lg",
+    "key": 48,
+    "name": "/Lotus/Powersuits/Choir/Choir",
+    "passives": [],
+    "polarities": [
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Choir/Choir",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/ConcreteFrame/ConcreteFrame#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/ConcreteFrame/ConcreteFrame#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/ConcreteFrame/ConcreteFrame#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/ConcreteFrame/ConcreteFrame#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 15,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Qorvex.png!00_HeSSFekitoiroKhvNuL4rQ",
+    "key": 51,
+    "name": "/Lotus/Powersuits/ConcreteFrame/ConcreteFrame",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/ConcreteFrame/ConcreteFrame",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Cowgirl/Cowgirl#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Cowgirl/Cowgirl#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Cowgirl/Cowgirl#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Cowgirl/Cowgirl#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 16,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Mesa.png!00_1joZeE-z65hzxA+TDAO2wg",
+    "key": 55,
+    "name": "/Lotus/Powersuits/Cowgirl/Cowgirl",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Cowgirl/Cowgirl",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Cowgirl/MesaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Cowgirl/MesaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Cowgirl/MesaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Cowgirl/MesaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 17,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/MesaPrime.png!00_ofCA2+rMQYFxf0phelYUiQ",
+    "key": 57,
+    "name": "/Lotus/Powersuits/Cowgirl/MesaPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "naramon",
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Cowgirl/MesaPrime",
+    "variant_of": 16
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Dagath/Dagath#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dagath/Dagath#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dagath/Dagath#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dagath/Dagath#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "zenurik"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 18,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Dagath.png!00_ahMYHdAn-d7zDKPliKq6AQ",
+    "key": 62,
+    "name": "/Lotus/Powersuits/Dagath/Dagath",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Dagath/Dagath",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/DemonFrame/DemonFrame#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/DemonFrame/DemonFrame#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/DemonFrame/DemonFrame#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/DemonFrame/DemonFrame#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 19,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Demonframe.png!00_1rhtV8kTK6reVF4dbQTSHw",
+    "key": 64,
+    "name": "/Lotus/Powersuits/DemonFrame/DemonFrame",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/DemonFrame/DemonFrame",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Devourer/Devourer#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Devourer/Devourer#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Devourer/Devourer#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Devourer/Devourer#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 20,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Grendel.png!00_Hp-EPePTWkLNeAIrUZxs4g",
+    "key": 66,
+    "name": "/Lotus/Powersuits/Devourer/Devourer",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Devourer/Devourer",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Devourer/GrendelPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Devourer/GrendelPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Devourer/GrendelPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Devourer/GrendelPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 21,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/GrendelPrime.png!00_ZrVRLfJFt2LsebKFwlfMAw",
+    "key": 72,
+    "name": "/Lotus/Powersuits/Devourer/GrendelPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Devourer/GrendelPrime",
+    "variant_of": 20
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Dragon/ChromaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dragon/ChromaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dragon/ChromaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dragon/ChromaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 22,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/ChromaPrime.png!00_3Qus9vbvLgb7Pi0E2MIEVg",
+    "key": 73,
+    "name": "/Lotus/Powersuits/Dragon/ChromaPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Dragon/ChromaPrime",
+    "variant_of": 23
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Dragon/Dragon#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dragon/Dragon#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dragon/Dragon#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Dragon/Dragon#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 23,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Chroma.png!00_0zqVAyI8G0Pz6AAVSkoDSA",
+    "key": 74,
+    "name": "/Lotus/Powersuits/Dragon/Dragon",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Dragon/Dragon",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Duelist/Duelist#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Duelist/Duelist#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Duelist/Duelist#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Duelist/Duelist#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 24,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Narin.png!00_VgbHfTbUXTP2KiDkzvlqlQ",
+    "key": 80,
+    "name": "/Lotus/Powersuits/Duelist/Duelist",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Duelist/Duelist",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Ember/Ember#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ember/Ember#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ember/Ember#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ember/Ember#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 25,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Ember.png!00_af6TVvBndMK+16wcN64jxg",
+    "key": 81,
+    "name": "/Lotus/Powersuits/Ember/Ember",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Ember/Ember",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Ember/EmberPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ember/EmberPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ember/EmberPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ember/EmberPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 26,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/EmberPrime.png!00_q6G8l1lZPrleOHcWrIRoDQ",
+    "key": 82,
+    "name": "/Lotus/Powersuits/Ember/EmberPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Ember/EmberPrime",
+    "variant_of": 25
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Excalibur/Excalibur#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/Excalibur#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/Excalibur#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/Excalibur#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 27,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Excalibur.png!00_rogoG1Uk9x46s7X-HwTx1A",
+    "key": 91,
+    "name": "/Lotus/Powersuits/Excalibur/Excalibur",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Excalibur/Excalibur",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Excalibur/ExcaliburPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/ExcaliburPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/ExcaliburPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/ExcaliburPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 28,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/ExcaliburPrime.png!00_x5wIf3kV8WY+xNs0dwhnVg",
+    "key": 92,
+    "name": "/Lotus/Powersuits/Excalibur/ExcaliburPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Excalibur/ExcaliburPrime",
+    "variant_of": 27
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Excalibur/ExcaliburUmbra#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/ExcaliburUmbra#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/ExcaliburUmbra#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Excalibur/ExcaliburUmbra#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 29,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Cosmetics/WarframeSkins/ExcaliburUmbra.png!00_HGjat70AxEIKAeY1OSsnRw",
+    "key": 93,
+    "name": "/Lotus/Powersuits/Excalibur/ExcaliburUmbra",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "umbra",
+      "umbra",
+      "umbra"
+    ],
+    "unique_name": "/Lotus/Powersuits/Excalibur/ExcaliburUmbra",
+    "variant_of": 27
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Fairy/Fairy#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Fairy/Fairy#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Fairy/Fairy#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Fairy/Fairy#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 30,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Titania.png!00_zkJT1q2bgvS1S+AZNZUKLA",
+    "key": 101,
+    "name": "/Lotus/Powersuits/Fairy/Fairy",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Fairy/Fairy",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Fairy/TitaniaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Fairy/TitaniaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Fairy/TitaniaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Fairy/TitaniaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 31,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/TitaniaPrime.png!00_33P4mPvvsMDNsjU3Yi2K2w",
+    "key": 110,
+    "name": "/Lotus/Powersuits/Fairy/TitaniaPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "madurai",
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Fairy/TitaniaPrime",
+    "variant_of": 30
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Frost/Frost#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frost/Frost#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frost/Frost#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frost/Frost#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 32,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Frost.png!00_PrBX6XKzMB45xQGYbdLTYw",
+    "key": 112,
+    "name": "/Lotus/Powersuits/Frost/Frost",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Frost/Frost",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Frost/FrostPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frost/FrostPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frost/FrostPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frost/FrostPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 33,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/FrostPrime.png!00_vsG04q4bhwQzBeTbcCMr-g",
+    "key": 114,
+    "name": "/Lotus/Powersuits/Frost/FrostPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Frost/FrostPrime",
+    "variant_of": 32
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Frumentarius/Frumentarius#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frumentarius/Frumentarius#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frumentarius/Frumentarius#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Frumentarius/Frumentarius#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 34,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Frumentarius.png!00_Lt-OWCJmlmOI45Nr0MJ3IA",
+    "key": 119,
+    "name": "/Lotus/Powersuits/Frumentarius/Frumentarius",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Frumentarius/Frumentarius",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Garuda/Garuda#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Garuda/Garuda#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Garuda/Garuda#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Garuda/Garuda#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 35,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Garuda.png!00_-rEK8422w08R8O0HCU0ccg",
+    "key": 120,
+    "name": "/Lotus/Powersuits/Garuda/Garuda",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Garuda/Garuda",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Garuda/GarudaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Garuda/GarudaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Garuda/GarudaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Garuda/GarudaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 36,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/GarudaPrime.png!00_r3P52maqnhq1tKAXKECJlg",
+    "key": 123,
+    "name": "/Lotus/Powersuits/Garuda/GarudaPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Garuda/GarudaPrime",
+    "variant_of": 35
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Geode/CitrinePrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Geode/CitrinePrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Geode/CitrinePrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Geode/CitrinePrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 37,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/CitrinePrime.png!00_zSO43XppfS93hrNWWoorbA",
+    "key": 127,
+    "name": "/Lotus/Powersuits/Geode/CitrinePrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Geode/CitrinePrime",
+    "variant_of": 38
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Geode/Geode#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Geode/Geode#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Geode/Geode#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Geode/Geode#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 38,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Citrine.png!00_xzmBPA-+F8fG5ocAKQzb8w",
+    "key": 128,
+    "name": "/Lotus/Powersuits/Geode/Geode",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Geode/Geode",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Glass/GaraPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Glass/GaraPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Glass/GaraPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Glass/GaraPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 39,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/GaraPrime.png!00_3kwI3ev1INLL2WPkVYEhPA",
+    "key": 131,
+    "name": "/Lotus/Powersuits/Glass/GaraPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Glass/GaraPrime",
+    "variant_of": 40
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Glass/Glass#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Glass/Glass#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Glass/Glass#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Glass/Glass#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 40,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Gara.png!00_zeGHUukANpO8YiJC8DQ1cA",
+    "key": 134,
+    "name": "/Lotus/Powersuits/Glass/Glass",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Glass/Glass",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Gyre/Gyre#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Gyre/Gyre#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Gyre/Gyre#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Gyre/Gyre#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 41,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Gyre.png!00_qX6OoqF+qkbI9n8Tu0ZWfw",
+    "key": 138,
+    "name": "/Lotus/Powersuits/Gyre/Gyre",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Gyre/Gyre",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Gyre/GyrePrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Gyre/GyrePrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Gyre/GyrePrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Gyre/GyrePrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 42,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/GyrePrime.png!00_YogrDT2DOxec2Vjr0J+suA",
+    "key": 141,
+    "name": "/Lotus/Powersuits/Gyre/GyrePrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Gyre/GyrePrime",
+    "variant_of": 41
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Harlequin/Harlequin#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Harlequin/Harlequin#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Harlequin/Harlequin#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Harlequin/Harlequin#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 43,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Mirage.png!00_Q++JHeT3JpPq1xrO97yTzw",
+    "key": 144,
+    "name": "/Lotus/Powersuits/Harlequin/Harlequin",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Harlequin/Harlequin",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Harlequin/MiragePrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Harlequin/MiragePrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Harlequin/MiragePrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Harlequin/MiragePrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 44,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/MiragePrime.png!00_jiF1rpNa9bkKqt0wnKlutA",
+    "key": 147,
+    "name": "/Lotus/Powersuits/Harlequin/MiragePrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin",
+      "naramon",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Harlequin/MiragePrime",
+    "variant_of": 43
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Hoplite/Hoplite#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Hoplite/Hoplite#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Hoplite/Hoplite#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Hoplite/Hoplite#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 45,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Styanax.png!00_5uud8jd1-B8kPxm7AD8dTw",
+    "key": 150,
+    "name": "/Lotus/Powersuits/Hoplite/Hoplite",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Hoplite/Hoplite",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Hoplite/StyanaxPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Hoplite/StyanaxPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Hoplite/StyanaxPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Hoplite/StyanaxPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 46,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/StyanaxPrime.png!00_xw2TjMcyryG--Rv8ngZecQ",
+    "key": 154,
+    "name": "/Lotus/Powersuits/Hoplite/StyanaxPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Hoplite/StyanaxPrime",
+    "variant_of": 45
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Infestation/Infestation#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Infestation/Infestation#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Infestation/Infestation#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Infestation/Infestation#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 47,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Nidus.png!00_b-8eMNT9a+s0o7cgFVsDyg",
+    "key": 160,
+    "name": "/Lotus/Powersuits/Infestation/Infestation",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Infestation/Infestation",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Infestation/InfestationPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Infestation/InfestationPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Infestation/InfestationPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Infestation/InfestationPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 48,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/NidusPrime.png!00_qrdYuWnNPPlmVPx7Fcq23A",
+    "key": 161,
+    "name": "/Lotus/Powersuits/Infestation/InfestationPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Infestation/InfestationPrime",
+    "variant_of": 47
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Inkblot/Inkblot#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Inkblot/Inkblot#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Inkblot/Inkblot#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Inkblot/Inkblot#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 49,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Inkblot.png!00_0Psior+TV9gETyP5V6eBoQ",
+    "key": 162,
+    "name": "/Lotus/Powersuits/Inkblot/Inkblot",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Inkblot/Inkblot",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/IronFrame/IronFrame#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/IronFrame/IronFrame#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/IronFrame/IronFrame#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/IronFrame/IronFrame#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "vazarin",
+    "helminth_host": null,
+    "id": 50,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/IronFrame.png!00_gS2SPZ5ZPj01BmO0pH8u0Q",
+    "key": 165,
+    "name": "/Lotus/Powersuits/IronFrame/IronFrame",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/IronFrame/IronFrame",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/IronFrame/IronFramePrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/IronFrame/IronFramePrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/IronFrame/IronFramePrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/IronFrame/IronFramePrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "vazarin",
+    "helminth_host": null,
+    "id": 51,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/HildrynPrime.png!00_zdCjV+lwcvI-mTdjGML8iQ",
+    "key": 168,
+    "name": "/Lotus/Powersuits/IronFrame/IronFramePrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/IronFrame/IronFramePrime",
+    "variant_of": 50
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Jade/Jade#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Jade/Jade#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Jade/Jade#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Jade/Jade#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 52,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Nyx.png!00_SUoMwFYrxmCuZ8BBe2ml4Q",
+    "key": 172,
+    "name": "/Lotus/Powersuits/Jade/Jade",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Jade/Jade",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Jade/NyxPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Jade/NyxPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Jade/NyxPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Jade/NyxPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 53,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/NyxPrime.png!00_HmvuTzWknFEcocDjMNVZfQ",
+    "key": 174,
+    "name": "/Lotus/Powersuits/Jade/NyxPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Jade/NyxPrime",
+    "variant_of": 52
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Khora/Khora#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Khora/Khora#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Khora/Khora#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Khora/Khora#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "naramon",
+    "helminth_host": null,
+    "id": 54,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Khora.png!00_+mABK7VMNIbOt6Q9+Sg5Xw",
+    "key": 177,
+    "name": "/Lotus/Powersuits/Khora/Khora",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Khora/Khora",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Khora/KhoraPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Khora/KhoraPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Khora/KhoraPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Khora/KhoraPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "naramon",
+    "helminth_host": null,
+    "id": 55,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/KhoraPrime.png!00_T4r3aedAVDEbgx8Zjz1YKg",
+    "key": 181,
+    "name": "/Lotus/Powersuits/Khora/KhoraPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Khora/KhoraPrime",
+    "variant_of": 54
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Koumei/Koumei#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Koumei/Koumei#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Koumei/Koumei#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Koumei/Koumei#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 56,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Koumei.png!00_-NDjFdEA7ztzYkdGe0ws8A",
+    "key": 184,
+    "name": "/Lotus/Powersuits/Koumei/Koumei",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Koumei/Koumei",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Loki/Loki#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Loki/Loki#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Loki/Loki#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Loki/Loki#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 57,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Loki.png!00_mBp7Nt-4YHYyiXJWXUg1yQ",
+    "key": 192,
+    "name": "/Lotus/Powersuits/Loki/Loki",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Loki/Loki",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Loki/LokiPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Loki/LokiPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Loki/LokiPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Loki/LokiPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 58,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/LokiPrime.png!00_3exIjh7cUn2+p0fFdRpCGw",
+    "key": 193,
+    "name": "/Lotus/Powersuits/Loki/LokiPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin",
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Loki/LokiPrime",
+    "variant_of": 57
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Mag/Mag#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Mag/Mag#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Mag/Mag#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Mag/Mag#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 59,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Mag.png!00_FHYuEBaKGBmvlcXoL3q0Rg",
+    "key": 197,
+    "name": "/Lotus/Powersuits/Mag/Mag",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Mag/Mag",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Mag/MagPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Mag/MagPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Mag/MagPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Mag/MagPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 60,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/MagPrime.png!00_3WY6M6ThqvAZbVzpwWDc8g",
+    "key": 198,
+    "name": "/Lotus/Powersuits/Mag/MagPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "naramon",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Mag/MagPrime",
+    "variant_of": 59
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Magician/LimboPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Magician/LimboPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Magician/LimboPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Magician/LimboPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 61,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/LimboPrime.png!00_JR2y-n5XGF8IOwCi8J+oqw",
+    "key": 204,
+    "name": "/Lotus/Powersuits/Magician/LimboPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai",
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Magician/LimboPrime",
+    "variant_of": 62
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Magician/Magician#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Magician/Magician#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Magician/Magician#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Magician/Magician#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 62,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Limbo.png!00_ldjRG0Ztj8YNe79v5OU-0A",
+    "key": 205,
+    "name": "/Lotus/Powersuits/Magician/Magician",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Magician/Magician",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/MonkeyKing/MonkeyKing#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/MonkeyKing/MonkeyKing#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/MonkeyKing/MonkeyKing#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/MonkeyKing/MonkeyKing#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 63,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Wukong.png!00_93YwaNREDt0yT6HMtyvYow",
+    "key": 209,
+    "name": "/Lotus/Powersuits/MonkeyKing/MonkeyKing",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/MonkeyKing/MonkeyKing",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/MonkeyKing/WukongPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/MonkeyKing/WukongPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/MonkeyKing/WukongPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/MonkeyKing/WukongPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 64,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/WukongPrime.png!00_gxkXZnvTVarRxSMW0KpDNA",
+    "key": 213,
+    "name": "/Lotus/Powersuits/MonkeyKing/WukongPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/MonkeyKing/WukongPrime",
+    "variant_of": 63
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Necro/Necro#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Necro/Necro#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Necro/Necro#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Necro/Necro#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 65,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Nekros.png!00_U73NVhyEiKegTN2zwbxwHw",
+    "key": 216,
+    "name": "/Lotus/Powersuits/Necro/Necro",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Necro/Necro",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Necro/NekrosPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Necro/NekrosPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Necro/NekrosPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Necro/NekrosPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 66,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/NekrosPrime.png!00_aanXnqkwY-Ii+wbNemAIbw",
+    "key": 217,
+    "name": "/Lotus/Powersuits/Necro/NekrosPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Necro/NekrosPrime",
+    "variant_of": 65
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Nezha/Nezha#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nezha/Nezha#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nezha/Nezha#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nezha/Nezha#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 67,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Nezha.png!00_7TVcGOlnC8itqIAsAXwG+Q",
+    "key": 222,
+    "name": "/Lotus/Powersuits/Nezha/Nezha",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Nezha/Nezha",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Nezha/NezhaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nezha/NezhaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nezha/NezhaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nezha/NezhaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 68,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/NezhaPrime.png!00_sykL6v1w9ZOYG+xrm1HzhQ",
+    "key": 224,
+    "name": "/Lotus/Powersuits/Nezha/NezhaPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Nezha/NezhaPrime",
+    "variant_of": 67
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Ninja/AshPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ninja/AshPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ninja/AshPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ninja/AshPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 69,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/AshPrime.png!00_jy1ev7ijK8d8nQ3WuE7NYQ",
+    "key": 230,
+    "name": "/Lotus/Powersuits/Ninja/AshPrime",
+    "passives": [
+      {
+        "stat": "status_dur_type.SLA",
+        "value": 0.5
+      },
+      {
+        "stat": "status_dmg_type.SLA",
+        "value": 0.25
+      }
+    ],
+    "polarities": [
+      "naramon",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Ninja/AshPrime",
+    "variant_of": 70
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Ninja/Ninja#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ninja/Ninja#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ninja/Ninja#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ninja/Ninja#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 70,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Ash.png!00_cSA7QDlPciC88gEa2uhekQ",
+    "key": 232,
+    "name": "/Lotus/Powersuits/Ninja/Ninja",
+    "passives": [
+      {
+        "stat": "status_dur_type.SLA",
+        "value": 0.5
+      },
+      {
+        "stat": "status_dmg_type.SLA",
+        "value": 0.25
+      }
+    ],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Ninja/Ninja",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Nokko/Nokko#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nokko/Nokko#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nokko/Nokko#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Nokko/Nokko#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 71,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Nokko.png!00_c01urp2Lr2AfbFsAezY7hQ",
+    "key": 239,
+    "name": "/Lotus/Powersuits/Nokko/Nokko",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Nokko/Nokko",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Odalisk/Odalisk#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Odalisk/Odalisk#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Odalisk/Odalisk#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Odalisk/Odalisk#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "any"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 72,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Odalisk.png!00_+yG0BMQX81K5tkQ66lHabg",
+    "key": 241,
+    "name": "/Lotus/Powersuits/Odalisk/Odalisk",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Odalisk/Odalisk",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Odalisk/ProteaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Odalisk/ProteaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Odalisk/ProteaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Odalisk/ProteaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "any"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 73,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/ProteaPrime.png!00_FCch3cJXj5HVenUx3WkpaA",
+    "key": 245,
+    "name": "/Lotus/Powersuits/Odalisk/ProteaPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Odalisk/ProteaPrime",
+    "variant_of": 72
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Oraxia/Oraxia#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Oraxia/Oraxia#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Oraxia/Oraxia#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Oraxia/Oraxia#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 74,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Oraxia.png!00_PzJf4P5fC+-qQBN--wG1oQ",
+    "key": 246,
+    "name": "/Lotus/Powersuits/Oraxia/Oraxia",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Oraxia/Oraxia",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Pacifist/BaruukPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pacifist/BaruukPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pacifist/BaruukPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pacifist/BaruukPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "naramon",
+    "helminth_host": null,
+    "id": 75,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/BaruukPrime.png!00_5RAw8otcVx3b+nrPYAhCag",
+    "key": 247,
+    "name": "/Lotus/Powersuits/Pacifist/BaruukPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Pacifist/BaruukPrime",
+    "variant_of": 76
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Pacifist/Pacifist#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pacifist/Pacifist#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pacifist/Pacifist#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pacifist/Pacifist#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "naramon",
+    "helminth_host": null,
+    "id": 76,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Pacifist.png!00_GrZBtcYbzR3D1ves4OqfYQ",
+    "key": 248,
+    "name": "/Lotus/Powersuits/Pacifist/Pacifist",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Pacifist/Pacifist",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Pagemaster/Pagemaster#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pagemaster/Pagemaster#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pagemaster/Pagemaster#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pagemaster/Pagemaster#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "any"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 77,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Pagemaster.png!00_+SgCVDwtSMQQAOfY70xvKg",
+    "key": 255,
+    "name": "/Lotus/Powersuits/Pagemaster/Pagemaster",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Pagemaster/Pagemaster",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Paladin/Paladin#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Paladin/Paladin#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Paladin/Paladin#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Paladin/Paladin#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 78,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Oberon.png!00_JjbFtOx3xeQYOLzcIiRzTA",
+    "key": 257,
+    "name": "/Lotus/Powersuits/Paladin/Paladin",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Paladin/Paladin",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Paladin/PaladinPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Paladin/PaladinPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Paladin/PaladinPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Paladin/PaladinPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 79,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/OberonPrime.png!00_jDXdkRGX-jD3e45SnnLK2g",
+    "key": 258,
+    "name": "/Lotus/Powersuits/Paladin/PaladinPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "naramon",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Paladin/PaladinPrime",
+    "variant_of": 78
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/PaxDuviricus/PaxDuviricus#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/PaxDuviricus/PaxDuviricus#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/PaxDuviricus/PaxDuviricus#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/PaxDuviricus/PaxDuviricus#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 80,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/PaxDuviricus.png!00_ul-L1Z-Qq-Vp9vIV12yA7A",
+    "key": 265,
+    "name": "/Lotus/Powersuits/PaxDuviricus/PaxDuviricus",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/PaxDuviricus/PaxDuviricus",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Pirate/HydroidPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pirate/HydroidPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pirate/HydroidPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pirate/HydroidPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 81,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/HydroidPrime.png!00_59kcd3V+fZEkKy149ACGyw",
+    "key": 268,
+    "name": "/Lotus/Powersuits/Pirate/HydroidPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin",
+      "naramon",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Pirate/HydroidPrime",
+    "variant_of": 82
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Pirate/Pirate#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pirate/Pirate#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pirate/Pirate#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Pirate/Pirate#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 82,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Hydroid.png!00_Qy6Uw38gSkyHOL0-g0lF3Q",
+    "key": 271,
+    "name": "/Lotus/Powersuits/Pirate/Pirate",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Pirate/Pirate",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Priest/HarrowPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Priest/HarrowPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Priest/HarrowPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Priest/HarrowPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 83,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/HarrowPrime.png!00_19GMPb2+AmxxsVGXDZNGwQ",
+    "key": 273,
+    "name": "/Lotus/Powersuits/Priest/HarrowPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Priest/HarrowPrime",
+    "variant_of": 84
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Priest/Priest#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Priest/Priest#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Priest/Priest#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Priest/Priest#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 84,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Harrow.png!00_ErIAW5misvCmr9a27RCAqA",
+    "key": 274,
+    "name": "/Lotus/Powersuits/Priest/Priest",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Priest/Priest",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Ranger/IvaraPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ranger/IvaraPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ranger/IvaraPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ranger/IvaraPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 85,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/IvaraPrime.png!00_iDinbsvRWFimGbFNhg3GCg",
+    "key": 279,
+    "name": "/Lotus/Powersuits/Ranger/IvaraPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Ranger/IvaraPrime",
+    "variant_of": 86
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Ranger/Ranger#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ranger/Ranger#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ranger/Ranger#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Ranger/Ranger#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 86,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Ivara.png!00_N33ft6QQh5IH4NGEAsJ38g",
+    "key": 281,
+    "name": "/Lotus/Powersuits/Ranger/Ranger",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Ranger/Ranger",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Revenant/Revenant#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Revenant/Revenant#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Revenant/Revenant#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Revenant/Revenant#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 87,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Revenant.png!00_z1m8G4HXZsdUhDm2Gn-aYQ",
+    "key": 287,
+    "name": "/Lotus/Powersuits/Revenant/Revenant",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Revenant/Revenant",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Revenant/RevenantPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Revenant/RevenantPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Revenant/RevenantPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Revenant/RevenantPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 88,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/RevenantPrime.png!00_EDrJYy3O-Al9mX388Eq9ig",
+    "key": 290,
+    "name": "/Lotus/Powersuits/Revenant/RevenantPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Revenant/RevenantPrime",
+    "variant_of": 87
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Rhino/Rhino#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Rhino/Rhino#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Rhino/Rhino#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Rhino/Rhino#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 89,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Rhino.png!00_fUgJNigwzECHlEI-h9bWLg",
+    "key": 294,
+    "name": "/Lotus/Powersuits/Rhino/Rhino",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Rhino/Rhino",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Rhino/RhinoPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Rhino/RhinoPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Rhino/RhinoPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Rhino/RhinoPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 90,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/RhinoPrime.png!00_uex4imjfULgsR3CD-pl6LQ",
+    "key": 296,
+    "name": "/Lotus/Powersuits/Rhino/RhinoPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Rhino/RhinoPrime",
+    "variant_of": 89
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Runner/GaussPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Runner/GaussPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Runner/GaussPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Runner/GaussPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "naramon",
+    "helminth_host": null,
+    "id": 91,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/GaussPrime.png!00_51PbkIanEAhtGLBUd9HlSw",
+    "key": 298,
+    "name": "/Lotus/Powersuits/Runner/GaussPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Runner/GaussPrime",
+    "variant_of": 92
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Runner/Runner#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Runner/Runner#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Runner/Runner#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Runner/Runner#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "naramon",
+    "helminth_host": null,
+    "id": 92,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Gauss.png!00_-c2p4CkQ1H4i7RMiGBxX5w",
+    "key": 299,
+    "name": "/Lotus/Powersuits/Runner/Runner",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Runner/Runner",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Sandman/InarosPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sandman/InarosPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sandman/InarosPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sandman/InarosPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "naramon",
+    "helminth_host": null,
+    "id": 93,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/InarosPrime.png!00_BObI1BDmzs3J+ckmqPj7ew",
+    "key": 302,
+    "name": "/Lotus/Powersuits/Sandman/InarosPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Sandman/InarosPrime",
+    "variant_of": 94
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Sandman/Sandman#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sandman/Sandman#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sandman/Sandman#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sandman/Sandman#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": "naramon",
+    "helminth_host": null,
+    "id": 94,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Inaros.png!00_saYdrUEL1X-MtlfENJBlCw",
+    "key": 303,
+    "name": "/Lotus/Powersuits/Sandman/Sandman",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Sandman/Sandman",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Saryn/Saryn#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Saryn/Saryn#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Saryn/Saryn#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Saryn/Saryn#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 95,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Saryn.png!00_aTUW4RQGey5JEhUVrvRRQQ",
+    "key": 309,
+    "name": "/Lotus/Powersuits/Saryn/Saryn",
+    "passives": [
+      {
+        "stat": "status_dur",
+        "value": 0.25
+      }
+    ],
+    "polarities": [
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Saryn/Saryn",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Saryn/SarynPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Saryn/SarynPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Saryn/SarynPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Saryn/SarynPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 96,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/SarynPrime.png!00_QXnqa3gQvabT2MtGumQ3Sg",
+    "key": 310,
+    "name": "/Lotus/Powersuits/Saryn/SarynPrime",
+    "passives": [
+      {
+        "stat": "status_dur",
+        "value": 0.25
+      }
+    ],
+    "polarities": [
+      "naramon",
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Saryn/SarynPrime",
+    "variant_of": 95
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Sentient/CalibanPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sentient/CalibanPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sentient/CalibanPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sentient/CalibanPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 97,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/CalibanPrime.png!00_TLmauWvaMvGscreD-wcjOw",
+    "key": 313,
+    "name": "/Lotus/Powersuits/Sentient/CalibanPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Sentient/CalibanPrime",
+    "variant_of": 98
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Sentient/Sentient#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sentient/Sentient#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sentient/Sentient#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Sentient/Sentient#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 98,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Caliban.png!00_ijJ0vkmagmyRpo+fEiE6Mg",
+    "key": 314,
+    "name": "/Lotus/Powersuits/Sentient/Sentient",
+    "passives": [],
+    "polarities": [
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Sentient/Sentient",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit#ability4",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit#ability5",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit#ability6",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit#ability7",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin",
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 99,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/SiriusOrion.png!00_S4VsjTFSUvuZLTyxcTjx1Q",
+    "key": 316,
+    "name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "naramon",
+      "any",
+      "madurai",
+      "naramon",
+      "any"
+    ],
+    "unique_name": "/Lotus/Powersuits/SiriusOrion/SiriusSuit",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Temple/Temple#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Temple/Temple#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Temple/Temple#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Temple/Temple#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 100,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Temple.png!00_u7OaI4+y2l2MSzLqaORcpg",
+    "key": 318,
+    "name": "/Lotus/Powersuits/Temple/Temple",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Temple/Temple",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Tengu/Tengu#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Tengu/Tengu#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Tengu/Tengu#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Tengu/Tengu#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 101,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Zephyr.png!00_rjNAK4-rth0kgak8s6Pbig",
+    "key": 321,
+    "name": "/Lotus/Powersuits/Tengu/Tengu",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Tengu/Tengu",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Tengu/ZephyrPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Tengu/ZephyrPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Tengu/ZephyrPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Tengu/ZephyrPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 102,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/ZephyrPrime.png!00_lSqYM+0qZFLFnot7V-yUaQ",
+    "key": 326,
+    "name": "/Lotus/Powersuits/Tengu/ZephyrPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai",
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Tengu/ZephyrPrime",
+    "variant_of": 101
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Trapper/Trapper#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trapper/Trapper#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trapper/Trapper#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trapper/Trapper#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 103,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Vauban.png!00_x0Lfyaf1+i2h6XaWJXxumQ",
+    "key": 329,
+    "name": "/Lotus/Powersuits/Trapper/Trapper",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Trapper/Trapper",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Trapper/TrapperPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trapper/TrapperPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trapper/TrapperPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trapper/TrapperPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 104,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/VaubanPrime.png!00_vLH9K4tlkiwRzFFSx2fLog",
+    "key": 330,
+    "name": "/Lotus/Powersuits/Trapper/TrapperPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Trapper/TrapperPrime",
+    "variant_of": 103
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Trinity/Trinity#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trinity/Trinity#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trinity/Trinity#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trinity/Trinity#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 105,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Trinity.png!00_c2te8APgKgtbKTgZdiFiOg",
+    "key": 335,
+    "name": "/Lotus/Powersuits/Trinity/Trinity",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Trinity/Trinity",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Trinity/TrinityPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trinity/TrinityPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trinity/TrinityPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Trinity/TrinityPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 106,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/TrinityPrime.png!00_7FMwlwgkrzP+2Rteni7EZQ",
+    "key": 336,
+    "name": "/Lotus/Powersuits/Trinity/TrinityPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin",
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Trinity/TrinityPrime",
+    "variant_of": 105
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Volt/Volt#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Volt/Volt#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Volt/Volt#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Volt/Volt#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 107,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Volt.png!00_NFbM6393XHXjHpCIDm0Qyw",
+    "key": 344,
+    "name": "/Lotus/Powersuits/Volt/Volt",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Volt/Volt",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Volt/VoltPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Volt/VoltPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Volt/VoltPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Volt/VoltPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 108,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/VoltPrime.png!00_U0V4Brwd9imOOD++a885hA",
+    "key": 345,
+    "name": "/Lotus/Powersuits/Volt/VoltPrime",
+    "passives": [],
+    "polarities": [
+      "naramon",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Volt/VoltPrime",
+    "variant_of": 107
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Werewolf/VorunaPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Werewolf/VorunaPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Werewolf/VorunaPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Werewolf/VorunaPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 109,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/VorunaPrime.png!00_WsGxyDMqPIsvRVrZ935fHA",
+    "key": 346,
+    "name": "/Lotus/Powersuits/Werewolf/VorunaPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Werewolf/VorunaPrime",
+    "variant_of": 110
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Werewolf/Werewolf#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Werewolf/Werewolf#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Werewolf/Werewolf#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Werewolf/Werewolf#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "vazarin"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 110,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Voruna.png!00_D2I-EQ4Za6HwugMUtb4tww",
+    "key": 347,
+    "name": "/Lotus/Powersuits/Werewolf/Werewolf",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Werewolf/Werewolf",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Wisp/Wisp#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wisp/Wisp#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wisp/Wisp#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wisp/Wisp#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 111,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Wisp.png!00_SAJh+LA4ecYoKGZ1Jw8nVQ",
+    "key": 350,
+    "name": "/Lotus/Powersuits/Wisp/Wisp",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Wisp/Wisp",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Wisp/WispPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wisp/WispPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wisp/WispPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wisp/WispPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 112,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/WispPrime.png!00_PGmk8eC6lpyjh0Ds9SWbFw",
+    "key": 352,
+    "name": "/Lotus/Powersuits/Wisp/WispPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "vazarin",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Wisp/WispPrime",
+    "variant_of": 111
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Wraith/SevagothPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wraith/SevagothPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wraith/SevagothPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wraith/SevagothPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 113,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/SevagothPrime.png!00_5f98ZXLZiHd3RDPEngdvsw",
+    "key": 356,
+    "name": "/Lotus/Powersuits/Wraith/SevagothPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "naramon",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Wraith/SevagothPrime",
+    "variant_of": 114
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Wraith/Wraith#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wraith/Wraith#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wraith/Wraith#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Wraith/Wraith#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 114,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Wraith.png!00_-vYyR1+V9OnAKNj2Jz8YNA",
+    "key": 358,
+    "name": "/Lotus/Powersuits/Wraith/Wraith",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/Wraith/Wraith",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Yareli/Yareli#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Yareli/Yareli#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Yareli/Yareli#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Yareli/Yareli#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 115,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Yareli.png!00_o6-JmG+yzO2kNVvbfqaK-Q",
+    "key": 361,
+    "name": "/Lotus/Powersuits/Yareli/Yareli",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon"
+    ],
+    "unique_name": "/Lotus/Powersuits/Yareli/Yareli",
+    "variant_of": null
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/Yareli/YareliPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Yareli/YareliPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Yareli/YareliPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/Yareli/YareliPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "madurai"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 116,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/YareliPrime.png!00_1VO6bAbX4Msr0IOPN+kjRQ",
+    "key": 365,
+    "name": "/Lotus/Powersuits/Yareli/YareliPrime",
+    "passives": [],
+    "polarities": [
+      "madurai",
+      "naramon",
+      "vazarin"
+    ],
+    "unique_name": "/Lotus/Powersuits/Yareli/YareliPrime",
+    "variant_of": 115
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/YinYang/EquinoxPrime#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/YinYang/EquinoxPrime#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/YinYang/EquinoxPrime#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/YinYang/EquinoxPrime#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 117,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Primes/EquinoxPrime.png!00_ibpP6HkUe3U7E2S-ho50wQ",
+    "key": 366,
+    "name": "/Lotus/Powersuits/YinYang/EquinoxPrime",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "vazarin",
+      "madurai",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/YinYang/EquinoxPrime",
+    "variant_of": 118
+  },
+  {
+    "abilities": [
+      {
+        "name": "/Lotus/Powersuits/YinYang/YinYang#ability1",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/YinYang/YinYang#ability2",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/YinYang/YinYang#ability3",
+        "self_buff": null
+      },
+      {
+        "name": "/Lotus/Powersuits/YinYang/YinYang#ability4",
+        "self_buff": null
+      }
+    ],
+    "aura_polarities": [
+      "naramon"
+    ],
+    "aura_slots": 1,
+    "exilus_polarity": null,
+    "helminth_host": null,
+    "id": 118,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Warframes/Equinox.png!00_vXyvjpXSy-+Uv2SFhlBFVA",
+    "key": 367,
+    "name": "/Lotus/Powersuits/YinYang/YinYang",
+    "passives": [],
+    "polarities": [
+      "vazarin",
+      "madurai"
+    ],
+    "unique_name": "/Lotus/Powersuits/YinYang/YinYang",
+    "variant_of": null
+  }
+]

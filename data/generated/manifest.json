@@ -1,0 +1,461 @@
+{
+  "coverage": {
+    "aura": {
+      "unmodelled": 36
+    },
+    "frame_arcane": {
+      "unmodelled": 64
+    },
+    "frame_mod": {
+      "unmodelled": 381
+    },
+    "shard": {
+      "unmodelled": 27
+    },
+    "stance": {
+      "unmodelled": 95
+    },
+    "weapon_arcane": {
+      "unmodelled": 62
+    },
+    "weapon_mod": {
+      "unmodelled": 701
+    }
+  },
+  "created_at": "2026-11-21T02:03:16Z",
+  "curated_rev": "sha256:edf0a6a27963e0f8",
+  "data_version": "index-20261028T171419Z+7220b684",
+  "game_baseline": "Hotfix 44.1.4",
+  "licences": [
+    {
+      "attribution": "Contains data from wiki.warframe.com Lua modules (Warframe Wiki contributors), CC BY-NC-SA 3.0; modified: converted, joined, normalized",
+      "licence": "CC BY-NC-SA 3.0",
+      "modules": [
+        [
+          "Module:Arcane/data",
+          2825196
+        ],
+        [
+          "Module:DamageTypes/data",
+          2824189
+        ],
+        [
+          "Module:Enemies/data/anarchs",
+          2757862
+        ],
+        [
+          "Module:Enemies/data/corpus",
+          2794561
+        ],
+        [
+          "Module:Enemies/data/grineer",
+          2800568
+        ],
+        [
+          "Module:Enemies/data/infestation",
+          2807729
+        ],
+        [
+          "Module:Enemies/data/narmer",
+          2799973
+        ],
+        [
+          "Module:Enemies/data/orokin",
+          2816758
+        ],
+        [
+          "Module:Enemies/data/scaldra",
+          2817147
+        ],
+        [
+          "Module:Enemies/data/sentient",
+          2808235
+        ],
+        [
+          "Module:Enemies/data/stalker",
+          2731845
+        ],
+        [
+          "Module:Enemies/data/techrot",
+          2802587
+        ],
+        [
+          "Module:Enemies/data/themurmur",
+          2731757
+        ],
+        [
+          "Module:Enemies/data/unaffiliated",
+          2824267
+        ],
+        [
+          "Module:Enum/data",
+          2824179
+        ],
+        [
+          "Module:Mods/data",
+          2822705
+        ],
+        [
+          "Module:Mods/itemCompatibility/data",
+          2667481
+        ],
+        [
+          "Module:Modular/data",
+          2787806
+        ],
+        [
+          "Module:Modular/data/kitgun",
+          2787290
+        ],
+        [
+          "Module:Stances/data",
+          2815256
+        ],
+        [
+          "Module:Upgrades/data",
+          2238990
+        ],
+        [
+          "Module:Warframes/data",
+          2823810
+        ],
+        [
+          "Module:Weapons/data/archwing",
+          2822807
+        ],
+        [
+          "Module:Weapons/data/companion",
+          2820921
+        ],
+        [
+          "Module:Weapons/data/melee",
+          2820919
+        ],
+        [
+          "Module:Weapons/data/misc",
+          2797735
+        ],
+        [
+          "Module:Weapons/data/modular",
+          2821326
+        ],
+        [
+          "Module:Weapons/data/primary",
+          2824271
+        ],
+        [
+          "Module:Weapons/data/secondary",
+          2820918
+        ]
+      ],
+      "source": "wiki",
+      "url": "https://creativecommons.org/licenses/by-nc-sa/3.0/"
+    },
+    {
+      "attribution": "Warframe content and data © Digital Extremes Ltd.; this project is not affiliated with Digital Extremes",
+      "licence": "Digital Extremes Public Export (identifiers and numbers WFCD already redistributes)",
+      "modules": [],
+      "source": "pe",
+      "url": "https://content.warframe.com/PublicExport/"
+    },
+    {
+      "attribution": "WFCD warframe-items v1.1276.51: Copyright (c) 2017 Kaptard",
+      "licence": "MIT",
+      "modules": [],
+      "source": "wfcd",
+      "url": "https://github.com/WFCD/warframe-items"
+    }
+  ],
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "Module:Arcane/data",
+      "revision": "2825196",
+      "source": "wiki",
+      "timestamp": "2026-11-21T02:03:16Z"
+    },
+    {
+      "id": "Module:DamageTypes/data",
+      "revision": "2824189",
+      "source": "wiki",
+      "timestamp": "2026-11-13T17:59:41Z"
+    },
+    {
+      "id": "Module:Enemies/data/anarchs",
+      "revision": "2757862",
+      "source": "wiki",
+      "timestamp": "2026-04-03T20:33:54Z"
+    },
+    {
+      "id": "Module:Enemies/data/corpus",
+      "revision": "2794561",
+      "source": "wiki",
+      "timestamp": "2026-07-18T17:29:47Z"
+    },
+    {
+      "id": "Module:Enemies/data/grineer",
+      "revision": "2800568",
+      "source": "wiki",
+      "timestamp": "2026-08-19T14:46:16Z"
+    },
+    {
+      "id": "Module:Enemies/data/infestation",
+      "revision": "2807729",
+      "source": "wiki",
+      "timestamp": "2026-09-13T04:26:29Z"
+    },
+    {
+      "id": "Module:Enemies/data/narmer",
+      "revision": "2799973",
+      "source": "wiki",
+      "timestamp": "2026-08-16T21:16:36Z"
+    },
+    {
+      "id": "Module:Enemies/data/orokin",
+      "revision": "2816758",
+      "source": "wiki",
+      "timestamp": "2026-10-08T01:54:49Z"
+    },
+    {
+      "id": "Module:Enemies/data/scaldra",
+      "revision": "2817147",
+      "source": "wiki",
+      "timestamp": "2026-10-08T22:41:26Z"
+    },
+    {
+      "id": "Module:Enemies/data/sentient",
+      "revision": "2808235",
+      "source": "wiki",
+      "timestamp": "2026-09-16T21:24:54Z"
+    },
+    {
+      "id": "Module:Enemies/data/stalker",
+      "revision": "2731845",
+      "source": "wiki",
+      "timestamp": "2026-02-25T15:20:25Z"
+    },
+    {
+      "id": "Module:Enemies/data/techrot",
+      "revision": "2802587",
+      "source": "wiki",
+      "timestamp": "2026-08-24T22:19:18Z"
+    },
+    {
+      "id": "Module:Enemies/data/themurmur",
+      "revision": "2731757",
+      "source": "wiki",
+      "timestamp": "2026-02-24T22:10:01Z"
+    },
+    {
+      "id": "Module:Enemies/data/unaffiliated",
+      "revision": "2824267",
+      "source": "wiki",
+      "timestamp": "2026-11-14T06:09:02Z"
+    },
+    {
+      "id": "Module:Enum/data",
+      "revision": "2824179",
+      "source": "wiki",
+      "timestamp": "2026-11-13T17:29:09Z"
+    },
+    {
+      "id": "Module:Mods/data",
+      "revision": "2822705",
+      "source": "wiki",
+      "timestamp": "2026-11-01T23:35:48Z"
+    },
+    {
+      "id": "Module:Mods/itemCompatibility/data",
+      "revision": "2667481",
+      "source": "wiki",
+      "timestamp": "2025-03-01T22:15:48Z"
+    },
+    {
+      "id": "Module:Modular/data",
+      "revision": "2787806",
+      "source": "wiki",
+      "timestamp": "2026-06-22T05:27:50Z"
+    },
+    {
+      "id": "Module:Modular/data/kitgun",
+      "revision": "2787290",
+      "source": "wiki",
+      "timestamp": "2026-06-20T07:34:51Z"
+    },
+    {
+      "id": "Module:Stances/data",
+      "revision": "2815256",
+      "source": "wiki",
+      "timestamp": "2026-10-02T11:57:23Z"
+    },
+    {
+      "id": "Module:Upgrades/data",
+      "revision": "2238990",
+      "source": "wiki",
+      "timestamp": "2021-10-31T22:22:45Z"
+    },
+    {
+      "id": "Module:Warframes/data",
+      "revision": "2823810",
+      "source": "wiki",
+      "timestamp": "2026-11-10T01:27:04Z"
+    },
+    {
+      "id": "Module:Weapons/data/archwing",
+      "revision": "2822807",
+      "source": "wiki",
+      "timestamp": "2026-11-02T17:29:59Z"
+    },
+    {
+      "id": "Module:Weapons/data/companion",
+      "revision": "2820921",
+      "source": "wiki",
+      "timestamp": "2026-10-22T19:16:14Z"
+    },
+    {
+      "id": "Module:Weapons/data/melee",
+      "revision": "2820919",
+      "source": "wiki",
+      "timestamp": "2026-10-22T19:15:30Z"
+    },
+    {
+      "id": "Module:Weapons/data/misc",
+      "revision": "2797735",
+      "source": "wiki",
+      "timestamp": "2026-08-09T20:26:28Z"
+    },
+    {
+      "id": "Module:Weapons/data/modular",
+      "revision": "2821326",
+      "source": "wiki",
+      "timestamp": "2026-10-24T14:30:08Z"
+    },
+    {
+      "id": "Module:Weapons/data/primary",
+      "revision": "2824271",
+      "source": "wiki",
+      "timestamp": "2026-11-14T12:42:25Z"
+    },
+    {
+      "id": "Module:Weapons/data/secondary",
+      "revision": "2820918",
+      "source": "wiki",
+      "timestamp": "2026-10-22T19:15:19Z"
+    },
+    {
+      "id": "index_en.txt.lzma",
+      "revision": "\"1f0-65ee9b1948115\"",
+      "source": "pe",
+      "timestamp": "2026-10-28T17:14:19Z"
+    },
+    {
+      "id": "ExportManifest.json",
+      "revision": "00_y10Y6QId+-io-dCB3GMEmg",
+      "source": "pe",
+      "timestamp": null
+    },
+    {
+      "id": "ExportRelicArcane_en.json",
+      "revision": "00_BPSU5+RTY0mdOW9AmkGU5A",
+      "source": "pe",
+      "timestamp": null
+    },
+    {
+      "id": "ExportSentinels_en.json",
+      "revision": "00_8iGr2T9MTskXt5zeKEVNmQ",
+      "source": "pe",
+      "timestamp": null
+    },
+    {
+      "id": "ExportUpgrades_en.json",
+      "revision": "00_iIR9VcbRzLg4-0-6Yn7IrA",
+      "source": "pe",
+      "timestamp": null
+    },
+    {
+      "id": "ExportWarframes_en.json",
+      "revision": "00_AIDVHigS64IrZQVY2GdWfg",
+      "source": "pe",
+      "timestamp": null
+    },
+    {
+      "id": "ExportWeapons_en.json",
+      "revision": "00_Lp7tYn3OPr4R3amRyHcSaA",
+      "source": "pe",
+      "timestamp": null
+    },
+    {
+      "id": "Arcanes.json",
+      "revision": "v1.1276.51@sha256:72d67360bdce45b961c94f5b626e809bfdd172a01fd5bc825270438b075e3105",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "Arch-Gun.json",
+      "revision": "v1.1276.51@sha256:9287ba7a9e26039d5b316a7edcff7559fc843b8e4effa0af3e45a1d174c70d9c",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "Arch-Melee.json",
+      "revision": "v1.1276.51@sha256:8a8443d8e757e3a8260056565ab8741faf60abdd40a5c1af8f1fc09c6eee3196",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "Melee.json",
+      "revision": "v1.1276.51@sha256:4cf4838d1ccd107de7c689142c05315a4446beb9d336fcbc4e86bc61cdf20dad",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "Misc.json",
+      "revision": "v1.1276.51@sha256:25eaf5e5577ff8a534ca3b073e035662cb2f0cef4759e686320cfe78a9e50489",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "Mods.json",
+      "revision": "v1.1276.51@sha256:d68c24172e7ff6a8e18d62225ce82790028437346fcbed669f5e394ca9d6944d",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "Primary.json",
+      "revision": "v1.1276.51@sha256:d31b5a542ef06708d4292fda942fe3c6b0b40342e05377da589f12a448e96243",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "Secondary.json",
+      "revision": "v1.1276.51@sha256:c5adaa44161e499037a04f850798e597eb7daab07f74846143a2c03b8e209a23",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "SentinelWeapons.json",
+      "revision": "v1.1276.51@sha256:08daf216004d390073f1e2b257fcda3cedba22498ef2753d05d2374a36e96229",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "Warframes.json",
+      "revision": "v1.1276.51@sha256:36a17e007a751cd10ca0a78c35ac655032f30ba24c14130d044202a24c2762b9",
+      "source": "wfcd",
+      "timestamp": null
+    },
+    {
+      "id": "data/spec_tables.toml",
+      "revision": "b5d867b3b2432278",
+      "source": "spec",
+      "timestamp": null
+    },
+    {
+      "id": "data/curated",
+      "revision": "sha256:edf0a6a27963e0f8",
+      "source": "curated",
+      "timestamp": null
+    }
+  ],
+  "spec_rev": "b5d867b3b2432278"
+}

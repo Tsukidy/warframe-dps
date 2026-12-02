@@ -1,0 +1,1055 @@
+[
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1244,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3227,
+    "kind": {
+      "shard": {
+        "color": "amber",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/amber/casting_speed",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/amber/casting_speed",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1245,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3228,
+    "kind": {
+      "shard": {
+        "color": "amber",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/amber/energy_on_spawn",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/amber/energy_on_spawn",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1246,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3229,
+    "kind": {
+      "shard": {
+        "color": "amber",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/amber/energy_orb_effectiveness",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/amber/energy_orb_effectiveness",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1247,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3230,
+    "kind": {
+      "shard": {
+        "color": "amber",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/amber/health_orb_effectiveness",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/amber/health_orb_effectiveness",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1248,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3231,
+    "kind": {
+      "shard": {
+        "color": "amber",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/amber/parkour_velocity",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/amber/parkour_velocity",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1249,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3232,
+    "kind": {
+      "shard": {
+        "color": "azure",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/azure/armor",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/azure/armor",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1250,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3233,
+    "kind": {
+      "shard": {
+        "color": "azure",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/azure/energy_max",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/azure/energy_max",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1251,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3234,
+    "kind": {
+      "shard": {
+        "color": "azure",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/azure/health",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/azure/health",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1252,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3235,
+    "kind": {
+      "shard": {
+        "color": "azure",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/azure/health_regeneration",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/azure/health_regeneration",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1253,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3236,
+    "kind": {
+      "shard": {
+        "color": "azure",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/azure/shield_capacity",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/azure/shield_capacity",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1254,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3237,
+    "kind": {
+      "shard": {
+        "color": "crimson",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/crimson/ability_duration",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/crimson/ability_duration",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1255,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3238,
+    "kind": {
+      "shard": {
+        "color": "crimson",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/crimson/ability_strength",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/crimson/ability_strength",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1256,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3239,
+    "kind": {
+      "shard": {
+        "color": "crimson",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/crimson/melee_critical_damage",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/crimson/melee_critical_damage",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1257,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3240,
+    "kind": {
+      "shard": {
+        "color": "crimson",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/crimson/primary_status_chance",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/crimson/primary_status_chance",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1258,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3241,
+    "kind": {
+      "shard": {
+        "color": "crimson",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/crimson/secondary_critical_chance",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/crimson/secondary_critical_chance",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1259,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3242,
+    "kind": {
+      "shard": {
+        "color": "emerald",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/emerald/corrosion_ability_damage",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/emerald/corrosion_ability_damage",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1260,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3243,
+    "kind": {
+      "shard": {
+        "color": "emerald",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/emerald/corrosive_stack",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/emerald/corrosive_stack",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1261,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3244,
+    "kind": {
+      "shard": {
+        "color": "emerald",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/emerald/toxin_status_damage",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/emerald/toxin_status_damage",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1262,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3245,
+    "kind": {
+      "shard": {
+        "color": "emerald",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/emerald/toxin_tick_health",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/emerald/toxin_tick_health",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1263,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3246,
+    "kind": {
+      "shard": {
+        "color": "topaz",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/topaz/blast_kill_health",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/topaz/blast_kill_health",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1264,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3247,
+    "kind": {
+      "shard": {
+        "color": "topaz",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/topaz/blast_kill_shield",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/topaz/blast_kill_shield",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1265,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3248,
+    "kind": {
+      "shard": {
+        "color": "topaz",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/topaz/heat_kill_secondary_critical_chance",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/topaz/heat_kill_secondary_critical_chance",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1266,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3249,
+    "kind": {
+      "shard": {
+        "color": "topaz",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/topaz/radiation_ability_damage",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/topaz/radiation_ability_damage",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1267,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3250,
+    "kind": {
+      "shard": {
+        "color": "violet",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/violet/electricity_ability_damage",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/violet/electricity_ability_damage",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1268,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3251,
+    "kind": {
+      "shard": {
+        "color": "violet",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/violet/melee_critical_damage",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/violet/melee_critical_damage",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1269,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3252,
+    "kind": {
+      "shard": {
+        "color": "violet",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/violet/orb_conversion",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/violet/orb_conversion",
+    "upstream_text": null
+  },
+  {
+    "auto_patched": false,
+    "base_drain": 0,
+    "compat": {
+      "categories": [],
+      "exalt_req": [],
+      "exalted_lift": "none",
+      "forbid_tags": [],
+      "magazine_exempt": [],
+      "min_base_magazine": null,
+      "slot_type": null,
+      "tags": [],
+      "trigger": null,
+      "weapons": []
+    },
+    "effect_tier": null,
+    "effects": [],
+    "id": 1270,
+    "image": null,
+    "incompat": [],
+    "inspiration_name": null,
+    "key": 3253,
+    "kind": {
+      "shard": {
+        "color": "violet",
+        "tauforged_factor": 1.5
+      }
+    },
+    "max_rank": 0,
+    "name": "wfd:shard/violet/primary_electricity",
+    "params": [],
+    "polarity": null,
+    "rarity": "common",
+    "set": null,
+    "sources": [],
+    "status": "unmodelled",
+    "unique_name": "wfd:shard/violet/primary_electricity",
+    "upstream_text": null
+  }
+]

@@ -133,12 +133,58 @@ sources = [
 
 [parts]
 
-# Archon shards of the mini fixture (data/fixtures/mini/items/shard.json; the plain Violet name is the item's
-# `inspiration_name`). The uniqueNames are the fixture's `wfd:shard/<colour>/<bonus>`; T18/T29 rename these entries if
-# the real bundle names its shards differently.
+# Archon shards: the inspiration's 18 shard names (9 bonuses, plain and tauforged; min.pretty.js@7bb6 L5266-5427: the
+# `shardType` and `info` of each entry name the colour and bonus) → the bundle's `wfd:shard/<colour>/<bonus>` items
+# (domain-model.md §2; 09 §9 bonus table). Rows written by T18 through CONTRACTS.md "T18" (T04-5, T10-3); the
+# fixture's three shards keep their uniqueNames.
 [[shard]]
-name = "+45% Primary Electricity Damage"
-unique_name = "wfd:shard/violet/primary_electricity"
+name = "+25% Critical Damage"
+unique_name = "wfd:shard/crimson/melee_critical_damage"
+tauforged = false
+
+[[shard]]
+name = "+37.5% Critical Damage"
+unique_name = "wfd:shard/crimson/melee_critical_damage"
+tauforged = true
+
+[[shard]]
+name = "+25% Status Chance"
+unique_name = "wfd:shard/crimson/primary_status_chance"
+tauforged = false
+
+[[shard]]
+name = "+37.5% Status Chance"
+unique_name = "wfd:shard/crimson/primary_status_chance"
+tauforged = true
+
+[[shard]]
+name = "+25% Critical Chance"
+unique_name = "wfd:shard/crimson/secondary_critical_chance"
+tauforged = false
+
+[[shard]]
+name = "+37.5% Critical Chance"
+unique_name = "wfd:shard/crimson/secondary_critical_chance"
+tauforged = true
+
+[[shard]]
+name = "+50% Critical Chance"
+unique_name = "wfd:shard/topaz/heat_kill_secondary_critical_chance"
+tauforged = false
+
+[[shard]]
+name = "+75% Critical Chance"
+unique_name = "wfd:shard/topaz/heat_kill_secondary_critical_chance"
+tauforged = true
+
+[[shard]]
+name = "+50% Critical Damage"
+unique_name = "wfd:shard/violet/melee_critical_damage"
+tauforged = false
+
+[[shard]]
+name = "+75% Critical Damage"
+unique_name = "wfd:shard/violet/melee_critical_damage"
 tauforged = true
 
 [[shard]]
@@ -159,4 +205,24 @@ tauforged = false
 [[shard]]
 name = "Toxin Status +45% more damage"
 unique_name = "wfd:shard/emerald/toxin_status_damage"
+tauforged = true
+
+[[shard]]
+name = "+30% Primary Electricity Damage"
+unique_name = "wfd:shard/violet/primary_electricity"
+tauforged = false
+
+[[shard]]
+name = "+45% Primary Electricity Damage"
+unique_name = "wfd:shard/violet/primary_electricity"
+tauforged = true
+
+[[shard]]
+name = "+10% Ability Damage affected by Electricity"
+unique_name = "wfd:shard/violet/electricity_ability_damage"
+tauforged = false
+
+[[shard]]
+name = "+15% Ability Damage affected by Electricity"
+unique_name = "wfd:shard/violet/electricity_ability_damage"
 tauforged = true

@@ -579,12 +579,11 @@ impl ScheduleInputs {
 /// scope (06 §11.3; overview 1.3). The marking then makes no infinite-ammo state (Decision, UNVERIFIED;
 /// CONTRACTS.md "T08a" R3).
 ///
-/// What the model cannot express (CONTRACTS.md "T08a", gaps for the data pipeline): the Shedu delay exception
-/// (`rs_scales_delay` is always true), a data `ReloadDelay = 0` on a non-battery weapon with a magazine above 1
-/// (Vectis Prime; Mag-1 weapons get δ_rel = 0 from E-6.10's own test), attack-level battery fields (an attack with
-/// its own `Reload` uses the magazine style with that time, exact for Tenet Plinx "Alt-Fire" at RS = 0), the
-/// Munitions Grit form cost `cost0·MS/MS0` (no stat row; L3 would scale `timing.cost0`), and the Vadarya Prime
-/// strike exception of E-6.13.
+/// The T08a-R2 data fields (CONTRACTS.md "T18"): `Battery.rs_scales_delay` (the Shedu delay exception),
+/// `FireSpec.reload_delay_zero` (data `ReloadDelay = 0` on a non-battery weapon, Vectis Prime), `Attack.battery`
+/// (attack-level battery fields, Tenet Plinx "Alt-Fire") and `FireSpec.no_first_flag` (the Vadarya Prime strike
+/// exception of E-6.13). Still not expressible: the Munitions Grit form cost `cost0·MS/MS0` (no stat row; L3 would
+/// scale `timing.cost0`).
 pub fn firing_stats(
     ctx: &StageCtx,
     atk: &Attack,
@@ -676,11 +675,12 @@ pub fn firing_stats(
     let style = if form || infinite_weapon || no_reload_list || returning || gauge {
         ReloadStyleInputs::None
     } else {
-        reload_style(weapon, atk.reload_override)
+        reload_style(weapon, atk.reload_override, atk.battery.as_ref())
     };
     let reload = ReloadInputs {
         style,
-        no_lead: bow,
+        // 06 E-6.10: data `ReloadDelay = 0` on a non-battery weapon (T08a-R2 (a), `FireSpec.reload_delay_zero`).
+        no_lead: bow || fire.reload_delay_zero,
         burst_reload_delay: if trigger == Trigger::MagBurst {
             fire.burst_reload_delay
         } else {
@@ -750,6 +750,7 @@ pub fn firing_stats(
     let first_mark = if no_reload_list {
         FirstMark::EveryShot
     } else if form
+        || fire.no_first_flag
         || weapon.slot == WeaponSlot::Companion
         || weapon.class == WeaponClass::CompanionWeapon
     {
@@ -1025,12 +1026,18 @@ fn form_magazine(weapon: &Weapon, atk: &Attack) -> f64 {
         .unwrap_or(f64::INFINITY)
 }
 
-/// 06 E-6.9: the reload style of a magazine-fed attack (attack-level `Reload` first, 06 §4.1).
-fn reload_style(weapon: &Weapon, reload_override: Option<f64>) -> ReloadStyleInputs {
+/// 06 E-6.9: the reload style of a magazine-fed attack (attack-level `Reload` or battery fields first, 06 §4.1).
+fn reload_style(
+    weapon: &Weapon,
+    reload_override: Option<f64>,
+    attack_battery: Option<&wfd_model::Battery>,
+) -> ReloadStyleInputs {
     if let Some(r0) = reload_override {
         return ReloadStyleInputs::Magazine { r0 };
     }
-    let battery = weapon.magazine.as_ref().and_then(|m| m.battery.as_ref());
+    // Attack-level battery fields (T08a-R2 (c), `Attack.battery`: Tenet Plinx "Alt-Fire") before the weapon's.
+    let battery =
+        attack_battery.or_else(|| weapon.magazine.as_ref().and_then(|m| m.battery.as_ref()));
     match (&weapon.reload, battery) {
         (ReloadSpec::None, _) => ReloadStyleInputs::None,
         // `ReloadDelayEmpty` falls back to `ReloadDelay` and back (06 E-6.9, `M:Weapons.lua` L378).
@@ -1046,7 +1053,8 @@ fn reload_style(weapon: &Weapon, reload_override: Option<f64>) -> ReloadStyleInp
                 b.delay
             },
             rate: b.rate,
-            rs_scales_delay: true,
+            // The Shedu exception (T08a-R2 (b), `Battery.rs_scales_delay`).
+            rs_scales_delay: b.rs_scales_delay,
         },
         (ReloadSpec::Standard { time }, None) => ReloadStyleInputs::Magazine { r0: *time },
         (
@@ -1073,7 +1081,7 @@ fn normal_form_reload(weapon: &Weapon, timing: &TimingBase) -> f64 {
         ..*timing
     };
     let tv = normal.eval(&TimingSums::default(), false);
-    reload_style(weapon, None).reload_time(0.0, true, tv.magazine, tv.reload_speed)
+    reload_style(weapon, None, None).reload_time(0.0, true, tv.magazine, tv.reload_speed)
 }
 
 /// 06 E-6.14b: the volley group `idx` belongs to.
@@ -1613,6 +1621,7 @@ mod tests {
             delay: 0.25,
             delay_empty: 0.0,
             rate: 50.0,
+            rs_scales_delay: true,
         });
         w.reload = ReloadSpec::Regenerate;
         let f = firing(&w, 0, &sv(&[]));
@@ -1632,6 +1641,31 @@ mod tests {
         let mut o = fixture(RIFLE);
         o.attacks[0].reload_override = Some(1.8);
         close(firing(&o, 0, &sv(&[])).reload_time, 1.8);
+    }
+
+    /// The T08a-R2 data fields (CONTRACTS.md "T18"): attack-level battery fields, the Shedu delay exception, data
+    /// `ReloadDelay = 0` and the Vadarya Prime `first` exception.
+    #[test]
+    fn t08a_r2_data_fields_reach_the_schedule_inputs() {
+        let mut w = fixture(RIFLE);
+        w.attacks[0].battery = Some(Battery {
+            delay: 0.5,
+            delay_empty: 1.0,
+            rate: 10.0,
+            rs_scales_delay: false,
+        });
+        let f = firing(&w, 0, &sv(&[]));
+        assert!(matches!(
+            f.sched.reload.style,
+            ReloadStyleInputs::Regenerate { rate, rs_scales_delay: false, .. } if (rate - 10.0).abs() < 1e-12
+        ));
+        let mut w = fixture(RIFLE);
+        assert!(!firing(&w, 0, &sv(&[])).sched.reload.no_lead);
+        w.attacks[0].fire.reload_delay_zero = true;
+        w.attacks[0].fire.no_first_flag = true;
+        let f = firing(&w, 0, &sv(&[]));
+        assert!(f.sched.reload.no_lead);
+        assert_eq!(f.sched.first_mark, FirstMark::Never);
     }
 
     #[test]

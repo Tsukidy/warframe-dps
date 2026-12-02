@@ -1,0 +1,35 @@
+# data/spec_tables.toml — the spec tables the data pipeline ingests (docs/data/pipeline.md §5.2; owner T18).
+# Each table is read by file, heading and column header (the header of the first table under the heading); a header
+# that differs is an error, so a reformatted spec table is noticed, never misread. `wfd-datagen spec-tables` writes
+# data/generated/spec/<id>.json (also the inputs the in-app refresh embeds, AD-13); `spec-tables --check` fails when
+# that JSON is stale against the Markdown.
+
+[[table]]
+id = "co_catalogue"
+file = "docs/mechanics/04-conditional-bonuses-and-buffs.md"
+heading = "2.14 Per-attack catalogue (ingestable)"
+columns = ["#", "Class", "Weapon(s)", "Attack", "Data attack", "Behaviour", "B listed", "B_co wiki", "ρ_co", "co_ref", "B_co^abs", "Flags"]
+
+[[table]]
+id = "co_defaults"
+file = "docs/mechanics/04-conditional-bonuses-and-buffs.md"
+heading = "2.5 Per-attack data and the default rule"
+columns = ["#", "Attack kind (data: `ShotType`, parent link `parent(a)` of `06` E-6.23, `07` attack type)", "Default", "Source"]
+
+[[table]]
+id = "status_summary"
+file = "docs/mechanics/03-status-effects.md"
+heading = "4.1 Summary table (normative; the engine transcribes this)"
+columns = ["s", "Proc", "D0 (s)", "SD scales", "Base cap", "Stacking and replacement", "First tick δ (s)", "Interval", "Ticks N", "K_s", "E^dot_s", "Tick type", "Debuff function (consumer)", "Counts in n"]
+
+[[table]]
+id = "faction_modifiers"
+file = "docs/mechanics/05-enemies.md"
+heading = "5.1 Table (post-U36)"
+columns = ["damage_faction", "IMP", "PUN", "SLA", "HEA", "COL", "ELE", "TOX", "BLA", "RAD", "GAS", "MAG", "VIR", "COR", "VOI", "Update"]
+
+[[table]]
+id = "scaling_coefficients"
+file = "docs/mechanics/05-enemies.md"
+heading = "6.1 Curve coefficients"
+columns = ["Health class", "C1", "E1", "C2", "E2", "Factions", "Note"]

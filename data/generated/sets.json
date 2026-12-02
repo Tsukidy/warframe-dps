@@ -1,0 +1,264 @@
+[
+  {
+    "bonus": [],
+    "id": 0,
+    "member_scale": null,
+    "members": [
+      540,
+      1015,
+      1016
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Amar/AmarSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Amar/AmarSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 1,
+    "member_scale": null,
+    "members": [
+      541,
+      542,
+      1017
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Ashen/AshenSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Ashen/AshenSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 2,
+    "member_scale": null,
+    "members": [
+      543,
+      544,
+      1018,
+      1019,
+      1020,
+      1021
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 3,
+    "member_scale": null,
+    "members": [
+      550,
+      551,
+      552,
+      1026,
+      1027,
+      1028
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Augur/AugurSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 4,
+    "member_scale": null,
+    "members": [
+      545,
+      546,
+      1022
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Boneblade/BonebladeSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 5,
+    "member_scale": null,
+    "members": [
+      547,
+      1023,
+      1024
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Boreal/BorealSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Boreal/BorealSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 6,
+    "member_scale": null,
+    "members": [
+      548,
+      549,
+      1025
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Femur/FemurSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 7,
+    "member_scale": null,
+    "members": [
+      553,
+      554,
+      1029
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Hawk/HawkSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 8,
+    "member_scale": null,
+    "members": [
+      555,
+      556,
+      557,
+      558,
+      559,
+      1030
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Hunter/HunterSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 9,
+    "member_scale": null,
+    "members": [
+      560,
+      561,
+      1031,
+      1179
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Mecha/MechaSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 10,
+    "member_scale": null,
+    "members": [
+      562,
+      1032,
+      1033
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Nira/NiraSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Nira/NiraSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 11,
+    "member_scale": null,
+    "members": [
+      563,
+      564,
+      1034
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Raptor/RaptorSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 12,
+    "member_scale": null,
+    "members": [
+      565,
+      566
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Sacrifice/SacrificeSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 13,
+    "member_scale": null,
+    "members": [
+      567,
+      568,
+      1035
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Spider/SpiderSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Spider/SpiderSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 14,
+    "member_scale": null,
+    "members": [
+      569,
+      570,
+      571,
+      1036
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Strain/StrainSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Strain/StrainSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 15,
+    "member_scale": null,
+    "members": [
+      572,
+      573,
+      574,
+      1037
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Synth/SynthSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Synth/SynthSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 16,
+    "member_scale": null,
+    "members": [
+      575,
+      576,
+      577,
+      1038
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Tek/TekSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Tek/TekSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 17,
+    "member_scale": null,
+    "members": [
+      1039,
+      1040,
+      1041
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Umbra/UmbraSetMod"
+  },
+  {
+    "bonus": [],
+    "id": 18,
+    "member_scale": null,
+    "members": [
+      578,
+      579,
+      580,
+      581,
+      1042,
+      1043
+    ],
+    "name": "/Lotus/Upgrades/Mods/Sets/Vigilante/VigilanteSetMod",
+    "noncounting": [],
+    "unique_name": "/Lotus/Upgrades/Mods/Sets/Vigilante/VigilanteSetMod"
+  }
+]

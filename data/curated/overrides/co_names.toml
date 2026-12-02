@@ -1,0 +1,14 @@
+# overrides/co_names.toml (pipeline.md §5.2; owner T18): where a 04 §2.14 catalogue row's `Weapon(s)` or `Data attack`
+# names do not name a bundle weapon or one of its data `AttackName`s as written, the names they mean. Names only, never
+# numbers: the row's values stay the spec's (`[[row]]` replaces the row's data-attack names for every weapon of the row
+# or the one named; `[[weapon]]` maps a catalogue weapon name to the bundle weapon's English name).
+schema = 1
+sources = [
+  "docs/mechanics/04-conditional-bonuses-and-buffs.md §2.14 (Resolution rule)",
+  "wiki Module:Weapons/data (AttackName values at the pinned revisions of data/sources.lock.toml)",
+]
+
+[[row]]
+row = 170
+data_attacks = ["1st Attack", "2nd Attack", "3rd Attack", "4th Attack", "5th Attack", "6th Attack"]
+source = "04 §2.14 row 170: 'the six projectiles of the burst are the data attacks \"1st Attack\" … \"6th Attack\"' (Arbucep)"

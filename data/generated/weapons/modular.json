@@ -1,0 +1,6259 @@
+[
+  {
+    "attacks": [
+      {
+        "ammo_cost": 0.5,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 0.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 5.0,
+        "name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelBeam/InfModularBarrelBeamPart#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 1.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal",
+          "beam"
+        ],
+        "sc": 0.0,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "pistol",
+    "compat_tags": [
+      5,
+      37
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 90.0,
+        "disposition": 1.2,
+        "trigger": "Held"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [],
+    "id": 680,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/ModularWeapons/InfModular/InfBarrelBeam.png!00_AHOuGrzLfEBaWc8cX7Vtlg",
+    "incarnon": null,
+    "key": 1673,
+    "magazine": {
+      "ammo_max": 90.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 11,
+      "kind": "kitgun"
+    },
+    "name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelBeam/InfModularBarrelBeamPart",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Vermisplicer (Secondary)"
+        }
+      ]
+    },
+    "release": "29.5",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Vermisplicer",
+    "slot": "secondary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun",
+      "beam"
+    ],
+    "trigger": "held",
+    "unique_name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelBeam/InfModularBarrelBeamPart",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "fixed",
+          "fixed_abs": 57.0,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 0.6298,
+          "row": 136
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 26.0,
+          "min_factor": 1.0,
+          "start": 13.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 57.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.0,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 4.7,
+          "min_factor": 0.5,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "explosion"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart#explosion",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 4.7,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "radial",
+          "child"
+        ],
+        "sc": 0.0,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "parent",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 6.3333,
+          "row": 137
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 2,
+          "slug": "bomblet_impact"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart#bomblet_impact",
+        "parent": 1,
+        "passives": [],
+        "projectile_speed": 3.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "child"
+        ],
+        "sc": 0.0,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 2.1,
+          "min_factor": 0.19999999999999996,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 3,
+          "slug": "bomblet_explosion"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart#bomblet_explosion",
+        "parent": 2,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 2.1,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "radial",
+          "child"
+        ],
+        "sc": 0.0,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "pistol",
+    "compat_tags": [
+      37,
+      55
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 130.0,
+        "disposition": 1.2,
+        "trigger": "Semi-Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 681,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/ModularWeapons/InfModular/InfBarrelEgg.png!00_RKAWvk2vppU1r4ObdW7QsQ",
+    "incarnon": null,
+    "key": 1674,
+    "magazine": {
+      "ammo_max": 130.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 9,
+      "kind": "kitgun"
+    },
+    "name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Sporelacer (Secondary)"
+        }
+      ]
+    },
+    "release": "29.5",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Sporelacer",
+    "slot": "secondary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun"
+    ],
+    "trigger": "semi",
+    "unique_name": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          22.4,
+          112.0,
+          89.6,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.92,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "dehtat_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFive#dehtat_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          22.4,
+          112.0,
+          89.6,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.92,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFive#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      28,
+      29
+    ],
+    "class": "melee",
+    "compat_tags": [
+      46,
+      51
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 682,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipFive.png!00_SwsD4gh+kGloBD83hqWQvA",
+    "incarnon": null,
+    "key": 1722,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "rapier",
+      "combo_dur": 5.0,
+      "family": "Dehtat",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.9166666666666666,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 4.5,
+              "procs": [
+                "IMP",
+                "SLA"
+              ],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 4.5,
+              "procs": [
+                "IMP",
+                "SLA"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 80,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.5
+    },
+    "modular": {
+      "base": 2,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFive",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Dehtat"
+        }
+      ]
+    },
+    "release": "22",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Dehtat",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFive",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          46.0,
+          11.5,
+          172.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.92,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "cyath_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFour#cyath_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          46.0,
+          11.5,
+          172.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.92,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFour#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      25,
+      28
+    ],
+    "class": "melee",
+    "compat_tags": [
+      34,
+      46
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 683,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipFour.png!00_fJY5x9-Up3GmEY0hxdHGqw",
+    "incarnon": null,
+    "key": 1723,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "machete",
+      "combo_dur": 5.0,
+      "family": "Cyath",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.9166666666666666,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [
+                "SLA"
+              ],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.2,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 76,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.7
+    },
+    "modular": {
+      "base": 1,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFour",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Cyath"
+        }
+      ]
+    },
+    "release": "22",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Cyath",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFour",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          11.2,
+          134.4,
+          78.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "balla_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipOne#balla_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          11.2,
+          134.4,
+          78.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipOne#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      15,
+      32
+    ],
+    "class": "melee",
+    "compat_tags": [
+      11,
+      61
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 684,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipOne.png!00_ratejkqCSwZJNNfOFHvawA",
+    "incarnon": null,
+    "key": 1724,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "dagger",
+      "combo_dur": 5.0,
+      "family": "Balla",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 1.0,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [
+                "IMP",
+                "SLA"
+              ],
+              "spawns": null
+            },
+            {
+              "cc": [
+                "stun"
+              ],
+              "mult": 2.5,
+              "procs": [],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [
+                "IMP",
+                "SLA"
+              ],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 2.5,
+              "procs": [
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 66,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.4
+    },
+    "modular": {
+      "base": 0,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipOne",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Balla"
+        }
+      ]
+    },
+    "release": "22",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Balla",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipOne",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          163.8,
+          0.0,
+          70.2,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.85,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "kronsh_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipSix#kronsh_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          163.8,
+          0.0,
+          70.2,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.85,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipSix#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      25,
+      28
+    ],
+    "class": "melee",
+    "compat_tags": [
+      34,
+      46
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 685,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipSix.png!00_oLRN8+k2iTsk3LVYugvZ2w",
+    "incarnon": null,
+    "key": 1725,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "machete",
+      "combo_dur": 5.0,
+      "family": "Kronsh",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.85,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [
+                "SLA"
+              ],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.2,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 76,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.7
+    },
+    "modular": {
+      "base": 4,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipSix",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Kronsh"
+        }
+      ]
+    },
+    "release": "22",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Kronsh",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipSix",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          56.0,
+          78.4,
+          89.6,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.85,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "mewan_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipThree#mewan_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          56.0,
+          78.4,
+          89.6,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.85,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipThree#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      28,
+      34
+    ],
+    "class": "melee",
+    "compat_tags": [
+      46,
+      63
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 686,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipThree.png!00_uq+X-2mMl2G1ZRVgvOBqPQ",
+    "incarnon": null,
+    "key": 1726,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "sword",
+      "combo_dur": 5.0,
+      "family": "Mewan",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.85,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "LIF"
+              ],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 84,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.6
+    },
+    "modular": {
+      "base": 5,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipThree",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Mewan"
+        }
+      ]
+    },
+    "release": "22",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Mewan",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipThree",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          22.4,
+          89.6,
+          112.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.92,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "ooltha_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipTwo#ooltha_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          22.4,
+          89.6,
+          112.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.92,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipTwo#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      32,
+      34
+    ],
+    "class": "melee",
+    "compat_tags": [
+      61,
+      63
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 687,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipTwo.png!00_BeiOQ6W1TTh8MLlq6443Ew",
+    "incarnon": null,
+    "key": 1727,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "sword",
+      "combo_dur": 5.0,
+      "family": "Ooltha",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.9166666666666666,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "LIF"
+              ],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 84,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.6
+    },
+    "modular": {
+      "base": 6,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipTwo",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Ooltha"
+        }
+      ]
+    },
+    "release": "22",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Ooltha",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipTwo",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          46.4,
+          108.1,
+          154.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "dokrahm_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipEleven#dokrahm_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          46.4,
+          108.1,
+          154.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 1.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipEleven#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      23,
+      30
+    ],
+    "class": "melee",
+    "compat_tags": [
+      24,
+      53
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 688,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipEleven.png!00_Gh5OwxQh6PObCkQuaiqtKA",
+    "incarnon": null,
+    "key": 1730,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "scythe",
+      "combo_dur": 5.0,
+      "family": "Dokrahm",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 1.0,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 6.0,
+              "procs": [
+                "SLA",
+                "KND"
+              ],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 6.0,
+              "procs": [
+                "SLA",
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 81,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 1.0
+    },
+    "modular": {
+      "base": 3,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipEleven",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Dokrahm"
+        }
+      ]
+    },
+    "release": "22.18",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Dokrahm",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipEleven",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          22.6,
+          56.5,
+          146.9,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.2,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.92,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "sepfahn_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipNine#sepfahn_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.2,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          22.6,
+          56.5,
+          146.9,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.2,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.92,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipNine#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.2,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      26,
+      32
+    ],
+    "class": "melee",
+    "compat_tags": [
+      38,
+      61
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 689,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipNine.png!00_JYYQaulT9QWgdhp4FxentQ",
+    "incarnon": null,
+    "key": 1731,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "nikana",
+      "combo_dur": 5.0,
+      "family": "Sepfahn",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.9166666666666666,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "SLA",
+                "KND"
+              ],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "SLA",
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 77,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.5
+    },
+    "modular": {
+      "base": 10,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipNine",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Sepfahn"
+        }
+      ]
+    },
+    "release": "22.18",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Sepfahn",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipNine",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          140.4,
+          11.7,
+          81.9,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.85,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "rabvee_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipTen#rabvee_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          140.4,
+          11.7,
+          81.9,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.85,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipTen#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      22,
+      25
+    ],
+    "class": "melee",
+    "compat_tags": [
+      22,
+      34
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 690,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/TipTen.png!00_heBRndEl9z4CqpQCqppolg",
+    "incarnon": null,
+    "key": 1732,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "machete",
+      "combo_dur": 5.0,
+      "family": "Rabvee",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.85,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [
+                "SLA"
+              ],
+              "spawns": null
+            },
+            {
+              "cc": [],
+              "mult": 1.5,
+              "procs": [],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 5.0,
+              "procs": [
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.2,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 76,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.7
+    },
+    "modular": {
+      "base": 9,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipTen",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Rabvee"
+        }
+      ]
+    },
+    "release": "22.18",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Rabvee",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipTen",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          30.0,
+          70.0,
+          49.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          64.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.22,
+        "cd": 2.2,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.95,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "plague_kripath_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipOne#plague_kripath_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          30.0,
+          70.0,
+          49.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          64.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.22,
+        "cd": 2.2,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.95,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipOne#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.18,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      28,
+      29
+    ],
+    "class": "melee",
+    "compat_tags": [
+      46,
+      51
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 691,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/InfestedTipOne.png!00_tv63g5wTrBSyOtYF2znR8w",
+    "incarnon": null,
+    "key": 1735,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "rapier",
+      "combo_dur": 5.0,
+      "family": "Plague Kripath",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.95,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 4.5,
+              "procs": [
+                "IMP",
+                "SLA"
+              ],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 4.5,
+              "procs": [
+                "IMP",
+                "SLA"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 80,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 0.5
+    },
+    "modular": {
+      "base": 8,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipOne",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Plague Kripath"
+        }
+      ]
+    },
+    "release": "22.3",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Plague Kripath",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipOne",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          88.0,
+          57.0,
+          91.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          70.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.88,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "plague_keewar_strike"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipTwo#plague_keewar_strike",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.22,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          88.0,
+          57.0,
+          91.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          70.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.18,
+        "cd": 2.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.88,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "melee"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "heavy_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipTwo#heavy_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "heavy"
+        ],
+        "sc": 0.22,
+        "shot": "melee",
+        "sniper_combo": null,
+        "synthesized": {
+          "heavy_from": {
+            "normal": 0
+          }
+        }
+      }
+    ],
+    "categories": [
+      10,
+      30,
+      32
+    ],
+    "class": "melee",
+    "compat_tags": [
+      53,
+      61
+    ],
+    "display": {
+      "values": {
+        "disposition": 1.2,
+        "melee_range": 1.0
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": null,
+    "family": null,
+    "groups": [],
+    "id": 692,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Zaws/InfestedTipTwo.png!00_t7KEjGH+YFoKl9r5UU3DmA",
+    "incarnon": null,
+    "key": 1736,
+    "magazine": null,
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": {
+      "ability_combo": false,
+      "class": "scythe",
+      "combo_dur": 5.0,
+      "family": "Plague Keewar",
+      "fixed_stance": null,
+      "follow_through": 0.0,
+      "fr_base": 0.8833333333333333,
+      "heavy": {
+        "attack": 1,
+        "hits": [
+          [
+            {
+              "cc": [],
+              "mult": 6.0,
+              "procs": [
+                "SLA",
+                "KND"
+              ],
+              "spawns": null
+            }
+          ],
+          [
+            {
+              "cc": [],
+              "mult": 6.0,
+              "procs": [
+                "SLA",
+                "KND"
+              ],
+              "spawns": null
+            }
+          ]
+        ],
+        "kappa": 1.0,
+        "source": {
+          "class_table": {
+            "sigma": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "heavy_swing": null,
+      "range": 1.0,
+      "specials": {
+        "combo_dur": null,
+        "heavy_slam_entries": [],
+        "initial_combo": null,
+        "k_tier": null,
+        "m_bcap": null,
+        "m_cap": null,
+        "slam_gain": null
+      },
+      "stanceless": 81,
+      "triggers": [],
+      "unique": null,
+      "wind_up": 1.0
+    },
+    "modular": {
+      "base": 7,
+      "kind": "zaw"
+    },
+    "name": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipTwo",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Plague Keewar"
+        }
+      ]
+    },
+    "release": "22.3",
+    "reload": "none",
+    "riven_class": "zaw",
+    "riven_family": "Plague Keewar",
+    "slot": "melee",
+    "stance_polarity": null,
+    "traits": [
+      "zaw"
+    ],
+    "trigger": "melee",
+    "unique_name": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipTwo",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 107
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 16.0,
+          "min_factor": 0.0625,
+          "start": 8.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [
+          "IMP"
+        ],
+        "forced_cond": [],
+        "headshot": "one_x",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelAPart#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 100.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.0,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "pistol",
+    "compat_tags": [
+      37,
+      55
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 70.0,
+        "disposition": 1.2,
+        "trigger": "Semi-Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [],
+    "id": 693,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Kitguns/SUModularSecondaryBarrelA.png!00_rEhEAMdi0NT0w9auc1-lWQ",
+    "incarnon": null,
+    "key": 1745,
+    "magazine": {
+      "ammo_max": 70.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 6,
+      "kind": "kitgun"
+    },
+    "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelAPart",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Catchmoon (Secondary)"
+        }
+      ]
+    },
+    "release": "24",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Catchmoon",
+    "slot": "secondary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun"
+    ],
+    "trigger": "semi",
+    "unique_name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelAPart",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 144
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [
+          "IMP"
+        ],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelBPart#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 180.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.0,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 1.9,
+          "min_factor": 0.7,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "semi"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "explosion"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelBPart#explosion",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 1.9,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "radial",
+          "child"
+        ],
+        "sc": 0.0,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "pistol",
+    "compat_tags": [
+      0,
+      37,
+      50,
+      55
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 210.0,
+        "disposition": 1.2,
+        "trigger": "Semi-Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 694,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Kitguns/SUModularSecondaryBarrelB.png!00_VXrLLhFMr3aPai-6mK3Wiw",
+    "incarnon": null,
+    "key": 1746,
+    "magazine": {
+      "ammo_max": 210.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 10,
+      "kind": "kitgun"
+    },
+    "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelBPart",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Tombfinger (Secondary)"
+        }
+      ]
+    },
+    "release": "24",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Tombfinger",
+    "slot": "secondary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun"
+    ],
+    "trigger": "semi",
+    "unique_name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelBPart",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelCPart#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 0.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.0,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "pistol",
+    "compat_tags": [
+      37
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 700.0,
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [],
+    "id": 695,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Kitguns/SUModularSecondaryBarrelC.png!00_qoVtKFCVDjYwkBnfdWFmqQ",
+    "incarnon": null,
+    "key": 1747,
+    "magazine": {
+      "ammo_max": 700.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 8,
+      "kind": "kitgun"
+    },
+    "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelCPart",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Rattleguts (Secondary)"
+        }
+      ]
+    },
+    "release": "24",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Rattleguts",
+    "slot": "secondary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun"
+    ],
+    "trigger": "auto",
+    "unique_name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelCPart",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 0.5,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 0.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelDPart#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 1.0,
+        "radius": null,
+        "range": 0.0,
+        "reload_override": null,
+        "roles": [
+          "normal",
+          "beam"
+        ],
+        "sc": 0.0,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      6
+    ],
+    "class": "pistol",
+    "compat_tags": [
+      5,
+      37
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 200.0,
+        "disposition": 1.2,
+        "trigger": "Held"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [],
+    "id": 696,
+    "image": "/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Kitguns/SUModularSecondaryBarrelD.png!00_j-B2Gd5dCRFG-qG6+f2AGQ",
+    "incarnon": null,
+    "key": 1748,
+    "magazine": {
+      "ammo_max": 200.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 7,
+      "kind": "kitgun"
+    },
+    "name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelDPart",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Gaze (Secondary)"
+        }
+      ]
+    },
+    "release": "24",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Gaze",
+    "slot": "secondary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun",
+      "beam"
+    ],
+    "trigger": "held",
+    "unique_name": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelDPart",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 17
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 40.0,
+          "min_factor": 0.05840000000000001,
+          "start": 20.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [
+          "IMP"
+        ],
+        "forced_cond": [],
+        "headshot": "one_x",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/catchmoon_primary#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 100.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.0,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      5
+    ],
+    "class": "shotgun",
+    "compat_tags": [
+      37,
+      55
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 70.0,
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [],
+    "id": 697,
+    "image": null,
+    "incarnon": null,
+    "key": 3255,
+    "magazine": {
+      "ammo_max": 70.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 0,
+      "kind": "kitgun"
+    },
+    "name": "wfd:weapon/catchmoon_primary",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Catchmoon (Primary)"
+        }
+      ]
+    },
+    "release": "28",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Catchmoon",
+    "slot": "primary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun"
+    ],
+    "trigger": "auto",
+    "unique_name": "wfd:weapon/catchmoon_primary",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 0.5,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 0.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/gaze_primary#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 0.0,
+        "reload_override": null,
+        "roles": [
+          "normal",
+          "beam"
+        ],
+        "sc": 0.0,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 3.0,
+          "min_factor": 1.0,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 0.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "area_of_effect"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/gaze_primary#area_of_effect",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 3.0,
+        "reload_override": null,
+        "roles": [
+          "child",
+          "beam"
+        ],
+        "sc": 0.0,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "rifle",
+    "compat_tags": [
+      5,
+      37
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 200.0,
+        "disposition": 1.2,
+        "trigger": "Held"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 698,
+    "image": null,
+    "incarnon": null,
+    "key": 3263,
+    "magazine": {
+      "ammo_max": 200.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 1,
+      "kind": "kitgun"
+    },
+    "name": "wfd:weapon/gaze_primary",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Gaze (Primary)"
+        }
+      ]
+    },
+    "release": "28",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Gaze",
+    "slot": "primary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun",
+      "beam"
+    ],
+    "trigger": "held",
+    "unique_name": "wfd:weapon/gaze_primary",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/rattleguts_primary#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 0.0,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.0,
+        "shot": "hit_scan",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "rifle",
+    "compat_tags": [
+      37
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 700.0,
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [],
+    "id": 699,
+    "image": null,
+    "incarnon": null,
+    "key": 3277,
+    "magazine": {
+      "ammo_max": 700.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 2,
+      "kind": "kitgun"
+    },
+    "name": "wfd:weapon/rattleguts_primary",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Rattleguts (Primary)"
+        }
+      ]
+    },
+    "release": "28",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Rattleguts",
+    "slot": "primary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun"
+    ],
+    "trigger": "auto",
+    "unique_name": "wfd:weapon/rattleguts_primary",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 71
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 16.0,
+          "min_factor": 1.0,
+          "start": 8.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/sporelacer_primary#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 50.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.0,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 2.1,
+          "min_factor": 0.8,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "auto"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "explosion"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/sporelacer_primary#explosion",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 2.1,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "radial",
+          "child"
+        ],
+        "sc": 0.0,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      5
+    ],
+    "class": "shotgun",
+    "compat_tags": [
+      37,
+      55
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 60.0,
+        "disposition": 1.2,
+        "trigger": "Auto"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 700,
+    "image": null,
+    "incarnon": null,
+    "key": 3278,
+    "magazine": {
+      "ammo_max": 60.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 3,
+      "kind": "kitgun"
+    },
+    "name": "wfd:weapon/sporelacer_primary",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Sporelacer (Primary)"
+        }
+      ]
+    },
+    "release": "29.5",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Sporelacer",
+    "slot": "primary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun"
+    ],
+    "trigger": "auto",
+    "unique_name": "wfd:weapon/sporelacer_primary",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 1.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "multiplying",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": 77
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "charge"
+        },
+        "forced": [
+          "IMP"
+        ],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/tombfinger_primary#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": 90.0,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "normal"
+        ],
+        "sc": 0.0,
+        "shot": "projectile",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 1.7,
+          "min_factor": 0.75,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "charge"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "quick_shot_explosion"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/tombfinger_primary#quick_shot_explosion",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 1.7,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "uncharged",
+          "radial",
+          "child"
+        ],
+        "sc": 0.0,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "none",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": {
+          "end": 6.2,
+          "min_factor": 0.30000000000000004,
+          "start": 0.0
+        },
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": null,
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "charge"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "no_body_part",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 2,
+          "slug": "charged_shot_explosion"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/tombfinger_primary#charged_shot_explosion",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": 6.2,
+        "range": null,
+        "reload_override": null,
+        "roles": [
+          "charged",
+          "radial",
+          "child"
+        ],
+        "sc": 0.0,
+        "shot": "aoe",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "launcher",
+    "compat_tags": [
+      0,
+      37,
+      50,
+      55
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 120.0,
+        "disposition": 1.2,
+        "trigger": "Charge"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1,
+          2
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 701,
+    "image": null,
+    "incarnon": null,
+    "key": 3279,
+    "magazine": {
+      "ammo_max": 120.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 4,
+      "kind": "kitgun"
+    },
+    "name": "wfd:weapon/tombfinger_primary",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Tombfinger (Primary)"
+        }
+      ]
+    },
+    "release": "28",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Tombfinger",
+    "slot": "primary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun"
+    ],
+    "trigger": "charge",
+    "unique_name": "wfd:weapon/tombfinger_primary",
+    "zoom": []
+  },
+  {
+    "attacks": [
+      {
+        "ammo_cost": 0.5,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 0.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 0,
+          "slug": "normal_attack"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/vermisplicer_primary#normal_attack",
+        "parent": null,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 300.0,
+        "reload_override": null,
+        "roles": [
+          "normal",
+          "beam"
+        ],
+        "sc": 0.0,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      },
+      {
+        "ammo_cost": 0.0,
+        "base": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "battery": null,
+        "cc": 0.0,
+        "cd": 0.0,
+        "co": {
+          "behaviour": "adding",
+          "co_ref": "self",
+          "fixed_abs": null,
+          "flags": [
+            "untested"
+          ],
+          "mproj": "standard",
+          "ms_proj_factor": null,
+          "off_with": [],
+          "ratio": 1.0,
+          "row": null
+        },
+        "compression_eff": null,
+        "compression_mode": "multiplies",
+        "embed_delay": null,
+        "exalted_s": null,
+        "explosion_delay": null,
+        "falloff": null,
+        "fire": {
+          "burst": null,
+          "burst_reload_delay": null,
+          "charge_fixed": false,
+          "charge_time": null,
+          "gauge": null,
+          "held": {
+            "ramp_start": 0.2,
+            "ramp_time": 0.6,
+            "tick_rate": 0.0
+          },
+          "kohm": null,
+          "no_first_flag": false,
+          "partial_charge": null,
+          "peacemaker": null,
+          "rate": 0.0,
+          "reload_delay_zero": false,
+          "semi_cap": null,
+          "spool": null,
+          "trigger": "held"
+        },
+        "forced": [],
+        "forced_cond": [],
+        "headshot": "normal",
+        "hs_unique": null,
+        "is_heavy": null,
+        "key": {
+          "idx": 1,
+          "slug": "tendril"
+        },
+        "lingering": null,
+        "magazine_override": null,
+        "multishot": 1.0,
+        "name": "wfd:weapon/vermisplicer_primary#tendril",
+        "parent": 0,
+        "passives": [],
+        "projectile_speed": null,
+        "punch_through": 0.0,
+        "radius": null,
+        "range": 6.0,
+        "reload_override": null,
+        "roles": [
+          "child",
+          "beam"
+        ],
+        "sc": 0.0,
+        "shot": "beam",
+        "sniper_combo": null,
+        "synthesized": null
+      }
+    ],
+    "categories": [
+      0,
+      1,
+      2
+    ],
+    "class": "rifle",
+    "compat_tags": [
+      5,
+      37
+    ],
+    "display": {
+      "values": {
+        "ammo_max": 90.0,
+        "disposition": 1.2,
+        "trigger": "Held"
+      }
+    },
+    "exalted": null,
+    "exilus_polarity": "madurai",
+    "family": null,
+    "groups": [
+      {
+        "combinable": true,
+        "members": [
+          0,
+          1
+        ],
+        "summed": true,
+        "volley": false
+      }
+    ],
+    "id": 702,
+    "image": null,
+    "incarnon": null,
+    "key": 3281,
+    "magazine": {
+      "ammo_max": 90.0,
+      "battery": null,
+      "infinite": false,
+      "size": 0.0
+    },
+    "mastery": 0,
+    "max_rank": 30,
+    "melee": null,
+    "modular": {
+      "base": 5,
+      "kind": "kitgun"
+    },
+    "name": "wfd:weapon/vermisplicer_primary",
+    "passives": [],
+    "polarities": [],
+    "progenitor": null,
+    "provenance": {
+      "overridden": [],
+      "sources": [
+        {
+          "group": "base",
+          "revision": "2821326",
+          "source": "wiki:Module:Weapons/data/modular#Vermisplicer (Primary)"
+        }
+      ]
+    },
+    "release": "29.5",
+    "reload": {
+      "standard": {
+        "time": 0.0
+      }
+    },
+    "riven_class": "kitgun",
+    "riven_family": "Vermisplicer",
+    "slot": "primary",
+    "stance_polarity": null,
+    "traits": [
+      "kitgun",
+      "beam"
+    ],
+    "trigger": "held",
+    "unique_name": "wfd:weapon/vermisplicer_primary",
+    "zoom": []
+  }
+]

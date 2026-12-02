@@ -6,8 +6,9 @@
 //! fails (the error and its causes on stderr), 2 on a usage error (clap).
 
 use clap::{Args, Parser, Subcommand};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::atomic::AtomicBool;
 use wfd_datagen::DatagenError;
 use wfd_datagen::cli::CommonArgs;
 use wfd_datagen::curated::cli::CurateCommand;
@@ -105,36 +106,202 @@ fn run(cli: &Cli) -> Result<(), DatagenError> {
     }
 }
 
+/// Prints pipeline steps to stderr.
+struct CliProgress;
+
+impl wfd_datagen::Progress for CliProgress {
+    fn step(&self, step: wfd_datagen::PipelineStep, done: u32, total: u32) {
+        if done == 0 {
+            eprintln!(
+                "wfd-datagen: {step:?}{}",
+                if total > 1 {
+                    format!(" ({total})")
+                } else {
+                    String::new()
+                }
+            );
+        }
+    }
+    fn message(&self, m: wfd_model::message::Message) {
+        eprintln!("{} {:?}", m.key.as_str(), m.args);
+    }
+}
+
+/// Runs [`wfd_datagen::build()`] and prints the validation errors of a failed run.
+fn run_pipeline(
+    cfg: &wfd_datagen::PipelineConfig,
+) -> Result<wfd_datagen::BuildOutput, DatagenError> {
+    let cancel = AtomicBool::new(false);
+    match wfd_datagen::build(cfg, &CliProgress, &cancel) {
+        Err(DatagenError::Validation { report }) => {
+            for e in report.errors.iter().take(200) {
+                eprintln!("error: {} {:?}", e.key.as_str(), e.args);
+            }
+            Err(DatagenError::Validation { report })
+        }
+        other => other,
+    }
+}
+
 /// `wfd-datagen build`: unless `--offline`, [`wfd_datagen::fetch()`] of the locked inputs first (same configuration,
 /// [`wfd_datagen::LockMode::Pinned`]); then [`wfd_datagen::build()`], which reads the cache only; then write the
-/// canonical JSON (and the bundle).
+/// canonical JSON (and the bundle). The stable keys are read from `ROOT/data/generated/` whatever `--out` says, so a
+/// build into another directory reproduces the committed keys; `data/NOTICE.md` is rewritten only by a build into the
+/// default directory.
 fn build(common: &CommonArgs, args: &BuildArgs) -> Result<(), DatagenError> {
-    let _ = (common, args);
-    todo!("T18: wfd-datagen build")
+    let cfg = common.config();
+    if !args.offline {
+        let cancel = AtomicBool::new(false);
+        wfd_datagen::fetch(&cfg, &CliProgress, &cancel)?;
+    }
+    let out = run_pipeline(&cfg)?;
+    let dir = args
+        .out
+        .clone()
+        .unwrap_or_else(|| common.root.join(wfd_datagen::GENERATED_DIR));
+    out.json.write(&dir)?;
+    if args.out.is_none() {
+        let notice = common.root.join("data/NOTICE.md");
+        std::fs::write(&notice, wfd_datagen::emit::notice_md(&out.bundle.manifest)).map_err(
+            |source| DatagenError::Io {
+                path: notice.clone(),
+                source,
+            },
+        )?;
+    }
+    if let Some(b) = &args.bundle {
+        std::fs::write(b, wfd_data::encode_bundle(&out.bundle)).map_err(|source| {
+            DatagenError::Io {
+                path: b.clone(),
+                source,
+            }
+        })?;
+    }
+    let r = &out.report;
+    println!(
+        "{}: {} weapons, {} items, {} enemies, {} frames; {} warnings, {} corrections, {} unmatched; written to {}",
+        out.bundle.manifest.data_version,
+        out.bundle.weapons.len(),
+        out.bundle.items.len(),
+        out.bundle.enemies.len(),
+        out.bundle.frames.len(),
+        r.warnings.len(),
+        r.corrections.len(),
+        r.unmatched.len(),
+        dir.display()
+    );
+    Ok(())
 }
 
 /// `wfd-datagen check`: parse + join + effects + validate, no emit; exit 1 on a validation error.
 fn check(common: &CommonArgs) -> Result<(), DatagenError> {
-    let _ = common;
-    todo!("T18: wfd-datagen check (validators: T19)")
+    let out = run_pipeline(&common.config())?;
+    println!(
+        "check passed: {} warnings, {} conflicts, {} unmatched records",
+        out.report.warnings.len(),
+        out.report.conflicts.len(),
+        out.report.unmatched.len()
+    );
+    Ok(())
+}
+
+/// A bundle from a generated directory or a bundle file.
+fn load_bundle(path: &Path) -> Result<wfd_model::Bundle, DatagenError> {
+    let bad = |e: wfd_data::DataError| DatagenError::Bundle {
+        detail: format!("{}: {e}", path.display()),
+    };
+    if path.is_dir() {
+        Ok(wfd_data::GameData::from_json_dir(path)
+            .map_err(bad)?
+            .bundle()
+            .clone())
+    } else {
+        let bytes = std::fs::read(path).map_err(|source| DatagenError::Io {
+            path: path.to_owned(),
+            source,
+        })?;
+        wfd_data::decode_bundle(&bytes).map_err(bad)
+    }
 }
 
 /// `wfd-datagen diff`: [`wfd_datagen::diff()`] of two directories or bundles, one line per change.
 fn diff(common: &CommonArgs, args: &DiffArgs) -> Result<(), DatagenError> {
-    let _ = (common, args);
-    todo!("T18: wfd-datagen diff")
+    let rel = |p: &PathBuf| {
+        if p.is_absolute() {
+            p.clone()
+        } else {
+            common.root.join(p)
+        }
+    };
+    let d = wfd_datagen::diff(
+        &load_bundle(&rel(&args.old))?,
+        &load_bundle(&rel(&args.new))?,
+    );
+    print!("{}", render_diff(&d));
+    Ok(())
+}
+
+/// The text of `wfd-datagen diff`: `+`/`-` lines for added and removed records, one line per changed field.
+fn render_diff(d: &wfd_datagen::DataDiff) -> String {
+    let mut s = String::new();
+    for r in &d.added {
+        s.push_str(&format!("+ {:?} {}\n", r.section, r.id));
+    }
+    for r in &d.removed {
+        s.push_str(&format!("- {:?} {}\n", r.section, r.id));
+    }
+    for c in &d.changed {
+        s.push_str(&format!("{c}\n"));
+    }
+    if d.is_empty() {
+        s.push_str("no differences\n");
+    }
+    s
 }
 
 /// `wfd-datagen report`: REPORT.md and report.json.
 fn report(common: &CommonArgs) -> Result<(), DatagenError> {
-    let _ = common;
-    todo!("T18: wfd-datagen report")
+    let out = run_pipeline(&common.config())?;
+    let dir = common.root.join(wfd_datagen::GENERATED_DIR);
+    for f in ["REPORT.md", "report.json"] {
+        let text = &out.json.files[Path::new(f)];
+        let path = dir.join(f);
+        std::fs::create_dir_all(&dir).map_err(|source| DatagenError::Io {
+            path: dir.clone(),
+            source,
+        })?;
+        std::fs::write(&path, text).map_err(|source| DatagenError::Io { path, source })?;
+    }
+    println!("{}", dir.join("REPORT.md").display());
+    Ok(())
 }
 
 /// `wfd-datagen spec-tables [--check]` (pipeline.md §5.2).
 fn spec_tables(common: &CommonArgs, args: &SpecTablesArgs) -> Result<(), DatagenError> {
-    let _ = (common, args);
-    todo!("T18: wfd-datagen spec-tables")
+    let cfg = common.config();
+    let list = wfd_datagen::SpecTablesConfig::read(&cfg.spec_tables)?;
+    let tables = wfd_datagen::ingest_spec_tables(
+        &wfd_datagen::SpecSource::Docs(common.root.clone()),
+        &list,
+    )?;
+    let dir = common.root.join(wfd_datagen::GENERATED_DIR);
+    if args.check {
+        wfd_datagen::spec_tables::check_generated(&tables, &dir)?;
+        println!("spec tables current: {}", tables.ids.join(", "));
+        return Ok(());
+    }
+    for (rel, text) in tables.json_files() {
+        let path = dir.join(rel);
+        if let Some(p) = path.parent() {
+            std::fs::create_dir_all(p).map_err(|source| DatagenError::Io {
+                path: p.to_owned(),
+                source,
+            })?;
+        }
+        std::fs::write(&path, text).map_err(|source| DatagenError::Io { path, source })?;
+    }
+    println!("spec tables written: {}", tables.ids.join(", "));
+    Ok(())
 }
 
 #[cfg(test)]

@@ -1,0 +1,17 @@
+# Attack overrides of Zymos (pipeline.md §5.3; owner T18): the hand-authored rows of 06 §9.1 (E-6.23 parent
+# overrides) and 02 §4.10 attack records.
+schema = 1
+sources = [
+  "docs/mechanics/06-ranged-firing-model.md §9.1 hand-authored parent overrides (spores scatter from the headshot explosion (W:Zymos L13); the explosion needs a headshot and a stunnable target (06 E-6.24, W:Zymos L33; M-9) and is evaluated on its parent instance's part (02 §4.10 radial_parent_part, E-2.8, E-2.10; 06 §9.6))",
+  "docs/mechanics/02-crit-status-multishot.md §4.10 (attack records)",
+]
+weapon = "/Lotus/Weapons/Infested/Pistols/InfUzi/InfUziWeapon"
+
+[[attack]]
+name = "Headshot Explosion"
+roles = ["headshot_only", "stun_gated"]
+radial_parent_part = true
+
+[[attack]]
+name = "Homing Spore Contact"
+parent = "Headshot Explosion"

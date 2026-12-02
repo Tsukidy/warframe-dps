@@ -1,0 +1,572 @@
+[
+  {
+    "class": "exalted_weapon",
+    "id": 0,
+    "item": 1271,
+    "table": 113
+  },
+  {
+    "class": "claws",
+    "id": 1,
+    "item": 1272,
+    "table": 114
+  },
+  {
+    "class": "claws",
+    "id": 2,
+    "item": 1273,
+    "table": 115
+  },
+  {
+    "class": "claws",
+    "id": 3,
+    "item": 1274,
+    "table": 116
+  },
+  {
+    "class": "claws",
+    "id": 4,
+    "item": 1275,
+    "table": 117
+  },
+  {
+    "class": "claws",
+    "id": 5,
+    "item": 1276,
+    "table": 118
+  },
+  {
+    "class": "claws",
+    "id": 6,
+    "item": 1277,
+    "table": 119
+  },
+  {
+    "class": "claws",
+    "id": 7,
+    "item": 1278,
+    "table": 120
+  },
+  {
+    "class": "dagger",
+    "id": 8,
+    "item": 1279,
+    "table": 121
+  },
+  {
+    "class": "dual_daggers",
+    "id": 9,
+    "item": 1280,
+    "table": 122
+  },
+  {
+    "class": "dual_swords",
+    "id": 10,
+    "item": 1281,
+    "table": 123
+  },
+  {
+    "class": "fist",
+    "id": 11,
+    "item": 1282,
+    "table": 124
+  },
+  {
+    "class": "glaive",
+    "id": 12,
+    "item": 1283,
+    "table": 125
+  },
+  {
+    "class": "hammer",
+    "id": 13,
+    "item": 1284,
+    "table": 126
+  },
+  {
+    "class": "heavy_blade",
+    "id": 14,
+    "item": 1285,
+    "table": 127
+  },
+  {
+    "class": "nikana",
+    "id": 15,
+    "item": 1286,
+    "table": 128
+  },
+  {
+    "class": "machete",
+    "id": 16,
+    "item": 1287,
+    "table": 129
+  },
+  {
+    "class": "nunchaku",
+    "id": 17,
+    "item": 1288,
+    "table": 130
+  },
+  {
+    "class": "polearm",
+    "id": 18,
+    "item": 1289,
+    "table": 131
+  },
+  {
+    "class": "sparring",
+    "id": 19,
+    "item": 1290,
+    "table": 132
+  },
+  {
+    "class": "rapier",
+    "id": 20,
+    "item": 1291,
+    "table": 133
+  },
+  {
+    "class": "scythe",
+    "id": 21,
+    "item": 1292,
+    "table": 134
+  },
+  {
+    "class": "staff",
+    "id": 22,
+    "item": 1293,
+    "table": 135
+  },
+  {
+    "class": "sword_and_shield",
+    "id": 23,
+    "item": 1294,
+    "table": 136
+  },
+  {
+    "class": "sword",
+    "id": 24,
+    "item": 1295,
+    "table": 137
+  },
+  {
+    "class": "blade_and_whip",
+    "id": 25,
+    "item": 1296,
+    "table": 138
+  },
+  {
+    "class": "tonfa",
+    "id": 26,
+    "item": 1297,
+    "table": 139
+  },
+  {
+    "class": "whip",
+    "id": 27,
+    "item": 1298,
+    "table": 140
+  },
+  {
+    "class": "assault_saw",
+    "id": 28,
+    "item": 1299,
+    "table": 0
+  },
+  {
+    "class": "exalted_weapon",
+    "id": 29,
+    "item": 1300,
+    "table": 141
+  },
+  {
+    "class": "heavy_blade",
+    "id": 30,
+    "item": 1301,
+    "table": 1
+  },
+  {
+    "class": "heavy_blade",
+    "id": 31,
+    "item": 1302,
+    "table": 2
+  },
+  {
+    "class": "heavy_blade",
+    "id": 32,
+    "item": 1303,
+    "table": 3
+  },
+  {
+    "class": "bayonet",
+    "id": 33,
+    "item": 1304,
+    "table": 4
+  },
+  {
+    "class": "exalted_weapon",
+    "id": 34,
+    "item": 1305,
+    "table": 5
+  },
+  {
+    "class": "claws",
+    "id": 35,
+    "item": 1306,
+    "table": 6
+  },
+  {
+    "class": "claws",
+    "id": 36,
+    "item": 1307,
+    "table": 7
+  },
+  {
+    "class": "claws",
+    "id": 37,
+    "item": 1308,
+    "table": 8
+  },
+  {
+    "class": "sword",
+    "id": 38,
+    "item": 1309,
+    "table": 9
+  },
+  {
+    "class": "dagger",
+    "id": 39,
+    "item": 1310,
+    "table": 10
+  },
+  {
+    "class": "dagger",
+    "id": 40,
+    "item": 1311,
+    "table": 11
+  },
+  {
+    "class": "dagger",
+    "id": 41,
+    "item": 1312,
+    "table": 12
+  },
+  {
+    "class": "sword",
+    "id": 42,
+    "item": 1313,
+    "table": 13
+  },
+  {
+    "class": "dual_daggers",
+    "id": 43,
+    "item": 1314,
+    "table": 14
+  },
+  {
+    "class": "dual_daggers",
+    "id": 44,
+    "item": 1315,
+    "table": 15
+  },
+  {
+    "class": "dual_daggers",
+    "id": 45,
+    "item": 1316,
+    "table": 16
+  },
+  {
+    "class": "dual_nikanas",
+    "id": 46,
+    "item": 1317,
+    "table": 17
+  },
+  {
+    "class": "dual_swords",
+    "id": 47,
+    "item": 1318,
+    "table": 18
+  },
+  {
+    "class": "dual_swords",
+    "id": 48,
+    "item": 1319,
+    "table": 19
+  },
+  {
+    "class": "dual_swords",
+    "id": 49,
+    "item": 1320,
+    "table": 20
+  },
+  {
+    "class": "fist",
+    "id": 50,
+    "item": 1321,
+    "table": 21
+  },
+  {
+    "class": "fist",
+    "id": 51,
+    "item": 1322,
+    "table": 22
+  },
+  {
+    "class": "fist",
+    "id": 52,
+    "item": 1323,
+    "table": 23
+  },
+  {
+    "class": "exalted_weapon",
+    "id": 53,
+    "item": 1324,
+    "table": 142
+  },
+  {
+    "class": "glaive",
+    "id": 54,
+    "item": 1325,
+    "table": 24
+  },
+  {
+    "class": "glaive",
+    "id": 55,
+    "item": 1326,
+    "table": 25
+  },
+  {
+    "class": "gunblade",
+    "id": 56,
+    "item": 1327,
+    "table": 26
+  },
+  {
+    "class": "gunblade",
+    "id": 57,
+    "item": 1328,
+    "table": 27
+  },
+  {
+    "class": "hammer",
+    "id": 58,
+    "item": 1329,
+    "table": 28
+  },
+  {
+    "class": "hammer",
+    "id": 59,
+    "item": 1330,
+    "table": 29
+  },
+  {
+    "class": "heavy_scythe",
+    "id": 60,
+    "item": 1331,
+    "table": 30
+  },
+  {
+    "class": "sword",
+    "id": 61,
+    "item": 1332,
+    "table": 31
+  },
+  {
+    "class": "nikana",
+    "id": 62,
+    "item": 1333,
+    "table": 32
+  },
+  {
+    "class": "nikana",
+    "id": 63,
+    "item": 1334,
+    "table": 33
+  },
+  {
+    "class": "nikana",
+    "id": 64,
+    "item": 1335,
+    "table": 34
+  },
+  {
+    "class": "exalted_weapon",
+    "id": 65,
+    "item": 1336,
+    "table": 143
+  },
+  {
+    "class": "two_handed_nikana",
+    "id": 66,
+    "item": 1337,
+    "table": 35
+  },
+  {
+    "class": "machete",
+    "id": 67,
+    "item": 1338,
+    "table": 36
+  },
+  {
+    "class": "machete",
+    "id": 68,
+    "item": 1339,
+    "table": 37
+  },
+  {
+    "class": "exalted_weapon",
+    "id": 69,
+    "item": 1340,
+    "table": 38
+  },
+  {
+    "class": "exalted_weapon",
+    "id": 70,
+    "item": 1341,
+    "table": 144
+  },
+  {
+    "class": "nunchaku",
+    "id": 71,
+    "item": 1342,
+    "table": 39
+  },
+  {
+    "class": "exalted_weapon",
+    "id": 72,
+    "item": 1343,
+    "table": 40
+  },
+  {
+    "class": "polearm",
+    "id": 73,
+    "item": 1344,
+    "table": 41
+  },
+  {
+    "class": "polearm",
+    "id": 74,
+    "item": 1345,
+    "table": 42
+  },
+  {
+    "class": "polearm",
+    "id": 75,
+    "item": 1346,
+    "table": 43
+  },
+  {
+    "class": "sparring",
+    "id": 76,
+    "item": 1347,
+    "table": 44
+  },
+  {
+    "class": "sparring",
+    "id": 77,
+    "item": 1348,
+    "table": 45
+  },
+  {
+    "class": "rapier",
+    "id": 78,
+    "item": 1349,
+    "table": 46
+  },
+  {
+    "class": "exalted_weapon",
+    "id": 79,
+    "item": 1350,
+    "table": 47
+  },
+  {
+    "class": "sword_and_shield",
+    "id": 80,
+    "item": 1351,
+    "table": 48
+  },
+  {
+    "class": "scythe",
+    "id": 81,
+    "item": 1352,
+    "table": 49
+  },
+  {
+    "class": "scythe",
+    "id": 82,
+    "item": 1353,
+    "table": 50
+  },
+  {
+    "class": "staff",
+    "id": 83,
+    "item": 1354,
+    "table": 51
+  },
+  {
+    "class": "staff",
+    "id": 84,
+    "item": 1355,
+    "table": 52
+  },
+  {
+    "class": "sword",
+    "id": 85,
+    "item": 1356,
+    "table": 53
+  },
+  {
+    "class": "sword",
+    "id": 86,
+    "item": 1357,
+    "table": 54
+  },
+  {
+    "class": "sword_and_shield",
+    "id": 87,
+    "item": 1358,
+    "table": 55
+  },
+  {
+    "class": "blade_and_whip",
+    "id": 88,
+    "item": 1359,
+    "table": 56
+  },
+  {
+    "class": "tonfa",
+    "id": 89,
+    "item": 1360,
+    "table": 57
+  },
+  {
+    "class": "tonfa",
+    "id": 90,
+    "item": 1361,
+    "table": 58
+  },
+  {
+    "class": "warfan",
+    "id": 91,
+    "item": 1362,
+    "table": 59
+  },
+  {
+    "class": "warfan",
+    "id": 92,
+    "item": 1363,
+    "table": 60
+  },
+  {
+    "class": "whip",
+    "id": 93,
+    "item": 1364,
+    "table": 61
+  },
+  {
+    "class": "whip",
+    "id": 94,
+    "item": 1365,
+    "table": 62
+  }
+]

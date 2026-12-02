@@ -1302,9 +1302,24 @@ pub fn smoke(
     };
     let mut frame_side = (BTreeSet::new(), BTreeSet::new());
     let mut by_slot: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
+    // A weapon mod whose compat names weapons and no category node (an augment) attaches only to those weapons
+    // (09 E-9.4; `wfd-data` legality `node_ok`), so it joins their pools, not its slot's.
+    let mut by_weapon: BTreeMap<wfd_model::WeaponId, (BTreeSet<String>, BTreeSet<String>)> =
+        BTreeMap::new();
     for it in &b.items {
         let (m, x) = sig_of(&it.effects);
         if m.is_empty() && x.is_empty() {
+            continue;
+        }
+        if matches!(it.kind, ItemKind::WeaponMod { .. })
+            && it.compat.categories.is_empty()
+            && !it.compat.weapons.is_empty()
+        {
+            for w in &it.compat.weapons {
+                let e = by_weapon.entry(*w).or_default();
+                e.0.extend(m.iter().cloned());
+                e.1.extend(x.iter().cloned());
+            }
             continue;
         }
         let key = match (&it.kind, it.compat.slot_type) {
@@ -1354,6 +1369,10 @@ pub fn smoke(
                 m.extend(a.iter().cloned());
                 x.extend(c.iter().cloned());
             }
+        }
+        if let Some((a, c)) = by_weapon.get(&w.id) {
+            m.extend(a.iter().cloned());
+            x.extend(c.iter().cloned());
         }
         if m.len() > o.max_signatures.0 {
             o.max_signatures = (m.len(), en(&w.name));

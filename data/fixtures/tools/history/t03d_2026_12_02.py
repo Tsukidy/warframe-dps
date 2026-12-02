@@ -26,7 +26,8 @@ open-items.md §7):
   Unpolarized U: 80 → 92. A Forma on a slot saves ξ − ceil(ξ/2): 14 → 7, 15 → 7, 11 → 5, 9 → 4, 7 → 3.
   Before: 80 − 60 = 20 needs 7 + 7 + 5 + 4 = 23 (3 Forma give 19): 4 Forma, U = 57.
   After: 92 − 60 = 32; the savings sorted are 7, 7, 7, 5, 5, 4, 4, 4; 5 Forma give 31 < 32, 6 give 35: 6 Forma,
-  U = 92 − 35 = 57 (the U of TV-09-02 (a), whose build has the same drain multiset). Asserted by
+  U = 92 − 35 = 57. (TV-09-02 (a) reaches the same 6 Forma and U = 57 with a build that differs by one drain:
+  Galvanized Chamber 16 where this scenario has Split Chamber 15, so U 93 and savings 8, 7, 7, 5, 5, 4, 4, 4.) Asserted by
   `crates/wfd-data/tests/legality.rs::braton_scenario_capacity_follows_the_pe_drains`; TV-09-01 and TV-09-02 build
   their own records with these PE drains (spec_vectors_09.rs) and are unchanged.
 - Categories (09 §3.1 E-9.4, chain(W) per `M:Weapons` Slot / Class; W:Mod/Compatibility L4-201). Two rows are
@@ -37,7 +38,11 @@ open-items.md §7):
   (`M:Weapons` Secondary / Exalted Weapon) gets Pistol, Exalted Weapon (it held none, so no mod fit it). Bows, the
   Rubico and the Arca Plasmor already carry their full chain. Each weapon cites the chain row in
   `provenance.sources` (group `categories`).
-- manifest.json: `data_version` fixture-mini.8.
+- manifest.json: `data_version` fixture-mini.8; the `ExportUpgrades_en.json` source's revision names the snapshot
+  compared above (index line, Last-Modified, sha256) instead of the cache directory of 2026-11-23.
+- Made by hand with this script (README.md "Tools"): the `SOURCES.md` rows of the eight mods cite
+  `pe:ExportUpgrades#<uniqueName>` as the records do, the weapon rows and the `categories` line of "Rules" cite the
+  chain rows, and README.md's Durations note.
 """
 import os
 import sys
@@ -134,4 +139,10 @@ fx.save(b)
 man = fx.rd('manifest.json')
 assert man['data_version'] == 'fixture-mini.7', man['data_version']
 man['data_version'] = 'fixture-mini.8'
+# The ExportUpgrades source is the snapshot this round compared (it held the 2026-11-23 cache's directory name).
+src = [x for x in man['sources'] if x['id'] == 'ExportUpgrades_en.json']
+assert len(src) == 1 and src[0]['revision'] == 'research/external/cache/public-export (2026-11-23)', src
+src[0]['revision'] = ('content.warframe.com PublicExport/Manifest/ExportUpgrades_en.json!00_iIR9VcbRzLg4-0-6Yn7IrA '
+                      '(Last-Modified 2026-10-22T18:32:53Z, '
+                      'sha256 df5c898b3e4b8574b9a2c39170c8a8756ba75d6caec1317d260b9aee49105ad2)')
 fx.wr('manifest.json', man)

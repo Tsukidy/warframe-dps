@@ -4929,7 +4929,8 @@ existing bit moves). `data_version` fixture-mini.7 → fixture-mini.8.
   `research/external/cache/public-export/manifests/ExportUpgrades_en.json`. `base_drain`: Point Strike 2 → 4, Vital
   Sense 2 → 4, Infected Clip 4 → 6, Barrel Diffusion 4 → 6, Split Chamber 4 → 10, Rupture 2 → 4, Rifle Aptitude 2 → 4
   (the fixture held `M:Mods.BaseDrain`). Each record's `sources` and its `SOURCES.md` row cite
-  `pe:ExportUpgrades#<uniqueName>`.
+  `pe:ExportUpgrades#<uniqueName>`; `manifest.json`'s `ExportUpgrades_en.json` source names that snapshot (index
+  line, Last-Modified 2026-10-22T18:32:53Z, sha256) instead of the cache directory of 2026-11-23.
 - **Beyond the seven (found by the same comparison).** Every fixture item (base and `extra/T10.json`) was compared with
   PE on `baseDrain`, `fusionLimit` and `polarity`; the one other difference is Charged Chamber's `fusionLimit` 3 where
   the fixture held `M:Mods.MaxRank` 5. EC-09-73 names it ("Reach and Charged Chamber maximum rank 5 vs 3"), and PE's
@@ -4963,19 +4964,35 @@ default T-35 `any_forma` the scenario stays legal (no violation), so no existing
 ### Tests (edits of other owners' files, as the T03d Owns line allows)
 
 - `crates/wfd-model/tests/fixtures.rs` (T03): new `mod_drains_follow_the_public_export` (the eight PE values, the
-  `pe:ExportUpgrades#` citation, Charged Chamber's x_max; with `$WFD_EXTERNAL` or `research/external` present it also
-  compares every fixture item with the PE snapshot on drain, rank and polarity, else it prints that the full
-  comparison was skipped).
+  `pe:ExportUpgrades#` citation, Charged Chamber's x_max, always). The full comparison of every fixture item with the
+  PE snapshot on drain, rank and polarity runs only when the cache file (`$WFD_EXTERNAL`, else `research/external`)
+  has the cited sha256 (`PE_UPGRADES_SHA256`, checked by a small SHA-256 in the test file, FIPS examples in
+  `sha256_hex_matches_the_fips_examples`, so `wfd-model`'s Cargo.toml is unchanged); absent or another snapshot, it
+  prints why and skips, so `cargo test` does not depend on the unpinned PE cache (research/tools/README.md; §2.3).
 - `crates/wfd-data/tests/legality.rs` (T04): new `braton_scenario_capacity_follows_the_pe_drains` (the drains, U 92,
   6 Forma and U 57, `cap.exceeded` under `current` 92 and `budget 5` 61, none under `budget 6` and `any_forma`; the
-  derivation in its doc) and `weapon_categories_follow_the_compatibility_chain` (Torid, Braton Prime, Glory chains;
-  Serration fits Torid).
+  derivation in its doc) and `weapon_categories_follow_the_compatibility_chain` (the 09 §3.1 chain of each of the 11
+  fixture primary weapons by class, and Glory's; Serration fits Torid; Hornet Strike and Barrel Diffusion fit Glory
+  (E-9.4 Pistol node, E-9.5 with X-EXALT: no tag conflict), Serration fails `compat.type` on Glory).
 - `crates/wfd-data/tests/spec_vectors_09.rs` (T04): TV-09-07's setup no longer sets Torid's categories to the launcher
   chain; it asserts the fixture record carries it (stronger, same vector).
 - `crates/wfd-server/tests/routes.rs` (T11): the six `"fixture-mini.7"` literals → `"fixture-mini.8"`.
 - T10's `crates/wfd-buildcode/tests/**`: no change needed (codes carry stable keys, not drains or categories; all pass).
 
-Checks: `cargo test -p wfd-model --test fixtures` (21 passed, and the full PE comparison with `WFD_EXTERNAL` set);
+### Effect on the frontend mocks (T30/T34; not edited here)
+
+`frontend/scripts/gen-mocks.mjs` copies each item's `base_drain` into the MSW digest, and T30's
+`withLoadoutReport` (`frontend/src/mocks/extra/T30.ts`) synthesizes capacity as Σ(drain + rank) with `forma` 0 up to
+capacity, 2 up to 1.5 × capacity, else `null` plus a `cap.exceeded` violation. The reference Braton build now sums to
+92 > 90, so in mock mode it shows `cap.exceeded` and `forma: null`, while the server reports it legal with 6 Forma
+under `any_forma` (E-9.19). No unit or e2e test reads that value: on fixture-mini.8 vitest 202 passed, typecheck and
+lint are clean, and the Playwright parity suite on the mock target passed 35 of 35 (dark project; the full 90-test
+run did not finish within 15 minutes on the shared machine, and the server target was not run). **T03d-3** (request to T30/T34): replace the 1.5 × heuristic, for example
+by the E-9.14/E-9.19 savings (ξ − ⌈ξ/2⌉ per slot, greedy, which is exact without innate polarities), or keep the
+heuristic and accept that the mock differs from the server on heavy builds.
+
+Checks: `cargo test -p wfd-model --test fixtures` (22 passed; the full PE comparison ran with `WFD_EXTERNAL` on the
+cited snapshot and was skipped, with its message, on a copy changed by one byte);
 `cargo test -p wfd-data -p wfd-buildcode -p wfd-server -p wfd-engine`; the §2.3 list (fmt, clippy, `cargo test
 --workspace`, `cargo xtask spec-sync --check`).
 
@@ -4985,7 +5002,8 @@ Checks: `cargo test -p wfd-model --test fixtures` (21 passed, and the full PE co
   Melee only (chain: Melee, Tonfas); the Furis and the Catchmoon carry a `Secondary` node that no chain row names
   (generated: Pistol only). Outside this round's list; proposed for the next fixture round with a check of the tests
   that read them.
-- **T03d-2.** `manifest.json` cites `ExportUpgrades_en.json` as "research/external/cache/public-export (2026-11-23)";
-  the snapshot that exists now (fetched 2026-11-27, Last-Modified 2026-10-22) is the one this round compared. Left as
-  is (a provenance string; the item citations name the file).
+- **T03d-2** (resolved in this round after review). `manifest.json` cited `ExportUpgrades_en.json` as
+  "research/external/cache/public-export (2026-11-23)"; it now names the snapshot this round compared (see Data). The
+  `ExportWeapons_en.json` and `ExportWarframes_en.json` sources keep the old form (this round took nothing from them).
+- **T03d-3.** The frontend mock capacity heuristic (see "Effect on the frontend mocks").
 - open-items.md §7: the three T08b-2 (rest) rows are done by this entry (the manager's file; not edited here).

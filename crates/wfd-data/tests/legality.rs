@@ -902,9 +902,13 @@ fn braton_scenario_capacity_follows_the_pe_drains() {
     );
 }
 
-/// T03d: the 09 §3.1 chains (E-9.4) of the fixture's Torid (`M:Weapons` Primary / Launcher: Primary, Rifle, Assault
-/// Rifle), Braton Prime (Primary / Rifle: the same) and Glory (Secondary / Exalted Weapon: Pistol, Exalted Weapon).
-/// Before, Torid held Primary only, so a Rifle mod failed `compat.type` on it, and Glory held none.
+/// T03d: the 09 §3.1 chains (E-9.4) of every fixture primary weapon (Primary / Rifle and Primary / Launcher: Primary,
+/// Rifle, Assault Rifle; Bow: Primary, Rifle, Bow; Sniper Rifle: Primary, Rifle, Sniper; Shotgun: Primary, Shotgun) and
+/// of Glory (Secondary / Exalted Weapon: Pistol, Exalted Weapon). Before, Torid held Primary only, so a Rifle mod failed
+/// `compat.type` on it, and Glory held none, so no mod fit it. On Glory a Pistol mod (Hornet Strike, Barrel Diffusion:
+/// PE type SECONDARY, `Type` Pistol, no tags) now passes E-9.4 (Pistol ∈ nodes(Glory)) and E-9.5 (no
+/// incompatibility tag meets Glory's POWER_WEAPON, NO_AIM, AOE; exalt_req of X-EXALT is empty for both), and a Rifle
+/// mod (Serration) still fails `compat.type`.
 #[test]
 fn weapon_categories_follow_the_compatibility_chain() {
     use wfd_data::legality::check_slot;
@@ -924,31 +928,50 @@ fn weapon_categories_follow_the_compatibility_chain() {
             .map(|c| c.name.to_string())
             .collect::<Vec<_>>()
     };
+    let mut primaries = 0;
+    for w in b.weapons.iter().filter(|w| w.slot == WeaponSlot::Primary) {
+        let chain: &[&str] = match w.class {
+            WeaponClass::Rifle | WeaponClass::Launcher => &["Primary", "Rifle", "Assault Rifle"],
+            WeaponClass::Bow => &["Primary", "Rifle", "Bow"],
+            WeaponClass::Sniper => &["Primary", "Rifle", "Sniper"],
+            WeaponClass::Shotgun => &["Primary", "Shotgun"],
+            c => panic!("{}: {c:?} has no row here", w.unique_name.as_str()),
+        };
+        assert_eq!(names(w), chain, "{}", w.unique_name.as_str());
+        primaries += 1;
+    }
+    assert_eq!(primaries, 11, "every fixture primary weapon");
     let torid = weapon("Bio/BioWeapon");
     assert_eq!(names(torid), ["Primary", "Rifle", "Assault Rifle"]);
+    let glory = weapon("Choir/ChoirEruptWeapon");
+    assert_eq!(names(glory), ["Pistol", "Exalted Weapon"]);
+    let mod_id = |suffix: &str| {
+        b.items
+            .iter()
+            .find(|i| i.unique_name.as_str().ends_with(suffix))
+            .unwrap_or_else(|| panic!("{suffix}"))
+            .id
+    };
+    let on = |w: &Weapon, suffix: &str| {
+        check_slot(
+            &gd,
+            &build(&gd, w.id),
+            SlotId::Gen(0),
+            &pick(&gd, mod_id(suffix)),
+        )
+    };
+    let vs = on(torid, "Rifle/WeaponDamageAmountMod");
+    assert!(vs.is_empty(), "Serration on Torid: {:?}", keys(&vs));
+    for pistol_mod in [
+        "Pistol/WeaponDamageAmountMod",
+        "Pistol/WeaponFireIterationsMod",
+    ] {
+        let vs = on(glory, pistol_mod);
+        assert!(vs.is_empty(), "{pistol_mod} on Glory: {:?}", keys(&vs));
+    }
     assert_eq!(
-        names(weapon("Rifle/BratonPrime")),
-        ["Primary", "Rifle", "Assault Rifle"]
+        keys(&on(glory, "Rifle/WeaponDamageAmountMod")),
+        ["compat.type"],
+        "Serration on Glory"
     );
-    assert_eq!(
-        names(weapon("Choir/ChoirEruptWeapon")),
-        ["Pistol", "Exalted Weapon"]
-    );
-    let serration = b
-        .items
-        .iter()
-        .find(|i| {
-            i.unique_name
-                .as_str()
-                .ends_with("Rifle/WeaponDamageAmountMod")
-        })
-        .unwrap()
-        .id;
-    let vs = check_slot(
-        &gd,
-        &build(&gd, torid.id),
-        SlotId::Gen(0),
-        &pick(&gd, serration),
-    );
-    assert!(vs.is_empty(), "{:?}", keys(&vs));
 }

@@ -837,3 +837,118 @@ fn riven_class_and_generation_traits() {
         "the Rifle column of the weapon class"
     );
 }
+
+/// The used capacity a `cap.exceeded` violation of the whole build reports.
+fn cap_exceeded(gd: &GameData, b: &Build, s: &Scenario, mode: CapacityMode) -> Option<f64> {
+    let mut s = s.clone();
+    s.toggles.capacity = mode;
+    wfd_data::legality::check(gd, b, &s)
+        .iter()
+        .find(|v| v.key.as_str() == "cap.exceeded" && v.slots.is_empty())
+        .map(|v| match v.args.get("used") {
+            Some(MsgArg::Num(x)) => *x,
+            other => panic!("used: {other:?}"),
+        })
+}
+
+/// T03d: the capacity of the fixture's Braton scenario (spec 00 §3.8) on the Public Export drains (09 EC-09-73: PE
+/// wins; `data/fixtures/tools/history/t03d_2026_12_02.py`). E-9.12 ξ(r) = baseDrain + r at maximum rank: Serration
+/// 4+10 = 14, Split Chamber 10+5 = 15, Point Strike 4+5 = 9, Vital Sense 4+5 = 9, Infected Clip (Naramon) 6+5 = 11,
+/// Stormbringer (Naramon) 6+5 = 11, Primed Bane of Grineer 4+10 = 14, Speed Trigger 4+5 = 9. Braton Prime has no
+/// innate polarity: unpolarized U = 92 on capacity 60 (E-9.16, Catalyst). E-9.14: a Forma of the mod's polarity
+/// halves its slot, rounding up, so it saves 7, 7, 7, 5, 5, 4, 4, 4 (sorted); E-9.19: five Forma save 31 < 92 − 60,
+/// six save 35, so N_forma* = 6 with U = 57, and the best layout with five leaves U = 61. (The `M:Mods` drains the
+/// fixture held before gave U = 80 and 4 Forma.)
+#[test]
+fn braton_scenario_capacity_follows_the_pe_drains() {
+    use wfd_data::legality::{min_forma, slot_cost};
+    let gd = mini();
+    let (r, w) = gd.resolve(&braton_doc()).unwrap();
+    assert!(w.is_empty());
+    assert!(r.violations.is_empty(), "{:?}", keys(&r.violations));
+    let drains: Vec<i16> = (0..8u8)
+        .map(|i| {
+            let Slot::Mod { item, .. } = &r.build.r#gen[usize::from(i)] else {
+                panic!("gen{i}")
+            };
+            slot_cost(&gd, &r.build, SlotId::Gen(i), &pick(&gd, *item))
+                .unwrap()
+                .drain
+        })
+        .collect();
+    assert_eq!(drains, [14, 15, 9, 9, 11, 11, 14, 9]);
+    assert_eq!(drains.iter().sum::<i16>(), 92);
+    let f = min_forma(&gd, &r.build, CapacityMode::AnyForma);
+    assert_eq!(
+        (f.capacity, f.forma, f.umbra_forma, f.used),
+        (60, Some(6), Some(0), 57)
+    );
+    let s = &r.scenario;
+    assert_eq!(s.toggles.capacity, CapacityMode::AnyForma, "T-35 default");
+    assert_eq!(cap_exceeded(&gd, &r.build, s, CapacityMode::AnyForma), None);
+    assert_eq!(
+        cap_exceeded(&gd, &r.build, s, CapacityMode::Current),
+        Some(92.0),
+        "unpolarized U = 92"
+    );
+    assert_eq!(
+        cap_exceeded(&gd, &r.build, s, CapacityMode::Budget(6)),
+        None
+    );
+    assert_eq!(
+        cap_exceeded(&gd, &r.build, s, CapacityMode::Budget(5)),
+        Some(61.0),
+        "best U with 5 Forma"
+    );
+}
+
+/// T03d: the 09 §3.1 chains (E-9.4) of the fixture's Torid (`M:Weapons` Primary / Launcher: Primary, Rifle, Assault
+/// Rifle), Braton Prime (Primary / Rifle: the same) and Glory (Secondary / Exalted Weapon: Pistol, Exalted Weapon).
+/// Before, Torid held Primary only, so a Rifle mod failed `compat.type` on it, and Glory held none.
+#[test]
+fn weapon_categories_follow_the_compatibility_chain() {
+    use wfd_data::legality::check_slot;
+    let gd = mini();
+    let b = gd.bundle();
+    let weapon = |suffix: &str| {
+        b.weapons
+            .iter()
+            .find(|w| w.unique_name.as_str().ends_with(suffix))
+            .unwrap_or_else(|| panic!("{suffix}"))
+    };
+    let names = |w: &Weapon| {
+        b.rules
+            .categories
+            .iter()
+            .filter(|c| w.categories.contains(CategorySet::bit(c.bit)))
+            .map(|c| c.name.to_string())
+            .collect::<Vec<_>>()
+    };
+    let torid = weapon("Bio/BioWeapon");
+    assert_eq!(names(torid), ["Primary", "Rifle", "Assault Rifle"]);
+    assert_eq!(
+        names(weapon("Rifle/BratonPrime")),
+        ["Primary", "Rifle", "Assault Rifle"]
+    );
+    assert_eq!(
+        names(weapon("Choir/ChoirEruptWeapon")),
+        ["Pistol", "Exalted Weapon"]
+    );
+    let serration = b
+        .items
+        .iter()
+        .find(|i| {
+            i.unique_name
+                .as_str()
+                .ends_with("Rifle/WeaponDamageAmountMod")
+        })
+        .unwrap()
+        .id;
+    let vs = check_slot(
+        &gd,
+        &build(&gd, torid.id),
+        SlotId::Gen(0),
+        &pick(&gd, serration),
+    );
+    assert!(vs.is_empty(), "{:?}", keys(&vs));
+}

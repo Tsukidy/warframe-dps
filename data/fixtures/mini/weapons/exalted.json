@@ -166,7 +166,10 @@
         "synthesized": null
       }
     ],
-    "categories": [],
+    "categories": [
+      5,
+      20
+    ],
     "class": "exalted_ranged",
     "compat_tags": [
       7,
@@ -227,6 +230,11 @@
           "group": "spec",
           "revision": "-",
           "source": "04 §2.5 D5b (standalone AoE: none)"
+        },
+        {
+          "group": "categories",
+          "revision": "-",
+          "source": "09 §3.1 E-9.4 chain(W) (W:Mod/Compatibility L4-201), Secondary / Exalted Weapon: Pistol, Exalted Weapon; M:Weapons (Module:Weapons/data/secondary#Glory) Class \"Exalted Weapon\""
         }
       ]
     },

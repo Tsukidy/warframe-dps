@@ -12,22 +12,22 @@ at `docs/mechanics/`. Nothing is taken from the inspiration bundle.
 | Key | uniqueName | Name | Sources |
 |---|---|---|---|
 | 1212 | `/Lotus/Weapons/Corpus/Bow/Longbow/CrpBow` | Lenz | wiki:Module:Weapons/data/primary#Lenz @2026-11-14T12:42:25Z; 06 §9.3-9.4 (delayed explosion: Bubble Collapse ExplosionDelay 1.3 s); 04 §2.5 D3 (radial children of a projectile: none) |
-| 1208 | `/Lotus/Weapons/Corpus/LongGuns/ChainLightningGun/ChainLightningRifle` | Amprex | wiki:Module:Weapons/data/primary#Amprex @2026-11-14T12:42:25Z; 06 E-6.15 (ramp start 0.2, 0.6 s); TV-06-07 |
+| 1208 | `/Lotus/Weapons/Corpus/LongGuns/ChainLightningGun/ChainLightningRifle` | Amprex | wiki:Module:Weapons/data/primary#Amprex @2026-11-14T12:42:25Z; 06 E-6.15 (ramp start 0.2, 0.6 s); TV-06-07; 09 §3.1 chain Primary / Rifle: Primary, Rifle, Assault Rifle (T03d) |
 | 1209 | `/Lotus/Weapons/Corpus/LongGuns/CrpShotgun/CrpShotgun` | Arca Plasmor | wiki:Module:Weapons/data/primary#Arca Plasmor @2026-11-14T12:42:25Z; 04 §2.14 row 7 |
-| 1205 | `/Lotus/Weapons/Grineer/KuvaLich/LongGuns/Karak/KuvaKarak` | Kuva Karak | wiki:Module:Weapons/data/primary#Kuva Karak @2026-11-14T12:42:25Z; W:Progenitor (Kuva weapons 25-60 %); 01 E-1.2; T-24; 09 E-9.70 |
+| 1205 | `/Lotus/Weapons/Grineer/KuvaLich/LongGuns/Karak/KuvaKarak` | Kuva Karak | wiki:Module:Weapons/data/primary#Kuva Karak @2026-11-14T12:42:25Z; W:Progenitor (Kuva weapons 25-60 %); 01 E-1.2; T-24; 09 E-9.70; 09 §3.1 chain Primary / Rifle: Primary, Rifle, Assault Rifle (T03d) |
 | 1206 | `/Lotus/Weapons/Tenno/Bows/HuntingBow` | Paris | wiki:Module:Weapons/data/primary#Paris @2026-11-14T12:42:25Z; 04 §2.14 row 59 (Paris Charged Shot adding 0.5 uncharged); Incarnon attack omitted from the fixture |
 | 1210 | `/Lotus/Weapons/Tenno/LongGuns/FiveShotSniper/FiveShotSniper` | Rubico | wiki:Module:Weapons/data/primary#Rubico @2026-11-14T12:42:25Z; 06 E-6.16; TV-06-08; 04 D-406 (zoom); zoom crit damage in ΣCD_rel (02 §4.3, EC-02-17) |
-| 1207 | `/Lotus/Weapons/Tenno/LongGuns/SapientPrimary/SapientPrimaryWeapon` | Acceltra | wiki:Module:Weapons/data/primary#Acceltra @2026-11-14T12:42:25Z; 04 §2.14 row 1; 04 §2.5 D3 (radial child of a projectile: none); 06 E-6.23 |
-| 1204 | `/Lotus/Weapons/Tenno/Rifle/BratonPrime` | Braton Prime | wiki:Module:Weapons/data/primary#Braton Prime @2026-11-14T12:42:25Z; 00 §3.8 (Normal Attack only; the Incarnon attacks are omitted from the fixture) |
-| 1214 | `/Lotus/Weapons/Corpus/LongGuns/CrpRubanRifle/CrpRubanRifle` | Stahlta | wiki:Module:Weapons/data/primary#Stahlta @2026-11-14T12:42:25Z; 06 §9.3 (embedded child: Alt-Fire AoE EmbedDelay 0.36 s); 04 §2.5 D3 (radial children of a projectile: none) |
-| 1213 | `/Lotus/Weapons/ClanTech/Bio/BioWeapon` | Torid | wiki:Module:Weapons/data/primary#Torid @2026-11-14T12:42:25Z; 06 §9.4 E-6.25 (Poison Cloud: lingering child, EffectDuration 10 s, FireRate 1); Incarnon Form attack omitted from the fixture |
-| 1211 | `/Lotus/Weapons/Tenno/Rifle/HeavyRifle` | Gorgon | wiki:Module:Weapons/data/primary#Gorgon @2026-11-14T12:42:25Z; 06 §7.3 E-6.17 (Gorgon 9, 0.20, 0.10667); TV-06-06; Incarnon attacks omitted from the fixture |
+| 1207 | `/Lotus/Weapons/Tenno/LongGuns/SapientPrimary/SapientPrimaryWeapon` | Acceltra | wiki:Module:Weapons/data/primary#Acceltra @2026-11-14T12:42:25Z; 04 §2.14 row 1; 04 §2.5 D3 (radial child of a projectile: none); 06 E-6.23; 09 §3.1 chain Primary / Rifle: Primary, Rifle, Assault Rifle (T03d) |
+| 1204 | `/Lotus/Weapons/Tenno/Rifle/BratonPrime` | Braton Prime | wiki:Module:Weapons/data/primary#Braton Prime @2026-11-14T12:42:25Z; 00 §3.8 (Normal Attack only; the Incarnon attacks are omitted from the fixture); 09 §3.1 chain Primary / Rifle: Primary, Rifle, Assault Rifle (T03d) |
+| 1214 | `/Lotus/Weapons/Corpus/LongGuns/CrpRubanRifle/CrpRubanRifle` | Stahlta | wiki:Module:Weapons/data/primary#Stahlta @2026-11-14T12:42:25Z; 06 §9.3 (embedded child: Alt-Fire AoE EmbedDelay 0.36 s); 04 §2.5 D3 (radial children of a projectile: none); 09 §3.1 chain Primary / Rifle: Primary, Rifle, Assault Rifle (T03d) |
+| 1213 | `/Lotus/Weapons/ClanTech/Bio/BioWeapon` | Torid | wiki:Module:Weapons/data/primary#Torid @2026-11-14T12:42:25Z; 06 §9.4 E-6.25 (Poison Cloud: lingering child, EffectDuration 10 s, FireRate 1); Incarnon Form attack omitted from the fixture; 09 §3.1 chain Primary / Launcher: Primary, Rifle, Assault Rifle (T03d) |
+| 1211 | `/Lotus/Weapons/Tenno/Rifle/HeavyRifle` | Gorgon | wiki:Module:Weapons/data/primary#Gorgon @2026-11-14T12:42:25Z; 06 §7.3 E-6.17 (Gorgon 9, 0.20, 0.10667); TV-06-06; Incarnon attacks omitted from the fixture; 09 §3.1 chain Primary / Rifle: Primary, Rifle, Assault Rifle (T03d) |
 | 1300 | `/Lotus/Weapons/Tenno/Pistol/AutoPistol` | Furis | wiki:Module:Weapons/data/secondary#Furis @2026-10-22T19:15:19Z; W:Furis_Incarnon_Genesis; 04 §2.14 row 119; 06 E-6.15 (Incarnon held form ramp); `incarnon.tiers` lists every perk of each evolution in the page's order (EVO2 Haven Foray, Stormburst; EVO3 Practiced Grip, Extended Volley, Executioner's Fortune; EVO4 Headcracker, Prelude of Might, Elemental Balance), so `SlotContent::Perk.index` and `ItemKind::IncarnonPerk.index` agree |
 | 1401 | `/Lotus/Weapons/Syndicates/ArbitersOfHexis/Melee/AHBoltace` | Telos Boltace | wiki:Module:Weapons/data/melee#Telos Boltace @2026-10-22T19:15:30Z; 07 E-7.0b (unique table by name: Telos Boltace); 07 E-7.40 rule 2, table 9-A Tonfa 5× (250 % Bleed + 250 % Bleed); 07 §9.7 Stormpath: data_attack_loop only |
 | 1402 | `/Lotus/Weapons/Grineer/Melee/GrineerMachetteAndCleaver/Machete` | Machete | wiki:Module:Weapons/data/melee#Machete @2026-10-22T19:15:30Z; 07 E-7.40 rule 2, table 9-A Machete 6× (150 % Bleed + 3 × 150 %) / 5×: stance heavy 1 = 125 % × 2, 125 % (Bleed), 125 % (direct sum 500) → σ_1 = 1.2, strikes 1.5, 1.5, 1.5 (Bleed), 1.5; heavy 2 = 500 % Knockdown → σ_2 = 1 (TV-07-10) |
 | 1403 | `/Lotus/Weapons/Tenno/Melee/Glaives/LightGlaive/LightGlaiveWeapon` | Glaive | wiki:Module:Weapons/data/melee#Glaive @2026-10-22T19:15:30Z; 07 §9.4 (throws are melee projectiles; the charged-throw recall explosion is the heavy; no synthesized heavy, E-7.40 "glaives use their own rules"); 04 §3.4 (second bucket, Arcane Arachne and Power Throw on a throw); the bounce explosions and the uncharged recall explosion are omitted from the fixture |
 | 1400 | `/Lotus/Weapons/Tenno/Melee/Swords/PrimeKatana/PrimeNikana` | Nikana Prime | wiki:Module:Weapons/data/melee#Nikana Prime @2026-10-22T19:15:30Z; 07 E-7.40 rule 2, table 9-A Nikana 5× Bleed / 5× Bleed (σ = 1); 07 §9.1 synthesized heavy |
-| 1500 | `/Lotus/Powersuits/Choir/ChoirEruptWeapon` | Glory | wiki:Module:Weapons/data/secondary#Glory @2026-10-22T19:15:19Z; 01 Table 4.3-A (Glory on High, model 1, s = 75/100/125/150); 04 §2.5 D5b (standalone AoE: none) |
+| 1500 | `/Lotus/Powersuits/Choir/ChoirEruptWeapon` | Glory | wiki:Module:Weapons/data/secondary#Glory @2026-10-22T19:15:19Z; 01 Table 4.3-A (Glory on High, model 1, s = 75/100/125/150); 04 §2.5 D5b (standalone AoE: none); 09 §3.1 chain Secondary / Exalted Weapon: Pistol, Exalted Weapon (T03d) |
 | 1601 | `/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipOne` | Balla | wiki:Module:Weapons/data/modular#Balla @2026-10-24T14:30:08Z; wiki:Module:Modular/data#Zaw.Strike.Balla @2026-06-22T05:27:50Z; 07 E-7.42 (zaw assembly; class, FR and base from the parts, TV-07-07); 07 E-7.40 rule 2: stanceless Dagger heavy entries (2 direct strikes each, as many as table 9-A lists) scaled by σ = 5/5 = 1; typical wind-up 0.4 of table 9-A (the zaw data has no WindUp) |
 | 1600 | `/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelAPart` | Catchmoon | wiki:Module:Weapons/data/modular#Catchmoon (Secondary) @2026-10-24T14:30:08Z; wiki:Module:Modular/data#KitgunSecondary.Chamber.Catchmoon @2026-06-22T05:27:50Z; 04 §2.14 row 107; 06 §11.1 (assembled at evaluation time) |
 
@@ -59,23 +59,23 @@ effect lowering, not equipping (contract review DC-23 (c)).
 | 3345 | `/Lotus/Upgrades/Mods/Nightwave/NightwaveTC2024AK47AugmentMod` | Biotic Rounds | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Biotic Rounds; 01 §4.10.3 |
 | 3353 | `/Lotus/Upgrades/Mods/Pistol/Event/AkstilettoEfficiencyWhileAirborneMod` | Zazvat-Kar | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Zazvat-Kar; 06 §5.6 (ammo efficiency ≤ 0.75); 04 §4.1 while_airborne |
 | 3350 | `/Lotus/Upgrades/Mods/Pistol/WeaponDamageAmountMod` | Hornet Strike | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Hornet Strike |
-| 3351 | `/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsMod` | Barrel Diffusion | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Barrel Diffusion |
+| 3351 | `/Lotus/Upgrades/Mods/Pistol/WeaponFireIterationsMod` | Barrel Diffusion | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Barrel Diffusion; pe:ExportUpgrades (baseDrain 6; EC-09-73, T03d) |
 | 3311 | `/Lotus/Upgrades/Mods/Rifle/EventSniperReloadDamageMod` | Primed Chamber | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primed Chamber; 04 §3.2; W:Primed_Chamber |
 | 3307 | `/Lotus/Upgrades/Mods/Rifle/Expert/PrimedWeaponFactionDamageGrineer` | Primed Bane of Grineer | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primed Bane of Grineer; 00 §3.8; 01 §4.15; D-008 |
 | 3318 | `/Lotus/Upgrades/Mods/Rifle/RifleSemiAutoFantasyMod` | Semi-Rifle Cannonade | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Semi-Rifle Cannonade; 06 §5.1; EC-06-04; domain-model.md §16.13 |
 | 3317 | `/Lotus/Upgrades/Mods/Rifle/RifleStatusDamageDuoMod` | Rifle Elementalist | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Rifle Elementalist; 03 §9.4 |
-| 3312 | `/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod` | Charged Chamber | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Charged Chamber; 04 §3.2; W:Charged_Chamber |
+| 3312 | `/Lotus/Upgrades/Mods/Rifle/SniperReloadDamageMod` | Charged Chamber | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Charged Chamber; 04 §3.2; W:Charged_Chamber; pe:ExportUpgrades (fusionLimit 3; EC-09-73, T03d) |
 | 3316 | `/Lotus/Upgrades/Mods/Rifle/WeaponBleedOnImpactProcRifleMod` | Internal Bleeding | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Internal Bleeding; domain-model.md §16.5; 02 §4.7.3; D-070 |
-| 3303 | `/Lotus/Upgrades/Mods/Rifle/WeaponCritChanceMod` | Point Strike | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Point Strike; 00 §3.8 |
-| 3304 | `/Lotus/Upgrades/Mods/Rifle/WeaponCritDamageMod` | Vital Sense | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Vital Sense; 00 §3.8 |
+| 3303 | `/Lotus/Upgrades/Mods/Rifle/WeaponCritChanceMod` | Point Strike | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Point Strike; 00 §3.8; pe:ExportUpgrades (baseDrain 4; EC-09-73, T03d) |
+| 3304 | `/Lotus/Upgrades/Mods/Rifle/WeaponCritDamageMod` | Vital Sense | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Vital Sense; 00 §3.8; pe:ExportUpgrades (baseDrain 4; EC-09-73, T03d) |
 | 3301 | `/Lotus/Upgrades/Mods/Rifle/WeaponDamageAmountMod` | Serration | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Serration; 00 §3.8; F:core §2 |
 | 3306 | `/Lotus/Upgrades/Mods/Rifle/WeaponElectricityDamageMod` | Stormbringer | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Stormbringer; 00 §3.8; 01 §4.10 |
-| 3302 | `/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsMod` | Split Chamber | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Split Chamber; 00 §3.8 |
+| 3302 | `/Lotus/Upgrades/Mods/Rifle/WeaponFireIterationsMod` | Split Chamber | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Split Chamber; 00 §3.8; pe:ExportUpgrades (baseDrain 10; EC-09-73, T03d) |
 | 3308 | `/Lotus/Upgrades/Mods/Rifle/WeaponFireRateMod` | Speed Trigger | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Speed Trigger; 00 §3.8; 06 §5.1 |
-| 3309 | `/Lotus/Upgrades/Mods/Rifle/WeaponImpactDamageMod` | Rupture | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Rupture; 01 §4.6 |
+| 3309 | `/Lotus/Upgrades/Mods/Rifle/WeaponImpactDamageMod` | Rupture | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Rupture; 01 §4.6; pe:ExportUpgrades (baseDrain 4; EC-09-73, T03d) |
 | 3310 | `/Lotus/Upgrades/Mods/Rifle/WeaponStatusChanceSPMod` | Galvanized Aptitude | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Galvanized Aptitude; domain-model.md §16.2; F:mods §6.1; F:addmul §1.1-1.4; 04 §4.2 |
-| 3319 | `/Lotus/Upgrades/Mods/Rifle/WeaponStunChanceMod` | Rifle Aptitude | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Rifle Aptitude |
-| 3305 | `/Lotus/Upgrades/Mods/Rifle/WeaponToxinDamageMod` | Infected Clip | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Infected Clip; 00 §3.8; 01 §4.10 |
+| 3319 | `/Lotus/Upgrades/Mods/Rifle/WeaponStunChanceMod` | Rifle Aptitude | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Rifle Aptitude; pe:ExportUpgrades (baseDrain 4; EC-09-73, T03d) |
+| 3305 | `/Lotus/Upgrades/Mods/Rifle/WeaponToxinDamageMod` | Infected Clip | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Infected Clip; 00 §3.8; 01 §4.10; pe:ExportUpgrades (baseDrain 6; EC-09-73, T03d) |
 | 3314 | `/Lotus/Upgrades/Mods/Rifle/WeaponWeakpointCriticalChanceMod` | Primary Acuity | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Primary Acuity; 02 §4.5; domain-model.md §16.13 |
 | 3338 | `/Lotus/Upgrades/Mods/Sets/Gladiator/MeleeGladiatorMightMod` | Gladiator Might | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Gladiator Might |
 | 3340 | `/Lotus/Upgrades/Mods/Sets/Gladiator/MeleeGladiatorRushMod` | Gladiator Rush | verified | wiki:Module:Mods/data@2026-11-01T23:35:48Z#Gladiator Rush; 07 E-7.12 |
@@ -252,7 +252,9 @@ link Jai: stats from `wiki:Module:Modular/data@2026-06-22T05:27:50Z` (`KitgunSec
 - `categories`, `tags`: wiki mod `Type` strings
   (`Module:Mods/itemCompatibility/data`) and weapon `CompatibilityTags` used by the fixture (the T03 fix appended
   `Machetes`, `Glaives`, `WHIPS_STANCE`, `MACHETES_STANCE`, `GLAIVES_STANCE` from the weapons' and Nira's Contempt's
-  module entries).
+  module entries; T03d appended `Assault Rifle` and `Exalted Weapon`, the 09 §3.1 chain nodes of the fixture's
+  Primary / Rifle, Primary / Launcher and Secondary / Exalted Weapon weapons, both named in
+  `data/curated/rules/categories.toml`).
 - `game_constants`: `data/curated/rules/game_constants.toml` (`05` E-5.4: Steel Path ×2.5 and the mission modifiers;
   E-5.5: the Eximus base increase; contract review DC-19).
 

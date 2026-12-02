@@ -2399,3 +2399,110 @@ fn set_counts_follow_tv_09_09() {
     assert_eq!(count(&b, &build), [(g, 1), (vigilante, 5)]);
     assert!(count(&b, &empty_build(WeaponId(0))).is_empty());
 }
+
+/// `baseDrain` and `fusionLimit` of the Public Export (`ExportUpgrades_en.json!00_iIR9VcbRzLg4-0-6Yn7IrA`, sha256
+/// df5c898b…ad2) for the records where it differs from `M:Mods` (09 EC-09-73: PE wins). T03d
+/// (`data/fixtures/tools/history/t03d_2026_12_02.py`) took the seven drains and Charged Chamber's maximum rank from it.
+const PE_UPGRADES: [(&str, &str, i8, u8); 8] = [
+    ("Rifle/WeaponCritChanceMod", "Point Strike", 4, 5),
+    ("Rifle/WeaponCritDamageMod", "Vital Sense", 4, 5),
+    ("Rifle/WeaponToxinDamageMod", "Infected Clip", 6, 5),
+    ("Pistol/WeaponFireIterationsMod", "Barrel Diffusion", 6, 5),
+    ("Rifle/WeaponFireIterationsMod", "Split Chamber", 10, 5),
+    ("Rifle/WeaponImpactDamageMod", "Rupture", 4, 5),
+    ("Rifle/WeaponStunChanceMod", "Rifle Aptitude", 4, 5),
+    ("Rifle/SniperReloadDamageMod", "Charged Chamber", 6, 3),
+];
+
+/// The PE polarity name of a fixture polarity (`AP_ATTACK` …).
+fn pe_polarity(p: Option<Polarity>) -> serde_json::Value {
+    let s = match p {
+        Some(Polarity::Madurai) => "AP_ATTACK",
+        Some(Polarity::Vazarin) => "AP_DEFENSE",
+        Some(Polarity::Naramon) => "AP_TACTIC",
+        Some(Polarity::Zenurik) => "AP_POWER",
+        Some(Polarity::Unairu) => "AP_WARD",
+        Some(Polarity::Penjaga) => "AP_PRECEPT",
+        Some(Polarity::Umbra) => "AP_UMBRA",
+        Some(Polarity::Any) => "AP_ANY",
+        None => return serde_json::Value::Null,
+    };
+    s.into()
+}
+
+/// T03d: the mod drains and maximum ranks of the fixture are the Public Export's (09 §5.2, EC-09-73). The table above
+/// always runs; when the gitignored Public Export snapshot is present (`$WFD_EXTERNAL`, else `research/external` of the
+/// repository: `cache/public-export/manifests/ExportUpgrades_en.json`, CLAUDE.md), every fixture item with a PE record
+/// is compared on `baseDrain`, `fusionLimit` and `polarity` too.
+#[test]
+fn mod_drains_follow_the_public_export() {
+    let b = load_mini();
+    let item = |suffix: &str| {
+        let un = format!("/Lotus/Upgrades/Mods/{suffix}");
+        b.items
+            .iter()
+            .find(|x| x.unique_name.as_str() == un)
+            .unwrap_or_else(|| panic!("{un}"))
+    };
+    for (suffix, name, drain, rank) in PE_UPGRADES {
+        let x = item(suffix);
+        assert_eq!(b.names.get("en", &x.name), Some(name), "{suffix}");
+        assert_eq!((x.base_drain, x.max_rank), (drain, rank), "{name}");
+        assert!(
+            x.sources
+                .iter()
+                .any(|s| s.starts_with("pe:ExportUpgrades#")),
+            "{name} cites the Public Export"
+        );
+    }
+    // Charged Chamber: PE levelStats +10/+20/+30/+40 % are E-9.13 with x_max 0.40 at R = 3.
+    let cc = item("Rifle/SniperReloadDamageMod");
+    match &cc.effects[0].value {
+        ValueExpr::Ranked { max, rank, .. } => {
+            assert_eq!(*max, 0.4);
+            assert_eq!(*rank, RankCurve::Linear);
+        }
+        v => panic!("{v:?}"),
+    }
+
+    let root = std::env::var_os("WFD_EXTERNAL")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../research/external"));
+    let pe = root.join("cache/public-export/manifests/ExportUpgrades_en.json");
+    if !pe.exists() {
+        eprintln!(
+            "{}: not present, the full comparison is skipped",
+            pe.display()
+        );
+        return;
+    }
+    let pe: serde_json::Value = read(&pe);
+    let by_name: BTreeMap<&str, &serde_json::Value> = pe["ExportUpgrades"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|u| (u["uniqueName"].as_str().unwrap(), u))
+        .collect();
+    let mut compared = 0;
+    for x in &b.items {
+        let Some(u) = by_name.get(x.unique_name.as_str()) else {
+            continue;
+        };
+        compared += 1;
+        assert_eq!(
+            (
+                u["baseDrain"].as_i64(),
+                u["fusionLimit"].as_i64(),
+                &u["polarity"]
+            ),
+            (
+                Some(i64::from(x.base_drain)),
+                Some(i64::from(x.max_rank)),
+                &pe_polarity(x.polarity)
+            ),
+            "{}",
+            x.unique_name
+        );
+    }
+    assert!(compared >= PE_UPGRADES.len(), "{compared}");
+}

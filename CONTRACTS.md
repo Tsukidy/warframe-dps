@@ -4214,3 +4214,258 @@ with the private `companion_nodes`).
 - Carried lines (work-breakdown.md): T19, every Tennokai mod has a T_tk = 2 s entry and a `tennokai_chance` entry of 0
   does not enable Tennokai (07 E-7.17); T18 and T03c (new line), the combo-specials marks Desert Wind slam gain 0 and
   Hysteria heavy 1 (07 §4.4, 9.8).
+
+---
+
+## 2026-12-02 · T13 · Engine resolve (ST-1..ST-7) and assembly
+
+Implements work-breakdown.md T13: the stage functions of `resolve/` (`base_vector`, `ratios`, `compose`, `quantize`,
+`base_scalar`, `ScalarY::at_split`, `weapon_mult`, `part_factor`, `crit_chance`, `crit_multiplier_terms`,
+`crit_tiers`, `TierDist::bins`, `doughty`, `status_chance`, `proc_weights`, `multishot`), `assemble` (kitgun 06 E-6.30,
+zaw 07 E-7.42, progenitor 01 E-1.2, model-1 m_str per attack 01 E-1.1 with T-31), `Engine::resolve_point` with
+`GateAssign` (`resolve/point.rs`; `Engine::resolve` already delegated to it), the stage-registry entries `faction`,
+`zaw_assemble`, `crit_factor`, the 02 `SlashProcs` provider of the melee schedule (T08b-5), `StateVar::ComboAtLeast`
+(T06 request 3), the T-32 spot sources (T06 request 4), the `quantization` property and one fixture history script.
+Affected tasks: T14, T15a-T15c, T16, T17 (they read `ResolvedAttack`), T06 (`CompiledScenario.spots`, one L2 check),
+T08b (the snapped Normal Attack rates), T09 (twins), T11 (data_version literals). Revised by the review fixes at the end
+of this entry.
+
+### Additions (backward compatible unless marked)
+
+| Item | Where | Why |
+|---|---|---|
+| `ComposeInputs.innate_to: [DamageType; 4]` (final type of each primary, HCET order), `impl Default`, `ComposeInputs::new(base, sv, el, conv, layers)`, `ComposeInputs::ratios(ctx, stance_phys, og)` | `resolve/composition.rs` (T13's) | 01 E-1.9 adds an innate primary's base share to the final type of its group; `elem` (the `ElemOutcome.sums`) cannot say where it goes, and `compose` must recompose per strike and layer from the kept inputs alone. **A struct-literal of `ComposeInputs` outside T13 would need the field** (none exists; only T13 constructs it) |
+| `conv_from_set` | `resolve/composition.rs` | `ConvFrom` → `DamageTypeSet` |
+| `base_vector_converted(ctx, atk, w, sv, conv)` | `resolve/base.rs` | E-1.13 base conversions (Chromatic Blade, `convert_damage` with a fixed type) need the attack's mechanics, which the frozen `base_vector` does not take; `base_vector` = it with none |
+| `a_factor(mode, a)` | `resolve/scalar.rs` | the clamped base-bucket factor of 01 E-1.11 / 04 §3.4 per `mproj_mode` |
+| `crit_factor(k, cdm, h, sdb)`, `crit_code(x32)`, `TierDist::{p_crit, expected_factor, DISABLED}` | `resolve/crit.rs` | 02 E-2.8 (the `crit_factor` stage, R-T09-5), the NP-1 code of one x32, χ = 0 of E-2.6 |
+| `weapon_mult_for(ctx, sv, slots, two_bucket)`, `faction_bucket(bane_of, sources)`, `bane_of(rules, slug)` | `resolve/weapon_mult.rs` | Eclipse/Garuda twice on two-bucket attacks (04 §3.4); 01 E-1.12 as a stage |
+| `resolve::point::{resolve_point, a_buckets}` | `resolve/point.rs` (new) | the L3 body behind `Engine::resolve_point` |
+| `resolve::slash::{ResolvedSlash, melee_schedule_resolved, melee_steady_resolved}` | `resolve/slash.rs` (new) | T08b-5: π_i of 07 E-7.13b from 02 (SC at M_b with the `ComboTier` coefficients of `sc_rel`/`sc_abs`, w_SLA, φ_SLA, the stance's forced Slash, immunity) for `melee_schedule_with` / `melee_steady_with`. Hunter Munitions and Internal Bleeding are proc-on-event mechanics of T14 and are not in π_i yet; `StaticSlash` stays the fallback of `melee_schedule` |
+| `resolve::stages::{stage_crit_factor, stage_faction, stage_zaw_assemble}` and their three `stage_registry.rs` entries | `resolve/stages.rs` (new), `stage_registry.rs` (T09's, C-21 rule) | engine.md §14: `crit_factor` `{ cc, p_vig, tier_add, cdm, h, sdb }` → `{ c: { "<k>": c_k } (k = 0 … highest tier), ec }`; `faction` `{ target, bane_of, sources: [{ value, faction: "any" \| [slugs] }] }` → `{ f }`; `zaw_assemble` `{ strike: { damage, multi_base, cc, cd, sc, speed, plague_split }, grip: { damage, speed, hand }, link: { damage, speed, cc, sc } }` → `{ b_zaw, base, fr_src, fr_w60, cc0, cdm0, sc0, hand }` (the twins' name-based inputs were restated as numbers: the mini rules have 6 of the 17 factions, and parts by name would be item names in code, I-2) |
+| `assemble::{ZawAssembly, zaw_assemble, model1_rank_factor, m_str_derive_factor}` | `assemble.rs` | 07 E-7.42 as a function (stage and `assemble`), the R_r of E-1.1, the T-33 `derive` factor L3 applies |
+| `StateVar::ComboAtLeast(u8)` (indicator, canonical key 20) | `state.rs` (T06's; T06 request 3, carried to T13) | `combo(n)` (M(c̄) ≥ n, Amanata Pressure) lowers to a coefficient on it in every T-02 mode (`compile/conditions.rs`: the gain-event and activity paths); it was `UnsupportedMechanic`. **A new variant of a public enum**: an exhaustive `match` on `StateVar` outside the engine would need an arm (none exists in the workspace). The kernel (T15a) and the simulator (T16) read it from the combo model like `ComboTier` |
+| `resolve::point::{PartInputs, SpotTerm, part_factors, stealth_sdb}`, `resolve::scalar::base_scalar_resolved` (re-exported from `resolve`) | `resolve/point.rs`, `resolve/scalar.rs` | review fixes: ST-6 as a pure function of the parts, the T-03 selection and the spot sources (02 E-2.10); SDB of 00 §2.4 by maximum rank; E-11 on the resolved CO terms (T-04's ρ_co = 1), the form the evaluators use instead of patching a `CoSpec` |
+| `CompiledScenario.spots: SmallVec<[SpotParams; 2]>`, `compile::scenario::SpotParams { slot, torso, nodes }`, `compile::buffs::spot_params` | `compile/scenario.rs`, `compile/sources.rs`, `compile/buffs.rs` (T06's; T06 request 4, carried to T13) | review fixes: each T-32 source's L_σ and ν_σ from the buff's params (02 E-2.10). **A new field of a public struct**: a struct literal of `CompiledScenario` outside `compile/sources.rs` would need it (none exists) |
+| Spec constants | `spec_constants.rs`, section `// ---- 01, 02, 04 resolve (T13)` | `COMPAT_D001_QUANT_GRID` (D-001), `DOUGHTY_CAP`, `DOUGHTY_PERCENT`, `DOUGHTY_RANK_SCALE`, `DOUGHTY_ROUND` (02 E-2.5a), `WP_HEAD_FACTOR` (00 E-7), `STEALTH_SDB_PER_RANK`, `STEALTH_SDB_RANK_CAP`, `STEALTH_SDB_PER_RANK_R40`, `STEALTH_SDB_MAX_RANK_R40` (04 E-4.16, 00 §2.4), `COMPAT_D211_HEAD_MULT`, `COMPAT_D211_HEAD_CRIT` (D-211), `COMPAT_D104_CYTE_FACTOR` (D-104), `ZAW_PLAGUE_SPLIT_TYPES`, `ZAW_HEAVY_SLAM_FACTOR`, `ZAW_SLAM_SC`, `ZAW_LEAP` (07 E-7.42, §9.9), `PROGENITOR_V10_SCALE` |
+
+### What L3 fills, and the choices where the spec or the contract leaves room (documented in the code)
+
+- **Gates (engine.md §7.4).** `GateSet.ids` = the conditions of the dynamic terms on the nonlinear rows (`phys.*`,
+  `elem_nc.*`, `phoenix_talons`, `cc_set`, `sc_set`), ascending, ≤ 4 (`linearized` beyond). `GateAssign::Fixed(bits)`
+  folds those terms in with the gate on (a stacking condition at its full stack count, a switch or single stack at
+  1) or leaves them out; on `cc_set`/`sc_set` a term is the gated override `max(sv, coef)`. Every gate that is not
+  split (all of them under `GateAssign::Mean`, those beyond the limit under `Fixed`) is folded at its mean where L3
+  knows it: a switch at u_e = on/period. A stack or target gate has no mean at L3 (08 E-8.15, E-8.9 are the
+  evaluators'), so its terms stay out unless split, and a mean is never folded into a `cc_set`/`sc_set` override
+  (review fixes; request below). Every other `Coeff` stays the evaluators'.
+- **ST-1.** Base conversions with a fixed target type act on Bw (E-1.13), `target_weakness` conversions after the
+  physical step (E-1.9, at most 2). m_str: `assemble` stores Str·R_r with Str = T-20 under T-33 `manual` and R_r
+  under `derive`; L3 multiplies the model-1 base by 1 + Σ`strength` under `derive` (the X_t part unscaled).
+- **ST-2/3.** Table 4.10-A: the non-overguard layers take the `Rules.factions` weakness of the target's
+  `damage_faction` (else `faction`), IMP excluded; the overguard layer converts nothing (Reactive Storm stays IMP) and
+  gives `target_weakness` elements COR. `ratio_q_og`/`w_og` are `Some` only when the two rows differ, the attack has a
+  weakness entry or conversion, and the target has overguard. D-007 (compat) multiplies the physical types by 1 + pt
+  (the inspiration's ×1.3 at max rank) and drops pt on exalted weapons (`POWER_WEAPON`, JS L9258, L9498).
+- **ST-4.** A = `base_dmg` plus the exalted model 2 (`m_r·Str − 1`; D-104: the factor 1.25·Str in G instead) and model
+  3 (`p_r·Str`) terms at T-31; A_w = `base_dmg_universal` on melee-projectile attacks only (the fixture's Arcane
+  Arachne puts its gun part in `base_dmg` and its glaive part in `base_dmg_universal` with a `melee_projectile`
+  scope), 0 on `standard` attacks. CO: T-04 turns `adding` into `multiplying` with ρ_co = 1 and B_co = B_ref (00 §6.1
+  T-04); T-02 `none` gives `none`; κ =
+  `ms_proj_factor`; `c_x` = 0 (no row separates the flat-excluded C_cond entries of row 36, OQ-442); `CoSpec.off_with`
+  is not applied (a `BuildPoint` names no items). D-058 (compat) multiplies the adding term by G_F.
+- **ST-5.** `mult.<n>` slots by stage: G, G_F (twice on two-bucket attacks for `twice_on_two_bucket` groups),
+  `overguard_only` → M_OG, `dot_only`; `spot` → M_son, `target_vuln` → V, `sc_vuln` → M_sc,t (D-212 compat: one
+  additive factor). `g_extra_pellets` = Π (1 + x + coef)/(1 + x) of the G-group terms on `StateVar::ExtraPellet`.
+  G_F also takes the range-falloff members of 00 §2.4: Φ_eff of 06 E-6.20/E-6.21 at the T-27 distance (non-AoE,
+  non-radial attacks; an AoE or radial instance is at its epicentre, 06 §8.2) and the Exalted Blade wave falloff Φ_w
+  of 07 E-7.43 on `LightWavesFrom` / `HeavyWavesFrom` attacks.
+- **ST-6.** Direct part = `ScaledEnemy.parts[0]` (the body, `parts[1]`, for `TORSO_ONLY` / `HeadshotRule::NoBodyPart`
+  attacks), radial part = `parts[1]` (for a `radial_parent_part` attack the parent's direct part); 1×-headshot attacks:
+  Part_A 1 and h 1 on weak points; `wp_bonus_ok` gates ΣWP; non_body: Part_B 1; D-211 (compat) P 3, h 2 on headshots.
+  M_son = Π_σ s_σ^(ν_σ·spot_σ) with spot_σ of E-2.10: on the direct hit when L_σ = `hit_part` and the hit part is the
+  T-03 part, or L_σ = `torso` and it is the body part; on a radial instance when L_σ = `torso`, or L_σ = `hit_part`
+  and T-03 selects the body (the `body` location, a fallback to it, or a `part(<name>)` naming the body part). L_σ
+  and ν_σ come from `CompiledScenario.spots` (T-32 defaults for a group without an entry).
+- **ST-7.** `cc_floor` 0 means "no floor source" (a negative CC stays negative, TV-02-06); `cc_set` > 0 replaces CC.
+  `q` from `crit_multiplier_terms(CDM0, [cd_base_add], 0, …)`, `q_cond` with CDM0c = `cd_base_cond`, `theta_p` =
+  `cd_base_cond_thr` when CDM0c ≠ 0; D-003 (compat) Q = x unquantized. `doughty` from the unquantized composition's
+  PUN share and SC_w.
+- **Status.** SC_w per E-2.11, SC = SC_set or SC_w·M_sc,t; forced procs = attack data + `forced.*`, 0 on immune types;
+  caps = enemy caps + `stack_cap` (uncapped stays uncapped); `dot_k` = K_s·(1 + `elem_dot[s]`) for HEA, ELE, TOX, GAS
+  (03 §9.3; SLA, BLA K_s alone; Heat's inherited value is the status stage's); `n_ext` = max(T-43/T-06, `external.*`),
+  0 on immune types. `mask` = rolled, forced, external and extra-hit statuses minus immunities.
+- **Multishot.** Child attacks keep their data multishot (the cluster count K_c, never ΣMS; 02 E-2.1); speargun
+  throws 1; Acuity locks to MS0.
+- **Firing (scenario fields of `ScheduleInputs`).** T-12 `sniper.fixed` (D-066 compat: 1.5 without T-12), T-38
+  `sniper.aiming` and the zoom-only children (`retain_children`: a `ZOOM_ONLY` child listed by some zoom level exists
+  only at the active level, the T06 rule of `compile/passives.rs`), T-27 `flight_time` and `out_of_range`, T-39
+  `switch_counted`, T-40 `timed_reload`, T-42 `gauge_uses_per_min`, the 06 §5.9 timing buffs (a coefficient on a
+  timing row whose one variable is a stacking condition gained on the attack's reload, reload from empty, first or last
+  shot, at full stacks, for the stack duration or ∞), then `efr`, `t_mag`, `duty` from `steady_cycle`.
+  `cost_factor` keeps `firing_stats`' value.
+- **Melee.** `melee_resolved` on `cs.melee.tables.tables_for(b, w)` plus T-08 SDB (00 §2.4: 1 + 0.2·min(rank, 30), or
+  1 + 0.15·rank on a weapon with maximum rank 40; rank: T-08 or the weapon's maximum), T-11 `m_ab` on ability-combo
+  weapons, T-34, T-27 d.
+- **Assembly.** A zaw's FR_w is snapped by E-7.1 (wiki tolerance) into `MeleeData.fr_base` and every attack's data
+  rate; a zaw record without slams gets `Slam Attack` = `Leap·B_zaw` IMP (forced IMP) and `Heavy Slam Attack` =
+  `3·B_zaw` BLA (forced LIF) appended (radial, CO `none`, the strike's CC and CDM, SC 0.10; 07 §9.9, Decision
+  UNVERIFIED, OQ-719), a record with them is rewritten the same way. A weapon without attacks, a modular weapon
+  without its parts, or an index the bundle lacks, is `EngineError::MissingData`.
+
+### Edits in other owners' files
+
+- `lib.rs` (T17): the `todo!("T13")` body of `Engine::resolve_point` calls `resolve::point::resolve_point`.
+- `stage_registry.rs` (T09): the three entries (C-21 rule) and, in `unknown_stage_and_bad_input_are_errors_not_panics`,
+  the example of an unregistered stage `faction` → `no_such_stage` (it is registered now).
+- `state.rs`, `compile/conditions.rs` (T06; carried request 3): `StateVar::ComboAtLeast` and its two lowering arms.
+- `compile/tests.rs` (T06): `compile_scenario_through_the_engine_entry_point` loses its `#[ignore]` (its blockers
+  `assemble`, `scale_enemy` and the melee tables have landed); unchanged otherwise.
+- `tests/properties.rs` (T15c): the `quantization` property (grid, half-step bound, sign, ties away from zero,
+  idempotence, monotonicity, invariance under a uniform base scale).
+- `tests/spec_vectors.rs` (T09): `pending_report_counts_tasks_and_executors` names T13 and T17 (review fixes).
+- Twins (T09; the remover edits the twin, engine.md §14): 141 stage cases lose `pending = "T13"` (all TV-01
+  quantization cases, every TV-02 stage case, the TV-03/-04/-07 crit, status and doughty cases, TV-01-22's seven
+  `faction` cases and TV-07-07's three `zaw_assemble` cases, whose inputs are restated as numbers; vector-level markers
+  pushed down first). The scenario cases still marked T13: see the review fixes (36 restated as `external` cases run by
+  T13 unit tests, 15 with a scenario file wait on T17's probe, 299 stay `pending = "T13"`).
+- `crates/wfd-server/tests/routes.rs` (T11): the six `"fixture-mini.6"` literals → `"fixture-mini.7"` (the fixture
+  data_version bump below; no assertion changed otherwise).
+- Fixture (T03; carried T08b-2, approved as an edit of T03's files): `data/fixtures/tools/history/t13_2026_12_02.py`
+  snaps `MeleeData.fr_base` and the Normal Attack's data `FireRate` (FR_src of E-7.1) by 07 E-7.1 (Nikana Prime and
+  the Telos Boltace 1.08 → 65/60, Machete 0.917 → 55/60), `data_version` `fixture-mini.7`; README.md "Tools" row and
+  version. `schedule/melee.rs` (T08b's, the approved edit of open-items.md §7): the three `cycle_loop` assertions on
+  1/1.08 (and 1/1.35) assert FR_w 65/60; the `data_attack_loop` of the slide attack keeps its data rate 1.08.
+
+### Tests (acceptance `cargo test -p wfd-engine -- resolve assemble`, `--test properties quantization`)
+
+`resolve::tests`: 00 §3.8 steps 2-4 end to end on `braton_prime_lancer_l100_sp.json` (CC 0.30, code 256, Q
+2.000488519668579, CDM 4.401074743270875, MS 1.90, SC 0.26, FR 15.328, r and q 2/11/19/58 (/32), Σq 2.8125, Y 92.75,
+W(0) 8.985156 / 49.418359 / 85.358984 / 260.569531, Σ 404.332031, proc weights); TV-01-01 compat Σq 2.875; TV-01-35
+(a); TV-04-09 weapon side (adding Y 148.75, W per type, H_w 648.457031, k = 1 2853.907862; multiplying Y 241.15, H_w
+1051.263281); TV-07-08 (both strikes), TV-07-29 (r_in, heavy column), TV-07-30 (both rows); `combo(n)` lowering;
+the Slash provider. `assemble::tests`: TV-07-07 row 1 on the fixture zaw (B_zaw 216, base, 70/60, CC/SC, Dagger),
+06 E-6.30 on the fixture kitgun, model-1 rank factor and progenitor. The un-ignored unit tests of `resolve/*` (TV-02-01,
+TV-02-14 Doughty, E-2.7 tiers …). Spec vectors: 141 stage cases run (`non_pending_vectors_pass`).
+
+### Not done (carried items; requests to the manager, work-breakdown.md §2.4)
+
+- **T06 request 1, `ElemOutcome.gated`** (E-1.14 per-state element outcomes): not implemented. Recombining per gate at
+  L3 needs the positioned entries of the constant part as well as the gated ones (`ElemOutcome` keeps only results),
+  a `SparseContrib` carrier for a gated element and its L2 placement: changes in T06's `lower.rs`, `build.rs`,
+  `stats.rs` and `elements.rs`. Dynamic combining elements stay `UnsupportedMechanic` at L2 (no fixture item uses one).
+  Proposed: `ElemOutcome.{entries: SmallVec<[OrderedElem; 8]>, gated: SmallVec<[(u16, OrderedElem); 1]>}` filled by
+  L2, and L3's `GateAssign::Fixed` recombining with `elements::combine`.
+- **T06 request 3, second half (`Cond::Attack` on a resolved stat)**: still `UnsupportedMechanic` (no fixture user;
+  the Prelude perk uses its own rows).
+- **T07-R4 (`strip_ability_sf`, `shield_strip_aura`)**: not done; they are new stat-registry rows (T01a's model,
+  `N_STATS` 310 → 312, generated TS and schema) plus lowering. `TargetTerms.strips` carries the existing rows only.
+- **T08b-2 rest (PE drains of the 7 mods, Torid and Glory categories)**: not done. The drains change the capacity and
+  Forma results of the fixture's Braton build that T04's 09 vectors (`crates/wfd-data/tests/spec_vectors_09.rs`),
+  T10's code files and T11's routes assert; it needs its own run with those owners' tests re-derived, and Glory's
+  categories need a source the fixture notes do not name. The `fr_base` snap is done (above). Durations: no T13
+  scenario needed a melee table with a Duration.
+- **T08b-4 (`combo_decay`)**: the row does not exist yet (T19); nothing to read.
+- **Scenario files of the 299 cases still pending T13**: see the review fixes (request R-T13-1).
+
+### Review fixes (2026-12-02, after the independent review of T13)
+
+Code (each with a unit test in `resolve/tests_l3.rs` or `assemble.rs` unless named):
+
+- **ST-6 spot rows (02 E-2.10).** The radial spot used `hit_i == body_i` on `ScaledEnemy.parts`, which always holds two
+  entries, so radial instances never took M_son at T-03 body and a `torso_only` attack at T-03 head took a head spot on
+  its body hit. Now `part_factors` (pure, `PartInputs`) applies spot_σ by L_σ and the T-03 selection
+  (`t03_selects_body`: `body`, the `NO_HEAD_PART` / `NO_WEAK_POINT` / `PART_UNKNOWN` fallbacks, or `part(<name>)` of the
+  body part); a `radial_parent_part` attack's radial instance is evaluated on its parent's direct part (06 §9.6).
+  Tests: `tv_02_05_caller_rules` (every caller row of TV-02-05), `e_2_10_spot_rows_follow_t03`, `d211_compat_head_multiplier`.
+- **T06 request 4 (carried): T-32 L_σ and ν_σ.** `CompiledScenario.spots` from the buffs' params (above); L3 reads them.
+  Test: `t32_spot_params_reach_l3` (the fixture Sonar with `torso`/`hit_part`, 1 or 2 nodes, T-03 body or head).
+- **T-04 ρ_co.** An `adding` attack under T-04 resolves to `multiplying` with ρ_co = 1 and B_co = B_ref (00 §6.1);
+  `base_scalar_resolved` builds Y from `CoResolved`. Test: `t04_adding_uses_multiplying_with_rho_1` (the fixture bow's
+  charged shot, ρ_co 0.5); `resolve::tests::y_at` uses it.
+- **Gate fold (engine.md §7.4).** Switch gates are folded at u_e under `Mean` and beyond the split limit under `Fixed`
+  (above). Test: `gate_fold_fixed_mean_and_split_limit` (Fixed bits, Mean, a `cc_set` override, five gates).
+- **T-08 stealth (00 §2.4).** `stealth_sdb`: `1 + 0.15·rank` on maximum-rank-40 weapons. Test:
+  `tv_04_12_stealth_bonus_by_maximum_rank` (every TV-04-12 row).
+- **G_F range falloff.** Φ_eff of 06 E-6.20/E-6.21 at T-27 (T08a's functions, "L3 (T13) puts it into G_F") and Φ_w of
+  07 E-7.43 on wave attacks were not applied. Tests: `tv_06_33_rubico_falloff_in_g_f`,
+  `wave_falloff_enters_g_f_of_wave_attacks`.
+- **Zaw slams (07 §9.9).** Synthesized when the record lacks them, SC 0.10 on both (above). Test:
+  `assemble_zaw_tv_07_07_balla_peye_jai`.
+- **fr_base snap (T08b-2).** The Normal Attack's `FireRate` is snapped with `fr_base` (the history script, amended
+  before its first merge and re-run on the c1c556b fixture), and T08b's `cycle_loop` assertions read 60/65 (above).
+- **Register rows (engine.md §10).** Touched whether or not the flag is set: D-001 on every quantization with a nonzero
+  ratio, D-103 on a negative per-type ratio, D-211 on a headshot part, D-212 where two or more `sc_vuln` factors differ
+  from 1 (where sum and product differ), D-007 on an exalted weapon with Phoenix Talons under compat.
+- **D-007 compat** drops Phoenix Talons on exalted weapons (`POWER_WEAPON`). Test: `d007_compat_skips_exalted_weapons`.
+- **E-1.13** base conversions move IPS only (`from = all` included); `conv_from_set`'s doc says so.
+- **`resolve_point` on an index the weapon lacks**: `debug_assert!`, then a neutral resolved attack (no base, pellets,
+  weights or procs) under the requested index; `assemble` rejects a weapon without attacks (`MissingData`), which makes
+  the `first()` of the fallback an L0 invariant.
+- **`target_vuln` group with a parameter type**: `compile/lower.rs` (T06's) reports `UnsupportedMechanic` for a source
+  of such a group; L3 applies the group to no type instead of every type (no fixture or curated group has one).
+- **Constants**: `COMPAT_D007_TALONS_FACTOR` (unused) removed; `COMPAT_D211_HEAD_CRIT`, `ZAW_LEAP` (the stage adapter's
+  literal), `ZAW_SLAM_SC`, `STEALTH_SDB_PER_RANK_R40`, `STEALTH_SDB_MAX_RANK_R40` added.
+- **`quantization` property** (`tests/properties.rs`, T15c's): a uniform base scale now asserts the ratios equal within
+  1e-12 relative and q identical except within 1e-9 of a tie, and bit-identical ratios and q for a power-of-two scale
+  (it tolerated a whole grid step).
+- **TV-01-22** `faction` cases read the bane relations from the mini rules (`$ctx`) for grineer, kuva_grineer, corpus,
+  orokin and murmur; Corpus Amalgam, Narmer and Techrot (not in the mini rules) keep their `bane_of` lists.
+
+Vectors (the twins; T09's files, the remover edits them, engine.md §14). The 350 scenario cases this entry first
+re-pointed from T13 to T17 are now:
+
+- 36 restated as `kind = "external"` cases whose `executor` names the T13 unit test that checks every expected value
+  on T13's functions (the precedent of T08a's TV-06 cases): TV-02-05's eight caller rows (`tv_02_05_caller_rules`),
+  TV-04-12 (5), TV-06-16 (2, `tv_06_16_kitgun_assembly` on the vector's parts from `M:Modular/data`: Catchmoon +
+  Gibber + Arcroid, Tombfinger + Tremor + Splat), TV-06-32 "3.5× zoom" (`tv_06_32_zoom_child_selection`: FR, FR_trig
+  and the zoom-only child per level on the fixture sniper made a Komorex), TV-07-02's Blood Rush check (2,
+  `tv_07_02_blood_rush_check`: E-2.4 with M_b from T13's melee schedule wrapper), TV-07-08 (2), TV-07-22 (11,
+  `tv_07_22_exalted_blade_waves` plus T08b's flight test), TV-07-29 (3), TV-07-30 (2). The probe paths remain T17's.
+- 15 with a scenario file keep `pending = "T17"` (only the probe is missing, the W1F-V1 rule): TV-00-01 steps (5),
+  TV-01-01 (2), TV-01-35 (a), TV-02-16 (3; `tv_02_16_part_and_crit_inputs` checks the L3 inputs), TV-04-09
+  (3), TV-06-33 "Rubico at 500 m" (`tv_06_33_rubico_falloff_in_g_f` checks Φ).
+- 299 are back to `pending = "T13"` (TV-01 80, TV-02 71, TV-04 68, TV-05 58, TV-07 22): T13 re-pointed them without a
+  ruling, and the carried line makes the remover write each scenario file with its fixture pair or restate the case.
+  `pending_t13` lists them and fails until request R-T13-1 is ruled.
+
+Requests to the manager (work-breakdown.md §2.4):
+
+- **R-T13-1 (the 299 cases).** Most name records the mini fixture lacks (Hellfire, Nagantaka Prime, Kuva Nukor, Tenet
+  Detron, Desert Wind, Corpus Amalgam …), and every one reads `Engine::probe` (T17's `todo!`). Writing their scenario
+  files and extension pairs is a curation job of its own (sourced records for each item, `extra/<task>.SOURCES.md`).
+  Proposed: assign them to T17 (probe owner) or split them over the curation tasks that add the items, as W1F-V1 did
+  for the "probe or scenario file only" cases; until then they stay pending on T13, visibly.
+- **R-T13-2 (`GateAssign::Mean` text, engine.md L39, §7.4; `resolve/mod.rs`).** L3 knows the mean of a switch only; a
+  stack gate's mean (08 E-8.15) and a target predicate's probability (08 E-8.9) come from the evaluators. Proposed:
+  the contract text "every dynamic gate at its mean" reads "every switch gate at u_e; stack and target gates are split
+  or averaged by the evaluators", as implemented (or an additive `resolve_point` input of the evaluators' gate means).
+- **R-T13-3 (D-002, 01 register).** Not implemented and not touched: the inspiration rounds the per-type values with
+  CO inside (C depends on the target state, so the rounding would move to the evaluators for the compat profile) and
+  with multipliers it names by item (Mirage/Eclipse, Sharpshot, `multiple`, frozen, Broadhead, `dbl_mult`, Madurai,
+  Cyte), which needs a rules marker per `mult` group. Until a ruling, the oracle harness (T36) must not take the
+  compat profile as reproducing D-002 for an attack with CO or one of those multipliers.
+- **R-T13-4 (D-104 scope).** The register row is Neutralizer-only (`strengthType == "cyte"`); the model has no such
+  marker, so the compat branch applies to every `MultInA` weapon (Lizzie included). Proposed: a weapon-level compat
+  marker from the pipeline (T18) or an explicit exception list in the oracle harness (T36).
+- **R-T13-5 (c_x, 04 E-4.3 row 36, OQ-442).** `CoResolved.c_x` stays 0: no stat row separates the flat-excluded C
+  entries (Hitman's Opportunity on Dread Incarnon). Proposed: a `co_flat_excluded` row (T01a/T19) that L3 copies into
+  `c_x`.
+- **R-T13-6 (`target_vuln` by parameter type).** Now `UnsupportedMechanic` at L2; a carrier needs the source's type per
+  group (a `vuln_add` lowering of the param type, or per-type slots). No curated group uses it yet.
+- **R-T13-7 (zaw slam radius).** The class slam radius is not a data field; the synthesized slams carry no falloff,
+  which the single-target evaluation at the epicentre does not need (07 E-7.32, 06 §8.2); the multi-target mode will.
+- **Carried items still open**: T06 request 1 (`ElemOutcome.gated`), the second half of T06 request 3 (`Cond::Attack`),
+  T07-R4 (two new stat rows, `N_STATS` 310 → 312 with the generated TS and schema), the rest of T08b-2 (PE drains with
+  the Braton Forma re-derivation in T04's, T10's and T11's tests; Torid and Glory categories), as listed under "Not
+  done": each changes other owners' files beyond this task's ownership by more than the carried line names. Proposed:
+  re-assign them explicitly (T06 req 1 and 3 to T19 with T06's lowering; T07-R4 to T19; the fixture parts to a T03
+  fixture round).
+- **Edits in other owners' files to confirm**: besides those listed above, `compile/scenario.rs`, `compile/sources.rs`,
+  `compile/buffs.rs` (the spots), `compile/lower.rs` (the `target_vuln` parameter check) of T06; `schedule/melee.rs`
+  tests of T08b; `tests/properties.rs` of T15c; the twins and `tests/spec_vectors.rs` of T09. The first round's
+  `compile/conditions.rs` (in place of `lower.rs` for `ComboAtLeast`: the lowering of a `combo(n)` condition lives
+  there) and `crates/wfd-server/tests/routes.rs` (the data_version literals) are already listed.
+
+Tests added: `resolve::tests_l3` (15 tests named above), the zaw slam assertions, and the per-type values of
+`resolve_tv_07_08_stance_strike_composition` and `resolve_tv_07_30_gunblade_stance_physical`.

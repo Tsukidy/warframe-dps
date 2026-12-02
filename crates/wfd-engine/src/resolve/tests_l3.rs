@@ -1,0 +1,1046 @@
+//! Unit tests of the L3 rules of `resolve::point` and `assemble` that the scenario vectors cannot reach before T17's
+//! probe (CONTRACTS.md "T13 · review fixes"): the TV-02-05 caller rules of 02 E-2.10 and the spot rows, the T-32 spot
+//! parameters, T-04 on an `adding` row with ρ_co ≠ 1, the gate fold of engine.md §7.4, the T-08 stealth bonus
+//! (TV-04-12), the G_F falloff terms (TV-06-33, TV-07-22), the Exalted Blade wave arithmetic (TV-07-22), the Blood
+//! Rush check of TV-07-02, kitgun assembly on the TV-06-16 parts, the T-38 zoom child (TV-06-32), the TV-02-16
+//! inputs and the compat register rows D-007 and D-211.
+
+// Exact comparisons are intended where the values are exact in binary (grid values, copies, products of small
+// integers).
+#![allow(clippy::float_cmp)]
+
+use smallvec::SmallVec;
+use wfd_model::{
+    AttackIdx, AttackRoles, BuffPick, CoBehaviour, CoSpec, CompatFlags, ConditionMode, DamageType,
+    HitLocation, ParamKey, ParamValue, StableKey, StatKey,
+};
+
+use crate::compile::conditions::{CompiledCondition, CondKind, StackCond};
+use crate::compile::testkit::{build, cs, mini, scenario, weapon};
+use crate::enemy::{PartFlags, ScaledPart};
+use crate::resolve::crit::{crit_chance, crit_factor, crit_multiplier_terms};
+use crate::resolve::point::{
+    PartInputs, SpotTerm, a_buckets, fold_gates, part_factors, split_gates, stealth_sdb,
+};
+use crate::resolve::scalar::{base_scalar, base_scalar_resolved};
+use crate::resolve::tests::{game_data, input, resolve_input};
+use crate::resolve::{ABuckets, BaseVector, GateAssign, MAX_SPLIT_GATES, ResolvedAttack};
+use crate::state::StateVar;
+use crate::stats::{Coeff, EffectRef, StatVec};
+use crate::{Engine, StageCtx};
+
+fn close(a: f64, b: f64, tol: f64) -> bool {
+    (a - b).abs() <= tol * b.abs().max(1.0)
+}
+
+fn rules() -> wfd_model::Rules {
+    crate::test_support::mini_rules()
+}
+
+/// A scaled part.
+fn part(p: f64, h: f64, wp: bool, head: bool) -> ScaledPart {
+    ScaledPart {
+        multiplier: p,
+        headcrit: h,
+        tier_add: 0,
+        weak_point: wp,
+        headshot: head,
+        non_body: false,
+        crit_disabled: false,
+        part_dr: 0.0,
+    }
+}
+
+const BODY: ScaledPart = ScaledPart {
+    multiplier: 1.0,
+    headcrit: 1.0,
+    tier_add: 0,
+    weak_point: false,
+    headshot: false,
+    non_body: false,
+    crit_disabled: false,
+    part_dr: 0.0,
+};
+
+/// The ST-6 inputs of a direct hit on `hit` (T-03 part) with the body part as the radial part, no build terms.
+fn inputs<'a>(parts: &'a [ScaledPart], flags: &'a [PartFlags]) -> PartInputs<'a> {
+    PartInputs {
+        parts,
+        flags,
+        t03_body: false,
+        is_object: false,
+        torso_only: false,
+        one_x: false,
+        radial_part: 1,
+        m_hsu: 1.0,
+        wp: 0.0,
+        hs: 0.0,
+        bp: 0.0,
+        spots: &[],
+    }
+}
+
+const FLAGS: [PartFlags; 2] = [
+    PartFlags {
+        no_armor: false,
+        no_faction_mod: false,
+        status_ok: true,
+        wp_bonus_ok: true,
+    },
+    PartFlags {
+        no_armor: false,
+        no_faction_mod: false,
+        status_ok: true,
+        wp_bonus_ok: true,
+    },
+];
+
+fn sonar(s: f64) -> SpotTerm {
+    SpotTerm {
+        s,
+        torso: false,
+        nodes: 1.0,
+    }
+}
+
+/// TV-02-05, the caller rules of 02 E-2.10 (the scenario rows of the twin): 1×-headshot weapon head 1.3 (h = 1),
+/// Cernos Prime head 5.85, Meticulous Aim body 0.55, 1×-headshot attack on a non-head weak point 1 (0.55 with ΣBP
+/// 0.45) and on a Sonar limb 5, Symbilyst body 0.55 and its `non_body` shield 1, the Efervon `non_body` weak point 1,
+/// radial with Meticulous Aim 0.55, the Zymos Headshot Explosion on its parent's head (Part 3, × c_1 13.784615993499756,
+/// EV at CC 0.05 3.5392307996749874), the Juggernaut maw (part(maw) P 10, h 4: 80.01954078674316) and the Acuity head
+/// hit factor 72.61773326396943.
+#[test]
+fn tv_02_05_caller_rules() {
+    let rules = rules();
+    let ctx = StageCtx::new(&rules, CompatFlags::empty());
+    let head = part(3.0, 2.0, true, true);
+    // 1×-headshot weapon, head: P 3, ΣWP 3.5, ΣHS 0.3 → 1.3, h = 1.
+    let parts = [head, BODY];
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            one_x: true,
+            wp: 3.5,
+            hs: 0.3,
+            ..inputs(&parts, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 1.3, 1e-12) && r.direct.h == 1.0);
+    // Cernos Prime head: P 3, ΣHS 0.3, M_hsu 1.5 → 5.85.
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            hs: 0.3,
+            m_hsu: 1.5,
+            ..inputs(&parts, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 5.85, 1e-12));
+    // Meticulous Aim body (T-03 body): P 1, ΣBP 0.45 → 0.55; radial with Meticulous Aim 0.55.
+    let body = [BODY, BODY];
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            t03_body: true,
+            bp: 0.45,
+            ..inputs(&body, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 0.55, 1e-12) && close(r.radial.factor, 0.55, 1e-12));
+    // 1×-headshot attack on a non-head weak point: P 3, ΣWP 3.5 → 1 (with ΣBP 0.45: 0.55).
+    let wp_part = [part(3.0, 1.0, true, false), BODY];
+    for (bp, want) in [(0.0, 1.0), (0.45, 0.55)] {
+        let r = part_factors(
+            &ctx,
+            &PartInputs {
+                one_x: true,
+                wp: 3.5,
+                bp,
+                ..inputs(&wp_part, &FLAGS)
+            },
+        );
+        assert!(close(r.direct.factor, want, 1e-12), "{bp}");
+    }
+    // 1×-headshot attack on a Sonar limb (T-03 part(limb), L = hit_part): P 1, ΣWP 3.5, s_son 5 → 5.
+    let limb = [BODY, BODY];
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            one_x: true,
+            wp: 3.5,
+            spots: &[sonar(5.0)],
+            ..inputs(&limb, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 5.0, 1e-12) && r.direct.weak_point);
+    // Symbilyst: the body hit with Meticulous Aim 0.55, its `non_body` shield part 1 (EC-02-90).
+    let mut shield = BODY;
+    shield.non_body = true;
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            bp: 0.45,
+            ..inputs(&[shield, BODY], &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 1.0, 1e-12) && !r.direct.headshot);
+    // Efervon Tank growth: `non_body` weak point P 1, `wp_bonus_ok = false`, ΣWP 3.5, ΣBP 0.45 → 1, still a weak point.
+    let mut growth = part(1.0, 1.0, true, false);
+    growth.non_body = true;
+    let mut fl = FLAGS;
+    fl[0].wp_bonus_ok = false;
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            wp: 3.5,
+            bp: 0.45,
+            ..inputs(&[growth, BODY], &fl)
+        },
+    );
+    assert!(close(r.direct.factor, 1.0, 1e-12) && r.direct.weak_point);
+    // A non-head weak point with `wp_bonus_ok = false` (illustrative P 1.5): 1.5; with it true: 5.0.
+    let wp15 = [part(1.5, 1.0, true, false), BODY];
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            wp: 3.5,
+            ..inputs(&wp15, &fl)
+        },
+    );
+    assert!(close(r.direct.factor, 1.5, 1e-12));
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            wp: 3.5,
+            ..inputs(&wp15, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 5.0, 1e-12));
+    // Zymos Headshot Explosion (`radial_parent_part`, T-03 head): the radial instance on the parent's head, P 3, h 2,
+    // ΣHS 0.3 not applied; CDM0 2.3 (Q 2.297435998916626), k = 1 → 13.784615993499756; EV at CC 0.05.
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            hs: 0.3,
+            radial_part: 0,
+            ..inputs(&parts, &FLAGS)
+        },
+    );
+    assert!(close(r.radial.factor, 3.0, 1e-12) && r.radial.h == 2.0 && !r.radial.headshot);
+    let cdm = crit_multiplier_terms(2.3, &[], 0.0, 0.0, 0.0, 1.0).cdm;
+    assert_eq!(cdm, 2.297435998916626);
+    let c1 = crit_factor(1, cdm, r.radial.h, 0.0);
+    assert!(close(r.radial.factor * c1, 13.784615993499756, 1e-12));
+    let ev = 0.95 * crit_factor(0, cdm, r.radial.h, 0.0) + 0.05 * c1;
+    assert!(close(r.radial.factor * ev, 3.5392307996749874, 1e-12));
+    // The unflagged radial instance is on the body: 1 × 2.297435998916626.
+    let r = part_factors(&ctx, &inputs(&parts, &FLAGS));
+    assert!(close(
+        r.radial.factor * crit_factor(1, cdm, r.radial.h, 0.0),
+        cdm,
+        1e-12
+    ));
+    // Juggernaut maw (T-03 part(maw): P 10, h 4, a weak point), CDM0 2.0 quantized, no mods, k = 1 → 80.01954078674316.
+    let maw = [part(10.0, 4.0, true, false), BODY];
+    let r = part_factors(&ctx, &inputs(&maw, &FLAGS));
+    let cdm = crit_multiplier_terms(2.0, &[], 0.0, 0.0, 0.0, 1.0).cdm;
+    assert!(close(
+        r.direct.factor * crit_factor(1, cdm, r.direct.h, 0.0),
+        80.01954078674316,
+        1e-12
+    ));
+    // Acuity head: Part 8.25 (P 3, ΣWP 3.5, k_wp 1.5), CDM 4.401074743270875, h 2 → 72.61773326396943.
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            wp: 3.5,
+            ..inputs(&parts, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 8.25, 1e-12));
+    let cdm = crit_multiplier_terms(2.0, &[], 0.0, 1.2, 0.0, 1.0).cdm;
+    assert!(close(
+        r.direct.factor * crit_factor(1, cdm, r.direct.h, 0.0),
+        72.61773326396943,
+        1e-12
+    ));
+    // Sonar and Detect Vulnerability on one 1× limb (s 5 × 2.75): 72.1875; Sonar with 2 nodes: 131.25.
+    for (spots, want) in [
+        (vec![sonar(5.0), sonar(2.75)], 72.1875),
+        (
+            vec![SpotTerm {
+                s: 5.0,
+                torso: false,
+                nodes: 2.0,
+            }],
+            131.25,
+        ),
+    ] {
+        let r = part_factors(
+            &ctx,
+            &PartInputs {
+                wp: 4.25,
+                spots: &spots,
+                ..inputs(&limb, &FLAGS)
+            },
+        );
+        assert!(close(r.direct.factor, want, 1e-12), "{want}");
+    }
+}
+
+/// 02 E-2.10 spot_σ by T-03, L_σ and `torso_only` (the radial-spot rule, OQ-224): radial with a Sonar spot at T-03
+/// body and L = hit_part is 5 (TV-02-05 "radial with a torso Sonar spot"); a `torso_only` attack with T-03 head takes
+/// a `hit_part` spot on neither its body hit nor its radial instances (the spot sits on the head), and a `torso`
+/// spot on both.
+#[test]
+fn e_2_10_spot_rows_follow_t03() {
+    let rules = rules();
+    let ctx = StageCtx::new(&rules, CompatFlags::empty());
+    // T-03 body (the default), L = hit_part: the body hit is a weak spot (Part_A = 1 + ΣWP, ΣWP 0 here) and the
+    // radial instance takes M_son: 5 and 5.
+    let body = [BODY, BODY];
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            t03_body: true,
+            spots: &[sonar(5.0)],
+            ..inputs(&body, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 5.0, 1e-12) && r.direct.weak_point);
+    assert!(close(r.radial.factor, 5.0, 1e-12) && !r.radial.weak_point);
+    // T-03 head, L = hit_part, an ordinary attack: the head hit takes the spot, the radial instance does not.
+    let head = [part(3.0, 2.0, true, true), BODY];
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            spots: &[sonar(5.0)],
+            ..inputs(&head, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 15.0, 1e-12) && r.direct.h == 2.0);
+    assert!(close(r.radial.factor, 1.0, 1e-12));
+    // T-03 head, a `torso_only` attack: its direct hit is on the body, which is not the T-03 part, so a hit_part spot
+    // reaches neither the body hit (no weak point, no M_son) nor the radial instance.
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            torso_only: true,
+            wp: 3.5,
+            spots: &[sonar(5.0)],
+            ..inputs(&head, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 1.0, 1e-12) && !r.direct.weak_point);
+    assert!(close(r.radial.factor, 1.0, 1e-12));
+    // A torso spot (L = torso) reaches the torso-only body hit and the radial instance, at T-03 head as at body.
+    let torso = [SpotTerm {
+        s: 5.0,
+        torso: true,
+        nodes: 1.0,
+    }];
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            torso_only: true,
+            spots: &torso,
+            ..inputs(&head, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 5.0, 1e-12) && r.direct.weak_point);
+    assert!(close(r.radial.factor, 5.0, 1e-12));
+    // ... and not an ordinary head hit at T-03 head (the head is not the body part).
+    let r = part_factors(
+        &ctx,
+        &PartInputs {
+            spots: &torso,
+            ..inputs(&head, &FLAGS)
+        },
+    );
+    assert!(close(r.direct.factor, 3.0, 1e-12));
+    assert!(close(r.radial.factor, 5.0, 1e-12));
+}
+
+/// D-211 (compat): every headshot part takes the inspiration's P 3, h 2; the row is touched on headshot parts in both
+/// profiles.
+#[test]
+fn d211_compat_head_multiplier() {
+    let rules = rules();
+    let murmur_head = [part(1.5, 1.5, true, true), BODY];
+    let game = StageCtx::new(&rules, CompatFlags::empty());
+    let r = part_factors(&game, &inputs(&murmur_head, &FLAGS));
+    assert_eq!((r.direct.factor, r.direct.h), (1.5, 1.5));
+    let compat = StageCtx::new(&rules, CompatFlags::D211_HEAD_MULTIPLIER_PER_ENEMY);
+    let r = part_factors(&compat, &inputs(&murmur_head, &FLAGS));
+    assert_eq!((r.direct.factor, r.direct.h), (3.0, 2.0));
+}
+
+/// T-32 through L0 and L3: the fixture's Sonar buff with `spot_location = torso` and `spot_nodes = 2` reaches
+/// `CompiledScenario.spots`, and M_son = s_son² lands on the T-03 body hit and the radial instance; at T-03 head the
+/// torso spot leaves the head hit alone; at T-03 head with `hit_part` it is on the head hit only.
+#[test]
+fn t32_spot_params_reach_l3() {
+    let gd = game_data();
+    let sonar_key = StableKey(3612);
+    for (loc, nodes, t03, direct, radial) in [
+        ("torso", 2.0, HitLocation::Body, 25.0, 25.0),
+        ("torso", 2.0, HitLocation::Head, 1.0, 25.0),
+        ("hit_part", 1.0, HitLocation::Head, 5.0, 1.0),
+        ("hit_part", 1.0, HitLocation::Body, 5.0, 5.0),
+    ] {
+        let mut inp = input("data/fixtures/scenarios/braton_prime_lancer_l100_sp.json");
+        inp.scenario.toggles.hit_location = t03.clone();
+        let mut params = std::collections::BTreeMap::new();
+        params.insert(
+            ParamKey::new("spot_location"),
+            ParamValue::Choice(loc.into()),
+        );
+        params.insert(ParamKey::new("spot_nodes"), ParamValue::Num(nodes));
+        inp.scenario.buffs.push(BuffPick {
+            buff: sonar_key,
+            params,
+            caster: None,
+        });
+        let (r, _) = gd.resolve(&inp).expect("the scenario resolves");
+        let e = Engine::new(gd.bundle());
+        let c = e
+            .compile_scenario(&r.build, &r.scenario, None)
+            .expect("L0 compiles");
+        assert_eq!(c.spots.len(), 1, "{loc}");
+        assert_eq!(c.spots[0].torso, loc == "torso");
+        assert_eq!(c.spots[0].nodes, nodes);
+        let cb = e.compile_build(&c, &r.build).expect("L2 compiles");
+        let ra = e.resolve(&c, &cb, cb.attacks[0]);
+        // The Lancer head is P 3 (Grineer); the body P 1.
+        let p_direct = if t03 == HitLocation::Head { 3.0 } else { 1.0 };
+        assert!(
+            close(ra.part.direct.factor, p_direct * direct, 1e-12),
+            "{loc} {t03:?}: {}",
+            ra.part.direct.factor
+        );
+        assert!(
+            close(ra.part.radial.factor, radial, 1e-12),
+            "{loc} {t03:?}: radial {}",
+            ra.part.radial.factor
+        );
+    }
+}
+
+/// The resolved attack of `attack` for the testkit scenario of `w` with toggles `tg` (no mods).
+fn resolve_kit(
+    b: &wfd_model::Bundle,
+    w: &wfd_model::Weapon,
+    tg: impl Fn(&mut wfd_model::Toggles),
+    attack: AttackIdx,
+) -> ResolvedAttack {
+    let enemy = b.enemies[0].unique_name.as_str().to_owned();
+    let mut s = scenario(b, &enemy, ConditionMode::AllMax);
+    tg(&mut s.toggles);
+    let bd = build(w);
+    let c = cs(b, &bd, &s);
+    let cb = crate::compile::build::compile_build(b, &c, &bd).expect("L2 compiles");
+    Engine::new(b).resolve(&c, &cb, attack)
+}
+
+fn base_of(ra: &ResolvedAttack) -> BaseVector {
+    BaseVector {
+        b: ra.base,
+        total: ra.base_total,
+        b_ref: ra.base_ref,
+        x: [0.0; wfd_model::N_DT],
+    }
+}
+
+/// 00 §6.1 T-04 on an `adding` row with ρ_co ≠ 1 (the fixture bow's charged shot, ρ_co 0.5, 04 §2.7): `multiplying`
+/// with ρ_co = 1, so Y = Y0·(1 + C)·G_F, not Y0·(1 + 0.5·C)·G_F; T-04 off: Y = Y0 + 0.5·B_ref·C.
+#[test]
+fn t04_adding_uses_multiplying_with_rho_1() {
+    let b = mini();
+    let w = weapon(&b, "HuntingBow").clone();
+    let charged = AttackIdx(1);
+    assert_eq!(w.attacks[1].co.behaviour, CoBehaviour::Adding);
+    assert_eq!(w.attacks[1].co.ratio, 0.5);
+    let ctx = StageCtx::new(&b.rules, CompatFlags::empty());
+    let c = 1.6;
+    let off = resolve_kit(&b, &w, |_| {}, charged);
+    assert_eq!((off.co.behaviour, off.co.rho), (CoBehaviour::Adding, 0.5));
+    let y0 = off.base_total;
+    let y = base_scalar_resolved(&ctx, &base_of(&off), a_buckets(&off), off.g_f, &off.co);
+    assert!(close(y.at(c), y0 + 0.5 * off.base_ref * c, 1e-12));
+    let on = resolve_kit(&b, &w, |t| t.co_multiplicative = true, charged);
+    assert_eq!(
+        (on.co.behaviour, on.co.rho, on.co.b_co),
+        (CoBehaviour::Multiplying, 1.0, on.base_ref)
+    );
+    let y = base_scalar_resolved(&ctx, &base_of(&on), a_buckets(&on), on.g_f, &on.co);
+    assert!(
+        close(y.at(c), y0 * (1.0 + c) * on.g_f, 1e-12),
+        "{}",
+        y.at(c)
+    );
+}
+
+fn cond(kind: CondKind) -> CompiledCondition {
+    CompiledCondition {
+        source: EffectRef {
+            item: wfd_model::ItemId(0),
+            effect: 0,
+        },
+        key: wfd_model::EffectKey::new("test#c"),
+        class: wfd_model::ClassSet::C,
+        kind,
+    }
+}
+
+fn coeff(slot: StatKey, coef: f64, vars: &[StateVar]) -> Coeff {
+    Coeff {
+        slot: slot.index() as u16,
+        coef,
+        vars: SmallVec::from_slice(vars),
+    }
+}
+
+/// engine.md §7.4: the gate fold. `Fixed(bits)` folds a split gate's terms on (a switch at 1) or leaves them out;
+/// `Mean` folds a switch at u_e = on/period and leaves a stack gate (mean unknown at L3) out; a `cc_set` term folds
+/// only when its gate is fixed on. With five gates the fifth is beyond the split limit: `linearized`, and folded at
+/// its mean under every `Fixed` assignment.
+#[test]
+fn gate_fold_fixed_mean_and_split_limit() {
+    let sla = StatKey::Phys(wfd_model::Ips::SLA);
+    let switch = |on: f64, period: f64| cond(CondKind::Switch { on, period });
+    let stack = cond(CondKind::Stacks(Box::new(StackCond {
+        gain: wfd_model::Cond::Always,
+        active: wfd_model::Cond::Always,
+        stacks: None,
+    })));
+    let conds = vec![switch(2.0, 8.0), stack, switch(1.0, 2.0)];
+    let coeffs = vec![
+        coeff(sla, 0.4, &[StateVar::Switch(0)]),
+        coeff(sla, 0.2, &[StateVar::CondStacks(1)]),
+        coeff(StatKey::CcSet, 0.9, &[StateVar::Switch(2)]),
+        // A linear row: never folded at L3.
+        coeff(StatKey::BaseDmg, 1.0, &[StateVar::Switch(0)]),
+    ];
+    let g = split_gates(&conds, &coeffs);
+    assert_eq!(
+        (&g.ids[..usize::from(g.len)], g.linearized),
+        (&[0u16, 1, 2][..], false)
+    );
+    let fold = |a: GateAssign| {
+        let mut sv = StatVec::ZERO.to_f64();
+        fold_gates(&conds, &coeffs, &g, a, &mut sv);
+        (
+            sv.get(sla),
+            sv.get(StatKey::CcSet),
+            sv.get(StatKey::BaseDmg),
+        )
+    };
+    assert_eq!(fold(GateAssign::Fixed(0b000)), (0.0, 0.0, 0.0));
+    assert_eq!(fold(GateAssign::Fixed(0b001)), (0.4, 0.0, 0.0));
+    assert_eq!(
+        fold(GateAssign::Fixed(0b011)),
+        (0.6000000000000001, 0.0, 0.0)
+    );
+    assert_eq!(fold(GateAssign::Fixed(0b100)), (0.0, 0.9, 0.0));
+    // Mean: the switch at u_e = 2/8 (0.4 × 0.25 = 0.1); the stack gate out; no override from a mean.
+    assert_eq!(fold(GateAssign::Mean), (0.1, 0.0, 0.0));
+    // Five switch gates: four are split, the fifth (id 4, u_e 0.5) is linearized at its mean.
+    let conds: Vec<CompiledCondition> = (0..5).map(|_| switch(1.0, 2.0)).collect();
+    let coeffs: Vec<Coeff> = (0..5u16)
+        .map(|i| coeff(sla, 0.1 * f64::from(i + 1), &[StateVar::Switch(i)]))
+        .collect();
+    let g = split_gates(&conds, &coeffs);
+    assert_eq!(usize::from(g.len), MAX_SPLIT_GATES);
+    assert!(g.linearized);
+    let mut sv = StatVec::ZERO.to_f64();
+    fold_gates(&conds, &coeffs, &g, GateAssign::Fixed(0b0001), &mut sv);
+    // Gate 0 on (0.1), gates 1-3 off, gate 4 at its mean 0.5 × 0.5.
+    assert!(close(sv.get(sla), 0.1 + 0.25, 1e-15), "{}", sv.get(sla));
+}
+
+/// 04 E-4.16 / 00 §2.4 `stealth_bonus` (TV-04-12): on a maximum-rank-30 weapon at CDM 3, h 1: rank 30 SDB 7 (c_0 8,
+/// c_1 10, c_2 12), rank 15 SDB 4 (c_0 5, c_1 7), rank 0 SDB 1 (c_0 2); the rank-40 form `1 + 0.15·rank` (OQ-407,
+/// adopted by 00 §2.4 and T-08 for weapons with maximum rank 40): rank 30 → 5.5, rank 20 → 4, rank 40 → 7.
+#[test]
+fn tv_04_12_stealth_bonus_by_maximum_rank() {
+    let sdb = stealth_sdb(30, 30);
+    assert_eq!(sdb, 7.0);
+    let c: Vec<f64> = (0..3).map(|k| crit_factor(k, 3.0, 1.0, sdb)).collect();
+    assert_eq!(c, vec![8.0, 10.0, 12.0]);
+    let sdb = stealth_sdb(30, 15);
+    assert!(close(sdb, 4.0, 1e-15));
+    assert!(close(crit_factor(0, 3.0, 1.0, sdb), 5.0, 1e-15));
+    assert!(close(crit_factor(1, 3.0, 1.0, sdb), 7.0, 1e-15));
+    assert_eq!(stealth_sdb(30, 0), 1.0);
+    assert_eq!(crit_factor(0, 3.0, 1.0, stealth_sdb(30, 0)), 2.0);
+    assert!(close(stealth_sdb(40, 30), 5.5, 1e-15));
+    assert!(close(stealth_sdb(30, 20), 5.0, 1e-15));
+    assert!(close(stealth_sdb(40, 20), 4.0, 1e-15));
+    assert!(close(stealth_sdb(40, 40), 7.0, 1e-15));
+}
+
+/// TV-06-33 "Rubico at 500 m": L3 puts the falloff of 06 E-6.20 into G_F at the T-27 distance (400-600 m to 50 %:
+/// Φ = 0.75); at 0 m G_F carries no falloff.
+#[test]
+fn tv_06_33_rubico_falloff_in_g_f() {
+    let gd = game_data();
+    let at = |d: f64| {
+        let mut inp =
+            input("crates/wfd-engine/tests/spec_vectors/scenarios/rubico_d500_lancer_l100_sp.json");
+        inp.scenario.toggles.distance_m = d;
+        resolve_input(&gd, &inp)[0]
+    };
+    let far = at(500.0);
+    let near = at(0.0);
+    assert!(
+        close(far.g_f / near.g_f, 0.75, 1e-12),
+        "{} / {}",
+        far.g_f,
+        near.g_f
+    );
+}
+
+/// TV-07-22 (07 E-7.43, 04 rows 188-189), the Exalted Blade arithmetic on T13's functions: Normal Attack IMP 37.5,
+/// PUN 37.5, SLA 175 (q 5, 5, 22 /32); Neutral input 1 at 300 %: blade 117.1875, 117.1875, 515.625 (Σ 750); a light
+/// wave 750 at 0 m and 375 at 35 m (Φ_w in G_F); Heavy 1 at M_h 12 with Killing Blow (A 1.2): blade 33,000, wave
+/// 2,750, total 38,500 / 35,750; with CO (C 1.6): blade strike (adding, r_in 1.28) 2,286, light wave (adding, ρ_co 2)
+/// 3,150 / 2,775, heavy wave (multiplying) 7,150 / 3,575, heavy blade 57,000, heavy total 71,300.
+#[test]
+fn tv_07_22_exalted_blade_waves() {
+    use crate::resolve::melee::wave_falloff;
+    use crate::resolve::{ComposeInputs, compose};
+    let rules = rules();
+    let ctx = StageCtx::new(&rules, CompatFlags::empty());
+    let mut b = [0.0; wfd_model::N_DT];
+    b[DamageType::IMP.index()] = 37.5;
+    b[DamageType::PUN.index()] = 37.5;
+    b[DamageType::SLA.index()] = 175.0;
+    let base = BaseVector {
+        b,
+        total: 250.0,
+        b_ref: 250.0,
+        x: [0.0; wfd_model::N_DT],
+    };
+    let sv = StatVec::ZERO.to_f64();
+    let comp = compose(
+        &ctx,
+        &ComposeInputs::new(
+            &base,
+            &sv,
+            &crate::ElemOutcome::default(),
+            &[],
+            Default::default(),
+        ),
+        [0.0; 3],
+        false,
+        wfd_model::StatusSet::empty(),
+    );
+    assert_eq!(
+        DamageType::IPS.map(|t| comp.ratio_q[t.index()] * 32.0),
+        [5.0, 5.0, 22.0]
+    );
+    let co = |behaviour, ratio| CoSpec {
+        behaviour,
+        ratio,
+        ..CoSpec::default()
+    };
+    let none = co(CoBehaviour::None, 1.0);
+    let y = |a: f64, g_f: f64, spec: &CoSpec, c: f64| {
+        base_scalar(&ctx, &base, ABuckets { a, a_w: 0.0 }, g_f, spec).at(c)
+    };
+    // Neutral input 1: the 300 % blade strike per type and the wave by distance.
+    let blade = 3.0 * y(0.0, 1.0, &none, 0.0);
+    let per_type: Vec<f64> = DamageType::IPS
+        .iter()
+        .map(|t| comp.ratio_q[t.index()] * blade)
+        .collect();
+    assert_eq!(per_type, vec![117.1875, 117.1875, 515.625]);
+    assert_eq!(blade, 750.0);
+    assert_eq!(3.0 * y(0.0, wave_falloff(0.0), &none, 0.0), 750.0);
+    assert!(close(
+        3.0 * y(0.0, wave_falloff(35.0), &none, 0.0),
+        375.0,
+        1e-12
+    ));
+    // Heavy 1 (H 5) at M_h 12 with Killing Blow (A 1.2): the blade strike × M_h, the waves without.
+    let heavy_blade = 5.0 * y(1.2, 1.0, &none, 0.0) * 12.0;
+    let heavy_wave = |d: f64| 5.0 * y(1.2, wave_falloff(d), &none, 0.0);
+    assert!(close(heavy_blade, 33_000.0, 1e-12));
+    assert!(close(heavy_wave(0.0), 2_750.0, 1e-12));
+    assert!(close(heavy_blade + 2.0 * heavy_wave(0.0), 38_500.0, 1e-12));
+    assert!(close(heavy_blade + 2.0 * heavy_wave(35.0), 35_750.0, 1e-12));
+    // CO per wave id, C = 1.6. Blade strike: D6 adding with r_in 1.28 (the stance's Neutral cell; 04 E-4.6).
+    let adding = co(CoBehaviour::Adding, 1.0);
+    let sy = base_scalar(&ctx, &base, ABuckets::default(), 1.0, &adding);
+    assert!(close(
+        3.0 * (sy.y_const + 1.28 * sy.y_per_c * 1.6),
+        2_286.0,
+        1e-12
+    ));
+    // Light wave: adding, ρ_co 2 on B_ref,j = 750 (the strike's), r_in 1; Φ_w in G_F, omitted by the CO term.
+    let wave = co(CoBehaviour::Adding, 2.0);
+    for (d, want) in [(0.0, 3_150.0), (35.0, 2_775.0)] {
+        let w = base_scalar(&ctx, &base, ABuckets::default(), wave_falloff(d), &wave);
+        assert!(
+            close(3.0 * w.at(1.6), want, 1e-12),
+            "{d}: {}",
+            3.0 * w.at(1.6)
+        );
+    }
+    // Heavy wave: multiplying, with Killing Blow: 1,250 × 2.2 × 2.6.
+    let mult = co(CoBehaviour::Multiplying, 1.0);
+    for (d, want) in [(0.0, 7_150.0), (35.0, 3_575.0)] {
+        assert!(close(
+            5.0 * y(1.2, wave_falloff(d), &mult, 1.6),
+            want,
+            1e-12
+        ));
+    }
+    // Heavy 1 at M_h 12 with CO: the blade strike (D6, Heavy column blank: r_in 1) (2,750 + 2,000) × 12 = 57,000; the
+    // heavy total at 0 m 57,000 + 2 × 7,150 = 71,300.
+    let hb =
+        5.0 * base_scalar(&ctx, &base, ABuckets { a: 1.2, a_w: 0.0 }, 1.0, &adding).at(1.6) * 12.0;
+    assert!(close(hb, 57_000.0, 1e-12));
+    assert!(close(
+        hb + 2.0 * 5.0 * y(1.2, 1.0, &mult, 1.6),
+        71_300.0,
+        1e-12
+    ));
+}
+
+/// L3 puts the Exalted Blade wave falloff Φ_w (07 E-7.43) into G_F of a wave attack (`Synthesized::LightWavesFrom`):
+/// at d = 35 m G_F is 0.5 of the blade's.
+#[test]
+fn wave_falloff_enters_g_f_of_wave_attacks() {
+    let mut b = mini();
+    let wi = b
+        .weapons
+        .iter()
+        .position(|w| w.unique_name.as_str().ends_with("PrimeNikana"))
+        .expect("Nikana Prime");
+    let mut wave = b.weapons[wi].attacks[0].clone();
+    let n = b.weapons[wi].attacks.len();
+    wave.key = wfd_model::AttackKey {
+        slug: "light_waves".into(),
+        idx: u8::try_from(n).expect("index"),
+    };
+    wave.synthesized = Some(wfd_model::Synthesized::LightWavesFrom {
+        normal: AttackIdx(0),
+    });
+    b.weapons[wi].attacks.push(wave);
+    let w = b.weapons[wi].clone();
+    let d35 = |t: &mut wfd_model::Toggles| t.distance_m = 35.0;
+    let blade = resolve_kit(&b, &w, d35, AttackIdx(0));
+    let wave = resolve_kit(&b, &w, d35, AttackIdx(u8::try_from(n).expect("index")));
+    assert!(
+        close(wave.g_f, 0.5 * blade.g_f, 1e-12),
+        "{} vs {}",
+        wave.g_f,
+        blade.g_f
+    );
+}
+
+/// TV-07-02's Blood Rush check (E-2.4 with M_b): the light loop of TV-07-01 on the fixture Nikana Prime (Blind
+/// Justice, FR_w 65/60) through T13's melee schedule wrapper; the strike-average crit chance of CC0 0.28 with True
+/// Steel 1.20 and Blood Rush 0.40·(M_b − 1) is 1.003821 at ΣAS 0 and 1.466244 at ΣAS 1.45.
+#[test]
+fn tv_07_02_blood_rush_check() {
+    let gd = game_data();
+    let mut inp = input("data/fixtures/scenarios/nikana_prime_blind_justice_light_loop.json");
+    inp.build
+        .slots
+        .retain(|s| s.slot == wfd_model::SlotId::Stance);
+    let (r, _) = gd.resolve(&inp).expect("the scenario resolves");
+    let e = Engine::new(gd.bundle());
+    let c = e
+        .compile_scenario(&r.build, &r.scenario, None)
+        .expect("L0 compiles");
+    let cb = e.compile_build(&c, &r.build).expect("L2 compiles");
+    let ra0 = e.resolve(&c, &cb, cb.attacks[0]);
+    let m0 = ra0.melee.expect("melee stats");
+    assert!(
+        close(m0.attack_speed, 65.0 / 60.0, 1e-12),
+        "AS {}",
+        m0.attack_speed
+    );
+    for (as_sum, want) in [(0.0, 1.003821), (1.45, 1.466244)] {
+        let mut ra = ra0;
+        if let Some(m) = ra.melee.as_mut() {
+            m.as_bonus = as_sum;
+            m.attack_speed = 65.0 / 60.0 * (1.0 + as_sum);
+        }
+        let s =
+            crate::resolve::slash::melee_schedule_resolved(gd.bundle(), &c, &cb.point(), &ra, 20.0)
+                .expect("the schedule");
+        let lights: Vec<f64> = s
+            .shots
+            .iter()
+            .filter_map(|x| x.melee)
+            .filter(|m| m.kind == crate::schedule::MeleeKind::Light)
+            .map(|m| m.m_b)
+            .collect();
+        assert!(!lights.is_empty());
+        let cc: f64 = lights
+            .iter()
+            .map(|m_b| crit_chance(0.28, 0.0, 1.2 + 0.4 * (m_b - 1.0), 0.0, 0.0, 1.0))
+            .sum::<f64>()
+            / lights.len() as f64;
+        assert!(close(cc, want, 5e-7), "ΣAS {as_sum}: {cc}");
+    }
+}
+
+/// TV-06-16 kitgun assembly (06 E-6.30) on the vector's parts: the Catchmoon chamber with the Gibber grip and the
+/// Arcroid loader (`M:Modular/data` KitgunSecondary Chamber.Catchmoon L9-46, Loader.Arcroid L246-253) → HEA 119,
+/// IMP 41, FR0 3.17, CC0 0.24, CDM0 2.0, SC0 0.24, Mag0 9 (tier Med), R0 1.5; the Tombfinger primary chamber with
+/// the Tremor grip and the Splat loader (KitgunPrimary Chamber.Tombfinger L563-589, Loader.Splat L744-751) → IMP 69,
+/// RAD 47, FR0 2.13, CT0 1.4, CC0 0.38, CDM0 2.3, SC0 0.16, Mag0 23, R0 1.7. The fixture's Catchmoon chamber gets
+/// the Gibber column; the other parts are built here from the module values.
+#[test]
+fn tv_06_16_kitgun_assembly() {
+    use wfd_model::{ChamberGrip, ModularKind, ModularPart, ModularPartKind, ReloadSpec};
+    let mut b = mini();
+    let template_grip = b
+        .modular
+        .grips
+        .iter()
+        .find(|g| g.kind == ModularPartKind::KitgunGrip)
+        .expect("a kitgun grip")
+        .clone();
+    let template_loader = b.modular.loaders[0].clone();
+    let grip = |b: &mut wfd_model::Bundle| -> u16 {
+        b.modular.grips.push(template_grip.clone());
+        u16::try_from(b.modular.grips.len() - 1).expect("grip index")
+    };
+    let loader = |b: &mut wfd_model::Bundle, cc, cd, sc, tier: &str, reload| -> u16 {
+        b.modular.loaders.push(ModularPart {
+            cc,
+            cd,
+            sc,
+            magazine_tier: Some(tier.into()),
+            reload: Some(reload),
+            ..template_loader.clone()
+        });
+        u16::try_from(b.modular.loaders.len() - 1).expect("loader index")
+    };
+    let dv = |pairs: &[(DamageType, f64)]| {
+        let mut v = [0.0; wfd_model::N_DT];
+        for (t, x) in pairs {
+            v[t.index()] = *x;
+        }
+        v
+    };
+    // Secondary: Catchmoon + Gibber + Arcroid.
+    let gibber = grip(&mut b);
+    let arcroid = loader(&mut b, 0.03, 0.0, 0.03, "Med", 1.5);
+    let wi = b
+        .weapons
+        .iter()
+        .position(|w| {
+            w.modular
+                .as_ref()
+                .is_some_and(|m| m.kind == ModularKind::Kitgun)
+        })
+        .expect("the fixture kitgun");
+    let ci = usize::from(b.weapons[wi].modular.as_ref().expect("modular").base);
+    b.modular.chambers[ci].by_grip.push(ChamberGrip {
+        grip: gibber,
+        damage: dv(&[(DamageType::HEA, 119.0), (DamageType::IMP, 41.0)]),
+        fire_rate: 3.17,
+        charge_time: None,
+        range: Some(20.0),
+    });
+    let mut bd = build(&b.weapons[wi]);
+    bd.variant.kitgun = Some((gibber, arcroid));
+    let a = crate::assemble::assemble(&b, &bd, &wfd_model::Toggles::default()).expect("assembles");
+    let atk = &a.weapon.attacks[0];
+    assert_eq!(
+        atk.base,
+        dv(&[(DamageType::HEA, 119.0), (DamageType::IMP, 41.0)])
+    );
+    assert_eq!(atk.fire.rate, 3.17);
+    assert!(close(atk.cc, 0.24, 1e-12) && close(atk.cd, 2.0, 1e-12) && close(atk.sc, 0.24, 1e-12));
+    assert_eq!(a.weapon.magazine.as_ref().map(|m| m.size), Some(9.0));
+    assert_eq!(a.weapon.reload, ReloadSpec::Standard { time: 1.5 });
+    // Primary: Tombfinger + Tremor + Splat, the chamber built from the module values (the fixture has no primary
+    // kitgun; the secondary record carries it).
+    let tremor = grip(&mut b);
+    let splat = loader(&mut b, 0.14, 0.3, -0.08, "High", 1.7);
+    let mut tomb = b.modular.chambers[ci].clone();
+    tomb.cc = 0.24;
+    tomb.cd = 2.0;
+    tomb.sc = 0.24;
+    tomb.magazine_by_tier = [
+        ("GigaHighest", 49.0),
+        ("High", 23.0),
+        ("Highest", 29.0),
+        ("Low", 15.0),
+        ("Lowest", 9.0),
+        ("Med", 19.0),
+        ("MegaHighest", 35.0),
+        ("SuperHighest", 31.0),
+    ]
+    .into_iter()
+    .map(|(k, v)| (Box::from(k), v))
+    .collect();
+    tomb.by_grip = vec![ChamberGrip {
+        grip: tremor,
+        damage: dv(&[(DamageType::IMP, 69.0), (DamageType::RAD, 47.0)]),
+        fire_rate: 2.13,
+        charge_time: Some(1.4),
+        range: None,
+    }];
+    b.modular.chambers.push(tomb);
+    let tci = u8::try_from(b.modular.chambers.len() - 1).expect("chamber index");
+    if let Some(m) = b.weapons[wi].modular.as_mut() {
+        m.base = tci.into();
+    }
+    let mut bd = build(&b.weapons[wi]);
+    bd.variant.kitgun = Some((tremor, splat));
+    let a = crate::assemble::assemble(&b, &bd, &wfd_model::Toggles::default()).expect("assembles");
+    let atk = &a.weapon.attacks[0];
+    assert_eq!(
+        atk.base,
+        dv(&[(DamageType::IMP, 69.0), (DamageType::RAD, 47.0)])
+    );
+    assert_eq!((atk.fire.rate, atk.fire.charge_time), (2.13, Some(1.4)));
+    assert!(close(atk.cc, 0.38, 1e-12) && close(atk.cd, 2.3, 1e-12) && close(atk.sc, 0.16, 1e-12));
+    assert_eq!(a.weapon.magazine.as_ref().map(|m| m.size), Some(23.0));
+    assert_eq!(a.weapon.reload, ReloadSpec::Standard { time: 1.7 });
+}
+
+/// TV-06-32's zoom selection at L3 (06 §9.1, T-38) on the fixture's two-level sniper made a Komorex: FR0 5, a semi cap
+/// of 8, ΣFR 1.0 (a weapon passive), the 3.5× level with a zoom source −0.75 and a `zoom_only` child it lists. Not
+/// aiming: FR 10, FR_trig 8, no child; aiming at 3.5×: ΣFR 0.25, FR 6.25, FR_trig 6.25, the child 1 per projectile;
+/// aiming at the 6× level: no child.
+#[test]
+fn tv_06_32_zoom_child_selection() {
+    let mut b = mini();
+    let wi = b
+        .weapons
+        .iter()
+        .position(|w| w.unique_name.as_str().ends_with("FiveShotSniper"))
+        .expect("the fixture sniper");
+    let n = b.weapons[wi].attacks.len();
+    let child_idx = AttackIdx(u8::try_from(n).expect("index"));
+    {
+        let a0 = &mut b.weapons[wi].attacks[0];
+        a0.fire.rate = 5.0;
+        a0.fire.trigger = wfd_model::Trigger::Semi;
+        a0.fire.semi_cap = Some(8.0);
+    }
+    let mut child = b.weapons[wi].attacks[0].clone();
+    child.key = wfd_model::AttackKey {
+        slug: "zoom_radial_attack".into(),
+        idx: child_idx.0,
+    };
+    child.roles = AttackRoles::RADIAL | AttackRoles::CHILD | AttackRoles::ZOOM_ONLY;
+    child.shot = wfd_model::ShotType::Aoe;
+    child.parent = Some(AttackIdx(0));
+    b.weapons[wi].attacks.push(child);
+    let mut fr_up = wfd_model::EffectDef::new(
+        wfd_model::Target::Stat(StatKey::FireRate),
+        wfd_model::ValueExpr::Const(1.0),
+    );
+    fr_up.id = "fr_up".into();
+    b.weapons[wi].passives.push(fr_up);
+    let zoom = &mut b.weapons[wi].zoom[0];
+    let mut fr_zoom = zoom.effects[0].clone();
+    fr_zoom.id = "zoom_fr".into();
+    fr_zoom.target = wfd_model::Target::Stat(StatKey::FireRate);
+    fr_zoom.value = wfd_model::ValueExpr::Const(-0.75);
+    zoom.effects.push(fr_zoom);
+    zoom.enables.push(child_idx);
+    let w = b.weapons[wi].clone();
+    let at = |aiming: bool, level: Option<u8>| -> (f64, f64, usize) {
+        let ra = resolve_kit(
+            &b,
+            &w,
+            |t| {
+                t.aiming = aiming;
+                t.zoom_level = level;
+            },
+            AttackIdx(0),
+        );
+        let s = &ra.firing.sched;
+        let links = s.children[..usize::from(s.n_children)]
+            .iter()
+            .filter(|l| l.attack == child_idx)
+            .count();
+        (ra.firing.fire_rate, ra.firing.fire_rate_trig, links)
+    };
+    let (fr, trig, links) = at(false, Some(0));
+    assert!(
+        close(fr, 10.0, 1e-12) && close(trig, 8.0, 1e-12),
+        "{fr} {trig}"
+    );
+    assert_eq!(links, 0, "not aiming");
+    let (fr, trig, links) = at(true, Some(0));
+    assert!(
+        close(fr, 6.25, 1e-12) && close(trig, 6.25, 1e-12),
+        "{fr} {trig}"
+    );
+    assert_eq!(links, 1, "3.5× zoom");
+    assert_eq!(at(true, Some(1)).2, 0, "6× zoom");
+}
+
+/// TV-02-16 inputs at L3 (02 §5 worked example on the 00 §3.8 build): body hit Part 1, h 1, CC 0.30 without Acuity;
+/// with Primary Acuity (ΣWP 3.5, ΣCC_WP 3.5) the head hit has Part 8.25, h 2 and the body hit Part 1; the expected
+/// crit factors of the probe (`e_c`, `part_ec`) are T17's.
+#[test]
+fn tv_02_16_part_and_crit_inputs() {
+    let gd = game_data();
+    let ra = |f: &str| {
+        resolve_input(
+            &gd,
+            &input(&format!(
+                "crates/wfd-engine/tests/spec_vectors/scenarios/{f}"
+            )),
+        )[0]
+    };
+    let no = ra("braton_prime_no_acuity_lancer_l100_sp_body.json");
+    assert!(close(no.crit.cc, 0.30, 1e-12));
+    assert_eq!((no.part.direct.factor, no.part.direct.h), (1.0, 1.0));
+    let body = ra("braton_prime_acuity_lancer_l100_sp_body.json");
+    assert_eq!(body.part.direct.factor, 1.0);
+    assert!(!body.part.direct.weak_point);
+    let head = ra("braton_prime_acuity_lancer_l100_sp_head.json");
+    assert!(
+        close(head.part.direct.factor, 8.25, 1e-12),
+        "{}",
+        head.part.direct.factor
+    );
+    assert_eq!(head.part.direct.h, 2.0);
+    assert!(head.part.direct.weak_point && head.part.direct.headshot);
+}
+
+/// D-007 (compat): the inspiration's Madurai factor is off for exalted weapons (`POWER_WEAPON`): L3 drops Phoenix
+/// Talons from the composition of an exalted weapon under the compat flag and keeps it in the game profile.
+#[test]
+fn d007_compat_skips_exalted_weapons() {
+    let mut b = mini();
+    let w = b
+        .weapons
+        .iter()
+        .find(|w| w.exalted.is_some())
+        .expect("a fixture exalted weapon")
+        .clone();
+    // A Phoenix Talons passive on the exalted weapon (E-1.7, +0.30).
+    let mut pt = wfd_model::EffectDef::new(
+        wfd_model::Target::Stat(StatKey::PhoenixTalons),
+        wfd_model::ValueExpr::Const(0.3),
+    );
+    pt.id = "pt".into();
+    let wi = b.weapons.iter().position(|x| x.id == w.id).expect("index");
+    b.weapons[wi].passives.push(pt);
+    let w = b.weapons[wi].clone();
+    let game = resolve_kit(&b, &w, |_| {}, AttackIdx(0));
+    assert!(close(game.compose.pt, 0.3, 1e-12), "{}", game.compose.pt);
+    let enemy = b.enemies[0].unique_name.as_str().to_owned();
+    let mut s = scenario(&b, &enemy, ConditionMode::AllMax);
+    s.profile = wfd_model::Profile::Compat(CompatFlags::D007_PHOENIX_TALONS);
+    let bd = build(&w);
+    let c = cs(&b, &bd, &s);
+    let cb = crate::compile::build::compile_build(&b, &c, &bd).expect("L2 compiles");
+    let compat = Engine::new(&b).resolve(&c, &cb, AttackIdx(0));
+    assert_eq!(compat.compose.pt, 0.0);
+}

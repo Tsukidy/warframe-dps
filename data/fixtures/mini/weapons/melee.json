@@ -52,7 +52,7 @@
           "kohm": null,
           "partial_charge": null,
           "peacemaker": null,
-          "rate": 0.917,
+          "rate": 0.9166666666666666,
           "semi_cap": null,
           "spool": null,
           "trigger": "melee"
@@ -371,7 +371,7 @@
       "family": "Machete",
       "fixed_stance": null,
       "follow_through": 0.7,
-      "fr_base": 0.917,
+      "fr_base": 0.9166666666666666,
       "heavy": {
         "attack": 3,
         "hits": [
@@ -516,7 +516,7 @@
           "kohm": null,
           "partial_charge": null,
           "peacemaker": null,
-          "rate": 1.08,
+          "rate": 1.0833333333333333,
           "semi_cap": null,
           "spool": null,
           "trigger": "melee"
@@ -918,7 +918,7 @@
       "family": "Boltace",
       "fixed_stance": null,
       "follow_through": 0.6,
-      "fr_base": 1.08,
+      "fr_base": 1.0833333333333333,
       "heavy": {
         "attack": 4,
         "hits": [
@@ -1673,7 +1673,7 @@
           "kohm": null,
           "partial_charge": null,
           "peacemaker": null,
-          "rate": 1.08,
+          "rate": 1.0833333333333333,
           "semi_cap": null,
           "spool": null,
           "trigger": "melee"
@@ -1992,7 +1992,7 @@
       "family": "Nikana",
       "fixed_stance": null,
       "follow_through": 0.7,
-      "fr_base": 1.08,
+      "fr_base": 1.0833333333333333,
       "heavy": {
         "attack": 3,
         "hits": [

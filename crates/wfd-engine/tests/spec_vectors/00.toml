@@ -24,31 +24,31 @@ expect = { "enemy.q" = 99, "enemy.s_lvl" = 1, "enemy.f1.HP" = 256.17474, "enemy.
 
 [[vector."TV-00-01".case]]
 name = "step 2, weapon stats (crit, multishot, status)"
-pending = "T13"
+pending = "T17"
 tolerance = { rel = 1e-09, exact = ["attack[normal_attack].cd_code", "attack[normal_attack].cd_q", "cd_code"] }
 expect = { "attack[normal_attack].cc" = 0.30, "attack[normal_attack].cd_code" = 256, "attack[normal_attack].cd_q" = 2.000488519668579, "attack[normal_attack].cd" = 4.401074743270875, "attack[normal_attack].ms" = 1.90, "attack[normal_attack].sc" = 0.26 }
 
 [[vector."TV-00-01".case]]
 name = "step 2, firing (06)"
-pending = "T13"
+pending = "T17"
 tolerance = { rel = 1e-9, keys = { "attack[normal_attack].t_mag" = 5e-5, "attack[normal_attack].duty" = 5e-7 } }
 expect = { "attack[normal_attack].fr" = 15.328, "attack[normal_attack].t_mag" = 4.8930, "attack[normal_attack].t_rel" = 2.15, "attack[normal_attack].duty" = 0.694733 }
 
 [[vector."TV-00-01".case]]
 name = "step 3, composition and quantization"
-pending = "T13"
+pending = "T17"
 tolerance = { rel = 1e-9, exact = ["ratio_q", "ratio_q_sum"] }
 expect = { "attack[normal_attack].ratio[IMP]" = 0.05, "attack[normal_attack].ratio[PUN]" = 0.35, "attack[normal_attack].ratio[SLA]" = 0.60, "attack[normal_attack].ratio[COR]" = 1.80, "attack[normal_attack].ratio_q[IMP]" = 0.0625, "attack[normal_attack].ratio_q[PUN]" = 0.34375, "attack[normal_attack].ratio_q[SLA]" = 0.59375, "attack[normal_attack].ratio_q[COR]" = 1.8125, "attack[normal_attack].ratio_q_sum" = 2.8125 }
 
 [[vector."TV-00-01".case]]
 name = "step 4, scalar and weapon side"
-pending = "T13"
+pending = "T17"
 tolerance = { rel = 1e-9, keys = { "w" = 5e-7, "w_total" = 5e-7 } }
 expect = { "attack[normal_attack].Y" = 92.75, "attack[normal_attack].hit.w[IMP]" = 8.985156, "attack[normal_attack].hit.w[PUN]" = 49.418359, "attack[normal_attack].hit.w[SLA]" = 85.358984, "attack[normal_attack].hit.w[COR]" = 260.569531, "attack[normal_attack].hit.w_total" = 404.332031 }
 
 [[vector."TV-00-01".case]]
 name = "step 5, enemy side on armored health, state A (per type)"
-pending = "T13"
+pending = "T17"
 tolerance = { abs = 5e-7 }
 expect = { "attack[normal_attack].view[armor].hit.k0[IMP]" = 4.884688, "attack[normal_attack].view[armor].hit.k0[PUN]" = 17.910522, "attack[normal_attack].view[armor].hit.k0[SLA]" = 30.936356, "attack[normal_attack].view[armor].hit.k0[COR]" = 141.655945, "attack[normal_attack].view[armor].hit.k0.total" = 195.387510, "attack[normal_attack].view[armor].hit.k1[IMP]" = 21.497876, "attack[normal_attack].view[armor].hit.k1[PUN]" = 78.825545, "attack[normal_attack].view[armor].hit.k1[SLA]" = 136.153214, "attack[normal_attack].view[armor].hit.k1[COR]" = 623.438402, "attack[normal_attack].view[armor].hit.k1.total" = 859.915037 }
 

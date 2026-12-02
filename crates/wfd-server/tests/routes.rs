@@ -265,7 +265,7 @@ async fn meta_names_the_app_and_the_bundle() {
     assert_eq!(v["app_id"], "warframe-dps");
     assert_eq!(meta.app_version.as_ref(), env!("CARGO_PKG_VERSION"));
     assert_eq!(meta.api_version, wfd_model::api::API_VERSION);
-    assert_eq!(meta.data_version.as_ref(), "fixture-mini.6");
+    assert_eq!(meta.data_version.as_ref(), "fixture-mini.7");
     assert_eq!(meta.schema_version, wfd_model::BUNDLE_SCHEMA_VERSION);
     assert_eq!(meta.bundle.id.as_ref(), "embedded");
     assert_eq!(v["bundle"]["source"], "embedded");
@@ -281,9 +281,9 @@ async fn catalogue_and_details_are_cached_by_data_version() {
     let app = router(fixture_state("catalog"));
     let reply = send(&app, request("GET", "/api/catalog", None)).await;
     assert_eq!(reply.status, StatusCode::OK);
-    assert_eq!(reply.headers[header::ETAG], "\"fixture-mini.6\"");
+    assert_eq!(reply.headers[header::ETAG], "\"fixture-mini.7\"");
     let catalog = reply.json();
-    assert_eq!(catalog["data_version"], "fixture-mini.6");
+    assert_eq!(catalog["data_version"], "fixture-mini.7");
     assert!(
         catalog["weapons"]
             .as_array()
@@ -299,7 +299,7 @@ async fn catalogue_and_details_are_cached_by_data_version() {
     ] {
         let mut req = request("GET", uri, None);
         req.headers_mut()
-            .insert(header::IF_NONE_MATCH, "\"fixture-mini.6\"".parse().unwrap());
+            .insert(header::IF_NONE_MATCH, "\"fixture-mini.7\"".parse().unwrap());
         let r = send(&app, req).await;
         assert_eq!(r.status, StatusCode::NOT_MODIFIED, "{uri}");
         assert!(r.body.is_empty(), "{uri}");
@@ -311,7 +311,7 @@ async fn catalogue_and_details_are_cached_by_data_version() {
     ] {
         let r = send(&app, request("GET", uri, None)).await;
         assert_eq!(r.status, StatusCode::OK, "{uri}");
-        assert_eq!(r.headers[header::ETAG], "\"fixture-mini.6\"", "{uri}");
+        assert_eq!(r.headers[header::ETAG], "\"fixture-mini.7\"", "{uri}");
         assert_eq!(r.json()["key"], key, "{uri}");
     }
     // Unknown keys and non-key segments: 404 with the entity kind.
@@ -369,7 +369,7 @@ async fn data_status_lists_the_active_bundle() {
     assert_eq!(r.status, StatusCode::OK);
     let st: wfd_model::api::DataStatus = serde_json::from_slice(&r.body).unwrap();
     assert_eq!(st.active.id.as_ref(), "embedded");
-    assert_eq!(st.active.data_version.as_ref(), "fixture-mini.6");
+    assert_eq!(st.active.data_version.as_ref(), "fixture-mini.7");
     assert!(st.bundles.is_empty());
     assert!(st.refresh_job.is_none());
     // A running refresh job is named; a file that is not a bundle is skipped.

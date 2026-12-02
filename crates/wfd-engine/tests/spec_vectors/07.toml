@@ -42,13 +42,15 @@ expect = { "attack[melee].strikes" = 164, "attack[melee].combo@t(20)" = 389, "at
 
 [[vector."TV-07-02".case]]
 name = "Blood Rush check [as0]"
-pending = "T13"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_02_blood_rush_check (E-2.4 with M_b of T13's melee schedule wrapper on the fixture Nikana Prime; the probe is T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].cc_strike_avg" = 1.003821 }
 
 [[vector."TV-07-02".case]]
 name = "Blood Rush check [as1.45]"
-pending = "T13"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_02_blood_rush_check (E-2.4 with M_b of T13's melee schedule wrapper on the fixture Nikana Prime; the probe is T17's)"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].cc_strike_avg" = 1.466244 }
 
@@ -57,39 +59,45 @@ source = "07 §14"
 title = "Heavy damage, crit doubling, E-4 quantization (E-7.20b, 7.5)."
 kind = "scenario"
 setup = "Fragor Prime IMP 189, PUN 40.5, SLA 40.5; H = 6; A = 2.85; no elements; q = (22, 5, 5)/32; F = 0, G = M only, Part = 1 (P_body = 1, no ΣBP, no Sonar spot; body h = 1). Y = 6237. M = 8: per type 34,303.5 / 7,796.25 / 7,796.25, total 49,896; M = 12: total 74,844. CC = 0.40 × (1 + 1.20 + 1.20) = 1.36; code = 320, Q = 2.5006105900 (f32), CDM = Q × 1.9 = 4.7511601210; E[c] = 6.1015777645; E[damage] at M = 8: 304,444.3241, k = 1: 237,063.8854, k = 2: 424,231.7708; at M = 12: E 456,666.4862. CC without doubling: 0.88."
-pending = "T13"
 
 [[vector."TV-07-03".case]]
+pending = "T13"
 name = "heavy damage and crit doubling"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].heavy.Y" = 6237, "attack[melee].heavy.cc" = 1.36 }
 
 [[vector."TV-07-03".case]]
+pending = "T13"
 name = "heavy damage and crit doubling [m8]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].heavy.hit.w_total" = 49896, "attack[melee].heavy.hit.w[IMP]" = 34303.5, "attack[melee].heavy.hit.w[PUN]" = 7796.25 }
 
 [[vector."TV-07-03".case]]
+pending = "T13"
 name = "heavy damage and crit doubling [m12]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].heavy.hit.w_total" = 74844 }
 
 [[vector."TV-07-03".case]]
+pending = "T13"
 name = "heavy damage and crit doubling [no_doubling]"
 tolerance = { rel = 1.0e-09, abs = 5.0e-07 }
 expect = { "attack[melee].heavy.cc" = 0.88 }
 
 [[vector."TV-07-03".case]]
+pending = "T13"
 name = "expected heavy damage"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[melee].heavy.cd" = 4.751160121, "attack[melee].heavy.e_c" = 6.1015777645 }
 
 [[vector."TV-07-03".case]]
+pending = "T13"
 name = "expected heavy damage [m8]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[melee].heavy.e_damage" = 304444.3241 }
 
 [[vector."TV-07-03".case]]
+pending = "T13"
 name = "expected heavy damage [m12]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[melee].heavy.e_damage" = 456666.4862 }
@@ -98,7 +106,6 @@ expect = { "attack[melee].heavy.e_damage" = 456666.4862 }
 name = "E-4 quantization of CDM0 2.5"
 kind = "stage"
 stage = "crit_multiplier"
-pending = "T13"
 tolerance = { abs = 5e-11, exact = ["code"] }
 input = { cdm0 = 2.5, cd_rel = 0.9 }
 expect = { code = 320, q = 2.50061059, cdm = 4.751160121 }
@@ -108,16 +115,18 @@ source = "07 §14"
 title = "Incarnon flat on a heavy (E-7.20b)."
 kind = "scenario"
 setup = "B_ref = 200 (one type), X = 30, A = 1.65, H = 6, M = 4, no CO: Y_heavy = (6·200 + 30) × 2.65 = 3,259.5; ×M = 13,038.0 (the inspiration's form `(B + X)·H·(1 + A)·M` gives 14,628.0, D-702). A 300 % light strike of the same weapon: Y = 3 × 230 × 2.65 = 1,828.5 (Decision S_j·X); the alternative of OQ-725, `S_j·(Bw + V) + X`, gives (3 × 200 + 30) × 2.65 = 1,669.5."
-pending = "T13"
 
 [[vector."TV-07-04".case]]
+pending = "T13"
 expect = { "attack[melee].heavy.Y" = 3259.5 }
 
 [[vector."TV-07-04".case]]
+pending = "T13"
 name = "[m4]"
 expect = { "attack[melee].heavy.hit.w_total" = 13038.0 }
 
 [[vector."TV-07-04".case]]
+pending = "T13"
 name = "[strike300]"
 expect = { "attack[melee].Y" = 1828.5 }
 
@@ -195,25 +204,24 @@ title = "Zaw assembly (E-7.42)."
 kind = "stage"
 stage = "zaw_assemble"
 setup = "| Strike, grip, link | B_zaw | B0_t | FR_src | CC0, SC0 | class | |---|---|---|---|---|---| | Balla, Peye (1H, −4), Jai (−4, +0.083) | 216.0 | IMP 10.8, PUN 129.6, SLA 75.6 | 1.166 → 70/60 | 0.18, 0.18 | Dagger | | Plague Keewar, Plague Bokwin (2H, +7, factor 0.85), Vargeet Ruhang II (+28, CC +0.07, SC −0.04, −0.133) | 289.85 | IMP 83.9625, PUN 52.9625, SLA 86.9625, VIR 65.9625 | 0.717 → 43/60 | 0.25, 0.18 | Staff | | Plague Keewar, Plague Akwin (1H, −2), Jai (−4) | 300.0 | IMP 86.5, PUN 55.5, SLA 89.5, VIR 68.5 | 1.000 → 60/60 | 0.18, 0.22 | Scythe |"
-pending = "T13"
-note = "`fr_w60` = 60·FR_w (the snapped rate, 70/60 …)"
+note = "`fr_w60` = 60·FR_w (the snapped rate, 70/60 …); the inputs are the parts' `Module:Modular/data` values (Zaw.Strike, Zaw.Grip, Zaw.Link; research/external cache Modular_data.lua L870-1084)"
 
 [[vector."TV-07-07".case]]
 name = "Balla, Peye, Jai"
 tolerance = { rel = 1.0e-09 }
-input = { parts = "Balla, Peye, Jai" }
+input = { strike = { damage = { IMP = 11.2, PUN = 134.4, SLA = 78.4 }, multi_base = [1.0, 1.0], cc = 0.18, cd = 2.0, sc = 0.18, speed = 0.083 }, grip = { damage = -4, speed = 1.0, hand = "one_handed" }, link = { damage = -4, speed = 0.083 } }
 expect = { b_zaw = 216.0, base = { IMP = 10.8, PUN = 129.6, SLA = 75.6 }, fr_w60 = 70, cc0 = 0.18, sc0 = 0.18 }
 
 [[vector."TV-07-07".case]]
 name = "Plague Keewar, Plague Bokwin, Vargeet Ruhang II"
 tolerance = { rel = 1.0e-09 }
-input = { parts = "Plague Keewar, Plague Bokwin, Vargeet Ruhang II" }
+input = { strike = { damage = { IMP = 88, PUN = 57, SLA = 91, VIR = 70 }, multi_base = [1.0, 0.85], cc = 0.18, cd = 2.0, sc = 0.22, speed = -0.033, plague_split = true }, grip = { damage = 7, speed = 0.883, hand = "two_handed" }, link = { damage = 28, speed = -0.133, cc = 0.07, sc = -0.04 } }
 expect = { b_zaw = 289.85, base = { IMP = 83.9625, PUN = 52.9625, SLA = 86.9625, VIR = 65.9625 }, fr_w60 = 43, cc0 = 0.25, sc0 = 0.18 }
 
 [[vector."TV-07-07".case]]
 name = "Plague Keewar, Plague Akwin, Jai"
 tolerance = { rel = 1.0e-09 }
-input = { parts = "Plague Keewar, Plague Akwin, Jai" }
+input = { strike = { damage = { IMP = 88, PUN = 57, SLA = 91, VIR = 70 }, multi_base = [1.0, 0.85], cc = 0.18, cd = 2.0, sc = 0.22, speed = -0.033, plague_split = true }, grip = { damage = -2, speed = 0.95, hand = "one_handed" }, link = { damage = -4, speed = 0.083 } }
 expect = { b_zaw = 300.0, base = { IMP = 86.5, PUN = 55.5, SLA = 89.5, VIR = 68.5 }, fr_w60 = 60, cc0 = 0.18, sc0 = 0.22 }
 
 [vector."TV-07-08"]
@@ -221,18 +229,19 @@ source = "07 §14"
 title = "Stance strike with physical bonus (E-7.20, `01` E-1.9)."
 kind = "scenario"
 setup = "Nikana Prime (IMP 9.9, PUN 9.9, SLA 178.2), A = 1.65, P_SLA = 0.90. | Strike | S | S^phys_SLA | r (IMP, PUN, SLA) | q | Y | W per type (non-crit, F = 0) | Σ | |---|---|---|---|---|---|---|---| | Guiding Light 1 | 3 | 1.0 | 0.05, 0.05, 3.42 | 2/32, 2/32, 109/32 | 1574.1 | 98.38125, 98.38125, 5361.778125 | 5558.540625 | | Guiding Light 3 | 2 | 0 | 0.05, 0.05, 1.71 | 2/32, 2/32, 55/32 | 1049.4 | 65.5875, 65.5875, 1803.65625 | 1934.83125 |"
-pending = "T13"
 
 [[vector."TV-07-08".case]]
 name = "Guiding Light 1"
 tolerance = { exact = ["ratio_q32"] }
-pending = "T13"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests::resolve_tv_07_08_stance_strike_composition (01 E-1.9 per stance strike on `compose` and `base_scalar`; the probe is T17's)"
 expect = { "attack[melee].strike[0].ratio[SLA]" = 3.42, "attack[melee].strike[0].ratio_q32[IMP]" = 2, "attack[melee].strike[0].ratio_q32[PUN]" = 2, "attack[melee].strike[0].ratio_q32[SLA]" = 109, "attack[melee].strike[0].Y" = 1574.1, "attack[melee].strike[0].hit.w[IMP]" = 98.38125, "attack[melee].strike[0].hit.w[SLA]" = 5361.778125, "attack[melee].strike[0].hit.w_total" = 5558.540625 }
 
 [[vector."TV-07-08".case]]
 name = "Guiding Light 3"
 tolerance = { exact = ["ratio_q32"] }
-pending = "T13"
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests::resolve_tv_07_08_stance_strike_composition (01 E-1.9 per stance strike on `compose` and `base_scalar`; the probe is T17's)"
 expect = { "attack[melee].strike[2].ratio[SLA]" = 1.71, "attack[melee].strike[2].ratio_q32[SLA]" = 55, "attack[melee].strike[2].Y" = 1049.4, "attack[melee].strike[2].hit.w[IMP]" = 65.5875, "attack[melee].strike[2].hit.w[SLA]" = 1803.65625, "attack[melee].strike[2].hit.w_total" = 1934.83125 }
 
 [vector."TV-07-09"]
@@ -240,9 +249,9 @@ source = "07 §14"
 title = "Gunblade loop (E-7.45)."
 kind = "scenario"
 setup = "Redeemer Prime, no stance: stanceless Gunblade Neutral (D = 2.5; inputs [100 % Ranged], [200 % × 2], [100 % Ranged × 2]); FR 0.917 → 55/60; Ranged Attack 80 Blast × MS 10; Normal Attack IMP 21.2, PUN 42.4, SLA 148.4 (q = 3/32, 6/32, 22/32, Σ = 31/32); no mods, d = 0. T_loop = 2.7272727 s; per loop: 3 shots × 800 = 2400 and 2 melee strikes × 410.75 = 821.5, total 3221.5 HP (1181.2167 HP/s); combo gain 34 per loop (30 pellets + 2 + 2); Tennokai events per loop 4 (input 1 shot, input 2, two shots of input 3)."
-pending = "T13"
 
 [[vector."TV-07-09".case]]
+pending = "T13"
 tolerance = { abs = 5e-05, exact = ["ratio_q32_sum"] }
 expect = { "attack[melee].t_loop" = 2.7272727, "attack[melee].loop.ranged_damage" = 2400, "attack[melee].loop.melee_damage" = 821.5, "attack[melee].loop.damage" = 3221.5, "attack[melee].loop.dps" = 1181.2167, "attack[melee].loop.combo_gain" = 34, "attack[melee].loop.tennokai_events" = 4, "attack[melee].ratio_q32_sum" = 31 }
 
@@ -472,13 +481,14 @@ source = "07 §14"
 title = "Paracesis heavy, the wiki's anchor (E-7.20b, `W:Melee` lines 650-656)."
 kind = "scenario"
 setup = "Paracesis IMP 48.8, PUN 17.8, SLA 155.4 (B = 222), Pressure Point 1.20 (the page's value), Fever Strike 0.90 Toxin, H = 6, M = 7, non-crit, F = 0. Without quantization: 222 × 2.2 × 1.9 × 6 × 7 = **38,974.32** (the page's number). With E-3: r = (0.2198198, 0.0801802, 0.7000000, TOX 0.9), q = (7, 3, 22, 29)/32, Σq = 1.90625; per type IMP 4,487.175, PUN 1,923.075, SLA 14,102.55, TOX 18,589.725; total **39,102.525** (+0.33 %)."
-pending = "T13"
 
 [[vector."TV-07-17".case]]
+pending = "T13"
 tolerance = { abs = 5e-07, exact = ["ratio_q32"] }
 expect = { "attack[melee].heavy.ratio[IMP]" = 0.2198198, "attack[melee].heavy.ratio_q32[IMP]" = 7, "attack[melee].heavy.ratio_q32[PUN]" = 3, "attack[melee].heavy.ratio_q32[SLA]" = 22, "attack[melee].heavy.ratio_q32[TOX]" = 29, "attack[melee].heavy.ratio_q_sum" = 1.90625 }
 
 [[vector."TV-07-17".case]]
+pending = "T13"
 name = "[m7]"
 tolerance = { abs = 5.0e-07 }
 expect = { "attack[melee].heavy.hit.w[IMP]" = 4487.175, "attack[melee].heavy.hit.w[PUN]" = 1923.075, "attack[melee].heavy.hit.w[SLA]" = 14102.55, "attack[melee].heavy.hit.w[TOX]" = 18589.725, "attack[melee].heavy.hit.w_total" = 39102.525 }
@@ -514,23 +524,26 @@ source = "07 §14"
 title = "Slam and heavy slam (E-7.32, E-7.20c)."
 kind = "scenario"
 setup = "Fragor Prime `Slam Attack` 540 Impact, `Heavy Slam Attack` 810 Blast (CC0 0.40, CDM0 2.5), Primed Pressure Point 1.65, Killing Blow 1.20 (heavy slam only), Seismic Wave ΣSlam 2.00 (M_slam = 3), True Steel 1.20, Organ Shatter 0.90, epicentre (Φ = 1), Part = 1 (P_body = 1, no ΣBP, no Sonar spot; body h = 1), CO none. Slam: Y = 540 × 2.65 = 1,431; × M_slam = **4,293** non-crit; gain +1; no spending. Heavy slam at c⁻ = 220 (M_h = 12): Y = 810 × 3.85 = 3,118.5; × 3 × 12 = **112,266** non-crit; CC = 0.40 × (1 + 2 × 1.20) = 1.36 (doubled, OQ-712); E[c] = 6.1015777645; E[damage] = **684,999.7293**; gain 0; c⁺ = η·220. Incarnon flat X = 30 on the heavy slam: (810 + 30) × 3.85 × 36 = **116,424** (Decision); the alternative X × 3 gives 124,740 (OQ-725)."
-pending = "T13"
 
 [[vector."TV-07-19".case]]
+pending = "T13"
 name = "Slam"
 expect = { "attack[slam_attack].Y" = 1431, "attack[slam_attack].hit.w_total" = 4293, "attack[slam_attack].combo_gain" = 1 }
 
 [[vector."TV-07-19".case]]
+pending = "T13"
 name = "heavy slam at c⁻ = 220"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[heavy_slam_attack].Y" = 3118.5, "attack[heavy_slam_attack].cc" = 1.36, "attack[heavy_slam_attack].e_c" = 6.1015777645, "attack[heavy_slam_attack].combo_gain" = 0 }
 
 [[vector."TV-07-19".case]]
+pending = "T13"
 name = "heavy slam at c⁻ = 220 [m12]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[heavy_slam_attack].hit.w_total" = 112266, "attack[heavy_slam_attack].e_damage" = 684999.7293 }
 
 [[vector."TV-07-19".case]]
+pending = "T13"
 name = "heavy slam at c⁻ = 220 [m12_x30]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[heavy_slam_attack].hit.w_total" = 116424 }
@@ -583,52 +596,73 @@ source = "07 §14"
 title = "Exalted Blade waves (E-7.43)."
 kind = "scenario"
 setup = "Str 1.0, Normal Attack IMP 37.5, PUN 37.5, SLA 175 (q = 5/32, 5/32, 22/32, Σ = 1), no mods unless stated. Neutral input 1 (300 % blade, Stagger; 300 % wave): blade per type 117.1875, 117.1875, 515.625 (Σ 750); wave 750 at d = 0, 375 at d = 35 m (Φ_w = 0.5, flight 35/30 = 1.1667 s); gain 3 + 3 = 6. Heavy 1 at M_h = 12 with Killing Blow (A = 1.20 on every `heavy` instance): blade strike 5 × 250 × 2.2 × 12 = 33,000; each wave 5 × 250 × 2.2 = 2,750 (no M_h); heavy total 38,500 at d = 0, 35,750 at d = 35 m; gain 0. Normal slam (500 Impact): CC0 = 0, no M, gain 1 (Desert Wind: gain 0). CO per wave id (E-7.43, E-7.21, `04` OQ-444, OQ-741): Condition Overload with 2 statuses, C = 1.60; Neutral r_in = 1.28; the same inputs and the same numbers on Exalted Blade, Exalted Prime Blade and Exalted Umbra Blade (`04` rows 188-189 list all three). Blade strike (D6, adding, r_in 1.28): 750 + 1.28 × 750 × 1.6 = 2,286. Light wave (`Light Waves`, row 188: adding, ρ_co = 2 on B_ref,j = 750, r_in = 1): 750 + 2 × 750 × 1.6 = **3,150** at d = 0, 375 + 2,400 = **2,775** at d = 35 m (Φ_w is in G_F, which the CO term omits, `04` E-4.3). Heavy wave (`Heavy Waves`, row 189, multiplying) with Killing Blow: 1,250 × 2.2 × 2.6 = **7,150** at d = 0, **3,575** at d = 35 m. Heavy 1 at M_h = 12 with CO: blade strike (D6, Heavy column blank, r_in 1) (2,750 + 2,000) × 12 = 57,000; heavy total at d = 0: 57,000 + 2 × 7,150 = **71,300**. Alternatives (`04` TV-04-46): r_in·ρ_co on the light wave, 3,822; D6 on the waves (the page's default for unlisted attacks, should OQ-741 (a) settle against the rows for Exalted Blade and Exalted Prime Blade): light wave (r_in 1.28) 2,286 and 1,911 at d = 35 m, heavy wave (r_in 1) 2,750 + 1,250 × 1.6 = 4,750 and 3,375 at d = 35 m, heavy total 66,500."
-pending = "T13"
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "Neutral input 1"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[exalted_blade].blade.hit.w[IMP]" = 117.1875, "attack[exalted_blade].blade.hit.w[SLA]" = 515.625, "attack[exalted_blade].blade.hit.w_total" = 750, "attack[exalted_blade].combo_gain" = 6 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "Neutral input 1 [0m]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[exalted_blade].wave.hit.w_total" = 750 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "Neutral input 1 [35m]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[exalted_blade].wave.hit.w_total" = 375, "attack[exalted_blade].wave.flight" = 1.1667 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "Heavy 1 at M_h 12 with Killing Blow [m12]"
 expect = { "attack[exalted_blade].heavy.blade" = 33000 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "Heavy 1 at M_h 12 with Killing Blow"
 expect = { "attack[exalted_blade].heavy.wave" = 2750 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "Heavy 1 at M_h 12 with Killing Blow [0m]"
 expect = { "attack[exalted_blade].heavy.total" = 38500 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "Heavy 1 at M_h 12 with Killing Blow [35m]"
 expect = { "attack[exalted_blade].heavy.total" = 35750 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "CO per wave id"
 expect = { "attack[exalted_blade].blade.y_co" = 2286 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "CO per wave id [0m]"
 expect = { "attack[exalted_blade].wave.y_co" = 3150, "attack[exalted_blade].heavy_wave.y_co" = 7150, "attack[exalted_blade].heavy.total_co" = 71300 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "CO per wave id [35m]"
 expect = { "attack[exalted_blade].wave.y_co" = 2775, "attack[exalted_blade].heavy_wave.y_co" = 3575 }
 
 [[vector."TV-07-22".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_07_22_exalted_blade_waves resolve::tests_l3::wave_falloff_enters_g_f_of_wave_attacks (07 E-7.43 on T13's stage functions and Φ_w in G_F at L3); T08b: schedule::melee::tests::melee_flight_times_at_the_t27_distance (flight 35/30 and the wave gain); the probe is T17's"
 name = "CO per wave id [m12]"
 expect = { "attack[exalted_blade].heavy.blade_co" = 57000 }
 
@@ -637,28 +671,29 @@ source = "07 §14"
 title = "Gunblade heavy shots (E-7.45, 9.5)."
 kind = "scenario"
 setup = "Redeemer Prime `Ranged Attack` 80 Blast per pellet, Multishot 10, CC 0.24, CDM0 2.2 (code 282, Q = 2.2036631107), heavy 1 = 2 shots at 400 % (s_j = 4), heavy 2 = 1 shot; Killing Blow A = 1.20, True Steel 1.20, M_h = 12, d = 0, CO none. Per pellet Y = 320 × 2.2 = 704, × 12 = 8,448 non-crit; CC = 0.24 × 3.40 = 0.816; E[c] = 1.9821890984; E per pellet 16,745.5335; heavy 1 (20 pellets) **334,910.6701**, heavy 2 (10 pellets) 167,455.3350; gain 0; the two Slam AoE children of heavy 1 deal nothing. Under the 9-C default (no heavy bonus): pellet 3,840 non-crit; True Steel still applies once (CC = 0.24 × 2.20 = 0.528), E[c] = 1.6355341225, heavy 1 **125,609.0206** (OQ-717)."
-pending = "T13"
 
 [[vector."TV-07-23".case]]
 name = "CDM0 2.2"
 kind = "stage"
 stage = "crit_multiplier"
-pending = "T13"
 tolerance = { abs = 5e-11, exact = ["code"] }
 input = { cdm0 = 2.2 }
 expect = { code = 282, q = 2.2036631107 }
 
 [[vector."TV-07-23".case]]
+pending = "T13"
 name = "gunblade heavy shots"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[ranged_attack].heavy.y_pellet" = 704, "attack[ranged_attack].heavy.cc" = 0.816, "attack[ranged_attack].heavy.e_c" = 1.9821890984, "attack[ranged_attack].combo_gain" = 0 }
 
 [[vector."TV-07-23".case]]
+pending = "T13"
 name = "gunblade heavy shots [m12]"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[ranged_attack].heavy.hit.w_pellet" = 8448, "attack[ranged_attack].heavy.e_pellet" = 16745.5335, "attack[ranged_attack].heavy[1].e_damage" = 334910.6701, "attack[ranged_attack].heavy[2].e_damage" = 167455.335 }
 
 [[vector."TV-07-23".case]]
+pending = "T13"
 name = "9-C default (no heavy bonus)"
 tolerance = { abs = 5.0e-05 }
 expect = { "attack[ranged_attack].heavy.hit.w_pellet" = 3840, "attack[ranged_attack].heavy.cc" = 0.528, "attack[ranged_attack].heavy.e_c" = 1.6355341225, "attack[ranged_attack].heavy[1].e_damage" = 125609.0206 }
@@ -668,13 +703,14 @@ source = "07 §14"
 title = "Blood Rush read before consumption (E-7.18)."
 kind = "scenario"
 setup = "Heavy at c⁻ = 220 (M_b 12), η = 0, CC0 0.28, True Steel 1.20 (doubled), Blood Rush 0.40·(M_b − 1): CC = 0.28 × (1 + 2.40 + 4.40) = **2.184** (Decision); after-consumption reading (OQ-724): 0.28 × 3.40 = 0.952. The next light strike (c⁻ = 0): 0.28 × 2.20 = 0.616."
-pending = "T13"
 
 [[vector."TV-07-24".case]]
+pending = "T13"
 name = "[c220]"
 expect = { "attack[melee].heavy.cc" = 2.184 }
 
 [[vector."TV-07-24".case]]
+pending = "T13"
 name = "[next_light]"
 expect = { "attack[melee].cc" = 0.616 }
 
@@ -682,7 +718,6 @@ expect = { "attack[melee].cc" = 0.616 }
 name = "CC of the heavy (Blood Rush read before consumption)"
 kind = "stage"
 stage = "crit_chance"
-pending = "T13"
 input = { cc0 = 0.28, cc_rel = 6.8 }
 expect = { cc = 2.184 }
 
@@ -690,7 +725,6 @@ expect = { cc = 2.184 }
 name = "the next light strike"
 kind = "stage"
 stage = "crit_chance"
-pending = "T13"
 input = { cc0 = 0.28, cc_rel = 1.2 }
 expect = { cc = 0.616 }
 
@@ -866,17 +900,22 @@ source = "07 §14"
 title = "Stance CO ratio (E-7.21, `04` E-4.6)."
 kind = "scenario"
 setup = "Single-type weapon, B_ref = 100, A = 1.65, CO C = 0.80 × 2 statuses = 1.60 (`adding`), G_F = 1, X = 0. Gnashing Payara Neutral (r_in = 0.36), a 200 % strike: Y = 100 × 2 × 2.65 + 0.36 × 2 × 100 × 1.60 = **645.2** (r_in = 1: 850.0). Stanceless Dual Daggers heavy strike H = 2.5 with the class's shared heavy column (Gnashing Payara row, 0.40): Y = 250 × 2.65 + 0.40 × 250 × 1.60 = **822.5** (`04` E-4.6 agrees); the alternative of OQ-716, 1.0 for stanceless combos, would give 1,062.5."
-pending = "T13"
 
 [[vector."TV-07-29".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests::resolve_tv_07_29_stance_co_ratio (04 E-4.6 on `base_scalar`; the probe is T17's)"
 name = "[r0.36]"
 expect = { "attack[melee].strike.y_co" = 645.2 }
 
 [[vector."TV-07-29".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests::resolve_tv_07_29_stance_co_ratio (04 E-4.6 on `base_scalar`; the probe is T17's)"
 name = "[r1]"
 expect = { "attack[melee].strike.y_co" = 850.0 }
 
 [[vector."TV-07-29".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests::resolve_tv_07_29_stance_co_ratio (04 E-4.6 on `base_scalar`; the probe is T17's)"
 name = "[stanceless]"
 expect = { "attack[melee].heavy.y_co" = 822.5 }
 
@@ -885,14 +924,17 @@ source = "07 §14"
 title = "Gunblade shot with a stance physical bonus (E-7.45, OQ-731)."
 kind = "scenario"
 setup = "Vastilok `Ranged Attack` IMP 8.97, PUN 10.35, SLA 49.68 (69 per pellet), Multishot 9, no mods. Bullet Dance Neutral input 1 (125 % Ranged, physical ×1.25): B' = 86.25 per pellet; r = 0.1625, 0.1875, 0.9 → q = 5/32, 6/32, 29/32 (Σ 1.25); per pellet 13.4765625, 16.171875, 78.1640625 (Σ 107.8125); per shot **970.3125**. Without the physical bonus: q = 4/32, 5/32, 23/32 (Σ 1); 86.25 per pellet, **776.25** per shot."
-pending = "T13"
 
 [[vector."TV-07-30".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests::resolve_tv_07_30_gunblade_stance_physical (01 E-1.9 on `compose` and `base_scalar`; the probe is T17's)"
 name = "Bullet Dance Neutral input 1"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[ranged_attack].base_total" = 86.25, "attack[ranged_attack].ratio[IMP]" = 0.1625, "attack[ranged_attack].ratio[PUN]" = 0.1875, "attack[ranged_attack].ratio[SLA]" = 0.9, "attack[ranged_attack].ratio_q32[IMP]" = 5, "attack[ranged_attack].ratio_q32[PUN]" = 6, "attack[ranged_attack].ratio_q32[SLA]" = 29, "attack[ranged_attack].ratio_q_sum" = 1.25, "attack[ranged_attack].hit.w[IMP]" = 13.4765625, "attack[ranged_attack].hit.w[PUN]" = 16.171875, "attack[ranged_attack].hit.w[SLA]" = 78.1640625, "attack[ranged_attack].hit.w_total" = 107.8125, "attack[ranged_attack].hit.per_shot" = 970.3125 }
 
 [[vector."TV-07-30".case]]
+kind = "external"
+executor = "T13: cargo test -p wfd-engine --lib -- resolve::tests::resolve_tv_07_30_gunblade_stance_physical (01 E-1.9 on `compose` and `base_scalar`; the probe is T17's)"
 name = "without the physical bonus"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[ranged_attack].ratio_q32[IMP]" = 4, "attack[ranged_attack].ratio_q32[PUN]" = 5, "attack[ranged_attack].ratio_q32[SLA]" = 23, "attack[ranged_attack].hit.w_total" = 86.25, "attack[ranged_attack].hit.per_shot" = 776.25 }

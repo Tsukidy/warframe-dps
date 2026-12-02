@@ -53,3 +53,61 @@ pub fn buff_sources<'b>(b: &'b Bundle, scenario: &Scenario) -> Vec<Source<'b>> {
     }
     out
 }
+
+/// The weak-spot sources of the scenario's buffs (02 E-2.10, T-32; `CompiledScenario.spots`; T06 request 4, carried
+/// to T13): every effect of a buff item with a `spot` field (`EffectDef.spot`) on a `Spot`-stage group that has a
+/// `mult.<n>` slot. L_σ is the buff's `location` param (`"torso"`, else `hit_part`), ν_σ its `nodes` param (a number
+/// ≥ 1; 1 without one); a param the pick leaves out takes the item's default (`ParamSpec.default`).
+pub fn spot_params(
+    b: &Bundle,
+    scenario: &Scenario,
+    mult_slots: &crate::compile::scenario::MultSlotTable,
+) -> smallvec::SmallVec<[crate::compile::scenario::SpotParams; 2]> {
+    use wfd_model::{MultSlot, MultStage, ParamKey, ParamValue, Target};
+    let mut out = smallvec::SmallVec::new();
+    for bi in &scenario.buffs {
+        let Some(item) = b.items.get(bi.item.idx()) else {
+            continue;
+        };
+        if !matches!(item.kind, ItemKind::Buff { .. }) {
+            continue;
+        }
+        let param = |k: &ParamKey| -> Option<&ParamValue> {
+            bi.params
+                .iter()
+                .find(|(key, _)| key == k)
+                .map(|(_, v)| v)
+                .or_else(|| item.params.iter().find(|p| &p.key == k).map(|p| &p.default))
+        };
+        for eff in &item.effects {
+            let (Some(spot), Target::Mult(g)) = (&eff.spot, &eff.target) else {
+                continue;
+            };
+            let Some(gi) = b
+                .rules
+                .mult_groups
+                .iter()
+                .position(|d| *d.id == **g && d.stage == MultStage::Spot)
+            else {
+                continue;
+            };
+            let Some(slot) = mult_slots
+                .groups
+                .iter()
+                .position(|x| x.idx() == gi)
+                .and_then(|n| u8::try_from(n).ok())
+                .and_then(MultSlot::new)
+            else {
+                continue;
+            };
+            let torso =
+                matches!(param(&spot.location), Some(ParamValue::Choice(c)) if &**c == "torso");
+            let nodes = match spot.nodes.as_ref().and_then(&param) {
+                Some(ParamValue::Num(n)) if n.is_finite() => n.max(1.0),
+                _ => 1.0,
+            };
+            out.push(crate::compile::scenario::SpotParams { slot, torso, nodes });
+        }
+    }
+    out
+}

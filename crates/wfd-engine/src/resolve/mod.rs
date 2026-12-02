@@ -11,8 +11,11 @@ pub mod firing;
 pub mod melee;
 pub mod multishot;
 pub mod part;
+pub mod point;
 pub mod quantize;
 pub mod scalar;
+pub mod slash;
+pub mod stages;
 pub mod status_chance;
 pub mod weapon_mult;
 
@@ -29,7 +32,7 @@ pub use melee::{MeleeResolved, melee_resolved};
 pub use multishot::multishot;
 pub use part::part_factor;
 pub use quantize::quantize;
-pub use scalar::{ABuckets, ScalarY, base_scalar};
+pub use scalar::{ABuckets, ScalarY, base_scalar, base_scalar_resolved};
 pub use status_chance::{proc_weights, status_chance};
 pub use weapon_mult::{WeaponMult, weapon_mult};
 
@@ -211,7 +214,8 @@ pub struct PartResolved {
     pub hs: f64,
     /// ΣBP (bodyshot penalty).
     pub bp: f64,
-    /// M_son (Sonar and Detect Vulnerability spots, 02 E-2.10).
+    /// M_son of the direct hit (Sonar and Detect Vulnerability spots, 02 E-2.10: Π_σ s_σ^(ν_σ·spot_σ)); the radial
+    /// instance's M_son, which follows its own spot rows, is inside `radial.factor`.
     pub m_son: f64,
     /// Direct hits.
     pub direct: HitPart,
@@ -363,16 +367,24 @@ pub struct GateSet {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum GateAssign {
     /// Every dynamic gate at its mean (linearized): the calculator's default and every evaluation without gate
-    /// splitting; under `all_max` and `none` every gate is constant, so this is exact.
+    /// splitting; under `all_max` and `none` every gate is constant, so this is exact. L3 knows the mean of a
+    /// switch (u_e = on/period); a stack or target gate, whose mean is the evaluators' (08 E-8.15, E-8.9), stays out
+    /// of the composition rows, and a mean is never folded into a `cc_set`/`sc_set` override (`point::fold_gates`;
+    /// CONTRACTS.md T13, review fixes).
     #[default]
     Mean,
     /// Gate `GateSet::ids[k]` of the attack is on iff bit k is set (k < `MAX_SPLIT_GATES`); the gates beyond the
-    /// split limit stay at their mean.
+    /// split limit stay at their mean (as under `Mean`).
     Fixed(u8),
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests;
+#[cfg(test)]
+mod tests_l3;
+
+#[cfg(test)]
+mod copy_tests {
     use super::*;
 
     #[test]

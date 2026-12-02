@@ -532,7 +532,9 @@ pub(crate) fn compile_scenario(
         fixed_readers: SmallVec::new(),
         set_bonuses: Vec::new(),
         slot_layout: crate::compile::build::weapon_layout(b, &w),
+        spots: SmallVec::new(),
     };
+    cs.spots = crate::compile::buffs::spot_params(b, scenario, &cs.mult_slots);
 
     let mut fixed_srcs: Vec<Source<'_>> = crate::compile::buffs::buff_sources(b, scenario);
     fixed_srcs.extend(crate::compile::custom::custom_sources(b, scenario));

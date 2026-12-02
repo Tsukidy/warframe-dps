@@ -68,6 +68,9 @@ pub enum StateVar {
     /// 1 while the instance is applied to a layer of the set (`Scope.layers` on a target other than a vulnerability:
     /// the per-layer pass of 05 E-5.25 knows the layer), 0 otherwise. Addition (CONTRACTS.md T06, review fixes).
     Layers(LayerSet),
+    /// 1{M(c̄) ≥ n}: the `combo(n)` predicate (`TriggerId::Combo(n)`, Amanata Pressure), read from the combo model of
+    /// the instance like [`StateVar::ComboTier`] (07 §6; T-10 fixes it). Addition (CONTRACTS.md T13, T06 request 3).
+    ComboAtLeast(u8),
 }
 
 /// The bit of a hit kind in [`StateVar::HitKinds`].
@@ -100,6 +103,7 @@ impl StateVar {
                 | StateVar::ExtraPellet
                 | StateVar::HitKinds(_)
                 | StateVar::Layers(_)
+                | StateVar::ComboAtLeast(_)
         )
     }
 
@@ -142,6 +146,7 @@ impl StateVar {
             StateVar::ExtraPellet => (17, 0),
             StateVar::HitKinds(m) => (18, u64::from(*m)),
             StateVar::Layers(l) => (19, u64::from(l.bits())),
+            StateVar::ComboAtLeast(n) => (20, u64::from(*n)),
         }
     }
 }

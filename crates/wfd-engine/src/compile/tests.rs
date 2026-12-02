@@ -1862,7 +1862,6 @@ fn compile_magazine_normal_form_reads_the_normal_attack() {
 }
 
 #[test]
-#[ignore = "needs T13 `assemble`, T07 `scale_enemy` and T08b's melee tables (todo bodies until those tasks land)"]
 fn compile_scenario_through_the_engine_entry_point() {
     let b = mini();
     let w = weapon(&b, BRATON);

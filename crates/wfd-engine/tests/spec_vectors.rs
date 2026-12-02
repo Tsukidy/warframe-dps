@@ -797,9 +797,11 @@ fn only_todo_panics_outside_this_file_are_silenced() {
 
 #[test]
 fn pending_report_counts_tasks_and_executors() {
+    // Tasks with pending cases (T13's scenario cases without scenario files, awaiting the manager's ruling of
+    // CONTRACTS.md "T13 · review fixes"; T17, which waits on the probe registry) and the external executors.
     let r = report(&all_cases());
     assert!(
-        r.contains("T13") && r.contains("T04") && r.contains("T18"),
+        r.contains("T13") && r.contains("T17") && r.contains("T04") && r.contains("T18"),
         "{r}"
     );
 }

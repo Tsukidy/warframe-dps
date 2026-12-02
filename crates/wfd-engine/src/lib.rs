@@ -205,8 +205,7 @@ impl<'b> Engine<'b> {
         attack: AttackIdx,
         gates: GateAssign,
     ) -> ResolvedAttack {
-        let _ = (cs, x, attack, gates);
-        todo!("T13")
+        resolve::point::resolve_point(self.bundle, cs, x, attack, gates)
     }
 
     /// Deterministic shot/hit schedule (06 E-6.11; melee 07 E-7.30 with the scenario's [`MeleePlan`]), identical for

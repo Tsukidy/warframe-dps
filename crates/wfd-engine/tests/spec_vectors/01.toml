@@ -940,19 +940,22 @@ setup = "Nikana Prime (B' = 198); Proton Snap (TOX 1.0, class (c)) slot 0, North
 
 [[vector."TV-01-28".case]]
 name = "(a) active"
-pending = "T17v"
+kind = "external"
+executor = "T13b: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_01_28_fixed_masks_active_and_inactive (Proton Snap's Toxin a switch-gated element under simulated with the user's uptime 0.5, resolved at L3 with GateAssign::Fixed(1): every ratio_q32 and W(0) 761.0625; tv_01_28_point_mass_modes_match_the_masks: the same under all_max; the probe paths are T17's)"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[IMP]" = 2, "attack[normal_attack].ratio_q32[PUN]" = 2, "attack[normal_attack].ratio_q32[SLA]" = 29, "attack[normal_attack].ratio_q32[VIR]" = 61, "attack[normal_attack].ratio_q32[HEA]" = 29, "attack[normal_attack].hit.w_total" = 761.0625 }
 
 [[vector."TV-01-28".case]]
 name = "(b) inactive"
-pending = "T17v"
+kind = "external"
+executor = "T13b: cargo test -p wfd-engine --lib -- resolve::tests_l3::tv_01_28_fixed_masks_active_and_inactive (the same gate resolved with GateAssign::Fixed(0): the Toxin holds no position, every ratio_q32 (IMP 2, PUN 2, SLA 29, BLA 58) and W(0) 563.0625; tv_01_28_point_mass_modes_match_the_masks: the same under none; the probe paths are T17's)"
 tolerance = { exact = ["ratio_q32"] }
 expect = { "attack[normal_attack].ratio_q32[BLA]" = 58, "attack[normal_attack].hit.w_total" = 563.0625 }
 
 [[vector."TV-01-28".case]]
 name = "(c) EV, u = 0.5 under simulated"
 pending = "T17v"
+note = "the EV mean of the evaluators (the gate split of ev::gates, T15a) read through the probe (T17); T13b's L3 mixture under GateAssign::Mean gives the same E[q] (resolve::tests_l3::gated_element_under_mean_mixes_the_switch_at_u_e), which is not this case's EV path"
 expect = { "attack[normal_attack].ratio_q32_mean[VIR]" = 30.5, "attack[normal_attack].ratio_q32_mean[HEA]" = 14.5, "attack[normal_attack].ratio_q32_mean[BLA]" = 29, "attack[normal_attack].hit.w_total_mean" = 662.0625 }
 
 [[vector."TV-01-28".case]]

@@ -167,8 +167,11 @@ pub struct DecideIn<'a> {
     pub attack: &'a Attack,
     /// The weapon (base magazine of `last_of_magazine`).
     pub weapon: &'a Weapon,
-    /// The target is used nonlinearly (04 §4.3: a `dot = "twice"` group).
+    /// The target is used nonlinearly (04 §4.3: a `dot = "twice"` group, a combining element of 01 E-1.14).
     pub nonlinear: bool,
+    /// The target is a combining element (01 §4.10.1, E-1.14; T13b): a user `Uptime` override under `simulated` is
+    /// a switch of its composition, never the point value.
+    pub combining: bool,
     /// The target is a timing stat (04 §4.3, 06 §5.9).
     pub timing: bool,
     /// The target's bucket is multiplied by a target-state count (`co_per_status`, `co_per_cold_stack`): class (a),
@@ -425,7 +428,17 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
                     match (t.class(), mode) {
                         (_, ConditionMode::None) if !d.user => t02_off = true,
                         (TriggerClass::External, ConditionMode::Simulated) if !ext_trigger => {
-                            t02.coef *= uptime_u.unwrap_or(1.0)
+                            // The effect's uptime (applied once); on a nonlinear target a switch, never the point
+                            // value u_e·v (04 §4.3, 01 E-1.14), as for the not-simulated predicates above (T13b).
+                            let u = uptime_u.unwrap_or(1.0);
+                            match d.uptime {
+                                Some((on, period)) if d.nonlinear && u < 1.0 => {
+                                    t02.vars.push(RawVar::Switch(Box::new(switch_cond(
+                                        d, class, on, period,
+                                    ))));
+                                }
+                                _ => t02.coef *= u,
+                            }
                         }
                         (TriggerClass::OwnEvent, ConditionMode::Simulated) if !d.user => {
                             return Factor::Unsupported("own-event activity condition");
@@ -445,6 +458,42 @@ pub fn decide(d: &DecideIn<'_>) -> Factor {
             CondOverride::Stacks(k) => {
                 let k = f64::from(*k);
                 (k, if k > 0.0 { 1.0 } else { 0.0 })
+            }
+            CondOverride::Uptime { u, stacks }
+                if d.combining && mode == ConditionMode::Simulated && *u > 0.0 && *u < 1.0 =>
+            {
+                // 04 §4.3 "Nonlinear use of a partial uptime", 01 E-1.14 (T13b): under `simulated` the user's u_e on
+                // a combining element is an on/off switch with probability u_e, never the point value u_e·v·m_e.
+                // Only under `simulated` (domain-model.md §9.4: the class (c) input under `simulated`; E-1.14:
+                // "all_max and none: point masses"; engine.md §7.4: no gate under `all_max` and `none`); there the
+                // override keeps the constant of the arm below (request R-T13b-4). Only on a combining element: a
+                // `dot = "twice"` group keeps the constant (domain-model.md §12.2) until the manager rules (R-T13b-3).
+                // EV reads only u_e = on/period. The on/off cycle MC draws (08 E-8.18) takes the effect's own period
+                // when it has a default uptime, else its stack duration as the on-time; an effect with neither gets a
+                // unit cycle (UNVERIFIED: a user uptime states no period; CONTRACTS.md T13b, request R-T13b-1).
+                let m = stacks.map(f64::from).unwrap_or(m_max);
+                let dur = sm.as_ref().map_or(0.0, |s| s.duration);
+                let (on, period) = match d.uptime {
+                    Some((_, p)) if p > 0.0 && p.is_finite() => (u * p, p),
+                    _ if dur > 0.0 && dur.is_finite() => (dur, dur / u),
+                    _ => (*u, 1.0),
+                };
+                let sw = RawVar::Switch(Box::new(switch_cond(d, class, on, period)));
+                let mut c = FactorTerm {
+                    coef: m,
+                    vars: SmallVec::from_elem(sw.clone(), 1),
+                };
+                let mut p = FactorTerm {
+                    coef: 1.0,
+                    vars: SmallVec::from_elem(sw, 1),
+                };
+                c.times(&both);
+                p.times(&both);
+                return Factor::On {
+                    count: c,
+                    presence: p,
+                    presence_unsupported: None,
+                };
             }
             CondOverride::Uptime { u, stacks } => {
                 let m = stacks.map(f64::from).unwrap_or(m_max);

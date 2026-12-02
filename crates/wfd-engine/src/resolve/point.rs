@@ -12,7 +12,9 @@
 //! folded in per gate resolution ([`fold_gates`]): a gate split by [`GateAssign::Fixed`] with its condition on (its
 //! full stack count) or off; every other gate at its mean where L3 knows it (a switch at u_e = on/period). A stack or
 //! target gate has no mean at L3 (its mean is the evaluators', 08 E-8.15, E-8.9), so it stays out unless split, and
-//! `gates` lists the conditions an exact EV evaluation splits.
+//! `gates` lists the conditions an exact EV evaluation splits. Combining element entries gated by a condition
+//! (`ElemOutcome.gated`, 01 E-1.14) are recombined the same way per gate assignment, an unsplit switch as the mixture
+//! of its two states (`resolve_gated_elements`; T13b).
 
 use smallvec::SmallVec;
 use wfd_model::{
@@ -25,7 +27,7 @@ use wfd_model::{
 use crate::StageCtx;
 use crate::compile::conditions::{CompiledCondition, CondKind};
 use crate::compile::scenario::CompiledScenario;
-use crate::elements::ElemOutcome;
+use crate::elements::{ElemOutcome, GatedElem};
 use crate::enemy::{
     ArmorStrips, EnemyNotes, PartFlags, ScaledPart, body_part, faction_default_parts, select_part,
 };
@@ -99,10 +101,17 @@ pub fn resolve_point(
         None => (StatVec::ZERO, &empty_el, &[][..], &[][..]),
     };
     let mut sv = raw_sv.to_f64();
-    // engine.md §7.4: the conditions of the nonlinear rows, the split gates, and their fold for this assignment.
-    let gate_set = split_gates(&cs.conditions, coeffs);
+    // engine.md §7.4: the conditions of the nonlinear rows and of the gated elements, the split gates, and their fold
+    // for this assignment.
+    let gate_set = split_gates(&cs.conditions, coeffs, &el.gated);
     fold_gates(&cs.conditions, coeffs, &gate_set, gates, &mut sv);
-    let mut ra = resolve_with(b, &ctx, cs, atk, attack, &sv, el, coeffs, mech, gate_set);
+    let mut ra = if el.gated.is_empty() {
+        resolve_with(b, &ctx, cs, atk, attack, &sv, el, coeffs, mech, gate_set)
+    } else {
+        resolve_gated_elements(
+            b, &ctx, cs, atk, attack, &sv, el, coeffs, mech, gate_set, gates,
+        )
+    };
     if neutral {
         neutralize(&mut ra);
     }
@@ -149,9 +158,20 @@ fn cond_ids(c: &Coeff) -> impl Iterator<Item = u16> + '_ {
     })
 }
 
-/// engine.md §7.4: the conditions of the nonlinear rows (ascending), at most [`MAX_SPLIT_GATES`]; more are
-/// linearized (`GateSet.linearized`; the evaluator warns `ev.approx.gate_split_limit`).
-pub(crate) fn split_gates(conds: &[CompiledCondition], coeffs: &[Coeff]) -> GateSet {
+/// engine.md §7.4: the gates split exactly, at most [`MAX_SPLIT_GATES`]; more are linearized (`GateSet.linearized`;
+/// the evaluator warns `ev.approx.gate_split_limit`). Priority (T13b, review fixes):
+///
+/// 1. the conditions of the nonlinear rows (CC thresholds, proc weights, `cc_set`/`sc_set`), ascending, as before
+///    T13b: an element gate never displaces a row gate (an unsplit row switch is linearized at u_e, an unsplit row
+///    stack or target gate is left out);
+/// 2. the conditions only gated element entries name (01 E-1.14): their stack and target gates ascending (unsplit,
+///    L3 leaves the entry off, R-T13-2), then their switch gates ascending (unsplit, L3 still mixes them exactly at
+///    the attack level, losing only their correlation with other outputs, 08 A-6).
+pub(crate) fn split_gates(
+    conds: &[CompiledCondition],
+    coeffs: &[Coeff],
+    gated: &[GatedElem],
+) -> GateSet {
     let mut ids: SmallVec<[u16; 8]> = SmallVec::new();
     for c in coeffs.iter().filter(|c| nonlinear_row(c.slot)) {
         for id in cond_ids(c) {
@@ -161,6 +181,20 @@ pub(crate) fn split_gates(conds: &[CompiledCondition], coeffs: &[Coeff]) -> Gate
         }
     }
     ids.sort_unstable();
+    let mut elem: SmallVec<[(bool, u16); 4]> = SmallVec::new();
+    for g in gated {
+        for &id in &g.conds {
+            if usize::from(id) < conds.len()
+                && !ids.contains(&id)
+                && !elem.iter().any(|(_, x)| *x == id)
+            {
+                let switch = matches!(conds[usize::from(id)].kind, CondKind::Switch { .. });
+                elem.push((switch, id));
+            }
+        }
+    }
+    elem.sort_unstable();
+    ids.extend(elem.iter().map(|(_, id)| *id));
     let mut g = GateSet::default();
     for (slot, id) in g.ids.iter_mut().zip(ids.iter()) {
         *slot = *id;
@@ -259,6 +293,208 @@ pub(crate) fn fold_gates(
             }
         } else {
             sv.0[slot] += v;
+        }
+    }
+}
+
+/// The most switch gates of gated element entries that one resolution mixes at their u_e: 2^6 = 64 joint states of
+/// those switches. 01 E-1.14's limit of 64 counts the joint states of every member of S (class (b) stack counts
+/// included); L3 enumerates only the unsplit switches (it leaves stack and target gates off, R-T13-2), so this is the
+/// same bound on the part L3 enumerates, not E-1.14's count. A further unsplit switch gate is left off and the
+/// resolution sets `GateSet.elem_approx` (01 `comp_approx`; E-1.14's fallback, E[v | active] for the combining
+/// primaries, is still a two-state enumeration per switch and so not smaller). No current item reaches it.
+pub const MAX_MEAN_ELEMENT_SWITCHES: usize = 6;
+
+/// How a gated element entry's gate stands in one resolution (01 E-1.14, engine.md §7.4; T13b).
+enum ElemGate {
+    /// Split and on, or every condition on: active at this factor (the stack count of a stacking condition, else 1).
+    On(f64),
+    /// Off: a split gate off, or an unsplit stack or target gate (its mean is the evaluators', R-T13-2).
+    Off,
+    /// Depends on the unsplit switch gates of this mask (bits of the `switches` list) being on, at this factor.
+    Mixed(u8, f64),
+}
+
+/// 01 E-1.14 at L3 for an attack with gated element entries (T13b): the element outcome is recombined
+/// ([`ElemOutcome::recombine`]) for the gate assignment:
+///
+/// - a split gate (`GateSet::ids[k]`, k < `len`) under [`GateAssign::Fixed`]: on (bit k) at its stack count or 1, off
+///   otherwise (the entry holds no position, EC-01-53);
+/// - an unsplit switch gate (every switch under [`GateAssign::Mean`], those beyond the split limit under `Fixed`): the
+///   attack is resolved in both states of each such switch (their joint states, independent, 08 A-6) and the
+///   composition-dependent outputs are their mixture with the probabilities u_e = on/period: `ratio`, `ratio_q`,
+///   `ratio_q_og`, `status.w`, `status.w_og` (E-1.14: E[q_t] = Σ_σ P(σ)·q_t(σ), and Σ_σ P(σ)·w(σ) for the proc
+///   weights), `status.dot_k` and `crit.doughty`; `mask` is the union; `gates.elem_mixed` is set, and `compose`
+///   holds the inputs of the most probable state (ties: the first in enumeration order, all switches off first),
+///   which do not compose to the mixture (the `GateSet.elem_mixed` doc; R-T13b-2). Never the point value u_e·v (01
+///   E-1.14); the mixture is the R-T13-2 fold of a switch at u_e for a combining element. Quantities that read several of
+///   these outputs jointly lose their correlation (A-6): the exact EV path splits the gates (`ev::gates`, T15a);
+/// - an unsplit stack or target gate: off (no mean at L3, R-T13-2; the evaluators split it);
+/// - an unsplit switch beyond [`MAX_MEAN_ELEMENT_SWITCHES`]: off, and `gates.elem_approx` is set.
+#[allow(clippy::too_many_arguments)]
+fn resolve_gated_elements(
+    b: &Bundle,
+    ctx: &StageCtx,
+    cs: &CompiledScenario,
+    atk: &Attack,
+    attack: AttackIdx,
+    sv: &StatVecF,
+    el: &ElemOutcome,
+    coeffs: &[Coeff],
+    mech: &[crate::stats::MechanicInst],
+    gates: GateSet,
+    assign: GateAssign,
+) -> ResolvedAttack {
+    let conds = &cs.conditions;
+    let split = |id: u16| -> Option<usize> {
+        gates.ids[..usize::from(gates.len)]
+            .iter()
+            .position(|x| *x == id)
+    };
+    let mut switches: SmallVec<[u16; MAX_MEAN_ELEMENT_SWITCHES]> = SmallVec::new();
+    let mut state: SmallVec<[ElemGate; 4]> = SmallVec::new();
+    let mut approx = false;
+    for g in &el.gated {
+        let mut f = 1.0;
+        let mut mask = 0u8;
+        let mut on = true;
+        for &id in &g.conds {
+            match (assign, split(id)) {
+                (GateAssign::Fixed(bits), Some(k)) => {
+                    if bits & (1 << k) != 0 {
+                        f *= gate_on_value(conds, id);
+                    } else {
+                        on = false;
+                    }
+                }
+                _ => match conds.get(usize::from(id)).map(|c| &c.kind) {
+                    Some(CondKind::Switch { .. }) => {
+                        let i = match switches.iter().position(|x| *x == id) {
+                            Some(i) => Some(i),
+                            None if switches.len() < MAX_MEAN_ELEMENT_SWITCHES => {
+                                switches.push(id);
+                                Some(switches.len() - 1)
+                            }
+                            None => None,
+                        };
+                        match i {
+                            Some(i) => mask |= 1 << i,
+                            None => {
+                                on = false;
+                                approx = true;
+                            }
+                        }
+                    }
+                    _ => on = false,
+                },
+            }
+        }
+        state.push(match (on, mask) {
+            (false, _) => ElemGate::Off,
+            (true, 0) => ElemGate::On(f),
+            (true, m) => ElemGate::Mixed(m, f),
+        });
+    }
+    let outcome = |sigma: u8| -> ElemOutcome {
+        let mut i = 0;
+        el.recombine(|_| {
+            let r = match state[i] {
+                ElemGate::On(f) => Some(f),
+                ElemGate::Off => None,
+                ElemGate::Mixed(m, f) => (sigma & m == m).then_some(f),
+            };
+            i += 1;
+            r
+        })
+    };
+    let mut gates = gates;
+    gates.elem_approx = approx;
+    if switches.is_empty() {
+        let o = outcome(0);
+        return resolve_with(b, ctx, cs, atk, attack, sv, &o, coeffs, mech, gates);
+    }
+    gates.elem_mixed = true;
+    // The joint states of the unsplit switches (independent, 08 A-6) with P(σ) = Π u or (1 − u).
+    let u: SmallVec<[f64; MAX_MEAN_ELEMENT_SWITCHES]> = switches
+        .iter()
+        .map(|id| gate_mean(conds, *id).unwrap_or(0.0))
+        .collect();
+    let n_states = 1u16 << switches.len();
+    let mut acc: Option<ResolvedAttack> = None;
+    let mut og = Mix::default();
+    let mut best = -1.0;
+    for sigma in 0..n_states {
+        let sigma = sigma as u8;
+        let p: f64 = u
+            .iter()
+            .enumerate()
+            .map(|(i, ui)| if sigma & (1 << i) != 0 { *ui } else { 1.0 - ui })
+            .product();
+        let o = outcome(sigma);
+        let ra = resolve_with(b, ctx, cs, atk, attack, sv, &o, coeffs, mech, gates);
+        let a = acc.get_or_insert_with(|| {
+            let mut z = ra;
+            z.ratio = [0.0; N_DT];
+            z.ratio_q = [0.0; N_DT];
+            z.status.w = [0.0; N_ST];
+            z.status.dot_k = [0.0; N_ST];
+            z.crit.doughty = 0.0;
+            z.mask = StatusSet::empty();
+            z
+        });
+        if p > best {
+            best = p;
+            a.compose = ra.compose;
+        }
+        for t in 0..N_DT {
+            a.ratio[t] += p * ra.ratio[t];
+            a.ratio_q[t] += p * ra.ratio_q[t];
+        }
+        for s in 0..N_ST {
+            a.status.w[s] += p * ra.status.w[s];
+            a.status.dot_k[s] += p * ra.status.dot_k[s];
+        }
+        a.crit.doughty += p * ra.crit.doughty;
+        a.mask |= ra.mask;
+        og.add(&ra, p);
+    }
+    let mut a = acc.expect("at least one state");
+    a.ratio_q_og = og.has_q.then_some(og.q);
+    a.status.w_og = og.has_w.then_some(og.w);
+    a
+}
+
+/// The overguard rows of the mixture of [`resolve_gated_elements`]: a state whose row is `None` contributes its main
+/// row (the `ResolvedAttack.ratio_q_og` and `StatusResolved.w_og` docs); the mixture has a row once one state has one.
+struct Mix {
+    q: [f64; N_DT],
+    w: [f64; N_ST],
+    has_q: bool,
+    has_w: bool,
+}
+
+impl Default for Mix {
+    fn default() -> Self {
+        Mix {
+            q: [0.0; N_DT],
+            w: [0.0; N_ST],
+            has_q: false,
+            has_w: false,
+        }
+    }
+}
+
+impl Mix {
+    fn add(&mut self, x: &ResolvedAttack, p: f64) {
+        self.has_q |= x.ratio_q_og.is_some();
+        self.has_w |= x.status.w_og.is_some();
+        let q = x.ratio_q_og.unwrap_or(x.ratio_q);
+        let w = x.status.w_og.unwrap_or(x.status.w);
+        for (a, x) in self.q.iter_mut().zip(q.iter()) {
+            *a += p * x;
+        }
+        for (a, x) in self.w.iter_mut().zip(w.iter()) {
+            *a += p * x;
         }
     }
 }

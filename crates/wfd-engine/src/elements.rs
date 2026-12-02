@@ -57,6 +57,17 @@ pub struct ElemOutcome {
     /// the weakness element of the target layer (Table 4.10-A; `resolve::TargetWeakness::element`), none when that
     /// is `None`. Addition, contract review ENG-4.
     pub weakness: f64,
+    /// The positioned constant entries `sums` and `combined` were combined from (01 §4.10.1; the attack's innate
+    /// primaries as innate-group entries of value 0, no `target_weakness` entry), filled by L2 so that L3 can
+    /// recombine them with the active entries of `gated` for each gate state (01 E-1.14; [`ElemOutcome::recombine`]).
+    /// Empty on an outcome that [`combine`] or the [`ElementSolver`] built directly. Addition (CONTRACTS.md T13b, T06
+    /// request 1).
+    pub entries: SmallVec<[OrderedElem; 8]>,
+    /// The combining element entries whose value is gated by a dynamic condition (01 E-1.14: a class (b) effect under
+    /// `simulated`, a class (c)/(u) effect with u_e < 1, a simulated threshold predicate), at their positions. They are
+    /// **not** in `sums`, `combined` or `elem_dot`, which hold the outcome with every gate off; L3 recombines per gate
+    /// assignment (`resolve::point`, engine.md §7.4). Addition (CONTRACTS.md T13b, T06 request 1).
+    pub gated: SmallVec<[GatedElem; 1]>,
 }
 
 impl Default for ElemOutcome {
@@ -66,7 +77,53 @@ impl Default for ElemOutcome {
             combined: SmallVec::new(),
             elem_dot: [0.0; wfd_model::N_DT],
             weakness: 0.0,
+            entries: SmallVec::new(),
+            gated: SmallVec::new(),
         }
+    }
+}
+
+/// One gated combining element entry of [`ElemOutcome::gated`] (01 E-1.14; CONTRACTS.md T13b).
+#[derive(Debug, Clone, PartialEq)]
+pub struct GatedElem {
+    /// The condition ids (`CompiledScenario.conditions`, ascending) the value is gated by: the entry is active while
+    /// every one of them is on (a `CondKind::Stacks` condition at its stack count, a `Switch` or `Target` condition
+    /// true).
+    pub conds: SmallVec<[u16; 2]>,
+    /// The positioned entry; its value is per unit of the gate (per stack of a stacking condition, the full value of
+    /// a switch or predicate).
+    pub elem: OrderedElem,
+    /// `dot_scaling` of the entry (E-1.15): while active it adds its value to `elem_dot` of its type.
+    pub dot_scaling: bool,
+}
+
+impl ElemOutcome {
+    /// The outcome of one gate state (01 E-1.14, E-1.8 to E-1.9): [`combine`] over `entries` and the gated entries
+    /// that `active` turns on, each at `value · factor` (`active` returns `None` for an inactive entry, else the factor
+    /// of its gate: the stack count, or 1). An inactive entry holds no position (EC-01-53). `elem_dot` adds the active
+    /// `dot_scaling` values, `weakness` is kept; the result has neither `entries` nor gated entries (L3 needs neither,
+    /// and no heap allocation is made for up to 16 entries). Without gated entries the outcome is returned unchanged
+    /// (cloned). T13b.
+    pub fn recombine(&self, mut active: impl FnMut(&GatedElem) -> Option<f64>) -> ElemOutcome {
+        if self.gated.is_empty() {
+            return self.clone();
+        }
+        let mut all: SmallVec<[OrderedElem; 16]> = self.entries.iter().copied().collect();
+        let mut dot = self.elem_dot;
+        for g in &self.gated {
+            if let Some(f) = active(g) {
+                let (key, ty, v) = g.elem;
+                let v = v * f;
+                all.push((key, ty, v));
+                if g.dot_scaling {
+                    dot[ty.index()] += v;
+                }
+            }
+        }
+        let mut out = combine(&all);
+        out.elem_dot = dot;
+        out.weakness = self.weakness;
+        out
     }
 }
 
@@ -690,6 +747,33 @@ mod tests {
             slot(2, T::HEA, 0.9),
         ]);
         assert_eq!(types(&out), vec![T::BLA]);
+    }
+
+    #[test]
+    fn elements_recombine_per_gate_state() {
+        // TV-01-28 element part (01 E-1.14, T13b): constant COL slot 1, HEA slot 2; Toxin 1.0 slot 0 gated. On:
+        // [TOX, COL, HEA] → VIR + HEA; off: the Toxin holds no position → BLA. `elem_dot` adds the active value.
+        let mut el = combine(&[slot(1, T::COL, 0.9), slot(2, T::HEA, 0.9)]);
+        el.entries = smallvec::smallvec![slot(1, T::COL, 0.9), slot(2, T::HEA, 0.9)];
+        el.gated.push(GatedElem {
+            conds: smallvec::smallvec![0],
+            elem: slot(0, T::TOX, 1.0),
+            dot_scaling: true,
+        });
+        let on = el.recombine(|_| Some(1.0));
+        assert_eq!(types(&on), vec![T::VIR]);
+        assert!((on.sums[T::VIR.index()] - 1.9).abs() < 1e-12);
+        assert!((on.sums[T::HEA.index()] - 0.9).abs() < 1e-12);
+        assert!((on.elem_dot[T::TOX.index()] - 1.0).abs() < 1e-12);
+        assert!(on.gated.is_empty() && on.entries.is_empty());
+        let off = el.recombine(|_| None);
+        assert_eq!(types(&off), vec![T::BLA]);
+        assert!(off.elem_dot[T::TOX.index()].abs() < 1e-15);
+        // A gate factor (a stacking condition at 2 stacks of 0.5).
+        let mut el2 = el.clone();
+        el2.gated[0].elem.2 = 0.5;
+        let two = el2.recombine(|_| Some(2.0));
+        assert!((two.sums[T::VIR.index()] - 1.9).abs() < 1e-12);
     }
 
     #[test]

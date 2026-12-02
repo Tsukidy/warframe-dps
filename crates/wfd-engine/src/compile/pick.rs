@@ -283,7 +283,8 @@ pub fn compile_pick_ranked(
                 mark(&mut touched, s);
             }
         }
-        elements |= !c.elements.is_empty() || !c.elem_statics.is_empty();
+        elements |=
+            !c.elements.is_empty() || !c.elem_statics.is_empty() || !c.gated_elements.is_empty();
     }
     let unknown = (0..wfd_model::N_STATS).any(|i| {
         StatKey::from_index(i).is_some_and(|k| touched.contains(k))
@@ -414,6 +415,7 @@ pub fn merge(dst: &mut SparseContrib, c: &SparseContrib) {
     dst.coeffs.extend(c.coeffs.iter().cloned());
     dst.elements.extend(c.elements.iter().copied());
     dst.elem_statics.extend(c.elem_statics.iter().cloned());
+    dst.gated_elements.extend(c.gated_elements.iter().cloned());
     dst.mechanics.extend(c.mechanics.iter().cloned());
     dst.statics.extend(c.statics.iter().cloned());
     for &id in &c.conditions {

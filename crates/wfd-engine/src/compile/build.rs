@@ -17,13 +17,13 @@ use crate::compile::monotone::ReadQuantity;
 use crate::compile::pick::{CompiledItem, compile_pick_ranked};
 use crate::compile::scenario::{CompiledScenario, SetBonus};
 use crate::compile::sources;
-use crate::elements::{ElemOutcome, OrderKey, OrderedElem};
+use crate::elements::{ElemOutcome, GatedElem, OrderKey, OrderedElem};
 use crate::error::EngineError;
 use crate::ev::BuildPoint;
 use crate::ev::kernel::MAX_COND_VARS;
 use crate::stats::{
-    Coeff, EffectRef, ElemEntry, ElemStatic, MechSet, SourceIndex, SparseContrib, StatVec,
-    StaticTerm, fixed_to_f64, to_fixed,
+    Coeff, EffectRef, ElemEntry, ElemGated, ElemStatic, MechSet, SourceIndex, SparseContrib,
+    StatVec, StaticTerm, fixed_to_f64, to_fixed,
 };
 
 /// A build compiled in a scenario (engine.md §3).
@@ -124,6 +124,8 @@ pub struct AttackSum {
     pub elements: Vec<(OrderKey, ElemEntry)>,
     /// Pending element values at their positions.
     pub elem_statics: Vec<(OrderKey, ElemStatic)>,
+    /// Gated combining element values at their positions (01 E-1.14; T13b).
+    pub gated_elements: Vec<(OrderKey, ElemGated)>,
 }
 
 impl BuildSum {
@@ -139,6 +141,7 @@ impl BuildSum {
                     statics: Vec::new(),
                     elements: Vec::new(),
                     elem_statics: Vec::new(),
+                    gated_elements: Vec::new(),
                 })
                 .collect(),
             conditions: SmallVec::new(),
@@ -193,6 +196,7 @@ impl BuildSum {
                     .elements
                     .iter()
                     .chain(c.elem_statics.iter().map(|x| &x.entry))
+                    .chain(c.gated_elements.iter().map(|x| &x.entry))
                     .filter(|e| riven_line(e))
                     .map(|e| e.line)
                     .collect();
@@ -214,6 +218,12 @@ impl BuildSum {
             }
             for x in &c.elem_statics {
                 a.elem_statics.push((
+                    crate::elements::order_key(&x.entry, key, sub(&x.entry)),
+                    x.clone(),
+                ));
+            }
+            for x in &c.gated_elements {
+                a.gated_elements.push((
                     crate::elements::order_key(&x.entry, key, sub(&x.entry)),
                     x.clone(),
                 ));
@@ -390,6 +400,20 @@ pub fn finalize(
         let mut o = crate::elements::combine(&ordered);
         o.elem_dot = dot;
         o.weakness = weakness;
+        // 01 E-1.14 (T13b): the constant entries and the gated ones at their positions; `sums`, `combined` and
+        // `elem_dot` above are the outcome with every gate off, L3 recombines per gate state.
+        o.entries = ordered.into_iter().collect();
+        if let Some(a) = sum.attacks.get(k) {
+            o.gated = a
+                .gated_elements
+                .iter()
+                .map(|(key, g)| GatedElem {
+                    conds: g.conds.clone(),
+                    elem: (*key, g.entry.ty, fixed_to_f64(g.entry.value)),
+                    dot_scaling: g.entry.dot_scaling,
+                })
+                .collect();
+        }
         outcomes.push(o);
     }
 
@@ -848,5 +872,70 @@ mod tests {
         assert_eq!(x.conditions, &[2, 5]);
         assert_eq!(cb.position(AttackIdx(3)), Some(1));
         assert_eq!(cb.position(AttackIdx(1)), None);
+    }
+
+    /// Riven lines bottom-up (01 E-1.8) count a gated combining line with the constant ones (T13b): lines 0 (ELE,
+    /// constant), 1 (TOX, gated by condition 3) and 2 (COL, constant) of a riven in slot 5 take the sub-indices 2, 1
+    /// and 0; a non-combining line (IMP, line 3) is not counted. The gated entry's condition joins the sum's list.
+    #[test]
+    fn riven_lines_bottom_up_count_gated_lines() {
+        let entry = |line: u8, ty: DamageType| ElemEntry {
+            order: ElemOrder::Riven,
+            line,
+            ty,
+            weakness: false,
+            dot_scaling: true,
+            value: 1_000_000_000,
+        };
+        let mut s = BuildSum {
+            attacks: smallvec::smallvec![AttackSum {
+                sv: StatVec::ZERO,
+                coeffs: SmallVec::new(),
+                mechanics: MechSet::default(),
+                statics: Vec::new(),
+                elements: Vec::new(),
+                elem_statics: Vec::new(),
+                gated_elements: Vec::new(),
+            }],
+            conditions: SmallVec::new(),
+            sources: Vec::new(),
+            unsupported: None,
+        };
+        let c = SparseContrib {
+            elements: smallvec::smallvec![
+                entry(0, DamageType::ELE),
+                entry(2, DamageType::COL),
+                entry(3, DamageType::IMP)
+            ],
+            gated_elements: vec![ElemGated {
+                entry: entry(1, DamageType::TOX),
+                conds: smallvec::smallvec![3],
+            }],
+            conditions: smallvec::smallvec![3],
+            ..Default::default()
+        };
+        let key = OrderKey {
+            class_rank: 0,
+            slot_index: 5,
+            sub_index: 0,
+        };
+        s.add_contribs(std::slice::from_ref(&c), Some(key), 5, true);
+        let a = &s.attacks[0];
+        let sub_of = |ty: DamageType| -> u8 {
+            a.elements
+                .iter()
+                .find(|(_, e)| e.ty == ty)
+                .map(|(k, _)| k.sub_index)
+                .expect("entry")
+        };
+        assert_eq!(sub_of(DamageType::ELE), 2);
+        assert_eq!(sub_of(DamageType::COL), 0);
+        assert_eq!(a.gated_elements.len(), 1);
+        let (k, g) = &a.gated_elements[0];
+        assert_eq!(
+            (g.entry.ty, k.class_rank, k.slot_index, k.sub_index),
+            (DamageType::TOX, 0, 5, 1)
+        );
+        assert_eq!(s.conditions.as_slice(), &[3]);
     }
 }

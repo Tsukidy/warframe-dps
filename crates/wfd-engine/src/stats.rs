@@ -219,6 +219,19 @@ pub struct SparseContrib {
     /// same fixed-point terms). L2 turns them into [`SourceIndex`] rows (ENG-19). Addition (CONTRACTS.md T06, review
     /// fixes).
     pub provenance: SmallVec<[(u16, EffectRef, i64); 2]>,
+    /// Combining element contributions whose value is gated by a dynamic condition (01 E-1.14: per-state element
+    /// outcomes). Their positions are fixed at L2 like `elements`; L2 carries them into `ElemOutcome.gated` and L3
+    /// recombines per gate assignment. Addition (CONTRACTS.md T13b, T06 request 1).
+    pub gated_elements: Vec<ElemGated>,
+}
+
+/// A combining element contribution gated by dynamic conditions (`SparseContrib::gated_elements`; 01 E-1.14).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ElemGated {
+    /// The entry; `value` is per unit of the gate (per stack of a stacking condition, else the full value).
+    pub entry: ElemEntry,
+    /// The condition ids (`CompiledScenario.conditions`, ascending, distinct) whose conjunction gates the value.
+    pub conds: SmallVec<[u16; 2]>,
 }
 
 /// A pending element contribution (`SparseContrib::elem_statics`): the entry with its position fields resolved and a

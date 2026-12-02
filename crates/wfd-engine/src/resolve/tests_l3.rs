@@ -521,7 +521,7 @@ fn gate_fold_fixed_mean_and_split_limit() {
         // A linear row: never folded at L3.
         coeff(StatKey::BaseDmg, 1.0, &[StateVar::Switch(0)]),
     ];
-    let g = split_gates(&conds, &coeffs);
+    let g = split_gates(&conds, &coeffs, &[]);
     assert_eq!(
         (&g.ids[..usize::from(g.len)], g.linearized),
         (&[0u16, 1, 2][..], false)
@@ -549,7 +549,7 @@ fn gate_fold_fixed_mean_and_split_limit() {
     let coeffs: Vec<Coeff> = (0..5u16)
         .map(|i| coeff(sla, 0.1 * f64::from(i + 1), &[StateVar::Switch(i)]))
         .collect();
-    let g = split_gates(&conds, &coeffs);
+    let g = split_gates(&conds, &coeffs, &[]);
     assert_eq!(usize::from(g.len), MAX_SPLIT_GATES);
     assert!(g.linearized);
     let mut sv = StatVec::ZERO.to_f64();
@@ -1043,4 +1043,621 @@ fn d007_compat_skips_exalted_weapons() {
     let cb = crate::compile::build::compile_build(&b, &c, &bd).expect("L2 compiles");
     let compat = Engine::new(&b).resolve(&c, &cb, AttackIdx(0));
     assert_eq!(compat.compose.pt, 0.0);
+}
+
+// ---- T13b: gated element outcomes (01 E-1.14, TV-01-28; engine.md §7.4) ----
+
+/// The TV-01-28 build (01 §8): Nikana Prime (B' 198) with Proton Snap (key 3960) in slot 0, North Wind (3961) in slot 1
+/// and Molten Impact (3962) in slot 2 (fixture pair `extra/T13b.json`), against a level-1 Lancer (no bane, F = 0),
+/// T-02 `mode`, with an optional uptime override u on Proton Snap's Toxin (`…SpiderModC#tox`).
+fn tv_01_28_input(mode: &str, u: Option<f64>) -> wfd_model::CalcInput {
+    let mut overrides = serde_json::Map::new();
+    if let Some(u) = u {
+        overrides.insert(
+            format!("{PROTON_SNAP}#tox"),
+            serde_json::json!({ "uptime": { "u": u } }),
+        );
+    }
+    serde_json::from_value(serde_json::json!({
+        "v": 1,
+        "build": { "weapon": 1400, "slots": [
+            { "slot": "gen0", "content": { "item": { "item": 3960 } } },
+            { "slot": "gen1", "content": { "item": { "item": 3961 } } },
+            { "slot": "gen2", "content": { "item": { "item": 3962 } } }
+        ] },
+        "scenario": {
+            "enemy": { "enemy": 9001, "level": 1 },
+            "conditions": { "mode": mode, "overrides": overrides }
+        }
+    }))
+    .expect("TV-01-28 input")
+}
+
+const PROTON_SNAP: &str = "/Lotus/Upgrades/Mods/Sets/Spider/SpiderModC";
+
+/// The compiled scenario and build of an input on a bundle (the fixture's, or a modified copy with the same ids).
+fn compiled(
+    b: &wfd_model::Bundle,
+    gd: &wfd_data::GameData,
+    inp: &wfd_model::CalcInput,
+) -> (
+    crate::compile::scenario::CompiledScenario,
+    crate::compile::CompiledBuild,
+) {
+    let (r, _) = gd.resolve(inp).expect("the scenario resolves");
+    let e = Engine::new(b);
+    let cs = e
+        .compile_scenario(&r.build, &r.scenario, None)
+        .expect("L0 compiles");
+    let cb = e.compile_build(&cs, &r.build).expect("L2 compiles");
+    (cs, cb)
+}
+
+/// q_t·32 per type and W(0) = Y·Σ_t q_t·(1 + F) at CO count 0 (the vector's `hit.w_total`).
+fn q32_and_w_total(ra: &ResolvedAttack) -> ([f64; wfd_model::N_DT], f64) {
+    let rules = rules();
+    let ctx = StageCtx::new(&rules, CompatFlags::empty());
+    let base = BaseVector {
+        b: ra.base,
+        total: ra.base_total,
+        b_ref: ra.base_ref,
+        x: [0.0; wfd_model::N_DT],
+    };
+    let y = base_scalar_resolved(&ctx, &base, a_buckets(ra), ra.g_f, &ra.co).at(0.0);
+    let q: f64 = ra.ratio_q.iter().sum();
+    (ra.ratio_q.map(|x| x * 32.0), y * q * (1.0 + ra.faction))
+}
+
+/// The expected q_t·32 of a TV-01-28 case as a full vector (every other type 0).
+fn q32_of(rows: &[(DamageType, f64)]) -> [f64; wfd_model::N_DT] {
+    let mut q = [0.0; wfd_model::N_DT];
+    for (t, v) in rows {
+        q[t.index()] = *v;
+    }
+    q
+}
+
+/// TV-01-28 (a) and (b) at L3 through `GateAssign::Fixed` (T13b; the twin's cases name this test): under `simulated`
+/// with the user's uptime u = 0.5 on Proton Snap's Toxin (class (c), 04 §4.3), the Toxin is a gated element entry
+/// (01 E-1.14) on one switch gate. (a) gate on: sequence [TOX, COL, HEA] → VIR {TOX, COL} + HEA, q = IMP 2, PUN 2,
+/// SLA 29, VIR 61, HEA 29 (/32), W(0) 761.0625; (b) gate off: the Toxin holds no position (EC-01-53), [COL, HEA] →
+/// BLA, q = 2, 2, 29, BLA 58, W(0) 563.0625. Every expected value of the two cases is asserted.
+#[test]
+fn tv_01_28_fixed_masks_active_and_inactive() {
+    let gd = game_data();
+    let (cs, cb) = compiled(gd.bundle(), &gd, &tv_01_28_input("simulated", Some(0.5)));
+    let e = Engine::new(gd.bundle());
+    let atk = cb.attacks[0];
+    assert_eq!(atk, AttackIdx(0), "normal_attack");
+    // L2: one gated entry (Toxin 1.0 at slot 0) on the Proton Snap switch; the constant part is COL, HEA.
+    let el = &cb.elements[0];
+    assert_eq!(el.gated.len(), 1);
+    let g = &el.gated[0];
+    assert_eq!((g.elem.0.class_rank, g.elem.0.slot_index), (0, 0));
+    assert_eq!((g.elem.1, g.elem.2), (DamageType::TOX, 1.0));
+    let id = g.conds[0];
+    assert_eq!(g.conds.len(), 1);
+    assert!(matches!(
+        cs.conditions[usize::from(id)].kind,
+        CondKind::Switch { on, period } if close(on / period, 0.5, 1e-15)
+    ));
+    assert!(cb.conditions.contains(&id));
+    // The outcome with every gate off (L2's sums): Blast.
+    assert_eq!(el.combined.len(), 1);
+    assert_eq!(el.combined[0].result, DamageType::BLA);
+    // L3 names the gate.
+    let ra = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(0b1));
+    assert_eq!(&ra.gates.ids[..usize::from(ra.gates.len)], &[id]);
+    assert!(!ra.gates.linearized);
+    let (q, w) = q32_and_w_total(&ra);
+    let a = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::VIR, 61.0),
+        (DamageType::HEA, 29.0),
+    ]);
+    assert_eq!(q, a, "(a) ratio_q32");
+    assert!(close(w, 761.0625, 1e-12), "(a) w_total {w}");
+    let ra = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(0b0));
+    let (q, w) = q32_and_w_total(&ra);
+    let b = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::BLA, 58.0),
+    ]);
+    assert_eq!(q, b, "(b) ratio_q32");
+    assert!(close(w, 563.0625, 1e-12), "(b) w_total {w}");
+}
+
+/// The point-mass modes of the same build agree with the Fixed masks: `all_max` (Proton Snap active, a constant entry,
+/// no gate) gives (a), `none` (inactive) gives (b); without an override `simulated` has no gate either (a class (c)
+/// effect without a default uptime is active at u_e = 1, 00 §6.2).
+#[test]
+fn tv_01_28_point_mass_modes_match_the_masks() {
+    let gd = game_data();
+    let a = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::VIR, 61.0),
+        (DamageType::HEA, 29.0),
+    ]);
+    let b = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::BLA, 58.0),
+    ]);
+    for (mode, want, w_want) in [
+        ("all_max", a, 761.0625),
+        ("none", b, 563.0625),
+        ("simulated", a, 761.0625),
+    ] {
+        let ras = resolve_input(&gd, &tv_01_28_input(mode, None));
+        assert_eq!(ras[0].gates.len, 0, "{mode}");
+        let (q, w) = q32_and_w_total(&ras[0]);
+        assert_eq!(q, want, "{mode}");
+        assert!(close(w, w_want, 1e-12), "{mode} {w}");
+    }
+}
+
+/// `GateAssign::Mean` on a switch-gated element (R-T13-2 at u_e, 01 E-1.14): the composition outputs are the mixture of
+/// the on and off states with u_e, never the point value. At u = 0.5 E[q]·32 = IMP 2, PUN 2, SLA 29, VIR 30.5, HEA 14.5,
+/// BLA 29 and E[W(0)] 662.0625 (the E[q] of TV-01-28 (c), whose EV case stays the evaluators', T17v); the point value
+/// (Toxin 0.5 holding slot 0: VIR 45, HEA 29, no Blast) is rejected. At u = 0.25 every mixed output is
+/// 0.25·(on) + 0.75·(off), the mask is the union, and `compose` holds the more probable (off) state's inputs.
+#[test]
+fn gated_element_under_mean_mixes_the_switch_at_u_e() {
+    let gd = game_data();
+    let e = Engine::new(gd.bundle());
+    let (cs, cb) = compiled(gd.bundle(), &gd, &tv_01_28_input("simulated", Some(0.5)));
+    let mean = e.resolve(&cs, &cb, cb.attacks[0]);
+    let (q, w) = q32_and_w_total(&mean);
+    let c = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::VIR, 30.5),
+        (DamageType::HEA, 14.5),
+        (DamageType::BLA, 29.0),
+    ]);
+    for t in 0..wfd_model::N_DT {
+        assert!(close(q[t], c[t], 1e-12), "E[q] {t}: {} {}", q[t], c[t]);
+    }
+    assert!(close(w, 662.0625, 1e-12), "E[w_total] {w}");
+    assert_eq!(mean.gates.len, 1);
+
+    let (cs, cb) = compiled(gd.bundle(), &gd, &tv_01_28_input("simulated", Some(0.25)));
+    let atk = cb.attacks[0];
+    let on = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(1));
+    let off = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(0));
+    let mean = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Mean);
+    let mix = |a: f64, b: f64| 0.25 * a + 0.75 * b;
+    for t in 0..wfd_model::N_DT {
+        assert!(close(mean.ratio[t], mix(on.ratio[t], off.ratio[t]), 1e-12));
+        assert!(close(
+            mean.ratio_q[t],
+            mix(on.ratio_q[t], off.ratio_q[t]),
+            1e-12
+        ));
+    }
+    for s in 0..wfd_model::N_ST {
+        assert!(close(
+            mean.status.w[s],
+            mix(on.status.w[s], off.status.w[s]),
+            1e-12
+        ));
+        assert!(close(
+            mean.status.dot_k[s],
+            mix(on.status.dot_k[s], off.status.dot_k[s]),
+            1e-12
+        ));
+    }
+    // VIR in the on state only, BLA in the off state only: both proc weights are positive in the mixture.
+    assert!(mean.status.w[wfd_model::StatusType::VIR.index()] > 0.0);
+    assert!(mean.status.w[wfd_model::StatusType::BLA.index()] > 0.0);
+    assert_eq!(mean.mask, on.mask | off.mask);
+    assert!(close(
+        mean.crit.doughty,
+        mix(on.crit.doughty, off.crit.doughty),
+        1e-12
+    ));
+    // `compose` is one state's inputs, not the mixture's: the flag tells a per-strike recomposition to resolve each
+    // state with Fixed instead (EC-01-53; R-T13b-2). A point state carries no flag.
+    assert!(mean.gates.elem_mixed);
+    assert!(!on.gates.elem_mixed && !off.gates.elem_mixed);
+    assert!(!mean.gates.elem_approx);
+    assert_eq!(mean.compose, off.compose);
+    assert_ne!(mean.compose, on.compose);
+    assert_eq!(mean.ratio_q_og, None);
+}
+
+/// The spec's main path (01 E-1.14, 04 §4.3): a class (c) element with a default `EffectDef.uptime` u_e < 1 under
+/// `simulated`, no override. Proton Snap's Toxin with uptime 10 s / 40 s (u_e = 0.25): a gated entry on a switch
+/// with that cycle; under Mean E[q]·32 = 0.25·(a) + 0.75·(b) of TV-01-28: IMP 2, PUN 2, SLA 29, VIR 15.25, HEA
+/// 7.25, BLA 43.5; the Fixed masks give (a) and (b).
+#[test]
+fn gated_element_default_uptime_under_simulated() {
+    let gd = game_data();
+    let mut b = gd.bundle().clone();
+    let ps = b
+        .items
+        .iter()
+        .position(|i| i.unique_name.0.as_ref() == PROTON_SNAP)
+        .expect("Proton Snap");
+    b.items[ps].effects[0].uptime = Some(
+        serde_json::from_value(serde_json::json!({ "on": 10.0, "period": 40.0 })).expect("uptime"),
+    );
+    let (cs, cb) = compiled(&b, &gd, &tv_01_28_input("simulated", None));
+    let el = &cb.elements[0];
+    assert_eq!(el.gated.len(), 1);
+    assert!(matches!(
+        cs.conditions[usize::from(el.gated[0].conds[0])].kind,
+        CondKind::Switch { on, period } if on == 10.0 && period == 40.0
+    ));
+    let e = Engine::new(&b);
+    let atk = cb.attacks[0];
+    let mean = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Mean);
+    let (q, _) = q32_and_w_total(&mean);
+    let want = q32_of(&[
+        (DamageType::IMP, 2.0),
+        (DamageType::PUN, 2.0),
+        (DamageType::SLA, 29.0),
+        (DamageType::VIR, 15.25),
+        (DamageType::HEA, 7.25),
+        (DamageType::BLA, 43.5),
+    ]);
+    for t in 0..wfd_model::N_DT {
+        assert!(
+            close(q[t], want[t], 1e-12),
+            "E[q] {t}: {} {}",
+            q[t],
+            want[t]
+        );
+    }
+    assert!(mean.gates.elem_mixed);
+    let (q, w) = q32_and_w_total(&e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(1)));
+    assert_eq!(q[DamageType::VIR.index()], 61.0);
+    assert!(close(w, 761.0625, 1e-12), "{w}");
+    let (q, w) = q32_and_w_total(&e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(0)));
+    assert_eq!(q[DamageType::BLA.index()], 58.0);
+    assert!(close(w, 563.0625, 1e-12), "{w}");
+}
+
+/// A user uptime override outside `simulated` (domain-model.md §9.4: the class (c) input under `simulated`; 01
+/// E-1.14: "all_max and none: point masses"; engine.md §7.4: no gate under `all_max` and `none`): no gate and no
+/// gated entry, so `BuildSum` and the `ElementSolver` see every element (CONTRACTS.md T13b, T32). The override keeps
+/// its constant `u·v·m` (domain-model.md §12.2): Toxin 0.5 at slot 0 in both modes. Pinned as the provisional choice of
+/// request R-T13b-4 (that constant is the point value E-1.14 rejects for a combining primary).
+#[test]
+fn uptime_override_outside_simulated_is_no_gate() {
+    let gd = game_data();
+    for mode in ["all_max", "none"] {
+        let (cs, cb) = compiled(gd.bundle(), &gd, &tv_01_28_input(mode, Some(0.5)));
+        let el = &cb.elements[0];
+        assert!(el.gated.is_empty(), "{mode}");
+        assert!(cb.conditions.is_empty(), "{mode}");
+        assert!(
+            el.entries.iter().any(|(k, t, v)| *t == DamageType::TOX
+                && k.class_rank == 0
+                && close(*v, 0.5, 1e-9)),
+            "{mode}: {:?}",
+            el.entries
+        );
+        let ra = Engine::new(gd.bundle()).resolve(&cs, &cb, cb.attacks[0]);
+        assert_eq!(ra.gates.len, 0, "{mode}");
+        assert!(!ra.gates.elem_mixed, "{mode}");
+    }
+}
+
+/// A gated primary recombined with an innate element (01 E-1.8, E-1.14): Nikana Prime with an innate Electricity of
+/// 20 on its normal attack (a modified copy). `ElemOutcome.entries` holds the innate group's entry; the Fixed masks
+/// equal the point-mass modes of the same build (on = `all_max`: [TOX, COL, HEA, ELE] → VIR + RAD; off = `none`:
+/// [COL, HEA, ELE] → BLA + ELE), and Mean is their mixture at u_e = 0.5.
+#[test]
+fn gated_element_recombines_with_an_innate_element() {
+    let gd = game_data();
+    let inp = tv_01_28_input("simulated", Some(0.5));
+    let (r, _) = gd.resolve(&inp).expect("resolves");
+    let mut b = gd.bundle().clone();
+    let w = r.build.weapon.idx();
+    b.weapons[w].attacks[0].base[DamageType::ELE.index()] = 20.0;
+    let (cs, cb) = compiled(&b, &gd, &inp);
+    let el = &cb.elements[0];
+    assert_eq!(el.gated.len(), 1);
+    assert!(
+        el.entries
+            .iter()
+            .any(|(k, t, _)| *t == DamageType::ELE && k.class_rank == crate::elements::POS_INNATE),
+        "{:?}",
+        el.entries
+    );
+    let e = Engine::new(&b);
+    let atk = cb.attacks[0];
+    let on = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(1));
+    let off = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(0));
+    let mean = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Mean);
+    let point = |mode: &str| {
+        let (cs, cb) = compiled(&b, &gd, &tv_01_28_input(mode, None));
+        e.resolve(&cs, &cb, cb.attacks[0])
+    };
+    let (all_max, none) = (point("all_max"), point("none"));
+    assert_eq!(on.ratio_q, all_max.ratio_q);
+    assert_eq!(on.status.w, all_max.status.w);
+    assert_eq!(off.ratio_q, none.ratio_q);
+    assert_eq!(off.status.w, none.status.w);
+    let (vir, rad, bla, ele) = (
+        DamageType::VIR.index(),
+        DamageType::RAD.index(),
+        DamageType::BLA.index(),
+        DamageType::ELE.index(),
+    );
+    assert!(on.ratio_q[vir] > 0.0 && on.ratio_q[rad] > 0.0);
+    assert_eq!((on.ratio_q[bla], on.ratio_q[ele]), (0.0, 0.0));
+    assert!(off.ratio_q[bla] > 0.0 && off.ratio_q[ele] > 0.0);
+    assert_eq!((off.ratio_q[vir], off.ratio_q[rad]), (0.0, 0.0));
+    for t in 0..wfd_model::N_DT {
+        let m = 0.5 * on.ratio_q[t] + 0.5 * off.ratio_q[t];
+        assert!(close(mean.ratio_q[t], m, 1e-12), "{t}");
+    }
+}
+
+/// A combining element whose class (b) gain (on hit) carries an external activity condition (wall latch) with a default
+/// uptime 10 s / 40 s, under `simulated` (04 §4.3, 01 E-1.14): the activity condition is a switch, never the point
+/// value u_e·v, so the gated entry names both its `CondStacks` and its `Switch` condition. North Wind with its
+/// condition replaced (a modified copy).
+#[test]
+fn gated_element_external_activity_condition_is_a_switch() {
+    use wfd_model::{Cond, StackModel, TriggerId};
+    let gd = game_data();
+    let mut b = gd.bundle().clone();
+    let nw = b
+        .items
+        .iter()
+        .position(|i| i.unique_name.0.ends_with("Melee/WeaponFreezeDamageMod"))
+        .expect("North Wind");
+    let mut stacks: StackModel =
+        serde_json::from_value(serde_json::json!({ "max": 1, "duration": 6.0 }))
+            .expect("stack model");
+    stacks.gain_on = Some(Cond::trigger(TriggerId::OnHit));
+    let eff = &mut b.items[nw].effects[0];
+    eff.when = Cond::trigger(TriggerId::OnWallLatch);
+    eff.stacks = Some(stacks);
+    eff.uptime = Some(
+        serde_json::from_value(serde_json::json!({ "on": 10.0, "period": 40.0 })).expect("uptime"),
+    );
+    let (cs, cb) = compiled(&b, &gd, &tv_01_28_input("simulated", None));
+    let g = cb.elements[0]
+        .gated
+        .iter()
+        .find(|g| g.elem.1 == DamageType::COL)
+        .expect("gated Cold");
+    assert!(close(g.elem.2, 0.9, 1e-9), "full value, not u_e·v");
+    let kinds: Vec<_> = g
+        .conds
+        .iter()
+        .map(|id| &cs.conditions[usize::from(*id)].kind)
+        .collect();
+    assert_eq!(kinds.len(), 2, "{kinds:?}");
+    assert!(kinds.iter().any(|k| matches!(k, CondKind::Stacks(_))));
+    assert!(
+        kinds.iter().any(
+            |k| matches!(k, CondKind::Switch { on, period } if *on == 10.0 && *period == 40.0)
+        )
+    );
+}
+
+/// More unsplit element switches than [`crate::resolve::point::MAX_MEAN_ELEMENT_SWITCHES`]: the TV-01-28 gated Toxin
+/// copied onto seven switch conditions of its own (a modified compiled build). Under Mean six are mixed and the
+/// seventh entry is left off with `gates.elem_approx` (01 `comp_approx`); with the first four split by Fixed, the
+/// other three are mixed and nothing is dropped. Element-only switches take the split slots after every row gate.
+#[test]
+fn gated_element_switches_beyond_the_mean_limit_set_elem_approx() {
+    use crate::resolve::point::MAX_MEAN_ELEMENT_SWITCHES;
+    let gd = game_data();
+    let (mut cs, mut cb) = compiled(gd.bundle(), &gd, &tv_01_28_input("simulated", Some(0.5)));
+    let g0 = cb.elements[0].gated[0].clone();
+    let sw = cs.conditions[usize::from(g0.conds[0])].clone();
+    let n = MAX_MEAN_ELEMENT_SWITCHES + 1;
+    cb.elements[0].gated.clear();
+    for _ in 0..n {
+        let id = u16::try_from(cs.conditions.len()).expect("id");
+        cs.conditions.push(sw.clone());
+        let mut g = g0.clone();
+        g.conds = smallvec::smallvec![id];
+        cb.elements[0].gated.push(g);
+        cb.conditions.push(id);
+    }
+    let e = Engine::new(gd.bundle());
+    let atk = cb.attacks[0];
+    let mean = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Mean);
+    assert_eq!(usize::from(mean.gates.len), MAX_SPLIT_GATES);
+    assert!(mean.gates.linearized);
+    assert!(mean.gates.elem_mixed && mean.gates.elem_approx);
+    let fixed = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(0b1111));
+    assert!(fixed.gates.elem_mixed && !fixed.gates.elem_approx);
+}
+
+/// A class (b) element (own-event trigger) under `simulated` is a gated entry on its `CondStacks` condition: Fixed on
+/// takes the full stack count (engine.md §7.4), Mean leaves the stack gate out (its mean is the evaluators', R-T13-2);
+/// a threshold-predicate element is gated by its `Target` condition; an element gated by a shot mark has no condition
+/// to split and stays `UnsupportedMechanic` (01 E-1.14). North Wind of the fixture with its condition replaced.
+#[test]
+fn gated_element_stack_and_target_gates() {
+    use wfd_model::{Cond, StackModel, TargetPred, TriggerId};
+    let gd = game_data();
+    let inp = tv_01_28_input("simulated", Some(0.5));
+    let north_wind = gd
+        .bundle()
+        .items
+        .iter()
+        .position(|i| i.unique_name.0.ends_with("Melee/WeaponFreezeDamageMod"))
+        .expect("North Wind");
+    let with = |when: Cond, stacks: Option<StackModel>| {
+        let mut b = gd.bundle().clone();
+        let eff = &mut b.items[north_wind].effects[0];
+        eff.when = when;
+        eff.stacks = stacks;
+        b
+    };
+    // (1) Two stacks of +0.45 Cold gained on hit: Fixed on → 0.90 Cold (the bundle value per stack is 0.90/2 at rank
+    // 5 written as max 0.45 per stack).
+    let stacks: StackModel =
+        serde_json::from_value(serde_json::json!({ "max": 2, "duration": 6.0 }))
+            .expect("stack model");
+    let mut b = with(Cond::trigger(TriggerId::OnHit), Some(stacks));
+    b.items[north_wind].effects[0].per = smallvec::smallvec![wfd_model::Per::Stack];
+    b.items[north_wind].effects[0].value = wfd_model::ValueExpr::Ranked {
+        max: 0.45,
+        rank: wfd_model::RankCurve::Linear,
+        bind: None,
+    };
+    let (cs, cb) = compiled(&b, &gd, &inp);
+    let el = &cb.elements[0];
+    let cold: Vec<_> = el
+        .gated
+        .iter()
+        .filter(|g| g.elem.1 == DamageType::COL)
+        .collect();
+    assert_eq!(cold.len(), 1);
+    assert!(close(cold[0].elem.2, 0.45, 1e-9));
+    let sid = cold[0].conds[0];
+    assert!(matches!(
+        cs.conditions[usize::from(sid)].kind,
+        CondKind::Stacks(_)
+    ));
+    let e = Engine::new(&b);
+    let atk = cb.attacks[0];
+    let ra = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Mean);
+    let ids = &ra.gates.ids[..usize::from(ra.gates.len)];
+    assert_eq!(
+        ids.len(),
+        2,
+        "the Proton Snap switch and the North Wind stacks"
+    );
+    let k_stack = ids
+        .iter()
+        .position(|x| *x == sid)
+        .expect("stack gate split");
+    let k_switch = 1 - k_stack;
+    // Both on: [TOX, COL 0.90, HEA] → VIR 61, HEA 29 (TV-01-28 (a)).
+    let both = e.resolve_point(
+        &cs,
+        &cb.point(),
+        atk,
+        GateAssign::Fixed((1 << k_stack) | (1 << k_switch)),
+    );
+    assert_eq!(
+        both.ratio_q.map(|x| x * 32.0)[DamageType::VIR.index()],
+        61.0
+    );
+    // Stack gate off, switch on: [TOX 1.0, HEA 0.9] → GAS 61.
+    let tox_only = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(1 << k_switch));
+    assert_eq!(
+        tox_only.ratio_q.map(|x| x * 32.0)[DamageType::GAS.index()],
+        61.0
+    );
+    // Mean: the stack gate stays out, the switch is mixed: GAS 30.5, HEA 14.5 (the off state is Heat alone).
+    let (q, _) = q32_and_w_total(&ra);
+    assert!(close(q[DamageType::GAS.index()], 30.5, 1e-12), "{q:?}");
+    assert!(close(q[DamageType::HEA.index()], 14.5, 1e-12), "{q:?}");
+
+    // (2) A threshold predicate (target has Heat) under `simulated`: a `Target` condition gates the Cold.
+    let b = with(
+        Cond::Target(TargetPred::HasStatus(wfd_model::StatusType::HEA)),
+        None,
+    );
+    let (cs, cb) = compiled(&b, &gd, &inp);
+    let g = cb.elements[0]
+        .gated
+        .iter()
+        .find(|g| g.elem.1 == DamageType::COL)
+        .expect("gated Cold");
+    assert!(matches!(
+        cs.conditions[usize::from(g.conds[0])].kind,
+        CondKind::Target(_)
+    ));
+    let tid = g.conds[0];
+    let e = Engine::new(&b);
+    let atk = cb.attacks[0];
+    let ra = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(0b11));
+    assert_eq!(ra.ratio_q.map(|x| x * 32.0)[DamageType::VIR.index()], 61.0);
+    // Split priority among element-only gates: the target gate before the switch (an unsplit target gate is left
+    // off at L3, an unsplit switch is still mixed).
+    assert_eq!(ra.gates.ids[0], tid);
+    assert_eq!(ra.gates.len, 2);
+    // Target gate off, switch on: [TOX, HEA] → GAS 61.
+    let ra = e.resolve_point(&cs, &cb.point(), atk, GateAssign::Fixed(0b10));
+    let q = ra.ratio_q.map(|x| x * 32.0);
+    assert_eq!(
+        (q[DamageType::GAS.index()], q[DamageType::COL.index()]),
+        (61.0, 0.0)
+    );
+    // Mean: the target gate stays out (its probability is the evaluators', R-T13-2), the switch is mixed.
+    let (q, _) = q32_and_w_total(&e.resolve_point(&cs, &cb.point(), atk, GateAssign::Mean));
+    assert!(close(q[DamageType::GAS.index()], 30.5, 1e-12), "{q:?}");
+    assert!(close(q[DamageType::HEA.index()], 14.5, 1e-12), "{q:?}");
+    assert_eq!(q[DamageType::VIR.index()], 0.0);
+
+    // (3) A shot mark (first shot of a magazine) is no condition of the table: UnsupportedMechanic at L2.
+    let b = with(Cond::Shot(wfd_model::ShotPos::FirstOfMagazine), None);
+    let (r, _) = gd.resolve(&inp).expect("resolves");
+    let e = Engine::new(&b);
+    let cs = e
+        .compile_scenario(&r.build, &r.scenario, None)
+        .expect("L0 compiles");
+    assert!(matches!(
+        e.compile_build(&cs, &r.build),
+        Err(crate::error::EngineError::UnsupportedMechanic { .. })
+    ));
+}
+
+/// L1 of a gated element (T13b): Proton Snap under `simulated` with the user's uptime 0.5 compiles to one
+/// `gated_elements` entry (Toxin 1.0, slot order, `dot_scaling`) on its switch condition (on/period 0.5: the effect's
+/// 20 s duration as the on-time, 08 E-8.18), no constant element and no unsupported construct; the pick is
+/// `has_unknown` (an element source). Its `sc_rel` line has no default uptime, so it stays a constant (u_e = 1).
+#[test]
+fn compile_pick_lowers_a_gated_combining_element() {
+    let gd = game_data();
+    let (cs, _) = compiled(gd.bundle(), &gd, &tv_01_28_input("simulated", Some(0.5)));
+    let e = Engine::new(gd.bundle());
+    let it = gd
+        .bundle()
+        .items
+        .iter()
+        .find(|i| i.unique_name.0.as_ref() == PROTON_SNAP)
+        .expect("Proton Snap");
+    let item = e.compile_pick(
+        &cs,
+        &wfd_model::Pick::Mod {
+            item: it.id,
+            rank: it.max_rank,
+            params: SmallVec::new(),
+        },
+    );
+    assert!(item.unsupported.is_none());
+    assert!(item.has_unknown);
+    let c = &item.per_attack[0];
+    assert!(c.elements.is_empty());
+    assert_eq!(c.gated_elements.len(), 1);
+    let g = &c.gated_elements[0];
+    assert_eq!(
+        (g.entry.ty, g.entry.value),
+        (DamageType::TOX, 1_000_000_000)
+    );
+    assert!(g.entry.dot_scaling);
+    assert_eq!(g.entry.order, wfd_model::ElemOrder::Slot);
+    assert!(c.conditions.contains(&g.conds[0]));
+    assert!(matches!(
+        cs.conditions[usize::from(g.conds[0])].kind,
+        CondKind::Switch { on, period } if on == 20.0 && period == 40.0
+    ));
+    let sc_rel = StatKey::ScRel.index() as u16;
+    assert!(
+        c.entries
+            .iter()
+            .any(|(s, v)| *s == sc_rel && *v == 500_000_000)
+    );
 }

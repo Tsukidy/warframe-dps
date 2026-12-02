@@ -74,6 +74,9 @@ pub struct ResolvedAttack {
     pub ratio_q_og: Option<DamageVec>,
     /// The inputs of the composition, for the per-strike and per-layer recomputation of E-1.9 ([`compose`]: a
     /// stance hit whose S^phys_{j,t} differs from the attack's, 07 §7.2, EC-01-34). Addition, contract review ENG-4.
+    /// When `gates.elem_mixed` is set (a mixture over element switch states, 01 E-1.14; T13b) it holds the inputs of
+    /// the most probable state only and must not be recomposed as the attack's: resolve each state with
+    /// `GateAssign::Fixed` instead (EC-01-53: never a point value).
     pub compose: ComposeInputs,
     /// A, the base-damage bucket (E-11); on melee-projectile attacks the melee-damage bucket A_m (04 §3.4).
     pub a: f64,
@@ -355,12 +358,26 @@ pub struct MechResolved {
 /// Dynamic gates of the attack that feed nonlinear stages (engine.md §7.4).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct GateSet {
-    /// Condition ids (`CompiledScenario.conditions`) of the gates split exactly.
+    /// Condition ids (`CompiledScenario.conditions`) of the gates split exactly: the conditions of the dynamic terms
+    /// on the nonlinear rows, ascending, then those only the gated element entries name (`ElemOutcome.gated`, 01
+    /// E-1.14; T13b): their stack and target gates ascending, then their switch gates ascending
+    /// (`point::split_gates` gives the priority).
     pub ids: [u16; MAX_SPLIT_GATES],
     /// Number of gates in `ids`.
     pub len: u8,
     /// More gates existed and were linearized (`ev.approx.gate_split_limit`).
     pub linearized: bool,
+    /// The composition outputs (`ratio`, `ratio_q`, `ratio_q_og`, `status.w`, `status.w_og`, `status.dot_k`,
+    /// `crit.doughty`) are the mixture over the joint states of unsplit switches gating combining element entries (01
+    /// E-1.14; `point::resolve_gated_elements`). `ResolvedAttack.compose` is then **not** the composition of these
+    /// outputs (no single input set composes to a mixture): a per-strike or per-layer recomposition (07 §7.2,
+    /// EC-01-34) resolves each state with [`GateAssign::Fixed`] and mixes after composing (request R-T13b-2).
+    /// Addition, CONTRACTS.md T13b (review fixes).
+    pub elem_mixed: bool,
+    /// 01 `comp_approx`: a switch gating a combining element entry was beyond
+    /// `point::MAX_MEAN_ELEMENT_SWITCHES` and its entry left off in this resolution. Addition, CONTRACTS.md T13b
+    /// (review fixes).
+    pub elem_approx: bool,
 }
 
 /// One resolution of an attack's dynamic gates for `Engine::resolve_point` (engine.md §7.4; contract review ENG-8).
@@ -370,7 +387,10 @@ pub enum GateAssign {
     /// splitting; under `all_max` and `none` every gate is constant, so this is exact. L3 knows the mean of a
     /// switch (u_e = on/period); a stack or target gate, whose mean is the evaluators' (08 E-8.15, E-8.9), stays out
     /// of the composition rows, and a mean is never folded into a `cc_set`/`sc_set` override (`point::fold_gates`;
-    /// CONTRACTS.md T13, review fixes).
+    /// CONTRACTS.md T13, review fixes). A switch gating a combining element entry (`ElemOutcome.gated`) is never folded
+    /// as the point value u_e·v (01 E-1.14): the composition outputs are the mixture of its on and off states with
+    /// probability u_e (CONTRACTS.md T13b); `GateSet.elem_mixed` then says that `ResolvedAttack.compose` does not
+    /// compose to them.
     #[default]
     Mean,
     /// Gate `GateSet::ids[k]` of the attack is on iff bit k is set (k < `MAX_SPLIT_GATES`); the gates beyond the

@@ -1168,7 +1168,7 @@ impl Branches {
         ];
         let mut parts: SmallVec<[(f64, EventEv); 4]> = SmallVec::new();
         for (c, (flags, w)) in cases.into_iter().enumerate() {
-            if w <= 1e-15 {
+            if w <= crate::spec_constants::EV_BRANCH_WEIGHT_EPS {
                 continue;
             }
             let mut s = *shot;

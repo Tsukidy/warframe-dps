@@ -1805,6 +1805,8 @@ fn xata_detonation_extra_hit_follows_the_blast_host_hit() {
     let mut ra = family::atk(&base_ra, 0, 100.0, 1.0, 1.0);
     ra.status.forced[StatusType::BLA.index()] = 1.0;
     ra.compose.elem = Default::default();
+    // E_all = 0: the elemental-mod sum L3 carries since T13c (`ResolvedAttack.e_all`, R-T14-7).
+    ra.e_all = 0.0;
     // The kind in extra-hit slot xh.0 with p_xh 0.26 (L3 resolves `ra.xh[k]`, 04 §6).
     ra.xh[0] = crate::resolve::ExtraHitResolved {
         p: 0.26,

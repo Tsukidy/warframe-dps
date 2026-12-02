@@ -357,6 +357,7 @@ fn melee_hit() -> crate::schedule::MeleeHit {
         n_anim: 0,
         n_thr: 0,
         gunblade_pellets: false,
+        cc: crate::schedule::CcMask::NONE,
     }
 }
 

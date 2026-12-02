@@ -575,6 +575,11 @@ pub const EV_CHAIN_REPEAT_TOL: f64 = 1e-12;
 /// Renewal-reward forward reach probabilities stop when the remaining mass is below 1e-15 (08 E-8.15b).
 pub const EV_RENEWAL_MASS_EPS: f64 = 1e-15;
 
+/// A first/last-mark case of the steady event (06 §10.4) whose weight is at most 1e-15 is skipped: the negligible-mass
+/// threshold of 08 (E-8.3's 1e-15; 08 §5.4 lets ignitions with ι_k < 1e-15 be skipped). Moved out of `ev/steady.rs`
+/// at the T15a/T16 integration (lint-engine I-1); the value is T15a's.
+pub const EV_BRANCH_WEIGHT_EPS: f64 = 1e-15;
+
 // ---- 08 Monte Carlo: statistics, oracle comparison, parity (T16) ---------------------------------------------------
 
 /// z of the normal-approximation CI95 of the mean: `x̄ ± 1.959963984540054·SE` (08 E-8.19).

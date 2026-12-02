@@ -1225,7 +1225,7 @@ The scenario compiler (engine L1) turns each effect into a constant or a coeffic
 | `Attack` | evaluated on the resolved attack | same | same |
 | `Per::ComboTier*` | coefficient on `ComboTier` (T-10 fixes it) | same | same |
 | Unconditional effect of a conditional item (Galvanized Aptitude's +80 % SC) | applies | applies | applies |
-| `CondOverride` present | override wins: Force → constant on/off; Stacks → constant `value × k`; Uptime → constant `u·value·m` |
+| `CondOverride` present | override wins: Force → constant on/off; Stacks → constant `value × k`; Uptime → constant `u·value·m` in linear uses; in a nonlinear use (a combining element, a `dot = "twice"` group) under `simulated` the on/off mixture of 04 §4.3 and 01 E-1.14 (a switch gate; R-T13b-3); outside `simulated` as the spec round on R-T13b-4 decides |
 
 Class (c) and (u) user counts default to `stacks.default_count` (else `max`) and their uptime to `EffectDef.uptime`
 (else 1). `stacks.read = "after_shot"` makes every instance of a shot read the count after the shot's own gains

@@ -27,7 +27,7 @@ Wave 0  T01a workspace + model types ─► T01b API DTOs + TS/JSON schema ─�
 Wave 1  T03 mini fixtures · T03b rule tables · T03c melee hand tables · T04 wfd-data · T05 datagen sources ·
         T06 engine compile · T07 engine enemy · T08a ranged schedule · T08b melee (07) · T09 spec-vector twins ·
         T10 build codes · T11 server skeleton · T12 frontend foundation
-Wave 2  T13 resolve · T13b gated elements · T03d fixture round · T14 status + mechanics · T15a EV kernel + steady ·
+Wave 2  T13 resolve · T13b gated elements · T03d fixture round · T13c L2/L3 follow-ups · T14 status + mechanics · T15a EV kernel + steady ·
         T15b EV window walk · T15c EV bound, fast, TTK, Kernel · T16 MC · T17 outputs, compat, probes ·
         T17v vector scenarios · T18 datagen join/derive/emit · T19 effects machinery ·
         T20-T29 curation (ten batches) · T30 frontend loadout · T31 frontend target + results
@@ -62,6 +62,7 @@ Wave 4  T40 accuracy audit · T41 documentation pass
 | T13 | Engine resolve (ST-1..ST-7) and assembly | T06, T08a, T08b |
 | T13b | Gated element outcomes (manager-added) | T13 |
 | T03d | Fixture round (manager-added) | T13 |
+| T13c | L2/L3 follow-ups (manager-added) | T13b, T14 |
 | T14 | Status effects and mechanics | T13, T07 |
 | T15a | EV kernel and steady metrics | T13, T14, T07, T08a, T08b |
 | T15b | EV window walk | T15a |
@@ -912,6 +913,30 @@ cargo test -p wfd-model --test fixtures        # every record cites a source; th
 cargo test -p wfd-data -p wfd-buildcode -p wfd-server -p wfd-engine
 ```
 
+### T13c L2/L3 follow-ups (manager-added)
+
+**Depends**: T13b, T14. **Owns**: nothing new; it changes T06's `crates/wfd-engine/src/compile/**`, T13's `resolve/`
+and T14's `status/extra_hit.rs` through its CONTRACTS.md entry (CONTRACTS.md "2026-12-02 · Manager · Rulings on T14
+and T13b", ruling 6).
+
+**Spec**: 04 E-4.13a (Xata's detonation: elemental mod bonuses only), 04 §3.1 and TV-04-15 (Primary Compression on a
+direct impact attack), 04 §4.3 and 01 E-1.14 (nonlinear use of a partial uptime), the spec round's outcome for
+R-T13b-4.
+
+**Provides**: R-T14-7, an additive mod-only elemental sum (e.g. `ComposeInputs.elem_mod`, lowered from `Mod` item
+sources) read by `status::extra_hit::elemental_bonus_total`; the Primary Compression radius of a direct impact attack
+taken from its radial child (`compile/build.rs`, TV-04-15; the T18 engine note); R-T13b-3, a `dot = "twice"` group
+(Mecha, Vauban) with a partial uptime under `simulated` as the mixture of 04 §4.3 through the switch arm T13b added for
+combining elements; R-T13b-4 as the spec round decides; the orphan-condition pattern of `lower.rs`'s coeffs loop (T13b's
+note). Each with a unit test; TV-04-15's cases run now where an L3 function computes them.
+
+**Acceptance**:
+
+```text
+cargo test -p wfd-engine -- compile resolve status::extra_hit   # the tests named in Provides
+cargo test -p wfd-engine --test spec_vectors --test spec_conformance
+```
+
 ### T14 Status effects and mechanics
 
 **Depends**: T13, T07. **Owns**: `crates/wfd-engine/src/{status/,mechanics/,instance.rs}` (`instance.rs` changed by T15a
@@ -969,10 +994,12 @@ vector moves above; the schedules T15a reads follow the 06 §5.9 Decisions of T0
 stack gates (08 E-8.15) and target predicates (08 E-8.9), or linearizes them beyond the split limit with its own mean
 (engine.md §7.4); T13b's element gates appear in `ResolvedAttack.gates` like any other gate.
 
-**From T18** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T18"): `compile/build.rs` (T06's) takes the Primary
-Compression radius from the attack's own radius, so a direct impact attack (Acceltra Rocket Impact) gets no bonus;
-TV-04-15 expects its radial child's radius: fix it with a unit test, as an edit of T06's file through the CONTRACTS.md
-entry.
+**From T18, T14 and T13b** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T14 and T13b"): the Primary Compression
+radius item of T18 moved to T13c. R-T13b-2: `GateSet.elem_mixed` marks a `Mean` resolution whose `compose` is one
+state's inputs; every consumer that recomposes (per-strike, per-layer, ENG-4) resolves each element state with
+`GateAssign::Fixed`, and `ev::gates` splits element gates with T13b's priority (row gates first, then element-only stack
+and target gates, then switches), treating `elem_approx` as a linearized gate with `ev.approx.gate_split_limit`. Build
+on T14's instance contract as amended in engine.md §2.1 (R-T14-8).
 
 **Acceptance**:
 
@@ -1053,6 +1080,18 @@ T15a, the TV-06-27 Zymos outcomes in MC (T08a-R5).
 **Carried from wave 1** (CONTRACTS.md "2026-12-01 · Manager · Rulings on wave 1"; `docs/project/open-items.md` §7):
 R-T09-5 (`mc_stats`) and the TV-06-27 outcomes above.
 
+**From T14 and T13b** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T14 and T13b"): R-T14-5, T14 implemented
+`philox4x32_10`, `McRng::set_anchor`, `McRng::next_u` and three `McState`/`CondState` fields in your files (approved;
+you keep ownership): replace `next_u`'s linear `OrdinalTable` search, quadratic over a run, by a hashed or per-anchor
+table; R-T14-1, a carrier for a spawned lingering attack's ticks (e.g. `McEventKind::Spawned { effect, tick }`) so they
+land at their own times; R-T14-2, the pick's rank on `MechInst` (additive, filled at L1) so `counter_bonus` reads
+`max_rank` and `reset_after_rank` at it (Secondary Enervate below max rank; edits of T06's L1 and T14's
+`counter_bonus.rs` through your CONTRACTS.md entry); R-T14-4, the crowd-control procs on the schedule records (additive
+`MeleeHit.cc` from the strike's and heavy's `cc`, the weapon's forced crowd control on the attack) read by
+`stack_present_statuses::forced_ragdoll`, and P4b calling `status::apply::crowd_control`; MC recombines
+`ElemOutcome.gated` from the live condition states, not through `GateAssign::Fixed` (first 4 gates only); the on/off
+period of a user uptime follows the spec round on R-T13b-1 (08 E-8.18).
+
 **Acceptance**:
 
 ```text
@@ -1125,6 +1164,9 @@ cases T13b leaves): its scenario file with the records it needs in the part's ex
 from an open source: wiki module rows, Public Export, WFCD), or a restatement as a stage or `external` case (§2.2);
 the marker removed when the case passes. A case that fails on a finished task's code is reported as a defect of that
 task with the computed and expected values, never re-pointed.
+
+**From T03d** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T03d"): T03d-1, the fixture categories that still differ
+from 09 §3.1 (Telos Boltace, Furis, Catchmoon), through a fixture history script.
 
 **Acceptance**:
 
@@ -1449,6 +1491,10 @@ BuildDiff); data page (status, check, refresh with progress and report, activate
 T04-R2, fill `effects_text` (weapon detail: Incarnon perks and zoom levels), `SetView.bonus_text` and
 `EffectView.scope_text` in `crates/wfd-data/src/catalog.rs` (CONTRACTS.md edit of T04's file) with T19's renderer; until
 then server-api.md §5 marks them known-incomplete; EC-09-56 with T34.
+
+**From T03d** (CONTRACTS.md "2026-12-02 · Manager · Rulings on T03d"): T03d-3, compose your MSW extras on T30's and
+T31's (T31-R11) and replace the mock's 1.5 × capacity heuristic by the greedy E-9.14/E-9.19 savings, so the reference
+Braton build is legal with 6 Forma in mock mode as on the server.
 
 **Acceptance**: lint, typecheck, unit tests; `npx --prefix frontend playwright test e2e/parity/PAR-34 … e2e/parity/PAR-39
 e2e/data.spec.ts` against the real binary with a node budget; axe clean.

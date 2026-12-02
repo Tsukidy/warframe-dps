@@ -5376,3 +5376,56 @@ An independent review raised 20 issues; each was checked against the code, work-
   the breaking struct changes (R-T14-8 requests approval); TV-05-25 case 1 and TV-05-26 cases 5-6 stay
   `instance_on_layer` stage cases (they check the enemy side of a tick with its inherited class; no T14 function
   computes the enemy side and the scenario route needs fixture records the mini fixture lacks).
+
+---
+
+## 2026-12-02 · Manager · Rulings on T14 and T13b
+
+Input: the T14 and T13b sections above (requests R-T14-1 … R-T14-8 and R-T13b-1 … R-T13b-4, their spec conflicts and
+the items they left). New manager-added task: T13c (L2/L3 follow-ups, high; work-breakdown.md).
+
+1. **Approved after the fact**: T14's edits of T16's `mc/rng.rs` and `mc/state.rs` (R-T14-5; T16 keeps ownership and
+   replaces `next_u`'s linear `OrdinalTable` search by a hashed or per-anchor table), of `mc/events.rs` (the `McSink.g_mult`
+   doc) and the `mbd` literal in T09's `stage_registry.rs`; T13b's edits of T06's `compile/conditions.rs` (the override
+   arm, `DecideIn.combining`, the external-activity arm) and `compile/pick.rs` (R-T13b-3). Owners keep their ownership.
+2. **R-T14-8 (breaking changes)**: approved; no literal exists outside the owners' files. engine.md §2.1 is amended by
+   the manager (the `InstanceOutcome`, `MechInst` and `ProcSnapshot` listings and the `McSink.g_mult` text).
+3. **R-T14-6 (vector routing)**: confirmed. (a) The 110 `external` cases without a scenario file stay `external`
+   (R-T09-1 and T13 precedent; their values are checked by named T14 unit tests). (b) The 4 carried TV-05 cases
+   re-pointed to T17v (TV-05-29 `[tick]`, TV-05-34, TV-05-35 `[vay_hek]`, TV-05-39 `[archon_t28_off]`) stay with T17v.
+4. **To T16** (Monte Carlo builds the event loop and owns `mc/`): R-T14-1, a carrier for a spawned lingering attack's
+   ticks (e.g. `McEventKind::Spawned { effect, tick }`) so they land at their own times; R-T14-2, the pick's rank on
+   `MechInst` (additive, filled at L1 from the pick) so `counter_bonus` reads `max_rank` and `reset_after_rank` at it
+   (Secondary Enervate below max rank, X-RANK; an edit of T06's L1 and T14's `counter_bonus.rs` through its CONTRACTS.md
+   entry); R-T14-4, the crowd-control procs on the schedule records (additive `MeleeHit.cc` from the strike's and
+   heavy's `cc`, the weapon's forced crowd control on the attack) so `stack_present_statuses::forced_ragdoll` reads them
+   and P4b calls `status::apply::crowd_control`; MC recombines `ElemOutcome.gated` from the live condition states (not
+   `GateAssign::Fixed`, which covers only the first 4 gates).
+5. **To T15a** (EV kernel; gate splitting): R-T13b-2, option (a): `GateSet.elem_mixed` stays; under `Mean` `compose`
+   is one state's inputs, so every consumer that recomposes (per-strike or per-layer, ENG-4) resolves each element state
+   with `GateAssign::Fixed` instead (the exact path is the gate split); T15a's `ev::gates` splits element gates with
+   the priority T13b set, and treats `elem_approx` as a linearized gate with `ev.approx.gate_split_limit`.
+6. **To T13c** (new, L2/L3 follow-ups in T06's and T13's files): R-T14-7, an additive mod-only elemental sum (e.g.
+   `ComposeInputs.elem_mod`, lowered from `Mod` item sources) that `status::extra_hit::elemental_bonus_total` reads, so
+   Xata's detonation extra hit follows 04 E-4.13a; the T18 engine note (Primary Compression radius of a direct impact
+   attack from its radial child, TV-04-15), moved here from T15a; R-T13b-3's `dot = "twice"` groups (Mecha, Vauban): a
+   partial uptime under `simulated` is the mixture of 04 §4.3 and E-1.14 (the spec wins over domain-model.md §12.2),
+   through the same switch arm as combining elements; and the outcome of the spec round below for R-T13b-4.
+7. **Spec round** (xhigh, approved for spec rounds): R-T14-3 (03 §9.7 / E-3.14: a DoT detonation while T-43 external
+   Heat is active; T14's provisional reading stays until then); R-T13b-1 (04 §4.3 / 08 E-8.18: the on-time and period
+   of a user `CondOverride::Uptime`); R-T13b-4 (04 §4.3: an Uptime override on a combining element under `all_max` and
+   `none`). domain-model.md §12.2 is amended by the manager to follow the spec for nonlinear uses.
+8. **Known approximations** (open-items.md §11; T40 decides whether they matter): Archon Continuity EV without the
+   Encumber term ε_S of 02 E-2.18; Melee Afflictions EV without the "Frozen target: only Ragdoll" rule (the point state
+   has no Frozen probability). The orphan-condition pattern in T06's `lower.rs` coeffs loop (T13b's note) → T13c.
+
+---
+
+## 2026-12-02 · Manager · Rulings on T03d
+
+T03d merged (6a8e649). T03d-1 (fixture categories that still differ from 09 §3.1: Telos Boltace, Furis, Catchmoon) →
+T17v, through a fixture history script like T03d's. T03d-3 (the frontend mock's 1.5 × capacity heuristic reports the
+reference Braton build as `cap.exceeded`) → T35, which composes its MSW extras on T30's and replaces the heuristic by
+the greedy E-9.14/E-9.19 savings. The T08b-2 rows of open-items.md §7 are closed. The fixture-diff snapshot of T18's
+`report::diff` test pops the last mini item and breaks with every new extension pair (integration fix 8cb2a08):
+T19 makes it remove a named item.

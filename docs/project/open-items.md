@@ -208,8 +208,8 @@ Source: `docs/project/inputs/wave1-followup-review.json` (key `requests`) and th
 | T08a-R6 | 06 E-6.26 bow row in an infinite-ammo state (UNVERIFIED) | spec round |
 | T08b-1 | 07 §5.2: τ_class, f_sl, τ_heavy computed by the engine; no model fields | spec round; T18 |
 | T08b-2 (rest) | `fr_base` snapped by E-7.1 (Nikana Prime 65/60, Machete 55/60): T08b's unit tests assert 1/1.08 on the fixture value, so the snap goes with those tests | done (T13, `t13_2026_12_02.py`) |
-| T08b-2 (rest) | PE drains: `ExportUpgrades` differs from the fixture on 7 mods, not 3 (Point Strike 4, Vital Sense 4, Infected Clip 6, plus Barrel Diffusion 6, Split Chamber 10, Rupture 4, Rifle Aptitude 4; EC-09-73: PE wins); the fixture's Braton scenario then needs more than its 4 Forma (T04's note), so the change goes with a check of the scenario and the tests that read it | T03d, through a fixture history script (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13") |
-| T08b-2 (rest) | Torid's `Rifle` / `Assault Rifle` categories (needs a new `Assault Rifle` category row) and Glory's categories | T03d, through a fixture history script (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13") |
+| T08b-2 (rest) | PE drains: `ExportUpgrades` differs from the fixture on 7 mods, not 3 (Point Strike 4, Vital Sense 4, Infected Clip 6, plus Barrel Diffusion 6, Split Chamber 10, Rupture 4, Rifle Aptitude 4; EC-09-73: PE wins); the fixture's Braton scenario then needs more than its 4 Forma (T04's note), so the change goes with a check of the scenario and the tests that read it | done (T03d, 6a8e649) |
+| T08b-2 (rest) | Torid's `Rifle` / `Assault Rifle` categories (needs a new `Assault Rifle` category row) and Glory's categories | done (T03d, 6a8e649) |
 | T08b-2 (rest) | a stanceless Neutral and a heavy combo with a wiki Duration: the cached `Module:Stances/data` has no Duration for any fixture stanceless Neutral or heavy combo (only Blind Justice's five stance combos and the Slides carry one), so the fixture's tables cannot get one | T03d (the note in `data/fixtures/README.md`) (CONTRACTS.md "2026-12-02 · Manager · Rulings on T13"); a melee scenario that needs one adds a table that has one through its own extension pair |
 | T08b-3 | Tennokai curation rule and validator (every Tennokai mod has a T_tk = 2 s entry; a `tennokai_chance` entry of 0 does not enable Tennokai); 07 E-7.17 Decision (done, spec round 34fc395) | T19 |
 | T08b-4 | registry row `combo_decay` (07 E-7.14); `melee_resolved` reads it | T19 (row and reader, CONTRACTS.md "2026-12-02 · Manager · Rulings on T13") |
@@ -278,4 +278,19 @@ Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T30 and T31".
 | T30-R1, T30-R10, T31-R10, T31-R11 | binding weapon-stats region; edits outside the Owns lines; mock composition | done |
 | T30-R2, R7, R8, R9, T31-R9 | optional DTO fields (weakness and damage faction, riven trait sign, riven family, stance polarity, part DR) | T34 |
 | T31-R6 | parity specs' `openBuild` with real codes on the server target | T34, T38 |
+
+## 11. T14, T13b and T03d requests (2026-12-02)
+
+Rulings: CONTRACTS.md "2026-12-02 · Manager · Rulings on T14 and T13b"; CONTRACTS.md "2026-12-02 · Manager · Rulings on T03d".
+
+| Request | Item | Owner |
+|---|---|---|
+| R-T14-1, R-T14-2, R-T14-4, R-T14-5 | spawned-attack tick carrier; pick rank on `MechInst` for `counter_bonus`; crowd-control procs on schedule records; hashed ordinal table | T16 |
+| R-T14-3, R-T13b-1, R-T13b-4 | Harmony detonation under external Heat; user uptime period; Uptime override outside `simulated` | spec round, then T13c (R-T13b-4) and T16 (R-T13b-1) |
+| R-T14-6, R-T14-8, R-T13b-3 (files) | vector routing; breaking struct changes; T13b's edits of T06's files | done (approved; engine.md §2.1 and domain-model.md §12.2 amended) |
+| R-T14-7, R-T13b-3 (dot-twice) | mod-only elemental sum for Xata's detonation; partial uptime on `dot = "twice"` groups under `simulated` | T13c |
+| R-T13b-2 | `GateSet.elem_mixed`: consumers resolve element states with `Fixed` | T15a |
+| — | Archon Continuity EV without the Encumber term ε_S (02 E-2.18); Melee Afflictions EV without "Frozen target: only Ragdoll" | known approximations; T40 |
+| T03d-1, T03d-3 | fixture categories (Telos Boltace, Furis, Catchmoon); mock capacity heuristic | T17v; T35 |
+| — | fixture-diff snapshot test pops the last mini item (breaks with every new pair) | T19 |
 

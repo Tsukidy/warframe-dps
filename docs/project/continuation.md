@@ -186,6 +186,10 @@ In order. Efforts: **high** unless a line says otherwise; every xhigh below is a
    three wfd-datagen tests and the TV-04-50 twin check); task SF18 (high, manager-assigned, contract in its run's note;
    run wf_d47e4365-99c) adds the code follow-up on that branch, and the two are merged together. T03d runs as
    wf_ddd5faba-d02.
+   Stage B merged 2026-12-02: T03d (6a8e649, run wf_1c89c5b7-1e2), T13b and T14 (8cb2a08, run wf_fcaab1ff-d38).
+   Rulings: CONTRACTS.md "Rulings on T14 and T13b" and "Rulings on T03d" (new task T13c; engine.md §2.1 and
+   domain-model.md §12.2 amended). Stage C: T15a and T16 (xhigh), T13c (high) and a spec round on R-T14-3, R-T13b-1,
+   R-T13b-4 (`docs/project/inputs/spec-issues-T14.json`); still running: T19 (wf_0e0b2b0e-e69), SF18 (wf_d47e4365-99c).
    Do not commit in the main tree while a merge agent runs there (a commit raced the T13 merge's index write).
    **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
    T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the

@@ -194,7 +194,9 @@ pub trait MechanicMc {
 pub trait MechanicImpl: MechanicEv + MechanicMc + Sync {}
 pub fn mechanic_impl(kind: &Mechanic) -> &'static dyn MechanicImpl;     // exhaustive match over MechanicKind
 pub struct MechInst { pub mechanic: Mechanic, pub magnitude: f64, pub source: EffectRef, pub key: EffectKey,
-                      pub ids: SmallVec<[MechanicId; 2]> /* hashes of mechanic_ids, same order */ }
+                      pub ids: SmallVec<[MechanicId; 2]> /* hashes of mechanic_ids, same order */,
+                      pub index: u16, pub mech_slot: Option<u8>, pub xh_slot: Option<u8>,
+                      pub group: SmallVec<[GroupMember; 1]> /* T14, R-T14-8; docs in mechanics/mod.rs */ }
 ```
 
 The types the traits read live with their owners and are re-exported by `mechanics`:
@@ -209,7 +211,11 @@ pub enum TierOutcome { Rolled { k: u32, c: f64 },                               
 pub enum ProcOutcome { Rolled([u8; N_ST]), Expected(ProcMass) }                       // the instance's own procs
 pub struct InstanceOutcome<'s> { pub inst: Instance<'s>, pub part: HitPart,
                                  pub w: HitWeaponSide /* at crit factor 1: W_t(k) = c_k·w */,
-                                 pub tier: TierOutcome, pub procs: ProcOutcome }
+                                 pub tier: TierOutcome, pub procs: ProcOutcome,
+                                 pub seed: f64 /* DoT seed of the instance's procs, before c and g_mult */,
+                                 pub sc: f64 /* SC_tick, 02 E-2.15-E-2.17 */,
+                                 pub class: InstanceClass /* enemy side, 05 E-5.20 */,
+                                 pub v_sd: f64 /* V_sd,p of its procs, 03 §9.4; T14, R-T14-8 */ }
 /// A derived instance on the weapon side; the evaluator applies the enemy side once per view (MC pass V, both
 /// og_present timelines), routes it once (layered), or takes its expectation with the parent's state (EV).
 pub struct DerivedHit { pub source: SourceKind, pub kind: InstanceKind, pub w: DamageVec, pub crit_scaled: bool,
@@ -217,7 +223,9 @@ pub struct DerivedHit { pub source: SourceKind, pub kind: InstanceKind, pub w: D
 /// One P4b application (03 §7.1) a mechanic emits: the procs of an extra hit, proc_on_event, proc_after_ticks,
 /// stack_present_statuses (stacks = N of 04 E-4.20).
 pub struct ProcApply { pub status: StatusType, pub anchor: Anchor, pub source: AttackIdx, pub stacks: u8,
-                       pub duration: f64, pub snap: Option<ProcSnapshot> /* DoT seed terms; plus_one per 00 E-14 */ }
+                       pub duration: f64, pub snap: Option<ProcSnapshot> /* DoT seed terms; plus_one per 00 E-14;
+                       ProcSnapshot.mbd = B'·(1+A)·(1+F)·(1+A_sd)·c·Part, the Melee Afflictions base of 04 E-4.20
+                       (no CO, G or beam count; T14, R-T14-8) */ }
 
 // ev/kernel.rs (T15a): PointState (section 7.1), EvAcc { view, direct, per_type, per_source, dots: [DotReg],
 //   hits: [DerivedHit], extra, procs }, DotReg, ProcMass { mass, presence, certain }, PointOut
@@ -227,7 +235,9 @@ pub struct McEvent { pub t: f64, pub t_us: i64 /* τ̂, 08 E-8.0a */, pub phase:
 pub struct Anchor { pub a: u16, pub i: u32, pub j: u16 }                  // E-8.16 sentinels in section 8.2
 pub struct McSink { pub events: SmallVec<[McEvent; 4]>, pub hits: SmallVec<[DerivedHit; 2]>,
                     pub procs: SmallVec<[ProcApply; 4]>,
-                    pub g_mult: f64 /* ×G of the instance (random_multiplier, 04 §3.2); 1 by default */ }
+                    pub g_mult: f64 /* ×G of the instance (random_multiplier, 04 §3.2); 1 by default; the mechanics
+                    apply it to what they derive, the simulator only to the instance's own weapon side and procs
+                    (T14, R-T14-8) */ }
 // mc/state.rs: McState (section 8.1); mc/rng.rs: McRng; mc/keys.rs: MechanicId
 ```
 

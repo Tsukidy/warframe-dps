@@ -1,0 +1,23 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enables Tennokai. Opportunities occur every <LOWER_IS_BETTER>7 melee hits instead of at random.
+#   rank 1: Enables Tennokai. Opportunities occur every <LOWER_IS_BETTER>6 melee hits instead of at random.
+#   rank 2: Enables Tennokai. Opportunities occur every <LOWER_IS_BETTER>5 melee hits instead of at random.
+#   rank 3: Enables Tennokai. Opportunities occur every <LOWER_IS_BETTER>4 melee hits instead of at random.
+schema = 1
+id = "/Lotus/Upgrades/EmpoweredHeavyMelee/CertainStrike"
+name = "Discipline's Merit"
+kind = "weapon_mod"
+status = "verified"
+sources = ["07 §6.7 E-7.17", "04 §5.3 (Tennokai mods)", "W:Melee L719-742", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Enables Tennokai. Opportunities occur every <LOWER_IS_BETTER>4 melee hits instead of at random.", sha256 = "bc50a70175e037ef19ffc84c3321804a26c49d99a8ec12694caff60dc69b96af" }
+notes = "Enables Tennokai (window entry 2 s); a window after every n-th qualifying event instead of the chance: n_tk = 7 / 6 / 5 / 4 by rank (WFCD levelStats; 4 at max rank, 07 E-7.17 tennokai_every)."
+
+[[effect]]
+id = "tennokai"
+stat = "tennokai_window"
+value = 2.0
+note = "07 E-7.17: the line \"Enables Tennokai.\" is the window entry T_tk = 2 s (T19 Tennokai rule, 07 E-7.17)"
+
+[[effect]]
+stat = "tennokai_every"
+value = { max = 4.0, rank = { table = [7.0, 6.0, 5.0, 4.0] }, bind = "n1" }

@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Restores 1 Health per Status Type affecting the target
+#   rank 1: Restores 2 Health per Status Type affecting the target
+#   rank 2: Restores 3 Health per Status Type affecting the target
+#   rank 3: Restores 4 Health per Status Type affecting the target
+#   rank 4: Restores 5 Health per Status Type affecting the target
+#   rank 5: Restores 6 Health per Status Type affecting the target
+#   rank 6: Restores 7 Health per Status Type affecting the target
+#   rank 7: Restores 8 Health per Status Type affecting the target
+#   rank 8: Restores 9 Health per Status Type affecting the target
+#   rank 9: Restores 10 Health per Status Type affecting the target
+#   rank 10: Restores 11 Health per Status Type affecting the target
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponHealOnHitEnemyWithProc"
+name = "Healing Return"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "04 §5.1 (health: no damage effect)"]
+upstream = { field = "wfcd.levelStats", text = "Restores 11 Health per Status Type affecting the target", sha256 = "fa4aeb6314afe3caaa9a5676f2b26a1da1b0d91f2449697d801ba227ef1ba5ac" }
+ignore_numbers = [{ token = "n1", reason = "health restored" }]
+notes = "Heals the player per status type on the target: no damage effect (04 §5.1)."

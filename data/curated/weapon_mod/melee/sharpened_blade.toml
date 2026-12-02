@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: 5% of Damage converted into <DT_SLASH_COLOR>Slash
+#   rank 1: 10% of Damage converted into <DT_SLASH_COLOR>Slash
+#   rank 2: 15% of Damage converted into <DT_SLASH_COLOR>Slash
+#   rank 3: 20% of Damage converted into <DT_SLASH_COLOR>Slash
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Melee/DamageBiasSlashMeleeMod"
+name = "Sharpened Blade"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L24122 (Conclave = true)", "01 §4.4 (the \"converted into\" mods are Conclave-only)", "00 §5 D-009"]
+upstream = { field = "wfcd.levelStats", text = "20% of Damage converted into <DT_SLASH_COLOR>Slash", sha256 = "ca22bb6e6c1fdfcc501fdd1aac9ec970372b3b8e839cd397633c6a646a8c76e4" }
+ignore_numbers = [{ token = "n1", reason = "Conclave-only stat" }]
+notes = "Conclave-exclusive mod (Module:Mods/data Conclave = true, uniqueName under /PvPMods/): it cannot be equipped in PvE, so it changes no PvE damage (01 §4.4)."

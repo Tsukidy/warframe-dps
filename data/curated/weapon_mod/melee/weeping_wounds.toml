@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +6.7% Status Chance per Combo Multiplier
+#   rank 1: +13.3% Status Chance per Combo Multiplier
+#   rank 2: +20% Status Chance per Combo Multiplier
+#   rank 3: +26.7% Status Chance per Combo Multiplier
+#   rank 4: +33.3% Status Chance per Combo Multiplier
+#   rank 5: +40% Status Chance per Combo Multiplier
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/ComboStatusChanceMod"
+name = "Weeping Wounds"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Weeping_Wounds", "04 §5.3", "07 §6.8 E-7.18", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% Status Chance per Combo Multiplier", sha256 = "ae53d5a1f425b804717f686033f3dec52349c694ab7a7b2dab4aa5501bc61390" }
+notes = "SC_rel +0.40·(M_b − 1) (04 §5.3); M_b per 07 E-7.18. Ranks 6.7 % … 40 % linear."
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 0.40, bind = "n1%" }
+per = ["combo_tier_above_one"]
+scope = { weapon = { slots = ["melee"] } }

@@ -1,0 +1,26 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +3.6% Critical Chance stacks with Combo Multiplier
+#   rank 1: +7.3% Critical Chance stacks with Combo Multiplier
+#   rank 2: +10.9% Critical Chance stacks with Combo Multiplier
+#   rank 3: +14.6% Critical Chance stacks with Combo Multiplier
+#   rank 4: +18.2% Critical Chance stacks with Combo Multiplier
+#   rank 5: +21.8% Critical Chance stacks with Combo Multiplier
+#   rank 6: +25.5% Critical Chance stacks with Combo Multiplier
+#   rank 7: +29.1% Critical Chance stacks with Combo Multiplier
+#   rank 8: +32.8% Critical Chance stacks with Combo Multiplier
+#   rank 9: +36.4% Critical Chance stacks with Combo Multiplier
+#   rank 10: +40% Critical Chance stacks with Combo Multiplier
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/ComboCritChanceMod"
+name = "Blood Rush"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Blood_Rush", "04 §5.3", "07 §6.8 E-7.18", "domain-model.md §17 (combo-scaled CC)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% Critical Chance stacks with Combo Multiplier", sha256 = "545b8120cb7d0a8c18aecba733733c2a54224769dd1cfcfcc3cbdec448a15036" }
+notes = "CC_rel +0.40·(M_b − 1), additive with the other relative crit sources since U26 (0.60 → 0.40 in U30.5; 04 §5.3); the instance's M_b follows 07 E-7.18 (heavies read the count before it is spent). Ranks 3.6 % … 40 % linear."
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 0.40, bind = "n1%" }
+per = ["combo_tier_above_one"]
+scope = { weapon = { slots = ["melee"] } }

@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +30% <DT_FREEZE_COLOR>Cold / +30% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 1: +60% <DT_FREEZE_COLOR>Cold / +60% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 2: +90% <DT_FREEZE_COLOR>Cold / +90% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 3: +120% <DT_FREEZE_COLOR>Cold / +120% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 4: +150% <DT_FREEZE_COLOR>Cold / +150% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 5: +180% <DT_FREEZE_COLOR>Cold / +180% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 6: +210% <DT_FREEZE_COLOR>Cold / +210% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 7: +240% <DT_FREEZE_COLOR>Cold / +240% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 8: +270% <DT_FREEZE_COLOR>Cold / +270% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 9: +300% <DT_FREEZE_COLOR>Cold / +300% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+#   rank 10: +330% <DT_FREEZE_COLOR>Cold / +330% Status Chance / Converts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sentinel/Kubrow/BeastWeapon/KubrowColdConversionMod"
+name = "Chilling Claws"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "+330% <DT_FREEZE_COLOR>Cold\n+330% Status Chance\nConverts all elemental damage from these claws to <DT_FREEZE_COLOR>Cold damage", sha256 = "f7b9a8d93aa82830bbe74927099a986e22f4a0740add7e5196e814af728651f5" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }, { token = "n2", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

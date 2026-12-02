@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +30% <DT_ELECTRICITY_COLOR>Electricity / +30% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 1: +60% <DT_ELECTRICITY_COLOR>Electricity / +60% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 2: +90% <DT_ELECTRICITY_COLOR>Electricity / +90% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 3: +120% <DT_ELECTRICITY_COLOR>Electricity / +120% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 4: +150% <DT_ELECTRICITY_COLOR>Electricity / +150% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 5: +180% <DT_ELECTRICITY_COLOR>Electricity / +180% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 6: +210% <DT_ELECTRICITY_COLOR>Electricity / +210% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 7: +240% <DT_ELECTRICITY_COLOR>Electricity / +240% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 8: +270% <DT_ELECTRICITY_COLOR>Electricity / +270% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 9: +300% <DT_ELECTRICITY_COLOR>Electricity / +300% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+#   rank 10: +330% <DT_ELECTRICITY_COLOR>Electricity / +330% Status Chance / Converts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sentinel/Kubrow/BeastWeapon/KubrowElectricConversionMod"
+name = "Shocking Claws"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "+330% <DT_ELECTRICITY_COLOR>Electricity\n+330% Status Chance\nConverts all elemental damage from these claws to <DT_ELECTRICITY_COLOR>Electricity damage", sha256 = "8dac580fe75de354de08878cc344e8e844936623e8f579bdd510e1da2a78610d" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }, { token = "n2", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

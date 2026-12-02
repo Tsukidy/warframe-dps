@@ -17,7 +17,7 @@
         634
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1271,
     "image": null,
@@ -35,8 +35,12 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.2 E-7.0b",
+      "D:Stances (Module:Stances/data, rev 2815256)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Animations/FlightSuit/TestMeleeAttacks/FairyMeleeTree",
     "upstream_text": "Stance: Shrink down and take flight, while razorflies attack nearby enemies and amplify the damage they take."
   },
@@ -57,7 +61,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1272,
     "image": "/Lotus/Interface/Cards/Images/Kubrow/BeastNeutralStance.jpg!00_jvVZGNs+4Y4Xdk0reD3NLw",
@@ -75,7 +79,10 @@
     "polarity": "penjaga",
     "rarity": "common",
     "set": null,
-    "sources": [],
+    "sources": [
+      "00 §1.3 (companion AI damage out of scope)",
+      "T18-R7 (beast claws not emitted)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastNeutralStance",
     "upstream_text": "The companion acts freely as they see fit. Staggers enemies within 2m while moving."
@@ -97,7 +104,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1273,
     "image": "/Lotus/Interface/Cards/Images/Kubrow/BeastPacifistStance.jpg!00_f4cq5dHttB9d7EsuRK+ztA",
@@ -115,7 +122,10 @@
     "polarity": "penjaga",
     "rarity": "common",
     "set": null,
-    "sources": [],
+    "sources": [
+      "00 §1.3 (companion AI damage out of scope)",
+      "T18-R7 (beast claws not emitted)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastPacifistStance",
     "upstream_text": "The companion will avoid attacking. +50% Evasion"
@@ -137,7 +147,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1274,
     "image": "/Lotus/Interface/Cards/Images/Kubrow/BeastPersistentStance.jpg!00_a1eVSC7M6BbBEMgcsCZbrQ",
@@ -155,7 +165,10 @@
     "polarity": "penjaga",
     "rarity": "common",
     "set": null,
-    "sources": [],
+    "sources": [
+      "00 §1.3 (companion AI damage out of scope)",
+      "T18-R7 (beast claws not emitted)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastPersistentStance",
     "upstream_text": "The companion will pick a target and then attack it relentlessly. +40% Impact Damage"
@@ -177,7 +190,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1275,
     "image": "/Lotus/Interface/Cards/Images/Kubrow/BeastProtectorStance.jpg!00_6sdw7oZVVZS1PGh80hRvvg",
@@ -195,7 +208,10 @@
     "polarity": "penjaga",
     "rarity": "common",
     "set": null,
-    "sources": [],
+    "sources": [
+      "00 §1.3 (companion AI damage out of scope)",
+      "T18-R7 (beast claws not emitted)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastProtectorStance",
     "upstream_text": "The companion will prioritize attacking enemies within 15m of the Warframe. Attacks inflict +4 <DT_PUNCTURE_COLOR> Puncture Status Effects"
@@ -217,7 +233,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1276,
     "image": "/Lotus/Interface/Cards/Images/Kubrow/BeastSpreadAttacksStance.jpg!00_OtDvF9a9B4bfiY5nGmZfwA",
@@ -235,7 +251,10 @@
     "polarity": "penjaga",
     "rarity": "common",
     "set": null,
-    "sources": [],
+    "sources": [
+      "00 §1.3 (companion AI damage out of scope)",
+      "T18-R7 (beast claws not emitted)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastSpreadAttacksStance",
     "upstream_text": "The companion prefers to change its target after each attack. +80% Status Duration"
@@ -257,7 +276,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1277,
     "image": "/Lotus/Interface/Cards/Images/Kubrow/BeastVIPStance.jpg!00_eeY-trnT1Kq8zJBEN5tdQA",
@@ -275,7 +294,10 @@
     "polarity": "penjaga",
     "rarity": "common",
     "set": null,
-    "sources": [],
+    "sources": [
+      "00 §1.3 (companion AI damage out of scope)",
+      "T18-R7 (beast claws not emitted)"
+    ],
     "status": "unmodelled",
     "unique_name": "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastVIPStance",
     "upstream_text": "The companion will prioritize Eximus and other high-ranking enemies. +300% Overguard Damage"
@@ -299,7 +321,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1278,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Claws.jpg!00_ks0Zptdh1qcz-TYhIgR0Vw",
@@ -317,8 +339,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPClawStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -341,7 +366,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1279,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Dagger.jpg!00_Mckm8nxy0pKxr1FqS8wN8Q",
@@ -359,8 +384,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPDaggerStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -383,7 +411,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1280,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/DualDaggers.jpg!00_f6W01VVPpaF6dG0xe3PTBw",
@@ -401,8 +429,11 @@
     "polarity": "unairu",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPDualDaggersStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -425,7 +456,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1281,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/DualSwords.jpg!00_D+Now9C+FpYUIygJhi9IAQ",
@@ -443,8 +474,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPDualSwordStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -467,7 +501,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1282,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Fists.jpg!00_02cx3L7lP4PrjSAMhtFd9A",
@@ -485,8 +519,11 @@
     "polarity": "unairu",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPFistStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -509,7 +546,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1283,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Glaive.jpg!00_9A9tStak45x7EurGm6of8Q",
@@ -527,8 +564,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPGlaiveStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -551,7 +591,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1284,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/HeavyHammers.jpg!00_8vnytpBRCCCd-67Gh0wlcw",
@@ -569,8 +609,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPHammerStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -593,7 +636,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1285,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/HeavyBlades.jpg!00_00ACrv0PepqqhE2yDGPo2Q",
@@ -611,8 +654,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPHeavyBladeStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -635,7 +681,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1286,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Nikanas.jpg!00_KLRAFe1hc+i6AfVn4z+vmw",
@@ -653,8 +699,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPKatanaStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -677,7 +726,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1287,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Machetes.jpg!00_4wEPoNioYKASimhfeQxA3Q",
@@ -695,8 +744,11 @@
     "polarity": "zenurik",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPMacheteStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -719,7 +771,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1288,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Nunchuks.jpg!00_a7DhY-ESNxdjDBv1EMMD2g",
@@ -737,8 +789,11 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPNunchakuStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -761,7 +816,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1289,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Polearms.jpg!00_yOMaqzZNhfQoGqG7Z77heQ",
@@ -779,8 +834,11 @@
     "polarity": "zenurik",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPPolearmStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -803,7 +861,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1290,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Sparring.jpg!00_rFwgkr-J6ifX6X+pu3cQLw",
@@ -821,8 +879,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPPunchKickStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -845,7 +906,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1291,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Rapier.jpg!00_As32pOehSw0avvun-P+6ow",
@@ -863,8 +924,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPRapierStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -887,7 +951,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1292,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Scythes.jpg!00_og6x0Ey-jCNwTHnHOve10g",
@@ -905,8 +969,11 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPScytheStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -929,7 +996,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1293,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Staves.jpg!00_DyQ8-4r-QM+TkwJzM1opgA",
@@ -947,8 +1014,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPStavesStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -971,7 +1041,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1294,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/SwordandShield.jpg!00_n3Tia4wjrGkIMLkLinLv1w",
@@ -989,8 +1059,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPSwordShieldStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -1013,7 +1086,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1295,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Sword.jpg!00_GprhrRayyeIKmLt+gNQxXQ",
@@ -1031,8 +1104,11 @@
     "polarity": "unairu",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPSwordStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -1055,7 +1131,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1296,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/SwordandWhip.jpg!00_nOuUJ-GBYha8fPZpKY9czg",
@@ -1073,8 +1149,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPSwordWhipStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -1097,7 +1176,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1297,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Tonfas.jpg!00_9AEiT+plqw71RgP-yPtj4Q",
@@ -1115,8 +1194,11 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPTonfaStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -1139,7 +1221,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1298,
     "image": "/Lotus/Interface/Cards/Images/PvP/Stance/Whips.jpg!00_H1LFYrOgg4YdnMw9bQI4+g",
@@ -1157,8 +1239,11 @@
     "polarity": "zenurik",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L540-541 (Conclave-exclusive stance mods)",
+      "07 §4.1, E-7.0b"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Upgrades/Mods/PvPMods/Stances/PvPWhipStanceOne",
     "upstream_text": "Fighting form devised for Conclave."
   },
@@ -1181,7 +1266,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1299,
     "image": null,
@@ -1199,8 +1284,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AssaultSawMeleeTree",
     "upstream_text": "Stance: Rip and rend with this Assault Saw stance."
   },
@@ -1222,7 +1312,7 @@
         624
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1300,
     "image": null,
@@ -1240,8 +1330,12 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.2 E-7.0b",
+      "D:Stances (Module:Stances/data, rev 2815256)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AtlasPunchMeleeTree",
     "upstream_text": "Stance: Bash enemies with an explosive sliding punch, repeat up to three times for a combo attack. Each hit in the three-punch combo increases the radius of the attack. Energy cost is reduced with each hit of Landslide. Install mods on the Landslide Fists to boost stats."
   },
@@ -1264,7 +1358,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1301,
     "image": "/Lotus/Interface/Cards/Images/Stances/AxeCombo1a.jpg!00_gF13umE85H-39dyWT4ynpA",
@@ -1282,8 +1376,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbOneMeleeTree",
     "upstream_text": "Downward cuts with an impact combo."
   },
@@ -1306,7 +1405,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1302,
     "image": "/Lotus/Interface/Cards/Images/Stances/TempoRoyale.jpg!00_EV9H+6-UBuFOBRahN-LBaQ",
@@ -1324,8 +1423,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbThreeMeleeTree",
     "upstream_text": "Sweeping strikes and twisting slashes."
   },
@@ -1348,7 +1452,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1303,
     "image": "/Lotus/Interface/Cards/Images/Stances/AxeCombo2a.jpg!00_H6wwQ5O7xTXpZ0HOdGBdcw",
@@ -1366,8 +1470,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbTwoMeleeTree",
     "upstream_text": "Arcing cuts with spinning finish."
   },
@@ -1390,7 +1499,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1304,
     "image": "/Lotus/Interface/Cards/Images/Stances/BayonetCmbOneMelee.jpg!00_3JOppw6Vyng6rLtuj0AdwQ",
@@ -1408,8 +1517,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/BayonetCmbOneMeleeTree",
     "upstream_text": "Relentless jabs and powerful sweeping lunges."
   },
@@ -1431,7 +1545,7 @@
         622
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1305,
     "image": null,
@@ -1449,8 +1563,13 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/BerserkerMeleeTree",
     "upstream_text": "Stance: Valkyr is imbued with energy and becomes a ball of vicious rage, capable of unleashing a torrent of deadly claw attacks on unsuspecting foes."
   },
@@ -1473,7 +1592,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1306,
     "image": "/Lotus/Interface/Cards/Images/Stances/ClawsCombo1b.jpg!00_s2XlgWkoH7aZzvqUtLREGQ",
@@ -1491,8 +1610,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ClawCmbOneMeleeTree",
     "upstream_text": "Puncturing strikes and quick slashes."
   },
@@ -1515,7 +1639,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1307,
     "image": "/Lotus/Interface/Cards/Images/Stances/FourRiders.jpg!00_DKFOgxZvAiNCx8+i4Zf85A",
@@ -1533,8 +1657,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ClawCmbThreeMeleeTree",
     "upstream_text": "Fast strikes, powerful slams."
   },
@@ -1557,7 +1686,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1308,
     "image": "/Lotus/Interface/Cards/Images/Stances/VermillionStorm.jpg!00_OIrZqfWbMIE3EOonVI69hw",
@@ -1575,8 +1704,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ClawCmbTwoMeleeTree",
     "upstream_text": "Kicks woven between spinning slashes."
   },
@@ -1599,7 +1733,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1309,
     "image": "/Lotus/Interface/Cards/Images/Stances/CrimsonDervish1a.jpg!00_5XZH7c-phW1ckru-i7z0nA",
@@ -1617,8 +1751,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/CrimsonDervishMeleeTree",
     "upstream_text": "Strong whirlwind attacks."
   },
@@ -1641,7 +1780,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1310,
     "image": "/Lotus/Interface/Cards/Images/Stances/DaggerCombo2a.jpg!00_ZW9miJ314bLTq50sA+NcEQ",
@@ -1659,8 +1798,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DaggerCmbOneMeleeTree",
     "upstream_text": "Fast strikes, many hits."
   },
@@ -1683,7 +1827,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1311,
     "image": "/Lotus/Interface/Cards/Images/Stances/DaggerCmbThree.jpg!00_pS7y5UkMIHQfUNgo5YOzoA",
@@ -1701,8 +1845,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DaggerCmbThreeMeleeTree",
     "upstream_text": "Vigorous slashes with forceful stabs."
   },
@@ -1725,7 +1874,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1312,
     "image": "/Lotus/Interface/Cards/Images/Stances/DaggerCombo1a.jpg!00_r6gIzuHipHgFAs7YXRQlNg",
@@ -1743,8 +1892,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DaggerCmbTwoMeleeTree",
     "upstream_text": "Spiral strikes, lifting combos."
   },
@@ -1767,7 +1921,7 @@
         630
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1313,
     "image": null,
@@ -1785,8 +1939,13 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DoomSwordMeleeTree",
     "upstream_text": "Stance: Summon a sword of pure light and immense power."
   },
@@ -1809,7 +1968,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1314,
     "image": "/Lotus/Interface/Cards/Images/Stances/DualDaggerCombo1a.jpg!00_UhW+PQlT7srAGH6O1fKBpA",
@@ -1827,8 +1986,13 @@
     "polarity": "zenurik",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualDaggerCmbOneMeleeTree",
     "upstream_text": "Strong, focused attacks with multi-hit spins."
   },
@@ -1851,7 +2015,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1315,
     "image": "/Lotus/Interface/Cards/Images/Stances/DualDaggerCmbThree.jpg!00_Wo0uztuCKU4GFWXkMC7XoQ",
@@ -1869,8 +2033,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualDaggerCmbThreeMeleeTree",
     "upstream_text": "Swift stabs, twisting slashes."
   },
@@ -1893,7 +2062,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1316,
     "image": "/Lotus/Interface/Cards/Images/Stances/DualDaggerCombo2c.jpg!00_erjWutMm0+FRI4kTco0ZzA",
@@ -1911,8 +2080,13 @@
     "polarity": "unairu",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualDaggerCmbTwoMeleeTree",
     "upstream_text": "Lunging punctures with impaling spirals."
   },
@@ -1935,7 +2109,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1317,
     "image": "/Lotus/Interface/Cards/Images/Stances/DualKatanaCmbOne.jpg!00_W4XDGQ7+9Bl9yYxhMJjPQA",
@@ -1953,8 +2127,13 @@
     "polarity": "naramon",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualKatanaCmbOneMeleeTree",
     "upstream_text": "Sharp movements with wide reach."
   },
@@ -1977,7 +2156,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1318,
     "image": "/Lotus/Interface/Cards/Images/Stances/DualSwordCombo1a.jpg!00_wwom4ZTNYIyEGa8ABNoD2A",
@@ -1995,8 +2174,13 @@
     "polarity": "zenurik",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualSwordCmbOneMeleeTree",
     "upstream_text": "Fanning, multi-hit strikes."
   },
@@ -2019,7 +2203,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1319,
     "image": "/Lotus/Interface/Cards/Images/Stances/DualSwordCmbThree.jpg!00_2qHCDs3sNYFMrmsLwWHufQ",
@@ -2037,8 +2221,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualSwordCmbThreeMeleeTree",
     "upstream_text": "Strong slashes and quick stabs that keeps momentum forward."
   },
@@ -2061,7 +2250,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1320,
     "image": "/Lotus/Interface/Cards/Images/Stances/DualSwordCombo1b.jpg!00_NybldkrN9+H2wzZSIvwlWw",
@@ -2079,8 +2268,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/DualSwordCmbTwoMeleeTree",
     "upstream_text": "Multi-angle strikes and deadly thrust attacks."
   },
@@ -2103,7 +2297,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1321,
     "image": "/Lotus/Interface/Cards/Images/Stances/FistCombo1a.jpg!00_+9iawqISRKY9+-OixzlTbg",
@@ -2121,8 +2315,13 @@
     "polarity": "unairu",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/FistCmbOneMeleeTree",
     "upstream_text": "Fast, multi-hit strikes with powerful finishers."
   },
@@ -2145,7 +2344,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1322,
     "image": "/Lotus/Interface/Cards/Images/Stances/GaiasTragedy.jpg!00_cjqlorvbCEUXSY+PDzlBsA",
@@ -2163,8 +2362,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/FistCmbThreeMeleeTree",
     "upstream_text": "Slow, powerful strikes."
   },
@@ -2187,7 +2391,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1323,
     "image": "/Lotus/Interface/Cards/Images/Stances/FistCombo2a.jpg!00_4azC7SPiFe5FzogX2OwfSg",
@@ -2205,8 +2409,13 @@
     "polarity": "vazarin",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/FistCmbTwoMeleeTree",
     "upstream_text": "Methodical strikes with reaching combos."
   },
@@ -2228,7 +2437,7 @@
         637
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1324,
     "image": null,
@@ -2246,8 +2455,12 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.2 E-7.0b",
+      "D:Stances (Module:Stances/data, rev 2815256)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GaraShankMeleeTree",
     "upstream_text": "Stance: Lash out with stream of shattered glass, or hold for an arcing strike. Stats are boosted by the equipped mods on Shattered Lash."
   },
@@ -2270,7 +2483,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1325,
     "image": "/Lotus/Interface/Cards/Images/Stances/GlaiveCombo1a.jpg!00_oan1ZO5N2n048aEEE6Cf2Q",
@@ -2288,8 +2501,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GlaiveCmbOneMeleeTree",
     "upstream_text": "Fast arcing strikes."
   },
@@ -2312,7 +2530,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1326,
     "image": "/Lotus/Interface/Cards/Images/Stances/AstralTwilight.jpg!00_ZwJW0wfuPlM98pOZ6vrBgw",
@@ -2330,8 +2548,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GlaiveCmbTwoMeleeTree",
     "upstream_text": "Orbiting slashes and lashing strikes."
   },
@@ -2354,7 +2577,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1327,
     "image": "/Lotus/Interface/Cards/Images/Stances/HighNoon.jpg!00_aIEQUc-4dFNBvX+kIMM4cA",
@@ -2372,8 +2595,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GunbladeCmbOneMeleeTree",
     "upstream_text": "Bullets spray between wicked slash attacks."
   },
@@ -2396,7 +2624,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1328,
     "image": "/Lotus/Interface/Cards/Images/Stances/BulletDance.jpg!00_CPTFnQQNDuUJSeYM9zOf7Q",
@@ -2414,8 +2642,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GunbladeCmbTwoMeleeTree",
     "upstream_text": "Sharpened blades dance with gunfire."
   },
@@ -2438,7 +2671,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1329,
     "image": "/Lotus/Interface/Cards/Images/Stances/HammerCombo1a.jpg!00_NckyZIqbSQyms1Okd0weoA",
@@ -2456,8 +2689,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/HammerCmbOneMeleeTree",
     "upstream_text": "Methodical strikes and high impact combos."
   },
@@ -2480,7 +2718,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1330,
     "image": "/Lotus/Interface/Cards/Images/Stances/HammerCombo2b.jpg!00_0+Oa1up3QukWdKlcIHcpcw",
@@ -2498,8 +2736,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/HammerCmbTwoMeleeTree",
     "upstream_text": "Aerial attacks with Crowd Control combos."
   },
@@ -2522,7 +2765,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1331,
     "image": "/Lotus/Interface/Cards/Images/Stances/HeavyScytheMeleeTreeA.jpg!00_nhVRRQBf0Q6urb2Bfr3yGQ",
@@ -2540,8 +2783,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/HeavyScytheCmbOneMeleeTree",
     "upstream_text": "Wide slashes and heavy strikes."
   },
@@ -2564,7 +2812,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1332,
     "image": "/Lotus/Interface/Cards/Images/Stances/IronPhoenix1a.jpg!00_8NwsWyKXte-LpvRh1cG3BQ",
@@ -2582,8 +2830,13 @@
     "polarity": "unairu",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/IronPhoenixMeleeTree",
     "upstream_text": "Fast cutting attacks with puncture finish."
   },
@@ -2606,7 +2859,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1333,
     "image": "/Lotus/Interface/Cards/Images/Stances/KatanaCombo1a.jpg!00_u5trt4xIw0b9fL0SGGPnoQ",
@@ -2624,8 +2877,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbOneMeleeTree",
     "upstream_text": "Powerful arcs with frenzied combo."
   },
@@ -2648,7 +2906,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1334,
     "image": "/Lotus/Interface/Cards/Images/Stances/KatanaZatoCombo1a.jpg!00_bQptrxGM+GHCWAbj4J2uUg",
@@ -2666,8 +2924,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbThreeMeleeTree",
     "upstream_text": "Reverse grip style emphasizing slashing and impaling strikes."
   },
@@ -2690,7 +2953,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1335,
     "image": "/Lotus/Interface/Cards/Images/Stances/KatanaCombo1b.jpg!00_EbO5KRXofuksqSj+ajU-gw",
@@ -2708,8 +2971,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KatanaCmbTwoMeleeTree",
     "upstream_text": "Fierce, double-handed strikes."
   },
@@ -2731,7 +2999,7 @@
         641
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1336,
     "image": null,
@@ -2749,8 +3017,12 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.2 E-7.0b",
+      "D:Stances (Module:Stances/data, rev 2815256)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/KhoraWhipclawMeleeTree",
     "upstream_text": "Stance: Send enemies reeling with a deafening whipcrack. Stats are boosted by the equipped mods on Whipclaw."
   },
@@ -2773,7 +3045,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1337,
     "image": "/Lotus/Interface/Cards/Images/Stances/LongKatanaCmbOne.jpg!00_qfaufPi4A3YZSFQxnijU1A",
@@ -2791,8 +3063,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/LongKatanaCmbOneMeleeTree",
     "upstream_text": "Deftly executed sweeps and slashes."
   },
@@ -2815,7 +3092,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1338,
     "image": "/Lotus/Interface/Cards/Images/Stances/Machete1a.jpg!00_caypf9xdVm+bI+WwMy79QA",
@@ -2833,8 +3110,13 @@
     "polarity": "zenurik",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/MacheteCmbOneMeleeTree",
     "upstream_text": "Steady chopping strikes with focused damage."
   },
@@ -2857,7 +3139,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1339,
     "image": "/Lotus/Interface/Cards/Images/Stances/MacheteStanceB.jpg!00_ihu4CsLclmkkRRKFSi3AVw",
@@ -2875,8 +3157,13 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/MacheteCmbTwoMeleeTree",
     "upstream_text": "Brutal strikes with deft movement."
   },
@@ -2898,7 +3185,7 @@
         643
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1340,
     "image": null,
@@ -2916,8 +3203,13 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/MonkeyKingStaffMeleeTreeRework",
     "upstream_text": "Stance: Summon the iron staff and unleash fury."
   },
@@ -2939,7 +3231,7 @@
         645
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1341,
     "image": null,
@@ -2957,8 +3249,12 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.2 E-7.0b",
+      "D:Stances (Module:Stances/data, rev 2815256)"
+    ],
+    "status": "no_damage_effect",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/NinjaStormMeleeTree",
     "upstream_text": "Stance: Project fierce Shadow Clones of Ash upon groups of distant enemies. Join the fray using Teleport. The Shadow Clones can be upgraded with mods."
   },
@@ -2981,7 +3277,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1342,
     "image": "/Lotus/Interface/Cards/Images/Stances/NunchakuComboOne.jpg!00_jjRbFm-N+4yCup1+ZML-UA",
@@ -2999,8 +3295,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/NunchakuCmbOneMeleeTree",
     "upstream_text": "Rapid strikes, deceptive movements."
   },
@@ -3022,7 +3323,7 @@
         647
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1343,
     "image": null,
@@ -3040,8 +3341,13 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PacifistMeleeTree",
     "upstream_text": "Stance: With his Restraint eroded, Baruuk commands the Desert Wind to deliver powerful radial strikes with his fists and feet. Each moment commanding the storm restores his Restraint."
   },
@@ -3064,7 +3370,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1344,
     "image": "/Lotus/Interface/Cards/Images/Stances/PolearmCombo1a.jpg!00_-GhyhmH61gZZQrCHwckxBQ",
@@ -3082,8 +3388,13 @@
     "polarity": "zenurik",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PolearmCmbOneMeleeTree",
     "upstream_text": "Fast spinning attacks and staggering strikes."
   },
@@ -3106,7 +3417,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1345,
     "image": "/Lotus/Interface/Cards/Images/Stances/PolearmCmbThree.jpg!00_oy4ZLX6f5s8bQr2LmlDURw",
@@ -3124,8 +3435,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PolearmCmbThreeMeleeTree",
     "upstream_text": "A mix of sweeping attacks with precise strikes."
   },
@@ -3148,7 +3464,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1346,
     "image": "/Lotus/Interface/Cards/Images/Stances/PolearmCombo2a.jpg!00_CL27ApvCQEg3okCqZ6jxIw",
@@ -3166,8 +3482,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PolearmCmbTwoMeleeTree",
     "upstream_text": "A blend of strong and rapid strikes with leaping combos."
   },
@@ -3190,7 +3511,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1347,
     "image": "/Lotus/Interface/Cards/Images/Stances/PunchKickCombo1a.jpg!00_jjJCimmvM9+3V8Jav4-m7w",
@@ -3208,8 +3529,13 @@
     "polarity": "unairu",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PunchKickCmbOneMeleeTree",
     "upstream_text": "Lightning fast hit chains and hard-hitting combos."
   },
@@ -3232,7 +3558,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1348,
     "image": "/Lotus/Interface/Cards/Images/Stances/PunchKickCombo2b.jpg!00_6PhcUkaK69lszlhP81YgOQ",
@@ -3250,8 +3576,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/PunchKickCmbTwoMeleeTree",
     "upstream_text": "Round-house attacks and leaping fists."
   },
@@ -3274,7 +3605,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1349,
     "image": "/Lotus/Interface/Cards/Images/Stances/RapierCmbOneMeleeTree.jpg!00_4grvJPQjfWNJt3MGP9C0KQ",
@@ -3292,8 +3623,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/RapierCmbOneMeleeTree",
     "upstream_text": "Swift cuts, lancing strikes."
   },
@@ -3315,7 +3651,7 @@
         653
       ]
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1350,
     "image": null,
@@ -3333,8 +3669,13 @@
     "polarity": "zenurik",
     "rarity": "common",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ReaperMeleeTree",
     "upstream_text": "Stance: When the Death Well fills, Sevagoth's Shadow form is ready to be released. Tear the enemy asunder with a collection of melee-focused abilties."
   },
@@ -3357,7 +3698,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1351,
     "image": "/Lotus/Interface/Cards/Images/Stances/RegorSwordShieldMeleeTree.jpg!00_sONGG9Qii9q9psfF7Vyk4A",
@@ -3375,8 +3716,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/RegorSwordShieldMeleeTree",
     "upstream_text": "Powerful slashes and shield attacks."
   },
@@ -3399,7 +3745,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1352,
     "image": "/Lotus/Interface/Cards/Images/Stances/ScytheCombo1a.jpg!00_v92gdTvcmZXHt744E20GYw",
@@ -3417,8 +3763,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ScytheCmbOneMeleeTree",
     "upstream_text": "Far flung attacks and multi-hit combos."
   },
@@ -3441,7 +3792,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1353,
     "image": "/Lotus/Interface/Cards/Images/Stances/ScytheCombo2a.jpg!00_3vN4j6rfxJFKsb7nR6no1A",
@@ -3459,8 +3810,13 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ScytheCmbTwoMeleeTree",
     "upstream_text": "Lunging spirals and shattering combos."
   },
@@ -3483,7 +3839,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1354,
     "image": null,
@@ -3501,8 +3857,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/StaffCmbOneMeleeTree",
     "upstream_text": "Arcing strikes and focused combos."
   },
@@ -3525,7 +3886,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1355,
     "image": "/Lotus/Interface/Cards/Images/Stances/StaffCombo2a.jpg!00_+g-kXgNUivl8HpkDAngA8g",
@@ -3543,8 +3904,13 @@
     "polarity": "unairu",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/StaffCmbTwoMeleeTree",
     "upstream_text": "Lifting strikes and whirlwind combos."
   },
@@ -3567,7 +3933,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1356,
     "image": "/Lotus/Interface/Cards/Images/Stances/StalkerSwordStance.jpg!00_j6snIGx8OEQ679yGydT93w",
@@ -3585,8 +3951,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/StalkerSwordMeleeTree",
     "upstream_text": "Hate... Dread... Despair..."
   },
@@ -3609,7 +3980,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1357,
     "image": "/Lotus/Interface/Cards/Images/Stances/SwordCmbTwo.jpg!00_OzEZHRLXq0zEAMWnM5ZxSg",
@@ -3627,8 +3998,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/SwordCmbTwoMeleeTree",
     "upstream_text": "Quick slashes with spinning lunges."
   },
@@ -3651,7 +4027,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1358,
     "image": "/Lotus/Interface/Cards/Images/Stances/SwordShieldCombo1.jpg!00_GL+CUffRfPBI3H8qDxuUSw",
@@ -3669,8 +4045,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/SwordShieldCmbOneMeleeTree",
     "upstream_text": "Rapid attacks using sword and shield."
   },
@@ -3693,7 +4074,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1359,
     "image": "/Lotus/Interface/Cards/Images/Stances/MiosStanceA.jpg!00_MlK-jD34UxbWV5eFB3ctDw",
@@ -3711,8 +4092,13 @@
     "polarity": "madurai",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/SwordWhipCmbOneMeleeTree",
     "upstream_text": "Sudden lashes, lethal slashes."
   },
@@ -3735,7 +4121,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1360,
     "image": "/Lotus/Interface/Cards/Images/Stances/TonfaCombo1a.jpg!00_+4pf55i8AVNvLNFvhR1Heg",
@@ -3753,8 +4139,13 @@
     "polarity": "madurai",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/TonfaCmbOneMeleeTree",
     "upstream_text": "A style exhibiting sweeping slash attacks and swift jabs."
   },
@@ -3777,7 +4168,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1361,
     "image": "/Lotus/Interface/Cards/Images/Stances/TonfaB.jpg!00_IgVhozfGOGjJugmasVKbyA",
@@ -3795,8 +4186,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/TonfaCmbTwoMeleeTree",
     "upstream_text": "An outlandish style with sweeping attacks."
   },
@@ -3819,7 +4215,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1362,
     "image": "/Lotus/Interface/Cards/Images/Stances/WarfanCmbOne.jpg!00_3ebA3FbW9RFZS294yNe0oA",
@@ -3837,8 +4233,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/WarfanCmbOneMeleeTree",
     "upstream_text": "Twirling, acrobatic slashes with a refined touch."
   },
@@ -3861,7 +4262,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1363,
     "image": "/Lotus/Interface/Cards/Images/Stances/WarfanCmbTwo.jpg!00_VAN25GvmmNP+ygjLz2N76A",
@@ -3879,8 +4280,13 @@
     "polarity": "naramon",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/WarfanCmbTwoMeleeTree",
     "upstream_text": "Precise, focused arcs and cuts not hampered by pity."
   },
@@ -3903,7 +4309,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1364,
     "image": "/Lotus/Interface/Cards/Images/Stances/WhipCombo1a.jpg!00_5eSeOWNoOdgq0kDRdBBb5w",
@@ -3921,8 +4327,13 @@
     "polarity": "vazarin",
     "rarity": "uncommon",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/WhipCmbOneMeleeTree",
     "upstream_text": "Chaining combos."
   },
@@ -3945,7 +4356,7 @@
       "trigger": null,
       "weapons": []
     },
-    "effect_tier": null,
+    "effect_tier": "curated",
     "effects": [],
     "id": 1365,
     "image": "/Lotus/Interface/Cards/Images/Stances/WhipCombo2b.jpg!00_vMee-6C04XDNNwywb++MLA",
@@ -3963,8 +4374,13 @@
     "polarity": "zenurik",
     "rarity": "rare",
     "set": null,
-    "sources": [],
-    "status": "unmodelled",
+    "sources": [
+      "W:Stance L9",
+      "07 §4.1-4.2 (E-7.0, E-7.0b)",
+      "D:Stances (Module:Stances/data, rev 2815256)",
+      "rules/melee/stance_co.toml (table 9-D)"
+    ],
+    "status": "verified",
     "unique_name": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/WhipCmbTwoMeleeTree",
     "upstream_text": "Powerful arcing strikes with energetic flips."
   }

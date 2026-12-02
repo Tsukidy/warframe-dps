@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +13.3% Melee Damage per Status Type affecting the target
+#   rank 1: +26.7% Melee Damage per Status Type affecting the target
+#   rank 2: +40% Melee Damage per Status Type affecting the target
+#   rank 3: +53.3% Melee Damage per Status Type affecting the target
+#   rank 4: +66.7% Melee Damage per Status Type affecting the target
+#   rank 5: +80% Melee Damage per Status Type affecting the target
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponDamageIfVictimProcActive"
+name = "Condition Overload"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Condition_Overload", "W:Condition_Overload_(Mechanic)", "04 §2.1, §5.3", "domain-model.md §16.3", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+80% Melee Damage per Status Type affecting the target", sha256 = "f740a836037a425b020c97915f70753b11dba5611dcec8b32d2a304d8b2225d6" }
+notes = "CO family member b_co = 0.80 per status type (04 §2.2); whether it adds or multiplies is the attack's CoSpec, and slams get nothing through their attack's co.behaviour = none (04 §2.12); the stance input ratio r_in is table 9-D (07 §7.6). Encoding of domain-model.md §16.3. Ranks 13.3 % … 80 % are linear (09 E-9.13)."
+
+[[effect]]
+stat = "co_per_status"
+value = { max = 0.80, bind = "n1%" }
+scope = { weapon = { slots = ["melee"] } }

@@ -1,0 +1,26 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enables Tennokai. Increases Tennokai damage by 10%.
+#   rank 1: Enables Tennokai. Increases Tennokai damage by 20%.
+#   rank 2: Enables Tennokai. Increases Tennokai damage by 30%.
+#   rank 3: Enables Tennokai. Increases Tennokai damage by 40%.
+#   rank 4: Enables Tennokai. Increases Tennokai damage by 50%.
+#   rank 5: Enables Tennokai. Increases Tennokai damage by 60%.
+schema = 1
+id = "/Lotus/Upgrades/EmpoweredHeavyMelee/HeavyAgression"
+name = "Master's Edge"
+kind = "weapon_mod"
+status = "verified"
+sources = ["07 §6.7 E-7.17", "04 §5.3 (Tennokai mods)", "W:Melee L719-742", "WFCD Mods.json levelStats (v1.1276.51)", "W:Master%27s_Edge"]
+upstream = { field = "wfcd.levelStats", text = "Enables Tennokai. Increases Tennokai damage by 60%.", sha256 = "4d3b50d4dfe80b271e69651268d403cd430473445d9175676e06a8e8384e54c5" }
+notes = "Enables Tennokai (window entry 2 s); Tennokai damage +0.60 in bucket A on Tennokai attacks only (04 §5.3, domain-model.md §16.13: base_dmg with the tennokai instance flag)."
+
+[[effect]]
+id = "tennokai"
+stat = "tennokai_window"
+value = 2.0
+note = "07 E-7.17: the line \"Enables Tennokai.\" is the window entry T_tk = 2 s (T19 Tennokai rule, 07 E-7.17)"
+
+[[effect]]
+stat = "base_dmg"
+value = { max = 0.60, bind = "n1%" }
+scope = { hit = { flags = ["tennokai"] } }

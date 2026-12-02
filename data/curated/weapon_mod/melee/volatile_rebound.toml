@@ -1,0 +1,17 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +25% Chance to explode on Bounce (Disables Punch Through)
+#   rank 1: +50% Chance to explode on Bounce (Disables Punch Through)
+#   rank 2: +75% Chance to explode on Bounce (Disables Punch Through)
+#   rank 3: +100% Chance to explode on Bounce (Disables Punch Through)
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveExplodingReflectionIncreaseMod"
+name = "Volatile Rebound"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Volatile_Rebound L28-31 (stats table)", "07 §9.4 E-7.36", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+100% Chance to explode on Bounce (Disables Punch Through)", sha256 = "10877367b82622b364d3646967afe4821e3d0e25771169c1dda4f2bf4ba8690c" }
+notes = "Per-bounce explosion chance p_vol (25 / 50 / 75 / 100 % by rank): the weight of the glaive's data attack \"Throw Bounce Explosion\" (07 E-7.36); the explosion is 50 % of the heavy explosion, has no combo multiplier, neither gains nor spends combo (W:Volatile_Rebound L28-31)."
+
+[[effect]]
+stat = "glaive_volatile_chance"
+value = { max = 1.00, bind = "n1%" }

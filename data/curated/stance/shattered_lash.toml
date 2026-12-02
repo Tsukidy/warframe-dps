@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Stance: Lash out with stream of shattered glass, or hold for an arcing strike. Stats are boosted by the equipped mods on Shattered Lash.
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/MeleeTrees/GaraShankMeleeTree"
+name = "Shattered Lash"
+kind = "stance"
+status = "no_damage_effect"
+sources = ["W:Stance L9", "07 §4.2 E-7.0b", "D:Stances (Module:Stances/data, rev 2815256)"]
+upstream = { field = "wiki.Description", text = "Stance: Lash out with stream of shattered glass, or hold for an arcing strike. Stats are boosted by the equipped mods on Shattered Lash.", sha256 = "e71490e2a7c466a96848e5008fbf4d87cb2f5ba867e3fc3318752929e810e8c2" }
+notes = "Fixed stance of an exalted or pseudo-exalted weapon without a D:Stances table (07 E-7.0b: \"Diwata's Razorwing and the four pseudo-exalted stances have no D:Stances table\"; every combo of these weapons is absent, 07 §8.1 names the fallback). A stance mod has no stat line of its own (W:Stance L9: it raises the mod capacity and unlocks combos), so this item changes no damage."

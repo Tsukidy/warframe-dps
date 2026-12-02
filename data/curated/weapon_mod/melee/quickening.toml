@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Attack Speed / +5% Combo Count Chance
+#   rank 1: +20% Attack Speed / +10% Combo Count Chance
+#   rank 2: +30% Attack Speed / +15% Combo Count Chance
+#   rank 3: +40% Attack Speed / +20% Combo Count Chance
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Channel/ChannelFireRateMod"
+name = "Quickening"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Quickening", "07 E-7.13 (Additional Combo Count Chance, W:Melee_Combo L38-52)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+40% Attack Speed\n+20% Combo Count Chance", sha256 = "873ed0ed55efb97ce61d5dd4715e34f15f47c7814148cd74c197e50aa0a4e2be" }
+notes = "Attack speed +0.40 (07 §5.2) and Additional Combo Count Chance +0.20 (p_acc of 07 E-7.13: \"starts at +0 % and benefits additively\"; Quickening is a listed source). Ranks linear."
+
+[[effect]]
+stat = "attack_speed"
+value = { max = 0.40, bind = "n1%" }
+
+[[effect]]
+stat = "combo_acc"
+value = { max = 0.20, bind = "n2%" }

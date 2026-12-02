@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: 25 health stolen each hit per stack of <DT_SLASH_COLOR>Slash.
+#   rank 1: 50 health stolen each hit per stack of <DT_SLASH_COLOR>Slash.
+#   rank 2: 75 health stolen each hit per stack of <DT_SLASH_COLOR>Slash.
+#   rank 3: 100 health stolen each hit per stack of <DT_SLASH_COLOR>Slash.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sentinel/Kubrow/BeastWeapon/BeastDrainingBiteMod"
+name = "Bloodthirst"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "100 health stolen each hit per stack of <DT_SLASH_COLOR>Slash.", sha256 = "e5518083009d2137e295b5660dbc82070771e8708485f8b30b76368eb3421693" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

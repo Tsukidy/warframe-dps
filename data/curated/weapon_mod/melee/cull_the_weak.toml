@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Melee Damage per Status Type affecting the target / Non-Critical hits deal +40% damage
+#   rank 1: +20% Melee Damage per Status Type affecting the target / Non-Critical hits deal +80% damage
+#   rank 2: +30% Melee Damage per Status Type affecting the target / Non-Critical hits deal +120% damage
+#   rank 3: +40% Melee Damage per Status Type affecting the target / Non-Critical hits deal +160% damage
+#   rank 4: +50% Melee Damage per Status Type affecting the target / Non-Critical hits deal +200% damage
+#   rank 5: +60% Melee Damage per Status Type affecting the target / Non-Critical hits deal +240% damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sentinel/Kubrow/BeastWeapon/BeastCullTheWeakMod"
+name = "Cull the Weak"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "+60% Melee Damage per Status Type affecting the target\nNon-Critical hits deal +240% damage", sha256 = "f49df049e67fb8ad5f6cd275c17ef199886a34dc955205d26685e6e657030da4" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }, { token = "n2", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

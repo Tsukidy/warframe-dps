@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Maggots explode on death, dealing 1% of an enemy's current Health as <DT_CORROSIVE_COLOR>Corrosive Damage to any enemy within 2m.
+#   rank 1: Maggots explode on death, dealing 2% of an enemy's current Health as <DT_CORROSIVE_COLOR>Corrosive Damage to any enemy within 4m.
+#   rank 2: Maggots explode on death, dealing 3% of an enemy's current Health as <DT_CORROSIVE_COLOR>Corrosive Damage to any enemy within 6m.
+#   rank 3: Maggots explode on death, dealing 4% of an enemy's current Health as <DT_CORROSIVE_COLOR>Corrosive Damage to any enemy within 8m.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Strain/HelminthStrainEruptionMod"
+name = "Strain Eruption"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "Maggots explode on death, dealing 4% of an enemy's current Health as <DT_CORROSIVE_COLOR>Corrosive Damage to any enemy within 8m.", sha256 = "26d30503cb8f4bbe5063bee2b5a88b972ee69d66140c0630bd97d660cfe3ca61" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }, { token = "n2", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

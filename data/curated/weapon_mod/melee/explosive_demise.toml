@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enemies killed explode, dealing 50 Damage shortly after death.
+#   rank 1: Enemies killed explode, dealing 100 Damage shortly after death.
+#   rank 2: Enemies killed explode, dealing 150 Damage shortly after death.
+#   rank 3: Enemies killed explode, dealing 200 Damage shortly after death.
+#   rank 4: Enemies killed explode, dealing 250 Damage shortly after death.
+#   rank 5: Enemies killed explode, dealing 300 Damage shortly after death.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Melee/ExplodeOnMeleeDeath"
+name = "Explosive Demise"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L8289 (Conclave = true)", "01 §4.4 (the \"converted into\" mods are Conclave-only)", "00 §5 D-009"]
+upstream = { field = "wfcd.levelStats", text = "Enemies killed explode, dealing 300 Damage shortly after death.", sha256 = "4649c728d8eb0aad24a634147863c7527bbb983d0f92f29ee9c59420627ff6bd" }
+ignore_numbers = [{ token = "n1", reason = "Conclave-only stat" }]
+notes = "Conclave-exclusive mod (Module:Mods/data Conclave = true, uniqueName under /PvPMods/): it cannot be equipped in PvE, so it changes no PvE damage (01 §4.4)."

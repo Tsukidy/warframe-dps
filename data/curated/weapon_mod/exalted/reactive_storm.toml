@@ -1,0 +1,30 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Serene Storm Augment: Desert Wind is granted +100% Status Chance and changes its damage type to match enemy weaknesses.
+#   rank 1: Serene Storm Augment: Desert Wind is granted +150% Status Chance and changes its damage type to match enemy weaknesses.
+#   rank 2: Serene Storm Augment: Desert Wind is granted +200% Status Chance and changes its damage type to match enemy weaknesses.
+#   rank 3: Serene Storm Augment: Desert Wind is granted +250% Status Chance and changes its damage type to match enemy weaknesses.
+schema = 1
+id = "/Lotus/Powersuits/Pacifist/PacifistFistAugmentCard"
+name = "Reactive Storm"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Reactive_Storm L3, L11-17, L25-45, L53-58", "01 E-1.9, §4.10.4 Table 4.10-A, EC-01-38", "domain-model.md §16.13 (Reactive Storm)", "00 D-101", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Serene Storm Augment: Desert Wind is granted +250% Status Chance and changes its damage type to match enemy weaknesses.", sha256 = "0536ff188819a25cf2855e4f4a557c7a0def754b928ff1e81798f2b43cd959ba" }
+notes = "Baruuk augment for Desert Wind (a frame_mod in the bundle; authored here as the exalted-weapon mod of T22). Only Desert Wind's Impact, after Impact mods, converts to the target's fixed weakness element (01 E-1.9, Table 4.10-A keyed on the health type; never physical; a converted primary does not combine; stays Impact while Overguard is up or against no health type; W:Reactive_Storm L28-45, U38.5.5 L53-58). Relative status chance +2.50 × Ability Strength, additive with status mods (L25-26); per rank 1.00 / 1.50 / 2.00 / 2.50 (stats table L11-17, WFCD), not linear."
+
+[[effect]]
+id = "convert"
+mechanic = "convert_damage"
+value = 1.0
+scope = { weapon = { weapons = ["/Lotus/Powersuits/Pacifist/PacifistFist", "/Lotus/Powersuits/Pacifist/PacifistFistPrime"] } }
+
+[effect.params]
+from = ["IMP"]
+to = "target_weakness"
+
+[[effect]]
+id = "status"
+stat = "sc_rel"
+value = { max = 2.50, rank = { table = [1.00, 1.50, 2.00, 2.50] }, bind = "n1%" }
+per = ["strength"]
+scope = { weapon = { weapons = ["/Lotus/Powersuits/Pacifist/PacifistFist", "/Lotus/Powersuits/Pacifist/PacifistFistPrime"] } }

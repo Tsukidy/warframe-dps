@@ -1,0 +1,11 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: +48% chance to open enemies to Finisher Attacks after Warframe blocks Melee
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Beginner/AvatarParryMeleeModBeginner"
+name = "Flawed Parry"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "04 §7.2 (finishers: optional mode)"]
+upstream = { field = "wiki.Description", text = "+48% chance to open enemies to Finisher Attacks after Warframe blocks Melee", sha256 = "72d22058b0878238509f9079734be158023451bfd611c6bbb088ca732caae036" }
+ignore_numbers = [{ token = "n1", reason = "chance after a block; no attack plan blocks (07 §8.1)" }]
+notes = "Chance to open an enemy to a finisher after blocking a melee attack: a blocking reaction to enemy melee, not part of any melee plan (07 §8.1); finisher damage itself is the optional finisher mode (04 §7.2)."

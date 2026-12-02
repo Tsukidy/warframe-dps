@@ -1,0 +1,33 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +4.5% Heavy Attack Efficiency / On Melee Kill:\n+2 Initial Combo for 20s. Stacks up to 4x.
+#   rank 1: +9.1% Heavy Attack Efficiency / On Melee Kill:\n+4 Initial Combo for 20s. Stacks up to 4x.
+#   rank 2: +13.6% Heavy Attack Efficiency / On Melee Kill:\n+6 Initial Combo for 20s. Stacks up to 4x.
+#   rank 3: +18.2% Heavy Attack Efficiency / On Melee Kill:\n+7 Initial Combo for 20s. Stacks up to 4x.
+#   rank 4: +22.7% Heavy Attack Efficiency / On Melee Kill:\n+9 Initial Combo for 20s. Stacks up to 4x.
+#   rank 5: +27.3% Heavy Attack Efficiency / On Melee Kill:\n+11 Initial Combo for 20s. Stacks up to 4x.
+#   rank 6: +31.8% Heavy Attack Efficiency / On Melee Kill:\n+13 Initial Combo for 20s. Stacks up to 4x.
+#   rank 7: +36.4% Heavy Attack Efficiency / On Melee Kill:\n+15 Initial Combo for 20s. Stacks up to 4x.
+#   rank 8: +40.9% Heavy Attack Efficiency / On Melee Kill:\n+17 Initial Combo for 20s. Stacks up to 4x.
+#   rank 9: +45.5% Heavy Attack Efficiency / On Melee Kill:\n+19 Initial Combo for 20s. Stacks up to 4x.
+#   rank 10: +50% Heavy Attack Efficiency / On Melee Kill:\n+20 Initial Combo for 20s. Stacks up to 4x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Expert/WeaponHeavyAttackEfficiencySPMod"
+name = "Galvanized Reflex"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Galvanized_Reflex L5-33", "04 §5.2", "07 E-7.15, E-7.16", "04 §4.2 (stack timers, L1085)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+50% Heavy Attack Efficiency\nOn Melee Kill:\\n+20 Initial Combo for 20s. Stacks up to 4x.", sha256 = "7fff631d3f0a90d95651fee3ed7c037f2438874a2b17cc76884153632c453ae5" }
+ignore_numbers = [{ token = "n2", reason = "the description rounds the per-stack Initial Combo to 20; the value is 20.46 (W:Galvanized_Reflex stats table, 04 §5.2, 07 E-7.15)" }]
+notes = "Heavy attack efficiency +0.50 (07 E-7.16, capped with the other sources at 0.9); on melee kill Initial Combo +20.46 per stack, 4 stacks (+81.84), 20 s, shared timer losing one stack. The per-stack value is the stats table of W:Galvanized_Reflex (rank 10: +20.46), which 04 §5.2 and 07 E-7.15 adopt; Module:Mods/data and WFCD round it to \"+20\" (token n2 is therefore not bound; the rank check passes within one display unit)."
+
+[[effect]]
+stat = "heavy_eff"
+value = { max = 0.50, bind = "n1%" }
+
+[[effect]]
+id = "stacks"
+stat = "initial_combo"
+value = { max = 20.46 }
+per = ["stack"]
+when = { trigger = "on_melee_kill" }
+stacks = { max = 4, bind_max = "n4", duration = 20.0, bind_duration = "n3", stack_timer = "shared_lose_one" }

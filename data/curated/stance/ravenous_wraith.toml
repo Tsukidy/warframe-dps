@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Stance: When the Death Well fills, Sevagoth's Shadow form is ready to be released. Tear the enemy asunder with a collection of melee-focused abilties.
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ReaperMeleeTree"
+name = "Ravenous Wraith"
+kind = "stance"
+status = "verified"
+sources = ["W:Stance L9", "07 §4.1-4.2 (E-7.0, E-7.0b)", "D:Stances (Module:Stances/data, rev 2815256)", "rules/melee/stance_co.toml (table 9-D)"]
+upstream = { field = "wiki.Description", text = "Stance: When the Death Well fills, Sevagoth's Shadow form is ready to be released. Tear the enemy asunder with a collection of melee-focused abilties.", sha256 = "6e22bfb8e6186296b5d062375f4ebe941ae43afdc72820d5797b65ed1cefe937" }
+notes = "A stance mod has no stat line (W:Stance L9: it raises the weapon's mod capacity and unlocks the melee combos). Its damage effect is its combo table, tier-2 data normalised from D:Stances by 07 E-7.0 (combo_tables.json `wfd:combo/ravenous_wraith/*`, 8 combos, 8 defined by the stance itself, the rest FromWeapon copies of the class table) and selected per weapon by E-7.0b; its CO input ratios r_in are table 9-D (07 §7.6). No effect entries."

@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +0.8s Combo Duration / On Kill with Secondary Weapon:\nReset Melee Combo Timer
+#   rank 1: +1.7s Combo Duration / On Kill with Secondary Weapon:\nReset Melee Combo Timer
+#   rank 2: +2.5s Combo Duration / On Kill with Secondary Weapon:\nReset Melee Combo Timer
+#   rank 3: +3.3s Combo Duration / On Kill with Secondary Weapon:\nReset Melee Combo Timer
+#   rank 4: +4.2s Combo Duration / On Kill with Secondary Weapon:\nReset Melee Combo Timer
+#   rank 5: +5s Combo Duration / On Kill with Secondary Weapon:\nReset Melee Combo Timer
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveSecondaryHeadshotKillMod"
+name = "Combo Killer"
+kind = "weapon_mod"
+status = "verified"
+sources = ["07 E-7.12, §6.4 (Combo Killer is a combo-duration source; its reset is outside the single-weapon schedule, EC-07-24)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+5s Combo Duration\nOn Kill with Secondary Weapon:\\nReset Melee Combo Timer", sha256 = "f5c2831dcff07acaaf1655da6d162a4b1700ce27995b88499c7760f6156f8ebe" }
+excluded_lines = [{ line = "On Kill with Secondary Weapon:", reason = "needs kills of another weapon: outside the single-weapon schedule (07 §6.4, EC-07-24)" }]
+notes = "Flat combo duration +5 s (07 E-7.12 Σflat). The secondary-kill timer reset needs a second weapon and is outside the single-weapon schedule (07 §6.4, EC-07-24): excluded."
+
+[[effect]]
+stat = "combo_dur_flat"
+value = { max = 5.0, bind = "n1" }

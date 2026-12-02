@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Fatal strikes against an enemy also perform a Codex Scan. Scans require an equipped Codex Scanner and an available charge.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Archwing/Melee/ArchwingMeleeScanOnKillMod"
+name = "Astral Autopsy"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "00 §1.3 (archmelee damage out of scope)"]
+upstream = { field = "wiki.Description", text = "Fatal strikes against an enemy also perform a Codex Scan. Scans require an equipped Codex Scanner and an available charge.", sha256 = "5ddb0c35424d52955c4559d456c81aac7a25c64c1dd4b3a2ae1afbeb2b80338d" }
+notes = "Archmelee utility: a codex scan on kill; no damage effect."

@@ -85,6 +85,9 @@ source = "07 table 9-C L1305 (Arum Spinosa heavy 2 Ranged, 9 by Multishot, as_da
 weapons = [
   "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFrameWarfanWeapon",
   "/Lotus/Weapons/Tenno/Melee/Warfan/PrimeQuassus/PrimeQuassusWeapon",
+  # T22 (CONTRACTS.md "T22"): the bundle's Quassus Prime keeps the wiki InternalName
+  # (Weapons_data_melee.lua L13494), which the Public Export lacks; it is listed so this row resolves.
+  "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon",
 ]
 trigger = { heavy = { h = 1 } }
 attack = "First Heavy Attack - Ethereal Daggers"
@@ -98,6 +101,9 @@ source = "07 table 9-C L1306 (Quassus, Quassus Prime heavy 1 Ranged, Multishot 1
 weapons = [
   "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFrameWarfanWeapon",
   "/Lotus/Weapons/Tenno/Melee/Warfan/PrimeQuassus/PrimeQuassusWeapon",
+  # T22 (CONTRACTS.md "T22"): the bundle's Quassus Prime keeps the wiki InternalName
+  # (Weapons_data_melee.lua L13494), which the Public Export lacks; it is listed so this row resolves.
+  "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon",
 ]
 trigger = { heavy = { h = 2 } }
 attack = "Second Heavy Attack - Ethereal Daggers"

@@ -1,0 +1,24 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enables Tennokai. Increases status chance by +25% on Tennokai attacks.
+#   rank 1: Enables Tennokai. Increases status chance by +50% on Tennokai attacks.
+#   rank 2: Enables Tennokai. Increases status chance by +75% on Tennokai attacks.
+#   rank 3: Enables Tennokai. Increases status chance by +100% on Tennokai attacks.
+schema = 1
+id = "/Lotus/Upgrades/EmpoweredHeavyMelee/PerfectCondition"
+name = "Condition's Perfection"
+kind = "weapon_mod"
+status = "verified"
+sources = ["07 §6.7 E-7.17", "04 §5.3 (Tennokai mods)", "W:Melee L719-742", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Enables Tennokai. Increases status chance by +100% on Tennokai attacks.", sha256 = "55b185b12e4a75914abb5cd93985e79e09df3bbd42478a843528fb15d71ac96c" }
+notes = "Enables Tennokai (window entry 2 s); relative status chance +1.00 on Tennokai attacks (04 §5.3)."
+
+[[effect]]
+id = "tennokai"
+stat = "tennokai_window"
+value = 2.0
+note = "07 E-7.17: the line \"Enables Tennokai.\" is the window entry T_tk = 2 s (T19 Tennokai rule, 07 E-7.17)"
+
+[[effect]]
+stat = "sc_rel"
+value = { max = 1.00, bind = "n1%" }
+scope = { hit = { flags = ["tennokai"] } }

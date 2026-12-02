@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: The companion will avoid attacking. +12.5% Evasion
+#   rank 1: The companion will avoid attacking. +25% Evasion
+#   rank 2: The companion will avoid attacking. +37.5% Evasion
+#   rank 3: The companion will avoid attacking. +50% Evasion
+schema = 1
+id = "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastPacifistStance"
+name = "Elusive Posture"
+kind = "stance"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage out of scope)", "T18-R7 (beast claws not emitted)"]
+upstream = { field = "wfcd.levelStats", text = "The companion will avoid attacking. +50% Evasion", sha256 = "ee7e2fbb71665c44dfdce7db1c9abd8e49cbdcfa9bc40e8a67d6a155c425b33f" }
+ignore_numbers = [{ token = "n1", reason = "companion beast-claw stat, outside the bundle (00 §1.3)" }]
+notes = "Beast-claw posture of a Kubrow, Kavat, Vulpaphyla or Predasite: its stat line acts on the companion's claws, an AI weapon outside the bundle (00 §1.3, overview §1.3; CONTRACTS.md T18-R7). Left unmodelled; no bundle weapon can equip it."

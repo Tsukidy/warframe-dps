@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +20% additional damage matching the target's weakness. Does not combine with other damage types.
+#   rank 1: +40% additional damage matching the target's weakness. Does not combine with other damage types.
+#   rank 2: +60% additional damage matching the target's weakness. Does not combine with other damage types.
+#   rank 3: +80% additional damage matching the target's weakness. Does not combine with other damage types.
+#   rank 4: +100% additional damage matching the target's weakness. Does not combine with other damage types.
+#   rank 5: +120% additional damage matching the target's weakness. Does not combine with other damage types.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Event/Nightwave/NightwaveVenatoAugmentMod"
+name = "Sentient Incision"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Sentient_Incision L2, L11-40", "01 §4.10.4 (weakness map)", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+120% additional damage matching the target's weakness. Does not combine with other damage types.", sha256 = "5cf26b5b5d427f03eb4c8730c6077b3f9bab3f787f5114284dc837e212efd5c7" }
+notes = "Venato / Venato Prime augment: +1.20 of the target's weakness element, non-combining (01 §4.10.4 map: COR for Grineer and Overguard …); slams unaffected (W:Sentient_Incision L40). The catalogue record carries no compatibility category (Module:Mods/data has no CompatibilityTags), so the effects are scoped to the two weapons. Excluded from the DoT elemental scaling (03 §9.3, bug L46)."
+
+[[effect]]
+element = "target_weakness"
+order = "non_combining"
+value = { max = 1.20, bind = "n1%" }
+scope = { weapon = { weapons = ["/Lotus/Weapons/Sentients/SentJointedScythe/SentJointedScytheWeapon", "/Lotus/Weapons/Tenno/Melee/Scythe/PrimeVento/PrimeVentoScythe"] }, attacks = { none_of = ["slam", "heavy_slam"] } }

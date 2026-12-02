@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Slam Attacks in the Marked Zone pull all enemies within 5m.
+#   rank 1: Slam Attacks in the Marked Zone pull all enemies within 10m.
+#   rank 2: Slam Attacks in the Marked Zone pull all enemies within 15m.
+#   rank 3: Slam Attacks in the Marked Zone pull all enemies within 20m.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Tek/MeleeTekGravityMod"
+name = "Tek Gravity"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "04 §5.1"]
+upstream = { field = "wfcd.levelStats", text = "Slam Attacks in the Marked Zone pull all enemies within 20m.", sha256 = "deb14bcb6a3b38a6d44eff77691bdc0f48745afec870f387bdf483ef52706c24" }
+ignore_numbers = [{ token = "n1", reason = "pull radius" }]
+notes = "Slam pull in the Tek marked zone: crowd control, no single-target damage effect. Tek set member: the set bonus is a set/ file (T23)."

@@ -1,0 +1,22 @@
+# Coverage of curation batch T22 (pipeline.md §7 "Coverage"; work-breakdown.md "T20-T29 Curation batches"): melee
+# mods, stances, exalted-weapon mods. `min_modelled` counts the curated files under `dirs` whose status is not
+# `unmodelled` (validate::coverage::counts), per kind directory; the batch raised them to what it reached.
+schema = 1
+task = "T22"
+dirs = ["weapon_mod/melee", "weapon_mod/exalted", "stance", "overrides/weapons/melee"]
+notes = """
+weapon_mod 47 = weapon_mod/melee 45 (28 verified, 17 no_damage_effect) + weapon_mod/exalted 2 (Reactive Storm
+verified, Chromatic Blade draft). stance 89 = 63 verified + 26 no_damage_effect. Unmodelled files with their reason in
+`notes`: 16 companion mods (beast claws, Helminth Charger; 00 §1.3), Combo Fury and Mark of the Beast (cross-weapon),
+Energy Channel (out of scope, 04 §5.3), Strain Infection (no 04 row), the two riven placeholders, Maiming Strike
+(below); 6 beast-claw postures in stance/. The 103 tier-1 melee items (auto, no_damage_effect) of the batch's family
+stay tier 1; their WFCD and wiki texts were compared (identical numbers).
+"""
+
+[min_modelled]
+weapon_mod = 47
+stance = 89
+
+[[allow_unmodelled]]
+id = "/Lotus/Upgrades/Mods/Melee/Event/SlideAttackCritChanceMod"
+reason = "Maiming Strike: needs a slide-instance scope; slide strikes are Normal Attack instances flagged SLIDE by the schedule (07 §7.5) and a Scope can name attack roles and the tennokai flag only (request in CONTRACTS.md T22)"

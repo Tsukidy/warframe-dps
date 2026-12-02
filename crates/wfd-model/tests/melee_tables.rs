@@ -454,9 +454,12 @@ fn attack_triggers_spot_values() {
 // 9-C weapons (Public Export uniqueNames).
 const SYAM: &str = "/Lotus/Weapons/Tenno/Melee/Swords/DaxDuviriKatana/DaxDuviriKatanaWeapon";
 const ARUM_SPINOSA: &str = "/Lotus/Weapons/Infested/Melee/InfWarfan/InfWarfanWeapon";
-const QUASSUS: [&str; 2] = [
+/// Quassus, Quassus Prime (Public Export path) and Quassus Prime's wiki InternalName, which the bundle keeps as its
+/// uniqueName because the Public Export lacks it (T22, CONTRACTS.md "T22"; T18 review fixes).
+const QUASSUS: [&str; 3] = [
     "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFrameWarfanWeapon",
     "/Lotus/Weapons/Tenno/Melee/Warfan/PrimeQuassus/PrimeQuassusWeapon",
+    "/Lotus/Weapons/Tenno/Melee/Warfan/TnBrokenFrameWarfan/TnBrokenFramePrimeWarfanWeapon",
 ];
 const ARGO_VEL: &str = "/Lotus/Weapons/Tenno/Melee/SwordsAndBoards/DaxDuviriMaceShieldWeapon";
 const EDUN: &str = "/Lotus/Weapons/Tenno/Melee/Polearms/DaxDuviriPolearm/DaxDuviriPolearmWeapon";

@@ -1,0 +1,19 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: <DT_IMPACT_COLOR>Impact Damage reduces enemy Armor by 1.
+#   rank 1: <DT_IMPACT_COLOR>Impact Damage reduces enemy Armor by 2.
+#   rank 2: <DT_IMPACT_COLOR>Impact Damage reduces enemy Armor by 3.
+#   rank 3: <DT_IMPACT_COLOR>Impact Damage reduces enemy Armor by 4.
+#   rank 4: <DT_IMPACT_COLOR>Impact Damage reduces enemy Armor by 5.
+#   rank 5: <DT_IMPACT_COLOR>Impact Damage reduces enemy Armor by 6.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeArmorShatterMod"
+name = "Shattering Impact"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Shattering_Impact", "05 E-5.10, E-5.11, §9.4 (L914-940)", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "<DT_IMPACT_COLOR>Impact Damage reduces enemy Armor by 6.", sha256 = "1b45a0012172a47536e01b14d32da2a543c3ecc9042da00fe89496891a505070" }
+notes = "Removes rank + 1 base armor (6 at rank 5) per melee instance with quantized Impact > 0, before percentage strips, permanently (05 E-5.10, E-5.11, EC-05-33, EC-05-34). Ranks 1 … 6 are linear."
+
+[[effect]]
+stat = "strip_flat_per_hit"
+value = { max = 6.0, bind = "n1" }

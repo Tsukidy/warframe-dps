@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: The companion acts freely as they see fit. Staggers enemies within 0.5m while moving.
+#   rank 1: The companion acts freely as they see fit. Staggers enemies within 1m while moving.
+#   rank 2: The companion acts freely as they see fit. Staggers enemies within 1.5m while moving.
+#   rank 3: The companion acts freely as they see fit. Staggers enemies within 2m while moving.
+schema = 1
+id = "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastNeutralStance"
+name = "Balanced Posture"
+kind = "stance"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage out of scope)", "T18-R7 (beast claws not emitted)"]
+upstream = { field = "wfcd.levelStats", text = "The companion acts freely as they see fit. Staggers enemies within 2m while moving.", sha256 = "6f7a9ad69c8b19f4b1a4270c1a08a4eabc5615766a475cfed151709dca48bebe" }
+ignore_numbers = [{ token = "n1", reason = "companion beast-claw stat, outside the bundle (00 §1.3)" }]
+notes = "Beast-claw posture of a Kubrow, Kavat, Vulpaphyla or Predasite: its stat line acts on the companion's claws, an AI weapon outside the bundle (00 §1.3, overview §1.3; CONTRACTS.md T18-R7). Left unmodelled; no bundle weapon can equip it."

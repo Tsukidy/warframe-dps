@@ -1,0 +1,21 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +30% <DT_FIRE_COLOR>Heat / +30% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 1: +60% <DT_FIRE_COLOR>Heat / +60% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 2: +90% <DT_FIRE_COLOR>Heat / +90% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 3: +120% <DT_FIRE_COLOR>Heat / +120% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 4: +150% <DT_FIRE_COLOR>Heat / +150% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 5: +180% <DT_FIRE_COLOR>Heat / +180% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 6: +210% <DT_FIRE_COLOR>Heat / +210% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 7: +240% <DT_FIRE_COLOR>Heat / +240% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 8: +270% <DT_FIRE_COLOR>Heat / +270% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 9: +300% <DT_FIRE_COLOR>Heat / +300% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+#   rank 10: +330% <DT_FIRE_COLOR>Heat / +330% Status Chance / Converts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sentinel/Kubrow/BeastWeapon/KubrowHeatConversionMod"
+name = "Burning Claws"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "+330% <DT_FIRE_COLOR>Heat\n+330% Status Chance\nConverts all elemental damage from these claws to <DT_FIRE_COLOR>Heat damage", sha256 = "d1e4b82fb2bc2b0f8ecddcba18cdb52eaa9a4ecebf83de124a26e68c9701d1ba" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }, { token = "n2", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

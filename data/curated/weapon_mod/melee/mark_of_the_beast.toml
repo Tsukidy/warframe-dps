@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On 6 Melee Kills within 6s:\n\n+20% Status and Critical Chance for Secondary Weapon for 4s
+#   rank 1: On 6 Melee Kills within 6s:\n\n+40% Status and Critical Chance for Secondary Weapon for 8s
+#   rank 2: On 6 Melee Kills within 6s:\n\n+60% Status and Critical Chance for Secondary Weapon for 12s
+#   rank 3: On 6 Melee Kills within 6s:\n\n+80% Status and Critical Chance for Secondary Weapon for 16s
+#   rank 4: On 6 Melee Kills within 6s:\n\n+100% Status and Critical Chance for Secondary Weapon for 20s
+#   rank 5: On 6 Melee Kills within 6s:\n\n+120% Status and Critical Chance for Secondary Weapon for 24s
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveOnSixKillsBuffSecondary"
+name = "Mark of the Beast"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["04 §5.3 (Mark of the Beast)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "On 6 Melee Kills within 6s:\\n\\n+120% Status and Critical Chance for Secondary Weapon for 24s", sha256 = "d111189201f6c4f1a0b200edeab6174cd6dea3ffc904127fc376f3e5f7745943" }
+ignore_numbers = [{ token = "n1", reason = "kills" }, { token = "n2", reason = "window" }, { token = "n3", reason = "secondary crit and status chance" }, { token = "n4", reason = "duration" }]
+notes = "After 6 melee kills within 6 s the SECONDARY weapon gets +1.20 relative crit and status chance for 24 s (04 §5.3). Cross-weapon effect, as Combo Fury: a build evaluates one weapon (00 §1.3). Left unmodelled."

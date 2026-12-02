@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Helminth Charger gains +10% Damage per Cyst.
+#   rank 1: Helminth Charger gains +20% Damage per Cyst.
+#   rank 2: Helminth Charger gains +30% Damage per Cyst.
+#   rank 3: Helminth Charger gains +40% Damage per Cyst.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sets/Strain/HelminthStrainFeverMod"
+name = "Strain Fever"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "Helminth Charger gains +40% Damage per Cyst.", sha256 = "6e32483261dfdfef90ea8ca11b08a909a99b1e92b3c3873a9f7ba60d7bad7801" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

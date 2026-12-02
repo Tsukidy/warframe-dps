@@ -1,0 +1,10 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wiki.Description (pipeline.md §6.3). Rank texts:
+#   rank 0: Fast strikes, powerful slams.
+schema = 1
+id = "/Lotus/Weapons/Tenno/Melee/MeleeTrees/ClawCmbThreeMeleeTree"
+name = "Four Riders"
+kind = "stance"
+status = "verified"
+sources = ["W:Stance L9", "07 §4.1-4.2 (E-7.0, E-7.0b)", "D:Stances (Module:Stances/data, rev 2815256)", "rules/melee/stance_co.toml (table 9-D)"]
+upstream = { field = "wiki.Description", text = "Fast strikes, powerful slams.", sha256 = "094eb4c48ccbd5283e3a62067dae25cc453a931be0983e3fec4037793f9da27f" }
+notes = "A stance mod has no stat line (W:Stance L9: it raises the weapon's mod capacity and unlocks the melee combos). Its damage effect is its combo table, tier-2 data normalised from D:Stances by 07 E-7.0 (combo_tables.json `wfd:combo/four_riders/*`, 10 combos, 5 defined by the stance itself, the rest FromWeapon copies of the class table) and selected per weapon by E-7.0b; its CO input ratios r_in are table 9-D (07 §7.6). No effect entries."

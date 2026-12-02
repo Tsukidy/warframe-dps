@@ -1,0 +1,20 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Enables Tennokai. Increases opportunity window to 2.8s and melee range by 0.75m for Tennokai attacks.
+#   rank 1: Enables Tennokai. Increases opportunity window to 3.2s and melee range by 1.5m for Tennokai attacks.
+#   rank 2: Enables Tennokai. Increases opportunity window to 3.6s and melee range by 2.25m for Tennokai attacks.
+#   rank 3: Enables Tennokai. Increases opportunity window to 4.0s and melee range by 3m for Tennokai attacks.
+schema = 1
+id = "/Lotus/Upgrades/EmpoweredHeavyMelee/PerfectReach"
+name = "Opportunity's Reach"
+kind = "weapon_mod"
+status = "verified"
+sources = ["07 §6.7 E-7.17", "04 §5.3 (Tennokai mods)", "W:Melee L719-742", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "Enables Tennokai. Increases opportunity window to 4.0s and melee range by 3m for Tennokai attacks.", sha256 = "2d43a1068b055b713a9081128bcbcdddfefd48c114f6aa50cd423d4c1c2a37fb" }
+ignore_numbers = [{ token = "n2", reason = "melee range for Tennokai attacks: no damage effect (04 §5.1)" }]
+notes = "Enables Tennokai with the window T_tk = 4.0 s at max rank (07 E-7.17; the larger window wins, tennokai_window aggregates by max). Per rank 2.8 / 3.2 / 3.6 / 4.0 s (WFCD levelStats), not the linear curve. The Tennokai range bonus has no single-target damage effect (04 §5.1)."
+
+[[effect]]
+id = "tennokai"
+stat = "tennokai_window"
+value = { max = 4.0, rank = { table = [2.8, 3.2, 3.6, 4.0] }, bind = "n1" }
+note = "07 E-7.17: Opportunity's Reach sets T_tk (the larger value wins)"

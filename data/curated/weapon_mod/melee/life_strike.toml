@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +5% Life Steal on Heavy Attack
+#   rank 1: +10% Life Steal on Heavy Attack
+#   rank 2: +15% Life Steal on Heavy Attack
+#   rank 3: +20% Life Steal on Heavy Attack
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Channel/ChannelVampireMod"
+name = "Life Strike"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "04 §5.1"]
+upstream = { field = "wfcd.levelStats", text = "+20% Life Steal on Heavy Attack", sha256 = "84f2eb8c5de94b666b43cac76f125f9af04a86748076cce928f3905a346ffbf9" }
+ignore_numbers = [{ token = "n1", reason = "life steal" }]
+notes = "Life steal on heavy attacks: no damage effect (04 §5.1)."

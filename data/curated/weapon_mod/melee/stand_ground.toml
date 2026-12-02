@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Blocking reduces damage taken from enemy abilities by 10%.
+#   rank 1: Blocking reduces damage taken from enemy abilities by 20%.
+#   rank 2: Blocking reduces damage taken from enemy abilities by 30%.
+#   rank 3: Blocking reduces damage taken from enemy abilities by 40%.
+#   rank 4: Blocking reduces damage taken from enemy abilities by 50%.
+#   rank 5: Blocking reduces damage taken from enemy abilities by 60%.
+schema = 1
+id = "/Lotus/Upgrades/Mods/PvPMods/Melee/AbilityDamageBlockMod"
+name = "Stand Ground"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["M:Mods/data@2822705 L25822 (Conclave = true)", "01 §4.4 (the \"converted into\" mods are Conclave-only)", "00 §5 D-009"]
+upstream = { field = "wfcd.levelStats", text = "Blocking reduces damage taken from enemy abilities by 60%.", sha256 = "cee5a3678aea91bf18d47b7189a9650d34784f06679ce73b833cd46e419838c2" }
+ignore_numbers = [{ token = "n1", reason = "Conclave-only stat" }]
+notes = "Conclave-exclusive mod (Module:Mods/data Conclave = true, uniqueName under /PvPMods/): it cannot be equipped in PvE, so it changes no PvE damage (01 §4.4)."

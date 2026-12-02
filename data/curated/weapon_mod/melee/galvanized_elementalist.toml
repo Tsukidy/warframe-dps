@@ -1,0 +1,32 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +7.3% Status Damage / On Melee Kill:\n+2.7% Status Chance for 20s. Stacks up to 4x.
+#   rank 1: +14.5% Status Damage / On Melee Kill:\n+5.5% Status Chance for 20s. Stacks up to 4x.
+#   rank 2: +21.8% Status Damage / On Melee Kill:\n+8.2% Status Chance for 20s. Stacks up to 4x.
+#   rank 3: +29.1% Status Damage / On Melee Kill:\n+10.9% Status Chance for 20s. Stacks up to 4x.
+#   rank 4: +36.4% Status Damage / On Melee Kill:\n+13.6% Status Chance for 20s. Stacks up to 4x.
+#   rank 5: +43.6% Status Damage / On Melee Kill:\n+16.4% Status Chance for 20s. Stacks up to 4x.
+#   rank 6: +50.9% Status Damage / On Melee Kill:\n+19.1% Status Chance for 20s. Stacks up to 4x.
+#   rank 7: +58.2% Status Damage / On Melee Kill:\n+21.8% Status Chance for 20s. Stacks up to 4x.
+#   rank 8: +65.4% Status Damage / On Melee Kill:\n+24.5% Status Chance for 20s. Stacks up to 4x.
+#   rank 9: +72.7% Status Damage / On Melee Kill:\n+27.3% Status Chance for 20s. Stacks up to 4x.
+#   rank 10: +80% Status Damage / On Melee Kill:\n+30% Status Chance for 20s. Stacks up to 4x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Expert/WeaponMeleeStatusChanceSPMod"
+name = "Galvanized Elementalist"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Galvanized_Elementalist", "W:Galvanized_Mods L35-39", "04 §5.2", "04 §4.2 (stack timers, L1085)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+80% Status Damage\nOn Melee Kill:\\n+30% Status Chance for 20s. Stacks up to 4x.", sha256 = "adf08eb7a099e11b0c85b7b76877ac9946155aa6eb93fef8f62b0065273cea64" }
+notes = "Unconditional status damage A_sd +0.80; on melee kill +0.30 relative status chance per stack, 4 stacks, 20 s, shared timer losing one stack per timeout (04 §5.2, §4.2 table of stack timers; W:Galvanized_Mods L35). Stacks gained with archmelee do not apply (04 §5.2, bug). Class (c): all_max gives +1.20."
+
+[[effect]]
+stat = "status_dmg"
+value = { max = 0.80, bind = "n1%" }
+
+[[effect]]
+id = "stacks"
+stat = "sc_rel"
+value = { max = 0.30, bind = "n2%" }
+per = ["stack"]
+when = { trigger = "on_melee_kill" }
+stacks = { max = 4, bind_max = "n4", duration = 20.0, bind_duration = "n3", stack_timer = "shared_lose_one" }

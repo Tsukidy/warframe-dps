@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Melee attacks knock down enemies and apply +1 <DT_IMPACT_COLOR>Impact Status Effects
+#   rank 1: Melee attacks knock down enemies and apply +2 <DT_IMPACT_COLOR>Impact Status Effects
+#   rank 2: Melee attacks knock down enemies and apply +3 <DT_IMPACT_COLOR>Impact Status Effects
+#   rank 3: Melee attacks knock down enemies and apply +4 <DT_IMPACT_COLOR>Impact Status Effects
+schema = 1
+id = "/Lotus/Upgrades/Mods/Sentinel/Kubrow/BeastWeapon/BeastKnockdownWeaponMod"
+name = "Bell Ringer"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage is out of scope)", "CONTRACTS.md T18-R7 (beast claws are not emitted)", "01 §4.4 (beast-claw conversion mods)"]
+upstream = { field = "wfcd.levelStats", text = "Melee attacks knock down enemies and apply +4 <DT_IMPACT_COLOR>Impact Status Effects", sha256 = "cc845df71a103a24212f18bd0d2042fd40ccbb7a1b57196e4b30dd84ebaa3bd9" }
+ignore_numbers = [{ token = "n1", reason = "companion stat, outside the bundle (00 §1.3)" }]
+notes = "Companion mod: it acts on a beast's claws, a Helminth Charger or a companion's own attacks (compatibility categories Claws / Kubrow Claws / Kavat Claws / Helminth Charger), AI weapons outside the bundle (00 §1.3; T18-R7). No bundle weapon can equip it; left unmodelled."

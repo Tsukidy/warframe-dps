@@ -1,0 +1,34 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: +10% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+2.7% Critical Damage for 20s. Stacks up to 4x.
+#   rank 1: +20% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+5.5% Critical Damage for 20s. Stacks up to 4x.
+#   rank 2: +30% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+8.2% Critical Damage for 20s. Stacks up to 4x.
+#   rank 3: +40% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+10.9% Critical Damage for 20s. Stacks up to 4x.
+#   rank 4: +50% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+13.6% Critical Damage for 20s. Stacks up to 4x.
+#   rank 5: +60% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+16.4% Critical Damage for 20s. Stacks up to 4x.
+#   rank 6: +70% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+19.1% Critical Damage for 20s. Stacks up to 4x.
+#   rank 7: +80% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+21.8% Critical Damage for 20s. Stacks up to 4x.
+#   rank 8: +90% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+24.5% Critical Damage for 20s. Stacks up to 4x.
+#   rank 9: +100% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+27.3% Critical Damage for 20s. Stacks up to 4x.
+#   rank 10: +110% Critical Chance (x2 for Heavy Attacks) / On Melee Kill:\n+30% Critical Damage for 20s. Stacks up to 4x.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/Expert/WeaponCritChanceSPMod"
+name = "Galvanized Steel"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Galvanized_Steel", "W:Galvanized_Mods L35-39", "04 §5.2", "04 §4.2 (stack timers, L1085)", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "+110% Critical Chance (x2 for Heavy Attacks)\nOn Melee Kill:\\n+30% Critical Damage for 20s. Stacks up to 4x.", sha256 = "16745ac5867af3a7761c6a1b302735fb13fcffbf27a1b20463346623d92c1fec" }
+ignore_numbers = [{ token = "n2", reason = "the heavy-attack factor of \"(x2 for Heavy Attacks)\": scope_factor 2.0 (04 §5.1)" }]
+notes = "Unconditional relative crit chance +1.10, doubled on heavy attacks (heavy total +2.20 since U37.0.4, 04 §5.2); on melee kill +0.30 relative crit damage per stack, 4 stacks, 20 s, shared timer losing one stack (04 §4.2). Class (c): all_max gives +1.20."
+
+[[effect]]
+stat = "cc_rel"
+value = { max = 1.10, bind = "n1%" }
+scope_factor = [{ when = { attacks = { any_of = ["heavy"] } }, factor = 2.0 }]
+
+[[effect]]
+id = "stacks"
+stat = "cd_rel"
+value = { max = 0.30, bind = "n3%" }
+per = ["stack"]
+when = { trigger = "on_melee_kill" }
+stacks = { max = 4, bind_max = "n5", duration = 20.0, bind_duration = "n4", stack_timer = "shared_lose_one" }

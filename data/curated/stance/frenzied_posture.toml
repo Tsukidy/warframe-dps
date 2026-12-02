@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: The companion prefers to change its target after each attack. +20% Status Duration
+#   rank 1: The companion prefers to change its target after each attack. +40% Status Duration
+#   rank 2: The companion prefers to change its target after each attack. +60% Status Duration
+#   rank 3: The companion prefers to change its target after each attack. +80% Status Duration
+schema = 1
+id = "/Lotus/Types/Friendly/Pets/BeastWeapons/Stances/BeastSpreadAttacksStance"
+name = "Frenzied Posture"
+kind = "stance"
+status = "unmodelled"
+sources = ["00 §1.3 (companion AI damage out of scope)", "T18-R7 (beast claws not emitted)"]
+upstream = { field = "wfcd.levelStats", text = "The companion prefers to change its target after each attack. +80% Status Duration", sha256 = "c9d5c5d851537c7db93576b3fee67191ce8c09bbdfc894e07874da00d19de916" }
+ignore_numbers = [{ token = "n1", reason = "companion beast-claw stat, outside the bundle (00 §1.3)" }]
+notes = "Beast-claw posture of a Kubrow, Kavat, Vulpaphyla or Predasite: its stat line acts on the companion's claws, an AI weapon outside the bundle (00 §1.3, overview §1.3; CONTRACTS.md T18-R7). Left unmodelled; no bundle weapon can equip it."

@@ -1,0 +1,14 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: Converts 50% of Energy used to up to 50 Bonus Damage on next Melee Attack.
+#   rank 1: Converts 100% of Energy used to up to 100 Bonus Damage on next Melee Attack.
+#   rank 2: Converts 150% of Energy used to up to 150 Bonus Damage on next Melee Attack.
+#   rank 3: Converts 200% of Energy used to up to 200 Bonus Damage on next Melee Attack.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponPowerDamageMod"
+name = "Energy Channel"
+kind = "weapon_mod"
+status = "unmodelled"
+sources = ["04 §5.3 (Energy Channel: out of scope)", "01 OQ-120"]
+upstream = { field = "wfcd.levelStats", text = "Converts 200% of Energy used to up to 200 Bonus Damage on next Melee Attack.", sha256 = "7a8ffc4f00d9856eb70a9c372211632b2a4b215aed28e4865b133df3d12af2db" }
+ignore_numbers = [{ token = "n1", reason = "energy conversion" }, { token = "n2", reason = "flat damage cap" }]
+notes = "Up to 200 flat bonus damage on the next melee attack from energy spent: a post-A flat addition, out of scope (04 §5.3, overview §1.3, 01 OQ-120)."

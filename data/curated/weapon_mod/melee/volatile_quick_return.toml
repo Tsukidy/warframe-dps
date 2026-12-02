@@ -1,0 +1,18 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: -1 Bounce / +0.8 Blast Radius / +25% Chance to explode on Bounce (Disables Punch Through)
+#   rank 1: -2 Bounce / +1.5 Blast Radius / +50% Chance to explode on Bounce (Disables Punch Through)
+#   rank 2: -3 Bounce / +2.3 Blast Radius / +75% Chance to explode on Bounce (Disables Punch Through)
+#   rank 3: -4 Bounce / +3 Blast Radius / +100% Chance to explode on Bounce (Disables Punch Through)
+schema = 1
+id = "/Lotus/Upgrades/Mods/Melee/WeaponGlaiveExplodingReflectionDecreaseMod"
+name = "Volatile Quick Return"
+kind = "weapon_mod"
+status = "verified"
+sources = ["W:Volatile_Quick_Return L30-31", "07 §9.4 E-7.36", "domain-model.md §16.13", "WFCD Mods.json levelStats (v1.1276.51)"]
+upstream = { field = "wfcd.levelStats", text = "-4 Bounce\n+3 Blast Radius\n+100% Chance to explode on Bounce (Disables Punch Through)", sha256 = "7ccb3e8d71d437d5ad73163695ee39d66ea9a05f543ad0d024e5f15c3b4b0366" }
+ignore_numbers = [{ token = "n1", reason = "bounce count: other enemies only (04 §5.1, 07 E-7.36 one explosion per throw on the single target)" }, { token = "n2", reason = "blast radius in metres: multi-target only (04 §5.1)" }]
+notes = "Per-bounce explosion chance p_vol 1.00 at max rank (07 E-7.36), as Volatile Rebound. Bounce count and blast radius act only on other enemies (single-target metric, 04 §5.1)."
+
+[[effect]]
+stat = "glaive_volatile_chance"
+value = { max = 1.00, bind = "n3%" }

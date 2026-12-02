@@ -1,0 +1,16 @@
+# Scaffolded by `wfd-datagen curate scaffold` from wfcd.levelStats (pipeline.md §6.3). Rank texts:
+#   rank 0: On Status Effect: +0.2 Range for 4s. Stacks up to 2 times.
+#   rank 1: On Status Effect: +0.3 Range for 8s. Stacks up to 2 times.
+#   rank 2: On Status Effect: +0.5 Range for 12s. Stacks up to 2 times.
+#   rank 3: On Status Effect: +0.7 Range for 16s. Stacks up to 2 times.
+#   rank 4: On Status Effect: +0.8 Range for 20s. Stacks up to 2 times.
+#   rank 5: On Status Effect: +1 Range for 24s. Stacks up to 2 times.
+schema = 1
+id = "/Lotus/Upgrades/Mods/Syndicate/MeleeRangeOnProcMod"
+name = "Spring-Loaded Blade"
+kind = "weapon_mod"
+status = "no_damage_effect"
+sources = ["WFCD Mods.json levelStats (v1.1276.51)", "04 §5.1 (melee range: no damage effect)"]
+upstream = { field = "wfcd.levelStats", text = "On Status Effect: +1 Range for 24s. Stacks up to 2 times.", sha256 = "9f1bf63d784e6b931aafe002783876727fd61a86a5219188a733fae211eb40a4" }
+ignore_numbers = [{ token = "n1", reason = "melee range" }, { token = "n2", reason = "duration of the range buff" }, { token = "n3", reason = "stacks of the range buff" }]
+notes = "Melee range on status effect: no single-target damage effect (04 §5.1)."

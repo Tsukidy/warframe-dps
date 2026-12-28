@@ -220,8 +220,8 @@ in the plan means that no issue number is recorded for that ticket.
    - **Wiki**: pages and Lua data modules from `https://wiki.warframe.com/w/<Page>?action=raw`, into `cache/wiki/` and
      `cache/wiki-modules/raw/`. The module files are named `Module_<name>.lua`; older documents cite them without the prefix.
    - **Community spreadsheets**: five Google sheets and two documents, into `cache/sheets/`. Use the web view, `docs.google.com/spreadsheets/d/<id>/htmlview/sheet?headers=true&gid=<gid>`;
-     the export links redirect to `doc-*-sheets.googleusercontent.com`, which the network policy refused. That host would give the testers' cell notes
-     too; it is not essential. The ids are the links of the wiki's CO and Primary Compression pages.
+     the export links redirect to `doc-*-sheets.googleusercontent.com`. The owner allowed `*.googleusercontent.com` on 2026-12-28 and all five sheets downloaded; the
+     exports also hold the testers' cell notes. The ids are the links of the wiki's CO and Primary Compression pages.
    - **Not fetched on 2026-12-28**: WFCD `warframe-items` (npm, into `cache/wfcd/`) and DE Public Export
      (`origin.warframe.com` index, `content.warframe.com` manifests, into `cache/public-export/`).
 4. **Node** is needed for the frontend (T12 onwards) and for the rebuild script of OPEN-2; Playwright with Chromium is

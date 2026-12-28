@@ -74,26 +74,27 @@ of its document, or SPEC-04c, SPEC-06b and SPEC-07c.
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
-| SPEC-00 | SPEC-00: Move the master document to Hotfix 45.0.5.1 | `ready-for-agent`, `documentation` | high | `00-overview.md`; one sentence in `docs/project/decisions.md` §2 | — | primary: AC-01, AC-131, AC-132, AC-133, AC-139, AC-197; DSG §8 `00-overview.md` items 0-7; DSG §6.1-§6.4, §9.2 (T-44, T-02 exceptions); owner decision of 2026-12-28 (section 7); `docs/project/decisions.md` §2 (rulings R-F, R-G) for `00` §1.4 | #1 |
+| SPEC-00 | SPEC-00: Move the master document to Hotfix 45.0.5.1 | `ready-for-agent`, `documentation` | high | `00-overview.md` without the parts of SPEC-00b; one sentence in `docs/project/decisions.md` §2 | — | primary: AC-01, AC-131, AC-132, AC-133, AC-139, AC-197; DSG §8 `00-overview.md` items 0-7; DSG §6.1-§6.4, §9.2 (T-44, T-02 exceptions); `docs/project/decisions.md` §2 (rulings R-F, R-G) for `00` §1.4 | #1 |
+| SPEC-00b | SPEC-00b: Remove inspiration parity from the master document | `ready-for-agent`, `blocked`, `documentation` | medium | `00` §4.6, §5.1, the parity text of §4.1-§4.5, §5.2, §6.1 and §6.3 | SPEC-00 | owner decision of 2026-12-28 (section 7); REG ruling R-E | #112 |
 | SPEC-01 | SPEC-01: Correct damage composition for Update 45 | `ready-for-agent`, `blocked`, `documentation` | high | `01-damage-composition.md` | SPEC-00 | primary: AC-02, AC-05, AC-12, AC-21, AC-30, AC-34, AC-35, AC-55, AC-112, AC-118, AC-175; DSG §8 `01` | #2 |
 | SPEC-02 | SPEC-02: Correct crit, headshot, status chance and multishot rules | `ready-for-agent`, `blocked`, `documentation` | high | `02-crit-status-multishot.md` | SPEC-00 | primary: AC-29, AC-56, AC-57, AC-58, AC-87, AC-89, AC-117, AC-119, AC-146, AC-161, AC-173, AC-174, AC-177, AC-179, AC-186, AC-189, AC-190, NF-5; DSG §8 `02` | #3 |
 | SPEC-03 | SPEC-03: Add the new statuses and correct the DoT formula | `ready-for-agent`, `blocked`, `documentation` | high | `03-status-effects.md` | SPEC-00 | primary: AC-03, AC-18, AC-20, AC-121, AC-123, AC-127; DSG §8 `03` | #4 |
 | SPEC-04a | SPEC-04a: Correct the CO rules and the wrong catalogue rows | `ready-for-agent`, `blocked`, `documentation` | high | `04` §2.1-§2.10, §2.13, κ in §2.12; in §2.14 the column text and rows 11, 14, 82, 114, 148, 165, 166; tail rows of its clusters | SPEC-00 | primary: AC-59, AC-60, AC-62, AC-64, AC-65, AC-67, AC-113, AC-114, AC-116; DSG §8 `04` items 1-3 | #5 |
-| SPEC-04b | SPEC-04b: Complete the CO catalogue for guns | `ready-for-agent`, `blocked`, `documentation` | medium | `04` §2.11 and every other gun, companion and amp row of §2.14; tail rows of its clusters | SPEC-04a | primary: AC-61, AC-63, AC-68, AC-69, AC-115, AC-172, AC-181; DSG §3.4 (table of CO hand records); `round2-2026-12-co-per-attack.md` §2; `round2-2026-12-community-sheets.md` §4.3, §5 | #6 |
+| SPEC-04b | SPEC-04b: Complete the CO catalogue for guns | `ready-for-agent`, `blocked`, `documentation` | high | `04` §2.11 and every other gun, companion and amp row of §2.14; tail rows of its clusters | SPEC-04a | primary: AC-61, AC-63, AC-68, AC-69, AC-115, AC-172, AC-181; DSG §3.4 (table of CO hand records); `round2-2026-12-co-per-attack.md` §2; `round2-2026-12-community-sheets.md` §4.3, §5 | #6 |
 | SPEC-04c | SPEC-04c: Correct buckets, Strength, compression, rivens and sets | `ready-for-agent`, `blocked`, `documentation` | high | `04` §1, §3, §4, §7-§10, new §5.14 (Strength sources), §13 except D-057, D-422 and D-423; tail rows of its clusters | SPEC-00 | primary: AC-06, AC-07, AC-13, AC-42, AC-52, AC-93, AC-130, AC-134, AC-164, AC-169; DSG §8 `04` items 4-7 | #7 |
 | SPEC-04d | SPEC-04d: Update the weapon mod and arcane catalogue | `ready-for-agent`, `blocked`, `documentation` | high | `04` §5.1-§5.5; tail rows of its clusters | SPEC-04c | primary: AC-26, AC-27, AC-28, AC-32, AC-37, AC-38, AC-39, AC-40, AC-165, AC-166, AC-167, AC-168, AC-176, NF-4 | #8 |
 | SPEC-04e | SPEC-04e: Update the ability buff and debuff catalogue | `ready-for-agent`, `blocked`, `documentation` | medium | `04` §5.6-§5.11; tail rows of its clusters | SPEC-04c | primary: AC-43, AC-44, AC-48, AC-49, AC-50, AC-51, AC-129, AC-135, AC-136, AC-140, AC-141, NF-10; DSG §8 `04` item 8 (debuff reach, BI-04); DSG §5 | #9 |
 | SPEC-04f | SPEC-04f: Correct extra hits and add the damage echo | `ready-for-agent`, `blocked`, `documentation` | high | `04` §6; tail rows of its clusters | SPEC-04c | primary: AC-46, AC-47, AC-53, AC-54, AC-138, AC-143; DSG §8 `04` item 8 (magazine element, BI-03); BI-05 | #10 |
 | SPEC-04g | SPEC-04g: Catalogue the weapon passives | `ready-for-agent`, `blocked`, `documentation` | medium | `04` §5.12, weapon passives; tail rows of its clusters | SPEC-04c | primary: AC-08, AC-102, AC-150, NF-3; DSG BP-28, §3.7 | #11 |
 | SPEC-04h | SPEC-04h: Catalogue the Incarnon perks | `ready-for-agent`, `blocked`, `documentation` | medium | `04` §5.12, Incarnon perks, and §5.13; tail rows of its clusters | SPEC-04g | primary: AC-33, AC-36, AC-170; `round2-2026-12-incarnon-catalogue.md` §3 | #12 |
-| SPEC-04i | SPEC-04i: Correct CO on melee hits, projectiles and finishers | `ready-for-agent`, `blocked`, `documentation` | high | `04` §2.12, the melee rows of §2.14, the CO term of §7.2; `07` §7.6; tail rows of its clusters | SPEC-04b, SPEC-04c | primary: AC-66, AC-192, AC-193, AC-196, NF-11; DSG §3.4 (rule R4a, melee CO records); `round2-2026-12-community-sheets.md` §7; sheet PB23 | not created yet |
+| SPEC-04i | SPEC-04i: Correct CO on melee hits, projectiles and finishers | `ready-for-agent`, `blocked`, `documentation` | high | `04` §2.12, the melee rows of §2.14, the CO term of §7.2; `07` §7.6; tail rows of its clusters | SPEC-04b, SPEC-04c | primary: AC-66, AC-192, AC-193, AC-196, NF-11; DSG §3.4 (rule R4a, melee CO records); `round2-2026-12-community-sheets.md` §7; sheet PB23 | #109 |
 | SPEC-05 | SPEC-05: Correct the enemy side for Update 45 | `ready-for-agent`, `blocked`, `documentation` | high | `05-enemies.md` | SPEC-00 | primary: AC-04, AC-11, AC-14, AC-15, AC-16, AC-17, AC-122, AC-124, AC-125, AC-126, AC-128, AC-185; DSG §8 `05`; OQ-1011 | #13 |
 | SPEC-06a | SPEC-06a: Correct ranged fields, timing stats and ramps | `ready-for-agent`, `blocked`, `documentation` | high | `06` §1-§5, §7, §8; tail rows of its clusters | SPEC-00 | primary: AC-23, AC-24, AC-71, AC-76, AC-77, AC-78, AC-79, AC-80, AC-81, AC-91, AC-159, AC-160, AC-162, AC-163, AC-180, AC-182, AC-183; DSG §8 `06` (§5.9, §7.1, §7.3) | #14 |
 | SPEC-06b | SPEC-06b: Correct ranged schedules, gauges and magazine cycles | `ready-for-agent`, `blocked`, `documentation` | high | `06` §6, §10, §14; tail rows of its clusters | SPEC-06a | primary: AC-73, AC-75, AC-83, AC-88, AC-90, AC-145, AC-171, AC-188, AC-195; DSG §8 `06` (§6.6, §6.7) | #15 |
-| SPEC-06c | SPEC-06c: Correct ranged child attacks and weapon families | `ready-for-agent`, `blocked`, `documentation` | high | `06` §9, §11, §12; tail rows of its clusters | SPEC-06b | primary: AC-09, AC-70, AC-72, AC-74, AC-82, AC-84, AC-85, AC-86, AC-92, AC-158, AC-187, AC-191, AC-198, NF-1, NF-2, NF-6; DSG §8 `06` (§9.2, recall class) | not created yet |
+| SPEC-06c | SPEC-06c: Correct ranged child attacks and weapon families | `ready-for-agent`, `blocked`, `documentation` | high | `06` §9, §11, §12; tail rows of its clusters | SPEC-06b | primary: AC-09, AC-70, AC-72, AC-74, AC-82, AC-84, AC-85, AC-86, AC-92, AC-158, AC-187, AC-191, AC-198, NF-1, NF-2, NF-6; DSG §8 `06` (§9.2, recall class) | #110 |
 | SPEC-07a | SPEC-07a: Correct melee combo, timing, instances and heavies | `ready-for-agent`, `blocked`, `documentation` | high | `07` §1-§8 without §7.6, §9.1; tail rows of its clusters | SPEC-00 | primary: AC-10, AC-45, AC-94, AC-98, AC-99, AC-100, AC-104, AC-105, AC-108, AC-147, AC-148, AC-149, AC-152, AC-155; DSG §8 `07` (E-7.20, E-7.13, §6.10, §7.1, §8.1) | #16 |
 | SPEC-07b | SPEC-07b: Correct slams, thrown weapons and table 9-C | `ready-for-agent`, `blocked`, `documentation` | high | `07` §9.2-§9.4, §9.6, §9.7; tail rows of its clusters | SPEC-07a | primary: AC-96, AC-97, AC-101, AC-106, AC-107, AC-109, AC-110, AC-111, AC-151, AC-153, NF-7, NF-8; DSG §8 `07` (§9.7) | #17 |
-| SPEC-07c | SPEC-07c: Correct gunblades, exalted melee, Incarnon forms and finishers | `ready-for-agent`, `blocked`, `documentation` | high | `07` §9.5, §9.8-§9.11, §10, §12; new rows of table 9-C; tail rows of its clusters | SPEC-07b | primary: AC-95, AC-103, AC-142, AC-154, AC-156, AC-157, AC-178, AC-194, NF-9; DSG §8 `07` (§9.10); `round2-2026-12-incarnon-catalogue.md` §2.4, §3.3 | not created yet |
+| SPEC-07c | SPEC-07c: Correct gunblades, exalted melee, Incarnon forms and finishers | `ready-for-agent`, `blocked`, `documentation` | high | `07` §9.5, §9.8-§9.11, §10, §12; new rows of table 9-C; tail rows of its clusters | SPEC-07b | primary: AC-95, AC-103, AC-142, AC-154, AC-156, AC-157, AC-178, AC-194, NF-9; DSG §8 `07` (§9.10); `round2-2026-12-incarnon-catalogue.md` §2.4, §3.3 | #111 |
 | SPEC-08 | SPEC-08: Add health rounding and the alternatives output | `ready-for-agent`, `blocked`, `documentation` | medium | `08-evaluation-and-outputs.md` | SPEC-00 | primary: AC-19, AC-184; DSG §8 `08`; DSG §9.2 first point | #18 |
 | SPEC-09 | SPEC-09: Correct the build rules for Update 45 | `ready-for-agent`, `blocked`, `documentation` | medium | `09-build-rules.md` | SPEC-00 | primary: AC-25, AC-31, AC-41, AC-120, AC-137; DSG §8 `09` | #19 |
 | SPEC-10 | SPEC-10: Settle the open points of the behaviour design | `ready-for-agent`, `blocked`, `documentation` | medium | `10-behaviour-profiles-and-overrides.md`; `research/test-cases/in-game-tests-2026-12.md` (new tests only) | SPEC-01, SPEC-02, SPEC-04d, SPEC-04e, SPEC-04f, SPEC-04i, SPEC-06c, SPEC-07c | DSG Review notes "Not settled" points 2-5; DSG §9.2 (second look at R-G); OQ-1004 (Vinquibus), OQ-1013, OQ-1014; REG §4.1 row 2 | #20 |
@@ -107,7 +108,7 @@ of its document, or SPEC-04c, SPEC-06b and SPEC-07c.
 | SPEC-98c | SPEC-98c: Check the multi-document clusters in documents 05 to 10 | `ready-for-agent`, `blocked`, `documentation` | high | `05` to `10` (corrections only); session 18 of the in-game test list | SPEC-03, SPEC-04h, SPEC-05, SPEC-08, SPEC-09, SPEC-10 | the clusters with a follow-up part in these documents (3.1); REG §2.2 | #29 |
 | SPEC-99a | SPEC-99a: Recheck documents 00 to 04 | `ready-for-agent`, `blocked`, `documentation` | high | `00` to `04` (corrections only) | SPEC-98a, SPEC-98b, SPEC-98c | OI §5 (last converge round); `00` §7.2; `tools/orchestration/spec-converge.js`; DSG against `00`-`04` | #30 |
 | SPEC-99b | SPEC-99b: Recheck documents 05 to 10 | `ready-for-agent`, `blocked`, `documentation` | high | `05` to `10` (corrections only) | SPEC-98a, SPEC-98b, SPEC-98c | OI §5 (last converge round); `00` §7.2; `tools/orchestration/spec-converge.js`; DSG against `05`-`09` | #31 |
-| SPEC-99c | SPEC-99c: Check all identifiers and close the audit register | `ready-for-agent`, `blocked`, `documentation` | high | any file of `docs/mechanics/` (corrections only); the register (first line, rows closed); the count in the in-game test list | SPEC-99a, SPEC-99b | reports of SPEC-98a to SPEC-99b; REG §2, §2.3; `00` §1.1 (note "Outdated baseline") | #32 |
+| SPEC-99c | SPEC-99c: Check all identifiers and close the audit register | `ready-for-agent`, `blocked`, `documentation` | high | any file of `docs/mechanics/` (corrections only); the register (first line, rows closed); the count in the in-game test list | SPEC-00b, SPEC-99a, SPEC-99b | reports of SPEC-00b and SPEC-98a to SPEC-99b; REG §2, §2.3; `00` §1.1 (note "Outdated baseline") | #32 |
 
 ### 2.2 Design application and architecture
 
@@ -245,6 +246,7 @@ sections the index leaves out. SPEC-04i works on `04` and `07` together, because
 | Ticket | Primary clusters | Also touches |
 |---|---|---|
 | SPEC-00 | AC-01, AC-131, AC-132, AC-133, AC-139, AC-197 | AC-02, AC-03, AC-04, AC-10, AC-11, AC-17, AC-18, AC-19, AC-20, AC-25, AC-30, AC-33, AC-34, AC-42, AC-53, AC-54, AC-56, AC-59, AC-64, AC-69, AC-73, AC-78, AC-91, AC-94, AC-118, AC-119, AC-122, AC-124, AC-130, AC-171, AC-184, AC-185, AC-186 |
+| SPEC-00b | — | — |
 | SPEC-01 | AC-02, AC-05, AC-12, AC-21, AC-30, AC-34, AC-35, AC-55, AC-112, AC-118, AC-175 | AC-04, AC-06, AC-07, AC-09, AC-27, AC-33, AC-36, AC-56, AC-92, AC-94, AC-120, AC-130, AC-136 |
 | SPEC-02 | AC-29, AC-56, AC-57, AC-58, AC-87, AC-89, AC-117, AC-119, AC-146, AC-161, AC-173, AC-174, AC-177, AC-179, AC-186, AC-189, AC-190, NF-5 | AC-02, AC-03, AC-05, AC-20, AC-36, AC-37, AC-40, AC-64, AC-120, AC-132, AC-140, AC-168 |
 | SPEC-03 | AC-03, AC-18, AC-20, AC-121, AC-123, AC-127 | AC-05, AC-19, AC-27, AC-28, AC-47, AC-50, AC-119, AC-128, AC-130 |
@@ -318,7 +320,7 @@ These tickets have no blocker and can start at once, in parallel:
 - **OPEN-1** and **OPEN-2**: OPEN-1 blocks DES-1 and T01d; OPEN-2 blocks nothing.
 - **HUMAN-1** and **HUMAN-2**: HUMAN-2 blocks T18, and through it every task that needs the real game data.
 
-When SPEC-00 closes, SPEC-01, 02, 03, 04a, 04c, 05, 06a, 07a, 08 and 09 can run in parallel. The recheck (SPEC-98a to SPEC-98c)
+When SPEC-00 closes, SPEC-00b, SPEC-01, 02, 03, 04a, 04c, 05, 06a, 07a, 08 and 09 can run in parallel. The recheck (SPEC-98a to SPEC-98c)
 starts as soon as these and their successors are closed; it no longer waits for any ticket about the inspiration.
 
 ---
@@ -465,7 +467,8 @@ split in the section of the old task.
 
 | Tickets | Reason to state |
 |---|---|
-| SPEC-00 to SPEC-03, 04a, 04c, 04d, 04f, 04i, 05, 06a to 06c, 07a to 07c | corrects formulas or buckets; the code copies the text, so an error ships as a wrong number |
+| SPEC-00, SPEC-01 to SPEC-03, 04a, 04c, 04d, 04f, 04i, 05, 06a to 06c, 07a to 07c | corrects formulas or buckets; the code copies the text, so an error ships as a wrong number |
+| SPEC-04b | adds dozens of catalogue rows that the spec and the data import copy |
 | SPEC-98a to SPEC-98c, SPEC-99a to SPEC-99c | last review before the code follows the spec |
 | T01d, T02a, T43 | every crate builds on these interfaces; a gap found later is expensive |
 | T03 | bug fixes in fixtures that hide errors in later tests |
@@ -547,3 +550,6 @@ added 28 clusters. The tickets follow now.
 8. SPEC-98a to SPEC-98c check 105 clusters that stand in more than one spec document (87 before).
 9. A review of the changed drafts corrected them the same day: reading lists, two stale acceptance checks (T16, T42), the check that a register
    row is closed (SPEC-04a to SPEC-04i), and who writes the Quassus rows (SPEC-04i) and the gunblade half of `07` OQ-717 (SPEC-07c).
+10. **SPEC-00b** takes the removal of inspiration parity from `00` out of SPEC-00, which every other spec ticket waits for and which had grown too
+   large. SPEC-00 keeps the source order (`00` §1.4), the D-028 cell and the sentence that retires T-04, T-06, T-21 and `weapon_types`, because
+   the topic tickets rely on them. Only SPEC-99c waits for SPEC-00b. SPEC-04b is now high effort.

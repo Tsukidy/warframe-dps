@@ -481,6 +481,9 @@ equivalent is `warframe-dps data status | check | refresh [--curated DIR] | list
 AD-11 (overview.md): publication of the wiki-derived data is the user's decision (Q-U1, pending). Until it is
 made, `data/generated/` is committed to the private repository with the notices below, and nothing is published.
 
+> **Note 2026-12-28.** The repository is public, so this interim rule is suspended until ticket HUMAN-2 is answered;
+> `data/generated/` is not committed until then.
+
 | Item | Notice |
 |---|---|
 | `data/generated/LICENSE` | CC BY-NC-SA 3.0 full reference (`https://creativecommons.org/licenses/by-nc-sa/3.0/`) for the derived data |

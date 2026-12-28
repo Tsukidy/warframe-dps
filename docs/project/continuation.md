@@ -1,19 +1,22 @@
-Status: living (project management; updated at every pause)
+Status: living (project management; updated at every pause; last updated 2026-12-28)
 
 # Continuation guide
 
 How to pick this project up in a new session, as the manager that runs it. Read this file first, then
 [`manager-log.md`](manager-log.md) (every user decision, effort approval and manager ruling), then the documents it
-points to. Everything needed to continue is in the repository; nothing depends on the earlier conversation.
+points to. Everything needed to continue is in the repository and its GitHub issues, except the copy of the inspiration
+bundle (section 4 step 3); nothing depends on an earlier conversation.
 
-Contents: 1 The assignment · 2 How the work is organised · 3 State at the pause · 4 Setting up a fresh container ·
+"The user" and "the owner" are the same person: the owner of the repository.
+
+Contents: 1 The assignment · 2 How the work is organised · 3 State on 2026-12-28 · 4 Setting up a fresh container ·
 5 Next steps · 6 Running the orchestration · 7 Operational lessons
 
 ---
 
 ## 1. The assignment
 
-### 1.1 The user's instructions (verbatim)
+### 1.1 The user's instructions of November 2026 (verbatim)
 
 > Manage subagents to complete this full project to completion in one go utilizing ultracode workflows. If you have
 > any questions for the user please use the AskUserQuestion tool to properly notify the user.
@@ -50,14 +53,37 @@ Contents: 1 The assignment · 2 How the work is organised · 3 State at the paus
 The user's standing preference: **"Verify then act."**
 
 On 2026-11-24 the user asked the manager to pause after the step then in flight and write these continuation
-documents. Resuming means continuing the plan in section 5 with the same rules.
+documents.
 
-### 1.2 Rules that follow from the instructions
+### 1.2 The user's request of 2026-12-28 (verbatim)
 
-- The manager delegates; subagents never start subagents (every agent prompt says "do not use the Agent or Workflow
-  tools").
-- Subagents run at **high** effort. Any higher level needs the user's permission, asked with AskUserQuestion **every
-  time** (each new task or group). Approvals already given are listed in `manager-log.md` §2; they cover only the
+> I need you manage and to flesh out the research into the damage calculation side. Find flaws in our calculations. Edge
+> cases for specific weapons and patterns to be able to match them on. Ensuring things like primary CO and other buffs can
+> be taken into account properly. Etc.
+>
+> If we can or cant easily determine which conditional effects (like multiplicative primary co or primary compression).
+> We should add toggles for these to be applied to the calculation. We shoild also allow the user to adjust them in the ui
+> for the specific weapon. However we should try to find a way to automate this and make it easier for the user where
+> possible.
+>
+> Create documentation for the research done. Once finished go through the research and create workable
+> 'ready-for-agent' issue tickets to flesh out the rest of the project.
+
+The research, its documentation and the ticket plan are done (section 3). Resuming means working through the tickets
+(section 5).
+
+### 1.3 Rules in force
+
+- The manager delegates and does not do the work itself. Subagents never start subagents (every agent prompt says "do not
+  use the Agent or Workflow tools").
+- Subagents are Opus unless the owner approves another model.
+- The manager chooses each agent's effort level per task. This replaces the November rule "high for everything":
+  - low: mechanical work;
+  - medium: clear scope;
+  - high: being wrong is likely or costly;
+  - xhigh: only where the owner has approved it. The tickets use it for T06, T14, T15b, T15c, T16, T32 and T40;
+  - max: only with the owner's confirmation, each time.
+- Each ticket states its effort level. Approvals already given are listed in `manager-log.md` §2. They cover only the
   tasks named there.
 - Agent prompts follow the prompt-engineering best-practices skill (context and purpose first, explicit scope and
   ownership, the exact acceptance check, a structured final output, evidence for every claim).
@@ -72,16 +98,20 @@ documents. Resuming means continuing the plan in section 5 with the same rules.
 | Where | What |
 |---|---|
 | `CLAUDE.md` | Project rules every agent receives (layout, user decisions, citation and data conventions, DoD). |
-| `docs/mechanics/00-09` | The damage spec. Normative for every number and rule. 00 is the master (notation, master formula, evaluators, discrepancy register D-xxx, toggles T-xx, ownership map §7). |
+| `docs/mechanics/00-09` | The damage spec. Normative for every number and rule, except where the register below has an open row. 00 is the master (notation, master formula, evaluators, discrepancy register D-xxx, toggles T-xx, ownership map §7). |
+| `docs/mechanics/audit-2026-12-register.md` | Every open problem in the spec, as clusters AC-nn and NF-n, with an index by spec document (§3) and the manager rulings R-A to R-D (§5). Before implementing or editing a spec section, read that section's rows in the index. |
+| `docs/mechanics/10-behaviour-profiles-and-overrides.md` | The design for effects that differ per weapon and attack: how each value is resolved automatically, shown and overridden. |
+| `docs/project/ticket-plan.md` | All remaining work as tickets: order, blockers, effort, owned files, sources, and the issue number of each (column "Issue"). |
 | `docs/architecture/` | Crate layout, domain model, engine, optimizer, server API, frontend, testing, and `work-breakdown.md`: every implementation task with Depends / Owns / Provides / Acceptance, the waves, the rules for every task (§2) and the ownership map (§8). |
 | `docs/data/pipeline.md` | Game-data sources and the build pipeline. |
 | `CONTRACTS.md` | Every change to a frozen interface, and the manager's rulings on contract requests. |
-| `research/findings/` | Research inputs (wiki game truth, reverse-engineering of the inspiration, data-source evaluations). |
-| `research/external/` | Gitignored third-party material (inspiration bundle, wiki/WFCD/Public Export caches). Rebuild it by hand (section 4); no script yet. |
+| `research/findings/` | Research inputs (wiki game truth, reverse-engineering of the inspiration, data-source evaluations) and the eight audit files `audit-2026-12-<topic>.md`, which hold the evidence behind the register. |
+| `research/test-cases/in-game-tests-2026-12.md` | 83 tests to run in the game, no results yet (HUMAN-1). |
+| `research/external/` | Gitignored third-party material (inspiration bundle, wiki/WFCD/Public Export caches). Rebuild it by hand (section 4); ticket OPEN-2 builds a script. |
 | `tools/orchestration/` | The workflow scripts the manager runs (section 6). `archive/` holds the scripts of finished phases for reference. |
-| `docs/project/` | This guide and the manager log. |
+| `docs/project/` | This guide, the manager log, the ticket plan, and `open-items.md` (details of what was open at the November pause; tickets point at its sections). |
 
-The project went through these phases (commit history on branch `claude/tender-planck-bpibcq` shows each):
+The project went through these phases (the commit history shows each):
 
 1. **Research**: inspiration reverse-engineering, wiki mechanics, data sources (20 findings files, 2 architecture
    proposals).
@@ -91,49 +121,82 @@ The project went through these phases (commit history on branch `claude/tender-p
    (`spec-converge.js`).
 3. **Architecture**: `docs/architecture/*` and `docs/data/pipeline.md` (`archive/architecture.js`).
 4. **Implementation**: waves of `work-breakdown.md`, run with `impl-phase.js` (implement in a worktree, adversarial
-   review, fix, merge). In progress (section 3).
+   review, fix, merge). Started in November; paused in wave 0 (section 3).
+5. **Audit of the damage calculation** (2026-12-28): eight topics, each a researcher and an independent verifier
+   (`damage-audit-research.js`); then the register, the in-game test list and the behaviour-profile design
+   (`damage-audit-synthesis.js`).
+6. **Tickets** (2026-12-28): the ticket plan, then a reviewed draft per ticket (`ticket-drafts.js`).
 
 ---
 
-## 3. State at the pause
+## 3. State on 2026-12-28
 
-Paused on 2026-11-24 at the user's request (usage limits). Branch `claude/tender-planck-bpibcq`, all work committed
-and pushed. **Open work in detail: [`open-items.md`](open-items.md).**
+Working branch: `claude/loving-hypatia-6ftbc6`, started from the November head `8cda591` of
+`claude/tender-planck-bpibcq`. No product code changed on 2026-12-28, only documents, research files and
+orchestration scripts.
+
+**The spec is one major game update behind.** It targets Hotfix 44.1.4. Update 45 shipped on 2026-12-09; the latest hotfix
+is 45.0.5.1 (2026-12-17), and the matching data package is warframe-items v1.1276.74. Apart from a warning in
+`00-overview.md` §1.1, no spec document has been corrected: the corrections are tickets. The recomputed test vectors of
+documents 00, 01 and 02 all reproduced, so the flaws found are game changes and missing coverage, not arithmetic errors.
 
 | Area | State |
 |---|---|
-| Research | Done: `research/findings/` (20 topic files, 2 architecture proposals). |
-| Spec `docs/mechanics/00-09` | All "reviewed (spec)". Through topic review, the consistency pass, the follow-up round and two converge fix rounds; the final recheck of the last round was stopped (open-items §5). |
-| Architecture `docs/architecture/`, `docs/data/` | All "reviewed (architecture)". T01d added to `work-breakdown.md`. |
-| T01a workspace and model types | Accepted (reviewed, fixed), merged. |
-| T01b API DTOs, message keys, TS/schema generation | Reviewed, fixed, merged. Its contract requests await rulings (open-items §2). |
-| T01c xtask (spec-sync, lint-engine, ci, doc-check) | Reviewed, fixed, merged. `spec-sync --check` and `doc-check` fail as expected until T01d (open-items §1). |
-| T03 mini fixtures | Implemented and merged; its 15 review issues (2 critical) are **not fixed** (open-items §3). |
-| T01d, T02a-d, T03b, T03c, T12 and later | Not started. |
-| `research/external/` rebuild kit | Not built (open-items §6). |
+| November research | Done: 20 topic files, 2 architecture proposals in `research/findings/`. |
+| December audit | Done, cross-checked: 213 findings in eight files. |
+| Register | Done: 170 clusters (10 critical, 101 major, 59 minor) and ten behaviours NF-1 to NF-10. A row is open until its correction is in the spec. |
+| Spec `docs/mechanics/00-09` | Reviewed in November for Hotfix 44.1.4. Corrections for Update 45: tickets SPEC-00 to SPEC-99c. |
+| Behaviour-profile design (document 10) | Reviewed; not implemented, and not yet applied to the spec or the architecture documents. Each attack gets a profile of 28 fields. A field is resolved in the order user override, hand-kept and imported records, detection rules, fallback, and is shown with its evidence level. The audits' 82 toggle candidates became 21 existing toggles, 30 profile fields, 20 scenario or buff inputs, one new toggle T-44 (it covers seven of the candidates, all unsettled global rules) and 4 rejected or merged. |
+| Architecture `docs/architecture/`, `docs/data/` | Reviewed in November. The design and Update 45 are applied by tickets DES-1 to DES-7. |
+| T01a, T01b, T01c | Merged in November. The contract requests of T01b and T01c still need rulings (OPEN-1). `spec-sync --check`, three of its tests and `doc-check` fail as expected until T01d (open-items §1). |
+| T03 mini fixtures | Merged in November; its 15 review issues (2 critical) are not fixed. Ticket T03 is that fix. |
+| T01d, T02a-d, T03b, T03c, T04 and later | Not started. |
+| Tickets | Planned: 108 (spec 31, design application 7, open items 2, wave 0: 10, wave 1: 12, wave 2: 34, wave 3: 8, wave 4: 2, human 2). Effort: high 36, medium 63, xhigh 7; the two human tickets have none. New implementation tasks: T42 to T58. |
+| In-game tests | 83 proposed, none run (HUMAN-1). |
 
-The task worktrees under `/home/user/wt/` and the `wip/*` branches were merged and removed.
+**Issue numbers** are in the "Issue" column of `ticket-plan.md` section 2, and in the "Ticket" column of the register. A dash
+in the plan means that no issue number is recorded for that ticket.
 
 ---
 
 ## 4. Setting up a fresh container
 
-1. **Repository**: the working branch is `claude/tender-planck-bpibcq` (a new session may be given a different
-   branch: merge this one into it first).
+1. **Repository**: the working branch is `claude/loving-hypatia-6ftbc6` (a new session may be given a different
+   branch: merge this one into it first). The GitHub repository `tsukidy/warframe-dps` is **public** (checked through the
+   GitHub API on 2026-12-28), so everything pushed is published. Do not commit generated wiki-derived data until the owner
+   has answered the licence question (HUMAN-2).
 2. **Rust**: `rust-toolchain.toml` pins the toolchain; `cargo` installs it on first use. Optional build cache, which
    matters because agents build in several worktrees at once:
    `cargo install sccache --locked` (0.20.0 was used), then in `~/.cargo/config.toml`:
    `[build]` `rustc-wrapper = "<path to sccache>"`.
-3. **research/external/** (gitignored; needed by agents that check sources, not by the build). No rebuild script
-   exists yet (open-items §6). By hand: the inspiration files from `https://warframe-damage.com/` (`/`, `/min.js`,
-   `/jquery-min.js`, `/style-min.css`, `/data/json/enemies-min.json`, `/getWeapon.php?name=<Name>` for the sample
-   weapons), `min.pretty.js` = prettier 3.3.3 with default options on `min.js` (the spec's line references are to the
-   file with sha256 `7b9e4711068651646fe95c791fe5f7371e5c37ac1daa5bf4abf43ae9d71b3eff`, 22,038 lines; min.js was
-   `5265a03779891aef1b8a2902c0671440fbd53a5d928a898c9bf81e474d363de4`; if the site has changed, line references
-   may be off); wiki pages and Lua data modules from `https://wiki.warframe.com/w/<Page>?action=raw` into
-   `cache/wiki/` and `cache/wiki-modules/raw/`; WFCD `warframe-items` from npm into `cache/wfcd/`; DE Public Export
-   (`origin.warframe.com` index, `content.warframe.com` manifests) into `cache/public-export/`. The two helper scripts
-   of our own (Playwright oracle probe, lz-string link decoder) are described in `research/findings/oracle-feasibility.md`.
+3. **research/external/** (gitignored; needed by agents that check sources, not by the build). Until ticket OPEN-2 delivers
+   a rebuild script, rebuild it by hand and list the files and checksums in `research/external/STATUS.md`.
+   - **Inspiration bundle: use the pinned copy, not the live site.** The site published a rewritten bundle on 2026-12-28.
+     The project uses the copy fetched that day at 17:59 UTC:
+
+     | | Pinned copy (version 5.07) | November copy |
+     |---|---|---|
+     | `min.js` sha256 begins | `89c62628` (672,260 bytes) | `5265a037` |
+     | `min.pretty.js` sha256 begins | `fcd11c4d` (32,350 lines) | `7b9e4711` (22,038 lines) |
+     | Available from | the owner | nowhere; the site no longer serves it |
+
+     By 19:17 UTC on the same day the site served yet another file (680,290 bytes), so a new download will probably not
+     match. The owner was given an archive of the 17:59 copy to keep outside the repository. **If the session needs the
+     bundle and has no `research/external/`, ask the owner for that archive**, and check the full sha256 values:
+     `min.js` `89c62628cb5429de9b2bcc6e52847890073f765fce2bbcedad2c958e558bc6e7`, `min.pretty.js`
+     `fcd11c4d4edfbaf007224e985b3f9ad81dce9b0ee99e7e40cc204a86e83e4cc9`. `min.pretty.js` is prettier 3.3.3 with default
+     options on `min.js`.
+   - **`JS L<n>` references** in the spec point at the November bundle and are stale until tickets SPEC-21a to SPEC-21c are
+     closed. Find the code by function or item name. New citations have the form `JS(v5.07) L<a>-<b>`.
+   - **Other inspiration files**, from `https://warframe-damage.com/`: `/`, `/style-min.css` and
+     `/data/json/enemies-min.json` are in the 2026-12-28 cache. `/jquery-min.js` and the `/getWeapon.php?name=<Name>` samples,
+     which the oracle probe needs, were not fetched.
+   - **Wiki**: pages and Lua data modules from `https://wiki.warframe.com/w/<Page>?action=raw`, into `cache/wiki/` and
+     `cache/wiki-modules/raw/`. The module files are named `Module_<name>.lua`; older documents cite them without the prefix.
+   - **Not fetched on 2026-12-28**: WFCD `warframe-items` (npm, into `cache/wfcd/`) and DE Public Export
+     (`origin.warframe.com` index, `content.warframe.com` manifests, into `cache/public-export/`).
+   - The two helper scripts of our own (Playwright oracle probe, lz-string link decoder) are described in
+     `research/findings/oracle-feasibility.md`.
 4. **Node** is needed for the frontend (T12 onwards) and for the research tools; Playwright with Chromium is
    preinstalled in Claude Code cloud containers.
 5. **Commit trailer**: each session has its own trailer lines (the system tells the session which lines to use).
@@ -143,36 +206,47 @@ The task worktrees under `/home/user/wt/` and the `wip/*` branches were merged a
 
 ## 5. Next steps
 
-In order. Efforts: **high** unless a line says otherwise; every xhigh below is already approved by the user
-(`manager-log.md` §2). Anything else above high needs a new AskUserQuestion.
+Run the tickets. `ticket-plan.md` section 1 explains the order, the labels and the short names; section 2 lists every ticket
+with its blockers and effort. Work on issues that are labelled `ready-for-agent` and not `blocked`. When a ticket closes,
+remove `blocked` from every ticket whose blockers are now all closed.
 
-0. **Read `open-items.md`** and rule on the waiting contract requests (§2 there).
-1. **T01d Contract sync** (xhigh; covered by the approval for contract tasks T01-T02). Section "### T01d" of
-   `work-breakdown.md`: bring `wfd-model` (toggles T-30 … T-43, new flags), the generated TypeScript, JSON schema and
-   `CompatFlags`, and `domain-model.md` / `server-api.md` in line with the converged spec; rule on C-4 and C-12; renumber T01b's duplicate C-17 … C-21; make `spec-sync --check`, its tests and `doc-check` pass
-   (open-items §1).
-   Run: `impl-phase.js` with `mode: "main"`, `merge: false`, `tasks: [{ id: "T01d", effort: "xhigh", review: true }]`.
-1b. **Fix the T03 review issues** (open-items §3) and run one more spec recheck (open-items §5).
-2. **Rest of wave 0, in one `impl-phase.js` run** (`mode: "worktree"`, `merge: true`, so only one merge agent touches
-   the main tree): T02a, T02b, T02c, T02d (xhigh, review on), T03b and T03c (high, review on). T12 (frontend
-   foundation, high) can join the same run; it depends only on T01b.
-3. **Whole-contract review** (xhigh; part of the contract-task approval) before wave 1: an adversarial review of every
-   frozen interface (`wfd-model`, engine internal contracts from T02a, crate APIs, API DTOs, curated schema) against
-   the spec and the architecture, then fixes. No script exists yet; adapt `spec-converge.js` (critic → fixer → recheck
-   loop) to code.
-4. **Waves 1-4** of `work-breakdown.md`, honouring each task's Depends. xhigh (approved) for the engine tasks T06, T07,
-   T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17; for T32 (optimizer core); and for T40 (accuracy audit against the
-   inspiration). High for everything else.
-5. **Open user decision Q-U1** (licence and publication of wiki-derived data, `overview.md` AD-11): ask with
-   AskUserQuestion before T18 first commits `data/generated/`; until then the AD-11 interim rule applies.
-6. **Final report to the user** must include: the licence situation of wiki-derived data (CC BY-NC-SA 3.0, AD-11, and
-   the user's answer to Q-U1; it matters if the repository goes public or commercial); that the
-   inspiration's server-only features (monthly top-20 usage chart, donations, Telegram) are out of scope; and the
-   spec's open questions that need in-game testing (the `OQ-` items marked UNVERIFIED in `docs/mechanics`).
+**Can start at once:** SPEC-00, OPEN-1 and OPEN-2. SPEC-00 goes first, because every other spec ticket waits for it. OPEN-1
+only drafts rulings: the manager confirms or changes each one before the ticket closes.
+
+**Waits for the owner** (label `needs-human`):
+
+- **HUMAN-2**: the owner decisions OD-1 to OD-6 and the data licence (Q-U1). OD-1 to OD-6 hold nothing up: work proceeds on the
+  recommended defaults of document 10 §9.1. The licence has no default and blocks T18, and through it every task that needs
+  the real game data. Remind the owner early.
+- **HUMAN-1**: the in-game tests. It blocks nothing; results improve the spec when they arrive.
+
+**Order:**
+
+1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10, then the inspiration rows and citations (SPEC-20a to SPEC-21c), then
+   the final recheck (SPEC-98a to SPEC-99c).
+2. **Apply it**: the architecture documents and the work breakdown (DES-1 to DES-7), then T01d, then the rest of wave 0. The T03
+   review fixes come after T01d.
+3. **Whole-contract review** before wave 1: ticket T43. It reviews every frozen interface (`wfd-model`, the engine contracts
+   of T02a, the crate APIs, the API DTOs, the curated schema) against the spec and the architecture, then fixes. No script
+   exists for it; the critic, fixer, recheck loop of `spec-converge.js` can be adapted.
+4. **Waves 1 to 4**, honouring each ticket's blockers. The large curation tickets T23, T53, T54 and T55 are not split: they
+   carry commit groups and a rule for staying open across sessions.
+5. **Final report to the user**, which must include:
+   - the licence situation of wiki-derived data: CC BY-NC-SA 3.0, `overview.md` AD-11, the repository is public, and the
+     owner's answer to Q-U1;
+   - that the inspiration's server-only features (monthly top-20 usage chart, donations, Telegram) are out of scope;
+   - the spec's open questions that need in-game testing (the `OQ-` items marked UNVERIFIED in `docs/mechanics`, and the
+     tests of `in-game-tests-2026-12.md` that still have no result).
+
+Before starting a new phase, check whether the game has moved past Hotfix 45.0.5.1. If it has, rerun the game-changes audit
+first (section 6.3).
 
 ---
 
 ## 6. Running the orchestration
+
+Before the first run in a session, `Read` the script: the Workflow tool runs only scripts it can read. All scripts have the
+repository path `/home/user/warframe-dps` built in.
 
 ### 6.1 `tools/orchestration/impl-phase.js`
 
@@ -187,19 +261,36 @@ Workflow({ scriptPath: "<repo>/tools/orchestration/impl-phase.js", args: {
   tasks: [ { id: "T06", effort: "xhigh", review: true, note: "optional manager note" }, ... ] } })
 ```
 
-The Workflow tool runs only scripts it can read: `Read` the script once before the first run in a session.
+Before using it for the tickets, note that it predates them:
+
+- The constant `DEV` still names the November branch `claude/tender-planck-bpibcq`. Set it to the current branch first.
+- Its agents read their task from `work-breakdown.md`. T42 to T58 have no section there until DES-7 is closed, and the script
+  does not read GitHub issues: pass the issue number and anything the ticket adds in `note`.
+- It does not fit the document tickets (SPEC, DES, OPEN).
+- The merge agent's effort is fixed at high; the other agents take the level of the task. It sets no model.
+
 Manager notes are the place for anything an agent cannot find in the documents: what changed since the plan was
 written, which files are being edited by someone else at the same time, where gitignored inputs are.
 
 ### 6.2 `tools/orchestration/spec-converge.js`
 
 Critic → per-document fixers → recheck loop for `docs/mechanics` (at most two fix rounds). `args.input` is a file that
-lists the residual items (the output of a previous review).
+lists the residual items (the output of a previous review). Every agent in it is fixed at xhigh, which is not approved for
+the recheck tickets (they are high): change the levels before using it there.
 
-### 6.3 Concurrency and safety
+### 6.3 The three scripts of 2026-12-28
+
+| Script | What it does | Arguments and reuse |
+|---|---|---|
+| `damage-audit-research.js` | Per topic, a researcher writes `research/findings/audit-2026-12-<topic>.md` and an independent verifier then checks and corrects it. All high. | `topics`: a list of topic ids (default: all eight); `date`. To audit a newer game version, run it with `topics: ["game-changes"]` after updating the versions, dates and output file name in its prompts. |
+| `damage-audit-synthesis.js` | Three agents, all high: one merges the audits into the register and the in-game test list, one writes the behaviour-profile design, one reviews and fixes the design. | `date`. It writes the existing register, test list and design files: do not rerun it unchanged. |
+| `ticket-drafts.js` | Seven writers (medium) turn plan rows into issue drafts, two reviewers (high) check and fix them. It creates no issues. | None. The ticket keys and the output folder (a session's temporary directory) are constants. The keys are those before SPEC-98 and SPEC-99 were split. The drafts are not in the repository. |
+
+### 6.4 Concurrency and safety
 
 - Each workflow runs at most min(16, CPUs − 2) agents at a time: 2 on the 4-CPU containers used so far. Run several
-  workflows side by side to use more, but builds then share the 4 cores.
+  workflows side by side to use more. Three at once ran without trouble for research agents, which use little CPU; builds
+  share the 4 cores.
 - **Never run two merge agents on the main tree at once.** Put tasks that will finish together in one
   `impl-phase.js` run, or start the next run after the previous merge.
 - A container restart kills running workflows but keeps files. Resume with the same `scriptPath`, the same `args`
@@ -222,3 +313,10 @@ lists the residual items (the output of a previous review).
 - Contract changes discovered late are cheaper as one manager-added task (T01d) than as scattered edits by later
   tasks.
 - `Bash` refuses `sleep` loops: wait for workflow notifications instead of polling.
+- Keep the verify stage for research. On 2026-12-28 an independent verifier per findings file corrected 64 of 213 findings and
+  lowered several severities.
+- Review tickets before creating them. The review found 194 defects, mostly acceptance checks that could not run and missing
+  commit instructions.
+- Check facts about the hosting, such as repository visibility, through the API before writing a rule that depends on them.
+- The inspiration and the game both move. Pin outside sources by checksum, keep a copy, and rerun the game-changes audit
+  before starting a new phase.

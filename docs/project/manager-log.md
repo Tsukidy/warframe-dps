@@ -17,6 +17,14 @@ points to them.
 | 2026-11 (start) | Languages | English only, but every UI string goes through an i18n layer so languages can be added later as data. |
 | 2026-11 (start) | Scope | Server-only features of the inspiration (monthly top-20 usage chart, donations, Telegram) are out of scope (recorded in CLAUDE.md). |
 | 2026-11-24 | Pause | Pause after the step in flight and write continuation documents (this log, `continuation.md`, `open-items.md`). Then, because usage was running out: stop immediately, no further agent runs. The manager stopped the running workflows and merged T01b, T01c and T03 by hand. |
+| 2026-12-28 | Request | Audit the damage calculation, find flaws and per-weapon edge cases, make effects such as primary CO and Primary Compression switchable per weapon in the UI but automatic where possible, document the research, and turn the remaining work into `ready-for-agent` tickets. Verbatim in `continuation.md` §1.2. |
+
+**Waiting for the owner** (ticket HUMAN-2; answers go into the table above, lasting rules into CLAUDE.md "Decisions"):
+
+| Id | Question | Until answered |
+|---|---|---|
+| OD-1 to OD-6 | The six decisions of `docs/mechanics/10-behaviour-profiles-and-overrides.md` §9.1 | Work proceeds on the recommended defaults given there. |
+| Q-U1 | Licence and publication of wiki-derived data (`overview.md` AD-11), now that the repository is known to be public | No default. T18 is blocked and no generated wiki-derived data is committed. |
 
 ## 2. Effort approvals
 
@@ -30,6 +38,25 @@ only the tasks listed):
 
 Everything else runs at high. Never `max` without asking.
 
+**Since 2026-12-28** (the owner's manager and subagent-guidelines skills): subagents are Opus unless the owner approves
+another model, and the manager chooses the level per task instead of high for everything: low for mechanical work, medium for
+clear scope, high where being wrong is likely or costly, xhigh only where approved, max only with the owner's confirmation
+each time. The tickets use xhigh for seven of the tasks approved above: T06, T14, T15b, T15c, T16, T32 and T40. The other
+approved tasks run at the level their ticket states.
+
+Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
+
+| Work | Agents | Effort |
+|---|---|---|
+| Rebuild the reference cache `research/external/` | 1 | medium |
+| Audit: a researcher and a verifier for each of eight topics | 16 | high |
+| Synthesis: register and test list, design, design review | 3 | high |
+| Ticket plan | 1 | high |
+| Ticket drafts: writers | 7 | medium |
+| Ticket drafts: reviewers | 2 | high |
+| Apply the manager's decisions to the plan and the drafts | 1 | medium |
+| Create the GitHub issues and record their numbers | 1 | medium |
+
 ## 3. Manager rulings
 
 | Date | Ruling | Where recorded |
@@ -38,10 +65,25 @@ Everything else runs at high. Never `max` without asking.
 | 2026-11 | When the inspiration and the wiki disagree, both are recorded and the choice is explained in the discrepancy register (00 §5.2, D-001 … D-095, plus per-document D-<nn>-xx); the engine follows the game, and a `Compat` toggle reproduces the inspiration where useful for the oracle tests. | 00 §5 |
 | 2026-11-24 | Rulings on the T01a contract requests C-1 to C-16 (most accepted as following the spec; C-4 and C-12 left to T01d; `.cargo/config.toml` assigned to T01c). | `CONTRACTS.md` "Manager · Rulings on T01a requests" |
 | 2026-11-24 | New task T01d (contract sync to the converged spec) added to the work breakdown. | `work-breakdown.md` "### T01d" |
-| 2026-11 | Licence of wiki-derived data is **not** decided: it is the user's open question Q-U1 (AD-11). Interim rule: `data/generated/` is committed to this private repository with `data/generated/LICENSE` (CC BY-NC-SA 3.0) and `data/NOTICE.md`; nothing is published. Ask the user before T18 first commits `data/generated/`, and repeat it in the final report. | `docs/architecture/overview.md` AD-11, §6 R-3 |
+| 2026-11 (**interim rule corrected 2026-12-28, see below**) | Licence of wiki-derived data is **not** decided: it is the user's open question Q-U1 (AD-11). Interim rule: `data/generated/` is committed to this private repository with `data/generated/LICENSE` (CC BY-NC-SA 3.0) and `data/NOTICE.md`; nothing is published. Ask the user before T18 first commits `data/generated/`, and repeat it in the final report. | `docs/architecture/overview.md` AD-11, §6 R-3 |
 | 2026-11 | Architecture request R-1 (toggle numbering) is settled by the spec: 00 §6.1 now numbers T-30 … T-43 (melee plan is T-30, capacity mode T-35, lower ranks T-36). T01d applies it to the code. R-2 (spec vectors for new DSL constructs) stays on its provisional choice. | `docs/architecture/overview.md` §6; 00 §6.1 |
+| 2026-12-28 | **R-A.** The spec baseline moves to Hotfix 45.0.5.1 (WFCD warframe-items v1.1276.74). Applying that to the spec is ticketed work, not yours. ("Yours" addresses the audit and synthesis agents.) | register §5 |
+| 2026-12-28 | **R-B.** Where sources are evenly split or silent on a behaviour (examples: Scourge primary fire adding or multiplying CO; whether a buff the Snapshotting page does not list reads Ability Strength at cast or live), the automatic default keeps what the spec does today, is marked as a conflict or guess, and the user can override it. | register §5 |
+| 2026-12-28 | **R-C.** Beam ramp start values (AUD-RG-14): the source ranking of 00 section 1.4 stands. The weapons released after the patch note take their page values; the others keep the patch-note value, marked UNVERIFIED, until tested in game. | register §5 |
+| 2026-12-28 | **R-D.** A finding whose verdict is "unverifiable" (for example AUD-DE-04) is not a spec fix; it goes to the in-game test list. | register §5 |
+| 2026-12-28 | **Correction of the November licence ruling.** The interim rule (commit `data/generated/` to "this private repository") assumed a private repository. `tsukidy/warframe-dps` is public (checked through the GitHub API), so the rule cannot be applied as written and is suspended. T18 is blocked by HUMAN-2, and no generated wiki-derived data is committed until the owner answers. The mini fixtures in `data/fixtures/mini/`, made from wiki data modules, were already committed and pushed in November; nothing was changed or removed. | `ticket-plan.md` §5.4; `overview.md` AD-11; `pipeline.md` §10 |
+| 2026-12-28 | Where the register and the behaviour design disagree on a default, the design wins. | `ticket-plan.md` §5.2 (lists the clusters) |
+| 2026-12-28 | The behaviours NF-1 to NF-10 are to be fixed, not only recorded. | `ticket-plan.md` §5.2 |
+| 2026-12-28 | The T03 review fixes come after T01d. | `ticket-plan.md` §5.4; `open-items.md` §3 |
+| 2026-12-28 | The final spec recheck is six tickets (SPEC-98a to SPEC-98c, SPEC-99a to SPEC-99c), because one agent cannot hold the whole spec. | `ticket-plan.md` §6 |
+| 2026-12-28 | The large curation tickets T23, T53, T54 and T55 are not split. They carry commit groups and a rule for staying open across sessions. | the tickets |
+| 2026-12-28 | No separate ticket for the remaining wiki line citations of cluster AC-128. Untouched citations refer to the 2026-11-23 revisions. | `ticket-plan.md` §6 |
+| 2026-12-28 | T02d is blocked by T02a and T02b. | `ticket-plan.md` §6 |
+| 2026-12-28 | T50 owns writing the hand-kept behaviour records into the bundle. | the ticket |
+| 2026-12-28 | T12 makes mock responses the default for browser tests, with a switch to the real binary. | the ticket |
+| 2026-12-28 | Work proceeds on the recommended defaults of OD-1 to OD-6 until the owner answers in HUMAN-2. The licence question has no default. | section 1; `ticket-plan.md` §2.9 |
 
-## 4. Spec rounds and their outcome
+## 4. Spec, audit and ticket rounds and their outcome
 
 | Round | What | Result |
 |---|---|---|
@@ -49,6 +91,9 @@ Everything else runs at high. Never `max` without asking.
 | Consistency pass | Three xhigh critics (overview correctness, cross-document consistency, edge-case completeness) → one fixer per document | 95 issues (12 critical, 41 major); 00-overview reviewed for the first time; toggles T-30 … T-43 adopted; D-095 added. |
 | Follow-up | 00 first, then the topic documents follow it; xhigh recheck and fixes | All round-1 follow-ups applied; 5 critical/major found and fixed by the recheck. |
 | Converge loop | Triage of the residual tail → fixers → recheck, at most two rounds | Two fix rounds applied; final recheck stopped at the pause (open-items §5). |
+| Damage audit (2026-12-28) | Eight topics, a researcher and an independent verifier each (`damage-audit-research.js`, run as three workflows side by side) | 213 findings: 137 confirmed, 64 corrected, 1 unverifiable, 1 not checked, 10 added by verifiers; none refuted as a whole. The game is at Hotfix 45.0.5.1, the spec at 44.1.4. The recomputed vectors of 00, 01 and 02 reproduced. |
+| Audit synthesis (2026-12-28) | Register and in-game test list; behaviour-profile design and its review (`damage-audit-synthesis.js`) | 170 clusters (10 critical, 101 major, 59 minor) and NF-1 to NF-10; 83 tests; document 10, whose review found and fixed 37 issues (3 critical). |
+| Tickets (2026-12-28) | Planner, seven writers, two reviewers (`ticket-drafts.js`), then the manager's decisions applied | 108 tickets in `ticket-plan.md`; the reviewers fixed 194 defects in the drafts. Issue numbers are in the plan's "Issue" column. |
 
 ## 5. Candidate standing corrections
 
@@ -60,3 +105,6 @@ Mistakes seen once; promote to CLAUDE.md "Standing corrections" if they happen a
 - Fixers working in parallel leave other documents inconsistent (spec rounds). Rule if repeated in code: "When your
   change requires another owner's file to change, record the exact required change in your report; do not leave it
   implicit."
+- The manager wrote the interim licence rule for "this private repository" without checking; the repository is public
+  (found 2026-12-28). Rule if repeated: "Check facts about the hosting, such as repository visibility, through the API
+  before writing a rule that depends on them."

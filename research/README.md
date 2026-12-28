@@ -2,6 +2,6 @@
 
 Everything in this directory is work in progress and may be wrong. Finished, cross-checked material moves to `docs/`.
 
-- `findings/` — one file per topic. First line: `Status: draft | cross-checked | superseded`. Cite sources inline.
-- `test-cases/` — builds with expected results. `user-example-furis.json` is the build from the warframe-damage.com link the project was started from (decoded from its `?p=` parameter).
-- `external/` — gitignored third-party references. `inspiration/` holds the warframe-damage.com page, guide and JS bundle (`min.pretty.js` is the readable copy). `decode-inspiration-url.js` decodes a `?p=` build link (needs the `lz-string` npm package on `NODE_PATH`).
+- `findings/` — one file per topic. First line: `Status: draft | cross-checked | superseded`. Cite sources inline. The eight `audit-2026-12-<topic>.md` files are the damage-calculation audit of 2026-12-28; `docs/mechanics/audit-2026-12-register.md` merges them.
+- `test-cases/` — builds with expected results. `user-example-furis.json` is the build from the warframe-damage.com link the project was started from (decoded from its `?p=` parameter). `in-game-tests-2026-12.md` lists 83 tests to run in the game (no results yet).
+- `external/` — gitignored third-party references. `inspiration/` holds the warframe-damage.com page, guide and JS bundle (`min.pretty.js` is the readable copy; the project uses v5.07 of 2026-12-28, see `docs/project/continuation.md` §4). `decode-inspiration-url.js` decodes a `?p=` build link (needs the `lz-string` npm package on `NODE_PATH`).

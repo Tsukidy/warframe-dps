@@ -1,9 +1,22 @@
-Status: living (project management; open items at the pause of 2026-11-24)
+Status: living (project management; open items at the pause of 2026-11-24, all carried by tickets since 2026-12-28)
 
 # Open items at the pause
 
 Everything left unfinished when the work paused, in the order `continuation.md` §5 handles it. Each item names its
 source so the next session can verify it before acting.
+
+Since 2026-12-28 each section is carried by tickets of [`ticket-plan.md`](ticket-plan.md). The text below is still the state
+of November and stays, because the tickets point at its sections. Where the text and a ticket disagree on order or effort,
+the ticket is newer.
+
+| Section | Ticket |
+|---|---|
+| 1 Failing checks | T01d; the owners behind the `doc-check` names (C-18): DES-7 |
+| 2 Contract requests | OPEN-1, including the renumbering; C-4 and C-12: T01d; the D-028 register row behind C-17 of T01c: SPEC-20a |
+| 3 T03 review issues | T03; item 15 (ownership map): DES-7 |
+| 4 Items left undone | T03; the lint-engine list of T01c: T01d; the full rule tables: T03b and T03c |
+| 5 Spec | The recheck of the last converge round: SPEC-99a and SPEC-99b, inside the final recheck SPEC-98a to SPEC-99c; the `OQ-` items: HUMAN-1 |
+| 6 `research/external` rebuild kit | OPEN-2 |
 
 ## 1. Failing checks on the branch head
 

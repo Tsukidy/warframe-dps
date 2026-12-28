@@ -18,6 +18,8 @@ Until 2026-12-28 these decisions stood in `CLAUDE.md`. Documents and code commen
 | 2026-11 | The optimizer runs locally in Rust, may take a while, and uses all CPU cores. |
 | 2026-12-28 | Effects that apply differently per weapon (such as Condition Overload or Primary Compression) get behaviour settings per attack. They are resolved automatically where possible, and the user can override them in the UI. Design: [`10-behaviour-profiles-and-overrides.md`](../mechanics/10-behaviour-profiles-and-overrides.md). |
 | 2026-12-28 | The interface is our own; the owner will adjust it. The site warframe-damage.com ("the inspiration") was the starting point, not a standard. |
+| 2026-12-28 | The interface is modelled on a modern version of Warframe's in-game mod screen. Direction: [`ui-direction.md`](../architecture/ui-direction.md). The owner reviews a mockup before the frontend tickets start (ticket HUMAN-3). |
+| 2026-12-28 | The game's own mod card art is used. How it reaches an installed copy is still open (ticket HUMAN-2, point 7). |
 
 Still with the owner (ticket HUMAN-2): OD-3 to OD-6 (document 10 §9.1) and the licence of wiki-derived data. The log has the details.
 

@@ -16,7 +16,7 @@ the final say (R-F), and recent tested spreadsheet data comes before untested en
 | 2 Contract requests | OPEN-1, including the renumbering; C-4 and C-12: T01d; the D-028 register row behind C-17 of T01c: SPEC-00 and SPEC-03 (SPEC-20a is closed) |
 | 3 T03 review issues | T03; item 15 (ownership map): DES-7 |
 | 4 Items left undone | T03; the lint-engine list of T01c: T01d; the full rule tables: T03b and T03c |
-| 5 Spec | The recheck of the last converge round: SPEC-99a and SPEC-99b, inside the final recheck SPEC-98a to SPEC-99c; the `OQ-` items: HUMAN-1 |
+| 5 Spec | The recheck of the last converge round: SPEC-99a and SPEC-99b, inside the final recheck SPEC-98a to SPEC-99c; the `OQ-` items: SPEC-11a to SPEC-11c (check against the wiki), then HUMAN-1 (tests) |
 | 6 `research/external` rebuild kit | OPEN-2 (wiki, WFCD and Public Export only) |
 
 ## 1. Failing checks on the branch head
@@ -172,6 +172,11 @@ A later task (T07, T08b, T14) that needs more rule rows would have to edit the T
   fixture generator was a scratch tool and is not committed.
 
 ## 5. Spec
+
+Since 2026-12-28 tickets carry both points. The spec work has 37 open tickets of 136 in all, and of the spec only SPEC-00 can start at once (the full list of tickets that can start is in
+`continuation.md` §5). The recheck of the first point is part of SPEC-98a to SPEC-99c, which come after the topic tickets, SPEC-13, SPEC-11a to SPEC-11c and SPEC-12.
+SPEC-11a to SPEC-11c check the open questions of the second point against the wiki; what they leave open goes to HUMAN-1. The gap analysis, which found that nobody had
+that second task, is [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md).
 
 - The converge loop ran two fix rounds; its final recheck was stopped, so the last round's fixes are unverified. Run
   `tools/orchestration/spec-converge.js` once more (input: a file listing "verify the last converge round", or the

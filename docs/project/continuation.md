@@ -187,14 +187,14 @@ documents 00, 01 and 02 all reproduced, so the flaws found are game changes and 
 | November research | Done: 20 topic files, 2 architecture proposals in `research/findings/`. |
 | December audit | Done, cross-checked: 213 findings in eight files. |
 | Research round two | Done, cross-checked: 40 findings in three files; 867 gun attacks, 53 Incarnon lines with 456 perks, two guns worked end to end. A fourth file compares the community spreadsheets: 428 of the 867 attacks, 223 with a damage reading. |
-| Register | Done and revised under R-F and R-G: 198 clusters (10 critical, 116 major, 72 minor) and eleven behaviours NF-1 to NF-11. AC-171 to AC-198 have **no ticket yet**, and many older defaults changed (register section 1 lists them for each rule). A row is open until its correction is in the spec. |
+| Register | Done and revised under R-F and R-G: 198 clusters (10 critical, 116 major, 72 minor) and eleven behaviours NF-1 to NF-11. Every cluster but AC-22 (out of scope) has one ticket that closes it. Many older defaults changed (register section 1 lists them for each rule). A row is open until its correction is in the spec. |
 | Spec `docs/mechanics/00-09` | Reviewed in November for Hotfix 44.1.4. Corrections for Update 45: tickets SPEC-00 to SPEC-99c. |
 | Behaviour-profile design (document 10) | Reviewed, then revised under R-F and again under R-G without a second review; not implemented, and not yet applied to the spec or the architecture documents. Each attack gets a profile of 29 fields. A field is resolved in the order user override, tested result for the attack, wiki on the attack, wiki on the weapon, wiki in general, our own test, inference, fallback, and is shown with its evidence level and the date of a test; only what tests and wiki leave open is flagged. The audits' 82 toggle candidates became 21 existing toggles, 30 profile fields, 20 scenario or buff inputs, one new toggle T-44 (it covers seven of the candidates, all unsettled global rules) and 4 rejected or merged. |
 | Architecture `docs/architecture/`, `docs/data/` | Reviewed in November. The design and Update 45 are applied by tickets DES-1 to DES-7. |
 | T01a, T01b, T01c | Merged in November. The contract requests of T01b and T01c still need rulings (OPEN-1). `spec-sync --check`, three of its tests and `doc-check` fail as expected until T01d (open-items §1). |
 | T03 mini fixtures | Merged in November; its 15 review issues (2 critical) are not fixed. Ticket T03 is that fix. |
 | T01d, T02a-d, T03b, T03c, T04 and later | Not started. |
-| Tickets | **Not yet updated for R-F, R-G and round two.** 108 created; 6 of them closed as out of scope by the owner's decision on the inspiration (SPEC-20a, SPEC-20b, SPEC-21a to SPEC-21c, T36). Open: 102 (spec 26, design application 7, open items 2, wave 0: 10, wave 1: 12, wave 2: 34, wave 3: 7, wave 4: 2, human 2). Effort of the open ones: high 36, medium 57, xhigh 7; the two human tickets have none. New implementation tasks: T42 to T58. |
+| Tickets | Up to date with R-F, R-G, round two and the gap analysis ([`gap-analysis-2026-12.md`](gap-analysis-2026-12.md): what was missing to reach completion; the rulings on it are in `ticket-plan.md` §9). 142 created; 6 of them closed as out of scope by the owner's decision on the inspiration (SPEC-20a, SPEC-20b, SPEC-21a to SPEC-21c, T36). Open: 136 (spec 37, design application 7, open items 2, wave 0: 10, wave 1: 12, wave 2: 34, wave 3: 10, wave 4: 3, human 5, research 6, operations 8, documentation 2). Effort of the open ones: high 50, medium 72, xhigh 7, low 2; the five human tickets have none. New implementation tasks: T42 to T58 and T61 to T64. DES-8, T59 and T60 (interface and game pictures) are not written until the owner has answered HUMAN-3. |
 | Parity with the inspiration | Out of scope since 2026-12-28. The spec, the architecture documents and the merged code (compat flags, link import types, parity outputs) still contain it: the spec tickets, DES-1 to DES-7 and T01d remove it. |
 | In-game tests | 125 proposed (83, 39 of round two, 3 from the spreadsheets), none run; 41 needed and 14 partly (HUMAN-1). |
 
@@ -233,38 +233,43 @@ in the plan means that no issue number is recorded for that ticket.
 
 ## 5. Next steps
 
-**First, update the tickets.** R-F, R-G and round two changed what several tickets must do, and the clusters AC-171 to AC-198 belong to no
-ticket. Update the plan (sections 2, 3.1, 5.1 and 5.2 still name R-B, R-C and the old defaults) and the GitHub issues before any spec ticket
-starts. SPEC-00 must write the source order of `decisions.md` §2 into 00 §1.4, and HUMAN-2 must name `decisions.md` instead of CLAUDE.md. Confirm the
-applications of R-G listed in `manager-log.md` §3.
+The gap analysis is [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md): it lists what the tickets still missed to bring the project to completion, and 30 tickets
+came from it (`ticket-plan.md` §9). The tickets, the plan and the GitHub issues agree since then. Still to do for the manager: confirm the applications of R-G listed in
+`manager-log.md` §3.
 
-Then run the tickets. `ticket-plan.md` section 1 explains the order, the labels and the short names; section 2 lists every ticket
+Run the tickets. `ticket-plan.md` section 1 explains the order, the labels and the short names; section 2 lists every ticket
 with its blockers and effort. Work on issues that are labelled `ready-for-agent` and not `blocked`. When a ticket closes,
 remove `blocked` from every ticket whose blockers are now all closed.
 
-**Can start at once:** SPEC-00, OPEN-1 and OPEN-2. SPEC-00 goes first, because every other spec ticket waits for it. OPEN-1
-only drafts rulings: the manager confirms or changes each one before the ticket closes.
+**Can start at once:** SPEC-00, OPEN-1, OPEN-2, RES-1 to RES-6 and OPS-4. SPEC-00 goes first, because the other spec tickets wait for it. OPS-4 is worth doing before
+the first implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or changes each one before the ticket closes. The summary of RES-1 goes into
+HUMAN-2 before the owner decides about game pictures.
 
 **Waits for the owner** (label `needs-human`):
 
-- **HUMAN-2**: the owner decisions OD-3 to OD-6 (OD-1 and OD-2 were settled by R-F) and the data licence (Q-U1). OD-3 to OD-6 hold nothing up: work proceeds on the
-  recommended defaults of document 10 §9.1. The licence has no default and blocks T18, and through it every task that needs
-  the real game data. Remind the owner early.
+- **HUMAN-2**: the owner decisions OD-3 to OD-6 (OD-1 and OD-2 were settled by R-F), the data licence (Q-U1), and since the gap analysis game pictures, the licence of
+  our code, releases, the default branch and the scope exclusions. OD-3 to OD-6 hold nothing up: work proceeds on the recommended defaults of document 10 §9.1. The
+  licence has no default and blocks T03b, T03c and T18, and through them wave 1 and every task that needs the real game data. T03 does not wait for it. The other points hold up OPS-1,
+  OPS-7, OPS-8 and SPEC-15. He can answer in parts. Remind the owner early.
+- **HUMAN-3**: the look of the interface. The owner reviews the mockup; until then the screens (T12, T30, T31, T35, T57, T58) wait. Before the ticket closes, the manager
+  writes the missing interface tickets (`ticket-plan.md` §9).
+- **HUMAN-4** and **HUMAN-5**: the owner tries the screens, and later the finished app. Both are blocked until there is something to try.
 - **HUMAN-1**: the in-game tests. It blocks nothing. Only the tests marked *needed*, *partly settled* or *partly answered* can change a default, and the
   two control tests IGT-03 and T-6 show whether the readings of 2022 and 2023 still hold; the others are checks of what the wiki or a tester states. T40 uses the results that exist.
 - **Page against data module**: which of the two counts when they give different numbers. Until he answers, the page value is the default, flagged.
 
 **Order:**
 
-1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10, then the final recheck (SPEC-98a to SPEC-99c). Each ticket also removes
-   what served parity with the inspiration from its sections, and lists the rules that had only the inspiration as a source.
+1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10 with the research RES-2 to RES-6 beside them; SPEC-13 (the research results), SPEC-11a to SPEC-11c (open questions
+   checked against the wiki) and SPEC-12; then the final recheck (SPEC-98a to SPEC-99c) and SPEC-14 (has the game moved?). SPEC-15 depends on the owner and holds nothing up.
+   Each ticket also removes what served parity with the inspiration from its sections, and lists the rules that had only the inspiration as a source.
    SPEC-98a to SPEC-98c turn these lists into in-game tests: tell the owner when the test list has grown.
 2. **Apply it**: the architecture documents and the work breakdown (DES-1 to DES-7), then T01d, then the rest of wave 0. The T03
    review fixes come after T01d.
 3. **Whole-contract review** before wave 1: ticket T43. It reviews every frozen interface (`wfd-model`, the engine contracts
    of T02a, the crate APIs, the API DTOs, the curated schema) against the spec and the architecture, then fixes. No script
    exists for it; the critic, fixer, recheck loop of `spec-converge.js` can be adapted.
-4. **Waves 1 to 4**, honouring each ticket's blockers. The large curation tickets T23, T53, T54 and T55 are not split: they
+4. **Waves 1 to 4**, honouring each ticket's blockers. The end: T61 and T62 (real data), T39, T63, T40, T64, then T41 and HUMAN-5, last the release OPS-7. The large curation tickets T23, T53, T54 and T55 are not split: they
    carry commit groups and a rule for staying open across sessions.
 5. **Final report to the user**, which must include:
    - the licence situation of wiki-derived data: CC BY-NC-SA 3.0, `overview.md` AD-11, the repository is public, and the
@@ -275,7 +280,7 @@ only drafts rulings: the manager confirms or changes each one before the ticket 
      tests of `in-game-tests-2026-12.md` that still have no result).
 
 Before starting a new phase, check whether the game has moved past Hotfix 45.0.5.1. If it has, rerun the game-changes audit
-first (section 6.3).
+first (section 6.3). OPS-5, OPS-6 and SPEC-14 turn this into a routine.
 
 ---
 

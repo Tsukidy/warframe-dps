@@ -8,7 +8,8 @@ hold the evidence, the tables of values and the worked numbers; the register hol
 
 **Rule for implementers.** Before implementing or editing a spec section, read the rows for that section in
 [Index by spec document](#3-index-by-spec-document). An open row means that the section must not be implemented as
-written. A row is open until its correction has landed in the spec; the Ticket column of section 2 will name the ticket.
+written. A row is open until its correction has landed in the spec; the Ticket column of section 2 names the ticket. A row whose
+Ticket cell says "out of scope" is not open: nothing in it is to be done (section 4.3).
 
 Conventions: `AC-nn` is a cluster here, `AUD-XX-nn` a finding in an audit file, `IGT-nn` a test in
 [in-game-tests-2026-12.md](../../research/test-cases/in-game-tests-2026-12.md). Symbols, `D-`, `OQ-`, `EC-`, `TV-` and `E-` numbers are
@@ -43,8 +44,8 @@ data modules already hold Update 45 values, so data built today does not match t
 **The wiki.** It also corrected or rewrote pages the spec cites: the DoT tick formula, level scaling (Eximus base level),
 Primary Compression, the parent links and triggers of the weapon modules, and the CO page's labels.
 
-**The inspiration.** It published a rewritten bundle, v5.07, on 2026-12-28. Many register rows and the compat profile
-describe the old bundle, which can no longer be downloaded.
+**The inspiration.** It published a rewritten bundle on 2026-12-28. The owner decided the same day that the site is no longer a
+reference for this project, so nothing follows from that (ruling R-E, section 4.3).
 
 **The spec itself.** For the version it targets, the formula structure and the recomputed test vectors hold, with a few
 exceptions listed below. The largest flaws not caused by the update are missing weapon passives, the kitgun
@@ -54,7 +55,7 @@ explosions and the ability combo of pseudo-exalted weapons.
 
 **Kinds.** `rebaseline-U45`: Update 45 changed the game. `flaw`: the spec is wrong. `gap`: the spec is silent or an open item can be
 updated. `contradiction`: sources, or two spec documents, disagree with each other or with the current wiki text. `data-pipeline`: a
-problem of the imported data. `inspiration-compat`: the oracle. `needs-in-game-test`: no source can settle it.
+problem of the imported data. `inspiration-compat`: comparison with the inspiration, out of scope since 2026-12-28. `needs-in-game-test`: no source can settle it.
 
 | Kind | critical | major | minor | total |
 |---|---|---|---|---|
@@ -96,7 +97,7 @@ findings. Section numbers are those of the spec document named before them; `dom
 | AC-19 | Health damage is rounded to whole numbers when it is deducted | major | contradiction | AUD-DE-06, AUD-DP-14 | 00 §2.1 (U-5); 03 §9.5; 05 §6.4; 08 §6.4, §8.12; engine.md §12 | In the depleting (TTK) pass round each instance's health damage with floor(x + 0.5) just before the deduction, after attenuation; leave expected-value and DPS outputs, shields and overguard unrounded. The page states it for damage over time; for direct hits it is a reading, marked UNVERIFIED. Test: IGT-37. | medium | SPEC-08 #18 |
 | AC-20 | Four common mods raise the Puncture stack cap by one | major | rebaseline-U45 | AUD-GC-08, AUD-DP-05, AUD-DE-08 | 00 §2.4 (punc_cc), §3.7 (CD-07); 02 §4.2 (E-2.4); 03 §4.1, §6.1 (E-3.2), §8.3 | In E-3.2 add β_PUN = 1 while the weapon that applies the proc carries Piercing Caliber, Breach Loader, Bore or Auger Strike: cap 6 on normal enemies, so punc_cc reaches +0.30 (the value formula 0.05·n is already general). Evensong's radial stays at 7, and at 5 on capped or overguarded enemies; do not apply a Marrow bonus yet. Test: IGT-31, IGT-32. | high for normal enemies; UNVERIFIED: capped enemies with another weapon (5 by the inspiration only) and whether Evensong's direct hit gains the +1 | SPEC-03 #4 |
 | AC-21 | Side effects of the combined types on existing mechanics are not stated | major | rebaseline-U45 | AUD-GC-07 | 01 §4.9 (E-1.7), §4.10.4, §4.12 (E-1.9); 04 §5.4 (Melee Influence), §12 (EC-04-89); 05 §5.1, §9.4 | Add the interaction rows: Bind does not trigger Shattering Impact; Phoenix Talons has no interaction with Bind, Marrow or Rend; Reactive Storm does not convert Bind (so E-1.16 runs before it); Melee Influence spreads none of Tau, Bind, Marrow and Rend; forced physical procs never combine; the physical part's faction modifier is lost. Test: IGT-09. | high; open: the exact Phoenix Talons arithmetic when its type is merged | SPEC-01 #2 |
-| AC-22 | The inspiration was rewritten (v5.07); many register rows and the compat profile describe code that no longer exists | major | inspiration-compat | AUD-GC-27, AUD-DP-16, AUD-DE-11, AUD-CO-17, AUD-ML-31, AUD-DE-15 | 00 §4.6, §5.1, §5.2 (D-001, D-026, D-054, D-056); 01 §7; 02 §7; 03 §13, §17; 04 §13; 05 §22; 06 §14; 07 §12; 08 §8.8, §11.1, §15; 09 §17; domain-model.md §9.5; engine.md §10; testing.md §5; work-breakdown.md §T36 | Re-derive the inspiration rows against v5.07 (the November bundle can no longer be fetched), pin the oracle to a stored copy of one bundle version, and drop the Compat switch from rows where the site now follows the game (grid 1/32, Heat strip ramp, level scaling, shield gate and others); rows listed in no audit are unchecked and must be re-verified before use. New behaviour to record: the CO count is live in the per-hit simulation but static in the arsenal numbers; Magnetic break has an extra packet with no game source; unique melee combos and Tennokai are modelled. Test: IGT-39. | high for the rows listed (code read, not run) | SPEC-20a #22 |
+| AC-22 | The inspiration was rewritten (v5.07); many register rows and the compat profile describe code that no longer exists | major | inspiration-compat | AUD-GC-27, AUD-DP-16, AUD-DE-11, AUD-CO-17, AUD-ML-31, AUD-DE-15 | 00 §4.6, §5.1, §5.2 (D-001, D-026, D-054, D-056); 01 §7; 02 §7; 03 §13, §17; 04 §13; 05 §22; 06 §14; 07 §12; 08 §8.8, §11.1, §15; 09 §17; domain-model.md §9.5; engine.md §10; testing.md §5; work-breakdown.md §T36 | Re-derive the inspiration rows against v5.07 (the November bundle can no longer be fetched), pin the oracle to a stored copy of one bundle version, and drop the Compat switch from rows where the site now follows the game (grid 1/32, Heat strip ramp, level scaling, shield gate and others); rows listed in no audit are unchecked and must be re-verified before use. New behaviour to record: the CO count is live in the per-hit simulation but static in the arsenal numbers; Magnetic break has an extra packet with no game source; unique melee combos and Tennokai are modelled. Test: IGT-39. | high for the rows listed (code read, not run) | out of scope (owner decision 2026-12-28) |
 | AC-23 | The wiki weapon modules changed after the review: parent links, triggers, cluster counts, key names | major | data-pipeline | AUD-RG-03, AUD-GC-17 | 04 §2.5 (D5a), §2.6, §2.14 (row 202); 06 §4.1, §4.2, §4.3, §9.1, §9.2; pipeline.md §3.3, §5.3, §7 | Pin a module revision per slot, regenerate the tables of 06 §4.2, §4.3 and §9.1 against it, and fail the build when an override contradicts or repeats the data. Battacor, Onos and Stug "Blob Explosion" overrides are redundant now; do not delete the cluster overrides, because the data now links cluster contacts to the explosion, which breaks D5a and `co_ref = parent` unless both are reworded to "nearest non-AoE ancestor". | high | SPEC-06a #14 |
 | AC-24 | Lanka: the "infinite fire rate" marker is gone from the data, which would halve its rate | major | data-pipeline | AUD-GC-16, AUD-RG-04 | 06 §3, §4.1, §4.3, §5.8, §6.4 (E-6.12), §10.1, §13 (EC-06-06), §15 (OQ-614), §16 (TV-06-22) | Read the new weapon keys: `CalcIgnoresFireRate = true` (Lanka only) sets the 1/FR term to 0 on CHARGE attacks while FR0 = 1 stays for anything that needs a number; `CalcIgnoresReload = true` (Epitaph, Epitaph Prime) replaces the hand list of no-reload weapons. | high | SPEC-06a #14 |
 | AC-25 | Eleven catalogue mods are Conclave-exclusive and no rule removes them | major | flaw | AUD-WB-12 | 00 §1.3; 04 §5.3, §14 (OQ-443); 09 §3.1, §3.3 | Delete Final Tap, Triple Tap, Measured Burst, Sudden Justice, Gorgon Frenzy, Lie In Wait, Soaring Strike, Plan B, Kill Switch, Emergent Aftermath and Secondary Wind, and add a build rule: a mod whose `InternalName` contains `/PvPMods/` is not selectable unless it is on the PvE allow list of 23 mods (Shrapnel Rounds, Double Tap, Spring-Loaded Broadhead and others, listed in the finding). | high | SPEC-09 #19 |
@@ -280,7 +281,7 @@ Every Verification line carries the same date, so the date alone does not order 
 | AC-69, AC-110 | Zenistar's disc and CO: row 169 with ratio 10.4 (CO page) against "does not affect" (weapon page). | Row kept, marked disputed; combo multiplier and Killing Blow off. | No verifier could decide it; R-B keeps today's behaviour (IGT-43). |
 | AC-08, AC-50 | Dual Coda Torxica's spores: a vulnerability of +0.50 (ranged Table 3.A) against a weapon-side factor (FB). | Weapon-side factor in G, twice on DoT. | The page says it acts like a faction mod and applies twice to status effects; V does not double-dip. |
 | AC-23 | Cluster parent links: "the parents do not change, overrides can become assertions" (GC) against "cluster contacts now point to the explosion, keep the overrides" (RG). | Keep the cluster overrides; only Battacor, Onos and Stug "Blob Explosion" are redundant. | The RG verifier re-parsed both revisions; the GC verifier did not recheck the parent links. |
-| AC-22 | Freeze the compat profile to the November bundle or drop it (GC), or re-derive on v5.07 (DP, DE). D-044 "no difference in form" (GC) against remaining differences on Techrot and Orokin shields (DE); D-056 "live count" (GC) against live only in the per-hit simulation (CO). | Re-derive on v5.07; the narrower statements of DE and CO. | The November bundle can no longer be fetched; DE and CO read the exact functions. |
+| AC-22 (out of scope, see 4.3) | Freeze the compat profile to the November bundle or drop it (GC), or re-derive on v5.07 (DP, DE). D-044 "no difference in form" (GC) against remaining differences on Techrot and Orokin shields (DE); D-056 "live count" (GC) against live only in the per-hit simulation (CO). | Re-derive on v5.07; the narrower statements of DE and CO. | The November bundle can no longer be fetched; DE and CO read the exact functions. |
 | AC-78 | The finding proposes the page values for all 21 weapons; its verifier asks for an explicit decision. | Page values for eight weapons, patch-note value for 13. | Ruling R-C. |
 | AC-51 | The finding would switch Beguiling Lantern off on overguard; a patch line says it applies, a bug line says it does not. | Keeps applying, marked as a conflict with an override. | Ruling R-B, and patch notes outrank page notes. |
 | AC-52 | The finding evaluates unlisted buffs as cast-time snapshots and asks for a decision. | Unlisted buffs keep the build's single Strength, marked as a guess. | Ruling R-B. |
@@ -601,7 +602,7 @@ equations, tables, rows or ids that the cluster touches there. `NF-n` is an entr
 | §8.8 Parity outputs (the inspiration's result rows) | AC-22 |
 | §8.12 Display rounding | AC-19 |
 | §11.1 Compat flags owned by this document | AC-22 |
-| §11.4 Touched rows and oracle-safe scenarios | AC-40 |
+| §11.4 Touched rows and oracle-safe scenarios | AC-40 (falls away: SPEC-08 deletes §11, ruling R-E) |
 | §15. Inspiration differences | AC-22 |
 
 ### 09-build-rules.md
@@ -742,12 +743,25 @@ Single claims that the verifiers refuted (section 8 of each audit). None refutes
 | game-changes | The new blend order of level scaling affects the last bits only. | Overguard moves by up to 0.06 %. | AC-122 |
 | game-changes | The spec lists Komorex as not working with Primary Compression. | The spec has no such entry; it imports the table. | AC-07 |
 
+### 4.3 Out of scope by owner decision
+
+The owner decided on 2026-12-28 that the inspiration site is no longer a reference (ruling R-E). These clusters have no ticket.
+
+| Cluster | Reason |
+|---|---|
+| AC-22 The inspiration was rewritten; many register rows and the compat profile describe code that no longer exists | It concerns only how well we describe and reproduce the site. No part of it corrects a rule of the game: the game rule for Magnetic breaks (`03` E-3.10) stands and IGT-39 tests it. The spec tickets delete the `Compat` switches instead of re-checking them. |
+
+Clusters whose correction names the inspiration beside a game source (AC-02, AC-11) stay as they are: the game source carries
+them. Where the inspiration is the only source (the cap of 5 in AC-20 on capped enemies) the value stays UNVERIFIED and is tested
+in the game (IGT-31, IGT-32). In AC-131 the value mode `manual` stays as the user's own input, not for link import.
+
 ## 5. Manager rulings
 
 - R-A. The spec baseline moves to Hotfix 45.0.5.1 (WFCD warframe-items v1.1276.74). Applying that to the spec is ticketed work, not yours.
 - R-B. Where sources are evenly split or silent on a behaviour (examples: Scourge primary fire adding or multiplying CO; whether a buff the Snapshotting page does not list reads Ability Strength at cast or live), the automatic default keeps what the spec does today, is marked as a conflict or guess, and the user can override it.
 - R-C. Beam ramp start values (AUD-RG-14): the source ranking of 00 section 1.4 stands. The weapons released after the patch note take their page values; the others keep the patch-note value, marked UNVERIFIED, until tested in game.
 - R-D. A finding whose verdict is "unverifiable" (for example AUD-DE-04) is not a spec fix; it goes to the in-game test list.
+- R-E. (Owner's decision of 2026-12-28.) The game is the only standard: the wiki, patch notes, the data modules and in-game tests. The inspiration is background reading. Agreeing with it proves nothing and disagreeing with it is no defect. `Compat` switches, the compatibility profile, the comparison with recorded results and the import of its links go. A rule whose only source is the inspiration is kept, marked UNVERIFIED and put on the in-game test list.
 
 ## 6. Per-weapon exception index
 

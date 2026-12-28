@@ -18,6 +18,7 @@ points to them.
 | 2026-11 (start) | Scope | Server-only features of the inspiration (monthly top-20 usage chart, donations, Telegram) are out of scope (recorded in CLAUDE.md). |
 | 2026-11-24 | Pause | Pause after the step in flight and write continuation documents (this log, `continuation.md`, `open-items.md`). Then, because usage was running out: stop immediately, no further agent runs. The manager stopped the running workflows and merged T01b, T01c and T03 by hand. |
 | 2026-12-28 | Request | Audit the damage calculation, find flaws and per-weapon edge cases, make effects such as primary CO and Primary Compression switchable per weapon in the UI but automatic where possible, document the research, and turn the remaining work into `ready-for-agent` tickets. Verbatim in `continuation.md` §1.2. |
+| 2026-12-28 | Role of the inspiration (warframe-damage.com). Asked how far to take it out of the plan. | The owner wrote: "The inspiration is not that important. The important part is the fact that our calculations are proper and correct. We will be making adjustments to things like UI and the such. The reference was just a starting point." Of the options offered the owner chose **Remove it**: drop the compatibility mode, the recording of its results, its build-link import and the citation re-anchoring from scope; close the six tickets that existed only for it; rewrite the accuracy audit to check against the game only (wiki worked examples, patch notes and the in-game tests). The earlier research on it stays as background reading. |
 
 **Waiting for the owner** (ticket HUMAN-2; answers go into the table above, lasting rules into CLAUDE.md "Decisions"):
 
@@ -33,7 +34,7 @@ only the tasks listed):
 
 | Approval | Covers |
 |---|---|
-| "xhigh for all 3" | (1) spec synthesis and adversarial verification (all spec writing, verifying, consistency and converge rounds); (2) the core Rust damage engine (work-breakdown tasks T06, T07, T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17); (3) the final accuracy audit against the inspiration (T40). |
+| "xhigh for all 3" | (1) spec synthesis and adversarial verification (all spec writing, verifying, consistency and converge rounds); (2) the core Rust damage engine (work-breakdown tasks T06, T07, T08a, T08b, T13, T14, T15a, T15b, T15c, T16, T17); (3) the final accuracy audit (T40; approved when it was planned against the inspiration, since 2026-12-28 an audit against the game). |
 | "xhigh for both" | (1) the contract tasks T01-T02 (T01a, T01b, T01c, T02a, T02b, T02c, T02d; the manager reads it as also covering T01d and the whole-contract review before wave 1, which only check and repair those contracts); (2) the optimizer core (T32; called T28 when it was approved, before the work breakdown was renumbered). |
 
 Everything else runs at high. Never `max` without asking.
@@ -62,7 +63,7 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | Date | Ruling | Where recorded |
 |---|---|---|
 | 2026-11 | Proposals from topic documents to change 00-overview are decided on the evidence; where the evidence is genuinely balanced, the topic document wins (it was researched in more depth) and the point is marked UNVERIFIED. | `docs/mechanics/00-overview.md` Review notes; `tools/orchestration/archive/spec-consistency.js` |
-| 2026-11 | When the inspiration and the wiki disagree, both are recorded and the choice is explained in the discrepancy register (00 §5.2, D-001 … D-095, plus per-document D-<nn>-xx); the engine follows the game, and a `Compat` toggle reproduces the inspiration where useful for the oracle tests. | 00 §5 |
+| 2026-11 | When the inspiration and the wiki disagree, both are recorded and the choice is explained in the discrepancy register (00 §5.2, D-001 … D-095, plus per-document D-<nn>-xx); the engine follows the game, and a `Compat` toggle reproduces the inspiration where useful for the oracle tests. **Replaced on 2026-12-28 by R-E below.** | 00 §5 |
 | 2026-11-24 | Rulings on the T01a contract requests C-1 to C-16 (most accepted as following the spec; C-4 and C-12 left to T01d; `.cargo/config.toml` assigned to T01c). | `CONTRACTS.md` "Manager · Rulings on T01a requests" |
 | 2026-11-24 | New task T01d (contract sync to the converged spec) added to the work breakdown. | `work-breakdown.md` "### T01d" |
 | 2026-11 (**interim rule corrected 2026-12-28, see below**) | Licence of wiki-derived data is **not** decided: it is the user's open question Q-U1 (AD-11). Interim rule: `data/generated/` is committed to this private repository with `data/generated/LICENSE` (CC BY-NC-SA 3.0) and `data/NOTICE.md`; nothing is published. Ask the user before T18 first commits `data/generated/`, and repeat it in the final report. | `docs/architecture/overview.md` AD-11, §6 R-3 |
@@ -82,6 +83,8 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | 2026-12-28 | T50 owns writing the hand-kept behaviour records into the bundle. | the ticket |
 | 2026-12-28 | T12 makes mock responses the default for browser tests, with a switch to the real binary. | the ticket |
 | 2026-12-28 | Work proceeds on the recommended defaults of OD-1 to OD-6 until the owner answers in HUMAN-2. The licence question has no default. | section 1; `ticket-plan.md` §2.9 |
+| 2026-12-28 | **R-E, consequences of the owner's decision on the inspiration.** The game is the only standard; agreeing with the inspiration proves nothing and disagreeing is no defect. (1) SPEC-20a, SPEC-20b, SPEC-21a to SPEC-21c and T36 are closed as out of scope. (2) T40 audits against the game: vectors recomputed independently, wiki examples, recorded in-game results, agreement of the evaluators. (3) T17 has no compatibility profile, T10 only our own codes, OPEN-2 no copy of the bundle. (4) The spec tickets delete `Compat` switches and parity text; a rule whose only source is the inspiration is kept, marked UNVERIFIED and put on the in-game test list. (5) T01d removes the merged parity code. (6) DES-1 to DES-7 remove parity from the architecture documents. (7) The implementation tickets lose the requirements that existed only for parity. (8) The in-game tests (HUMAN-1) are the main independent evidence. | register §5 (R-E) and §4.3; `ticket-plan.md` §7 |
+| 2026-12-28 | Details settled while applying R-E, for the manager to confirm: toggles T-04, T-06 and T-21 and the T-05 option `weapon_types` are retired; the per-hit averages stay as our own output while queue DPS and pass L0 go; the optimizer preset goes; the end-to-end tests are named `features/FT-nn`; the decision tables of the spec keep their place and get the heading "Decisions on disputed rules" in SPEC-99c. | `ticket-plan.md` §7; the tickets |
 
 ## 4. Spec, audit and ticket rounds and their outcome
 
@@ -94,6 +97,7 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | Damage audit (2026-12-28) | Eight topics, a researcher and an independent verifier each (`damage-audit-research.js`, run as three workflows side by side) | 213 findings: 137 confirmed, 64 corrected, 1 unverifiable, 1 not checked, 10 added by verifiers; none refuted as a whole. The game is at Hotfix 45.0.5.1, the spec at 44.1.4. The recomputed vectors of 00, 01 and 02 reproduced. |
 | Audit synthesis (2026-12-28) | Register and in-game test list; behaviour-profile design and its review (`damage-audit-synthesis.js`) | 170 clusters (10 critical, 101 major, 59 minor) and NF-1 to NF-10; 83 tests; document 10, whose review found and fixed 37 issues (3 critical). |
 | Tickets (2026-12-28) | Planner, seven writers, two reviewers (`ticket-drafts.js`), then the manager's decisions applied | 108 tickets in `ticket-plan.md`; the reviewers fixed 194 defects in the drafts. Issue numbers are in the plan's "Issue" column. |
+| Rescope (2026-12-28) | The owner's decision on the inspiration applied to the drafts, the plan, the register and the project documents | 6 tickets closed, 102 open (2 of them for a person). |
 
 ## 5. Candidate standing corrections
 

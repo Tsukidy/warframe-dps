@@ -4,8 +4,8 @@ Status: living (project management; updated at every pause; last updated 2026-12
 
 How to pick this project up in a new session, as the manager that runs it. Read this file first, then
 [`manager-log.md`](manager-log.md) (every user decision, effort approval and manager ruling), then the documents it
-points to. Everything needed to continue is in the repository and its GitHub issues, except the copy of the inspiration
-bundle (section 4 step 3); nothing depends on an earlier conversation.
+points to. Everything needed to continue is in the repository and its GitHub issues; nothing depends on an earlier
+conversation.
 
 "The user" and "the owner" are the same person: the owner of the repository.
 
@@ -72,7 +72,18 @@ documents.
 The research, its documentation and the ticket plan are done (section 3). Resuming means working through the tickets
 (section 5).
 
-### 1.3 Rules in force
+### 1.3 The owner's decision on the inspiration, 2026-12-28 (verbatim)
+
+> The inspiration is not that important. The important part is the fact that our calculations are proper and correct. We
+> will be making adjustments to things like UI and the such. The reference was just a starting point.
+
+Asked how far to take it out, the owner chose to remove it. This replaces the first feature line of 1.1 ("match the full
+feature set of the inspiration"). The game is the only standard: the wiki, patch notes, the data modules and in-game tests. There
+is no compatibility mode, no comparison with the site's results and no import of its links. The features we planned stay where
+they are useful; the owner will adjust the interface. The findings about the site stay as background reading
+(`manager-log.md` §1 and ruling R-E).
+
+### 1.4 Rules in force
 
 - The manager delegates and does not do the work itself. Subagents never start subagents (every agent prompt says "do not
   use the Agent or Workflow tools").
@@ -99,15 +110,15 @@ The research, its documentation and the ticket plan are done (section 3). Resumi
 |---|---|
 | `CLAUDE.md` | Project rules every agent receives (layout, user decisions, citation and data conventions, DoD). |
 | `docs/mechanics/00-09` | The damage spec. Normative for every number and rule, except where the register below has an open row. 00 is the master (notation, master formula, evaluators, discrepancy register D-xxx, toggles T-xx, ownership map §7). |
-| `docs/mechanics/audit-2026-12-register.md` | Every open problem in the spec, as clusters AC-nn and NF-n, with an index by spec document (§3) and the manager rulings R-A to R-D (§5). Before implementing or editing a spec section, read that section's rows in the index. |
+| `docs/mechanics/audit-2026-12-register.md` | Every open problem in the spec, as clusters AC-nn and NF-n, with an index by spec document (§3) and the manager rulings R-A to R-E (§5). Before implementing or editing a spec section, read that section's rows in the index. |
 | `docs/mechanics/10-behaviour-profiles-and-overrides.md` | The design for effects that differ per weapon and attack: how each value is resolved automatically, shown and overridden. |
 | `docs/project/ticket-plan.md` | All remaining work as tickets: order, blockers, effort, owned files, sources, and the issue number of each (column "Issue"). |
 | `docs/architecture/` | Crate layout, domain model, engine, optimizer, server API, frontend, testing, and `work-breakdown.md`: every implementation task with Depends / Owns / Provides / Acceptance, the waves, the rules for every task (§2) and the ownership map (§8). |
 | `docs/data/pipeline.md` | Game-data sources and the build pipeline. |
 | `CONTRACTS.md` | Every change to a frozen interface, and the manager's rulings on contract requests. |
-| `research/findings/` | Research inputs (wiki game truth, reverse-engineering of the inspiration, data-source evaluations) and the eight audit files `audit-2026-12-<topic>.md`, which hold the evidence behind the register. |
-| `research/test-cases/in-game-tests-2026-12.md` | 83 tests to run in the game, no results yet (HUMAN-1). |
-| `research/external/` | Gitignored third-party material (inspiration bundle, wiki/WFCD/Public Export caches). Rebuild it by hand (section 4); ticket OPEN-2 builds a script. |
+| `research/findings/` | Research inputs (wiki game truth, data-source evaluations, and as background the study of the inspiration) and the eight audit files `audit-2026-12-<topic>.md`, which hold the evidence behind the register. |
+| `research/test-cases/in-game-tests-2026-12.md` | 83 tests to run in the game, no results yet (HUMAN-1). They are the main independent check of our numbers. |
+| `research/external/` | Gitignored third-party material (wiki, WFCD and Public Export caches). Rebuild it by hand (section 4); ticket OPEN-2 builds a script. |
 | `tools/orchestration/` | The workflow scripts the manager runs (section 6). `archive/` holds the scripts of finished phases for reference. |
 | `docs/project/` | This guide, the manager log, the ticket plan, and `open-items.md` (details of what was open at the November pause; tickets point at its sections). |
 
@@ -151,7 +162,8 @@ documents 00, 01 and 02 all reproduced, so the flaws found are game changes and 
 | T01a, T01b, T01c | Merged in November. The contract requests of T01b and T01c still need rulings (OPEN-1). `spec-sync --check`, three of its tests and `doc-check` fail as expected until T01d (open-items §1). |
 | T03 mini fixtures | Merged in November; its 15 review issues (2 critical) are not fixed. Ticket T03 is that fix. |
 | T01d, T02a-d, T03b, T03c, T04 and later | Not started. |
-| Tickets | Planned: 108 (spec 31, design application 7, open items 2, wave 0: 10, wave 1: 12, wave 2: 34, wave 3: 8, wave 4: 2, human 2). Effort: high 36, medium 63, xhigh 7; the two human tickets have none. New implementation tasks: T42 to T58. |
+| Tickets | 108 created; 6 of them closed as out of scope by the owner's decision on the inspiration (SPEC-20a, SPEC-20b, SPEC-21a to SPEC-21c, T36). Open: 102 (spec 26, design application 7, open items 2, wave 0: 10, wave 1: 12, wave 2: 34, wave 3: 7, wave 4: 2, human 2). Effort of the open ones: high 36, medium 57, xhigh 7; the two human tickets have none. New implementation tasks: T42 to T58. |
+| Parity with the inspiration | Out of scope since 2026-12-28. The spec, the architecture documents and the merged code (compat flags, link import types, parity outputs) still contain it: the spec tickets, DES-1 to DES-7 and T01d remove it. |
 | In-game tests | 83 proposed, none run (HUMAN-1). |
 
 **Issue numbers** are in the "Issue" column of `ticket-plan.md` section 2, and in the "Ticket" column of the register. A dash
@@ -171,33 +183,13 @@ in the plan means that no issue number is recorded for that ticket.
    `[build]` `rustc-wrapper = "<path to sccache>"`.
 3. **research/external/** (gitignored; needed by agents that check sources, not by the build). Until ticket OPEN-2 delivers
    a rebuild script, rebuild it by hand and list the files and checksums in `research/external/STATUS.md`.
-   - **Inspiration bundle: use the pinned copy, not the live site.** The site published a rewritten bundle on 2026-12-28.
-     The project uses the copy fetched that day at 17:59 UTC:
-
-     | | Pinned copy (version 5.07) | November copy |
-     |---|---|---|
-     | `min.js` sha256 begins | `89c62628` (672,260 bytes) | `5265a037` |
-     | `min.pretty.js` sha256 begins | `fcd11c4d` (32,350 lines) | `7b9e4711` (22,038 lines) |
-     | Available from | the owner | nowhere; the site no longer serves it |
-
-     By 19:17 UTC on the same day the site served yet another file (680,290 bytes), so a new download will probably not
-     match. The owner was given an archive of the 17:59 copy to keep outside the repository. **If the session needs the
-     bundle and has no `research/external/`, ask the owner for that archive**, and check the full sha256 values:
-     `min.js` `89c62628cb5429de9b2bcc6e52847890073f765fce2bbcedad2c958e558bc6e7`, `min.pretty.js`
-     `fcd11c4d4edfbaf007224e985b3f9ad81dce9b0ee99e7e40cc204a86e83e4cc9`. `min.pretty.js` is prettier 3.3.3 with default
-     options on `min.js`.
-   - **`JS L<n>` references** in the spec point at the November bundle and are stale until tickets SPEC-21a to SPEC-21c are
-     closed. Find the code by function or item name. New citations have the form `JS(v5.07) L<a>-<b>`.
-   - **Other inspiration files**, from `https://warframe-damage.com/`: `/`, `/style-min.css` and
-     `/data/json/enemies-min.json` are in the 2026-12-28 cache. `/jquery-min.js` and the `/getWeapon.php?name=<Name>` samples,
-     which the oracle probe needs, were not fetched.
+   - **The inspiration's code is not needed.** No ticket reads it, so do not fetch it again. The archive of the bundle that was given
+     to the owner on 2026-12-28 is no longer needed by any ticket. `JS L<n>` and `I:` citations in the spec are history.
    - **Wiki**: pages and Lua data modules from `https://wiki.warframe.com/w/<Page>?action=raw`, into `cache/wiki/` and
      `cache/wiki-modules/raw/`. The module files are named `Module_<name>.lua`; older documents cite them without the prefix.
    - **Not fetched on 2026-12-28**: WFCD `warframe-items` (npm, into `cache/wfcd/`) and DE Public Export
      (`origin.warframe.com` index, `content.warframe.com` manifests, into `cache/public-export/`).
-   - The two helper scripts of our own (Playwright oracle probe, lz-string link decoder) are described in
-     `research/findings/oracle-feasibility.md`.
-4. **Node** is needed for the frontend (T12 onwards) and for the research tools; Playwright with Chromium is
+4. **Node** is needed for the frontend (T12 onwards) and for the rebuild script of OPEN-2; Playwright with Chromium is
    preinstalled in Claude Code cloud containers.
 5. **Commit trailer**: each session has its own trailer lines (the system tells the session which lines to use).
    Pass them to `impl-phase.js` as `args.trailer`.
@@ -218,12 +210,14 @@ only drafts rulings: the manager confirms or changes each one before the ticket 
 - **HUMAN-2**: the owner decisions OD-1 to OD-6 and the data licence (Q-U1). OD-1 to OD-6 hold nothing up: work proceeds on the
   recommended defaults of document 10 §9.1. The licence has no default and blocks T18, and through it every task that needs
   the real game data. Remind the owner early.
-- **HUMAN-1**: the in-game tests. It blocks nothing; results improve the spec when they arrive.
+- **HUMAN-1**: the in-game tests. It blocks nothing, but these tests are the main independent evidence that the numbers are
+  right. Results improve the spec when they arrive; T40 uses the ones that exist.
 
 **Order:**
 
-1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10, then the inspiration rows and citations (SPEC-20a to SPEC-21c), then
-   the final recheck (SPEC-98a to SPEC-99c).
+1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10, then the final recheck (SPEC-98a to SPEC-99c). Each ticket also removes
+   what served parity with the inspiration from its sections, and lists the rules that had only the inspiration as a source.
+   SPEC-98a to SPEC-98c turn these lists into in-game tests: tell the owner when the test list has grown.
 2. **Apply it**: the architecture documents and the work breakdown (DES-1 to DES-7), then T01d, then the rest of wave 0. The T03
    review fixes come after T01d.
 3. **Whole-contract review** before wave 1: ticket T43. It reviews every frozen interface (`wfd-model`, the engine contracts
@@ -234,7 +228,8 @@ only drafts rulings: the manager confirms or changes each one before the ticket 
 5. **Final report to the user**, which must include:
    - the licence situation of wiki-derived data: CC BY-NC-SA 3.0, `overview.md` AD-11, the repository is public, and the
      owner's answer to Q-U1;
-   - that the inspiration's server-only features (monthly top-20 usage chart, donations, Telegram) are out of scope;
+   - the result of the accuracy audit against the game (T40): what is confirmed in the game or by a wiki example, what is only
+     derived, and what waits for a test;
    - the spec's open questions that need in-game testing (the `OQ-` items marked UNVERIFIED in `docs/mechanics`, and the
      tests of `in-game-tests-2026-12.md` that still have no result).
 
@@ -318,5 +313,5 @@ the recheck tickets (they are high): change the levels before using it there.
 - Review tickets before creating them. The review found 194 defects, mostly acceptance checks that could not run and missing
   commit instructions.
 - Check facts about the hosting, such as repository visibility, through the API before writing a rule that depends on them.
-- The inspiration and the game both move. Pin outside sources by checksum, keep a copy, and rerun the game-changes audit
-  before starting a new phase.
+- The game and the wiki move. Pin outside sources by revision or checksum, and rerun the game-changes audit before starting a
+  new phase.

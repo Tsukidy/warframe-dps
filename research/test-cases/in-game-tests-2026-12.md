@@ -2,6 +2,11 @@ Status: draft (tests proposed 2026-12-28; no results yet)
 
 # In-game tests proposed by the 2026-12 audits
 
+**Why these tests matter.** They are now the main independent check of our calculations: since the owner's decision of 2026-12-28
+the game is the only standard, and our numbers are no longer compared with another calculator. Rules that had only the inspiration
+as a source will be added here by the spec tickets (sessions 16 to 18). Where an "Expected" line below names the inspiration, it is
+one possible explanation, not evidence.
+
 **For the person running the tests.** Run each test in the Simulacrum unless it says otherwise. Fill in the "Result:" line with
 the date, the game version (hotfix number), the exact build (weapon, mods with ranks, arcanes, frame and Ability Strength), the
 enemy with its level and options, and the raw numbers you read, not only which hypothesis won. Say how many repeats you made,

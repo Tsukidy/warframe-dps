@@ -1,6 +1,6 @@
 # warframe-dps
 
-A local Warframe DPS calculator with an automated build optimizer. Rust backend (calculation engine, optimizer, local HTTP server); browser frontend served by that server. Goal: match or exceed the feature set of warframe-damage.com, with damage numbers as close to the game as research allows.
+A local Warframe DPS calculator with an automated build optimizer. Rust backend (calculation engine, optimizer, local HTTP server); browser frontend served by that server. Goal: damage numbers as close to the game as research allows, and a clear interface of our own. The site warframe-damage.com ("the inspiration") was the starting point; it is not a standard.
 
 ## Layout
 
@@ -15,7 +15,7 @@ A local Warframe DPS calculator with an automated build optimizer. Rust backend 
 - `research/` — unfinished findings. Anything here may be wrong. Promote to `docs/` only after it has been cross-checked.
   - `research/findings/` — one Markdown file per topic, each starting with a `Status:` line (draft / cross-checked / superseded). `audit-2026-12-<topic>.md` hold the evidence behind the register.
   - `research/test-cases/` — builds with known expected results, used for golden tests; `in-game-tests-2026-12.md` lists the tests to run in the game.
-  - `research/external/` — third-party reference material (gitignored, never commit it); it exists only in the container that fetched it (see `docs/project/continuation.md` §4 to rebuild it). `inspiration/min.pretty.js` is the prettified warframe-damage.com bundle v5.07 of 2026-12-28 (sha256 `fcd11c4d…`): all of its data, simulation and optimizer code. `JS L` references without a version point at the older November bundle and are stale: find the code by name, and cite new ones as `JS(v5.07) L<a>-<b>`.
+  - `research/external/` — third-party reference material: wiki pages and data modules, WFCD, Public Export (gitignored, never commit it). It exists only in the container that fetched it; `docs/project/continuation.md` §4 says how to rebuild it. `JS L` and `I:` citations in the spec point at the inspiration's code and are kept as history only.
 
 ## Decisions (from the user)
 
@@ -23,13 +23,14 @@ A local Warframe DPS calculator with an automated build optimizer. Rust backend 
 - Language: English only, but every UI string goes through an i18n layer so languages can be added later as data.
 - The optimizer runs locally in Rust and may take a while; use all CPU cores.
 - Effects that apply differently per weapon (such as Condition Overload or Primary Compression) get behaviour settings per attack that the user can override in the UI, resolved automatically where possible. Design: `docs/mechanics/10-behaviour-profiles-and-overrides.md`.
-- Server-only features of the inspiration (monthly top-20 usage chart, donations, Telegram) are out of scope.
+- Inspiration parity is out of scope (2026-12-28): what matters is that our calculations are correct, and the game is the only standard for that. No compatibility mode, no comparison with its results, no import of its links; the owner will adjust the UI.
+- Server-only features (monthly top-20 usage chart, donations, Telegram) are out of scope.
 
 ## Conventions
 
-- Cite a source for every damage-mechanic claim: a wiki.warframe.com page, a line range in `research/external/inspiration/min.pretty.js`, a patch note, or a test. Mark anything unsourced as `UNVERIFIED`.
-- When the inspiration and the wiki disagree, record both and the reason for the choice in the relevant `docs/mechanics/` file; do not silently pick one.
-- Game data is built from open sources (WFCD warframe-items, DE Public Export, wiki.warframe.com data modules). The inspiration bundle is a reference and a test oracle, not a data source to copy.
+- Cite a source for every damage-mechanic claim: a wiki.warframe.com page, a wiki data module, a patch note, or a test in the game. Mark anything unsourced as `UNVERIFIED`.
+- The game is the only standard. The inspiration is background reading (`research/findings/inspiration-*.md`): agreeing with it proves nothing, disagreeing with it is no defect. A rule whose only source is the inspiration is marked `UNVERIFIED` and gets an in-game test. When game sources disagree, record both and the reason for the choice in the relevant `docs/mechanics/` file.
+- Game data is built from open sources (WFCD warframe-items, DE Public Export, wiki.warframe.com data modules). No other calculator is a data source.
 - Rust: stable toolchain, `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test` must pass before a commit.
 
 ## Standing corrections

@@ -1,0 +1,92 @@
+Status: living (project management; last updated 2026-12-28)
+
+# Decisions of the owner
+
+What the owner decided about the product, the sources and the scope: one line each, with its date. The questions, the owner's own words and the
+manager's rulings are in [`manager-log.md`](manager-log.md); the words of the first request and of the requests of 2026-12-28 in
+[`continuation.md`](continuation.md) section 1.
+
+Until 2026-12-28 these decisions stood in `CLAUDE.md`. Documents and code comments that cite "CLAUDE.md" for a decision or a source rule mean this file.
+
+## 1. Product
+
+| Date | Decision |
+|---|---|
+| 2026-11 | The goal is damage numbers as close to the game as research allows. |
+| 2026-11 | Delivery is a local web app: one Rust binary (Axum) serves the API and the built frontend on localhost and opens the browser. No Tauri. |
+| 2026-11 | The language is English only, but every UI string goes through an i18n layer, so that languages can be added later as data. |
+| 2026-11 | The optimizer runs locally in Rust, may take a while, and uses all CPU cores. |
+| 2026-12-28 | Effects that apply differently per weapon (such as Condition Overload or Primary Compression) get behaviour settings per attack. They are resolved automatically where possible, and the user can override them in the UI. Design: [`10-behaviour-profiles-and-overrides.md`](../mechanics/10-behaviour-profiles-and-overrides.md). |
+| 2026-12-28 | The interface is our own; the owner will adjust it. The site warframe-damage.com ("the inspiration") was the starting point, not a standard. |
+
+Still with the owner (ticket HUMAN-2): OD-3 to OD-6 (document 10 §9.1) and the licence of wiki-derived data. The log has the details.
+
+## 2. Sources of truth
+
+| Date | Decision |
+|---|---|
+| 2026-11 | Game data is built from open sources: WFCD warframe-items, the DE Public Export and the data modules of wiki.warframe.com. No other calculator is a data source. |
+| 2026-12-28 | The inspiration is no source and no reference (ruling R-E). Agreeing with it proves nothing, and disagreeing is no defect. `research/findings/inspiration-*.md` are background. |
+| 2026-12-28 | The wiki has the final say on every game rule and number (ruling R-F). |
+| 2026-12-28 | Recent tested data in a reputable spreadsheet is relied on until proven false (ruling R-G, given after R-F and adding to it). |
+
+The rest of this section is the source order in full. It binds everyone who writes or changes a game rule or a number. It stands here until
+ticket SPEC-00 writes it into `docs/mechanics/00-overview.md` section 1.4; until then it replaces the order given there.
+
+### 2.1 R-F, the wiki
+
+The owner: "The Wiki has final say on everything. It is almost always very up to date. Also including the most indepth correct information.
+The Wiki is the 'golden truth'".
+
+How a conflict inside the wiki is read:
+
+- (a) a row for the specific attack beats an entry for the whole weapon;
+- (b) an entry for the weapon beats general prose such as "most" or "tend to";
+- (c) between two wiki statements on the same point the more recently maintained one wins, so a current page beats an old patch note;
+- (d) only if that still leaves a conflict, or the wiki is silent, is the value uncertain: it keeps a default, is flagged in the UI, and may
+  go on the in-game test list.
+
+### 2.2 R-G, tested data in spreadsheets
+
+The owner, after he allowed access to the spreadsheets the wiki cites: "If there is a known spreadsheet with up to date tested data we should rely
+on the more recent data finding until proven false." and "So long as it seems reputable."
+
+- Tested data with a date beats an undated or untested entry, wherever it sits: a spreadsheet reading (expected and observed damage) outranks a
+  wiki entry that is only a tick, a filled-in word or a copied label.
+- Between two tested results the more recent decides; a wiki statement whose edit says it was tested and which is newer than the reading wins.
+- It holds until proven false by a later test on the wiki, in a sheet or in the game.
+- Where there is no newer tested data, the wiki decides as in R-F.
+- A sheet is reputable when the wiki cites it for that table, it records how results were obtained, it is maintained, and it agrees with
+  itself and the others.
+
+| Sheet | Verdict |
+|---|---|
+| The two sheets of Prof_Blocks_007 | Reputable tested data, of its age: readings of Update 31.1.0 (February 2022) and of April 2023 |
+| The WFCD list, maintained to Update 43 to 45 | Reputable for its first-hand verdicts and for the rows ticked "retested", which count as tested without numbers. Rows marked second-hand, "courtesy of", untested or not owned are supporting evidence only |
+| Rainy's list | Superseded by the WFCD list; supporting evidence only |
+| The 2022 list | History only |
+
+### 2.3 The order, in short
+
+1. a tested result for the attack, with its date: numbers on the wiki, a reading or a first-hand verdict in a reputable sheet; the most recent wins;
+2. the wiki without a test, read by (a) to (c): the attack, then the weapon, then the general rule;
+3. an in-game test of our own, for what 1 and 2 leave open. It also replaces an older sheet result; one that contradicts the wiki goes to the
+   owner first;
+4. our own inference, flagged.
+
+**Open:** where a weapon page and the wiki's data module give different numbers, the page value is the default and is flagged. The owner has
+not confirmed this yet.
+
+### 2.4 How evidence is written down
+
+- Keep the kind of evidence, and the date of a test, beside each value. The kinds are defined in document 10 §3.2.
+- Record both sides of a contradiction in the `docs/mechanics/` file concerned.
+- Never override a wiki entry because its evidence looks weak. Only a tested result does that.
+- In-game tests are for what 2.3 leaves open; nothing waits for them.
+
+## 3. Scope
+
+| Date | Decision |
+|---|---|
+| 2026-11 | Server-only features of the inspiration (monthly top-20 usage chart, donations, Telegram) are out of scope. |
+| 2026-12-28 | Parity with the inspiration is out of scope: no compatibility mode, no comparison with its results, no import of its links. What matters is that our calculations are correct. |

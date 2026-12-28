@@ -3,8 +3,8 @@ Status: living (project management; updated at every pause; last updated 2026-12
 # Continuation guide
 
 How to pick this project up in a new session, as the manager that runs it. Read this file first, then
-[`manager-log.md`](manager-log.md) (every user decision, effort approval and manager ruling), then the documents it
-points to. Everything needed to continue is in the repository and its GitHub issues; nothing depends on an earlier
+[`manager-log.md`](manager-log.md) (every user decision, effort approval and manager ruling) and [`decisions.md`](decisions.md) (the owner's decisions
+in short, with the source order), then the documents they point to. Everything needed to continue is in the repository and its GitHub issues; nothing depends on an earlier
 conversation.
 
 "The user" and "the owner" are the same person: the owner of the repository.
@@ -94,7 +94,23 @@ note; (d) only what is then still contradictory, or silent, is uncertain: it kee
 the test list. Weak evidence decides too, but its kind stays recorded (document 10 §3.2). This changes the sentence in 1.3
 that names in-game tests beside the wiki: they are now only for what the wiki leaves open.
 
-### 1.5 Rules in force
+### 1.5 The owner's rule on tested spreadsheet data, 2026-12-28 (verbatim)
+
+> If there is a known spreadsheet with up to date tested data we should rely on the more recent data finding until proven false.
+
+> So long as it seems reputable.
+
+He said this after he had allowed access to the spreadsheets that the wiki cites. The manager's reading (ruling R-G) and the verdict per sheet are in
+[`decisions.md`](decisions.md) §2.2. In short: a dated test beats an untested entry, wherever it sits; the more recent test beats the older one;
+without a test the wiki decides (1.4).
+
+### 1.6 The owner's rule on CLAUDE.md, 2026-12-28
+
+CLAUDE.md is only for information every agent needs, such as how the project's information is structured. Other information is linked, not held
+there. New decisions go into `decisions.md`, new rules for one kind of work into the document of that work; only a rule that binds every agent goes into
+CLAUDE.md.
+
+### 1.7 Rules in force
 
 - The manager delegates and does not do the work itself. Subagents never start subagents (every agent prompt says "do not
   use the Agent or Workflow tools").
@@ -119,16 +135,17 @@ that names in-game tests beside the wiki: they are now only for what the wiki le
 
 | Where | What |
 |---|---|
-| `CLAUDE.md` | Project rules every agent receives (layout, user decisions, citation and data conventions, DoD). |
+| `CLAUDE.md` | What every agent receives: where information lives, the rules that bind everyone, and the standing corrections (1.6). |
+| `docs/project/decisions.md` | The owner's decisions on product, sources and scope, and the source order R-F and R-G in full until SPEC-00 writes it into 00 §1.4. |
 | `docs/mechanics/00-09` | The damage spec. Normative for every number and rule, except where the register below has an open row. 00 is the master (notation, master formula, evaluators, discrepancy register D-xxx, toggles T-xx, ownership map §7). |
-| `docs/mechanics/audit-2026-12-register.md` | Every open problem in the spec, as clusters AC-nn and NF-n, with an index by spec document (§3) and the manager rulings R-A to R-F (§5; R-F is the owner's rule on the wiki). Before implementing or editing a spec section, read that section's rows in the index. |
+| `docs/mechanics/audit-2026-12-register.md` | Every open problem in the spec, as clusters AC-nn and NF-n, with an index by spec document (§3) and the manager rulings R-A to R-G (§5; R-F is the owner's rule on the wiki, R-G his rule on tested spreadsheet data). Before implementing or editing a spec section, read that section's rows in the index. |
 | `docs/mechanics/10-behaviour-profiles-and-overrides.md` | The design for effects that differ per weapon and attack: how each value is resolved automatically, shown and overridden. |
 | `docs/project/ticket-plan.md` | All remaining work as tickets: order, blockers, effort, owned files, sources, and the issue number of each (column "Issue"). |
 | `docs/architecture/` | Crate layout, domain model, engine, optimizer, server API, frontend, testing, and `work-breakdown.md`: every implementation task with Depends / Owns / Provides / Acceptance, the waves, the rules for every task (§2) and the ownership map (§8). |
 | `docs/data/pipeline.md` | Game-data sources and the build pipeline. |
 | `CONTRACTS.md` | Every change to a frozen interface, and the manager's rulings on contract requests. |
-| `research/findings/` | Research inputs (wiki game truth, data-source evaluations, and as background the study of the inspiration) and the eight audit files `audit-2026-12-<topic>.md`, which hold the evidence behind the register. **To look up one weapon** use the three round-two files: `round2-2026-12-co-per-attack.md` (Condition Overload, one row per gun attack), `round2-2026-12-incarnon-catalogue.md` (Incarnon weapons), `round2-2026-12-case-studies.md` (Stahlta and Acceltra). |
-| `research/test-cases/in-game-tests-2026-12.md` | 122 tests, no results yet (HUMAN-1). 70 are settled by the wiki and only checks, 12 partly, 40 are needed; each has a "Status" line. Nothing waits for them. |
+| `research/findings/` | Research inputs (wiki game truth, data-source evaluations, and as background the study of the inspiration) and the eight audit files `audit-2026-12-<topic>.md`, which hold the evidence behind the register. **To look up one weapon** use the four round-two files: `round2-2026-12-co-per-attack.md` (Condition Overload, one row per gun attack), `round2-2026-12-community-sheets.md` (what the testers' spreadsheets say about the same attacks; §10 lists what beats the first file), `round2-2026-12-incarnon-catalogue.md` (Incarnon weapons), `round2-2026-12-case-studies.md` (Stahlta and Acceltra). |
+| `research/test-cases/in-game-tests-2026-12.md` | 125 tests, no results of our own yet (HUMAN-1). 47 are settled by the wiki, 16 answered by a reading and 7 by a verdict of a spreadsheet, 14 partly open, 41 needed; each has a "Status" line. IGT-03 and T-6 are the control tests for the readings, which are of 2022 and 2023. Nothing waits for them. |
 | `research/external/` | Gitignored third-party material (wiki, WFCD and Public Export caches). Rebuild it by hand (section 4); ticket OPEN-2 builds a script. |
 | `tools/orchestration/` | The workflow scripts the manager runs (section 6). `archive/` holds the scripts of finished phases for reference. |
 | `docs/project/` | This guide, the manager log, the ticket plan, and `open-items.md` (details of what was open at the November pause; tickets point at its sections). |
@@ -149,7 +166,8 @@ The project went through these phases (the commit history shows each):
    (`damage-audit-synthesis.js`).
 6. **Tickets** (2026-12-28): the ticket plan, then a reviewed draft per ticket (`ticket-drafts.js`).
 7. **Research round two** (2026-12-28): the same subject organised by weapon (`damage-research-round2.js`), then the owner's rule on the
-   wiki (R-F) and the round-two results worked into the register, document 10, the test list and the project documents.
+   wiki (R-F) and the round-two results worked into the register, document 10, the test list and the project documents. Then the community
+   spreadsheets were read and verified, and his rule on them (R-G) was worked into the same documents.
 
 ---
 
@@ -168,17 +186,17 @@ documents 00, 01 and 02 all reproduced, so the flaws found are game changes and 
 |---|---|
 | November research | Done: 20 topic files, 2 architecture proposals in `research/findings/`. |
 | December audit | Done, cross-checked: 213 findings in eight files. |
-| Research round two | Done, cross-checked: 40 findings in three files; 867 gun attacks, 53 Incarnon lines with 456 perks, two guns worked end to end. |
-| Register | Done and revised under R-F: 190 clusters (10 critical, 111 major, 69 minor) and eleven behaviours NF-1 to NF-11. AC-171 to AC-190 have **no ticket yet**, and eleven older defaults changed (register section 1). A row is open until its correction is in the spec. |
+| Research round two | Done, cross-checked: 40 findings in three files; 867 gun attacks, 53 Incarnon lines with 456 perks, two guns worked end to end. A fourth file compares the community spreadsheets: 428 of the 867 attacks, 223 with a damage reading. |
+| Register | Done and revised under R-F and R-G: 198 clusters (10 critical, 116 major, 72 minor) and eleven behaviours NF-1 to NF-11. AC-171 to AC-198 have **no ticket yet**, and many older defaults changed (register section 1 lists them for each rule). A row is open until its correction is in the spec. |
 | Spec `docs/mechanics/00-09` | Reviewed in November for Hotfix 44.1.4. Corrections for Update 45: tickets SPEC-00 to SPEC-99c. |
-| Behaviour-profile design (document 10) | Reviewed, then revised under R-F without a second review; not implemented, and not yet applied to the spec or the architecture documents. Each attack gets a profile of 29 fields. A field is resolved in the order user override, wiki on the attack, wiki on the weapon, wiki in general, our own test, inference, fallback, and is shown with its evidence level; only what the wiki leaves open is flagged. The audits' 82 toggle candidates became 21 existing toggles, 30 profile fields, 20 scenario or buff inputs, one new toggle T-44 (it covers seven of the candidates, all unsettled global rules) and 4 rejected or merged. |
+| Behaviour-profile design (document 10) | Reviewed, then revised under R-F and again under R-G without a second review; not implemented, and not yet applied to the spec or the architecture documents. Each attack gets a profile of 29 fields. A field is resolved in the order user override, tested result for the attack, wiki on the attack, wiki on the weapon, wiki in general, our own test, inference, fallback, and is shown with its evidence level and the date of a test; only what tests and wiki leave open is flagged. The audits' 82 toggle candidates became 21 existing toggles, 30 profile fields, 20 scenario or buff inputs, one new toggle T-44 (it covers seven of the candidates, all unsettled global rules) and 4 rejected or merged. |
 | Architecture `docs/architecture/`, `docs/data/` | Reviewed in November. The design and Update 45 are applied by tickets DES-1 to DES-7. |
 | T01a, T01b, T01c | Merged in November. The contract requests of T01b and T01c still need rulings (OPEN-1). `spec-sync --check`, three of its tests and `doc-check` fail as expected until T01d (open-items §1). |
 | T03 mini fixtures | Merged in November; its 15 review issues (2 critical) are not fixed. Ticket T03 is that fix. |
 | T01d, T02a-d, T03b, T03c, T04 and later | Not started. |
-| Tickets | **Not yet updated for R-F and round two.** 108 created; 6 of them closed as out of scope by the owner's decision on the inspiration (SPEC-20a, SPEC-20b, SPEC-21a to SPEC-21c, T36). Open: 102 (spec 26, design application 7, open items 2, wave 0: 10, wave 1: 12, wave 2: 34, wave 3: 7, wave 4: 2, human 2). Effort of the open ones: high 36, medium 57, xhigh 7; the two human tickets have none. New implementation tasks: T42 to T58. |
+| Tickets | **Not yet updated for R-F, R-G and round two.** 108 created; 6 of them closed as out of scope by the owner's decision on the inspiration (SPEC-20a, SPEC-20b, SPEC-21a to SPEC-21c, T36). Open: 102 (spec 26, design application 7, open items 2, wave 0: 10, wave 1: 12, wave 2: 34, wave 3: 7, wave 4: 2, human 2). Effort of the open ones: high 36, medium 57, xhigh 7; the two human tickets have none. New implementation tasks: T42 to T58. |
 | Parity with the inspiration | Out of scope since 2026-12-28. The spec, the architecture documents and the merged code (compat flags, link import types, parity outputs) still contain it: the spec tickets, DES-1 to DES-7 and T01d remove it. |
-| In-game tests | 122 proposed (83 and 39 of round two), none run; 40 needed and 12 partly (HUMAN-1). |
+| In-game tests | 125 proposed (83, 39 of round two, 3 from the spreadsheets), none run; 41 needed and 14 partly (HUMAN-1). |
 
 **Issue numbers** are in the "Issue" column of `ticket-plan.md` section 2, and in the "Ticket" column of the register. A dash
 in the plan means that no issue number is recorded for that ticket.
@@ -201,6 +219,9 @@ in the plan means that no issue number is recorded for that ticket.
      to the owner on 2026-12-28 is no longer needed by any ticket. `JS L<n>` and `I:` citations in the spec are history.
    - **Wiki**: pages and Lua data modules from `https://wiki.warframe.com/w/<Page>?action=raw`, into `cache/wiki/` and
      `cache/wiki-modules/raw/`. The module files are named `Module_<name>.lua`; older documents cite them without the prefix.
+   - **Community spreadsheets**: five Google sheets and two documents, into `cache/sheets/`. Use the web view, `docs.google.com/spreadsheets/d/<id>/htmlview/sheet?headers=true&gid=<gid>`;
+     the export links redirect to `doc-*-sheets.googleusercontent.com`, which the network policy refused. That host would give the testers' cell notes
+     too; it is not essential. The ids are the links of the wiki's CO and Primary Compression pages.
    - **Not fetched on 2026-12-28**: WFCD `warframe-items` (npm, into `cache/wfcd/`) and DE Public Export
      (`origin.warframe.com` index, `content.warframe.com` manifests, into `cache/public-export/`).
 4. **Node** is needed for the frontend (T12 onwards) and for the rebuild script of OPEN-2; Playwright with Chromium is
@@ -212,9 +233,10 @@ in the plan means that no issue number is recorded for that ticket.
 
 ## 5. Next steps
 
-**First, update the tickets.** R-F and round two changed what several tickets must do, and the clusters AC-171 to AC-190 belong to no
+**First, update the tickets.** R-F, R-G and round two changed what several tickets must do, and the clusters AC-171 to AC-198 belong to no
 ticket. Update the plan (sections 2, 3.1, 5.1 and 5.2 still name R-B, R-C and the old defaults) and the GitHub issues before any spec ticket
-starts, and confirm the readings listed at the end of R-F in the register.
+starts. SPEC-00 must write the source order of `decisions.md` §2 into 00 §1.4, and HUMAN-2 must name `decisions.md` instead of CLAUDE.md. Confirm the
+applications of R-G listed in `manager-log.md` §3.
 
 Then run the tickets. `ticket-plan.md` section 1 explains the order, the labels and the short names; section 2 lists every ticket
 with its blockers and effort. Work on issues that are labelled `ready-for-agent` and not `blocked`. When a ticket closes,
@@ -228,12 +250,9 @@ only drafts rulings: the manager confirms or changes each one before the ticket 
 - **HUMAN-2**: the owner decisions OD-3 to OD-6 (OD-1 and OD-2 were settled by R-F) and the data licence (Q-U1). OD-3 to OD-6 hold nothing up: work proceeds on the
   recommended defaults of document 10 §9.1. The licence has no default and blocks T18, and through it every task that needs
   the real game data. Remind the owner early.
-- **HUMAN-1**: the in-game tests. It blocks nothing. Only the tests marked *needed* or *partly settled* can change a default; the others are checks
-  of what the wiki states. T40 uses the results that exist.
-- **Community spreadsheets.** The CO page cites four, with the testers' results. Round two could not read them, because `docs.google.com`
-  was not on the network allowlist; allowing it is the owner's decision. The draft `research/findings/round2-2026-12-community-sheets.md` of the same
-  day reports having read them after all. It is not verified and not used in the register, document 10 or the test list: verify it, then
-  decide with R-F what it changes. Nothing waits for it.
+- **HUMAN-1**: the in-game tests. It blocks nothing. Only the tests marked *needed*, *partly settled* or *partly answered* can change a default, and the
+  two control tests IGT-03 and T-6 show whether the readings of 2022 and 2023 still hold; the others are checks of what the wiki or a tester states. T40 uses the results that exist.
+- **Page against data module**: which of the two counts when they give different numbers. Until he answers, the page value is the default, flagged.
 
 **Order:**
 
@@ -336,7 +355,9 @@ the recheck tickets (they are high): change the levels before using it there.
 - Organise research the way the owner thinks. The first audit was organised by flaw in the spec (section numbers, buckets), so the owner,
   who knows the guns, could not check it. Round two was organised by weapon: he can look up a gun and see what we claim and how we know it.
 - Record how a value is known apart from the value. Round two showed that a tick on the wiki's checklist was often one editor's word for 190
-  guns at once. It still decides the default (R-F), but it must not be shown as a measurement.
+  guns at once. It still decides the default where nothing was tested (R-F, R-G), but it must not be shown as a measurement.
+- Read the sources behind the source. The spreadsheets that the wiki's tables were filled from held readings for a quarter of the gun attacks, and showed
+  that one wiki row had been copied with the wrong label (Scourge).
 - A wiki page can change a row without a comment (Acceltra, Gladiator set). Keep the revision and the older value beside the new one.
 - Review tickets before creating them. The review found 194 defects, mostly acceptance checks that could not run and missing
   commit instructions.

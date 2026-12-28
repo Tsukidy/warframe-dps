@@ -1,17 +1,30 @@
-Status: draft (tests proposed 2026-12-28, revised the same day after the owner's rule on the wiki and research round two; no results yet)
+Status: draft (tests proposed 2026-12-28, revised the same day after the owner's two rules on sources, R-F and R-G; no results of our own yet)
 
 # In-game tests proposed by the 2026-12 audits and research round two
 
-**Tests are needed only where the wiki is silent or contradicts itself.** The owner decided on 2026-12-28 that the wiki has the final say
-(ruling R-F, [register](../../docs/mechanics/audit-2026-12-register.md) section 5). Each test has a "Status" line: *needed*; *partly settled*,
-with the part that is still open; or *settled by the wiki (R-F)*, with the page that settles it. Settled tests stay here as checks that nobody has
-to run. Nothing waits for a test. A result that contradicts the wiki goes to the owner; it does not change a number by itself.
+**Tests are needed only where neither a recent tested result nor the wiki answers.** The owner decided on 2026-12-28 that the wiki has the
+final say (ruling R-F) and, later that day, that recent tested data from a reputable spreadsheet is relied on until proven false (ruling R-G;
+both in the [register](../../docs/mechanics/audit-2026-12-register.md) section 5). Each test has a "Status" line:
 
-| | Tests | Needed | Partly settled | Settled by the wiki |
-|---|---|---|---|---|
-| First round, IGT-01 to IGT-83 | 83 | 33 | 10 | 40 |
-| Round two (T-A to T-10, R2-T1 to R2-T12, CS-T01 to CS-T15) | 39 | 7 | 2 | 30 |
-| Total | 122 | 40 | 12 | 70 |
+- *needed*: silence, a contradiction, or only a second-hand report;
+- *partly settled* or *partly answered*, with the part that is still open;
+- *settled by the wiki (R-F)*, with the page that settles it;
+- *answered by a reading of <date> (R-G)*: a tester published the numbers; *answered by a verdict (R-G)*: a tester published only the result.
+  Rows are named as in `research/findings/round2-2026-12-community-sheets.md` §2.
+
+Settled and answered tests stay here as checks that nobody has to run, except the two control tests below. Nothing waits for a test. A result
+that contradicts a reading or a verdict replaces it; one that contradicts the wiki goes to the owner and does not change a number by itself.
+
+**Control tests.** The readings are from February 2022 and April 2023. Two short tests in the current version show whether they still hold:
+**IGT-03** (Scourge: the primary fire multiplies, the throw adds) and **T-6** (Opticor charged shot: 100 % or 50 %). If either fails, the
+other readings need a fresh look before they are trusted.
+
+| | Tests | Needed | Partly open | Settled by the wiki | Answered by a reading | Answered by a verdict |
+|---|---|---|---|---|---|---|
+| First round, IGT-01 to IGT-83 | 83 | 33 | 10 | 35 | 2 | 3 |
+| Round two (T-A to T-10, R2-T1 to R2-T12, CS-T01 to CS-T15) | 39 | 6 | 3 | 12 | 14 | 4 |
+| Spreadsheets (SH-T1 to SH-T3) | 3 | 2 | 1 | 0 | 0 | 0 |
+| Total | 125 | 41 | 14 | 47 | 16 | 7 |
 
 **Why the needed ones matter.** They cover the points where our numbers rest on an assumption. Rules that had only the inspiration as a
 source will be added here by the spec tickets (sessions 16 to 18). Where an "Expected" line below names the inspiration, it is one possible
@@ -27,7 +40,7 @@ numbers, before display rounding. "2 statuses" means two different statuses appl
 Condition Overload sum. "Spec" is what the damage spec does today, "page" is a wiki page.
 
 The first 83 tests are in 15 sessions, merged from the 96 proposals in section 6 of the eight audit files; the 39 tests of round two
-follow after session 15 under their own ids. Sessions, and tests inside a session, are
+and three tests from the spreadsheets (SH-T1 to SH-T3) follow after session 15 under their own ids. Sessions, and tests inside a session, are
 ordered roughly by how much the answer changes damage numbers and how many weapons it affects; each session groups tests that
 share weapons or targets. `AC-nn` is a cluster of the
 [register](../../docs/mechanics/audit-2026-12-register.md). "Source" names the audit and the number of the proposal in its section 6
@@ -39,7 +52,7 @@ Needs: Any adding-CO weapon with a Galvanized mod, Scourge, Vadarya Prime, Kuva 
 
 ### IGT-01 Does the body-part multiplier apply to the CO part of a hit on an adding weapon?
 
-- Status: **needed**: no page states it in general; the Innodem page says no for that weapon.
+- Status: **needed**: no page states it in general; the Innodem page says no for that weapon. The same question for critical hits is answered (CS-T05).
 - Settles: AC-69; OQ-001
 - Impact: every head or weak-point hit on every adding-CO attack
 - Setup: Any weapon whose CO behaviour is adding, Galvanized mod at full stacks. One head hit and one body hit, each with CO and without CO.
@@ -51,7 +64,7 @@ Needs: Any adding-CO weapon with a Galvanized mod, Scourge, Vadarya Prime, Kuva 
 
 ### IGT-02 Does a projectile weapon without any CO evidence add or multiply?
 
-- Status: **settled by the wiki (R-F)**: `W:Condition_Overload_(Mechanic)` §Primaries and §Secondaries: an unlisted attack adds. Not needed; a check only.
+- Status: **answered by a reading of April 2023 (R-G)**: Kuva Ogris' rocket itself, 35 → 149 = 4.25 × base, adding (PB23 Primaries r87).
 - Settles: AC-60, AC-114; OQ-409
 - Impact: factor 1.6 to 1.9; 26 attacks without evidence, about one gun projectile in three
 - Setup: Kuva Ogris rocket impact, Coda Tysis, Riot-848 or another weapon of the list in finding AUD-CO-14. Serration or Hornet Strike plus the Galvanized mod at full stacks, 2 statuses.
@@ -63,9 +76,9 @@ Needs: Any adding-CO weapon with a Galvanized mod, Scourge, Vadarya Prime, Kuva 
 
 ### IGT-03 Does the Scourge primary fire add or multiply CO?
 
-- Status: **settled by the wiki (R-F)**: `W:Scourge`, `W:Scourge_Prime`: multiplying, 482.3. Not needed; a check only.
+- Status: **answered by a reading of April 2023 (R-G)**: the primary fire multiplies (PB23 r114: 70 → 482), the throw **adds** (r115: 145 → 618). **Kept as control test 1**: the readings are more than three years old, and this one gun shows both behaviours.
 - Settles: AC-69
-- Impact: factor 1.62 on Scourge and Scourge Prime (the default is multiplying since R-F)
+- Impact: factor 1.62 on both fires of Scourge and Scourge Prime (defaults since R-G: primary fire multiplying, throw adding)
 - Setup: Scourge primary fire direct hit (70 base), Serration, Galvanized Aptitude at 2 stacks, 2 statuses. Repeat with the spear throw (150 base).
 - Expected:
   - primary fire adding: 297.5; multiplying: 482.3
@@ -543,7 +556,7 @@ Needs: Skana, Ack & Brunt, Ceramic Dagger, Okina, Tenet Agendus, Tatsu, Zenistar
 
 ### IGT-40 Does the light stance multiplier multiply the Incarnon flat damage?
 
-- Status: **partly settled by the wiki (R-F)**: Ack & Brunt by its Genesis page: 448. Still needed for: Skana, for the other Genesis weapons.
+- Status: **answered by a verdict (R-G)**: the WFCD list says of Genesis melee weapons in general that the added damage "also ignores stance multipliers" (r369): 340 on Skana; Ack & Brunt by its Genesis page: 448. No number is published, so the Skana half is still worth running.
 - Settles: AC-35, AC-94; OQ-725
 - Impact: up to 50 % on strikes of 300 %; 24 Genesis melee records
 - Setup: Skana Incarnon Genesis with an Evolution II perk (X = 100, B = 120), form off, one 200 % strike of a Sword stance. Repeat with Ack & Brunt (B = 149, X = 150).
@@ -581,7 +594,7 @@ Needs: Skana, Ack & Brunt, Ceramic Dagger, Okina, Tenet Agendus, Tatsu, Zenistar
 
 ### IGT-43 Does the Zenistar disc take Condition Overload?
 
-- Status: **needed**: the CO page and `W:Zenistar` contradict each other.
+- Status: **answered by a verdict (R-G)**: the WFCD list has the disc at 1,040 % (r443), as row 169: 1,323.
 - Settles: AC-69, AC-110
 - Impact: factor 17.6 on one attack
 - Setup: Zenistar disc contact (75), Condition Overload, 2 statuses.
@@ -784,7 +797,7 @@ Needs: Tenet Detron, Zylok Prime, Ballistica, Acceltra Prime, Vondar, Grimoire; 
 
 ### IGT-58 Which base does CO use on the Zylok Incarnon radial?
 
-- Status: **settled by the wiki (R-F)**: `W:Condition_Overload_(Mechanic)` (catalogue row of the radial): own base, 2,380. Not needed; a check only.
+- Status: **needed**: the catalogue row (own base, 2,380) and the WFCD list's worked example (parent base, 1,900) contradict each other, and neither can be dated.
 - Settles: AC-65
 - Impact: 7 to 25 % on the Zylok family (on Braton and Burston both bases are equal)
 - Setup: Zylok Prime Incarnon radial on the directly hit target, Galvanized Shot at 3 stacks, 2 statuses, an Evolution II perk without flat damage (or subtract it).
@@ -797,7 +810,7 @@ Needs: Tenet Detron, Zylok Prime, Ballistica, Acceltra Prime, Vondar, Grimoire; 
 
 ### IGT-59 Does the Ballistica Incarnon form multiply CO?
 
-- Status: **needed**: an edit comment and the page's rule for unlisted attacks contradict each other; merge with T-1 below.
+- Status: **needed**: an edit comment and the page's rule for unlisted attacks contradict each other; the WFCD list says multiplying, but second-hand (r242, r245). Merge with T-1 below.
 - Settles: AC-61, AC-69
 - Impact: factor 1.94 on two weapons
 - Setup: Ballistica Incarnon (640), Hornet Strike (2.2), Galvanized Shot at 3 stacks, 2 statuses.
@@ -809,7 +822,7 @@ Needs: Tenet Detron, Zylok Prime, Ballistica, Acceltra Prime, Vondar, Grimoire; 
 
 ### IGT-60 Do Vondar's and Grimoire's alternate fires take the Galvanized bonus?
 
-- Status: **settled by the wiki (R-F)**: `W:Vondar`, `W:Grimoire`: no change on both alternate fires. Not needed; a check only.
+- Status: **partly answered (R-G)**: Grimoire by its page and a first-hand verdict (r331, r332): no change on the active attack, the control rises. Still needed for: Vondar, where the page says no change and a second-hand row says 100 %.
 - Settles: AC-68
 - Impact: the whole CO bonus on two alternate fires
 - Setup: Vondar "Alternate Fire" (240 per the data) and Grimoire "Active Attack" (350 per the data, 280 per its page), Galvanized mod on and off, 2 statuses. Grimoire "Normal Attack" (100) as control.
@@ -822,7 +835,7 @@ Needs: Tenet Detron, Zylok Prime, Ballistica, Acceltra Prime, Vondar, Grimoire; 
 
 ### IGT-61 Is Acceltra Prime's CO ratio 1 or 0.743?
 
-- Status: **settled by the wiki (R-F)**: the CO page's `/Testing` list and its rule for unlisted attacks: adding at ratio 1, 114.4. CS-T14 below takes its place, because it also tells the third reading apart. Not needed; a check only.
+- Status: **answered by a verdict (R-G)**: ratio 1, 114.4 (WFCD list r7, 100 %). CS-T14 below takes its place, because it also tells the third reading apart. Not needed; a check only.
 - Settles: AC-69
 - Impact: 19 % on one weapon
 - Setup: Acceltra Prime rocket impact (44), Galvanized Aptitude at 2 stacks, 2 statuses, no damage mod.
@@ -1129,7 +1142,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-A Acceltra, rocket impact (stand within 7 m: the rocket does not explode there): additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: the catalogue's current row for the Acceltra (134.4) and, for the Prime, its tick and the rule for unlisted attacks (187.0).
+- Status: **answered by a reading of April 2023 (R-G)**: Acceltra 35 → 134, adding on 26 (PB22 r2 and PB23 r2). The Prime by a verdict: adding on its own 44, 187.0 (WFCD list r7).
 - Settles: AC-69
 - Setup: Serration, Galvanized Aptitude; base per projectile 35. Why this weapon: named by the owner; the wiki changed its mind
 - Expected:
@@ -1139,7 +1152,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-B Stahlta, primary fire: additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: catalogue rows, `W:Stahlta` and the checklist agree (347.1; 4,134).
+- Status: **answered by a reading of April 2023 (R-G)**: both modes multiply (PB23 r122: 59 → 409; r123: 675 → 13,956, critical).
 - Settles: no cluster (the CO behaviour of the Stahlta)
 - Setup: Serration, Galvanized Aptitude; base per projectile 52 (50.4 quantized). Why this weapon: named by the owner
 - Expected:
@@ -1149,7 +1162,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-1 Rakta Ballistica, Incarnon form: additive or multiplicative?
 
-- Status: **needed**: the edit comment "ballistica incarnon is multico" and the page's rule for unlisted attacks contradict each other. Same question as IGT-59; one of the two is enough.
+- Status: **needed**: the edit comment "ballistica incarnon is multico" and the page's rule for unlisted attacks contradict each other; the WFCD list says multiplying, second-hand. Same question as IGT-59; one of the two is enough.
 - Settles: AC-69
 - Setup: Hornet Strike, Galvanized Shot; base per projectile 744 (734 + 10 from Evolution II). Why this weapon: no evidence of its own; Ballistica Prime multiplies
 - Expected:
@@ -1158,7 +1171,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-2 Purgator 1: additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: ticked "Additive".
+- Status: **answered by a verdict (R-G)**: adding (WFCD list r185); also ticked on the wiki.
 - Settles: AC-114
 - Setup: Serration, Galvanized Aptitude; base per projectile 781. Why this weapon: tick only
 - Expected:
@@ -1167,7 +1180,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-3 Zarr, Barrage mode (10 pellets, read the lowest number): additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: ticked "Additive" for the weapon.
+- Status: **answered by a reading of April 2023 (R-G)**: adding (PB23 r140: 84 → 356).
 - Settles: AC-114
 - Setup: Serration, Galvanized Aptitude; base per projectile 80. Why this weapon: whole-weapon tick; the entry may mean only the cannonball
 - Expected:
@@ -1176,7 +1189,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-4 Vondar, primary fire (6 pellets): additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: the page's rule for unlisted attacks (adding).
+- Status: **needed**: the page's rule for unlisted attacks says adding, and the only other word is second-hand (WFCD list r215); flagged.
 - Settles: AC-60
 - Setup: Primed Point Blank, Galvanized Savvy; base per projectile 128. Why this weapon: listed on the checklist without a tick or a result
 - Expected:
@@ -1185,7 +1198,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-5 Daikyu, charged shot: additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: the checklist entry is newer than the weapon page's note (2,490).
+- Status: **answered by a reading of April 2023 (R-G)**: adding at 100 %, 3,068 (PB23 r40: 755 → 6,416, critical; PB22 r28: 755 → 3,207). The later checklist text says the uncharged base (2,490) without naming a test, so the value is flagged; worth running after T-6.
 - Settles: AC-61
 - Setup: Serration, Galvanized Aptitude; base per projectile 700 (721.9 quantized). Why this weapon: two pages disagree on the base
 - Expected:
@@ -1194,7 +1207,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-6 Opticor, fully charged, the direct (Puncture) number: additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: `W:Opticor` names the charged shot (3,450).
+- Status: **answered by a reading of February 2022 (R-G)**: adding at 100 %, 4,250 (PB22 Hitscan r5: 1,078 → 4,582; Vandal r6: 419 → 1,780). **Kept as control test 2**: the reading is the oldest one used, and both weapon pages later said 50 % (3,450) without naming a test.
 - Settles: AC-172
 - Setup: Serration, Galvanized Aptitude; base per projectile 1,000. Why this weapon: a statement the spec does not know
 - Expected:
@@ -1203,7 +1216,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-7 Sporothrix: additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: ticked "Additive".
+- Status: **answered by a reading of April 2023 (R-G)**: adding (PB23 r120: 412 → 1,749).
 - Settles: AC-114
 - Setup: Serration, Galvanized Aptitude; base per projectile 371. Why this weapon: tick only
 - Expected:
@@ -1212,7 +1225,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-8 Phenmor, normal and Incarnon form: additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: ticked "Additive" for the weapon.
+- Status: **answered by a reading of April 2023 (R-G)**: both forms add (PB23 r106: 164 → 697; r107: 129 → 549).
 - Settles: AC-114
 - Setup: Serration, Galvanized Aptitude; no Devouring Attrition; base per projectile 140. Why this weapon: whole-weapon tick, Incarnon
 - Expected:
@@ -1221,7 +1234,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-9 Scourge Prime, primary fire (not the throw): additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: `W:Scourge_Prime` names the primary fire (551). Same question as IGT-03.
+- Status: **answered by a reading of April 2023 (R-G)**: multiplying (PB23 r112: 80 → 551). Same question as IGT-03.
 - Settles: AC-69
 - Setup: Serration, Galvanized Aptitude; base per projectile 80. Why this weapon: weapon page against catalogue
 - Expected:
@@ -1230,7 +1243,7 @@ Viral, Magnetic, Cold or Corrosive; no knockdown, which counts as a hidden statu
 
 ### T-10 Boltor Prime, normal and Incarnon form: additive or multiplicative?
 
-- Status: **settled by the wiki (R-F)**: ticked "Additive" for the weapon.
+- Status: **answered by a reading of April 2023 (R-G)** for the normal form: adding (PB23 r24: 46 → 195); the Incarnon form by a verdict: adding (WFCD list r56).
 - Settles: AC-114
 - Setup: Serration, Galvanized Aptitude; Evolution II "Crimson Overture" (adds no damage on the Prime); base per projectile 46; 24 in Incarnon form. Why this weapon: the page's example of a normal projectile; stands for the whole tick-only group
 - Expected:
@@ -1245,9 +1258,10 @@ Notes for these tests (from the source, shortened; the numbers are the source's)
 - **T-B.** The explosion comes 0.36 s later: 3,180 without CO, 5,100 or 8,268 with it.
 - **T-1.** Evolution II adds 10 base damage whichever perk is chosen; the additive number leaves it out of the bonus, the multiplicative one includes it.
 - **T-3 and T-4.** Take the lowest pellet number (T-3), or use Impact and Puncture as the two statuses (T-4).
-- **The eight attacks still flagged in AC-69** have numbers for two: Nataruk quick shot 1,913 additive / 3,101 multiplicative, Nunchasa charged
-  shot 1,700 / 2,756 (same setup). These two are **needed**. The others: read the ratio.
-- Worth adding, from the source: Strun Prime or Gorgon Wraith, Incarnon form, direct hit; ratio 1.60 or 2.60. The wiki's entry (adding) decides
+- **The eight attacks that were open in AC-69** are answered: all add, five by readings of April 2023, three by verdicts (Alternox Prime, Nunchasa,
+  Onos). Numbers for two, if anyone wants a check: Nataruk quick shot 1,913 additive / 3,101 multiplicative, Nunchasa charged shot 1,700 / 2,756
+  (same setup).
+- Worth adding, from the source: Gorgon Wraith, Incarnon form, direct hit; ratio 1.60 or 2.60. No sheet names it; the wiki's entry (adding) decides
   the default, but it names only the hitscan attack.
 
 ## Round two, part 2: Incarnon weapons (R2-T1 to R2-T12)
@@ -1268,7 +1282,7 @@ Latron Prime in the form, an Evolution II perk (+6), Split Chamber, no damage mo
 
 ### R2-T2 Does the CO bonus multiply on the untested forms? (R2-IN-03)
 
-- Status: **settled by the wiki (R-F)** for the value: the checklist entries and the page's rule for unlisted attacks (adding); the entries of these forms name another shot type.
+- Status: **partly answered (R-G)**: Phenmor, Laetum and Dera add by readings of April 2023; Strun, the Torid beam and Lex add and **Gammacor multiplies** (870) by first-hand verdicts (WFCD list r87, r90, r267, r257). Still needed for: Gorgon and Vectis, whose rows are second-hand (r73, r92), flagged. Gammacor is worth running too, because its default changed without a number.
 - Settles: AC-114
 
 **Count the statuses first** (added by verifier): the predictions hold for exactly two distinct statuses on the target when the shot lands, and most of these forms add their own. Apply two statuses with another weapon, choose them from the
@@ -1404,7 +1418,7 @@ include the Charger's Slash weakness; predictions that end in exactly .5 may sho
 
 ### CS-T01 Does Aptitude multiply or add on automatic fire?
 
-- Status: **settled by the wiki (R-F)**: catalogue, `W:Stahlta` and the checklist (578).
+- Status: **answered by a reading of April 2023 (R-G)**: multiplies (578); see T-B.
 - Settles: no cluster (the CO behaviour of the Stahlta)
 - Setup: Stahlta, Serration + Galvanized Aptitude (2 stacks), 3 statuses, one automatic shot
 - Expected: multiplies (wiki, spec): **578**; adds: **324**; no effect: 170
@@ -1412,7 +1426,7 @@ include the Charger's Slash weakness; predictions that end in exactly .5 may sho
 
 ### CS-T02 The same for the charged shot; does Aptitude reach the explosion?
 
-- Status: **settled by the wiki (R-F)**: the same, and the CO page's rule for projectile explosions (6,758; 3,180).
+- Status: **answered by a reading of April 2023 (R-G)** for the direct hit: multiplies (6,758); the explosion by the CO page's rule and a verdict: none (3,180).
 - Settles: the same
 - Setup: same build, one charged shot
 - Expected: direct hit: multiplies 6,758; adds 3,788; none 1,988. Explosion: none (wiki, spec) **3,180**; adds 6,060; multiplies 10,812
@@ -1420,7 +1434,7 @@ include the Charger's Slash weakness; predictions that end in exactly .5 may sho
 
 ### CS-T03 Does Aptitude add or multiply on the rocket impact, and on which base?
 
-- Status: **settled by the wiki (R-F)**: the catalogue's current row (155).
+- Status: **answered by a reading of April 2023 (R-G)**: adds on 26 (155); see T-A.
 - Settles: AC-69
 - Setup: Acceltra, Serration + Galvanized Aptitude (2 stacks), 3 statuses, **from less than 7 m**, so that the rocket does not explode and only one number appears
 - Expected: adds on 26 (wiki, spec): **155**; adds on 28 (wiki until 2025-05-22): **160**; adds on 35: **177**; multiplies: **315**; multiplies on 26: 258; no effect: 93
@@ -1436,7 +1450,7 @@ include the Charger's Slash weakness; predictions that end in exactly .5 may sho
 
 ### CS-T05 Does a crit multiply the Aptitude part of an adding weapon? (00 OQ-001, IGT-01)
 
-- Status: **needed**: no page states whether a crit multiplies the CO part (OQ-001, with IGT-01).
+- Status: **answered by readings of April 2023 (R-G)**: yes (434). Critical hits on adding attacks equal (base part + CO part) × crit multiplier: Daikyu 755 × 4.25 × 2 = 6,418, read 6,416 (PB23 r40); Kuva Bramma 2,088, read 2,090 (r66); Dread 1,811, read 1,808 (r47).
 - Settles: OQ-001
 - Setup: as CS-T03, read the yellow number
 - Expected: yes (spec): **434** (base 28: 447); no: 322 (base 28: 327)
@@ -1444,7 +1458,7 @@ include the Charger's Slash weakness; predictions that end in exactly .5 may sho
 
 ### CS-T06 Does Compression work on the Stahlta's charged shot, on both hits, and does it multiply?
 
-- Status: **settled by the wiki (R-F)**: `W:Primary_Compression`, row "Alt-Fire + AoE", Multiplicative (13,436; 21,497).
+- Status: **answered by a verdict (R-G)**: the WFCD list has the alt-fire at 100 %, multiplying, ticked as retested for Update 45 (*Compression* r78), as the wiki's row "Alt-Fire + AoE" (13,436; 21,497).
 - Settles: AC-07
 - Setup: Stahlta, Serration + Primary Compression rank 5, no Aptitude, aimed charged shot
 - Expected: direct hit: multiplies (wiki, spec) **13,436**; adds 6,308; none 1,988. Explosion: multiplies **21,497**; adds 10,092; none 3,180
@@ -1468,7 +1482,7 @@ include the Charger's Slash weakness; predictions that end in exactly .5 may sho
 
 ### CS-T09 Does Compression touch the Stahlta's **automatic** fire?
 
-- Status: **needed**: the page has no row for the automatic fire and says nothing about it.
+- Status: **answered by a verdict (R-G)**: no (170). The document of the WFCD list's keeper: the bonus "only applies to hits that have a radial attached to them as far as I can tell". A cheap check, because of its last words.
 - Settles: AC-07
 - Setup: Serration + Compression, aimed automatic fire
 - Expected: no (spec, no source): **170**, 40 shots per magazine; yes: 1,150, or 58 to 59 shots
@@ -1508,7 +1522,7 @@ include the Charger's Slash weakness; predictions that end in exactly .5 may sho
 
 ### CS-T14 Base of Aptitude on the Acceltra **Prime** (replaces IGT-61, which lacks the third reading)
 
-- Status: **settled by the wiki (R-F)**: its tick and the rule for unlisted attacks (own 44: 222). Takes the place of IGT-61.
+- Status: **answered by a verdict (R-G)**: own 44, 222 (WFCD list r7, "100%"). Takes the place of IGT-61.
 - Settles: AC-69
 - Setup: as CS-T03 with Acceltra Prime
 - Expected: own 44 (default of doc 10): **222**; 74.3 % of 44: 195; the same 26: 179 (28: 184); multiplies: 396
@@ -1516,10 +1530,42 @@ include the Charger's Slash weakness; predictions that end in exactly .5 may sho
 
 ### CS-T15 Control for the owner's rule: does Aptitude work on a **hitscan** gun?
 
-- Status: **settled by the wiki (R-F)**: the CO page lists hitscan attacks as taking the bonus, and unlisted ones add (229).
+- Status: **answered by readings of February 2022 (R-G)**: hitscan guns add: Kohm, Kohmak, Twin Kohmak 35 → 147, Tenora charged 251 → 1,068 (PB22 Hitscan r2, r4, r9, r7).
 - Settles: AC-60
 - Setup: Braton Prime, normal form, Serration + Aptitude (2 stacks), 3 statuses
 - Expected: adds (wiki, spec): **229**; no effect: 120; multiplies: 409
+- Result:
+
+## Tests from the community spreadsheets (SH-T1 to SH-T3)
+
+Source: `research/findings/round2-2026-12-community-sheets.md` §7; the expected numbers are computed here from the values quoted. Unarmored target
+without weakness, no mods unless stated.
+
+### SH-T1 How much Condition Overload does Caustacyst's heavy wave get?
+
+- Status: **needed**: the wiki's tick says multiplicative, the WFCD list says 850 % (r406, "Sludge Trail"), and it is not certain that this row means the wave.
+- Settles: AC-66
+- Impact: factor 5.6 on the wave
+- Setup: Caustacyst heavy attack at close range, Condition Overload, 2 statuses (C = 1.6), no other damage mod. Read the wave's hit (225 Corrosive) and the pool's ticks (98) separately, then without Condition Overload.
+- Expected: wave: 585 at 100 %; 3,285 at 850 %; 225 with no effect. Pool: 98 (page: no Condition Overload)
+- Result:
+
+### SH-T2 Do the gauge-fed alternate fires hit for five times their listed damage?
+
+- Status: **partly answered (R-G)**: Trumna's grenade contact by a reading of February 2022 (500), Trumna Prime's by a verdict. Still needed for: the explosions, and Mausolon, Cortege and Morgha, because it is not certain that the data module holds the arsenal's numbers.
+- Settles: AC-195
+- Impact: factor 5 on seven attacks and their explosions
+- Setup: no mods, full gauge, one shot at a single target; arch-guns on foot. Read contact and explosion separately and note the arsenal's numbers.
+- Expected (module value / five times): Trumna contact 100 / 500, explosion 1,000 / 5,000; Mausolon (Atmosphere) 1,500 / 7,500 and 4,500 / 22,500; Cortege (Atmosphere), each grenade 20 / 100 and 2,000 / 10,000; Morgha (Atmosphere) 200 / 1,000 and 7,200 / 36,000
+- Result:
+
+### SH-T3 What does a Chain Shatter detonation of Thalys deal?
+
+- Status: **needed**: `W:Thalys` and the testers' document contradict each other, and neither publishes a reading.
+- Settles: AC-194
+- Impact: about factor 9 at 1x combo, reversed at high combo
+- Setup: Thalys in Incarnon form with Chain Shatter, one shard in the only target, no mods. First heavy attack at 1x combo, then with a new shard at 2x. Count the detonation numbers.
+- Expected: wiki: one number of 600 at 1x, 1,200 at 2x. Document: about 1,800 (eight times 225) for each of three hits, the same at 2x
 - Result:
 
 ## Open questions without a usable test

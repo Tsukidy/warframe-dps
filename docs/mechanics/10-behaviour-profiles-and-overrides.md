@@ -1,4 +1,4 @@
-Status: reviewed (design, 2026-12-28; one review pass), revised on 2026-12-28 after the owner's rule on the wiki (R-F) and research round two (the revision itself has had no review pass); not yet applied to 00 section 6.1 or the architecture documents
+Status: reviewed (design, 2026-12-28; one review pass), revised on 2026-12-28 after the owner's rule on the wiki (R-F) and research round two, and again after his rule on tested spreadsheet data (R-G) (neither revision has had a review pass); not yet applied to 00 section 6.1 or the architecture documents
 
 # Damage-calculation spec, part 10: behaviour profiles and overrides
 
@@ -15,12 +15,16 @@ Verification line changed a finding, the changed form is used. `R-A` to `R-D` ar
 R-A the baseline moves to Hotfix 45.0.5.1 (separate tickets); R-B where sources are evenly split or silent, the
 automatic value is what the spec does today, marked as conflict or guess; R-C beam ramp starts; R-D an "unverifiable"
 finding goes to the in-game test list and is not a spec fix. `R2-CO`, `R2-IN` and `R2-CS` are the round-two files
-`research/findings/round2-2026-12-{co-per-attack, incarnon-catalogue, case-studies}.md`.
+`research/findings/round2-2026-12-{co-per-attack, incarnon-catalogue, case-studies}.md`; `SH §n` is section n of the fourth,
+`round2-2026-12-community-sheets.md`, which also defines the sheet codes PB22, PB23, RA and WF. `WF r21` is row 21 of the WFCD list.
 
-**R-F, the owner's rule of 2026-12-28, decides the automatic values.** "The Wiki has final say on everything." (a) A row for the
+**Two rules of the owner of 2026-12-28 decide the automatic values.** **R-F:** "The Wiki has final say on everything." (a) A row for the
 specific attack beats an entry for the whole weapon; (b) an entry for the weapon beats general prose; (c) between two statements
 on the same point the more recently maintained one wins; (d) only if that leaves a conflict, or the wiki is silent, does a value
-keep a default, get flagged and go on the test list. It replaces R-C and narrows R-B to (d). Full text: register section 5.
+keep a default, get flagged and go on the test list. It replaces R-C and narrows R-B to (d). **R-G**, given later that day: "If there is a known spreadsheet with up to date tested data we should rely on
+the more recent data finding until proven false", "So long as it seems reputable". Tested data with a date beats an untested entry, wherever it
+sits; between two tested results the more recent decides; where nothing newer was tested, the wiki decides as in R-F. Full text and the
+verdict per sheet: register section 5.
 
 **Identifiers defined here.** `BP-nn` behaviour-profile field, `SI-nn` scenario-state input, `BI-nn` buff input, `E-10.k`
 resolution rule, `OQ-10nn` open question, and one proposed toggle, `T-44`.
@@ -41,11 +45,12 @@ value with a recorded reason, each overridable.
 2. **One mechanism.** A new quirk is a new record, or at most a new field. It is a new toggle only if it does not belong
    to a weapon or an attack.
 3. **Every value says where it came from.** The evidence level (3.2) is part of the result, not a comment in the data.
-4. **Attention is scarce.** The tool asks the user to look only when the wiki is silent or contradicts itself, and
-   only when the alternative changes the result (7.4).
-5. **The wiki decides, and we say how well it knows.** What the wiki states is the default, also when the evidence is a tick
-   or one editor's note (R-F). The kind of evidence is part of the row (3.2), so weak evidence is never shown as strong. Only what
-   the wiki leaves open keeps today's rule and is flagged.
+4. **Attention is scarce.** The tool asks the user to look only when neither a test nor the wiki settles a value,
+   and only when the alternative changes the result (7.4).
+5. **A test decides, then the wiki, and we say how well it is known.** A recent tested result from the wiki or a reputable community sheet
+   is the default (R-G). Without one, what the wiki states is, also when the evidence is a tick or one editor's note (R-F). The kind of
+   evidence and the date of a test are part of the row (3.2), so weak or old evidence is never shown as strong. Only what both leave open keeps
+   today's rule and is flagged.
 6. **Not every exception is a field.** A behaviour becomes a field only if (i) its value is a guess or sources conflict,
    for at least one attack, (ii) it depends on what the player does or where the shot lands, or (iii) it is an in-game
    bug that a hotfix can change. Everything else is record data with no control (2.3).
@@ -65,7 +70,7 @@ current build is not shown. The value in **bold** is the fallback when no record
 
 | Id | Field (scope) | Values | Selects | Shown when | Findings |
 |---|---|---|---|---|---|
-| BP-01 | `co_mode` (attack) | **`adding`**, `multiplying`, `none` | behaviour of 00 E-11, 04 E-4.3 | a CO source is equipped (C > 0 possible) | CO-02, CO-03, CO-04, CO-07, CO-09, CO-10, CO-11, CO-12, CO-15; CO §5 TG-1; R2-CO-01 to R2-CO-09, R2-IN-03 |
+| BP-01 | `co_mode` (attack) | **`adding`**, `multiplying`, `none` | behaviour of 00 E-11, 04 E-4.3 | a CO source is equipped (C > 0 possible) | CO-02, CO-03, CO-04, CO-07, CO-09, CO-10, CO-11, CO-12, CO-15; CO §5 TG-1; R2-CO-01 to R2-CO-09, R2-IN-03; SH §4, §5 |
 | BP-02 | `co_ratio` (attack, advanced) | number ≥ 0, **1.0** | ρ_co of E-11 and 04 §2.6; not used on `co_ref = fixed` rows until the user sets it | as BP-01 and mode ≠ `none` | CO-03, CO-06, CO-15; CO §5 TG-1; R2-CO-02, R2-CO-04, R2-CO-08, R2-CS-05, R2-CS-13 |
 | BP-03 | `compression_mode` (attack) | `multiplicative` (04 §3.1, G_F), `additive` (bucket A), **`none`** | which bucket takes Primary Compression's `0.8·R` | Primary Compression is equipped, and the attack has an explosion radius, an explosion child, or a row in the page's table | CO-13, WB-13, GC-15, R2-CS-02, R2-CS-03, R2-CS-06 |
 | BP-04 | `compression_radius` (attack, advanced) | metres, **the attack's own modded radius; for a direct hit the modded radius of its explosion child** | `R_read`, which replaces `R_mod·eff_a` in 04 §3.1 | as BP-03 | WB-13, R2-CS-02; WB §3.1 (Quanta, Vectis form, Sporothrix, Simulor, Mausolon) |
@@ -124,7 +129,7 @@ Four points on these fields:
 The `donor` record of Tenet Detron "Normal Attack" holds explicit numbers, because it is not simply Detron's attack:
 damage 40, crit chance 4 %, crit multiplier 1.5, status chance **9 %** per pellet (0.90 / 10, not Detron's own 12.86 %),
 and a CO base that stays at Tenet Detron's 26. It applies to the pellets that BP-18 selects (j ≥ 10); pellets 0 to 9 are
-normal. Whether the progenitor bonus applies to the 40 is unknown (CO-05).
+normal. The progenitor bonus applies to the 40 (WF r320: "including Valence%").
 
 The `donor` record of Latron Prime "Incarnon Form" and its blast is the plain Latron's attack: 50 and 80 damage, crit chance 32 %,
 crit multiplier 3.0, status chance 24 %, for every projectile beyond the first (R2-IN-01). The flat stays the Prime's +6; whether
@@ -170,41 +175,56 @@ There are 29 fields. A weapon shows few of them: "Shown when" excludes the rest,
 
 ### 3.1 Precedence
 
-The order follows R-F: first what the wiki says about this attack, then about the weapon, then in general; our own inference
-answers only where the wiki does not.
+The order follows R-G and R-F: first a dated test of this attack, then what the wiki says about this attack, then about the weapon, then in
+general; our own inference answers only where none of these does.
 
 ```text
 E-10.1  resolve(weapon w, attack a, field f):          the first step that answers wins
   1  user override for (w, a, f)                                        → user
-  2  wiki, this attack: a table row, a data-module field or a page
-     sentence that names it                                             → measured, listed, stated, rule or known_bug
+  2  this attack
+     2a a tested result: the wiki's published numbers, a reading or a
+        first-hand verdict of a reputable sheet; of several, the most
+        recent that no later patch made wrong                           → measured, reading or verdict
+     2b the wiki without a test: a table row, a data-module field or
+        a page sentence that names it                                   → listed, stated, rule or known_bug
   3  wiki, whole weapon: a checklist or list entry, a page sentence     → listed or stated
   4  wiki, in general: a rule for this class of attacks, or what the
      page tells readers to assume                                       → stated or wiki_assumed
   --- only when 2 to 4 are silent, or contradict each other after R-F (a) to (c) ---
-  5  a recorded in-game test of ours                                    → measured
+  5  a recorded in-game test of ours (it also replaces an older
+     reading or verdict in 2a)                                          → measured
   6  a contradiction: the value a curator chose                         → conflict
   7  inference from a relative or a data pattern (3.4)                  → inferred
   8  fallback default of 2.2                                            → guess; situational for BP-15, 16, 20, 22, 27; rule for
                                                                           BP-21, which only passes T-38 through
 ```
 
-**How the build does it.** Steps 2 and 3 are read from the imported tables (3.6), the data module and the hand-kept records; steps 4
-and 7 are the rules of 3.4. The tables of 3.4 name the step's source: "wiki" rules belong to step 4, "ours" to step 7.
+**How the build does it.** Steps 2 and 3 are read from the imported tables (3.6), the data module and the hand-kept records, which also hold
+every result taken from a sheet; steps 4 and 7 are the rules of 3.4. The tables of 3.4 name the step's source: "wiki" rules belong to step 4, "ours" to step 7.
 
 - **A hand-kept record** (3.5), or a reviewed row of 04 §2.14, holds the outcome of a reading of the wiki. It may quote a page sentence
   that no table has, choose between statements by (a) to (d), move a page row to the right attack (CO page row 82, CO-02), or take a
   perk out of a printed number (the Incarnon radial rows, CO-06). It may **not** replace a wiki value because the value looks weak.
+- **Tested beats untested (R-G).** A reading or first-hand verdict for the attack beats a tick, a filled-in word, a whole-weapon entry and a
+  copied label, whatever their edit dates. A wiki statement beats a reading only when its edit says that it was tested and it is newer:
+  Primary Compression on Trumna, Shedu and the Bubonico alt-fires is the present case. The date of the test stays with the value.
+- **Where a tested result does not settle it.** A verdict without a number against a page sentence that names the same attack gives `conflict`
+  with the wiki's value (Scyotid); a reading against such a sentence gives `conflict` with the reading's value (Opticor, Daikyu). In both cases
+  the other value is the alternative.
+- **Second-hand rows never set a value** and never raise a level. Where such a row is all that anyone reports about the attack itself, and the
+  wiki's own answer is only an assumption, the wiki's value gets the level `second_hand`.
 - **The newest wiki text wins** (c). A record names the page revision it rests on. When the imported row changes after that
   revision, the imported value is used and the data report lists the record as stale; the two corrections named above stay until a
   curator has looked. So 04 §2.14 no longer wins over a newer page row.
-- **An in-game test** never overrides a wiki statement by itself. A result that contradicts the wiki goes to the owner.
+- **An in-game test of ours** replaces an older reading or verdict from a sheet ("until proven false"). It never overrides a wiki statement by
+  itself: a result that contradicts the wiki goes to the owner.
 - Only a curator gives the level `conflict`. Two tables that differ are not enough, because (a) to (c) may already decide.
 
-A row of 04 §2.14 has the level `measured`, except: arch-gun rows, which hold a percentage without numbers, are `listed`; row 74 on
-Steflos Prime is `stated`; row 202 is `stated` with a computed ratio; rows 188 and 189 on blades other than Exalted Umbra Blade are
-`inferred`. The rows named in CO-01, CO-02, CO-05 and CO-06 (165-166, 82, 114, 11, 14, 148) are wrong today and must be corrected before
-the resolver reads them; everything below assumes the corrected rows.
+A row of 04 §2.14 has the level `measured`, except: arch-gun rows, which hold a percentage without numbers, are `verdict` where the WFCD list
+has a first-hand row and else `listed`; row 74 on Steflos Prime is `stated`; row 202 (Kuva Bramma's bomblets) is a `reading` (PB22 r45: 61 → 462);
+rows 188 and 189 on blades other than Exalted Umbra Blade are `verdict` (WF r426 to r431). Rows 68 and 69 (the Scourge throws) are wrong: they
+were copied, not tested, and the readings say `adding`. The rows named in CO-01, CO-02, CO-05 and CO-06 (165-166, 82, 114, 11, 14, 148)
+are wrong today too. All of these must be corrected before the resolver reads them; everything below assumes the corrected rows.
 
 Some automatic values depend on the build: `tau_combination` on the mods, `compression_radius` on radius mods,
 `gauge_fill` on hits per second, Noctua's fragments on punch through (RG-10). For these, steps 2 to 7 give a formula, not
@@ -212,12 +232,14 @@ a constant, and the engine evaluates it per build.
 
 ### 3.2 Evidence levels
 
-The level says **how the value is known**. It never changes the value: a wiki value decides the default at every one of its levels.
+The level says **how the value is known**. A value from a test carries the date and the game version of the test (`tested`, 3.5).
 
 | Level | Meaning | Shown in the UI | Flagged |
 |---|---|---|---|
 | `user` | the user chose this value | "set by you" | no |
 | `measured` | the wiki publishes numbers for this attack (a catalogue row with damage values, a worked number); or, where the wiki leaves the point open, an in-game test of ours | "measured, wiki" or "measured, our test" | no |
+| `reading` | a tester's numbers for this attack in a reputable community sheet: damage without mods, expected and observed. The readings used are of February 2022 (PB22, Update 31.1.0) and April 2023 (PB23) | "measured by a community tester, April 2023" | no |
+| `verdict` | a first-hand result for this attack in the WFCD list without a published number, or a row it ticks "retested" | "tested by a community tester; no numbers published", with the update if the sheet gives one | no |
 | `listed` | a wiki tick, table word or percentage without a published number, for this attack or for the whole weapon | "listed by the wiki; no numbers published" | no |
 | `stated` | a sentence on a page, in a patch note or in the page's rule for a class of attacks | "stated by the wiki"; the page on expand | no |
 | `rule` | a data field states it, or a formula of ours with no known counterexample on the attacks it covers | nothing; the rule on expand | no |
@@ -225,13 +247,14 @@ The level says **how the value is known**. It never changes the value: a wiki va
 | `situational` | no source can know it, because it depends on aim, distance or play | "depends on how you play" | no |
 | `known_bug` | the wiki reports that the game deviates from the described or intended behaviour; the value follows the game. Carries the date the bug was last reported and the intended value | "known bug, reported <date>" | no |
 | `inferred` | the wiki is silent on this attack; the value is copied from a relative, or follows a pattern of ours | "inferred from ..." | **yes** |
+| `second_hand` | the value is the wiki's assumption (`wiki_assumed`); the only report about this attack itself is one a sheet marks as second-hand, not owned or not officially tested | "assumed by the wiki; only a second-hand report" | **yes** |
 | `guess` | the wiki is silent and nothing suggests a value, so the default was applied | warning | **yes** |
-| `conflict` | the wiki still contradicts itself after R-F (a) to (c); the value is the curator's choice, the other value is stored as an alternative with its source | warning, both sources named | **yes** |
+| `conflict` | the sources still contradict each other after R-G and R-F (a) to (c), or a reading contradicts a later wiki text that names no test; the value is the one 3.1 names, else the curator's choice, and the other value is stored as an alternative with its source | warning, both sources named | **yes** |
 
-The four kinds of evidence are: published numbers (`measured`), a tick or whole-weapon entry (`listed`), prose (`stated`), an
-assumption (`wiki_assumed` when the wiki makes it, `inferred` and `guess` when we do). For CO each record also keeps the code of the
-round-two table (T1 to T5, S1, S2, A), so the report can tell a tick for one attack (T4) from a tick for a weapon with several
-attacks (code A there, `listed` here).
+The kinds of evidence, strongest first: numbers (`measured` on the wiki, `reading` in a sheet), a test without numbers (`verdict`), a tick or
+whole-weapon entry (`listed`), prose (`stated`), an assumption (`wiki_assumed` when the wiki makes it, `inferred` and `guess` when we do).
+Hearsay (`second_hand`) adds nothing. For CO each record also keeps the code of the round-two table (T1 to T5, S1, S2, A), so the report can tell a tick for one attack (T4) from a tick for a weapon with several
+attacks (code A there, `listed` here), and for a sheet result the code of `SH §10` (R, V, V2) with tab and row.
 
 Every record or rule of a flagged level names the alternatives worth comparing. Where 3.4 names none, it is the other value of a
 two-valued field; for R6 and R7 it is the other of `adding` and `multiplying`. An unflagged row may carry an alternative too, for
@@ -251,83 +274,111 @@ Current records: Primary Compression on the Trumna family (primary and alt-fire)
 Shedu gives nothing (edits of 2026-12-21 to 27: CO-13, WB-13, GC-15; intended: `additive` on the Trumna primary,
 `multiplicative` on the Bubonico alt-fires and Shedu, as before the bug; the Trumna alt-fire's old row read "both,
 merged", so its intended value is unknown and C3 stands in for it); Tenet Detron's extra pellets use Detron stats
-(CO-05; intended: the attack's own), and Latron Prime's extra Incarnon projectiles use Latron stats (R2-IN-01); Corecracker's alt-fire multiplies CO (DP-08, CO-09; intended: `adding`); the
+(CO-05, WF r320; intended: the attack's own), and Latron Prime's extra Incarnon projectiles use Latron stats (R2-IN-01); Corecracker's alt-fire multiplies CO (DP-08, CO-09; intended: `adding`); the
 Evolution II flats of Obex and Destreza do not function (WB-15, notes of 2026-10-28); Ack & Brunt's flat ignores the stance
-multiplier (ML-02); Beguiling Lantern does not reach overguard (FB-12); Ignis Wraith's area damage can headshot (DP-12).
+multiplier (ML-02; the other Genesis melee weapons do the same by a verdict, BP-07); Beguiling Lantern does not reach overguard (FB-12); Ignis Wraith's area damage can headshot (DP-12).
 
 ### 3.4 Detection rules
 
 Rules are tried in the order listed for each field. "Wiki" rules are step 4 of E-10.1, "ours" step 7. "Accuracy" is quoted only where an audit measured it. Field names are
 those of `Module:Weapons/data` unless stated.
 
-**BP-01, BP-02 (CO mode and ratio).** The per-attack answers are in the round-two table (`round2-2026-12-co-per-attack.md` §2: 867 rows);
-these rules reproduce it. An attack's kind always comes from the module's `ShotType`, never from the CO page's "Projectile Type"
+**BP-01, BP-02 (CO mode and ratio).** The per-attack answers are in the round-two table (`round2-2026-12-co-per-attack.md` §2: 867 rows),
+corrected by the sheet results of `SH §4.3` and `SH §10` (428 attacks covered; 251 rows change their level, 19 their value or gain a conflict); these rules
+reproduce it. An attack's kind always comes from the module's `ShotType`, never from the CO page's "Projectile Type"
 column, which is wrong for six hitscan forms (R2-CO-06).
 
 | Rule | Source | Predicate | Result, level | Notes |
 |---|---|---|---|---|
-| W1 | wiki, attack | (weapon, `AttackName`) has a hand record, a catalogue row, or a checklist entry whose wording names this attack or mode. " (Atmosphere)" is stripped only if `ShotType` is equal in both records; kitgun grip names are stripped | the row: `measured`, `listed` or `stated` | the space record of an arch-gun is `inferred`: the checklist's heading is "Archgun (Atmosphere)". The `ShotType` condition matters for 7 arch-guns (CO-04) |
+| W1 | sheet or wiki, attack | (weapon, `AttackName`) has a hand record (sheet results are hand records), a catalogue row, or a checklist entry whose wording names this attack or mode. " (Atmosphere)" is stripped only if `ShotType` is equal in both records; kitgun grip names are stripped | the row: `measured`, `reading`, `verdict`, `listed` or `stated` | the space record of an arch-gun is `inferred`, except Corvas, which was tested there: the checklist's heading is "Archgun (Atmosphere)". The `ShotType` condition matters for 7 arch-guns (CO-04) |
 | W2 | wiki, general | explosion of a projectile | `none`, `stated` | "Projectile Explosion Radius" gets no CO; 17 of 17 tested. Torid's and Mutalist Cernos' clouds have rows |
-| W3 | wiki, general | explosion of a hitscan shot | `adding`, directly hit target only, `stated`; the ratio by W1, else W6 | 16 of 16 tested, all listed ones on the parent's damage; Vulcax AoE is `none` by row |
+| W3 | wiki, general | explosion of a hitscan shot | `adding`, directly hit target only, `stated`; the ratio by W1, else W6 | 16 of 16 tested, all listed ones on the parent's damage; Vulcax AoE is `none` by row. The explosion of a **beam** takes it on every target, also without a direct hit (04 D4a; WF r32, r90, r153, r160, r324) |
 | W4 | wiki, general | embedded cloud: gun attack, `ShotType = AoE`, `EffectDuration` present, parent is Projectile | `adding` on the embedded target, `stated`; ratio as W3 | Ferrox and Tenet Ferrox "Attraction Field" are `none` (named on the page); all three tested clouds differ from each other |
-| R0 | ours | melee slam or other melee radial; `ShotType = DoT`; any other AoE without its own row | `none`, `rule` | no known error |
+| R0 | ours | melee slam or other melee radial; `ShotType = DoT`; any other AoE without its own row | `none`, `rule` | no known error. The Alternox pair's pulses have no `ShotType` (only `Trigger = "DoT"`), so they need their record below |
 | W5 | wiki, weapon | a checklist entry for the whole weapon, and the attack is a direct hit | its word: "Additive" `adding` 1.0, "Multiplicative" `multiplying`, "No Effect" `none`; `listed` with a tick, `wiki_assumed` with "Likely" or when the entry's shot types do not include the attack's kind | "Multiplicative" is not carried to a hitscan or beam attack, nor to an attack of a weapon whose catalogue rows or page name another attack as the multiplying one: the first go on down this list, the second are flagged (table below) |
 | W6 | wiki, general | any other primary or secondary attack, and any ratio the rules above leave open | `adding` 1.0, `wiki_assumed` | "Anything not listed should be assumed to be Additive with +100% bonus" (CO page §Primaries, §Secondaries). The parent ratio (own explosion) or a relative's ratio is stored as the alternative |
 | R2 | ours | arch-gun, exalted, robotic or melee attack with the same non-empty `Family`, `AttackName` and `ShotType` as an attack with a row | that attack's mode, ratio, `co_ref`, fixed base and `co_omit`, `inferred` | 56 of 57 tested pairs of relatives agree; the exception is Sporelacer. Not used on primaries and secondaries, where W6 answers |
-| R4a | ours | melee strike (stance hit, slide, aerial, heavy; no `ShotType` in the data) | `adding` 1.0 times the stance ratio r_in of 07 E-7.21, `rule` | the melee formula of `W:Condition_Overload` §Notes (04 §2.4) |
+| R4a | ours | melee strike (stance hit, slide, aerial, heavy; no `ShotType` in the data) | `adding` 1.0 times the stance ratio r_in of 07 E-7.21, `rule`; the hit's own CO multiplier instead of r_in for the inputs that PB23 lists, `reading` | the melee formula of `W:Condition_Overload` §Notes (04 §2.4); per hit: AC-192 |
 | R4 | ours | any other `ShotType = Hit-Scan` | `adding` 1.0, `rule` | no hitscan attack is listed as multiplying |
 | R6 | ours | companion weapon (`Slot = Robotic`) and Projectile | `multiplying`, `guess` | 9 of 10 tested; Stinger is the exception |
 | R7 | ours | everything else: projectiles of arch-guns and exalted weapons, thrown and projected melee attacks | `adding` 1.0, `guess` | the CO page has no default sentence for them |
 
+Applying W5's last sentence: no attack is flagged by it any more. The eight attacks it concerned were tested and all add (`SH §5.2`).
+
 Retired: R3 (charge ratio from an uncharged sibling) and R5, R5c (parent ratio), because W1 and W6 answer first wherever they applied.
 Without the catalogue, the old defaults reproduce 276 of the 380 tested gun attacks; with it 358 (round-two CO §3.3). No property of
-the data separates multiplying from adding projectiles, so the UI must not claim a share such as "one in three" (R2-CO-03).
+the data separates multiplying from adding projectiles, and the share depends on the sample: in the readings of 2022 and 2023,
+the only unselected one, 55 of 190 projectile hits multiply (29 %, `SH §8`). The UI may quote that with its date.
 
-Hand records for CO, after R-F. All are `co_mode` unless stated:
+Hand records for CO, after R-F and R-G. All are `co_mode` unless stated. A date is the date of the test. The table lists the records that
+differ from what the rules would give or need an alternative; the other readings and verdicts of `SH §10` confirm a rule's value and only raise its
+level, and they are kept as records too:
 
 | Weapon, attack | Value | Level | Basis |
 |---|---|---|---|
-| Coda Bubonico (Auto, Burst), Fulmin Prime (Semi-Auto Mode), Trumna Prime (Grenade Impact), Epitaph Prime (both shots), Onos (Normal Attack), Steflos Prime | `multiplying` | `stated` | CO-03, R2-CO-07 |
-| Akarius (Rocket Impact), Coda Catabolyst (both reload impacts), Latron Wraith and Mk1-Paris (Incarnon Form) | `multiplying` | `listed` | CO-03 |
-| Stahlta, both direct hits | `multiplying` | `measured` | catalogue rows 52 and 600; page and checklist agree |
-| Scourge and Scourge Prime, primary fire | `multiplying` | `stated` | both weapon pages name the primary fire (CO-15) |
-| Acceltra, Rocket Impact | `adding`, ratio 0.743 (26 of 35); alternatives ratio 0.8 (28, until 2025-05-22) and `multiplying` | `measured` | the current row; its history R2-CO-04, R2-CS-13 |
-| Acceltra Prime, Rocket Impact | `adding`, ratio 1.0; alternatives 0.743 and 0.591 | `listed`; the ratio `wiki_assumed` | tick and W6; R2-CS-05 |
-| Opticor and Opticor Vandal, Charged Shot (direct hit) | `adding`, ratio 0.5; alternative 1.0 | `stated` | both pages: "scales from the quick shot damage" (R2-CO-02) |
-| Daikyu, Charged Shot | `adding`, ratio 0.5; alternative 1.0 | `listed` | the checklist beats the older weapon page (R2-CO-08) |
-| Evensong, Quick Shot | `adding` | `listed` | edit of 2025-07-11 (R2-CO-05) |
-| Kuva Bramma, Cluster Bomb Contact | `adding`, parent base (ratio 3.82 computed) | `stated` | named on the CO page |
+| Fulmin Prime (Semi-Auto Mode), Akarius (Rocket Impact) | `multiplying` | `reading`, 2023-04 | PB23 Primaries r57 550 → 3,789; Secondaries r4 68 → 740 (Akarius also PB22 r3) |
+| Coda Bubonico (Auto, Burst), Trumna Prime (Grenade Impact), Epitaph Prime (both shots), Onos (Normal Attack), Coda Catabolyst (both reload impacts) | `multiplying` | `verdict` | WF r95, r96, r213, r328, r329, r268, r308; CO-03, R2-CO-07 |
+| Steflos Prime | `multiplying` | `stated` | CO-03, R2-CO-07; WF r199: not owned |
+| Latron Wraith and Mk1-Paris (Incarnon Form) | `multiplying` | `listed` | CO-03; named in no sheet |
+| Stahlta, both direct hits | `multiplying` | `reading`, 2023-04 | PB23 r122 59 → 409, r123 675 → 13,956 (critical); catalogue rows, page and checklist agree |
+| Scourge and Scourge Prime, primary fire | `multiplying` | `reading`, 2023-04 | PB23 r114 70 → 482, r112 80 → 551; both weapon pages agree (CO-15) |
+| Scourge "Spear Throw Impact", Scourge Prime "Spear Throw" | `adding` 1.0 | `reading`, 2023-04 | PB23 r115 145 → 618, r113 194 → 823; PB22 r92; WF r21, r23. Catalogue rows 68 and 69 say multiplying; they were copied from a list whose own throw row says "Adds" |
+| Acceltra, Rocket Impact | `adding`, ratio 0.743 (26 of 35) | `reading`, 2023-04 | PB22 r2 and PB23 r2: 35 → 134 (28 would read 137.6, multiplying 241); the wiki's current row and WF r6 agree. The earlier wiki values (28; a second, multiplying rocket, until 2025-05-22) have no reading: history only (R2-CO-04, R2-CS-13) |
+| Acceltra Prime, Rocket Impact | `adding`, ratio 1.0 | `verdict` | WF r7, 100 % on its own 44; no reading. The alternatives 0.743 and 0.591 (R2-CS-05) are dropped |
+| **Flagged:** Opticor and Opticor Vandal, Charged Shot (direct hit) | `adding`, ratio 1.0; alternative 0.5 | `conflict` | reading of 2022-02 (Update 31.1.0): PB22 Hitscan r5 1,078 → 4,582, r6 419 → 1,780; WF r167 "CO respects charge bonus". Both pages, since 2023-08-23, without a test: "scales from the quick shot damage" (R2-CO-02) |
+| **Flagged:** Daikyu, Charged Shot | `adding`, ratio 1.0; alternative 0.5 | `conflict` | readings: PB22 r28 755 → 3,207 (2022-02), PB23 r40 755 → 6,416 (2023-04, critical); WF r117. The checklist, later, without a test: "only applies to uncharged (base) damage" (R2-CO-08) |
+| Evensong, Quick Shot | `adding` | `verdict` | WF r122; wiki edit of 2025-07-11 (R2-CO-05) |
+| Kuva Bramma, Cluster Bomb Contact | `adding`, parent base (ratio 3.82) | `reading`, 2022-02 | PB22 r45 61 → 462 gives a base of 187; named on the CO page |
 | Castanas and Sancti Castanas | `none` | `measured` | rows 102 to 104 beat the whole-weapon tick |
-| Mausolon, both radials | `adding`, ratios 2.5 and 0.33 | `listed` | rows 180, 181 beat the whole-weapon entry |
+| Mausolon, both radials | `adding`, ratios 2.5 and 0.33 | `verdict` | WF r464, r465; rows 180, 181 beat the whole-weapon entry |
 | Tenet Agendus, Energy Disk | `multiplying`, ratio 0.2, `co_omit = {combo}` | `measured` | CO-01 |
-| Braton, Burston and Zylok families, Incarnon radial | `adding`, own base, ratio 1.0, direct target only | `measured` | CO-06 |
+| Braton and Burston families, Incarnon radial | `adding`, own base, ratio 1.0, direct target only | `measured` | CO-06; own base and parent base are equal |
 | Ballistica Prime and the Kunai pair, Incarnon Form | `multiplying`, flat included | `measured` | R2-IN-18 |
-| Innodem, Dagger Projectile | `adding`, ratio 2.0, `co_omit = {body part, stance}` | `measured`; the omissions `stated` | row 156 and the page's formula (CO-15); the omissions also hold for its strikes |
+| Innodem, Dagger Projectile | `adding`, ratio 2.0, `co_omit = {body part, stance}` | `measured`; the omissions `stated` | row 156 and the page's formula (CO-15); WF r383 confirms 200 %; the omissions also hold for its strikes |
 | Destreza pair, spectral rapiers | `adding`, ratio 2.0 | `measured` | row 153 |
-| Okina pair and Ceramic Dagger "Spectral Dagger", Ack & Brunt "Spectral Axe", Tatsu pair "Soul Swarm Projectile" | `multiplying` | `stated` | CO-07; for the axe the page beats the checklist's "No Effect" for the weapon |
-| Caustacyst "Corrosive Wave" | `multiplying` | `listed` | CO-07; Coda Caustacyst follows by R2, `inferred` |
-| Corecracker, Alt-Fire | `multiplying`, intended `adding` | `known_bug` | CO-09, DP-08 |
-| Vondar "Alternate Fire", Grimoire "Active Attack" | `none` | `stated` | CO-09 (informal player notes) |
-| Artemis Bow "Concentrated Arrow ..." | `none` | `listed` | CO-09 |
-| Grimoire, Normal Attack | `adding` 1.0 | `stated` | CO-09 |
-| **Flagged:** Zenistar, Disc Impact | `adding`, ratio 10.4, alternative `none` | `conflict` | a catalogue row and the weapon page both name the disc; no date decides (CO-15, ML-32) |
-| **Flagged:** Ballistica and Rakta Ballistica, Incarnon Form | `multiplying`, alternative `adding` | `conflict` | the edit that added the Prime's row says "ballistica incarnon is multico"; the rule for unlisted attacks says adding (R2-IN-03) |
-| **Flagged:** Alternox pair "Alt-Fire Contact", Javlok "Spear Throw Impact", Nataruk "Quick Shot", Nunchasa "Charged Shot", Phantasma pair "Plasma Bomb Impact", Onos "Incarnon Form Held Damage" | `adding`, alternative `multiplying` | `conflict` | the eight attacks marked "open" in the round-two table: the weapon's entry says "Multiplicative", the page names only another attack |
-| **Flagged:** Hate "Spectral Blade" | `adding`, alternative `multiplying` | `guess` | the page says CO applies, not how; the checklist is empty (CO-07). The two are equal without universal weapon damage |
+| Orvius, Hover Attack (10 per tick, AC-151) | `adding`, ratio 21.5 (on the quick throw's 215) | `verdict` | WF r416 |
+| Exalted Blade family, light / heavy waves | `adding` 2.0 / `multiplying` | `measured` (Umbra); `verdict` | rows 188, 189; WF r426 to r431 for all three blades |
+| Desert Wind waves | `adding` 1.0, not times r_in; the waves of the first heavy, slide and forward block: `none` | `verdict` | WF r432 (AC-196) |
+| Stropha, heavy shot / normal shots | `adding` 0.25 with `co_omit = {combo}` / `adding` 1.0 with `co_omit = {stance}` | `measured`, the omission `verdict` / `verdict` | row 162, WF r437, r438 |
+| Shield throws of Cobra & Crane pair, Sigma & Octantis, Tak & Lug | `adding` 1.0 | `verdict` | WF r396 to r399 |
+| Okina pair "Spectral Dagger", Ack & Brunt "Spectral Axe", Tatsu pair "Soul Swarm Projectile" | `multiplying` | `stated` | CO-07; for the axe the page beats the checklist's "No Effect" for the weapon. WF r389, r372, r440 confirm 100 %, and for Okina that universal damage multiplies it |
+| Ceramic Dagger "Spectral Dagger" | `multiplying` | `stated` | CO-07; WF r376 second-hand |
+| **Flagged:** Caustacyst "Corrosive Wave" | `multiplying`, ratio 1.0; alternative ratio 8.5 | `conflict` | the checklist's tick for the weapon and a page note copied from a gun, against WF r406 "Sludge Trail", 850 %, first-hand, math unknown. Coda Caustacyst follows by R2, `inferred` |
+| Corecracker, Alt-Fire | `multiplying`, intended `adding` | `known_bug` | CO-09, DP-08; WF r283 |
+| Grimoire "Active Attack" / "Normal Attack" | `none` / `adding` 1.0 | `verdict` | WF r332, r331; CO-09 |
+| **Flagged:** Vondar "Alternate Fire" | `none`; alternative `adding` 1.0 | `conflict` | a page line of 2026-12-25 (CO-09) against WF r216, which is second-hand and never sets a value |
+| **Flagged:** Vondar "Primary" | `adding` 1.0; alternative `multiplying` | `second_hand` | W6; WF r215 second-hand |
+| Artemis Bow "Concentrated Arrow ..." | `none` | `verdict` | WF r31, also readings PB23 r14 and PB22 r6. The readings of the bow without the augment are from before the Update 36 fix and are not used |
+| Alternox pair "Alt-Fire Contact", Javlok "Spear Throw Impact", Nataruk "Quick Shot", Nunchasa "Charged Shot", Phantasma pair "Plasma Bomb Impact", Onos "Incarnon Form Held Damage" | `adding` 1.0 | `reading`, 2023-04 (Alternox, Javlok, Nataruk, Phantasma pair); `verdict` (Alternox Prime, Nunchasa, Onos) | the eight attacks that were open: PB23 r8, r62, r84, r102, r104; WF r27, r130, r269 |
+| Alternox pair "Alt-Fire Damage over Time" (pulses) | `adding` 1.0 on their own 50, `direct_target_only` (the enemy the orb sticks to) | `reading`, 2023-04; Prime `verdict` | PB23 r9 50 → 212; WF r25, r27; no `ShotType` in the data |
+| Mutalist Quanta, Infested Orb | `none` | `reading`, 2023-04 | PB23 r79 10 → 27; adding would read 43 |
+| Gammacor and Synoid Gammacor, Incarnon Form | `multiplying` | `verdict` | WF r257, first-hand; the checklist's "Additive" speaks for the weapon and names "Hitscan" |
+| Lizzie, the four waves | `multiplying` | `verdict` | WF r33; the checklist's "Likely Additive" is not ticked |
+| Cortege (Atmosphere), Grenade Impact | `adding` 1.0 | `verdict` | WF r448; the checklist's "alt-fire Multiplicative" is not ticked. The space record follows, `inferred` |
+| Corvas, both shots: space / atmosphere | `multiplying` / `adding` 1.0 | `verdict` | WF r451, r452 / r449, r450 |
+| Ferrox and Tenet Ferrox, "Spear Throw" (listed 50) / its contact hit (150; 200; hand-authored child, AC-191) | `none` / `adding` 1.0 | `reading`, 2023-04 | PB23 r52, r54 / r53, r55; WF r15, r17 |
+| Simulor pair, Orb Launch | `none` | `verdict` | WF r192, r193: no contact damage; the module lists 0, so no number changes |
+| **Flagged:** Scyotid "Semi", the listed 40-damage hit | `none`; alternative `adding` 1.0 | `conflict` | the weapon page: "Damage is not affected by mods"; WF r301 says 100 %, first-hand. The unlisted 320-damage grab is `none` in both (row 140, WF r302) |
+| Zenistar, Disc Impact | `adding`, ratio 10.4 | `measured` | row 169, confirmed first-hand by WF r443 (1,040 %); the weapon page's undated sentence "does not affect the disc's damage output" names no test and loses under R-G (CO-15, ML-32) |
+| **Flagged:** Ballistica and Rakta Ballistica, Incarnon Form | `multiplying`, alternative `adding` | `conflict` | the edit that added the Prime's row says "ballistica incarnon is multico"; the rule for unlisted attacks says adding (R2-IN-03). WF r242, r245 say multiplying, second-hand |
+| **Flagged:** Gorgon line (3) and Vectis pair, Incarnon Form | `adding`, alternative `multiplying` | `second_hand` | W5 (the entry names only "Hitscan"); WF r73 (form not owned), r92 (gold) |
+| **Flagged:** Zylok pair, Incarnon Form Radial Attack | `adding`, own base, ratio 1.0; alternative parent base (0.667 Zylok, 0.714 Prime) | `conflict` | row 148's 776 → 700 mixes the two variants; WF *How to test* r48 to r51 and RA38 r213 name the direct hit's base (500; 400) |
+| **Flagged:** Hate "Spectral Blade" | `adding`, alternative `multiplying` | `guess` | the page says CO applies, not how; the checklist is empty (CO-07); WF r382 says 100 %, math "Unknown". The two are equal without universal weapon damage |
 
-The projectile Incarnon forms of Gorgon, Strun (without Mk1), Vectis, Gammacor and Lex, the Torid beam, Dera's normal attack and the Ferrox
-throws need no hand record: their checklist entry names another shot type, so W5 gives `adding`, `wiki_assumed` (R2-CO-09, R2-IN-03).
+The Incarnon forms of Strun and Strun Prime, Lex and the Torid beam (`verdict`: WF r87, r267, r90) and the normal attack of Dera and Dera Vandal
+(`reading`: PB23 r42, r41) add as W5 says. Strun Wraith and Mk1-Strun are named in no sheet: W5, `wiki_assumed` (R2-CO-09, R2-IN-03). For the
+normal fire of Genesis guns the WFCD list prints percentages computed from base damage; they are no tests and change no level.
 
 **BP-03 (Primary Compression mode)**, from CO-13, WB §4 D1, GC §4 and round two:
 
 | Rule | Source | Predicate | Result, level | Notes |
 |---|---|---|---|---|
-| C1 | wiki | (weapon, attack) is in the page's table | the row, `listed`; "Bugged" gives `none`, `known_bug`; "Doesn't Work" gives `none` | the table shows no readings, so nothing here is `measured`. Stahlta's row is `stated` (an Update 45 note names the gun, R2-CS-06). Rows entered without a test (Arbucep, Kuva Ayanga, Grattler, Cortege, Komorex) decide like the others |
+| C1 | wiki, sheet | (weapon, attack) is in the page's table | the row, `listed`, or `verdict` when the WFCD list ticks it "retested"; "Bugged" gives `none`, `known_bug`; "Doesn't Work" gives `none` | nothing here is a `reading`: no source publishes a number. The 19 ticked rows (note beside them: "Last checked: u45.0") are in `SH §6.2`, among them Stahlta alt-fire, Acceltra, Komorex, Torid and Morgha primary fire. The bugged rows beat the sheet's older ticks. Rows without a test after Update 45 (Arbucep, Kuva Ayanga, Grattler, Cortege, Larkspur, Morgha alt-fire) decide like the others |
 | C2 | wiki | trigger Held, or a beam attack with an area component | `none`, `stated` | "Does not work on Continuous Weapons or beam attacks with an AoE component" |
-| C2a | ours | no AoE child; a radial whose own parent is a cluster child (the explosion or contact of a bomblet, 06 §9.1); a radial with `EffectDuration` (cloud or field) | `none`, `rule` | Torid's cloud multiplies (by C1); Stahlta's automatic fire falls here (CS-T09) |
+| C2a | ours | no AoE child; a radial whose own parent is a cluster child (the explosion or contact of a bomblet, 06 §9.1); a radial with `EffectDuration` (cloud or field) | `none`, `rule` | Torid's cloud multiplies (by C1); Stahlta's automatic fire falls here (CS-T09); the sheet keeper's document agrees: "Only applies to hits that have a radial attached to them as far as I can tell" |
 | C3 | ours | AoE child of a Projectile | `multiplicative`, `inferred` | the direction is right on all 72 weapon rows with a known parent (CO-13) |
 | C4 | ours | AoE child of a Hit-Scan attack | `additive`, `inferred` | right on every additive row |
-| C5 | wiki rows, extended by us | a direct hit with an explosion child | the child's mode; BP-04 = the child's modded radius; the child's level | the rows read "Alt-Fire + AoE", "Primary Fire + AoE" (R2-CS-02). Stahlta's charged hit × 6.76, Acceltra's impact × 4.2 at rank 5 |
+| C5 | wiki rows, sheet | a direct hit with an explosion child | the child's mode; BP-04 = the child's modded radius; the child's level | the rows read "Alt-Fire + AoE", "Primary Fire + AoE" (R2-CS-02), and the keeper's document says "applies to both the radial and the direct hit that generated the radial" (`SH §6.1`). Stahlta's charged hit × 6.76, Acceltra's impact × 4.2 at rank 5 |
 | – | | parent without a `ShotType` and without a row | `none`, `guess` | step 8 |
 
 Kitguns: the table's kitgun rows (GC §4) join with the grip name stripped, after the chamber has been split into a
@@ -349,12 +400,12 @@ state answers for that explosion only; the other one, and a chamber without a ro
 | | Lato Vandal form → `once` (+22 per shot, 11 per pellet), alternative per pellet; Lato and Lato Prime form → `once` | `measured`; `inferred` | the catalogue's 152 and 174; the Lato page does not say "per pellet" (R2-IN-05) |
 | | a page or a printed total covers the attack (round-two Incarnon catalogue, line "Flat damage of Evolution II reaches", marks S and T) → `applies` | `stated`, `measured` | among them Soma, Vectis, Sybaris, Braton, Burston, Zylok, Atomos, Bronco, Vasto |
 | | any other attack of the weapon → `applies` | `wiki_assumed` | the perk text raises the weapon's base damage; on 22 of the 45 lines no page names every attack, mostly the blast of a projectile form (R2-T11) |
-| BP-07 | Ack & Brunt `no`; every other Genesis melee weapon `yes` | `known_bug`; `guess` | the pages of the other weapons are silent (ML-02), so today's rule stays, flagged (R-F (d)) |
+| BP-07 | every Genesis melee weapon `no` (Ack & Brunt included), alternative `yes` | Ack & Brunt `known_bug`; the others `verdict` | WF r369 on Genesis melee weapons in general: "The added damage also ignores stance multipliers". The pages of the others are silent (ML-02) |
 | BP-08 | Miter Plentiful Mayhem `after_damage_mods`; Secondary Dauntless `base` | `stated` | the Dauntless page says "increase the weapon's base damage" (DP-07); whether per pellet and inside the CO base stays open (IGT-47) |
 | BP-09 | melee `AttackName` starts with "Spectral" → `universal_only` | `stated` | 4 weapon families, 5 records, all confirmed by their pages (WB §4 D2) |
-| | records: Tenet Agendus and Tenet Grigori disks, Tatsu souls, Caustacyst pair "Corrosive Wave" → `universal_only`; "Corrosive Pool" → `melee_only`; Exodia Epidemic, Wolf Sledge → `single_bucket`; Glory alternate fire → `no_base_mods`; Scyotid alternate fire → `no_base_mods`, and its record also sets `unmoddable_damage` (RG-08) | `stated`; the two `single_bucket` rows `guess` | ML-04, CO-07, RG-33, RG-08. No page statement was found for Exodia Epidemic and Wolf Sledge (ML-04), so today's value stays; alternative `universal_only` |
+| | records: Tenet Agendus and Tenet Grigori disks, Tatsu souls, Caustacyst pair "Corrosive Wave" → `universal_only`; "Corrosive Pool" → `melee_only`; Wolf Sledge → `two_bucket`; Exodia Epidemic → `single_bucket`; Glory alternate fire → `no_base_mods`; Scyotid alternate fire → `no_base_mods`, and its record also sets `unmoddable_damage` (RG-08) | `stated`; Wolf Sledge `verdict`; Exodia Epidemic `guess` | ML-04, CO-07, RG-33, RG-08; WF r442 ("Weapon Damage is multiplicative to Melee Damage and CO"). Exodia Epidemic: no statement found (ML-04), so today's value stays; alternative `universal_only` |
 | | glaive throws and their explosions, Exodia Contagion → `two_bucket` (04 §3.4 M1, M2) | `rule` | – |
-| | other melee projectile → `standard` (04 M4); strikes, slams and gun attacks → `standard` | `guess`; `rule` | 04 OQ-405; alternative `universal_only`, which every melee projectile with a page statement turned out to be |
+| | other melee projectile → `standard` (04 M4); strikes, slams and gun attacks → `standard` | `guess`; `rule` | 04 OQ-405; alternative `universal_only`, which every melee projectile with a page statement turned out to be. Destreza's rapiers: alternative `melee_only` (WF r378, second-hand). Corufell's projectile is confirmed `standard` for Pressure Point (WF r423) |
 | BP-10 | `m·Str − 1` | `guess` | 01 OQ-109. The inspiration uses `m·Str` for Corecracker but not for Neutralizer, so it is no evidence either way (DP-08) |
 | BP-11 | stance entry with D % > 0, its hand-named data attack with total T, Normal total N: abs(T/(N·D/100) − 1) ≤ 0.02 → `as_data`; else abs(T/N − 1) ≤ 0.005 and D ≠ 100 → `scaled`; else a record is required | `inferred` | ML §4 P-05, 22 entries. Vinquibus "Gunshot" matches `scaled` without any page behind it: `guess`, alternative `as_data` |
 | | records: Verdilac "Energy Wave", Argo & Vel "Heavy Attack Glaive" and its AoE (3×), Hate "Spectral Blade" and its explosion (by the launching strike) → `scaled`; Arum Spinosa, Quassus pair, Tenet Agendus, Tenet Grigori, Caustacyst pair, Tatsu pair, Zenistar → `as_data` | `stated` for `scaled`; `inferred` | ML-05, ML-06, ML-33; 07 table 9-C for the rest. Sigma & Octantis stays unmapped (07 OQ-727) |
@@ -416,12 +467,27 @@ evidence = "S1"                       # code of the round-two table
 sources = ["W:Scourge", "AUD-CO-15"]
 alternatives = []
 
+[[field]]
+field = "co_mode"
+attack = "spear_throw_impact"
+value = "adding"
+level = "reading"
+evidence = "R"                        # code of community-sheets section 10
+tested = "2023-04"                    # date of the test; "" when the sheet gives none
+sheet = "PB23 Primaries r115"
+reading = [145, 618]                  # damage without mods, damage observed
+alternatives = []
+
 [[watch]]                             # the sentence this record rests on
 page = "Scourge"
 revision = 0                          # filled in by the build tool
 sentence = "multiplicative to base damage sources on direct hits from primary fire"
 ```
 
+- **Results from sheets** are always hand-kept records, copied from `research/findings/round2-2026-12-community-sheets.md` (sections 4.3 and 10);
+  the build does not fetch the spreadsheets. `tested` and `sheet` are required at the levels `reading` and `verdict` (`tested` may be empty for a
+  verdict). A record is stale when the wiki's row for the attack changes with an edit that mentions a test, or when a patch note names the
+  attack; the data report lists it.
 - **Watched sentences.** The build stores each quoted sentence with its page revision and warns when a later revision
   changes it (RG §4). A changed sentence marks the record stale; its value stays.
 - **Guards.** A developer build fails when a weapon needs a record and has none: a new melee record (ML §4), a weapon page
@@ -439,9 +505,9 @@ table or list on a wiki **page**.
 
 | Page | Read as | Feeds |
 |---|---|---|
-| `Condition_Overload_(Mechanic)`, CO Attack Catalog | table | BP-01, BP-02, level `measured`; arch-gun rows, which have only a percentage, `listed` |
-| the CO Testing page (checklist) | table, one entry per weapon | BP-01, level `listed`, never `measured`: a tick and one word are no numbers (R2-CO-01). An entry without a tick or marked "Likely" is read too, level `wiki_assumed`. It speaks only for direct hits without a hand record and without a row; explosions, clouds, slams, strikes and child projectiles go to the rules. "Additive" gives `adding` 1.0. "Multiplicative" follows W5; "... Multiplicative on Incarnon" speaks for the Incarnon projectile. "only applies to uncharged" gives the uncharged damage as the base of the **charged** attack and says nothing about the uncharged one, which gets `wiki_assumed`. When the "Projectile Types" column does not contain the attack's `ShotType`, the level is `wiki_assumed` (R2-CO-09). An entry without an Incarnon remark says nothing about an Incarnon form of another kind (CO-15: Ballistica) |
-| `Primary_Compression` | table | BP-03, BP-04, level `listed` |
+| `Condition_Overload_(Mechanic)`, CO Attack Catalog | table | BP-01, BP-02, level `measured`; arch-gun rows, which have only a percentage, `listed`. A sheet record for the attack beats a row that was copied or has no numbers (3.1) |
+| the CO Testing page (checklist) | table, one entry per weapon | BP-01, level `listed`, never `measured`: a tick and one word are no numbers (R2-CO-01). An entry without a tick or marked "Likely" is read too, level `wiki_assumed`. It speaks only for direct hits without a hand record and without a row; explosions, clouds, slams, strikes and child projectiles go to the rules. "Additive" gives `adding` 1.0. "Multiplicative" follows W5; "... Multiplicative on Incarnon" speaks for the Incarnon projectile. "only applies to uncharged" gives the uncharged damage as the base of the **charged** attack and says nothing about the uncharged one, which gets `wiki_assumed`. When the "Projectile Types" column does not contain the attack's `ShotType`, the level is `wiki_assumed` (R2-CO-09). An entry without an Incarnon remark says nothing about an Incarnon form of another kind (CO-15: Ballistica). A `reading` or `verdict` record for the attack beats the entry |
+| `Primary_Compression` | table | BP-03, BP-04, level `listed`; `verdict` for the rows the WFCD list ticks as retested |
 | `Enemy_Body_Parts`, "1x Headshot Multiplier" | list | BP-05 |
 | weapon pages | text | watched sentences and guards only, never values |
 
@@ -457,7 +523,7 @@ Rules for the importer:
    hand map in `data/curated/overrides/co_names.toml`.
 5. **The newest page row wins.** 04 §2.14 stays the reviewed table, but when the page's current row differs from it, the page's value is used
    (R-F (c)) and the data report lists the difference so that 04 can follow. Exceptions are the hand records that correct a mapping or a
-   printed total (3.1).
+   printed total, and sheet records, which only a newer *tested* wiki edit replaces (3.1).
 6. **Compression rows do not.** The spec holds only the meaning of that table (04 §3.1), so the import is its source, and
    its page date is kept as the date of the bugged rows.
 7. A `none` row may not resolve to a weapon's only firing attack unless reviewed (CO-02). Vadarya Prime's row is about its
@@ -471,12 +537,12 @@ Results are written to `data/generated/behaviour/*.json`, so a changed wiki row 
 
 The first version kept today's rule in nine places against an audit's proposal, because of ruling R-B. Under R-F each was decided again from
 what the wiki says. Two follow the audit now (Beguiling Lantern, Paralysis) and one
-half does (Azothane); the mini-slams and Korumm are settled as they were; three stay flagged (stance on the flat, Noctua, Hate); two
-are not questions for the wiki.
+half does (Azothane); the mini-slams and Korumm are settled as they were; three stayed flagged (stance on the flat, Noctua, Hate); two
+are not questions for the wiki. R-G then decided the first of the three.
 
 | Case | Before | Now | Wiki statement |
 |---|---|---|---|
-| Stance multiplier on the Incarnon flat, Genesis melee weapons other than Ack & Brunt (BP-07) | applied, `guess` | **unchanged, flagged** | silent; only the Ack & Brunt page speaks about light strikes. At a 200 % strike the two readings differ by 33 % on Ack & Brunt's numbers |
+| Stance multiplier on the Incarnon flat, Genesis melee weapons other than Ack & Brunt (BP-07) | applied, `guess` | **not applied** (changed by R-G), `verdict` | silent; only the Ack & Brunt page speaks about light strikes. The WFCD list says it of Genesis melee weapons in general (WF r369). At a 200 % strike the two readings differ by 33 % on Ack & Brunt's numbers |
 | Combo mini-slams of four heavy blades (BP-13) | off, `guess` | **off, settled** (`stated`) | the stance module: "a combo with a slam attack will only produce one damage instance on direct hit of a target; the radial slam is not applied on direct hit". The weapon pages scale the slam, they do not say that the struck target takes it |
 | Korumm and Azothane Block shockwaves (BP-13) | off, `guess` | Korumm **off, settled**, by the same sentence; Azothane **on** (changed), its value flagged | Azothane's input has no direct strike; the page gives the shockwave damage and combo "for each enemy hit", once as 85 Heat and once as 50 % of the slam damage |
 | Noctua fragments on the struck target (BP-15) | 0, `guess` | **unchanged, flagged** | silent on the enemy that was struck ("Multiple fragments may target the same enemy"); up to 5 times |
@@ -497,26 +563,30 @@ An implementation must reproduce these.
 | Skana, any stance hit | `co_mode` | `adding`, 1.0 · r_in | `rule` (R4a) |
 | Tenet Detron, Normal Attack | `co_mode` | `adding`, 1.0 on 26, for every pellet | `measured` |
 | Tenet Detron, pellets j ≥ 10 | `generated_pellets`, `extra_pellet_stats` | above the innate count, `donor` | `stated`, `known_bug` |
-| Coda Bubonico, Auto | `co_mode` | `multiplying` | `stated` |
+| Coda Bubonico, Auto | `co_mode` | `multiplying` | `verdict` |
 | Cernos, Charged Shot | `co_mode` | `adding`, 0.5 | `measured` |
 | Braton Prime, Incarnon radial | `co_mode` | `adding`, 1.0, own base | `measured`, hand record over the page ratio |
-| Kuva Ogris, Rocket Impact | `co_mode` | `adding`, 1.0 | `wiki_assumed` (W6), not flagged |
-| Boltor Prime, Incarnon Form | `co_mode` | `adding`, 1.0 | `listed` (W5) |
-| Gorgon, Incarnon Form / its blast | `co_mode` | `adding`, 1.0 / `none` | `wiki_assumed` (W5, the entry names only "Hitscan") / `stated` (W2) |
+| Kuva Ogris, Rocket Impact | `co_mode` | `adding`, 1.0 | `reading`, 2023-04 (PB23 r87) |
+| Kuva Quartakk, Full-Auto | `co_mode` | `adding`, 1.0 | `wiki_assumed` (W6), not flagged |
+| Boltor Prime, Normal Attack / Incarnon Form | `co_mode` | `adding`, 1.0 | `reading`, 2023-04 / `verdict` (WF r56) |
+| Gorgon, Incarnon Form / its blast | `co_mode` | `adding`, 1.0, alternative `multiplying` / `none` | `second_hand`, flagged / `stated` (W2) |
 | Trumna Prime, Auto AoE | `co_mode` | `adding`, 1.0, alternative ratio 1.7 | `stated` (W3); the ratio `wiki_assumed` |
-| Stahlta, Alt-Fire direct hit / explosion | `co_mode` | `multiplying` / `none` | `measured` / `stated` |
-| Acceltra, Rocket Impact | `co_mode` | `adding`, ratio 0.743 | `measured` |
-| Opticor, Charged Shot / Charged Shot AoE | `co_mode` | `adding`, 0.5 / `adding`, 2.5 | `stated` / `measured` |
-| Nataruk, Quick Shot | `co_mode` | `adding`, alternative `multiplying` | `conflict`, flagged |
-| Scourge, primary fire | `co_mode` | `multiplying` | `stated` |
-| Scourge, Spear Throw Impact | `co_mode` | `multiplying` | `measured` |
-| Zenistar, disc contact | `co_mode` | `adding`, ratio 10.4, alternative `none` | `conflict` |
+| Stahlta, Alt-Fire direct hit / explosion | `co_mode` | `multiplying` / `none` | `reading`, 2023-04 / `stated` |
+| Acceltra, Rocket Impact | `co_mode` | `adding`, ratio 0.743 | `reading`, 2023-04 |
+| Opticor, Charged Shot / Charged Shot AoE | `co_mode` | `adding`, 1.0, alternative 0.5 / `adding`, 2.5 | `conflict`, flagged / `measured` |
+| Nataruk, Quick Shot | `co_mode` | `adding`, 1.0 | `reading`, 2023-04 |
+| Gammacor, Incarnon Form | `co_mode` | `multiplying` | `verdict` |
+| Mutalist Quanta, Infested Orb | `co_mode` | `none` | `reading`, 2023-04 |
+| Ferrox, Spear Throw / its contact hit | `co_mode` | `none` / `adding`, 1.0 | `reading`, 2023-04 |
+| Scourge, primary fire | `co_mode` | `multiplying` | `reading`, 2023-04 |
+| Scourge, Spear Throw Impact | `co_mode` | `adding`, 1.0 | `reading`, 2023-04 |
+| Zenistar, disc contact | `co_mode` | `adding`, ratio 10.4 | `measured` |
 | Ballistica, Incarnon Form | `co_mode` | `multiplying`, alternative `adding` | `conflict`, flagged |
 | Redeemer, slam | `co_mode` | `none` | `rule` (R0) |
 | Trumna, primary explosion | `compression_mode` | `none`, intended `additive` | `known_bug` |
 | Tombfinger (Primary), direct hit / charged or quick explosion | `co_mode` | `multiplying` / `none` | `measured` (row 77) / `stated` (W2) |
 | Tombfinger (Primary), charged or quick explosion | `compression_mode` | the table's row; without one `multiplicative` on its own 6.2 m or 1.7 m | `listed`; `inferred` (C3) |
-| Stahlta, Alt-Fire direct hit | `compression_mode`, `compression_radius` | `multiplicative`, 7.2 m (the explosion's) | `stated` (C1, C5) |
+| Stahlta, Alt-Fire direct hit | `compression_mode`, `compression_radius` | `multiplicative`, 7.2 m (the explosion's) | `verdict` (C1, C5) |
 | Stahlta, Auto | `compression_mode` | `none` | `rule` (C2a) |
 | Braton Prime, Normal Attack with T-03 = `head` | `headshot_rule` | `normal` | `rule` |
 | Tenet Agendus, Energy Disk | `damage_buckets` | `universal_only` | `stated` |
@@ -531,7 +601,7 @@ An implementation must reproduce these.
 | Vasto Prime, Incarnon Form with Survivor's Edge | `perk_status_share` | `divided`: 8.3 % per pellet | `stated` |
 | Acceltra at T-27 = 5 m / 0 m | `burst_or_direct` | `direct_only` / `both` | `stated` |
 | Redeemer / Redeemer Prime | `combo_gain` | 1 / 5 per shot | `stated` |
-| Ack & Brunt / Skana with an Evolution II flat | `flat_takes_stance` | `no` / `yes` | `known_bug` / `guess` |
+| Ack & Brunt / Skana with an Evolution II flat | `flat_takes_stance` | `no` / `no`, alternative `yes` | `known_bug` / `verdict` |
 | Dread, normal form | `passive_state` (hit counter) | counted; ×1 on hits 1 and 2, ×2 from hit 3, ×3 after 90 | `stated` |
 
 ## 4. Scenario state that is not per weapon
@@ -793,9 +863,9 @@ opened panel has three tiers:
 
 1. **Open rows:** marked (7.4), changed by the user, `known_bug`, or `situational`. These are the ones a user may have a
    reason to touch.
-2. **"Show n settled settings":** the other rows whose "Shown when" holds (`measured`, `listed`, `stated`, `rule`,
-   `wiki_assumed`, and flagged rows below the threshold of 7.4). Each shows its level in words (3.2), so a tick never looks like a
-   measurement. Every one can be changed there. BP-02 and BP-04 sit inside the
+2. **"Show n settled settings":** the other rows whose "Shown when" holds (`measured`, `reading`, `verdict`, `listed`, `stated`, `rule`,
+   `wiki_assumed`, and flagged rows below the threshold of 7.4). Each shows its level in words (3.2) and, for a test, its date, so a tick never looks like a
+   measurement and an old measurement never looks new. Every one can be changed there. BP-02 and BP-04 sit inside the
    row they refine, never as rows of their own; BP-23 appears only in this tier.
 3. **"Show what does not apply":** the rest of this weapon's rows, with the reason ("needs Primary Compression").
 
@@ -804,11 +874,11 @@ opened panel has three tiers:
 ```text
 Weapon behaviour                                            1 needs a look · 0 changed by you   [collapse]
   How bonuses stack
-  ! Galvanized Aptitude on Quick Shot              [ Adds               v ]
-      The wiki disagrees with itself. Used here: adds to other damage bonuses, the Condition Overload page's rule
-      for attacks it does not list. Its list of tested weapons says that the Nataruk multiplies, without naming this shot.
-      One plain body hit, 2 statuses:   Adds 1,913     Multiplies 3,101
-      Window DPS if it multiplies:      +n %
+  ! Galvanized Shot on Incarnon Form               [ Multiplies         v ]
+      The wiki disagrees with itself. Used here: multiplies other damage bonuses, as an editor of the Condition Overload
+      page noted for the Ballistica. The page's rule for attacks it does not list says that it adds.
+      One plain body hit, 2 statuses:   Multiplies 6,963     Adds 3,584
+      Window DPS if it adds:            -n %
       [Use for the whole weapon]   [Sources]
   Show 3 settled settings
 ```
@@ -818,7 +888,9 @@ automatic value, by level (3.2); and, when changed, "Automatic: <value>" with **
 page links with their date, the alternatives, the DPS difference and any known-bug date.
 
 - The hit example is for `co_mode`, so that a user can settle the question with one shot in the Simulacrum (CO §5 TG-1).
-  1,913 and 3,101 are the numbers of the round-two CO file, section 6 (Nataruk quick shot, Serration, C = 1.6).
+  6,963 and 3,584 are the numbers of test IGT-59 (Ballistica, base 640, Hornet Strike, C = 2.4).
+- A settled row with a tested value names the test on expand, for example "Measured by a community tester in April 2023; the game has changed
+  since".
 - Labels avoid internal terms: "Adds to other damage bonuses" and "Multiplies them", with "adding" and "multiplying" in
   the help text, since the community uses "GunCO" and "multico" (CO §4).
 
@@ -833,10 +905,10 @@ page links with their date, the alternatives, the DPS difference and any known-b
 
 ### 7.4 When the tool asks for attention
 
-A row is marked when its level is flagged (`inferred`, `guess` or `conflict`: the wiki is silent or contradicts itself), the user has not changed it, it is shown for the current build,
+A row is marked when its level is flagged (`inferred`, `guess`, `second_hand` or `conflict`: no test and no clear statement, or sources that contradict each other), the user has not changed it, it is shown for the current build,
 and at least one alternative changes the window DPS of the affected attack by 1 % or more. Below 1 % the row keeps its
-text but raises no mark. Rows that the wiki decides never raise a mark, however weak the evidence: `measured`, `listed`, `stated`,
-`rule` and `wiki_assumed` say how the value is known, and that is all. Neither do `known_bug` and `situational` rows.
+text but raises no mark. Rows that a test or the wiki decides never raise a mark, however weak or old the evidence: `measured`, `reading`, `verdict`,
+`listed`, `stated`, `rule` and `wiki_assumed` say how the value is known, and that is all. Neither do `known_bug` and `situational` rows.
 
 A gauge-gated attack has no window DPS (06 §6.7), so damage per use is compared instead. The same test applies to a
 BI-04 row of a debuff the user has added. T-44 entries never raise a mark.
@@ -889,11 +961,12 @@ Counted by the rules of 2.2, 3.4, 7.1 and 7.4, body shots, default toggles. Sect
 |---|---|---|---|---|
 | Braton Prime, Serration, Split Chamber, Galvanized Aptitude; no Incarnon form | 0 | 0 | 1 (CO on Normal Attack) | 1 (BP-02) |
 | the same with the Incarnon form and an Evolution II flat that has no player condition | 0 | 1 (form only or full cycle) | 6 (CO ×3, flat ×3) | 3 |
-| Kuva Ogris, Galvanized Aptitude | 0 | 0 | 2 (CO on Rocket Impact, `wiki_assumed`, and on the explosion) | 1 |
-| Nataruk, Galvanized Aptitude | 1 (CO on Quick Shot, `conflict`) | 1 | 2 (CO on the charged and the perfect shot) | 3 |
+| Kuva Ogris, Galvanized Aptitude | 0 | 0 | 2 (CO on Rocket Impact, `reading`, and on the explosion) | 1 |
+| Nataruk, Galvanized Aptitude | 0 | 0 | 3 (CO on the quick, the charged and the perfect shot) | 3 |
+| Opticor, Galvanized Aptitude | 1 (CO on Charged Shot, `conflict` over the ratio) | 1 | 3 (CO on its explosion, on Quick Shot and on its explosion) | 4 |
 | Trumna Prime, Galvanized Aptitude, Primary Compression | 0 | 4 (two bugged Compression rows, grenade bounces, grenade gauge) | 6 (CO ×4, aim state ×2) | 5 (BP-02 ×3, BP-04 ×2) |
 
-Marked rows are also open rows. The panel is collapsed until the user opens it, so all five builds show one header line
+Marked rows are also open rows. The panel is collapsed until the user opens it, so all six builds show one header line
 by default. A perk that depends on the player's state (for example a channelled ability) adds the one section 4 input it
 reads.
 
@@ -903,8 +976,8 @@ Listed, not made. The fixes that the audits ask for in their own right (new stat
 entries, the baseline) are separate tickets; only changes caused by this design are here.
 
 **`00-overview.md`**
-0. §1.4: replace the source order by R-F (the wiki first, read by (a) to (d); in-game tests only for what it leaves open; the
-   inspiration is no source).
+0. §1.4: replace the source order by R-F and R-G as written in `docs/project/decisions.md` (a dated test on the wiki or in a reputable
+   sheet first, then the wiki read by (a) to (d); in-game tests for what is left open; the inspiration is no source).
 1. §0.3: add `BP-nn`, `SI-nn`, `BI-nn`, `E-10.k`, `OQ-10nn` and their home, this document.
 2. §3.3 E-11: κ is removed (BP-19 replaces it); `co_omit` is allowed on `multiplying` rows; "every attack whenever the
    conditions toggle is `none`" stays.
@@ -931,7 +1004,8 @@ E-2.11 reads BP-26; §4.6 reads BP-29.
 1. §2.5: replace D1 to D6 by a pointer to 3.4 (W1 to W6 and the rules of ours) and `co_tested` by the evidence level; the reason for the
    `adding` default is the CO page's own sentence.
 2. §2.6 and §2.14: the resolution rule accepts the page import, and a newer page row wins over 04 (3.6). The row corrections of CO-01, CO-02, CO-05 and CO-06
-   (rows 165-166, 82, 114, 11, 14, 148) are audit fixes with their own tickets, but **must land first** (3.1).
+   (rows 165-166, 82, 114, 11, 14, 148) are audit fixes with their own tickets, but **must land first** (3.1), and so must rows 68 and 69
+   (Scourge throws, `adding`).
 3. §2.10: drop "with T-04 on".
 4. §3.1: `R_mod·eff_a` becomes `R_read` (BP-04); the hand lists of "Adds" and "Doesn't Work" attacks go, the meaning
    stays.
@@ -962,10 +1036,10 @@ input, not a slot.
 
 **`docs/architecture/domain-model.md`**
 1. §4: `CoSpec` loses `ms_proj_factor`; `compression_eff` is removed; `Attack` and `Weapon` gain
-   `profile: Vec<ProfileEntry>` with `ProfileEntry { field, value or rule id, level, source, alternatives, intended,
-   reported }`.
+   `profile: Vec<ProfileEntry>` with `ProfileEntry { field, value or rule id, level, source, tested, alternatives,
+   intended, reported }`.
 2. New section "Behaviour profile": the closed enum `BehaviourField` (BP-01 to BP-29), `BehaviourValue`, `EvidenceLevel`
-   (eleven values), and `BehaviourFieldDef { scope, values, visible_if, group, advanced }` in `Rules`.
+   (fourteen values), and `BehaviourFieldDef { scope, values, visible_if, group, advanced }` in `Rules`.
 3. §5: `Frame` gains base energy, health, shield, armor and sprint speed; the sentence that they are not stored goes. The
    enemy gains the Mercy flag.
 4. §9.1: `BuildDoc.behaviour`; `ScenarioDoc.state` (SI-01 to SI-05); `EnemySetup.overrides`; `BuffPick` gains
@@ -980,9 +1054,9 @@ attack?, field }` and `CalcReport.behaviour: BehaviourRow[]` (§6.1); decoding c
 ```ts
 type BehaviourRow = { field: string; attack?: { slug: string; idx: number }; effect?: string /* EffectKey, BP-08, BP-28 */;
   value: ParamValue | string[]; auto: ParamValue | string[];
-  level: "measured" | "listed" | "stated" | "rule" | "wiki_assumed" | "inferred" | "situational" | "known_bug" | "guess" | "conflict";  // of auto
+  level: "measured" | "reading" | "verdict" | "second_hand" | "listed" | "stated" | "rule" | "wiki_assumed" | "inferred" | "situational" | "known_bug" | "guess" | "conflict";  // of auto
   changed: boolean /* true = level "user" */; marked: boolean; reason: Message;
-  sources: { page: string; revision?: number; date?: string }[]; bug?: { reported: string; intended: ParamValue };
+  sources: { page: string; revision?: number; date?: string }[]; tested?: { by: "wiki" | "sheet" | "own"; date?: string; game?: string }; bug?: { reported: string; intended: ParamValue };
   alternatives: { value: ParamValue | string[]; dps_delta?: number; plain_hit?: number }[] };
 ```
 
@@ -1005,7 +1079,8 @@ watched-sentence check, the "older than the newest hotfix" list and the `none`-r
 `data/generated/behaviour/`; §9.2: keep the embedded table when a page's columns change.
 
 **`docs/architecture/testing.md`**: add the table of 3.8 as a fixture test, the counts of 7.8 as a second one, and a
-test that every record or rule of a flagged level has an alternative and every `known_bug` record a date.
+test that every record or rule of a flagged level has an alternative, every `known_bug` record a date, every `reading` a date, a sheet row
+and its two numbers, and that no value rests on a second-hand row.
 
 **`docs/architecture/work-breakdown.md`**
 
@@ -1033,7 +1108,7 @@ test that every record or rule of a flagged level has an alternative and every `
 ### 9.1 Decisions for the owner
 
 R-F decides OD-1 and OD-2, so they are removed. **OD-1** (stance multiplier on the Incarnon flat of the other Genesis melee weapons): the
-wiki is silent, so by R-F (d) today's rule stays, flagged. **OD-2** (effects not proven to reach the struck target): the wiki settles the
+wiki is silent; R-G decided it, by a tester's general statement: not multiplied (BP-07). **OD-2** (effects not proven to reach the struck target): the wiki settles the
 heavy-blade mini-slams and Korumm's shockwave (off) and Azothane's (on); Noctua's fragments stay off, flagged. OD-3 to OD-6 are choices about
 the app, which the wiki cannot answer; their recommendations stand.
 
@@ -1048,8 +1123,11 @@ the app, which the wiki cannot answer; their recommendations stand.
 
 - The audits disagree on where whole-number rounding applies. 6.3 applies it in the depleting pass only; `08` should
   confirm.
-- Three readings that R-F (a) to (d) do not cover need the manager's word: page against data module; the eight open CO attacks, where a
-  strict reading of (b) would give `multiplying`; and what happens when a test contradicts the wiki (register section 5, end of R-F).
+- With the owner: where a weapon page and the wiki data module give different numbers, the page value is the default, flagged. The eight open CO
+  attacks are settled (they add, R-G). A test of ours that contradicts the wiki goes to the owner (register section 5, end of R-F).
+- Four applications of R-G go beyond the manager's list and need a look: the stance multiplier on the flat of all Genesis melee weapons (BP-07) and
+  Wolf Sledge's buckets (BP-09), each on one general or single verdict; Zenistar's disc no longer flagged; Scyotid, Zylok's blast and Caustacyst's
+  wave newly flagged.
 - W6 also gives unlisted hitscan explosions and clouds the ratio 1.0 (Trumna Prime, Battacor, Opticor's quick shots, Onos' charged blast, Gaze,
   Coda Pox), although every listed relative uses the parent's damage. That follows the page's sentence literally; the parent ratio is the
   alternative.
@@ -1063,10 +1141,10 @@ the app, which the wiki cannot answer; their recommendations stand.
 
 | Id | Point | Settled by |
 |---|---|---|
-| OQ-1001 | CO mode of the flagged attacks: Zenistar's disc, the two Ballisticas, the eight attacks marked open, Hate's blade, and the `guess` and `inferred` attacks of arch-gun, exalted, robotic and melee projectiles | IGT-43, IGT-59 with round-two T-1; for the eight, the numbers at the end of round-two CO §6 (two of them) |
-| OQ-1002 | (settled by R-F: the page's current rows decide, bugged or untested) whether Stahlta's automatic fire takes Primary Compression | CS-T09 |
+| OQ-1001 | CO of the flagged attacks: mode of the two Ballisticas, the Gorgon and Vectis forms, Vondar, Scyotid's listed hit, Hate's blade; ratio of the Opticor pair, Daikyu, Caustacyst's wave and Zylok's blast; and the `guess` and `inferred` attacks of arch-gun (space), exalted, robotic and melee projectiles | IGT-58, IGT-59 with round-two T-1, IGT-60, T-4 to T-6, R2-T2, SH-T1 |
+| OQ-1002 | (settled by R-F: the page's current rows decide, bugged or untested) whether Stahlta's automatic fire takes Primary Compression: the sheet keeper's document says no | CS-T09 as a check |
 | OQ-1003 | (settled by R-F: none, the page excludes beams) | – |
-| OQ-1004 | BP-07; BP-11 for Vinquibus; the inferred half of BP-12; Azothane's value (BP-13) | IGT-40, IGT-52, IGT-55; none listed for Vinquibus |
+| OQ-1004 | BP-07 (a verdict without a number); BP-11 for Vinquibus; the inferred half of BP-12; Azothane's value (BP-13) | IGT-40, IGT-52, IGT-55; none listed for Vinquibus |
 | OQ-1005 | BP-15 Noctua, Boar's beams and bounces, BP-17 for Phantasma Prime, BP-22 curve, Vondar's gauge | IGT-62, IGT-65, IGT-66, R2-T8 |
 | OQ-1006 | whether Dauntless' flat counts per pellet and inside the CO base; BP-25 for rivens and ineligible first types | IGT-08, IGT-47 |
 | OQ-1007 | BP-26 | DE §6 test 14 |
@@ -1075,14 +1153,30 @@ the app, which the wiki cannot answer; their recommendations stand.
 | OQ-1010 | when a buff that the Snapshotting page does not list reads Strength | unknown (FB-14) |
 | OQ-1011 | which enemies show a Mercy prompt | the unit list of `W:Parazon` (DP-20) |
 | OQ-1012 | the cost estimate of 7.5 | a benchmark in T17 |
-| OQ-1013 | whether Ceramic Dagger's +80 reaches the dagger's explosion; whether the progenitor bonus applies to Tenet Detron's donor pellets | no test listed yet (CO-05, WB-15) |
+| OQ-1013 | whether Ceramic Dagger's +80 reaches the dagger's explosion (settled: the progenitor bonus applies to Tenet Detron's donor pellets, WF r320) | no test listed yet (WB-15) |
 | OQ-1014 | the kitgun rows of the Primary Compression table | read by the import (3.6); not quoted in any audit |
 | OQ-1015 | (settled by R-F: `W:Dread` states the rule; ×2 from the third hit) | IGT-64 as a check |
-| OQ-1016 | whether body part, crit and faction multiply the CO part of an `adding` attack (00 OQ-001); Innodem's page says no for body part and stance | IGT-01, CS-T05 |
+| OQ-1016 | whether the body part and the faction bonus multiply the CO part of an `adding` attack (00 OQ-001); Innodem's page says no for body part and stance. A **critical hit does**: PB23 r40, r47, r66 (AC-197) | IGT-01 |
+| OQ-1019 | Thalys: which bonuses scale the shards and the Chain Shatter detonation (AC-194); five times the listed damage on the gauge-fed alternate fires of Mausolon, Cortege and Morgha (AC-195) | SH-T2, SH-T3 |
 | OQ-1017 | Lato and Lato Prime: flat per shot or per pellet; Lato and Boltor: perk status divided by the pellets | R2-T3, R2-T4 |
 | OQ-1018 | which flat Latron Prime's extra projectiles carry; whether Dual Ichor's 440 is before or after the form's +100 % | R2-T1, R2-T6 |
 
 ## Review notes
+
+### Revision of 2026-12-28 after the owner's rule on tested data (R-G)
+
+Made after the R-F revision, without a second reviewer. Every row quoted was read in the cached sheets.
+
+- **Order and levels.** E-10.1 step 2 is split: a tested result for the attack (2a) comes before an untested wiki entry (2b). New levels
+  `reading` (numbers, with date), `verdict` (first-hand, no numbers) and `second_hand` (flagged; never sets a value). Records carry `tested` and
+  `sheet` (3.5).
+- **Changed values.** Scourge throws `adding`; Alternox pulses `adding` on the stuck enemy; Mutalist Quanta orb `none`; Gammacor pair's form,
+  Lizzie's waves and Corvas in space `multiplying`; Cortege (Atmosphere) grenade `adding`; Ferrox throws split into two hits; Opticor pair and
+  Daikyu charged shots ratio 1.0 (`conflict`); Genesis melee flat without the stance multiplier (BP-07); Wolf Sledge `two_bucket` (BP-09); Orvius,
+  Desert Wind and Stropha records.
+- **No longer flagged:** the eight open attacks, Zenistar's disc. **Newly flagged:** Vondar (both fires), the Gorgon and Vectis forms, Scyotid's listed
+  hit, Zylok's blast, Caustacyst's wave.
+- **Interface.** The example of 7.2 is now the Ballistica (the Nataruk is settled), 7.8 gained the Opticor, and a tested value shows its age.
 
 ### Revision of 2026-12-28 after the owner's rule (R-F) and research round two
 
@@ -1093,7 +1187,7 @@ Made after the review pass below, without a second reviewer. Statements below th
   `inferred`, `guess` and `conflict` are flagged (3.2, 7.4). A newer page row wins over 04 §2.14 (3.6).
 - **CO.** The default for an unlisted primary or secondary attack is the wiki's sentence, not our guess. Decided: Scourge pair
   `multiplying`, Castanas pair `none`, Mausolon and Innodem by their rows, Ack & Brunt's axe `multiplying`, Acceltra 26 of 35, Daikyu 0.5.
-  New: Opticor pair 0.5. Flagged: Zenistar, two Ballisticas, eight attacks marked open in round two, Hate.
+  New: Opticor pair 0.5. (Opticor, Daikyu, Zenistar and the eight were changed by R-G, above.) Flagged: Zenistar, two Ballisticas, eight attacks marked open in round two, Hate.
 - **Nine deviations** (3.7): Beguiling Lantern, Paralysis and Azothane changed; mini-slams and Korumm settled as off; stance on the flat, Noctua and
   Hate stay flagged; two are not wiki questions.
 - **Other defaults changed:** beam ramp starts of 13 more weapons (BP-23), Phage and Phantasma multishot (BP-17), Destreza's flat (BP-06), gunblade

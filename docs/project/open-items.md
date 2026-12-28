@@ -7,8 +7,8 @@ source so the next session can verify it before acting.
 
 Since 2026-12-28 each section is carried by tickets of [`ticket-plan.md`](ticket-plan.md). The text below is still the state
 of November and stays, because the tickets point at its sections. Where the text and a ticket disagree on order or effort,
-the ticket is newer. Two decisions of the owner of 2026-12-28 changed the ground since: the inspiration is no reference (R-E) and the wiki has
-the final say (R-F); both are in the register, section 5.
+the ticket is newer. Three decisions of the owner of 2026-12-28 changed the ground since: the inspiration is no reference (R-E), the wiki has
+the final say (R-F), and recent tested spreadsheet data comes before untested entries (R-G); all are in the register, section 5.
 
 | Section | Ticket |
 |---|---|

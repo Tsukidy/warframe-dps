@@ -86,6 +86,10 @@ All identifiers defined here are stable. Code and topic documents reference them
 
 ### 1.1 Target game version
 
+> **Outdated baseline (2026-12-28).** Update 45 shipped on 2026-12-09, so the version below is behind the game. The register
+> [audit-2026-12-register.md](audit-2026-12-register.md) lists every affected section in its index by spec document;
+> those sections MUST NOT be implemented as written until their corrections land.
+
 The spec targets **Warframe Hotfix 44.1.4 / 44.1.4.1 ("Iceblade of Narin: The Icebind")**, both released on
 **2026-10-27**. The brief's date 2026-10-28 is the date of the live build label, not of the hotfix. Evidence:
 

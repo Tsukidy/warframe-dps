@@ -7,16 +7,17 @@ source so the next session can verify it before acting.
 
 Since 2026-12-28 each section is carried by tickets of [`ticket-plan.md`](ticket-plan.md). The text below is still the state
 of November and stays, because the tickets point at its sections. Where the text and a ticket disagree on order or effort,
-the ticket is newer.
+the ticket is newer. Two decisions of the owner of 2026-12-28 changed the ground since: the inspiration is no reference (R-E) and the wiki has
+the final say (R-F); both are in the register, section 5.
 
 | Section | Ticket |
 |---|---|
 | 1 Failing checks | T01d; the owners behind the `doc-check` names (C-18): DES-7 |
-| 2 Contract requests | OPEN-1, including the renumbering; C-4 and C-12: T01d; the D-028 register row behind C-17 of T01c: SPEC-20a |
+| 2 Contract requests | OPEN-1, including the renumbering; C-4 and C-12: T01d; the D-028 register row behind C-17 of T01c: SPEC-00 and SPEC-03 (SPEC-20a is closed) |
 | 3 T03 review issues | T03; item 15 (ownership map): DES-7 |
 | 4 Items left undone | T03; the lint-engine list of T01c: T01d; the full rule tables: T03b and T03c |
 | 5 Spec | The recheck of the last converge round: SPEC-99a and SPEC-99b, inside the final recheck SPEC-98a to SPEC-99c; the `OQ-` items: HUMAN-1 |
-| 6 `research/external` rebuild kit | OPEN-2 |
+| 6 `research/external` rebuild kit | OPEN-2 (wiki, WFCD and Public Export only) |
 
 ## 1. Failing checks on the branch head
 
@@ -26,11 +27,12 @@ the ticket is newer.
 - `cargo xtask spec-sync --check`: 16 problems. 14 are `TOGGLE_MAP` drift (T-30 … T-32 still carry the old proposal
   numbering, T-33 … T-43 have no entry; spec 00 §6.1 lists 43 toggles, `TOGGLE_MAP` has 32). 2 are compat flags:
   `compat_generated.rs` is stale (the registers now hold 74 Compat rows), and D-608 "Duplex cadence" became a Compat row
-  in the spec rounds.
+  in the spec rounds. Since the owner's decision on the inspiration T01d deletes the compat flags, their generated file and this
+  check instead of repairing them (`ticket-plan.md` §7).
 - `cargo test --workspace`: 3 xtask tests in `spec_sync` fail for the same reasons (`register_counts_are_pinned`: 03
   now has 28 rows / 16 Compat, 06 has 8 Compat; `every_register_parses`: one row no longer parses; and
   `committed_file_is_current`). Update the pinned counts after checking the new rows, fix the parse failure, then
-  run `cargo xtask spec-sync` to regenerate.
+  run `cargo xtask spec-sync` to regenerate. The Compat counts fall away with the compat flags.
 - `cargo xtask doc-check`: 4 problems, names in `docs/architecture` that no task plans (CONTRACTS.md T01c request
   C-18). Assign owners in `work-breakdown.md` §8 or remove the names.
 
@@ -39,8 +41,8 @@ the ticket is newer.
 `CONTRACTS.md` sections of T01b and T01c (merged 2026-11-24). **Both tasks numbered their requests from C-17, so
 C-17 … C-21 exist twice**; renumber T01b's as part of T01d and fix the references.
 
-- T01c: C-17 (D-028 register disagreement), C-18 (doc-check names), C-19 (DoD waiver for spec-sync until T01d; moot
-  once T01d lands), C-20 (Compat flag rule wording and count, 71 → 74), C-21 (each command owner may add its
+- T01c: C-17 (D-028 register disagreement; decided in SPEC-00 and SPEC-03), C-18 (doc-check names), C-19 (DoD waiver for spec-sync until T01d; moot
+  once T01d lands), C-20 (Compat flag rule wording and count, 71 → 74; moot, the flags are removed), C-21 (each command owner may add its
   `mod x;` / `run: Some(..)` lines to `xtask/src/main.rs`; owner of `xtask/Cargo.toml`), C-22 (I-2 lint exemptions).
 - T01b: C-17 … C-21 and C-23 … C-25 (optional DTO fields where 08 says "not available", `ttk_noarmor` metric, MC
   crit histogram as fractions, extra outputs, EV curves, capacity report). Each follows the spec; review and accept.
@@ -174,10 +176,13 @@ A later task (T07, T08b, T14) that needs more rule rows would have to edit the T
 - The converge loop ran two fix rounds; its final recheck was stopped, so the last round's fixes are unverified. Run
   `tools/orchestration/spec-converge.js` once more (input: a file listing "verify the last converge round", or the
   fixer reports in the `docs/mechanics` Review notes, "Follow-up round" / converge entries) before engine wave 1.
-- Open questions marked UNVERIFIED (`OQ-` items in each document) need in-game testing; they go into the final report.
+- Open questions marked UNVERIFIED (`OQ-` items in each document): first check whether the wiki answers them, because it has the final say
+  (ruling R-F, register §5). Only what it leaves open needs in-game testing; that rest goes into the final report. The "Status" lines of
+  `research/test-cases/in-game-tests-2026-12.md` show where this has been done.
 
 ## 6. research/external rebuild kit
 
 Not built (stopped to save usage). A fresh container has no `research/external/`. Rebuild by hand (see
-`continuation.md` §4) or run `tools/orchestration/archive/external-rebuild-kit.js`, which writes and tests
-`research/tools/` (two high-effort agents).
+`continuation.md` §4) until ticket OPEN-2 delivers a script. OPEN-2 covers the wiki, WFCD and Public Export; it holds no copy of the
+inspiration. The November script `tools/orchestration/archive/external-rebuild-kit.js` still fetches the inspiration's bundle, which no
+ticket needs: do not run it as it is.

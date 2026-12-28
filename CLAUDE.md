@@ -14,7 +14,8 @@ A local Warframe DPS calculator with an automated build optimizer. Rust backend 
 - `tools/orchestration/` — the workflow scripts the manager uses to run agents.
 - `research/` — unfinished findings. Anything here may be wrong. Promote to `docs/` only after it has been cross-checked.
   - `research/findings/` — one Markdown file per topic, each starting with a `Status:` line (draft / cross-checked / superseded). `audit-2026-12-<topic>.md` hold the evidence behind the register.
-  - `research/test-cases/` — builds with known expected results, used for golden tests; `in-game-tests-2026-12.md` lists the tests to run in the game.
+    - **To look up one weapon**: `round2-2026-12-co-per-attack.md` (Condition Overload, one row per gun attack), `round2-2026-12-incarnon-catalogue.md` (every Incarnon weapon, form and perk), `round2-2026-12-case-studies.md` (Stahlta and Acceltra worked end to end).
+  - `research/test-cases/` — builds with known expected results, used for golden tests; `in-game-tests-2026-12.md` lists the in-game tests and which of them the wiki already settles.
   - `research/external/` — third-party reference material: wiki pages and data modules, WFCD, Public Export (gitignored, never commit it). It exists only in the container that fetched it; `docs/project/continuation.md` §4 says how to rebuild it. `JS L` and `I:` citations in the spec point at the inspiration's code and are kept as history only.
 
 ## Decisions (from the user)
@@ -23,13 +24,15 @@ A local Warframe DPS calculator with an automated build optimizer. Rust backend 
 - Language: English only, but every UI string goes through an i18n layer so languages can be added later as data.
 - The optimizer runs locally in Rust and may take a while; use all CPU cores.
 - Effects that apply differently per weapon (such as Condition Overload or Primary Compression) get behaviour settings per attack that the user can override in the UI, resolved automatically where possible. Design: `docs/mechanics/10-behaviour-profiles-and-overrides.md`.
-- Inspiration parity is out of scope (2026-12-28): what matters is that our calculations are correct, and the game is the only standard for that. No compatibility mode, no comparison with its results, no import of its links; the owner will adjust the UI.
+- The wiki (wiki.warframe.com) has the final say on every game rule and number (2026-12-28). A value is uncertain, and flagged in the UI, only where the wiki is silent or contradicts itself; how to read a contradiction is ruling R-F, section 5 of the register.
+- Inspiration parity is out of scope (2026-12-28): what matters is that our calculations are correct. No compatibility mode, no comparison with its results, no import of its links; the owner will adjust the UI.
 - Server-only features (monthly top-20 usage chart, donations, Telegram) are out of scope.
 
 ## Conventions
 
 - Cite a source for every damage-mechanic claim: a wiki.warframe.com page, a wiki data module, a patch note, or a test in the game. Mark anything unsourced as `UNVERIFIED`.
-- The game is the only standard. The inspiration is background reading (`research/findings/inspiration-*.md`): agreeing with it proves nothing, disagreeing with it is no defect. A rule whose only source is the inspiration is marked `UNVERIFIED` and gets an in-game test. When game sources disagree, record both and the reason for the choice in the relevant `docs/mechanics/` file.
+- Source order: current wiki page or data module (read by R-F), older patch note, in-game test for what the wiki leaves open, our own inference; the inspiration is no source, its notes (`research/findings/inspiration-*.md`) are background.
+- Keep the kind of evidence beside each value, record both sides of a contradiction in the relevant `docs/mechanics/` file, and never override a wiki entry because its evidence looks weak.
 - Game data is built from open sources (WFCD warframe-items, DE Public Export, wiki.warframe.com data modules). No other calculator is a data source.
 - Rust: stable toolchain, `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test` must pass before a commit.
 

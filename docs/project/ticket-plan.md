@@ -1,4 +1,4 @@
-Status: living (project management; ticket plan of 2026-12-28, changed three times the same day, see sections 7 to 9)
+Status: living (project management; ticket plan of 2026-12-28, changed three times the same day, see sections 7 to 9, and on 2026-12-29 after the owner's answers, section 10)
 
 # Ticket plan
 
@@ -8,7 +8,7 @@ the register (section 2 there). "not created yet" marks a ticket whose issue doe
 
 Contents: 1 How to read the plan · 2 Tickets · 3 Clusters per spec ticket and coverage of the other inputs ·
 4 Dependency roots · 5 Notes for the ticket writers · 6 Changes after review · 7 Changes after the owner's decision ·
-8 Changes after the rules on sources (R-F, R-G) · 9 Changes after the gap analysis
+8 Changes after the rules on sources (R-F, R-G) · 9 Changes after the gap analysis · 10 Changes after the owner's answers of 2026-12-29
 
 ---
 
@@ -19,8 +19,8 @@ work breakdown, sync the code contracts (T01d), finish wave 0, then run waves 1 
 its "Blocked by" column is closed; direct blockers only are listed.
 
 **Keys.** `SPEC-nn` corrects the spec. `DES-n` applies the design and the corrected spec to the architecture and pipeline
-documents. `OPEN-n` is an open item that is not a task. `T..` is a work-breakdown task; T42 to T58 and T61 to T64 are new, and T59 and T60 are kept for
-two interface tasks that are not written yet (section 9). `RES-n` is research, `OPS-n` the operation of the project, `DOC-n` a document for users or
+documents. `OPEN-n` is an open item that is not a task. `T..` is a work-breakdown task; T42 to T70 are new, and T02e, T15d and T34b hold
+what the parked optimizer took out of T02d, T06, T15c and T34 (section 10). `RES-n` is research, `OPS-n` the operation of the project, `DOC-n` a document for users or
 contributors. `HUMAN-n` needs a person.
 
 **Short names.**
@@ -34,18 +34,23 @@ contributors. `HUMAN-n` needs a person.
 | WB | `docs/architecture/work-breakdown.md` |
 | OI | `docs/project/open-items.md` |
 | gap analysis | `docs/project/gap-analysis-2026-12.md` (GAP ids) |
+| `round3-…` | `research/findings/round3-*.md`, the third research round. RES-2 to RES-6 write five of them; the files on amps, on archmelee and Necramechs, on flat and excluded bonuses, and the three on open questions come from a research run of 2026-12-29 without tickets |
 
 **Sources column.** "primary:" lists the clusters that the ticket corrects and closes. "check:" lists the clusters that touch
 the sections a ticket implements or edits: its agent confirms that they are closed and follows the corrected text.
 
 **Labels.**
 
-- `ready-for-agent`: every ticket an agent can do. `needs-human`: the five tickets that need a person.
+- `ready-for-agent`: every ticket an agent can do now or after its blockers. `needs-human`: the tickets that need a person.
+- `deferred`: parked by the owner; do not pick up. Such a ticket has no `ready-for-agent`, and no other open ticket waits for it. When the owner takes it up, the manager
+  replaces `deferred` by `ready-for-agent`.
 - `blocked`: in addition, while any blocker is open.
 - One of `documentation` (spec and document work), `enhancement` (implementation) or `bug` (fixes to merged work).
 
 **When a ticket closes, whoever closes it removes `blocked` from every ticket whose blockers are now all closed.** An agent
 picks only tickets that are `ready-for-agent` and not `blocked`.
+
+**Branches.** An agent commits on the branch it is given and does not push. The manager merges finished work into `main` and pushes as it lands.
 
 **Effort.** Every ticket states its level. Low: mechanical work with one obvious result. Medium: clear scope, the ticket says
 what to build and how to tell it is done. High: work where being wrong is likely or costly. Xhigh: only tasks the owner
@@ -100,21 +105,26 @@ of its document, or SPEC-04c, SPEC-06b and SPEC-07c.
 | SPEC-08 | SPEC-08: Add health rounding and the alternatives output | `ready-for-agent`, `blocked`, `documentation` | medium | `08-evaluation-and-outputs.md` | SPEC-00 | primary: AC-19, AC-184; DSG §8 `08`; DSG §9.2 first point | #18 |
 | SPEC-09 | SPEC-09: Correct the build rules for Update 45 | `ready-for-agent`, `blocked`, `documentation` | medium | `09-build-rules.md` | SPEC-00 | primary: AC-25, AC-31, AC-41, AC-120, AC-137; DSG §8 `09` | #19 |
 | SPEC-10 | SPEC-10: Settle the open points of the behaviour design | `ready-for-agent`, `blocked`, `documentation` | medium | `10-behaviour-profiles-and-overrides.md`; `research/test-cases/in-game-tests-2026-12.md` (new tests only) | SPEC-01, SPEC-02, SPEC-04d, SPEC-04e, SPEC-04f, SPEC-04i, SPEC-06c, SPEC-07c | DSG Review notes "Not settled" points 2-5; DSG §9.2 (second look at R-G); OQ-1004 (Vinquibus), OQ-1013, OQ-1014; REG §4.1 row 2 | #20 |
-| SPEC-11a | SPEC-11a: Check the open questions of 00 to 03 against the wiki | `ready-for-agent`, `blocked`, `documentation` | high | `00` §8, `01` §9, `02` §8, `03` §18 and the rules behind the questions; session 21 of the in-game test list | SPEC-00b, SPEC-01, SPEC-02, SPEC-03 | gap analysis GAP-01; OI §5 | #120 |
-| SPEC-11b | SPEC-11b: Check the open questions of 04 to 06 against the wiki | `ready-for-agent`, `blocked`, `documentation` | high | `04` §14, `05` §23, `06` §15 and the rules behind the questions; session 22 of the in-game test list | SPEC-13 | gap analysis GAP-01; OI §5 | #122 |
-| SPEC-11c | SPEC-11c: Check the open questions of 07 to 09 against the wiki | `ready-for-agent`, `blocked`, `documentation` | high | `07` §13, `08` §16, `09` §18 and the rules behind the questions; session 23 of the in-game test list | SPEC-08, SPEC-13 | gap analysis GAP-01; OI §5 | #123 |
+| SPEC-11a | SPEC-11a: Apply the checked answers to the open questions of 00 to 03 | `ready-for-agent`, `blocked`, `documentation` | high | `00` §8, `01` §9, `02` §8, `03` §18 and the rules behind the questions; session 21 of the in-game test list | SPEC-00b, SPEC-01, SPEC-02, SPEC-03 | `round3-open-questions-00-03.md`; gap analysis GAP-01; OI §5 | #120 |
+| SPEC-11b | SPEC-11b: Apply the checked answers to the open questions of 04 to 06 | `ready-for-agent`, `blocked`, `documentation` | high | `04` §14, `05` §23, `06` §15 and the rules behind the questions; session 22 of the in-game test list | SPEC-13b | `round3-open-questions-04-06.md`; gap analysis GAP-01; OI §5 | #122 |
+| SPEC-11c | SPEC-11c: Apply the checked answers to the open questions of 07 to 10 | `ready-for-agent`, `blocked`, `documentation` | high | `07` §13, `08` §16, `09` §18, `10` §9.3 and the rules behind the questions; session 23 of the in-game test list | SPEC-08, SPEC-13b | `round3-open-questions-07-10.md`; gap analysis GAP-01; OI §5 | #123 |
 | SPEC-12 | SPEC-12: Add test vectors for the effect constructs that have none | `ready-for-agent`, `blocked`, `documentation` | medium | new vectors in `04` §15 and `02` §9 | SPEC-02, SPEC-04h, SPEC-04i | gap analysis GAP-07 (a); R-2 of `overview.md` §6.2; `pipeline.md` §6.2 | #124 |
 | SPEC-13 | SPEC-13: Write the third research round into the spec | `ready-for-agent`, `blocked`, `documentation` | high | the sections of `04` to `07`, `09` and `10` that a finding `R3-…` names; new rows of the register; session 20 of the in-game test list | RES-2, RES-3, RES-4, RES-5, RES-6, SPEC-04h, SPEC-05, SPEC-09, SPEC-10 | gap analysis §3.5, GAP-02 to GAP-06; the findings of RES-2 to RES-6 | #121 |
+| SPEC-13b | SPEC-13b: Enter the research on excluded weapons and bonuses into the register and the scope | `ready-for-agent`, `blocked`, `documentation` | high | new rows of the register; the sentences of `01` and `04` to `10` that call something out of scope | SPEC-13 | `round3-amps.md`, `round3-archmelee-necramech.md`, `round3-flat-and-excluded-bonuses.md`; gap analysis GAP-22; owner decision of 2026-12-29 (section 10) | #143 |
 | SPEC-14 | SPEC-14: Check the spec against the current game before the code follows it | `ready-for-agent`, `blocked`, `documentation` | high | `00` to `10` for changes of the game; new rows of the register; session 25 of the in-game test list; `research/findings/game-changes-<date>.md`; `research/tools/manifest.json` as the procedure says | SPEC-99c, OPS-5, OPS-6 | gap analysis GAP-18 (c); continuation.md §5 | #127 |
-| SPEC-15 | SPEC-15: Give flat damage after the base mods a rule | `ready-for-agent`, `blocked`, `documentation` | high | `01` §4.6, OQ-120, EC-01-56; rows of the flat bonuses in `04` §3 and §5; BP-08 in DSG; session 24 of the in-game test list | HUMAN-2, SPEC-01, SPEC-04c, SPEC-10 | gap analysis GAP-22; HUMAN-2 point 11 | #142 |
+| SPEC-15 | SPEC-15: Give flat damage after the base mods a rule | `ready-for-agent`, `blocked`, `documentation` | high | `01` §4.6, OQ-120, EC-01-56; rows of the flat bonuses in `04` §3, §4 and §5; BP-08 in DSG; session 24 of the in-game test list | SPEC-13b | `round3-flat-and-excluded-bonuses.md`; gap analysis GAP-22; owner decision of 2026-12-29 (section 10) | #142 |
+| SPEC-16 | SPEC-16: Write the rules for operator amps | `ready-for-agent`, `blocked`, `documentation` | high | `06` §11.5 (new) and E-6.15 in §7.1 (first beam tick), amps in `09` §2.2, §3 and §8, in `04` §5.4, §5.10 and rows 199 to 201 of §2.14; session 27 of the in-game test list | SPEC-13b | `round3-amps.md`; owner decision of 2026-12-29 (section 10) | #144 |
+| SPEC-17 | SPEC-17: Write the rules for archmelee and Necramech weapons | `ready-for-agent`, `blocked`, `documentation` | high | `07` §9.12 (new), `06` §11.2 and §11.6 (new), two rows of `01` Table 4.3-A and §4.8, archmelee and Necramechs in `09`; session 28 of the in-game test list | SPEC-13b | `round3-archmelee-necramech.md`; owner decision of 2026-12-29 (section 10) | #145 |
+| SPEC-18 | SPEC-18: Write the rules for damage to several targets | `ready-for-agent`, `blocked`, `documentation` | high | `08` §9a (new); short rules on other targets in `03`, `06`, `07`; session 29 of the in-game test list | SPEC-13b | `round3-flat-and-excluded-bonuses.md`; `00` §1.3; owner decision of 2026-12-29 (section 10) | #146 |
+| SPEC-19 | SPEC-19: Write the rules for decrees, copies of the weapon, added hits and unscheduled attacks | `ready-for-agent`, `blocked`, `documentation` | high | `04` §5.15 and §6.7 (new), rows in `04` §5.3, §5.6, §5.7, §5.11, §6.1, §6.2; `06` §9.4, §9.5; single rules in `02` and `03`; session 26 of the in-game test list | SPEC-13b | `round3-flat-and-excluded-bonuses.md` §3 to §5, §9; `round3-amps.md` R3-AMP-15; owner decision of 2026-12-29 (section 10) | #147 |
 | SPEC-20a | SPEC-20a: Re-check inspiration rows of 01, 02, 03 and 05 on v5.07 | `documentation` | medium | `00` §4.6, §5.1 and the §5.2 rows of topics 01, 02, 03, 05; "Inspiration differences" of `01`, `02`, `03`, `05`; `03` §13 (inspiration text) | — | AC-22; C-17 of T01c (D-028) moved to SPEC-00 and SPEC-03 | #22 (closed, out of scope) |
 | SPEC-20b | SPEC-20b: Re-check inspiration rows of 04 and 06-09 on v5.07 | `documentation` | medium | the other §5.2 rows of `00`; "Inspiration differences" of `04`, `06`, `07`, `08`, `09`; `08` §8.8, §11 | — | second half of AC-22 | #23 (closed, out of scope) |
 | SPEC-21a | SPEC-21a: Re-anchor the JS citations of 00, 01 and 02 | `documentation` | medium | `JS L` citations of `00`, `01`, `02` outside the sections of SPEC-20a and SPEC-20b; the `JS` key in `00` §0.2 | — | citations against bundle v5.07 | #24 (closed, out of scope) |
 | SPEC-21b | SPEC-21b: Re-anchor the JS citations of 03, 04 and 05 | `documentation` | medium | `JS L` citations of `03`, `04`, `05` outside the sections of SPEC-20a and SPEC-20b | — | citations against bundle v5.07 | #25 (closed, out of scope) |
 | SPEC-21c | SPEC-21c: Re-anchor the JS citations of 06-09 and architecture | `documentation` | medium | `JS L` citations of `06`, `07`, `08`, `09`, `optimizer.md`, `overview.md` outside the sections of SPEC-20b | — | citations against bundle v5.07 | #26 (closed, out of scope) |
-| SPEC-98a | SPEC-98a: Check the multi-document clusters in documents 00 to 03 | `ready-for-agent`, `blocked`, `documentation` | high | `00`, `01`, `02`, `03` (corrections only); session 16 of the in-game test list | SPEC-03, SPEC-04h, SPEC-05, SPEC-08, SPEC-09, SPEC-10, SPEC-00b, SPEC-11a, SPEC-11b, SPEC-11c, SPEC-12, SPEC-13 | the clusters with a follow-up part in these documents (3.1); REG §2.2 | #27 |
-| SPEC-98b | SPEC-98b: Check the multi-document clusters in document 04 | `ready-for-agent`, `blocked`, `documentation` | high | `04` (corrections only); session 17 of the in-game test list | SPEC-03, SPEC-04h, SPEC-05, SPEC-08, SPEC-09, SPEC-10, SPEC-11a, SPEC-11b, SPEC-11c, SPEC-12, SPEC-13 | the clusters with a follow-up part in these documents (3.1); REG §2.2 | #28 |
-| SPEC-98c | SPEC-98c: Check the multi-document clusters in documents 05 to 10 | `ready-for-agent`, `blocked`, `documentation` | high | `05` to `10` (corrections only); session 18 of the in-game test list | SPEC-03, SPEC-04h, SPEC-05, SPEC-08, SPEC-09, SPEC-10, SPEC-11a, SPEC-11b, SPEC-11c, SPEC-12, SPEC-13 | the clusters with a follow-up part in these documents (3.1); REG §2.2 | #29 |
+| SPEC-98a | SPEC-98a: Check the multi-document clusters in documents 00 to 03 | `ready-for-agent`, `blocked`, `documentation` | high | `00`, `01`, `02`, `03` (corrections only); session 16 of the in-game test list | SPEC-03, SPEC-04h, SPEC-05, SPEC-08, SPEC-09, SPEC-10, SPEC-00b, SPEC-11a, SPEC-11b, SPEC-11c, SPEC-12, SPEC-13, SPEC-15, SPEC-16, SPEC-17, SPEC-18, SPEC-19 | the clusters with a follow-up part in these documents (3.1); REG §2.2 | #27 |
+| SPEC-98b | SPEC-98b: Check the multi-document clusters in document 04 | `ready-for-agent`, `blocked`, `documentation` | high | `04` (corrections only); session 17 of the in-game test list | SPEC-03, SPEC-04h, SPEC-05, SPEC-08, SPEC-09, SPEC-10, SPEC-11a, SPEC-11b, SPEC-11c, SPEC-12, SPEC-13, SPEC-15, SPEC-16, SPEC-17, SPEC-18, SPEC-19 | the clusters with a follow-up part in these documents (3.1); REG §2.2 | #28 |
+| SPEC-98c | SPEC-98c: Check the multi-document clusters in documents 05 to 10 | `ready-for-agent`, `blocked`, `documentation` | high | `05` to `10` (corrections only); session 18 of the in-game test list | SPEC-03, SPEC-04h, SPEC-05, SPEC-08, SPEC-09, SPEC-10, SPEC-11a, SPEC-11b, SPEC-11c, SPEC-12, SPEC-13, SPEC-15, SPEC-16, SPEC-17, SPEC-18, SPEC-19 | the clusters with a follow-up part in these documents (3.1); REG §2.2 | #29 |
 | SPEC-99a | SPEC-99a: Recheck documents 00 to 04 | `ready-for-agent`, `blocked`, `documentation` | high | `00` to `04` (corrections only) | SPEC-98a, SPEC-98b, SPEC-98c, SPEC-00b | OI §5 (last converge round); `00` §7.2; `tools/orchestration/spec-converge.js`; DSG against `00`-`04` | #30 |
 | SPEC-99b | SPEC-99b: Recheck documents 05 to 10 | `ready-for-agent`, `blocked`, `documentation` | high | `05` to `10` (corrections only) | SPEC-98a, SPEC-98b, SPEC-98c | OI §5 (last converge round); `00` §7.2; `tools/orchestration/spec-converge.js`; DSG against `05`-`09` | #31 |
 | SPEC-99c | SPEC-99c: Check all identifiers and close the audit register | `ready-for-agent`, `blocked`, `documentation` | high | any file of `docs/mechanics/` (corrections only); the register (first line, rows closed); the count in the in-game test list | SPEC-00b, SPEC-99a, SPEC-99b | reports of SPEC-00b and SPEC-98a to SPEC-99b; REG §2, §2.3; `00` §1.1 (note "Outdated baseline") | #32 |
@@ -123,13 +133,15 @@ of its document, or SPEC-04c, SPEC-06b and SPEC-07c.
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
-| DES-1 | DES-1: Apply the design and Update 45 to the domain model | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/domain-model.md` | SPEC-99c, OPEN-1, SPEC-14 | DSG §8 `domain-model.md` items 1-6; check: AC-01, AC-02, AC-03, AC-04, AC-07, AC-10, AC-12, AC-15, AC-30, AC-42, AC-43, AC-52, AC-59, AC-91, AC-131, AC-132, AC-182, AC-192; owner decision of 2026-12-28 (section 7) | #34 |
-| DES-2 | DES-2: Apply the design to the server API | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/server-api.md` | DES-1 | DSG §8 `server-api.md`; check: AC-59, AC-184, AC-188; owner decision of 2026-12-28 (section 7) | #35 |
-| DES-3 | DES-3: Apply the design to the engine and optimizer documents | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/engine.md`, `optimizer.md` | DES-1 | DSG §8 `engine.md`, `optimizer.md`; check: AC-17, AC-19, AC-171, AC-184; owner decision of 2026-12-28 (section 7) | #36 |
+| DES-1 | DES-1: Apply the design and Update 45 to the domain model | `ready-for-agent`, `blocked`, `documentation` | high | `docs/architecture/domain-model.md` | SPEC-99c, OPEN-1, SPEC-14 | DSG §8 `domain-model.md` items 1-6; check: AC-01, AC-02, AC-03, AC-04, AC-07, AC-10, AC-12, AC-15, AC-30, AC-42, AC-43, AC-52, AC-59, AC-91, AC-131, AC-132, AC-182, AC-192; owner decision of 2026-12-28 (section 7) | #34 |
+| DES-2 | DES-2: Apply the design to the server API | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/server-api.md` | DES-1 | DSG §8 `server-api.md`; `ui-direction.md` §4 (damage change per card, `server-api.md` §5.7); check: AC-59, AC-184, AC-188; owner decision of 2026-12-28 (section 7) | #35 |
+| DES-3 | DES-3: Apply the design to the engine document | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/engine.md`; one note at the top of `optimizer.md` | DES-1 | DSG §8 `engine.md`; check: AC-17, AC-19, AC-171, AC-184; owner decision of 2026-12-28 (section 7) | #36 |
 | DES-4 | DES-4: Apply the design to the frontend document | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/frontend.md` | DES-2 | DSG §8 `frontend.md`; DSG §7; check: AC-59, AC-184, AC-188; owner decision of 2026-12-28 (section 7) | #37 |
 | DES-5 | DES-5: Apply the design and data rules to the pipeline document | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/data/pipeline.md` | DES-1 | primary: AC-144; DSG §8 `pipeline.md`; check: AC-01, AC-03, AC-04, AC-08, AC-09, AC-16, AC-23, AC-60, AC-63, AC-112, AC-114, AC-115, AC-120, AC-126, AC-128, AC-153, AC-177, AC-180, AC-191, AC-195; owner decision of 2026-12-28 (section 7); enemies without a module record and vectors of SPEC-12 (section 9) | #38 |
 | DES-6 | DES-6: Apply the design to the testing and overview documents | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/testing.md`, `overview.md` | DES-1 | DSG §8 `testing.md`; ruling of OPEN-1 on C-22; owner decision of 2026-12-28 (section 7) | #39 |
 | DES-7 | DES-7: Update the work breakdown and add the new tasks | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/work-breakdown.md` | DES-2, DES-3, DES-4, DES-5, DES-6 | DSG §8 `work-breakdown.md`; section 5.3 of this plan; OI §1 (doc-check names, C-18), OI §3 item 15; check: AC-01, AC-23, AC-33; owner decision of 2026-12-28 (section 7); gap analysis §9.2 | #40 |
+| DES-8 | DES-8: Apply the approved look to the architecture documents | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/architecture/frontend.md`, `ui-direction.md`; the art parts of `pipeline.md` and `server-api.md`; in WB the sections T59 and T60 and those of the screen tasks | DES-7 | `docs/architecture/ui-direction.md`; gap analysis GAP-08 to GAP-10; owner decision of 2026-12-29 (section 10) | #148 |
+| DES-9 | DES-9: Bring the optimizer document in line with the chosen algorithm | `deferred`, `blocked`, `documentation` | medium | `docs/architecture/optimizer.md`; the optimizer parts of `engine.md`, `testing.md` and WB | DES-3, RES-7 | DSG §8 `optimizer.md`; RES-7; taken out of DES-3 | #150 |
 
 ### 2.3 Open items
 
@@ -149,10 +161,11 @@ T03, T03b and T03c are wave 1 in WB. They stand here because the contract review
 | T02a | T02a: Build the engine skeleton and internal contracts | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T02a | T42 | T02a; check: AC-02, AC-03, AC-45, AC-46, AC-47, AC-54, AC-59, AC-64, AC-73, AC-100 | #43 |
 | T02b | T02b: Build the data and build-code skeletons | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T02b | T42 | T02b | #44 |
 | T02c | T02c: Build the datagen skeleton | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T02c | T42 | T02c; check: AC-23, AC-60, AC-115, AC-144 | #45 |
-| T02d | T02d: Build the optimizer and server skeletons | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T02d | T42, T02a, T02b | T02d | #46 |
+| T02d | T02d: Build the server skeleton | `ready-for-agent`, `blocked`, `enhancement` | medium | `crates/wfd-server/**` (first version) | T42, T02a, T02b | T02d | #46 |
+| T02e | T02e: Build the optimizer skeleton | `deferred`, `blocked`, `enhancement` | medium | `crates/wfd-opt/**` (first version) | T02a, T02b, DES-9 | taken out of T02d | #151 |
 | T03 | T03: Fix the review issues of the mini fixtures | `ready-for-agent`, `blocked`, `bug` | high | `data/fixtures/**`, `crates/wfd-model/tests/fixtures.rs` | T01d | T03 (review fixes); OI §3 items 1-15, §4 (T03); check: AC-01, AC-03, AC-04, AC-05, AC-06, AC-20, AC-57 | #47 |
-| T03b | T03b: Write the rule tables | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T03b; new `data/curated/rules/behaviour_fields.toml` | T42, HUMAN-2 | T03b; DSG §8 row T03b; check: AC-04, AC-06, AC-07, AC-10, AC-12, AC-15, AC-21, AC-28, AC-29, AC-31, AC-36, AC-42, AC-43, AC-50, AC-53, AC-58, AC-59, AC-66, AC-73, AC-75, AC-83, AC-91, AC-93, AC-120, AC-124, AC-125, AC-128, AC-130, AC-131, AC-132, AC-133, AC-137, AC-139, AC-140, AC-144, AC-161 | #48 |
-| T03c | T03c: Write the melee hand tables | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T03c | T01d, HUMAN-2 | T03c; check: AC-35, AC-66, AC-67, AC-93, AC-96, AC-97, AC-98, AC-100, AC-101, AC-109, AC-110, AC-111, AC-142, AC-147, AC-151, AC-152, AC-155, AC-178, AC-192, AC-193, AC-194, AC-196, NF-7, NF-8 | #49 |
+| T03b | T03b: Write the rule tables | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T03b; new `data/curated/rules/behaviour_fields.toml` | T42 | T03b; DSG §8 row T03b; check: AC-04, AC-06, AC-07, AC-10, AC-12, AC-15, AC-21, AC-28, AC-29, AC-31, AC-36, AC-42, AC-43, AC-50, AC-53, AC-58, AC-59, AC-66, AC-73, AC-75, AC-83, AC-91, AC-93, AC-120, AC-124, AC-125, AC-128, AC-130, AC-131, AC-132, AC-133, AC-137, AC-139, AC-140, AC-144, AC-161 | #48 |
+| T03c | T03c: Write the melee hand tables | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T03c | T01d | T03c; check: AC-35, AC-66, AC-67, AC-93, AC-96, AC-97, AC-98, AC-100, AC-101, AC-109, AC-110, AC-111, AC-142, AC-147, AC-151, AC-152, AC-155, AC-178, AC-192, AC-193, AC-194, AC-196, NF-7, NF-8 | #49 |
 | T43 | T43: Review the whole contract before wave 1 | `ready-for-agent`, `blocked`, `enhancement` | high | corrections in files of T01d, T42, T02a-T02d, T03, T03b, T03c, recorded in `CONTRACTS.md` | T02a, T02b, T02c, T02d, T03, T03b, T03c | new; continuation.md §5 step 3 | #50 |
 
 ### 2.5 Wave 1
@@ -161,14 +174,14 @@ T03, T03b and T03c are wave 1 in WB. They stand here because the contract review
 |---|---|---|---|---|---|---|---|
 | T04 | T04: Implement game data loading and build legality | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T04 | T43 | T04; check: AC-05, AC-06, AC-07, AC-13, AC-25, AC-31, AC-32, AC-33, AC-39, AC-41, AC-43, AC-103, AC-105, AC-120, AC-136, AC-137, AC-144, AC-166, NF-4 | #51 |
 | T05 | T05: Fetch and parse the game data sources | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T05 | T43 | T05; DSG §8 row T05 (pages move to T44); check: AC-01, AC-23, AC-24, AC-128, AC-162 | #52 |
-| T06 | T06: Implement engine compile levels L0 to L2 | `ready-for-agent`, `blocked`, `enhancement` | xhigh | WB §8 row T06 | T43 | T06; DSG E-10.2; check: AC-02, AC-04, AC-21, AC-27, AC-30, AC-34, AC-40, AC-42, AC-52, AC-118, AC-131, AC-164, AC-168, AC-175 | #53 |
+| T06 | T06: Implement engine compile levels L0 to L2 | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T06, except `compile/monotone.rs` | T43 | T06; DSG E-10.2; check: AC-02, AC-04, AC-21, AC-27, AC-30, AC-34, AC-40, AC-42, AC-52, AC-118, AC-131, AC-164, AC-168, AC-175 | #53 |
 | T07 | T07: Implement the engine enemy side | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T07 | T43 | T07; DSG §8 row T07; check: AC-04, AC-11, AC-14, AC-15, AC-16, AC-17, AC-19, AC-21, AC-28, AC-51, AC-122, AC-124, AC-125, AC-126, AC-128, AC-185 | #54 |
 | T08a | T08a: Implement ranged firing stats and schedule | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T08a | T43 | T08a; DSG BP-15, 16, 21, 23; check: AC-07, AC-08, AC-09, AC-23, AC-24, AC-70, AC-71, AC-72, AC-75, AC-76, AC-77, AC-78, AC-80, AC-81, AC-82, AC-83, AC-84, AC-85, AC-90, AC-91, AC-145, AC-158, AC-159, AC-160, AC-161, AC-163, AC-171, AC-179, AC-182, AC-183, AC-187, AC-191, AC-198, NF-2 | #55 |
 | T08b | T08b: Implement melee timing, combo and schedule | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T08b | T43 | T08b; DSG BP-07, BP-14, toggle T-11; check: AC-10, AC-35, AC-45, AC-90, AC-94, AC-98, AC-99, AC-102, AC-103, AC-104, AC-105, AC-106, AC-107, AC-108, AC-142, AC-148, AC-149, AC-152, AC-153, AC-154, AC-155, AC-156, AC-157, AC-193, NF-9 | #56 |
 | T09 | T09: Write the spec-vector harness and twins | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T09 | T43 | T09; check: AC-05, AC-07, AC-11, AC-15, AC-17, AC-18, AC-24, AC-41, AC-64, AC-67, AC-75, AC-94, AC-97, AC-98, AC-121, AC-122, AC-171, AC-192 | #57 |
 | T10 | T10: Implement build codes | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T10 | T43, T04 | T10; DSG §7.7, §8 row T10; check: AC-59 | #58 |
 | T11 | T11: Implement the server skeleton | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T11 | T43, T04 | T11 | #59 |
-| T12 | T12: Build the frontend foundation | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T12 | T42, HUMAN-3 | T12 | #60 |
+| T12 | T12: Build the frontend foundation | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T12 | T42, DES-8 | T12 | #60 |
 | T44 | T44: Import tables from wiki pages | `ready-for-agent`, `blocked`, `enhancement` | medium | new `crates/wfd-datagen/src/pages/**` with its fixtures; page entries of `data/sources.lock.toml` | T05 | new; DSG §3.6, §8 row T05 and `pipeline.md` §5.4; check: AC-07, AC-60, AC-61, AC-114, AC-115, AC-120, AC-161 | #61 |
 | T45 | T45: Resolve behaviour profiles in the engine | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/profile/**` and its tests | T06 | new; DSG §3.1 (E-10.1 step 1), §4 (E-10.2), §6.2, §8 rows T06, T13; check: AC-10, AC-52, AC-59, AC-91, AC-93, AC-131, AC-132, AC-182 | #62 |
 
@@ -180,23 +193,24 @@ T03, T03b and T03c are wave 1 in WB. They stand here because the contract review
 | T14 | T14: Implement status effects and mechanics | `ready-for-agent`, `blocked`, `enhancement` | xhigh | WB §8 row T14, except the three modules of T48 | T13, T07 | T14; DSG §8 row T14 (rest in T48), toggle T-44 `tick_count`, `dot_groups`, `extra_hit_order`; check: AC-02, AC-03, AC-05, AC-18, AC-19, AC-20, AC-27, AC-28, AC-46, AC-47, AC-50, AC-53, AC-54, AC-56, AC-119, AC-121, AC-123, AC-127, AC-128, AC-130, AC-133, AC-138, AC-143, AC-173, AC-174, AC-189 | #64 |
 | T15a | T15a: Implement the EV kernel and steady metrics | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T15a | T13, T14, T07, T08a, T08b | T15a; check: AC-18, AC-19, AC-47, AC-171 | #65 |
 | T15b | T15b: Implement the EV window walk | `ready-for-agent`, `blocked`, `enhancement` | xhigh | WB §8 row T15b | T15a | T15b; check: AC-18, AC-28, AC-40 | #66 |
-| T15c | T15c: Implement EV bounds, fast window and time to kill | `ready-for-agent`, `blocked`, `enhancement` | xhigh | WB §8 row T15c | T15b | T15c; toggle T-44 `health_rounding`; check: AC-17, AC-19 | #67 |
+| T15c | T15c: Implement the expected time to kill | `ready-for-agent`, `blocked`, `enhancement` | high | `crates/wfd-engine/src/ev/ttk.rs`, `tests/properties.rs`, `benches/{steady,window}.rs` | T15b | T15c; toggle T-44 `health_rounding`; check: AC-17, AC-19 | #67 |
+| T15d | T15d: Implement the optimizer's bounds, fast window and kernel | `deferred`, `blocked`, `enhancement` | xhigh | `crates/wfd-engine/src/ev/{bound,window_fast,opt_kernel}.rs`, `src/compile/monotone.rs`, `tests/monotone_readers.rs`, `benches/bound.rs` | T06, T15c, DES-9 | taken out of T15c and T06; DSG T-44 `health_rounding` | #152 |
 | T16 | T16: Implement the Monte Carlo simulator | `ready-for-agent`, `blocked`, `enhancement` | xhigh | WB §8 row T16 | T13, T14, T07, T08a, T08b | T16; toggle T-44 `health_rounding`; check: AC-17, AC-18, AC-19, AC-40, AC-47, AC-95, AC-145 | #68 |
 | T17 | T17: Assemble outputs, traces and probes | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T17 | T09, T15c, T16, T46, T47, T48 | T17 (behaviour rows move to T51); check: AC-19, AC-34, AC-40, AC-171, AC-184 | #72 |
-| T18 | T18: Join, derive and emit the game data | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T18 | T04, T05, T03b, T03c, HUMAN-2 | T18 (rules move to T50); Q-U1 (the owner's answer in HUMAN-2); check: AC-03, AC-04, AC-08, AC-09, AC-14, AC-16, AC-20, AC-21, AC-23, AC-60, AC-61, AC-62, AC-63, AC-64, AC-65, AC-66, AC-67, AC-68, AC-69, AC-75, AC-84, AC-97, AC-98, AC-108, AC-110, AC-112, AC-115, AC-120, AC-122, AC-126, AC-128, AC-144, AC-152, AC-153, AC-155, AC-172, AC-173, AC-177, AC-178, AC-180, AC-191, AC-195, AC-196 | #74 |
+| T18 | T18: Join, derive and emit the game data | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T18 | T04, T05, T03b, T03c | T18 (rules move to T50); check: AC-03, AC-04, AC-08, AC-09, AC-14, AC-16, AC-20, AC-21, AC-23, AC-60, AC-61, AC-62, AC-63, AC-64, AC-65, AC-66, AC-67, AC-68, AC-69, AC-75, AC-84, AC-97, AC-98, AC-108, AC-110, AC-112, AC-115, AC-120, AC-122, AC-126, AC-128, AC-144, AC-152, AC-153, AC-155, AC-172, AC-173, AC-177, AC-178, AC-180, AC-191, AC-195, AC-196 | #74 |
 | T19 | T19: Build the effects importer, validators and curation tools | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T19 | T18 | T19 (behaviour files move to T49); check: AC-02, AC-03, AC-04, AC-08, AC-16, AC-23, AC-28, AC-31, AC-112, AC-120, AC-126, AC-144, AC-153 | #75 |
 | T20 | T20: Curate the primary weapon mods | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T20; `data/validation/coverage/T20.toml` | T19 | T20; check: AC-05, AC-20, AC-25, AC-28, AC-31, AC-32, AC-38, AC-39, AC-77, AC-112, AC-159, AC-165, AC-168, AC-176 | #76 |
 | T21 | T21: Curate the secondary weapon mods | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T21; `data/validation/coverage/T21.toml` | T19 | T21; check: AC-05, AC-12, AC-13, AC-20, AC-25, AC-28, AC-29, AC-31, AC-32, AC-40, AC-165, AC-168 | #77 |
 | T22 | T22: Curate the melee mods and stances | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T22; `data/validation/coverage/T22.toml` | T19 | T22; check: AC-05, AC-20, AC-25, AC-31, AC-105, AC-108, AC-112, AC-168 | #78 |
 | T23 | T23: Curate arcanes and set bonuses | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T23; `data/validation/coverage/T23.toml` | T19 | T23; check: AC-07, AC-12, AC-13, AC-26, AC-27, AC-30, AC-37, AC-41, AC-57, AC-144, AC-146, AC-164, AC-166, AC-167, AC-168, AC-169, NF-4 | #79 |
 | T24 | T24: Curate shards, auras, warframe mods and Strength | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T24; `data/validation/coverage/T24.toml` | T19 | T24; DSG §8 row T24, §5.1 (Strength sources); check: AC-27, AC-32, AC-41, AC-42, AC-52 | #80 |
-| T25 | T25: Curate ability buffs and custom stats | `ready-for-agent`, `blocked`, `enhancement` | medium | `data/curated/{buff,custom}/` except `buff/debuff/`; `data/validation/coverage/T25.toml` | T19 | T25 (debuffs move to T52); DSG BI-01, BI-02, BI-03, BI-05, BI-06; check: AC-32, AC-43, AC-44, AC-45, AC-46, AC-48, AC-52, AC-53, AC-54, AC-130, AC-131, AC-132, AC-133, AC-136, AC-138, AC-140, NF-10 | #81 |
+| T25 | T25: Curate ability buffs and custom stats | `ready-for-agent`, `blocked`, `enhancement` | medium | `data/curated/{buff,custom}/` except `buff/{debuff,amp,decree,copy}/`; `data/validation/coverage/T25.toml` | T19 | T25 (debuffs move to T52); DSG BI-01, BI-02, BI-03, BI-05, BI-06; check: AC-32, AC-43, AC-44, AC-45, AC-46, AC-48, AC-52, AC-53, AC-54, AC-130, AC-131, AC-132, AC-133, AC-136, AC-138, AC-140, NF-10 | #81 |
 | T26 | T26: Curate the Incarnon perks of primary weapons | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T26; `data/validation/coverage/T26.toml` | T19 | T26; check: AC-33, AC-34, AC-35, AC-36, AC-162, AC-170, AC-174, AC-176, AC-190 | #82 |
 | T27 | T27: Curate the Incarnon perks of secondary weapons | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T27; `data/validation/coverage/T27.toml` | T19 | T27; check: AC-33, AC-34, AC-35, AC-162, AC-170, AC-174, AC-175, AC-190, NF-5 | #83 |
 | T28 | T28: Curate the Incarnon perks of melee weapons | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T28; `data/validation/coverage/T28.toml` | T19 | T28; check: AC-33, AC-35, AC-94, AC-103, AC-104, AC-148, AC-170, AC-178, AC-189, AC-194 | #84 |
 | T29 | T29: Curate enemies, arch-gun, companion and augment mods | `ready-for-agent`, `blocked`, `enhancement` | medium | WB table of T20-T29, row T29; `data/validation/coverage/T29.toml` | T19 | T29; DSG `W:Parazon` flag list (OQ-1011); check: AC-15, AC-16, AC-28, AC-32, AC-68, AC-124, AC-125, AC-126; findings of RES-6 | #85 |
-| T30 | T30: Build the loadout screens | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T30 | T12, HUMAN-3 | T30 (behaviour panel moves to T57) | #86 |
-| T31 | T31: Build the target and results screens | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T31 | T12, HUMAN-3 | T31 (state inputs move to T58); check: AC-184, AC-188 | #87 |
+| T30 | T30: Build the loadout screens | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T30 | T12, DES-8, T59 | T30 (behaviour panel moves to T57) | #86 |
+| T31 | T31: Build the target and results screens | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T31 | T12, DES-8 | T31 (state inputs move to T58); check: AC-184, AC-188 | #87 |
 | T46 | T46: Implement ranged gauges, recalls and form cycles | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/schedule/{gauge,recall,form_cycle}.rs` and their tests | T08a, T45 | new, split from T08a; DSG BP-20, 22, 27, §8 row T08a; check: AC-73, AC-74, AC-76, AC-79, AC-86, AC-88, AC-162, AC-171, AC-195, NF-1, NF-2 | #69 |
 | T47 | T47: Implement weapon-unique melee attacks | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/schedule/melee_unique.rs` and its tests | T08b, T45 | new, split from T08b; DSG BP-11 to BP-13, `zenistar_disc`, `slide_loop` charges, §8 row T08b; check: AC-66, AC-67, AC-93, AC-95, AC-96, AC-97, AC-99, AC-100, AC-101, AC-106, AC-109, AC-110, AC-111, AC-147, AC-151, AC-156, AC-178, AC-194, AC-196, NF-7, NF-8 | #70 |
 | T48 | T48: Implement magazine elements, echo and melee copies | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/mechanics/{magazine_element,echo,melee_copies}.rs` and their tests | T14 | new, split from T14; DSG BI-02, BI-03, BI-05, §8 row T14; check: AC-45, AC-46, AC-53, AC-54, AC-133, AC-138 | #71 |
@@ -208,49 +222,52 @@ T03, T03b and T03c are wave 1 in WB. They stand here because the contract review
 | T54 | T54: Write behaviour records for secondary weapons | `ready-for-agent`, `blocked`, `enhancement` | medium | `data/curated/behaviour/secondary/`; `data/validation/coverage/T54.toml` | T19, T50 | new, split from the T20-T29 batches; DSG §3.4, §3.5, §8 row T20 to T22, T29; check: AC-07, AC-08, AC-09, AC-50, AC-58, AC-61, AC-64, AC-65, AC-69, AC-72, AC-75, AC-78, AC-79, AC-86, AC-87, AC-88, AC-91, AC-114, AC-160, AC-161, AC-174, AC-175, AC-181, AC-198, NF-1, NF-2, NF-3, NF-5 | #93 |
 | T55 | T55: Write behaviour records for melee weapons | `ready-for-agent`, `blocked`, `enhancement` | medium | `data/curated/behaviour/melee/`; `data/validation/coverage/T55.toml` | T19, T50 | new, split from the T20-T29 batches; DSG §3.4, §3.5, §8 row T20 to T22, T29; check: AC-35, AC-66, AC-67, AC-69, AC-93, AC-94, AC-96, AC-97, AC-99, AC-100, AC-101, AC-102, AC-109, AC-110, AC-111, AC-146, AC-149, AC-150, AC-151, AC-153, AC-154, AC-155, AC-156, AC-157, AC-178, AC-194, AC-196, NF-7, NF-8, NF-9 | #94 |
 | T56 | T56: Write behaviour records for other weapon classes | `ready-for-agent`, `blocked`, `enhancement` | medium | `data/curated/behaviour/{archgun,exalted,companion}/`; `data/validation/coverage/T56.toml` | T19, T50 | new, split from the T20-T29 batches; DSG §3.4, §3.5, §8 row T20 to T22, T29; check: AC-07, AC-08, AC-55, AC-63, AC-68, AC-69, AC-71, AC-73, AC-74, AC-78, AC-90, AC-92, AC-114, AC-156, AC-158, AC-195, AC-196, NF-1, NF-2 | #95 |
-| T57 | T57: Build the weapon behaviour panel | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/features/behaviour/**`, `frontend/src/i18n/en/behaviour.json`, `frontend/e2e/behaviour.spec.ts` | T30, T31, HUMAN-3 | new; DSG §7, OD-3, §8 row T30, `frontend.md`; check: AC-59 | #96 |
-| T58 | T58: Build the state, buff and enemy override panels | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/features/state/**`, `frontend/src/i18n/en/state.json`, `frontend/e2e/state.spec.ts` | T31, HUMAN-3 | new; DSG §4, §5.2, §6.3, §7.1, §8 row T31; check: AC-43, AC-51, AC-52, AC-124, AC-131, AC-132, AC-133, AC-139 | #97 |
+| T57 | T57: Build the weapon behaviour panel | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/features/behaviour/**`, `frontend/src/i18n/en/behaviour.json`, `frontend/e2e/behaviour.spec.ts` | T30, T31, DES-8 | new; DSG §7, OD-3, §8 row T30, `frontend.md`; check: AC-59 | #96 |
+| T58 | T58: Build the state, buff and enemy override panels | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/features/state/**`, `frontend/src/i18n/en/state.json`, `frontend/e2e/state.spec.ts` | T31, DES-8 | new; DSG §4, §5.2, §6.3, §7.1, §8 row T31; check: AC-43, AC-51, AC-52, AC-124, AC-131, AC-132, AC-133, AC-139 | #97 |
+| T59 | T59: Build the shared mod card and slot components | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/design/modcard/**`, `frontend/src/i18n/en/modcard.json`, `frontend/e2e/modcard.spec.ts` | T12, DES-8 | gap analysis GAP-08; section 5.3; owner decision of 2026-12-29 (section 10) | #154 |
+| T60 | T60: Fetch, cache and serve the game art | `ready-for-agent`, `blocked`, `enhancement` | medium | new `crates/wfd-datagen/src/art/**`, `data/art_files.toml`; `crates/wfd-server/src/routes/img.rs` | T05, T11, T59, DES-8 | gap analysis GAP-09; section 5.3; owner decision of 2026-12-29 (section 10) | #155 |
 
 ### 2.7 Wave 3
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
-| T32 | T32: Implement the optimizer core | `ready-for-agent`, `blocked`, `enhancement` | xhigh | WB §8 row T32 | T15c, T04 | T32; check: AC-06, AC-25 | #98 |
-| T33 | T33: Implement the optimizer driver | `ready-for-agent`, `blocked`, `enhancement` | high | WB §8 row T33 | T32, T16, T51 | T33; DSG §7.5, §8 row T33; check: AC-06 | #99 |
-| T34 | T34: Wire the server to engine, optimizer and data | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T34 | T10, T11, T17, T18, T33, T50, T51 | T34; DSG §8 row T34 (`want.alternatives`) | #100 |
-| T35 | T35: Build the optimizer and data pages | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T35 | T12, T34, HUMAN-3 | T35 | #101 |
+| T32 | T32: Implement the optimizer core | `deferred`, `blocked`, `enhancement` | xhigh | WB §8 row T32 | T04, T15d, T02e | T32; check: AC-06, AC-25 | #98 |
+| T33 | T33: Implement the optimizer driver | `deferred`, `blocked`, `enhancement` | high | WB §8 row T33 | T32, T16, T51 | T33; DSG §7.5, §8 row T33; check: AC-06 | #99 |
+| T34 | T34: Wire the server to engine and data | `ready-for-agent`, `blocked`, `enhancement` | medium | `crates/wfd-server/src/routes/{calc,timeline,explain,build,data}.rs` | T10, T11, T17, T18, T50, T51 | T34; DSG §8 row T34 (`want.alternatives`); damage change per card (`server-api.md` §5.7) | #100 |
+| T34b | T34b: Wire the optimizer into the server | `deferred`, `blocked`, `enhancement` | medium | `crates/wfd-server/src/routes/optimize.rs`, the command `optimize` | T33, T34 | taken out of T34 | #153 |
+| T35 | T35: Build the optimizer page | `deferred`, `blocked`, `enhancement` | medium | `frontend/src/features/optimizer/**`, `frontend/src/i18n/en/optimizer.json`, `frontend/e2e/features/FT-{34..39}-*.spec.ts` | T12, T59, T34b, DES-8 | T35 | #101 |
+| T69 | T69: Build the data and about pages | `ready-for-agent`, `blocked`, `enhancement` | medium | `frontend/src/features/{data,about}/**`, their i18n files, `frontend/e2e/data.spec.ts` | T12, T34, DES-8 | taken out of T35 | #160 |
 | T36 | T36: Record golden results from the inspiration v5.07 | `enhancement` | medium | WB §8 row T36 | — | T36; bundle v5.07 only; check: AC-22 | #102 (closed, out of scope) |
-| T37 | T37: Measure and tune performance | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T37 | T15c, T16, T32 | T37 | #103 |
-| T38 | T38: Complete the end-to-end tests | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T38 | T30, T31, T34, T35, T57, T58, HUMAN-4 | T38 | #104 |
-| T39 | T39: Package the release binaries | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T39 | T34, T38, T61, T62 | T39; Q-U1 (nothing is published); licence list and check for game pictures (section 9) | #105 |
-| T61 | T61: Run the finished app on the real data for one weapon of every class | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/e2e/real/**`, `xtask/src/weapon_sweep.rs`; project "real" in `frontend/playwright.config.ts` | T18, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T38, T53, T54, T55, T56 | gap analysis GAP-11; section 5.3 | #132 |
-| T62 | T62: Check the optimizer on real weapons | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-opt/tests/real_pool.rs`, `research/findings/optimizer-check.md` | T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T34, T53, T54, T55, T56 | gap analysis GAP-12; section 5.3 | #133 |
-| T63 | T63: Model the items that curation had to leave out | `ready-for-agent`, `blocked`, `enhancement` | high | `crates/wfd-model/src/{effect,mechanic}.rs`, `crates/wfd-engine/src/mechanics/**`, the files of the items concerned, their spec rows | T17, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T52, T53, T54, T55, T56 | gap analysis GAP-07 (b); section 5.3 | #134 |
+| T37 | T37: Measure and tune performance | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T37 | T15c, T16 | T37 | #103 |
+| T38 | T38: Complete the end-to-end tests | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T38 | T30, T31, T34, T57, T58, HUMAN-4, T68, T69 | T38 | #104 |
+| T39 | T39: Package the release binaries | `ready-for-agent`, `blocked`, `enhancement` | medium | WB §8 row T39 | T34, T38, T61 | T39; nothing is published | #105 |
+| T61 | T61: Run the finished app on the real data for one weapon of every class | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/e2e/real/**`, `xtask/src/weapon_sweep.rs`; project "real" in `frontend/playwright.config.ts` | T18, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T38, T53, T54, T55, T56, T65, T66, T67, T70 | gap analysis GAP-11; section 5.3 | #132 |
+| T62 | T62: Check the optimizer on real weapons | `deferred`, `blocked`, `enhancement` | high | new `crates/wfd-opt/tests/real_pool.rs`, `research/findings/optimizer-check.md`; the optimizer rows of `docs/architecture/performance.md` | T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T53, T54, T55, T56, T35 | gap analysis GAP-12; section 5.3 | #133 |
+| T63 | T63: Model the items that curation had to leave out | `ready-for-agent`, `blocked`, `enhancement` | high | `crates/wfd-model/src/{effect,mechanic}.rs`, `crates/wfd-engine/src/mechanics/**`, the files of the items concerned, their spec rows | T17, T65, T66, T70, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T52, T53, T54, T55, T56 | gap analysis GAP-07 (b); section 5.3 | #134 |
+| T65 | T65: Implement operator amps | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/schedule/energy.rs`, `crates/wfd-datagen/src/join/amp.rs`, `crates/wfd-data/src/legality/amp.rs`, `data/curated/{weapon_mod,overrides/weapons,arcane,buff}/amp/`; `data/validation/coverage/T65.toml` | T17, T19 | SPEC-16; section 5.3 | #156 |
+| T66 | T66: Implement archmelee and Necramech weapons | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/schedule/archmelee.rs`, `crates/wfd-datagen/src/join/necramech.rs`, `crates/wfd-data/src/legality/necramech.rs`, `data/curated/{weapon_mod,overrides/weapons}/{archmelee,necramech}/`, `data/curated/frame_mod/necramech/`; `data/validation/coverage/T66.toml` | T17, T19 | SPEC-17; section 5.3 | #157 |
+| T67 | T67: Implement damage to several targets | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/targets/**`, `tests/several_targets.rs`, `benches/targets.rs`; `data/curated/rules/several_targets.toml` | T17, T19 | SPEC-18; section 5.3 | #158 |
+| T68 | T68: Build the screens for amps, archmelee, Necramechs and several targets | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/features/{amp,necramech,targets}/**`, their i18n files, `frontend/e2e/{amp,necramech,targets}.spec.ts` | T30, T31, DES-8 | SPEC-16 to SPEC-18; section 5.3 | #159 |
+| T70 | T70: Implement decrees, copies of the weapon, added hits and stored damage | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/mechanics/{added_hit,weapon_copy,stored_damage,refill}.rs`, `src/schedule/placed.rs`, `data/curated/buff/{decree,copy}/`; `data/validation/coverage/T70.toml` | T17, T19 | SPEC-19, SPEC-15 (refill); section 5.3 | #161 |
 
 ### 2.8 Wave 4
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
-| T40 | T40: Audit the accuracy against the game | `ready-for-agent`, `blocked`, `enhancement` | xhigh | WB §8 row T40 | T17, T33, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T52, T53, T54, T55, T56, T63 | T40; `00` §1.4; in-game test list; owner decision of 2026-12-28 (section 7) | #106 |
-| T64 | T64: Fix what the accuracy audit and the closing comments report | `ready-for-agent`, `blocked`, `bug` | high | any file that a finding names, recorded in `CONTRACTS.md` | T40, T61, T62 | gap analysis GAP-13; section 5.3 | #135 |
+| T40 | T40: Audit the accuracy against the game | `ready-for-agent`, `blocked`, `enhancement` | xhigh | WB §8 row T40 | T17, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T52, T53, T54, T55, T56, T63, T65, T66, T67 | T40; `00` §1.4; in-game test list; owner decision of 2026-12-28 (section 7) | #106 |
+| T64 | T64: Fix what the accuracy audit and the closing comments report | `ready-for-agent`, `blocked`, `bug` | high | any file that a finding names, recorded in `CONTRACTS.md` | T40, T61 | gap analysis GAP-13; section 5.3 | #135 |
 | T41 | T41: Bring the documents in line with the build | `ready-for-agent`, `blocked`, `documentation` | medium | WB §8 row T41 | T37, T39, T40, T64 | T41; DSG §8 (all applied) | #107 |
 
 ### 2.9 Human
 
-HUMAN-2 blocks T03b, T03c and T18: the repository is public, so the owner decides on the data licence before tables made from the wiki are committed. It
-also blocks OPS-1 (point 10), OPS-7 (points 6, 7 and 9), OPS-8 (6 and 8) and SPEC-15 (11 b). He can answer in parts: when a point is answered, the manager takes HUMAN-2 off the "Blocked by"
-line of the tickets whose points are all answered, although the issue stays open. For OD-3 to OD-6 and the question on page and data module
-work proceeds on the recommended defaults.
-
-HUMAN-3 blocks the six tickets of the screens. The manager closes it only after he has written the interface tickets that are still missing and corrected
-these six (section 9). HUMAN-1 blocks nothing.
+The owner answered HUMAN-2 and HUMAN-3 on 2026-12-29 (section 10), and both are closed. HUMAN-1 blocks nothing. HUMAN-4 and HUMAN-5 wait until there is something to try.
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
 | HUMAN-1 | HUMAN-1: Run the in-game tests | `needs-human`, `documentation` | — | "Result:" lines of `research/test-cases/in-game-tests-2026-12.md` | — | the 125 tests of the test file (41 needed, 14 partly open); DSG §9.3 and Review notes "Not settled" point 1; REG §4.1; OI §5 (`OQ-` items) | #108 |
-| HUMAN-2 | HUMAN-2: Owner decisions on licences, releases, scope and four app options | `needs-human`, `documentation` | — | `docs/project/decisions.md`; `docs/project/manager-log.md` §1 | — | DSG §9.1 (OD-3 to OD-6), §9.2 (page against data module); Q-U1 of `overview.md` AD-11; gap analysis §8, questions 2 to 6 | #73 |
-| HUMAN-3 | HUMAN-3: Approve the look of the interface | `needs-human`, `documentation` | — | `docs/project/decisions.md` §1; `docs/project/manager-log.md` §1 | — | `docs/architecture/ui-direction.md` §9; gap analysis GAP-08, GAP-10 | #128 |
-| HUMAN-4 | HUMAN-4: Try the screens | `needs-human`, `blocked`, `documentation` | — | comments on the issue | T30, T31 | gap analysis GAP-14 | #129 |
+| HUMAN-2 | HUMAN-2: Owner decisions on licences, releases, scope and four app options | `needs-human`, `documentation` | — | `docs/project/decisions.md`; `docs/project/manager-log.md` §1 | — | DSG §9.1 (OD-3 to OD-6), §9.2 (page against data module); Q-U1 of `overview.md` AD-11; gap analysis §8, questions 2 to 6 | #73 (closed, answered) |
+| HUMAN-3 | HUMAN-3: Approve the look of the interface | `needs-human`, `documentation` | — | `docs/project/decisions.md` §1; `docs/project/manager-log.md` §1 | — | `docs/architecture/ui-direction.md` §9; gap analysis GAP-08, GAP-10 | #128 (closed, answered) |
+| HUMAN-4 | HUMAN-4: Try the screens | `needs-human`, `blocked`, `documentation` | — | comments on the issue | T30, T31, T60 | gap analysis GAP-14 | #129 |
 | HUMAN-5 | HUMAN-5: Try the finished app | `needs-human`, `blocked`, `documentation` | — | comments on the issue | T39, T64 | gap analysis GAP-14 | #136 |
 
 ### 2.10 Research
@@ -261,25 +278,26 @@ its status is `cross-checked`.
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
-| RES-1 | RES-1: Summarise the terms that apply to game art, game data and our own code | `ready-for-agent`, `documentation` | medium | `research/findings/round3-terms.md`, then `docs/project/terms.md` | — | gap analysis GAP-21, GAP-09; `overview.md` AD-11 | #113 |
+| RES-1 | RES-1: Summarise the terms that apply to game art, game data and our own code | `documentation` | medium | `research/findings/round3-terms.md`, then `docs/project/terms.md` | — | gap analysis GAP-21, GAP-09; `overview.md` AD-11 | #113 (closed, out of scope) |
 | RES-2 | RES-2: Audit kitguns and zaws part by part | `ready-for-agent`, `documentation` | high | `research/findings/round3-kitgun-zaw.md` | — | gap analysis GAP-02; OQ-617, OQ-719 | #114 |
 | RES-3 | RES-3: Work out the rules for companion robotic weapons | `ready-for-agent`, `documentation` | medium | `research/findings/round3-companion-weapons.md` | — | gap analysis GAP-03; `06` §11.4; DSG §3.4 R6 | #115 |
 | RES-4 | RES-4: Read every augment and weapon-specific mod for its effect on weapon damage | `ready-for-agent`, `documentation` | medium | `research/findings/round3-augments.md` | — | gap analysis GAP-04; `04` §5.3, §5.6, §5.7, §5.12 | #116 |
-| RES-5 | RES-5: Cross-check the testers' cell notes and place each lead | `ready-for-agent`, `documentation` | medium | `research/findings/round2-2026-12-sheet-notes.md`; session 19 of the in-game test list | — | gap analysis GAP-05; rulings R-F and R-G | #117 |
+| RES-5 | RES-5: Cross-check the testers' cell notes and place each lead | `ready-for-agent`, `documentation` | medium | `research/findings/round2-2026-12-sheet-notes.md`, `round3-sheet-notes-crosscheck.md`; session 19 of the in-game test list | — | gap analysis GAP-05; rulings R-F and R-G | #117 |
 | RES-6 | RES-6: Collect base values for enemies without a module record | `ready-for-agent`, `documentation` | medium | `research/findings/round3-enemies.md` | — | gap analysis GAP-06; `05` OQ-526, EC-05-73 | #118 |
+| RES-7 | RES-7: Choose the optimizer's search algorithm | `deferred`, `documentation` | high | `research/findings/optimizer-algorithm.md` | — | owner's answer 8 of 2026-12-29; `optimizer.md` | #149 |
 
 ### 2.11 Operations
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
-| OPS-1 | OPS-1: Bring the default branch up to date | `ready-for-agent`, `blocked`, `documentation` | low | the sentences on branches in `docs/project/continuation.md` §3 and §4 | HUMAN-2 | gap analysis GAP-16; HUMAN-2 point 10 | #137 |
-| OPS-2 | OPS-2: Run the checks on GitHub for every push | `ready-for-agent`, `blocked`, `enhancement` | medium | `.github/workflows/ci.yml` | T01d, OPS-1 | gap analysis GAP-15; `testing.md` §10 | #138 |
+| OPS-1 | OPS-1: Bring the default branch up to date | `documentation` | low | the sentences on branches in `docs/project/continuation.md` §3 and §4 | — | gap analysis GAP-16; HUMAN-2 point 10 | #137 (closed, not planned) |
+| OPS-2 | OPS-2: Run the checks on GitHub for every push | `ready-for-agent`, `blocked`, `enhancement` | medium | `.github/workflows/ci.yml` | T01d | gap analysis GAP-15; `testing.md` §10 | #138 |
 | OPS-3 | OPS-3: Add the nightly and cross-platform checks | `ready-for-agent`, `blocked`, `enhancement` | medium | `.github/workflows/nightly.yml`, `crates/wfd-engine/tests/cross_platform.rs` | OPS-2, T17, T37 | gap analysis GAP-15; `testing.md` §2.3, §10; AD-19 | #139 |
 | OPS-4 | OPS-4: Make the orchestration scripts fit the tickets | `ready-for-agent`, `enhancement` | medium | `tools/orchestration/**`; `docs/project/continuation.md` §6 | — | gap analysis GAP-17 | #119 |
 | OPS-5 | OPS-5: Report which rules a change of a source touches | `ready-for-agent`, `blocked`, `enhancement` | medium | `research/tools/watch/**` | OPEN-2 | gap analysis GAP-18 (a) | #125 |
 | OPS-6 | OPS-6: Write the procedure for a game update and for a new test result | `ready-for-agent`, `blocked`, `documentation` | medium | `docs/project/game-update.md`, `tools/orchestration/game-update-audit.js`; the last paragraph of `docs/project/continuation.md` §5 | OPS-5 | gap analysis GAP-18 (b), GAP-13 | #126 |
-| OPS-7 | OPS-7: Build, check and publish a release for each platform | `ready-for-agent`, `blocked`, `enhancement` | medium | `.github/workflows/release.yml`, `CHANGELOG.md`, `crates/wfd-server/tests/upgrade.rs` | T39, T64, OPS-2, OPS-8, DOC-1, HUMAN-2, HUMAN-5 | gap analysis GAP-19; HUMAN-2 points 6, 7, 9 | #141 |
-| OPS-8 | OPS-8: Add the licence and notice files | `ready-for-agent`, `blocked`, `documentation` | low | `LICENSE`, `NOTICE.md`, `deny.toml`, the `license` field of the `Cargo.toml` files | HUMAN-2, RES-1 | gap analysis GAP-21; HUMAN-2 points 6, 8 | #140 |
+| OPS-7 | OPS-7: Build, check and publish a release for each platform | `deferred`, `blocked`, `enhancement` | medium | `.github/workflows/release.yml`, `CHANGELOG.md`, `crates/wfd-server/tests/upgrade.rs` | T39, T64, OPS-2, DOC-1, HUMAN-5 | gap analysis GAP-19; HUMAN-2 points 6, 7, 9 | #141 |
+| OPS-8 | OPS-8: Add the licence and notice files | `documentation` | low | `LICENSE`, `NOTICE.md`, `deny.toml`, the `license` field of the `Cargo.toml` files | — | gap analysis GAP-21; HUMAN-2 points 6, 8 | #140 (closed, out of scope) |
 
 ### 2.12 Documentation
 
@@ -330,8 +348,13 @@ sections the index leaves out. SPEC-04i works on `04` and `07` together, because
 | SPEC-11c | — | — |
 | SPEC-12 | — | — |
 | SPEC-13 | — (adds new clusters; enter them here when it closes) | — |
+| SPEC-13b | — (adds new clusters, most of them for SPEC-15 to SPEC-19; enter them here when it closes) | — |
 | SPEC-14 | — (adds clusters if the game has changed) | — |
-| SPEC-15 | — | AC-30 |
+| SPEC-15 | — (its clusters come from SPEC-13b) | AC-30 |
+| SPEC-16 | — (its clusters come from SPEC-13b) | — |
+| SPEC-17 | — (its clusters come from SPEC-13b) | — |
+| SPEC-18 | — (its clusters come from SPEC-13b) | — |
+| SPEC-19 | — (its clusters come from SPEC-13b) | — |
 | SPEC-20a | — (closed; its cluster is out of scope) | — |
 | SPEC-20b, SPEC-21a, SPEC-21b, SPEC-21c | — (closed) | — |
 | SPEC-98a | — | AC-132, AC-02, AC-05, AC-30, AC-34, AC-118, AC-56, AC-119, AC-186, AC-03, AC-18, AC-20, AC-06, AC-07, AC-27, AC-28, AC-33, AC-36, AC-37, AC-40, AC-42, AC-47, AC-50, AC-53, AC-54, AC-59, AC-64, AC-69, AC-130, AC-136, AC-140, AC-168, AC-04, AC-11, AC-17, AC-122, AC-124, AC-128, AC-185, AC-09, AC-73, AC-78, AC-91, AC-92, AC-171, AC-10, AC-94, AC-19, AC-184, AC-25, AC-120 |
@@ -349,10 +372,10 @@ sections the index leaves out. SPEC-04i works on `04` and `07` together, because
 | DSG §8, changes to `00` to `09` | the ticket that owns the section, see "DSG §8" in the table of 2.1 |
 | DSG §8, architecture, pipeline and testing documents | DES-1 to DES-6 |
 | DSG §8, table for WB | DES-7 writes it into WB; the tasks named there implement it, with the splits of 5.3 |
-| DSG §9.1, OD-3 to OD-6 | HUMAN-2 (OD-1 and OD-2 are settled by rulings R-F and R-G) |
+| DSG §9.1, OD-3 to OD-6 | settled on 2026-12-29 with the recommended answers; SPEC-10 marks them (OD-1 and OD-2 are settled by rulings R-F and R-G) |
 | DSG §9.2, rounding | SPEC-08 confirms it |
 | DSG §9.2, applications of R-G that need a second look | SPEC-10 step 4 |
-| DSG §9.2, page value against data module | HUMAN-2; until then the page value, flagged |
+| DSG §9.2, page value against data module | settled on 2026-12-29: the page value, flagged; SPEC-00 and SPEC-10 write it |
 | DSG §3.7, nine values that differ from an audit | decided by R-F and R-G; the register rows and DSG agree now |
 | Community sheets: 251 results per attack (SH §10) | hand records of T53, T54, T56; changed values in `04` §2.14: SPEC-04b, SPEC-04i |
 | Incarnon catalogue: 456 perks | T26 to T28; the rows that need a rule: SPEC-04h |
@@ -368,13 +391,17 @@ sections the index leaves out. SPEC-04i works on `04` and `07` together, because
 | OI §2, contract requests | OPEN-1; C-4 and C-12: T01d; D-028 in C-17: SPEC-00 and SPEC-03 |
 | OI §3, T03 review issues | T03; item 15 (ownership map): DES-7 |
 | OI §4 | T03; the lint-engine list: T01d |
-| OI §5 | SPEC-99a, SPEC-99b; the `OQ-` items: SPEC-11a to SPEC-11c check them against the wiki, HUMAN-1 runs the tests that are left |
+| OI §5 | SPEC-99a, SPEC-99b; the `OQ-` items: the third research round checked them against the wiki, SPEC-11a to SPEC-11c apply the answers, HUMAN-1 runs the tests that are left |
 | OI §6 | OPEN-2 |
 | REG §4.1, unverifiable findings | HUMAN-1; the Vinquibus row, which has no test: SPEC-10 |
 | continuation.md §5 step 3, whole-contract review | T43 |
 | continuation.md §5, last paragraph (has the game moved?) | SPEC-14, with OPS-5 and OPS-6 |
 | `round2-2026-12-sheet-notes.md`, the testers' cell notes | RES-5, then SPEC-13 |
-| Gap analysis, GAP-01 to GAP-22 | the table in section 9 |
+| Gap analysis, GAP-01 to GAP-22 | the tables in sections 9 and 10 |
+| `round3-…` files of RES-2 to RES-6 | SPEC-13 |
+| `round3-amps.md`, `round3-archmelee-necramech.md`, `round3-flat-and-excluded-bonuses.md` | SPEC-13b, then SPEC-15 to SPEC-19 |
+| `round3-open-questions-00-03.md`, `-04-06.md`, `-07-10.md` | SPEC-11a, SPEC-11b, SPEC-11c |
+| `ui-direction.md` | DES-8, T59, T60; the configurations A, B and C: DES-1, DES-2, T42, T10, T30 |
 
 ---
 
@@ -382,20 +409,24 @@ sections the index leaves out. SPEC-04i works on `04` and `07` together, because
 
 These tickets have no blocker and can start at once, in parallel:
 
-- **SPEC-00**: everything else in the spec waits for it, so it goes first.
+- **SPEC-00**: everything else in the spec waits for it, so it goes first. It also writes the new scope.
 - **OPEN-1** and **OPEN-2**: OPEN-1 blocks DES-1 and T01d. OPEN-2 blocks OPS-5, and through it OPS-6, SPEC-14 and DES-1, so it should not be left for later.
-- **RES-1**: its summary goes into HUMAN-2 before the owner decides about game pictures, and OPS-8 takes the list for the notices from it.
-- **RES-2** to **RES-6**: they write only findings files (RES-5 also tests), so they can run beside SPEC-00 and the topic tickets. All five block SPEC-13.
+- **RES-2** to **RES-6**: they write only findings files (RES-5 also tests), so they can run beside SPEC-00 and the topic tickets. All five block SPEC-13. They are running since 2026-12-29.
 - **OPS-4**: worth doing before the first implementation tickets run.
-- **HUMAN-1**, **HUMAN-2** and **HUMAN-3**: HUMAN-2 blocks T03b, T03c and T18, and through them T43, wave 1 and every task that needs the real game data;
-  its point 11 b also holds up SPEC-15, which nothing waits for. HUMAN-3 blocks all screens.
+- **HUMAN-1**: blocks nothing.
+
+RES-7 has no blocker either, but it is `deferred`.
 
 When SPEC-00 closes, SPEC-00b, SPEC-01, 02, 03, 04a, 04c, 05, 06a, 07a, 08 and 09 can run in parallel.
 
-**The spec, from there on:** the topic tickets and SPEC-10; SPEC-13 (results of the research), with SPEC-11a, SPEC-12 and, after SPEC-10, SPEC-15 beside it; SPEC-11b and SPEC-11c;
-the recheck SPEC-98a to SPEC-99c; SPEC-14 (has the game moved?); then DES-1.
+**The spec, from there on:** the topic tickets and SPEC-10; SPEC-13, with SPEC-11a and SPEC-12 beside it; SPEC-13b; then SPEC-11b, SPEC-11c and SPEC-15 to SPEC-19 in parallel; the
+recheck SPEC-98a to SPEC-99c; SPEC-14 (has the game moved?); then DES-1.
 
-**The end:** T61 after T38 and T62 after T34; T39 after both; T63, then T40; T64; then T41 and HUMAN-5; last OPS-7.
+**The interface:** DES-8 after DES-7, then T12, T59, T30 and T31, T60, HUMAN-4; T57, T58, T68 and T69 beside them; T38.
+
+**The end:** T65 to T67 and T70 after T17; T61 after T38, then T39; T63, then T40; T64; then T41 and HUMAN-5.
+
+**Parked** (`deferred`, by the owner on 2026-12-29): the optimizer with RES-7, DES-9, T02e, T15d, T32, T33, T34b, T35 and T62, in this order; and the release for other systems, OPS-7. No other ticket waits for one of them.
 
 ---
 
@@ -449,15 +480,36 @@ are fine.
 | SPEC-04i | 160-169 | 475-479 | 77-80 | 32-33 | 436-437 |
 | SPEC-13 | 170-189 | 480-487 | 91-100 | 34-36 | 438-441 |
 | SPEC-15 | 190-194 | 488-489 | 101-104 | 37 | 442 |
-| SPEC-11b | 195-209 | 490-499 | 105-109 | 38-39 | 443-446 |
+| SPEC-11b | 195-209 | 490-495 | 105-109 | 38-39 | 443-446 |
 | SPEC-12 | – | – | 81-90 | – | – |
+| SPEC-19 | 210-219 | 496-497 | 110-114 | 40 | 447-448 |
+| SPEC-16 | 220-224 | 498-499 | 115-119 | 41 | 449 |
 
 SPEC-11a, SPEC-12 and SPEC-15 can edit `01` and `02` at the same time: SPEC-12 has `TV-02-70` to `74`, SPEC-15 `EC-01-90` to `94`, `TV-01-60` to `64` and
 `E-1.30` to `E-1.32`.
 
+**Blocks in the other documents.** SPEC-11a to SPEC-11c and SPEC-15 to SPEC-19 can run at the same time. SPEC-16 to SPEC-19 take new ids only from these blocks; SPEC-11a to SPEC-11c go on after the highest id in
+use below them.
+
+| Doc | Ticket | `EC-nn-` | `TV-nn-` | `E-n.` | `OQ-` | `D-` |
+|---|---|---|---|---|---|---|
+| `01` | SPEC-17 | 95-97 | 65-67 | – | 190-192 | – |
+| `02` | SPEC-19 | 120-122 | 75-76 | 40 | 290-291 | – |
+| `03` | SPEC-18 | 120-124 | 60-62 | 30-31 | 380-382 | 350 |
+| `03` | SPEC-19 | 125-127 | 63 | – | 383 | – |
+| `06` | SPEC-16 | 150-159 | 80-84 | 50-54 | 680-684 | 650-651 |
+| `06` | SPEC-17 | 160-164 | 85-87 | 55-56 | 685-687 | 652 |
+| `06` | SPEC-18 | 165-169 | 88-89 | 57-58 | 688-689 | 653 |
+| `06` | SPEC-19 | 170-174 | 90-92 | 59-60 | 690-691 | 654 |
+| `07` | SPEC-17 | 150-159 | 60-64 | 70-72 | 780-784 | 750-751 |
+| `07` | SPEC-18 | 160-164 | 65-66 | 73 | 785-786 | 752 |
+| `08` | SPEC-18 | 100-109 | 50-54 | 40-44 | 880-884 | 850-851 |
+| `09` | SPEC-16 | 120-124 | 40-42 | 90-92 | 980-982 | 950 |
+| `09` | SPEC-17 | 125-129 | 43-45 | 93-95 | 983-985 | 951 |
+
 **In-game tests.** Each ticket that adds tests has its own session and ids: SPEC-10 IGT-84 to 99 (in the existing sessions); SPEC-98a to 98c sessions 16 to 18, IGT-100 to 159;
 RES-5 session 19, IGT-160 to 169; SPEC-13 session 20, IGT-170 to 199; SPEC-11a to 11c sessions 21 to 23, IGT-200 to 259; SPEC-15 session 24, IGT-260 to 264;
-SPEC-14 session 25, IGT-265 to 284.
+SPEC-14 session 25, IGT-265 to 284; SPEC-19 session 26, IGT-285 to 299; SPEC-16 session 27, IGT-300 to 309; SPEC-17 session 28, IGT-310 to 319; SPEC-18 session 29, IGT-320 to 329.
 
 **Documents `06` and `07`.** 06a, 06b and 06c run one after the other, and so do 07a, 07b and 07c. SPEC-04i edits `07` §7.6 and its own
 tail rows there while a 07 ticket may be running; those sections belong to no 07 ticket.
@@ -499,9 +551,9 @@ tail rows there while a 07 ticket may be running; those sections belong to no 07
   marks a rule whose only source is the inspiration as UNVERIFIED, and lists it for the in-game test list.
 - NF-1 to NF-10 are to be fixed, not only recorded (manager decision).
 
-### 5.3 New tasks T42 to T58 and T61 to T64
+### 5.3 New tasks T42 to T70, T02e, T15d and T34b
 
-DES-7 writes a WB section for each (Depends, Owns, Provides, Acceptance) and adds them to WB §1 and §8. Until then this table
+DES-7 writes a WB section for each (Depends, Owns, Provides, Acceptance) and adds them to WB §1 and §8; for T59 and T60 DES-8 does it. Until then this table
 is the brief. Several split work off a task that DSG §8 names, because that task would not fit one session; DES-7 records each
 split in the section of the old task.
 
@@ -522,9 +574,20 @@ split in the section of the old task.
 | T57 | behaviour panel, rows, marks on attack cards, reset, per-weapon memory (OD-3) | lint, typecheck, unit tests, `e2e/behaviour.spec.ts` against mocks, axe clean |
 | T58 | player and target state, buff inputs, enemy overrides, T-44 entries | as T57 with `e2e/state.spec.ts` |
 | T61 | `cargo xtask weapon-sweep` over every weapon of the real data; one browser walk per weapon class | the sweep exits 0; `WFD_E2E_REAL=1 npx playwright test --project=real` in `frontend/` passes |
-| T62 | exact and heuristic part of the optimizer measured on about 15 real weapons; `research/findings/optimizer-check.md` | `cargo test --release -p wfd-opt --test real_pool -- --ignored`; every gap above 1 % explained |
+| T62 (parked) | exact and heuristic part of the optimizer measured on about 15 real weapons; builds with and without Viral and Corrosive on armor; `research/findings/optimizer-check.md` | `cargo test --release -p wfd-opt --test real_pool -- --ignored`; every gap above 1 % explained |
 | T63 | the constructs that curation lacked, with spec row and vector; the items that waited for them | `cargo xtask effect-smoke` exits 0; no item is left out for a missing construct without a line in the list for the owner |
-| T64 | fixes for what T40, T61, T62 and the closing comments report, each with a test | `cargo xtask accuracy-audit --check`, `weapon-sweep` and `ci` pass |
+| T64 | fixes for what T40, T61 and the closing comments report, each with a test | `cargo xtask accuracy-audit --check`, `weapon-sweep` and `ci` pass |
+| T59 | `ModCard` (wide, full) and `Slot` with all states, in both themes, with and without art; text of the wide card away from the bottom edge | `e2e/modcard.spec.ts` measures distance, overlap and contrast at 150, 190 and 230 px |
+| T60 | list of frame, pip and symbol files; item pictures and card parts fetched on first use, cached, served; one switch | server tests against a mock source; no game art in `git ls-files` |
+| T65 | amps: parts, energy in place of ammunition, arcanes, legality, both evaluators | vectors of SPEC-16; `effect-smoke` on `arcane/amp` |
+| T66 | archmelee, arch-guns on a Necramech, Ironbride and Arquebex, their mods, both evaluators | vectors of SPEC-17; `effect-smoke` on their mods |
+| T67 | a group of targets in both evaluators, state per target, totals | vectors of SPEC-18; a group of one equals the single target bit for bit |
+| T68 | pickers for amps and Necramechs, the target group and its results | three e2e specs against mocks, axe clean |
+| T70 | decrees, copies of the weapon, added hits, stored damage, refilled bonuses, newly scheduled attacks, in both evaluators | vectors of SPEC-19; `effect-smoke` on `buff/decree` and `buff/copy`; a build without them gives the same report |
+| T69 | data page and about page (from T35) | `e2e/data.spec.ts` against the real binary |
+| T02e (parked) | skeleton of `wfd-opt` (from T02d) | `cargo build -p wfd-opt` |
+| T15d (parked) | `WindowFast`, `Bound`, `Kernel`, monotone classes (from T15c and T06) | properties `monotone`, `bound`, `fast_error`; reader fixtures; bench `bound` |
+| T34b (parked) | optimizer routes, events and command (from T34) | `cargo test -p wfd-server`; the `optimize` command on `opt_rifle.json` |
 
 **Id clash.** Task T42, T43 and T44 are not toggles T-42, T-43 and T-44. In a ticket always write "task T44" or "toggle T-44".
 
@@ -536,10 +599,10 @@ split in the section of the old task.
 - WB lets T01d depend on T03. The remaining T03 work is the fix of its review issues, which needs the renumbered toggles, so it
   runs after T01d (OI §3). DES-7 records this.
 - T01d numbers the toggles through T-44. T-04, T-06 and T-21 are retired; T01d also removes the merged parity code.
-- T02a, T06, T13, T14, T17, T18, T19, T25, T30 and T31 each lost a part to a new task (5.3). Say so under "Out of scope".
-- T03b and T03c commit tables made from the wiki, so they wait for the licence answer (HUMAN-2 point 6) as T18 does.
-- T18 creates `data/generated/`. The repository is public (checked 2026-12-28), so the interim rule of AD-11, which assumed a
-  private one, cannot be applied. T18 waits for HUMAN-2, commits nothing generated before that, and follows the owner's answer.
+- T02a, T02d, T06, T13, T14, T15c, T17, T18, T19, T25, T30, T31, T34 and T35 each lost a part to a new task (5.3). Say so under "Out of scope".
+- The vectors of SPEC-16 to SPEC-19 stay pending with the reason T65, T66, T67 or T70 in every earlier engine and data ticket.
+- T03b, T03c and T18 commit data made from the wiki. Nothing waits for a licence question (owner, 2026-12-29).
+- T18 creates `data/generated/` and commits it.
 - T40 uses the in-game results that exist by then; missing results do not hold it up. Sheet readings are among its worked examples.
 - T26 to T28 take the perks from the round-two Incarnon catalogue, T03c the hit-by-hit CO entries from `07` table 9-D, and T18 authors the
   attacks, forced procs and factors that the module lacks (AC-177, AC-178, AC-191, AC-195).
@@ -547,7 +610,7 @@ split in the section of the old task.
 ### 5.5 Gitignored and outside inputs
 
 - `research/external/` is not in the repository, and a fresh container or a worktree does not have it. Mention this, and the
-  path of the main checkout, in SPEC-04i (the sheet PB23), SPEC-10 to SPEC-15, RES-2 to RES-6, OPEN-2 and T40. The other spec tickets need it only to look up a wiki page or module,
+  path of the main checkout, in SPEC-04i (the sheet PB23), SPEC-10 to SPEC-19, RES-2 to RES-6, OPEN-2 and T40. The other spec tickets need it only to look up a wiki page or module,
   which can be fetched from `https://wiki.warframe.com/w/<Page>?action=raw`.
 - No ticket needs a copy of the inspiration's code. `JS L` and `I:` citations in the spec are history: they stay where they
   stand beside a game source and are not re-checked. The findings `research/findings/inspiration-*.md` are background reading.
@@ -562,26 +625,27 @@ split in the section of the old task.
 | SPEC-00, SPEC-01 to SPEC-03, 04a, 04c, 04d, 04f, 04i, 05, 06a to 06c, 07a to 07c | corrects formulas or buckets; the code copies the text, so an error ships as a wrong number |
 | SPEC-04b | adds dozens of catalogue rows that the spec and the data import copy |
 | SPEC-98a to SPEC-98c, SPEC-99a to SPEC-99c | last review before the code follows the spec |
-| SPEC-11a to SPEC-11c, SPEC-13, SPEC-15 | change rules that the code copies; a wrong answer ships as a wrong number |
+| SPEC-11a to SPEC-11c, SPEC-13, SPEC-13b, SPEC-15 to SPEC-19 | change or add rules that the code copies; a wrong answer ships as a wrong number |
+| DES-1 | designs the types for three configurations, new kinds of weapon and groups of targets, on which every crate builds |
+| RES-7 | the choice decides seven tickets |
 | SPEC-14 | last moment at which a game change costs a text edit |
 | RES-2 | nobody has looked at kitguns and zaws; the rules go from there into the spec |
 | T01d, T02a, T43 | every crate builds on these interfaces; a gap found later is expensive |
 | T03 | bug fixes in fixtures that hide errors in later tests |
-| T07, T08a, T08b, T13, T15a, T17, T45, T46, T47, T48 | engine code where a wrong number ships |
+| T06, T07, T08a, T08b, T13, T15a, T15c, T17, T45, T46, T47, T48, T65, T66, T67, T70 | engine code where a wrong number ships |
 | T18, T50 | a wrong join or rule changes the numbers of many weapons without an error |
 | T62 | a search that misses the best build shows no sign of it |
 | T63, T64 | new or corrected engine rules late in the project |
 | T33 | the search can return a worse build without any sign of it |
-| T06 (xhigh) | a wrong monotone class makes the optimizer drop good builds silently |
 | T14 (xhigh) | every status and mechanic exists twice, in EV and MC, and the two must agree |
 | T15b (xhigh) | approximates overlapping timed effects before any simulator exists to compare with |
-| T15c (xhigh) | a bound that is too low removes the best build without an error |
+| T15d (xhigh, parked) | a bound that is too low, or a wrong monotone class, removes the best build without an error. The approval covered this part when it stood in T15c and T06 |
 | T16 (xhigh) | the reference for the EV evaluator; event order errors look like noise |
 | T32 (xhigh) | exactness proof of the search; errors show only on rare builds |
 | T40 (xhigh) | last check; a wrong number that is called confirmed ships |
 
-OPS-1 and OPS-8 are low: the owner has decided, and the result follows from his answer. All other tickets are medium: the brief and its checks are clear,
-and each one that looks mechanical needs a judgement per item. No ticket added after the gap analysis is xhigh.
+All other tickets are medium: the brief and its checks are clear, and each one that looks mechanical needs a judgement per item. No open ticket is low. No ticket added after the gap
+analysis has an xhigh that was not approved for the same work before.
 
 ---
 
@@ -655,6 +719,8 @@ added 28 clusters. The tickets follow now.
 
 ## 9. Changes after the gap analysis (2026-12-28)
 
+**Where this section speaks of waiting for HUMAN-2, HUMAN-3 or a licence, section 10 replaces it.**
+
 [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md) found that closing every ticket would not complete the project and named 22 gaps. The manager ruled on them; 30 tickets are new.
 
 | Gap | Tickets | State |
@@ -711,3 +777,43 @@ added 28 clusters. The tickets follow now.
 - OPS-8 also waits for RES-1, whose list of what is public it needs. The owner may answer point 8 before that list exists.
 - T34 builds the picture route with the download switched off until the owner says yes (HUMAN-2, point 7); DES-2 corrects `server-api.md` §10 and §12.1, and DES-5 `pipeline.md` §10, to "off by default".
 - T61 and T62 have a rule for handing over when one session is not enough.
+
+---
+
+## 10. Changes after the owner's answers of 2026-12-29
+
+The owner answered the questions on the mockup and those of HUMAN-2. His words are in `manager-log.md` §1, the decisions in `decisions.md`.
+
+| Answer | What changes |
+|---|---|
+| 1, 2, 5, 6: the look is approved; text of small cards higher; exilus on the right for weapons; light and dark | HUMAN-3 closed. New: DES-8 (documents), T59 (mod card), T60 (game pictures). T12, T30, T31, T57 and T58 wait for DES-8 in place of HUMAN-3 |
+| 3: Config A, B and C stay | DES-1, DES-2, T42, T10, T12, T30, T31, T38, T61 |
+| 4: the damage change under each card | he did not object; it stays, within the budget that DES-8 sets. DES-2 gives it a route (`server-api.md` §5.7), T42 the types, T34 the calculation, T30 the display |
+| 7: nothing that changes weapon damage is left out | SPEC-00 rewrites the scope. New: SPEC-13b (register and scope), SPEC-16 and T65 (amps), SPEC-17 and T66 (archmelee, Necramechs), SPEC-18 and T67 (several targets), T68 (their screens), SPEC-19 and T70 (decrees, copies of the weapon, added hits, stored damage, unscheduled attacks). SPEC-04e, T25 and T52 no longer drop Temporal Shot and Contamination Wave (AC-48): both raise the damage of amps, so SPEC-16 and T65 have them. SPEC-15 no longer waits for him and stands before the recheck. SPEC-11a to SPEC-11c apply answers that the research run has found |
+| 8: the optimizer is parked | label `deferred`; see below |
+| 9: push and merge to `main` | every agent ticket names `main`; OPS-1 closed; the links to `decisions.md` in the spec tickets point to `main`. The default branch is a setting only the owner can change |
+| 10: no licence questions | HUMAN-2, RES-1 and OPS-8 closed. T03b, T03c and T18 no longer wait; T18 commits the generated data; the picture download is on by default (the steps in DES-2, DES-5 and T34 that switched it off are gone); T39 has no licence list; OPS-7 is deferred |
+
+**OD-3 to OD-6 and "page value over data module value"** take their recommended defaults; the owner can change them later.
+
+**How the optimizer was separated.**
+
+| Ticket | Keeps | Parked part |
+|---|---|---|
+| T02d | server skeleton | T02e: skeleton of `wfd-opt` |
+| T06 | compile levels L0 to L2 | T15d: monotone classes |
+| T15c | time to kill | T15d: bounds, fast window, kernel |
+| T34 | all other routes | T34b: optimizer routes and command |
+| T35 | the optimizer page only, parked as a whole | the data and about pages went to T69, which is not parked |
+| DES-3 | `engine.md` | DES-9: `optimizer.md` |
+| T37 | engine | optimizer benchmarks: T15d, T32, T62 |
+| T38, T61 | everything but the optimizer page | FT-34 to FT-39: T35; the short run per class: T62 |
+| T40, T64, T39 | no longer wait for T33 or T62 | – |
+
+T57 held no optimizer work. T32, T33 and T62 are parked as a whole. RES-7 comes first: it compares search algorithms with damage per second as the objective.
+
+**Viral and Corrosive.** The owner asked that a build without them be scored with what that costs. The damage calculation does that already: Viral in `03` §8.1 and `05` §12, Corrosive in `03` §8.2 and
+`05` §9.3 (E-5.10), Heat in `03` §10.4, ability strips and Corrosive Projection in `05` §9.3 with `04` §5.7 and §5.8, flat strips in `05` §9.4; both evaluators follow the stacks over time (`08` §5.3, §5.5). Outside
+sources (T-43, T-07, T-23) are off by default. So no ticket for a missing rule was needed. T07, T14, T15a, T15b and T16 implement it, T40 checks it, and RES-7, T32 and T62 carry it as a requirement on the search.
+
+**Effort.** T06 and T15c went from xhigh to high, because the reason for xhigh moved to T15d. DES-1 went from medium to high.

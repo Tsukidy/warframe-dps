@@ -1,4 +1,4 @@
-Status: living (project management; updated at every pause; last updated 2026-12-28)
+Status: living (project management; updated at every pause; last updated 2026-12-29)
 
 # Continuation guide
 
@@ -9,7 +9,7 @@ conversation.
 
 "The user" and "the owner" are the same person: the owner of the repository.
 
-Contents: 1 The assignment · 2 How the work is organised · 3 State on 2026-12-28 · 4 Setting up a fresh container ·
+Contents: 1 The assignment · 2 How the work is organised · 3 State on 2026-12-29 · 4 Setting up a fresh container ·
 5 Next steps · 6 Running the orchestration · 7 Operational lessons
 
 ---
@@ -119,15 +119,22 @@ CLAUDE.md.
   - low: mechanical work;
   - medium: clear scope;
   - high: being wrong is likely or costly;
-  - xhigh: only where the owner has approved it. The tickets use it for T06, T14, T15b, T15c, T16, T32 and T40;
+  - xhigh: only where the owner has approved it. The tickets use it for T14, T15b, T16 and T40, and for the parked T15d and T32;
   - max: only with the owner's confirmation, each time.
 - Each ticket states its effort level. Approvals already given are listed in `manager-log.md` §2. They cover only the
   tasks named there.
 - Agent prompts follow the prompt-engineering best-practices skill (context and purpose first, explicit scope and
   ownership, the exact acceptance check, a structured final output, evidence for every claim).
-- Questions for the user go through AskUserQuestion.
+- Questions for the user go through AskUserQuestion. Never about licences (1.8).
+- Tickets labelled `deferred` are parked by the owner. No agent gets one, and no other ticket may wait for one.
+- The manager merges finished work into `main` and pushes it as it lands; agents commit on their own branch and do not push.
 - Repeated agent mistakes become rules in CLAUDE.md "Standing corrections" (none so far; candidates are in
   `manager-log.md` §5).
+
+### 1.8 The owner's answers of 2026-12-29
+
+His ten answers stand word for word in `manager-log.md` §1. In short: the interface as in the mockup, with both themes; nothing that changes weapon damage is out of scope; the optimizer waits until the calculations are finished; push and
+merge to `main` as work lands; no more questions about licences, because this is a personal project.
 
 ---
 
@@ -168,14 +175,18 @@ The project went through these phases (the commit history shows each):
 7. **Research round two** (2026-12-28): the same subject organised by weapon (`damage-research-round2.js`), then the owner's rule on the
    wiki (R-F) and the round-two results worked into the register, document 10, the test list and the project documents. Then the community
    spreadsheets were read and verified, and his rule on them (R-G) was worked into the same documents.
+8. **Research round three** (since 2026-12-29): what no audit had looked at (kitguns and zaws, companion weapons, augments, the testers' notes, enemies without a record), everything that was out of scope until then
+   (amps, archmelee, Necramechs, flat damage, decrees, several targets), and the spec's open questions against the wiki. Findings: `research/findings/round3-*.md`.
 
 ---
 
-## 3. State on 2026-12-28
+## 3. State on 2026-12-29
 
-Working branch: `claude/loving-hypatia-6ftbc6`, started from the November head `8cda591` of
-`claude/tender-planck-bpibcq`. No product code changed on 2026-12-28, only documents, research files and
-orchestration scripts.
+Permanent branch: `main`, created on 2026-12-29 from the current work, which began at the November head `8cda591`. A session works on its own branch; the manager merges it into `main` and pushes as work lands. The default
+branch on GitHub is still an old one: only the owner can change that setting (Settings, General). No product code has changed since November, only documents, research files and orchestration scripts.
+
+**In progress:** research round three. RES-2 to RES-6 write `round3-kitgun-zaw.md`, `round3-companion-weapons.md`, `round3-augments.md`, `round3-sheet-notes-crosscheck.md` and `round3-enemies.md`. The same run, without
+tickets, writes `round3-amps.md`, `round3-archmelee-necramech.md`, `round3-flat-and-excluded-bonuses.md` and the three `round3-open-questions-…` files. A file may be used only when its first line says `cross-checked`.
 
 **The spec is one major game update behind.** It targets Hotfix 44.1.4. Update 45 shipped on 2026-12-09; the latest hotfix
 is 45.0.5.1 (2026-12-17), and the matching data package is warframe-items v1.1276.74. Apart from a warning in
@@ -194,7 +205,9 @@ documents 00, 01 and 02 all reproduced, so the flaws found are game changes and 
 | T01a, T01b, T01c | Merged in November. The contract requests of T01b and T01c still need rulings (OPEN-1). `spec-sync --check`, three of its tests and `doc-check` fail as expected until T01d (open-items §1). |
 | T03 mini fixtures | Merged in November; its 15 review issues (2 critical) are not fixed. Ticket T03 is that fix. |
 | T01d, T02a-d, T03b, T03c, T04 and later | Not started. |
-| Tickets | Up to date with R-F, R-G, round two and the gap analysis ([`gap-analysis-2026-12.md`](gap-analysis-2026-12.md): what was missing to reach completion; the rulings on it are in `ticket-plan.md` §9). 142 created; 6 of them closed as out of scope by the owner's decision on the inspiration (SPEC-20a, SPEC-20b, SPEC-21a to SPEC-21c, T36). Open: 136 (spec 37, design application 7, open items 2, wave 0: 10, wave 1: 12, wave 2: 34, wave 3: 10, wave 4: 3, human 5, research 6, operations 8, documentation 2). Effort of the open ones: high 50, medium 72, xhigh 7, low 2; the five human tickets have none. New implementation tasks: T42 to T58 and T61 to T64. DES-8, T59 and T60 (interface and game pictures) are not written until the owner has answered HUMAN-3. |
+| Tickets | The drafts and `ticket-plan.md` carry the owner's answers of 2026-12-29 (section 10 there). 160 tickets: 149 open, 11 closed (6 because of the decision on the inspiration, 5 on 2026-12-29: HUMAN-2, HUMAN-3, RES-1, OPS-1, OPS-8). 18 of them are new and get their issue numbers with the next sync; until then the plan says "not created yet". 10 are deferred. Effort of the open ones: high 62, medium 78, xhigh 6; the three human tickets have none. New implementation tasks: T42 to T69, T02e, T15d and T34b. |
+| Interface | Approved (`docs/architecture/ui-direction.md`; the mockup is not in the repository because it contains game art). DES-8 applies it to the documents; T59 builds the mod card, T60 fetches the game pictures. |
+| Optimizer | Parked by the owner: RES-7 (choose the algorithm), DES-9, T02e, T15d, T32, T33, T34b, T35, T62. |
 | Parity with the inspiration | Out of scope since 2026-12-28. The spec, the architecture documents and the merged code (compat flags, link import types, parity outputs) still contain it: the spec tickets, DES-1 to DES-7 and T01d remove it. |
 | In-game tests | 125 proposed (83, 39 of round two, 3 from the spreadsheets), none run; 41 needed and 14 partly (HUMAN-1). |
 
@@ -205,10 +218,8 @@ in the plan means that no issue number is recorded for that ticket.
 
 ## 4. Setting up a fresh container
 
-1. **Repository**: the working branch is `claude/loving-hypatia-6ftbc6` (a new session may be given a different
-   branch: merge this one into it first). The GitHub repository `tsukidy/warframe-dps` is **public** (checked through the
-   GitHub API on 2026-12-28), so everything pushed is published. Do not commit generated wiki-derived data until the owner
-   has answered the licence question (HUMAN-2).
+1. **Repository**: work from `main`. If the session gets a branch of its own, merge `main` into it first. The GitHub repository `tsukidy/warframe-dps` is public; that needs no question to the owner (1.8). Game art and downloaded
+   pages still stay out of it.
 2. **Rust**: `rust-toolchain.toml` pins the toolchain; `cargo` installs it on first use. Optional build cache, which
    matters because agents build in several worktrees at once:
    `cargo install sccache --locked` (0.20.0 was used), then in `~/.cargo/config.toml`:
@@ -234,46 +245,38 @@ in the plan means that no issue number is recorded for that ticket.
 ## 5. Next steps
 
 The gap analysis is [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md): it lists what the tickets still missed to bring the project to completion, and 30 tickets
-came from it (`ticket-plan.md` §9). The tickets, the plan and the GitHub issues agree since then. Still to do for the manager: confirm the applications of R-G listed in
+came from it (`ticket-plan.md` §9). The owner's answers of 2026-12-29 added 18 more (`ticket-plan.md` §10). **First:** bring the GitHub issues in line with the drafts (new label `deferred`, 18 new issues, 5 to close). Still to do for the manager: confirm the applications of R-G listed in
 `manager-log.md` §3.
 
 Run the tickets. `ticket-plan.md` section 1 explains the order, the labels and the short names; section 2 lists every ticket
-with its blockers and effort. Work on issues that are labelled `ready-for-agent` and not `blocked`. When a ticket closes,
+with its blockers and effort. Work on issues that are labelled `ready-for-agent` and not `blocked`, never on one that is `deferred`. When a ticket closes,
 remove `blocked` from every ticket whose blockers are now all closed.
 
-**Can start at once:** SPEC-00, OPEN-1, OPEN-2, RES-1 to RES-6 and OPS-4. SPEC-00 goes first, because the other spec tickets wait for it. OPS-4 is worth doing before
-the first implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or changes each one before the ticket closes. The summary of RES-1 goes into
-HUMAN-2 before the owner decides about game pictures.
+**Can start at once:** SPEC-00, OPEN-1, OPEN-2 and OPS-4; RES-2 to RES-6 are running. SPEC-00 goes first, because the other spec tickets wait for it; it also writes the new scope. OPS-4 is worth doing before the first
+implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or changes each one before the ticket closes.
 
-**Waits for the owner** (label `needs-human`):
+**With the owner** (label `needs-human`), nothing waits for a decision of his:
 
-- **HUMAN-2**: the owner decisions OD-3 to OD-6 (OD-1 and OD-2 were settled by R-F), the data licence (Q-U1), and since the gap analysis game pictures, the licence of
-  our code, releases, the default branch and the scope exclusions. OD-3 to OD-6 hold nothing up: work proceeds on the recommended defaults of document 10 §9.1. The
-  licence has no default and blocks T03b, T03c and T18, and through them wave 1 and every task that needs the real game data. T03 does not wait for it. The other points hold up OPS-1,
-  OPS-7, OPS-8 and SPEC-15. He can answer in parts. Remind the owner early.
-- **HUMAN-3**: the look of the interface. The owner reviews the mockup; until then the screens (T12, T30, T31, T35, T57, T58) wait. Before the ticket closes, the manager
-  writes the missing interface tickets (`ticket-plan.md` §9).
-- **HUMAN-4** and **HUMAN-5**: the owner tries the screens, and later the finished app. Both are blocked until there is something to try.
 - **HUMAN-1**: the in-game tests. It blocks nothing. Only the tests marked *needed*, *partly settled* or *partly answered* can change a default, and the
   two control tests IGT-03 and T-6 show whether the readings of 2022 and 2023 still hold; the others are checks of what the wiki or a tester states. T40 uses the results that exist.
-- **Page against data module**: which of the two counts when they give different numbers. Until he answers, the page value is the default, flagged.
+- **HUMAN-4** and **HUMAN-5**: the owner tries the screens, and later the finished app. Both are blocked until there is something to try.
+- The default branch: he sets it to `main` (Settings, General). Remind him once.
 
 **Order:**
 
-1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10 with the research RES-2 to RES-6 beside them; SPEC-13 (the research results), SPEC-11a to SPEC-11c (open questions
-   checked against the wiki) and SPEC-12; then the final recheck (SPEC-98a to SPEC-99c) and SPEC-14 (has the game moved?). SPEC-15 depends on the owner and holds nothing up.
+1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10; SPEC-13 (the research of RES-2 to RES-6), with SPEC-11a and SPEC-12 beside it; SPEC-13b (what was out of scope gets its place in the register); then side by side SPEC-11b, SPEC-11c, SPEC-15 (flat
+   damage), SPEC-16 (amps), SPEC-17 (archmelee, Necramechs), SPEC-18 (several targets) and SPEC-19 (decrees, copies, added hits); then the final recheck (SPEC-98a to SPEC-99c) and SPEC-14 (has the game moved?).
    Each ticket also removes what served parity with the inspiration from its sections, and lists the rules that had only the inspiration as a source.
    SPEC-98a to SPEC-98c turn these lists into in-game tests: tell the owner when the test list has grown.
-2. **Apply it**: the architecture documents and the work breakdown (DES-1 to DES-7), then T01d, then the rest of wave 0. The T03
+2. **Apply it**: the architecture documents and the work breakdown (DES-1 to DES-7), then T01d (beside it DES-8, for the interface), then the rest of wave 0. The T03
    review fixes come after T01d.
 3. **Whole-contract review** before wave 1: ticket T43. It reviews every frozen interface (`wfd-model`, the engine contracts
    of T02a, the crate APIs, the API DTOs, the curated schema) against the spec and the architecture, then fixes. No script
    exists for it; the critic, fixer, recheck loop of `spec-converge.js` can be adapted.
-4. **Waves 1 to 4**, honouring each ticket's blockers. The end: T61 and T62 (real data), T39, T63, T40, T64, then T41 and HUMAN-5, last the release OPS-7. The large curation tickets T23, T53, T54 and T55 are not split: they
+4. **Waves 1 to 4**, honouring each ticket's blockers. T65 to T68 bring the new weapon classes and several targets after T17. The end: T61 (real data), T39, T63, T40, T64, then T41 and HUMAN-5. The large curation tickets T23, T53, T54 and T55 are not split: they
    carry commit groups and a rule for staying open across sessions.
-5. **Final report to the user**, which must include:
-   - the licence situation of wiki-derived data: CC BY-NC-SA 3.0, `overview.md` AD-11, the repository is public, and the
-     owner's answer to Q-U1;
+5. **The optimizer**, when the owner takes it up: RES-7, his choice of the algorithm, DES-9, then T02e, T15d, T32, T33, T34b, T35 and T62.
+6. **Final report to the user**, which must include:
    - the result of the accuracy audit against the game (T40): what is confirmed in the game or by a wiki example, what is only
      derived, and what waits for a test;
    - the spec's open questions that need in-game testing (the `OQ-` items marked UNVERIFIED in `docs/mechanics`, and the
@@ -367,5 +370,6 @@ the recheck tickets (they are high): change the levels before using it there.
 - Review tickets before creating them. The review found 194 defects, mostly acceptance checks that could not run and missing
   commit instructions.
 - Check facts about the hosting, such as repository visibility, through the API before writing a rule that depends on them.
+- Do not let an agent leave something out of the calculation without asking the owner. The exclusions of November cost a third research round and five spec tickets (`manager-log.md` §5).
 - The game and the wiki move. Pin outside sources by revision or checksum, and rerun the game-changes audit before starting a
   new phase.

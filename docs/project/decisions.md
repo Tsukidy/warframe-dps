@@ -1,4 +1,4 @@
-Status: living (project management; last updated 2026-12-28)
+Status: living (project management; last updated 2026-12-29)
 
 # Decisions of the owner
 
@@ -18,10 +18,20 @@ Until 2026-12-28 these decisions stood in `CLAUDE.md`. Documents and code commen
 | 2026-11 | The optimizer runs locally in Rust, may take a while, and uses all CPU cores. |
 | 2026-12-28 | Effects that apply differently per weapon (such as Condition Overload or Primary Compression) get behaviour settings per attack. They are resolved automatically where possible, and the user can override them in the UI. Design: [`10-behaviour-profiles-and-overrides.md`](../mechanics/10-behaviour-profiles-and-overrides.md). |
 | 2026-12-28 | The interface is our own; the owner will adjust it. The site warframe-damage.com ("the inspiration") was the starting point, not a standard. |
-| 2026-12-28 | The interface is modelled on a modern version of Warframe's in-game mod screen. Direction: [`ui-direction.md`](../architecture/ui-direction.md). The owner reviews a mockup before the frontend tickets start (ticket HUMAN-3). |
-| 2026-12-28 | The game's own mod card art is used. How it reaches an installed copy is still open (ticket HUMAN-2, point 7). |
+| 2026-12-28 | The interface is modelled on a modern version of Warframe's in-game mod screen. Direction: [`ui-direction.md`](../architecture/ui-direction.md). |
+| 2026-12-29 | The mockup is approved: "The mockup looks great I'm happy with it." The game's card frames stay as shown there. |
+| 2026-12-29 | Small cards: "the text on the cards when they're in this small form needs adjusted for better readability. A little too close to the bottom." It moves up (ticket T59). |
+| 2026-12-29 | Config A, B and C stay, for comparing builds: "Yes I do like the config options for comparisions." They are real configurations of one weapon in the data model and in the build codes. |
+| 2026-12-29 | The exilus slot: "Its to the right on weapons. At the top next to the "aura" mod slot on melee/warframes." |
+| 2026-12-29 | Light and dark: "If possible we should support both light and dark." Both are built. |
+| 2026-12-29 | The damage change under each card of the collection stays as in the mockup, within the time budget for calculations. The owner was unsure what the question meant and did not object (manager's reading). |
+| 2026-12-28 | The game's own mod card art is used. The installed program downloads it on first use, by default (2026-12-29); it is not in the repository and not in the program file. |
 
-Still with the owner (ticket HUMAN-2): OD-3 to OD-6 (document 10 §9.1) and the licence of wiki-derived data. The log has the details.
+| 2026-12-29 | This is a personal project, and licences are no question: "Stop asking about licensing right now. This is a personal project. I dont care." Nothing waits for a licence answer; data made from the wiki is committed to this repository. |
+| 2026-12-29 | Finished work is pushed and merged into `main` as it lands: "You should be pushing and merging to main as we go." |
+| 2026-12-29 | Four choices about the app take their recommended defaults; the owner can change them later. The app remembers behaviour changes per weapon and shows them as "changed by you" (OD-3). A guess is marked only if the other value changes the DPS by at least 1 % (OD-4). There is no single switch that treats all known bugs as fixed (OD-5). Ability Strength follows the equipped mods by default (OD-6). |
+
+Nothing about the product waits for the owner. The log has the questions and his words.
 
 ## 2. Sources of truth
 
@@ -76,8 +86,8 @@ on the more recent data finding until proven false." and "So long as it seems re
    owner first;
 4. our own inference, flagged.
 
-**Open:** where a weapon page and the wiki's data module give different numbers, the page value is the default and is flagged. The owner has
-not confirmed this yet.
+Where a weapon page and the wiki's data module give different numbers, the page value is the default and is flagged. This is the recommended reading,
+in force since 2026-12-29; the owner can change it later.
 
 ### 2.4 How evidence is written down
 
@@ -92,3 +102,6 @@ not confirmed this yet.
 |---|---|
 | 2026-11 | Server-only features of the inspiration (monthly top-20 usage chart, donations, Telegram) are out of scope. |
 | 2026-12-28 | Parity with the inspiration is out of scope: no compatibility mode, no comparison with its results, no import of its links. What matters is that our calculations are correct. |
+| 2026-12-29 | Nothing that changes weapon damage is out of scope: "Those need resolved now they're not optional. We are building a comprehensive DPS analysis tool." This adds operator amps, archmelee, Necramech weapons with their exalted weapons, flat damage added after the base mods, damage to several targets, and the other bonuses that the spec had left out. One target stays the default view. |
+| 2026-12-29 | The optimizer waits until the calculations are finished: "Put that on the backburner so we stop thinking about it and wasting effort." Its tickets carry the label `deferred`. |
+| 2026-12-29 | For the optimizer, later: a good algorithm has to be found first; "the most important thing for the optimizer is DPS", and it must take into account Viral and Corrosive armor strip that a build lacks. A build without them is scored with what that costs (ticket RES-7). |

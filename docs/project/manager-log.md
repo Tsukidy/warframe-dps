@@ -23,14 +23,23 @@ points to them.
 | 2026-12-28 | Which source decides | The owner wrote: "The Wiki has final say on everything. It is almost always very up to date. Also including the most indepth correct information. The Wiki is the 'golden truth'". The manager told the owner how conflicts inside the wiki are read (attack before weapon, weapon before general prose, newer before older; only what is left open stays uncertain) and the owner did not object. Ruling R-F, section 3. |
 | 2026-12-28 | Whether to open the community spreadsheets that the wiki's CO and Compression tables cite, and what they count for | The owner allowed access and wrote: "If there is a known spreadsheet with up to date tested data we should rely on the more recent data finding until proven false." and "So long as it seems reputable." The manager's reading was shown to the owner. Ruling R-G, section 3. |
 | 2026-12-28 | What belongs in CLAUDE.md | Only information every agent needs, such as how the project's information is structured. Other information is linked, not held there. The decisions moved to the new file [`decisions.md`](decisions.md). |
+| 2026-12-29 | The mockup of the interface and the questions about it, and those on scope, releases, branch and licences (HUMAN-2, HUMAN-3) | The owner's answers, word for word: |
 
-**Waiting for the owner** (ticket HUMAN-2; answers go into the table above, lasting decisions into `decisions.md`; the ticket still names CLAUDE.md "Decisions"):
+> 1. The mockup looks great I'm happy with it.
+> 2. Yes I like the way it looks currently however I think the text on the cards when they're in this small form needs adjusted for better readability. A little too close to the bottom.
+> 3. Yes I do like the config options for comparisions.
+> 4. I'm a little confused about this question.
+> 5. Its to the right on weapons. At the top next to the "aura" mod slot on melee/warframes.
+> 6. If possible we should support both light and dark.
+> 7. Why did we ignore research into things that are directly affected. Those need resolved now they're not optional. We are building a comprehensive DPS analysis tool. We should not be ignoring things like you mention.
+> 8. The optimizer is not as important right now. We can work on that part once we are finished working out the calculations. Put that on the backburner so we stop thinking about it and wasting effort. We need to find a good algorithm to use. Largely the most important thing for the optimizer is DPS. Which also needs to take into account things like viral and corrosive armor strip if you are missing those. If you are we are missing vital research and features for a DPS calculator still and you did not do a proper job.
+> 9. You should be pushing and merging to main as we go.
+> 10. Stop asking about licensing right now. This is a personal project. I dont care.
 
-| Id | Question | Until answered |
-|---|---|---|
-| OD-3 to OD-6 | Four choices about the app in `docs/mechanics/10-behaviour-profiles-and-overrides.md` §9.1 (OD-1 and OD-2 were settled by R-F) | Work proceeds on the recommended defaults given there. |
-| Page against data module | Where a weapon page and the wiki's data module give different numbers and nothing dates them: which one counts? (R-F, first point of reading; AC-160, AC-180) | The page value is the default and is flagged. |
-| Q-U1 | Licence and publication of wiki-derived data (`overview.md` AD-11), now that the repository is known to be public | No default. T18 is blocked and no generated wiki-derived data is committed. |
+Point 4 was the question whether the damage change under every card in the mod collection is useful; point 5 is the place of the exilus slot.
+
+**Nothing waits for the owner's decision.** Left for him: the default branch of the repository (Settings, General, Default branch: `main`), which cannot be changed from a session, and the in-game tests (HUMAN-1), which hold nothing up.
+Do not ask him about licences again.
 
 ## 2. Effort approvals
 
@@ -47,7 +56,8 @@ Everything else runs at high. Never `max` without asking.
 **Since 2026-12-28** (the owner's manager and subagent-guidelines skills): subagents are Opus unless the owner approves
 another model, and the manager chooses the level per task instead of high for everything: low for mechanical work, medium for
 clear scope, high where being wrong is likely or costly, xhigh only where approved, max only with the owner's confirmation
-each time. The tickets use xhigh for seven of the tasks approved above: T06, T14, T15b, T15c, T16, T32 and T40. The other
+each time. The tickets use xhigh for T14, T15b, T16 and T40, and for two parked ones, T32 and T15d. T15d holds the bounds, which were part of T15c, and the monotone classes, which were
+part of T06; T06 and T15c went to high on 2026-12-29, when these parts left them. The other
 approved tasks run at the level their ticket states.
 
 Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
@@ -95,6 +105,9 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | 2026-12-28 | **Verdict per sheet.** Prof_Blocks_007's two sheets (readings of Update 31.1.0, February 2022, and of April 2023): reputable tested data, of that age. The WFCD list (maintained to Update 43 to 45): reputable for first-hand verdicts and for rows ticked "retested", which count as tested without numbers; its second-hand, "courtesy of", untested and not-owned rows are supporting evidence only. Rainy's list: superseded by the WFCD list, supporting only. The 2022 list: history only. | register §5; `research/findings/round2-2026-12-community-sheets.md` §3 |
 | 2026-12-28 | Applications of R-G beyond the manager's list, **for the manager to confirm**: the stance multiplier no longer multiplies the Evolution II flat of any Genesis melee weapon (AC-94); Wolf Sledge's throw has two damage buckets (AC-93); Orvius' levitation deals 10 per tick (AC-151); Zenistar's disc is no longer flagged (AC-69); Scyotid's listed hit, Zylok's blast and Caustacyst's wave are newly flagged (AC-69, AC-65, AC-66). | the clusters; document 10 §9.2 |
 | 2026-12-28 | Details settled while applying R-E, for the manager to confirm: toggles T-04, T-06 and T-21 and the T-05 option `weapon_types` are retired; the per-hit averages stay as our own output while queue DPS and pass L0 go; the optimizer preset goes; the end-to-end tests are named `features/FT-nn`; the decision tables of the spec keep their place and get the heading "Decisions on disputed rules" in SPEC-99c. | `ticket-plan.md` §7; the tickets |
+| 2026-12-29 | **From the owner's answers.** (1) The mockup is the direction; DES-8 applies it, and the screens wait for DES-8 in place of HUMAN-3. (2) Every exclusion of `00` §1.3 that concerns damage of the player's weapons is lifted; research round three covers them, and SPEC-13b and SPEC-15 to SPEC-19 write the rules. (3) The optimizer is separated from everything else and parked under the label `deferred`; no other ticket waits for a parked one. (4) Every wait for a licence answer is gone; RES-1 and OPS-8 are closed as not planned, the picture download is on by default, OPS-7 is deferred. (5) OD-3 to OD-6 and "page value over data module value" take the recommended defaults. (6) `main` exists since today; the manager merges finished work into it and pushes. OPS-1 is closed. | `decisions.md` §1 and §3; `ticket-plan.md` §10 |
+| 2026-12-29 | **The November ruling on the licence of wiki-derived data and its correction of 2026-12-28 no longer apply.** `data/generated/` is committed, and T18 waits for nobody. | `decisions.md` §1 |
+| 2026-12-29 | **Viral and Corrosive are modelled in the damage calculation**, checked on the owner's remark: own Viral stacks (`03` §8.1; `05` §12), Corrosive and Heat strip (`03` §8.2, §10.4; `05` §9.3), ability strips and Corrosive Projection (`05` §9.3; `04` §5.7, §5.8), flat strips (`05` §9.4), outside sources as inputs that are off by default (T-43, T-07, T-23). A build without them meets the full armor. No rule was missing. It is a requirement on the optimizer's search now (RES-7). | `ticket-plan.md` §10 |
 
 ## 4. Spec, audit and ticket rounds and their outcome
 
@@ -112,11 +125,15 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | Community spreadsheets (2026-12-28) | All four sheets the wiki cites, plus one more and two documents they link to; a researcher and a verifier | Readings for 223 gun attacks, verdicts for 428 of 867; 401 agree with our table, 19 differ. The export host `doc-*-sheets.googleusercontent.com` was refused by the network policy. It would give the testers' cell notes; the tables were readable without it (web view of `docs.google.com`), so it is not essential. |
 | Wiki rule applied (2026-12-28) | R-F and round two worked into the register, document 10, the test list and the project documents; tickets not yet updated | Register: 190 clusters (10 critical, 111 major, 69 minor), AC-171 to AC-190 without a ticket; eleven older defaults changed. Tests: 122, of which 70 settled by the wiki, 12 partly, 40 needed. |
 | Spreadsheet rule applied (2026-12-28) | R-G worked into the register, document 10, the test list and the project documents; CLAUDE.md cut to what every agent needs; tickets not yet updated | Register: 198 clusters (10 critical, 116 major, 72 minor), AC-191 to AC-198 new. Tests: 125, of which 47 settled by the wiki, 16 answered by a reading, 7 by a verdict, 14 partly open, 41 needed. |
+| Owner's answers applied (2026-12-29) | HUMAN-2 and HUMAN-3 answered; the drafts and the plan changed, GitHub to follow with the next sync | 18 tickets new, 5 closed, 10 deferred (5 of them new). Research round three is running: kitguns and zaws, companion weapons, augments, the testers' notes, enemies (RES-2 to RES-6), and without tickets amps, archmelee and Necramechs, flat and excluded bonuses, and the spec's open questions. |
 
 ## 5. Candidate standing corrections
 
 **Lesson, not a correction:** the first audit was organised by flaw in our spec. The owner could not check it: he knows guns, not section
 numbers. Round two was organised by weapon, and he can look up a gun and compare. Organise research for the owner by weapon.
+
+**Lesson of 2026-12-29:** agents had put things out of scope in the spec in November and told the owner only in a list of questions. He was right to object. An exclusion that changes a number is his decision, before the
+research stops there.
 
 Mistakes seen once; promote to CLAUDE.md "Standing corrections" if they happen again.
 

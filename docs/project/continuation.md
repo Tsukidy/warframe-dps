@@ -194,6 +194,7 @@ branch on GitHub is still an old one: only the owner can change that setting (Se
 | SPEC-13c | augments and weapon-specific mods, enemies without a record (58) |
 | SPEC-13b | amps, archmelee and Necramechs, flat and excluded bonuses (58): register and scope; SPEC-15 to SPEC-19 write the rules |
 | SPEC-13d | beast companions, energy cost and breakable parts (44): register and scope; SPEC-22 to SPEC-24 write the rules |
+| SPEC-13e | warframe stats worked out from the build (15): register and scope; SPEC-25 writes the rules, T75 builds them, T76 shows them |
 | SPEC-11a, SPEC-11b, SPEC-11c | the open questions of `00` to `03` (16), `04` to `06` (32) and `07` to `10` (15) |
 
 **Two rulings are reopened** (R-H, register section 5): Gas gets the extra tick at fractional status duration as Electricity does, and the value a beam's page prints is the level of the first tick, with no ramp interval on top.
@@ -222,7 +223,7 @@ documents 00, 01 and 02 all reproduced, so the flaws found are game changes and 
 | T01a, T01b, T01c | Merged in November. The contract requests of T01b and T01c still need rulings (OPEN-1). `spec-sync --check`, three of its tests and `doc-check` fail as expected until T01d (open-items §1). |
 | T03 mini fixtures | Merged in November; its 15 review issues (2 critical) are not fixed. Ticket T03 is that fix. |
 | T01d, T02a-d, T03b, T03c, T04 and later | Not started. |
-| Tickets | The drafts and `ticket-plan.md` carry the owner's answers of 2026-12-29 (section 10 there). They also carry research round three (section 11 there). 170 tickets: 154 open, 16 closed (6 because of the decision on the inspiration, 5 by the owner's answers: HUMAN-2, HUMAN-3, RES-1, OPS-1, OPS-8; 5 done: RES-2 to RES-6). Nine are new and get their issue numbers with the next sync; until then the plan says "not created yet". 10 are deferred. Effort of the open ones: high 70, medium 75, xhigh 6; the three human tickets have none. New implementation tasks: T42 to T74, T02e, T15d and T34b. |
+| Tickets | The drafts and `ticket-plan.md` carry the owner's answers of 2026-12-29 (section 10 there). They also carry research round three (section 11 there). 174 tickets: 158 open, 16 closed (6 because of the decision on the inspiration, 5 by the owner's answers: HUMAN-2, HUMAN-3, RES-1, OPS-1, OPS-8; 5 done: RES-2 to RES-6). Nine are new and get their issue numbers with the next sync; until then the plan says "not created yet". 10 are deferred. Effort of the open ones: high 70, medium 75, xhigh 6; the three human tickets have none. New implementation tasks: T42 to T74, T02e, T15d and T34b. |
 | Interface | Approved (`docs/architecture/ui-direction.md`; the mockup is not in the repository because it contains game art). DES-8 applies it to the documents; T59 builds the mod card, T60 fetches the game pictures. |
 | Optimizer | Parked by the owner: RES-7 (choose the algorithm), DES-9, T02e, T15d, T32, T33, T34b, T35, T62. |
 | Parity with the inspiration | Out of scope since 2026-12-28. The spec, the architecture documents and the merged code (compat flags, link import types, parity outputs) still contain it: the spec tickets, DES-1 to DES-7 and T01d remove it. |
@@ -282,7 +283,7 @@ implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or 
 
 **Order:**
 
-1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10; the third research round, one ticket after the other because each numbers new clusters: SPEC-13, SPEC-13c, SPEC-13b, SPEC-13d, with SPEC-11a and SPEC-12 beside them;
+1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10; the third research round, one ticket after the other because each numbers new clusters: SPEC-13, SPEC-13c, SPEC-13b, SPEC-13d, SPEC-13e, with SPEC-11a and SPEC-12 beside them;
    from SPEC-13b on side by side SPEC-11b, SPEC-11c, SPEC-15 (flat damage), SPEC-16 (amps), SPEC-17 (archmelee, Necramechs), SPEC-18 (several targets) and SPEC-19 (decrees, copies, added hits), from SPEC-13d on also SPEC-22
    (beast claws), SPEC-23 (damage from one full pool of energy, shields or gauge) and SPEC-24 (enemy parts and phases); then the final recheck (SPEC-98a to SPEC-99c) and SPEC-14 (has the game moved?).
    Each ticket also removes what served parity with the inspiration from its sections, and lists the rules that had only the inspiration as a source.
@@ -292,7 +293,7 @@ implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or 
 3. **Whole-contract review** before wave 1: ticket T43. It reviews every frozen interface (`wfd-model`, the engine contracts
    of T02a, the crate APIs, the API DTOs, the curated schema) against the spec and the architecture, then fixes. No script
    exists for it; the critic, fixer, recheck loop of `spec-converge.js` can be adapted.
-4. **Waves 1 to 4**, honouring each ticket's blockers. T65 to T68 and T70 to T74 bring the new weapon classes, several targets, the added bonuses, damage per full pool and enemy states after T17. The end: T61 (real data), T39, T63, T40, T64, then T41 and HUMAN-5. The large curation tickets T23, T53, T54 and T55 are not split: they
+4. **Waves 1 to 4**, honouring each ticket's blockers. T65 to T68 and T70 to T76 bring the new weapon classes, several targets, the added bonuses, damage per full pool, enemy states and warframe stats from the build after T17. The end: T61 (real data), T39, T63, T40, T64, then T41 and HUMAN-5. The large curation tickets T23, T53, T54 and T55 are not split: they
    carry commit groups and a rule for staying open across sessions.
 5. **The optimizer**, when the owner takes it up: RES-7 (his points on the search are guidelines and the starting approach; measured quality and time on real weapons decide), his choice of the algorithm, DES-9, then T02e, T15d, T32, T33, T34b, T35 and T62.
 6. **Final report to the user**, which must include:

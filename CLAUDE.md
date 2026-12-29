@@ -29,6 +29,9 @@ This file holds only what every agent needs. Everything else is linked.
   must not be implemented as written.
 - **Before a commit**, `cargo fmt`, `cargo clippy -- -D warnings` and `cargo test` pass on the stable toolchain.
 - **Never commit** `research/external/`.
+- **Converge on `main` before stopping.** No session ends with work that is uncommitted or only on a side branch: it is committed,
+  merged into `main` and pushed. An agent working for a manager commits on the branch it was given and reports it; the manager
+  merges that work into `main` before the session stops.
 
 ## Standing corrections
 

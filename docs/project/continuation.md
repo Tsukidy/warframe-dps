@@ -284,7 +284,7 @@ implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or 
 
 1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10; the third research round, one ticket after the other because each numbers new clusters: SPEC-13, SPEC-13c, SPEC-13b, SPEC-13d, with SPEC-11a and SPEC-12 beside them;
    from SPEC-13b on side by side SPEC-11b, SPEC-11c, SPEC-15 (flat damage), SPEC-16 (amps), SPEC-17 (archmelee, Necramechs), SPEC-18 (several targets) and SPEC-19 (decrees, copies, added hits), from SPEC-13d on also SPEC-22
-   (beast claws), SPEC-23 (energy, shields and gauges) and SPEC-24 (enemy parts and phases); then the final recheck (SPEC-98a to SPEC-99c) and SPEC-14 (has the game moved?).
+   (beast claws), SPEC-23 (damage from one full pool of energy, shields or gauge) and SPEC-24 (enemy parts and phases); then the final recheck (SPEC-98a to SPEC-99c) and SPEC-14 (has the game moved?).
    Each ticket also removes what served parity with the inspiration from its sections, and lists the rules that had only the inspiration as a source.
    SPEC-98a to SPEC-98c turn these lists into in-game tests: tell the owner when the test list has grown.
 2. **Apply it**: the architecture documents and the work breakdown (DES-1 to DES-7), then T01d (beside it DES-8, for the interface), then the rest of wave 0. The T03
@@ -292,7 +292,7 @@ implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or 
 3. **Whole-contract review** before wave 1: ticket T43. It reviews every frozen interface (`wfd-model`, the engine contracts
    of T02a, the crate APIs, the API DTOs, the curated schema) against the spec and the architecture, then fixes. No script
    exists for it; the critic, fixer, recheck loop of `spec-converge.js` can be adapted.
-4. **Waves 1 to 4**, honouring each ticket's blockers. T65 to T68 and T70 to T74 bring the new weapon classes, several targets, the added bonuses, the energy limit and enemy states after T17. The end: T61 (real data), T39, T63, T40, T64, then T41 and HUMAN-5. The large curation tickets T23, T53, T54 and T55 are not split: they
+4. **Waves 1 to 4**, honouring each ticket's blockers. T65 to T68 and T70 to T74 bring the new weapon classes, several targets, the added bonuses, damage per full pool and enemy states after T17. The end: T61 (real data), T39, T63, T40, T64, then T41 and HUMAN-5. The large curation tickets T23, T53, T54 and T55 are not split: they
    carry commit groups and a rule for staying open across sessions.
 5. **The optimizer**, when the owner takes it up: RES-7 (his points on the search are guidelines and the starting approach; measured quality and time on real weapons decide), his choice of the algorithm, DES-9, then T02e, T15d, T32, T33, T34b, T35 and T62.
 6. **Final report to the user**, which must include:

@@ -121,7 +121,7 @@ of its document, or SPEC-04c, SPEC-06b and SPEC-07c.
 | SPEC-18 | SPEC-18: Write the rules for damage to several targets | `ready-for-agent`, `blocked`, `documentation` | high | `08` §9a (new); short rules on other targets in `03`, `06`, `07`; session 29 of the in-game test list | SPEC-03, SPEC-08, SPEC-13b | `round3-flat-and-excluded-bonuses.md`; `00` §1.3; owner decision of 2026-12-29 (section 10) | #146 |
 | SPEC-19 | SPEC-19: Write the rules for decrees, copies of the weapon, added hits and unscheduled attacks | `ready-for-agent`, `blocked`, `documentation` | high | `04` §5.15 and §6.7 (new), rows in `04` §5.3, §5.6, §5.7, §5.11, §6.1, §6.2; `06` §9.4, §9.5; single rules in `02` and `03`; session 26 of the in-game test list | SPEC-03, SPEC-13b | `round3-flat-and-excluded-bonuses.md` §3 to §5, §9; `round3-amps.md` R3-AMP-15; seven findings of `round3-augments.md`; owner decision of 2026-12-29 (section 10) | #147 |
 | SPEC-22 | SPEC-22: Write the rules for the claws of beast companions | `ready-for-agent`, `blocked`, `documentation` | high | `07` §9.13 (new); rows in `04` §2.1, §3.4, §5.11, §9; `01` §4.4, §4.10; `02` §4.7 and E-2.19; `05` §11; beasts in `09`; session 31 of the in-game test list | SPEC-13d | `round3-beast-companions.md`; owner decision of 2026-12-29 (section 10); section 11 | #164 |
-| SPEC-23 | SPEC-23: Write the rules for energy, shields and gauges as a limit on exalted and ability weapons | `ready-for-agent`, `blocked`, `documentation` | high | `06` §11.7 (new) and the rows on exalted weapons in §11.3; cost and longest active time in `07` §8.1, §9.8; `08` §8.13 (new); two rows in `04` §5.4, §5.6; session 32 of the in-game test list | SPEC-08, SPEC-13d | `round3-energy-cost-and-breakable-parts.md`, part A; owner decision of 2026-12-29 (section 10); section 11 | #165 |
+| SPEC-23 | SPEC-23: Write the rules for the damage from one full pool of energy, shields or gauge | `ready-for-agent`, `blocked`, `documentation` | medium | `06` §11.7 (new), the rows on exalted weapons in §11.3 and one sentence of E-6.7; cost per strike in `07` §8.1, §9.8; `08` §8.13 (new); two rows in `04` §5.4, §5.6; session 32 of the in-game test list | SPEC-08, SPEC-13d | `round3-energy-cost-and-breakable-parts.md`, part A; owner decision of 2026-12-29 (section 10); section 11 | #165 |
 | SPEC-24 | SPEC-24: Write the rules for enemy parts, phases and damage caps per instance | `ready-for-agent`, `blocked`, `documentation` | high | `05` §4.7 (new), its fields in §4.1 and §4.3, single rows of §4.3 to §4.5, one sentence of §8; `08` §7; session 33 of the in-game test list | SPEC-08, SPEC-13d | `round3-energy-cost-and-breakable-parts.md`, part B; `round3-amps.md` R3-AMP-09 (b); owner decision of 2026-12-29 (section 10); section 11 | #166 |
 | SPEC-20a | SPEC-20a: Re-check inspiration rows of 01, 02, 03 and 05 on v5.07 | `documentation` | medium | `00` §4.6, §5.1 and the §5.2 rows of topics 01, 02, 03, 05; "Inspiration differences" of `01`, `02`, `03`, `05`; `03` §13 (inspiration text) | — | AC-22; C-17 of T01c (D-028) moved to SPEC-00 and SPEC-03 | #22 (closed, out of scope) |
 | SPEC-20b | SPEC-20b: Re-check inspiration rows of 04 and 06-09 on v5.07 | `documentation` | medium | the other §5.2 rows of `00`; "Inspiration differences" of `04`, `06`, `07`, `08`, `09`; `08` §8.8, §11 | — | second half of AC-22 | #23 (closed, out of scope) |
@@ -256,9 +256,9 @@ T03, T03b and T03c are wave 1 in WB. They stand here because the contract review
 | T68 | T68: Build the screens for amps, archmelee, Necramechs and several targets | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/features/{amp,necramech,targets}/**`, their i18n files, `frontend/e2e/{amp,necramech,targets}.spec.ts` | T30, T31, DES-8 | SPEC-16 to SPEC-18; section 5.3 | #159 |
 | T70 | T70: Implement decrees, copies of the weapon, added hits and stored damage | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/mechanics/{added_hit,weapon_copy,stored_damage,refill}.rs`, `src/schedule/placed.rs`, `data/curated/buff/{decree,copy}/`; `data/validation/coverage/T70.toml` | T17, T19 | SPEC-19, SPEC-15 (refill); section 5.3 | #161 |
 | T71 | T71: Implement the claws of beast companions | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/compile/beast.rs`, `crates/wfd-datagen/src/join/beast.rs`, `crates/wfd-data/src/legality/beast.rs`, `data/curated/{weapon_mod,overrides/weapons}/beast/`; `data/validation/coverage/T71.toml` | T17, T19 | SPEC-22; section 5.3 | #167 |
-| T72 | T72: Implement energy, shields and gauges as a limit on exalted weapons | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/schedule/resource.rs`, `tests/resource_limit.rs`; `data/curated/rules/weapon_costs.toml` | T65 | SPEC-23; section 5.3 | #168 |
+| T72 | T72: Implement the damage from one full pool of energy, shields or gauge | `ready-for-agent`, `blocked`, `enhancement` | medium | new `crates/wfd-engine/src/schedule/resource.rs`, `tests/pool_damage.rs`; `data/curated/rules/weapon_costs.toml` | T65 | SPEC-23; section 5.3 | #168 |
 | T73 | T73: Implement enemy parts, phases and damage caps per instance | `ready-for-agent`, `blocked`, `enhancement` | high | new `crates/wfd-engine/src/enemy/states.rs`, `tests/enemy_states.rs`; `data/curated/overrides/enemy_states/`; `data/validation/coverage/T73.toml` | T17, T29 | SPEC-24; section 5.3 | #169 |
-| T74 | T74: Build the screens for beast companions, the energy limit and enemy states | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/features/{beast,resource,enemystate}/**`, their i18n files, `frontend/e2e/{beast,resource,enemystate}.spec.ts` | T30, T31, DES-8 | SPEC-22 to SPEC-24; section 5.3 | #170 |
+| T74 | T74: Build the screens for beast companions, damage per full pool and enemy states | `ready-for-agent`, `blocked`, `enhancement` | medium | new `frontend/src/features/{beast,resource,enemystate}/**`, their i18n files, `frontend/e2e/{beast,resource,enemystate}.spec.ts` | T30, T31, DES-8 | SPEC-22 to SPEC-24; section 5.3 | #170 |
 
 ### 2.8 Wave 4
 
@@ -616,9 +616,9 @@ split in the section of the old task.
 | T68 | pickers for amps and Necramechs, the target group and its results | three e2e specs against mocks, axe clean |
 | T70 | decrees, copies of the weapon, added hits, stored damage, refilled bonuses, newly scheduled attacks, in both evaluators | vectors of SPEC-19; `effect-smoke` on `buff/decree` and `buff/copy`; a build without them gives the same report |
 | T71 | claws of beast companions: data, formula, link to the player's primary weapon, legality, mods, both evaluators | vectors of SPEC-22; `effect-smoke` on `weapon_mod/beast` |
-| T72 | energy, shields and gauges as a limit on exalted and ability weapons; time to empty, share of time active | vectors of SPEC-23; with the limit off every report is as before |
+| T72 | total damage of an exalted or ability weapon from one full pool of energy, shields or gauge, beside damage per magazine | vectors of SPEC-23; every other number of a report is as before |
 | T73 | enemy parts with pools, states, gates, cap per instance, in the steady views and the time to kill | vectors of SPEC-24; an enemy without states gives the same report |
-| T74 | picker for beast claws, energy limit in the results, switch for enemy states | three e2e specs against mocks, axe clean |
+| T74 | picker for beast claws, damage per full pool in the results, switch for enemy states | three e2e specs against mocks, axe clean |
 | T69 | data page and about page (from T35) | `e2e/data.spec.ts` against the real binary |
 | T02e (parked) | skeleton of `wfd-opt` (from T02d) | `cargo build -p wfd-opt` |
 | T15d (parked) | `WindowFast`, `Bound`, `Kernel`, monotone classes (from T15c and T06) | properties `monotone`, `bound`, `fast_error`; reader fixtures; bench `bound` |
@@ -660,14 +660,14 @@ split in the section of the old task.
 | SPEC-00, SPEC-01 to SPEC-03, 04a, 04c, 04d, 04f, 04i, 05, 06a to 06c, 07a to 07c | corrects formulas or buckets; the code copies the text, so an error ships as a wrong number |
 | SPEC-04b | adds dozens of catalogue rows that the spec and the data import copy |
 | SPEC-98a to SPEC-98c, SPEC-99a to SPEC-99c | last review before the code follows the spec |
-| SPEC-11a to SPEC-11c, SPEC-13 to SPEC-13d, SPEC-15 to SPEC-19, SPEC-22 to SPEC-24 | change or add rules that the code copies; a wrong answer ships as a wrong number |
+| SPEC-11a to SPEC-11c, SPEC-13 to SPEC-13d, SPEC-15 to SPEC-19, SPEC-22, SPEC-24 | change or add rules that the code copies; a wrong answer ships as a wrong number |
 | DES-1 | designs the types for three configurations, new kinds of weapon and groups of targets, on which every crate builds |
 | RES-7 | the choice decides seven tickets |
 | SPEC-14 | last moment at which a game change costs a text edit |
 | RES-2 | nobody has looked at kitguns and zaws; the rules go from there into the spec |
 | T01d, T02a, T43 | every crate builds on these interfaces; a gap found later is expensive |
 | T03 | bug fixes in fixtures that hide errors in later tests |
-| T06, T07, T08a, T08b, T13, T15a, T15c, T17, T45, T46, T47, T48, T65, T66, T67, T70 to T73 | engine code where a wrong number ships |
+| T06, T07, T08a, T08b, T13, T15a, T15c, T17, T45, T46, T47, T48, T65, T66, T67, T70, T71, T73 | engine code where a wrong number ships |
 | T18, T50 | a wrong join or rule changes the numbers of many weapons without an error |
 | T62 | a search that misses the best build shows no sign of it |
 | T63, T64 | new or corrected engine rules late in the project |
@@ -880,7 +880,7 @@ The round is finished: thirteen files `research/findings/round3-*.md` with 269 f
 SPEC-11a to SPEC-11c enter their findings in sections 2.4 to 2.6 of the register, without cluster numbers, because they run beside the four tickets that number clusters. Where two files found the same thing,
 the carrying tickets name both ids and say who writes the rule.
 
-**New tickets.** SPEC-13c (split from SPEC-13, whose five files held 104 findings), SPEC-13d (the two files without a ticket), SPEC-22 and T71 (beast claws), SPEC-23 and T72 (energy, shields and gauges as a limit),
+**New tickets.** SPEC-13c (split from SPEC-13, whose five files held 104 findings), SPEC-13d (the two files without a ticket), SPEC-22 and T71 (beast claws), SPEC-23 and T72 (damage from one full pool of energy, shields or gauge),
 SPEC-24 and T73 (enemy parts, phases, caps per instance), T74 (their screens; T68 already has three features). Each of the four carrying tickets has a rule for handing over.
 
 **Closed as done.** RES-2, RES-3, RES-4, RES-5 and RES-6: both passes were carried out outside the ticket system. SPEC-13 also takes over what RES-5 left open: session 19 of the test list and the corrections in the notes file.
@@ -893,7 +893,7 @@ IGT-34. (b) The value a beam's page prints is the level of the first tick: SPEC-
 **RES-7** is reworded after the owner's correction: his points on the search are the starting approach and not requirements; the method is justified by measured results on real weapons (quality of the builds, time taken); the
 objective offers damage per second or the damage of a single shot as a plain choice. DES-9 follows. The words "requirement on the search" in section 10 are replaced by this.
 
-**Scope.** Nothing that changes the damage of the player's weapons is out of scope. In scope since this round, beside the list in section 10: the claws of beast companions, energy as a limit, enemy parts and phases. Still out, because
+**Scope.** Nothing that changes the damage of the player's weapons is out of scope. In scope since this round, beside the list in section 10: the claws of beast companions, the damage of an exalted weapon from one full pool, enemy parts and phases. Still out, because
 it is not damage of the player's weapons or not the game we model:
 
 - damage that an ability deals by itself, without the player's weapon; the operator's abilities included;
@@ -908,4 +908,6 @@ SPEC-18 also waits for SPEC-03 and SPEC-08, and SPEC-19 for SPEC-03, because the
 **Results without a finding id.** Some results of the round stand only in a table or under the open points of a file. Exodia Force on the struck target, Tornado, Antimatter Drop, the explosion of Magnetize and Gaze go to SPEC-19, damage
 shared among enemies (Takedown, Strangledome) to SPEC-18. SPEC-13b names them in the register.
 
-**Not decided.** Whether the energy limit is on by default. SPEC-23 follows the research: the damage per second "while active" stays the main number, and the time to empty stands beside it.
+**Decided afterwards (2026-12-29): the pool is a magazine.** The owner answered the question whether energy limits an exalted weapon (`decisions.md` §1). SPEC-23, T72 and the energy part of T74 are narrowed to one output, the total damage from one full pool of energy,
+shields or gauge; an Incarnon form's full charge is its magazine. Gone are energy income, uptime, downtime, time to empty and damage per energy. Damage per second stays "while active". Both SPEC-23 and T72 went from high to medium, and all three have new titles.
+SPEC-23 step 9 says for each of R3-EB-01 to R3-EB-10 what is used. SPEC-13d, DES-1 to DES-3 and the tickets that only name the subject follow.

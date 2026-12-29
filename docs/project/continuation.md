@@ -266,8 +266,8 @@ came from it (`ticket-plan.md` §9). The owner's answers of 2026-12-29 added 18 
 `manager-log.md` §3.
 
 Run the tickets. `ticket-plan.md` section 1 explains the order, the labels and the short names; section 2 lists every ticket
-with its blockers and effort. Work on issues that are labelled `ready-for-agent` and not `blocked`, never on one that is `deferred`. When a ticket closes,
-remove `blocked` from every ticket whose blockers are now all closed.
+with its blockers and effort. Work on issues that are open, labelled `ready-for-agent` and have no open blocker in GitHub's native
+dependencies ("blocked by"), never on one that is `deferred`. Closing a ticket frees the ones that waited for it; no label has to be changed.
 
 **Can start at once:** SPEC-00, OPEN-1, OPEN-2 and OPS-4. SPEC-00 goes first, because the other spec tickets wait for it; it also writes the new scope. OPS-4 is worth doing before the first
 implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or changes each one before the ticket closes.

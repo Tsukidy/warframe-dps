@@ -36,9 +36,17 @@ points to them.
 > 9. You should be pushing and merging to main as we go.
 > 10. Stop asking about licensing right now. This is a personal project. I dont care.
 
+On the optimizer's search (ticket RES-7) he wrote, earlier than the correction below:
+
+> we should have an option for DPS/Single Shot Damage. And do calculations to find the best mod setup for that weapon based on that. We can easily cut down on the amount of mods required to look through. By how additive and multiplicative multipliers interact. Meaning you want good base numbers then to add multipliers on top of eachother.
+
+The manager took these points for requirements. He corrected that:
+
+> Those are not requirements. Guidelines. The goal is to make it efficient. If testing shows a better way of doing that I am okay with it. My goal is a proper working program.
+
 Point 4 was the question whether the damage change under every card in the mod collection is useful; point 5 is the place of the exilus slot.
 
-**Nothing waits for the owner's decision.** Left for him: the default branch of the repository (Settings, General, Default branch: `main`), which cannot be changed from a session, and the in-game tests (HUMAN-1), which hold nothing up.
+**Nothing waits for the owner's decision.** One question to him is open: whether he knows the unregistered wiki account that changed 29 pages in the night of 28 to 29 December 2026 (`decisions.md` §2.5). Left for him: the default branch of the repository (Settings, General, Default branch: `main`), which cannot be changed from a session, and the in-game tests (HUMAN-1), which hold nothing up.
 Do not ask him about licences again.
 
 ## 2. Effort approvals
@@ -108,6 +116,9 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | 2026-12-29 | **From the owner's answers.** (1) The mockup is the direction; DES-8 applies it, and the screens wait for DES-8 in place of HUMAN-3. (2) Every exclusion of `00` §1.3 that concerns damage of the player's weapons is lifted; research round three covers them, and SPEC-13b and SPEC-15 to SPEC-19 write the rules. (3) The optimizer is separated from everything else and parked under the label `deferred`; no other ticket waits for a parked one. (4) Every wait for a licence answer is gone; RES-1 and OPS-8 are closed as not planned, the picture download is on by default, OPS-7 is deferred. (5) OD-3 to OD-6 and "page value over data module value" take the recommended defaults. (6) `main` exists since today; the manager merges finished work into it and pushes. OPS-1 is closed. | `decisions.md` §1 and §3; `ticket-plan.md` §10 |
 | 2026-12-29 | **The November ruling on the licence of wiki-derived data and its correction of 2026-12-28 no longer apply.** `data/generated/` is committed, and T18 waits for nobody. | `decisions.md` §1 |
 | 2026-12-29 | **Viral and Corrosive are modelled in the damage calculation**, checked on the owner's remark: own Viral stacks (`03` §8.1; `05` §12), Corrosive and Heat strip (`03` §8.2, §10.4; `05` §9.3), ability strips and Corrosive Projection (`05` §9.3; `04` §5.7, §5.8), flat strips (`05` §9.4), outside sources as inputs that are off by default (T-43, T-07, T-23). A build without them meets the full armor. No rule was missing. It is a requirement on the optimizer's search now (RES-7). | `ticket-plan.md` §10 |
+| 2026-12-29 | **R-H, two rulings reopened by research round three.** (a) Gas follows Electricity in getting the extra tick at fractional status duration: a newer wiki sentence names both, the earlier decision rested on older text. It changes register §4.1 (AUD-DE-04) and test IGT-34. (b) The "start" value a beam's page prints is the level of the first tick, so no ramp interval is added to it (AC-78; findings R3-AMP-12, R3-QA-08, R3-OQ-10); without a printed value the ramp formula applies. | register §5, §4.1, row AC-78 |
+| 2026-12-29 | **Fresh wiki edits.** The edits of one unregistered account stand like any other until the owner says whether he knows the editor; an answer that rests only on them is flagged and checked again when the spec is written. | `decisions.md` §2.5; the carrying tickets |
+| 2026-12-29 | **Round three in the tickets.** RES-2 to RES-6 are closed as completed. Beast companions, energy as a limit, and enemy parts and phases are in scope and have rules and implementation tickets. SPEC-13 and SPEC-13b are split. RES-7 treats the owner's points on the search as the starting approach, and measured results justify the method. | `ticket-plan.md` §11 |
 
 ## 4. Spec, audit and ticket rounds and their outcome
 
@@ -126,6 +137,8 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | Wiki rule applied (2026-12-28) | R-F and round two worked into the register, document 10, the test list and the project documents; tickets not yet updated | Register: 190 clusters (10 critical, 111 major, 69 minor), AC-171 to AC-190 without a ticket; eleven older defaults changed. Tests: 122, of which 70 settled by the wiki, 12 partly, 40 needed. |
 | Spreadsheet rule applied (2026-12-28) | R-G worked into the register, document 10, the test list and the project documents; CLAUDE.md cut to what every agent needs; tickets not yet updated | Register: 198 clusters (10 critical, 116 major, 72 minor), AC-191 to AC-198 new. Tests: 125, of which 47 settled by the wiki, 16 answered by a reading, 7 by a verdict, 14 partly open, 41 needed. |
 | Owner's answers applied (2026-12-29) | HUMAN-2 and HUMAN-3 answered; the drafts and the plan changed, GitHub to follow with the next sync | 18 tickets new, 5 closed, 10 deferred (5 of them new). Research round three is running: kitguns and zaws, companion weapons, augments, the testers' notes, enemies (RES-2 to RES-6), and without tickets amps, archmelee and Necramechs, flat and excluded bonuses, and the spec's open questions. |
+| Research round three (2026-12-29) | Thirteen topics, each with a researcher and a verifier; the last two, beast companions and energy cost with breakable parts, were started after the tickets of the round were written | 269 findings in thirteen files, all cross-checked. One finding refuted as a whole (R3-OQ-16). Two rulings reopened (R-H). |
+| Round three into the tickets (2026-12-29) | Every finding id given to one carrying ticket and checked by script; GitHub to follow with the next sync | 9 tickets new (SPEC-13c, SPEC-13d, SPEC-22 to SPEC-24, T71 to T74), 5 closed as done; 170 tickets, 154 open, 10 of them deferred. |
 
 ## 5. Candidate standing corrections
 

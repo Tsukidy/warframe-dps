@@ -96,12 +96,26 @@ in force since 2026-12-29; the owner can change it later.
 - Never override a wiki entry because its evidence looks weak. Only a tested result does that.
 - In-game tests are for what 2.3 leaves open; nothing waits for them.
 
+### 2.5 Fresh wiki edits by one unregistered account (caution of 2026-12-29)
+
+One unregistered wiki account changed 29 pages in about an hour in the night of 28 to 29 December 2026, many of them on exactly our open points, and edited the data modules on 26 and 27 December. The account's name and the
+questions that rest on its edits are in `research/findings/round3-open-questions-00-03.md` §1. If the editor works from this project's own notes, these edits are our reasoning and no independent evidence. The owner has
+been asked whether he knows the editor and has not answered.
+
+Until he does:
+
+- such edits stand like any other, by 2.1 and 2.3;
+- an answer that rests only on them is flagged, and the page and its history are opened again when the spec is written. The tickets that carry the third research round into the spec have this as a step;
+- the largest known case is ruling R-H (a) in the register, section 5 (extra tick of Electricity and Gas).
+
 ## 3. Scope
 
 | Date | Decision |
 |---|---|
 | 2026-11 | Server-only features of the inspiration (monthly top-20 usage chart, donations, Telegram) are out of scope. |
 | 2026-12-28 | Parity with the inspiration is out of scope: no compatibility mode, no comparison with its results, no import of its links. What matters is that our calculations are correct. |
-| 2026-12-29 | Nothing that changes weapon damage is out of scope: "Those need resolved now they're not optional. We are building a comprehensive DPS analysis tool." This adds operator amps, archmelee, Necramech weapons with their exalted weapons, flat damage added after the base mods, damage to several targets, and the other bonuses that the spec had left out. One target stays the default view. |
+| 2026-12-29 | Nothing that changes weapon damage is out of scope: "Those need resolved now they're not optional. We are building a comprehensive DPS analysis tool." This adds operator amps, archmelee, Necramech weapons with their exalted weapons, flat damage added after the base mods, damage to several targets, and the other bonuses that the spec had left out. One target stays the default view. Since the end of the third research round it also covers the claws of beast companions, energy, shields and gauges as a limit on exalted and ability weapons, and enemy parts and phases that change the damage taken (manager's application). |
+| 2026-12-29 | Still out, because it is not damage of the player's weapons or not the game we model: damage an ability deals by itself; what a companion deals without its weapon or its claws; specters with weapons of their own; the Railjack's own weapons; Conclave; damage the player takes (list of the manager, `ticket-plan.md` §11). |
 | 2026-12-29 | The optimizer waits until the calculations are finished: "Put that on the backburner so we stop thinking about it and wasting effort." Its tickets carry the label `deferred`. |
 | 2026-12-29 | For the optimizer, later: a good algorithm has to be found first; "the most important thing for the optimizer is DPS", and it must take into account Viral and Corrosive armor strip that a build lacks. A build without them is scored with what that costs (ticket RES-7). |
+| 2026-12-29 | How the optimizer may search: "we should have an option for DPS/Single Shot Damage. And do calculations to find the best mod setup for that weapon based on that. We can easily cut down on the amount of mods required to look through. By how additive and multiplicative multipliers interact. Meaning you want good base numbers then to add multipliers on top of eachother." These are guidelines: "Those are not requirements. Guidelines. The goal is to make it efficient. If testing shows a better way of doing that I am okay with it. My goal is a proper working program." |

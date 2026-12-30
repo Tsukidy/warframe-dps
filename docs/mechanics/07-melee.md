@@ -1447,11 +1447,17 @@ E-7.32 Slam Attack and Heavy Slam Attack are data attacks (kind slam / heavy_sla
        G factors: M_slam = 1 + ΣSlam (both);  M_h = M(c⁻) and spending (heavy slam only)
        CO: none (04 D2).  Combo gain: slam 1 (Desert Wind 0), heavy slam 0.  Heavy-only A members and heavy crit
        doubling: heavy slam.  Incarnon flat: once, not × 2 or × 3 (E-7.20c, UNVERIFIED, OQ-725).
+       class Warfan, two hits per slam (AC-106):
+         normal slam = 2 instances of `Slam Attack`, each with its own rolls, forced procs and gain
+         heavy slam  = 1 instance of `Heavy Slam Attack` as above, then 1 instance of `Slam Attack` of kind slam:
+                       M_slam yes; no M_h, no heavy-only A members, no heavy crit doubling, no Tennokai bonus; g = 0
+         both hits at the slam's time, in this order; the heavy slam spends once, after both, so both read c⁻
 ```
 
-Sources: `W:Melee` lines 63-65 (2× weapon damage, 3× for heavy slams, single element, falloff 100 % → 50 % (70 % heavy),
-radial since U35.5), lines 686-692 (heavy slam: combo multiplier, Lifted, no wind-up), lines 177-183 (Slam Damage),
-lines 1092-1104 (U35.5: slams entirely radial and scalable with mods), `W:Condition_Overload` notes via `F:melee` §6.
+Sources: `W:Melee` §Slam Attack (r2839213, rechecked for 45.0.5.1): 2× weapon damage, 3× for heavy slams, single
+element, falloff 100 % → 50 % (70 % heavy), combo for each enemy struck; §Heavy Slams (combo multiplier, Lifted,
+no wind-up); lines 177-183 (Slam Damage). Slams are entirely radial and scale with mods since U35.5 (same page, patch
+history; nothing later changes it); `W:Condition_Overload` notes via `F:melee` §6.
 Arca Titron's Slam Capacitor adds base damage, not Slam Damage (`W:Melee` line 183): a member of A on slams of that
 weapon (`04` catalogue). Slam radius scales 50-150 % with drop height and per class (`W:Melee` lines 67-170): only the
 multi-target mode uses it. The Lifted duration from a heavy slam or heavy attack depends on M (`03` 8.9 owns the rule;
@@ -1461,28 +1467,51 @@ values and are not used. Sampotes and Tenet Exec have weapon-unique `Heavy Slam`
 entries, Duration 3.3 s and 2.5 s): shockwave patterns for the multi-target mode; the single-target heavy slam is the data
 attack once (Decision, UNVERIFIED, OQ-710). Worked numbers: TV-07-19.
 
+**Warfans (AC-106).** "Warfan slams hit twice. The second hit of a heavy slam will use the stats of a normal slam."
+(§Notes of `W:Gunsen` r2677722, `W:Gunsen_Prime` r2817811, `W:Vericres` r2789923, `W:Arum_Spinosa` r2789921 and
+`W:Quassus` r2789922.) Only the page of the Quassus Prime (r2677504) is silent; the sentence speaks of the class, so the
+rule covers it too. "The stats of a normal slam" is read as: no combo multiplier and no other heavy bonus on the second
+hit. That each hit of a normal slam gives a combo point, that the second hit of a heavy slam gives none, and the timing
+are Decisions (UNVERIFIED, OQ-747). Worked numbers: TV-07-39; IGT-53 is a check only.
+
 ### 9.3 Slide, aerial and wall attacks
 
 The slide attack is synthesized from the shared Slide combo (E-7.0b): its strikes are `slide` instances with
 `S_j = Dmg_j/100` (Nikana Slide 200 % = Nikana Prime `SlideAttack` 396 = 2 × 198, `D:Nikana Prime`). The `SlideAttack`
-field agrees with the class Slide combo for most weapons (Sword: 15 of 16 at 1.0 × B = the 100 % combo; Heavy Blade: 14
-of 17 at 2.0 × B = the 200 % combo; Dagger: 9 of 9 at 2.0 × B). Fields that disagree with the combo are reported and
-ignored: Sword: Skana 0.625 × B (75/120) vs 100 %; Heavy Blade: Zenistar 0.8725 × B vs 200 %; Staff: Cadus 1.3077 × B vs
-100 %; War and War Prime have no field. Slide durations exist for 21 of 28 stanceless and 48 of 63 PvE shared tables;
-missing ones use E-7.3. Pressure Point and elemental mods apply (`W:Melee` line 47); "Critical Chance for Slide Attack"
-mods and riven lines gate on `slide`. A heavy started while sliding (heavy slide) is typically the second heavy
-(`W:Melee` line 574; `W:Stance` line 54: "typically", with Dual Swords named as an exception without saying which heavy
-they use); it is a Tennokai qualifying event. No default plan uses heavy slides.
+field of a record is only a check: the data build compares it with the class combo for every record, reports each
+deviation and ignores it. No list of deviating records is kept here, because the module changes (AC-152, 4.3). Slide
+durations exist for 21 of 28 stanceless and 48 of 63 PvE shared tables; missing ones use E-7.3. Pressure Point and
+elemental mods apply (`W:Melee` line 47); "Critical Chance for Slide Attack" mods and riven lines gate on `slide`.
 Aerial combos (mostly without Duration) and wall attacks (class multipliers 1.67×-3×, `W:Melee` lines 185-250; zaw
 `Multi.Wall`) are data for completeness; no default plan uses them (`F:melee` §9 recommendation).
+
+**Heavy slides.** A heavy started while sliding is the second heavy: "The second Heavy Attack can also be performed by
+tapping [heavy attack] while sliding" (`W:Melee` §Heavy Attack, r2839213); `W:Stance` (r2830122) says "typically" and
+names Dual Swords as an exception without saying which heavy they use. It is a Tennokai qualifying event. No default
+plan uses heavy slides, so the weapon rows below are kept as data for a plan that does (NF-8):
+
+| Weapon | Heavy slide | Source |
+|---|---|---|
+| Tenet Grigori | also releases its `Energy Disk` (table 9-C) | `W:Tenet_Grigori` §Characteristics, r2795133: "Heavy slide attack and the second attack in a heavy attack combo release a spinning energy disk" |
+| Edun | the normal Polearm heavy instead of the throw | `W:Edun` §Notes, r2821788 |
+| Corufell, Corufell Prime | the normal Heavy Scythe heavy instead of the projectile | `W:Corufell` §Notes, r2813526; the page of the Prime is silent, taken over from the base weapon (UNVERIFIED) |
+| Syam | the normal Nikana heavy with its Bleed instead of the wave | `W:Syam` §Notes, r2817067: "Slide heavy attacks function as per normal and will proc slash"; that no wave is released is inferred (UNVERIFIED) |
+| Tak & Lug | does not throw the shield | `W:Tak_&_Lug` §Unique Trait, r2827085 |
+
+**Dabormu's slide orbs (NF-9).** A slide "launches an orb with a pair of sweeping beams on its sides. Enemies hit
+receive Knockdown and Tau statuses", with at most 3 orbs active (`W:Dabormu` §Characteristics, r2839241). No page gives
+the orb a damage value, and the module has no such attack. The engine therefore emits the orb as one instance without
+damage per slide, at the time of the slide's first strike and after it, which only applies a forced Knockdown and one
+forced Tau proc; g = 0. It matters as a source of Tau. The number of Tau procs per orb and the missing damage are
+UNVERIFIED (OQ-753); the limit of 3 is not modelled, because no source gives the orb's lifetime.
 
 ### 9.4 Glaives and thrown weapons
 
 | Attack (data) | Kind | Rules |
 |---|---|---|
-| `Throw`, `Charged Throw` | throw (direct, `Thrown`) | own CC, SC, ForcedProcs; CO applies (U28.0.6); combo gain 1; M_b for Blood Rush; Power Throw and the two-bucket rule (`04` 3.4) with throw index n_thr; no heavy flag; `anim_read` (Melee Animosity benefit without consumption, 7.5) |
-| `Throw Recall Explosion`, `Charged Throw Recall Explosion` | explosion, heavy | the heavy-input detonation: radial (E-7 radial Part, no falloff since U29.5), × M_h, spends combo, heavy-only bonuses and crit doubling (standing throw), CO `none`, two-bucket (`04`) |
-| `Throw Bounce Explosion`, `Charged Throw Bounce Explosion` | explosion, not heavy | Volatile Rebound / Volatile Quick Return explosions (50 % of the heavy explosion): expected weight p_vol, no combo multiplier, no spending, no gain, no forced procs except data ForcedProcs, crit doubling always (bug), `anim_read` |
+| `Throw`, `Charged Throw` | throw (direct, `Thrown`) | own CC, SC, ForcedProcs; CO applies, `adding` 1.0, thrown quickly or charged (`WF` r407 to r422, `04` §2.14); combo gain 1; M_b for Blood Rush; Power Throw and the two-bucket rule (`04` 3.4) with throw index n_thr; no heavy flag; `anim_read` (Melee Animosity benefit without consumption, 7.5) |
+| `Throw Recall Explosion`, `Charged Throw Recall Explosion` | explosion, heavy | the heavy-input detonation: radial (E-7 radial Part), × M_h, spends combo, heavy-only bonuses and crit doubling (standing throw), CO `none`, two-bucket (`04`). No falloff, except on Kestrel and Kestrel Prime: linear from 100 % to 60 % at the edge (their pages, r2786836 and r2815891; the module has none, so the data build adds it) |
+| `Throw Bounce Explosion`, `Charged Throw Bounce Explosion` | explosion, not heavy | Volatile Rebound / Volatile Quick Return explosions (50 % of the heavy explosion): expected weight p_vol, no combo multiplier, no spending, no gain, no forced procs except data ForcedProcs, falloff from data, crit doubling always (bug), `anim_read`. Wolf Sledge: innate, weight 1 (E-7.48) |
 | `Slam Attack`, `Heavy Slam Attack` | 9.2 | |
 | `Normal Attack` | melee swings with the stance loop | |
 
@@ -1499,14 +1528,28 @@ E-7.36 glaive_cycle (charged throw, default):  cycle n starts at τ_n
          τ_{n+1} = r_n + max(0, IC − c̄⁺_n)/ρ_IC            (regeneration wait, no charge-time credit)
        quick-throw variant: release at τ_n, cycle 1 / FireRate_Throw; no timer pause
        ordering at one time: throw hit (damage, gain) → Volatile explosion → detonation (CD-04 order per instance)
+E-7.48 Wolf Sledge in glaive_cycle (AC-107):  as E-7.36, with
+         the only throw is `Throw`; CT_g = 0.75 s / (1 + ΣWU) (E-7.6, data ChargeTime); there is no `Charged Throw` and no
+           quick throw, so the plan's throw kind does nothing
+         impact explosion `Throw Bounce Explosion` in the place of the Volatile explosion: weight 1 on every outward
+           strike, without any mod; no M_h, no spending, g = 0; heavy_crit2 yes (`known_bug`, intended no)
+         detonation `Throw Recall Explosion`: heavy, as above
+         Glaive-only throw mods (Power Throw, Rebound, the Volatile mods …) cannot be equipped
+E-7.49 Orvius, quick throw (AC-151):  release at τ_n
+         throw hit `Throw` at τ_n (+ d/v), gain 1
+         hover ticks at the throw hit time + 1, 2 and 3 s: one `Hover Attack` instance each (table 9-C), g = 0
+         explosion at the throw hit time + 3 s, after the third tick: the attack `Throw Recall Explosion` (forced Cold, no
+           falloff), but not as a heavy: no M_h, no spending, no heavy bonuses; CO none
+         cycle = max(1 / FireRate_Throw, 3 s)
 ```
 
 Sources: `W:Glaive` lines 12-25, 57-58 (heavy attack in flight explodes, "counted as a Heavy Attack and consumes the
 combo meter. It benefits from heavy attack mods and the combo multiplier"; "headshot multiplier of 1x"), patch U30.5
-(wind-up 0.6 → 1.2 s; quick throws ~50 % of charged, cached lines 121-140), `W:Melee` line 748 ("Glaive type weapons
+(wind-up 0.6 → 1.2 s; quick throws ~50 % of charged, cached lines 121-140; the module r2839255 still has WindUp 1.2 and
+ChargeTime 1.192 on every glaive), `W:Melee` §Interactions with Heavy Attacks (r2839213, "Glaive type weapons
 apply these effects to the explosion of a Glaive Heavy attack only, and not to the weapon's damage from direct hits"),
 `W:Volatile_Rebound` lines 28-31 and `W:Volatile_Quick_Return` lines 30-31 (50 % of heavy damage, no combo multiplier, no
-spending, no guaranteed procs), `W:Glaive_(Weapon_Type)` lines 44-45 (crit doubling bugs), `F:melee` §11 (class heavy
+spending, no guaranteed procs), `W:Glaive_(Weapon_Type)` §Bugs (r2825315, crit doubling), `F:melee` §11 (class heavy
 2×/3× and the Stances/data glaive heavy "Falling Star" 3 × 500 % conflict with the data explosions; the data attacks
 win). The flight and catch times are not documented: the cycle uses only the data charge time and fire rate (Decision,
 UNVERIFIED, OQ-711). Charged throws "count as heavy attacks" (`W:Melee_Animosity` line 46) and the wind-up governs them
@@ -1517,8 +1560,48 @@ explosion per throw on a single target, and the run of consecutive throws for Po
 `04` 3.4 owns the stack rule) are Decisions (UNVERIFIED, OQ-711). The Volatile chance is the mod's per-bounce explosion
 chance (25 / 50 / 75 / 100 % by rank, `W:Volatile_Rebound` stats table). Melee Animosity: ground throws and Volatile
 explosions benefit but do not consume stacks (bug, `W:Melee_Animosity` lines 46-47): flag `anim_read` (7.5); the
-throw is not `heavy`, so it never consumes. Wolf Sledge and Sigma & Octantis (shield throw) use this section with their
-own throw attacks (`F:melee` §12). Worked numbers: TV-07-20.
+throw is not `heavy`, so it never consumes. Worked numbers: TV-07-20.
+
+**Wolf Sledge (AC-107).** "While traveling outward, the projectile produces a 5 meter explosion on each strike";
+"Hits contribute to the combo multiplier. Explosion hits do not"; "Cannot use the Glaive-exclusive 'Thrown Melee' mods"
+(`W:Wolf_Sledge` §Characteristics and §Notes, r2789902). The explosion deals 777 Blast, as much as the throw hit (`D:Wolf
+Sledge`, r2839255). The recall explosion (1,554 Blast) takes the heavy bonuses and the combo multiplier (same page).
+- *Charge.* Only wind-up speed scales it: "Ranged charge attacks on weapons such as Glaives and Wolf Sledge are not
+  affected by Attack Speed, only by Heavy Attack Wind Up Speed" (`W:Attack_Speed` §Mechanics, r2823925), and Update 36
+  "Fixed Wolf Sledge not benefitting from Heavy Attack Wind Up Speed Mods or Tennokai's Wind Up Speed bonus". The
+  weapon page's older note, that attack speed scales the charge when a stance is equipped, loses.
+- *Crit doubling of the impact explosion.* Standing-throw explosions of the Volatile mods "always apply Heavy Attack's
+  double critical chance bonus. This bug also affects Wolf Sledge" (`W:Glaive_(Weapon_Type)` §Bugs). The weapon cannot
+  equip those mods, so the sentence is read as its innate explosion (inferred, UNVERIFIED).
+- *Not modelled:* the return strikes, which are heavy hits after a detonation; one hit per throw stays (OQ-711).
+- Damage buckets: `two_bucket` for the throw (a first-hand verdict, `WF` r442, ruling R-G) and, following it, for both
+  explosions (`04` §3.4). Worked numbers: TV-07-41.
+
+**Orvius (AC-151).** A throw that is not fully charged flies above the first enemy and suspends it for 3 s; it
+"inflicts 3 ticks of damage to the suspended target before exploding in a 4 meter radius" (`W:Orvius`
+§Characteristics, r2796804). Each tick deals **10**: the page's §Notes ("10 Slash damage per second") and a first-hand
+verdict ("3 hits of ~10 damage", `WF` r416) agree, and by ruling R-G they beat the module's 75. CO adds on the throw's
+215, a ratio of 21.5 on the 10, on each tick (same verdict; the row is `04`'s, §2.14). The other stats of the tick are
+the module's (CC 0.20, CDM 2.2, SC 0.60). UNVERIFIED (OQ-749): the damage type of the 10 (Slash on the page, the
+default; Cold in the module); which data attack the final explosion is ("guaranteed Cold proc", "No Damage Falloff" fit
+`Throw Recall Explosion`, 586 Blast, and not `Throw Bounce Explosion`, 293); that this explosion counts as no heavy.
+A second contact of the disc on its way back happens only "with the right angles" (`WF` r415) and is not counted. The
+charged throw follows E-7.36. Worked numbers: TV-07-41.
+
+**Shield throws and other thrown attacks (AC-196).** Cobra & Crane, Cobra & Crane Prime and Sigma & Octantis throw the
+shield with an aerial attack; their rows are in table 9-C. Tak & Lug's shield throw is its heavy attack, "not
+considered a projectile, but a melee attack with a far-reaching hitbox" (`W:Tak_&_Lug` §Unique Trait, r2827085), so it
+is made of heavy strikes (9.1) and has no data attack. The maggots of the Pathocyst and the miasmites of the Coda
+Pathocyst take no CO (`none`, `WF` r419, r421: "Only damage% (excluding CO) increases their damage, and only their
+death detonation"); they are allies of their own, no source gives their damage, and the engine does not emit them.
+
+**Checks of the throw data (AC-153).** The data build runs these on every record with a throw attack and writes one
+data-report line per hit. There is no user control.
+
+| Check | Hits today (r2839255) | Action |
+|---|---|---|
+| bounce explosion = 0.50 × recall explosion of the same throw, ± 2 % | none | Halikar, `Throw Bounce Explosion` = 225: an override that this revision already contains. Older revisions had 450, against "Explosions do 50% of Heavy Attack damage" (`W:Volatile_Rebound`, r2836746) |
+| equal crit chance on all attacks of one throw type | `Throw Recall Explosion` of Coda Pathocyst (0.12 against 0.22) and Kestrel Prime (0.12 against 0.22) | reported, the module's value stays; probably a typing error (UNVERIFIED) |
 
 ### 9.5 Gunblades
 
@@ -1560,44 +1643,233 @@ Gunblade Heavy attack shoots twice", revision 2788398) are current data. Corufel
 
 Whips have no class-specific damage mechanic beyond the class tables (heavy 4.5× Bleed, wind-up 0.4 s, follow-through
 0.5; `F:melee` §12). Blade and Whip heavy 4× / 12×. Heavy Scythe, Dual Nikanas and Sparring have large second heavies
-(table 9-A). Follow-through (`W:Melee` lines 814-940: n-th enemy takes FT^(n−1); exceptions Volnus with a stance mod,
-Ironbride, Magistar, Nami Solo, Dorrclave) is multi-target only and is kept as data.
+(table 9-A). Warfan slams hit twice (9.2). Follow-through (`W:Melee` §Follow Through, r2839213: n-th enemy takes
+FT^(n−1); exceptions Volnus and Volnus Prime with a stance mod, Ironbride, Magistar, Sancti Magistar and Nami Solo with a
+Genesis perk, Dorrclave after kills) is multi-target only and is kept as data.
 
 ### 9.7 Weapon-unique melee attacks (table 9-C)
 
-A row of table 9-C maps a trigger to a data attack. Fields: trigger (a `Ranged` entry of a named combo, a heavy h, the
-slide, a block combo), count per trigger (the entry's Hits, or the attack's Multishot), `scaled` (s_j = Dmg/100) or
-`as_data` (s_j = 1; the stance Dmg% is the attack's damage relative to the Normal total and serves as a consistency
-check), heavy flags (`heavy_combo`: × M_h and spends with its heavy; `heavy_bonus`: heavy-only A members and crit
-doubling), CO behaviour (`04` catalogue). Default for rows from heavies: `heavy_combo` yes, `heavy_bonus` no ("Non-hitscan
-projectiles created by Heavy Attacks … will often not be counted for bonuses like Killing Blow, except while the user is
-in the Heavy Attack Wind Up animation", `W:Melee` line 750; Decision, UNVERIFIED, OQ-717).
+A row of table 9-C maps a trigger to a data attack. The attack has its own damage, crit and status values from the data.
+Columns:
 
-| Weapon | Trigger | Data attack | Count, scaling | Check |
+- **Trigger:** a `Ranged` entry of a named combo, a heavy h, the slide or a block combo.
+- **Count:** instances per trigger: the entry's Hits, the attack's Multishot, or ticks. How many reach the target is
+  the fraction T-41 (default 1).
+- **s_j** (field BP-11 `projectile_multiplier`, E-7.20c): `as_data` is s_j = 1, because the value in the data already
+  holds the heavy or stance multiplier; `scaled` is s_j = Dmg/100 of the strike that launched it.
+- **Bucket** (field BP-09 `damage_buckets`): which damage bonuses act on it; `04` §3.4 owns the values.
+- **Four flags** (field BP-12 `heavy_takes`; meaning in 7.5): `heavy_combo` (× M_h, and it spends with its heavy),
+  `heavy_A` (heavy-only damage mods such as Killing Blow), `heavy_crit2` (doubled crit mods), `tennokai_bonus`. A dash
+  marks an attack that no heavy releases.
+- **CO:** never here. The behaviour of each attack is its row in `04` §2.14.
+- **Combo gain:** g = 0 for every row (E-7.13; AC-147). The blade strikes of the same input gain as usual, except on
+  heavies.
+
+A `?` after a value means that no source states it (`guess` or `inferred`): it is UNVERIFIED and flagged, and the other
+value is the alternative (OQ-717 for the flags, `04` OQ-405 for the buckets). A row without any statement on the flags
+has {`heavy_combo`}, because "non-hitscan projectiles created by Heavy Attacks … will often not be counted for bonuses
+like Killing Blow, except while the user is in the Heavy Attack Wind Up animation" (`W:Melee` §Interactions with Heavy
+Attacks, r2839213).
+
+**Table 9-C, part 1: attacks that a plan of 8.1 triggers**
+
+| Weapon | Trigger | Data attack | Count | s_j | Bucket | `heavy_combo` | `heavy_A` | `heavy_crit2` | `tennokai_bonus` | Notes and check |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Syam | heavy 1 / 2 Ranged | `First Shockwave` 500 Heat / `Second Shockwave` 1500 Heat | 1 | `as_data` | `standard`? | yes | no | yes | no? | 185 % ≈ 500/270, 555 % ≈ 1500/270; no blade strike |
+| Arum Spinosa | heavy 1 / 2 Ranged | `First / Second Heavy Attack - Toxic Spines` | 18 / 9 (Multishot) | `as_data` | `standard`? | yes | yes | yes? | no? | 175 = 70 × 2.5, 350 = 70 × 5 |
+| Quassus, Quassus Prime | heavy 1 / 2 Ranged | `First / Second Heavy Attack - Ethereal Daggers` | Multishot (12 / 6, Prime 18 / 9) | `as_data` | `standard`? | yes | yes | yes? | no? | 190 = 76 × 2.5, 380 = 76 × 5; forced Slash |
+| Argo & Vel | heavy Ranged | `Heavy Attack Glaive` 200 and its child `Heavy Attack Glaive AoE` 100 | 1 | **`scaled`**, s = 3 for both | `two_bucket` | yes | yes | yes? | no? | 600 and 300 before M_h |
+| Edun | heavy Ranged (one heavy combo attack, used for h = 1 and 2) | `Polearm Throw` 480 | 1 | `as_data` | `standard`? | yes? | no | no | no | 220 % ≈ 480/220 |
+| Edun | after the throw hit | `Polearm Explosion` 400 Blast | 1 | `as_data` | `standard`? | yes? | no | no | no | the heavy's `Slam` entry, 180 % ≈ 400/220; delay and radius below |
+| Tenet Agendus | heavy 1 Ranged | `Energy Disk` 2880 | 1 | `as_data` | `universal_only` | yes | no | no? | no | 2880 = 576 × 5; forced Impact at d ≤ 20 m |
+| Tenet Grigori | heavy 2 Ranged; heavy slide (9.3) | `Energy Disk` 4080 | 1 | `as_data` | `universal_only` | yes | no | no? | no? | |
+| Caustacyst, Coda Caustacyst | each heavy, Ranged | `Corrosive Wave` 225 | 1 | `as_data` | `universal_only` | yes? | no | no? | no? | falloff below |
+| Caustacyst, Coda Caustacyst | the same heavy, on the ground | `Corrosive Pool` 98 / 145 | 8 ticks, 1 s apart (E-7.50) | `as_data` | `melee_only` | yes? | no? | – (CC 0) | no? | status chance locked; no crits |
+| Zenistar | a heavy that launches the disc | `Disc Impact` 75, then `Disc Explosion` 350 Heat | 1 each | `as_data` | `standard`? | **no** | **no** | **no** | no? | the blade strike of the heavy is an ordinary heavy strike |
+| Zenistar | while the disc is out | `Disc Aura` 50 Heat | ticks of E-7.51 | `as_data` | `standard`? | **no** | **no** | **no** | no? | hits the target only within 4 m of the disc |
+| Corufell, Corufell Prime | each heavy, instead of the class heavy | `Charged Projectile` 600 / 650 Heat | 1? | `as_data` | `standard` | yes | yes | yes? | no? | falloff from data (100 % to 50 % from 15 m to 30 m) |
+| Nepheri | Neutral input 2 Ranged | `Fireballs` 131 | 4 (Hits) | `as_data` | `standard`? | – | – | – | – | 50 % ≈ 131/261; forced Impact at d ≤ 10 m |
+| Verdilac | Block inputs 1, 2, 3 Ranged | `Energy Wave` 213 | 1 each | **`scaled`**: 4, 2, 5 | `standard`? | – | – | – | – | 852, 426, 1,065 |
+| Tatsu, Tatsu Prime | the first slide only | `Soul Swarm Projectile` 96 | the stored charges, from the weapon's BP-28 row (0 to 5, up to 9 with Revenant) | `as_data` | `universal_only` | – | – | – | – | 40 % ≈ 96/230; the projectiles do not count in N_K (8.1) |
+| Orvius | quick throw (E-7.49) | `Hover Attack`, 10 per tick instead of the module's 75 | 3 ticks | `as_data` | `two_bucket`? | – | – | – | – | 9.4; the bucket follows the throw's |
+| gunblades | Ranged entries (light and heavy) | `Ranged Attack` | 1 shot | `scaled` | `standard` | 9.5 | 9.5 | 9.5 | 9.5 | rules in 9.5 |
+| Exalted Blade, Desert Wind | Ranged entries | none: Normal Attack × S_j | 1 wave | – | `standard` | 9.8 | 9.8 | 9.8 | 9.8 | rules in 9.8 |
+
+**Shockwaves of kind `flat_slam`** (7.1, BP-13). They are no data attacks with buckets: only M_slam and the faction bonus
+act on them, no flag of BP-12 is set, and their status chance is locked.
+
+| Weapon | Trigger | Attack | BP-13 | Notes |
 |---|---|---|---|---|
-| Syam | heavy 1 / heavy 2 Ranged | `First Shockwave` 500 Heat / `Second Shockwave` 1500 Heat | 1, as_data | 185 % ≈ 500/270, 555 % ≈ 1500/270 |
-| Arum Spinosa | heavy 1 / 2 Ranged | `First / Second Heavy Attack - Toxic Spines` | 18 / 9 (Multishot), as_data | Hits 18 / 9; CO no_combo (`04`) |
-| Quassus, Quassus Prime | heavy 1 / 2 Ranged | `First / Second Heavy Attack - Ethereal Daggers` | Multishot (12 / 6, Prime 18 / 9), as_data | CO no_combo |
-| Argo & Vel | heavy Ranged | `Heavy Attack Glaive` (+ `AoE` child) | 1, as_data | CO no_combo |
-| Edun | heavy Ranged (one heavy combo attack, used for h = 1 and 2) | `Polearm Throw` (+ `Polearm Explosion`) | 1, as_data | 220 % ≈ 480/220; CO ratio 0.25 |
-| Tenet Agendus | heavy 1 Ranged | `Energy Disk` | 1, as_data | CO multiplying 0.2 |
-| Tenet Grigori | heavy 2 Ranged | `Energy Disk` | 1, as_data | universal-only bucket (`04`) |
-| Caustacyst, Coda Caustacyst | heavy Ranged | `Corrosive Wave` (+ `Corrosive Pool`) | 1, as_data | |
-| Zenistar | heavy Ranged | `Disc Impact`, `Disc Explosion` (deployed disc attacks: multi-target, kept as data) | 1, as_data | CO ratio 10.4 |
-| Corufell, Corufell Prime | heavy | `Charged Projectile` | 1, as_data | CO multiplying |
-| Nepheri | Neutral input 2 Ranged | `Fireballs` | 4 (Hits), as_data | 50 % ≈ 131/261 |
-| Verdilac | Block Ranged | `Energy Wave` | Hits, as_data | |
-| Tatsu, Tatsu Prime | Slide Ranged | `Soul Swarm Projectile` | 5 (Hits), as_data | 40 % ≈ 96/230 |
-| gunblades | Ranged entries (light and heavy) | `Ranged Attack` | 1 shot, scaled; heavy shots: heavy_combo yes, heavy_bonus yes when hitscan (9.5) | 9.5 |
-| Exalted Blade, Desert Wind | Ranged entries | none: Normal Attack × S_j (waves, 9.8) | 1, wave | |
-| Ack & Brunt, Ceramic Dagger, Okina, Hate, Innodem, Destreza (Incarnon), Vinquibus, Korumm, Telos Boltace, Vitrica, Sigma & Octantis, Orvius | Incarnon form, conditional or multi-target triggers | their data attacks | – | not triggered by any default plan; selectable through `data_attack_loop` (8.1, EC-07-52) |
-| unmapped `Ranged` stance entries: Harrowing Spire Block input 1 (300 %, Vinquibus; candidate `Gunshot` + `Gunshot Explosion`), Cobra & Crane and Sigma & Octantis Aerial input 1 (100 %; candidate `Shield Throw` for Sigma & Octantis), Vitrica Aerial input 1 (0 %) | – | none until curated | – | no damage; one data-report line each (7.1; UNVERIFIED, OQ-727) |
+| Azothane | Block input 1, the `Slam` entry | 85 Heat, forced Impact, g = 4 per enemy hit | `flat`; the value is flagged, alternative 170 | 7.1, OQ-746 |
+| Jat Kusar | each heavy, the `Ragdoll` entry | 218 Blast, status chance 0.19 (UNVERIFIED), forced Ragdoll (crowd control), g = 0 | `flat`; the target must be in range of the player | below |
+| Korumm | Block input 1, the `Slam` entry | `Tactical Combo Slam Attack` 1,040 Electricity, status chance 0.5, forced Impact, g = 0 | `off` on the struck target; alternative `flat` | 7.1 |
 
-The trigger column for Syam, Edun, Zenistar, Caustacyst and the Incarnon rows is the pipeline's curation task; the
-values above come from `D:Stances` Ranged entries and the attack names of `D:<weapon>` (this session; the 22 `Ranged`
-entries outside gunblade and exalted stances were listed). Vinquibus's `Gunshot` (Puncture 182, Slash 78) equals its
-Normal Attack total, which the 300 % Harrowing Spire entry would contradict under `as_data`; the mapping waits for a
-source.
+**Table 9-C, part 2: attacks that no default plan triggers** (Incarnon form, aerial, on a kill, or needing a prepared
+target). They can be selected through `data_attack_loop` (8.1, EC-07-52), where no strike launches them: s_j is then 1
+and no flag of BP-12 has an effect. The flat column is field BP-06 `incarnon_flat`: whether the flat base damage of
+Evolution II (X of `01` E-1.3) reaches the attack.
+
+| Weapon | Trigger | Data attack | s_j | Bucket | BP-12 flags | Flat of Evolution II |
+|---|---|---|---|---|---|---|
+| Ack & Brunt | form: aerial attack, slide | `Spectral Axe` 149, `Spectral Axe Explosion` 303 Heat | `as_data`; aerial axes × 2 | `universal_only` | – (no combo multiplier) | no (+150) |
+| Ceramic Dagger | form: each heavy, 2 daggers | `Spectral Dagger` 350, `Spectral Dagger Explosion` 350 Heat | `as_data` | `universal_only` | {`heavy_combo`?}; `heavy_A` no | no for the +100 and the +120; **yes** for the +80 of Breacher's Opportunity |
+| Hate | form: 1 blade on Forward and Neutral combos | `Spectral Blade` 130, `Spectral Blade Explosion` 130 Heat | **`scaled`** by the strike that launched it | `universal_only` | – | no (+30) |
+| Okina, Okina Prime | form: on a kill | `Spectral Dagger` 140 / 184, `Spectral Dagger Explosion` 140 / 184 Cold | `as_data` | `universal_only` | – | **yes** |
+| Destreza, Destreza Prime | form: each heavy, 5 rapiers | none in the data: 4.5 × the Normal Attack | – | `04` §3.4 | {}, not even `heavy_combo` | no (`known_bug`, intended yes) |
+| Cobra & Crane, Cobra & Crane Prime | Aerial input 1 Ranged | authored `Shield Throw`, 10 / 20 (flagged) | `as_data` | `standard`? | – | – |
+| Sigma & Octantis | Aerial input 1 Ranged | `Shield Throw`, 375 (flagged; the module has 116) | `as_data` | `standard`? | – | – |
+| Sigma & Octantis | the heavy button while the shield flies | `Shield Throw Explosion` 50 Blast | `as_data` | `standard`? | {}? | – |
+| Vitrica, Vitrica Prime | a slam on a glassed target | `Glass Explosion` 999 | `as_data` | `standard` | × M(c⁻) after a heavy slam | – |
+| Innodem, Telos Boltace | form or conditional | `Dagger Projectile`; `Stormpath Slide Attack` | `as_data`? | `standard`? | – | perk data (`04`) |
+| Vinquibus | – | `Gunshot`, `Gunshot Explosion` | unmapped | – | – | – |
+
+Entries without a row: Harrowing Spire Block input 1 (300 %, Vinquibus; candidate `Gunshot` + `Gunshot Explosion`)
+stays unmapped, and Vitrica's Aerial input 1 (0 %) is the glass projectile, which deals no damage. Each deals nothing
+and writes one data-report line (7.1; UNVERIFIED, OQ-727). `Gunshot` (Puncture 182, Slash 78) equals the Normal Attack
+total, which would fit `scaled`, but no page says it; the mapping waits for a source.
+
+The trigger column for Syam, Edun, Zenistar, Caustacyst and the Incarnon rows is the pipeline's curation task. The values
+come from the `Ranged` entries of `D:Stances` (r2827815) and the attack records of `D:<weapon>` (r2839255). An attack
+that joins this table needs a record of BP-09, BP-11 and BP-12, or it runs on the defaults, flagged.
+
+**Which multiplier (BP-11).**
+- *Verdilac* (AC-96): the Block combo "consists of a 400% strike, a 200% damage strike, and a 500% damage strike.
+  Projectile damage is affected by these multipliers" (`W:Verdilac` §Characteristics, r2804985). The explosion of 2
+  Electricity at the end of a wave's flight does not hit the target and is left out.
+- *Argo & Vel* (AC-97): "The glaive and its AoE have a 3x damage multiplier" (`W:Argo_&_Vel` §Characteristics, r2789917);
+  the stance entry is 300 %. The CO ratio 1/3 of `04` row 151 is relative to 600 and gives 200. TV-07-38.
+- *Hate* (AC-35): "All hits are affected by the stance multiplier of the attack that launched the blade"
+  (`W:Hate_Incarnon_Genesis` §Evolutions, r2797300).
+- *Ack & Brunt:* axes "launched by aerial attacks have 2x damage" and take no stance multiplier
+  (`W:Ack_&_Brunt_Incarnon_Genesis` §Evolutions, r2827244).
+
+**Which damage bonuses (BP-09, AC-93).** The records and quotes are in `04` §3.4. In short: melee damage mods do nothing
+on the disks of Tenet Agendus and Tenet Grigori, on Tatsu's souls, on the "Corrosive Wave" and on the spectral
+projectiles of the four Incarnon forms, explosions included; "Corrosive Pool" is the reverse. Corufell's projectile
+takes Pressure Point (`WF` r423). Destreza's rapiers are decided in `04` §3.4 and in 9.10.
+
+**How CO enters (AC-66, AC-67, AC-110).** `04` §2.14 owns every row; the direct hits only, no explosion. Three points
+that matter here: the disk of the Tenet Agendus takes its CO part without the combo multiplier (`co_omit = {combo}`, not
+the stance); Hate's `Spectral Blade` is `adding` as a `guess`, since the page says that CO applies and not how; the
+behaviour of the "Corrosive Wave" is a flagged conflict.
+
+**Which heavy bonuses (BP-12, AC-101).** The page of the weapon decides (ruling R-F):
+
+| Weapon | Statement |
+|---|---|
+| Arum Spinosa, Quassus pair | "considered a heavy attack. Their damage will scale from the combo counter and mods such as Killing Blow" (`W:Arum_Spinosa` r2789921, `W:Quassus` r2789922, `W:Quassus_Prime` r2677504, §Characteristics) |
+| Argo & Vel | "Glaive is considered a heavy attack and benefits from heavy attack related mods" (§Characteristics) |
+| Corufell pair | the combo multiplier counts (`WF` r423); "Fixed Killing Blow not applying to Corufell's heavy attack projectile when guided by Ivara's Navigator" (Update 42, `W:Corufell` r2813526), so it applies otherwise |
+| Syam | "Only applies Killing Blow's bonus to projectile hits if the user is in a Wind Up animation while the attack lands. Other bonuses …, like the combo multiplier and 2x value of True Steel type mods seem to be working normally" (`W:Syam` §Notes, r2817067) |
+| Edun | heavy effects "only … if the warframe is in a heavy attack animation when they deal damage", so the throw may get them at close range and the explosion never does from a single throw; "Throwing attacks do **not** benefit from Tennokai bonuses" (`W:Edun` §Heavy Attack, r2821788). Default no, `situational` |
+| Tenet Agendus | "Affected normally by … Melee Combo"; "Unaffected by Melee Damage Mods like Primed Pressure Point. This includes Tennokai mods such as Master's Edge" (`W:Tenet_Agendus` §Tips, r2838708) |
+| Tenet Grigori | the combo multiplier counts (`WF` r434). A tip on the page praises Sacrificial Steel "to double the critical chance" without saying that the disk gets it: the alternative for `heavy_crit2` |
+| Zenistar | "the disc's damage does not benefit from combo damage multiplier"; "Killing Blow does not affect the damage of the disc's contact, explosion and aura damage" (`W:Zenistar` §Mechanics, r2829370) |
+| Destreza pair | the combo multiplier, True Steel at 2x and Killing Blow "will not activate, except when Destreza's user is in a Heavy Attack Wind Up animation" (`W:Destreza_Incarnon_Genesis` §Evolutions, r2822192) |
+
+For the first three rows no page names True Steel, so `heavy_crit2` is `inferred` from "heavy attack related mods". The
+Quassus Prime's daggers may count as a normal attack at high attack speed (its page): `situational`. Who gets the Tennokai
+bonuses is stated only for Edun and Tenet Agendus, both no; everywhere else no is a guess. The user can change each of
+the four flags per weapon with BP-12.
+
+**Incarnon flat (BP-06, AC-35).** Part 2 gives the projectiles. Of the melee strikes themselves, the flat does not reach
+those of the Okina pair ("base weapon damage instead of base melee damage", `W:Okina_Incarnon_Genesis` §Bugs,
+r2823917), of the Obex pair ("Bonus base damage does not function", `W:Obex_Incarnon_Genesis` r2822194) and of the
+Destreza pair ("not applied to the melee or the spectral rapiers", r2822192); the WFCD list agrees first-hand for
+Destreza Prime, Prisma Obex and Okina Prime (`WF` r377, r387, r388). Obex and Destreza are `known_bug`, and the UI warns.
+Ceramic Dagger: neither "direct hits of spectral daggers" nor "explosions" get the +100 and +120, "however the +80
+damage from Breacher's Opportunity does" (`W:Ceramic_Dagger_Incarnon_Genesis` §Known Bugs, r2773637; `WF` r376: "the
+entire attack only gets the +80"). Every other strike and attack takes the flat (`wiki_assumed`).
+
+**Jat Kusar: the `Ragdoll` entry of its heavies is the explosion.** The stance data lists heavy 1 as 400 % (`Ragdoll`) +
+400 % (`Knockdown`) and heavy 2 as 400 % (`Lifted`) + 400 % (`Ragdoll`) + 400 % + 400 % (`Knockdown`). The engine treats
+the one `Ragdoll` entry of each heavy as the 218 Blast explosion, not as a strike. The direct strikes are therefore 400 %
+on heavy 1 and 3 × 400 % on heavy 2. Four things agree:
+- the page: "Heavy Attack direct hits only knock enemies down, while the explosions ragdoll" (`W:Jat_Kusar` §Notes,
+  r2813919);
+- the class: Blade and Whip has 4× and 12× (table 9-A), and each heavy of the Jat Kusar has exactly one entry more than
+  the class's combo (400 %; 3 × 400 %);
+- the record: `HeavyAttack` is 872 = 4 × 218 (`D:Jat Kusar`; the same number in the PE);
+- no page or record names a doubled first heavy for this weapon.
+
+The entry's 400 % is not used, because the page gives the explosion a fixed 218 that only Slam Damage raises. This is an
+inference from the page and the data, without a test (`inferred`, IGT-52). E-7.40 rule 1 takes the entries "as given" and
+does not yet carry the exception; for this weapon the present paragraph decides. TV-07-38.
+
+**Edun's explosion.** It follows "1 second after collision" with a radius of 5 m (`W:Edun` §Heavy Attack; the module has
+0.8 s and 4 m, so both are flagged) and falloff from data. It uses the M_h of its heavy.
+
+**Caustacyst.** The wave loses its damage linearly to 0 at 37.5 m (`W:Caustacyst` §Notes, r2823733; the module says 35 m;
+flagged). It leaves a trail of pools:
+
+```text
+E-7.50 Corrosive Pool (NF-8):  first tick at the wave's hit time on the target, after the wave; then every 1 s
+         N = 8 ticks = 8 s / 1 s;  CC = 0;  SC = 0.50 (Coda 1.00), changed by no mod;  M_h of the heavy that made it
+         the pools of successive heavies tick side by side
+```
+
+"Pools deal 98 Corrosive damage every second to enemies that stand on it", "last 8 seconds", "deal damage the moment it
+contacts the enemy" (`W:Caustacyst` §Notes; `W:Coda_Caustacyst` r2834954 has 145 and 100 %). The module's
+`EffectDuration` is 4 s: the page wins and the value is flagged (`00` §1.4). That no ninth tick falls on the end, that
+the pools of two heavies both hit, and that a pool takes the combo multiplier are UNVERIFIED (OQ-748). The target stands
+still in the pool; T-41 lowers the share of ticks that hit.
+
+**Zenistar (AC-109, AC-110).** The parameter `zenistar_disc` (8.1) says whether the disc is out.
+
+| State | Light strikes | Heavy | Aura |
+|---|---|---|---|
+| `in` | Normal Attack, 298 | blade strike 600 % on 298; launches the disc: `Disc Impact`, then `Disc Explosion`, both at the strike's time | none |
+| `out` | `Attacks While Disc Deployed`, 130 (own CC, CDM, SC) | blade strike 600 % on 130 (Decision, UNVERIFIED); calls the disc back, without impact or explosion | `Disc Aura`, E-7.51 |
+
+```text
+E-7.51 Disc Aura:  duration D_disc = min(10 s · M, 100 s),  M = M(c⁻) of the heavy that launched the disc
+         one tick every 0.8 s / (1 + ΣAS) from the explosion on, the first after one interval, until D_disc ends or a
+         heavy calls the disc back; at the end of D_disc the state is `in` again
+```
+
+- *The blade.* The module lists 130 (13 Impact, 13 Puncture, 104 Slash) with the disc out, the page says "heat is
+  replaced by physical damage of the same amount" (`W:Zenistar` §Trivia, r2829370), which reads as 298. Nothing dates the
+  two. The module's 130 is kept and flagged (`conflict`; AC-109). It equals the weapon's total before Update 26 ("Damage
+  increased from 130 Heat to 298", patch history of the same page), so it may be out of date (OQ-750).
+- *The aura.* "dealing 50 Heat damage with 50% status chance every 0.8 seconds" (§Mechanics); the module's rate is 1.2 per
+  second. The page's interval is the default, flagged. Attack speed bonuses and status chance mods act on it, and Blood
+  Rush and the Gladiator set too (§Mechanics). The base duration of 10 s "scales with the player's Combo Multiplier", and
+  "the disk will return after 100 seconds" at any multiplier (§Bugs). That a single target stands within 4 m of the disc
+  is assumed; T-41 = 0 turns the aura off.
+- *CO.* It applies to `Disc Impact`, `adding` with ratio 10.4 on the 75 (`04` row 169, confirmed by the tests of two
+  keepers, ruling R-G). The weapon page's undated sentence "Condition Overload does not affect the disc's damage output"
+  loses for the contact. It decides for the explosion and the aura, which have no row of their own: `none`; the keeper's
+  value for the whole disc counts CO on the contact alone (`WF` r443). TV-07-40.
+
+**Vitrica and Vitrica Prime, `Glass Explosion` (NF-7).** A slam shatters an enemy that the aim-glide projectile has
+glassed; the explosion deals 999. The two pages disagree on what acts on it, and each page is used for its own weapon,
+flagged as a conflict (OQ-752):
+
+| | Vitrica (`W:Vitrica` §Notes, r2826133) | Vitrica Prime (`W:Vitrica_Prime` §Notes, r2838693) |
+|---|---|---|
+| Pressure Point, crit mods | not stated: taken over from the Prime | yes |
+| physical and elemental mods | yes on the shattered enemy, no on the enemies around it | no |
+| status chance | 1.0 plus flat status chance on the shattered enemy | the weapon's modded status chance |
+| CO | not stated: `none`, taken over from the Prime | `none` |
+| after a heavy slam | × the combo multiplier | not stated: taken over from the Vitrica |
+
+Valence Formation and Blazing Glory do not act on the explosion (Prime page). Both weapons have a combo duration of 10 s
+(EC-07-13).
+
+**Shield throws (AC-196).** CO adds 1.0 to the throw's own damage on all of them (`WF` r396 to r399; the row is `04`'s).
+The damage itself is flagged (OQ-751): 10 for Cobra & Crane, 20 for its Prime and 375 for Sigma & Octantis are first-hand
+notes of the same rows. The module has no such attack for the first two, and 116 for the third. For Sigma & Octantis the
+sheet beats the undated module value (`00` §1.4) and the types keep the module's shares. The two authored attacks take the
+crit, status and type shares of the Normal Attack (Decision, UNVERIFIED) and a forced Knockdown. "The throw attack
+statistics aren't affected by combo multiplier or combo multiplier mods" (`W:Sigma_&_Octantis` §Notes, r2808876): on
+Sigma & Octantis the combo-scaled bonuses of 6.8 do not act on the throw; for the other two this is taken over
+(UNVERIFIED). Tak & Lug has no row: 9.4.
+
+**Corufell** "fire[s] up to two consecutive energy projectiles" per heavy (§Characteristics). One is the default; `04` row
+152 lists 1,200, twice the module's 600, which may mean two (UNVERIFIED, OQ-754, IGT-56). **Tatsu's charges** (AC-111) are
+spent by the first slide, and one living target gives none back (8.1; `W:Tatsu` §Notes, r2680005). The BP-28 row
+defaults to 5 under `all_max` and 0 under `simulated` and `none` (`10` §3.4).
+Worked numbers: TV-07-38, TV-07-40, TV-07-42.
 
 ### 9.8 Exalted melee weapons
 
@@ -1786,7 +2058,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-10 | Volatile glaive explosions add no combo; thrown direct hits do (this beats Relentless Combination's "the combo counter does not interact with Glaives"). | `W:Volatile_Rebound` lines 28-29; 6.3 |
 | EC-07-11 | Extra hits add no combo; Melee Duplicate copies add none either (Decision, UNVERIFIED: the copy is a full hit with its own rolls). | `W:Extra_Hit`; `04` E-4.15; E-7.13; OQ-735 |
 | EC-07-12 | Combo duration: `D0·(1 + Σpct) + Σflat`; percent penalties act on the base (Corrupt Charge and True Punishment subtract exactly 2.5 s each from 5); minimum 0.1 s; raw ≤ 0 prevents gain and leaves no timer (heavies still spend; U35.1); Body Count +12, Drifting Contact +10, Gladiator Rush +6 (33 s together), Primary/Secondary Dexterity +7.5 each, Swift Momentum +6, Combo Killer +5, Amalgam Furax Body Count +15, Melee Guidance −6 self, Rising Storm (value `04`); riven combo duration ±. | `W:Melee_Combo` lines 96-131; `W:Corrupt_Charge` line 29; `W:Body_Count` line 29; E-7.12 |
-| EC-07-13 | Base combo duration exceptions: Guandao Prime 6 s, Pulmonars 9 s, Vitrica 10 s, Xoris infinite. | `W:Melee_Combo` lines 122-131 |
+| EC-07-13 | Base combo duration exceptions: Guandao Prime 6 s, Pulmonars 9 s, Vitrica and Vitrica Prime 10 s, Xoris infinite. | `W:Melee_Combo` lines 122-131; `W:Vitrica` (r2826133) and `W:Vitrica_Prime` (r2838693) §Characteristics; `ComboDur` of `Module:Weapons/data/melee` (r2839255) |
 | EC-07-14 | The combo timer is refreshed by every gaining hit and by every heavy (even one that hits nothing) and is paused during the charge of a charged glaive throw and during the wind-up. | `W:Melee_Combo` line 286; `W:Melee` line 705 |
 | EC-07-15 | Power Spike: at each expiry the count loses 20/15/10/5 instead of resetting, floored at IC (Decision, UNVERIFIED, OQ-735); 220 → 0 takes 44 expiries (220 s at 5 s, 748 s at 17 s). | `W:Melee_Combo` line 119; `W:Focus/Naramon` lines 23-27 |
 | EC-07-16 | Initial Combo is the count after any reset and the minimum when idle; heavies spend it; it regenerates at 40 points/s; Corrupt Charge "rapidly regenerate[s] to full within 2 seconds". Innate: Synoid Heliocor 20, Furax Wraith 20, Fragor Prime 30. No cap (Melee Crescendo is unbounded). | `W:Melee_Combo` line 135; `W:Corrupt_Charge` line 28; D-705 |
@@ -1795,7 +2067,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-19 | Chaining a second heavy immediately does not keep the combo (bug fixed U33.6; the `W:Melee` tip is outdated). | `W:Melee` lines 954, 1270 |
 | EC-07-20 | Tennokai: 15 % per qualifying input (22.5 % with Dreamer's Wrath), every 4th with Discipline's Merit, window 2 s (4 s with Opportunity's Reach), checked against the heavy's execution time; a Tennokai heavy or heavy slam spends no combo; multi-strike inputs count once; gunblade shots, Exalted Blade and Serene Storm waves count; heavies do not; a heavy slide does; glaive throws use the Tennokai wind-up and a detonation in flight consumes the window, which pauses while the glaive flies; pseudo-exalted weapons and Diwata cannot use Tennokai. | `W:Melee` lines 719-742; `F:melee` §4.2; E-7.17 |
 | EC-07-21 | Tennokai heavies ignore other wind-up speed bonuses: WU_tk = WU0/(1 + s_tk), the Tennokai bonus s_tk is undocumented (engine: 0, an upper bound on the wind-up). | `W:Melee` lines 722-723; E-7.4; OQ-708 |
-| EC-07-22 | Attack speed speeds combos, slides, aerials and the heavy swing (wall attacks by inference), not the wind-up; glaive and Wolf Sledge charged throws use only wind-up speed. | `W:Attack_Speed` line 30; `F:melee` §1.2; `W:Melee` line 705 |
+| EC-07-22 | Attack speed speeds combos, slides, aerials and the heavy swing (wall attacks by inference), not the wind-up; the charged throws of glaives and the only throw of the Wolf Sledge (`Throw`, charge 0.75 s; it has no `Charged Throw`) use only wind-up speed, with and without a stance. | `W:Attack_Speed` §Mechanics (r2823925); `F:melee` §1.2; `W:Melee` line 705; 9.4, E-7.48; TV-07-41 |
 | EC-07-23 | Base attack speeds are k/60 values; the displayed value is rounded (Ripkas: wiki 0.883 vs PE 50/60). | `W:Attack_Speed` line 32; E-7.1 |
 | EC-07-24 | Out of the single-weapon schedule: combo pause while holstered (Tenet Livia, Tenet Grigori, Anku, Ack & Brunt, Furax, Okina, Obex Incarnon "Standoff"/"Abiding Hold"), Combo Killer's glaive timer reset on a secondary kill, Secondary Outburst consuming the combo, Melee Crescendo stacks (user input to `04`). | `W:Melee_Combo` lines 120-132 |
 | EC-07-25 | Heavy damage `[B·(1 + A)·(1 + Elem)]·H·M`; the Incarnon flat is ×M but not ×H. | `W:Melee` lines 638-681; E-7.20b |
@@ -1806,7 +2078,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-30 | Heavies roll normal status besides their forced procs; class forced Bleed: Claws, Dual Daggers, Nikanas, Two-Handed Nikanas, Rapiers, Scythes, Tonfas, Warfans, Whips, and per table 9-A. | `W:Melee` line 679; `F:status` §4.3 |
 | EC-07-31 | Two heavies alternate (Decision); a heavy slide is typically the second heavy, Dual Swords being an exception (`W:Stance` line 54); `W:Stance` line 52 ties the choice to the model's facing direction. | `W:Melee` line 574; `W:Stance` lines 52-54; 8.3; OQ-702 |
 | EC-07-32 | Heavy multiplier sources conflict (class table vs stance data vs `HeavyAttack` vs PE); resolution E-7.40, E-7.41; Machete heavy 1 is 5× (4 × 125 %), its `HeavyAttack` field (6×) is ignored; Azothane's heavy 2 strikes once (bug); Sparring uses the class table (12× / 15×); weapon factors Hirudo 6.5/12, Coda Hirudo, Korrudo 10.7/12, Tak & Lug 12/5. | 9.1; OQ-723 |
-| EC-07-33 | Non-hitscan heavy projectiles (Destreza Incarnon, Syam) often miss heavy-only bonuses unless still in wind-up: table 9-C rows default to `heavy_bonus = no`. | `W:Melee` line 750; OQ-717 |
+| EC-07-33 | Non-hitscan heavy projectiles often miss heavy-only bonuses unless the player is still in a wind-up: table 9-C rows default to {`heavy_combo`} (BP-12). Exceptions by the weapon's page: Arum Spinosa, Quassus, Argo & Vel and Corufell also take the heavy-only damage mods and (inferred) the doubled crit mods, Syam the doubled crit mods; Destreza's rapiers and Zenistar's disc take nothing, not even the combo multiplier. | `W:Melee` §Interactions with Heavy Attacks (r2839213); 7.5; 9.7; OQ-717; TV-07-42 |
 | EC-07-34 | Stance physical bonuses multiply with physical mods (`(1 + S^phys)(1 + P)`), per strike; composition and quantization per strike. | `W:Stance` lines 87-88; `01` EC-01-34 |
 | EC-07-35 | Forced stance procs are guaranteed regardless of status chance and damage types; crowd-control names (Ragdoll, Stagger, Big Stagger, Stun, Impair, Disarmed, Finisher) create no status. | `W:Stance` line 84; `03` 4.2; OQ-715 |
 | EC-07-36 | Combo-embedded `Slam` entries do not hit the target that a direct strike of the same input hits (settled), and give no procs and no gain (Decision, UNVERIFIED). The mini-slams of Gram Prime, Masseter, Masseter Prime and Paracesis scale with the combo multiplier and can crit, but on other enemies only: BP-13 is `off` on the single target, `scaled` is the alternative. Slam-only inputs after E-7.0 (stanceless Hammer inputs 1 and 3, stanceless Heavy Blade input 3, Primal Fury Block 3 and Forward 4) deal no modelled damage for now (UNVERIFIED; the wiki pages give no amount, but PB23 readings contradict it: R3-QD-04, applied by SPEC-11c); Azothane Block 1 deals its `flat_slam` (EC-07-69). Galeforce Dawn Forward Block input 2 is not Slam-only (padding); the Hysteria opening heavy is the exception (9.8); gunblade `[Ranged, Slam]` pairs are the shot's AoE child, excluded the same way. | `M:Stances` lines 276-294, 313-349; `W:Paracesis` §Characteristics (r2824200); `W:Melee` line 1104; `R:Stances`; 7.1; OQ-710, OQ-730 |
@@ -1856,6 +2128,12 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-80 | Without a stance mod, Paracesis and Galatine Prime use Tempo Royale, Broken War Vengeful Revenant, Tatsu (Prime) Wise Razor, and Sarpa Bullet Dance's Samba Slash for every light input, not the class's stanceless combos. | 4.2; OQ-743; TV-07-36 |
 | EC-07-81 | Lesion's attack-speed buff and the Ruvox Incarnon form's −35 % multiply the attack-speed bucket instead of joining it. | E-7.2; TV-07-33 |
 | EC-07-82 | Gunblade combo gain is a weapon's own rule: Redeemer 1 and Redeemer Prime 5 per shot that hits (20 with True Punishment at max rank, `known_bug`, intended 10), Vastilok, Sarpa and Stropha 1 per pellet or bullet. | E-7.13; BP-14; OQ-704; TV-07-34 |
+| EC-07-83 | Warfan slams hit twice: a normal slam is 2 × `Slam Attack`, a heavy slam is `Heavy Slam Attack` + `Slam Attack`, the second hit without the combo multiplier and without heavy bonuses. | 9.2; AC-106; OQ-747; TV-07-39 |
+| EC-07-84 | Wolf Sledge's throw explodes on every outward strike without any mod (777 Blast beside the 777 hit). Orvius' quick throw hovers for 3 s: three ticks of 10 with CO on the throw's 215, then the explosion. | 9.4; AC-107, AC-151; OQ-749; TV-07-41 |
+| EC-07-85 | Zenistar changes with its disc: light strikes 298 with the disc in, 130 (flagged) with the disc out, plus an aura of 50 Heat every 0.8 s (flagged) for 10 s × M, at most 100 s. Contact, explosion and aura take neither the combo multiplier nor Killing Blow; CO acts on the contact only. | 9.7, E-7.51; AC-109, AC-110; OQ-750; TV-07-40 |
+| EC-07-86 | One `Ragdoll` entry in each heavy of the Jat Kusar is its 218 Blast explosion, not a strike: direct strikes 4× and 12×, as the class. | 9.7; OQ-746; TV-07-38 |
+| EC-07-87 | Caustacyst's pool ticks once per second for 8 s with melee damage mods only, no crits and a fixed status chance; its wave takes universal damage only. | 9.7, E-7.50; AC-93, NF-8; OQ-748; TV-07-42 |
+| EC-07-88 | A slide with the Dabormu forces one Tau proc and a Knockdown through its orb, which has no published damage. | 9.3; NF-9; OQ-753 |
 
 ---
 
@@ -1928,7 +2206,7 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-714 | Meaning of stance `StatusMultiplier` | ignored | status rates on the Tranquil Cleave neutral 3rd input vs the 2nd |
 | OQ-715 | `Finisher` and `Disarmed` proc names | crowd control only (`03` table 4.2 adopted it) | settled for the spec; in-game: Caustacyst heavy on a target, no status icon expected |
 | OQ-716 | Shared-combo columns of the stance CO table apply to every stance of the class and to stanceless weapons | yes (`04` E-4.6 follows it since 2026-11-24) | CO numbers of a stanceless Dual Nikana heavy (expect 233 %) |
-| OQ-717 | Heavy-only bonuses and crit doubling on heavy projectiles (table 9-C), hitscan heavy gunblade shots and Exalted Blade heavy waves | 9-C projectiles: combo yes, heavy bonuses no; hitscan gunblade heavy shots and Exalted Blade heavy waves: heavy bonuses yes | Syam waves with Killing Blow on and off; Redeemer Prime heavy shot with Killing Blow on and off (TV-07-23: 334,910.67 vs 125,609.02 expected per heavy 1 at 12× with True Steel) |
+| OQ-717 | Heavy-only bonuses and crit doubling on heavy projectiles (table 9-C), hitscan heavy gunblade shots and Exalted Blade heavy waves. **Settled by the weapon pages (AC-101, ruling R-F):** the flags of Arum Spinosa, Quassus, Argo & Vel, Corufell, Syam, Edun, Zenistar and Destreza (9.7). Still open for table 9-C: do the doubled crit mods reach Arum Spinosa, Quassus, Argo & Vel and Corufell; the flags marked `?` | 9-C projectiles: the flags of table 9-C, else {`heavy_combo`}; the crit half of the four weapons yes (inferred); hitscan gunblade heavy shots and Exalted Blade heavy waves: heavy bonuses yes | crit rate of Arum Spinosa's first heavy with True Steel (0.306 doubled, 0.198 once); Syam waves with Killing Blow on and off and their crit rate (IGT-55, a check only); Redeemer Prime heavy shot with Killing Blow on and off (TV-07-23: 334,910.67 vs 125,609.02 expected per heavy 1 at 12× with True Steel) |
 | OQ-718 | Desert Wind light and wave damage scaled by combo? | no | Desert Wind hit numbers at 1× and 12× |
 | OQ-719 | Zaw slam and heavy slam stats; zaw slide and wall attacks (class combo vs the module's `Multi.Slide` / `Multi.Wall`); zaw wind-up | synthesized (Leap × B, 3 × B, SC 0.10); class combos; table 9-A typical wind-up | arsenal readout of a zaw's slam values; slide damage numbers of a Balla Dagger zaw (200 % vs 214 %); heavy wind-up timing of a zaw |
 | OQ-720 | Incarnon melee form: unit of "+40 Attack Speed", activation cost. **Closed:** the bucket of the form's +100 % Melee Damage (AC-168): A, "additive with other bonus damage sources like Pressure Point" (`W:Skana_Incarnon_Genesis` §Evolutions, r2817313) | A (settled); +0.40 ΣAS; form active for the window | arsenal readout in form |
@@ -1958,6 +2236,14 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-744 | Flat extra combo points (E-7.13a): per strike or once per input? | per strike | Dual Ichor with Alchemist's Wrath on a Toxin target, one two-strike input: 12 or 7 points at 100 % per strike |
 | OQ-745 | Ability combo: points of one Blade Storm hit (20 on `W:Blade_Storm`, 3 on `W:Shadow_Clones`); does Ability Duration extend the 5 s? | 20 per cast, flagged; no | IGT-45: read the counter after one enemy hit; the ability combo timer at 200 % Ability Duration |
 | OQ-746 | Unique shockwaves: Azothane's Block shockwave 85 or 170; do faction bonuses reach it and Jat Kusar's explosion; the status chance of that explosion; are the 400 % `Ragdoll` entries of Jat Kusar's heavies in the stance data direct strikes, or the explosion itself (its page: "direct hits only knock enemies down, while the explosions ragdoll"; class heavy 1 is 4×, the entries sum to 8×)? | 85; yes; 0.19 locked, as the weapon's `Slam Attack` (alternative 0); direct strikes, as E-7.40 rule 1 takes them, with the explosion added | IGT-52; Azothane and Jat Kusar with and without a Bane mod; the number of damage numbers of Jat Kusar's first heavy and their size without mods (218 × 4 = 872 once or twice, and 218); Blast procs in 50 heavies without mods (9.5 expected, or none) |
+| OQ-747 | Warfan slams: combo gain of the second hit (normal and heavy slam), the time between the hits, and whether "the stats of a normal slam" also excludes the heavy bonuses | normal slam 1 point per hit, second hit of a heavy slam 0; both at the slam's time; excluded | IGT-53 (Gunsen: 480 and 320); the combo counter after one normal slam on one enemy (1 or 2); the second number of a heavy slam at 12× (320 or 3,840) |
+| OQ-748 | Caustacyst: how long does a pool last (page 8 s, module 4 s); do the pools of successive heavies tick side by side; does a pool take the combo multiplier; where does the wave reach 0 (page 37.5 m, module 35 m) | 8 ticks; yes; yes; 37.5 m | one heavy on a held target: number of ticks of 98; two heavies 2 s apart: numbers per second; one heavy at 12×: 98 or 1,176 per tick |
+| OQ-749 | Orvius, quick throw: the type of the 10 per tick (Slash or Cold); which data attack the final explosion is and whether it counts as a heavy; the damage bucket of the ticks | Slash; `Throw Recall Explosion` (586), no heavy; as the throw (`two_bucket`) | quick throw on one target without mods: the three numbers and their type, then 586 or 293; the combo counter before and after; the ticks with Pressure Point alone |
+| OQ-750 | Zenistar: blade damage with the disc out (module 130, page "the same amount", so 298), also on the heavy that calls the disc back; the interval of the aura (page 0.8 s, module 1.2 per second) | 130, on that heavy too; 0.8 s | one light strike without mods, disc in and disc out (298 and 130, or 298 twice); the heavy that calls the disc back (780 or 1,788 at 1×); aura ticks in 20 s |
+| OQ-751 | Shield throws: base damage (Cobra & Crane 10, Prime 20, Sigma & Octantis 375 or 116), their types, crit and status values, and whether the combo-scaled bonuses act on the first two | 10, 20, 375 with the shares and stats of 9.7; no | one aerial throw per weapon without mods; crit rate with Blood Rush at 12× |
+| OQ-752 | `Glass Explosion` of Vitrica and Vitrica Prime: do physical and elemental mods act on the shattered enemy; its status chance; CO on the Vitrica; the combo multiplier on the Prime | each weapon's own page; where it is silent, the page of the other | shatter one glassed enemy with each weapon: without mods (999), with one elemental mod, with Condition Overload and 2 statuses, and by a heavy slam at 2× |
+| OQ-753 | Dabormu's slide orb: does it deal damage, and how many Tau procs does one orb apply to one enemy? | none; one | one slide past a target without mods: numbers and Tau stacks |
+| OQ-754 | Does one heavy of the Corufell fire one or two projectiles? | one | IGT-56: one number of 600, or two |
 
 ---
 
@@ -2272,6 +2558,45 @@ elements, stance or combo: **85**; with Seismic Wave (ΣSlam 2.00) **255**; with
 **510** in one strike (without the bug 2 × 510 = 1,020). Jat Kusar: 218 per heavy at every M_h; with Seismic Wave
 **654**. Korumm Block loop without mods on the struck target: 200 % + 300 % of 260 = **1,300** (BP-13 = `flat`: 1,300 +
 1,040 = 2,340).
+
+**TV-07-38 Scaled projectiles and Jat Kusar's heavies (9.7, E-7.20c).** M_h as given, no enemy side, non-crit.
+Verdilac Block loop without mods (B = 213): strikes (2 × 4 + 2 × 2 + 5) × 213 = 3,621; waves 852 + 426 + 1,065 = 2,343;
+total **5,964** (as `as_data`: 4,260); gain 17, all from the strikes. First wave with Primed Pressure Point (A = 1.65,
+`standard`): **2,257.8**; with CO C = 1.60 on top (`multiplying`, ρ_co = 1): **5,870.28**.
+Argo & Vel (s = 3): `Heavy Attack Glaive` **600** and its AoE **300** at M_h = 1; **7,200** and **3,600** at 12×. With
+Primed Pressure Point and Killing Blow (A_m = 2.85, A_w = 0), M_h = 12 and C = 1.60 (`adding`, ρ_co = 1/3, `co_omit` =
+{combo}): glaive 600 × 3.85 × 12 + 200 × 1.6 = **28,040**, AoE (CO `none`) **13,860**.
+Jat Kusar without mods, M_h = 1: heavy 1 = 4 × 218 + 218 = **1,090**, heavy 2 = 3 × 872 + 218 = **2,834**; at M_h = 12
+**10,682** and **31,610**. With the `Ragdoll` entries counted as strikes: 1,962 and 3,706 at M_h = 1.
+
+**TV-07-39 Warfan slams (E-7.32).** Gunsen `Slam Attack` 320, `Heavy Slam Attack` 480, CC0 0.16, epicentre, non-crit.
+Without mods: normal slam 2 × 320 = **640**; heavy slam at M_h = 1: 480 + 320 = **800**, at 12×: 5,760 + 320 = **6,080**.
+With Primed Pressure Point 1.65, Killing Blow 1.20, Seismic Wave (M_slam = 3) and True Steel 1.20: normal slam 2 × 2,544 =
+**5,088**; heavy slam at 12×: 480 × 3.85 × 3 × 12 = 66,528, then 320 × 2.65 × 3 = 2,544, together **69,072**. Crit chance
+of the two hits: 0.16 × 3.40 = **0.544** and 0.16 × 2.20 = **0.352**.
+
+**TV-07-40 Zenistar (9.7, E-7.51).** Without mods: 100 % light strike **298** with the disc in, **130** with the disc out.
+Launching heavy at 12×: blade 298 × 6 × 12 = 21,456, disc 75 + 350 = 425, together **21,881** (with the combo multiplier
+on the disc: 26,556). The heavy that calls the disc back at 1×: 130 × 6 = **780**. `Disc Impact` with CO C = 1.60: 75 +
+780 × 1.6 = **1,323**. D_disc at M = 1, 5, 9, 10, 12: 10, 50, 90, 100, 100 s. Aura without attack speed: 12 ticks in 10 s,
+50 / 0.8 = **62.5** per second (module rate: 60); with ΣAS 0.55 one tick every 0.516129 s, 19 ticks in 10 s.
+
+**TV-07-41 Wolf Sledge and Orvius throws (E-7.48, E-7.49).** Wolf Sledge, Killing Blow ΣWU 0.60: CT_g = 0.75 / 1.6 =
+**0.46875 s**; IC 0, η 0: 42 releases in (0, 20] (last 19.6875), each with c⁻ = 1 at the detonation. Without damage mods one
+cycle deals 777 + 777 + 1,554 = **3,108**; with a detonation at c⁻ = 141 (M_h = 8) 777 + 777 + 12,432 = **13,986**. Throw with
+Primed Pressure Point and Arcane Arachne (A_m = 1.65, A_w = 1.50, `two_bucket`): **5,147.625**. Crit chance with True Steel
+1.20: throw 0.19 × 2.20 = **0.418**, impact explosion and detonation 0.19 × 3.40 = **0.646**.
+Orvius, quick throw, no attack speed: 1 / 0.75 = 1.333 s < 3 s, so the cycle is **3 s**; in [0, 20] 7 throws, 20 hover
+ticks and 6 explosions. One cycle without mods: 215 + 3 × 10 + 586 = **831**. With CO C = 1.60: throw 559, each tick 10 +
+215 × 1.6 = **354**, explosion 586, together **2,207**.
+
+**TV-07-42 Flags and buckets of table 9-C (9.7).** M_h = 12, non-crit, no CO. Primed Pressure Point 1.65 and Killing Blow
+1.20: Syam's first wave 500 × 2.65 × 12 = **15,900** (`heavy_A` no; with it 23,100); one spine of Arum Spinosa's first heavy
+175 × 3.85 × 12 = **8,085**, all 18 145,530. Crit chance with True Steel 1.20: Syam 0.22 × 3.40 = **0.748** (once: 0.484),
+Arum Spinosa 0.09 × 3.40 = **0.306** (once: 0.198). Caustacyst with Primed Pressure Point and Arcane Arachne 1.50: wave
+225 × 2.50 × 12 = **6,750**, pool 98 × 2.65 × 12 = **3,116.4** per tick, 8 ticks **24,931.2** (4 ticks 12,465.6; without the
+combo multiplier 2,077.6 for 8). Tatsu, first slide with 5 charges and both damage bonuses: 5 × 96 × 2.50 = **1,200**, every later
+slide 0.
 
 ---
 

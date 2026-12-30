@@ -2783,9 +2783,8 @@ When a combined status with 10 live stacks is applied again by the weapon, a 0-d
 one of its two components, at most once per damage instance (`W:Primary_Debilitate` §Notes, rev 2832163; trigger rule:
 `02` E-2.17b). Each component has probability 1/2: UNVERIFIED, no game source gives the odds, only the inspiration does the
 same (JS L10621-10639; `02` OQ-232). Because the proc comes from an extra hit, its Slash (from Rend), Heat, Toxin and
-Electricity DoTs triple-dip faction (`W:Primary_Debilitate` §Notes; `W:Extra_Hit` §Weapon Effects, without Slash). `02`
-E-2.17b does not yet have Bind and Rend among its triggers, although the page says that the arcane works on them (finding
-R3-QA-10 of `round3-open-questions-00-03.md`, ticket SPEC-11a); until it does, no Slash comes from this rule. The seed
+Electricity DoTs triple-dip faction (`W:Primary_Debilitate` §Notes; `W:Extra_Hit` §Weapon Effects, without Slash). Bind
+and Rend trigger the arcane as the six combined elements do, Marrow does not (`02` E-2.17b; R3-QA-10). The seed
 of such a proc is not defined by the wiki (a 0-damage extra hit cannot be its seed); `03` owns the tick. Register row
 D-073 now says "three times" (adopted from OQ-414); the seed stays UNVERIFIED (`03` OQ-313).
 

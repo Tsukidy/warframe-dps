@@ -2281,6 +2281,168 @@ no weapon calculation reads them. Amps are in scope since 2026-12-29 ([decisions
 
 ### 5.12 Weapon passives and Incarnon perks owned here
 
+#### Weapon passives
+
+A weapon passive is an ordinary effect record (§4.2) with a T-02 class, and the user sees and overrides it as field BP-28 of `10`
+§2.2. How the tables are read:
+
+- **Class** is that of §4.1; `–` is unconditional (§4.2). Passives follow T-02 as overview §6.2 defines it, so a class (c) passive takes
+  the user's stack count `m_e` and uptime `u_e`, by default the maximum. The exceptions (overview §6.2 (i) and (iv)) are written out in
+  their rows: Dread, Coda Bassocyst, Acceltra, Akarius, Reconifex, Tatsu, and the shared buff of Evensong, Cantare and Harmony.
+- **Timing stats** (FR, AS, RL, Mag, AE, infinite ammo, wind-up) follow §4.3 and `06` §5.9: a random or external trigger enters as
+  `u_e` times the maximum under `simulated`, with u_e = 1 by default. In a passive that has both kinds of bonus, only the others are
+  driven by E-4.8 and E-4.9.
+- **Level** is the evidence level of `10` §3.2 for the value. "bucket `guess`" means that no source names the bucket and the default rule
+  of §3.2 or the additive bucket of the stat was taken: UNVERIFIED, OQ-470.
+- **Trigger ids** that §4.1 does not name: `on_heavy` (a heavy attack, not a heavy slam), `on_heavy_hit`, `on_heavy_kill`, `on_slam_hit`
+  (one event per enemy hit by a slam), `on_combo_tier` (the combo multiplier rises, `07` §6.9), `on_headshot_kill`, `on_hit_count(k)`,
+  and, outside the schedule and therefore class (c), `on_block`, `on_mercy_kill`, `on_recall_hit`, `on_active_reload`, `while_sprinting`
+  and hits of an alternate fire that the evaluated schedule does not fire.
+- **`stack_timer`** is `shared_lose_all` where the page gives a duration and no expiry rule (Decision, UNVERIFIED).
+- **Consumed charges.** Where a charge is spent by the next attack (Arca Titron, Dorrclave, the shield weapons, Ack & Brunt, Vinquibus),
+  every qualifying attack uses `m_e`; the consumption between attacks is not modelled (Decision, UNVERIFIED).
+
+- **Buffs for all weapons.** The buffs of Evensong, Cantare, Harmony and Afentis reach every weapon of the player, not only the weapon that
+  makes them: `weapon_class_scope` = primary, secondary, melee and archgun ("to all allies within Affinity Range"; Afentis: "both
+  primary, secondary, melee, and atmospheric Archguns"). Each stat acts only where the weapon has it (MS and RL not on melee). While the
+  weapon itself is evaluated, its row holds as class (c). While another weapon is evaluated, the app cannot know that the buff is there,
+  so it is an entry of the scenario's buff list, class (u) of §4.1: off until the user adds it, then the same values in every T-02 mode
+  with the user's `u_e` (Decision). Jade's Ensemble is the loadout statement SI-04 for every weapon.
+
+**Ranged weapons**
+
+| Weapon | Attack filter | Trigger | Class | Duration, stacks | Bucket and value | Level | Source |
+|---|---|---|---|---|---|---|---|
+| Dread | "Uncharged Shot", "Charged Shot"; not the Incarnon form, which neither uses nor changes the counter | consecutive hits, `hit_unit` `pellet` (multishot and punch-through hits count) | (b), counted by the schedule under `all_max` and `simulated`, off under `none`; the user may fix ×1, ×2 or ×3 | no more than 5 s between shots; reset by a longer pause or by a shot of which every arrow misses | G: ×2 from the third consecutive hit, ×3 after 90 (the rule below) | `stated` | `W:Dread` §Notes rev 2825429; AC-08; IGT-64 is a check; TV-04-73 |
+| Dual Toxocyst, Frenzy | all attacks (headshots of the Incarnon form start it too; that form takes no infinite ammo, `06` E-6.7) | `on_headshot`; heads only, not other weak points | (b) | 3 s, `refresh` | ΠM_fr ×2.5 ("+150 %", multiplicative); infinite ammo; E[TOX] +1.00, combining, position 9 (sub 6) of `01` §4.10.1, `dot_scaling` true (UNVERIFIED) | `stated`; the position `guess` (`01` OQ-104) | `W:Dual_Toxocyst` §Characteristics, §Notes rev 2838710; `W:Dual_Toxocyst_Incarnon_Genesis` rev 2839231; TV-04-74 |
+| Athodai, Athodai Prime, Overdrive | started by the primary fire; while it is on, the alternate fire is disabled | `on_weak_point_kill` | (c) | 8 s, Prime 12 s; `no_refresh_while_active` | FR +1.00 (additive); infinite ammo | `stated` | `W:Athodai` §Notes rev 2822615; `W:Athodai_Prime` §Notes rev 2822616 |
+| Akmagnus Prime, Magnus Prime, Chamber Cascade | all attacks | `on_hit` (`pellet`) and each damage tick of a status, chance 0.04 each | (b) | 4 s, `refresh` | infinite ammo. The uptime that fits λ hits and ticks per second is `1 − 0.96^(4λ)` (0.558 at 5 per second, 0.962 at 20); the user may type it as u_e | `stated` | `W:Akmagnus_Prime` §Characteristics rev 2820967; `W:Magnus_Prime` §Characteristics rev 2822772 |
+| Perigale, Perigale Prime, Gale Force | all attacks | 4 headshots in one burst, or `on_headshot_kill` | (b) (the kill is external) | 4 s, `refresh` | infinite ammo | `stated` | `W:Perigale` §Characteristics rev 2820980; `W:Perigale_Prime` §Characteristics rev 2820981 |
+| Knell, Knell Prime, Death Knell | all attacks | `on_weak_point_hit`, `hit_unit` `pellet` ("can generate max stacks instantly from a single shot") | (b) | 2 s, 3 stacks, `shared_lose_one` | CD_abs +0.50 and SC_abs +0.20 per stack (`02` §4.3, §4.6); infinite ammo | `stated` | `W:Knell` §Notes rev 2820977; `W:Knell_Prime` §Notes rev 2820979; AC-87 |
+| Arca Scisco, Target Analysis | all attacks | `on_hit`, `hit_unit` `shot` | (b) | 2 s, 5 stacks, `shared_lose_one` | CC_abs +0.04 and SC_abs +0.04 per stack | `stated` | `W:Arca_Scisco` §Notes rev 2799759 ("added after mods") |
+| Pyrana Prime, second pistol | all attacks | 3 kills, each within 2 s of the last | (c) | 6 s; not refreshed | ΠM_fr ×1.4 (multiplicative); the magazine gains another modded magazine, so Mag ×2 | `stated` | `W:Pyrana_Prime` §Characteristics, §Notes rev 2785521 |
+| Buzlok, beacon | "Normal Attack" and the beacon itself | a hit of "Beacon" (alternate fire) | (c), so on by default | 20 s; survives the death of the target | CC_abs +0.50 | `stated` | `W:Buzlok` §Characteristics, §Notes rev 2762113 |
+| Daikyu Prime | all attacks | –; gate: weak-point hit | – | – | ΣCC_WP +2.50, additive with Point Strike and Primary Acuity | `stated` | `W:Daikyu_Prime` §Characteristics rev 2825430 |
+| Vesper 77 | all attacks | `while_aiming` | (b) | – | CD_rel +0.40, additive with Target Cracker | `stated` | `W:Vesper_77` §Characteristics rev 2827285 |
+| AX-52, hip fire | all attacks | not aiming (`aim_state` BP-21, else T-38; `06` §5.9) | (b) | – | AE +0.75, which alone reaches the cap of `06` E-6.7 | `stated` | `W:AX-52` §Characteristics rev 2820929. Its aimed headshots are ΣCC_HS in `02` §4.2 |
+| Velox, Velox Prime | all attacks | – | – | – | AE +0.20; +0.40 instead with Protea (gate: equipped warframe) | `stated` | `W:Velox` §Characteristics rev 2781435; `W:Velox_Prime` rev 2818532 |
+| Velox, Velox Prime, Zhuge Prime | reload | `on_reload_from_empty` | (b), follows the schedule | that reload | RL +0.50 (Zhuge Prime 3 s → 2 s) | `stated`; bucket `guess` | as above; `W:Zhuge_Prime` §Characteristics, §Notes rev 2825409 |
+| Acceltra, Acceltra Prime | reload | `while_sprinting` | (c), **off in every mode until the user switches it on** | – | RL +0.25; +0.50 instead with Gauss (gate: equipped warframe) | `conflict`: the seconds in §Notes do not fit the percentage (OQ-471) | `W:Acceltra` §Characteristics, §Notes rev 2774017; `W:Acceltra_Prime` §Notes rev 2789297 |
+| Akarius, Akarius Prime | reload | `while_sprinting` | (c), **off in every mode until the user switches it on** | – | RL +0.50, additive with other reload speed; +1.00 instead with Gauss (gate: equipped warframe) | `conflict` without Gauss (OQ-471); `stated` with Gauss | `W:Akarius` §Characteristics, §Notes rev 2762114; `W:Akarius_Prime` §Notes rev 2789318 |
+| Tenet Spirex, Bullseye Reload | reload | `on_headshot`; heads only | (b) | 4 s, 2 stacks, `refresh` | RL +0.25 per stack (2.4 s → 1.9 s → 1.6 s) | `stated`; bucket `guess` | `W:Tenet_Spirex` §Characteristics, §Notes rev 2673826 |
+| Nagantaka, Nagantaka Prime | reload | `on_headshot_kill` by a bolt | (c) | the next reload | RL +0.50 | `stated`; bucket `guess` | `W:Nagantaka` introduction, §Characteristics rev 2825411; `W:Nagantaka_Prime` rev 2825412 |
+| Reconifex, Active Reload | reload; the extra hit applies to the magazine that follows | `on_active_reload`: the reload button pressed at 22 % to 38 % of the reload | (c), **on under `all_max` only**, off under `simulated` and `none` unless switched on | that magazine | T_rel set to 1 s instead of 5 s (that reload speed does not shorten the 1 s: Decision, UNVERIFIED); Heat extra hit 0.25 (§6.2, BI-03) | `stated` | `W:Reconifex` §Characteristics rev 2826018 |
+| Battacor | "Secondary Fire", "Secondary Fire AoE" | `on_kill` with the primary fire or its status effects | (c) | 1 to 3 charges, all spent by one use | G: × the charges, `m_e` = 3 by default (the full gauge of `06` §6.7), 1 under `none`, because the attack cannot fire without a charge (Decision) | `stated` | `W:Battacor` §Notes rev 2814677 ("3 charges does 3x damage") |
+| Evensong, Evensong Devotion | all attacks of every weapon of the player ("Buffs for all weapons" above) | `on_kill` | (c) | 30 s, `refresh` | MS +0.35 | `stated`; bucket `guess` | `W:Evensong` §Characteristics, §Notes rev 2835001 |
+| Cantare, Cantare Chorale | reload of every weapon of the player (as Evensong) | `on_recall_hit` | (c) | 30 s, `refresh` | RL +0.20 | `stated`; bucket `guess` | `W:Cantare` §Characteristics, §Notes rev 2797776 |
+| Evensong, Cantare, Harmony together, Jade's Ensemble | all attacks of every weapon of the player (as Evensong) | loadout statement SI-04 | (c), **off in every mode until the user states it** | 60 s | replaces the single buffs: MS +0.70, RL +0.60, SD +0.60, all three on whichever weapon is evaluated | `stated`; buckets `guess` | the same pages; `W:Harmony` §Characteristics rev 2789911 |
+| Afentis, Afentis Prime, Ballistari Might | all attacks of every weapon of the player (as Evensong) | `in_zone` (the thrown spear) | (c) | 10 s in the field; 40 s after a kill in it | RL +0.50, FR +0.20 (melee: AS +0.20) | `stated`; bucket `guess` | `W:Afentis` §Characteristics rev 2837262; `W:Afentis_Prime` rev 2837263 |
+| Coda Bassocyst | all attacks; "Alt-Fire" takes no multishot (`02` §4.1) | `on_mercy_kill` | (c), **off in every mode until the user switches it on** | 20 s, `refresh` | A +1.00 and MS +1.00, additive with mods | `stated` | `W:Coda_Bassocyst` §Characteristics rev 2837462 |
+| Enkaus, ink-stained targets | "Primary" | the target is hit by "Alt-Fire" or touches the puddle that it leaves (8 m, 10 s); with Follie (gate: equipped warframe, SI-06) also her Inkblot, without any use of the alternate fire | (c) | 20 s on the target; Inkblot of her abilities 10 s | infinite ammo (the 0.33 rounds that each hit gives back add nothing to that) | `stated` | `W:Enkaus` §Characteristics rev 2813154; `W:Follie/Abilities/Passive` rev 2768755 |
+| Enkaus, execution | "Primary" and its extra hits | `target_health_below(0.35)` on an ink-stained target (the row above, Inkblot included) | (a), `layered` pass only | – | no bucket: the target dies at once, which shortens the time to kill (`08`); not bosses, Thrax and Kuva Larvlings | `stated` | idem |
+| Vadarya Prime, second zoom | all attacks | `while_aiming` in the second zoom | (b) | – | CD_rel +0.50. The weapon data have no `Zoom` field, so this is a hand record. Shots in the first zoom do not build the sniper combo but use it | `stated`; bucket `guess` | `W:Vadarya_Prime` §Characteristics rev 2827759; AC-84 |
+| Weapon zoom levels | all attacks | `while_aiming` | (b) | – | the zoom level's crit chance, crit damage or headshot bonus; zoom level selectable (default highest under `all_max`) | `stated` | D-406; weapon data `Zoom`; for example `W:Perigale` §Characteristics rev 2820980 ("additive to Vital Sense") |
+| Gotva Prime | all attacks | `on_status(any)`, chance 0.15 per hit that applies ≥ 1 status; several statuses in one hit do not raise the chance | (b) | `consume_on = next_shot`; a miss does not use it up | the next hit's CC is **set** to 3.00 (ignores every other crit-chance modifier; Vigilante can still raise the tier) | `stated` (15 % confirmed by DE) | `W:Gotva_Prime` §Characteristics rev 2805118 |
+| Sagek Prime | all attacks | `on_crit`, chance 0.06 | (b) | `consume_on = next_shot`; the chance persists through misses | the next shot's SC is **set** to 5.00 (5 procs; ignores every other status-chance modifier; Encumber triggers once) | `stated` | `W:Sagek_Prime` §Characteristics rev 2790964 |
+
+**Dread's counter.** With h⁻ = the hits counted before the shot is fired, all pellets of that shot take the factor
+
+- 1 for h⁻ < 2, 2 for 2 ≤ h⁻ < 90, 3 for h⁻ ≥ 90,
+
+because "all subsequent shots" get it: with one arrow per shot that is ×2 from the third consecutive hit and ×3 from the 91st. That the pellets of one
+shot do not raise each other's factor is a Decision (UNVERIFIED). The counter starts at 0 in every window, and only direct hits count. EV:
+`E[factor] = 1 + P(h⁻ ≥ 2) + P(h⁻ ≥ 90)` over the pellet counts of the earlier shots. As a member of G the factor multiplies the
+adding CO term and the DoT seed ("total damage"), like the sniper combo it is modelled on (Decision, UNVERIFIED).
+
+**Ranged weapons, bonus with the signature warframe.** All rows are gated on the equipped warframe (SI-06, the prime version included) and are off
+in every mode while no frame is set. Those of Velox, Acceltra, Akarius and Enkaus (Follie's Inkblot) stand in their rows above.
+
+| Weapon, warframe | Attack filter | Trigger | Class | Duration, stacks | Bucket and value | Level | Source |
+|---|---|---|---|---|---|---|---|
+| Alternox, Alternox Prime; Gyre | all attacks | – | – | – | MS +0.20, additive with multishot mods | `stated` | `W:Alternox` §Characteristics rev 2791901; `W:Alternox_Prime` rev 2817423 |
+| Knell, Knell Prime; Harrow | all attacks | – | – | – | Mag+ 1 | `stated`; bucket `guess` | `W:Knell` §Notes rev 2820977; `W:Knell_Prime` §Notes rev 2820979 |
+| Phantasma, Phantasma Prime; Revenant | all attacks | – | – | – | Mag+ 4 (11 → 15) | `stated`; bucket `guess` | `W:Phantasma` §Notes rev 2791922; `W:Signature_Weapon` rev 2837291 |
+| Hystrix, Hystrix Prime; Khora | all attacks | `on_headshot`, chance 0.08 | (b) | at once | instant reload. `06` has no rule for a random refill, so it changes nothing yet and is flagged; without it the mean number of headshots until a real reload is n, with it `((1 − p)^(−n) − 1)/p` (n = 16: 35.0) | `stated`; the model is open | `W:Hystrix` §Characteristics rev 2807654; `W:Hystrix_Prime` rev 2789320 |
+| Tenora, Tenora Prime; Octavia | alternate fire | `on_headshot_kill`, chance 0.20 | (c) | at once | the magazine is refilled; as for Hystrix, no effect until `06` has a rule | `stated`; the model is open | `W:Tenora` §Notes rev 2791908; `W:Tenora_Prime` rev 2791909 |
+| Pandero, Pandero Prime; Octavia | alternate fire starts it | `on_headshot_kill` | (c) | not stated | RL +0.20 | `stated`; bucket `guess` | `W:Pandero` §Notes rev 2796638; `W:Pandero_Prime` §Notes rev 2784085 |
+
+Apart from these, `W:Signature_Weapon` (rev 2837291) lists no ranged bonus that changes the damage or timing of its own weapon: the rest is ammo reserve, projectile
+speed, punch through, the switch time of Fulmin, or an effect on abilities, on healing or on the melee combo (Rauta with Kullervo).
+
+**Melee weapons**
+
+| Weapon | Attack filter | Trigger | Class | Duration, stacks | Bucket and value | Level | Source |
+|---|---|---|---|---|---|---|---|
+| Lesion, Frenzy | all attacks | `on_status(any)` | (b) | 6 s, one stack, `no_refresh_while_active` | attack speed ×1.15, the multiplying term as_k of `07` E-7.2 and not a member of ΣAS; E[TOX] +1.00, combining, position 9 (sub 6) of `01` §4.10.1, `dot_scaling` true (both UNVERIFIED, as for Dual Toxocyst); SC_abs +0.25 | `stated` | `W:Lesion` §Notes rev 2805596; AC-104 |
+| Sibear | all attacks | `on_heavy`; a heavy slam does not count | (b) | 4 s, `refresh` (not stated) | SC_abs +0.50 | `stated` | `W:Sibear` §Notes rev 2825760 (`30 % × (1 + 60 %) + 50 %`) |
+| Dorrclave, Rising Vendetta | all attacks | 10 kills or assists | (c) | the next 10 attacks that strike an enemy | SC_abs +1.00; follow-through +0.5 (several targets only, `07`) | `stated` | `W:Dorrclave` §Characteristics rev 2812872 ("after mods") |
+| Ekhein, Heavy Insight | all attacks | `on_heavy_hit` | (b) | 8 s, `refresh` (not stated) | A +0.80; AS +0.20 | `stated`; the page does not state the buckets: `guess` | `W:Ekhein` §Characteristics rev 2789898 |
+| Galariak Prime | all attacks | `status_count` over a closed list: Impact, Puncture, Slash, Heat, Cold, Electricity, Toxin, Radiation, Gas, Magnetic, Viral, Corrosive, Void, Tau. Bind, Marrow and Rend do not count (stated). Blast is not on the list and does not count (flagged, `02` OQ-245) | (a) | – | CC_abs +0.10 per type on the target (`02` §4.2); the count differs from the n of the CO family | `stated`; Blast `guess` | `W:Galariak_Prime` §Characteristics rev 2837247; AC-146 |
+| Wrath, Gravitic Slash | all attacks | `on_slam_hit` | (b) | 10 s, 10 stacks, `refresh` | CC_rel +0.15 per stack, additive with True Steel | `stated` | `W:Wrath` §Characteristics rev 2824341 |
+| Pride, Coronal Ejection | all attacks | `on_slam_hit` | (b) | 10 s, 10 stacks, `refresh` | SC_rel +0.15 per stack, additive with Melee Prowess | `stated` | `W:Pride` §Characteristics rev 2822841 |
+| Dual Viciss | all attacks | `on_status(GAS)`, `hit_unit` `instance`: one stack per hit and enemy, however many Gas procs it makes | (b) | 10 s, 5 stacks, `refresh`, `shared_lose_all` | AS +0.07 per stack, additive with Fury | `stated` | `W:Dual_Viciss` §Characteristics, §Notes rev 2797493 |
+| Amanata, Amanata's Rolls | all attacks | a die of six faces at the start and after every 30 hits, `on_hit_count(30)` | (b) | until the next roll; one face at a time | face 1: CC_abs +0.40; 2: SC_abs +0.30; 3: A_sd +0.30; 4: range only; 5: AS +0.20; 6: all of them. `all_max`: face 6. `simulated`: CC_abs, SC_abs and A_sd follow the die: each alone with probability 1/6, all three together with 1/6, none with 1/3. AS follows the rule for timing stats instead: a constant `u_e` × 0.20, by default u_e = 1 and so +0.20, whatever the die shows; u_e = 1/3 is the mean share of the time that the die gives | `stated`; "Final" is not explained and is read as "after mods", as on Knell: buckets `guess`. For status damage that is the same as joining A_sd | `W:Amanata` §Characteristics rev 2789907 |
+| Coda Motovore | all attacks | the build | – | – | each Impact, Puncture and Slash mod value ×6 in `sum_phys` (`01`; the Impact of an Adversary bonus is base damage and is not raised). By the largest modded physical type (`02` D-207; Slash without mods): Impact AS +0.40, Puncture +1.5 m range, Slash SC_rel +1.00 | `stated`; that the +1.00 adds to status mods and the +0.40 to speed mods is `guess` (`02` OQ-242) | `W:Coda_Motovore` §Characteristics, §Notes rev 2829514 |
+| Venato Prime | all attacks | `on_status(s)`, chance 1.00, for every s but Radiation, Bind, Marrow and Rend | (b) | – | one Tau proc per status applied (`02`, `03`). A Tau proc made this way starts no further one (Decision, UNVERIFIED); Melee Influence does not spread it | `stated`; the four excluded types `known_bug` (intended: they count) | `W:Venato_Prime` §Characteristics, §Notes, §Bugs rev 2837416; AC-146 |
+| Slaytra | all attacks | – | – | – | `status_dur_type[SLA]` +1.00, additive with SD | `stated` | `W:Slaytra` §Characteristics rev 2804697 |
+| War, War Prime | all attacks | –; gate: the target is not ragdolled | – | – | forced Impact proc on every hit. The weapon data already list it on "Normal Attack" and "Slam Attack" (`ForcedProcs`), so it is not added a second time there; the page's condition is the gate. "Heavy Slam Attack" lists only Lifted: there the passive adds the forced Impact proc | `stated` | `W:War` §Characteristics rev 2786360; `W:War_Prime` rev 2836790; `Module:Weapons/data/melee` rev 2839255 |
+| Cobra & Crane, Cobra & Crane Prime; Sigma & Octantis; Silva & Aegis, Silva & Aegis Prime | the next attack | `on_block` | (c) | 4 stacks, spent by the next attack | CC_rel +0.15 and SC_rel +0.15 per stack, additive with True Steel and Melee Prowess | `stated` | `W:Cobra_&_Crane` rev 2677800, `W:Cobra_&_Crane_Prime` rev 2779541, `W:Sigma_&_Octantis` rev 2808876, `W:Silva_&_Aegis` rev 2826145, `W:Silva_&_Aegis_Prime` rev 2783792, each §Characteristics |
+| Ack & Brunt | the next attack | `on_block` of primary elemental damage (Heat, Cold, Electricity or Toxin) | (c); the user names one of these four, and without one it is 0 | 4 stacks, spent by the next attack | E[t] +0.175 per stack (up to +0.70) of the blocked element, additive with elemental mods, combining (position 9, sub 6, UNVERIFIED) | `conflict`: §Notes reads as here, §Characteristics as 17.5 % of the absorbed damage (alternative, OQ-470) | `W:Ack_&_Brunt` §Characteristics, §Notes rev 2817288 |
+| Vinquibus (Melee), Vinquibus Precision | melee attacks | headshots with the primary form, 2 stacks each | (c) | 16 stacks; an attack that connects spends 1 | A +2.50 while a stack is left (not per stack) | `stated`; bucket `guess` | `W:Vinquibus` §Characteristics rev 2811587 |
+| Vinquibus (Primary), Vinquibus Ferocity | primary attacks | `on_melee_kill`, 4 stacks each | (c) | 16 stacks; a shot spends 1 | "+100 % ammo efficiency", read as infinite ammo and not as AE under its cap of 0.75 (Decision, UNVERIFIED) | `stated`; bucket `guess` | idem |
+| Tonkkatt | all attacks | `on_combo_tier`, one stack each (`07` §6.9 gives the event) | (b) | 15 s, 30 stacks, `refresh`, `shared_lose_all` | E[HEA] +0.04 per stack (up to +1.20), non-combining; `dot_scaling` true (UNVERIFIED) | `stated` | `W:Tonkkatt` §Characteristics, §Notes rev 2820301 |
+| Pennant | all attacks | `on_heavy_kill` | (c) | `4·(M − 1) + 2` s with M of that heavy (`07` §6.9), 46 s at 12×; `independent` timers; the page names no maximum, so `m_e` is 1 by default and the user may raise it (Decision, UNVERIFIED) | AS +0.50 per stack, the stacks additive with each other | `stated`; additive with speed mods: bucket `guess` | `W:Pennant` §Characteristics, §Notes rev 2815686 |
+| Tatsu, Tatsu Prime, Soul Swarm | slide attack ("Soul Swarm Projectile", `07` §8.1, §9.7) | `on_kill` | (c), **stored at the start: 5 under `all_max`, 0 under `simulated` and `none`** | 5 charges (9 with Revenant, gate: equipped warframe); 120 s, `refresh`; the first slide spends them all and a single living target gives none back | one projectile per charge | `stated` | `W:Tatsu` §Notes rev 2680005; `W:Tatsu_Prime` §Notes rev 2789292; AUD-ML-19 |
+| Harmony, Harmonic Resonance | all attacks of every weapon of the player ("Buffs for all weapons" above) | `on_heavy_kill` | (c) | 30 s | SD +0.30. The DoT detonation of its heavy attacks is `03` §9.7 | `stated`; bucket `guess` | `W:Harmony` §Characteristics, §Notes rev 2789911 |
+| Garuda Talons, Garuda Prime Talons, with the mod Blending Talons | all attacks | `target_affected_by(SLA)`, from any source | (a) | – | additional combo count chance p_acc +1.00 at rank 3 (0.25 per rank step; `07`) | `stated` | `W:Blending_Talons` §Stats rev 2784639; `W:Garuda_Talons` §Notes rev 2830154 |
+| Corufell Prime | heavy attack | – | – | – | ΣWU +0.50 ("Innate 1.5x Heavy Attack Wind Up Speed"): 1.3 s → 0.867 s | `conflict`: the weapon data give the Prime the same `WindUp` 1.3 as the Corufell; the page value is the default, the alternative is no bonus (OQ-471) | `W:Corufell_Prime` introduction, §Characteristics rev 2832659 (the game's description: "even faster Heavy Attacks"); `Module:Weapons/data/melee` rev 2839255 |
+| Fragor, Fragor Prime with the Brokk skin | all attacks | the cosmetic, stated by the user | –; off until stated | – | AS +0.05; combo duration −1 s (flat) | `stated`; bucket `guess` | `W:Fragor_Brokk_Skin` rev 2800223 |
+| Scindo, Scindo Prime with the Manticore skin | all attacks | the cosmetic, stated by the user | –; off until stated | – | A +0.15 (additive: `100 × (1 + 1.2 + 0.15) = 235`); attack speed ×0.85, a multiplying term as_k = −0.15 (`0.917 × 1.3 × 0.85 = 1.0133`) | `stated` | `W:Scindo_Manticore_Skin` §Notes rev 2800246 |
+| Arca Titron, Slam Capacitor | slam attacks of Arca Titron only (gate `slam`: `07`'s flag `slam`, set on its kinds slam and heavy_slam; heavy_slam membership UNVERIFIED (Decision: included); Slam-typed stance entries, which `07` §7.1 excludes from single-target damage (`07` OQ-710), would use the charges without consuming them) | `on_kill` (kills with the weapon except direct slam kills; DoT kills, slam DoTs included, grant charges) | (c) | max 5 charges; charges never expire, a slam attack consumes them, and stance combo slams use them without consuming; kills are external (CD-11, §4.1), so every slam uses the class (c) stack count m_e (5 under `all_max`, the user value under `simulated`, 0 under `none`); not modelling consumption between slams is a Decision (UNVERIFIED) | A +2.50 per charge (+12.50 at 5); additive to base damage (Pressure Point, Arcane Fury), multiplicative with `M_slam` (Seismic Wave, Nira's set; `W:Arca_Titron` L30); the +2 m range per charge matters only to the multi-target mode (TV-04-48) | `stated` | `W:Arca_Titron` L27-35; `W:Melee` L183 ("base damage instead of Slam Damage"); `01` Table 4.8-A; `07` E-7.32; `W:Arca_Titron` §Unique Trait read again at rev 2823478, unchanged |
+
+**Melee weapons, bonus with the signature warframe** (AC-150). Gate as above: the equipped warframe (SI-06). That of Tatsu stands in its row.
+
+| Weapon, warframe | Attack filter | Trigger | Class | Duration, stacks | Bucket and value | Level | Source |
+|---|---|---|---|---|---|---|---|
+| Tekko, Tekko Prime; Atlas | all attacks | – | – | – | SC0+ +0.06 (0.10 → 0.16; Prime 0.26 → 0.32) | `stated` | `W:Tekko` §Notes rev 2785101; `W:Tekko_Prime` §Notes rev 2789893 ("base Status Chance") |
+| Volnus, Volnus Prime; Gara | radial hits of slams | – | – | – | +1.00 radial slam damage. The bucket is unknown; default ΣSlam (`M_slam`, additive with Seismic Wave), alternative a separate factor 2 in G | `stated`; bucket `guess` | `W:Volnus` §Notes rev 2789899; `W:Volnus_Prime` §Notes rev 2789900 |
+| Venato, Venato Prime; Caliban | all attacks | – | – | – | additional combo count chance p_acc +0.50 (`07`) | `stated` | `W:Venato` §Characteristics rev 2789913; `W:Venato_Prime` rev 2837416 |
+| Corufell, Corufell Prime; Citrine | heavy attack | – | – | – | ΣWU +0.20: wind-up **speed**, not heavy attack efficiency | `stated` | `W:Corufell` §Notes rev 2813526; `W:Corufell_Prime` §Notes rev 2832659; `W:Signature_Weapon` rev 2837291; they win over the gallery of `W:Melee_Combo` |
+| Dual Keres, Dual Keres Prime; Khora | heavy attack | – | – | – | heavy attack efficiency +0.20 | `stated` | `W:Dual_Keres` rev 2677801; `W:Dual_Keres_Prime` rev 2610137 |
+
+The bonus of Dorrclave with Dagath is healing only.
+
+**Passives held by another section.** Each is entered once, there:
+
+| Weapon | Passive | Section |
+|---|---|---|
+| Cedo, Cedo Prime | +0.60 per status | §2.1 |
+| Tenet Plinx, alternate fire | × magazine | §3.2; `06` §6.4 |
+| Javlok, throw explosion | × (1 + 0.20 × rounds) | §3.2; `06` §6.4 |
+| Dual Coda Torxica | spores: factor 1.50, twice on DoT | §3.2 |
+| Glory | Judgments: vulnerability +0.50 | §5.7 |
+| Rain & Shine | Sunshower: finisher damage +1.50 with 3 enemies near | §7.2 |
+| Cestra, Incarnon form | crit chance that rises with uninterrupted fire | a perk row, entered once under "Incarnon perks" below (ticket SPEC-04h) |
+| Synapse, Coda Synapse, Kuva Chakkhurr; Epitaph and Epitaph Prime with Sevagoth | headshot bonus | `02` §4.5 |
+| AX-52, aimed headshots | +4.00 crit chance | `02` §4.2 |
+| Bubonico, Coda Bubonico, explosion of the alternate fire | +9 s status duration | `03` OQ-318 |
+| Purgator 1 | a Gas cloud where an enemy was killed | none: it needs a kill and does nothing to a single target |
+
+**Passives that make an extra damage event** (NF-1). This table holds the trigger; the event itself, its size and its rolls belong to `06` §9.2.
+
+| Weapon | Trigger | Class | Event | Level | Source |
+|---|---|---|---|---|---|
+| Basmu | `on_reload_from_empty` (the battery is emptied), player on the ground | (b), follows the schedule | 3 pulses of True damage; RL +0.15 is enough to lose the third | `stated` | `W:Basmu` §Characteristics, §Notes rev 2826423 |
+| Shedu | the battery is emptied | (b), follows the schedule | one pulse of Impact damage with a status effect | `stated` | `W:Shedu` §Characteristics rev 2827089 |
+| Quatz | `on_reload_from_empty` | (b), follows the schedule | Electricity shockwave with a forced proc | `stated` | `W:Quatz` §Characteristics rev 2795343 |
+| Aksondol | `on_reload` | (b), follows the schedule | one Cold proc per round spent, within 1 m per round of the player (T-27); it feeds the Cold crit bonus | `stated` | `W:Aksondol` §Characteristics rev 2823693 |
+| Mausolon, primary fire | `target_affected_by(Lifted)` | (a) | up to 13 more instances of the direct hit; how many is `situational` | `stated` | `W:Mausolon` §Characteristics rev 2817559 |
+
+The lightning strikes of Vadarya Prime (AC-84), the flame puddle of Cortege, the orb bolts of Grimoire and the full-magazine charge of Angstrum
+and Prisma Angstrum have no condition of their own that this section would hold: `06` §9.2 and EC-06-44.
+
+#### Incarnon perks
+
 | Item | Bucket and value | Class | Source |
 |---|---|---|---|
 | CO-type Incarnon perks, Cedo | C (§2.1) | (a) | §2.1 |
@@ -2291,13 +2453,9 @@ no weapon calculation reads them. Amps are in scope since 2026-12-29 ([decisions
 | Phenmor Lingering Judgement | `sum_hs_mult` +0.50 for 8 s after 2 headshots within 2 s | (b) | `W:Phenmor` |
 | Braton Incarnon multishot-pellet damage; Torid Plentiful Mayhem | G (§3.2) | (b) | §3.2 |
 | Torid Incarnon last-shot multishot | MS +3 on the last shot of a magazine | (b) | `F:weapon` §16 |
-| Weapon zoom levels | the zoom level's crit chance, crit damage or headshot bonus, class (b) `while_aiming`; zoom level selectable (default highest under `all_max`) | (b) | D-406 |
 | Prelude of Might-type perks ("+X base crit damage when CC < 40 %") | `cd_base_add`, `02` | (a) | `F:mods` §9 |
 | Dread Incarnon Hitman's Opportunity | flat X = +70 (charged shot and Incarnon form); C +1.00 below 50 % health (§2.1); on the multiplying Incarnon form (row 36) the term multiplies B_ref, not B' (E-4.3 `cond_flat_excluded`; Decision, UNVERIFIED, OQ-442) | –; (a) | `W:Dread_Incarnon_Genesis` (fetched 2026-11-23) lines 46-52 |
 | Strun Incarnon Blazing Barrel | `MS0+` +0.05 per stack, 5 stacks ("adds 0.25 pellets to the base Multishot of both forms when fully stacked") | (b) `on_fire`, `max_stacks` 5, `reset_on = (on_reload, 1)` | `W:Strun_Incarnon_Genesis` lines 61-72; `02` MS0+ |
-| Gotva Prime passive | after a hit that applies ≥ 1 status: 0.15 chance that the next hit's CC is **set** to 3.00 (ignores every other crit-chance modifier; Vigilante can still raise the tier); several statuses in one hit do not raise the chance | (b) `on_status(any)`, `consume_on = next_shot` | `W:Gotva_Prime` (fetched 2026-11-23) lines 10-15 (15 % confirmed by DE) |
-| Sagek Prime passive | after a critical hit: 0.06 chance that the next shot's SC is **set** to 5.00 (5 procs; ignores every other status-chance modifier; Encumber triggers once); the chance persists through misses | (b) `on_crit`, `consume_on = next_shot` | `W:Sagek_Prime` (fetched) lines 7-12 |
-| Arca Titron Slam Capacitor | A +2.50 per charge, max 5 charges (+12.50), on slam attacks of Arca Titron only (gate `slam`: `07`'s flag `slam`, set on its kinds slam and heavy_slam; heavy_slam membership UNVERIFIED (Decision: included); Slam-typed stance entries, which `07` §7.1 excludes from single-target damage (`07` OQ-710), would use the charges without consuming them); additive to base damage (Pressure Point, Arcane Fury), multiplicative with `M_slam` (Seismic Wave, Nira's set; `W:Arca_Titron` L30); the +2 m range per charge matters only to the multi-target mode (TV-04-48) | (c) `on_kill` (kills with the weapon except direct slam kills; DoT kills, slam DoTs included, grant charges); charges never expire, a slam attack consumes them, and stance combo slams use them without consuming; kills are external (CD-11, §4.1), so every slam uses the class (c) stack count m_e (5 under `all_max`, the user value under `simulated`, 0 under `none`); not modelling consumption between slams is a Decision (UNVERIFIED) | `W:Arca_Titron` L27-35; `W:Melee` L183 ("base damage instead of Slam Damage"); `01` Table 4.8-A; `07` E-7.32 |
 
 ### 5.13 Values other documents delegate to this catalogue
 
@@ -3146,6 +3304,10 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-144 | Takedown's echo ignores armor, carries no status, does nothing on overguard and does not echo itself; Marked for Death is one event per cast, at most in the burst metric. | §6.7; BI-05; TV-04-71 |
 | EC-04-145 | The ban on recursive status effects of Hotfix 45.0.3 was reverted in 45.0.4; only the older one on Blast is live. | §6.4 |
 | EC-04-146 | Coda Bassocyst "Alt-Fire" takes no extra hit from Toxic Lash, Resupply and Silken Stride, but Xata's Whisper works (known bug). | §6.1; `W:Coda_Bassocyst` §Known Bugs |
+| EC-04-150 | Dread's hit counter belongs to its normal form only: the factor of a shot is read before the shot, so its own pellets do not raise it; the Incarnon form neither uses nor changes the count, and a single hitting pellet of a shot keeps it alive. | §5.12; TV-04-73 |
+| EC-04-151 | A passive can feed the composition and the schedule at once (Frenzy of Dual Toxocyst and of Lesion). The element holds a combining position only while the buff is on, so EV mixes the damage of the two states (`01` E-1.14) and never averages the elements. | §5.12; TV-04-74 |
+| EC-04-152 | A passive that needs a special action (mercy kill of Coda Bassocyst, sprint reload of Acceltra and Akarius) is off in every mode, `all_max` included, until the user switches it on; the Active Reload of Reconifex is on under `all_max` only. | §5.12; `10` §3.4 (BP-28) |
+| EC-04-153 | A signature bonus needs the equipped warframe (SI-06) and is off while none is set, also under `all_max`: it is a gate, no condition. | §5.12; `10` §4.1 |
 
 ---
 
@@ -3270,6 +3432,8 @@ Tap and the other independent multipliers are D-403.
 | OQ-467 | Takedown: is the pulse taken from the damage after or before armor? Is it multiplied by Viral or a vulnerability again, and does a pulse feed the next one? Does innate damage reduction count a second time on the target that was hit, and do class or status reduction, attenuation or M_dps act on the pulse? | after armor (`W:Update_45:_Tau`, Hotfix 45.0.3: "no longer doubly mitigated by enemy armor"); no; no; innate reduction twice, the others only inside the hit (§6.7) | IGT-26, once more with 10 Viral stacks on the target, and the pulse after a second without own damage; once more on an enemy with innate reduction and no armor or its armor stripped: pulse over displayed damage at Str 1 is 0.50 · (1 − `innate_dr`) or 0.50 |
 | OQ-468 | Do Toxic Lash, Xata's Whisper, Resupply, Silken Stride, Demonium, Gastroparesis and Reconifex see the procs of their own parent hit, as Sangodae does? | no (`xh_sees_parent_procs = false`, `guess`) | IGT-21 |
 | OQ-469 | Resupply: does a second pack of another element, looted after the first shot, add a second extra hit ("can gain an additional bonus", `W:Resupply` rev 2823131), and how many can run together? | not modelled: one element in BI-03 | Resupply Heat, fire once, loot a Cold pack: count the extra hits and their types |
+| OQ-470 | Weapon passives whose page names a number but not its bucket (§5.12): (a) Ekhein's +80 % damage and the +250 % of Vinquibus (Melee): additive with Pressure Point? (b) Volnus with Gara: Slam Damage or a factor of its own? (c) Amanata's "Final" bonuses: added after mods? (d) reload, attack-speed, crit-damage, multishot and status-duration passives without a statement (Velox, Zhuge Prime, Tenet Spirex, Nagantaka, Evensong, Cantare, Harmony, Afentis, Pandero, Ekhein, Pennant, Coda Motovore, Vadarya Prime, Brokk skin): additive with the mods of that stat? (e) the magazine rounds of Knell and Phantasma: before or after magazine mods? (f) Ack & Brunt: 17.5 % of the weapon's damage or of the blocked damage? (g) Vinquibus (Primary): infinite ammo or capped efficiency? | (a) A; (b) ΣSlam; (c) CC_abs, SC_abs, A_sd; (d) additive; (e) after (Mag+); (f) of the weapon's damage; (g) infinite ammo | (a) Ekhein with Primed Pressure Point, a light hit before and after a heavy hit: ratio 3.45/2.65 = 1.302 (additive) or 1.8; (b) Volnus on Gara with Seismic Wave, slam ratio with and without Gara: 4/3 or 2; (e) Phantasma on Revenant with a +30 % magazine mod: 18 or 20 rounds in the arsenal; the others in the same way with one mod of the stat |
+| OQ-471 | Weapon pages against other numbers: (a) Corufell Prime "Innate 1.5x Heavy Attack Wind Up Speed", while the weapon data give `WindUp` 1.3 as for the Corufell: is the 1.5 still to be applied, and is it additive with wind-up mods? (b) sprint reload of Acceltra (+25 %, page: 2 s → 1.75 s), Acceltra Prime (1.6 s → 1.4 s), Akarius (+50 %, 3.4 s → 2.55 s) and Akarius Prime (2.4 s → 1.8 s), and of the Acceltra pair with Gauss (+50 %, 1.5 s and 1.2 s): the seconds are the reload time cut by half the percentage, not divided by 1 + RL | (a) applied, ΣWU +0.50; alternative none; (b) the percentages, which the pages print twice, as RL: 1.6 s, 1.28 s, 2.27 s, 1.6 s; with Gauss 1.33 s and 1.07 s; alternative the page's seconds | (a) time from the input to the shot, Corufell against Corufell Prime without mods: 1.3 s for both, or 0.867 s for the Prime; (b) film a sprint reload of an unmodded Akarius: 2.27 s or 2.55 s |
 
 ---
 
@@ -3670,6 +3834,17 @@ arm_t = 0.5, so 250 dealt; innate_dr = 0, u_e = 1. The second [0, 1) holds 1000 
 A_sd = 0, Str 1.3, SD = 0.25. Resupply set to Electricity: XH = **325.0** (sniper rifle or Neutralizer **650.0**), tick
 **162.5**, **8** ticks (`ceil(7.5)`). Silken Stride: XH = **520.0** Toxin, tick **260.0**, **7** ticks (`floor(7.5)`). Both buffs
 up: only Silken Stride, **520.0**, not 845. Gastroparesis with 5 enemies: p_xh = 0.75, XH = **750.0**, beside the slot.
+
+**TV-04-73: Dread's hit counter (§5.12).** Factor per shot from a fresh counter, every arrow hits. One arrow per shot: shots 1 and 2
+**×1**, shots 3 to 90 **×2**, from shot 91 **×3**; mean of 100 shots **2.08**. Three arrows per shot: shot 1 ×1, shots 2 to 30 ×2,
+from shot 31 ×3; mean of 40 shots **2.225**. Multishot 1.9 (2 arrows with probability 0.9), EV: shot 2 **1.9**, shot 3 **2.0**, shot 48 **2.487780**. A pause of more
+than 5 s before shot 5 (one arrow): 1, 1, 2, 2, **1, 1**. "Charged Shot" (row 35: B' = 336, adding, ρ_co = 0.5), A = 1.65, C = 1.6: Y·G = 1,159.2, then
+**2,318.4** and **3,477.6** (the counter multiplies the CO part). Incarnon form: no factor. `none`: ×1 throughout.
+
+**TV-04-74: Frenzy of Dual Toxocyst (§5.12).** "Normal Attack" (IMP 7.5, PUN 60, SLA 7.5; B' = 75, FR0 = 1), Heat mod +0.90, Gunslinger and Lethal
+Torrent (ΣFR = 1.32). Off: q = 3, 26, 3, HEA 29 (/32), total **142.96875**, FR **2.32**. On: Heat and Toxin combine, GAS 0.90 + 1.00 = 1.90, q = 3, 26, 3, GAS 61
+(/32), total **217.96875**, FR `2.32 × 2.5` = **5.8** (3.82 if it were additive), no ammo used. `simulated` with 0.5 headshots per second: buff
+uptime `1 − e^(−1.5)` = **0.776870** (E-4.9), mean total **201.233988**; the fire rate takes the user's u_e instead (§4.3): 5.8 at the default 1, **4.06** at 0.5.
 
 ---
 

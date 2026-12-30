@@ -403,9 +403,10 @@ replacement only occurs on status-capped enemies (CD-07, OQ-008). Replacement (a
 events that cancel scheduled ticks; natural expiry never does (§7.3).
 
 Immunity: a proc of a type the enemy is immune to is discarded at application, including forced procs (the roll
-weights are renormalised in `02`; `W:Status_Effect` §Status Immunity Interactions). Immunity to "all" discards every
-proc and disables every status-damage term (`F:status` §5; inspiration `Nb`, `JS L10520`). External stacks (T-43) of a
-type the enemy is immune to are ignored.
+weights are renormalised in `02`; `W:Status_Effect` §Status Immunity Interactions). Immunity to "all" discards
+every proc: Objects "do not register ... Status Effects" (`W:Damage/Object`, opening text, rev 2722038); which other
+enemies have it is `05` §4.4's. Status damage then has nothing to act on, because it exists only in the seed of a proc
+(E-3.4). External stacks (T-43) of a type the enemy is immune to are ignored.
 
 ### 6.3 Stack count n_s
 
@@ -594,14 +595,18 @@ end and deals no damage, so 6 of their 7 ticks do". So only a tick on the very e
 duration D the formula counts ⌊D⌋ + 1 ticks; when D is a whole number the last one falls on the end and D ticks deal
 damage, otherwise all ⌊D⌋ + 1 = ⌈D⌉ do. For Slash and Toxin (delay 1 s) it gives ⌊D⌋, and all of them deal damage.
 
+- **For it:** the same section works out a fractional duration for a DoT in general, without a delay: 2 ticks per second
+  for 3.4 s, the first at 0 s, "The last tick occurs here because the 3.4 second duration ends before the next tick can
+  occur at the 3.5 second mark. As such, the total number of ticks that occurred is 7". That is ⌊6.8⌋ + 1 = ⌈6.8⌉ = 7,
+  not 6. The example is older than the edits of 2026-12-28: rev 2801898 of 2026-08-24 has it already.
 - **Against it, for Gas:** `W:Lasting_Sting` §Notes (rev 2621086, wording of 2021) names Gas among the effects whose
   number of ticks grows and says that +100 % and +110 % do not differ, because status duration is "always rounding
   down"; `ceil` gives 12 and 13. The newer sentence names both statuses, so it wins (overview §1.4, reading rule (c)).
 - **Why it stays flagged:** the sentence was added on 2026-12-28 in the burst of edits that `docs/project/decisions.md`
   §2.5 describes. Opened again on 2026-12-30, it stands in the newest revision and has not been reverted. Its edit
-  comment only says "the last tick of Electricity and Gas deals no damage, as in the table above", no test is reported,
-  and no page has an example with a fractional duration. The step from the base duration to other durations is ours
-  (UNVERIFIED, OQ-307, IGT-34).
+  comment only says "the last tick of Electricity and Gas deals no damage, as in the table above". No test is
+  reported, and no page has a fractional example for Electricity or Gas themselves: the 3.4 s example does not name a
+  status, so applying it to these two is ours (UNVERIFIED, OQ-307, IGT-34).
 - The Magnetic break proc is an Electricity proc and follows Electricity (§13).
 
 ---
@@ -692,9 +697,12 @@ receives no status from an Impact roll (`02`, `W:Damage/Impact_Damage`).
 Impact's Mercy threshold has a damage effect since Update 45: each Impact stack raises the share of health at or below
 which a unit is open to a Mercy Kill by 8 points, and Exploitation, Death Sender and Final Mercy give +300 % weak-point
 damage (ΣWP +3.00) against such a target only. Without stacks the share is 40 % (60 % on Corpus whose shields are gone,
-80 % on Eximus); with stacks it reaches at most 80 % (100 % on Corpus and Eximus). It exists only on the heavy units
-that show the prompt, never while overguard is active (`W:Parazon` §Mercy, rev 2837999; `W:Exploitation`, rev 2838662;
-`Module:Mods/data`; IGT-78). This document supplies n_IMP; the condition is `04` §5.3's and the units are `05` data.
+80 % on Eximus); with stacks it reaches at most 80 % (100 % on Corpus and Eximus). The enemy's level lowers it: above
+level 150 the share falls by 1 point per 5 levels, to at least 10 %, so a normal heavy unit without stacks is at 30 % at
+level 200 and at 10 % from level 300 on. How this combines with the stacks and their maximum is not stated (UNVERIFIED).
+The prompt exists only on certain heavy units, never while overguard is active (`W:Parazon` §Mercy, rev 2837999;
+`W:Exploitation`, rev 2838662; `Module:Mods/data`; IGT-78). This document supplies n_IMP; the condition, the level term
+included, is `04` §5.3's and the units are `05` data.
 
 ### 8.6 Cold and Frozen
 
@@ -1028,7 +1036,8 @@ E-3.15 Which procs share a pulse, and when the parts of a pulse land
         and L' the same with those that land now. The part that lands now is one damage instance of the value
         V(L') − V(L), with V(∅) = 0 and V(L) = max(1, (1 + Σ_{p∈L} S_p)·K_s)·R_L; not below 0, and a part of 0 is no
         instance. It is multiplied by M_tick at its own landing time. So the first part of a pulse carries the "+1" and
-        the floor, later parts add S_p·K_s·R_p, and the parts of a pulse sum to tick_𝒢.
+        the floor, and later parts add S_p·K_s·R_p. The parts of a pulse sum to tick_𝒢 unless one was cut at 0, which
+        needs members with different R_p; the sum is then higher than tick_𝒢. With equal R_p it is always exact.
         Procs of 𝒢 that land at the same grid time in the same step (P2 or P4c) are one part.
 Enemy side at the landing time: E-12 with the single type s of the tick (SLA as Cinematic: no type modifier, no armor;
   Viral on HP, Magnetic on SH and OG, vulnerability once; layer routing, innate DR, attenuation and the armor floor of 1
@@ -1050,8 +1059,8 @@ floor of 1, the shared pulse and the ten slots are settled (ruling R-F).
   one shot then share one "+1" (IGT-35).
 - The place of V_sd,p, which E-3.4 puts outside the seed.
 - The tick times. The page does not say whether a proc that joins a pulse or a slot ticks at the pulse's time or at its
-  own. E-3.6 keeps each proc's own times, and E-3.15 splits the group's value over them without changing its sum. "The
-  next update" is read as the next later grid time.
+  own. E-3.6 keeps each proc's own times, and E-3.15 splits the group's value over them, with the same sum as if they
+  landed together (one exception: a part cut at 0, TV-03-43). "The next update" is read as the next later grid time.
 
 **Alternative.** Entry `dot_groups` of T-44: "grouped by source and pulse or slot" (default) or "one group per proc".
 With the latter every proc of SLA, TOX, ELE and GAS is a group of its own, `max(1, (1 + S_p)·K_s)·R_p·M_tick(τ)`; Heat
@@ -1441,10 +1450,10 @@ document.
 | EC-03-44 | Electricity hits all enemies within 3 m of the target; stun of the primary target only, not SD-scaled, bosses immune | Electricity page | §12 (multi-target) |
 | EC-03-45 | Heat inherit: the first source's Heat elemental and faction bonus are used by later procs until Heat ends; abilities and companions without bonuses weaken a later weapon's Heat | Heat page lines 68-90 | §10.3; T-26 |
 | EC-03-46 | Overguarded enemies receive status effects and their DoTs, ignoring crowd control; Cold capped at 4 | Overguard page; Cold page | §6.1; routing `05` |
-| EC-03-47 | Status immunity to "all" (Objects, Alkonost, the `05` "Full Immunity" list) disables every proc and status damage; enemy Necramechs are not immune (`05` §4.4) | `F:status` §5; Damage/Object; `05` OQ-520 | §6.2 |
+| EC-03-47 | Status immunity to "all" (Objects, Alkonost, the `05` "Full Immunity" list) discards every proc; enemy Necramechs are not immune (`05` §4.4) | `W:Damage/Object`, opening text (rev 2722038); `05` §4.4, OQ-520 | §6.2 |
 | EC-03-48 | Viral-status-immune enemies (Ambulas, Deimos Carnis/Rex, Genetrix, Jugulus, Leaping Thrasher, Therid, Saxum/Rex, Demolisher Boiler/Thrasher, Tusk Bolkor, Tusk Firbolg, Techrot Babau) | Viral page | data `05`; §6.2 |
 | EC-03-49 | Heat panic and Electricity stun ignore SD; Heat panic re-triggers on overguard break | Heat page §Crowd Control | no damage effect |
-| EC-03-50 | Impact: 5 stacks cause a Big Stagger (no damage effect). Each stack raises the Mercy threshold by 8 points, which decides whether Exploitation, Death Sender and Final Mercy (ΣWP +3.00) apply; they never apply unconditionally | `W:Damage/Impact_Damage` §General (rev 2838909); `W:Parazon` §Mercy (rev 2837999); `W:Exploitation` (rev 2838662) | §8.5; condition `04` §5.3, units `05` |
+| EC-03-50 | Impact: 5 stacks cause a Big Stagger (no damage effect). Each stack raises the Mercy threshold by 8 points (enemy level above 150 lowers it, §8.5), which decides whether Exploitation, Death Sender and Final Mercy (ΣWP +3.00) apply; they never apply unconditionally | `W:Damage/Impact_Damage` §General (rev 2838909); `W:Parazon` §Mercy (rev 2837999); `W:Exploitation` (rev 2838662) | §8.5; condition `04` §5.3, units `05` |
 | EC-03-51 | Knockdown and Lifted count for CO and cannot coexist; Lifted lasts 1 s per combo tier (taken before the hit's consumption), is not SD-scaled, ends on a second Lifted proc (which ragdolls) or a non-melee hit | CO Mechanic lines 182-185; `W:Lifted` lines 6-11 | §8.9, §8.10 |
 | EC-03-52 | Microwave (Nukor, Kuva Nukor) lasts forever and counts once | `W:Microwave` | §8.7 |
 | EC-03-53 | Void: 3 s field, one instance; the separate `PT_VOID` status does not count | `W:Status_Effect` §General, §Independent from Damage (rev 2839202) | §8.8 |
@@ -1880,7 +1889,9 @@ in its group, 78.533656. 61 instances, total 66 × 143.7625 × 0.5425 + 61 × 0.
 and t = 0.5, S = 40 each. The clock is anchored at 0.0; each pulse has two parts: **20.5** at 0.0, 1.0, .., 5.0 and
 **20.0** at 0.5, 1.5, .., 5.5; total 6 × (1 + 80) × 0.5 = **243.0**. From two different attacks (two sources): 20.5
 each, total **246.0**. Members with different R (S = 40, R = 1 as the oldest, S = 80, R = 2) landing together: `(1 +
-120) × 0.5 × (1 + 40 × 1 + 80 × 2)/(1 + 120)` = **100.5**.
+120) × 0.5 × (1 + 40 × 1 + 80 × 2)/(1 + 120)` = **100.5**. A part cut at 0: the older proc (S = 0.1, R = 2) lands
+first in the pulse for max(1, 0.55) × 2 = **2.0**; with the younger one (S = 0.1, R = 1) the group's value is max(1,
+0.6) × (2 + 0.1 × 2 + 0.1 × 1)/1.2 = 1.916667, so the second part is **0** and the pulse deals 2.0, not 1.916667.
 
 **TV-03-44 Headshot bonus twice on Electricity and Gas (§9.3).** Y = 100, F = 0, A_sd = 0, k = 0, E^dot = 0. Head hit
 with P_part = 3, ΣWP = 0, ΣHS = 0.30 (Primary Deadhead), M_son = 1: Part = 3 × 1.3 = 3.9, S = 390. Electricity or Gas
@@ -2005,16 +2016,18 @@ citations. Vectors recomputed with `python3`.
 - AC-127: §10.4, D-307, EC-03-84. The losing page was changed to 6 s on 2026-12-29, after the audit.
 - AC-119: §9.3 (HS_p) and §12, TV-03-44; D-033 without its mark. HS_p is a factor of M_tick, so E-3.5 agrees with E-13.
 - Ruling R-H (a): E-3.1, §7.3, §13, OQ-307, TV-03-11, -13, -25, -45. The deciding sentence on `W:Damage_over_Time`
-  stands (rev 2839193, the newest one on 2026-12-30, not reverted); the rule stays flagged.
+  stands (rev 2839193, the newest one on 2026-12-30, not reverted), and the older 3.4 s example of the page supports it;
+  the rule stays flagged.
 - AC-05: §5, the four rare Slash mods as sources of status duration. This document never held one of the old mod values.
-- AC-28: §8.5 and EC-03-50. The condition and the mods are `04`'s. The fixed 2 s Void status of Point Attraction is not
-  written here: SPEC-11a has it (R3-QA-14).
+- AC-28: §8.5 and EC-03-50, with the level term that the register row lacks. The condition and the mods are `04`'s. The
+  fixed 2 s Void status of Point Attraction is not written here: SPEC-11a has it (R3-QA-14).
 - AC-128: section names and revision ids in §10.4, §11 and every citation touched; one sentence at the top covers the
   rest.
 - AC-01: every row of §17 and §18 that cites a patch number read against Hotfix 45.0.5.1; nothing changed.
 - Parity with the inspiration removed (owner decision of 2026-12-28): the compat start value of `dot_acc`, the compat
   flag of §10.3, the values without "+1" that served it in §15 and §19, and the Toggle entries of §17. The
   external-Viral toggle is replaced by T-43 set to Viral. Removed rows: number 304 of the D-3xx range and numbers 71 and
-  72 of the edge cases; they described the inspiration only and their numbers are not reused.
+  72 of the edge cases; they described the inspiration only and their numbers are not reused. In §6.2 and EC-03-47 the
+  statement on status damage under immunity to "all" had no other source; it is now a consequence of E-3.4.
 - Not applied: the Sonar half of the second dip on Electricity and Gas ticks, Detect Vulnerability, Bubonico's 9 s and
   the VIP Puncture cap (R3-QA-01, -02, -06, -09). They belong to SPEC-11a.

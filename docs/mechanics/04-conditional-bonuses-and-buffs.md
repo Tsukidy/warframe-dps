@@ -281,8 +281,8 @@ E-4.3  Base scalar Y of one instance of attack a (ST-4; overview E-11)
        = ρ_co·B_ref                  otherwise             (B_ref includes the progenitor, excludes the Incarnon flat X)
   G_F  = Π of the members of §3.1 that apply to the instance
   O    = Π of the multipliers named in co_omit(a), 1 for an empty set. A multiplier in O is applied here only, not
-         again in G_F, G or Part. The stance multiplier is no factor of O: when co_omit names it, it stays in B'_j
-         and leaves B_ref,j (E-4.6)
+         again in G_F, G or Part. The stance multiplier S_j is no factor of O: when co_omit names it, B'_j keeps it,
+         and the CO part takes B_ref,j = B_ref and r_in = 1 in place of the values of E-4.6
 
   multiplying, flag cond_flat_excluded (Dread Incarnon form, row 36; Decision, UNVERIFIED, OQ-442):
                 Y = [ B'·max(0, 1 + A)·(1 + C − C_x) + B_ref·max(0, 1 + A)·C_x ]·G_F,  then Y ← max(0, Y)
@@ -392,7 +392,9 @@ the CO family needs to read them.
 - **Parent.** The parent of an attack is its nearest ancestor along `parent(a)` (`06` E-6.23) that is not an AoE attack.
   The data module links the contact hit of a cluster bomblet to the explosion that releases it (Kuva Bramma: contact 49 →
   "Radial Attack" 839 → "Charged Shot" 187); its CO parent is the projectile (187). Rules and rows with `co_ref = parent`
-  read the parent this way (AC-23).
+  read the parent this way (AC-23). On rows 28 and 137 the reference is not the parent's B_ref but the parent's own CO
+  base: 205 for the charged Mutalist Cernos arrow (row 26, half of its 410) and 57 for the Sporelacer shot (row 136,
+  `fixed`). Their ρ_co is taken from the row and never recomputed from the parent's damage.
 - **Override.** The user sets behaviour and ratio per attack with fields BP-01 and BP-02 (`10` §2.2). A forced behaviour
   that differs from the automatic one is the plain form of E-4.3: ρ_co = 1 until the user changes it, `co_ref = self`, no
   fixed base, empty `co_omit`; `direct_target_only` stays.
@@ -512,10 +514,11 @@ and Incarnon form, Scyotid alt-fire grab, and the lightning strikes of Vadarya P
 way"); Ferrox embedded alt-fire (prose); Exodia Contagion embed DoT and explosion; Cryotra cloud; Arbucep 228-damage AoE.
 
 Also `none` by a weapon page or a sheet (AC-68, AC-69, AC-191; levels and sources in the hand records of `10` §3.4):
-Grimoire "Active Attack" and its radials, Artemis Bow "Concentrated Arrow …", Vitrica Prime "Glass Explosion", Mutalist
-Quanta "Infested Orb", Simulor and Synoid Simulor "Orb Launch" (0 contact damage), the listed "Spear Throw" hit of Ferrox
-and Tenet Ferrox, and two flagged conflicts: Vondar "Alternate Fire" and Scyotid's listed 40-damage hit (alternative
-`adding` 1.0 on both). Everything that rules W2 and R0 cover is `none` as well (§2.5).
+Grimoire "Active Attack", Artemis Bow "Concentrated Arrow …", Mutalist Quanta "Infested Orb", Simulor and Synoid Simulor
+"Orb Launch" (0 contact damage), the listed "Spear Throw" hit of Ferrox and Tenet Ferrox, and two flagged conflicts:
+Vondar "Alternate Fire" and Scyotid's listed 40-damage hit (alternative `adding` 1.0 on both). Everything that rules W2
+and R0 cover is `none` as well (§2.5). Two of these need no record, because their weapon pages say the same (AC-68):
+Grimoire's radials (W2) and Vitrica Prime "Glass Explosion" (R0).
 
 **Vadarya Prime (row 82; AC-62).** The row is about the lightning only: the page calls it "Primary Fire Lightning
 Strikes", and the weapon page says under its lightning bullets "Damage is not affected by Galvanized Aptitude"
@@ -691,17 +694,18 @@ on the target (Decision). Arbucep (row 170): the six projectiles of the burst ar
 "6th Attack"; their children "Nth Attack Radial Attack" (the 228-damage AoE) are `none` by W2. Stinger (row 196) is
 `adding` at ratio 1 with its embedded DoT excluded (`co_dot_mode = exclude`).
 
-Exalted Blade family (rows 188-189; Decision, UNVERIFIED, OQ-444): the page's exalted table (cached lines 760-762, added
-in revision 2806085 of 2026-09-07) names "Light Waves" (250 → 500, Adding) and "Heavy Waves" (250 → 250, Multiplying)
-for Exalted Umbra Blade only. `Module:Weapons/data` gives Exalted Blade, Exalted Prime Blade and Exalted Umbra Blade
-identical entries apart from name, image, internal path, polarities and user (cached `Weapons_data_melee.lua` lines
-5052-5262, compared line by line), the wiki lists the Prime and Umbra blades as variants of Exalted Blade
-(`W:Exalted_Weapon` line 50), and `07` E-7.43 treats every exalted weapon name as its data Family. The CO behaviour of
-the waves is a property of the wave projectile, which the three share, so both rows list all three weapons; the page's
-own default for unlisted attacks ("assumed to be Additive with +100%") would give Exalted Blade and Exalted Prime Blade
-D6 instead (alternative, TV-04-46). The waves have no data attack: `07` synthesizes them with the ids `Light Waves`
-(light and slide waves) and `Heavy Waves` (E-7.43), and the rows resolve to those instances; Desert Wind waves, which
-`07` also ids `Light Waves`, are not on the rows and take D6.
+Exalted Blade family (rows 188-189): the page's exalted table (cached lines 760-762, added in revision 2806085 of
+2026-09-07) names "Light Waves" (250 → 500, Adding) and "Heavy Waves" (250 → 250, Multiplying) for Exalted Umbra Blade
+only. Both rows list all three blades: the WFCD list has a first-hand row for each wave of each blade, light waves adding
+200 % and heavy waves multiplying (`WF` r426 to r431, `verdict`; AC-196). The data agree: `Module:Weapons/data` gives
+Exalted Blade, Exalted Prime Blade and Exalted Umbra Blade identical entries apart from name, image, internal path,
+polarities and user (cached `Weapons_data_melee.lua` lines 5052-5262, compared line by line), the wiki lists the Prime and
+Umbra blades as variants of Exalted Blade (`W:Exalted_Weapon` line 50), and `07` E-7.43 treats every exalted weapon name
+as its data Family. The earlier alternative for Exalted Blade and Exalted Prime Blade, `adding` 1.0, is dropped; TV-04-46
+still shows its numbers. The waves have no data attack: `07` synthesizes them with the ids `Light Waves` (light and slide
+waves) and `Heavy Waves` (E-7.43), and the rows resolve to those instances. Desert Wind waves, which `07` also gives the
+id `Light Waves`, are not on the rows. They have a hand record in `10` §3.4: `adding` 1.0 of the wave's own damage, not
+times r_in, and `none` on the waves of the first heavy, slide and forward block (`verdict`, `WF` r432; AC-196).
 
 | # | Class | Weapon(s) | Attack | Data attack | Behaviour | B listed | B_co wiki | ρ_co | co_ref | B_co^abs | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
